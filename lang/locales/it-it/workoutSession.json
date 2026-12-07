@@ -1,6 +1,5 @@
 {
   "workoutSession": {
-    "totalTime": "Tempo totale",
     "setOf": "Serie {{current}} di {{total}}",
     "lastSetForExercise": "Ultima serie per questo esercizio",
     "weight": "Peso",
@@ -22,9 +21,7 @@
       "cancel": "Annulla",
       "confirm": "Sì, salta"
     },
-    "notFoundTitle": "Allenamento non trovato",
     "notFoundDescription": "Impossibile caricare la sessione di allenamento. Riprova.",
-    "goBack": "Torna indietro",
     "bodyweight": "Corpo libero",
     "fuelingInsight": "Consiglio sull'alimentazione",
     "lowFuelingMessage": "Nelle ultime {{hours}} ore hai assunto solo {{carbs}} g di carboidrati. Le riserve di glicogeno potrebbero essere basse. Per le prossime sessioni punta a più carboidrati prima dell'allenamento. Uno spuntino veloce ora potrebbe comunque aiutare la tua performance.",

@@ -5,7 +5,6 @@
       "description": "We konden de Musclog-servers niet bereiken. Controleer je internetverbinding.",
       "tryAgain": "Opnieuw proberen"
     },
-    "failedToLoadData": "Gegevens laden mislukt",
     "somethingWentWrong": "Er is iets misgegaan",
     "genericDescription": "Er is een onverwachte fout opgetreden.",
     "reload": "Herladen",

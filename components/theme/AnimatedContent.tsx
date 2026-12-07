@@ -1,44 +1,25 @@
-import { useEffect, useState } from 'react';
-import { Animated, type ViewStyle } from 'react-native';
+import { useEffect } from 'react';
+import type { ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+
+const ENTER_DURATION_MS = 250;
+const ENTER_OFFSET = 10;
 
 type AnimatedContentProps = {
   children: React.ReactNode;
   style?: ViewStyle;
-  delay?: number;
 };
 
-export function AnimatedContent({ children, style, delay = 0 }: AnimatedContentProps) {
-  const [opacity] = useState(() => new Animated.Value(0));
-  const [translateY] = useState(() => new Animated.Value(10));
+export function AnimatedContent({ children, style }: AnimatedContentProps) {
+  const progress = useSharedValue(0);
+  const enterStyle = useAnimatedStyle(() => ({
+    opacity: progress.get(),
+    transform: [{ translateY: (1 - progress.get()) * ENTER_OFFSET }],
+  }));
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 250,
-        delay,
-        useNativeDriver: true,
-      }),
-      Animated.timing(translateY, {
-        toValue: 0,
-        duration: 250,
-        delay,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [delay, opacity, translateY]);
+    progress.set(withTiming(1, { duration: ENTER_DURATION_MS }));
+  }, [progress]);
 
-  return (
-    <Animated.View
-      style={[
-        {
-          opacity,
-          transform: [{ translateY }],
-        },
-        style,
-      ]}
-    >
-      {children}
-    </Animated.View>
-  );
+  return <Animated.View style={[enterStyle, style]}>{children}</Animated.View>;
 }

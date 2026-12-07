@@ -1,8 +1,7 @@
 import classNames from 'classnames';
 import type { LucideIcon } from 'lucide-react-native';
-import { forwardRef, ReactNode, useImperativeHandle, useMemo, useRef } from 'react';
+import { forwardRef, ReactNode, useImperativeHandle, useRef } from 'react';
 import {
-  Animated,
   type InputModeOptions,
   Platform,
   Text,
@@ -10,6 +9,12 @@ import {
   type TextInputInstance,
   View,
 } from 'react-native';
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { useTheme } from '@/hooks/useTheme';
 
@@ -77,36 +82,31 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
 
     useImperativeHandle(ref, () => inputRef.current!);
 
-    const focusAnim = useMemo(() => new Animated.Value(0), []);
+    const focus = useSharedValue(0);
+    const accent = theme.colors.accent.primary;
+    const idleBorder = theme.colors.background.ink10;
+    const idleLabel = theme.colors.text.secondary;
+    const errorBorder = error ? theme.colors.status.error : null;
+
+    const borderStyle = useAnimatedStyle(() => ({
+      borderColor: errorBorder ?? interpolateColor(focus.get(), [0, 1], [idleBorder, accent]),
+    }));
+    const labelStyle = useAnimatedStyle(() => ({
+      color: interpolateColor(focus.get(), [0, 1], [idleLabel, accent]),
+    }));
 
     const handleFocus = () => {
-      Animated.timing(focusAnim, {
-        toValue: 1,
-        duration: ANIMATION_DURATION,
-        useNativeDriver: false, // Color animations need JS driver
-      }).start();
+      focus.set(withTiming(1, { duration: ANIMATION_DURATION }));
       onFocus?.();
+      if (Platform.OS === 'android' && selectTextOnFocus) {
+        inputRef.current?.setSelection(0, value?.length ?? 0);
+      }
     };
 
     const handleBlur = () => {
-      Animated.timing(focusAnim, {
-        toValue: 0,
-        duration: ANIMATION_DURATION,
-        useNativeDriver: false,
-      }).start();
+      focus.set(withTiming(0, { duration: ANIMATION_DURATION }));
       onBlur?.();
     };
-
-    const focusBorderColor = focusAnim.interpolate({
-      inputRange: [0, 1],
-      outputRange: [theme.colors.background.ink10, theme.colors.accent.primary],
-    });
-    const borderColor = error ? theme.colors.status.error : focusBorderColor;
-
-    const labelColor = focusAnim.interpolate({
-      inputRange: [0, 1],
-      outputRange: [theme.colors.text.secondary, theme.colors.accent.primary],
-    });
 
     let trailing: ReactNode = null;
     if (action) {
@@ -140,13 +140,49 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       );
     }
 
+    const containerClassName = classNames(
+      'w-full flex-row rounded-control border bg-bg-card px-4',
+      {
+        'min-h-12 items-start py-3': multiline,
+        'h-12 items-center': !multiline,
+      }
+    );
+
+    const field = (
+      <>
+        <RNTextInput
+          ref={inputRef}
+          accessibilityLabel={typeof label === 'string' ? label : undefined}
+          className="flex-1 border-none bg-transparent p-0 pr-10 text-text-primary"
+          placeholder={placeholder}
+          placeholderTextColor={theme.colors.text.tertiary}
+          value={value}
+          onChangeText={onChangeText}
+          inputMode={inputMode}
+          keyboardType={keyboardType}
+          secureTextEntry={secureTextEntry}
+          autoCapitalize={autoCapitalize}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          style={{ borderWidth: theme.borderWidth.none, minWidth: 0 }}
+          selectTextOnFocus={Platform.select({ ios: selectTextOnFocus, default: false })}
+          multiline={multiline}
+          numberOfLines={multiline ? numberOfLines : undefined}
+          textAlignVertical={multiline ? 'top' : 'center'}
+          editable={editable}
+          maxLength={maxLength}
+        />
+        {trailing}
+      </>
+    );
+
     return (
       <View className="flex-col gap-1.5">
         <View className="flex-row items-center">
           {Platform.OS === 'web' ? (
             <Text className="text-sm font-medium text-text-secondary">{label}</Text>
           ) : (
-            <Animated.Text className="text-sm font-medium" style={{ color: labelColor }}>
+            <Animated.Text className="text-sm font-medium" style={labelStyle}>
               {label}
             </Animated.Text>
           )}
@@ -155,79 +191,15 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
         {Platform.OS === 'web' ? (
           <View
             className={classNames(
-              'w-full flex-row rounded-control border bg-bg-card px-4',
-              {
-                'min-h-12 items-start py-3': multiline,
-                'h-12 items-center': !multiline,
-              },
+              containerClassName,
               error ? 'border-status-error' : 'border-ink/10 focus-within:border-accent-primary'
             )}
           >
-            <RNTextInput
-              ref={inputRef}
-              accessibilityLabel={typeof label === 'string' ? label : undefined}
-              className="flex-1 border-none bg-transparent p-0 pr-10 text-text-primary"
-              placeholder={placeholder}
-              placeholderTextColor={theme.colors.text.tertiary}
-              value={value}
-              onChangeText={onChangeText}
-              inputMode={inputMode}
-              keyboardType={keyboardType}
-              secureTextEntry={secureTextEntry}
-              autoCapitalize={autoCapitalize}
-              onFocus={() => {
-                handleFocus();
-                if (Platform.OS === 'android' && selectTextOnFocus) {
-                  inputRef.current?.setSelection(0, value?.length ?? 0);
-                }
-              }}
-              onBlur={handleBlur}
-              style={{ borderWidth: theme.borderWidth.none, minWidth: 0 }}
-              selectTextOnFocus={Platform.select({ ios: selectTextOnFocus, default: false })}
-              multiline={multiline}
-              numberOfLines={multiline ? numberOfLines : undefined}
-              textAlignVertical={multiline ? 'top' : 'center'}
-              editable={editable}
-              maxLength={maxLength}
-            />
-            {trailing}
+            {field}
           </View>
         ) : (
-          <Animated.View
-            className={classNames('w-full flex-row rounded-control border bg-bg-card px-4', {
-              'min-h-12 items-start py-3': multiline,
-              'h-12 items-center': !multiline,
-            })}
-            style={{ borderColor }}
-          >
-            <RNTextInput
-              ref={inputRef}
-              accessibilityLabel={typeof label === 'string' ? label : undefined}
-              className="flex-1 border-none bg-transparent p-0 pr-10 text-text-primary"
-              placeholder={placeholder}
-              placeholderTextColor={theme.colors.text.tertiary}
-              value={value}
-              onChangeText={onChangeText}
-              inputMode={inputMode}
-              keyboardType={keyboardType}
-              secureTextEntry={secureTextEntry}
-              autoCapitalize={autoCapitalize}
-              onFocus={() => {
-                handleFocus();
-                if (Platform.OS === 'android' && selectTextOnFocus) {
-                  inputRef.current?.setSelection(0, value?.length ?? 0);
-                }
-              }}
-              onBlur={handleBlur}
-              style={{ borderWidth: theme.borderWidth.none, minWidth: 0 }}
-              selectTextOnFocus={Platform.select({ ios: selectTextOnFocus, default: false })}
-              multiline={multiline}
-              numberOfLines={multiline ? numberOfLines : undefined}
-              textAlignVertical={multiline ? 'top' : 'center'}
-              editable={editable}
-              maxLength={maxLength}
-            />
-            {trailing}
+          <Animated.View className={containerClassName} style={borderStyle}>
+            {field}
           </Animated.View>
         )}
         <FieldError message={error} />

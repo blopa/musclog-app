@@ -106,7 +106,6 @@ describe('Phase 1: buttons and shape', () => {
 
 const LINEAR_GRADIENT_ALLOWLIST = [
   'components/BottomButtonWrapper.tsx',
-  'components/ExerciseTransitionScreen.tsx',
   'components/FilterTabs.tsx',
   'components/SmartCameraFrame.tsx',
   'components/charts/ActivityHeatmap.tsx',
@@ -307,28 +306,17 @@ describe('Phase 5: Home and the hero surfaces', () => {
 });
 
 const ANIMATED_LOOP_ALLOWLIST = [
-  'app/app/workout/rest-timer.tsx',
   'components/CameraProcessingIndicator.tsx',
+  'components/SmartCameraFrame.tsx',
   'components/loggy/useLoggyClock.ts',
+  'components/theme/SkeletonLoader.tsx',
 ];
 
 describe('Phase 6: empty states, illustrations and decorative motion', () => {
   it('runs no infinite animation outside the allowlisted spinners', () => {
-    const offenders = occurrences(/Animated\.loop\(|withRepeat\(/g)
+    const offenders = occurrences(/withRepeat\(/g)
       .map((hit) => hit.file)
-      .filter(
-        (file) =>
-          !ANIMATED_LOOP_ALLOWLIST.includes(file) &&
-          file !== 'components/theme/SkeletonLoader.tsx' &&
-          file !== 'components/SmartCameraFrame.tsx'
-      );
-    expect(offenders).toEqual([]);
-  });
-
-  it('drives animations on the native thread except for TextInput colour', () => {
-    const offenders = occurrences(/useNativeDriver:\s*false/g)
-      .map((hit) => hit.file)
-      .filter((file) => file !== 'components/theme/TextInput.tsx');
+      .filter((file) => !ANIMATED_LOOP_ALLOWLIST.includes(file));
     expect(offenders).toEqual([]);
   });
 
@@ -586,7 +574,6 @@ describe('Phase 10: geometry and type', () => {
     for (const file of [
       'components/workout/session/RestTimerBar.tsx',
       'components/workout/session/WorkTimerBar.tsx',
-      'components/RestTimer.tsx',
     ]) {
       expect(readFileSync(join(root, file), 'utf8')).toMatch(/tabular-nums/);
     }

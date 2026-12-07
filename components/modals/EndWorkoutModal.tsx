@@ -1,21 +1,13 @@
 import { Flag, Save, Trash2, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
 
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
-
-const DIALOG_SPRING = { damping: 34, mass: 1, stiffness: 321 };
 
 type EndWorkoutModalProps = {
   visible: boolean;
@@ -33,20 +25,9 @@ export function EndWorkoutModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const cramped = useIsCramped();
-  const scale = useSharedValue(0);
-  const opacity = useSharedValue(0);
-  const popStyle = useAnimatedStyle(() => ({
-    opacity: opacity.get(),
-    transform: [{ scale: scale.get() }],
-  }));
   const [isSaving, setIsSaving] = useState(false);
   const [isDiscarding, setIsDiscarding] = useState(false);
   const isBusy = isSaving || isDiscarding;
-
-  useEffect(() => {
-    scale.set(visible ? withSpring(1, DIALOG_SPRING) : withTiming(0, { duration: 200 }));
-    opacity.set(withTiming(visible ? 1 : 0, { duration: 200 }));
-  }, [visible, scale, opacity]);
 
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'centered' });
 
@@ -67,113 +48,104 @@ export function EndWorkoutModal({
           onPress={(e) => e.stopPropagation()}
           style={{ width: '100%', maxWidth: theme.size['384'] }}
         >
-          <Animated.View
-            style={[
-              {
-                borderRadius: theme.borderRadius['3xl'],
-                borderWidth: theme.borderWidth.thin,
-                borderColor: theme.colors.border.dark,
-                overflow: 'hidden',
-                width: '100%',
-              },
-              popStyle,
-            ]}
+          <View
+            style={{
+              backgroundColor: theme.colors.background.cardElevated,
+              borderRadius: theme.borderRadius['3xl'],
+              borderWidth: theme.borderWidth.thin,
+              borderColor: theme.colors.border.dark,
+              overflow: 'hidden',
+              width: '100%',
+            }}
           >
             <View
               style={{
-                backgroundColor: theme.colors.background.cardElevated,
-                borderRadius: theme.borderRadius['3xl'],
+                borderBottomWidth: theme.borderWidth.thin,
+                borderBottomColor: theme.colors.border.dark,
               }}
             >
               <View
-                style={{
-                  borderBottomWidth: theme.borderWidth.thin,
-                  borderBottomColor: theme.colors.border.dark,
-                }}
+                className={`flex-row items-center justify-between gap-3 ${cramped ? 'p-5' : 'p-6'}`}
               >
-                <View
-                  className={`flex-row items-center justify-between gap-3 ${cramped ? 'p-5' : 'p-6'}`}
-                >
-                  <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                    {cramped ? null : (
-                      <View className="h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg-tint">
-                        <Flag
-                          size={theme.iconSize.sm}
-                          color={theme.colors.accent.primary}
-                          fill={theme.colors.accent.primary}
-                        />
-                      </View>
-                    )}
-                    <Text className="min-w-0 flex-1 text-lg font-semibold text-text-primary">
-                      {t('endWorkout.title')}
-                    </Text>
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common.close')}
-                    className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-tint active:bg-bg-cardElevated"
-                    onPress={isBusy ? undefined : onClose}
-                    disabled={isBusy}
-                  >
-                    <X size={theme.iconSize.md} color={theme.colors.text.secondary} />
-                  </Pressable>
+                <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                  {cramped ? null : (
+                    <View className="h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg-tint">
+                      <Flag
+                        size={theme.iconSize.sm}
+                        color={theme.colors.accent.primary}
+                        fill={theme.colors.accent.primary}
+                      />
+                    </View>
+                  )}
+                  <Text className="min-w-0 flex-1 text-lg font-semibold text-text-primary">
+                    {t('endWorkout.title')}
+                  </Text>
                 </View>
-              </View>
-
-              <View className="p-6">
-                <Text className="text-base leading-relaxed text-text-primary">
-                  {t('endWorkout.confirmation')}
-                </Text>
-              </View>
-
-              <View className="gap-3 px-4 pb-6">
-                <Button
-                  label={t('endWorkout.finishAndSave')}
-                  icon={Save}
-                  size="sm"
-                  width="full"
-                  onPress={async () => {
-                    if (isSaving) {
-                      return;
-                    }
-
-                    setIsSaving(true);
-                    await new Promise<void>((resolve) => setTimeout(resolve, 1));
-                    try {
-                      await (onFinishAndSave?.() ?? Promise.resolve());
-                    } finally {
-                      setIsSaving(false);
-                    }
-                  }}
-                  loading={isSaving}
-                  disabled={isSaving || isDiscarding}
-                />
-
-                <Button
-                  label={t('endWorkout.finishAndDiscard')}
-                  icon={Trash2}
-                  variant="discard"
-                  size="sm"
-                  width="full"
-                  onPress={async () => {
-                    if (isDiscarding) {
-                      return;
-                    }
-
-                    setIsDiscarding(true);
-                    await new Promise<void>((resolve) => setTimeout(resolve, 1));
-                    try {
-                      await (onFinishAndDiscard?.() ?? Promise.resolve());
-                    } finally {
-                      setIsDiscarding(false);
-                    }
-                  }}
-                  loading={isDiscarding}
-                  disabled={isSaving || isDiscarding}
-                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.close')}
+                  className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-tint active:bg-bg-cardElevated"
+                  onPress={isBusy ? undefined : onClose}
+                  disabled={isBusy}
+                >
+                  <X size={theme.iconSize.md} color={theme.colors.text.secondary} />
+                </Pressable>
               </View>
             </View>
-          </Animated.View>
+
+            <View className="p-6">
+              <Text className="text-base leading-relaxed text-text-primary">
+                {t('endWorkout.confirmation')}
+              </Text>
+            </View>
+
+            <View className="gap-3 px-4 pb-6">
+              <Button
+                label={t('endWorkout.finishAndSave')}
+                icon={Save}
+                size="sm"
+                width="full"
+                onPress={async () => {
+                  if (isSaving) {
+                    return;
+                  }
+
+                  setIsSaving(true);
+                  await new Promise<void>((resolve) => setTimeout(resolve, 1));
+                  try {
+                    await (onFinishAndSave?.() ?? Promise.resolve());
+                  } finally {
+                    setIsSaving(false);
+                  }
+                }}
+                loading={isSaving}
+                disabled={isSaving || isDiscarding}
+              />
+
+              <Button
+                label={t('endWorkout.finishAndDiscard')}
+                icon={Trash2}
+                variant="discard"
+                size="sm"
+                width="full"
+                onPress={async () => {
+                  if (isDiscarding) {
+                    return;
+                  }
+
+                  setIsDiscarding(true);
+                  await new Promise<void>((resolve) => setTimeout(resolve, 1));
+                  try {
+                    await (onFinishAndDiscard?.() ?? Promise.resolve());
+                  } finally {
+                    setIsDiscarding(false);
+                  }
+                }}
+                loading={isDiscarding}
+                disabled={isSaving || isDiscarding}
+              />
+            </View>
+          </View>
         </Pressable>
       </Pressable>
     </Modal>

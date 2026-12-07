@@ -1,6 +1,13 @@
 import { AlertCircle } from 'lucide-react-native';
 import { useState } from 'react';
-import { Animated, PanResponder, Pressable, Text, View } from 'react-native';
+import { PanResponder, Pressable, Text, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { useTheme } from '@/hooks/useTheme';
@@ -23,35 +30,36 @@ type SnackbarProps = {
 };
 
 const SWIPE_DISMISS_DISTANCE = 100;
+const SWIPE_FADE_DISTANCE = 200;
+const SWIPE_EXIT_OFFSET = 400;
+const SWIPE_BACK_SPRING = { damping: 22, mass: 1, stiffness: 230 };
 
 export function Snackbar({ snackbar, onDismiss }: SnackbarProps) {
   const theme = useTheme();
   const colors = theme.colors.snackbar;
-  const [pan] = useState(() => new Animated.ValueXY());
-  const [opacity] = useState(() => new Animated.Value(1));
+  const offsetX = useSharedValue(0);
+  const swipeStyle = useAnimatedStyle(() => ({
+    opacity: 1 - Math.min(1, Math.abs(offsetX.get()) / SWIPE_FADE_DISTANCE),
+    transform: [{ translateX: offsetX.get() }],
+  }));
   const [panResponder] = useState(() =>
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, gestureState) => Math.abs(gestureState.dx) > 5,
       onPanResponderMove: (_, gestureState) => {
-        pan.setValue({ x: gestureState.dx, y: 0 });
-        opacity.setValue(Math.max(0, Math.min(1, 1 - Math.abs(gestureState.dx) / 200)));
+        offsetX.set(gestureState.dx);
       },
       onPanResponderRelease: (_, gestureState) => {
-        if (Math.abs(gestureState.dx) > SWIPE_DISMISS_DISTANCE) {
-          Animated.parallel([
-            Animated.timing(pan.x, {
-              toValue: gestureState.dx > 0 ? 400 : -400,
-              duration: 200,
-              useNativeDriver: true,
-            }),
-            Animated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: true }),
-          ]).start(() => onDismiss(snackbar.id));
-        } else {
-          Animated.parallel([
-            Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: true }),
-            Animated.timing(opacity, { toValue: 1, duration: 200, useNativeDriver: true }),
-          ]).start();
+        if (Math.abs(gestureState.dx) <= SWIPE_DISMISS_DISTANCE) {
+          offsetX.set(withSpring(0, SWIPE_BACK_SPRING));
+          return;
         }
+
+        const { id } = snackbar;
+        offsetX.set(
+          withTiming(Math.sign(gestureState.dx) * SWIPE_EXIT_OFFSET, { duration: 200 }, () => {
+            scheduleOnRN(onDismiss, id);
+          })
+        );
       },
     })
   );
@@ -64,10 +72,7 @@ export function Snackbar({ snackbar, onDismiss }: SnackbarProps) {
   };
 
   return (
-    <Animated.View
-      {...panResponder.panHandlers}
-      style={{ transform: [{ translateX: pan.x }], opacity }}
-    >
+    <Animated.View {...panResponder.panHandlers} style={swipeStyle}>
       <View
         role={isError ? 'alert' : 'status'}
         className="mx-4 mb-3 min-h-12 flex-row items-center gap-3 rounded-card py-1.5 pl-4 pr-2"

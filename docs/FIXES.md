@@ -19,12 +19,11 @@ after being dismissed, not after choosing a row, hence "sometimes".
 Measured on a Pixel 6 (Android 17, React Native 0.88.1): the touch at y=745 pt while `measure()`
 reported the row at 1015–1068, against 715–768 once the spring had ended.
 
-**Fix**: `BottomPopUp` and `EndWorkoutModal` (same pattern, scaling from 0) animate with
-`react-native-reanimated`, which writes each frame to the layout tree. This relies on its
-`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` and `IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS` static flags staying
-off (their default). ESLint now rejects `useNativeDriver: true` except in files where nothing
-tappable moves far enough to matter: the two spinners (rest timer, camera processing), `Snackbar`
-(appears at rest, moves only while swiped) and `AnimatedContent` (10 pt over 250 ms).
+**Fix**: `BottomPopUp` animates with `react-native-reanimated`, which writes each frame to the layout
+tree, and `EndWorkoutModal` (same pattern, scaling from 0) lost its own animation. This relies on
+the `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` and `IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS` static flags
+staying off (their default, `utils/__tests__/reanimatedStaticFlags.test.ts`). ESLint rejects
+importing React Native's `Animated`, so no animation can bring the stale rectangle back.
 
 **Reproducing**: `adb shell input tap` never moves, so it cannot show this. Use a short swipe of a
 few pixels, e.g. `adb shell input swipe 500 1955 504 1958 90`, within a second of the sheet opening.

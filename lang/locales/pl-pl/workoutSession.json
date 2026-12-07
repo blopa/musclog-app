@@ -1,6 +1,5 @@
 {
   "workoutSession": {
-    "totalTime": "Łączny czas",
     "setOf": "Seria {{current}} z {{total}}",
     "lastSetForExercise": "Ostatnia seria tego ćwiczenia",
     "weight": "Ciężar",
@@ -22,9 +21,7 @@
       "cancel": "Anuluj",
       "confirm": "Tak, pomiń"
     },
-    "notFoundTitle": "Nie znaleziono treningu",
     "notFoundDescription": "Nie udało się wczytać sesji treningowej. Spróbuj ponownie.",
-    "goBack": "Wróć",
     "bodyweight": "Masa ciała",
     "fuelingInsight": "Paliwo do treningu",
     "lowFuelingMessage": "W ciągu ostatnich {{hours}} godz. dostarczono tylko {{carbs}} g węglowodanów. Zapasy glikogenu mogą być niskie. Na przyszłe sesje celuj w więcej węglowodanów przed treningiem. Szybka przekąska teraz może jeszcze pomóc w wynikach.",

@@ -59,6 +59,13 @@ const BANNED_MEMBERS = [
     allow: [],
   },
   {
+    module: 'react-native',
+    names: ['Animated'],
+    message:
+      'Animate with react-native-reanimated: a native-driven Animated view leaves measure() at its start position, so Pressable drops taps (docs/FIXES.md).',
+    allow: [],
+  },
+  {
     module: '@sentry/react-native',
     namespace: 'Sentry',
     names: ['ErrorBoundary', 'withErrorBoundary'],
@@ -86,17 +93,6 @@ const RESTRICTED_SYNTAX = [
     message:
       'An isMounted ref guards against work that should have been cancelled. Cancel it in the effect cleanup instead (a cancelled flag, an AbortController or an unsubscribe).',
     allow: [],
-  },
-  {
-    selector: "Property[key.name='useNativeDriver'][value.value=true]",
-    message:
-      'measure() stays at the start position until a native-driven animation ends, so Pressable drops taps inside it. Move anything tappable with react-native-reanimated (docs/FIXES.md).',
-    allow: [
-      'app/app/workout/rest-timer.tsx',
-      'components/CameraProcessingIndicator.tsx',
-      'components/Snackbar.tsx',
-      'components/theme/AnimatedContent.tsx',
-    ],
   },
 ];
 

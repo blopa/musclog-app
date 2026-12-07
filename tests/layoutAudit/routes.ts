@@ -131,13 +131,7 @@ export interface AuditFlow {
 export const AUDIT_FLOWS: AuditFlow[] = [
   {
     name: 'workout',
-    files: [
-      'workout/workout-session',
-      'workout/workout-summary',
-      'workout/rest-timer',
-      'workout/rest-over',
-      'workout/exercise-transition',
-    ],
+    files: ['workout/workout-session', 'workout/workout-summary'],
     steps: [
       'workout-session (guided)',
       'workout-session (inline)',
@@ -150,9 +144,6 @@ export const AUDIT_FLOWS: AuditFlow[] = [
       'workout-session (notes)',
       'workout-session (workout options)',
       'workout-session (end workout)',
-      'workout-rest-timer',
-      'workout-rest-over',
-      'workout-exercise-transition',
       'workout-summary',
       'workout-summary (session feedback)',
     ],

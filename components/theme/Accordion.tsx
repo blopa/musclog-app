@@ -87,9 +87,11 @@ export function Accordion({
               </>
             )}
           </View>
-          <Animated.View className="shrink-0 justify-center pl-2" style={animatedChevronStyle}>
-            <ChevronDown size={theme.iconSize.md} color={theme.colors.text.tertiary} />
-          </Animated.View>
+          <View className="shrink-0 justify-center pl-2">
+            <Animated.View style={animatedChevronStyle}>
+              <ChevronDown size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+            </Animated.View>
+          </View>
         </View>
       </Pressable>
       <Animated.View style={animatedContentStyle} pointerEvents={isOpen ? 'auto' : 'none'}>

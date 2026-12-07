@@ -21,15 +21,24 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
-// `react-native-reanimated` ships ESM and needs a native runtime. Every sheet imports it, so this
-// stands in for all suites; a suite with its own `jest.mock` overrides it.
+// `react-native-reanimated` and `react-native-worklets` ship ESM and need a native runtime. Every
+// sheet imports them, so these stand in for all suites; a suite with its own `jest.mock` overrides it.
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (callback, ...args) => callback(...args),
+}));
+
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
-  const { View } = require('react-native');
+  const { Text, View } = require('react-native');
+  const identity = (value) => value;
 
   return {
     __esModule: true,
-    default: { View },
+    default: { Text, View },
+    cancelAnimation: () => {},
+    Easing: { ease: identity, inOut: identity },
+    interpolateColor: (value, input, output) => output[0],
+    ReduceMotion: { Always: 'always', Never: 'never', System: 'system' },
     useSharedValue: (initial) => {
       const [shared] = React.useState(() => ({
         value: initial,
@@ -45,8 +54,9 @@ jest.mock('react-native-reanimated', () => {
     },
     useAnimatedStyle: () => ({}),
     useReducedMotion: () => false,
-    withSpring: (value) => value,
-    withTiming: (value) => value,
+    withRepeat: identity,
+    withSpring: identity,
+    withTiming: identity,
   };
 });
 

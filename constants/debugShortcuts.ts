@@ -18,8 +18,6 @@ export const DEBUG_SHORTCUTS: readonly DebugShortcut[] = [
   { name: 'Workouts', route: '/app/workout/workouts', category: 'Workout' },
   { name: 'Workout Session', route: '/app/workout/workout-session', category: 'Workout' },
   { name: 'Workout Summary', route: '/app/workout/workout-summary', category: 'Workout' },
-  { name: 'Rest Timer', route: '/app/workout/rest-timer', category: 'Workout' },
-  { name: 'Rest Over', route: '/app/workout/rest-over', category: 'Workout' },
   { name: 'Landing', route: '/app/onboarding/landing', category: 'Onboarding' },
   {
     name: 'Personalized: Preferences',

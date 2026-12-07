@@ -1,6 +1,5 @@
 {
   "workoutSession": {
-    "totalTime": "Gesamtzeit",
     "setOf": "Satz {{current}} von {{total}}",
     "lastSetForExercise": "Letzter Satz für diese Übung",
     "weight": "Gewicht",
@@ -22,9 +21,7 @@
       "cancel": "Abbrechen",
       "confirm": "Ja, überspringen"
     },
-    "notFoundTitle": "Training nicht gefunden",
     "notFoundDescription": "Die Trainingseinheit konnte nicht geladen werden. Bitte versuche es erneut.",
-    "goBack": "Zurück",
     "bodyweight": "Körpergewicht",
     "fuelingInsight": "Energie-Hinweis",
     "lowFuelingMessage": "Du hast in den letzten {{hours}} Stunden nur {{carbs}} g Kohlenhydrate gegessen. Deine Glykogenspeicher könnten niedrig sein. Iss vor künftigen Einheiten mehr Kohlenhydrate. Ein kleiner Snack jetzt kann deine Leistung trotzdem noch verbessern.",
