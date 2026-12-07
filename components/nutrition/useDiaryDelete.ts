@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useSnackbar } from '@/context/SnackbarContext';
 import { NutritionService } from '@/database/services/NutritionService';
 import { handleError } from '@/utils/handleError';
+import { showUndoSnackbar } from '@/utils/undoSnackbar';
 
 import { DIARY_SCOPE_COPY, type DiaryActionTarget } from './diaryActions';
 
@@ -14,7 +14,6 @@ type UseDiaryDeleteParams = {
 
 export function useDiaryDelete({ onDeleted, refresh }: UseDiaryDeleteParams) {
   const { t } = useTranslation();
-  const { showSnackbar } = useSnackbar();
   const isDeleting = useRef(false);
 
   const reload = async () => {
@@ -25,21 +24,6 @@ export function useDiaryDelete({ onDeleted, refresh }: UseDiaryDeleteParams) {
         snackbarMessage: t('food.errors.refreshFailed'),
       });
     }
-  };
-
-  const restore = async (
-    logs: Parameters<typeof NutritionService.restoreNutritionLogsBatch>[0]
-  ) => {
-    try {
-      await NutritionService.restoreNutritionLogsBatch(logs);
-    } catch (error) {
-      await handleError(error, 'food.diary.undoDelete', {
-        snackbarMessage: t('snackbar.undoFailed'),
-      });
-      return;
-    }
-
-    await reload();
   };
 
   return async (target: DiaryActionTarget) => {
@@ -59,16 +43,14 @@ export function useDiaryDelete({ onDeleted, refresh }: UseDiaryDeleteParams) {
       }
 
       onDeleted();
-      showSnackbar(
-        'success',
-        t(successKey, { count: target.selection.itemCount, ...params(target) }),
-        {
-          action: t('snackbar.undo'),
-          onAction: () => {
-            void restore(logs);
-          },
-        }
-      );
+      showUndoSnackbar({
+        message: t(successKey, { count: target.selection.itemCount, ...params(target) }),
+        undo: async () => {
+          await NutritionService.restoreNutritionLogsBatch(logs);
+          await reload();
+        },
+        context: 'food.diary.undoDelete',
+      });
       await reload();
     } finally {
       isDeleting.current = false;

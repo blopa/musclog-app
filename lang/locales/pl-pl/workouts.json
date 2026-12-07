@@ -64,12 +64,8 @@
     "archiveError": "Nie udało się zarchiwizować treningu",
     "duplicateError": "Nie udało się zduplikować treningu",
     "shareOpenLink": "Otwórz w Musclog:",
-    "delete": "Usuń",
     "deleteError": "Nie udało się usunąć treningu",
-    "deleteConfirmation": {
-      "title": "Usuń trening",
-      "message": "Na pewno usunąć „{{name}}”? Tej operacji nie można cofnąć."
-    },
+    "deleteSuccess": "Trening usunięty",
     "searchPlaceholder": "Szukaj treningów...",
     "noSearchResults": "Nie znaleziono treningów",
     "noSearchResultsDescription": "Żaden trening nie pasuje do „{{query}}”",

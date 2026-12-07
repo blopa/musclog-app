@@ -1,6 +1,8 @@
 import { type EventEmitterType, requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
+import { createListeners } from '@/utils/createListeners';
+
 import type {
   WitMotionActionApi,
   WitMotionAdapterState,
@@ -28,15 +30,11 @@ function createEmptyLiveData(): WitMotionLiveData {
 }
 
 const DEFAULT_STATE: WitMotionState = {
-  status: 'idle',
   bleState: 'unknown',
   isScanning: false,
-  isConnected: false,
-  connectedDevice: null,
   discoveredDevices: [],
   liveData: createEmptyLiveData(),
   packetCount: 0,
-  error: null,
   scanError: null,
   link: null,
 };
@@ -49,20 +47,11 @@ type WitMotionBleEvents = {
 
 type WitMotionBleModule = WitMotionNativeModule & EventEmitterType<WitMotionBleEvents>;
 
-function cloneDevice(device: WitMotionDevice | null): WitMotionDevice | null {
-  if (!device) {
-    return null;
-  }
-
-  return { ...device };
-}
-
 function cloneState(state: WitMotionState): WitMotionState {
   return {
     ...state,
     scanError: state.scanError ? { ...state.scanError } : null,
     link: state.link ? { ...state.link, end: state.link.end ? { ...state.link.end } : null } : null,
-    connectedDevice: cloneDevice(state.connectedDevice),
     discoveredDevices: state.discoveredDevices.map((device) => ({ ...device })),
     liveData: {
       ...state.liveData,
@@ -114,15 +103,11 @@ function sameLiveData(a: WitMotionState['liveData'], b: WitMotionState['liveData
 
 function sameState(a: WitMotionState, b: WitMotionState) {
   if (
-    a.status !== b.status ||
     a.bleState !== b.bleState ||
     a.isScanning !== b.isScanning ||
-    a.isConnected !== b.isConnected ||
     a.packetCount !== b.packetCount ||
-    a.error !== b.error ||
     a.scanError?.code !== b.scanError?.code ||
     !sameLink(a.link, b.link) ||
-    !sameDevice(a.connectedDevice, b.connectedDevice) ||
     a.discoveredDevices.length !== b.discoveredDevices.length ||
     !sameLiveData(a.liveData, b.liveData)
   ) {
@@ -139,7 +124,7 @@ function sameState(a: WitMotionState, b: WitMotionState) {
 }
 
 class WitMotionClient implements WitMotionActionApi {
-  private listeners = new Set<() => void>();
+  private changes = createListeners();
   private batchCallbacks = new Set<(batch: WitMotionDataBatch) => void>();
   private linkCallbacks = new Set<(link: WitMotionLink) => void>();
   private state: WitMotionState = cloneState(DEFAULT_STATE);
@@ -152,7 +137,7 @@ class WitMotionClient implements WitMotionActionApi {
     }
 
     this.state = normalized;
-    this.emit();
+    this.changes.notify();
   }
 
   private native: WitMotionBleModule | null | undefined = undefined;
@@ -173,7 +158,6 @@ class WitMotionClient implements WitMotionActionApi {
         this.replaceState({
           ...DEFAULT_STATE,
           ...nextState,
-          connectedDevice: nextState.connectedDevice ? { ...nextState.connectedDevice } : null,
           discoveredDevices: nextState.discoveredDevices?.map((device) => ({ ...device })) ?? [],
         });
       });
@@ -199,7 +183,6 @@ class WitMotionClient implements WitMotionActionApi {
             magnetic: batch.liveData.magnetic ? { ...batch.liveData.magnetic } : null,
           },
           packetCount: batch.packetCountTotal,
-          error: null,
         });
       });
     }
@@ -208,7 +191,6 @@ class WitMotionClient implements WitMotionActionApi {
       this.replaceState({
         ...DEFAULT_STATE,
         ...nextState,
-        connectedDevice: nextState.connectedDevice ? { ...nextState.connectedDevice } : null,
         discoveredDevices: nextState.discoveredDevices?.map((device) => ({ ...device })) ?? [],
       });
     });
@@ -218,19 +200,10 @@ class WitMotionClient implements WitMotionActionApi {
 
   isAwake = (): boolean => this.native !== undefined;
 
-  private emit() {
-    for (const listener of this.listeners) {
-      listener();
-    }
-  }
-
   private setState(next: Partial<WitMotionState>) {
     const normalized = cloneState({
       ...this.state,
       ...next,
-      connectedDevice: next.connectedDevice
-        ? { ...next.connectedDevice }
-        : (next.connectedDevice ?? null),
       discoveredDevices:
         next.discoveredDevices?.map((device) => ({ ...device })) ?? this.state.discoveredDevices,
     });
@@ -240,7 +213,7 @@ class WitMotionClient implements WitMotionActionApi {
     }
 
     this.state = normalized;
-    this.emit();
+    this.changes.notify();
   }
 
   onBatch = (callback: (batch: WitMotionDataBatch) => void): (() => void) => {
@@ -296,10 +269,7 @@ class WitMotionClient implements WitMotionActionApi {
 
   subscribe = (listener: () => void) => {
     this.wake();
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return this.changes.subscribe(listener);
   };
 
   getSnapshot = () => this.state;
@@ -346,7 +316,9 @@ class WitMotionClient implements WitMotionActionApi {
       return nativeModule.startScan(options);
     }
 
-    this.setState({ status: 'error', error: 'Wit Motion BLE is not available on web' });
+    this.setState({
+      scanError: { code: 'unsupported', detail: 'Wit Motion BLE is not available on web' },
+    });
     return false;
   };
 
@@ -366,9 +338,7 @@ class WitMotionClient implements WitMotionActionApi {
     const fallback =
       typeof deviceOrId === 'string' ? { id: deviceOrId, name: deviceOrId } : deviceOrId;
     this.setState({
-      status: 'connected',
-      isConnected: true,
-      connectedDevice: fallback,
+      link: { attemptId: 'web', deviceId: fallback.id, phase: 'streaming', end: null },
     });
     return fallback;
   };
@@ -378,24 +348,15 @@ class WitMotionClient implements WitMotionActionApi {
     if (nativeModule) {
       const result = nativeModule.disconnect();
       this.setState({
-        status: 'idle',
-        isConnected: false,
-        connectedDevice: null,
         liveData: createEmptyLiveData(),
         packetCount: 0,
-        error: null,
+        scanError: null,
         link: null,
       });
       return result;
     }
 
-    this.setState({
-      status: 'idle',
-      isConnected: false,
-      connectedDevice: null,
-      liveData: createEmptyLiveData(),
-      packetCount: 0,
-    });
+    this.setState({ liveData: createEmptyLiveData(), packetCount: 0, link: null });
     return true;
   };
 

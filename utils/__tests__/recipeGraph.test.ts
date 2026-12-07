@@ -5,8 +5,6 @@ import {
   type RecipeGraph,
   type RecipeNode,
   rawRecipeGrams,
-  recipeDepth,
-  recipeEdges,
   recipeReferenceGrams,
   subrecipeAmountGrams,
   subrecipeDisplayAmount,
@@ -71,16 +69,6 @@ describe('wouldCreateCycle', () => {
     ]);
 
     expect(wouldCreateCycle('c', 'a', looped)).toBe(false);
-  });
-
-  it('builds edges from a graph', () => {
-    const graph: RecipeGraph = new Map([
-      ['chili', node({ subrecipes: [{ subrecipeMealId: 'sauce', amountGrams: 100 }] })],
-      ['sauce', node()],
-    ]);
-
-    expect(recipeEdges(graph).get('chili')).toEqual(['sauce']);
-    expect(recipeEdges(graph).get('sauce')).toEqual([]);
   });
 });
 
@@ -239,7 +227,27 @@ describe('flattenRecipe', () => {
 
     expect(flat.issues.map((issue) => issue.kind)).toEqual(['depth']);
     expect(flat.lines).toHaveLength(MAX_RECIPE_DEPTH + 1);
-    expect(recipeDepth('r0', graph)).toBe(count - 1);
+  });
+
+  it('exposes the expanded tree with each nested recipe scaled and a cut child left empty', () => {
+    const graph: RecipeGraph = new Map([
+      [
+        'a',
+        node({
+          subrecipes: [
+            { subrecipeMealId: 'b', amountGrams: 50 },
+            { subrecipeMealId: 'gone', amountGrams: 10 },
+          ],
+        }),
+      ],
+      ['b', node({ foodLines: [food('f', 100)] })],
+    ]);
+    const { tree } = flattenRecipe('a', graph);
+
+    expect(tree?.children.map((child) => child.line.subrecipeMealId)).toEqual(['b', 'gone']);
+    expect(tree?.children[0].tree?.scale).toBeCloseTo(0.5);
+    expect(tree?.children[1].tree).toBeNull();
+    expect(flattenRecipe('nothing', graph).tree).toBeNull();
   });
 
   it('drops the lines of a nested recipe that weighs nothing instead of dividing by zero', () => {

@@ -43,7 +43,7 @@ import { WorkoutDetailsMenu } from '@/components/WorkoutDetailsMenu';
 import { GENERATE_MY_WORKOUTS } from '@/constants/chat';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { database, WorkoutLog, WorkoutTemplate } from '@/database';
+import { WorkoutLog } from '@/database';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
@@ -61,6 +61,7 @@ import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
+import { showUndoSnackbar } from '@/utils/undoSnackbar';
 import { parseWorkoutReminderParams } from '@/utils/workoutReminderExplainer';
 
 interface PreviewTarget {
@@ -137,8 +138,6 @@ export default function WorkoutsScreen() {
     'workout',
     showExternalPlan
   );
-  const [isDeleteConfirmationVisible, setIsDeleteConfirmationVisible] = useState(false);
-  const [isDeletingWorkoutTemplate, setIsDeletingWorkoutTemplate] = useState(false);
   const [isCreateFromTemplateConfirmationVisible, setIsCreateFromTemplateConfirmationVisible] =
     useState(false);
   const [isCreatingWorkoutsFromTemplate, setIsCreatingWorkoutsFromTemplate] = useState(false);
@@ -177,26 +176,26 @@ export default function WorkoutsScreen() {
     WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
   }, [showSnackbar, t]);
 
-  const handleConfirmDeleteWorkout = useCallback(async () => {
-    if (!selectedWorkoutId) {
-      return;
-    }
+  const handleDeleteWorkout = useCallback(
+    async (templateId: string) => {
+      let deletedAt: number;
+      try {
+        deletedAt = await WorkoutTemplateService.deleteTemplate(templateId);
+      } catch (err) {
+        console.error('Error deleting workout:', err);
+        showSnackbar('error', t('workouts.deleteError'));
+        return;
+      }
 
-    setIsDeletingWorkoutTemplate(true);
-    await flushLoadingPaint();
-    try {
-      const template = await database
-        .get<WorkoutTemplate>('workout_templates')
-        .find(selectedWorkoutId);
-      await template.markAsDeleted();
       confirmHaptic();
-    } catch (err) {
-      console.error('Error deleting workout:', err);
-      showSnackbar('error', t('workouts.deleteError'));
-    } finally {
-      setIsDeletingWorkoutTemplate(false);
-    }
-  }, [selectedWorkoutId, showSnackbar, t]);
+      showUndoSnackbar({
+        message: t('workouts.deleteSuccess'),
+        undo: () => WorkoutTemplateService.restoreTemplate(templateId, deletedAt),
+        context: 'workouts.restoreTemplate',
+      });
+    },
+    [showSnackbar, t]
+  );
 
   const {
     template: previewTemplate,
@@ -359,15 +358,10 @@ export default function WorkoutsScreen() {
                 onArchiveWorkout={async (templateId) => {
                   try {
                     await WorkoutTemplateService.archiveTemplate(templateId);
-                    showSnackbar('success', t('workouts.archiveSuccess'), {
-                      action: t('snackbar.undo'),
-                      onAction: () => {
-                        WorkoutTemplateService.unarchiveTemplate(templateId).catch((undoError) =>
-                          handleError(undoError, 'workouts.unarchive', {
-                            snackbarMessage: t('snackbar.undoFailed'),
-                          })
-                        );
-                      },
+                    showUndoSnackbar({
+                      message: t('workouts.archiveSuccess'),
+                      undo: () => WorkoutTemplateService.unarchiveTemplate(templateId),
+                      context: 'workouts.unarchive',
                     });
                   } catch (err) {
                     console.error('Error archiving workout:', err);
@@ -433,7 +427,9 @@ export default function WorkoutsScreen() {
           }}
           onDelete={() => {
             setIsMenuVisible(false);
-            setIsDeleteConfirmationVisible(true);
+            if (selectedWorkoutId) {
+              void handleDeleteWorkout(selectedWorkoutId);
+            }
           }}
           onPreview={() => {
             if (selectedWorkoutId) {
@@ -574,16 +570,6 @@ export default function WorkoutsScreen() {
             isLoading={isCreatingWorkoutsFromTemplate}
           />
         </BrowseTemplatesModal>
-        <ConfirmationModal
-          visible={isDeleteConfirmationVisible}
-          onClose={() => setIsDeleteConfirmationVisible(false)}
-          onConfirm={handleConfirmDeleteWorkout}
-          title={t('workouts.deleteConfirmation.title')}
-          message={t('workouts.deleteConfirmation.message', { name: selectedWorkoutName })}
-          confirmLabel={t('workouts.delete')}
-          variant="destructive"
-          isLoading={isDeletingWorkoutTemplate}
-        />
         <ConfirmationModal
           visible={isDiscardInterruptedConfirmVisible}
           onClose={() => setIsDiscardInterruptedConfirmVisible(false)}

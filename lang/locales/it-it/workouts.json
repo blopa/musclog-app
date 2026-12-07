@@ -64,12 +64,8 @@
     "archiveError": "Impossibile archiviare l'allenamento",
     "duplicateError": "Impossibile duplicare l'allenamento",
     "shareOpenLink": "Apri in Musclog:",
-    "delete": "Elimina",
     "deleteError": "Impossibile eliminare l'allenamento",
-    "deleteConfirmation": {
-      "title": "Elimina allenamento",
-      "message": "Sei sicuro di voler eliminare «{{name}}»? Questa azione non può essere annullata."
-    },
+    "deleteSuccess": "Allenamento eliminato",
     "searchPlaceholder": "Cerca allenamenti...",
     "noSearchResults": "Nessun allenamento trovato",
     "noSearchResultsDescription": "Nessun allenamento corrisponde a «{{query}}»",

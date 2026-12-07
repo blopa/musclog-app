@@ -64,12 +64,8 @@
     "archiveError": "Falha ao arquivar treino",
     "duplicateError": "Falha ao duplicar treino",
     "shareOpenLink": "Abrir no Musclog:",
-    "delete": "Excluir",
     "deleteError": "Falha ao excluir treino",
-    "deleteConfirmation": {
-      "title": "Excluir Treino",
-      "message": "Tem certeza de que deseja excluir \"{{name}}\"? Esta ação não pode ser desfeita."
-    },
+    "deleteSuccess": "Treino excluído",
     "searchPlaceholder": "Pesquisar treinos...",
     "noSearchResults": "Nenhum treino encontrado",
     "noSearchResultsDescription": "Nenhum treino corresponde a \"{{query}}\"",

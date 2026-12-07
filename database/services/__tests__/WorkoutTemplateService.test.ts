@@ -2999,3 +2999,97 @@ describe('WorkoutTemplateService starting weight with no history', () => {
     expect(suggest('beginner')).toBeLessThan(suggest('intermediate'));
   });
 });
+
+describe('WorkoutTemplateService delete and restore', () => {
+  type Row = { id: string; deletedAt: number | null; updatedAt?: number; [key: string]: unknown };
+
+  let tables: Record<string, Row[]>;
+
+  const matches = (row: Row, clauses: any[]) =>
+    clauses.every(({ field, condition }: { field: string; condition: unknown }) => {
+      const value = row[field === 'deleted_at' ? 'deletedAt' : field];
+      if (Array.isArray(condition)) {
+        return condition.includes(value);
+      }
+      if (condition === null) {
+        return value === null || value === undefined;
+      }
+      return value === condition;
+    });
+
+  const rowRecord = (table: string, row: Row) => ({
+    ...row,
+    prepareUpdate: jest.fn((callback: (draft: Row) => void) => {
+      callback(row);
+      return row;
+    }),
+  });
+
+  beforeEach(() => {
+    tables = {
+      workout_templates: [{ id: 't1', deletedAt: null }],
+      workout_template_exercises: [
+        { id: 'te1', template_id: 't1', deletedAt: null },
+        { id: 'te2', template_id: 't1', deletedAt: 111 },
+      ],
+      workout_template_sets: [
+        { id: 's1', template_exercise_id: 'te1', deletedAt: null },
+        { id: 's2', template_exercise_id: 'te2', deletedAt: 111 },
+      ],
+      schedules: [
+        { id: 'sc1', template_id: 't1', deletedAt: null },
+        { id: 'sc2', template_id: 't1', deletedAt: 111 },
+      ],
+    };
+
+    mockDatabase.get.mockImplementation(
+      (table: string) =>
+        ({
+          find: jest.fn(async (id: string) => {
+            const row = tables[table].find((r) => r.id === id);
+            if (!row) {
+              throw new Error(`missing ${id}`);
+            }
+            return rowRecord(table, row) as any;
+          }),
+          query: jest.fn((...clauses: any[]) => ({
+            extend: jest.fn().mockReturnThis(),
+            fetch: jest.fn(async () =>
+              tables[table]
+                .filter((row) => matches(row, clauses))
+                .map((row) => rowRecord(table, row))
+            ),
+          })),
+        }) as any
+    );
+    (mockDatabase.batch as jest.Mock).mockClear();
+  });
+
+  it('soft-deletes the template and its live children with one timestamp in one batch', async () => {
+    const now = await WorkoutTemplateService.deleteTemplate('t1');
+
+    expect(typeof now).toBe('number');
+    expect(tables.workout_templates[0].deletedAt).toBe(now);
+    expect(tables.workout_template_exercises[0].deletedAt).toBe(now);
+    expect(tables.workout_template_sets[0].deletedAt).toBe(now);
+    expect(tables.schedules[0].deletedAt).toBe(now);
+    expect(tables.workout_template_exercises[1].deletedAt).toBe(111);
+    expect(tables.workout_template_sets[1].deletedAt).toBe(111);
+    expect(tables.schedules[1].deletedAt).toBe(111);
+    expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+  });
+
+  it('restores exactly the rows deleted with that timestamp', async () => {
+    const now = await WorkoutTemplateService.deleteTemplate('t1');
+
+    await WorkoutTemplateService.restoreTemplate('t1', now);
+
+    expect(tables.workout_templates[0].deletedAt).toBeUndefined();
+    expect(tables.workout_template_exercises[0].deletedAt).toBeUndefined();
+    expect(tables.workout_template_sets[0].deletedAt).toBeUndefined();
+    expect(tables.schedules[0].deletedAt).toBeUndefined();
+    expect(tables.workout_template_exercises[1].deletedAt).toBe(111);
+    expect(tables.workout_template_sets[1].deletedAt).toBe(111);
+    expect(tables.schedules[1].deletedAt).toBe(111);
+  });
+});

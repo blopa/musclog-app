@@ -30,7 +30,7 @@ import { getSensorTransport } from '@/services/devices/transport';
 import { accessCopyVariant, bluetoothReadiness } from '@/utils/devices/bluetoothReadiness';
 import { DEVICE_ERROR_CATEGORY } from '@/utils/devices/deviceErrors';
 import { type DiscoveredDevice, rankDiscovered } from '@/utils/devices/discovery';
-import { deviceStatus } from '@/utils/devices/linkMachine';
+import { deviceStatus, failureOf } from '@/utils/devices/linkMachine';
 import { INITIAL_SETUP_STATE, setupReducer, showOtherAppHint } from '@/utils/devices/setupFlow';
 import { handleError } from '@/utils/handleError';
 import { reportMessage } from '@/utils/sentry';
@@ -102,7 +102,7 @@ export function SetupFlow({ replaceId }: { replaceId?: string }) {
       dispatch({
         type: 'link',
         status: deviceStatus(snapshot, linkedDeviceId),
-        failure: snapshot.failure,
+        failure: failureOf(snapshot),
       });
     });
     sensorLink.connect('setup', linkedDeviceId);

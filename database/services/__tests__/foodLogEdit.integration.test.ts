@@ -12,11 +12,15 @@ import Food from '@/database/models/Food';
 import NutritionLog from '@/database/models/NutritionLog';
 import { FoodMealTrackingActionService } from '@/database/services/FoodMealTrackingActionService';
 import { FoodService } from '@/database/services/FoodService';
-import { NutritionService } from '@/database/services/NutritionService';
+import { NutritionService, type LogFoodEntry } from '@/database/services/NutritionService';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
 
 const day = new Date(2026, 10, 7);
 const lunchtime = new Date(2026, 10, 7, 12, 45);
+
+async function logOne(entry: LogFoodEntry): Promise<NutritionLog> {
+  return (await NutritionService.logFoods([entry]))[0];
+}
 
 async function loggedCandy() {
   const food = await FoodService.createCustomFood('Doce de Amendoim', {
@@ -26,7 +30,7 @@ async function loggedCandy() {
     fat: 30,
     fiber: 4,
   });
-  const log = await NutritionService.logFood(food.id, lunchtime, 'snack', 30);
+  const log = await logOne({ foodId: food.id, date: lunchtime, mealType: 'snack', amount: 30 });
   return { food, log };
 }
 
@@ -129,17 +133,13 @@ describe('logging an amount typed in a volume unit', () => {
   it('stores grams as the amount, keeps what was typed and saves the density once', async () => {
     const food = await oil();
 
-    const log = await NutritionService.logFood(
-      food.id,
-      lunchtime,
-      'lunch',
-      13.8,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 0.92 }
-    );
+    const log = await logOne({
+      foodId: food.id,
+      date: lunchtime,
+      mealType: 'lunch',
+      amount: 13.8,
+      volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 0.92 },
+    });
 
     const stored = await database.get<NutritionLog>('nutrition_logs').find(log.id);
     expect(stored.amount).toBe(13.8);
@@ -151,17 +151,13 @@ describe('logging an amount typed in a volume unit', () => {
   it('ignores an implausible density and a unit it does not know', async () => {
     const food = await oil();
 
-    const log = await NutritionService.logFood(
-      food.id,
-      lunchtime,
-      'lunch',
-      50,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      { enteredUnit: 'pint' as never, enteredAmount: 1, gramsPerMl: 400 }
-    );
+    const log = await logOne({
+      foodId: food.id,
+      date: lunchtime,
+      mealType: 'lunch',
+      amount: 50,
+      volume: { enteredUnit: 'pint' as never, enteredAmount: 1, gramsPerMl: 400 },
+    });
 
     const stored = await database.get<NutritionLog>('nutrition_logs').find(log.id);
     expect(stored.enteredUnit ?? null).toBeNull();
@@ -170,17 +166,13 @@ describe('logging an amount typed in a volume unit', () => {
 
   it('clears the entered unit when the amount is edited in grams', async () => {
     const food = await oil();
-    const log = await NutritionService.logFood(
-      food.id,
-      lunchtime,
-      'lunch',
-      15,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      { enteredUnit: 'ml', enteredAmount: 16 }
-    );
+    const log = await logOne({
+      foodId: food.id,
+      date: lunchtime,
+      mealType: 'lunch',
+      amount: 15,
+      volume: { enteredUnit: 'ml', enteredAmount: 16 },
+    });
 
     await NutritionService.updateNutritionLog(log.id, { amount: 20 });
 
@@ -192,7 +184,7 @@ describe('logging an amount typed in a volume unit', () => {
 
   it('updates the unit and the density together', async () => {
     const food = await oil();
-    const log = await NutritionService.logFood(food.id, lunchtime, 'lunch', 15);
+    const log = await logOne({ foodId: food.id, date: lunchtime, mealType: 'lunch', amount: 15 });
 
     await NutritionService.updateNutritionLog(log.id, {
       amount: 27.6,

@@ -64,12 +64,8 @@
     "archiveError": "Antrenman arşivlenemedi",
     "duplicateError": "Antrenman çoğaltılamadı",
     "shareOpenLink": "Musclog'da aç:",
-    "delete": "Sil",
     "deleteError": "Antrenman silinemedi",
-    "deleteConfirmation": {
-      "title": "Antrenmanı sil",
-      "message": "\"{{name}}\" antrenmanını silmek istediğinden emin misin? Bu işlem geri alınamaz."
-    },
+    "deleteSuccess": "Antrenman silindi",
     "searchPlaceholder": "Antrenmanlarda ara...",
     "noSearchResults": "Antrenman bulunamadı",
     "noSearchResultsDescription": "\"{{query}}\" ile eşleşen antrenman yok",

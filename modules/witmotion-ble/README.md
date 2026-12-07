@@ -21,4 +21,13 @@ connection (who wants it, reconnecting, timeouts) through the transport in
 connection again after a loss or a failure, and again when Bluetooth comes back. A scan never
 changes the link.
 
+The wire state (`WitMotionState`) carries the scan and the current link only. The old `status`,
+`isConnected`, `connectedDevice` and `error` fields are not sent: `useWitMotion` derives them with
+`deriveConnectionView` (`src/connectionView.ts`), so there is one place that decides what "connected"
+means.
+
+The native code is split by job. Kotlin: `WitMotionBleModule.kt` (module, scan and GATT session),
+`WitMotionModels.kt` (events and records), `WitMotionPackets.kt` (packet parsing, live-data merging,
+sensor commands). Swift: `WitMotionBleModule.swift` and `WitMotionModels.swift`.
+
 The module sleeps until it is used (see AGENTS.md): importing it does nothing.

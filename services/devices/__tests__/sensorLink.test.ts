@@ -206,6 +206,30 @@ describe('sensorLink', () => {
     expect(sensorLink.currentLinkKey()).not.toBe(firstKey);
   });
 
+  it('calls a link that native is rearming not found when it stays down for 30 s', async () => {
+    sensorLink.acquire('workout', SENSOR);
+    await flush();
+    fake.stream();
+
+    fake.link('connecting');
+    expect(status()).toBe('reconnecting');
+    await jest.advanceTimersByTimeAsync(NOT_FOUND_AFTER_MS);
+
+    expect(status()).toBe('notFound');
+  });
+
+  it('runs no timer for a streaming link until data arrives, and only the receiving one then', async () => {
+    sensorLink.acquire('workout', SENSOR);
+    await flush();
+    fake.stream();
+    expect(jest.getTimerCount()).toBe(0);
+
+    fake.batch();
+    expect(jest.getTimerCount()).toBe(1);
+    await jest.advanceTimersByTimeAsync(RECEIVING_IDLE_MS);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
   it('gives up a setup attempt after the connect timeout and reports it without identifiers', async () => {
     sensorLink.connect('setup', SENSOR);
     await flush();
@@ -345,12 +369,5 @@ describe('sensorLink', () => {
 
     expect(status()).toBe('reconnecting');
     expect(fake.connects).toHaveLength(2);
-  });
-
-  it('tracks whether a workout screen is open', () => {
-    const unmark = sensorLink.markWorkoutMounted();
-    expect(sensorLink.isWorkoutMounted()).toBe(true);
-    unmark();
-    expect(sensorLink.isWorkoutMounted()).toBe(false);
   });
 });

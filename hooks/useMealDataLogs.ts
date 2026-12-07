@@ -5,7 +5,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Meal from '@/database/models/Meal';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
+import { type MealNutrients, ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 
 import { BATCH_SIZE } from './paginationConstants';
 import { useDateFnsLocale } from './useDateFnsLocale';
@@ -75,35 +77,30 @@ function pickIconForMeal(name: string, isAiGenerated: boolean): MealDataDisplayI
   return 'restaurant';
 }
 
-async function mealToDisplayItemWithT(
+function mealToDisplayItem(
   meal: Meal,
+  nutrients: MealNutrients,
   t: TFunction,
   iconColors: Record<string, { color: string; bg: string }>
-): Promise<MealDataDisplayItem | null> {
-  try {
-    const nutrients = await meal.getTotalNutrients();
-    const icon = pickIconForMeal(meal.name, meal.isAiGenerated);
-    const colors = iconColors[icon] ?? iconColors.restaurant;
+): MealDataDisplayItem {
+  const icon = pickIconForMeal(meal.name, meal.isAiGenerated);
+  const colors = iconColors[icon] ?? iconColors.restaurant;
 
-    return {
-      id: meal.id,
-      mealId: meal.id,
-      name: meal.name || t('food.meals.manageMealData.unknownMeal'),
-      description: meal.description,
-      calories: Math.round(nutrients.calories),
-      protein: Math.round(nutrients.protein),
-      carbs: Math.round(nutrients.carbs),
-      fat: Math.round(nutrients.fat),
-      icon,
-      iconColor: colors.color,
-      iconBgColor: colors.bg,
-      isFavorite: meal.isFavorite,
-      isAiGenerated: meal.isAiGenerated,
-    };
-  } catch (error) {
-    console.error('Error converting meal to display item:', error);
-    return null;
-  }
+  return {
+    id: meal.id,
+    mealId: meal.id,
+    name: meal.name || t('food.meals.manageMealData.unknownMeal'),
+    description: meal.description,
+    calories: Math.round(nutrients.calories),
+    protein: Math.round(nutrients.protein),
+    carbs: Math.round(nutrients.carbs),
+    fat: Math.round(nutrients.fat),
+    icon,
+    iconColor: colors.color,
+    iconBgColor: colors.bg,
+    isFavorite: meal.isFavorite,
+    isAiGenerated: meal.isAiGenerated,
+  };
 }
 
 function groupMealsByDate(
@@ -238,17 +235,17 @@ export function useMealDataLogs({
 
     try {
       const meals = await MealService.getMealsPaginated(batchSize, 0);
-      const results = await Promise.all(
-        meals.map(async (meal) => {
-          const item = await mealToDisplayItemWithT(meal, t, iconColors);
-          return item ? { item, dateTimestamp: meal.createdAt } : null;
-        })
-      );
-
-      const validResults = results.filter(
-        (r): r is { item: MealDataDisplayItem; dateTimestamp: number } => r !== null
-      );
-      const groups = groupMealsByDate(validResults, t, dateFnsLocale);
+      const resolved = await resolveMeals(meals.map((meal) => meal.id));
+      const results = meals.map((meal) => ({
+        item: mealToDisplayItem(
+          meal,
+          resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS,
+          t,
+          iconColors
+        ),
+        dateTimestamp: meal.createdAt,
+      }));
+      const groups = groupMealsByDate(results, t, dateFnsLocale);
       setDayGroups(groups);
       setHasMore(meals.length === batchSize);
       setOffset(meals.length);
@@ -276,18 +273,18 @@ export function useMealDataLogs({
         return;
       }
 
-      const results = await Promise.all(
-        meals.map(async (meal) => {
-          const item = await mealToDisplayItemWithT(meal, t, iconColors);
-          return item ? { item, dateTimestamp: meal.createdAt } : null;
-        })
-      );
+      const resolved = await resolveMeals(meals.map((meal) => meal.id));
+      const results = meals.map((meal) => ({
+        item: mealToDisplayItem(
+          meal,
+          resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS,
+          t,
+          iconColors
+        ),
+        dateTimestamp: meal.createdAt,
+      }));
 
-      const validResults = results.filter(
-        (r): r is { item: MealDataDisplayItem; dateTimestamp: number } => r !== null
-      );
-
-      setDayGroups((prev) => mergeIntoDayGroups(prev, validResults, t, dateFnsLocale));
+      setDayGroups((prev) => mergeIntoDayGroups(prev, results, t, dateFnsLocale));
       setHasMore(meals.length === batchSize);
       setOffset((prev) => prev + meals.length);
     } catch (err) {

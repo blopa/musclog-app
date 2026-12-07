@@ -11,15 +11,9 @@ import { database } from '@/database';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import Setting from '@/database/models/Setting';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
+import { hasWeighInTwin } from '@/database/services/weighInTwins';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
-import { nutritionRules } from '@/utils/rules/nutrition';
-import {
-  findMatchingMetric,
-  type MetricMatchKind,
-  metricQueryRange,
-  type MetricRow,
-} from '@/utils/scales/weighInMatch';
 
 import { healthConnectService } from './healthConnect';
 import { RETRY_CONFIG } from './healthConnectErrors';
@@ -50,52 +44,6 @@ type TransformedMetric = {
 };
 
 type ImportedMetric = TransformedMetric & { lastModifiedMs: number | null };
-
-const TWIN_KIND_BY_TYPE: Partial<Record<string, MetricMatchKind>> = {
-  [MetricType.WEIGHT]: 'weight',
-  [MetricType.BODY_FAT]: 'bodyFat',
-};
-
-async function hasTwinFromAnotherSource(record: TransformedMetric): Promise<boolean> {
-  const kind = TWIN_KIND_BY_TYPE[record.type];
-  if (!kind) {
-    return false;
-  }
-
-  const { fromMs, toMs } = metricQueryRange(record.date, nutritionRules.scale);
-  const rows = await database
-    .get<UserMetric>('user_metrics')
-    .query(
-      Q.where('type', record.type as string),
-      Q.where('date', Q.gte(fromMs)),
-      Q.where('date', Q.lte(toMs))
-    )
-    .fetch();
-
-  const candidates: MetricRow[] = await Promise.all(
-    rows.map(async (row) => {
-      const { value } = await row.getDecrypted();
-
-      return {
-        id: row.id,
-        measuredAt: row.date,
-        value,
-        deleted: row.deletedAt != null,
-        deletedAt: row.deletedAt ?? null,
-        scaleReadingId: row.scaleReadingId ?? null,
-      };
-    })
-  );
-
-  return (
-    findMatchingMetric(
-      { measuredAt: record.date, value: record.value },
-      candidates,
-      kind,
-      nutritionRules.scale
-    ) !== null
-  );
-}
 
 async function isSettingEnabled(type: string): Promise<boolean> {
   const settings = await database
@@ -525,24 +473,22 @@ async function syncOneMetricType(
 
   const HC_INDEXING_GRACE_MS = 30 * 60 * 1000; // 30 min — newly-written records may not be indexed yet
 
-  const twinned = new Set<string>();
-  for (const [externalId, record] of hcMap.entries()) {
-    if (!localByExternalId.has(externalId) && (await hasTwinFromAnotherSource(record))) {
-      twinned.add(externalId);
-    }
-  }
-
   const now = Date.now();
   await database.write(async () => {
     for (const [externalId, record] of hcMap.entries()) {
       const existing = localByExternalId.get(externalId);
 
-      if (existing?.deletedAt != null || twinned.has(externalId)) {
+      if (existing?.deletedAt != null) {
         counts.skipped++;
         continue;
       }
 
       if (!existing) {
+        if (await hasWeighInTwin(record.type, record.date, record.value)) {
+          counts.skipped++;
+          continue;
+        }
+
         const encrypted = await encryptUserMetricFields({
           value: record.value,
           unit: record.unit,

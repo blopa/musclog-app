@@ -14,6 +14,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
 import { FoodService } from '@/database/services/FoodService';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
@@ -39,6 +40,7 @@ import {
   type MealEstimateProgressLine,
   mealEstimateProgressLine,
 } from '@/utils/mealEstimateProgress';
+import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { formatRecipeLines } from '@/utils/recipeShareText';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
@@ -202,32 +204,31 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
       setIsTransforming(true);
       try {
-        const transformedMeals = await Promise.all(
-          meals.map(async (meal) => {
-            const nutrients = await meal.getTotalNutrients();
-            const tags = deriveTags(nutrients, meal.name ?? '', meal.description);
+        const resolved = await resolveMeals(meals.map((meal) => meal.id));
+        const transformedMeals = meals.map((meal) => {
+          const nutrients = resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS;
+          const tags = deriveTags(nutrients, meal.name ?? '', meal.description);
 
-            return {
-              id: meal.id,
-              title: meal.name ?? t('meals.untitledMeal'),
-              tags,
-              calories: nutrients.calories,
-              macros: {
-                protein: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.protein, 2),
-                }),
-                carbs: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.carbs, 2),
-                }),
-                fat: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.fat, 2),
-                }),
-              },
-              imageUrl: meal.imageUrl ?? undefined,
-              macroGrams: nutrients,
-            };
-          })
-        );
+          return {
+            id: meal.id,
+            title: meal.name ?? t('meals.untitledMeal'),
+            tags,
+            calories: nutrients.calories,
+            macros: {
+              protein: t('common.weightFormatG', {
+                value: formatRoundedDecimal(nutrients.protein, 2),
+              }),
+              carbs: t('common.weightFormatG', {
+                value: formatRoundedDecimal(nutrients.carbs, 2),
+              }),
+              fat: t('common.weightFormatG', {
+                value: formatRoundedDecimal(nutrients.fat, 2),
+              }),
+            },
+            imageUrl: meal.imageUrl ?? undefined,
+            macroGrams: nutrients,
+          };
+        });
         setMealCardsData(transformedMeals);
       } catch (error) {
         // eslint-disable-next-line @typescript-eslint/no-floating-promises
@@ -409,7 +410,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         }
 
         const { meal } = data;
-        const tree = await MealService.getRecipeTextTree(mealId);
+        const tree = (await resolveMeals([mealId])).get(mealId)?.textLines ?? [];
         const ingredientLines = formatRecipeLines(tree, {
           food: ({ name, grams }) =>
             t('food.meals.manageMealData.shareRecipeIngredientLine', {

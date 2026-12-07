@@ -1,14 +1,18 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, renderHook, screen } from '@testing-library/react';
 
 import { recordRestGameStreak } from '@/services/restGameHighscore';
 import { trainingRules } from '@/utils/rules/training';
 
-import { RestGame } from '../RestGame';
+import { LOGGY_POSES as REAL_LOGGY_POSES } from '@/components/loggy/animated/loggyPoses';
+
+import { RestGame, useRestGameAvailable } from '../RestGame';
 
 let mockHandedness: 'left' | 'right' | 'both' | undefined;
 let mockHighscore: number | null = null;
 let mockFrame: (() => void) | null = null;
 let mockTap: (() => void) | null = null;
+let mockSettings: Record<string, boolean> = {};
+let mockReduceMotion = false;
 
 jest.mock('@/hooks/useRestGameHighscore', () => ({
   useRestGameHighscore: () => mockHighscore,
@@ -23,7 +27,7 @@ jest.mock('expo-haptics', () => ({
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
-jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ restTimerHaptics: false }) }));
+jest.mock('@/hooks/useSettings', () => ({ useSettings: () => mockSettings }));
 jest.mock('@/hooks/useUser', () => ({
   useUser: () => ({ user: mockHandedness ? { handedness: mockHandedness } : null }),
 }));
@@ -36,7 +40,14 @@ jest.mock('@/components/loggy/animated/loggyPoses', () => ({
     benching: {
       animation: {
         loopMs: 2800,
-        layers: { barbell: { frames: Array.from({ length: 18 }, (_, i) => ({ at: i / 20 })) } },
+        layers: {
+          barbell: {
+            frames: [
+              0, 0.04, 0.07, 0.14, 0.22, 0.29, 0.36, 0.39, 0.42, 0.5, 0.53, 0.55, 0.6, 0.64, 0.69,
+              0.74, 0.77, 0.8,
+            ].map((at) => ({ at })),
+          },
+        },
       },
     },
   },
@@ -60,6 +71,7 @@ jest.mock('react-native-reanimated', () => {
       return shared;
     },
     useAnimatedStyle: () => ({}),
+    useReducedMotion: () => mockReduceMotion,
     useFrameCallback: (callback: () => void) => {
       mockFrame = callback;
     },
@@ -83,6 +95,8 @@ beforeEach(() => {
   mockHighscore = null;
   mockFrame = null;
   mockTap = null;
+  mockSettings = { restTimerHaptics: false, restGame: true, showLoggy: true, animatedLoggy: true };
+  mockReduceMotion = false;
 });
 
 afterEach(() => {
@@ -143,3 +157,27 @@ test('does not record a missed tap', () => {
 
   expect(recordRestGameStreak).not.toHaveBeenCalled();
 });
+
+test('the benching barbell layer has the three keyframes the game is timed on', () => {
+  const frames = REAL_LOGGY_POSES.benching.animation.layers.barbell.frames;
+  for (const at of [0.42, 0.5, 0.8]) {
+    expect(frames.some((frame) => frame.at === at)).toBe(true);
+  }
+});
+
+test.each([
+  [true, {}, false, true],
+  [true, { restGame: false }, false, false],
+  [true, { showLoggy: false }, false, false],
+  [true, { animatedLoggy: false }, false, false],
+  [true, {}, true, false],
+  [false, {}, false, false],
+])(
+  'game available when resting=%s settings=%j reduceMotion=%s',
+  (resting, override, reduce, expected) => {
+    mockSettings = { ...mockSettings, ...override };
+    mockReduceMotion = reduce;
+    const { result } = renderHook(() => useRestGameAvailable(resting));
+    expect(result.current).toBe(expected);
+  }
+);

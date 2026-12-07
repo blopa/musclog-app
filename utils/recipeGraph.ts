@@ -53,7 +53,13 @@ export type RecipeGraph = ReadonlyMap<string, RecipeNode>;
 
 export type FlatRecipeLine = RecipeFoodLine & {
   viaMealId: string;
-  nutrients?: MealNutrients;
+};
+
+export type RecipeTree = {
+  mealId: string;
+  scale: number;
+  node: RecipeNode;
+  children: { line: RecipeSubrecipeLine; tree: RecipeTree | null }[];
 };
 
 export type RecipeIssue = {
@@ -65,6 +71,7 @@ export type FlatRecipe = {
   lines: FlatRecipeLine[];
   rawGrams: number;
   issues: RecipeIssue[];
+  tree: RecipeTree | null;
 };
 
 function finiteNonNegative(value: number): number {
@@ -91,18 +98,6 @@ export function recipeReferenceGrams(node: RecipeNode): number {
   }
 
   return rawRecipeGrams(node);
-}
-
-export function recipeEdges(graph: RecipeGraph): Map<string, string[]> {
-  const edges = new Map<string, string[]>();
-  for (const [mealId, node] of graph) {
-    edges.set(
-      mealId,
-      node.subrecipes.map((line) => line.subrecipeMealId)
-    );
-  }
-
-  return edges;
 }
 
 export function wouldCreateCycle(
@@ -135,30 +130,6 @@ export function wouldCreateCycle(
   return false;
 }
 
-export function recipeDepth(rootId: string, graph: RecipeGraph): number {
-  const walk = (mealId: string, path: ReadonlySet<string>): number => {
-    const node = graph.get(mealId);
-    if (!node || node.subrecipes.length === 0) {
-      return 0;
-    }
-
-    let deepest = 0;
-    for (const line of node.subrecipes) {
-      if (path.has(line.subrecipeMealId)) {
-        continue;
-      }
-
-      const next = new Set(path);
-      next.add(line.subrecipeMealId);
-      deepest = Math.max(deepest, 1 + walk(line.subrecipeMealId, next));
-    }
-
-    return deepest;
-  };
-
-  return walk(rootId, new Set([rootId]));
-}
-
 export function longestRecipeChain(edges: ReadonlyMap<string, readonly string[]>): number {
   const memo = new Map<string, number>();
 
@@ -189,63 +160,76 @@ export function longestRecipeChain(edges: ReadonlyMap<string, readonly string[]>
   return longest;
 }
 
+function expandRecipe(
+  mealId: string,
+  node: RecipeNode,
+  scale: number,
+  path: ReadonlySet<string>,
+  graph: RecipeGraph,
+  issues: RecipeIssue[]
+): RecipeTree {
+  const children = node.subrecipes.map((line) => {
+    const childId = line.subrecipeMealId;
+    if (path.has(childId)) {
+      issues.push({ kind: 'cycle', mealId: childId });
+      return { line, tree: null };
+    }
+
+    if (path.size > MAX_RECIPE_DEPTH) {
+      issues.push({ kind: 'depth', mealId: childId });
+      return { line, tree: null };
+    }
+
+    const child = graph.get(childId);
+    if (!child) {
+      issues.push({ kind: 'missing', mealId: childId });
+      return { line, tree: null };
+    }
+
+    const reference = recipeReferenceGrams(child);
+    const childScale =
+      reference > 0 ? (finiteNonNegative(line.amountGrams) / reference) * scale : 0;
+
+    return {
+      line,
+      tree: expandRecipe(childId, child, childScale, new Set(path).add(childId), graph, issues),
+    };
+  });
+
+  return { mealId, scale, node, children };
+}
+
+function collectLines(tree: RecipeTree, lines: FlatRecipeLine[]): FlatRecipeLine[] {
+  for (const line of tree.node.foodLines) {
+    lines.push({
+      foodId: line.foodId,
+      amount: line.amount * tree.scale,
+      portionId: line.portionId,
+      referenceGrams: line.referenceGrams * tree.scale,
+      viaMealId: tree.mealId,
+      ...(line.nutrients ? { nutrients: scaleMealNutrients(line.nutrients, tree.scale) } : {}),
+    });
+  }
+
+  for (const child of tree.children) {
+    if (child.tree) {
+      collectLines(child.tree, lines);
+    }
+  }
+
+  return lines;
+}
+
 export function flattenRecipe(rootId: string, graph: RecipeGraph): FlatRecipe {
   const root = graph.get(rootId);
   if (!root) {
-    return { lines: [], rawGrams: 0, issues: [{ kind: 'missing', mealId: rootId }] };
+    return { lines: [], rawGrams: 0, issues: [{ kind: 'missing', mealId: rootId }], tree: null };
   }
 
-  const lines: FlatRecipeLine[] = [];
   const issues: RecipeIssue[] = [];
+  const tree = expandRecipe(rootId, root, 1, new Set([rootId]), graph, issues);
 
-  const visit = (
-    mealId: string,
-    node: RecipeNode,
-    scale: number,
-    path: ReadonlySet<string>,
-    depth: number
-  ) => {
-    for (const line of node.foodLines) {
-      lines.push({
-        foodId: line.foodId,
-        amount: line.amount * scale,
-        portionId: line.portionId,
-        referenceGrams: line.referenceGrams * scale,
-        viaMealId: mealId,
-        ...(line.nutrients ? { nutrients: scaleMealNutrients(line.nutrients, scale) } : {}),
-      });
-    }
-
-    for (const nested of node.subrecipes) {
-      const childId = nested.subrecipeMealId;
-      if (path.has(childId)) {
-        issues.push({ kind: 'cycle', mealId: childId });
-        continue;
-      }
-
-      if (depth + 1 > MAX_RECIPE_DEPTH) {
-        issues.push({ kind: 'depth', mealId: childId });
-        continue;
-      }
-
-      const child = graph.get(childId);
-      if (!child) {
-        issues.push({ kind: 'missing', mealId: childId });
-        continue;
-      }
-
-      const reference = recipeReferenceGrams(child);
-      const childScale =
-        reference > 0 ? (finiteNonNegative(nested.amountGrams) / reference) * scale : 0;
-      const nextPath = new Set(path);
-      nextPath.add(childId);
-      visit(childId, child, childScale, nextPath, depth + 1);
-    }
-  };
-
-  visit(rootId, root, 1, new Set([rootId]), 0);
-
-  return { lines, rawGrams: rawRecipeGrams(root), issues };
+  return { lines: collectLines(tree, []), rawGrams: rawRecipeGrams(root), issues, tree };
 }
 
 export function sumFlatRecipeNutrients(lines: readonly FlatRecipeLine[]): MealNutrients {

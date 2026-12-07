@@ -64,12 +64,8 @@
     "archiveError": "Archiveren van workout mislukt",
     "duplicateError": "Dupliceren van workout mislukt",
     "shareOpenLink": "Openen in Musclog:",
-    "delete": "Verwijderen",
     "deleteError": "Verwijderen van workout mislukt",
-    "deleteConfirmation": {
-      "title": "Workout verwijderen",
-      "message": "Weet je zeker dat je \"{{name}}\" wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
-    },
+    "deleteSuccess": "Training verwijderd",
     "searchPlaceholder": "Workouts zoeken...",
     "noSearchResults": "Geen workouts gevonden",
     "noSearchResultsDescription": "Geen workouts gevonden voor \"{{query}}\"",

@@ -98,7 +98,7 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
       const lastMs = localCalendarDayDate(endDate).getTime();
       while (cursor.getTime() <= lastMs) {
         const consumedAt = withCurrentTimeOnDay(localCalendarDayDate(cursor));
-        await NutritionService.logFood(foodId, consumedAt, mealType, weight);
+        await NutritionService.logFoods([{ foodId, date: consumedAt, mealType, amount: weight }]);
         count += 1;
         cursor.setDate(cursor.getDate() + 1);
       }

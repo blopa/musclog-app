@@ -673,7 +673,7 @@ export async function saveRecord(
 ): Promise<void> {
   switch (entityType) {
     case 'meal':
-      await MealService.updateMeal(recordId, {
+      await MealService.updateMealDetails(recordId, {
         name: values.name as string | undefined,
         description: values.description as string | undefined,
       });

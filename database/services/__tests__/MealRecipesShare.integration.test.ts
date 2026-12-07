@@ -14,6 +14,11 @@ import { buildMealShareEnvelope } from '@/database/share/buildMealShare';
 import { MAX_RECIPE_DEPTH } from '@/utils/recipeGraph';
 import { MusclogShareError, parseShareEnvelope } from '@/utils/share/shareEnvelope';
 import { MEAL_SHARE_BASE_VERSION, MEAL_SHARE_NESTED_VERSION } from '@/utils/share/shareKinds';
+import { resolveMeals } from '@/database/services/mealResolution';
+
+async function totalsOf(meal: Meal) {
+  return (await resolveMeals([meal.id])).get(meal.id)!.totalNutrients;
+}
 
 const live = Q.where('deleted_at', Q.eq(null));
 
@@ -48,7 +53,7 @@ describe('sharing recipes with nested recipes and volume amounts', () => {
       ]);
     }
 
-    let tree = await MealService.getRecipeTextTree(meal.id);
+    let tree = (await resolveMeals([meal.id])).get(meal.id)!.textLines;
     for (let depth = 0; depth < MAX_RECIPE_DEPTH; depth += 1) {
       expect(tree).toHaveLength(1);
       expect(tree[0].kind).toBe('subrecipe');
@@ -85,7 +90,7 @@ describe('sharing recipes with nested recipes and volume amounts', () => {
     const chili = await MealService.saveMeal(null, fields('Chili share'), [
       { kind: 'subrecipe', subrecipeMealId: sauce.id, amountGrams: 7 },
     ]);
-    const expected = await chili.getTotalNutrients();
+    const expected = await totalsOf(chili);
 
     const { envelope } = await buildMealShareEnvelope(chili.id, { includeImage: false });
     const parsed = parseShareEnvelope(JSON.stringify(envelope));
@@ -109,7 +114,7 @@ describe('sharing recipes with nested recipes and volume amounts', () => {
       .fetch();
     expect(link.subrecipeMealId).not.toBe(sauce.id);
     expect(link.amountG).toBe(7);
-    const copiedNutrients = await copy.getTotalNutrients();
+    const copiedNutrients = await totalsOf(copy);
     expect(copiedNutrients.calories).toBeCloseTo(expected.calories, 3);
     const [copiedRow] = await (
       await database.get<Meal>('meals').find(link.subrecipeMealId)

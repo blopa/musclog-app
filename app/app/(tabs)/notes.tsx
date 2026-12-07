@@ -35,7 +35,7 @@ import { useVoiceActions, useVoiceTask } from '@/hooks/useVoiceActions';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { handleError } from '@/utils/handleError';
-import { showSnackbar } from '@/utils/snackbarService';
+import { showUndoSnackbar } from '@/utils/undoSnackbar';
 
 const NOTE_VOICE_KINDS = ['addNote'] as const;
 
@@ -115,19 +115,6 @@ export default function NotesScreen() {
     [t]
   );
 
-  const handleRestoreNote = useCallback(
-    async (noteId: string) => {
-      try {
-        await NoteService.restoreNote(noteId);
-      } catch (error) {
-        await handleError(error, 'NotesScreen.handleRestoreNote', {
-          snackbarMessage: t('snackbar.undoFailed'),
-        });
-      }
-    },
-    [t]
-  );
-
   const handleDeleteNote = useCallback(
     async (note: Note) => {
       const noteId = note.id;
@@ -140,14 +127,13 @@ export default function NotesScreen() {
         return;
       }
 
-      showSnackbar('success', t('notes.deleteSuccess'), {
-        action: t('snackbar.undo'),
-        onAction: () => {
-          void handleRestoreNote(noteId);
-        },
+      showUndoSnackbar({
+        message: t('notes.deleteSuccess'),
+        undo: () => NoteService.restoreNote(noteId),
+        context: 'NotesScreen.handleRestoreNote',
       });
     },
-    [handleRestoreNote, t]
+    [t]
   );
 
   const handleSaveNote = useCallback(

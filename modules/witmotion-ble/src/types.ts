@@ -65,17 +65,20 @@ export interface WitMotionLiveData {
 }
 
 export interface WitMotionState {
-  status: WitMotionConnectionStatus;
   bleState: WitMotionAdapterState;
   isScanning: boolean;
-  isConnected: boolean;
-  connectedDevice: WitMotionDevice | null;
   discoveredDevices: WitMotionDevice[];
   liveData: WitMotionLiveData;
   packetCount: number;
-  error: string | null;
   scanError: WitMotionScanError | null;
   link: WitMotionLink | null;
+}
+
+export interface WitMotionConnectionView {
+  status: WitMotionConnectionStatus;
+  isConnected: boolean;
+  connectedDevice: WitMotionDevice | null;
+  error: string | null;
 }
 
 export interface WitMotionScanOptions {
@@ -109,7 +112,8 @@ export interface WitMotionActionApi {
   sendRawCommand: (bytes: number[], persist?: boolean) => Promise<void>;
 }
 
-export interface WitMotionHookResult extends WitMotionState, WitMotionActionApi {}
+export interface WitMotionHookResult
+  extends WitMotionState, WitMotionConnectionView, WitMotionActionApi {}
 
 export interface WitMotionDataBatch {
   attemptId?: string | null;

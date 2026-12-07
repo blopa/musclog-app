@@ -1,12 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { IngredientAmountSheet } from '@/components/modals/IngredientAmountSheet';
-import type {
-  FoodIngredient,
-  Ingredient,
-  SubrecipeIngredient,
-} from '@/hooks/useEditMealIngredients';
 import { gramsPerUnit } from '@/utils/foodAmountEntry';
+import type { FoodIngredient, Ingredient, SubrecipeIngredient } from '@/utils/mealIngredients';
 
 jest.mock('expo-local-authentication', () => ({}));
 jest.mock('@/lang/lang', () => ({

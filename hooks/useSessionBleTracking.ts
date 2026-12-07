@@ -10,6 +10,7 @@ import type { CurrentSetData } from '@/hooks/useActiveWorkout';
 import { useSavedDevices } from '@/hooks/useSavedDevices';
 import { useSensorLink } from '@/hooks/useSensorLink';
 import { type LinkEndedReason, sensorLink } from '@/services/devices/sensorLink';
+import { workoutSensorSession } from '@/services/devices/workoutSensorSession';
 import {
   appendBleWorkoutSamplesToNdjsonFile,
   type BleWorkoutSample,
@@ -138,7 +139,7 @@ export function useSessionBleTracking({
       return;
     }
 
-    const unmark = sensorLink.markWorkoutMounted();
+    const unmark = workoutSensorSession.markMounted();
     return () => {
       unmark();
       sensorLink.release('workout');

@@ -5,8 +5,10 @@ import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
 import Meal from '@/database/models/Meal';
 import MealFood from '@/database/models/MealFood';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { handleError } from '@/utils/handleError';
+import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 
 export interface UseMealsParams {
   mode?: 'list' | 'search' | 'favorites' | 'with-foods';
@@ -149,7 +151,9 @@ export function useMeals({
         setMeal(result.meal);
         setFoods(result.foods);
 
-        const nutrients = await result.meal.getTotalNutrients();
+        const nutrients =
+          (await resolveMeals([result.meal.id])).get(result.meal.id)?.totalNutrients ??
+          ZERO_MEAL_NUTRIENTS;
         setTotalNutrients(nutrients);
       } else {
         setMeal(null);

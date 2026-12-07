@@ -55,6 +55,7 @@ import { Button } from '@/components/theme/Button';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { NutritionService } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFavoriteFoods } from '@/hooks/useFavoriteFoods';
@@ -75,6 +76,7 @@ import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
+import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
@@ -743,21 +745,20 @@ export function FoodSearchModal({
       }
 
       try {
-        const transformed = await Promise.all(
-          meals.map(async (meal) => {
-            const nutrients = await meal.getTotalNutrients();
-            return {
-              meal,
-              name: meal.name ?? '',
-              description: meal.description || undefined,
-              imageUrl: meal.imageUrl || undefined,
-              calories: nutrients.calories,
-              protein: nutrients.protein,
-              carbs: nutrients.carbs,
-              fat: nutrients.fat,
-            };
-          })
-        );
+        const resolved = await resolveMeals(meals.map((meal) => meal.id));
+        const transformed = meals.map((meal) => {
+          const nutrients = resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS;
+          return {
+            meal,
+            name: meal.name ?? '',
+            description: meal.description || undefined,
+            imageUrl: meal.imageUrl || undefined,
+            calories: nutrients.calories,
+            protein: nutrients.protein,
+            carbs: nutrients.carbs,
+            fat: nutrients.fat,
+          };
+        });
         setMealCardsData(transformed);
       } catch (error) {
         console.error('Error transforming meals:', error);
@@ -889,15 +890,15 @@ export function FoodSearchModal({
     const targetDate = withCurrentTimeOnDay(localCalendarDayDate(logDate ?? new Date()));
     setIsAddingSameAsYesterday(true);
     try {
-      for (const log of yesterdayMealData.logs) {
-        await NutritionService.logFood(
-          log.foodId,
-          targetDate,
-          currentMealType,
-          log.amount,
-          log.portionId
-        );
-      }
+      await NutritionService.logFoods(
+        yesterdayMealData.logs.map((log) => ({
+          foodId: log.foodId,
+          date: targetDate,
+          mealType: currentMealType,
+          amount: log.amount,
+          portionId: log.portionId,
+        }))
+      );
 
       onFoodSelect?.({} as FoodItem);
       onFirstNutritionLog?.();

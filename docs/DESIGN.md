@@ -628,7 +628,7 @@ scaling, combining and saving play `confirmHaptic()` (`utils/feedbackHaptics.ts`
 instead. A snackbar is shown only for one of three reasons:
 
 - **Undo.** A delete or archive that can be put back happens at once and offers Undo, instead of
-  asking first (diary entries, notes, archiving a workout). A delete that cannot be put back keeps
+  asking first (diary entries, notes, deleting or archiving a workout). A delete that cannot be put back keeps
   its confirmation dialog and then says nothing.
 - **Retry or failure.** Something went wrong and the screen cannot show it.
 - **A result the screen does not show.** The meal camera closes after logging, so its snackbar

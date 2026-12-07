@@ -11,3 +11,13 @@ export function prepareSoftDelete<TModel extends SoftDeletable>(record: TModel, 
     draft.updatedAt = now;
   });
 }
+
+export function prepareRestoreFromSoftDelete<TModel extends SoftDeletable>(
+  record: TModel,
+  now: number
+) {
+  return record.prepareUpdate((draft: TModel) => {
+    draft.deletedAt = undefined;
+    draft.updatedAt = now;
+  });
+}

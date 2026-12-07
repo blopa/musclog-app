@@ -64,12 +64,8 @@
     "archiveError": "Training konnte nicht archiviert werden",
     "duplicateError": "Training konnte nicht dupliziert werden",
     "shareOpenLink": "In Musclog öffnen:",
-    "delete": "Löschen",
     "deleteError": "Training konnte nicht gelöscht werden",
-    "deleteConfirmation": {
-      "title": "Training löschen",
-      "message": "Willst du „{{name}}“ wirklich löschen? Das lässt sich nicht rückgängig machen."
-    },
+    "deleteSuccess": "Training gelöscht",
     "searchPlaceholder": "Trainings durchsuchen …",
     "noSearchResults": "Keine Trainings gefunden",
     "noSearchResultsDescription": "Keine Trainings passen zu „{{query}}“",

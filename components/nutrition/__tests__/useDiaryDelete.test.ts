@@ -10,7 +10,7 @@ import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
 import { NutritionService } from '@/database/services/NutritionService';
 import { handleError } from '@/utils/handleError';
 
-const mockShowSnackbar = jest.fn();
+const mockShowUndoSnackbar = jest.fn();
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -18,8 +18,8 @@ jest.mock('react-i18next', () => ({
       params ? `${key}|${JSON.stringify(params)}` : key,
   }),
 }));
-jest.mock('@/context/SnackbarContext', () => ({
-  useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
+jest.mock('@/utils/undoSnackbar', () => ({
+  showUndoSnackbar: (params: unknown) => mockShowUndoSnackbar(params),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 jest.mock('@/database/services/NutritionService', () => ({
@@ -63,42 +63,32 @@ describe('useDiaryDelete', () => {
     expect(service.deleteNutritionLogsBatch).toHaveBeenCalledWith(logs);
     expect(onDeleted).toHaveBeenCalledTimes(1);
     expect(refresh).toHaveBeenCalledTimes(1);
-    expect(mockShowSnackbar).toHaveBeenCalledWith(
-      'success',
-      'food.actions.deleteSuccess|{"count":1,"foodName":"Oats"}',
-      expect.objectContaining({ action: 'snackbar.undo' })
+    expect(mockShowUndoSnackbar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'food.actions.deleteSuccess|{"count":1,"foodName":"Oats"}',
+        context: 'food.diary.undoDelete',
+      })
     );
   });
 
-  it('puts the same entries back when Undo is pressed', async () => {
+  it('puts the same entries back and reloads when Undo runs', async () => {
     const { remove, refresh } = setup();
     await act(() => remove(target));
-    const { onAction } = mockShowSnackbar.mock.calls[0][2];
+    const { undo } = mockShowUndoSnackbar.mock.calls[0][0];
 
-    await act(async () => {
-      onAction();
-      await Promise.resolve();
-    });
+    await act(() => undo());
 
     expect(service.restoreNutritionLogsBatch).toHaveBeenCalledWith(logs);
     expect(refresh).toHaveBeenCalledTimes(2);
   });
 
-  it('reports a failed Undo instead of pretending it worked', async () => {
-    const { remove, refresh } = setup();
+  it('lets a failed Undo reject so the snackbar can report it', async () => {
+    const { remove } = setup();
     await act(() => remove(target));
     service.restoreNutritionLogsBatch.mockRejectedValue(new Error('locked'));
-    const { onAction } = mockShowSnackbar.mock.calls[0][2];
+    const { undo } = mockShowUndoSnackbar.mock.calls[0][0];
 
-    await act(async () => {
-      onAction();
-      await Promise.resolve();
-    });
-
-    expect(handleError).toHaveBeenCalledWith(expect.any(Error), 'food.diary.undoDelete', {
-      snackbarMessage: 'snackbar.undoFailed',
-    });
-    expect(refresh).toHaveBeenCalledTimes(1);
+    await expect(undo()).rejects.toThrow('locked');
   });
 
   it('runs a delete once however fast it is pressed twice', async () => {
@@ -129,6 +119,6 @@ describe('useDiaryDelete', () => {
       snackbarMessage: 'food.actions.deleteError',
     });
     expect(onDeleted).not.toHaveBeenCalled();
-    expect(mockShowSnackbar).not.toHaveBeenCalled();
+    expect(mockShowUndoSnackbar).not.toHaveBeenCalled();
   });
 });

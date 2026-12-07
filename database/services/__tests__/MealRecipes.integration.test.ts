@@ -15,6 +15,7 @@ import {
   RecipeNestingError,
   type SaveMealFields,
 } from '@/database/services/MealService';
+import { resolveMeals } from '@/database/services/mealResolution';
 
 const food = (name: string, calories: number, protein = 0, carbs = 0, fat = 0) =>
   database.write(() =>
@@ -35,6 +36,10 @@ const fields = (name: string, extra: Partial<SaveMealFields> = {}): SaveMealFiel
   recipeServingsCount: 1,
   ...extra,
 });
+
+async function totalsOf(meal: Meal) {
+  return (await resolveMeals([meal.id])).get(meal.id)!.totalNutrients;
+}
 
 const live = Q.where('deleted_at', Q.eq(null));
 
@@ -63,7 +68,7 @@ describe('recipes: editable amounts, volume, nesting', () => {
     expect(rows[0].amount).toBe(800);
     expect(rows[0].enteredUnit).toBe('ml');
     expect(rows[0].enteredAmount).toBe(800);
-    expect((await meal.getTotalNutrients()).calories).toBeCloseTo(160);
+    expect((await totalsOf(meal)).calories).toBeCloseTo(160);
   });
 
   it('applies adds, edits and removals in one batch', async () => {
@@ -92,7 +97,7 @@ describe('recipes: editable amounts, volume, nesting', () => {
         [c.id, 100],
       ].sort()
     );
-    expect((await meal.getTotalNutrients()).calories).toBeCloseTo(50 + 300);
+    expect((await totalsOf(meal)).calories).toBeCloseTo(50 + 300);
   });
 
   it('refuses a save with no ingredients or a bad amount without touching the meal', async () => {
@@ -143,7 +148,7 @@ describe('recipes: editable amounts, volume, nesting', () => {
       { kind: 'food', foodId: tomato.id, amount: 1000 },
       { kind: 'food', foodId: oil.id, amount: 100 },
     ]);
-    const sauceTotals = await sauce.getTotalNutrients();
+    const sauceTotals = await totalsOf(sauce);
     expect(sauceTotals.calories).toBeCloseTo(200 + 900);
 
     const chili = await MealService.saveMeal(null, fields('Chili'), [
@@ -152,7 +157,7 @@ describe('recipes: editable amounts, volume, nesting', () => {
     ]);
 
     const expected = 400 + (sauceTotals.calories * 550) / 1100;
-    expect((await chili.getTotalNutrients()).calories).toBeCloseTo(expected);
+    expect((await totalsOf(chili)).calories).toBeCloseTo(expected);
 
     const resolved = await MealService.resolveMeal(chili.id);
     expect(resolved?.issues).toEqual([]);
@@ -168,9 +173,9 @@ describe('recipes: editable amounts, volume, nesting', () => {
       { kind: 'food', foodId: tomato.id, amount: 1000 },
       { kind: 'food', mealFoodId: sauceRow.id, foodId: oil.id, amount: 200 },
     ]);
-    const editedSauce = await sauce.getTotalNutrients();
+    const editedSauce = await totalsOf(sauce);
     expect(editedSauce.calories).toBeCloseTo(200 + 1800);
-    const chiliAfter = await chili.getTotalNutrients();
+    const chiliAfter = await totalsOf(chili);
     expect(chiliAfter.calories).toBeCloseTo(400 + (editedSauce.calories * 550) / 1200);
   });
 
@@ -207,12 +212,12 @@ describe('recipes: editable amounts, volume, nesting', () => {
     const chili = await MealService.saveMeal(null, fields('Chili 3'), [
       { kind: 'subrecipe', subrecipeMealId: sauce.id, amountGrams: 100 },
     ]);
-    const before = await chili.getTotalNutrients();
+    const before = await totalsOf(chili);
 
     await expect(MealService.getRecipesUsing(sauce.id)).resolves.toHaveLength(1);
     await MealService.deleteMeal(sauce.id);
 
-    expect((await chili.getTotalNutrients()).calories).toBeCloseTo(before.calories);
+    expect((await totalsOf(chili)).calories).toBeCloseTo(before.calories);
     const resolved = await MealService.resolveMeal(chili.id);
     expect(resolved?.lines.map((line) => line.foodId)).toEqual([a.id]);
     expect(resolved?.issues).toEqual([]);
@@ -263,6 +268,6 @@ describe('recipes: editable amounts, volume, nesting', () => {
       [chili.id, sauce.id, 7],
     ]);
     const restoredChili = await database.get<Meal>('meals').find(chili.id);
-    expect((await restoredChili.getTotalNutrients()).calories).toBeCloseTo((900 * 14) / 100 / 2, 3);
+    expect((await totalsOf(restoredChili)).calories).toBeCloseTo((900 * 14) / 100 / 2, 3);
   });
 });

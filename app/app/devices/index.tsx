@@ -19,7 +19,7 @@ import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSavedDevices } from '@/hooks/useSavedDevices';
 import { useSensorLink } from '@/hooks/useSensorLink';
 import { useTheme } from '@/hooks/useTheme';
-import { deviceStatus } from '@/utils/devices/linkMachine';
+import { deviceStatus, fixableBlockerOf } from '@/utils/devices/linkMachine';
 
 export default function DevicesScreen() {
   const { t } = useTranslation();
@@ -31,12 +31,9 @@ export default function DevicesScreen() {
   const { bleGenerateChartPayload, sensorAutoConnect, handleChange } = useDebouncedSettings();
 
   const addDevice = () => router.push(DEVICE_ADD_ROUTE);
-  const blockedBy =
-    link.phase === 'blocked' &&
-    devices.some((device) => device.deviceId === link.deviceId) &&
-    link.blockedBy !== 'unsupported'
-      ? link.blockedBy
-      : null;
+  const blockedBy = devices.some((device) => device.deviceId === link.deviceId)
+    ? fixableBlockerOf(link)
+    : null;
 
   const renderContent = () => {
     if (supported === null || isLoading) {

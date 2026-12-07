@@ -19,10 +19,10 @@ import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import Meal from '@/database/models/Meal';
 import {
-  type MealNutritionBasis,
-  MealService,
-  RecipeNestingError,
-} from '@/database/services/MealService';
+  buildIngredientFromFood,
+  buildIngredientFromRecipe,
+} from '@/database/services/mealIngredientBuilders';
+import { MealService, RecipeNestingError } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { syncMealPortionFromForm } from '@/database/services/syncMealPortionFromForm';
 import { useEditMealIngredients } from '@/hooks/useEditMealIngredients';
@@ -42,8 +42,6 @@ import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import {
-  buildIngredientFromFood,
-  buildIngredientFromRecipe,
   type FoodIngredient,
   type Ingredient,
   NESTING_ERROR_KEYS,
@@ -51,6 +49,7 @@ import {
   sumIngredientMacros,
   toSaveIngredients,
 } from '@/utils/mealIngredients';
+import type { MealNutritionBasis } from '@/utils/recipeGraph';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { type AddedFood, type AddedRecipe, AddFoodItemToMealModal } from './AddFoodItemToMealModal';

@@ -64,12 +64,8 @@
     "archiveError": "Failed to archive workout",
     "duplicateError": "Failed to duplicate workout",
     "shareOpenLink": "Open in Musclog:",
-    "delete": "Delete",
     "deleteError": "Failed to delete workout",
-    "deleteConfirmation": {
-      "title": "Delete workout",
-      "message": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
-    },
+    "deleteSuccess": "Workout deleted",
     "searchPlaceholder": "Search workouts...",
     "noSearchResults": "No workouts found",
     "noSearchResultsDescription": "No workouts match \"{{query}}\"",

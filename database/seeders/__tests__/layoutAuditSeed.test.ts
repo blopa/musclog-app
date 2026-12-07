@@ -14,10 +14,22 @@ jest.mock('@/database/database-instance', () => ({
 const mockCreateNote = jest.fn(async (..._args: unknown[]) => ({}));
 const mockSaveDayLog = jest.fn(async (..._args: unknown[]) => undefined);
 const mockSetContext = jest.fn(async (..._args: unknown[]) => undefined);
-const mockLogFood = jest.fn(async (..._args: unknown[]) => ({}));
+const mockLogFoods = jest.fn(async (..._args: unknown[]) => []);
 const mockSaveGoal = jest.fn(async (..._args: unknown[]) => ({}));
 const mockCreatePlan = jest.fn(async (..._args: unknown[]) => ({}));
 const mockGetMealWithFoods = jest.fn((..._args: unknown[]) => undefined as unknown);
+
+type LoggedEntry = {
+  foodId: string;
+  date: Date;
+  mealType: string;
+  amount: number;
+  portionId?: string;
+  groupId?: string;
+  loggedMealName?: string;
+};
+const loggedEntries = (): LoggedEntry[] =>
+  mockLogFoods.mock.calls.flatMap((call) => call[0] as LoggedEntry[]);
 
 jest.mock('@/database/services/NoteService', () => ({
   NoteService: { createNote: (...args: unknown[]) => mockCreateNote(...args) },
@@ -29,7 +41,7 @@ jest.mock('@/database/services/CycleContextService', () => ({
   CycleContextService: { set: (...args: unknown[]) => mockSetContext(...args) },
 }));
 jest.mock('@/database/services/NutritionService', () => ({
-  NutritionService: { logFood: (...args: unknown[]) => mockLogFood(...args) },
+  NutritionService: { logFoods: (...args: unknown[]) => mockLogFoods(...args) },
 }));
 jest.mock('@/database/services/ExerciseGoalService', () => ({
   ExerciseGoalService: { saveGoal: (...args: unknown[]) => mockSaveGoal(...args) },
@@ -102,21 +114,23 @@ describe('seedLayoutAuditData', () => {
   it('logs a saved meal the way logging it does: one log per ingredient, sharing the meal id', async () => {
     await seedLayoutAuditData(AFTERNOON);
 
-    const grouped = mockLogFood.mock.calls.filter((call) => call[6] === 'meal-1');
-    expect(grouped.map((call) => [call[0], call[3], call[4], call[7]])).toEqual([
+    const grouped = loggedEntries().filter((entry) => entry.groupId === 'meal-1');
+    expect(
+      grouped.map((entry) => [entry.foodId, entry.amount, entry.portionId, entry.loggedMealName])
+    ).toEqual([
       ['rice', 150, undefined, 'Chicken & Rice Bowl'],
       ['chicken', 200, 'p-1', 'Chicken & Rice Bowl'],
     ]);
-    expect(mockLogFood.mock.calls.some((call) => call[6] === 'meal-single')).toBe(false);
+    expect(loggedEntries().some((entry) => entry.groupId === 'meal-single')).toBe(false);
   });
 
   it('fills the meal types the demo leaves empty and never logs in the future', async () => {
     await seedLayoutAuditData(EARLY);
 
-    const types = mockLogFood.mock.calls.map((call) => call[2]);
+    const types = loggedEntries().map((entry) => entry.mealType);
     expect(types).toEqual(expect.arrayContaining(['snack', 'other', 'lunch']));
-    for (const call of mockLogFood.mock.calls) {
-      expect((call[1] as Date).getTime()).toBeLessThanOrEqual(EARLY.getTime());
+    for (const entry of loggedEntries()) {
+      expect(entry.date.getTime()).toBeLessThanOrEqual(EARLY.getTime());
     }
   });
 

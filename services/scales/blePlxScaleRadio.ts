@@ -24,6 +24,7 @@ import type {
   ScaleRadio,
   ScaleScanOptions,
 } from '@/services/scales/types';
+import { createListeners } from '@/utils/createListeners';
 import { normalizeBleUuid } from '@/utils/scales/bleUuid';
 
 export const MANAGER_IDLE_MS = 60_000;
@@ -170,7 +171,7 @@ function openSession(
   refs: Map<string, CharacteristicRef>,
   release: () => void
 ): GattSession {
-  const lostListeners = new Set<() => void>();
+  const lost = createListeners();
   const subscriptions = new Set<Subscription>();
   let closed = false;
 
@@ -179,9 +180,7 @@ function openSession(
       return;
     }
 
-    for (const listener of [...lostListeners]) {
-      listener();
-    }
+    lost.notify();
   };
 
   const disconnectSubscription = manager.onDeviceDisconnected(address, announceLoss);
@@ -261,11 +260,7 @@ function openSession(
       };
     },
     onLost(callback) {
-      lostListeners.add(callback);
-
-      return () => {
-        lostListeners.delete(callback);
-      };
+      return lost.subscribe(callback);
     },
     async close() {
       if (closed) {
@@ -273,7 +268,7 @@ function openSession(
       }
 
       closed = true;
-      lostListeners.clear();
+      lost.clear();
       for (const subscription of subscriptions) {
         subscription.remove();
       }

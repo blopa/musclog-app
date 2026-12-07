@@ -64,12 +64,8 @@
     "archiveError": "Не удалось архивировать тренировку",
     "duplicateError": "Не удалось дублировать тренировку",
     "shareOpenLink": "Открыть в Musclog:",
-    "delete": "Удалить",
     "deleteError": "Не удалось удалить тренировку",
-    "deleteConfirmation": {
-      "title": "Удалить тренировку",
-      "message": "Вы уверены, что хотите удалить «{{name}}»? Это действие нельзя отменить."
-    },
+    "deleteSuccess": "Тренировка удалена",
     "searchPlaceholder": "Поиск тренировок...",
     "noSearchResults": "Тренировки не найдены",
     "noSearchResultsDescription": "Нет тренировок по запросу «{{query}}»",

@@ -1,21 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
+import { createListeners } from '@/utils/createListeners';
+
 const focusedBars = new Map<number, number>();
-const listeners = new Set<() => void>();
+const { subscribe, notify } = createListeners();
 let lastBarId = 0;
-
-function notify() {
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
 
 export function bottomBarHeight(): number {
   let tallest = 0;

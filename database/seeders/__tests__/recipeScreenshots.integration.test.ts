@@ -12,6 +12,11 @@ import {
   RECIPE_SCREENSHOT_MEAL_NAMES,
 } from '@/database/seeders/recipeScreenshotData';
 import { seedRecipeScreenshotData } from '@/database/seeders/recipeScreenshots';
+import { resolveMeals } from '@/database/services/mealResolution';
+
+async function totalsOf(meal: Meal) {
+  return (await resolveMeals([meal.id])).get(meal.id)!.totalNutrients;
+}
 
 const live = Q.where('deleted_at', Q.eq(null));
 
@@ -34,8 +39,8 @@ describe('seedRecipeScreenshotData', () => {
         [chili?.id, sauce?.id],
       ].sort()
     );
-    expect((await lasagna?.getTotalNutrients())?.calories).toBeGreaterThan(
-      (await sauce?.getTotalNutrients())?.calories ?? 0
+    expect((lasagna ? await totalsOf(lasagna) : undefined)?.calories).toBeGreaterThan(
+      (sauce ? await totalsOf(sauce) : undefined)?.calories ?? 0
     );
   });
 

@@ -159,8 +159,10 @@ async function seedDiary(
   };
 
   if (foods.length >= 2) {
-    await NutritionService.logFood(foods[0].id, at(16, 30), 'snack', 45);
-    await NutritionService.logFood(foods[1].id, at(21, 15), 'other', 120);
+    await NutritionService.logFoods([
+      { foodId: foods[0].id, date: at(16, 30), mealType: 'snack', amount: 45 },
+      { foodId: foods[1].id, date: at(21, 15), mealType: 'other', amount: 120 },
+    ]);
     logs += 2;
   }
 
@@ -175,19 +177,18 @@ async function seedDiary(
     }
 
     const loggedAt = at(12, 45);
-    for (const mealFood of withFoods.foods) {
-      await NutritionService.logFood(
-        mealFood.foodId,
-        loggedAt,
-        'lunch',
-        mealFood.amount,
-        mealFood.portionId,
-        undefined,
-        meal.id,
-        meal.name ?? undefined
-      );
-      logs += 1;
-    }
+    await NutritionService.logFoods(
+      withFoods.foods.map((mealFood) => ({
+        foodId: mealFood.foodId,
+        date: loggedAt,
+        mealType: 'lunch' as const,
+        amount: mealFood.amount,
+        portionId: mealFood.portionId,
+        groupId: meal.id,
+        loggedMealName: meal.name ?? undefined,
+      }))
+    );
+    logs += withFoods.foods.length;
 
     return { logs, groupedMeal: true };
   }

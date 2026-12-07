@@ -23,6 +23,15 @@ export interface LedgerRow {
 
 export type MetricMatchKind = 'weight' | 'bodyFat';
 
+const MATCH_KIND_BY_METRIC_TYPE: Readonly<Record<string, MetricMatchKind>> = {
+  weight: 'weight',
+  body_fat: 'bodyFat',
+};
+
+export function matchKindOf(metricType: string): MetricMatchKind | null {
+  return MATCH_KIND_BY_METRIC_TYPE[metricType] ?? null;
+}
+
 export interface MetricRow {
   id: string;
   measuredAt: number;

@@ -31,7 +31,13 @@ import { useTheme } from '@/hooks/useTheme';
 import { connectSensor } from '@/services/devices/sensorActions';
 import { sensorLink } from '@/services/devices/sensorLink';
 import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
-import { deviceStatus, isLinkInProgress } from '@/utils/devices/linkMachine';
+import {
+  batteryPercentOf,
+  deviceStatus,
+  fixableBlockerOf,
+  isLinkInProgress,
+  isReceiving,
+} from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
 
 const NAME_MAX_LENGTH = 40;
@@ -82,19 +88,18 @@ function DeviceDetail({ device }: { device: BleDevice }) {
   const status = deviceStatus(link, device.deviceId);
   const isConnectedOrTrying = isThisDevice && isLinkInProgress(link);
   const title = sensorTitle(device, t);
+  const batteryPercent = isThisDevice ? batteryPercentOf(link) : null;
   const battery =
-    isThisDevice && link.batteryPercent !== null
+    batteryPercent !== null
       ? t('devices.battery', {
-          percent: formatNumber(link.batteryPercent / 100, {
+          percent: formatNumber(batteryPercent / 100, {
             style: 'percent',
             maximumFractionDigits: 0,
           }),
         })
       : null;
-  const blockedBy =
-    isThisDevice && link.phase === 'blocked' && link.blockedBy !== 'unsupported'
-      ? link.blockedBy
-      : null;
+  const blockedBy = isThisDevice ? fixableBlockerOf(link) : null;
+  const receiving = isThisDevice ? isReceiving(link) : false;
   const lastProblem = isThisDevice ? link.lastError : null;
 
   const toggle = (section: 'help' | 'technical') => () =>
@@ -194,7 +199,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
     <View className="gap-4">
       {blockedBy ? <BluetoothNotice blockedBy={blockedBy} /> : null}
       <View className="gap-3 rounded-card border border-border-light bg-bg-tint p-4">
-        <DeviceStatusLabel status={status} receiving={isThisDevice ? link.receiving : false} />
+        <DeviceStatusLabel status={status} receiving={receiving} />
         <Text className="text-sm text-text-secondary">
           {[battery, lastUsed].filter(Boolean).join(' · ')}
         </Text>

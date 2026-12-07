@@ -11,7 +11,13 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSensorLink } from '@/hooks/useSensorLink';
 import { connectSensor } from '@/services/devices/sensorActions';
 import { sensorLink } from '@/services/devices/sensorLink';
-import { deviceStatus, isLinkInProgress } from '@/utils/devices/linkMachine';
+import {
+  batteryPercentOf,
+  deviceStatus,
+  fixableBlockerOf,
+  isLinkInProgress,
+  isReceiving,
+} from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
 
 type SessionSensorPanelProps = {
@@ -26,10 +32,9 @@ export function SessionSensorPanel({ device, onClose, onManage }: SessionSensorP
   const link = useSensorLink();
   const isThisDevice = link.deviceId === device.deviceId;
   const isConnectedOrTrying = isThisDevice && isLinkInProgress(link);
-  const blockedBy =
-    isThisDevice && link.phase === 'blocked' && link.blockedBy !== 'unsupported'
-      ? link.blockedBy
-      : null;
+  const blockedBy = isThisDevice ? fixableBlockerOf(link) : null;
+  const batteryPercent = isThisDevice ? batteryPercentOf(link) : null;
+  const receiving = isThisDevice ? isReceiving(link) : false;
 
   const connect = () => {
     connectSensor('workout', device.deviceId).catch((error) =>
@@ -41,14 +46,11 @@ export function SessionSensorPanel({ device, onClose, onManage }: SessionSensorP
     <BottomPopUp visible onClose={onClose} title={sensorTitle(device, t)}>
       <View className="gap-4">
         {blockedBy ? <BluetoothNotice blockedBy={blockedBy} /> : null}
-        <DeviceStatusLabel
-          status={deviceStatus(link, device.deviceId)}
-          receiving={isThisDevice ? link.receiving : false}
-        />
-        {isThisDevice && link.batteryPercent !== null ? (
+        <DeviceStatusLabel status={deviceStatus(link, device.deviceId)} receiving={receiving} />
+        {batteryPercent !== null ? (
           <Text className="text-sm text-text-secondary">
             {t('devices.battery', {
-              percent: formatNumber(link.batteryPercent / 100, {
+              percent: formatNumber(batteryPercent / 100, {
                 style: 'percent',
                 maximumFractionDigits: 0,
               }),

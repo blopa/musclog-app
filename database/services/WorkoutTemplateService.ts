@@ -16,6 +16,7 @@ import type WorkoutPlan from '@/database/models/WorkoutPlan';
 import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
+import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds } from '@/database/queryByIds';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
 import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTemplateRepository';
@@ -1283,15 +1284,50 @@ export class WorkoutTemplateService {
     return lines.join('\n');
   }
 
-  static async deleteTemplate(id: string): Promise<void> {
+  static async deleteTemplate(id: string): Promise<number> {
     return this.deleteTemplateInternal(id);
   }
 
-  private static async deleteTemplateInternal(id: string, repairAttempted = false): Promise<void> {
+  static async restoreTemplate(id: string, deletedAt: number): Promise<void> {
+    await database.write(async () => {
+      const template = await database.get<WorkoutTemplate>('workout_templates').find(id);
+      const templateExercises = await database
+        .get<WorkoutTemplateExercise>('workout_template_exercises')
+        .query(Q.where('template_id', id), Q.where('deleted_at', deletedAt))
+        .fetch();
+      const templateExerciseIds = templateExercises.map((te) => te.id);
+      const sets =
+        templateExerciseIds.length > 0
+          ? await database
+              .get<WorkoutTemplateSet>('workout_template_sets')
+              .query(
+                Q.where('template_exercise_id', Q.oneOf(templateExerciseIds)),
+                Q.where('deleted_at', deletedAt)
+              )
+              .fetch()
+          : [];
+      const schedules = await database
+        .get<Schedule>('schedules')
+        .query(Q.where('template_id', id), Q.where('deleted_at', deletedAt))
+        .fetch();
+
+      const now = Date.now();
+      await database.batch(
+        ...[template, ...templateExercises, ...sets, ...schedules].map((record) =>
+          prepareRestoreFromSoftDelete(record, now)
+        )
+      );
+    });
+  }
+
+  private static async deleteTemplateInternal(
+    id: string,
+    repairAttempted = false
+  ): Promise<number> {
     try {
-      return await database.write(async (writer) => {
+      return await database.write(async () => {
+        const now = Date.now();
         const template = await database.get<WorkoutTemplate>('workout_templates').find(id);
-        await writer.callWriter(() => template.markAsDeleted());
 
         const templateExercises = await database
           .get<WorkoutTemplateExercise>('workout_template_exercises')
@@ -1300,32 +1336,30 @@ export class WorkoutTemplateService {
 
         const templateExerciseIds = templateExercises.map((te) => te.id);
 
-        if (templateExerciseIds.length > 0) {
-          const sets = await database
-            .get<WorkoutTemplateSet>('workout_template_sets')
-            .query(
-              Q.where('template_exercise_id', Q.oneOf(templateExerciseIds)),
-              Q.where('deleted_at', Q.eq(null))
-            )
-            .fetch();
-
-          for (const set of sets) {
-            await writer.callWriter(() => set.markAsDeleted());
-          }
-        }
-
-        for (const te of templateExercises) {
-          await writer.callWriter(() => te.markAsDeleted());
-        }
+        const sets =
+          templateExerciseIds.length > 0
+            ? await database
+                .get<WorkoutTemplateSet>('workout_template_sets')
+                .query(
+                  Q.where('template_exercise_id', Q.oneOf(templateExerciseIds)),
+                  Q.where('deleted_at', Q.eq(null))
+                )
+                .fetch()
+            : [];
 
         const schedules = await database
           .get<Schedule>('schedules')
           .query(Q.where('template_id', id), Q.where('deleted_at', Q.eq(null)))
           .fetch();
 
-        for (const schedule of schedules) {
-          await writer.callWriter(() => schedule.markAsDeleted());
-        }
+        await database.batch(
+          prepareSoftDelete(template, now),
+          ...sets.map((set) => prepareSoftDelete(set, now)),
+          ...templateExercises.map((te) => prepareSoftDelete(te, now)),
+          ...schedules.map((schedule) => prepareSoftDelete(schedule, now))
+        );
+
+        return now;
       });
     } catch (error) {
       if (!repairAttempted) {

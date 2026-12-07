@@ -19,15 +19,9 @@ import { database } from '@/database';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import Setting from '@/database/models/Setting';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
+import { hasWeighInTwin } from '@/database/services/weighInTwins';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
-import { nutritionRules } from '@/utils/rules/nutrition';
-import {
-  findMatchingMetric,
-  type MetricMatchKind,
-  metricQueryRange,
-  type MetricRow,
-} from '@/utils/scales/weighInMatch';
 
 import { RETRY_CONFIG } from './healthConnectErrors';
 import {
@@ -410,40 +404,6 @@ async function syncMetricTypeWithRetry(
   throw lastError;
 }
 
-const CROSS_SOURCE_MATCH_KINDS: Partial<Record<MetricType, MetricMatchKind>> = {
-  [MetricType.WEIGHT]: 'weight',
-  [MetricType.BODY_FAT]: 'bodyFat',
-};
-
-async function findCrossSourceCandidates(
-  metricType: MetricType,
-  measuredAt: number
-): Promise<MetricRow[]> {
-  const { fromMs, toMs } = metricQueryRange(measuredAt, nutritionRules.scale);
-  const rows = await database
-    .get<UserMetric>('user_metrics')
-    .query(
-      Q.where('type', metricType as UserMetricType),
-      Q.where('date', Q.gte(fromMs)),
-      Q.where('date', Q.lte(toMs))
-    )
-    .fetch();
-
-  return Promise.all(
-    rows.map(async (row) => {
-      const decrypted = await row.getDecrypted();
-      return {
-        id: row.id,
-        measuredAt: row.date,
-        value: decrypted.value,
-        deleted: row.deletedAt != null,
-        deletedAt: row.deletedAt ?? null,
-        scaleReadingId: row.scaleReadingId ?? null,
-      };
-    })
-  );
-}
-
 async function syncOneMetricType(
   def: (typeof HK_METRICS)[number],
   timeRange: { startTime: number; endTime: number },
@@ -516,8 +476,6 @@ async function syncOneMetricType(
     }
   }
 
-  const crossSourceKind = CROSS_SOURCE_MATCH_KINDS[def.metricType];
-
   const HC_INDEXING_GRACE_MS = 30 * 60 * 1000;
 
   await database.write(async () => {
@@ -533,18 +491,9 @@ async function syncOneMetricType(
         continue;
       }
 
-      if (crossSourceKind) {
-        const candidates = await findCrossSourceCandidates(def.metricType, record.date);
-        const match = findMatchingMetric(
-          { measuredAt: record.date, value: record.value },
-          candidates,
-          crossSourceKind,
-          nutritionRules.scale
-        );
-        if (match) {
-          counts.skipped++;
-          continue;
-        }
+      if (await hasWeighInTwin(def.metricType, record.date, record.value)) {
+        counts.skipped++;
+        continue;
       }
 
       const encrypted = await encryptUserMetricFields({

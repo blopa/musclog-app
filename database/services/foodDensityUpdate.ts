@@ -8,6 +8,19 @@ export type FoodDensityUpdate = {
   gramsPerMl: number;
 };
 
+export function collapseDensities(
+  entries: Iterable<{ foodId: string; gramsPerMl?: number }>
+): FoodDensityUpdate[] {
+  const byFoodId = new Map<string, number>();
+  for (const { foodId, gramsPerMl } of entries) {
+    if (gramsPerMl !== undefined) {
+      byFoodId.set(foodId, gramsPerMl);
+    }
+  }
+
+  return [...byFoodId].map(([foodId, gramsPerMl]) => ({ foodId, gramsPerMl }));
+}
+
 export function planFoodDensityUpdate(
   food: Food | null | undefined,
   gramsPerMl: number | undefined,
@@ -38,19 +51,8 @@ export async function planFoodDensityUpdates(
     Q.where('deleted_at', Q.eq(null))
   );
 
-  const seen = new Set<string>();
-  const updates: Model[] = [];
-  for (const density of densities) {
-    if (seen.has(density.foodId)) {
-      continue;
-    }
-
-    seen.add(density.foodId);
-    const update = planFoodDensityUpdate(foods.get(density.foodId), density.gramsPerMl, now);
-    if (update) {
-      updates.push(update);
-    }
-  }
-
-  return updates;
+  return collapseDensities(densities).flatMap(({ foodId, gramsPerMl }) => {
+    const update = planFoodDensityUpdate(foods.get(foodId), gramsPerMl, now);
+    return update ? [update] : [];
+  });
 }

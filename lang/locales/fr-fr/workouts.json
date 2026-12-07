@@ -64,12 +64,8 @@
     "archiveError": "Impossible d’archiver la séance",
     "duplicateError": "Impossible de dupliquer la séance",
     "shareOpenLink": "Ouvrir dans Musclog :",
-    "delete": "Supprimer",
     "deleteError": "Impossible de supprimer la séance",
-    "deleteConfirmation": {
-      "title": "Supprimer la séance",
-      "message": "Es-tu sûr de vouloir supprimer « {{name}} » ? Cette action est irréversible."
-    },
+    "deleteSuccess": "Séance supprimée",
     "searchPlaceholder": "Rechercher une séance...",
     "noSearchResults": "Aucune séance trouvée",
     "noSearchResultsDescription": "Aucune séance ne correspond à « {{query}} »",

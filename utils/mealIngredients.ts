@@ -1,12 +1,13 @@
-import Food, { type MicrosData } from '@/database/models/Food';
-import Meal from '@/database/models/Meal';
-import type {
-  FoodDensityUpdate,
-  RecipeNestingError,
-  SaveMealIngredient,
-} from '@/database/services/MealService';
-import type { VolumeEntry, VolumeUnit } from '@/utils/foodVolume';
-import { scaleMealNutrients, type SubrecipeBasis } from '@/utils/recipeGraph';
+import { randomUUID } from 'expo-crypto';
+
+import type Food from '@/database/models/Food';
+import type { MicrosData } from '@/database/models/Food';
+import type Meal from '@/database/models/Meal';
+import { collapseDensities, type FoodDensityUpdate } from '@/database/services/foodDensityUpdate';
+import type { ResolvedFoodRow, ResolvedSubrecipeRow } from '@/database/services/mealResolution';
+import type { RecipeNestingError, SaveMealIngredient } from '@/database/services/MealService';
+import { parseVolumeUnit, type VolumeEntry, type VolumeUnit } from '@/utils/foodVolume';
+import type { MealNutrients, SubrecipeBasis } from '@/utils/recipeGraph';
 
 type IngredientBase = {
   localId: string;
@@ -69,11 +70,7 @@ export const NESTING_ERROR_KEYS = {
 } as const satisfies Record<RecipeNestingError['reason'], string>;
 
 export function createIngredientLocalId(prefix: string): string {
-  const unique =
-    globalThis.crypto?.randomUUID?.() ??
-    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-
-  return `${prefix}-${unique}`;
+  return `${prefix}-${randomUUID()}`;
 }
 
 export function microsWithDefaults(micros: MicrosData | undefined): IngredientMicros {
@@ -88,70 +85,115 @@ export function microsWithDefaults(micros: MicrosData | undefined): IngredientMi
   };
 }
 
-export async function buildIngredientFromFood(
-  food: Food,
-  amount: number,
-  fallbackName: string,
-  volume?: VolumeEntry
-): Promise<FoodIngredient> {
-  const isPerServing = food.resolvedNutritionBasis === 'per_serving';
-  const nutrients = isPerServing
-    ? food.getNutrientsForServingCount(amount)
-    : food.getNutrientsForAmount(amount);
-  const referenceGrams = isPerServing ? amount * (await food.getBaseGramWeight()) : amount;
+type FoodFacts = Pick<Food, 'name' | 'resolvedNutritionBasis' | 'gramsPerMl'>;
 
+export function foodIngredient(input: {
+  localId: string;
+  mealFoodId?: string;
+  foodId: string;
+  food: FoodFacts | null;
+  fallbackName: string;
+  amount: number;
+  referenceGrams: number;
+  portionId?: string;
+  volume?: VolumeEntry;
+  nutrients: MealNutrients;
+  micros?: MicrosData;
+}): FoodIngredient {
   return {
     kind: 'food',
-    localId: createIngredientLocalId(food.id),
-    foodId: food.id,
-    name: food.name ?? fallbackName,
-    amount,
-    referenceGrams,
-    isPerServing,
-    enteredUnit: volume?.enteredUnit,
-    enteredAmount: volume?.enteredAmount,
-    gramsPerMl: volume?.gramsPerMl,
-    foodGramsPerMl: food.gramsPerMl ?? null,
-    calories: nutrients.calories,
-    protein: nutrients.protein,
-    carbs: nutrients.carbs,
-    fat: nutrients.fat,
-    fiber: nutrients.fiber,
-    ...microsWithDefaults(nutrients.micros),
+    localId: input.localId,
+    mealFoodId: input.mealFoodId,
+    foodId: input.foodId,
+    name: input.food?.name ?? input.fallbackName,
+    amount: input.amount,
+    referenceGrams: input.referenceGrams,
+    isPerServing: input.food?.resolvedNutritionBasis === 'per_serving',
+    portionId: input.portionId,
+    enteredUnit: input.volume?.enteredUnit,
+    enteredAmount: input.volume?.enteredAmount,
+    gramsPerMl: input.volume?.gramsPerMl,
+    foodGramsPerMl: input.food?.gramsPerMl ?? null,
+    ...input.nutrients,
+    ...microsWithDefaults(input.micros),
   };
 }
 
-export async function buildIngredientFromRecipe(
-  meal: Meal,
-  amountGrams: number
-): Promise<SubrecipeIngredient> {
-  const [totals, referenceGrams] = await Promise.all([
-    meal.getTotalNutrients(),
-    meal.getReferenceGrams(),
-  ]);
-  const scale = referenceGrams > 0 ? amountGrams / referenceGrams : 0;
+export function ingredientFromFoodRow(view: ResolvedFoodRow, fallbackName: string): FoodIngredient {
+  const { row } = view;
 
+  return foodIngredient({
+    localId: row.id,
+    mealFoodId: row.id,
+    foodId: row.foodId,
+    food: view.food,
+    fallbackName,
+    amount: row.amount,
+    referenceGrams: view.referenceGrams,
+    portionId: row.portionId ?? undefined,
+    volume: {
+      enteredUnit: parseVolumeUnit(row.enteredUnit),
+      enteredAmount: row.enteredAmount ?? undefined,
+    },
+    nutrients: view.nutrients,
+    micros: view.micros,
+  });
+}
+
+type RecipeFacts = Pick<
+  Meal,
+  'name' | 'resolvedNutritionBasis' | 'recipeServingsCount' | 'servingGrams'
+>;
+
+export function subrecipeIngredient(input: {
+  localId: string;
+  subrecipeRowId?: string;
+  subrecipeMealId: string;
+  recipe: RecipeFacts | null;
+  fallbackName: string;
+  isDeleted: boolean;
+  amountGrams: number;
+  recipeReferenceGrams: number;
+  nutrients: MealNutrients;
+}): SubrecipeIngredient {
   return {
     kind: 'subrecipe',
-    localId: createIngredientLocalId(meal.id),
-    subrecipeMealId: meal.id,
-    name: meal.name ?? '',
-    isDeleted: false,
-    amount: amountGrams,
-    referenceGrams: amountGrams,
-    recipeReferenceGrams: referenceGrams,
-    recipeBasis: meal.resolvedNutritionBasis,
-    recipeServingsCount: meal.recipeServingsCount ?? 1,
-    servingGrams: meal.servingGrams ?? undefined,
-    ...scaleMealNutrients(totals, scale),
+    localId: input.localId,
+    subrecipeRowId: input.subrecipeRowId,
+    subrecipeMealId: input.subrecipeMealId,
+    name: input.recipe?.name ?? input.fallbackName,
+    isDeleted: input.isDeleted,
+    amount: input.amountGrams,
+    referenceGrams: input.amountGrams,
+    recipeReferenceGrams: input.recipeReferenceGrams,
+    recipeBasis: input.recipe?.resolvedNutritionBasis ?? 'per_recipe',
+    recipeServingsCount: input.recipe?.recipeServingsCount ?? 1,
+    servingGrams: input.recipe?.servingGrams ?? undefined,
+    ...input.nutrients,
   };
+}
+
+export function ingredientFromSubrecipeRow(
+  view: ResolvedSubrecipeRow,
+  fallbackName: string
+): SubrecipeIngredient {
+  return subrecipeIngredient({
+    localId: view.row.id,
+    subrecipeRowId: view.row.id,
+    subrecipeMealId: view.row.subrecipeMealId,
+    recipe: view.meal,
+    fallbackName,
+    isDeleted: view.isDeleted,
+    amountGrams: view.row.amountG,
+    recipeReferenceGrams: view.referenceGrams,
+    nutrients: view.nutrients,
+  });
 }
 
 export function toSaveIngredients(ingredients: readonly Ingredient[]): {
   items: SaveMealIngredient[];
   densities: FoodDensityUpdate[];
 } {
-  const densities = new Map<string, number>();
   const items = ingredients.map((ingredient): SaveMealIngredient => {
     if (ingredient.kind === 'subrecipe') {
       return {
@@ -160,10 +202,6 @@ export function toSaveIngredients(ingredients: readonly Ingredient[]): {
         subrecipeMealId: ingredient.subrecipeMealId,
         amountGrams: ingredient.amount,
       };
-    }
-
-    if (ingredient.gramsPerMl !== undefined) {
-      densities.set(ingredient.foodId, ingredient.gramsPerMl);
     }
 
     return {
@@ -179,7 +217,9 @@ export function toSaveIngredients(ingredients: readonly Ingredient[]): {
 
   return {
     items,
-    densities: [...densities].map(([foodId, gramsPerMl]) => ({ foodId, gramsPerMl })),
+    densities: collapseDensities(
+      ingredients.flatMap((ingredient) => (ingredient.kind === 'food' ? [ingredient] : []))
+    ),
   };
 }
 

@@ -8,8 +8,9 @@ import {
   recordReviewMoment,
   type ReviewMoment,
 } from '@/utils/reviewPrompt';
+import { createSerialQueue } from '@/utils/serialQueue';
 
-let queue: Promise<void> = Promise.resolve();
+const queue = createSerialQueue();
 
 async function record(_moment: ReviewMoment): Promise<void> {
   try {
@@ -31,7 +32,5 @@ async function record(_moment: ReviewMoment): Promise<void> {
 }
 
 export function recordPositiveMoment(moment: ReviewMoment): Promise<void> {
-  queue = queue.then(() => record(moment));
-
-  return queue;
+  return queue.run(() => record(moment));
 }
