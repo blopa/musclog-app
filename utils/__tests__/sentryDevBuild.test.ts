@@ -4,8 +4,10 @@ jest.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.0' }));
 jest.mock('expo-device', () => ({ modelName: 'Test phone' }));
 jest.mock('@/constants/platform', () => ({ isStaticExport: false }));
 
-function initOptions(): { enabled?: boolean } {
-  let options: { enabled?: boolean } = {};
+type InitOptions = { enabled?: boolean; enableNative?: boolean };
+
+function initOptions(): InitOptions {
+  let options: InitOptions = {};
   jest.isolateModules(() => {
     require('@/sentry-init').initializeSentry();
     options = require('@sentry/react-native').init.mock.calls[0][0];
@@ -29,9 +31,37 @@ describe('Sentry in a development build', () => {
     expect(initOptions().enabled).toBe(false);
   });
 
+  it('keeps the native SDK from starting, because it ignores `enabled` and reports an ANR on its own', () => {
+    expect(initOptions().enableNative).toBe(false);
+  });
+
   it('sends when asked to, to try the reporting itself', () => {
     process.env.EXPO_PUBLIC_SENTRY_IN_DEV = '1';
 
-    expect(initOptions().enabled).toBe(true);
+    const options = initOptions();
+
+    expect(options.enabled).toBe(true);
+    expect(options.enableNative).toBe(true);
+  });
+});
+
+describe('Sentry in a production build', () => {
+  const globals = globalThis as { __DEV__?: boolean };
+  const wasDev = globals.__DEV__;
+
+  beforeEach(() => {
+    delete process.env.EXPO_PUBLIC_SENTRY_IN_DEV;
+    globals.__DEV__ = false;
+  });
+
+  afterEach(() => {
+    globals.__DEV__ = wasDev;
+  });
+
+  it('starts the JS and the native SDK', () => {
+    const options = initOptions();
+
+    expect(options.enabled).toBe(true);
+    expect(options.enableNative).toBe(true);
   });
 });

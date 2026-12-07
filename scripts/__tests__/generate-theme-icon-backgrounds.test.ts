@@ -9,7 +9,7 @@ const { THEME_DEFINITIONS, THEME_IDS } = require('../../theme.registry') as {
   THEME_IDS: string[];
 };
 type Placement = { cx: number; cy: number; radius: number; textLift: number };
-const { BADGE_PLACEMENT, generateThemeIconBackgrounds, recolorPixels } =
+const { BADGE_PLACEMENT, generateThemeIconBackgrounds, iosBackdropColors, recolorPixels } =
   require('../generate-theme-icon-backgrounds') as {
     BADGE_PLACEMENT: { adaptive: Placement; opaque: Placement };
     generateThemeIconBackgrounds: (options: {
@@ -20,6 +20,7 @@ const { BADGE_PLACEMENT, generateThemeIconBackgrounds, recolorPixels } =
       sourcePath: string;
       textPath: string;
     }) => Promise<string[]>;
+    iosBackdropColors: (themeId: string) => { top: string; bottom: string };
     recolorPixels: (
       data: Buffer,
       width: number,
@@ -273,14 +274,14 @@ describe('generate-theme-icon-backgrounds', () => {
     }
   });
 
-  it('writes an opaque copy flattened onto the theme surface, because iOS rejects transparent icons', async () => {
+  it('writes an opaque copy over the iOS backdrop, because iOS rejects transparent icons', async () => {
     const directory = await mkdtemp(path.join(tmpdir(), 'musclog-opaque-theme-icons-'));
     const sourcePath = path.join(directory, 'source.png');
     const glassEffectPath = path.join(directory, 'glass.png');
     const textPath = path.join(directory, 'text.png');
     const outputDirectory = path.join(directory, 'output');
     const width = 4;
-    const height = 4;
+    const height = 64;
     const sourcePixels = Buffer.alloc(width * height * 4);
     const transparentPixels = Buffer.alloc(width * height * 4);
     // Only the last pixel is artwork; the rest is transparent margin.
@@ -313,12 +314,25 @@ describe('generate-theme-icon-backgrounds', () => {
           .raw()
           .toBuffer({ resolveWithObject: true });
         expect(info.channels).toBe(3);
-        expect([...data.subarray(0, 3)]).toEqual(
-          rgb(THEME_DEFINITIONS[themeId].palette.surfaceBase)
-        );
+        const colors = iosBackdropColors(themeId);
+        const expectNear = (offset: number, hex: string) =>
+          rgb(hex).forEach((channel, index) =>
+            expect(Math.abs(data[offset + index] - channel)).toBeLessThanOrEqual(3)
+          );
+        expectNear(0, colors.top);
+        expectNear((height - 1) * width * info.channels, colors.bottom);
       }
     } finally {
       await rm(directory, { force: true, recursive: true });
+    }
+  });
+
+  it('shades the default icon backdrop from its tile colors and leaves the others on their surface', () => {
+    expect(iosBackdropColors('kinetic-depth')).toEqual({ top: '#09563b', bottom: '#13488b' });
+    for (const themeId of THEME_IDS.filter((id) => id !== 'kinetic-depth')) {
+      const { surfaceBase } = THEME_DEFINITIONS[themeId].palette;
+
+      expect(iosBackdropColors(themeId)).toEqual({ top: surfaceBase, bottom: surfaceBase });
     }
   });
 

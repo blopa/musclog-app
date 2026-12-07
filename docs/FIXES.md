@@ -3,6 +3,100 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Sentry reports included inferred location (2026-12-07)
+
+**Cause**: Sentry can derive city, region and country from the IP address of the incoming report,
+even though `sentry-init.ts` disables default PII and removes user and request data from JS events.
+Native events and the direct feedback envelope also do not pass through that JS `beforeSend`.
+
+**Fix**: in Sentry's Security & Privacy settings, both `werules/workout` and
+`werules/musclog-premium-worker` have data scrubbing and **Prevent Storing of IP Addresses** enabled.
+Their additional sensitive fields are `city`, `subdivision`, `region`, `country_code` and
+`ip_address`, as recommended by [Sentry's geolocation guidance](https://www.sentry.help/en/articles/13964201-can-i-disable-ip-geolocation-for-gdpr-compliance).
+These are live project settings, not repository configuration; preserve them when changing or
+recreating a project. The app still sends device model and app version for JS errors.
+
+The settings apply to new reports after propagation (Sentry says 5–15 minutes); old reports may
+still contain IP or location data. Sentry can still receive the connection IP when a report arrives.
+
+## A development build still reported an ANR to Sentry (2026-12-06)
+
+**Symptom** (Sentry WORKOUT-NA, `ApplicationNotResponding: ANR`, build 382, `environment:
+development`, mechanism `AppExitInfo`; WORKOUT-NB has the same title, build and environment): an ANR
+filed from a debuggable build attached to Metro, although a development build is meant to send
+nothing. The main thread was busy inside Android's own content capture (`MainContentCaptureSession`
+building accessibility node infos, and `View.findLabelForView` walking the whole view tree once per
+node, through `SvgView`) on Android 17, with no app code on the stack. Nothing shows this happening
+to a person's production build.
+
+**Cause**: the gate in `sentry-init.ts` was `enabled: false`, which only silences the JS client.
+`@sentry/react-native`'s native Android SDK reads no `enabled` option (`RNSentryStart.java`
+`getSentryAndroidOptions`) and still starts whenever a DSN is set, so its ANR integration reported the
+previous run's `ApplicationExitInfo` straight to Sentry. A native-originated event also never passes
+the JS `beforeSend`, which is why it arrived with the full native contexts and a device id instead
+of the app version and device model that `beforeSend` leaves.
+
+**Fix**: `sentry-init.ts` passes `enableNative: enabled`, so a development build without
+`EXPO_PUBLIC_SENTRY_IN_DEV=1` starts neither SDK. Pinned by `utils/__tests__/sentryDevBuild.test.ts`
+(development, the dev flag and production).
+
+**Not fixed, a decision for the maintainer**: in a production build the native SDK still sends ANRs,
+native crashes and native exceptions on its own, so those events keep the native contexts, tags and
+device id that the JS `beforeSend` strips from every other event. Closing that needs a native-side
+`beforeSend` (a config plugin or a native start), not a JS option. If a production ANR with the same
+`findLabelForView` stack ever shows up, the lever is
+`importantForContentCapture="noExcludeDescendants"` on the root view, which also opts the app out of
+content capture; that is a product choice.
+
+## Health sync brought back deleted weights and overwrote edited ones (2026-12-06)
+
+**Symptom**: a weight or body-fat entry the person deleted in Musclog came back on the next Health
+Connect or HealthKit sync, and a value they had edited was replaced by the health app's old value.
+
+**Cause**: the import looked up local rows with `deleted_at = null`, so a soft-deleted row with the
+same external id looked new and was inserted again. For a live row, any difference made the health
+value win, with no sense of which side changed last. The same weigh-in written by two apps (a scale
+app plus a hand entry) was also imported as a second row.
+
+**Fix**: the lookup includes soft-deleted rows, and a deleted match is skipped (counted as
+`skipped`); the removal pass walks only live rows. A live row is updated only when the health
+record's `lastModifiedTime` is newer than the local row's `updatedAt`. A record with no usable
+`lastModifiedTime` never overwrites a local value. (The plan compared against a value stored at
+import time, but no column holds one, so this needs no schema change.) Before inserting a weight or
+body fat, the import looks for a twin through `findMatchingMetric` (`utils/scales/weighInMatch.ts`,
+tolerances in `data/rules/nutrition.json` → `scale`), deleted rows included, and skips it. A reading
+that came from a scale is written back as scale-recorded: Health Connect `recordingMethod`
+automatic with `device.type` scale, HealthKit `HKMetadataKeyWasUserEntered: false` (`recording:
+'scale'`, set by `UserMetricService` when a row carries `scale_reading_id`).
+
+Also in this change: `AddUserMetricEntryModal` created weight, body fat, height and mood rows on
+every save with their defaults (70 kg, 15 %, 170 cm, mood 3). It now creates only the rows the
+person changed, through `UserMetricService.createMetrics` (`utils/userMetricEntry.ts`), and Save
+stays disabled until something is changed.
+
+**Pinned by** `services/__tests__/healthConnectFitnessSync.test.ts`,
+`services/__tests__/healthConnectFitnessSync.ios.test.ts`,
+`database/services/__tests__/UserMetricServiceScale.integration.test.ts`,
+`utils/__tests__/userMetricEntry.test.ts`, `components/modals/__tests__/AddUserMetricEntryModal.dom.test.tsx`.
+
+## Cycle setup threw a ZodError for a typed length outside the schema (2026-12-06)
+
+**Symptom** (Sentry WORKOUT-KY, Android 2.19.14+381, three events, `CycleSetup.handleFinish`, title
+`ZodError: [`): Finish on the cycle setup showed the generic error. Sentry scrubbed the issue list,
+so the failing field is not in the event; this is the one validation the stack can reach
+(`cycleConfigSchema.parse` in `CycleTrackingService.create`).
+
+**Cause**: `EditCycleSetupData` turned each keystroke into `parseInt(value, 10) || 0`, so an emptied
+field, a half-typed "2" or "280" became the emitted `cycleLength`/`periodDuration` (the steppers
+clamp, typing did not). The schema takes 15–120 and 1–30 days. The same form feeds
+`CycleSettingsModal`, so `updateConfig` could throw the same way.
+
+**Fix**: `setupDaysFromText` (`utils/cycle/preferences.ts`) clamps typed text into
+`CYCLE_LENGTH_DAYS`/`PERIOD_DURATION_DAYS` (the schema's own bounds, one definition) and keeps the
+previous value when the text has no number; the form keeps the typed draft until the field loses
+focus. Pinned by `components/__tests__/EditCycleSetupData.dom.test.tsx` and
+`utils/cycle/__tests__/setupDays.test.ts`.
+
 ## Model downloads crashed on iOS 27 in expo-file-system (2026-12-01)
 
 **Symptom** (Sentry WORKOUT-N2, iPhone on iOS 27.0.1, build 366, fatal `EXC_BREAKPOINT`): the app
@@ -2112,7 +2206,7 @@ now declares all of them with `android:required="false"`, which overrides the im
 and keeps the permission, so the hardware still works where it exists. Musclog does not need any of
 it to log workouts or type in food. To add a feature, add its name to `OPTIONAL_FEATURES`. The
 plugin only fixes availability: screens that use the camera, Bluetooth sensors or location must
-still cope with a device that lacks the hardware. The camera half is done: every camera call to action hides behind `useHasCamera()` (see AGENTS.md); Bluetooth and location are not. The committed manifest comes from
+still cope with a device that lacks the hardware. The camera half is done: every camera call to action hides behind `useHasCamera()` (see AGENTS.md); so is Bluetooth (Settings → Devices is hidden without `android.hardware.bluetooth_le`, `useBluetoothSupport`); location is not. The committed manifest comes from
 `npm run prebuild:android`; note that `--clean` also deletes `android/play/` (the Play listing,
 which prebuild does not generate), so restore it with `git checkout -- android/play` afterwards.
 Pinned by `plugins/__tests__/withOptionalHardwareFeatures.test.ts`.
@@ -2286,3 +2380,21 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 ### Fix
 
 `patches/react-native-pager-view+9.0.7.patch` runs the posted measure only while `composeView?.hasComposition == true`, the guard upstream uses for its other posts. The library compiles from source, so `patch-package` covers local and EAS builds. `utils/__tests__/pagerViewAttachMeasurePatch.test.ts` fails when the guard is missing or the installed version changes; on an upgrade, check whether upstream guards this post before porting the patch.
+
+## A reset model download was reported as an interrupted one (2.19.7)
+
+**Symptom:** Sentry WORKOUT-MM, `Error: stream was reset: CANCEL` with context `localModels.download`.
+
+**Root cause:** OkHttp words an HTTP/2 stream reset with the `CANCEL` code this way. A cancel of our own never gets here: Expo resolves it, and the store ignores a failure once a pause or cancel was asked for. `classifyDownloadFailure` matched the word "cancel", so a network drop showed "interrupted" and, not matching `NETWORK_MESSAGE`, went to Sentry.
+
+**Guard:** a stream reset is a `network` failure, which is not reported (`utils/localModels/__tests__/install.test.ts`, `services/localModels/__tests__/modelStore.test.ts`).
+
+## The sensor link, rebuilt: scan teardown, iOS cold start and 4 Hz re-renders (2026-12-06)
+
+**Symptoms:** a sensor that was saved but never connected looked fine until a workout; the single auto-connect attempt of a session ended at the first range blip and was shown as an error even after the person turned the sensor off; rescanning in Settings disconnected the sensor that worked; the workout screen re-rendered four times a second while a sensor was connected.
+
+**Root causes:** (1) the JS client kept status and live data in one store, and every 250 ms batch replaced it, so every `useWitMotion` consumer re-rendered, including the whole workout session; a 1 Hz blink interval did the same while recording. (2) Native state snapshots carried no attempt identity and Android emitted a brief `idle` before `connecting`, so a late callback of an earlier attempt could be taken for the current one. (3) On iOS `connect()` created the `CBCentralManager` and called `retrievePeripherals`/`connect` while it was still `.unknown`, and CoreBluetooth ignores commands until `.poweredOn`, so the first workout after a launch could fail its only attempt; the iOS power alert also showed on top of ours. (4) Android closed the GATT on any disconnect and nothing re-armed it. (5) Scanning ran while a sensor was connected.
+
+**Fix:** `services/devices/sensorLink.ts` is the one owner of connection policy (workout, detail and setup are owners; the last release disconnects; app launch never connects), driven by the pure `utils/devices/linkMachine.ts` and an attempt id on every native event; the OS holds a pending connection (Android `autoConnect`, iOS `connect` without a timeout) re-armed natively on loss, with no JS retry loop (iOS suspends JS timers). Status is a `useSyncExternalStore` (`useSensorLink`), live data never reaches React state, and the blink interval is gone. iOS builds its manager lazily and waits for `.poweredOn`, shows no system power alert, and `watchAdapter` never prompts for access. A saved sensor is written only after the tilt check confirms it (`BleDeviceService.save` reads inside its writer), and a restored iOS identifier that can no longer be retrieved is repaired with "Set up again". A recording whose link ends is saved as `incomplete` with no chart points (`onLinkEnded` is called from the transport event, not from rendered state). The native `OnDestroy` guards and the lazy module are unchanged: `hooks/__tests__/useWitMotionLazy.test.ts` also pins that importing and reading `sensorLink` leaves the module asleep.
+
+**Not verified here:** the Swift half does not compile on Linux and nothing was run on a sensor; the hardware gates are in `docs/RESEARCH.md` → Bluetooth sensor link.

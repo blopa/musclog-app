@@ -32,14 +32,8 @@
     "missingDataTitle": "Problème de données de séance",
     "missingDataDescription": "Impossible de charger l’exercice en cours. Consulte le récapitulatif ou termine la séance.",
     "viewOverview": "Voir le récapitulatif",
-    "startTracking": "Démarrer le suivi",
-    "stopTracking": "Arrêter le suivi",
-    "tracking": "Suivi",
     "trackingSaved": "Suivi enregistré ({{count}} mesures)",
-    "sensorConnected": "Connecté à {{name}}",
-    "sensorDisconnectedTracking": "Capteur déconnecté : données de suivi supprimées",
-    "sensorDisconnected": "Capteur déconnecté",
-    "disconnect": "Déconnecter",
+    "sensorLostWhileRecording": "Le capteur s’est déconnecté. Musclog a conservé ce qu’il a enregistré ; cette série n’aura pas de graphique de mouvement.",
     "adjustment": {
       "carryOver": "Le poids suit ta dernière série ({{to}} {{unit}}) au lieu des {{from}} {{unit}} prévus.",
       "targetRirWeight": "Poids passé de {{from}} à {{to}} {{unit}}. Ta dernière série donne un 1RM estimé de {{oneRepMax}} {{unit}}, donc cela garde {{rir}} rép. en réserve.",
@@ -199,8 +193,6 @@
     "skipRest": "Passer le repos",
     "startRest": "Démarrer le repos",
     "progress": "{{done}} / {{total}} séries",
-    "startSensor": "Enregistrer le capteur",
-    "stopSensor": "Arrêter l’enregistrement",
     "activeWorkout": "Séance en cours",
     "today": "Aujourd’hui",
     "noGym": "Aucune salle sélectionnée",
@@ -255,7 +247,15 @@
     "undo": "Annuler",
     "plus15": "+15 s",
     "allDoneSets": "Séries enregistrées : {{sets}}",
-    "allDoneSummary": "Séries enregistrées : {{sets}} · {{volume}} {{unit}} soulevés"
+    "allDoneSummary": "Séries enregistrées : {{sets}} · {{volume}} {{unit}} soulevés",
+    "restGame": {
+      "hint": "Touche quand les cercles se rejoignent",
+      "perfect": "Parfait",
+      "good": "Bien",
+      "miss": "Raté",
+      "streak": "Série: {{count}}",
+      "highscore": "Record : {{count}}"
+    }
   },
   "weeklyReview": {
     "title": "Bilan hebdomadaire",

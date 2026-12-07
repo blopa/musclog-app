@@ -3,9 +3,9 @@ name: fix-sentry-issue
 description: >-
   Pick ONE Sentry issue from sentry-issues/*/*.json, delete that JSON file as soon as it has been
   read (whatever the outcome), then work out whether it is a real bug, already fixed, or a false
-  positive and deal with it. Covers the app (Sentry project "workout") and the Premium Worker
-  ("musclog-premium-worker"). Use when asked to "fix a sentry issue", "work through the sentry
-  issues", or "triage sentry-issues".
+  positive and deal with it, then offer to resolve it in Sentry in the release that has the fix.
+  Covers the app (Sentry project "workout") and the Premium Worker ("musclog-premium-worker"). Use
+  when asked to "fix a sentry issue", "work through the sentry issues", or "triage sentry-issues".
 ---
 
 # Fix one Sentry issue
@@ -43,7 +43,9 @@ Layout: `sentry-issues/<project>/<SHORT-ID>.json`, each file `{"issue": ..., "la
    user, or no verdict at all), so it can never be skipped by a later step or left behind by a run
    that stops early. The file is only a local copy: the issue stays open on sentry.io and re-running
    the fetch script brings it back, so nothing is lost. If you need more of its content later, you
-   have it from this read; print it before deleting if the first read left something out.
+   have it from this read; print it before deleting if the first read left something out. Print
+   the issue's `shortId`, `permalink` (its subdomain is the Sentry org slug, `werules` today), the
+   project slug and the event's `release` tag too: step 7 needs them after the file is gone.
 3. **Locate the code** that produced the event. Grep for the `context` or `code` tag first, then the
    message text (without the variable parts and the scrub placeholders) and the function names. The
    `workout` project is the app and website (repo root); `musclog-premium-worker` is
@@ -91,12 +93,42 @@ Layout: `sentry-issues/<project>/<SHORT-ID>.json`, each file `{"issue": ..., "la
    what changed (if anything), what was verified and what was not, and that the file was deleted.
    If you could not reach a verdict (cannot locate the code, need data you lack), say so and why;
    the file is deleted anyway, and the next fetch brings it back.
+7. **Offer to close it in Sentry.** End the reply with one question and run nothing until the user
+   says yes: resolving changes the team's Sentry project. Closing the issue and creating the Sentry
+   release record below are not releasing the app. The `sentry` CLI uses the user's own login
+   (`sentry auth status` checks it); read or print no token and run no `sentry auth` command that
+   logs in or out. Offer by verdict:
+   - **Fixed in this run, or already fixed but not in a shipped build yet**: resolve it in the
+     release that will contain the fix. That release has no name until release preparation bumps
+     the version, so propose one and let the user correct it: the current version and build from
+     `app.json` (`expo.version`, `android.versionCode`), each raised by one, in the event's own
+     release format (step 3), such as `com.werules.logger@2.19.16+383`. Say it is a proposal.
+   - **Already fixed in a release that has shipped**: resolve it in the first release that contains
+     the fix commit (the version bump after the commit, found as in step 3).
+   - **False positive or noise with no code change**: offer `sentry issue archive <SHORT-ID>` or a
+     plain `sentry issue resolve <SHORT-ID>` (it reopens at the next event) and say which fits.
+   - **Worker issue**: it has no app release to name (step 3), so offer a plain resolve.
+   - **Needs the user, or no verdict**: offer nothing; the issue stays open.
+
+   After a yes, with `<org>` from the permalink and `<project>` from the issue:
+   1. `sentry release view <org>/<version>`. Sentry refuses to resolve in a version it has not seen
+      (`Unable to find a release with the given version`), so when it does not exist, say so and
+      create it: `sentry release create <org>/<version> --project <project>`. Do not finalize it,
+      add a deploy or delete any release.
+   2. `sentry issue resolve <SHORT-ID> --in <version>`, and check the output says
+      `Resolved in release`.
+   3. Report what ran. After creating the release by hand, add that the resolution only holds if
+      the shipped build reports exactly that name: when the real version or build differs, run
+      step 2 again with the real name once `sentry release list` shows it.
+
+   When a command fails, report the error and give the user the exact commands to run themselves.
+   When the user says no, print the commands instead. Change no other issue.
 
 ## Notes
 
 - The JSON is always deleted right after it is read (step 2), even when nothing is changed. Never
   keep it "for later" and never delete any other file in `sentry-issues/`.
-- The Sentry issue itself stays unresolved on sentry.io; the fetch script never deletes local files,
-  and re-running it will bring back the JSON if the issue is still open there. Mention the verdict so
-  the user can resolve it in Sentry.
+- The Sentry issue itself stays unresolved on sentry.io until the user says yes to step 7; the fetch
+  script never deletes local files, and re-running it will bring back the JSON if the issue is still
+  open there.
 - Do not touch `.env` or print a Sentry token.

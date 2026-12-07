@@ -1,7 +1,15 @@
 import { Model, Query } from '@nozbe/watermelondb';
 import { children, field, writer } from '@nozbe/watermelondb/decorators';
 
+import { resolveMealGraph } from '@/database/services/mealResolution';
+import {
+  type MealNutrients,
+  type MealNutritionBasis,
+  ZERO_MEAL_NUTRIENTS,
+} from '@/utils/recipeGraph';
+
 import { MealFood } from './index';
+import MealSubrecipe from './MealSubrecipe';
 
 export default class Meal extends Model {
   static table = 'meals';
@@ -9,6 +17,7 @@ export default class Meal extends Model {
   static associations = {
     meal_foods: { type: 'has_many' as const, foreignKey: 'meal_id' },
     meal_food_portions: { type: 'has_many' as const, foreignKey: 'meal_id' },
+    meal_subrecipes: { type: 'has_many' as const, foreignKey: 'meal_id' },
   };
 
   @field('is_ai_generated') declare isAiGenerated: boolean;
@@ -17,7 +26,7 @@ export default class Meal extends Model {
   @field('image_url') imageUrl?: string;
   @field('is_favorite') declare isFavorite: boolean;
   @field('prepared_weight_grams') preparedWeightGrams?: number;
-  @field('nutrition_basis') nutritionBasis?: 'per_recipe' | 'per_serving' | 'per_gram';
+  @field('nutrition_basis') nutritionBasis?: MealNutritionBasis;
   @field('recipe_servings_count') recipeServingsCount?: number;
   @field('default_portion_name') defaultPortionName?: string;
   @field('serving_grams') servingGrams?: number;
@@ -27,8 +36,9 @@ export default class Meal extends Model {
   @field('deleted_at') deletedAt?: number;
 
   @children('meal_foods') declare mealFoods: Query<MealFood>;
+  @children('meal_subrecipes') declare subrecipes: Query<MealSubrecipe>;
 
-  get resolvedNutritionBasis(): 'per_recipe' | 'per_serving' | 'per_gram' {
+  get resolvedNutritionBasis(): MealNutritionBasis {
     if (this.nutritionBasis === 'per_serving') {
       return 'per_serving';
     }
@@ -72,48 +82,34 @@ export default class Meal extends Model {
     });
   }
 
-  async getTotalNutrients(): Promise<{
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-  }> {
-    const allMealFoods = await this.mealFoods.fetch();
-    const mealFoods = allMealFoods.filter((mf) => !mf.deletedAt);
+  async getRawGrams(): Promise<number> {
+    const resolved = await resolveMealGraph(this.id, {
+      allowDeletedRoot: true,
+      includeNutrients: false,
+    });
 
-    let totalCalories = 0;
-    let totalProtein = 0;
-    let totalCarbs = 0;
-    let totalFat = 0;
-    let totalFiber = 0;
-
-    for (const mealFood of mealFoods) {
-      const nutrients = await mealFood.getNutrients();
-
-      totalCalories += nutrients.calories;
-      totalProtein += nutrients.protein;
-      totalCarbs += nutrients.carbs;
-      totalFat += nutrients.fat;
-      totalFiber += nutrients.fiber;
-    }
-
-    return {
-      calories: totalCalories,
-      protein: totalProtein,
-      carbs: totalCarbs,
-      fat: totalFat,
-      fiber: totalFiber,
-    };
+    return resolved?.rawGrams ?? 0;
   }
 
-  async getNutrientsPerServings(servings: number = 1): Promise<{
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-  }> {
+  async getReferenceGrams(): Promise<number> {
+    const resolved = await resolveMealGraph(this.id, {
+      allowDeletedRoot: true,
+      includeNutrients: false,
+    });
+
+    return resolved?.referenceGrams ?? 0;
+  }
+
+  async getTotalNutrients(): Promise<MealNutrients> {
+    const resolved = await resolveMealGraph(this.id, {
+      allowDeletedRoot: true,
+      includeNutrients: true,
+    });
+
+    return resolved?.totalNutrients ?? { ...ZERO_MEAL_NUTRIENTS };
+  }
+
+  async getNutrientsPerServings(servings: number = 1): Promise<MealNutrients> {
     const totals = await this.getTotalNutrients();
     const divisor = servings ?? 1;
 

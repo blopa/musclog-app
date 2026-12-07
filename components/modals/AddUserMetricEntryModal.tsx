@@ -11,10 +11,8 @@ import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
-import { useSnackbar } from '@/context/SnackbarContext';
-import { database } from '@/database';
-import { encryptUserMetricFields } from '@/database/encryptionHelpers';
-import UserMetric, { UserMetricType } from '@/database/models/UserMetric';
+import { UserMetricType } from '@/database/models/UserMetric';
+import { UserMetricService } from '@/database/services/UserMetricService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
@@ -25,7 +23,8 @@ import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { fitLineFontSize } from '@/utils/fitText';
 import { handleError } from '@/utils/handleError';
 import { getCurrentTimezone } from '@/utils/timezone';
-import { cmToDisplay, displayToCm, displayToKg, kgToDisplay } from '@/utils/unitConversion';
+import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
+import { buildMetricEntryRows, markTouched, type MetricEntryField } from '@/utils/userMetricEntry';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -67,7 +66,6 @@ export default function AddUserMetricEntryModal({
 }: AddUserMetricEntryModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { showSnackbar } = useSnackbar(); // TODO: why here if not used?
   const { units } = useSettings();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const pagerRef = useRef<PagerViewRef>(null);
@@ -108,6 +106,10 @@ export default function AddUserMetricEntryModal({
   const [selectedTime, setSelectedTime] = useState(new Date());
   const [note, setNote] = useKeyedState<string>(
     (previous) => (previous === undefined || visible ? '' : previous.value),
+    [visible ? units : null]
+  );
+  const [touched, setTouched] = useKeyedState<readonly MetricEntryField[]>(
+    (previous) => (previous === undefined || visible ? [] : previous.value),
     [visible ? units : null]
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
@@ -190,89 +192,16 @@ export default function AddUserMetricEntryModal({
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const now = Date.now();
-      const timezone = getCurrentTimezone();
-
-      const dateTimestamp = localDayStartMs(selectedDate);
-
-      const weightKg = displayToKg(weight, units);
-      const heightCm = displayToCm(height, units);
-
-      const [encWeight, encBodyFat, encHeight, encMood] = await Promise.all([
-        encryptUserMetricFields({
-          value: weightKg,
-          unit: 'kg',
-          date: dateTimestamp,
-        }),
-        encryptUserMetricFields({
-          value: bodyFat,
-          unit: '%',
-          date: dateTimestamp,
-        }),
-        encryptUserMetricFields({
-          value: heightCm,
-          unit: 'cm',
-          date: dateTimestamp,
-        }),
-        encryptUserMetricFields({
-          value: mood,
-          unit: '',
-          date: dateTimestamp,
-        }),
-      ]);
-
-      const noteText = note.trim() || undefined;
-
-      await database.write(async () => {
-        const weightMetric = await database.get<UserMetric>('user_metrics').create((metric) => {
-          metric.type = 'weight' as UserMetricType;
-          metric.valueRaw = encWeight.value;
-          metric.unitRaw = encWeight.unit;
-          metric.date = dateTimestamp;
-          metric.timezone = timezone;
-          metric.createdAt = now;
-          metric.updatedAt = now;
-        });
-
-        const bodyFatMetric = await database.get<UserMetric>('user_metrics').create((metric) => {
-          metric.type = 'body_fat' as UserMetricType;
-          metric.valueRaw = encBodyFat.value;
-          metric.unitRaw = encBodyFat.unit;
-          metric.date = dateTimestamp;
-          metric.timezone = timezone;
-          metric.createdAt = now;
-          metric.updatedAt = now;
-        });
-
-        const heightMetric = await database.get<UserMetric>('user_metrics').create((metric) => {
-          metric.type = 'height' as UserMetricType;
-          metric.valueRaw = encHeight.value;
-          metric.unitRaw = encHeight.unit;
-          metric.date = dateTimestamp;
-          metric.timezone = timezone;
-          metric.createdAt = now;
-          metric.updatedAt = now;
-        });
-
-        const moodMetric = await database.get<UserMetric>('user_metrics').create((metric) => {
-          metric.type = 'mood' as UserMetricType;
-          metric.valueRaw = encMood.value;
-          metric.unitRaw = encMood.unit;
-          metric.date = dateTimestamp;
-          metric.timezone = timezone;
-          metric.createdAt = now;
-          metric.updatedAt = now;
-        });
-
-        if (noteText) {
-          await Promise.all([
-            weightMetric.setNote(noteText),
-            bodyFatMetric.setNote(noteText),
-            heightMetric.setNote(noteText),
-            moodMetric.setNote(noteText),
-          ]);
-        }
+      const rows = buildMetricEntryRows({
+        touched,
+        draft: { weight, bodyFat, height, mood },
+        units,
+        date: localDayStartMs(selectedDate),
+        timezone: getCurrentTimezone(),
+        note,
       });
+
+      await UserMetricService.createMetrics(rows);
 
       if (onSaveCallback) {
         onSaveCallback();
@@ -299,6 +228,7 @@ export default function AddUserMetricEntryModal({
     }
 
     const handleIncrement = (amount: number) => {
+      setTouched((previous) => markTouched(previous, metric));
       if (metric === 'weight') {
         setWeight((prev) => Math.round((prev + amount) * 10) / 10);
       } else if (metric === 'body_fat') {
@@ -309,6 +239,7 @@ export default function AddUserMetricEntryModal({
     };
 
     const handleDecrement = () => {
+      setTouched((previous) => markTouched(previous, metric));
       if (metric === 'weight') {
         setWeight((prev) => Math.max(0, Math.round((prev - config.step) * 10) / 10));
       } else if (metric === 'body_fat') {
@@ -319,6 +250,7 @@ export default function AddUserMetricEntryModal({
     };
 
     const handleIncrementAction = () => {
+      setTouched((previous) => markTouched(previous, metric));
       if (metric === 'weight') {
         setWeight((prev) => Math.round((prev + config.step) * 10) / 10);
       } else if (metric === 'body_fat') {
@@ -462,7 +394,7 @@ export default function AddUserMetricEntryModal({
           size="md"
           width="full"
           loading={isSaving}
-          disabled={isSaving}
+          disabled={isSaving || touched.length === 0}
         />
       }
     >
@@ -517,7 +449,13 @@ export default function AddUserMetricEntryModal({
               </View>
             </GenericCard>
 
-            <MoodSelectorCard value={mood} onChange={setMood} />
+            <MoodSelectorCard
+              value={mood}
+              onChange={(next) => {
+                setMood(next);
+                setTouched((previous) => markTouched(previous, 'mood'));
+              }}
+            />
           </View>
         </KeyboardAwareScrollView>
       </View>

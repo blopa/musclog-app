@@ -70,6 +70,7 @@ import deDeCurrentGoalsCard from './locales/de-de/currentGoalsCard.json';
 import deDeCycle from './locales/de-de/cycle.json';
 import deDeDailySummaryCard from './locales/de-de/dailySummaryCard.json';
 import deDeDatePicker from './locales/de-de/datePicker.json';
+import deDeDevices from './locales/de-de/devices.json';
 import deDeEatingPhaseBadge from './locales/de-de/eatingPhaseBadge.json';
 import deDeEditFitnessDetails from './locales/de-de/editFitnessDetails.json';
 import deDeEditPersonalInfo from './locales/de-de/editPersonalInfo.json';
@@ -182,6 +183,7 @@ import enUsCurrentGoalsCard from './locales/en-us/currentGoalsCard.json';
 import enUsCycle from './locales/en-us/cycle.json';
 import enUsDailySummaryCard from './locales/en-us/dailySummaryCard.json';
 import enUsDatePicker from './locales/en-us/datePicker.json';
+import enUsDevices from './locales/en-us/devices.json';
 import enUsEatingPhaseBadge from './locales/en-us/eatingPhaseBadge.json';
 import enUsEditFitnessDetails from './locales/en-us/editFitnessDetails.json';
 import enUsEditPersonalInfo from './locales/en-us/editPersonalInfo.json';
@@ -294,6 +296,7 @@ import esEsCurrentGoalsCard from './locales/es-es/currentGoalsCard.json';
 import esEsCycle from './locales/es-es/cycle.json';
 import esEsDailySummaryCard from './locales/es-es/dailySummaryCard.json';
 import esEsDatePicker from './locales/es-es/datePicker.json';
+import esEsDevices from './locales/es-es/devices.json';
 import esEsEatingPhaseBadge from './locales/es-es/eatingPhaseBadge.json';
 import esEsEditFitnessDetails from './locales/es-es/editFitnessDetails.json';
 import esEsEditPersonalInfo from './locales/es-es/editPersonalInfo.json';
@@ -406,6 +409,7 @@ import frFrCurrentGoalsCard from './locales/fr-fr/currentGoalsCard.json';
 import frFrCycle from './locales/fr-fr/cycle.json';
 import frFrDailySummaryCard from './locales/fr-fr/dailySummaryCard.json';
 import frFrDatePicker from './locales/fr-fr/datePicker.json';
+import frFrDevices from './locales/fr-fr/devices.json';
 import frFrEatingPhaseBadge from './locales/fr-fr/eatingPhaseBadge.json';
 import frFrEditFitnessDetails from './locales/fr-fr/editFitnessDetails.json';
 import frFrEditPersonalInfo from './locales/fr-fr/editPersonalInfo.json';
@@ -518,6 +522,7 @@ import itItCurrentGoalsCard from './locales/it-it/currentGoalsCard.json';
 import itItCycle from './locales/it-it/cycle.json';
 import itItDailySummaryCard from './locales/it-it/dailySummaryCard.json';
 import itItDatePicker from './locales/it-it/datePicker.json';
+import itItDevices from './locales/it-it/devices.json';
 import itItEatingPhaseBadge from './locales/it-it/eatingPhaseBadge.json';
 import itItEditFitnessDetails from './locales/it-it/editFitnessDetails.json';
 import itItEditPersonalInfo from './locales/it-it/editPersonalInfo.json';
@@ -630,6 +635,7 @@ import nlNlCurrentGoalsCard from './locales/nl-nl/currentGoalsCard.json';
 import nlNlCycle from './locales/nl-nl/cycle.json';
 import nlNlDailySummaryCard from './locales/nl-nl/dailySummaryCard.json';
 import nlNlDatePicker from './locales/nl-nl/datePicker.json';
+import nlNlDevices from './locales/nl-nl/devices.json';
 import nlNlEatingPhaseBadge from './locales/nl-nl/eatingPhaseBadge.json';
 import nlNlEditFitnessDetails from './locales/nl-nl/editFitnessDetails.json';
 import nlNlEditPersonalInfo from './locales/nl-nl/editPersonalInfo.json';
@@ -742,6 +748,7 @@ import plPlCurrentGoalsCard from './locales/pl-pl/currentGoalsCard.json';
 import plPlCycle from './locales/pl-pl/cycle.json';
 import plPlDailySummaryCard from './locales/pl-pl/dailySummaryCard.json';
 import plPlDatePicker from './locales/pl-pl/datePicker.json';
+import plPlDevices from './locales/pl-pl/devices.json';
 import plPlEatingPhaseBadge from './locales/pl-pl/eatingPhaseBadge.json';
 import plPlEditFitnessDetails from './locales/pl-pl/editFitnessDetails.json';
 import plPlEditPersonalInfo from './locales/pl-pl/editPersonalInfo.json';
@@ -854,6 +861,7 @@ import ptBrCurrentGoalsCard from './locales/pt-br/currentGoalsCard.json';
 import ptBrCycle from './locales/pt-br/cycle.json';
 import ptBrDailySummaryCard from './locales/pt-br/dailySummaryCard.json';
 import ptBrDatePicker from './locales/pt-br/datePicker.json';
+import ptBrDevices from './locales/pt-br/devices.json';
 import ptBrEatingPhaseBadge from './locales/pt-br/eatingPhaseBadge.json';
 import ptBrEditFitnessDetails from './locales/pt-br/editFitnessDetails.json';
 import ptBrEditPersonalInfo from './locales/pt-br/editPersonalInfo.json';
@@ -966,6 +974,7 @@ import ruRuCurrentGoalsCard from './locales/ru-ru/currentGoalsCard.json';
 import ruRuCycle from './locales/ru-ru/cycle.json';
 import ruRuDailySummaryCard from './locales/ru-ru/dailySummaryCard.json';
 import ruRuDatePicker from './locales/ru-ru/datePicker.json';
+import ruRuDevices from './locales/ru-ru/devices.json';
 import ruRuEatingPhaseBadge from './locales/ru-ru/eatingPhaseBadge.json';
 import ruRuEditFitnessDetails from './locales/ru-ru/editFitnessDetails.json';
 import ruRuEditPersonalInfo from './locales/ru-ru/editPersonalInfo.json';
@@ -1078,6 +1087,7 @@ import trTrCurrentGoalsCard from './locales/tr-tr/currentGoalsCard.json';
 import trTrCycle from './locales/tr-tr/cycle.json';
 import trTrDailySummaryCard from './locales/tr-tr/dailySummaryCard.json';
 import trTrDatePicker from './locales/tr-tr/datePicker.json';
+import trTrDevices from './locales/tr-tr/devices.json';
 import trTrEatingPhaseBadge from './locales/tr-tr/eatingPhaseBadge.json';
 import trTrEditFitnessDetails from './locales/tr-tr/editFitnessDetails.json';
 import trTrEditPersonalInfo from './locales/tr-tr/editPersonalInfo.json';
@@ -1249,6 +1259,7 @@ const resources = {
       ...deDeCycle,
       ...deDeDailySummaryCard,
       ...deDeDatePicker,
+      ...deDeDevices,
       ...deDeEatingPhaseBadge,
       ...deDeEditFitnessDetails,
       ...deDeEditPersonalInfo,
@@ -1365,6 +1376,7 @@ const resources = {
       ...enUsCycle,
       ...enUsDailySummaryCard,
       ...enUsDatePicker,
+      ...enUsDevices,
       ...enUsEatingPhaseBadge,
       ...enUsEditFitnessDetails,
       ...enUsEditPersonalInfo,
@@ -1481,6 +1493,7 @@ const resources = {
       ...esEsCycle,
       ...esEsDailySummaryCard,
       ...esEsDatePicker,
+      ...esEsDevices,
       ...esEsEatingPhaseBadge,
       ...esEsEditFitnessDetails,
       ...esEsEditPersonalInfo,
@@ -1597,6 +1610,7 @@ const resources = {
       ...frFrCycle,
       ...frFrDailySummaryCard,
       ...frFrDatePicker,
+      ...frFrDevices,
       ...frFrEatingPhaseBadge,
       ...frFrEditFitnessDetails,
       ...frFrEditPersonalInfo,
@@ -1713,6 +1727,7 @@ const resources = {
       ...itItCycle,
       ...itItDailySummaryCard,
       ...itItDatePicker,
+      ...itItDevices,
       ...itItEatingPhaseBadge,
       ...itItEditFitnessDetails,
       ...itItEditPersonalInfo,
@@ -1829,6 +1844,7 @@ const resources = {
       ...nlNlCycle,
       ...nlNlDailySummaryCard,
       ...nlNlDatePicker,
+      ...nlNlDevices,
       ...nlNlEatingPhaseBadge,
       ...nlNlEditFitnessDetails,
       ...nlNlEditPersonalInfo,
@@ -1945,6 +1961,7 @@ const resources = {
       ...plPlCycle,
       ...plPlDailySummaryCard,
       ...plPlDatePicker,
+      ...plPlDevices,
       ...plPlEatingPhaseBadge,
       ...plPlEditFitnessDetails,
       ...plPlEditPersonalInfo,
@@ -2061,6 +2078,7 @@ const resources = {
       ...ptBrCycle,
       ...ptBrDailySummaryCard,
       ...ptBrDatePicker,
+      ...ptBrDevices,
       ...ptBrEatingPhaseBadge,
       ...ptBrEditFitnessDetails,
       ...ptBrEditPersonalInfo,
@@ -2177,6 +2195,7 @@ const resources = {
       ...ruRuCycle,
       ...ruRuDailySummaryCard,
       ...ruRuDatePicker,
+      ...ruRuDevices,
       ...ruRuEatingPhaseBadge,
       ...ruRuEditFitnessDetails,
       ...ruRuEditPersonalInfo,
@@ -2293,6 +2312,7 @@ const resources = {
       ...trTrCycle,
       ...trTrDailySummaryCard,
       ...trTrDatePicker,
+      ...trTrDevices,
       ...trTrEatingPhaseBadge,
       ...trTrEditFitnessDetails,
       ...trTrEditPersonalInfo,

@@ -255,6 +255,10 @@ export function shouldSeedLayoutAuditData() {
   return false;
 }
 
+export function shouldSeedRecipeScreenshotData() {
+  return false;
+}
+
 const FOOD_IMAGES_DIR = `${documentDirectory}food_images/`;
 const MEAL_IMAGES_DIR = `${documentDirectory}meals/`;
 

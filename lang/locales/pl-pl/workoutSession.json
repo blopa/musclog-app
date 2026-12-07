@@ -32,14 +32,8 @@
     "missingDataTitle": "Problem z danymi sesji",
     "missingDataDescription": "Nie udało się wczytać bieżącego ćwiczenia. Sprawdź przegląd albo zakończ sesję.",
     "viewOverview": "Pokaż przegląd",
-    "startTracking": "Rozpocznij nagrywanie",
-    "stopTracking": "Zatrzymaj nagrywanie",
-    "tracking": "Nagrywanie",
     "trackingSaved": "Nagranie zapisane ({{count}} próbek)",
-    "sensorConnected": "Połączono z {{name}}",
-    "sensorDisconnectedTracking": "Czujnik rozłączony: dane nagrania odrzucono",
-    "sensorDisconnected": "Czujnik rozłączony",
-    "disconnect": "Rozłącz",
+    "sensorLostWhileRecording": "Czujnik się rozłączył. Musclog zachował to, co nagrał; ta seria nie dostanie wykresu ruchu.",
     "adjustment": {
       "carryOver": "Ciężar jak w ostatniej serii ({{to}} {{unit}}) zamiast planowanych {{from}} {{unit}}.",
       "targetRirWeight": "Ciężar zmieniono z {{from}} na {{to}} {{unit}}. Przy ostatniej serii szacunkowe 1RM wynosi {{oneRepMax}} {{unit}}, więc zostaje {{rir}} powt. w zapasie.",
@@ -199,8 +193,6 @@
     "skipRest": "Pomiń odpoczynek",
     "startRest": "Rozpocznij odpoczynek",
     "progress": "{{done}} / {{total}} serii",
-    "startSensor": "Nagrywaj czujnik",
-    "stopSensor": "Zatrzymaj nagrywanie",
     "activeWorkout": "Trening w toku",
     "today": "Dziś",
     "noGym": "Nie wybrano siłowni",
@@ -255,7 +247,15 @@
     "undo": "Cofnij",
     "plus15": "+15 s",
     "allDoneSets": "Zapisane serie: {{sets}}",
-    "allDoneSummary": "Zapisane serie: {{sets}} · podniesiono {{volume}} {{unit}}"
+    "allDoneSummary": "Zapisane serie: {{sets}} · podniesiono {{volume}} {{unit}}",
+    "restGame": {
+      "hint": "Dotknij, gdy okręgi się spotkają",
+      "perfect": "Idealnie",
+      "good": "Dobrze",
+      "miss": "Pudło",
+      "streak": "Seria: {{count}}",
+      "highscore": "Najlepszy wynik: {{count}}"
+    }
   },
   "weeklyReview": {
     "title": "Przegląd tygodnia",

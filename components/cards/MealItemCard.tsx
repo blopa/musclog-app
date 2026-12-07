@@ -142,7 +142,12 @@ export function MealItemCard({
                 {tags.join(' • ')}
               </Text>
             </View>
-            <MenuButton size="sm" onPress={onMenuPress} color={theme.colors.text.secondary} />
+            <MenuButton
+              size="sm"
+              onPress={onMenuPress}
+              color={theme.colors.text.secondary}
+              testID={`meal-menu-${title}`}
+            />
           </View>
           <View className="flex-row flex-wrap gap-y-1 pt-2">
             <Macro

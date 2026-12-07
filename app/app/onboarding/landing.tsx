@@ -37,7 +37,12 @@ import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { isProduction } from '@/utils/app';
-import { importDatabase, shouldSeedDevData, shouldSeedLayoutAuditData } from '@/utils/file';
+import {
+  importDatabase,
+  shouldSeedDevData,
+  shouldSeedLayoutAuditData,
+  shouldSeedRecipeScreenshotData,
+} from '@/utils/file';
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
@@ -142,13 +147,15 @@ export default function LandingScreen() {
         });
 
         if (shouldSeedDevData()) {
-          await seedDevData({ layoutAuditData: shouldSeedLayoutAuditData() });
+          await seedDevData({
+            layoutAuditData: shouldSeedLayoutAuditData(),
+            recipeScreenshotData: shouldSeedRecipeScreenshotData(),
+          });
 
           router.navigate('/app');
         }
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'landing.initializeApp', {
+        void handleError(error, 'landing.initializeApp', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       } finally {

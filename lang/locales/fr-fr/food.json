@@ -249,7 +249,9 @@
         "caloriesMacrosFormat": "{{calories}} • {{protein}} g P • {{carbs}} g G • {{fat}} g L",
         "unknownMeal": "Repas inconnu",
         "noMeals": "Aucun repas pour l'instant",
-        "noMealsDesc": "Crée des repas personnalisés pour les voir ici"
+        "noMealsDesc": "Crée des repas personnalisés pour les voir ici",
+        "shareRecipeVolumeLine": "{{amount}} {{unit}} de {{name}} ({{weight}})",
+        "shareRecipeSubrecipeLine": "{{amount}} de {{name}}"
       },
       "createMeal": {
         "title": "Créer un repas personnalisé",
@@ -423,7 +425,10 @@
       "scannedFoodDetails": "Détails de l'aliment scanné",
       "barcodeNotFound": "Code-barres introuvable dans la base",
       "loadMore": "Charger plus",
-      "loadingMore": "Chargement..."
+      "loadingMore": "Chargement...",
+      "tabFoods": "Aliments",
+      "tabMeals": "Mes repas",
+      "noRecipes": "Aucun autre repas à ajouter pour le moment"
     },
     "createMeal": {
       "title": "Créer un nouveau repas",
@@ -446,7 +451,13 @@
       "ingredientsRequired": "Ajoute au moins un ingrédient",
       "saveFailed": "Impossible d'enregistrer le repas. Réessaie.",
       "preparedWeight": "Poids après préparation ({{unit}})",
-      "preparedWeightHelper": "Facultatif : poids après cuisson"
+      "preparedWeightHelper": "Facultatif : poids après cuisson",
+      "editAmount": "Modifier la quantité de {{name}}",
+      "amountSheet": {
+        "title": "Modifier la quantité",
+        "apply": "Appliquer",
+        "recipeHint": "Une recette s'ajoute au poids. Ses valeurs nutritionnelles suivent la recette chaque fois que tu la modifies."
+      }
     },
     "aiCamera": {
       "requestingPermission": "Demande d'accès à la caméra...",
@@ -782,6 +793,78 @@
       "perServing": "Cet aliment est compté par portion et ne peut pas être saisi au poids. Choisis-en un autre.",
       "noNutrition": "Cet aliment n'a pas de valeurs nutritionnelles. Choisis-en un autre.",
       "replaceFailed": "Impossible d'utiliser cet aliment. Réessaie."
+    },
+    "volume": {
+      "unitPicker": "Unité",
+      "weighsAbout": "Pèse environ {{weight}}",
+      "useVolume": "Mesurer en volume",
+      "usePortions": "Utiliser des portions à la place",
+      "units": {
+        "ml": "ml",
+        "l": "l",
+        "tsp": "c. à c.",
+        "tbsp": "c. à s.",
+        "cup": "tasse",
+        "fl_oz": "fl oz"
+      }
+    },
+    "density": {
+      "change": "Modifier",
+      "question": "1 {{unit}} de {{food}} pèse",
+      "inputLabel": "Poids de 1 {{unit}} de {{food}} en {{massUnit}}",
+      "like": "Comme…",
+      "likeTitle": "Pèse à peu près autant que",
+      "invalid": "Saisis un poids réaliste pour cet aliment.",
+      "estimated": "Eau utilisée jusqu'à ce que tu en définisses un. La plupart des aliments pèsent différemment : choisis le plus proche ou saisis le poids.",
+      "references": {
+        "water": "Eau",
+        "milk": "Lait",
+        "cream": "Crème",
+        "juice": "Jus",
+        "vegetable_oil": "Huile végétale",
+        "olive_oil": "Huile d'olive",
+        "butter": "Beurre",
+        "honey": "Miel",
+        "maple_syrup": "Sirop d'érable",
+        "sugar": "Sucre",
+        "brown_sugar": "Sucre roux",
+        "powdered_sugar": "Sucre glace",
+        "flour": "Farine",
+        "cocoa_powder": "Cacao en poudre",
+        "rice_uncooked": "Riz cru",
+        "rice_cooked": "Riz cuit",
+        "oats": "Flocons d'avoine",
+        "lentils_dry": "Lentilles sèches",
+        "beans_canned": "Haricots en conserve",
+        "tomato_paste": "Concentré de tomates",
+        "tomatoes_canned": "Tomates en conserve, coupées en dés",
+        "tomato_sauce": "Sauce tomate",
+        "yogurt": "Yaourt",
+        "peanut_butter": "Beurre de cacahuète",
+        "mayonnaise": "Mayonnaise",
+        "cheese_grated": "Fromage, finement râpé",
+        "cheese_shredded": "Fromage, râpé",
+        "onion_chopped": "Oignon, haché",
+        "pepper_chopped": "Poivron, haché",
+        "leafy_greens": "Légumes verts à feuilles",
+        "salt": "Sel",
+        "ground_spices": "Épices moulues",
+        "soy_sauce": "Sauce soja",
+        "sour_cream": "Crème aigre",
+        "vinegar": "Vinaigre"
+      }
+    },
+    "recipe": {
+      "tag": "Recette",
+      "deletedTag": "Recette supprimée",
+      "deletedName": "Recette supprimée",
+      "deleteUsedBy": "Elle est aussi utilisée dans : {{names}}. Ces recettes gardent ses valeurs nutritionnelles actuelles.",
+      "ingredientName": "{{name}} (recette)",
+      "nestingErrors": {
+        "cycle": "Une recette ne peut pas se contenir elle-même, même par l'intermédiaire d'une autre recette.",
+        "depth": "Ces recettes sont imbriquées trop profondément. Simplifie l'une d'elles et réessaie.",
+        "missing": "Une recette de ce repas n'existe plus. Retire-la et réessaie."
+      }
     }
   }
 }

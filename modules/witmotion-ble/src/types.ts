@@ -1,12 +1,51 @@
-import type { State as BleState } from 'react-native-ble-plx';
-
 export type WitMotionConnectionStatus = 'idle' | 'scanning' | 'connecting' | 'connected' | 'error';
+
+export type WitMotionAdapterState =
+  'unknown' | 'unsupported' | 'unauthorized' | 'resetting' | 'poweredOff' | 'poweredOn';
+
+export type WitMotionAuthorization = 'allowedAlways' | 'denied' | 'restricted' | 'notDetermined';
+
+export type WitMotionLinkPhase = 'connecting' | 'linkUp' | 'notifying' | 'streaming';
+
+export type WitMotionLinkEndReason = 'requested' | 'lost' | 'failed' | 'bluetoothOff';
+
+export type WitMotionErrorCode =
+  | 'unsupported'
+  | 'bluetoothOff'
+  | 'accessDenied'
+  | 'scanFailed'
+  | 'scanThrottled'
+  | 'deviceNotFound'
+  | 'connectFailed'
+  | 'serviceNotFound'
+  | 'notifyFailed'
+  | 'linkLost'
+  | 'turnedOff';
+
+export interface WitMotionLinkEnd {
+  reason: WitMotionLinkEndReason;
+  code: WitMotionErrorCode;
+  detail?: string | null;
+}
+
+export interface WitMotionLink {
+  attemptId: string;
+  deviceId: string;
+  phase: WitMotionLinkPhase | null;
+  end: WitMotionLinkEnd | null;
+}
+
+export interface WitMotionScanError {
+  code: WitMotionErrorCode;
+  detail?: string | null;
+}
 
 export interface WitMotionDevice {
   id: string;
   name: string;
   localName?: string | null;
   rssi?: number | null;
+  lastSeenAt?: number | null;
 }
 
 export interface WitMotionVector3 {
@@ -27,7 +66,7 @@ export interface WitMotionLiveData {
 
 export interface WitMotionState {
   status: WitMotionConnectionStatus;
-  bleState: BleState | 'unknown';
+  bleState: WitMotionAdapterState;
   isScanning: boolean;
   isConnected: boolean;
   connectedDevice: WitMotionDevice | null;
@@ -35,6 +74,8 @@ export interface WitMotionState {
   liveData: WitMotionLiveData;
   packetCount: number;
   error: string | null;
+  scanError: WitMotionScanError | null;
+  link: WitMotionLink | null;
 }
 
 export interface WitMotionScanOptions {
@@ -44,15 +85,18 @@ export interface WitMotionScanOptions {
 }
 
 export interface WitMotionConnectOptions {
-  requestPriorityHigh?: boolean;
-  requestMtu?: number;
+  attemptId?: string;
+  rearm?: boolean;
 }
 
 export interface WitMotionActionApi {
   requestPermissions: () => Promise<boolean>;
   startScan: (options?: WitMotionScanOptions) => Promise<boolean>;
   stopScan: () => void;
-  connect: (deviceOrId: string | WitMotionDevice) => Promise<WitMotionDevice>;
+  connect: (
+    deviceOrId: string | WitMotionDevice,
+    options?: WitMotionConnectOptions
+  ) => Promise<WitMotionDevice>;
   disconnect: () => Promise<boolean>;
   reset: () => Promise<void>;
   setOutputRate: (value: 1 | 5 | 10 | 50 | 100 | 200) => Promise<void>;
@@ -68,6 +112,7 @@ export interface WitMotionActionApi {
 export interface WitMotionHookResult extends WitMotionState, WitMotionActionApi {}
 
 export interface WitMotionDataBatch {
+  attemptId?: string | null;
   packets: WitMotionPacket[];
   liveData: WitMotionLiveData;
   packetCountDelta: number;
@@ -79,7 +124,11 @@ export interface WitMotionNativeModule {
   requestPermissions: () => Promise<boolean>;
   startScan: (options?: WitMotionScanOptions) => Promise<boolean>;
   stopScan: () => void;
-  connect: (deviceId: string) => Promise<WitMotionDevice>;
+  connect: (deviceId: string, options: WitMotionConnectOptions) => Promise<WitMotionDevice>;
+  watchAdapter: () => WitMotionAdapterState;
+  requestEnableBluetooth?: () => Promise<boolean>;
+  authorization?: () => WitMotionAuthorization;
+  requestAuthorization?: () => Promise<WitMotionAuthorization>;
   disconnect: () => Promise<boolean>;
   reset: () => Promise<void>;
   setOutputRate: (value: 1 | 5 | 10 | 50 | 100 | 200) => Promise<void>;

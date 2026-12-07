@@ -1,5 +1,4 @@
-import type { TFunction } from 'i18next';
-import { Apple, Camera, Check, CheckCircle2, Plus, Trash2 } from 'lucide-react-native';
+import { Apple, BookOpen, Camera, Check, CheckCircle2, Plus, Trash2 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Switch, Text, View } from 'react-native';
@@ -18,14 +17,14 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import Meal from '@/database/models/Meal';
-import { MealService } from '@/database/services/MealService';
+import {
+  type MealNutritionBasis,
+  MealService,
+  RecipeNestingError,
+} from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { syncMealPortionFromForm } from '@/database/services/syncMealPortionFromForm';
-import {
-  createIngredientLocalId,
-  type Ingredient,
-  useEditMealIngredients,
-} from '@/hooks/useEditMealIngredients';
+import { useEditMealIngredients } from '@/hooks/useEditMealIngredients';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -37,15 +36,27 @@ import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
+import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
+import {
+  buildIngredientFromFood,
+  buildIngredientFromRecipe,
+  type FoodIngredient,
+  type Ingredient,
+  NESTING_ERROR_KEYS,
+  sumIngredientAdditionalNutrition,
+  sumIngredientMacros,
+  toSaveIngredients,
+} from '@/utils/mealIngredients';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
-import { AddFoodItemToMealModal } from './AddFoodItemToMealModal';
+import { type AddedFood, type AddedRecipe, AddFoodItemToMealModal } from './AddFoodItemToMealModal';
 import { ConfirmationModal } from './ConfirmationModal';
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { FullScreenModal } from './FullScreenModal';
+import { IngredientAmountSheet } from './IngredientAmountSheet';
 
 type CreateMealModalProps = {
   visible: boolean;
@@ -60,59 +71,6 @@ type CreateMealModalProps = {
   onFirstNutritionLog?: () => void;
   onFirstMealCreated?: () => void;
 };
-
-async function buildIngredientFromFood(
-  food: Food,
-  amount: number,
-  t: TFunction
-): Promise<Ingredient> {
-  if (food.resolvedNutritionBasis === 'per_serving') {
-    const nutrients = food.getNutrientsForServingCount(amount);
-    const baseGrams = await food.getBaseGramWeight();
-    return {
-      localId: createIngredientLocalId(food.id),
-      foodId: food.id,
-      name: food.name ?? t('meals.unknownFood'),
-      amount,
-      referenceGrams: amount * baseGrams,
-      isPerServing: true,
-      calories: nutrients.calories,
-      protein: nutrients.protein,
-      carbs: nutrients.carbs,
-      fat: nutrients.fat,
-      fiber: nutrients.fiber,
-      sugar: (food.micros?.sugar ?? 0) * amount,
-      saturatedFat: (food.micros?.saturatedFat ?? 0) * amount,
-      sodium: (food.micros?.sodium ?? 0) * amount,
-      alcohol: (food.micros?.alcohol ?? 0) * amount,
-      potassium: (food.micros?.potassium ?? 0) * amount,
-      magnesium: (food.micros?.magnesium ?? 0) * amount,
-      zinc: (food.micros?.zinc ?? 0) * amount,
-    };
-  }
-
-  const multiplier = amount / 100;
-  return {
-    localId: createIngredientLocalId(food.id),
-    foodId: food.id,
-    name: food.name ?? t('meals.unknownFood'),
-    amount,
-    referenceGrams: amount,
-    isPerServing: false,
-    calories: food.calories * multiplier,
-    protein: food.protein * multiplier,
-    carbs: food.carbs * multiplier,
-    fat: food.fat * multiplier,
-    fiber: food.fiber * multiplier,
-    sugar: (food.micros?.sugar ?? 0) * multiplier,
-    saturatedFat: (food.micros?.saturatedFat ?? 0) * multiplier,
-    sodium: (food.micros?.sodium ?? 0) * multiplier,
-    alcohol: (food.micros?.alcohol ?? 0) * multiplier,
-    potassium: (food.micros?.potassium ?? 0) * multiplier,
-    magnesium: (food.micros?.magnesium ?? 0) * multiplier,
-    zinc: (food.micros?.zinc ?? 0) * multiplier,
-  };
-}
 
 export function CreateMealModal({
   visible,
@@ -156,6 +114,8 @@ export function CreateMealModal({
   const [deleteMealConfirmVisible, setDeleteMealConfirmVisible] = useSubModalVisibility(visible);
   const [isDeletingMeal, setIsDeletingMeal] = useState(false);
   const [ingredientToRemoveId, setIngredientToRemoveId] = useState<string | null>(null);
+  const [editingIngredientId, setEditingIngredientId] = useState<string | null>(null);
+  const [recipesUsingMeal, setRecipesUsingMeal] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useKeyedState<Date>(
     (previous) => {
       if (previous === undefined) {
@@ -177,9 +137,10 @@ export function CreateMealModal({
     () => meal?.preparedWeightGrams ?? undefined,
     [meal]
   );
-  const [nutritionBasis, setNutritionBasis] = useKeyedState<
-    'per_recipe' | 'per_serving' | 'per_gram'
-  >(() => meal?.nutritionBasis ?? 'per_recipe', [meal]);
+  const [nutritionBasis, setNutritionBasis] = useKeyedState<MealNutritionBasis>(
+    () => meal?.nutritionBasis ?? 'per_recipe',
+    [meal]
+  );
   const [recipeServingsCount, setRecipeServingsCount] = useKeyedState<number>(
     () => meal?.recipeServingsCount ?? 1,
     [meal]
@@ -193,32 +154,7 @@ export function CreateMealModal({
     [meal]
   );
 
-  const { ingredients, setIngredients, removedMealFoodIdsRef } = useEditMealIngredients(
-    isQuickTrack ? undefined : meal
-  );
-
-  const assertSavedMealIntegrity = async (
-    mealId: string,
-    expectedFoodCount: number,
-    context: string
-  ) => {
-    const savedMeal = await MealService.getMealWithFoods(mealId);
-
-    if (!savedMeal) {
-      throw new Error(`${context}: meal could not be reloaded after save`);
-    }
-
-    const actualFoodCount = savedMeal.foods.length;
-    if (actualFoodCount === 0) {
-      throw new Error(`${context}: saved meal has zero foods after save`);
-    }
-
-    if (actualFoodCount !== expectedFoodCount) {
-      throw new Error(
-        `${context}: expected ${expectedFoodCount} foods after save but found ${actualFoodCount}`
-      );
-    }
-  };
+  const { ingredients, setIngredients } = useEditMealIngredients(isQuickTrack ? undefined : meal);
 
   useEffect(() => {
     if (visible && !meal) {
@@ -231,7 +167,7 @@ export function CreateMealModal({
 
       Promise.all(
         initialFoods.map((item: { food: Food; amount: number }) =>
-          buildIngredientFromFood(item.food, item.amount, t)
+          buildIngredientFromFood(item.food, item.amount, t('meals.unknownFood'))
         )
       )
         .then((newIngredients) => {
@@ -251,43 +187,6 @@ export function CreateMealModal({
       };
     }
   }, [visible, initialFoods, meal, setIngredients, t]);
-
-  const totalMacros = useMemo(() => {
-    return ingredients.reduce(
-      (acc, ingredient) => ({
-        calories: acc.calories + ingredient.calories,
-        protein: acc.protein + ingredient.protein,
-        carbs: acc.carbs + ingredient.carbs,
-        fat: acc.fat + ingredient.fat,
-      }),
-      { calories: 0, protein: 0, carbs: 0, fat: 0 }
-    );
-  }, [ingredients]);
-
-  const totalAdditionalNutrition = useMemo(() => {
-    return ingredients.reduce(
-      (acc, ingredient) => ({
-        fiber: acc.fiber + ingredient.fiber,
-        sugar: acc.sugar + (ingredient.sugar ?? 0),
-        saturatedFat: acc.saturatedFat + (ingredient.saturatedFat ?? 0),
-        sodium: acc.sodium + (ingredient.sodium ?? 0),
-        alcohol: acc.alcohol + (ingredient.alcohol ?? 0),
-        potassium: acc.potassium + (ingredient.potassium ?? 0),
-        magnesium: acc.magnesium + (ingredient.magnesium ?? 0),
-        zinc: acc.zinc + (ingredient.zinc ?? 0),
-      }),
-      {
-        fiber: 0,
-        sugar: 0,
-        saturatedFat: 0,
-        sodium: 0,
-        alcohol: 0,
-        potassium: 0,
-        magnesium: 0,
-        zinc: 0,
-      }
-    );
-  }, [ingredients]);
 
   const totalMealGrams = useMemo(
     () => ingredients.reduce((sum, ing) => sum + ing.referenceGrams, 0),
@@ -343,35 +242,15 @@ export function CreateMealModal({
     servingGrams,
   ]);
 
-  const displayedMealTotals = useMemo(() => {
-    if (isQuickTrack) {
-      return {
-        calories: totalMacros.calories * quickTrackScale,
-        protein: totalMacros.protein * quickTrackScale,
-        carbs: totalMacros.carbs * quickTrackScale,
-        fat: totalMacros.fat * quickTrackScale,
-      };
-    }
+  const displayedMealTotals = useMemo(
+    () => sumIngredientMacros(ingredients, isQuickTrack ? quickTrackScale : 1),
+    [ingredients, isQuickTrack, quickTrackScale]
+  );
 
-    return totalMacros;
-  }, [isQuickTrack, quickTrackScale, totalMacros]);
-
-  const displayedAdditionalNutrition = useMemo(() => {
-    if (isQuickTrack) {
-      return {
-        fiber: totalAdditionalNutrition.fiber * quickTrackScale,
-        sugar: totalAdditionalNutrition.sugar * quickTrackScale,
-        saturatedFat: totalAdditionalNutrition.saturatedFat * quickTrackScale,
-        sodium: totalAdditionalNutrition.sodium * quickTrackScale,
-        alcohol: totalAdditionalNutrition.alcohol * quickTrackScale,
-        potassium: totalAdditionalNutrition.potassium * quickTrackScale,
-        magnesium: totalAdditionalNutrition.magnesium * quickTrackScale,
-        zinc: totalAdditionalNutrition.zinc * quickTrackScale,
-      };
-    }
-
-    return totalAdditionalNutrition;
-  }, [isQuickTrack, quickTrackScale, totalAdditionalNutrition]);
+  const displayedAdditionalNutrition = useMemo(
+    () => sumIngredientAdditionalNutrition(ingredients, isQuickTrack ? quickTrackScale : 1),
+    [ingredients, isQuickTrack, quickTrackScale]
+  );
 
   const mealNutritionCardFood = useMemo(
     () => ({
@@ -385,6 +264,22 @@ export function CreateMealModal({
     }),
     [displayedMealTotals, ingredients.length, mealDescription, mealName, t]
   );
+
+  const ingredientAmountLabel = (item: Ingredient): string => {
+    if (item.kind === 'subrecipe') {
+      return formatMass(item.amount);
+    }
+
+    if (item.isPerServing) {
+      return `${formatRoundedDecimal(item.amount, 2)} ${t('food.foodDetails.serving')}`;
+    }
+
+    if (item.enteredUnit && item.enteredAmount) {
+      return `${formatRoundedDecimal(item.enteredAmount, 2)} ${t(VOLUME_UNIT_LABEL_KEYS[item.enteredUnit])} · ${formatMass(item.amount)}`;
+    }
+
+    return formatMass(item.amount);
+  };
 
   const handleRemoveIngredient = (ingredientId: string) => {
     setIngredientToRemoveId(ingredientId);
@@ -402,6 +297,22 @@ export function CreateMealModal({
   const cancelRemoveIngredient = () => {
     setIngredientToRemoveId(null);
     setIsConfirmationModalVisible(false);
+  };
+
+  const openDeleteConfirmation = async () => {
+    if (!meal) {
+      return;
+    }
+
+    try {
+      const parents = await MealService.getRecipesUsing(meal.id);
+      setRecipesUsingMeal(parents.map((parent) => parent.name ?? '').filter(Boolean));
+    } catch (error) {
+      await handleError(error, 'CreateMealModal.loadRecipesUsing', { showSnackbar: false });
+      setRecipesUsingMeal([]);
+    }
+
+    setDeleteMealConfirmVisible(true);
   };
 
   const handleConfirmDeleteMeal = async () => {
@@ -452,33 +363,42 @@ export function CreateMealModal({
     setIsSaving(true);
     try {
       if (saveToMyMeals) {
-        const savedMeal = await MealService.createMealFromFoods(
-          mealName.trim(),
-          ingredients.map((ing) => ({ foodId: ing.foodId, amount: ing.amount })),
-          mealDescription.trim(),
-          false,
-          undefined,
+        const { items, densities } = toSaveIngredients(ingredients);
+        const savedMeal = await MealService.saveMeal(
+          null,
           {
+            name: mealName.trim(),
+            description: mealDescription.trim(),
             nutritionBasis,
             recipeServingsCount,
             defaultPortionName:
               nutritionBasis === 'per_recipe' ? undefined : defaultPortionName.trim(),
             servingGrams: nutritionBasis === 'per_gram' ? Math.max(1, servingGrams) : undefined,
-          }
+          },
+          items,
+          densities
         );
         await syncMealPortion(savedMeal);
       }
 
       const loggedDateTime = withCurrentTimeOnDay(selectedDate);
-      for (const ing of ingredients) {
-        await NutritionService.logFood(
-          ing.foodId,
-          loggedDateTime,
-          selectedMealType,
-          ing.amount * quickTrackScale,
-          undefined
-        );
-      }
+      const foodEntries = ingredients
+        .filter((ing): ing is FoodIngredient => ing.kind === 'food')
+        .map((ing) => ({
+          foodId: ing.foodId,
+          date: loggedDateTime,
+          mealType: selectedMealType,
+          amount: ing.amount * quickTrackScale,
+          volume:
+            ing.enteredUnit && ing.enteredAmount
+              ? {
+                  enteredUnit: ing.enteredUnit,
+                  enteredAmount: ing.enteredAmount * quickTrackScale,
+                  gramsPerMl: ing.gramsPerMl,
+                }
+              : { gramsPerMl: ing.gramsPerMl },
+        }));
+      await NutritionService.logFoods(foodEntries);
 
       onTracked?.();
       onFirstNutritionLog?.();
@@ -536,8 +456,10 @@ export function CreateMealModal({
 
     setIsSaving(true);
     try {
-      if (meal) {
-        await MealService.updateMeal(meal.id, {
+      const { items, densities } = toSaveIngredients(ingredients);
+      const savedMeal = await MealService.saveMeal(
+        meal?.id ?? null,
+        {
           name: mealName.trim(),
           description: mealDescription.trim(),
           imageUrl: imageUrl || null,
@@ -546,43 +468,12 @@ export function CreateMealModal({
           recipeServingsCount,
           defaultPortionName: nutritionBasis === 'per_recipe' ? null : defaultPortionName.trim(),
           servingGrams: nutritionBasis === 'per_gram' ? Math.max(1, servingGrams) : null,
-        });
-        await MealService.removeFoodsFromMeal(removedMealFoodIdsRef.current);
+        },
+        items,
+        densities
+      );
 
-        const newIngredients = ingredients.filter((ing) => !ing.mealFoodId);
-        for (const ing of newIngredients) {
-          await MealService.addFoodToMeal(meal.id, ing.foodId, ing.amount);
-        }
-
-        await assertSavedMealIntegrity(
-          meal.id,
-          ingredients.length,
-          'CreateMealModal.handleSave.edit'
-        );
-
-        await syncMealPortion(meal);
-      } else {
-        const savedMeal = await MealService.createMealFromFoods(
-          mealName.trim(),
-          ingredients.map((ing) => ({
-            foodId: ing.foodId,
-            amount: ing.amount,
-          })),
-          mealDescription.trim(),
-          false,
-          preparedWeightGrams || undefined,
-          {
-            imageUrl,
-            nutritionBasis,
-            recipeServingsCount,
-            defaultPortionName:
-              nutritionBasis === 'per_recipe' ? undefined : defaultPortionName.trim(),
-            servingGrams: nutritionBasis === 'per_gram' ? Math.max(1, servingGrams) : undefined,
-          }
-        );
-
-        await syncMealPortion(savedMeal);
-      }
+      await syncMealPortion(savedMeal);
 
       onFirstMealCreated?.();
 
@@ -590,6 +481,11 @@ export function CreateMealModal({
 
       onClose();
     } catch (error) {
+      if (error instanceof RecipeNestingError) {
+        showSnackbar('error', t(NESTING_ERROR_KEYS[error.reason]));
+        return;
+      }
+
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleSave', {
         snackbarMessage: t('food.createMeal.saveFailed'),
@@ -600,14 +496,7 @@ export function CreateMealModal({
   };
 
   const removeIngredient = (ingredientId: string) => {
-    setIngredients((prev) => {
-      const toRemove = prev.find((item) => item.localId === ingredientId);
-      if (toRemove?.mealFoodId) {
-        removedMealFoodIdsRef.current.push(toRemove.mealFoodId);
-      }
-
-      return prev.filter((item) => item.localId !== ingredientId);
-    });
+    setIngredients((prev) => prev.filter((item) => item.localId !== ingredientId));
   };
 
   const getSaveLabel = () => {
@@ -652,10 +541,35 @@ export function CreateMealModal({
 
   const mealTypeOptions = useMemo(() => getMealTypeOptions(theme, t), [theme, t]);
 
-  const handleAddFoods = async (selectedFoods: { food: Food; amount: number }[]) => {
+  const handleAddRecipes = async (selectedRecipes: AddedRecipe[]) => {
     try {
       const newIngredients = await Promise.all(
-        selectedFoods.map((item) => buildIngredientFromFood(item.food, item.amount, t))
+        selectedRecipes.map((item) => buildIngredientFromRecipe(item.meal, item.amountGrams))
+      );
+      setIngredients((prev) => [...prev, ...newIngredients]);
+    } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
+      handleError(error, 'CreateMealModal.handleAddRecipes', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
+    }
+  };
+
+  const handleSaveIngredientAmount = (next: Ingredient) => {
+    setIngredients((prev) => prev.map((item) => (item.localId === next.localId ? next : item)));
+    setEditingIngredientId(null);
+  };
+
+  const handleAddFoods = async (selectedFoods: AddedFood[]) => {
+    try {
+      const newIngredients = await Promise.all(
+        selectedFoods.map((item) =>
+          buildIngredientFromFood(item.food, item.amount, t('meals.unknownFood'), {
+            enteredUnit: item.enteredUnit,
+            enteredAmount: item.enteredAmount,
+            gramsPerMl: item.gramsPerMl,
+          })
+        )
       );
       setIngredients((prev) => [...prev, ...newIngredients]);
       setIsAddFoodVisible(false);
@@ -819,7 +733,7 @@ export function CreateMealModal({
               },
             ]}
             activeTab={nutritionBasis}
-            onTabChange={(id) => setNutritionBasis(id as 'per_recipe' | 'per_serving' | 'per_gram')}
+            onTabChange={(id) => setNutritionBasis(id as MealNutritionBasis)}
             showContainer={false}
           />
           {nutritionBasis === 'per_serving' || nutritionBasis === 'per_gram' ? (
@@ -922,9 +836,19 @@ export function CreateMealModal({
                       marginRight: theme.spacing.padding.md,
                     }}
                   >
-                    <Apple size={theme.iconSize.lg} color={theme.colors.text.secondary} />
+                    {item.kind === 'subrecipe' ? (
+                      <BookOpen size={theme.iconSize.lg} color={theme.colors.accent.primary} />
+                    ) : (
+                      <Apple size={theme.iconSize.lg} color={theme.colors.text.secondary} />
+                    )}
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('food.createMeal.editAmount', { name: item.name })}
+                    onPress={() => setEditingIngredientId(item.localId)}
+                    style={{ flex: 1 }}
+                    testID={`ingredient-row-${item.localId}`}
+                  >
                     <Text
                       style={{
                         fontSize: theme.typography.fontSize.sm,
@@ -934,6 +858,18 @@ export function CreateMealModal({
                     >
                       {item.name}
                     </Text>
+                    {item.kind === 'subrecipe' ? (
+                      <Text
+                        style={{
+                          fontSize: theme.typography.fontSize.xs,
+                          color: item.isDeleted
+                            ? theme.colors.status.error
+                            : theme.colors.accent.primary,
+                        }}
+                      >
+                        {item.isDeleted ? t('food.recipe.deletedTag') : t('food.recipe.tag')}
+                      </Text>
+                    ) : null}
                     <View
                       style={{
                         flexDirection: 'row',
@@ -948,9 +884,7 @@ export function CreateMealModal({
                           color: theme.colors.text.secondary,
                         }}
                       >
-                        {item.isPerServing
-                          ? `${formatRoundedDecimal(item.amount, 2)} ${t('food.foodDetails.serving')}`
-                          : formatMass(item.amount)}
+                        {ingredientAmountLabel(item)}
                       </Text>
                       <View
                         style={{
@@ -975,7 +909,7 @@ export function CreateMealModal({
                         {unitLabel}
                       </Text>
                     </View>
-                  </View>
+                  </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t('common.delete')}
@@ -1165,6 +1099,8 @@ export function CreateMealModal({
             visible={isAddFoodVisible}
             onClose={() => setIsAddFoodVisible(false)}
             onAddFoods={handleAddFoods}
+            onAddRecipes={isQuickTrack ? undefined : handleAddRecipes}
+            parentMealId={meal?.id ?? null}
           />
         ) : null}
 
@@ -1182,7 +1118,7 @@ export function CreateMealModal({
                 titleColor: theme.colors.status.error,
                 onPress: () => {
                   setMealOptionsMenuVisible(false);
-                  setDeleteMealConfirmVisible(true);
+                  void openDeleteConfirmation();
                 },
               },
             ]}
@@ -1200,6 +1136,13 @@ export function CreateMealModal({
             }}
           />
         ) : null}
+        {editingIngredientId ? (
+          <IngredientAmountSheet
+            ingredient={ingredients.find((item) => item.localId === editingIngredientId) ?? null}
+            onClose={() => setEditingIngredientId(null)}
+            onSave={handleSaveIngredientAmount}
+          />
+        ) : null}
         <ConfirmationModal
           visible={isConfirmationModalVisible}
           onClose={cancelRemoveIngredient}
@@ -1214,7 +1157,11 @@ export function CreateMealModal({
           onClose={() => setDeleteMealConfirmVisible(false)}
           onConfirm={handleConfirmDeleteMeal}
           title={t('food.meals.manageMealData.deleteMeal')}
-          message={t('food.meals.manageMealData.deleteMealWarning')}
+          message={
+            recipesUsingMeal.length > 0
+              ? `${t('food.meals.manageMealData.deleteMealWarning')}\n\n${t('food.recipe.deleteUsedBy', { names: recipesUsingMeal.join(', ') })}`
+              : t('food.meals.manageMealData.deleteMealWarning')
+          }
           confirmLabel={t('common.delete')}
           cancelLabel={t('common.cancel')}
           variant="destructive"

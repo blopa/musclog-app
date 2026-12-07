@@ -1,6 +1,6 @@
 {
   "name": "musclog",
-  "version": "2.19.14",
+  "version": "2.19.15",
   "engines": {
     "node": "26.x"
   },
@@ -27,6 +27,8 @@
     "screenshots:wrapped:run": "npm run playwright-runner -- tests/screenshot-wrapped.spec.ts",
     "screenshots:premium:run": "npm run playwright-runner -- tests/screenshot-premium.spec.ts",
     "screenshots:voice:run": "npm run playwright-runner -- tests/screenshot-voice.spec.ts",
+    "screenshots:recipes:run": "npm run playwright-runner -- tests/screenshot-recipes.spec.ts",
+    "screenshots:devices:run": "npm run playwright-runner -- tests/screenshot-devices.spec.ts",
     "screenshots:website:run": "npm run playwright-runner -- --config playwright.website.config.ts",
     "screenshots:themes:run": "npm run playwright-runner -- --config playwright.website.config.ts --project=themes",
     "screenshots:carousel:run": "npm run playwright-runner -- --config playwright.website.config.ts --project=carousel",
@@ -36,6 +38,8 @@
     "screenshots:wrapped": "npm run screenshots:build && npm run screenshots:wrapped:run",
     "screenshots:premium": "npm run screenshots:build && npm run screenshots:premium:run",
     "screenshots:voice": "npm run screenshots:build && npm run screenshots:voice:run",
+    "screenshots:recipes": "npm run screenshots:build && npm run screenshots:recipes:run",
+    "screenshots:devices": "npm run screenshots:build && npm run screenshots:devices:run",
     "screenshots:website": "npm run screenshots:build && npm run screenshots:website:run && npm run screenshots:website:sync",
     "screenshots:themes": "npm run screenshots:build && npm run screenshots:themes:run && npm run screenshots:website:sync",
     "screenshots:carousel": "npm run screenshots:build && npm run screenshots:carousel:run",
@@ -65,7 +69,7 @@
     "layout:audit:run": "npm run playwright-runner -- --config playwright.layout.config.ts",
     "layout:audit": "npm run screenshots:build && npm run layout:audit:run",
     "layout:audit:android": "playwright test --config playwright.layout.android.config.ts",
-    "screenshots:all": "npm run screenshots:build && npm run screenshots:app-store:run && npm run screenshots:wrapped:run && npm run screenshots:premium:run && npm run screenshots:voice:run && npm run screenshots:sync-legacy && npm run screenshots:website:run && npm run screenshots:website:sync",
+    "screenshots:all": "npm run screenshots:build && npm run screenshots:app-store:run && npm run screenshots:wrapped:run && npm run screenshots:premium:run && npm run screenshots:voice:run && npm run screenshots:recipes:run && npm run screenshots:devices:run && npm run screenshots:sync-legacy && npm run screenshots:website:run && npm run screenshots:website:sync",
     "screenshots-portrait": "npm run screenshots:build && npm run playwright-runner -- tests/screenshot-automation.spec.ts --project=portrait-6.7",
     "typecheck": "tsc --noEmit --skipLibCheck",
     "lint:eslint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/musclog/eslint",
@@ -92,6 +96,7 @@
     "generate-lang": "node scripts/generateLangFile.js",
     "generate-exercises-data": "node scripts/generate-exercises-data.js",
     "generate-exercise-locales": "node scripts/generate-exercise-locales.js",
+    "generate-food-densities": "node scripts/generate-food-densities.js",
     "generate-foundation-food-locales": "node scripts/generate-foundation-food-locales.js",
     "generate-exercise-images": "node scripts/generate-exercise-images.js",
     "generate-loggy": "node scripts/generate-loggy-svgs.js && node scripts/generate-loggy-animated.js && node scripts/sync-website-loggy.js && node scripts/generate-loggy-gallery.js",

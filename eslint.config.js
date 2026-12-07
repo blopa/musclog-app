@@ -136,6 +136,7 @@ module.exports = defineConfig([
       'gameboy/**',
       'promo-video/**',
       'spikes/**',
+      'vendor/ble-scale-sync/**',
       'services/premium-worker/**',
       '.claude/**',
       '.agents/**',

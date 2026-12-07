@@ -84,6 +84,8 @@ export const USE_THINKING_MODE_SETTING_TYPE = 'use_thinking_mode';
 
 export const BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE = 'ble_generate_chart_payload';
 
+export const SENSOR_AUTO_CONNECT_SETTING_TYPE = 'sensor_auto_connect';
+
 export const SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE = 'show_daily_mood_prompt';
 
 export const SHOW_DAILY_WATER_PROMPT_SETTING_TYPE = 'show_daily_water_prompt';
@@ -131,6 +133,7 @@ export const WORKOUT_AUTONOMY_SETTING_TYPE = 'workout_autonomy';
 
 export const AUTO_START_REST_TIMER_SETTING_TYPE = 'auto_start_rest_timer';
 
+export const REST_GAME_SETTING_TYPE = 'rest_game';
 export const REST_TIMER_HAPTICS_SETTING_TYPE = 'rest_timer_haptics';
 
 export const REST_ALERT_SOUND_SETTING_TYPE = 'rest_alert_sound';

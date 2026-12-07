@@ -249,7 +249,9 @@
         "caloriesMacrosFormat": "{{calories}} • {{protein}}g P • {{carbs}}g KH • {{fat}}g F",
         "unknownMeal": "Unbekannte Mahlzeit",
         "noMeals": "Noch keine Mahlzeiten",
-        "noMealsDesc": "Erstelle eigene Mahlzeiten, dann siehst du sie hier"
+        "noMealsDesc": "Erstelle eigene Mahlzeiten, dann siehst du sie hier",
+        "shareRecipeVolumeLine": "{{amount}} {{unit}} {{name}} ({{weight}})",
+        "shareRecipeSubrecipeLine": "{{amount}} {{name}}"
       },
       "createMeal": {
         "title": "Eigene Mahlzeit erstellen",
@@ -423,7 +425,10 @@
       "scannedFoodDetails": "Details des gescannten Lebensmittels",
       "barcodeNotFound": "Barcode nicht in der Datenbank gefunden",
       "loadMore": "Mehr laden",
-      "loadingMore": "Wird geladen …"
+      "loadingMore": "Wird geladen …",
+      "tabFoods": "Lebensmittel",
+      "tabMeals": "Meine Mahlzeiten",
+      "noRecipes": "Noch keine weiteren Mahlzeiten zum Hinzufügen"
     },
     "createMeal": {
       "title": "Neue Mahlzeit erstellen",
@@ -446,7 +451,13 @@
       "ingredientsRequired": "Bitte füge mindestens eine Zutat hinzu",
       "saveFailed": "Mahlzeit konnte nicht gespeichert werden. Bitte versuche es noch einmal.",
       "preparedWeight": "Gewicht zubereitet ({{unit}})",
-      "preparedWeightHelper": "Optional: Gewicht nach dem Kochen"
+      "preparedWeightHelper": "Optional: Gewicht nach dem Kochen",
+      "editAmount": "Menge von {{name}} bearbeiten",
+      "amountSheet": {
+        "title": "Menge bearbeiten",
+        "apply": "Übernehmen",
+        "recipeHint": "Ein Rezept wird nach Gewicht hinzugefügt. Seine Nährwerte folgen dem Rezept, wann immer du es bearbeitest."
+      }
     },
     "aiCamera": {
       "requestingPermission": "Kamerazugriff wird angefragt …",
@@ -782,6 +793,78 @@
       "perServing": "Dieses Lebensmittel wird pro Portion gezählt und kann nicht nach Gewicht eingetragen werden. Wähle ein anderes.",
       "noNutrition": "Dieses Lebensmittel hat keine Nährwerte. Wähle ein anderes.",
       "replaceFailed": "Dieses Lebensmittel konnte nicht verwendet werden. Versuche es erneut."
+    },
+    "volume": {
+      "unitPicker": "Einheit",
+      "weighsAbout": "Wiegt etwa {{weight}}",
+      "useVolume": "Nach Volumen messen",
+      "usePortions": "Stattdessen Portionen verwenden",
+      "units": {
+        "ml": "ml",
+        "l": "l",
+        "tsp": "TL",
+        "tbsp": "EL",
+        "cup": "Tasse",
+        "fl_oz": "fl oz"
+      }
+    },
+    "density": {
+      "change": "Ändern",
+      "question": "1 {{unit}} {{food}} wiegt",
+      "inputLabel": "Gewicht von 1 {{unit}} {{food}} in {{massUnit}}",
+      "like": "Ähnlich wie…",
+      "likeTitle": "Wiegt etwa genauso viel wie",
+      "invalid": "Gib ein für dieses Lebensmittel realistisches Gewicht ein.",
+      "estimated": "Solange du kein Gewicht festlegst, wird das Gewicht von Wasser verwendet. Die meisten Lebensmittel wiegen anders, wähle also die passendste Option oder gib das Gewicht ein.",
+      "references": {
+        "water": "Wasser",
+        "milk": "Milch",
+        "cream": "Sahne",
+        "juice": "Saft",
+        "vegetable_oil": "Pflanzenöl",
+        "olive_oil": "Olivenöl",
+        "butter": "Butter",
+        "honey": "Honig",
+        "maple_syrup": "Ahornsirup",
+        "sugar": "Zucker",
+        "brown_sugar": "Brauner Zucker",
+        "powdered_sugar": "Puderzucker",
+        "flour": "Mehl",
+        "cocoa_powder": "Kakaopulver",
+        "rice_uncooked": "Reis, roh",
+        "rice_cooked": "Reis, gekocht",
+        "oats": "Haferflocken",
+        "lentils_dry": "Linsen, trocken",
+        "beans_canned": "Bohnen, aus der Dose",
+        "tomato_paste": "Tomatenmark",
+        "tomatoes_canned": "Tomaten, aus der Dose, gewürfelt",
+        "tomato_sauce": "Tomatensauce",
+        "yogurt": "Joghurt",
+        "peanut_butter": "Erdnussbutter",
+        "mayonnaise": "Mayonnaise",
+        "cheese_grated": "Käse, fein gerieben",
+        "cheese_shredded": "Käse, gerieben",
+        "onion_chopped": "Zwiebel, gehackt",
+        "pepper_chopped": "Paprika, gewürfelt",
+        "leafy_greens": "Blattgemüse",
+        "salt": "Salz",
+        "ground_spices": "Gewürze, gemahlen",
+        "soy_sauce": "Sojasauce",
+        "sour_cream": "Schmand",
+        "vinegar": "Essig"
+      }
+    },
+    "recipe": {
+      "tag": "Rezept",
+      "deletedTag": "Gelöschtes Rezept",
+      "deletedName": "Gelöschtes Rezept",
+      "deleteUsedBy": "Es wird auch verwendet in: {{names}}. Diese Rezepte behalten die aktuellen Nährwerte.",
+      "ingredientName": "{{name}} (Rezept)",
+      "nestingErrors": {
+        "cycle": "Ein Rezept kann sich nicht selbst enthalten, auch nicht über ein anderes Rezept.",
+        "depth": "Diese Rezepte sind zu tief verschachtelt. Vereinfache eines davon und versuche es erneut.",
+        "missing": "Ein Rezept in dieser Mahlzeit existiert nicht mehr. Entferne es und versuche es erneut."
+      }
     }
   }
 }

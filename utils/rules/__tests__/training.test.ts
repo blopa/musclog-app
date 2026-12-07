@@ -170,3 +170,42 @@ describe('parseTrainingRules', () => {
     expect(() => parseTrainingRules(raw)).toThrow();
   });
 });
+
+test('pins rest game timing and rejects invalid windows', () => {
+  expect(trainingRules.restGame).toEqual({
+    qteMinMs: 2500,
+    qteMaxMs: 4500,
+    ringStartScale: 2,
+    ringWarnMs: 600,
+    ringLeadMinMs: 600,
+    ringLeadMaxMs: 1900,
+    goodWindowMinMs: 60,
+    goodWindowMaxMs: 450,
+    perfectShare: 0.4,
+    fastAscentMs: 260,
+    missStallMs: 600,
+    slowAscentMs: 1800,
+    gapMs: 500,
+    struggleAmplitudeMs: 110,
+    struggleCycleMs: 160,
+  });
+  const badShare = clone();
+  badShare.restGame.perfectShare = 1.1;
+  expect(() => parseTrainingRules(badShare)).toThrow();
+  const flat = clone();
+  flat.restGame.ringStartScale = 1;
+  expect(() => parseTrainingRules(flat)).toThrow();
+  const slowSnap = clone();
+  slowSnap.restGame.fastAscentMs = slowSnap.restGame.slowAscentMs;
+  expect(() => parseTrainingRules(slowSnap)).toThrow();
+  const leadPastQte = clone();
+  leadPastQte.restGame.ringLeadMaxMs =
+    leadPastQte.restGame.qteMinMs - leadPastQte.restGame.ringWarnMs + 1;
+  expect(() => parseTrainingRules(leadPastQte)).toThrow();
+  const leadTooShort = clone();
+  leadTooShort.restGame.goodWindowMaxMs = 1000;
+  expect(() => parseTrainingRules(leadTooShort)).toThrow();
+  const leadRange = clone();
+  leadRange.restGame.ringLeadMinMs = leadRange.restGame.ringLeadMaxMs + 1;
+  expect(() => parseTrainingRules(leadRange)).toThrow();
+});

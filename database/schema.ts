@@ -243,6 +243,7 @@ export const schema = appSchema({
         { name: 'source', type: 'string', isOptional: true },
         { name: 'image_url', type: 'string', isOptional: true },
         { name: 'nutrition_basis', type: 'string', isOptional: true },
+        { name: 'grams_per_ml', type: 'number', isOptional: true },
 
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
@@ -318,7 +319,21 @@ export const schema = appSchema({
 
         { name: 'amount', type: 'number' },
         { name: 'portion_id', type: 'string', isOptional: true },
+        { name: 'entered_unit', type: 'string', isOptional: true },
+        { name: 'entered_amount', type: 'number', isOptional: true },
 
+        { name: 'created_at', type: 'number' },
+        { name: 'updated_at', type: 'number' },
+        { name: 'deleted_at', type: 'number', isOptional: true },
+      ],
+    }),
+
+    tableSchema({
+      name: 'meal_subrecipes',
+      columns: [
+        { name: 'meal_id', type: 'string', isIndexed: true },
+        { name: 'subrecipe_meal_id', type: 'string', isIndexed: true },
+        { name: 'amount_g', type: 'number' },
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
         { name: 'deleted_at', type: 'number', isOptional: true },
@@ -334,6 +349,8 @@ export const schema = appSchema({
 
         { name: 'amount', type: 'number' },
         { name: 'portion_id', type: 'string', isOptional: true },
+        { name: 'entered_unit', type: 'string', isOptional: true },
+        { name: 'entered_amount', type: 'number', isOptional: true },
 
         { name: 'logged_food_name', type: 'string', isOptional: true },
         { name: 'logged_calories', type: 'string' },
@@ -368,6 +385,7 @@ export const schema = appSchema({
         { name: 'unit', type: 'string', isOptional: true },
         { name: 'date', type: 'number', isIndexed: true },
         { name: 'timezone', type: 'string' },
+        { name: 'scale_reading_id', type: 'string', isOptional: true, isIndexed: true },
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
         { name: 'deleted_at', type: 'number', isOptional: true },
@@ -514,6 +532,7 @@ export const schema = appSchema({
         { name: 'email', type: 'string', isOptional: true },
         { name: 'date_of_birth', type: 'number', isOptional: true },
         { name: 'gender', type: 'string' },
+        { name: 'handedness', type: 'string', isOptional: true },
         { name: 'fitness_goal', type: 'string' },
         { name: 'weight_goal', type: 'string' },
         { name: 'activity_level', type: 'number' },
@@ -729,6 +748,24 @@ export const schema = appSchema({
         { name: 'name', type: 'string' },
         { name: 'nickname', type: 'string', isOptional: true },
         { name: 'last_connected_at', type: 'number', isOptional: true },
+        { name: 'kind', type: 'string', isOptional: true },
+        { name: 'adapter', type: 'string', isOptional: true },
+        { name: 'settings_json', type: 'string', isOptional: true },
+        { name: 'created_at', type: 'number' },
+        { name: 'updated_at', type: 'number' },
+        { name: 'deleted_at', type: 'number', isOptional: true },
+      ],
+    }),
+
+    tableSchema({
+      name: 'scale_readings',
+      columns: [
+        { name: 'ble_device_id', type: 'string', isIndexed: true },
+        { name: 'measured_at', type: 'number', isIndexed: true },
+        { name: 'timezone', type: 'string' },
+        { name: 'payload', type: 'string' },
+        { name: 'memory_key', type: 'string', isOptional: true, isIndexed: true },
+        { name: 'status', type: 'string' },
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
         { name: 'deleted_at', type: 'number', isOptional: true },

@@ -43,6 +43,10 @@
     "weightPrediction": {
       "title": "Peso Predicho",
       "subtitle": "Estimado a partir del TDEE y tu seguimiento de calorías desde el último pesaje"
+    },
+    "restGame": {
+      "title": "Récord del juego de descanso",
+      "description": "Racha más larga en un juego de descanso"
     }
   }
 }

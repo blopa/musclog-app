@@ -16,6 +16,7 @@
     "deleteConfirmTitle": "Excluir Gravação",
     "deleteConfirmMessage": "Isso excluirá permanentemente a gravação de {{name}}.",
     "samples": "{{count}} amostras",
+    "incomplete": "Incompleta",
     "setLabel": "Série {{number}}"
   }
 }

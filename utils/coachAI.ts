@@ -1166,11 +1166,6 @@ async function runOnDeviceChatReply(
     return first;
   }
 
-  reportAiEvent('ai-chat-reply-copied', {
-    provider: config.provider,
-    operation: 'sendCoachMessage',
-  });
-
   const [own] = normalizeHistory([
     ...history.filter((e) => e.role !== 'coach'),
     { role: 'user', content: userMessage },

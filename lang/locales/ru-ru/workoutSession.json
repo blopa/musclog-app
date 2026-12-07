@@ -32,14 +32,8 @@
     "missingDataTitle": "Проблема с данными сессии",
     "missingDataDescription": "Не удалось загрузить текущее упражнение. Проверьте обзор или завершите сессию.",
     "viewOverview": "Посмотреть обзор",
-    "startTracking": "Начать трекинг",
-    "stopTracking": "Остановить трекинг",
-    "tracking": "Трекинг",
     "trackingSaved": "Трекинг сохранён ({{count}} сэмплов)",
-    "sensorConnected": "Подключено к {{name}}",
-    "sensorDisconnectedTracking": "Сенсор отключён: данные трекинга удалены",
-    "sensorDisconnected": "Сенсор отключён",
-    "disconnect": "Отключить",
+    "sensorLostWhileRecording": "Датчик отключился. Musclog сохранил записанное; у этого подхода не будет графика движения.",
     "adjustment": {
       "carryOver": "Вес взят из вашего последнего подхода ({{to}} {{unit}}), а не запланированные {{from}} {{unit}}.",
       "targetRirWeight": "Вес изменён с {{from}} на {{to}} {{unit}}. Ваш последний подход даёт расчётный 1ПМ {{oneRepMax}} {{unit}}, поэтому так сохраняется {{rir}} повторений в запасе.",
@@ -199,8 +193,6 @@
     "skipRest": "Пропустить отдых",
     "startRest": "Начать отдых",
     "progress": "{{done}} / {{total}} подходов",
-    "startSensor": "Записать датчик",
-    "stopSensor": "Остановить запись",
     "activeWorkout": "Тренировка идёт",
     "today": "Сегодня",
     "noGym": "Зал не выбран",
@@ -255,7 +247,15 @@
     "undo": "Отменить",
     "plus15": "+15 с",
     "allDoneSets": "Подходов записано: {{sets}}",
-    "allDoneSummary": "Подходов записано: {{sets}} · поднято {{volume}} {{unit}}"
+    "allDoneSummary": "Подходов записано: {{sets}} · поднято {{volume}} {{unit}}",
+    "restGame": {
+      "hint": "Нажмите, когда кольца совпадут",
+      "perfect": "Отлично",
+      "good": "Хорошо",
+      "miss": "Мимо",
+      "streak": "Серия: {{count}}",
+      "highscore": "Рекорд: {{count}}"
+    }
   },
   "weeklyReview": {
     "title": "Недельный обзор",

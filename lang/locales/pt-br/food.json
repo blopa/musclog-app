@@ -249,7 +249,9 @@
         "caloriesMacrosFormat": "{{calories}} • {{protein}}g P • {{carbs}}g C • {{fat}}g F",
         "unknownMeal": "Refeição Desconhecida",
         "noMeals": "Nenhuma refeição ainda",
-        "noMealsDesc": "Crie refeições personalizadas para vê-las aqui"
+        "noMealsDesc": "Crie refeições personalizadas para vê-las aqui",
+        "shareRecipeVolumeLine": "{{amount}} {{unit}} de {{name}} ({{weight}})",
+        "shareRecipeSubrecipeLine": "{{amount}} de {{name}}"
       },
       "createMeal": {
         "title": "Criar Refeição Personalizada",
@@ -423,7 +425,10 @@
       "scannedFoodDetails": "Detalhes do Alimento Escaneado",
       "barcodeNotFound": "Código de barras não encontrado no banco de dados",
       "loadMore": "Carregar Mais",
-      "loadingMore": "Carregando..."
+      "loadingMore": "Carregando...",
+      "tabFoods": "Alimentos",
+      "tabMeals": "Minhas refeições",
+      "noRecipes": "Ainda não há outras refeições para adicionar"
     },
     "createMeal": {
       "title": "Criar Nova Refeição",
@@ -446,7 +451,13 @@
       "ingredientsRequired": "Por favor, adicione pelo menos um ingrediente",
       "saveFailed": "Falha ao salvar refeição. Por favor, tente novamente.",
       "preparedWeight": "Peso preparado ({{unit}})",
-      "preparedWeightHelper": "Opcional: peso após o cozimento"
+      "preparedWeightHelper": "Opcional: peso após o cozimento",
+      "editAmount": "Editar quantidade de {{name}}",
+      "amountSheet": {
+        "title": "Editar quantidade",
+        "apply": "Aplicar",
+        "recipeHint": "Uma receita é adicionada por peso. A nutrição acompanha a receita sempre que você a editar."
+      }
     },
     "aiCamera": {
       "requestingPermission": "Solicitando permissão da câmera...",
@@ -782,6 +793,78 @@
       "perServing": "Esse alimento é contado por porção e não aceita quantidade por peso. Escolha outro.",
       "noNutrition": "Esse alimento não tem valores nutricionais. Escolha outro.",
       "replaceFailed": "Não foi possível usar esse alimento. Tente de novo."
+    },
+    "volume": {
+      "unitPicker": "Unidade",
+      "weighsAbout": "Pesa cerca de {{weight}}",
+      "useVolume": "Medir por volume",
+      "usePortions": "Usar porções em vez disso",
+      "units": {
+        "ml": "ml",
+        "l": "l",
+        "tsp": "col. chá",
+        "tbsp": "col. sopa",
+        "cup": "xícara",
+        "fl_oz": "fl oz"
+      }
+    },
+    "density": {
+      "change": "Alterar",
+      "question": "1 {{unit}} de {{food}} pesa",
+      "inputLabel": "Peso de 1 {{unit}} de {{food}} em {{massUnit}}",
+      "like": "Parecido com…",
+      "likeTitle": "Pesa aproximadamente o mesmo que",
+      "invalid": "Digite um peso realista para este alimento.",
+      "estimated": "Usando o peso da água até você definir um. A maioria dos alimentos pesa de outro jeito, então escolha a opção mais parecida ou digite o peso.",
+      "references": {
+        "water": "Água",
+        "milk": "Leite",
+        "cream": "Creme de leite",
+        "juice": "Suco",
+        "vegetable_oil": "Óleo vegetal",
+        "olive_oil": "Azeite de oliva",
+        "butter": "Manteiga",
+        "honey": "Mel",
+        "maple_syrup": "Xarope de bordo",
+        "sugar": "Açúcar",
+        "brown_sugar": "Açúcar mascavo",
+        "powdered_sugar": "Açúcar de confeiteiro",
+        "flour": "Farinha",
+        "cocoa_powder": "Cacau em pó",
+        "rice_uncooked": "Arroz, cru",
+        "rice_cooked": "Arroz, cozido",
+        "oats": "Aveia em flocos",
+        "lentils_dry": "Lentilha, seca",
+        "beans_canned": "Feijão, em lata",
+        "tomato_paste": "Extrato de tomate",
+        "tomatoes_canned": "Tomate em cubos, em lata",
+        "tomato_sauce": "Molho de tomate",
+        "yogurt": "Iogurte",
+        "peanut_butter": "Pasta de amendoim",
+        "mayonnaise": "Maionese",
+        "cheese_grated": "Queijo, ralado fino",
+        "cheese_shredded": "Queijo, ralado",
+        "onion_chopped": "Cebola, picada",
+        "pepper_chopped": "Pimentão, picado",
+        "leafy_greens": "Folhosas",
+        "salt": "Sal",
+        "ground_spices": "Especiarias em pó",
+        "soy_sauce": "Molho de soja",
+        "sour_cream": "Creme azedo",
+        "vinegar": "Vinagre"
+      }
+    },
+    "recipe": {
+      "tag": "Receita",
+      "deletedTag": "Receita excluída",
+      "deletedName": "Receita excluída",
+      "deleteUsedBy": "Ela também é usada em: {{names}}. Essas receitas mantêm os valores nutricionais atuais.",
+      "ingredientName": "{{name}} (receita)",
+      "nestingErrors": {
+        "cycle": "Uma receita não pode conter a si mesma, nem por meio de outra receita.",
+        "depth": "Estas receitas estão aninhadas em profundidade demais. Simplifique uma delas e tente de novo.",
+        "missing": "Uma receita desta refeição não existe mais. Remova-a e tente de novo."
+      }
     }
   }
 }

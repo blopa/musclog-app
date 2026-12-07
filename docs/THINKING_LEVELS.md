@@ -198,7 +198,7 @@ label (1 / 1 / 2 + arbiter / up to 3 readings + arbiter).
   if at least half of their 6-word runs occur in one coach turn that was sent, the generation is
   stopped before anything is shown and the reply is written again from the person's own messages
   alone (no coach turn left to copy). A cancel is never retried; without a stream the whole reply is
-  checked. `ai-chat-reply-copied` counts how often.
+  checked. Nothing is reported to Sentry when it happens: the person gets a good reply, so it is not an issue.
 
 The chat's "armed" intentions reuse the jobs on this page: Track meal is the meal job, Meal plan and
 Workout plan are plans, Analyze progress is a workout insight, Nutrition check is a nutrition insight.

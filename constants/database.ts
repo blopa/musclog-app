@@ -1,6 +1,6 @@
 export const DEFAULT_BATCH_SIZE = 5;
 
-export const CURRENT_DATABASE_VERSION = 39;
+export const CURRENT_DATABASE_VERSION = 42;
 
 export const ENABLE_DB_LOSS_DETECTION = true;
 
@@ -51,6 +51,10 @@ export const REPAIR_DESCRIPTORS = {
     rootTable: 'nutrition_logs',
     children: [],
   },
+  scaleReadings: {
+    rootTable: 'scale_readings',
+    children: [],
+  },
   userMetrics: {
     rootTable: 'user_metrics',
     children: [{ table: 'user_metrics_notes', fkColumn: 'user_metric_id' }],
@@ -68,6 +72,7 @@ export const REPAIR_DESCRIPTORS = {
     children: [
       { table: 'meal_foods', fkColumn: 'meal_id' },
       { table: 'meal_food_portions', fkColumn: 'meal_id' },
+      { table: 'meal_subrecipes', fkColumn: 'meal_id' },
     ],
   },
   foods: {

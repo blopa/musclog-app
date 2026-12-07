@@ -43,6 +43,10 @@
     "weightPrediction": {
       "title": "Predicted weight",
       "subtitle": "Estimated from TDEE and your calorie tracking since last weigh-in"
+    },
+    "restGame": {
+      "title": "Rest game high score",
+      "description": "Longest streak in one rest game"
     }
   }
 }

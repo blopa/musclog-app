@@ -249,7 +249,9 @@
         "caloriesMacrosFormat": "{{calories}} • {{protein}}g E • {{carbs}}g K • {{fat}}g V",
         "unknownMeal": "Onbekende maaltijd",
         "noMeals": "Nog geen maaltijden",
-        "noMealsDesc": "Maak aangepaste maaltijden om ze hier te zien"
+        "noMealsDesc": "Maak aangepaste maaltijden om ze hier te zien",
+        "shareRecipeVolumeLine": "{{amount}} {{unit}} van {{name}} ({{weight}})",
+        "shareRecipeSubrecipeLine": "{{amount}} van {{name}}"
       },
       "createMeal": {
         "title": "Aangepaste maaltijd maken",
@@ -423,7 +425,10 @@
       "scannedFoodDetails": "Gescannde itemgegevens",
       "barcodeNotFound": "Barcode niet gevonden in database",
       "loadMore": "Meer laden",
-      "loadingMore": "Laden..."
+      "loadingMore": "Laden...",
+      "tabFoods": "Voedingsmiddelen",
+      "tabMeals": "Mijn maaltijden",
+      "noRecipes": "Nog geen andere maaltijden om toe te voegen"
     },
     "createMeal": {
       "title": "Nieuwe maaltijd maken",
@@ -446,7 +451,13 @@
       "ingredientsRequired": "Voeg ten minste één ingrediënt toe",
       "saveFailed": "Opslaan van maaltijd mislukt. Probeer het opnieuw.",
       "preparedWeight": "Bereid gewicht ({{unit}})",
-      "preparedWeightHelper": "Optioneel: gewicht na bereiding"
+      "preparedWeightHelper": "Optioneel: gewicht na bereiding",
+      "editAmount": "Hoeveelheid van {{name}} bewerken",
+      "amountSheet": {
+        "title": "Hoeveelheid bewerken",
+        "apply": "Toepassen",
+        "recipeHint": "Een recept wordt toegevoegd op gewicht. De voedingswaarden volgen het recept telkens wanneer je het bewerkt."
+      }
     },
     "aiCamera": {
       "requestingPermission": "Cameratoegang aanvragen...",
@@ -782,6 +793,78 @@
       "perServing": "Dit item wordt per portie geteld en kan niet op gewicht worden ingevoerd. Kies een ander.",
       "noNutrition": "Dit item heeft geen voedingswaarden. Kies een ander.",
       "replaceFailed": "Dit item kon niet worden gebruikt. Probeer het opnieuw."
+    },
+    "volume": {
+      "unitPicker": "Eenheid",
+      "weighsAbout": "Weegt ongeveer {{weight}}",
+      "useVolume": "Meten op volume",
+      "usePortions": "Gebruik porties in plaats daarvan",
+      "units": {
+        "ml": "ml",
+        "l": "l",
+        "tsp": "tl",
+        "tbsp": "el",
+        "cup": "kopje",
+        "fl_oz": "fl oz"
+      }
+    },
+    "density": {
+      "change": "Wijzigen",
+      "question": "1 {{unit}} van {{food}} weegt",
+      "inputLabel": "Gewicht van 1 {{unit}} van {{food}} in {{massUnit}}",
+      "like": "Zoals…",
+      "likeTitle": "Weegt ongeveer hetzelfde als",
+      "invalid": "Voer een gewicht in dat realistisch is voor dit voedingsmiddel.",
+      "estimated": "Het gewicht van water wordt gebruikt tot je er een instelt. De meeste voedingsmiddelen wegen anders, dus kies de dichtstbijzijnde optie of typ het gewicht.",
+      "references": {
+        "water": "Water",
+        "milk": "Melk",
+        "cream": "Room",
+        "juice": "Sap",
+        "vegetable_oil": "Plantaardige olie",
+        "olive_oil": "Olijfolie",
+        "butter": "Boter",
+        "honey": "Honing",
+        "maple_syrup": "Ahornsiroop",
+        "sugar": "Suiker",
+        "brown_sugar": "Bruine suiker",
+        "powdered_sugar": "Poedersuiker",
+        "flour": "Bloem",
+        "cocoa_powder": "Cacaopoeder",
+        "rice_uncooked": "Rijst, ongekookt",
+        "rice_cooked": "Rijst, gekookt",
+        "oats": "Havermout",
+        "lentils_dry": "Linzen, gedroogd",
+        "beans_canned": "Bonen, uit blik",
+        "tomato_paste": "Tomatenpuree",
+        "tomatoes_canned": "Tomaten, uit blik, in blokjes",
+        "tomato_sauce": "Tomatensaus",
+        "yogurt": "Yoghurt",
+        "peanut_butter": "Pindakaas",
+        "mayonnaise": "Mayonaise",
+        "cheese_grated": "Kaas, fijn geraspt",
+        "cheese_shredded": "Kaas, geraspt",
+        "onion_chopped": "Ui, gehakt",
+        "pepper_chopped": "Paprika, gehakt",
+        "leafy_greens": "Bladgroenten",
+        "salt": "Zout",
+        "ground_spices": "Gemalen kruiden",
+        "soy_sauce": "Sojasaus",
+        "sour_cream": "Zure room",
+        "vinegar": "Azijn"
+      }
+    },
+    "recipe": {
+      "tag": "Recept",
+      "deletedTag": "Verwijderd recept",
+      "deletedName": "Verwijderd recept",
+      "deleteUsedBy": "Het wordt ook gebruikt in: {{names}}. Die recepten houden de huidige voedingswaarden.",
+      "ingredientName": "{{name}} (recept)",
+      "nestingErrors": {
+        "cycle": "Een recept kan zichzelf niet bevatten, ook niet via een ander recept.",
+        "depth": "Deze recepten zijn te diep genest. Vereenvoudig er een en probeer het opnieuw.",
+        "missing": "Een recept in deze maaltijd bestaat niet meer. Verwijder het en probeer het opnieuw."
+      }
     }
   }
 }

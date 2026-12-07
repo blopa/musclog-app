@@ -1,19 +1,26 @@
 import { Q } from '@nozbe/watermelondb';
 
-import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
 import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
+import type Meal from '@/database/models/Meal';
 import type MealFood from '@/database/models/MealFood';
 import type MealFoodPortion from '@/database/models/MealFoodPortion';
+import type MealSubrecipe from '@/database/models/MealSubrecipe';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { MealService } from '@/database/services/MealService';
+import { MAX_RECIPE_DEPTH } from '@/utils/recipeGraph';
 import {
   type MealShareEnvelope,
   type MealShareIngredient,
   MUSCLOG_SHARE_ENVELOPE_VERSION,
   MusclogShareError,
 } from '@/utils/share/shareEnvelope';
-import { MEAL_SHARE_SPEC } from '@/utils/share/shareKinds';
+import {
+  MEAL_SHARE_BASE_VERSION,
+  MEAL_SHARE_NESTED_VERSION,
+  MEAL_SHARE_SPEC,
+} from '@/utils/share/shareKinds';
 
 import {
   applyCarriedFoodImage,
@@ -53,6 +60,39 @@ async function relatedPortion(mealFood: MealFood): Promise<FoodPortion | undefin
   }
 }
 
+async function collectNestedRecipes(
+  rootId: string
+): Promise<{ meals: Meal[]; subrecipeRows: MealSubrecipe[] }> {
+  const live = Q.where('deleted_at', Q.eq(null));
+  const seen = new Set<string>([rootId]);
+  const meals: Meal[] = [];
+  const subrecipeRows: MealSubrecipe[] = [];
+  let frontier = [rootId];
+
+  for (let level = 0; frontier.length > 0 && level < MAX_RECIPE_DEPTH; level += 1) {
+    const levelRows = await fetchByIds<MealSubrecipe>('meal_subrecipes', 'meal_id', frontier, live);
+    const nextIds = [...new Set(levelRows.map((row) => row.subrecipeMealId))].filter(
+      (id) => !seen.has(id)
+    );
+    for (const id of nextIds) {
+      seen.add(id);
+    }
+
+    const found = await fetchMapByIds<Meal>('meals', 'id', nextIds);
+    const levelMeals = nextIds.flatMap((id) => {
+      const meal = found.get(id);
+      return meal ? [meal] : [];
+    });
+    meals.push(...levelMeals);
+    subrecipeRows.push(...levelRows);
+    frontier = levelMeals.map((meal) => meal.id);
+  }
+
+  const known = new Set(meals.map((meal) => meal.id));
+
+  return { meals, subrecipeRows: subrecipeRows.filter((row) => known.has(row.subrecipeMealId)) };
+}
+
 export async function buildMealShareEnvelope(
   mealId: string,
   options: BuildMealShareOptions
@@ -63,9 +103,16 @@ export async function buildMealShareEnvelope(
   }
 
   const { meal } = mealData;
+  const nested = await collectNestedRecipes(meal.id);
+  const nestedFoodRows = await Promise.all(
+    nested.meals.map(async (nestedMeal) =>
+      (await nestedMeal.mealFoods.fetch()).filter((row) => isActive(row))
+    )
+  );
+  const allMealFoodModels = [...mealData.foods, ...nestedFoodRows.flat()];
 
   const resolvedMealFoods = await Promise.all(
-    mealData.foods.map(async (model) => ({
+    allMealFoodModels.map(async (model) => ({
       food: await relatedFood(model),
       model,
       portion: await relatedPortion(model),
@@ -88,14 +135,19 @@ export async function buildMealShareEnvelope(
     mealFoods.push({ food, model, portion });
   }
 
-  if (mealFoods.length === 0) {
+  const rootFoodIds = new Set(mealData.foods.map((row) => row.id));
+  const rootMealFoods = mealFoods.filter(({ model }) => rootFoodIds.has(model.id));
+  const rootSubrecipeRows = nested.subrecipeRows.filter((row) => row.mealId === meal.id);
+  if (rootMealFoods.length === 0 && rootSubrecipeRows.length === 0) {
     throw new MusclogShareError('no-ingredients', 'Cannot share a meal without ingredients');
   }
 
-  const mealPortionLinks = await database
-    .get<MealFoodPortion>('meal_food_portions')
-    .query(Q.where('meal_id', meal.id), Q.where('deleted_at', Q.eq(null)))
-    .fetch();
+  const mealPortionLinks = await fetchByIds<MealFoodPortion>(
+    'meal_food_portions',
+    'meal_id',
+    [meal.id, ...nested.meals.map((nestedMeal) => nestedMeal.id)],
+    Q.where('deleted_at', Q.eq(null))
+  );
   const resolvedMealPortionLinks = await Promise.all(
     mealPortionLinks.map(async (link) => {
       try {
@@ -123,8 +175,8 @@ export async function buildMealShareEnvelope(
     }
   }
 
-  const ingredients: MealShareIngredient[] = await Promise.all(
-    mealFoods.map(async ({ food, model, portion }): Promise<MealShareIngredient> => {
+  const foodIngredients: MealShareIngredient[] = await Promise.all(
+    rootMealFoods.map(async ({ food, model, portion }): Promise<MealShareIngredient> => {
       const nutrients = await model.getNutrients();
       const unit =
         food.resolvedNutritionBasis === 'per_serving' ? 'serving' : portion ? 'portion' : 'g';
@@ -137,6 +189,19 @@ export async function buildMealShareEnvelope(
       };
     })
   );
+  const recipeIngredients: MealShareIngredient[] = await Promise.all(
+    rootSubrecipeRows.map(async (row): Promise<MealShareIngredient> => {
+      const summary = await MealService.getSubrecipeSummary(row);
+
+      return {
+        amount: row.amountG,
+        calories: summary.nutrients.calories,
+        name: summary.meal?.name ?? '',
+        unit: 'g',
+      };
+    })
+  );
+  const ingredients = [...foodIngredients, ...recipeIngredients];
 
   const mealRow = shareRow(meal);
   const mealImage = await prepareShareImage(meal.imageUrl, 'mealImage', options.includeImage);
@@ -150,6 +215,14 @@ export async function buildMealShareEnvelope(
     applyCarriedFoodImage(row, options.includeImage);
     return row;
   });
+
+  const nestedMealRows = nested.meals.map((nestedMeal) => {
+    const row = shareRow(nestedMeal);
+    delete row.image_url;
+
+    return row;
+  });
+  const hasNestedRecipes = nested.meals.length > 0;
 
   const mealFoodRows = mealFoods.map(({ model, portion }) => {
     const row = shareRow(model);
@@ -166,14 +239,15 @@ export async function buildMealShareEnvelope(
       ...(assets ? { assets } : undefined),
       createdAtMs: Date.now(),
       kind: 'meal',
-      kindVersion: MEAL_SHARE_SPEC.kindVersion,
+      kindVersion: hasNestedRecipes ? MEAL_SHARE_NESTED_VERSION : MEAL_SHARE_BASE_VERSION,
       records: {
         food_food_portions: defaultFoodLinks.map(shareRow),
         food_portions: [...portions.values()].map(shareRow),
         foods: foodRows,
         meal_food_portions: carriedMealPortionLinks.map(shareRow),
         meal_foods: mealFoodRows,
-        meals: [mealRow],
+        ...(hasNestedRecipes ? { meal_subrecipes: nested.subrecipeRows.map(shareRow) } : undefined),
+        meals: [mealRow, ...nestedMealRows],
       },
       rootId: meal.id,
       rootTable: MEAL_SHARE_SPEC.rootTable,

@@ -94,7 +94,9 @@
       "headsUp": "Préavis avant la fin du repos",
       "headsUpOff": "Désactivé",
       "headsUpSeconds": "{{seconds}} s",
-      "headsUpHint": "Le minuteur passe à « prépare-toi » et vibre une fois, ce temps avant la fin du repos."
+      "headsUpHint": "Le minuteur passe à « prépare-toi » et vibre une fois, ce temps avant la fin du repos.",
+      "restGame": "Jeu de repos",
+      "restGameDescription": "Facultatif : Loggy fait du développé couché pendant ta pause."
     },
     "autonomy": {
       "title": "Au démarrage d’une séance",

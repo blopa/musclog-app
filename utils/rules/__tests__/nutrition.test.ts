@@ -48,6 +48,37 @@ describe('nutrition rules', () => {
     expect(nutritionRules.protein.minFatCalorieShare).toBe(0.15);
   });
 
+  it('pins the smart scale rules', () => {
+    expect(nutritionRules.scale).toEqual({
+      weightKg: { min: 20, max: 300 },
+      impedanceOhm: { min: 150, max: 1200 },
+      stability: {
+        steadyFrames: 6,
+        steadyMs: 2500,
+        settlingMs: 4000,
+        newWeighInPauseMs: 10_000,
+        bodyMeasurementPatienceMs: 4000,
+      },
+      duplicate: {
+        sameScaleWindowMinutes: 3,
+        sameScaleDeltaKg: 0.1,
+        metricWindowMinutes: 10,
+        metricDeltaKg: 0.1,
+        metricBodyFatDeltaPercent: 0.2,
+        undoRepeatSeconds: 10,
+      },
+      household: {
+        deltaKg: 3,
+        deltaShare: 0.04,
+        weeklyGrowthKg: 0.5,
+        maxDeltaKg: 15,
+        pendingPurgeDays: 7,
+      },
+      trainedMinActivityLevel: 4,
+      memoryTimestampMaxAgeDays: 365,
+    });
+  });
+
   it('exports constants equal to the rules', () => {
     expect(MIN_CALORIES_FEMALE).toBe(1200);
     expect(MIN_CALORIES_MALE).toBe(1500);
@@ -65,6 +96,35 @@ describe('nutrition rules', () => {
     ['minimum fat share too low', (raw: any) => (raw.protein.minFatCalorieShare = 0.05)],
     ['underweight BMI too high', (raw: any) => (raw.underweightBmi = 25)],
     ['unknown top-level key', (raw: any) => (raw.surprise = true)],
+    ['scale weight bounds inverted', (raw: any) => (raw.scale.weightKg.min = 400)],
+    ['scale weight maximum below range', (raw: any) => (raw.scale.weightKg.max = 100)],
+    ['scale impedance bounds inverted', (raw: any) => (raw.scale.impedanceOhm.min = 900)],
+    ['household share at 100 percent', (raw: any) => (raw.scale.household.deltaShare = 1)],
+    [
+      'scale duplicate window not positive',
+      (raw: any) => (raw.scale.duplicate.sameScaleWindowMinutes = 0),
+    ],
+    ['unknown scale key', (raw: any) => (raw.scale.surprise = true)],
+    ['household weekly growth above bound', (raw: any) => (raw.scale.household.weeklyGrowthKg = 6)],
+    ['household weekly growth negative', (raw: any) => (raw.scale.household.weeklyGrowthKg = -0.1)],
+    ['household maximum delta below bound', (raw: any) => (raw.scale.household.maxDeltaKg = 4)],
+    ['household maximum delta above bound', (raw: any) => (raw.scale.household.maxDeltaKg = 51)],
+    ['stability steady frames below bound', (raw: any) => (raw.scale.stability.steadyFrames = 1)],
+    ['stability pause below bound', (raw: any) => (raw.scale.stability.newWeighInPauseMs = 1000)],
+    ['stability key removed from schema', (raw: any) => (raw.scale.stableRepeatMs = 1000)],
+    [
+      'body measurement patience below bound',
+      (raw: any) => (raw.scale.stability.bodyMeasurementPatienceMs = 100),
+    ],
+    [
+      'trained activity level above the scale',
+      (raw: any) => (raw.scale.trainedMinActivityLevel = 6),
+    ],
+    ['undo repeat window not positive', (raw: any) => (raw.scale.duplicate.undoRepeatSeconds = 0)],
+    [
+      'household withinDays removed from schema',
+      (raw: any) => (raw.scale.household.withinDays = 14),
+    ],
     [
       'minimum days above lookback',
       (raw: any) => {

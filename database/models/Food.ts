@@ -160,6 +160,8 @@ export default class Food extends Model {
   @field('image_url') imageUrl?: string;
   @field('nutrition_basis') nutritionBasis?: FoodNutritionBasis;
 
+  @field('grams_per_ml') gramsPerMl?: number;
+
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;

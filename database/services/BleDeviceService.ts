@@ -2,14 +2,19 @@ import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
 import BleDevice from '@/database/models/BleDevice';
-import type { WitMotionDevice } from '@/modules/witmotion-ble';
+import { sortByLastUsed } from '@/utils/devices/savedDevices';
+
+type DeviceIdentity = { id: string; name: string };
+
+export const SAVED_DEVICE_COLUMNS = ['device_id', 'name', 'nickname', 'last_connected_at'];
 
 export class BleDeviceService {
+  static savedQuery() {
+    return database.get<BleDevice>('ble_devices').query(Q.where('deleted_at', Q.eq(null)));
+  }
+
   static async getAll(): Promise<BleDevice[]> {
-    return database
-      .get<BleDevice>('ble_devices')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('last_connected_at', Q.desc))
-      .fetch();
+    return sortByLastUsed(await BleDeviceService.savedQuery().fetch());
   }
 
   static async findByDeviceId(deviceId: string): Promise<BleDevice | null> {
@@ -20,14 +25,14 @@ export class BleDeviceService {
     return results[0] ?? null;
   }
 
-  static async saveDevice(device: WitMotionDevice): Promise<BleDevice> {
-    const existing = await BleDeviceService.findByDeviceId(device.id);
-    if (existing) {
-      return existing;
-    }
-
-    const now = Date.now();
+  static async save(device: DeviceIdentity): Promise<BleDevice> {
     return database.write(async () => {
+      const existing = await BleDeviceService.findByDeviceId(device.id);
+      if (existing) {
+        return existing;
+      }
+
+      const now = Date.now();
       return database.get<BleDevice>('ble_devices').create((record) => {
         record.deviceId = device.id;
         record.name = device.name;
@@ -35,5 +40,33 @@ export class BleDeviceService {
         record.updatedAt = now;
       });
     });
+  }
+
+  static async markUsed(deviceId: string): Promise<void> {
+    await database.write(async (writer) => {
+      const record = await BleDeviceService.findByDeviceId(deviceId);
+      if (record) {
+        await writer.callWriter(() => record.markConnected());
+      }
+    });
+  }
+
+  static async replaceDeviceId(recordId: string, device: DeviceIdentity): Promise<BleDevice> {
+    return database.write(async () => {
+      const record = await database.get<BleDevice>('ble_devices').find(recordId);
+      const now = Date.now();
+      await record.update((r) => {
+        r.deviceId = device.id;
+        r.name = device.name;
+        r.lastConnectedAt = now;
+        r.updatedAt = now;
+      });
+      return record;
+    });
+  }
+
+  static async forget(recordId: string): Promise<void> {
+    const record = await database.get<BleDevice>('ble_devices').find(recordId);
+    await record.markAsDeleted();
   }
 }

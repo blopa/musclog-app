@@ -10,7 +10,7 @@ import {
 import { getExportPlatform, isSameExportPlatform } from '@/constants/platform';
 import { UNITS_SETTING_TYPE } from '@/constants/settings';
 import { reloadApp } from '@/utils/app';
-import { decrypt } from '@/utils/encryption';
+import { decrypt, encryptDatabaseValue } from '@/utils/encryption';
 import { handleError } from '@/utils/handleError';
 import { isLegacyV1Dump } from '@/utils/legacyV1Backup';
 import { parseDatabaseExportJson } from '@/utils/optical/gameBoyExport';
@@ -268,6 +268,10 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
             }
 
             rec.supplementId = supplementId;
+            if (raw.scale_reading_id != null) {
+              rec.scaleReadingId = String(raw.scale_reading_id);
+            }
+
             rec.valueRaw = encrypted.value;
             rec.unitRaw = encrypted.unit;
             rec.date = date;
@@ -360,6 +364,8 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
           raw.payload = await encryptCycleText(raw.payload);
         } else if (tableName === 'menstrual_cycles' && typeof raw.config === 'string') {
           raw.config = await encryptCycleText(raw.config);
+        } else if (tableName === 'scale_readings' && typeof raw.payload === 'string') {
+          raw.payload = await encryptDatabaseValue(raw.payload);
         }
       }
 

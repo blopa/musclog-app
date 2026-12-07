@@ -94,7 +94,9 @@
       "headsUp": "Heads-up before rest ends",
       "headsUpOff": "Off",
       "headsUpSeconds": "{{seconds}} s",
-      "headsUpHint": "The timer turns to \"get ready\" and buzzes once this long before the rest ends."
+      "headsUpHint": "The timer turns to \"get ready\" and buzzes once this long before the rest ends.",
+      "restGame": "Rest game",
+      "restGameDescription": "Optional: Loggy benches while you rest."
     },
     "autonomy": {
       "title": "When a workout starts",

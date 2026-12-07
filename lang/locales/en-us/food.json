@@ -249,7 +249,9 @@
         "caloriesMacrosFormat": "{{calories}} • {{protein}}g P • {{carbs}}g C • {{fat}}g F",
         "unknownMeal": "Unknown meal",
         "noMeals": "No meals yet",
-        "noMealsDesc": "Create custom meals to see them here"
+        "noMealsDesc": "Create custom meals to see them here",
+        "shareRecipeVolumeLine": "{{amount}} {{unit}} of {{name}} ({{weight}})",
+        "shareRecipeSubrecipeLine": "{{amount}} of {{name}}"
       },
       "createMeal": {
         "title": "Create custom meal",
@@ -423,7 +425,10 @@
       "scannedFoodDetails": "Scanned food details",
       "barcodeNotFound": "Barcode not found in database",
       "loadMore": "Load more",
-      "loadingMore": "Loading..."
+      "loadingMore": "Loading...",
+      "tabFoods": "Foods",
+      "tabMeals": "My meals",
+      "noRecipes": "No other meals to add yet"
     },
     "createMeal": {
       "title": "Create new meal",
@@ -446,7 +451,13 @@
       "ingredientsRequired": "Please add at least one ingredient",
       "saveFailed": "Failed to save meal. Please try again.",
       "preparedWeight": "Prepared weight ({{unit}})",
-      "preparedWeightHelper": "Optional: weight after cooking"
+      "preparedWeightHelper": "Optional: weight after cooking",
+      "editAmount": "Edit amount of {{name}}",
+      "amountSheet": {
+        "title": "Edit amount",
+        "apply": "Apply",
+        "recipeHint": "A recipe is added by weight. Its nutrition follows the recipe whenever you edit it."
+      }
     },
     "aiCamera": {
       "requestingPermission": "Requesting camera permission...",
@@ -782,6 +793,78 @@
       "perServing": "That food is counted per serving, so it can't take an amount by weight. Pick another.",
       "noNutrition": "That food has no nutrition values. Pick another.",
       "replaceFailed": "Couldn't use that food. Try again."
+    },
+    "volume": {
+      "unitPicker": "Unit",
+      "weighsAbout": "Weighs about {{weight}}",
+      "useVolume": "Measure by volume",
+      "usePortions": "Use portions instead",
+      "units": {
+        "ml": "ml",
+        "l": "l",
+        "tsp": "tsp",
+        "tbsp": "tbsp",
+        "cup": "cup",
+        "fl_oz": "fl oz"
+      }
+    },
+    "density": {
+      "change": "Change",
+      "question": "1 {{unit}} of {{food}} weighs",
+      "inputLabel": "Weight of 1 {{unit}} of {{food}} in {{massUnit}}",
+      "like": "Like…",
+      "likeTitle": "Weighs about the same as",
+      "invalid": "Enter a weight that is realistic for this food.",
+      "estimated": "Using the weight of water until you set one. Most foods weigh differently, so pick the closest match or type the weight.",
+      "references": {
+        "water": "Water",
+        "milk": "Milk",
+        "cream": "Cream",
+        "juice": "Juice",
+        "vegetable_oil": "Vegetable oil",
+        "olive_oil": "Olive oil",
+        "butter": "Butter",
+        "honey": "Honey",
+        "maple_syrup": "Maple syrup",
+        "sugar": "Sugar",
+        "brown_sugar": "Brown sugar",
+        "powdered_sugar": "Powdered sugar",
+        "flour": "Flour",
+        "cocoa_powder": "Cocoa powder",
+        "rice_uncooked": "Rice, uncooked",
+        "rice_cooked": "Rice, cooked",
+        "oats": "Rolled oats",
+        "lentils_dry": "Lentils, dry",
+        "beans_canned": "Beans, canned",
+        "tomato_paste": "Tomato paste",
+        "tomatoes_canned": "Tomatoes, canned and diced",
+        "tomato_sauce": "Tomato sauce",
+        "yogurt": "Yogurt",
+        "peanut_butter": "Peanut butter",
+        "mayonnaise": "Mayonnaise",
+        "cheese_grated": "Cheese, finely grated",
+        "cheese_shredded": "Cheese, shredded",
+        "onion_chopped": "Onion, chopped",
+        "pepper_chopped": "Bell pepper, chopped",
+        "leafy_greens": "Leafy greens",
+        "salt": "Salt",
+        "ground_spices": "Ground spices",
+        "soy_sauce": "Soy sauce",
+        "sour_cream": "Sour cream",
+        "vinegar": "Vinegar"
+      }
+    },
+    "recipe": {
+      "tag": "Recipe",
+      "deletedTag": "Deleted recipe",
+      "deletedName": "Deleted recipe",
+      "deleteUsedBy": "It is also used in: {{names}}. Those recipes keep its current nutrition.",
+      "ingredientName": "{{name}} (recipe)",
+      "nestingErrors": {
+        "cycle": "A recipe can't contain itself, even through another recipe.",
+        "depth": "These recipes are nested too deeply. Simplify one of them and try again.",
+        "missing": "A recipe in this meal no longer exists. Remove it and try again."
+      }
     }
   }
 }

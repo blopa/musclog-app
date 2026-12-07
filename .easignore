@@ -189,3 +189,6 @@ sentry-issues
 
 # Loggy gallery (local tool, generated)
 assets/avatars/index.html
+
+# The vendored BLE Scale Sync fixtures and golden traces are only read by Jest.
+vendor/ble-scale-sync/tests

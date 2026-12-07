@@ -45,4 +45,19 @@ describe('UserMetricService.createMetrics', () => {
     expect(metric.date).toBe(DAY);
     expect(metric.timezone).toBe('Europe/Amsterdam');
   });
+
+  it('stores a note on the rows that carry one, in the same write', async () => {
+    const writeSpy = jest.spyOn(database, 'write');
+
+    const created = await UserMetricService.createMetrics([
+      { type: 'weight', value: 80, unit: 'kg', date: DAY, timezone: 'UTC', note: ' fasted ' },
+      { type: 'mood', value: 4, unit: '', date: DAY, timezone: 'UTC' },
+    ]);
+
+    expect(writeSpy).toHaveBeenCalledTimes(1);
+    expect(await created[0].getNote()).toBe('fasted');
+    expect(await created[1].getNote()).toBeUndefined();
+
+    writeSpy.mockRestore();
+  });
 });

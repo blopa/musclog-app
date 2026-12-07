@@ -11,6 +11,7 @@ export interface UserMetricWriteParams {
   type: string;
   value: number;
   date: number;
+  recording?: 'scale';
 }
 
 export async function writeUserMetricToHealthConnect(

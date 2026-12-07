@@ -3,8 +3,12 @@ import { Platform } from 'react-native';
 
 import type {
   WitMotionActionApi,
+  WitMotionAdapterState,
+  WitMotionAuthorization,
+  WitMotionConnectOptions,
   WitMotionDataBatch,
   WitMotionDevice,
+  WitMotionLink,
   WitMotionLiveData,
   WitMotionNativeModule,
   WitMotionScanOptions,
@@ -33,11 +37,14 @@ const DEFAULT_STATE: WitMotionState = {
   liveData: createEmptyLiveData(),
   packetCount: 0,
   error: null,
+  scanError: null,
+  link: null,
 };
 
 type WitMotionBleEvents = {
   onStateChanged: (nextState: WitMotionState) => void;
   onDataBatch: (batch: WitMotionDataBatch) => void;
+  onLinkChanged: (link: WitMotionLink) => void;
 };
 
 type WitMotionBleModule = WitMotionNativeModule & EventEmitterType<WitMotionBleEvents>;
@@ -53,6 +60,8 @@ function cloneDevice(device: WitMotionDevice | null): WitMotionDevice | null {
 function cloneState(state: WitMotionState): WitMotionState {
   return {
     ...state,
+    scanError: state.scanError ? { ...state.scanError } : null,
+    link: state.link ? { ...state.link, end: state.link.end ? { ...state.link.end } : null } : null,
     connectedDevice: cloneDevice(state.connectedDevice),
     discoveredDevices: state.discoveredDevices.map((device) => ({ ...device })),
     liveData: {
@@ -74,7 +83,20 @@ function sameVector(
 
 function sameDevice(a: WitMotionDevice | null, b: WitMotionDevice | null) {
   return (
-    a?.id === b?.id && a?.name === b?.name && a?.localName === b?.localName && a?.rssi === b?.rssi
+    a?.id === b?.id &&
+    a?.name === b?.name &&
+    a?.localName === b?.localName &&
+    a?.rssi === b?.rssi &&
+    a?.lastSeenAt === b?.lastSeenAt
+  );
+}
+
+function sameLink(a: WitMotionLink | null, b: WitMotionLink | null) {
+  return (
+    a?.attemptId === b?.attemptId &&
+    a?.phase === b?.phase &&
+    a?.end?.reason === b?.end?.reason &&
+    a?.end?.code === b?.end?.code
   );
 }
 
@@ -98,6 +120,8 @@ function sameState(a: WitMotionState, b: WitMotionState) {
     a.isConnected !== b.isConnected ||
     a.packetCount !== b.packetCount ||
     a.error !== b.error ||
+    a.scanError?.code !== b.scanError?.code ||
+    !sameLink(a.link, b.link) ||
     !sameDevice(a.connectedDevice, b.connectedDevice) ||
     a.discoveredDevices.length !== b.discoveredDevices.length ||
     !sameLiveData(a.liveData, b.liveData)
@@ -117,6 +141,7 @@ function sameState(a: WitMotionState, b: WitMotionState) {
 class WitMotionClient implements WitMotionActionApi {
   private listeners = new Set<() => void>();
   private batchCallbacks = new Set<(batch: WitMotionDataBatch) => void>();
+  private linkCallbacks = new Set<(link: WitMotionLink) => void>();
   private state: WitMotionState = cloneState(DEFAULT_STATE);
 
   private replaceState(nextState: WitMotionState) {
@@ -151,6 +176,12 @@ class WitMotionClient implements WitMotionActionApi {
           connectedDevice: nextState.connectedDevice ? { ...nextState.connectedDevice } : null,
           discoveredDevices: nextState.discoveredDevices?.map((device) => ({ ...device })) ?? [],
         });
+      });
+
+      nativeModule.addListener('onLinkChanged', (link: WitMotionLink) => {
+        for (const cb of this.linkCallbacks) {
+          cb(link);
+        }
       });
 
       nativeModule.addListener('onDataBatch', (batch: WitMotionDataBatch) => {
@@ -220,6 +251,49 @@ class WitMotionClient implements WitMotionActionApi {
     };
   };
 
+  onLink = (callback: (link: WitMotionLink) => void): (() => void) => {
+    this.wake();
+    this.linkCallbacks.add(callback);
+    return () => {
+      this.linkCallbacks.delete(callback);
+    };
+  };
+
+  watchAdapter = (): WitMotionAdapterState => this.wake()?.watchAdapter?.() ?? 'unsupported';
+
+  readNativeState = async (): Promise<WitMotionState | null> => {
+    const nativeModule = this.native;
+    if (!nativeModule) {
+      return null;
+    }
+
+    return { ...DEFAULT_STATE, ...(await nativeModule.getState()) };
+  };
+
+  requestEnableBluetooth = async (): Promise<boolean> => {
+    if (Platform.OS !== 'android') {
+      return false;
+    }
+
+    return (await this.wake()?.requestEnableBluetooth?.()) ?? false;
+  };
+
+  authorization = (): WitMotionAuthorization | null => {
+    if (Platform.OS !== 'ios') {
+      return null;
+    }
+
+    return this.wake()?.authorization?.() ?? null;
+  };
+
+  requestAuthorization = async (): Promise<WitMotionAuthorization | null> => {
+    if (Platform.OS !== 'ios') {
+      return null;
+    }
+
+    return (await this.wake()?.requestAuthorization?.()) ?? null;
+  };
+
   subscribe = (listener: () => void) => {
     this.wake();
     this.listeners.add(listener);
@@ -280,10 +354,10 @@ class WitMotionClient implements WitMotionActionApi {
     this.native?.stopScan();
   };
 
-  connect = async (deviceOrId: string | WitMotionDevice) => {
+  connect = async (deviceOrId: string | WitMotionDevice, options: WitMotionConnectOptions = {}) => {
     const nativeModule = this.wake();
     const deviceId = typeof deviceOrId === 'string' ? deviceOrId : deviceOrId.id;
-    const connected = nativeModule ? await nativeModule.connect(deviceId) : null;
+    const connected = nativeModule ? await nativeModule.connect(deviceId, options) : null;
 
     if (connected) {
       return connected;
@@ -310,6 +384,7 @@ class WitMotionClient implements WitMotionActionApi {
         liveData: createEmptyLiveData(),
         packetCount: 0,
         error: null,
+        link: null,
       });
       return result;
     }

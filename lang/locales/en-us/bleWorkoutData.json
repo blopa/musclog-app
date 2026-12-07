@@ -16,6 +16,7 @@
     "deleteConfirmTitle": "Delete recording",
     "deleteConfirmMessage": "This will permanently delete the recording for {{name}}.",
     "samples": "{{count}} samples",
-    "setLabel": "Set {{number}}"
+    "setLabel": "Set {{number}}",
+    "incomplete": "Incomplete"
   }
 }

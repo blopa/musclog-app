@@ -16,6 +16,7 @@
     "deleteConfirmTitle": "Opname verwijderen",
     "deleteConfirmMessage": "Dit verwijdert de opname van {{name}} permanent.",
     "samples": "{{count}} samples",
+    "incomplete": "Onvolledig",
     "setLabel": "Set {{number}}"
   }
 }

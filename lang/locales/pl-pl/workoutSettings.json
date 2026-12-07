@@ -94,7 +94,9 @@
       "headsUp": "Ostrzeżenie przed końcem odpoczynku",
       "headsUpOff": "Wyłączone",
       "headsUpSeconds": "{{seconds}} s",
-      "headsUpHint": "Timer przejdzie na „przygotuj się” i zawibruje raz, tyle czasu przed końcem odpoczynku."
+      "headsUpHint": "Timer przejdzie na „przygotuj się” i zawibruje raz, tyle czasu przed końcem odpoczynku.",
+      "restGame": "Gra podczas przerwy",
+      "restGameDescription": "Opcjonalnie: Loggy wyciska podczas twojej przerwy."
     },
     "autonomy": {
       "title": "Gdy trening się zaczyna",

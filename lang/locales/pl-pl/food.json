@@ -249,7 +249,9 @@
         "caloriesMacrosFormat": "{{calories}} • {{protein}} g B • {{carbs}} g W • {{fat}} g T",
         "unknownMeal": "Nieznany posiłek",
         "noMeals": "Brak posiłków",
-        "noMealsDesc": "Utwórz własne posiłki, a pojawią się tutaj"
+        "noMealsDesc": "Utwórz własne posiłki, a pojawią się tutaj",
+        "shareRecipeVolumeLine": "{{name}}: {{amount}} {{unit}} ({{weight}})",
+        "shareRecipeSubrecipeLine": "{{name}}: {{amount}}"
       },
       "createMeal": {
         "title": "Utwórz własny posiłek",
@@ -423,7 +425,10 @@
       "scannedFoodDetails": "Szczegóły zeskanowanego produktu",
       "barcodeNotFound": "Nie znaleziono kodu kreskowego w bazie",
       "loadMore": "Wczytaj więcej",
-      "loadingMore": "Wczytywanie..."
+      "loadingMore": "Wczytywanie...",
+      "tabFoods": "Produkty",
+      "tabMeals": "Moje posiłki",
+      "noRecipes": "Brak innych posiłków do dodania"
     },
     "createMeal": {
       "title": "Utwórz nowy posiłek",
@@ -446,7 +451,13 @@
       "ingredientsRequired": "Dodaj co najmniej jeden składnik",
       "saveFailed": "Nie udało się zapisać posiłku. Spróbuj ponownie.",
       "preparedWeight": "Waga po przygotowaniu ({{unit}})",
-      "preparedWeightHelper": "Opcjonalnie: waga po ugotowaniu"
+      "preparedWeightHelper": "Opcjonalnie: waga po ugotowaniu",
+      "editAmount": "Edytuj ilość: {{name}}",
+      "amountSheet": {
+        "title": "Edytuj ilość",
+        "apply": "Zastosuj",
+        "recipeHint": "Przepis dodaje się według wagi. Jego wartości odżywcze zmieniają się razem z przepisem, gdy go edytujesz."
+      }
     },
     "aiCamera": {
       "requestingPermission": "Proszę o dostęp do aparatu...",
@@ -782,6 +793,78 @@
       "perServing": "Ten produkt jest liczony na porcje i nie można go podać wagowo. Wybierz inny.",
       "noNutrition": "Ten produkt nie ma wartości odżywczych. Wybierz inny.",
       "replaceFailed": "Nie udało się użyć tego produktu. Spróbuj ponownie."
+    },
+    "volume": {
+      "unitPicker": "Jednostka",
+      "weighsAbout": "Waży około {{weight}}",
+      "useVolume": "Mierz objętością",
+      "usePortions": "Użyj porcji zamiast tego",
+      "units": {
+        "ml": "ml",
+        "l": "l",
+        "tsp": "łyżeczka",
+        "tbsp": "łyżka",
+        "cup": "szklanka",
+        "fl_oz": "fl oz"
+      }
+    },
+    "density": {
+      "change": "Zmień",
+      "question": "{{food}}: 1 {{unit}} waży",
+      "inputLabel": "Waga: 1 {{unit}} ({{food}}) w {{massUnit}}",
+      "like": "Podobnie jak…",
+      "likeTitle": "Waży mniej więcej tyle co",
+      "invalid": "Podaj wagę realistyczną dla tego produktu.",
+      "estimated": "Używamy wagi wody, dopóki nie ustawisz własnej. Większość produktów waży inaczej, więc wybierz najbliższy wzorzec albo wpisz wagę.",
+      "references": {
+        "water": "Woda",
+        "milk": "Mleko",
+        "cream": "Śmietana kremówka",
+        "juice": "Sok",
+        "vegetable_oil": "Olej roślinny",
+        "olive_oil": "Oliwa z oliwek",
+        "butter": "Masło",
+        "honey": "Miód",
+        "maple_syrup": "Syrop klonowy",
+        "sugar": "Cukier",
+        "brown_sugar": "Cukier brązowy",
+        "powdered_sugar": "Cukier puder",
+        "flour": "Mąka",
+        "cocoa_powder": "Kakao w proszku",
+        "rice_uncooked": "Ryż, surowy",
+        "rice_cooked": "Ryż, gotowany",
+        "oats": "Płatki owsiane",
+        "lentils_dry": "Soczewica, sucha",
+        "beans_canned": "Fasola, z puszki",
+        "tomato_paste": "Koncentrat pomidorowy",
+        "tomatoes_canned": "Pomidory, z puszki, krojone",
+        "tomato_sauce": "Sos pomidorowy",
+        "yogurt": "Jogurt",
+        "peanut_butter": "Masło orzechowe",
+        "mayonnaise": "Majonez",
+        "cheese_grated": "Ser, drobno starty",
+        "cheese_shredded": "Ser, starty",
+        "onion_chopped": "Cebula, posiekana",
+        "pepper_chopped": "Papryka, posiekana",
+        "leafy_greens": "Zielone liście",
+        "salt": "Sól",
+        "ground_spices": "Przyprawy mielone",
+        "soy_sauce": "Sos sojowy",
+        "sour_cream": "Śmietana",
+        "vinegar": "Ocet"
+      }
+    },
+    "recipe": {
+      "tag": "Przepis",
+      "deletedTag": "Usunięty przepis",
+      "deletedName": "Usunięty przepis",
+      "deleteUsedBy": "Jest też używany w: {{names}}. Te przepisy zachowają jego obecne wartości odżywcze.",
+      "ingredientName": "{{name}} (przepis)",
+      "nestingErrors": {
+        "cycle": "Przepis nie może zawierać samego siebie, nawet przez inny przepis.",
+        "depth": "Te przepisy są zagnieżdżone zbyt głęboko. Uprość jeden z nich i spróbuj ponownie.",
+        "missing": "Przepis w tym posiłku już nie istnieje. Usuń go i spróbuj ponownie."
+      }
     }
   }
 }

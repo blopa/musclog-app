@@ -23,6 +23,7 @@ import Gym from './models/Gym';
 import Meal from './models/Meal';
 import MealFood from './models/MealFood';
 import MealFoodPortion from './models/MealFoodPortion';
+import MealSubrecipe from './models/MealSubrecipe';
 import MenstrualCycle from './models/MenstrualCycle';
 import Muscle from './models/Muscle';
 import Note from './models/Note';
@@ -34,6 +35,7 @@ import NutritionTargetPeriod from './models/NutritionTargetPeriod';
 import PeriodLog from './models/PeriodLog';
 import SavedForLaterGroup from './models/SavedForLaterGroup';
 import SavedForLaterItem from './models/SavedForLaterItem';
+import ScaleReading from './models/ScaleReading';
 import Schedule from './models/Schedule';
 import Setting from './models/Setting';
 import Supplement from './models/Supplement';
@@ -89,6 +91,7 @@ export const database = new Database({
     NutritionCheckin,
     Food,
     FoodAlias,
+    MealSubrecipe,
     FoodPortion,
     FoodFoodPortion,
     Meal,
@@ -98,6 +101,7 @@ export const database = new Database({
     NutritionLog,
     SavedForLaterGroup,
     SavedForLaterItem,
+    ScaleReading,
     ChatMessage,
     DebugDump,
     Supplement,

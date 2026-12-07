@@ -15,11 +15,15 @@ export function initializeSentry() {
 
   const appVersion = Application.nativeApplicationVersion ?? 'unknown';
   const phoneModel = Device.modelName ?? 'unknown';
+  const enabled = isProduction() || process.env.EXPO_PUBLIC_SENTRY_IN_DEV === '1';
 
   Sentry.init({
     dsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? undefined,
     environment: isProduction() ? 'production' : 'development',
-    enabled: isProduction() || process.env.EXPO_PUBLIC_SENTRY_IN_DEV === '1',
+    enabled,
+    // @sentry/react-native's native Android SDK never reads `enabled`; only this keeps it from
+    // starting and reporting an ANR from ApplicationExitInfo on its own.
+    enableNative: enabled,
     sendDefaultPii: false,
     enableAutoSessionTracking: false,
     tracesSampleRate: 0,

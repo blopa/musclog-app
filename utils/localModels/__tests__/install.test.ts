@@ -193,6 +193,11 @@ describe('classifyDownloadFailure', () => {
     expect(classifyDownloadFailure(null, 'Network request failed')).toBe('network');
   });
 
+  it('reads a reset HTTP/2 stream as a network failure, not a cancel', () => {
+    expect(classifyDownloadFailure(null, 'stream was reset: CANCEL')).toBe('network');
+    expect(canTryNextSource('stream was reset: CANCEL')).toBe(true);
+  });
+
   it('does not call an unnamed or storage failure "offline"', () => {
     expect(
       classifyDownloadFailure(

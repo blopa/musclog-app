@@ -78,6 +78,7 @@ import {
   READ_HEALTH_DATA_SETTING_TYPE,
   REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE,
   REST_ALERT_SOUND_SETTING_TYPE,
+  REST_GAME_SETTING_TYPE,
   REST_HAPTIC_STRENGTH_SETTING_TYPE,
   REST_HEADS_UP_SECONDS_SETTING_TYPE,
   REST_TIMER_HAPTICS_SETTING_TYPE,
@@ -86,6 +87,7 @@ import {
   type RestHeadsUpSeconds,
   REVIEW_WEEKDAY_SETTING_TYPE,
   SEND_FOUNDATION_FOODS_TO_LLM_SETTING_TYPE,
+  SENSOR_AUTO_CONNECT_SETTING_TYPE,
   serializeAppLockScopes,
   SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE,
   SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE,
@@ -187,6 +189,7 @@ export const SETTINGS = {
   includeFiberInCarbs: booleanSetting(INCLUDE_FIBER_IN_CARBS_SETTING_TYPE, true),
   advancedDataManagement: booleanSetting(ADVANCED_DATA_MANAGEMENT_SETTING_TYPE, false),
   bleGenerateChartPayload: booleanSetting(BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE, false),
+  sensorAutoConnect: booleanSetting(SENSOR_AUTO_CONNECT_SETTING_TYPE, true),
   claudeModel: textSetting(CLAUDE_MODEL_SETTING_TYPE),
   enableClaude: booleanSetting(ENABLE_CLAUDE_SETTING_TYPE, true),
   useHostedAi: booleanSetting(USE_HOSTED_AI_SETTING_TYPE, false),
@@ -239,6 +242,7 @@ export const SETTINGS = {
     parseWorkoutAutonomy
   ),
   autoStartRestTimer: booleanSetting(AUTO_START_REST_TIMER_SETTING_TYPE, true),
+  restGame: booleanSetting(REST_GAME_SETTING_TYPE, false),
   restTimerHaptics: booleanSetting(REST_TIMER_HAPTICS_SETTING_TYPE, true),
   restAlertSound: choiceSetting<RestAlertSound>(REST_ALERT_SOUND_SETTING_TYPE, parseRestAlertSound),
   restHapticStrength: choiceSetting<RestHapticStrength>(

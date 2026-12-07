@@ -311,6 +311,23 @@ describe('bleWorkoutDataStorage', () => {
       expect(mockDirs.has(`${TRACKING_DIR}/session-1`)).toBe(false);
     });
 
+    it('keeps the incomplete mark of a cut recording and still reads it as a valid file', async () => {
+      const uri = await saveBleWorkoutFile({
+        ...metadata({ sampleCount: 1, incomplete: true }),
+        samplesFile: makeNdjsonFile([]),
+      });
+      const parsed = JSON.parse(mockFs.get(uri)!.content);
+
+      expect(isBleWorkoutFile(parsed)).toBe(true);
+      expect(parsed.incomplete).toBe(true);
+    });
+
+    it('writes no incomplete mark for a recording that finished', async () => {
+      const uri = await saveBleWorkoutFile({ ...metadata(), samplesFile: makeNdjsonFile([]) });
+
+      expect(JSON.parse(mockFs.get(uri)!.content)).not.toHaveProperty('incomplete');
+    });
+
     it('omits optional metadata fields that were not provided', async () => {
       const uri = await saveBleWorkoutFile({ ...metadata(), samplesFile: makeNdjsonFile([]) });
       const parsed = JSON.parse(mockFs.get(uri)!.content);

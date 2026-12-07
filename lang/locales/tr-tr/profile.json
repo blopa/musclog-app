@@ -43,6 +43,10 @@
     "weightPrediction": {
       "title": "Tahmini kilo",
       "subtitle": "TDEE ve son kilo ölçümünden bu yana kalori takibine göre tahmin edildi"
+    },
+    "restGame": {
+      "title": "Dinlenme oyunu en yüksek skoru",
+      "description": "Tek bir dinlenme oyununda en uzun seri"
     }
   }
 }

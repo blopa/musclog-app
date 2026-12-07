@@ -43,6 +43,10 @@
     "weightPrediction": {
       "title": "Poids prévu",
       "subtitle": "Estimé à partir de la TDEE et de ton suivi calorique depuis la dernière pesée"
+    },
+    "restGame": {
+      "title": "Record du jeu de repos",
+      "description": "Plus longue série dans un jeu de repos"
     }
   }
 }

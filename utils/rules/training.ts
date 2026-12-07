@@ -53,6 +53,33 @@ const trainingRulesSchema = z.strictObject({
       (rest) => rest.minSeconds <= rest.defaultSeconds && rest.defaultSeconds <= rest.maxSeconds,
       { message: 'rest seconds must satisfy min <= default <= max' }
     ),
+  restGame: z
+    .strictObject({
+      qteMinMs: z.number().positive(),
+      qteMaxMs: z.number().positive(),
+      ringStartScale: z.number().min(1.5).max(5),
+      ringWarnMs: z.number().positive(),
+      ringLeadMinMs: z.number().positive(),
+      ringLeadMaxMs: z.number().positive(),
+      goodWindowMinMs: z.number().positive(),
+      goodWindowMaxMs: z.number().positive(),
+      perfectShare: z.number().gt(0).max(1),
+      fastAscentMs: z.number().positive(),
+      missStallMs: z.number().positive(),
+      slowAscentMs: z.number().positive(),
+      gapMs: z.number().positive(),
+      struggleAmplitudeMs: z.number().positive().max(200),
+      struggleCycleMs: z.number().positive(),
+    })
+    .refine(
+      (v) =>
+        v.qteMinMs <= v.qteMaxMs &&
+        v.ringLeadMinMs <= v.ringLeadMaxMs &&
+        v.goodWindowMinMs <= v.goodWindowMaxMs &&
+        v.fastAscentMs < v.slowAscentMs &&
+        v.ringLeadMaxMs + v.ringWarnMs <= v.qteMinMs &&
+        (v.ringStartScale - 1) * v.goodWindowMaxMs < v.ringLeadMinMs
+    ),
   strength: z.strictObject({
     tiers: z
       .strictObject({

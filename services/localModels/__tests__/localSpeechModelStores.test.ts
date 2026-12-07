@@ -232,7 +232,7 @@ describe('localSpeechModelStores', () => {
     expect([...mockFs.keys()].some((key) => key.includes('/.partial'))).toBe(false);
     expect(reportAiEvent).toHaveBeenCalledWith(
       'local-model-checksum-mismatch',
-      expect.objectContaining({ file: TINY_FILE })
+      expect.objectContaining({ file: TINY_FILE, origin: 'download' })
     );
   });
 

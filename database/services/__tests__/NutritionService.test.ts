@@ -764,7 +764,7 @@ describe('NutritionService health platform mirroring', () => {
         loggedFiber: 'fiber',
         loggedMicrosJson: '{}',
       });
-      const create = jest.fn(async (callback: (record: Record<string, unknown>) => void) => {
+      const prepareCreate = jest.fn((callback: (record: Record<string, unknown>) => void) => {
         const log = { id: 'new-log' };
         callback(log);
         return log;
@@ -777,7 +777,7 @@ describe('NutritionService health platform mirroring', () => {
                   .fn()
                   .mockResolvedValue({ id: 'food', resolvedNutritionBasis: 'per_100g' }),
               }
-            : { create }) as any
+            : { prepareCreate }) as any
       );
 
       const log = await NutritionService.logFood(

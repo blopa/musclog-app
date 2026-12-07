@@ -88,6 +88,7 @@ export class UserService {
         u.email = initialData.email ?? '';
         u.dateOfBirth = initialData.dateOfBirth;
         u.gender = initialData.gender;
+        u.handedness = 'right';
         u.fitnessGoal = initialData.fitnessGoal;
         u.weightGoal = initialData.weightGoal ?? 'maintain';
         u.activityLevel = initialData.activityLevel;

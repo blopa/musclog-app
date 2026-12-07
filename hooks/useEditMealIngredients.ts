@@ -1,39 +1,19 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Meal from '@/database/models/Meal';
 import { MealService } from '@/database/services/MealService';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { parseVolumeUnit } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
+import { type Ingredient, microsWithDefaults } from '@/utils/mealIngredients';
 
-export type Ingredient = {
-  localId: string;
-  mealFoodId?: string;
-  foodId: string;
-  name: string;
-  amount: number;
-  referenceGrams: number;
-  isPerServing: boolean;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  fiber: number;
-  sugar?: number;
-  saturatedFat?: number;
-  sodium?: number;
-  alcohol?: number;
-  potassium?: number;
-  magnesium?: number;
-  zinc?: number;
-};
-
-let ingredientLocalIdCounter = 0;
-
-export function createIngredientLocalId(prefix: string): string {
-  ingredientLocalIdCounter += 1;
-  return `${prefix}-${ingredientLocalIdCounter}`;
-}
+export {
+  createIngredientLocalId,
+  type FoodIngredient,
+  type Ingredient,
+  type SubrecipeIngredient,
+} from '@/utils/mealIngredients';
 
 export function useEditMealIngredients(meal: Meal | undefined) {
   const { t } = useTranslation();
@@ -41,63 +21,95 @@ export function useEditMealIngredients(meal: Meal | undefined) {
     (previous) => (previous === undefined || !meal ? [] : previous.value),
     [meal]
   );
-  const removedMealFoodIdsRef = useRef<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-
-    removedMealFoodIdsRef.current = [];
 
     if (!meal) {
       return;
     }
 
-    MealService.getMealWithFoods(meal.id)
-      .then(async (result) => {
-        if (!result) {
-          return;
-        }
+    const loadFoods = async (): Promise<Ingredient[]> => {
+      const result = await MealService.getMealWithFoods(meal.id);
+      if (!result) {
+        return [];
+      }
 
-        const loaded: (Ingredient | null)[] = await Promise.all(
-          result.foods.map(async (mf) => {
-            try {
-              const food = await mf.food;
-              const nutrients = await mf.getNutrients();
-              const micros = await mf.getMicros();
-              return {
-                localId: mf.id,
-                mealFoodId: mf.id,
-                foodId: mf.foodId,
-                name: food?.name ?? t('food.unknownFood'),
-                amount: mf.amount,
-                referenceGrams: await mf.getReferenceGramWeight(),
-                isPerServing: food?.resolvedNutritionBasis === 'per_serving',
-                calories: nutrients.calories,
-                protein: nutrients.protein,
-                carbs: nutrients.carbs,
-                fat: nutrients.fat,
-                fiber: nutrients.fiber,
-                sugar: micros.sugar ?? 0,
-                saturatedFat: micros.saturatedFat ?? 0,
-                sodium: micros.sodium ?? 0,
-                alcohol: micros.alcohol ?? 0,
-                potassium: micros.potassium ?? 0,
-                magnesium: micros.magnesium ?? 0,
-                zinc: micros.zinc ?? 0,
-              };
-            } catch (error) {
-              await handleError(error, 'useEditMealIngredients.loadIngredient', {
-                showSnackbar: false,
-              });
-              return null;
-            }
-          })
-        );
+      const loaded = await Promise.all(
+        result.foods.map(async (mf): Promise<Ingredient | null> => {
+          try {
+            const food = await mf.food;
+            const nutrients = await mf.getNutrients();
+            const micros = await mf.getMicros();
+            return {
+              kind: 'food',
+              localId: mf.id,
+              mealFoodId: mf.id,
+              foodId: mf.foodId,
+              name: food?.name ?? t('food.unknownFood'),
+              amount: mf.amount,
+              referenceGrams: await mf.getReferenceGramWeight(),
+              isPerServing: food?.resolvedNutritionBasis === 'per_serving',
+              portionId: mf.portionId ?? undefined,
+              enteredUnit: parseVolumeUnit(mf.enteredUnit),
+              enteredAmount: mf.enteredAmount ?? undefined,
+              foodGramsPerMl: food?.gramsPerMl ?? null,
+              calories: nutrients.calories,
+              protein: nutrients.protein,
+              carbs: nutrients.carbs,
+              fat: nutrients.fat,
+              fiber: nutrients.fiber,
+              ...microsWithDefaults(micros),
+            };
+          } catch (error) {
+            await handleError(error, 'useEditMealIngredients.loadIngredient', {
+              showSnackbar: false,
+            });
+            return null;
+          }
+        })
+      );
 
+      return loaded.filter((ingredient): ingredient is Ingredient => ingredient !== null);
+    };
+
+    const loadSubrecipes = async (): Promise<Ingredient[]> => {
+      const rows = (await meal.subrecipes.fetch()).filter((row) => !row.deletedAt);
+      const loaded = await Promise.all(
+        rows.map(async (row): Promise<Ingredient | null> => {
+          try {
+            const summary = await MealService.getSubrecipeSummary(row);
+            return {
+              kind: 'subrecipe',
+              localId: row.id,
+              subrecipeRowId: row.id,
+              subrecipeMealId: row.subrecipeMealId,
+              name: summary.meal?.name ?? t('food.recipe.deletedName'),
+              isDeleted: summary.isDeleted,
+              amount: row.amountG,
+              referenceGrams: row.amountG,
+              recipeReferenceGrams: summary.referenceGrams,
+              recipeBasis: summary.meal?.resolvedNutritionBasis ?? 'per_recipe',
+              recipeServingsCount: summary.meal?.recipeServingsCount ?? 1,
+              servingGrams: summary.meal?.servingGrams ?? undefined,
+              ...summary.nutrients,
+            };
+          } catch (error) {
+            await handleError(error, 'useEditMealIngredients.loadSubrecipe', {
+              showSnackbar: false,
+            });
+            return null;
+          }
+        })
+      );
+
+      return loaded.filter((ingredient): ingredient is Ingredient => ingredient !== null);
+    };
+
+    Promise.all([loadFoods(), loadSubrecipes()])
+      .then(([foods, subrecipes]) => {
         if (!cancelled) {
-          setIngredients(
-            loaded.filter((ingredient): ingredient is Ingredient => ingredient !== null)
-          );
+          setIngredients([...foods, ...subrecipes]);
         }
       })
       .catch((error) => {
@@ -114,5 +126,5 @@ export function useEditMealIngredients(meal: Meal | undefined) {
     };
   }, [meal, t, setIngredients]);
 
-  return { ingredients, setIngredients, removedMealFoodIdsRef };
+  return { ingredients, setIngredients };
 }

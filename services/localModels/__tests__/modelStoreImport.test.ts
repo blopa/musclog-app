@@ -286,7 +286,7 @@ describe('importing model files from storage', () => {
     expect(await localModelStore.getInstalled()).toBeNull();
     expect(reportAiEvent).toHaveBeenCalledWith(
       'local-model-checksum-mismatch',
-      expect.objectContaining({ file: MODEL.path })
+      expect.objectContaining({ file: MODEL.path, origin: 'import' })
     );
   });
 

@@ -16,7 +16,6 @@ import { AppLockSettingsModal } from '@/components/modals/AppLockSettingsModal';
 import { BasicSettingsModal } from '@/components/modals/BasicSettingsModal';
 import { CycleSettingsModal } from '@/components/modals/CycleSettingsModal';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
-import { ManageBleDevicesModal } from '@/components/modals/ManageBleDevicesModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
 import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
@@ -25,9 +24,12 @@ import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
+import { DEVICES_ROUTE } from '@/constants/devicesRoute';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSavedDevices } from '@/hooks/useSavedDevices';
 import { useTheme } from '@/hooks/useTheme';
+import { areSensorsSupportedHere } from '@/services/devices/transport';
 import { isAppLockSupported } from '@/utils/appLock';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
 
@@ -38,6 +40,7 @@ export default function SettingsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { openAi } = useLocalSearchParams<{ openAi?: string }>();
+  const { devices: savedSensors } = useSavedDevices();
   const [isAISettingsVisible, setAISettingsVisible] = useKeyedState<boolean>(
     (previous) => Boolean(openAi) || (previous?.value ?? false),
     [openAi]
@@ -56,7 +59,6 @@ export default function SettingsScreen() {
   const [isAppBehaviorSettingsVisible, setAppBehaviorSettingsVisible] = useState(false);
   const [isVisualSettingsVisible, setVisualSettingsVisible] = useState(false);
   const [isNotificationsSettingsVisible, setNotificationsSettingsVisible] = useState(false);
-  const [isBleDevicesVisible, setBleDevicesVisible] = useState(false);
   const [isAppLockVisible, setAppLockVisible] = useState(false);
   const [isWorkoutSettingsVisible, setWorkoutSettingsVisible] = useState(false);
   const [isSpeechSettingsVisible, setSpeechSettingsVisible] = useState(false);
@@ -136,12 +138,16 @@ export default function SettingsScreen() {
                 () =>
                   router.push(`${YEAR_IN_REVIEW_ROUTE}?year=${yearReviewSeason(new Date()).year}`)
               )}
-              {row(
-                'bluetooth',
-                t('settings.bleDevices.title'),
-                t('settings.bleDevices.subtitle'),
-                () => setBleDevicesVisible(true)
-              )}
+              {areSensorsSupportedHere()
+                ? row(
+                    'bluetooth',
+                    t('devices.title'),
+                    savedSensors.length > 0
+                      ? t('devices.settingsRow.sensorAdded')
+                      : t('devices.settingsRow.addSensor'),
+                    () => router.push(DEVICES_ROUTE)
+                  )
+                : null}
             </ListGroup>
 
             <ListGroup title={t('settings.groups.nutritionHealth')}>
@@ -234,10 +240,6 @@ export default function SettingsScreen() {
       <NotificationsSettingsModal
         visible={isNotificationsSettingsVisible}
         onClose={() => setNotificationsSettingsVisible(false)}
-      />
-      <ManageBleDevicesModal
-        visible={isBleDevicesVisible}
-        onClose={() => setBleDevicesVisible(false)}
       />
     </MasterLayout>
   );

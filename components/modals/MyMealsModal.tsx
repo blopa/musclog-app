@@ -33,11 +33,13 @@ import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
 import { reportAiError } from '@/utils/coachAI';
 import { trackMeal } from '@/utils/coachMealEstimate';
 import type { MacroGrams } from '@/utils/dominantMacro';
+import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
 import {
   type MealEstimateProgressLine,
   mealEstimateProgressLine,
 } from '@/utils/mealEstimateProgress';
+import { formatRecipeLines } from '@/utils/recipeShareText';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 import { AddMealModal } from './AddMealModal';
@@ -407,20 +409,27 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           return;
         }
 
-        const { meal, foods } = data;
-        const ingredientLines: string[] = [];
-
-        for (const mealFood of foods) {
-          const grams = await mealFood.getReferenceGramWeight();
-          const food = await mealFood.food;
-          const name = food?.name?.trim() || t('food.unknownFood');
-          ingredientLines.push(
+        const { meal } = data;
+        const tree = await MealService.getRecipeTextTree(mealId);
+        const ingredientLines = formatRecipeLines(tree, {
+          food: ({ name, grams }) =>
             t('food.meals.manageMealData.shareRecipeIngredientLine', {
               amount: formatMass(grams),
-              name,
-            })
-          );
-        }
+              name: name || t('food.unknownFood'),
+            }),
+          volume: ({ name, grams, enteredUnit, enteredAmount }) =>
+            t('food.meals.manageMealData.shareRecipeVolumeLine', {
+              amount: formatRoundedDecimal(enteredAmount, 2),
+              unit: t(VOLUME_UNIT_LABEL_KEYS[enteredUnit]),
+              name: name || t('food.unknownFood'),
+              weight: formatMass(grams),
+            }),
+          subrecipe: ({ name, grams }) =>
+            t('food.meals.manageMealData.shareRecipeSubrecipeLine', {
+              amount: formatMass(grams),
+              name: name || t('food.recipe.deletedName'),
+            }),
+        });
 
         if (ingredientLines.length === 0) {
           showSnackbar('error', t('food.meals.manageMealData.shareRecipeNoIngredients'));
@@ -441,7 +450,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         });
       }
     },
-    [formatMass, shareText, showSnackbar, t, setMenuMealId]
+    [formatMass, formatRoundedDecimal, shareText, showSnackbar, t, setMenuMealId]
   );
 
   const handleConfirmDelete = async () => {

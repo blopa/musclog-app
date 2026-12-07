@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Bug, X } from 'lucide-react-native';
+import { Bug, Route, X } from 'lucide-react-native';
 import { createElement, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -41,6 +41,7 @@ type UserMenuModalProps = {
   onProgressPress?: () => void;
   onCyclePress?: () => void;
   onDebugMenuPress?: () => void;
+  onDebugShortcutsPress?: () => void;
 };
 
 const USER_MENU_ORDER = [
@@ -71,6 +72,7 @@ export function UserMenuModal({
   onProgressPress,
   onCyclePress,
   onDebugMenuPress,
+  onDebugShortcutsPress,
 }: UserMenuModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -226,6 +228,20 @@ export function UserMenuModal({
                     disabled={loadingItem === 'debug'}
                     onPress={() => {
                       navigateAndClose('debug', onDebugMenuPress);
+                    }}
+                  />
+                ) : null}
+
+                {onDebugShortcutsPress ? (
+                  <ListRow
+                    key="debugShortcuts"
+                    variant="grouped"
+                    icon={Route}
+                    title={t('userMenu.debugShortcuts')}
+                    trailing={loadingItem === 'debugShortcuts' ? spinner : null}
+                    disabled={loadingItem === 'debugShortcuts'}
+                    onPress={() => {
+                      navigateAndClose('debugShortcuts', onDebugShortcutsPress);
                     }}
                   />
                 ) : null}

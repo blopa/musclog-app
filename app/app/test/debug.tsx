@@ -1,7 +1,6 @@
 import { Q } from '@nozbe/watermelondb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
-import { ArrowRight, ChevronRight, Database, Plus, RefreshCw, Trash2 } from 'lucide-react-native';
+import { ChevronRight, Database, Plus, RefreshCw, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
@@ -14,7 +13,6 @@ import { WhatsNewDebugSection } from '@/components/whatsNew/WhatsNewDebugSection
 import { CONVERSATION_CONTEXTS, type ConversationContext } from '@/constants/chat';
 import { ENCRYPTION_KEY } from '@/constants/database';
 import { UNITS_SETTING_TYPE } from '@/constants/settings';
-import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useUnreadChat } from '@/context/UnreadChatContext';
 import { useVoiceCommands } from '@/context/VoiceCommandContext';
 import { database, Exercise, Setting, User, UserMetric } from '@/database';
@@ -24,6 +22,9 @@ import { UserService } from '@/database/services/UserService';
 import { useOldDatabaseMigration } from '@/hooks/useOldDatabaseMigration';
 import { useTheme } from '@/hooks/useTheme';
 import { useUnreadChatMessages } from '@/hooks/useUnreadChatMessages';
+import { sensorLink } from '@/services/devices/sensorLink';
+import { SIMULATION_SCENARIOS } from '@/services/devices/simulatedTransport';
+import { simulateSensors } from '@/services/devices/transport';
 import { NotificationService } from '@/services/NotificationService';
 import { getMuscleGroupTranslationKey } from '@/utils/exerciseTranslation';
 import { handleError } from '@/utils/handleError';
@@ -34,81 +35,8 @@ import {
 } from '@/utils/onDeviceAi';
 import { formatDuration } from '@/utils/workout';
 
-const APP_SCREENS = [
-  { name: 'Home', route: '/app/', category: 'Main' },
-  { name: 'Profile', route: '/app/profile', category: 'Main' },
-  { name: 'Food', route: '/app/nutrition/food', category: 'Nutrition' },
-  {
-    name: 'Nutrition Check-in List',
-    route: WEEKLY_REVIEW_ROUTE,
-    category: 'Nutrition',
-  },
-  { name: 'Workouts', route: '/app/workout/workouts', category: 'Workout' },
-  { name: 'Workout Session', route: '/app/workout/workout-session', category: 'Workout' },
-  { name: 'Workout Summary', route: '/app/workout/workout-summary', category: 'Workout' },
-  { name: 'Rest Timer', route: '/app/workout/rest-timer', category: 'Workout' },
-  { name: 'Rest Over', route: '/app/workout/rest-over', category: 'Workout' },
-  { name: 'Landing', route: '/app/onboarding/landing', category: 'Onboarding' },
-  {
-    name: 'Personalized: Preferences',
-    route: '/app/onboarding/personalized-preferences',
-    category: 'Onboarding',
-  },
-  {
-    name: 'Personalized: Experience',
-    route: '/app/onboarding/personalized-experience',
-    category: 'Onboarding',
-  },
-  {
-    name: 'Personalized: Goals',
-    route: '/app/onboarding/personalized-goals',
-    category: 'Onboarding',
-  },
-  {
-    name: 'Personalized: Body Stats',
-    route: '/app/onboarding/personalized-body-stats',
-    category: 'Onboarding',
-  },
-  {
-    name: 'Personalized: Cycle',
-    route: '/app/onboarding/personalized-cycle',
-    category: 'Onboarding',
-  },
-  {
-    name: 'Quick: Preferences',
-    route: '/app/onboarding/quick-preferences',
-    category: 'Onboarding',
-  },
-  { name: 'Quick: Goals', route: '/app/onboarding/quick-goals', category: 'Onboarding' },
-  { name: 'Quick: Body Stats', route: '/app/onboarding/quick-body-stats', category: 'Onboarding' },
-  { name: 'Nutrition Goals', route: '/app/onboarding/nutrition-goals', category: 'Onboarding' },
-  {
-    name: 'Nutrition Goals Results',
-    route: '/app/onboarding/nutrition-goals-results',
-    category: 'Onboarding',
-  },
-  { name: 'Cycle Setup', route: '/app/onboarding/cycle-setup', category: 'Onboarding' },
-  { name: 'Coach Persona', route: '/app/onboarding/coach-persona', category: 'Onboarding' },
-  { name: 'Health Connect', route: '/app/onboarding/health-connect', category: 'Onboarding' },
-  { name: 'Test: Buttons', route: '/app/test/buttons', category: 'Test' },
-  { name: 'Test: Cards', route: '/app/test/cards', category: 'Test' },
-  { name: 'Test: Empty States', route: '/app/test/empty-states', category: 'Test' },
-  { name: 'Test: Inputs', route: '/app/test/inputs', category: 'Test' },
-  { name: 'Test: Loggy', route: '/app/test/loggy', category: 'Test' },
-  { name: 'Test: Modals', route: '/app/test/modals', category: 'Test' },
-  { name: 'Test: Graphs', route: '/app/test/graphs', category: 'Test' },
-  { name: 'Test: Snackbar', route: '/app/test/snackbar', category: 'Test' },
-  { name: 'Test: BLE Sensor', route: '/app/test/witmotion', category: 'Test' },
-  { name: 'Test: Reps Recording', route: '/app/test/reps-recording', category: 'Test' },
-  { name: 'Test: Nutrition Debug', route: '/app/test/nutrition-debug', category: 'Test' },
-  { name: 'Test: Optical Transfer', route: '/app/test/optical-bench', category: 'Test' },
-  { name: 'Test: On-device AI', route: '/app/test/local-ai-bench', category: 'Test' },
-  { name: 'Test: Speech to text', route: '/app/test/stt-bench', category: 'Test' },
-];
-
 export default function DebugTestScreen() {
   const theme = useTheme();
-  const router = useRouter();
   const { t } = useTranslation();
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [name, setName] = useState('');
@@ -542,18 +470,6 @@ export default function DebugTestScreen() {
     }
   };
 
-  const screensByCategory = APP_SCREENS.reduce(
-    (acc, screen) => {
-      if (!acc[screen.category]) {
-        acc[screen.category] = [];
-      }
-
-      acc[screen.category].push(screen);
-      return acc;
-    },
-    {} as Record<string, typeof APP_SCREENS>
-  );
-
   return (
     <MasterLayout>
       <KeyboardAwareScrollView
@@ -654,6 +570,27 @@ export default function DebugTestScreen() {
             />
           </View>
 
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
+            <Text className="text-lg font-semibold text-text-primary">Sensor simulator</Text>
+            <Text className="text-sm text-text-secondary">
+              Replaces the Bluetooth sensor with a pretend one until the app restarts.
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {[null, ...SIMULATION_SCENARIOS].map((scenario) => (
+                <Button
+                  key={scenario ?? 'off'}
+                  onPress={() => {
+                    sensorLink.reset();
+                    simulateSensors(scenario);
+                  }}
+                  label={scenario ?? 'off'}
+                  size="sm"
+                  variant="secondary"
+                />
+              ))}
+            </View>
+          </View>
+
           {Platform.OS === 'ios' ? (
             <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
               <Text className="mb-2 text-lg font-semibold text-text-primary">
@@ -736,38 +673,6 @@ export default function DebugTestScreen() {
               size="sm"
               variant="accent"
             />
-          </View>
-
-          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">App Navigation</Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Quick links to all screens for debugging
-            </Text>
-
-            {Object.entries(screensByCategory).map(([category, screens]) => (
-              <View key={category} className="mb-4">
-                <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-tertiary">
-                  {category}
-                </Text>
-                <View className="gap-2">
-                  {screens.map((screen) => (
-                    <Pressable
-                      key={screen.route}
-                      className="flex-row items-center justify-between rounded-control border border-border-light bg-bg-primary p-3"
-                      onPress={() => router.navigate(screen.route as any)}
-                    >
-                      <Text className="flex-1 text-base font-medium text-text-primary">
-                        {screen.name}
-                      </Text>
-                      <View className="flex-row items-center gap-2">
-                        <Text className="text-xs text-text-tertiary">{screen.route}</Text>
-                        <ArrowRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
-                      </View>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            ))}
           </View>
 
           <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">

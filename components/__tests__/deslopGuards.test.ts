@@ -375,7 +375,7 @@ const SPARKLES_ALLOWLIST = [
   'components/nutrition/FoodQuickActions.tsx',
 ];
 const PROPER_NOUNS =
-  /\b(Health Connect|Apple( Health| Intelligence)?|Open Food Facts|Foundation Foods|Weekly Review|Musclog Iron|Tokenmaxxing|English|Kinetic \w+|Game Boy|Gemini|Google( AI Studio)?|Claude|Comeback|OpenAI|HealthKit|Musclog|Loggy|Sherlock Holmes|Monday|Smith|Discord|GitHub|NHS|Keiser|Tonal|Strong|Hevy|FitNotes)\b/g;
+  /\b(Health Connect|Apple( Health| Intelligence)?|Open Food Facts|Foundation Foods|Weekly Review|Musclog Iron|Tokenmaxxing|English|Kinetic \w+|Game Boy|Gemini|Google( AI Studio)?|Claude|Comeback|OpenAI|HealthKit|Musclog|Loggy|Sherlock Holmes|Monday|Smith|Discord|GitHub|NHS|Keiser|Tonal|Strong|Hevy|FitNotes|Bluetooth)\b/g;
 const SMALL_WORDS = new Set([
   'a',
   'an',
@@ -479,6 +479,9 @@ describe('Phase 8: screen headers and wayfinding', () => {
     ['app/app/(tabs)/cycle.tsx', 'cycle', '"cycle"'],
     ['app/app/(tabs)/weekly-review.tsx', 'checkin', '{WEEKLY_REVIEW_LOCK_AREAS}'],
     ['app/app/comeback.tsx', null, '{COMEBACK_LOCK_AREAS}'],
+    ['app/app/devices/index.tsx', null, null],
+    ['app/app/devices/add.tsx', null, null],
+    ['app/app/devices/[id].tsx', null, null],
     ['app/app/year-in-review.tsx', null, '{YEAR_IN_REVIEW_LOCK_AREAS}'],
     ['app/app/(tabs)/workout/workouts.tsx', 'workouts', '"workout"'],
     ['app/app/(tabs)/nutrition/food.tsx', 'food', '"nutrition"'],

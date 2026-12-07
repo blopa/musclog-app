@@ -16,7 +16,8 @@ import Food from '@/database/models/Food';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
-import { fetchByIds } from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
 import i18n from '@/lang/lang';
@@ -38,7 +39,9 @@ import {
 } from '@/utils/calendarDate';
 import { aiIngredientMacrosPer100g, totalCarbsForFoodSource } from '@/utils/carbsConvention';
 import { getEncryptionKey } from '@/utils/encryption';
+import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
+import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { widgetEvents } from '@/utils/widgetEvents';
@@ -167,6 +170,18 @@ export async function scaleMealNutritionLogsToTotalGrams(
   });
 }
 
+export type LogFoodEntry = {
+  foodId: string;
+  date: Date;
+  mealType: MealType;
+  amount: number;
+  portionId?: string;
+  externalId?: string;
+  groupId?: string;
+  loggedMealName?: string;
+  volume?: VolumeEntry;
+};
+
 export class NutritionService {
   static async logFood(
     foodId: string,
@@ -176,7 +191,8 @@ export class NutritionService {
     portionId?: string,
     externalId?: string,
     groupId?: string,
-    loggedMealName?: string
+    loggedMealName?: string,
+    volume?: VolumeEntry
   ): Promise<NutritionLog> {
     return this.logFoodInternal(
       foodId,
@@ -186,8 +202,110 @@ export class NutritionService {
       portionId,
       externalId,
       groupId,
-      loggedMealName
+      loggedMealName,
+      volume
     );
+  }
+
+  private static async prepareLogCreation(
+    food: Food,
+    entry: LogFoodEntry,
+    now: number
+  ): Promise<NutritionLog> {
+    const consumed = consumedDateTimeFromDate(entry.date);
+    const volume = sanitizeVolumeEntry(entry.volume);
+
+    let resolvedPortionId = entry.portionId;
+    if (!resolvedPortionId && food.resolvedNutritionBasis === 'per_serving') {
+      const defaultPortion = await food.getDefaultPortionAsync();
+      resolvedPortionId = defaultPortion?.id;
+    }
+
+    const encrypted = await encryptNutritionLogSnapshot({
+      loggedFoodName: food.name ?? undefined,
+      loggedCalories: food.calories ?? 0,
+      loggedProtein: food.protein ?? 0,
+      loggedCarbs: food.carbs ?? 0,
+      loggedFat: food.fat ?? 0,
+      loggedFiber: food.fiber ?? 0,
+      loggedMicros: food.micros,
+    });
+
+    return database.get<NutritionLog>('nutrition_logs').prepareCreate((record) => {
+      record.foodId = entry.foodId;
+      record.externalId = entry.externalId;
+      record.date = consumed.timestamp;
+      record.timezone = consumed.timezone;
+      record.type = entry.mealType;
+      record.amount = entry.amount;
+      record.portionId = resolvedPortionId;
+      record.enteredUnit = volume.enteredUnit;
+      record.enteredAmount = volume.enteredAmount;
+      record.loggedFoodNameRaw = encrypted.loggedFoodName;
+      record.loggedCaloriesRaw = encrypted.loggedCalories;
+      record.loggedProteinRaw = encrypted.loggedProtein;
+      record.loggedCarbsRaw = encrypted.loggedCarbs;
+      record.loggedFatRaw = encrypted.loggedFat;
+      record.loggedFiberRaw = encrypted.loggedFiber;
+      record.loggedMicrosRaw = encrypted.loggedMicrosJson;
+      record.loggedNutriscore = food.nutriscore ?? undefined;
+      record.loggedEcoscore = food.ecoscore ?? undefined;
+      record.loggedNovaGroup = food.novaGroup ?? undefined;
+      record.snapshotBasis = food.resolvedNutritionBasis;
+      record.groupId = entry.groupId;
+      record.loggedMealName = entry.loggedMealName;
+      record.createdAt = now;
+      record.updatedAt = now;
+    });
+  }
+
+  static async logFoods(entries: readonly LogFoodEntry[]): Promise<NutritionLog[]> {
+    if (entries.length === 0) {
+      return [];
+    }
+
+    const createdLogs = await database.write(async () => {
+      const foods = await fetchMapByIds<Food>('foods', 'id', [
+        ...new Set(entries.map((entry) => entry.foodId)),
+      ]);
+
+      const resolvedEntries = entries.map((entry) => {
+        const food = foods.get(entry.foodId);
+        if (!food) {
+          throw new Error(`Food ${entry.foodId} not found`);
+        }
+
+        return { entry, food };
+      });
+
+      const now = Date.now();
+      const preparedLogs = await Promise.all(
+        resolvedEntries.map(({ entry, food }) => this.prepareLogCreation(food, entry, now))
+      );
+
+      const densityByFoodId = new Map<string, number>();
+      for (const entry of entries) {
+        const gramsPerMl = sanitizeVolumeEntry(entry.volume).gramsPerMl;
+        if (gramsPerMl !== undefined) {
+          densityByFoodId.set(entry.foodId, gramsPerMl);
+        }
+      }
+
+      const densityUpdates = [...densityByFoodId.entries()].flatMap(([foodId, gramsPerMl]) => {
+        const update = planFoodDensityUpdate(foods.get(foodId), gramsPerMl, now);
+        return update ? [update] : [];
+      });
+
+      await database.batch(...preparedLogs, ...densityUpdates);
+
+      return preparedLogs;
+    });
+
+    publishNutritionChanges('NutritionService.logFoods', {
+      updated: createdLogs.filter((_, index) => !entries[index].externalId),
+    });
+
+    return createdLogs;
   }
 
   private static async logFoodInternal(
@@ -199,54 +317,36 @@ export class NutritionService {
     externalId?: string,
     groupId?: string,
     loggedMealName?: string,
+    volume?: VolumeEntry,
     repairAttempted = false
   ): Promise<NutritionLog> {
     try {
-      const consumed = consumedDateTimeFromDate(date);
-
       const log = await database.write(async () => {
         const food = await database.get<Food>('foods').find(foodId);
         const now = Date.now();
-        let resolvedPortionId = portionId;
-        if (!resolvedPortionId && food.resolvedNutritionBasis === 'per_serving') {
-          const defaultPortion = await food.getDefaultPortionAsync();
-          resolvedPortionId = defaultPortion?.id;
-        }
+        const created = await this.prepareLogCreation(
+          food,
+          {
+            foodId,
+            date,
+            mealType,
+            amount,
+            portionId,
+            externalId,
+            groupId,
+            loggedMealName,
+            volume,
+          },
+          now
+        );
+        const densityUpdate = planFoodDensityUpdate(
+          food,
+          sanitizeVolumeEntry(volume).gramsPerMl,
+          now
+        );
+        await database.batch(...(densityUpdate ? [created, densityUpdate] : [created]));
 
-        const encrypted = await encryptNutritionLogSnapshot({
-          loggedFoodName: food.name ?? undefined,
-          loggedCalories: food.calories ?? 0,
-          loggedProtein: food.protein ?? 0,
-          loggedCarbs: food.carbs ?? 0,
-          loggedFat: food.fat ?? 0,
-          loggedFiber: food.fiber ?? 0,
-          loggedMicros: food.micros,
-        });
-
-        return await database.get<NutritionLog>('nutrition_logs').create((record) => {
-          record.foodId = foodId;
-          record.externalId = externalId;
-          record.date = consumed.timestamp;
-          record.timezone = consumed.timezone;
-          record.type = mealType;
-          record.amount = amount;
-          record.portionId = resolvedPortionId;
-          record.loggedFoodNameRaw = encrypted.loggedFoodName;
-          record.loggedCaloriesRaw = encrypted.loggedCalories;
-          record.loggedProteinRaw = encrypted.loggedProtein;
-          record.loggedCarbsRaw = encrypted.loggedCarbs;
-          record.loggedFatRaw = encrypted.loggedFat;
-          record.loggedFiberRaw = encrypted.loggedFiber;
-          record.loggedMicrosRaw = encrypted.loggedMicrosJson;
-          record.loggedNutriscore = food.nutriscore ?? undefined;
-          record.loggedEcoscore = food.ecoscore ?? undefined;
-          record.loggedNovaGroup = food.novaGroup ?? undefined;
-          record.snapshotBasis = food.resolvedNutritionBasis;
-          record.groupId = groupId;
-          record.loggedMealName = loggedMealName;
-          record.createdAt = now;
-          record.updatedAt = now;
-        });
+        return created;
       });
 
       publishNutritionChanges('NutritionService.logFood', {
@@ -275,6 +375,7 @@ export class NutritionService {
             externalId,
             groupId,
             loggedMealName,
+            volume,
             true
           );
         }
@@ -534,6 +635,7 @@ export class NutritionService {
       timezone?: string;
       date?: number;
       foodEdits?: EditedFoodOverrides | null;
+      volume?: VolumeEntry | null;
     }
   ): Promise<NutritionLog> {
     const { foodEdits } = updates;
@@ -550,10 +652,29 @@ export class NutritionService {
 
       const edit = foodEdits ? await this.planFoodEdits(log, foodEdits) : null;
       const editedFood = edit && Object.keys(edit.foodPatch).length > 0 ? edit.food : null;
+      const entry = updates.volume ? sanitizeVolumeEntry(updates.volume) : null;
+      const targetFood =
+        editedFood ??
+        (entry?.gramsPerMl !== undefined
+          ? await database
+              .get<Food>('foods')
+              .find(log.foodId)
+              .catch(() => null)
+          : null);
+      const densityToSave =
+        targetFood &&
+        !targetFood.deletedAt &&
+        entry?.gramsPerMl !== undefined &&
+        targetFood.gramsPerMl !== entry.gramsPerMl
+          ? entry.gramsPerMl
+          : undefined;
+      const shouldUpdateVolumeFields = updates.volume !== undefined || updates.amount !== undefined;
+      const foodToUpdate =
+        editedFood && edit ? editedFood : densityToSave !== undefined ? targetFood : null;
       const now = Date.now();
 
-      await commitPrepared(database, editedFood ? [log, editedFood] : [log], () => [
-        log.prepareUpdate((record) => {
+      await commitPrepared(database, foodToUpdate ? [log, foodToUpdate] : [log], () => {
+        const logUpdate = log.prepareUpdate((record) => {
           if (edit) {
             Object.assign(record, edit.snapshotRaw);
           }
@@ -578,17 +699,27 @@ export class NutritionService {
             record.timezone = updates.timezone;
           }
 
+          if (shouldUpdateVolumeFields) {
+            record.enteredUnit = entry?.enteredUnit;
+            record.enteredAmount = entry?.enteredAmount;
+          }
+
           record.updatedAt = now;
-        }),
-        ...(editedFood && edit
-          ? [
-              editedFood.prepareUpdate((record) => {
+        });
+
+        const foodUpdate =
+          editedFood && edit
+            ? editedFood.prepareUpdate((record) => {
                 Object.assign(record, edit.foodPatch);
+                if (densityToSave !== undefined) {
+                  record.gramsPerMl = densityToSave;
+                }
                 record.updatedAt = now;
-              }),
-            ]
-          : []),
-      ]);
+              })
+            : planFoodDensityUpdate(targetFood, densityToSave, now);
+
+        return foodUpdate ? [logUpdate, foodUpdate] : [logUpdate];
+      });
 
       return log;
     });

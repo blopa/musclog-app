@@ -1,7 +1,7 @@
 import { CURRENT_DATABASE_VERSION } from '@/constants/database';
 import { RESTORE_ORDER, SETTINGS_EXCLUDED_TYPES } from '@/constants/exportImport';
 import { getExportPlatform } from '@/constants/platform';
-import { encrypt } from '@/utils/encryption';
+import { decryptDatabaseValue, encrypt } from '@/utils/encryption';
 
 import type { AsyncStorageDump } from './asyncStorageBackup';
 import { decryptCycleText } from './cyclePayload';
@@ -96,6 +96,25 @@ export async function dumpRowsToJson(
         })
       );
       dbData.user_metrics = decryptedRows;
+      continue;
+    }
+
+    if (tableName === 'scale_readings') {
+      dbData.scale_readings = await Promise.all(
+        rows.map(async (row) => {
+          if (typeof row.payload !== 'string') {
+            return row;
+          }
+
+          try {
+            const text = await decryptDatabaseValue(row.payload);
+
+            return text ? { ...row, payload: text, _decrypted: true } : row;
+          } catch {
+            return row;
+          }
+        })
+      );
       continue;
     }
 

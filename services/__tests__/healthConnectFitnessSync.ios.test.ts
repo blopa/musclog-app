@@ -1,0 +1,243 @@
+const mockAuthorization = jest.fn();
+const mockQuerySamples = jest.fn();
+const mockSaveQuantity = jest.fn();
+
+jest.mock('@kingstinct/react-native-healthkit', () => ({
+  AuthorizationStatus: { sharingAuthorized: 2 },
+  authorizationStatusFor: (...args: unknown[]) => mockAuthorization(...args),
+  queryQuantitySamples: (...args: unknown[]) => mockQuerySamples(...args),
+  saveQuantitySample: (...args: unknown[]) => mockSaveQuantity(...args),
+}));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+
+import '@/database/services/__tests__/cycleTestSetup';
+
+import { database } from '@/database/database-instance';
+import { encryptUserMetricFields } from '@/database/encryptionHelpers';
+import Setting from '@/database/models/Setting';
+import type UserMetric from '@/database/models/UserMetric';
+import type { UserMetricType } from '@/database/models/UserMetric';
+import {
+  CONNECT_HEALTH_DATA_SETTING_TYPE,
+  READ_HEALTH_DATA_SETTING_TYPE,
+  WRITE_HEALTH_DATA_SETTING_TYPE,
+} from '@/constants/settings';
+
+import { syncFitnessMetrics, writeUserMetricToHealthConnect } from '../healthConnectFitness.ios';
+
+const DAY = 24 * 60 * 60 * 1000;
+const NOW = Date.now();
+const SAMPLE_AT = NOW - 2 * DAY;
+const RANGE = { startTime: NOW - 7 * DAY, endTime: NOW };
+const BODY_MASS = 'HKQuantityTypeIdentifierBodyMass';
+const BODY_FAT = 'HKQuantityTypeIdentifierBodyFatPercentage';
+
+type Sample = { uuid: string; quantity: number; startDate: Date };
+
+let weightSamples: Sample[] = [];
+let bodyFatSamples: Sample[] = [];
+
+function sample(uuid: string, quantity: number, startDate = SAMPLE_AT): Sample {
+  return { uuid, quantity, startDate: new Date(startDate) };
+}
+
+async function seedSettings() {
+  const types = [
+    CONNECT_HEALTH_DATA_SETTING_TYPE,
+    READ_HEALTH_DATA_SETTING_TYPE,
+    WRITE_HEALTH_DATA_SETTING_TYPE,
+  ];
+  await database.write(async () => {
+    for (const type of types) {
+      await database.get<Setting>('settings').create((rec) => {
+        rec.type = type as Setting['type'];
+        rec.value = 'true';
+        rec.createdAt = NOW;
+        rec.updatedAt = NOW;
+      });
+    }
+  });
+}
+
+async function seedMetric(options: {
+  type: UserMetricType;
+  value: number;
+  unit: string;
+  date: number;
+  externalId?: string;
+  deleted?: boolean;
+  createdAt?: number;
+}) {
+  const encrypted = await encryptUserMetricFields({
+    value: options.value,
+    unit: options.unit,
+    date: options.date,
+  });
+  await database.write(async () => {
+    await database.get<UserMetric>('user_metrics').create((rec) => {
+      rec.type = options.type;
+      rec.externalId = options.externalId;
+      rec.valueRaw = encrypted.value;
+      rec.unitRaw = encrypted.unit;
+      rec.date = options.date;
+      rec.timezone = 'UTC';
+      rec.createdAt = options.createdAt ?? NOW - 3 * DAY;
+      rec.updatedAt = options.createdAt ?? NOW - 3 * DAY;
+      rec.deletedAt = options.deleted ? NOW - DAY : undefined;
+    });
+  });
+}
+
+async function allMetrics(type: string) {
+  return database
+    .get<UserMetric>('user_metrics')
+    .query()
+    .fetch()
+    .then((rows) => rows.filter((row) => row.type === type));
+}
+
+beforeEach(async () => {
+  weightSamples = [];
+  bodyFatSamples = [];
+  mockAuthorization.mockReturnValue(2);
+  mockQuerySamples.mockImplementation(async (id: string) => {
+    if (id === BODY_MASS) {
+      return weightSamples;
+    }
+    if (id === BODY_FAT) {
+      return bodyFatSamples;
+    }
+    return [];
+  });
+  mockSaveQuantity.mockResolvedValue({ uuid: 'written-uuid' });
+  await database.write(() => database.unsafeResetDatabase());
+  await seedSettings();
+});
+
+describe('iOS metric sync: deleted and edited rows', () => {
+  it('does not re-import a sample whose uuid matches a deleted local row', async () => {
+    await seedMetric({
+      type: 'weight' as UserMetricType,
+      value: 80,
+      unit: 'kg',
+      date: SAMPLE_AT,
+      externalId: 'deleted-uuid',
+      deleted: true,
+    });
+    weightSamples = [sample('deleted-uuid', 80)];
+
+    const counts = await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    expect(counts.written).toBe(0);
+    expect(counts.skipped).toBeGreaterThanOrEqual(1);
+    const rows = await allMetrics('weight');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].deletedAt).toBeTruthy();
+  });
+
+  it('never overwrites the value of a live local row with the same uuid', async () => {
+    await seedMetric({
+      type: 'weight' as UserMetricType,
+      value: 80,
+      unit: 'kg',
+      date: SAMPLE_AT,
+      externalId: 'live-uuid',
+    });
+    weightSamples = [sample('live-uuid', 82)];
+
+    const counts = await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    expect(counts.updated).toBe(0);
+    const rows = await allMetrics('weight');
+    expect(rows).toHaveLength(1);
+    expect((await rows[0].getDecrypted()).value).toBe(80);
+  });
+});
+
+describe('iOS metric sync: cross-source match before insert', () => {
+  it('skips a weight sample that matches an existing weigh-in from another source', async () => {
+    await seedMetric({
+      type: 'weight' as UserMetricType,
+      value: 81.4,
+      unit: 'kg',
+      date: SAMPLE_AT + 10_000,
+    });
+    weightSamples = [sample('scale-uuid', 81.4)];
+
+    const counts = await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    expect(counts.written).toBe(0);
+    expect(counts.skipped).toBeGreaterThanOrEqual(1);
+    expect(await allMetrics('weight')).toHaveLength(1);
+  });
+
+  it('still inserts a weight sample that differs from the nearby weigh-in', async () => {
+    await seedMetric({
+      type: 'weight' as UserMetricType,
+      value: 85,
+      unit: 'kg',
+      date: SAMPLE_AT + 10_000,
+    });
+    weightSamples = [sample('scale-uuid', 81.4)];
+
+    const counts = await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    expect(counts.written).toBe(1);
+    expect(await allMetrics('weight')).toHaveLength(2);
+  });
+
+  it('skips a body fat sample that matches a deleted body fat row', async () => {
+    await seedMetric({
+      type: 'body_fat' as UserMetricType,
+      value: 17.2,
+      unit: '%',
+      date: SAMPLE_AT,
+      deleted: true,
+    });
+    bodyFatSamples = [sample('fat-uuid', 17.2)];
+
+    const counts = await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    expect(counts.written).toBe(0);
+    expect(await allMetrics('body_fat')).toHaveLength(1);
+  });
+});
+
+describe('writeUserMetricToHealthConnect recording marker', () => {
+  it('marks a scale recording as not entered by the user', async () => {
+    await writeUserMetricToHealthConnect({
+      metricId: 'metric-1',
+      type: 'weight',
+      value: 81.4,
+      date: SAMPLE_AT,
+      recording: 'scale',
+    });
+
+    expect(mockSaveQuantity).toHaveBeenCalledWith(
+      BODY_MASS,
+      'kg',
+      81.4,
+      expect.any(Date),
+      expect.any(Date),
+      { HKExternalUUID: 'metric-1', HKMetadataKeyWasUserEntered: false }
+    );
+  });
+
+  it('keeps the metadata unchanged for a manual entry', async () => {
+    await writeUserMetricToHealthConnect({
+      metricId: 'metric-2',
+      type: 'weight',
+      value: 80,
+      date: SAMPLE_AT,
+    });
+
+    expect(mockSaveQuantity).toHaveBeenCalledWith(
+      BODY_MASS,
+      'kg',
+      80,
+      expect.any(Date),
+      expect.any(Date),
+      { HKExternalUUID: 'metric-2' }
+    );
+  });
+});

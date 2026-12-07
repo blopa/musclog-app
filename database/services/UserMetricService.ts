@@ -1,8 +1,9 @@
-import { Q } from '@nozbe/watermelondb';
+import { type Model, Q } from '@nozbe/watermelondb';
 import convert, { type Unit } from 'convert';
 import { Platform } from 'react-native';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
+import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { dayRangeClauses } from '@/database/dayKeyQuery';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
@@ -30,9 +31,15 @@ type NewMetric = {
   timezone: string;
   externalId?: string;
   supplementId?: string;
+  scaleReadingId?: string;
 };
 
-type NewMetricBatchItem = Omit<NewMetric, 'note'>;
+export type CreateMetricsOptions = {
+  alsoCommit?: {
+    existing: Model[];
+    prepare: () => Model[] | Promise<Model[]>;
+  };
+};
 
 export class UserMetricService {
   static async getLatestWeightKg(): Promise<number | null> {
@@ -235,16 +242,20 @@ export class UserMetricService {
     return this.createMetricInternal(plain);
   }
 
-  static async createMetrics(plains: readonly NewMetricBatchItem[]): Promise<UserMetric[]> {
+  static async createMetrics(
+    plains: readonly NewMetric[],
+    options: CreateMetricsOptions = {}
+  ): Promise<UserMetric[]> {
     if (plains.length === 0) {
       return [];
     }
 
-    return this.createMetricsInternal(plains);
+    return this.createMetricsInternal(plains, options);
   }
 
   private static async createMetricsInternal(
-    plains: readonly NewMetricBatchItem[],
+    plains: readonly NewMetric[],
+    options: CreateMetricsOptions,
     repairAttempted = false
   ): Promise<UserMetric[]> {
     try {
@@ -264,6 +275,7 @@ export class UserMetricService {
             record.type = plain.type as UserMetricType;
             record.externalId = plain.externalId;
             record.supplementId = plain.supplementId;
+            record.scaleReadingId = plain.scaleReadingId;
             record.valueRaw = encrypted[index].value;
             record.unitRaw = encrypted[index].unit;
             record.date = plain.date;
@@ -272,7 +284,18 @@ export class UserMetricService {
             record.updatedAt = Date.now();
           })
         );
-        await database.batch(...records);
+        const { alsoCommit } = options;
+        await commitPrepared(database, alsoCommit?.existing ?? [], async () => [
+          ...records,
+          ...(alsoCommit ? await alsoCommit.prepare() : []),
+        ]);
+
+        for (const [index, record] of records.entries()) {
+          const noteText = plains[index].note?.trim();
+          if (noteText) {
+            await record.setNote(noteText);
+          }
+        }
 
         return records;
       });
@@ -289,6 +312,7 @@ export class UserMetricService {
             type: plain.type,
             value: plain.value,
             date: plain.date,
+            recording: plain.scaleReadingId ? 'scale' : undefined,
           }).catch((err) => {
             // eslint-disable-next-line @typescript-eslint/no-floating-promises
             handleError(err, 'UserMetricService.createMetrics.healthConnect');
@@ -308,7 +332,7 @@ export class UserMetricService {
     } catch (error) {
       if (!repairAttempted) {
         const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.userMetrics, () =>
-          this.createMetricsInternal(plains, true)
+          this.createMetricsInternal(plains, options, true)
         );
 
         if (repaired) {
@@ -336,6 +360,7 @@ export class UserMetricService {
           record.type = plain.type as UserMetricType;
           record.externalId = plain.externalId;
           record.supplementId = plain.supplementId;
+          record.scaleReadingId = plain.scaleReadingId;
           record.valueRaw = encrypted.value;
           record.unitRaw = encrypted.unit;
           record.date = plain.date;
@@ -357,6 +382,7 @@ export class UserMetricService {
           type: plain.type,
           value: plain.value,
           date: plain.date,
+          recording: plain.scaleReadingId ? 'scale' : undefined,
         }).catch((err) => {
           // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleError(err, 'UserMetricService.saveUserMetric.healthConnect');

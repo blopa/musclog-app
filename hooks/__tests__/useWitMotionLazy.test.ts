@@ -14,7 +14,13 @@ const mockRequireOptionalNativeModule = jest.fn((_name: string) => mockNative);
 jest.mock('expo', () => ({
   requireOptionalNativeModule: (name: string) => mockRequireOptionalNativeModule(name),
 }));
-jest.mock('react-native', () => ({ Platform: { OS: 'android', Version: 35 } }));
+jest.mock('react-native', () => ({
+  Platform: { OS: 'android', Version: 35 },
+  AppState: { addEventListener: jest.fn() },
+}));
+jest.mock('@/database/services/BleDeviceService', () => ({ BleDeviceService: {} }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
 
 type Fresh = typeof import('@/modules/witmotion-ble') & {
   renderHook: typeof import('@testing-library/react/pure').renderHook;
@@ -76,6 +82,17 @@ describe('WitMotion sensor module wake-up', () => {
     expect(mockNative.addListener).toHaveBeenCalledWith('onDataBatch', expect.any(Function));
     expect(mockNative.getState).toHaveBeenCalledTimes(1);
     expect(witMotionClient.isAwake()).toBe(true);
+  });
+
+  it('stays asleep when the sensor link service is imported and read', () => {
+    jest.isolateModules(() => {
+      const { sensorLink } = require('@/services/devices/sensorLink');
+      sensorLink.getSnapshot();
+      sensorLink.subscribe(() => undefined)();
+      sensorLink.release('detail');
+    });
+
+    expect(mockRequireOptionalNativeModule).not.toHaveBeenCalled();
   });
 
   it('wakes on an action such as a scan', async () => {

@@ -6,6 +6,8 @@ export default defineConfig({
     '**/tests/screenshot-wrapped.spec.ts',
     '**/tests/screenshot-premium.spec.ts',
     '**/tests/screenshot-voice.spec.ts',
+    '**/tests/screenshot-recipes.spec.ts',
+    '**/tests/screenshot-devices.spec.ts',
     '**/tests/upgrade-compatibility.spec.ts',
   ],
   timeout: 600000,

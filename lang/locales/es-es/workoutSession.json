@@ -32,14 +32,8 @@
     "missingDataTitle": "Problema de Datos de la Sesión",
     "missingDataDescription": "No se pudo cargar el ejercicio actual. Revisa el resumen o termina la sesión.",
     "viewOverview": "Ver Resumen",
-    "startTracking": "Iniciar Seguimiento",
-    "stopTracking": "Detener Seguimiento",
-    "tracking": "Rastreando",
     "trackingSaved": "Seguimiento guardado ({{count}} muestras)",
-    "sensorConnected": "Conectado a {{name}}",
-    "sensorDisconnectedTracking": "Sensor desconectado: datos de seguimiento descartados",
-    "sensorDisconnected": "Sensor desconectado",
-    "disconnect": "Desconectar",
+    "sensorLostWhileRecording": "El sensor se desconectó. Musclog guardó lo que grabó; esta serie no tendrá gráfico de movimiento.",
     "adjustment": {
       "carryOver": "El peso sigue tu última serie ({{to}} {{unit}}) en lugar de los {{from}} {{unit}} planificados.",
       "targetRirWeight": "Peso cambiado de {{from}} a {{to}} {{unit}}: tu última serie sitúa tu 1RM estimado en {{oneRepMax}} {{unit}}, así que esto mantiene {{rir}} repeticiones en reserva.",
@@ -199,8 +193,6 @@
     "skipRest": "Omitir descanso",
     "startRest": "Iniciar descanso",
     "progress": "{{done}} / {{total}} series",
-    "startSensor": "Grabar sensor",
-    "stopSensor": "Detener grabación",
     "activeWorkout": "Entrenamiento en curso",
     "today": "Hoy",
     "noGym": "Sin gimnasio seleccionado",
@@ -255,7 +247,15 @@
     "undo": "Deshacer",
     "plus15": "+15 s",
     "allDoneSets": "Series registradas: {{sets}}",
-    "allDoneSummary": "Series registradas: {{sets}} · {{volume}} {{unit}} levantados"
+    "allDoneSummary": "Series registradas: {{sets}} · {{volume}} {{unit}} levantados",
+    "restGame": {
+      "hint": "Toca cuando los círculos coincidan",
+      "perfect": "Perfecto",
+      "good": "Bien",
+      "miss": "Fallaste",
+      "streak": "Racha: {{count}}",
+      "highscore": "Récord: {{count}}"
+    }
   },
   "weeklyReview": {
     "title": "Revisión semanal",

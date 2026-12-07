@@ -12,6 +12,7 @@ import {
   type ProductDetailsQueryData,
   resolveExternalFoodSource,
 } from '@/utils/externalFoodProduct';
+import type { VolumeEntry } from '@/utils/foodVolume';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
 import { extractLabelsFromOFFProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
@@ -61,6 +62,7 @@ export type FoodMealTrackingActionSelection = {
   isFavorite: boolean;
   mealScaleFactor: number;
   resolvedFoodServingMode: boolean | undefined;
+  volume?: VolumeEntry;
 };
 
 export type FoodMealTrackingActionNutrition = {
@@ -196,19 +198,19 @@ export class FoodMealTrackingActionService {
     selection: FoodMealTrackingActionSelection,
     loggedDateTime: Date
   ): Promise<void> {
-    const mealWithFoods = await MealService.getMealWithFoods(meal.id);
-    if (!mealWithFoods) {
+    const resolved = await MealService.resolveMeal(meal.id);
+    if (!resolved) {
       throw new Error('Failed to get meal foods');
     }
 
     const mealGroupName = meal.name ?? undefined;
-    for (const mealFood of mealWithFoods.foods) {
+    for (const line of resolved.lines) {
       await NutritionService.logFood(
-        mealFood.foodId,
+        line.foodId,
         loggedDateTime,
         selection.selectedMeal,
-        mealFood.amount * selection.mealScaleFactor,
-        mealFood.portionId,
+        line.amount * selection.mealScaleFactor,
+        line.portionId,
         undefined,
         meal.id,
         mealGroupName
@@ -239,6 +241,7 @@ export class FoodMealTrackingActionService {
       portionId: selection.resolvedFoodServingMode ? (foodLog.portionId ?? null) : null,
       timezone,
       foodEdits,
+      ...(selection.volume ? { volume: selection.volume } : undefined),
     });
   }
 
@@ -487,7 +490,12 @@ export class FoodMealTrackingActionService {
         foodId,
         loggedDateTime,
         selection.selectedMeal,
-        selection.servingSize
+        selection.servingSize,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        selection.volume
       ),
       new Promise((resolve) => setTimeout(resolve, MIN_SETTLE_MS)),
     ]);

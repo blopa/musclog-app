@@ -26,6 +26,7 @@ import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
 import { seedLayoutAuditData } from '@/database/seeders/layoutAudit';
+import { seedRecipeScreenshotData } from '@/database/seeders/recipeScreenshots';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
 import { CycleTrackingService } from '@/database/services/CycleTrackingService';
 import { ExerciseService } from '@/database/services/ExerciseService';
@@ -2100,11 +2101,13 @@ const clearAsyncStorage = async () => {
 type SeedDevDataOptions = {
   clear?: boolean;
   layoutAuditData?: boolean;
+  recipeScreenshotData?: boolean;
 };
 
 export async function seedDevData({
   clear = true,
   layoutAuditData = false,
+  recipeScreenshotData = false,
 }: SeedDevDataOptions = {}): Promise<boolean> {
   if (clear) {
     try {
@@ -2237,6 +2240,10 @@ export async function seedDevData({
 
   if (layoutAuditData) {
     await seedLayoutAuditData();
+  }
+
+  if (recipeScreenshotData) {
+    await seedRecipeScreenshotData();
   }
 
   console.log(

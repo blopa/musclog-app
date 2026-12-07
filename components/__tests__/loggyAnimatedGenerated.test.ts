@@ -82,6 +82,17 @@ describe('the bench press', () => {
   const gap = (p: readonly [number, number], q: readonly [number, number]) =>
     Math.hypot(p[0] - q[0], p[1] - q[1]);
 
+  it('holds at the bottom from 42% to 50% and returns to the top at 80%', () => {
+    const frames = layers.barbell.frames;
+    const bottom = frames.find((frame) => frame.at === 0.42);
+    const held = frames.find((frame) => frame.at === 0.5);
+    const top = frames.find((frame) => frame.at === 0.8);
+    expect(loopMs).toBe(2800);
+    expect(bottom?.args).toEqual(held?.args);
+    expect(bottom?.args).not.toEqual(frames[0].args);
+    expect(top?.args).toEqual(frames[0].args);
+  });
+
   it('moves arms, fists and bar on one timing', () => {
     const timing = (id: string) => ({
       durationMs: layers[id].durationMs,

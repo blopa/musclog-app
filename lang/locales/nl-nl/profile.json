@@ -43,6 +43,10 @@
     "weightPrediction": {
       "title": "Voorspeld gewicht",
       "subtitle": "Geschat op basis van TDEE en je calorie-inname sinds laatste weging"
+    },
+    "restGame": {
+      "title": "Highscore rustspel",
+      "description": "Langste reeks in één rustspel"
     }
   }
 }

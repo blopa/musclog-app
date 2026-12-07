@@ -8,7 +8,6 @@ export type AiTelemetryEvent =
   | 'local-model-projector-failed'
   | 'ai-meal-look-unusable'
   | 'ai-meal-estimate-empty'
-  | 'ai-chat-reply-copied'
   | 'voice-command-unusable'
   | 'voice-router-mismatch';
 
@@ -20,7 +19,6 @@ const LEVELS: Record<AiTelemetryEvent, 'warning' | 'info' | 'error'> = {
   'local-model-projector-failed': 'error',
   'ai-meal-look-unusable': 'warning',
   'ai-meal-estimate-empty': 'warning',
-  'ai-chat-reply-copied': 'info',
   'voice-command-unusable': 'warning',
   'voice-router-mismatch': 'error',
 };

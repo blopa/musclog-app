@@ -25,6 +25,7 @@ export { default as Gym } from './Gym';
 export { default as Meal } from './Meal';
 export { default as MealFood } from './MealFood';
 export { default as MealFoodPortion } from './MealFoodPortion';
+export { default as MealSubrecipe } from './MealSubrecipe';
 export type { BirthControlType, LifeStage, MenstrualCycleUpdate, SyncGoal } from './MenstrualCycle';
 export { default as MenstrualCycle } from './MenstrualCycle';
 export { default as Muscle } from './Muscle';
@@ -43,7 +44,14 @@ export { default as Schedule } from './Schedule';
 export type { SettingType } from './Setting';
 export { default as Setting } from './Setting';
 export { default as Supplement } from './Supplement';
-export type { FitnessGoal, Gender, LiftingExperience, UserProfileUpdate, WeightGoal } from './User';
+export type {
+  FitnessGoal,
+  Gender,
+  Handedness,
+  LiftingExperience,
+  UserProfileUpdate,
+  WeightGoal,
+} from './User';
 export { default as User } from './User';
 export type { DecryptedUserMetricFields, UserMetricType } from './UserMetric';
 export { default as UserMetric } from './UserMetric';

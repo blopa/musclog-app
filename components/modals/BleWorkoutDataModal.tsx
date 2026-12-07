@@ -228,6 +228,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
                       {formatDateTime(file.stoppedAt ?? file.startedAt)}
                       {' · '}
                       {t('bleWorkoutData.samples', { count: file.sampleCount })}
+                      {file.incomplete ? ` · ${t('bleWorkoutData.incomplete')}` : null}
                     </Text>
                   </View>
                   <View className="flex-row gap-2">

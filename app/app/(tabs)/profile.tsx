@@ -29,6 +29,7 @@ import {
   type FitnessDetails,
 } from '@/components/modals/EditFitnessDetailsModal';
 import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
+import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
 import ShowMoreButton from '@/components/ShowMoreButton';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
@@ -287,6 +288,7 @@ export default function ProfileScreen() {
         fullName: data.fullName,
         email: data.email,
         gender: data.gender as Gender,
+        handedness: data.handedness ?? 'right',
         avatarIcon: data.avatarIcon || null,
         avatarColor: data.avatarColor || null,
       });
@@ -488,6 +490,8 @@ export default function ProfileScreen() {
           </View>
         ) : null}
 
+        <RestGameHighscoreCard />
+
         <View className="mb-6 px-4">
           <Text className="mb-2 text-lg font-semibold text-text-primary">
             {t('profile.management')}
@@ -537,6 +541,7 @@ export default function ProfileScreen() {
                 email: dbUser.email || '',
                 dob: '',
                 gender: dbUser.gender,
+                handedness: dbUser.handedness,
                 avatarIcon: dbUser.avatarIcon,
                 avatarColor: dbUser.avatarColor,
                 trackCycle: isCycleActive,

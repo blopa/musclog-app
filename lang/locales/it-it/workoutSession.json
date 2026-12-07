@@ -32,14 +32,8 @@
     "missingDataTitle": "Problema con i dati della sessione",
     "missingDataDescription": "Impossibile caricare l'esercizio attuale. Controlla il riepilogo o termina la sessione.",
     "viewOverview": "Vedi riepilogo",
-    "startTracking": "Avvia registrazione",
-    "stopTracking": "Interrompi registrazione",
-    "tracking": "Registrazione",
     "trackingSaved": "Registrazione salvata ({{count}} campioni)",
-    "sensorConnected": "Connesso a {{name}}",
-    "sensorDisconnectedTracking": "Sensore disconnesso: dati della registrazione scartati",
-    "sensorDisconnected": "Sensore disconnesso",
-    "disconnect": "Disconnetti",
+    "sensorLostWhileRecording": "Il sensore si è disconnesso. Musclog ha salvato ciò che ha registrato; questa serie non avrà un grafico del movimento.",
     "adjustment": {
       "carryOver": "Il peso segue la tua ultima serie ({{to}} {{unit}}) invece dei {{from}} {{unit}} previsti.",
       "targetRirWeight": "Peso cambiato da {{from}} a {{to}} {{unit}}. La tua ultima serie porta il tuo 1RM stimato a {{oneRepMax}} {{unit}}, quindi così restano {{rir}} ripetizioni di riserva.",
@@ -199,8 +193,6 @@
     "skipRest": "Salta recupero",
     "startRest": "Avvia recupero",
     "progress": "{{done}} / {{total}} serie",
-    "startSensor": "Registra sensore",
-    "stopSensor": "Interrompi registrazione",
     "activeWorkout": "Allenamento in corso",
     "today": "Oggi",
     "noGym": "Nessuna palestra selezionata",
@@ -255,7 +247,15 @@
     "undo": "Annulla",
     "plus15": "+15 s",
     "allDoneSets": "Serie registrate: {{sets}}",
-    "allDoneSummary": "Serie registrate: {{sets}} · {{volume}} {{unit}} sollevati"
+    "allDoneSummary": "Serie registrate: {{sets}} · {{volume}} {{unit}} sollevati",
+    "restGame": {
+      "hint": "Tocca quando i cerchi si incontrano",
+      "perfect": "Perfetto",
+      "good": "Bene",
+      "miss": "Mancato",
+      "streak": "Serie: {{count}}",
+      "highscore": "Record: {{count}}"
+    }
   },
   "weeklyReview": {
     "title": "Revisione settimanale",
