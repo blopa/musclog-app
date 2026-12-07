@@ -49,7 +49,7 @@ export function readSpeechModelReadings(): Record<SpeechModelId, SpeechModelRead
 }
 
 export async function readSpeechAvailability(locale: string): Promise<SpeechAvailability> {
-  await refreshSystemSpeechProbe(locale);
+  await refreshSystemSpeechProbe();
   const [choice, preferredModel] = await Promise.all([
     SettingsService.get(SETTINGS.speechEngine),
     SettingsService.get(SETTINGS.speechLocalModel),
@@ -59,7 +59,7 @@ export async function readSpeechAvailability(locale: string): Promise<SpeechAvai
     platform: Platform,
     choice,
     preferredModel,
-    system: getSystemSpeechProbe(),
+    system: getSystemSpeechProbe(locale),
     browserHasSpeech: browserHasSpeechRecognition(),
     models: readSpeechModelReadings(),
   });
