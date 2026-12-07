@@ -13,7 +13,6 @@
       "instructions": "Pega los datos de tu entrenamiento a continuación. Formatos compatibles: texto libre, listas con viñetas o registros estructurados.",
       "pasteWorkoutDataPlaceholder": "Pega los datos del entrenamiento aquí...",
       "processing": "Procesando...",
-      "processingData": "Entrenamientos importados con éxito.",
       "processingFailed": "No se pudieron procesar los datos. Por favor, comprueba el formato e inténtalo de nuevo.",
       "supportedFormats": "Formatos compatibles"
     },

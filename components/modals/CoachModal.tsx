@@ -81,6 +81,7 @@ import { sendAiReplyReport } from '@/services/aiReplyReport';
 import type { Theme } from '@/theme';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import { formatTimeInTimezone } from '@/utils/calendarDate';
+import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
 import { type TrackMealIngredient } from '@/utils/coachAI';
 import { type CoachContextReport } from '@/utils/coachContext/contextSources';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
@@ -980,7 +981,9 @@ export function CoachModal({
               onPress: async () => {
                 setSelectedMessage(null);
                 await Clipboard.setStringAsync(selectedMessage.text ?? '');
-                showSnackbar('success', t('coach.message.copied'));
+                if (!systemConfirmsCopy()) {
+                  showSnackbar('success', t('coach.message.copied'));
+                }
               },
             },
             {
@@ -1125,7 +1128,6 @@ export function CoachModal({
     await flushLoadingPaint();
     try {
       await clearHistory(conversationContext);
-      showSnackbar('success', t('coach.success.historyCleared'));
     } catch (err) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachModal.handleConfirmClearHistory', {
@@ -1134,7 +1136,7 @@ export function CoachModal({
     } finally {
       setIsClearingHistory(false);
     }
-  }, [clearHistory, conversationContext, showSnackbar, t]);
+  }, [clearHistory, conversationContext, t]);
 
   const handleConfirmDeleteMessage = useCallback(async () => {
     if (!messageToDelete) {
@@ -1146,7 +1148,6 @@ export function CoachModal({
     await flushLoadingPaint();
     try {
       await deleteMessage(id);
-      showSnackbar('success', t('coach.message.deleted'));
     } catch (err) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachModal.handleConfirmDeleteMessage', {
@@ -1155,7 +1156,7 @@ export function CoachModal({
     } finally {
       setIsDeletingMessage(false);
     }
-  }, [messageToDelete, deleteMessage, showSnackbar, t]);
+  }, [messageToDelete, deleteMessage, t]);
 
   const handleConfirmReport = useCallback(async () => {
     if (!messageToReport) {

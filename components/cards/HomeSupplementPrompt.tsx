@@ -18,6 +18,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useTodayMood } from '@/hooks/useTodayMood';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getCurrentTimezone } from '@/utils/timezone';
 
@@ -112,7 +113,7 @@ export function HomeSupplementPrompt({
         timezone: getCurrentTimezone(),
       });
 
-      showSnackbar('success', t('bodyMetrics.addEntry.saveSuccess'));
+      confirmHaptic();
     } catch (error) {
       console.error('Error saving supplement from home screen:', error);
       showSnackbar('error', t('bodyMetrics.addEntry.errorSaving'));

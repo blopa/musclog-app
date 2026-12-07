@@ -57,7 +57,6 @@ export function RetrospectiveNutritionModal({
         return;
       }
 
-      showSnackbar('success', t('nutrition.processingDescription'));
       onNutritionEntered?.(parsed);
       onClose();
     } catch (error) {

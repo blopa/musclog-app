@@ -13,7 +13,6 @@
       "instructions": "Wklej poniżej dane treningu. Obsługiwane: zwykły tekst, listy punktowane lub ustrukturyzowane dzienniki.",
       "pasteWorkoutDataPlaceholder": "Wklej tutaj dane treningu...",
       "processing": "Przetwarzanie...",
-      "processingData": "Treningi zostały zaimportowane.",
       "processingFailed": "Nie udało się przetworzyć danych. Sprawdź format i spróbuj ponownie.",
       "supportedFormats": "Obsługiwane formaty"
     },

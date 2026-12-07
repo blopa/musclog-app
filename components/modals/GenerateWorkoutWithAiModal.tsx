@@ -5,11 +5,13 @@ import { Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { Button } from '@/components/theme/Button';
+import { FieldError } from '@/components/theme/FieldError';
 import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import AiService from '@/services/AiService';
 import { type ChatHistoryEntry } from '@/utils/coachAI';
@@ -32,6 +34,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
   const theme = useTheme();
   const [preferences, setPreferences] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generateError, setGenerateError] = useSubModalState<string | null>(visible, null);
   const [draft, setDraft] = useState<PreparedWorkoutPlan | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const { units } = useSettings();
@@ -40,6 +43,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
   useKeepScreenAwake('generate-workout-ai', isGenerating);
 
   const handleGenerate = useCallback(async () => {
+    setGenerateError(null);
     const aiConfig = await AiService.getAiConfig();
     if (!aiConfig) {
       showSnackbar('error', t('workouts.aiGeneration.aiNotConfigured'));
@@ -47,6 +51,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
     }
 
     setIsGenerating(true);
+    const errorMessage = t('workouts.aiGeneration.errorMessage');
     try {
       const history: ChatHistoryEntry[] = preferences.trim()
         ? [{ role: 'user', content: preferences.trim() }]
@@ -54,19 +59,19 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
 
       const result = await generateWorkoutPlan(aiConfig, history, 'exercise');
       if (!result) {
-        showSnackbar('error', t('workouts.aiGeneration.errorMessage'));
+        setGenerateError(errorMessage);
         return;
       }
 
       const prepared = await prepareWorkoutPlan(result);
       if (prepared.templates.length === 0) {
-        showSnackbar('error', t('workouts.aiGeneration.errorMessage'));
+        setGenerateError(errorMessage);
         return;
       }
 
       setDraft(prepared);
     } catch {
-      showSnackbar('error', t('workouts.aiGeneration.errorMessage'));
+      setGenerateError(errorMessage);
     } finally {
       setIsGenerating(false);
     }
@@ -84,14 +89,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
 
     setIsSaving(true);
     try {
-      const { templateIds, planName } = await saveWorkoutPlan(draft);
-      showSnackbar(
-        'success',
-        t('workouts.aiGeneration.successMessageWithPlan', {
-          count: templateIds.length,
-          planName,
-        })
-      );
+      await saveWorkoutPlan(draft);
       setPreferences('');
       handleClose();
     } catch (error) {
@@ -102,7 +100,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
     } finally {
       setIsSaving(false);
     }
-  }, [draft, handleClose, showSnackbar, t]);
+  }, [draft, handleClose, t]);
 
   const footer = draft ? (
     <View className="gap-2">
@@ -125,16 +123,19 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
       />
     </View>
   ) : (
-    <Button
-      label={t('workouts.aiGeneration.generateButton')}
-      variant="gradientCta"
-      size="md"
-      width="full"
-      icon={Dumbbell}
-      onPress={handleGenerate}
-      loading={isGenerating}
-      disabled={isGenerating}
-    />
+    <View className="gap-2">
+      <FieldError message={generateError} />
+      <Button
+        label={t('workouts.aiGeneration.generateButton')}
+        variant="gradientCta"
+        size="md"
+        width="full"
+        icon={Dumbbell}
+        onPress={handleGenerate}
+        loading={isGenerating}
+        disabled={isGenerating}
+      />
+    </View>
   );
 
   const renderForm = () => (
@@ -157,7 +158,10 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
         <TextInput
           label={t('workouts.aiGeneration.preferencesLabel')}
           value={preferences}
-          onChangeText={setPreferences}
+          onChangeText={(text) => {
+            setPreferences(text);
+            setGenerateError(null);
+          }}
           placeholder={t('workouts.aiGeneration.preferencesPlaceholder')}
           multiline
           numberOfLines={8}

@@ -45,7 +45,6 @@
     "addAll": "Добавить все",
     "confirmTrackSameAsYesterdayTitle": "Записать эти продукты?",
     "confirmTrackSameAsYesterdayMessage": "Вы уверены, что хотите записать эти продукты для сегодняшнего {{meal}}?",
-    "sameAsYesterdaySuccess": "Продукты успешно записаны",
     "sameAsYesterdayError": "Не удалось записать некоторые продукты",
     "errorLoadingAPI": "Не удалось загрузить результаты из Open Food Facts",
     "errorLoadingUSDA": "Не удалось загрузить результаты из USDA",

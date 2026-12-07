@@ -346,7 +346,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
         triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED);
         await refresh();
-        showSnackbar('success', t('meals.generateAI.successMessage'));
       } catch (error) {
         reportAiError(error, 'MyMealsModal.handleGenerateMealAIWithContext');
         showSnackbar('error', describeAiError(error, t) ?? t('meals.generateAI.errorMessage'));

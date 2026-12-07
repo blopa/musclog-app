@@ -37,6 +37,11 @@ export class NoteService {
     await note.markAsDeleted();
   }
 
+  static async restoreNote(id: string): Promise<void> {
+    const note = await database.get<Note>('notes').find(id);
+    await note.restoreDeleted();
+  }
+
   static async duplicateNote(id: string): Promise<Note> {
     return database.write(async () => {
       const original = await database.get<Note>('notes').find(id);

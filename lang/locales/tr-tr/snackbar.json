@@ -2,6 +2,8 @@
   "snackbar": {
     "view": "Görüntüle",
     "retry": "Tekrar dene",
+    "undo": "Geri al",
+    "undoFailed": "Geri alınamadı",
     "ok": "Tamam",
     "syncedRecords_one": "{{count}} sağlık kaydı senkronize edildi.",
     "syncedRecords_other": "{{count}} sağlık kaydı senkronize edildi.",

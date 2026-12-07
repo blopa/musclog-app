@@ -17,7 +17,7 @@ function addOpacityToHex(hexColor, opacity) {
 /**
  * Blend two palette colours into an opaque hex value.
  *
- * Tinted surfaces (an error snackbar, a decorative blob) need to stay opaque —
+ * Tinted surfaces (a decorative blob, a notification card) need to stay opaque —
  * they sit over arbitrary content, so an rgba wash would pick up whatever is
  * behind it. `mixHex` derives them from two primaries instead of introducing a
  * new one, which is how the palette stays at 23 colours.
@@ -68,6 +68,17 @@ function contrastRatio(hexA, hexB) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+function legibleOn(accentHex, groundHex, inkHex) {
+  for (let step = 0; step <= 20; step += 1) {
+    const candidate = mixHex(accentHex, inkHex, step / 20);
+    if (contrastRatio(candidate, groundHex) >= 4.5) {
+      return candidate;
+    }
+  }
+
+  return inkHex;
+}
+
 /**
  * Expand a palette into the full flat colour set: the primaries plus every
  * translucent wash, scrim and tinted surface derived from them.
@@ -106,8 +117,11 @@ function createColors(palette) {
     surfaceWashBrand: mixHex(palette.surfaceRaised, palette.brandSurface, 0.09), // was #192b23
     surfaceWashBrandDeep: mixHex(palette.surfaceRaised, palette.brandDeep, 0.09), // was #1a2e2a
     // Tinted surfaces that must stay opaque because they float over arbitrary content.
-    surfaceErrorTint: mixHex(palette.surfaceBase, palette.statusError, 0.25), // was #3d1515
-    surfaceSuccessTint: mixHex(palette.surfaceBase, palette.brandPrimary, 0.08), // was #0a1c13
+    // The snackbar floats over every screen, so it takes the ink as its fill (an inverse surface).
+    snackbarSurface: palette.textPrimary,
+    snackbarInk: palette.surfaceBase,
+    snackbarInkSecondary: mixHex(palette.surfaceBase, palette.textPrimary, 0.3),
+    snackbarAction: legibleOn(palette.brandPrimary, palette.textPrimary, palette.surfaceBase),
     surfacePurpleTint: mixHex(palette.surfaceBase, palette.statusPurple, 0.33), // was #3d3162
     surfaceBrandTint: mixHex(palette.surfaceBase, palette.brandPrimary, 0.39), // was #0d4a2d
     surfaceNotification: mixHex(palette.surfaceBase, palette.brandPrimary, 0.15), // was #132a1e
@@ -221,8 +235,6 @@ function createThemeColors(colors) {
       neutralWash: colors.surfaceWashNeutral, // Neutral wash over the base
       neutralWashStrong: colors.surfaceWashNeutralStrong, // Neutral wash, stronger
       exerciseCardBackground: colors.surfaceAccent, // Exercise card background
-      snackbarSuccess: colors.surfaceSuccessTint, // Success snackbar background
-      snackbarError: colors.surfaceErrorTint, // Error snackbar background
       separatorLight: colors.surfacePlaceholder, // Separator and image placeholder fill
       // On-surface ink at low opacity — a wash, not a colour
       ink2: colors.textPrimaryAlpha02, // Ink with ~2% opacity
@@ -257,6 +269,13 @@ function createThemeColors(colors) {
       background: colors.colorfulCardFill,
       panel: colors.colorfulCardPanel,
       track: colors.colorfulCardTrack,
+    },
+
+    snackbar: {
+      surface: colors.snackbarSurface,
+      text: colors.snackbarInk,
+      textSecondary: colors.snackbarInkSecondary,
+      action: colors.snackbarAction,
     },
 
     // Drop-shadow / text-shadow colour. Dark in every theme; a shadow tinted with

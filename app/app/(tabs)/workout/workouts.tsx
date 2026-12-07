@@ -58,6 +58,7 @@ import { useWorkoutsVoiceActions } from '@/hooks/useWorkoutsVoiceActions';
 import { useWorkoutTemplateDetails } from '@/hooks/useWorkoutTemplateDetails';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
 import { parseWorkoutReminderParams } from '@/utils/workoutReminderExplainer';
@@ -188,7 +189,7 @@ export default function WorkoutsScreen() {
         .get<WorkoutTemplate>('workout_templates')
         .find(selectedWorkoutId);
       await template.markAsDeleted();
-      showSnackbar('success', t('workouts.deleteSuccess'));
+      confirmHaptic();
     } catch (err) {
       console.error('Error deleting workout:', err);
       showSnackbar('error', t('workouts.deleteError'));
@@ -358,7 +359,16 @@ export default function WorkoutsScreen() {
                 onArchiveWorkout={async (templateId) => {
                   try {
                     await WorkoutTemplateService.archiveTemplate(templateId);
-                    showSnackbar('success', t('workouts.archiveSuccess'));
+                    showSnackbar('success', t('workouts.archiveSuccess'), {
+                      action: t('snackbar.undo'),
+                      onAction: () => {
+                        WorkoutTemplateService.unarchiveTemplate(templateId).catch((undoError) =>
+                          handleError(undoError, 'workouts.unarchive', {
+                            snackbarMessage: t('snackbar.undoFailed'),
+                          })
+                        );
+                      },
+                    });
                   } catch (err) {
                     console.error('Error archiving workout:', err);
                     showSnackbar('error', t('workouts.archiveError'));
@@ -406,7 +416,6 @@ export default function WorkoutsScreen() {
               setEditingTemplateId(newTemplate.id);
               setIsCreateWorkoutModalVisible(true);
               setIsMenuVisible(false);
-              showSnackbar('success', t('workouts.duplicateSuccess'));
             } catch (err) {
               console.error('Error duplicating workout:', err);
               showSnackbar('error', t('workouts.duplicateError'));
@@ -548,17 +557,8 @@ export default function WorkoutsScreen() {
                   return;
                 }
 
-                const created =
-                  await WorkoutTemplateService.createWorkoutsFromJsonTemplate(rawTemplate);
-                showSnackbar(
-                  'success',
-                  created.plan
-                    ? t('workouts.createFromTemplate.successMessageWithPlan', {
-                        planName: created.plan.name,
-                        count: created.templates.length,
-                      })
-                    : t('workouts.createFromTemplate.successMessage')
-                );
+                await WorkoutTemplateService.createWorkoutsFromJsonTemplate(rawTemplate);
+                confirmHaptic();
                 setIsBrowseTemplatesVisible(false);
               } catch (error) {
                 console.error('Error creating workouts from template:', error);
@@ -732,7 +732,7 @@ export default function WorkoutsScreen() {
             setIsDeletingPlan(true);
             try {
               await WorkoutPlanService.deletePlan(selectedPlanId);
-              showSnackbar('success', t('workouts.plans.deleteSuccess'));
+              confirmHaptic();
             } catch (error) {
               await handleError(error, 'workouts.deletePlan', {
                 snackbarMessage: t('workouts.plans.deleteError'),

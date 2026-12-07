@@ -51,10 +51,8 @@
       "validation": {
         "nameRequired": "Informe o nome do plano"
       },
-      "saveSuccess": "Plano de treino salvo",
       "saveError": "Falha ao salvar o plano",
       "loadError": "Não foi possível carregar este plano",
-      "deleteSuccess": "Plano de treino excluído",
       "deleteError": "Falha ao excluir o plano",
       "deleteConfirmation": {
         "title": "Excluir plano de treino?",
@@ -62,13 +60,11 @@
       }
     },
     "archive": "Arquivar",
-    "archiveSuccess": "Treino arquivado com sucesso",
+    "archiveSuccess": "Treino arquivado",
     "archiveError": "Falha ao arquivar treino",
-    "duplicateSuccess": "Treino duplicado com sucesso",
     "duplicateError": "Falha ao duplicar treino",
     "shareOpenLink": "Abrir no Musclog:",
     "delete": "Excluir",
-    "deleteSuccess": "Treino excluído com sucesso",
     "deleteError": "Falha ao excluir treino",
     "deleteConfirmation": {
       "title": "Excluir Treino",
@@ -207,9 +203,7 @@
       "title": "Criar Treinos de Modelo",
       "message": "Isso criará modelos de treino separados para cada dia neste programa. Cada treino incluirá os exercícios, séries e repetições especificados para aquele dia.",
       "confirm": "Criar Treinos",
-      "cancel": "Cancelar",
-      "successMessage": "Treinos criados com sucesso",
-      "successMessageWithPlan": "{{planName}} criado com {{count}} treinos"
+      "cancel": "Cancelar"
     },
     "externalPlan": {
       "title": "Criar com ChatGPT ou Claude",
@@ -260,7 +254,6 @@
       "preferencesLabel": "Suas preferências",
       "preferencesPlaceholder": "Ex: Quero ganhar massa muscular, posso treinar 4 dias por semana, tenho acesso a uma academia completa, sou um praticante intermediário...",
       "generateButton": "Gerar Plano",
-      "successMessageWithPlan": "{{planName}} está pronto com {{count}} treinos.",
       "errorMessage": "Não foi possível gerar um plano. Por favor, tente novamente.",
       "aiNotConfigured": "Os recursos de IA não estão configurados. Adicione uma chave de API do Gemini ou OpenAI nas Configurações.",
       "reviewIntro": "Leia o plano e confira se ele serve para você. Nada é salvo até você tocar em Salvar plano.",

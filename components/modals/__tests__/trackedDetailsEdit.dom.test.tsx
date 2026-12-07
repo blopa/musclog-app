@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MealGroupDetailsModal } from '@/components/modals/MealGroupDetailsModal';
 import { FoodMealDetailsModal } from '@/components/modals/FoodMealDetailsModal';
 import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
 jest.mock('@/lang/lang', () => ({
@@ -31,6 +32,7 @@ jest.mock('@/context/SnackbarContext', () => {
   return { useSnackbar: () => value };
 });
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
 jest.mock('@/database/services/NutritionService', () => ({
   scaleMealNutritionLogsToTotalGrams: jest.fn(),
 }));
@@ -270,7 +272,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('scales the whole meal and reports success', async () => {
+  it('scales the whole meal with a haptic and no snackbar', async () => {
     const entries = makeGroupEntries();
     const onClose = jest.fn();
     const onSaved = jest.fn();
@@ -293,10 +295,8 @@ describe('MealGroupDetailsModal edit and scale', () => {
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
     expect(scaleMealNutritionLogsToTotalGrams).toHaveBeenCalledWith(entries, 300);
     const { useSnackbar } = jest.requireMock('@/context/SnackbarContext');
-    expect(useSnackbar().showSnackbar).toHaveBeenCalledWith(
-      'success',
-      'food.actions.scaleMealPortionSuccess'
-    );
+    expect(useSnackbar().showSnackbar).not.toHaveBeenCalled();
+    expect(confirmHaptic).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

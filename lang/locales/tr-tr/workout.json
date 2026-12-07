@@ -13,7 +13,6 @@
       "instructions": "Antrenman verini aşağıya yapıştır. Desteklenenler: serbest metin, madde listeleri ya da yapılandırılmış günlükler.",
       "pasteWorkoutDataPlaceholder": "Antrenman verisini buraya yapıştır...",
       "processing": "İşleniyor...",
-      "processingData": "Antrenmanlar başarıyla içe aktarıldı.",
       "processingFailed": "Veri işlenemedi. Lütfen biçimi kontrol edip tekrar dene.",
       "supportedFormats": "Desteklenen biçimler"
     },

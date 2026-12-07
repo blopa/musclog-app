@@ -19,7 +19,6 @@
     "disliked": "Non graditi",
     "hiddenHint": "Gli esercizi che eviti, o che la tua palestra non ha, sono nascosti.",
     "back": "Indietro",
-    "swapped": "Sostituito {{from}} con {{to}}",
     "reason": {
       "title": "Perché sostituire?",
       "subtitle": "Sostituzione con {{name}}",

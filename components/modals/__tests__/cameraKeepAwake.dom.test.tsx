@@ -35,7 +35,9 @@ jest.mock('@/hooks/useCameraCaptureFlow', () => ({
   useCameraCaptureFlow: () => ({}),
 }));
 jest.mock('@/hooks/useConfettiTrigger', () => ({ useConfettiTrigger: () => ({}) }));
-jest.mock('@/hooks/useEnergyUnit', () => ({ useEnergyUnit: () => ({}) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }));
+jest.mock('@/utils/calendarDate', () => ({}));
+jest.mock('@/components/navigation/navDestinations', () => ({ NAV_DESTINATIONS: {} }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({}) }));
 jest.mock('@/components/modals/useOpticalStreamOffer', () => ({
   useOpticalStreamOffer: () => ({ isReceiveVisible: false }),

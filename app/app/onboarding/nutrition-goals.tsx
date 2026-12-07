@@ -129,7 +129,6 @@ export default function NutritionGoalsScreen() {
   const handleSave = useCallback(
     async (goals: NutritionGoals) => {
       if (!isDynamicNutritionGoalValid(goals)) {
-        showSnackbar('error', t('nutritionGoals.dynamicRequiredFields'));
         return;
       }
 

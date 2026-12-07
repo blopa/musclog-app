@@ -29,8 +29,6 @@
     "mealDescriptionPlaceholder": "ex. flocons d'avoine avec banane, 2 œufs, café au lait",
     "pasteNutritionDataPlaceholder": "Colle les données nutritionnelles ici...",
     "processing": "Traitement...",
-    "processingData": "Données nutritionnelles importées avec succès.",
-    "processingDescription": "Description traitée avec succès.",
     "processingFailed": "Impossible de traiter les données. Vérifie le format et réessaie.",
     "protein": "Protéines",
     "retrospectiveExample": "ex. Petit-déjeuner : flocons d'avoine et banane. Déjeuner : salade de poulet. Dîner : pâtes avec des légumes.",
@@ -119,7 +117,6 @@
       "addItem": "Ajouter un élément",
       "confirmAndLog": "Confirmer et saisir le repas",
       "retake": "Reprendre",
-      "logged": "Repas saisi",
       "logError": "Impossible de saisir ce repas. Réessaie."
     },
     "index": {

@@ -1,22 +1,22 @@
 import { Check, ChevronDown, Circle } from 'lucide-react-native';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { Button } from '@/components/theme/Button';
+import { FieldError } from '@/components/theme/FieldError';
 import { IconPicker } from '@/components/theme/IconPicker';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
-import { showSnackbar } from '@/utils/snackbarService';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -52,6 +52,7 @@ export function GenericEditModal({
     [visible ? initialValues : null]
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useSubModalState<Record<string, string>>(visible, {});
   const [datePickerVisible, setDatePickerVisible] = useSubModalVisibility(visible);
   const [currentDateFieldKey, setCurrentDateFieldKey] = useState<string | null>(null);
   const [selectMenuVisible, setSelectMenuVisible] = useSubModalVisibility(visible);
@@ -62,6 +63,15 @@ export function GenericEditModal({
       ...prev,
       [key]: value,
     }));
+    setFieldErrors((prev) => {
+      if (!(key in prev)) {
+        return prev;
+      }
+
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   };
 
   const isNutritionGoalForm =
@@ -69,11 +79,12 @@ export function GenericEditModal({
     fields.some((field) => field.key === 'eatingPhase');
 
   const validateForm = (): boolean => {
+    const errors: Record<string, string> = {};
+
     for (const field of fields) {
       const error = field.validate?.(formValues[field.key]);
       if (error) {
-        showSnackbar('error', t(error));
-        return false;
+        errors[field.key] = t(error);
       }
     }
 
@@ -84,12 +95,19 @@ export function GenericEditModal({
       const hasTargetDate = formValues.targetDate != null;
 
       if (!hasTargetWeight || !hasTargetDate) {
-        showSnackbar('error', t('nutritionGoals.dynamicRequiredFields'));
-        return false;
+        const message = t('nutritionGoals.dynamicRequiredFields');
+        if (!hasTargetWeight) {
+          errors.targetWeight = message;
+        }
+
+        if (!hasTargetDate) {
+          errors.targetDate = message;
+        }
       }
     }
 
-    return true;
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSave = async () => {
@@ -481,7 +499,12 @@ export function GenericEditModal({
                 {hint}
               </Text>
             ) : null}
-            {fields.map((field) => renderField(field))}
+            {fields.map((field) => (
+              <Fragment key={field.key}>
+                {renderField(field)}
+                <FieldError message={fieldErrors[field.key]} />
+              </Fragment>
+            ))}
           </View>
         </KeyboardAwareScrollView>
       )}

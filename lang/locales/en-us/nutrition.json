@@ -29,8 +29,6 @@
     "mealDescriptionPlaceholder": "e.g. Oatmeal with banana, 2 eggs, coffee with milk",
     "pasteNutritionDataPlaceholder": "Paste nutrition data here...",
     "processing": "Processing...",
-    "processingData": "Nutrition data imported successfully.",
-    "processingDescription": "Description processed successfully.",
     "processingFailed": "Could not process the data. Please check the format and try again.",
     "protein": "Protein",
     "retrospectiveExample": "e.g. Breakfast: oatmeal and banana. Lunch: chicken salad. Dinner: pasta with vegetables.",
@@ -119,7 +117,6 @@
       "addItem": "Add item",
       "confirmAndLog": "Confirm & log meal",
       "retake": "Retake",
-      "logged": "Meal logged",
       "logError": "Could not log this meal. Please try again."
     },
     "index": {

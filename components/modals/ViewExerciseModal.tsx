@@ -388,7 +388,6 @@ export default function ViewExerciseModal({
       setDeleteConfirmVisible(false);
       nested.closeAfterNested();
       onExerciseDeleted?.();
-      showSnackbar('success', t('common.deleteSuccess'));
     } catch (err) {
       const msg = err instanceof Error ? err.message : t('common.deleteFailed');
       showSnackbar('error', msg);

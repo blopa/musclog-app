@@ -6,6 +6,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'en-US' } }),
 }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
+jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
 const mockSnackbar = { showSnackbar: jest.fn() };
 jest.mock('@/context/SnackbarContext', () => ({ useSnackbar: () => mockSnackbar }));
 jest.mock('@/hooks/useTheme', () => {

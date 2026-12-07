@@ -30,6 +30,7 @@ import { useSensorLink } from '@/hooks/useSensorLink';
 import { useTheme } from '@/hooks/useTheme';
 import { connectSensor } from '@/services/devices/sensorActions';
 import { sensorLink } from '@/services/devices/sensorLink';
+import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
 import { deviceStatus, isLinkInProgress } from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
 
@@ -69,8 +70,8 @@ export default function DeviceScreen() {
 function DeviceDetail({ device }: { device: BleDevice }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { showSnackbar } = useSnackbar();
   const { formatNumber } = useFormatAppNumber();
+  const { showSnackbar } = useSnackbar();
   const link = useSensorLink();
   const lastUsed = useLastUsedLabel(device.lastConnectedAt);
   const [panel, setPanel] = useState<'rename' | 'forget' | 'preview' | null>(null);
@@ -140,7 +141,11 @@ function DeviceDetail({ device }: { device: BleDevice }) {
 
   const copyId = () => {
     Clipboard.setStringAsync(device.deviceId)
-      .then(() => showSnackbar('success', t('devices.detail.copied')))
+      .then(() => {
+        if (!systemConfirmsCopy()) {
+          showSnackbar('success', t('devices.detail.copied'));
+        }
+      })
       .catch((error) => handleError(error, 'devices.copyId'));
   };
 

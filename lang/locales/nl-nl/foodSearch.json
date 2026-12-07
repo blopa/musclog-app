@@ -45,7 +45,6 @@
     "addAll": "Alles toevoegen",
     "confirmTrackSameAsYesterdayTitle": "Deze items bijhouden?",
     "confirmTrackSameAsYesterdayMessage": "Weet je zeker dat je deze items wilt bijhouden voor het {{meal}} van vandaag?",
-    "sameAsYesterdaySuccess": "Items succesvol bijgehouden",
     "sameAsYesterdayError": "Bijhouden van sommige items mislukt",
     "errorLoadingAPI": "Laden van resultaten van Open Food Facts mislukt",
     "errorLoadingUSDA": "Laden van resultaten van USDA mislukt",

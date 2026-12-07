@@ -2,6 +2,8 @@
   "snackbar": {
     "view": "VER",
     "retry": "Tentar novamente",
+    "undo": "Desfazer",
+    "undoFailed": "Não foi possível desfazer",
     "ok": "OK",
     "syncedRecords_one": "Sincronizado {{count}} registro de saúde.",
     "syncedRecords_other": "Sincronizados {{count}} registros de saúde.",

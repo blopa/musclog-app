@@ -60,7 +60,6 @@ export function ImportWorkoutsModal({
       }
 
       const { workoutLogIds, count } = await processParsedWorkouts(parsed);
-      showSnackbar('success', t('workout.import.processingData'));
       onWorkoutsImported?.(parsed, workoutLogIds);
       if (count > 0) {
         onClose();

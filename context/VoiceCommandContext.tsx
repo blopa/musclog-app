@@ -38,8 +38,8 @@ import { AiCancelledError, describeAiError } from '@/utils/aiErrors';
 import { aiReadiness } from '@/utils/aiReadiness';
 import { combineLocalDateAndTime, formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { AiCreditsError } from '@/utils/coachAI';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
-import { singleFoodOf } from '@/utils/trackedMealTotals';
 import type { VoiceAction, VoiceActionTool, VoiceScreen } from '@/utils/voiceCommand/types';
 import { setPendingVoiceAction } from '@/utils/voiceCommand/voiceActionInbox';
 import type { WorkoutChoice } from '@/utils/voiceCommand/workoutMatch';
@@ -384,18 +384,13 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         consumedTime: time,
       });
       savedRef.current = true;
-      showSnackbar(
-        'success',
-        singleFoodOf(ingredients)
-          ? t('food.estimateReview.logged')
-          : t('voiceInput.command.mealLogged')
-      );
+      confirmHaptic();
       router.navigate({
         pathname: NAV_DESTINATIONS.food.route,
         params: { date: formatLocalCalendarDayIso(date) },
       });
     },
-    [router, showSnackbar, state, t]
+    [router, state]
   );
 
   const cancel = useCallback(() => {

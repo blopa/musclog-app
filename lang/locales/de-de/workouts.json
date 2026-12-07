@@ -51,10 +51,8 @@
       "validation": {
         "nameRequired": "Gib einen Plannamen ein"
       },
-      "saveSuccess": "Trainingsplan gespeichert",
       "saveError": "Trainingsplan konnte nicht gespeichert werden",
       "loadError": "Dieser Plan konnte nicht geladen werden",
-      "deleteSuccess": "Trainingsplan gelöscht",
       "deleteError": "Trainingsplan konnte nicht gelöscht werden",
       "deleteConfirmation": {
         "title": "Trainingsplan löschen?",
@@ -62,13 +60,11 @@
       }
     },
     "archive": "Archivieren",
-    "archiveSuccess": "Training erfolgreich archiviert",
+    "archiveSuccess": "Training archiviert",
     "archiveError": "Training konnte nicht archiviert werden",
-    "duplicateSuccess": "Training erfolgreich dupliziert",
     "duplicateError": "Training konnte nicht dupliziert werden",
     "shareOpenLink": "In Musclog öffnen:",
     "delete": "Löschen",
-    "deleteSuccess": "Training erfolgreich gelöscht",
     "deleteError": "Training konnte nicht gelöscht werden",
     "deleteConfirmation": {
       "title": "Training löschen",
@@ -207,9 +203,7 @@
       "title": "Trainings aus Vorlage erstellen",
       "message": "Dafür werden eigene Trainingsvorlagen für jeden Tag dieses Programms angelegt. Jedes Training enthält die Übungen, Sätze und Wdh., die für diesen Tag vorgesehen sind.",
       "confirm": "Trainings erstellen",
-      "cancel": "Abbrechen",
-      "successMessage": "Trainings erfolgreich erstellt",
-      "successMessageWithPlan": "{{planName}} mit {{count}} Trainings erstellt"
+      "cancel": "Abbrechen"
     },
     "externalPlan": {
       "title": "Mit ChatGPT oder Claude erstellen",
@@ -260,7 +254,6 @@
       "preferencesLabel": "Deine Vorlieben",
       "preferencesPlaceholder": "Z. B. Ich möchte Muskeln aufbauen, ich kann 4 Tage pro Woche trainieren, ich habe Zugang zu einem voll ausgestatteten Studio, ich bin fortgeschritten …",
       "generateButton": "Plan erstellen",
-      "successMessageWithPlan": "{{planName}} ist mit {{count}} Trainings fertig.",
       "errorMessage": "Der Plan konnte nicht erstellt werden. Bitte versuche es erneut.",
       "aiNotConfigured": "KI-Funktionen sind nicht eingerichtet. Füge in den Einstellungen einen Gemini- oder OpenAI-Schlüssel hinzu.",
       "reviewIntro": "Lies den Plan und prüfe, ob er zu dir passt. Nichts wird gespeichert, bis du auf „Plan speichern“ tippst.",

@@ -1,9 +1,7 @@
 import { randomUUID } from 'expo-crypto';
-import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CombineIntoMealModal } from '@/components/modals/CombineIntoMealModal';
-import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { MoveCopyMealModal } from '@/components/modals/MoveCopyMealModal';
 import { ScaleMealPortionModal } from '@/components/modals/ScaleMealPortionModal';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -13,6 +11,7 @@ import {
   NutritionService,
   scaleMealNutritionLogsToTotalGrams,
 } from '@/database/services/NutritionService';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
 import {
@@ -39,9 +38,6 @@ export function DiaryActionPanels({
 }: DiaryActionPanelsProps) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  // State alone cannot stop a second tap in the same frame, before the re-render that disables it.
-  const isDeleting = useRef(false);
-  const [deleting, setDeleting] = useState(false);
 
   if (!request) {
     return null;
@@ -62,8 +58,13 @@ export function DiaryActionPanels({
     }
   };
 
-  const finish = async (message: string) => {
-    showSnackbar('success', message);
+  const finish = async (message?: string) => {
+    if (message) {
+      showSnackbar('success', message);
+    } else {
+      confirmHaptic();
+    }
+
     onDone();
     try {
       await refresh();
@@ -109,37 +110,14 @@ export function DiaryActionPanels({
         newTotalGrams
       )
     );
-    await finish(t('food.actions.scaleMealPortionSuccess'));
+    await finish();
   };
 
   const confirmCombine = async (mealName: string, mealType: MealType) => {
     await attempt('food.diary.combine', t('food.selection.combineError'), () =>
       NutritionService.groupNutritionLogs(logs, { groupId: randomUUID(), mealName, mealType })
     );
-    await finish(t('food.selection.combineSuccess', { name: mealName }));
-  };
-
-  const confirmDelete = async () => {
-    if (isDeleting.current) {
-      return;
-    }
-
-    isDeleting.current = true;
-    setDeleting(true);
-    try {
-      const { successKey, errorKey, params } = scopeCopy.delete;
-      try {
-        await NutritionService.deleteNutritionLogsBatch(logs);
-      } catch (error) {
-        await handleError(error, 'food.diary.delete', { snackbarMessage: t(errorKey) });
-        return;
-      }
-
-      await finish(t(successKey, { count, ...params(request) }));
-    } finally {
-      isDeleting.current = false;
-      setDeleting(false);
-    }
+    await finish();
   };
 
   switch (panel) {
@@ -183,23 +161,5 @@ export function DiaryActionPanels({
           itemCount={count}
         />
       );
-
-    case 'delete': {
-      const { titleKey, messageKey, params } = scopeCopy.delete;
-
-      return (
-        <ConfirmationModal
-          visible
-          onClose={onClose}
-          onConfirm={confirmDelete}
-          title={t(titleKey, params(request))}
-          message={t(messageKey, params(request))}
-          confirmLabel={t('common.delete')}
-          cancelLabel={t('common.cancel')}
-          variant="destructive"
-          isLoading={deleting}
-        />
-      );
-    }
   }
 }

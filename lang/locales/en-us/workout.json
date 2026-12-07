@@ -13,7 +13,6 @@
       "instructions": "Paste your workout data below. Supported: free text, bullet lists, or structured logs.",
       "pasteWorkoutDataPlaceholder": "Paste workout data here...",
       "processing": "Processing...",
-      "processingData": "Workouts imported successfully.",
       "processingFailed": "Could not process the data. Please check the format and try again.",
       "supportedFormats": "Supported formats"
     },

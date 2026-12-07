@@ -51,10 +51,8 @@
       "validation": {
         "nameRequired": "Inserisci un nome per il piano"
       },
-      "saveSuccess": "Piano di allenamento salvato",
       "saveError": "Impossibile salvare il piano di allenamento",
       "loadError": "Impossibile caricare questo piano",
-      "deleteSuccess": "Piano di allenamento eliminato",
       "deleteError": "Impossibile eliminare il piano di allenamento",
       "deleteConfirmation": {
         "title": "Eliminare il piano di allenamento?",
@@ -64,11 +62,9 @@
     "archive": "Archivia",
     "archiveSuccess": "Allenamento archiviato",
     "archiveError": "Impossibile archiviare l'allenamento",
-    "duplicateSuccess": "Allenamento duplicato",
     "duplicateError": "Impossibile duplicare l'allenamento",
     "shareOpenLink": "Apri in Musclog:",
     "delete": "Elimina",
-    "deleteSuccess": "Allenamento eliminato",
     "deleteError": "Impossibile eliminare l'allenamento",
     "deleteConfirmation": {
       "title": "Elimina allenamento",
@@ -207,9 +203,7 @@
       "title": "Crea allenamenti da modello",
       "message": "Verranno creati modelli di allenamento separati per ogni giorno di questo programma. Ogni allenamento includerà gli esercizi, le serie e le ripetizioni previsti per quel giorno.",
       "confirm": "Crea allenamenti",
-      "cancel": "Annulla",
-      "successMessage": "Allenamenti creati",
-      "successMessageWithPlan": "{{planName}} creato con {{count}} allenamenti"
+      "cancel": "Annulla"
     },
     "externalPlan": {
       "title": "Crea con ChatGPT o Claude",
@@ -260,7 +254,6 @@
       "preferencesLabel": "Le tue preferenze",
       "preferencesPlaceholder": "Ad esempio: voglio costruire muscoli, posso allenarmi 4 giorni a settimana, ho accesso a una palestra completa, sono un praticante intermedio...",
       "generateButton": "Genera piano",
-      "successMessageWithPlan": "{{planName}} è pronto con {{count}} allenamenti.",
       "errorMessage": "Impossibile generare un piano. Riprova.",
       "aiNotConfigured": "Le funzioni IA non sono configurate. Aggiungi una chiave API di Gemini o OpenAI nelle impostazioni.",
       "reviewIntro": "Leggi la scheda e verifica che ti vada bene. Non viene salvato nulla finché non tocchi Salva scheda.",

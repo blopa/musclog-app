@@ -109,11 +109,6 @@ export function useSessionExerciseActions({
         });
         return;
       }
-
-      showSnackbar(
-        'success',
-        t('replaceExercise.swapped', { from: replaced.name, to: exercise.name })
-      );
     });
   };
 

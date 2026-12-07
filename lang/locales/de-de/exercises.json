@@ -88,7 +88,6 @@
       "createButton": "Übung erstellen",
       "nameRequired": "Ein Name für die Übung ist erforderlich",
       "primaryMuscleRequired": "Bitte wähle eine Hauptmuskelgruppe",
-      "createSuccess": "Übung erfolgreich erstellt",
       "createError": "Übung konnte nicht erstellt werden. Bitte versuche es erneut.",
       "muscleGroups": {
         "primary": {

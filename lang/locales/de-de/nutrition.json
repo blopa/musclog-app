@@ -29,8 +29,6 @@
     "mealDescriptionPlaceholder": "z. B. Haferflocken mit Banane, 2 Eier, Kaffee mit Milch",
     "pasteNutritionDataPlaceholder": "Ernährungsdaten hier einfügen …",
     "processing": "Wird verarbeitet …",
-    "processingData": "Ernährungsdaten erfolgreich importiert.",
-    "processingDescription": "Beschreibung erfolgreich verarbeitet.",
     "processingFailed": "Die Daten konnten nicht verarbeitet werden. Bitte prüfe das Format und versuche es erneut.",
     "protein": "Protein",
     "retrospectiveExample": "z. B. Frühstück: Haferflocken und Banane. Mittag: Hähnchensalat. Abendessen: Nudeln mit Gemüse.",
@@ -119,7 +117,6 @@
       "addItem": "Eintrag hinzufügen",
       "confirmAndLog": "Mahlzeit bestätigen & erfassen",
       "retake": "Neu aufnehmen",
-      "logged": "Mahlzeit erfasst",
       "logError": "Diese Mahlzeit konnte nicht erfasst werden. Bitte versuche es noch einmal."
     },
     "index": {

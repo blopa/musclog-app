@@ -884,6 +884,22 @@ describe('NutritionService health platform mirroring', () => {
     expect(mockRemoveLogs).toHaveBeenCalledWith(logs, expect.any(String));
   });
 
+  it('brings undone deletes back in one batch and exports them again', async () => {
+    const logs = [mockLog({ id: 'a' }), mockLog({ id: 'b' })];
+    const drafts = logs.map(capturePreparedUpdate);
+
+    await NutritionService.restoreNutritionLogsBatch(logs);
+
+    expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    expect(mockDatabase.batch).toHaveBeenCalledWith(...drafts);
+    drafts.forEach((draft) => {
+      expect(draft.deletedAt).toBeUndefined();
+      expect(draft).toHaveProperty('deletedAt');
+      expect(draft.updatedAt).toEqual(expect.any(Number));
+    });
+    expect(mockExportLogs).toHaveBeenCalledWith(logs, expect.any(String));
+  });
+
   it('re-exports moved logs and exports the new copies of copied ones', async () => {
     const log = mockLog({ id: 'a', type: 'breakfast' });
     capturePreparedUpdate(log);

@@ -56,7 +56,6 @@
       "preferencesLabel": "Preferenze",
       "placeholder": "es. Pasti ricchi di proteine per la crescita muscolare, preferisco pollo e riso, evita i latticini...",
       "applyLabel": "Genera pasti",
-      "successMessage": "Pasto creato.",
       "errorMessage": "Impossibile generare i pasti. Riprova.",
       "aiNotConfigured": "Le funzioni IA non sono configurate. Aggiungi una chiave API di Gemini o OpenAI nelle Impostazioni.",
       "generating": "Generazione dei pasti..."

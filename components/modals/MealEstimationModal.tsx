@@ -14,6 +14,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
 import { ConfirmationModal } from './ConfirmationModal';
@@ -155,7 +156,7 @@ export function MealEstimationModal({
         selectedDate,
         selectedMealType
       );
-      showSnackbar('success', t('nutrition.mealEstimation.logged'));
+      confirmHaptic();
       onClose();
     } catch (error) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises

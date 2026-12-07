@@ -13,7 +13,6 @@
       "instructions": "Colle tes données d'entraînement ci-dessous. Formats acceptés : texte libre, listes à puces ou carnets structurés.",
       "pasteWorkoutDataPlaceholder": "Colle les données d'entraînement ici...",
       "processing": "Traitement...",
-      "processingData": "Séances importées avec succès.",
       "processingFailed": "Impossible de traiter les données. Vérifie le format et réessaie.",
       "supportedFormats": "Formats acceptés"
     },

@@ -171,6 +171,20 @@ describe('NoteService', () => {
     });
   });
 
+  describe('restoreNote', () => {
+    it('brings a deleted note back through the model writer', async () => {
+      const restoreDeleted = jest.fn().mockResolvedValue(undefined);
+      mockDatabase.get.mockReturnValue({
+        find: jest.fn().mockResolvedValue({ id: 'note-1', restoreDeleted }),
+      } as any);
+
+      await NoteService.restoreNote('note-1');
+
+      expect(restoreDeleted).toHaveBeenCalledTimes(1);
+      expect(mockDatabase.write).not.toHaveBeenCalled();
+    });
+  });
+
   describe('updateNote', () => {
     it('delegates to the model writer without opening a nested write block', async () => {
       const updateNote = jest.fn().mockResolvedValue(undefined);

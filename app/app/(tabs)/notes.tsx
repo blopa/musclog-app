@@ -17,7 +17,6 @@ import { NoteCard } from '@/components/cards/NoteCard';
 import { NoteRow } from '@/components/cards/NoteRow';
 import { useCoach } from '@/components/CoachContext';
 import { MasterLayout } from '@/components/MasterLayout';
-import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { GenericEditModal } from '@/components/modals/GenericEditModal';
 import type { EditFieldConfig, EditFormValues } from '@/components/modals/GenericEditModal/types';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
@@ -33,6 +32,7 @@ import { LATEST_NOTE_COUNT, useNotes } from '@/hooks/useNotes';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useVoiceActions, useVoiceTask } from '@/hooks/useVoiceActions';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -70,7 +70,6 @@ export default function NotesScreen() {
   const [activeMenuNote, setActiveMenuNote] = useState<Note | null>(null);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [isCreateVisible, setIsCreateVisible] = useState(false);
-  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
   const [voiceDraft, setVoiceDraft] = useState('');
   const isEditorOpen = isCreateVisible || editingNote != null;
   const voiceTask = useVoiceTask(isEditorOpen);
@@ -106,7 +105,7 @@ export default function NotesScreen() {
     async (note: Note) => {
       try {
         await NoteService.duplicateNote(note.id);
-        showSnackbar('success', t('notes.duplicateSuccess'));
+        confirmHaptic();
       } catch (error) {
         await handleError(error, 'NotesScreen.handleDuplicateNote', {
           snackbarMessage: t('notes.duplicateError'),
@@ -116,20 +115,40 @@ export default function NotesScreen() {
     [t]
   );
 
-  const handleConfirmDelete = useCallback(async () => {
-    if (!noteToDelete) {
-      return;
-    }
+  const handleRestoreNote = useCallback(
+    async (noteId: string) => {
+      try {
+        await NoteService.restoreNote(noteId);
+      } catch (error) {
+        await handleError(error, 'NotesScreen.handleRestoreNote', {
+          snackbarMessage: t('snackbar.undoFailed'),
+        });
+      }
+    },
+    [t]
+  );
 
-    try {
-      await NoteService.deleteNote(noteToDelete.id);
-      showSnackbar('success', t('notes.deleteSuccess'));
-    } catch (error) {
-      await handleError(error, 'NotesScreen.handleConfirmDelete', {
-        snackbarMessage: t('notes.deleteError'),
+  const handleDeleteNote = useCallback(
+    async (note: Note) => {
+      const noteId = note.id;
+      try {
+        await NoteService.deleteNote(noteId);
+      } catch (error) {
+        await handleError(error, 'NotesScreen.handleDeleteNote', {
+          snackbarMessage: t('notes.deleteError'),
+        });
+        return;
+      }
+
+      showSnackbar('success', t('notes.deleteSuccess'), {
+        action: t('snackbar.undo'),
+        onAction: () => {
+          void handleRestoreNote(noteId);
+        },
       });
-    }
-  }, [noteToDelete, t]);
+    },
+    [handleRestoreNote, t]
+  );
 
   const handleSaveNote = useCallback(
     async (values: EditFormValues) => {
@@ -139,11 +158,11 @@ export default function NotesScreen() {
       try {
         if (editingNote) {
           await NoteService.updateNote(editingNote.id, { title, body });
-          showSnackbar('success', t('notes.updateSuccess'));
         } else {
           await NoteService.createNote({ title, body });
-          showSnackbar('success', t('notes.createSuccess'));
         }
+
+        confirmHaptic();
 
         setEditingNote(null);
         setIsCreateVisible(false);
@@ -207,10 +226,20 @@ export default function NotesScreen() {
         titleColor: theme.colors.status.error,
         title: t('notes.noteMenu.delete'),
         description: t('notes.noteMenu.deleteDescription'),
-        onPress: () => setNoteToDelete(note),
+        onPress: () => {
+          void handleDeleteNote(note);
+        },
       },
     ];
-  }, [activeMenuNote, handleDuplicateNote, handleTrackNote, isAiConfigured, t, theme]);
+  }, [
+    activeMenuNote,
+    handleDeleteNote,
+    handleDuplicateNote,
+    handleTrackNote,
+    isAiConfigured,
+    t,
+    theme,
+  ]);
 
   return (
     <MasterLayout>
@@ -336,16 +365,6 @@ export default function NotesScreen() {
         initialValues={editInitialValues}
         onSave={handleSaveNote}
         submitLabel={t('notes.form.submit')}
-      />
-
-      <ConfirmationModal
-        visible={noteToDelete != null}
-        onClose={() => setNoteToDelete(null)}
-        onConfirm={handleConfirmDelete}
-        title={t('notes.deleteConfirm.title')}
-        message={t('notes.deleteConfirm.message')}
-        confirmLabel={t('notes.deleteConfirm.confirm')}
-        variant="destructive"
       />
     </MasterLayout>
   );

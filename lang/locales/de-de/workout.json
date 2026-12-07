@@ -13,7 +13,6 @@
       "instructions": "Füge deine Trainingsdaten unten ein. Unterstützt: Freitext, Aufzählungen oder strukturierte Protokolle.",
       "pasteWorkoutDataPlaceholder": "Trainingsdaten hier einfügen ...",
       "processing": "Wird verarbeitet ...",
-      "processingData": "Trainings wurden erfolgreich importiert.",
       "processingFailed": "Die Daten konnten nicht verarbeitet werden. Bitte prüfe das Format und versuche es erneut.",
       "supportedFormats": "Unterstützte Formate"
     },

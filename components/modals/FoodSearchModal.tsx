@@ -52,7 +52,6 @@ import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
@@ -73,6 +72,7 @@ import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnified
 import { useYesterdayMealData } from '@/hooks/useYesterdayMealData';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import { gramsToDisplay } from '@/utils/unitConversion';
@@ -344,7 +344,6 @@ export function FoodSearchModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
-  const { showSnackbar } = useSnackbar();
   const { foodSearchSource, intuitiveEatingMode, units } = useSettings();
   const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked };
   const seedDeps = [visible, initialTab, initialQuery, searchMode.isPick];
@@ -904,7 +903,7 @@ export function FoodSearchModal({
       onFirstNutritionLog?.();
       onFoodTracked?.();
       closeAfterNested();
-      showSnackbar('success', t('foodSearch.sameAsYesterdaySuccess'));
+      confirmHaptic();
     } catch (err) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
@@ -921,7 +920,6 @@ export function FoodSearchModal({
     onFirstNutritionLog,
     onFoodTracked,
     closeAfterNested,
-    showSnackbar,
     t,
   ]);
 

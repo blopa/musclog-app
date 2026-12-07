@@ -10,6 +10,7 @@ import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
+import { FieldError } from '@/components/theme/FieldError';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
@@ -31,10 +32,11 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
@@ -96,7 +98,14 @@ export function CreateMealModal({
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
   const stepAmount = units === 'imperial' ? displayToGrams(0.5, units) : 10;
   const { showSnackbar } = useSnackbar();
-  const [mealName, setMealName] = useKeyedState<string>(() => meal?.name ?? '', [meal]);
+  const [mealName, setMealNameValue] = useKeyedState<string>(() => meal?.name ?? '', [meal]);
+  const [mealNameError, setMealNameError] = useSubModalState<string | null>(visible, null);
+  const [ingredientsError, setIngredientsError] = useSubModalState<string | null>(visible, null);
+  const setMealName = (value: string) => {
+    setMealNameValue(value);
+    setMealNameError(null);
+  };
+
   const [mealDescription, setMealDescription] = useKeyedState<string>(
     () => meal?.description ?? '',
     [meal]
@@ -350,13 +359,17 @@ export function CreateMealModal({
   };
 
   const handleTrack = async () => {
-    if (ingredients.length === 0) {
-      showSnackbar('error', t('food.quickTrackMeal.addOneIngredient'));
-      return;
+    const noIngredients = ingredients.length === 0;
+    const missingName = saveToMyMeals && !mealName.trim();
+    if (noIngredients) {
+      setIngredientsError(t('food.quickTrackMeal.addOneIngredient'));
     }
 
-    if (saveToMyMeals && !mealName.trim()) {
-      showSnackbar('error', t('food.quickTrackMeal.mealNameRequired'));
+    if (missingName) {
+      setMealNameError(t('food.quickTrackMeal.mealNameRequired'));
+    }
+
+    if (noIngredients || missingName) {
       return;
     }
 
@@ -407,7 +420,7 @@ export function CreateMealModal({
       }
 
       onClose();
-      showSnackbar('success', t('food.quickTrackMeal.successMessage'));
+      confirmHaptic();
     } catch (error) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleTrack', {
@@ -444,13 +457,17 @@ export function CreateMealModal({
   };
 
   const handleSave = async () => {
-    if (!mealName.trim()) {
-      showSnackbar('error', t('food.createMeal.mealNameRequired'));
-      return;
+    const missingName = !mealName.trim();
+    const noIngredients = ingredients.length === 0;
+    if (missingName) {
+      setMealNameError(t('food.createMeal.mealNameRequired'));
     }
 
-    if (ingredients.length === 0) {
-      showSnackbar('error', t('food.createMeal.ingredientsRequired'));
+    if (noIngredients) {
+      setIngredientsError(t('food.createMeal.ingredientsRequired'));
+    }
+
+    if (missingName || noIngredients) {
       return;
     }
 
@@ -547,6 +564,7 @@ export function CreateMealModal({
         selectedRecipes.map((item) => buildIngredientFromRecipe(item.meal, item.amountGrams))
       );
       setIngredients((prev) => [...prev, ...newIngredients]);
+      setIngredientsError(null);
     } catch (error) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleAddRecipes', {
@@ -572,6 +590,7 @@ export function CreateMealModal({
         )
       );
       setIngredients((prev) => [...prev, ...newIngredients]);
+      setIngredientsError(null);
       setIsAddFoodVisible(false);
     } catch (error) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
@@ -628,6 +647,7 @@ export function CreateMealModal({
               label={t('food.createMeal.mealName')}
               value={mealName}
               onChangeText={setMealName}
+              error={mealNameError}
               placeholder={t('food.createMeal.mealNamePlaceholder')}
             />
 
@@ -935,6 +955,7 @@ export function CreateMealModal({
               onPress={() => setIsAddFoodVisible(true)}
               style={{ marginTop: theme.spacing.padding.sm }}
             />
+            <FieldError message={ingredientsError} />
           </View>
         </View>
 
@@ -1057,7 +1078,10 @@ export function CreateMealModal({
               </View>
               <Switch
                 value={saveToMyMeals}
-                onValueChange={setSaveToMyMeals}
+                onValueChange={(value) => {
+                  setSaveToMyMeals(value);
+                  setMealNameError(null);
+                }}
                 trackColor={{
                   false: theme.colors.background.ink10,
                   true: theme.colors.accent.primary40,
@@ -1074,6 +1098,7 @@ export function CreateMealModal({
                   label={t('food.quickTrackMeal.mealName')}
                   value={mealName}
                   onChangeText={setMealName}
+                  error={mealNameError}
                   placeholder={t('food.quickTrackMeal.mealNamePlaceholder')}
                 />
                 <View style={{ marginTop: theme.spacing.margin.lg }}>

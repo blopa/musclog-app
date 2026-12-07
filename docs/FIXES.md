@@ -2398,3 +2398,13 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 **Fix:** `services/devices/sensorLink.ts` is the one owner of connection policy (workout, detail and setup are owners; the last release disconnects; app launch never connects), driven by the pure `utils/devices/linkMachine.ts` and an attempt id on every native event; the OS holds a pending connection (Android `autoConnect`, iOS `connect` without a timeout) re-armed natively on loss, with no JS retry loop (iOS suspends JS timers). Status is a `useSyncExternalStore` (`useSensorLink`), live data never reaches React state, and the blink interval is gone. iOS builds its manager lazily and waits for `.poweredOn`, shows no system power alert, and `watchAdapter` never prompts for access. A saved sensor is written only after the tilt check confirms it (`BleDeviceService.save` reads inside its writer), and a restored iOS identifier that can no longer be retrieved is repaired with "Set up again". A recording whose link ends is saved as `incomplete` with no chart points (`onLinkEnded` is called from the transport event, not from rendered state). The native `OnDestroy` guards and the lazy module are unchanged: `hooks/__tests__/useWitMotionLazy.test.ts` also pins that importing and reading `sensorLink` leaves the module asleep.
 
 **Not verified here:** the Swift half does not compile on Linux and nothing was run on a sensor; the hardware gates are in `docs/RESEARCH.md` → Bluetooth sensor link.
+
+## The web snackbar layer swallowed taps on the navigation bar (2026-12-07)
+
+**Symptom:** on the web, the bottom navigation bar stopped responding to taps after snackbars were moved above it. Nothing was visible on top of it.
+
+**Root cause:** the web snackbar dock in `context/SnackbarContext.tsx` is a `fixed` layer at the bottom of the screen that should let taps through everywhere except on a snackbar. It set `pointerEvents: 'box-none'` inside its `style`, which react-native-web 0.21 writes out as the CSS `pointer-events: box-none`. That is not a CSS value, so the browser ignored it and the layer caught every tap. The bug was always there, but the layer used to be only its bottom padding tall (16 px, below the tab labels); padding it by the navigation bar's height made it cover the whole bar.
+
+**Fix:** pass `pointerEvents="box-none"` as a prop, which react-native-web turns into real CSS (`none` on the layer, `auto` on its children). Use the prop, not a style key, for any web layer that must let taps through.
+
+**Guard:** `components/__tests__/SnackbarProvider.dom.test.tsx` ("lets taps through the dock it floats in") reads the computed `pointer-events` of the dock and fails on the style form.

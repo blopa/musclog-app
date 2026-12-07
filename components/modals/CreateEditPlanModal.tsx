@@ -10,7 +10,6 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
 import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import type { WorkoutPlanCycleType } from '@/constants/workoutPlans';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { usePlanDraft } from '@/hooks/usePlanDraft';
@@ -45,7 +44,6 @@ export function CreateEditPlanModal({
   const { closeAfterNested } = nested;
   const { t } = useTranslation();
   const theme = useTheme();
-  const { showSnackbar } = useSnackbar();
   const { templates } = useWorkoutTemplates();
   const {
     name,
@@ -63,6 +61,7 @@ export function CreateEditPlanModal({
     setMembers,
   } = usePlanDraft(planId, initialTemplateIds);
   const [isSaving, setIsSaving] = useState(false);
+  const [nameError, setNameError] = useSubModalState<string | null>(visible, null);
   const [isCycleConfirmationVisible, setIsCycleConfirmationVisible] = useState(false);
   const [visibleWorkoutCount, setVisibleWorkoutCount] = useSubModalState(
     visible,
@@ -170,7 +169,7 @@ export function CreateEditPlanModal({
 
   const performSave = useCallback(async () => {
     if (!name.trim()) {
-      showSnackbar('error', t('workouts.plans.validation.nameRequired'));
+      setNameError(t('workouts.plans.validation.nameRequired'));
       return;
     }
 
@@ -200,7 +199,6 @@ export function CreateEditPlanModal({
         onSaved?.(created.id);
       }
 
-      showSnackbar('success', t('workouts.plans.saveSuccess'));
       closeAfterNested();
     } catch (error) {
       await handleError(error, 'CreateEditPlanModal.save', {
@@ -212,7 +210,7 @@ export function CreateEditPlanModal({
     }
   }, [
     name,
-    showSnackbar,
+    setNameError,
     t,
     members,
     cycleType,
@@ -261,7 +259,11 @@ export function CreateEditPlanModal({
             <TextInput
               label={t('workouts.plans.nameLabel')}
               value={name}
-              onChangeText={setName}
+              onChangeText={(value) => {
+                setName(value);
+                setNameError(null);
+              }}
+              error={nameError}
               placeholder={t('workouts.plans.namePlaceholder')}
             />
             <TextInput

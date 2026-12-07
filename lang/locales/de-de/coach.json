@@ -57,8 +57,7 @@
       "workoutPlanGeneratedWithName": "Ich habe {{planName}} mit {{count}} Trainings für dich erstellt! 💪 {{description}} Prüfe sie, bevor du trainierst.",
       "mealPlanGenerated": "Ich habe einen 3-Tage-Essensplan mit {{count}} Mahlzeiten für dich erstellt! 🥗 {{description}} Prüfe die Lebensmittel und Mengen, bevor du dich darauf verlässt.",
       "trackMealSuccess": "Ich habe {{count}} Zutaten für deine Mahlzeit erfasst: {{ingredients}}. Gesamt: {{calories}}.",
-      "trackMealReady": "Ich habe {{count}} Mahlzeit(en) analysiert: {{meals}} ({{calories}} insgesamt). Tippe auf eine Mahlzeit, um sie zu prüfen und zu erfassen.",
-      "historyCleared": "Chatverlauf gelöscht."
+      "trackMealReady": "Ich habe {{count}} Mahlzeit(en) analysiert: {{meals}} ({{calories}} insgesamt). Tippe auf eine Mahlzeit, um sie zu prüfen und zu erfassen."
     },
     "aiInstructions": {
       "parseWorkouts": "Analysiere die Trainings und gib die strukturierte Liste zurück.",
@@ -117,7 +116,6 @@
       "delete": "Löschen",
       "deleteDesc": "Diese Nachricht aus dem Gespräch entfernen",
       "copied": "Nachricht in die Zwischenablage kopiert",
-      "deleted": "Nachricht gelöscht",
       "report": "Problem melden",
       "reportDesc": "Diese Antwort an Musclog senden, damit wir sie prüfen können",
       "reportSubject": "Problem mit einer KI-Antwort von Musclog",

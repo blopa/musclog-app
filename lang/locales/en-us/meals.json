@@ -56,7 +56,6 @@
       "preferencesLabel": "Preferences",
       "placeholder": "e.g. High protein meals for muscle building, I prefer chicken and rice, avoid dairy...",
       "applyLabel": "Generate meals",
-      "successMessage": "Meal created.",
       "errorMessage": "Couldn't generate meals. Please try again.",
       "aiNotConfigured": "AI features are not configured. Please add a Gemini or OpenAI API key in Settings.",
       "generating": "Generating meals..."

@@ -88,7 +88,6 @@
       "createButton": "Egzersiz oluştur",
       "nameRequired": "Egzersiz adı gerekli",
       "primaryMuscleRequired": "Lütfen bir ana kas grubu seç",
-      "createSuccess": "Egzersiz başarıyla oluşturuldu",
       "createError": "Egzersiz oluşturulamadı. Lütfen tekrar dene.",
       "muscleGroups": {
         "primary": {

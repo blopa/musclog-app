@@ -45,7 +45,6 @@
     "addAll": "Tout ajouter",
     "confirmTrackSameAsYesterdayTitle": "Saisir ces aliments ?",
     "confirmTrackSameAsYesterdayMessage": "Confirmes-tu la saisie de ces aliments pour le {{meal}} d'aujourd'hui ?",
-    "sameAsYesterdaySuccess": "Aliments saisis",
     "sameAsYesterdayError": "Impossible de saisir certains aliments",
     "errorLoadingAPI": "Impossible de charger les résultats d'Open Food Facts",
     "errorLoadingUSDA": "Impossible de charger les résultats d'USDA",

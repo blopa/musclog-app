@@ -304,4 +304,30 @@ describe('nutritionHealthExport', () => {
     await Promise.all([exporting, removing]);
     expect(mockDelete).toHaveBeenCalledWith(['hc-new']);
   });
+
+  it('lets an undone delete export again only after the removal finished', async () => {
+    let finishRemoval!: () => void;
+    const removalStarted = new Promise<void>((resolve) => {
+      mockDelete.mockImplementationOnce(() => {
+        resolve();
+        return new Promise<void>((complete) => {
+          finishRemoval = complete;
+        });
+      });
+    });
+    mockReplace.mockResolvedValue({ status: 'written', externalId: 'hc-restored' });
+    const log = makeLog({ externalId: 'hc-old' });
+
+    const removing = removeLogsFromHealthPlatform([log], 'test');
+    await removalStarted;
+    const restoring = exportLogToHealthPlatform(log, 'test');
+    await Promise.resolve();
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    finishRemoval();
+    await Promise.all([removing, restoring]);
+    expect(mockDelete).toHaveBeenCalledWith(['hc-old']);
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+    expect(log.externalId).toBe('hc-restored');
+  });
 });

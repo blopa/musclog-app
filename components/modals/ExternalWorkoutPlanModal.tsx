@@ -140,13 +140,6 @@ export function ExternalWorkoutPlanModal({
         return;
       }
 
-      showSnackbar(
-        'success',
-        t('workouts.createFromTemplate.successMessageWithPlan', {
-          planName: created.plan.name,
-          count: created.templates.length,
-        })
-      );
       setReview(null);
       onCreated?.();
       onClose();

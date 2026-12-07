@@ -66,6 +66,7 @@ export default function CreateWorkoutModal({
     setExerciseMetadata,
     isEditMode,
     setWorkoutTitle,
+    titleError,
     setDescription,
     setWorkoutInsights,
     setWorkoutType,
@@ -183,6 +184,7 @@ export default function CreateWorkoutModal({
               label={t('createWorkout.workoutTitle')}
               value={workoutTitle}
               onChangeText={setWorkoutTitle}
+              error={titleError}
               placeholder={t('createWorkout.workoutTitlePlaceholder')}
               onFocus={() => setFocusedField('title')}
               onBlur={() => setFocusedField(null)}

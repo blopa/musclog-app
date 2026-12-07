@@ -13,7 +13,6 @@ import { MenuButton } from '@/components/theme/MenuButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { database } from '@/database';
 import type { UserMetricType } from '@/database/models/UserMetric';
 import { ChatService } from '@/database/services/ChatService';
@@ -598,7 +597,6 @@ export function DataLogModal({
   const { isAiConfigured, units } = useSettings();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { formatMass } = useFoodMass();
-  const { showSnackbar } = useSnackbar();
   const [selectedItem, setSelectedItem] = useState<DataLogDisplayItem | null>(null);
   const [showMenu, setShowMenu] = useSubModalVisibility(visible);
   const [showCreateMenu, setShowCreateMenu] = useSubModalVisibility(visible);
@@ -937,7 +935,6 @@ export function DataLogModal({
     setTimeout(async () => {
       try {
         await NutritionGoalService.regenerateCheckins(selectedItem.id);
-        showSnackbar('success', t('common.success'));
       } catch (error) {
         // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'DataLogModal.handleRegenerateCheckins', {

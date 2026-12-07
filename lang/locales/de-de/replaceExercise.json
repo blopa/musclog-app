@@ -19,7 +19,6 @@
     "disliked": "Unbeliebt",
     "hiddenHint": "Übungen, die du meidest oder die dein Studio nicht bieten kann, sind ausgeblendet.",
     "back": "Zurück",
-    "swapped": "{{from}} gegen {{to}} getauscht",
     "reason": {
       "title": "Warum tauschen?",
       "subtitle": "Ersetzen durch {{name}}",

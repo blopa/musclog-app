@@ -19,7 +19,6 @@
     "disliked": "Non apprécié",
     "hiddenHint": "Les exercices que tu évites, ou que ta salle ne peut pas fournir, sont masqués.",
     "back": "Retour",
-    "swapped": "{{from}} remplacé par {{to}}",
     "reason": {
       "title": "Pourquoi remplacer ?",
       "subtitle": "Remplacement par {{name}}",

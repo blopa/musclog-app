@@ -56,7 +56,6 @@
       "preferencesLabel": "Préférences",
       "placeholder": "ex. repas riches en protéines pour la prise de muscle, je préfère le poulet et le riz, sans produits laitiers...",
       "applyLabel": "Générer des repas",
-      "successMessage": "Repas créé.",
       "errorMessage": "Impossible de générer les repas. Réessaie.",
       "aiNotConfigured": "Les fonctions IA ne sont pas configurées. Ajoute une clé API Gemini ou OpenAI dans les Réglages.",
       "generating": "Génération des repas..."

@@ -39,7 +39,6 @@ import { StepperInput } from '@/components/theme/StepperInput';
 import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
-import { useSnackbar } from '@/context/SnackbarContext';
 import type { DecryptedNutritionLogSnapshot, MealType, MicrosData } from '@/database/models';
 import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
@@ -191,7 +190,6 @@ export function FoodMealTrackingDetailsModal({
   );
   const decimalSeparator = useMemo(() => getDecimalSeparator(locale), [locale]);
   const { energyUnit, unitLabel, toDisplay } = useEnergyUnit();
-  const { showSnackbar } = useSnackbar();
   const { units, alwaysAllowFoodEditing, intuitiveEatingMode } = useSettings();
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 
@@ -1606,7 +1604,6 @@ export function FoodMealTrackingDetailsModal({
       onNutritionLogTracked,
     },
     feedback: {
-      showSnackbar,
       t,
     },
   });

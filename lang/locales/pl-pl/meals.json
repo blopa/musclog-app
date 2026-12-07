@@ -56,7 +56,6 @@
       "preferencesLabel": "Preferencje",
       "placeholder": "np. posiłki bogate w białko na masę, lubię kurczaka i ryż, unikam nabiału...",
       "applyLabel": "Wygeneruj posiłki",
-      "successMessage": "Utworzono posiłek.",
       "errorMessage": "Nie udało się wygenerować posiłków. Spróbuj ponownie.",
       "aiNotConfigured": "Funkcje AI nie są skonfigurowane. Dodaj klucz API Gemini lub OpenAI w ustawieniach.",
       "generating": "Generowanie posiłków..."

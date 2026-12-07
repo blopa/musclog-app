@@ -57,8 +57,7 @@
       "workoutPlanGeneratedWithName": "J'ai créé {{planName}} avec {{count}} séances pour toi ! 💪 {{description}} Vérifie-les avant de t'entraîner.",
       "mealPlanGenerated": "J'ai créé un plan de repas de 3 jours avec {{count}} repas pour toi ! 🥗 {{description}} Vérifie les aliments et les quantités avant de t'y fier.",
       "trackMealSuccess": "J'ai enregistré {{count}} ingrédients pour ton repas : {{ingredients}}. Total : {{calories}}.",
-      "trackMealReady": "J'ai analysé {{count}} repas : {{meals}} ({{calories}} au total). Touche un repas pour le vérifier et l'enregistrer.",
-      "historyCleared": "Historique de discussion effacé."
+      "trackMealReady": "J'ai analysé {{count}} repas : {{meals}} ({{calories}} au total). Touche un repas pour le vérifier et l'enregistrer."
     },
     "aiInstructions": {
       "parseWorkouts": "Analyse les séances et renvoie la liste structurée.",
@@ -117,7 +116,6 @@
       "delete": "Supprimer",
       "deleteDesc": "Retirer ce message de la conversation",
       "copied": "Message copié dans le presse-papiers",
-      "deleted": "Message supprimé",
       "report": "Signaler un problème",
       "reportDesc": "Envoyer cette réponse à Musclog pour que nous puissions l'examiner",
       "reportSubject": "Problème avec une réponse de l'IA de Musclog",

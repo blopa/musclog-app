@@ -5,9 +5,9 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { Button } from '@/components/theme/Button';
+import { FieldError } from '@/components/theme/FieldError';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { type MuscleGroup } from '@/database/models';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -43,8 +43,12 @@ type CreateExerciseModalProps = {
 export default function CreateExerciseModal({ visible, onClose }: CreateExerciseModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { showSnackbar } = useSnackbar();
   const [exerciseName, setExerciseName] = useSubModalState(visible, '');
+  const [nameError, setNameError] = useSubModalState<string | null>(visible, null);
+  const [primaryMuscleError, setPrimaryMuscleError] = useSubModalState<string | null>(
+    visible,
+    null
+  );
   const [primaryMuscle, setPrimaryMuscle] = useSubModalState<string | null>(visible, null);
   const [secondaryMuscles, setSecondaryMuscles] = useSubModalState<string[]>(visible, []);
   const [isBodyweightOnly, setIsBodyweightOnly] = useSubModalVisibility(visible);
@@ -65,13 +69,16 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
   }));
 
   const handleCreateExercise = async () => {
-    if (!exerciseName.trim()) {
-      showSnackbar('error', t('exercises.createExercise.nameRequired'));
-      return;
+    const missingName = !exerciseName.trim();
+    if (missingName) {
+      setNameError(t('exercises.createExercise.nameRequired'));
     }
 
     if (!primaryMuscle) {
-      showSnackbar('error', t('exercises.createExercise.primaryMuscleRequired'));
+      setPrimaryMuscleError(t('exercises.createExercise.primaryMuscleRequired'));
+    }
+
+    if (missingName || !primaryMuscle) {
       return;
     }
 
@@ -87,7 +94,6 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
         1.0,
         imageUri
       );
-      showSnackbar('success', t('exercises.createExercise.createSuccess'));
       onClose();
     } catch (error) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
@@ -128,6 +134,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
 
   const handleSelectPrimaryMuscle = (muscle: string) => {
     setPrimaryMuscle(muscle);
+    setPrimaryMuscleError(null);
     setIsPickerVisible(false);
   };
 
@@ -174,7 +181,11 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
             <TextInput
               label={t('exercises.createExercise.exerciseName')}
               value={exerciseName}
-              onChangeText={setExerciseName}
+              onChangeText={(value) => {
+                setExerciseName(value);
+                setNameError(null);
+              }}
+              error={nameError}
               placeholder={t('exercises.createExercise.exerciseNamePlaceholder')}
             />
           </View>
@@ -208,6 +219,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
                   </View>
                 </View>
               </Pressable>
+              <FieldError message={primaryMuscleError} />
             </View>
 
             <View style={{ gap: theme.spacing.gap.sm }}>

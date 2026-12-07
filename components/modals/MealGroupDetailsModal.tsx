@@ -14,7 +14,6 @@ import { Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/foodTypes';
 import { Button } from '@/components/theme/Button';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -24,6 +23,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { getMassUnitLabel } from '@/utils/unitConversion';
@@ -81,7 +81,6 @@ export function MealGroupDetailsModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
-  const { showSnackbar } = useSnackbar();
   const isCramped = useIsCramped();
   const [editingEntry, setEditingEntry] = useSubModalState<ResolvedLogEntry | null>(visible, null);
   const [isScaling, setIsScaling] = useSubModalVisibility(visible);
@@ -106,7 +105,7 @@ export function MealGroupDetailsModal({
       return;
     }
 
-    showSnackbar('success', t('food.actions.scaleMealPortionSuccess'));
+    confirmHaptic();
     handleSaved();
   };
 

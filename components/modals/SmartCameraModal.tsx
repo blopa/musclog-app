@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { MessageSquareText } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +9,7 @@ import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal
 import { type PhotoNote, useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { CameraView, type CameraViewRef } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
+import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import {
   SmartCameraPlaceholder,
   SmartCameraRoundButton,
@@ -23,13 +25,13 @@ import {
   useCameraCaptureFlow,
 } from '@/hooks/useCameraCaptureFlow';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
-import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { recognizeText as ocrRecognizeText } from '@/services/OcrService';
+import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { type MacroEstimate } from '@/utils/coachAI';
 import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
 import { readFileAsStringAsync } from '@/utils/file';
@@ -218,7 +220,7 @@ export default function SmartCameraModal({
 }: CameraModalProps) {
   const { t, i18n } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
-  const { formatEnergyWithUnit } = useEnergyUnit();
+  const router = useRouter();
   const [flashEnabled, setFlashEnabled] = useState(false);
   const [cameraMode, setCameraMode] = useKeyedState<CameraMode>(
     (previous) =>
@@ -367,16 +369,6 @@ export default function SmartCameraModal({
             return t('food.aiCamera.aiAnalysisFailed');
           }
 
-          showSnackbar(
-            'success',
-            t('food.aiCamera.analysisSuccess', {
-              name: result.name,
-              kcal: formatEnergyWithUnit(result.kcal),
-              protein: result.protein,
-              carbs: result.carbs,
-              fat: result.fat,
-            })
-          );
           setActiveOverlay({
             kind: 'aiLabelDetails',
             product: macroEstimateToAiLabelProduct(result),
@@ -392,7 +384,6 @@ export default function SmartCameraModal({
       clearError,
       setActiveOverlay,
       note,
-      formatEnergyWithUnit,
       isAIVisionEnabled,
       i18n.language,
       i18n.resolvedLanguage,
@@ -493,7 +484,15 @@ export default function SmartCameraModal({
         'success',
         singleFoodOf(data.ingredients)
           ? t('food.estimateReview.logged')
-          : t('food.aiCamera.mealLoggedSuccess')
+          : t('food.aiCamera.mealLoggedSuccess'),
+        {
+          action: t('snackbar.view'),
+          onAction: () =>
+            router.navigate({
+              pathname: NAV_DESTINATIONS.food.route,
+              params: { date: formatLocalCalendarDayIso(data.date) },
+            }),
+        }
       );
       triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
       closeAfterNested();

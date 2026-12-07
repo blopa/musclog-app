@@ -112,7 +112,6 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
         });
       }
 
-      showSnackbar('success', t('common.success'));
       setIsEditorVisible(false);
       await loadSupplements();
     } catch (error) {
@@ -130,7 +129,6 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
 
     try {
       await SupplementService.deleteSupplement(supplementToDelete.id);
-      showSnackbar('success', t('common.deleteSuccess'));
       setSupplementToDelete(null);
       await loadSupplements();
     } catch (error) {

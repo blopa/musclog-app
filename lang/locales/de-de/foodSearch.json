@@ -45,7 +45,6 @@
     "addAll": "Alle hinzufügen",
     "confirmTrackSameAsYesterdayTitle": "Diese Lebensmittel erfassen?",
     "confirmTrackSameAsYesterdayMessage": "Willst du diese Lebensmittel wirklich für das heutige {{meal}} erfassen?",
-    "sameAsYesterdaySuccess": "Lebensmittel erfolgreich erfasst",
     "sameAsYesterdayError": "Einige Lebensmittel konnten nicht erfasst werden",
     "errorLoadingAPI": "Ergebnisse von Open Food Facts konnten nicht geladen werden",
     "errorLoadingUSDA": "Ergebnisse von USDA konnten nicht geladen werden",

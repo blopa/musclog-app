@@ -19,7 +19,6 @@
     "disliked": "Não gosto",
     "hiddenHint": "Exercícios que você evita ou que a sua academia não oferece ficam ocultos.",
     "back": "Voltar",
-    "swapped": "{{from}} trocado por {{to}}",
     "reason": {
       "title": "Por que trocar?",
       "subtitle": "Trocando por {{name}}",

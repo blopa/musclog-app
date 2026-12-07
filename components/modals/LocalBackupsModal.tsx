@@ -170,7 +170,6 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
       await deleteBackup(selectedBackup.uri);
       await fetchBackups();
       setDeleteModalVisible(false);
-      showSnackbar('success', t('common.success'));
     } catch (error) {
       console.error('Delete failed:', error);
       showSnackbar('error', t('common.deleteFailed'));

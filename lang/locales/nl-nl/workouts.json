@@ -51,10 +51,8 @@
       "validation": {
         "nameRequired": "Vul een plannaam in"
       },
-      "saveSuccess": "Workoutplan opgeslagen",
       "saveError": "Workoutplan opslaan mislukt",
       "loadError": "Kon dit plan niet laden",
-      "deleteSuccess": "Workoutplan verwijderd",
       "deleteError": "Workoutplan verwijderen mislukt",
       "deleteConfirmation": {
         "title": "Workoutplan verwijderen?",
@@ -62,13 +60,11 @@
       }
     },
     "archive": "Archiveren",
-    "archiveSuccess": "Workout succesvol gearchiveerd",
+    "archiveSuccess": "Training gearchiveerd",
     "archiveError": "Archiveren van workout mislukt",
-    "duplicateSuccess": "Workout succesvol gedupliceerd",
     "duplicateError": "Dupliceren van workout mislukt",
     "shareOpenLink": "Openen in Musclog:",
     "delete": "Verwijderen",
-    "deleteSuccess": "Workout succesvol verwijderd",
     "deleteError": "Verwijderen van workout mislukt",
     "deleteConfirmation": {
       "title": "Workout verwijderen",
@@ -207,9 +203,7 @@
       "title": "Workouts maken van sjabloon",
       "message": "Dit zal afzonderlijke workout-sjablonen maken voor elke dag in dit programma. Elke workout bevat de oefeningen, sets en herhalingen die voor die dag zijn opgegeven.",
       "confirm": "Workouts maken",
-      "cancel": "Annuleren",
-      "successMessage": "Workouts succesvol gemaakt",
-      "successMessageWithPlan": "{{planName}} gemaakt met {{count}} workouts"
+      "cancel": "Annuleren"
     },
     "externalPlan": {
       "title": "Maken met ChatGPT of Claude",
@@ -260,7 +254,6 @@
       "preferencesLabel": "Je voorkeuren",
       "preferencesPlaceholder": "Bijv. ik wil spieren opbouwen, ik kan 4 dagen per week trainen, ik heb toegang tot een volledige sportschool, ik ben een gevorderde lifter...",
       "generateButton": "Plan genereren",
-      "successMessageWithPlan": "{{planName}} is klaar met {{count}} workouts.",
       "errorMessage": "Kon geen plan genereren. Probeer het opnieuw.",
       "aiNotConfigured": "AI-functies zijn niet geconfigureerd. Voeg een Gemini- of OpenAI API-sleutel toe bij de Instellingen.",
       "reviewIntro": "Lees het plan en controleer of het bij je past. Er wordt niets opgeslagen totdat je op Plan opslaan tikt.",

@@ -56,7 +56,6 @@
       "preferencesLabel": "Voorkeuren",
       "placeholder": "bijv. Eiwitrijke maaltijden voor spieropbouw, ik heb voorkeur voor kip en rijst, vermijd zuivel...",
       "applyLabel": "Maaltijden genereren",
-      "successMessage": "Maaltijd gemaakt.",
       "errorMessage": "Kon geen maaltijden genereren. Probeer het opnieuw.",
       "aiNotConfigured": "AI-functies zijn niet geconfigureerd. Voeg een Gemini- of OpenAI API-sleutel toe bij de instellingen.",
       "generating": "Maaltijden genereren..."

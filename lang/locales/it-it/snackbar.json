@@ -2,6 +2,8 @@
   "snackbar": {
     "view": "Vedi",
     "retry": "Riprova",
+    "undo": "Annulla",
+    "undoFailed": "Impossibile annullare",
     "ok": "OK",
     "syncedRecords_one": "Sincronizzato {{count}} record della salute.",
     "syncedRecords_other": "Sincronizzati {{count}} record della salute.",

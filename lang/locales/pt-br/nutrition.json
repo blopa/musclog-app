@@ -29,8 +29,6 @@
     "mealDescriptionPlaceholder": "ex: Aveia com banana, 2 ovos, café com leite",
     "pasteNutritionDataPlaceholder": "Cole dados de nutrição aqui...",
     "processing": "Processando...",
-    "processingData": "Dados de nutrição importados com sucesso.",
-    "processingDescription": "Descrição processada com sucesso.",
     "processingFailed": "Não foi possível processar os dados. Por favor, verifique o formato e tente novamente.",
     "protein": "Proteína",
     "retrospectiveExample": "ex: Café da manhã: aveia e banana. Almoço: salada de frango. Jantar: macarrão com legumes.",
@@ -119,7 +117,6 @@
       "addItem": "Adicionar Item",
       "confirmAndLog": "Confirmar e Registrar Refeição",
       "retake": "Tirar Novamente",
-      "logged": "Refeição registrada",
       "logError": "Não foi possível registrar esta refeição. Tente novamente."
     },
     "index": {

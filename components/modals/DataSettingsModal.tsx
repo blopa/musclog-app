@@ -33,10 +33,9 @@ import { ListGroup } from '@/components/theme/ListGroup';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { isStorageUsageSupported } from '@/services/storageUsage';
 import { clearAllAppData } from '@/utils/clearAppData';
@@ -74,7 +73,6 @@ type AdvancedDataModalProps = {
 export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { showSnackbar } = useSnackbar();
 
   const {
     requireExportEncryption: debouncedRequireExportEncryption,
@@ -92,7 +90,16 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
 
   const [exportModalVisible, setExportModalVisible] = useState(false);
   const [importModalVisible, setImportModalVisible] = useState(false);
-  const [encryptionPhrase, setEncryptionPhrase] = useState('');
+  const [encryptionPhrase, setEncryptionPhraseValue] = useState('');
+  const [encryptionPhraseError, setEncryptionPhraseError] = useSubModalState<string | null>(
+    exportModalVisible,
+    null
+  );
+  const setEncryptionPhrase = (value: string) => {
+    setEncryptionPhraseValue(value);
+    setEncryptionPhraseError(null);
+  };
+
   const [decryptionPhrase, setDecryptionPhrase] = useState('');
   const [includeDeletedRecords, setIncludeDeletedRecords] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -110,7 +117,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
 
   const handleExportConfirm = useCallback(async () => {
     if (debouncedRequireExportEncryption && !encryptionPhrase.trim()) {
-      showSnackbar('error', t('settings.advancedSettings.encryptionPhraseRequired'));
+      setEncryptionPhraseError(t('settings.advancedSettings.encryptionPhraseRequired'));
       return;
     }
 
@@ -118,7 +125,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
     try {
       await exportDatabase(encryptionPhrase || undefined, { includeDeletedRecords });
       setExportModalVisible(false);
-      setEncryptionPhrase('');
+      setEncryptionPhraseValue('');
       setIncludeDeletedRecords(true);
     } catch (err) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
@@ -128,7 +135,14 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
     } finally {
       setLoading(false);
     }
-  }, [encryptionPhrase, includeDeletedRecords, debouncedRequireExportEncryption, t, showSnackbar]);
+  }, [
+    encryptionPhrase,
+    includeDeletedRecords,
+    debouncedRequireExportEncryption,
+    t,
+    setEncryptionPhraseError,
+    setEncryptionPhraseValue,
+  ]);
 
   const handleImportConfirm = useCallback(async () => {
     setLoading(true);
@@ -570,6 +584,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                 ? t('settings.advancedSettings.encryptionPhrasePlaceholderRequired')
                 : t('settings.advancedSettings.encryptionPhrasePlaceholder')
             }
+            error={encryptionPhraseError}
             secureTextEntry
           />
           <CheckRadioBox

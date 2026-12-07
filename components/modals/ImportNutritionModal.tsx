@@ -53,7 +53,6 @@ export function ImportNutritionModal({
         return;
       }
 
-      showSnackbar('success', t('nutrition.processingData'));
       onNutritionImported?.(parsed);
       onClose();
     } catch (error) {

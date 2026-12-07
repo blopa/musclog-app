@@ -32,16 +32,8 @@
       "bodyRequired": "Przed zapisem coś wpisz",
       "submit": "Zapisz notatkę"
     },
-    "deleteConfirm": {
-      "title": "Usunąć notatkę?",
-      "message": "Ta notatka zostanie trwale usunięta. Tej operacji nie można cofnąć.",
-      "confirm": "Usuń"
-    },
-    "createSuccess": "Zapisano notatkę",
     "createError": "Nie udało się zapisać notatki",
-    "updateSuccess": "Zaktualizowano notatkę",
     "updateError": "Nie udało się zaktualizować notatki",
-    "duplicateSuccess": "Powielono notatkę",
     "duplicateError": "Nie udało się powielić notatki",
     "deleteSuccess": "Usunięto notatkę",
     "deleteError": "Nie udało się usunąć notatki"

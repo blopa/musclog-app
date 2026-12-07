@@ -13,6 +13,7 @@ import {
 
 import { useTheme } from '@/hooks/useTheme';
 
+import { FieldError } from './FieldError';
 import { IconButton } from './IconButton';
 
 export type TextInputAction = {
@@ -41,6 +42,7 @@ type TestInputProps = {
   numberOfLines?: number;
   editable?: boolean;
   maxLength?: number;
+  error?: string | null;
 };
 
 const ANIMATION_DURATION = 100;
@@ -66,6 +68,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       numberOfLines = 4,
       editable = true,
       maxLength,
+      error,
     },
     ref
   ) => {
@@ -94,10 +97,11 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       onBlur?.();
     };
 
-    const borderColor = focusAnim.interpolate({
+    const focusBorderColor = focusAnim.interpolate({
       inputRange: [0, 1],
       outputRange: [theme.colors.background.ink10, theme.colors.accent.primary],
     });
+    const borderColor = error ? theme.colors.status.error : focusBorderColor;
 
     const labelColor = focusAnim.interpolate({
       inputRange: [0, 1],
@@ -156,7 +160,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
                 'min-h-12 items-start py-3': multiline,
                 'h-12 items-center': !multiline,
               },
-              'border-ink/10 focus-within:border-accent-primary'
+              error ? 'border-status-error' : 'border-ink/10 focus-within:border-accent-primary'
             )}
           >
             <RNTextInput
@@ -226,6 +230,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
             {trailing}
           </Animated.View>
         )}
+        <FieldError message={error} />
       </View>
     );
   }

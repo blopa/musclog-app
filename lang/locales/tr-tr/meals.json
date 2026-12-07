@@ -56,7 +56,6 @@
       "preferencesLabel": "Tercihler",
       "placeholder": "ör. Kas geliştirmek için yüksek proteinli öğünler, tavuk ve pirinci severim, süt ürünlerinden kaçınırım...",
       "applyLabel": "Öğün oluştur",
-      "successMessage": "Öğün oluşturuldu.",
       "errorMessage": "Öğünler oluşturulamadı. Lütfen tekrar dene.",
       "aiNotConfigured": "Yapay zekâ özellikleri ayarlanmamış. Lütfen Ayarlar'a bir Gemini ya da OpenAI API anahtarı ekle.",
       "generating": "Öğünler oluşturuluyor..."

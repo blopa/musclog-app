@@ -46,6 +46,7 @@ import {
 } from '@/utils/aiFoodLog/logPlan';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
@@ -202,10 +203,7 @@ export function ExternalFoodLogModal({
         mealType: review.mealType,
         grouping: review.grouping,
       });
-      showSnackbar(
-        'success',
-        t('food.externalLog.review.logged', { count: review.ingredients.length })
-      );
+      confirmHaptic();
       onLogged?.();
       close();
     } catch (error) {

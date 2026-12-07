@@ -714,6 +714,7 @@ export class NutritionService {
                 if (densityToSave !== undefined) {
                   record.gramsPerMl = densityToSave;
                 }
+
                 record.updatedAt = now;
               })
             : planFoodDensityUpdate(targetFood, densityToSave, now);
@@ -830,6 +831,22 @@ export class NutritionService {
     });
 
     publishNutritionChanges('NutritionService.deleteNutritionLogsBatch', { deleted: logs });
+  }
+
+  static async restoreNutritionLogsBatch(logs: NutritionLog[]): Promise<void> {
+    const now = Date.now();
+    await database.write(async () => {
+      await database.batch(
+        ...logs.map((log) =>
+          log.prepareUpdate((record) => {
+            record.deletedAt = undefined;
+            record.updatedAt = now;
+          })
+        )
+      );
+    });
+
+    publishNutritionChanges('NutritionService.restoreNutritionLogsBatch', { updated: logs });
   }
 
   static async transferNutritionLogs(

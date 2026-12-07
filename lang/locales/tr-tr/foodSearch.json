@@ -45,7 +45,6 @@
     "addAll": "Tümünü ekle",
     "confirmTrackSameAsYesterdayTitle": "Bu besinler kaydedilsin mi?",
     "confirmTrackSameAsYesterdayMessage": "Bu besinleri bugünkü {{meal}} öğünü için kaydetmek istediğinden emin misin?",
-    "sameAsYesterdaySuccess": "Besinler kaydedildi",
     "sameAsYesterdayError": "Bazı besinler kaydedilemedi",
     "errorLoadingAPI": "Open Food Facts'ten sonuçlar yüklenemedi",
     "errorLoadingUSDA": "USDA'dan sonuçlar yüklenemedi",

@@ -29,8 +29,6 @@
     "mealDescriptionPlaceholder": "ör. Muzlu yulaf ezmesi, 2 yumurta, sütlü kahve",
     "pasteNutritionDataPlaceholder": "Besin verisini buraya yapıştır...",
     "processing": "İşleniyor...",
-    "processingData": "Besin verileri başarıyla içe aktarıldı.",
-    "processingDescription": "Açıklama başarıyla işlendi.",
     "processingFailed": "Veriler işlenemedi. Lütfen biçimi kontrol edip tekrar dene.",
     "protein": "Protein",
     "retrospectiveExample": "ör. Kahvaltı: yulaf ezmesi ve muz. Öğle yemeği: tavuklu salata. Akşam yemeği: sebzeli makarna.",
@@ -119,7 +117,6 @@
       "addItem": "Öğe ekle",
       "confirmAndLog": "Onayla ve öğünü kaydet",
       "retake": "Yeniden çek",
-      "logged": "Öğün kaydedildi",
       "logError": "Bu öğün kaydedilemedi. Lütfen tekrar dene."
     },
     "index": {

@@ -114,17 +114,31 @@ export async function removeLogsFromHealthPlatform(
     return;
   }
 
-  // eslint-disable-next-line @typescript-eslint/await-thenable
-  await Promise.all(logs.map((log) => pendingExports.get(log.id)));
-  const externalIds = logs.flatMap((log) => (log.externalId ? [log.externalId] : []));
-  if (externalIds.length === 0) {
-    return;
+  const previous = Promise.all(logs.map((log) => pendingExports.get(log.id) ?? Promise.resolve()));
+  const current = previous.then(async () => {
+    const externalIds = logs.flatMap((log) => (log.externalId ? [log.externalId] : []));
+    if (externalIds.length === 0) {
+      return;
+    }
+
+    try {
+      await deleteNutritionLogsFromHealthConnect(externalIds);
+    } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
+      handleError(err, label);
+    }
+  });
+  for (const log of logs) {
+    pendingExports.set(log.id, current);
   }
 
   try {
-    await deleteNutritionLogsFromHealthConnect(externalIds);
-  } catch (err) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(err, label);
+    await current;
+  } finally {
+    for (const log of logs) {
+      if (pendingExports.get(log.id) === current) {
+        pendingExports.delete(log.id);
+      }
+    }
   }
 }

@@ -517,11 +517,30 @@ describe('hooks/useWorkoutForm', () => {
         await result.current.handleSave();
       });
 
-      expect(mockShowSnackbar).toHaveBeenCalledWith(
-        'error',
-        'createWorkout.validation.titleRequiredMessage'
-      );
+      expect(result.current.titleError).toBe('createWorkout.validation.titleRequiredMessage');
+      expect(mockShowSnackbar).not.toHaveBeenCalled();
       expect(mockWorkoutTemplateService.saveTemplate).not.toHaveBeenCalled();
+    });
+
+    it('should clear the title error when the title changes', async () => {
+      mockWorkoutUtils.validateWorkoutTitle.mockReturnValue({
+        valid: false,
+        error: 'titleRequired',
+      });
+
+      const { result } = renderHook(() => useWorkoutForm());
+
+      await act(async () => {
+        await result.current.handleSave();
+      });
+      expect(result.current.titleError).toBe('createWorkout.validation.titleRequiredMessage');
+
+      act(() => {
+        result.current.setWorkoutTitle('Leg day');
+      });
+
+      expect(result.current.titleError).toBeNull();
+      expect(result.current.workoutTitle).toBe('Leg day');
     });
 
     it('should save workout template in edit mode', async () => {
