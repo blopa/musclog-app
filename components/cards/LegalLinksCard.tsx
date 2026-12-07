@@ -11,6 +11,7 @@ import { SUPPORT_PROJECT_DONATION_URL } from '@/constants/misc';
 import { useTheme } from '@/hooks/useTheme';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import { formatAppVersion } from '@/utils/appVersionLabel';
+import { copyrightYears } from '@/utils/copyrightYears';
 import { isSupportProjectListLinkVisible } from '@/utils/supportProjectInstallSource';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
@@ -52,7 +53,9 @@ export function LegalLinksCard({ containerStyle }: LegalLinksCardProps) {
 
   return (
     <View style={{ width: '100%', ...containerStyle }}>
-      <ListGroup footer={`Musclog v${formatAppVersion(buildInfo)}`}>
+      <ListGroup
+        footer={`Musclog v${formatAppVersion(buildInfo)} · © ${copyrightYears(new Date().getFullYear())}`}
+      >
         <ListRow
           variant="grouped"
           title={t('settings.termsOfService')}

@@ -11,6 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
   <a href="https://github.com/blopa/musclog-app/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/blopa/musclog-app"></a>
+  <a href="https://github.com/blopa/musclog-app/tree/musclog-v1"><img alt="In development since 2024" src="https://img.shields.io/badge/since-2024-blue"></a>
   <img alt="React Native + Expo" src="https://img.shields.io/badge/React_Native-Expo-000020">
   <img alt="Platforms: Android, iOS, web" src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20web-lightgrey">
 </p>
@@ -36,6 +37,8 @@ Musclog logs your lifts and your food in one app. Data lives on your device (sen
 - **Optional:** AI coaching and meal-photo estimates (your own key, a free tier, Musclog Iron, or entirely on your phone), cycle tracking, Health Connect and HealthKit
 - **Import:** Strong, Hevy and FitNotes CSV exports
 - **Support it, if you like:** three optional one-time purchases add a supporter badge and nothing else
+
+Musclog has been in development since March 2024. The 1.x app was written by hand, and its public history, from when the code went open source in September 2024, is on the [`musclog-v1`](https://github.com/blopa/musclog-app/tree/musclog-v1) branch. 2.x, started in January 2026, is a rewrite built with the help of AI coding tools.
 
 ### What leaves your device
 

@@ -20,6 +20,7 @@ import {
 import { WebsitePreferences } from '@/components/website/WebsitePreferences';
 import { GITHUB_LICENSE_URL, GITHUB_REPO_URL } from '@/constants/misc';
 import packageJson from '@/package.json';
+import { copyrightYears } from '@/utils/copyrightYears';
 import { resetAnalyticsConsent } from '@/utils/websiteAnalytics';
 
 const CARD_BORDER = ink(0.12);
@@ -517,7 +518,7 @@ export function Footer() {
 
         <div className="mt-8 border-t border-border-default pt-6 text-center">
           <p className="text-sm" style={{ color: BODY_TEXT_SOFT }}>
-            {`© ${new Date().getFullYear()} Musclog. ${t('copyright')} ${t('latestBuild', { version: packageJson.version })}`}
+            {`© ${copyrightYears(new Date().getFullYear())} Musclog. ${t('copyright')} ${t('latestBuild', { version: packageJson.version })}`}
           </p>
         </div>
       </div>

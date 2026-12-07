@@ -1,15 +1,15 @@
 <b>Erfasse Training und Essen in einer App: ohne Konto und ohne Werbung.</b>
-Musclog ist ein kostenloses Open-Source-Trainingstagebuch mit Kalorienzähler. Es schlägt Gewicht und Wiederholungen fürs nächste Training vor, scannt Barcodes und läuft offline. Deine Protokolle bleiben auf dem Handy.
+Musclog ist ein kostenloses Open-Source-Trainingstagebuch mit Kalorienzähler, seit 2024 von einer einzigen Person entwickelt. Es schlägt Gewicht und Wiederholungen fürs nächste Training vor, scannt Barcodes und läuft offline. Deine Protokolle bleiben auf dem Handy.
 
 Die App ist auf Englisch, Spanisch, Niederländisch, Portugiesisch (Brasilien), Russisch, Deutsch, Französisch, Italienisch, Polnisch und Türkisch.
 
 <b>Nichts ist weggesperrt</b>
-• Unbegrenzt viele Routinen und Pläne sowie dein kompletter Verlauf.
-• Alle Diagramme, Exporte und Backups: inklusive und kostenlos.
+• Unbegrenzt viele Routinen und Pläne sowie dein Verlauf.
+• Alle Diagramme, Exporte und Backups: kostenlos.
 
 <b>Trainingsprotokoll und Gym-Tracker</b>
 • Sätze, Wiederholungen und Gewicht in Sekunden erfassen: Pausentimer, Aufwärmsätze, Supersätze und Notizen.
-• Progressive Überlastung einfach gemacht: Musclog schlägt Gewicht und Wiederholungen für die nächste Einheit vor und erklärt jede geänderte Zahl. Wähle doppelte Progression, lineare oder prozentbasierte Regeln oder volle Kontrolle.
+• Progressive Überlastung: Musclog schlägt Gewicht und Wiederholungen für die nächste Einheit vor und erklärt jede geänderte Zahl. Wähle doppelte Progression, lineare oder prozentbasierte Regeln oder volle Kontrolle.
 • Intensität mit RPE oder Wiederholungen in Reserve (RIR) erfassen.
 • Über 870 Übungen mit Fotos und Zielmuskeln, in deiner Sprache durchsuchbar, oder eigene anlegen.
 • Fertige Pläne: Push Pull Legs, Ober-/Unterkörper, Ganzkörper, PHUL, 5er-Splits und kurze Routinen zu Hause oder ohne Geräte. Oder baue dein eigenes Programm.
