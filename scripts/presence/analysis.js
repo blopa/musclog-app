@@ -318,9 +318,10 @@ function findWeakLandingPages(rows, { minSessions = 20, maxEngagementRate = 0.4 
 }
 
 /** Pages ranked by store-button clicks per GA4 conversion row, joined with their sessions when known. */
-function conversionByPage(conversionRows, landingRows) {
+function conversionByPage(conversionRows, landingRows, storeRows) {
   const sessions = new Map(landingRows.map((row) => [row.landingPage.split('?')[0], row.sessions]));
   const byPath = new Map();
+  const splitByPage = Array.isArray(storeRows) ? storeSplitByPage(storeRows) : null;
 
   for (const row of conversionRows) {
     const key = row.pagePath.split('?')[0];
@@ -338,18 +339,66 @@ function conversionByPage(conversionRows, landingRows) {
   return [...byPath.values()]
     .map((entry) => {
       const pageSessions = sessions.get(entry.page) ?? null;
+      const split = splitByPage
+        ? (splitByPage.get(entry.page) ?? { googlePlay: 0, appStore: 0 })
+        : null;
 
       return {
         ...entry,
         sessions: pageSessions,
         storeClickRate: pageSessions ? entry.storeClicks / pageSessions : null,
+        googlePlayClicks: split ? split.googlePlay : null,
+        appStoreClicks: split ? split.appStore : null,
       };
     })
     .sort((a, b) => b.storeClicks + b.demoStarts - (a.storeClicks + a.demoStarts));
 }
 
+function storeSplitByPage(storeRows) {
+  const byPage = new Map();
+
+  for (const row of storeRows) {
+    const key = row.pagePath.split('?')[0];
+    const entry = byPage.get(key) ?? { googlePlay: 0, appStore: 0 };
+    const store = row['customEvent:store'];
+
+    if (store === 'google_play') {
+      entry.googlePlay += row.eventCount;
+    } else if (store === 'app_store') {
+      entry.appStore += row.eventCount;
+    }
+
+    byPage.set(key, entry);
+  }
+
+  return byPage;
+}
+
+function clicksByStore(storeRows) {
+  if (!Array.isArray(storeRows)) {
+    return null;
+  }
+
+  const totals = { googlePlay: 0, appStore: 0, unrecorded: 0 };
+
+  for (const row of storeRows) {
+    const store = row['customEvent:store'];
+
+    if (store === 'google_play') {
+      totals.googlePlay += row.eventCount;
+    } else if (store === 'app_store') {
+      totals.appStore += row.eventCount;
+    } else {
+      totals.unrecorded += row.eventCount;
+    }
+  }
+
+  return totals;
+}
+
 module.exports = {
   byCountry,
+  clicksByStore,
   compareGroups,
   conversionByPage,
   expectedCtr,

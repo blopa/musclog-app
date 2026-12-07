@@ -118,6 +118,17 @@ function createAnalytics({ keyPath, propertyId, fetchImpl = fetch }) {
         orderBy: 'eventCount',
       }),
 
+    storeClicks: (range) =>
+      report({
+        ...range,
+        dimensions: ['pagePath', 'customEvent:store'],
+        metrics: ['eventCount'],
+        filter: {
+          filter: { fieldName: 'eventName', stringFilter: { value: 'store_button_click' } },
+        },
+        orderBy: 'eventCount',
+      }),
+
     /** Every property the account can read, with its web streams' measurement ids. */
     async discoverProperties() {
       const summaries = await request(`${ADMIN_API}/accountSummaries?pageSize=200`);

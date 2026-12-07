@@ -155,16 +155,29 @@ async function collectGa4({ keyPath, config, window }) {
   );
   const analytics = createAnalytics({ keyPath, propertyId: property });
   const range = { startDate: window.current.start, endDate: window.current.end };
-  const [landingPages, sources, countries, devices, conversions, daily] = await Promise.all([
-    analytics.landingPages(range),
-    analytics.sources(range),
-    analytics.countries(range),
-    analytics.devices(range),
-    analytics.conversions(range),
-    analytics.daily(range),
-  ]);
+  const [landingPages, sources, countries, devices, conversions, daily, storeClicks] =
+    await Promise.all([
+      analytics.landingPages(range),
+      analytics.sources(range),
+      analytics.countries(range),
+      analytics.devices(range),
+      analytics.conversions(range),
+      analytics.daily(range),
+      analytics.storeClicks(range).catch((error) => ({
+        skipped: `Could not split store clicks by store: ${error.message}`,
+      })),
+    ]);
 
-  return { property, landingPages, sources, countries, devices, conversions, daily };
+  return {
+    property,
+    landingPages,
+    sources,
+    countries,
+    devices,
+    conversions,
+    daily,
+    storeClicks,
+  };
 }
 
 async function collectPlay({ config, window }) {

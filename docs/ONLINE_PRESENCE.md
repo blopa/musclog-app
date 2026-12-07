@@ -39,7 +39,10 @@ key (`~/keys/musclog-play-service-account.json`) or have its own at
    email (`presence:check` prints it) as a **Restricted** user.
 3. **Google Analytics**: Admin → Property access management → add the same email as **Viewer**. The numeric
    property id is found by matching the site's measurement id (`G-176QWPGYFM`); set
-   `MUSCLOG_GA4_PROPERTY` only if discovery fails.
+   `MUSCLOG_GA4_PROPERTY` only if discovery fails. Splitting store clicks by store needs the event-scoped
+   custom dimension `Store` (parameter `store`, Admin → Data display → Custom definitions; created
+   2026-12-07). GA4 does not back-fill it, so earlier clicks count as "no store recorded", and without the
+   dimension the report says why and keeps the rest.
 4. **Play statistics (optional)**: Play Console → Download reports → Statistics → Copy Cloud Storage URI,
    and put it in `.presence/config.json` as `playStatsBucket` (or `MUSCLOG_PLAY_STATS_BUCKET`) in the
    `gs://pubsite_prod_<id>` form: `gplay` answers a bare `pubsite_prod_<id>` with a misleading 404 "bucket
