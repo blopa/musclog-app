@@ -76,7 +76,7 @@ jest.mock('@/constants/database', () => ({
 
 jest.mock('@/database/services/DatabaseRepairService', () => ({
   DatabaseRepairService: {},
-  retryAfterRepair: jest.fn().mockResolvedValue(null),
+  withRepair: jest.fn((_descriptors: unknown, run: () => unknown) => run()),
 }));
 
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));

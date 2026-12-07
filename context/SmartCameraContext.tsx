@@ -15,7 +15,7 @@ import SmartCameraModal from '@/components/modals/SmartCameraModal';
 import type { CameraMode } from '@/constants/camera';
 import type { MealType } from '@/database/models';
 import { useSettings } from '@/hooks/useSettings';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 export type { CameraMode };
 
@@ -55,9 +55,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
     }
 
     if (permission !== null && !permission.granted) {
-      requestPermission().catch((error) => {
-        void handleError(error, 'SmartCameraContext.requestPermission', { showSnackbar: false });
-      });
+      inBackground(requestPermission(), 'SmartCameraContext.requestPermission');
     }
   }, [isVisible, permission, requestPermission]);
 

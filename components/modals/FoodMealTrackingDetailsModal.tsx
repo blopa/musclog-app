@@ -32,11 +32,12 @@ import {
   micronutrientFormStringsFromMicros,
   MicronutrientsExpandableSection,
 } from '@/components/MicronutrientsExpandableSection';
-import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
-import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+import {
+  type AmountEntry,
+  TrackedAmountInput,
+  type TrackedAmountSource,
+} from '@/components/modals/TrackedAmountInput';
 import { Button } from '@/components/theme/Button';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
 import type { DecryptedNutritionLogSnapshot, MealType, MicrosData } from '@/database/models';
@@ -80,10 +81,10 @@ import {
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
-import { parseVolumeUnit, type VolumeEntry } from '@/utils/foodVolume';
+import { parseVolumeUnit } from '@/utils/foodVolume';
 import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   applyInferredCaloriesFromMacrosIfNeeded,
   inferCaloriesFromMacrosPer100g,
@@ -162,8 +163,6 @@ type FoodDetailsModalProps = {
   canEdit?: boolean;
   aiOutputKind?: AiOutputKind;
 };
-
-type AmountEntry = { mode: 'portions' } | { mode: 'volume'; volume: VolumeEntry };
 
 export function FoodMealTrackingDetailsModal({
   visible,
@@ -716,17 +715,14 @@ export function FoodMealTrackingDetailsModal({
     }
 
     let cancelled = false;
-    void Promise.resolve(
+    inBackground(
       foodLog.getDecryptedSnapshot().then((snap: DecryptedNutritionLogSnapshot) => {
         if (!cancelled) {
           setFoodLogDecrypted(snap);
         }
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'FoodMealTrackingDetailsModal.foodLog.getDecryptedSnapshot', {
-        showSnackbar: false,
-      });
-    });
+      }),
+      'FoodMealTrackingDetailsModal.foodLog.getDecryptedSnapshot'
+    );
 
     return () => {
       cancelled = true;
@@ -1252,11 +1248,7 @@ export function FoodMealTrackingDetailsModal({
         }
       };
 
-      void Promise.resolve(loadDefaultSize()).catch((error: unknown) => {
-        void handleError(error, 'FoodMealTrackingDetailsModal.loadDefaultSize', {
-          showSnackbar: false,
-        });
-      });
+      inBackground(loadDefaultSize(), 'FoodMealTrackingDetailsModal.loadDefaultSize');
     }
   }, [
     productFromSearch,
@@ -1627,6 +1619,21 @@ export function FoodMealTrackingDetailsModal({
     );
   }
 
+  const amountSource: TrackedAmountSource =
+    mode === 'meal'
+      ? { kind: 'meal', totalGrams: totalMealGrams }
+      : {
+          kind: 'food',
+          volumeFood,
+          amountEntry,
+          onAmountEntryModeChange: setAmountEntry,
+          onAmountEntryChange: handleAmountEntryChange,
+          food: food || localFood || undefined,
+          foodName: foodMealName,
+          productServingSize: parsedProductServingSize,
+          productMeasures: parsedProductMeasures,
+        };
+
   const getActionLabel = (): string => {
     if (meal) {
       return t('meals.logMeal');
@@ -1738,93 +1745,13 @@ export function FoodMealTrackingDetailsModal({
           />
 
           <View className="mt-6 gap-6">
-            {mode !== 'meal' && resolvedFoodServingMode ? (
-              <View className="rounded-card border border-border-light bg-bg-card p-4">
-                <StepperInput
-                  label={t('food.foodDetails.servings')}
-                  value={servingSize}
-                  step={0.5}
-                  maxFractionDigits={2}
-                  onIncrement={() => setServingSize((prev) => prev + 0.5)}
-                  onDecrement={() => setServingSize((prev) => Math.max(0.5, prev - 0.5))}
-                  onChangeValue={setServingSize}
-                  unit={servingUnitLabel || t('food.foodDetails.serving')}
-                />
-              </View>
-            ) : null}
-            {mode !== 'meal' && !resolvedFoodServingMode ? (
-              <View className="gap-3">
-                {volumeFood && amountEntry.mode === 'volume' ? (
-                  <View className="rounded-card border border-border-light bg-bg-card p-4">
-                    <FoodAmountInput
-                      label={t('food.addFoodItemToMeal.amount')}
-                      foodName={volumeFood.name ?? foodMealName}
-                      basis="per_100g"
-                      value={{ amount: servingSize, ...amountEntry.volume }}
-                      foodGramsPerMl={volumeFood.gramsPerMl}
-                      onChange={handleAmountEntryChange}
-                      testID="food-details-amount"
-                    />
-                  </View>
-                ) : (
-                  <ServingSizeSelector
-                    value={servingSize}
-                    onChange={setServingSize}
-                    food={food || localFood || undefined}
-                    productServingSize={parsedProductServingSize}
-                    productMeasures={parsedProductMeasures}
-                    showPortionSelector={Boolean(food || localFood)}
-                  />
-                )}
-                {volumeFood ? (
-                  <TextButton
-                    label={
-                      amountEntry.mode === 'volume'
-                        ? t('food.volume.usePortions')
-                        : t('food.volume.useVolume')
-                    }
-                    onPress={() =>
-                      setAmountEntry(
-                        amountEntry.mode === 'volume'
-                          ? { mode: 'portions' }
-                          : { mode: 'volume', volume: {} }
-                      )
-                    }
-                    testID="food-details-volume-toggle"
-                  />
-                ) : null}
-              </View>
-            ) : null}
-            {mode === 'meal' && resolvedMealServingMode ? (
-              <View className="rounded-card border border-border-light bg-bg-card p-4">
-                <StepperInput
-                  label={t('food.foodDetails.servings')}
-                  value={mealAmountGrams}
-                  step={0.5}
-                  maxFractionDigits={2}
-                  onIncrement={() => setMealAmountGrams((prev) => prev + 0.5)}
-                  onDecrement={() => setMealAmountGrams((prev) => Math.max(0.5, prev - 0.5))}
-                  onChangeValue={setMealAmountGrams}
-                  unit={servingUnitLabel || t('food.foodDetails.serving')}
-                />
-              </View>
-            ) : null}
-            {mode === 'meal' && !resolvedMealServingMode ? (
-              <ServingSizeSelector
-                value={mealAmountGrams}
-                onChange={(v) => setMealAmountGrams(Math.round(v))}
-                quickSizes={
-                  totalMealGrams > 0
-                    ? [
-                        { label: '½×', value: Math.round(totalMealGrams * 0.5) },
-                        { label: '1×', value: totalMealGrams },
-                        { label: '1½×', value: Math.round(totalMealGrams * 1.5) },
-                        { label: '2×', value: totalMealGrams * 2 },
-                      ]
-                    : []
-                }
-              />
-            ) : null}
+            <TrackedAmountInput
+              value={mode === 'meal' ? mealAmountGrams : servingSize}
+              onChange={mode === 'meal' ? setMealAmountGrams : setServingSize}
+              countsServings={mode === 'meal' ? resolvedMealServingMode : resolvedFoodServingMode}
+              servingUnitLabel={servingUnitLabel}
+              source={amountSource}
+            />
 
             <View>
               <Text className="mb-3 text-xs font-semibold text-text-secondary">

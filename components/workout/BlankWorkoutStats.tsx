@@ -9,7 +9,7 @@ import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { NotificationService } from '@/services/NotificationService';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatDuration } from '@/utils/workout';
 
@@ -30,20 +30,15 @@ export function BlankWorkoutStats({
   const durationStr = formatDuration(time.hours, time.minutes, time.seconds);
 
   useEffect(() => {
-    void Promise.resolve(
+    inBackground(
       NotificationService.updateActiveWorkoutNotification(
         t('freeTraining.blankWorkout'),
         durationStr,
         undefined,
         workoutLogId
-      )
-    ).catch((error: unknown) => {
-      void handleError(
-        error,
-        'BlankWorkoutStats.NotificationService.updateActiveWorkoutNotification',
-        { showSnackbar: false }
-      );
-    });
+      ),
+      'BlankWorkoutStats.NotificationService.updateActiveWorkoutNotification'
+    );
   }, [durationStr, t, workoutLogId]);
 
   return (

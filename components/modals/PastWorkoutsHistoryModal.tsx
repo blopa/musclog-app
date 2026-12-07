@@ -10,7 +10,7 @@ import { type MuscleGroup } from '@/database/models';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { type WorkoutHistoryItem } from '@/utils/workoutHistory';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -392,11 +392,7 @@ function PastWorkoutsHistoryModal({
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !searchQuery && !isLoadingMore) {
-      void Promise.resolve(loadMoreWorkouts()).catch((error: unknown) => {
-        void handleError(error, 'PastWorkoutsHistoryModal.loadMoreWorkouts', {
-          showSnackbar: false,
-        });
-      });
+      inBackground(loadMoreWorkouts(), 'PastWorkoutsHistoryModal.loadMoreWorkouts');
     }
   }, [hasMore, searchQuery, isLoadingMore, loadMoreWorkouts]);
 

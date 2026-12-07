@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { View } from 'react-native';
 
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 import type { PagerViewRef } from './types';
 
@@ -51,14 +51,15 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
 
     useEffect(() => {
       const translateX = getTranslateX(currentPage);
-      void Promise.resolve(
-        api.start({
-          x: translateX,
-          config: config.gentle,
-        })
-      ).catch((error: unknown) => {
-        void handleError(error, 'PagerView.api.start', { showSnackbar: false });
-      });
+      inBackground(
+        Promise.all(
+          api.start({
+            x: translateX,
+            config: config.gentle,
+          })
+        ),
+        'PagerView.api.start'
+      );
     }, [currentPage, api, totalPages, getTranslateX]);
 
     useImperativeHandle(ref, () => ({

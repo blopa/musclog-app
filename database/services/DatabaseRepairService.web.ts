@@ -31,10 +31,10 @@ export class DatabaseRepairService {
   }
 }
 
-export async function retryAfterRepair<T>(
-  _error: unknown,
-  _descriptor: TableGroupDescriptor,
-  _retry: () => Promise<T>
-): Promise<T | undefined> {
-  return undefined;
+export function withRepair<T>(
+  _descriptors: TableGroupDescriptor | readonly TableGroupDescriptor[],
+  run: () => Promise<T>,
+  _options?: { onRepaired?: (deletedRootIds: string[]) => Promise<void> }
+): Promise<T> {
+  return run();
 }

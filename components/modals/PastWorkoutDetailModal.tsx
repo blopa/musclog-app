@@ -36,6 +36,7 @@ import { formatDistance, formatPace } from '@/utils/cardioFormat';
 import { layoutTableColumns } from '@/utils/fitText';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -494,9 +495,7 @@ export default function PastWorkoutDetailModal({
       }
     }
 
-    void Promise.resolve(loadInfoMuscles(infoExerciseId)).catch((error: unknown) => {
-      void handleError(error, 'PastWorkoutDetailModal.loadInfoMuscles', { showSnackbar: false });
-    });
+    inBackground(loadInfoMuscles(infoExerciseId), 'PastWorkoutDetailModal.loadInfoMuscles');
 
     return () => {
       live = false;
@@ -528,9 +527,7 @@ export default function PastWorkoutDetailModal({
       setAllWorkoutMuscles([...new Set(collected)]);
     }
 
-    void Promise.resolve(loadAllMuscles()).catch((error: unknown) => {
-      void handleError(error, 'PastWorkoutDetailModal.loadAllMuscles', { showSnackbar: false });
-    });
+    inBackground(loadAllMuscles(), 'PastWorkoutDetailModal.loadAllMuscles');
   }, [workout]);
   const [previewWorkoutData, setPreviewWorkoutData] = useState<{
     workoutLog: WorkoutLog;

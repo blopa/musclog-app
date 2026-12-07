@@ -36,6 +36,7 @@ import { trackMeal } from '@/utils/coachMealEstimate';
 import type { MacroGrams } from '@/utils/dominantMacro';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   type MealEstimateProgressLine,
   mealEstimateProgressLine,
@@ -519,9 +520,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoadingMore && !isLoading) {
-      void Promise.resolve(loadMore()).catch((error: unknown) => {
-        void handleError(error, 'MyMealsModal.loadMore', { showSnackbar: false });
-      });
+      inBackground(loadMore(), 'MyMealsModal.loadMore');
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);
 
@@ -650,9 +649,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
               onClose={() => setDynamicMealCreatorVisible(false)}
               onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
               onSaved={() => {
-                void Promise.resolve(refresh()).catch((error: unknown) => {
-                  void handleError(error, 'MyMealsModal.refresh', { showSnackbar: false });
-                });
+                inBackground(refresh(), 'MyMealsModal.refresh');
                 setDynamicMealCreatorVisible(false);
               }}
             />
@@ -666,9 +663,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                 setEditMealId(null);
               }}
               onSave={() => {
-                void Promise.resolve(refresh()).catch((error: unknown) => {
-                  void handleError(error, 'MyMealsModal.refresh', { showSnackbar: false });
-                });
+                inBackground(refresh(), 'MyMealsModal.refresh');
               }}
             />
           ) : null}

@@ -16,8 +16,9 @@ import Food from '@/database/models/Food';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
+import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
-import { collapseDensities, planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
+import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
 import i18n from '@/lang/lang';
@@ -40,13 +41,14 @@ import {
 import { aiIngredientMacrosPer100g, totalCarbsForFoodSource } from '@/utils/carbsConvention';
 import { getEncryptionKey } from '@/utils/encryption';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import { collapseDensities } from '@/utils/foodDensity';
 import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { widgetEvents } from '@/utils/widgetEvents';
 
-import { DatabaseRepairService, retryAfterRepair } from './DatabaseRepairService';
+import { withRepair } from './DatabaseRepairService';
 
 function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
@@ -235,15 +237,12 @@ export class NutritionService {
     });
   }
 
-  static async logFoods(
-    entries: readonly LogFoodEntry[],
-    repairAttempted = false
-  ): Promise<NutritionLog[]> {
+  static async logFoods(entries: readonly LogFoodEntry[]): Promise<NutritionLog[]> {
     if (entries.length === 0) {
       return [];
     }
 
-    try {
+    return withRepair([REPAIR_DESCRIPTORS.nutritionLogs, REPAIR_DESCRIPTORS.foods], async () => {
       const createdLogs = await database.write(async () => {
         const foods = await fetchMapByIds<Food>('foods', 'id', [
           ...new Set(entries.map((entry) => entry.foodId)),
@@ -282,37 +281,13 @@ export class NutritionService {
       });
 
       return createdLogs;
-    } catch (error) {
-      if (!repairAttempted) {
-        const [nutritionRepair, foodsRepair] = await Promise.all([
-          DatabaseRepairService.repairIfNeeded(error, REPAIR_DESCRIPTORS.nutritionLogs),
-          DatabaseRepairService.repairIfNeeded(error, REPAIR_DESCRIPTORS.foods),
-        ]);
-        const anyEffect =
-          (nutritionRepair.attempted &&
-            (nutritionRepair.reindexed || nutritionRepair.deletedRootIds.length > 0)) ||
-          (foodsRepair.attempted &&
-            (foodsRepair.reindexed || foodsRepair.deletedRootIds.length > 0));
-        if (anyEffect) {
-          return this.logFoods(entries, true);
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getNutritionLogsForDate(date: Date): Promise<NutritionLog[]> {
-    return this.getNutritionLogsForDateInternal(date);
-  }
-
-  private static async getNutritionLogsForDateInternal(
-    date: Date,
-    repairAttempted = false
-  ): Promise<NutritionLog[]> {
     const range = dayKeyRangeForLocalDate(date);
 
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.nutritionLogs, async () => {
       const raw = await retryOnResetError(() =>
         database
           .get<NutritionLog>('nutrition_logs')
@@ -321,19 +296,7 @@ export class NutritionService {
       );
 
       return range.filterRecords(raw);
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.nutritionLogs, () =>
-          this.getNutritionLogsForDateInternal(date, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getNutritionLogsPaginated(limit: number, offset: number): Promise<NutritionLog[]> {
@@ -659,32 +622,12 @@ export class NutritionService {
   }
 
   static async deleteNutritionLog(id: string): Promise<void> {
-    return this.deleteNutritionLogInternal(id);
-  }
-
-  private static async deleteNutritionLogInternal(
-    id: string,
-    repairAttempted = false
-  ): Promise<void> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.nutritionLogs, async () => {
       const log = await database.get<NutritionLog>('nutrition_logs').find(id);
       // markAsDeleted is a @writer method, so it already manages its own write transaction
       await log.markAsDeleted();
       publishNutritionChanges('NutritionService.deleteNutritionLog', { deleted: [log] });
-    } catch (error) {
-      if (!repairAttempted) {
-        const repair = await DatabaseRepairService.repairIfNeeded(
-          error,
-          REPAIR_DESCRIPTORS.nutritionLogs
-        );
-
-        if (repair.attempted && (repair.reindexed || repair.deletedRootIds.length > 0)) {
-          return this.deleteNutritionLogInternal(id, true);
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async scaleNutritionLogsProportionalToTotalGrams(
@@ -726,14 +669,7 @@ export class NutritionService {
   static async deleteNutritionLogsBatch(logs: NutritionLog[]): Promise<void> {
     const now = Date.now();
     await database.write(async () => {
-      await database.batch(
-        ...logs.map((log) =>
-          log.prepareUpdate((record) => {
-            record.deletedAt = now;
-            record.updatedAt = now;
-          })
-        )
-      );
+      await database.batch(...logs.map((log) => prepareSoftDelete(log, now)));
     });
 
     publishNutritionChanges('NutritionService.deleteNutritionLogsBatch', { deleted: logs });
@@ -742,14 +678,7 @@ export class NutritionService {
   static async restoreNutritionLogsBatch(logs: NutritionLog[]): Promise<void> {
     const now = Date.now();
     await database.write(async () => {
-      await database.batch(
-        ...logs.map((log) =>
-          log.prepareUpdate((record) => {
-            record.deletedAt = undefined;
-            record.updatedAt = now;
-          })
-        )
-      );
+      await database.batch(...logs.map((log) => prepareRestoreFromSoftDelete(log, now)));
     });
 
     publishNutritionChanges('NutritionService.restoreNutritionLogsBatch', { updated: logs });

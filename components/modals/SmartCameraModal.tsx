@@ -36,6 +36,7 @@ import { type MacroEstimate } from '@/utils/coachAI';
 import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
 import { readFileAsStringAsync } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
@@ -411,9 +412,7 @@ export default function SmartCameraModal({
       return;
     }
 
-    void Promise.resolve(takePicture()).catch((error: unknown) => {
-      void handleError(error, 'SmartCameraModal.takePicture', { showSnackbar: false });
-    });
+    inBackground(takePicture(), 'SmartCameraModal.takePicture');
   }, [isDraftFull, openSheet, takePicture]);
 
   const handleGalleryPress = useCallback(() => {
@@ -423,9 +422,7 @@ export default function SmartCameraModal({
       return;
     }
 
-    void Promise.resolve(pickFromGallery()).catch((error: unknown) => {
-      void handleError(error, 'SmartCameraModal.pickFromGallery', { showSnackbar: false });
-    });
+    inBackground(pickFromGallery(), 'SmartCameraModal.pickFromGallery');
   }, [isDraftFull, openSheet, pickFromGallery]);
 
   const shutterPress = isBarcodeScanning ? undefined : handleShutterPress;

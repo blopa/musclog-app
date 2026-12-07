@@ -37,6 +37,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
 import { applyTrainingSetup } from '@/utils/applyTrainingSetup';
 import { localDayKeyPlusCalendarDays, localDayStartMs } from '@/utils/calendarDate';
+import { inBackground } from '@/utils/inBackground';
 import {
   fiberFromCalories,
   generateWeeklyCheckins,
@@ -119,12 +120,7 @@ export default function NutritionGoalsResults() {
       }
     };
 
-    void loadPlan().catch((error) => {
-      console.error(
-        'Background task failed in app/app/onboarding/nutrition-goals-results.tsx:',
-        error
-      );
-    });
+    inBackground(loadPlan(), 'NutritionGoalsResultsScreen.loadPlan');
 
     return () => {
       isMounted = false;

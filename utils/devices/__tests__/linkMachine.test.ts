@@ -10,6 +10,7 @@ import {
   isLinkInProgress,
   isLinked,
   isReceiving,
+  linkForDevice,
   linkReducer,
   wantedTimers,
 } from '@/utils/devices/linkMachine';
@@ -507,5 +508,50 @@ describe('deviceStatus', () => {
     expect(deviceStatus(withState({ phase: 'idle', deviceId: DEVICE }), DEVICE)).toBe(
       'notConnected'
     );
+  });
+});
+
+describe('linkForDevice', () => {
+  const ready = withState({
+    phase: 'ready',
+    deviceId: DEVICE,
+    attemptId: ATTEMPT,
+    receiving: true,
+    batteryPercent: 64,
+    lastError: 'linkLost',
+  });
+
+  it('reports this device from the link', () => {
+    expect(linkForDevice(ready, DEVICE)).toEqual({
+      status: 'ready',
+      isConnectedOrTrying: true,
+      blockedBy: null,
+      batteryPercent: 64,
+      receiving: true,
+      lastError: 'linkLost',
+    });
+  });
+
+  it('reports a fixable blocker for this device', () => {
+    const blocked = withState({ phase: 'blocked', deviceId: DEVICE, blockedBy: 'access' });
+    expect(linkForDevice(blocked, DEVICE)).toEqual({
+      status: 'needsAccess',
+      isConnectedOrTrying: false,
+      blockedBy: 'access',
+      batteryPercent: null,
+      receiving: false,
+      lastError: null,
+    });
+  });
+
+  it('reports nothing about another device', () => {
+    expect(linkForDevice(ready, 'device-b')).toEqual({
+      status: 'notConnected',
+      isConnectedOrTrying: false,
+      blockedBy: null,
+      batteryPercent: null,
+      receiving: false,
+      lastError: null,
+    });
   });
 });

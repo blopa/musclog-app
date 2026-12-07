@@ -15,6 +15,7 @@ import { TextInput } from '@/components/theme/TextInput';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useTheme } from '@/hooks/useTheme';
+import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
@@ -33,8 +34,8 @@ export default function PersonalizedPreferencesScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    void readPersonalizedSetup()
-      .then((saved) => {
+    inBackground(
+      readPersonalizedSetup().then((saved) => {
         if (cancelled) {
           return;
         }
@@ -50,13 +51,9 @@ export default function PersonalizedPreferencesScreen() {
         if (saved.fullName) {
           setFullName(saved.fullName);
         }
-      })
-      .catch((error) => {
-        console.error(
-          'Background task failed in app/app/onboarding/personalized-preferences.tsx:',
-          error
-        );
-      });
+      }),
+      'PersonalizedPreferencesScreen.readPersonalizedSetup'
+    );
 
     return () => {
       cancelled = true;

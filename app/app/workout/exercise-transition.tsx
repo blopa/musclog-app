@@ -20,6 +20,7 @@ import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { inBackground } from '@/utils/inBackground';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatDuration } from '@/utils/workout';
 
@@ -169,9 +170,7 @@ export default function NewExerciseTransitionScreen() {
       }
     };
 
-    void loadData().catch((error) => {
-      console.error('Background task failed in app/app/workout/exercise-transition.tsx:', error);
-    });
+    inBackground(loadData(), 'ExerciseTransitionScreen.loadData');
   }, [
     params.workoutLogId,
     params.completedExerciseId,

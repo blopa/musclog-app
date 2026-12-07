@@ -37,10 +37,10 @@ jest.mock('@/constants/database', () => ({
 
 jest.mock('@/database/services/DatabaseRepairService', () => ({
   DatabaseRepairService: {},
-  retryAfterRepair: jest.fn().mockResolvedValue(undefined),
+  withRepair: jest.fn((_descriptors: unknown, run: () => unknown) => run()),
 }));
 
-const { retryAfterRepair } = require('@/database/services/DatabaseRepairService');
+const { withRepair } = require('@/database/services/DatabaseRepairService');
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
@@ -153,7 +153,6 @@ function stubMealFood(overrides: Record<string, unknown> = {}) {
 describe('MealService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (retryAfterRepair as jest.Mock).mockResolvedValue(undefined);
   });
 
   describe('createMealFromFoods — validation', () => {
@@ -289,11 +288,7 @@ describe('MealService', () => {
       meals.find.mockRejectedValue(new Error('database disk image is malformed'));
 
       await expect(MealService.getMealWithFoods('meal-1')).resolves.toBeNull();
-      expect(retryAfterRepair).toHaveBeenCalledWith(
-        expect.any(Error),
-        'meals',
-        expect.any(Function)
-      );
+      expect(withRepair).toHaveBeenCalledWith('meals', expect.any(Function));
       expect(handleError).toHaveBeenCalledWith(
         expect.any(Error),
         'MealService.getMealWithFoods',

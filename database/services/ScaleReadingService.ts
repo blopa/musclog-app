@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import { randomUUID } from 'expo-crypto';
 
+import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import type ScaleReading from '@/database/models/ScaleReading';
@@ -36,6 +37,8 @@ import {
   metricRowBlocks,
 } from '@/utils/scales/weighInMatch';
 import { getTimezoneAt } from '@/utils/timezone';
+
+import { withRepair } from './DatabaseRepairService';
 
 type PendingReason = Extract<ReadingDecision, { kind: 'review' }>['reason'];
 
@@ -314,7 +317,7 @@ export class ScaleReadingService {
       return Promise.resolve({ kind: 'rejected', reason: assessment.verdict.reason });
     }
 
-    return UserMetricService.retryingAfterRepair(() => saveAssessed(input, assessment, now));
+    return withRepair(REPAIR_DESCRIPTORS.userMetrics, () => saveAssessed(input, assessment, now));
   }
 
   static undo(readingId: string, now: number = Date.now()): Promise<UndoResult> {
@@ -344,7 +347,7 @@ export class ScaleReadingService {
 
   static async confirmPending(readingId: string, now: number = Date.now()): Promise<ConfirmResult> {
     await getEncryptionKey();
-    const outcome = await UserMetricService.retryingAfterRepair(() =>
+    const outcome = await withRepair(REPAIR_DESCRIPTORS.userMetrics, () =>
       database.write(async () => {
         const ledger = await findLedgerRow(readingId);
         if (!ledger || ledger.deletedAt != null || ledger.status !== 'pending') {

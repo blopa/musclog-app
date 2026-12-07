@@ -61,6 +61,7 @@ import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { showUndoSnackbar } from '@/utils/undoSnackbar';
 import { parseWorkoutReminderParams } from '@/utils/workoutReminderExplainer';
 
@@ -162,11 +163,10 @@ export default function WorkoutsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      void WorkoutService.getActiveWorkout()
-        .then(setInterruptedWorkoutLog)
-        .catch((error) => {
-          console.error('Background task failed in app/app/(tabs)/workout/workouts.tsx:', error);
-        });
+      inBackground(
+        WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog),
+        'WorkoutsScreen.getActiveWorkout'
+      );
     }, [])
   );
 
@@ -175,18 +175,16 @@ export default function WorkoutsScreen() {
 
   const handleActiveWorkoutExists = useCallback(() => {
     showSnackbar('error', t('workouts.interruptedSession.alreadyActive'));
-    void WorkoutService.getActiveWorkout()
-      .then(setInterruptedWorkoutLog)
-      .catch((error) => {
-        console.error('Background task failed in app/app/(tabs)/workout/workouts.tsx:', error);
-      });
+    inBackground(
+      WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog),
+      'WorkoutsScreen.getActiveWorkout'
+    );
   }, [showSnackbar, t]);
 
   const handleDeleteWorkout = useCallback(
     async (templateId: string) => {
-      let deletedAt: number;
       try {
-        deletedAt = await WorkoutTemplateService.deleteTemplate(templateId);
+        await WorkoutTemplateService.deleteTemplate(templateId);
       } catch (err) {
         console.error('Error deleting workout:', err);
         showSnackbar('error', t('workouts.deleteError'));
@@ -196,7 +194,7 @@ export default function WorkoutsScreen() {
       confirmHaptic();
       showUndoSnackbar({
         message: t('workouts.deleteSuccess'),
-        undo: () => WorkoutTemplateService.restoreTemplate(templateId, deletedAt),
+        undo: () => WorkoutTemplateService.restoreTemplate(templateId),
         context: 'workouts.restoreTemplate',
       });
     },

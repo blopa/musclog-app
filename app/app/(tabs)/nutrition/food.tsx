@@ -127,6 +127,7 @@ import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { getSimpleServingDisplay } from '@/utils/foodDisplay';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 
 function mealHasUngroupedDuplicateFoods(mealFoods: { log: NutritionLog }[]): boolean {
@@ -387,9 +388,7 @@ export default function FoodScreen() {
       }
     };
 
-    void resolve().catch((error) => {
-      console.error('Background task failed in app/app/(tabs)/nutrition/food.tsx:', error);
-    });
+    inBackground(resolve(), 'FoodScreen.resolve');
     return () => {
       cancelled = true;
     };
@@ -1528,9 +1527,7 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={addFoodModalPreselectedMealType ?? undefined}
           onLogged={() => {
-            void refresh().catch((error) => {
-              console.error('Background task failed in app/app/(tabs)/nutrition/food.tsx:', error);
-            });
+            inBackground(refresh(), 'FoodScreen.refresh');
             triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
           }}
         />
@@ -1542,9 +1539,7 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={selectedMealType}
           onTracked={() => {
-            void refresh().catch((error) => {
-              console.error('Background task failed in app/app/(tabs)/nutrition/food.tsx:', error);
-            });
+            inBackground(refresh(), 'FoodScreen.refresh');
             screenModals.quickTrackMeal.close();
           }}
           onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
@@ -1558,9 +1553,7 @@ export default function FoodScreen() {
             closeFoodMenu(true);
           }}
           onSave={() => {
-            void refresh().catch((error) => {
-              console.error('Background task failed in app/app/(tabs)/nutrition/food.tsx:', error);
-            });
+            inBackground(refresh(), 'FoodScreen.refresh');
             closeCreateMeal();
             clearMealSelection();
             closeFoodMenu(true);

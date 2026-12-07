@@ -2,7 +2,7 @@ import { commitPrepared } from '@/database/commitPrepared';
 import { encryptCyclePayload, primeCycleEncryption } from '@/database/cyclePayload';
 import { database } from '@/database/database-instance';
 import type CyclePeriod from '@/database/models/CyclePeriod';
-import { prepareSoftDelete } from '@/database/prepareSoftDelete';
+import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
 import {
   CycleRepository,
   type PeriodPayload,
@@ -243,10 +243,7 @@ export class CyclePeriodService {
       const siblings = await readPeriods(await CycleRepository.periods(record.cycleId).fetch());
       assertValidPeriod(siblings, dto, { ignoreIds: [id] });
       await commitPrepared(database, [record], () => [
-        record.prepareUpdate((r) => {
-          r.deletedAt = null;
-          r.updatedAt = Date.now();
-        }),
+        prepareRestoreFromSoftDelete(record, Date.now()),
       ]);
     });
   }

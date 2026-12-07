@@ -32,9 +32,7 @@ type SnackbarContextType = {
 
 const SnackbarContext = createContext<SnackbarContextType | undefined>(undefined);
 
-function withoutSnackbars(previous: SnackbarType[]): SnackbarType[] {
-  return previous.length > 0 ? [] : previous;
-}
+type ActiveSnackbar = SnackbarType & { durationMs: number };
 
 function recommendedTimeoutMs(durationMs: number): Promise<number> {
   if (Platform.OS !== 'android') {
@@ -45,73 +43,53 @@ function recommendedTimeoutMs(durationMs: number): Promise<number> {
 }
 
 export function SnackbarProvider({ children }: { children: ReactNode }) {
-  const [snackbars, setSnackbars] = useState<SnackbarType[]>([]);
+  const [snackbar, setSnackbar] = useState<ActiveSnackbar | null>(null);
   const [hostIds, setHostIds] = useState<number[]>([]);
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const theme = useTheme();
   const webDockRef = useRef<ViewInstance>(null);
   const lastIdRef = useRef(0);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hasSnackbars = snackbars.length > 0;
+  const isShowing = snackbar !== null;
 
   const [outsideTouch] = useState(() =>
-    createOutsideTouchDismissal({ dismissAll: () => setSnackbars(withoutSnackbars) })
+    createOutsideTouchDismissal({ dismissAll: () => setSnackbar(null) })
   );
 
   useEffect(() => {
-    outsideTouch.setShowing(hasSnackbars);
-  }, [outsideTouch, hasSnackbars]);
+    outsideTouch.setShowing(isShowing);
+  }, [outsideTouch, isShowing]);
 
   const showSnackbar = useCallback(
     (type: SnackbarKind, message: string, options?: SnackbarOptions) => {
       lastIdRef.current += 1;
-      const id = lastIdRef.current;
       const hasAction = Boolean(options?.action || options?.secondaryAction);
       const durationMs = snackbarDurationMs(type, { duration: options?.duration, hasAction });
 
-      setSnackbars([
-        {
-          id,
-          type,
-          message,
-          subtitle: options?.subtitle,
-          action: options?.action ?? (durationMs === 0 ? t('snackbar.ok') : undefined),
-          onAction: options?.onAction,
-          secondaryAction: options?.secondaryAction,
-          onSecondaryAction: options?.onSecondaryAction,
-          onPress: options?.onPress,
-        },
-      ]);
+      setSnackbar({
+        id: lastIdRef.current,
+        durationMs,
+        type,
+        message,
+        subtitle: options?.subtitle,
+        action: options?.action ?? (durationMs === 0 ? t('snackbar.ok') : undefined),
+        onAction: options?.onAction,
+        secondaryAction: options?.secondaryAction,
+        onSecondaryAction: options?.onSecondaryAction,
+        onPress: options?.onPress,
+      });
 
       if (Platform.OS !== 'web') {
         AccessibilityInfo.announceForAccessibility(
           options?.subtitle ? `${message}. ${options.subtitle}` : message
         );
       }
-
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-
-      if (durationMs > 0) {
-        void recommendedTimeoutMs(durationMs).then((timeoutMs) => {
-          if (lastIdRef.current !== id) {
-            return;
-          }
-
-          timerRef.current = setTimeout(() => {
-            setSnackbars((prev) => prev.filter((s) => s.id !== id));
-          }, timeoutMs);
-        });
-      }
     },
     [t]
   );
 
   const dismissSnackbar = useCallback((id: number) => {
-    setSnackbars((prev) => prev.filter((s) => s.id !== id));
+    setSnackbar((current) => (current?.id === id ? null : current));
   }, []);
 
   const registerHost = useCallback((id: number) => {
@@ -119,14 +97,24 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
     return () => setHostIds((prev) => prev.filter((hostId) => hostId !== id));
   }, []);
 
-  useEffect(
-    () => () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
+  useEffect(() => {
+    if (!snackbar || snackbar.durationMs <= 0) {
+      return;
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let isReplaced = false;
+    void recommendedTimeoutMs(snackbar.durationMs).then((timeoutMs) => {
+      if (!isReplaced) {
+        timer = setTimeout(() => dismissSnackbar(snackbar.id), timeoutMs);
       }
-    },
-    []
-  );
+    });
+
+    return () => {
+      isReplaced = true;
+      clearTimeout(timer);
+    };
+  }, [snackbar, dismissSnackbar]);
 
   useEffect(() => {
     registerSnackbarService(showSnackbar);
@@ -136,7 +124,7 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
   }, [showSnackbar]);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !hasSnackbars) {
+    if (Platform.OS !== 'web' || !isShowing) {
       return;
     }
 
@@ -146,12 +134,12 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setSnackbars(withoutSnackbars);
+      setSnackbar(null);
     };
 
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
-  }, [hasSnackbars]);
+  }, [isShowing]);
 
   const bottomBar = useBottomBarHeight();
   const paddingBottom =
@@ -162,14 +150,13 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 
   const layer = useMemo<SnackbarLayer>(
     () => ({
-      snackbars,
+      snackbar,
       dismissSnackbar,
       topHostId: topSnackbarHost(hostIds),
-      rootHostId: hostIds.length > 0 ? Math.min(...hostIds) : null,
       registerHost,
       onSnackbarTouchStart: outsideTouch.onSnackbarTouchStart,
     }),
-    [snackbars, dismissSnackbar, hostIds, registerHost, outsideTouch]
+    [snackbar, dismissSnackbar, hostIds, registerHost, outsideTouch]
   );
 
   return (
@@ -184,9 +171,9 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
               pointerEvents="box-none"
               style={[webBottomDockStyle, { paddingBottom }]}
             >
-              {snackbars.map((snackbar) => (
+              {snackbar ? (
                 <Snackbar key={snackbar.id} snackbar={snackbar} onDismiss={dismissSnackbar} />
-              ))}
+              ) : null}
             </View>
           </>
         ) : (

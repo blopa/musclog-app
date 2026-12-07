@@ -94,6 +94,38 @@ export function fixableBlockerOf(state: LinkState): 'poweredOff' | 'access' | nu
   return state.phase === 'blocked' && state.blockedBy !== 'unsupported' ? state.blockedBy : null;
 }
 
+export type LinkForDevice = {
+  status: DeviceStatus;
+  isConnectedOrTrying: boolean;
+  blockedBy: 'poweredOff' | 'access' | null;
+  batteryPercent: number | null;
+  receiving: boolean;
+  lastError: DeviceErrorCode | null;
+};
+
+export function linkForDevice(state: LinkState, deviceId: string): LinkForDevice {
+  const status = deviceStatus(state, deviceId);
+  if (state.deviceId !== deviceId) {
+    return {
+      status,
+      isConnectedOrTrying: false,
+      blockedBy: null,
+      batteryPercent: null,
+      receiving: false,
+      lastError: null,
+    };
+  }
+
+  return {
+    status,
+    isConnectedOrTrying: isLinkInProgress(state),
+    blockedBy: fixableBlockerOf(state),
+    batteryPercent: batteryPercentOf(state),
+    receiving: isReceiving(state),
+    lastError: state.lastError,
+  };
+}
+
 const NO_TIMERS: ReadonlySet<LinkTimerName> = new Set();
 
 export function wantedTimers(state: LinkState): ReadonlySet<LinkTimerName> {

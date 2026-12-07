@@ -1,6 +1,6 @@
 import { modalOrphanModule } from '@/modules/modal-orphan';
 import { getCurrentRoute } from '@/utils/currentRoute';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { reportModalEvent } from '@/utils/modalTelemetry';
 import { presentedModals } from '@/utils/presentedModals';
 
@@ -86,8 +86,6 @@ export function scheduleOrphanCheck(): void {
   const mine = generation;
   timer = setTimeout(() => {
     timer = undefined;
-    inspect(mine).catch((error) => {
-      void handleError(error, 'modalOrphanGuard.inspect', { showSnackbar: false });
-    });
+    inBackground(inspect(mine), 'modalOrphanGuard.inspect');
   }, ORPHAN_SETTLE_MS);
 }

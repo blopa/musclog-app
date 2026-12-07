@@ -7,7 +7,6 @@ import { AppState, Platform, Pressable, ScrollView, Text, View } from 'react-nat
 
 import { useHasCamera } from '@/components/CameraView';
 import { DetailedItemCard } from '@/components/cards/DetailedItemCard';
-import { FoodItemCard } from '@/components/cards/FoodItemCard';
 import { HomeMoodPrompt } from '@/components/cards/HomeMoodPrompt';
 import { HomeSupplementPrompt } from '@/components/cards/HomeSupplementPrompt';
 import { HomeWaterPrompt } from '@/components/cards/HomeWaterPrompt';
@@ -20,6 +19,7 @@ import { DailyHomeFooter } from '@/components/home/DailyHomeFooter';
 import { DailyHomeSummary } from '@/components/home/DailyHomeSummary';
 import { HomeActionsRow } from '@/components/home/HomeActionsRow';
 import { HomeHeatmaps } from '@/components/home/HomeHeatmaps';
+import { HomeRecentFoods } from '@/components/home/HomeRecentFoods';
 import { WeeklyHomeSummary } from '@/components/home/WeeklyHomeSummary';
 import { YearInReviewCard } from '@/components/home/YearInReviewCard';
 import { MasterLayout } from '@/components/MasterLayout';
@@ -37,7 +37,6 @@ import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryMod
 import { UserMenuModal } from '@/components/modals/UserMenuModal';
 import ShowMoreButton from '@/components/ShowMoreButton';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextButton } from '@/components/theme/TextButton';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
@@ -67,6 +66,7 @@ import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { runEntryOnboardingRedirect } from '@/utils/entryOnboardingRedirect';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 
 declare global {
@@ -345,15 +345,14 @@ export default function HomeScreen() {
       return;
     }
 
-    void runEntryOnboardingRedirect(router, 'app.index.web', '/app')
-      .then((redirected) => {
+    inBackground(
+      runEntryOnboardingRedirect(router, 'app.index.web', '/app').then((redirected) => {
         if (redirected === false) {
           triggerConfetti(ConfettiActivity.ONBOARDING_CONFIRMED);
         }
-      })
-      .catch((error) => {
-        console.error('Background task failed in app/app/(tabs)/index.tsx:', error);
-      });
+      }),
+      'HomeScreen.runEntryOnboardingRedirect'
+    );
   }, [navigationState?.key, router, triggerConfetti]);
 
   useEffect(() => {
@@ -369,96 +368,6 @@ export default function HomeScreen() {
     const subscription = ExpoLinking.addEventListener('url', handleUrl);
     return () => subscription.remove();
   }, [openCamera, router]);
-
-  const renderRecentFoods = () => {
-    if (isLoadingRecentFoods) {
-      return (
-        <View className="gap-3">
-          {[1, 2].map((i) => (
-            <View key={i} className="flex-row items-center gap-4 rounded-card bg-bg-tint p-5">
-              <View className="flex-row items-center gap-3">
-                <SkeletonLoader
-                  width={theme.size['10']}
-                  height={theme.size['10']}
-                  borderRadius={theme.borderRadius.xl}
-                />
-                <View className="flex-1 gap-2">
-                  <SkeletonLoader width="60%" height={theme.size['4']} />
-                  <View className="flex-row gap-2">
-                    <SkeletonLoader
-                      width={theme.size['60']}
-                      height={theme.size['5']}
-                      borderRadius={theme.borderRadius['10']}
-                    />
-                    <SkeletonLoader
-                      width={theme.size['60']}
-                      height={theme.size['5']}
-                      borderRadius={theme.borderRadius['10']}
-                    />
-                    <SkeletonLoader
-                      width={theme.size['60']}
-                      height={theme.size['5']}
-                      borderRadius={theme.borderRadius['10']}
-                    />
-                  </View>
-                </View>
-              </View>
-              <SkeletonLoader width={theme.size['12']} height={theme.size['4']} />
-            </View>
-          ))}
-        </View>
-      );
-    }
-
-    if (recentNutritionLogs.length === 0) {
-      return (
-        <AnimatedContent>
-          <WorkoutFoodEmptyState type="food" onButtonPress={() => setIsAddFoodVisible(true)} />
-        </AnimatedContent>
-      );
-    }
-
-    return (
-      <AnimatedContent>
-        <View className="gap-3">
-          {recentNutritionLogs.slice(0, 2).map((entry) => (
-            <FoodItemCard
-              key={entry.log.id}
-              variant="compact"
-              name={entry.displayName}
-              calories={entry.nutrients.calories}
-              protein={entry.nutrients.protein}
-              carbs={entry.nutrients.carbs}
-              fat={entry.nutrients.fat}
-              portion={entry.gramWeight}
-              image={entry.food?.imageUrl ? { uri: entry.food.imageUrl } : undefined}
-              mealType={entry.log.type}
-              intuitiveMode={intuitiveEatingMode}
-              onPress={() =>
-                setSelectedLogEntry({
-                  log: entry.log,
-                  food: entry.food,
-                  nutrients: entry.nutrients,
-                  gramWeight: entry.gramWeight,
-                  displayName: entry.displayName,
-                  mealType: entry.log.type,
-                })
-              }
-            />
-          ))}
-
-          <Button
-            variant="dashed"
-            size="sm"
-            width="full"
-            icon={Plus}
-            label={t('food.meals.addFood')}
-            onPress={() => setIsAddFoodVisible(true)}
-          />
-        </View>
-      </AnimatedContent>
-    );
-  };
 
   const renderRecentWorkouts = () => {
     if (isLoadingRecent) {
@@ -654,7 +563,22 @@ export default function HomeScreen() {
             />
           </View>
 
-          {renderRecentFoods()}
+          <HomeRecentFoods
+            entries={recentNutritionLogs}
+            isLoading={isLoadingRecentFoods}
+            intuitiveMode={intuitiveEatingMode}
+            onAddFood={() => setIsAddFoodVisible(true)}
+            onSelectEntry={(entry) =>
+              setSelectedLogEntry({
+                log: entry.log,
+                food: entry.food,
+                nutrients: entry.nutrients,
+                gramWeight: entry.gramWeight,
+                displayName: entry.displayName,
+                mealType: entry.log.type,
+              })
+            }
+          />
         </View>
 
         <View className="mx-4 mb-6">

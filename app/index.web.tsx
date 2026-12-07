@@ -8,6 +8,7 @@ import { LegacyForward } from '@/components/website/LegacyForward';
 import { fixedPageMetadata } from '@/components/website/websiteMetadata';
 import { isProduction } from '@/utils/app';
 import { runEntryOnboardingRedirect } from '@/utils/entryOnboardingRedirect';
+import { inBackground } from '@/utils/inBackground';
 
 export function generateMetadata() {
   return fixedPageMetadata('home');
@@ -23,9 +24,10 @@ export default function Index() {
       return;
     }
 
-    void runEntryOnboardingRedirect(router, 'index.web', pathname).catch((error) => {
-      console.error('Background task failed in app/index.web.tsx:', error);
-    });
+    inBackground(
+      runEntryOnboardingRedirect(router, 'index.web', pathname),
+      'WebEntry.runEntryOnboardingRedirect'
+    );
   }, [navigationState?.key, pathname, router]);
 
   if (isProduction()) {

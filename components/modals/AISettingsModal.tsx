@@ -35,7 +35,7 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { needsFreeTierConsent } from '@/utils/aiConsent';
 import { type AiKeyTestResult, testApiKey } from '@/utils/aiKeyTest';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   effectiveUseMusclogGateway,
   isMusclogGatewayAvailable,
@@ -419,11 +419,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     }
 
     const flush = () => {
-      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
-        void handleError(error, 'AISettingsModal.flushAllPendingChanges', {
-          showSnackbar: false,
-        });
-      });
+      inBackground(flushAllPendingChanges(), 'AISettingsModal.flushAllPendingChanges');
     };
 
     flush();
@@ -483,9 +479,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     };
 
     if (key.trim()) {
-      void Promise.resolve(consent.request(provider, save)).catch((error: unknown) => {
-        void handleError(error, 'AISettingsModal.consent.request', { showSnackbar: false });
-      });
+      inBackground(consent.request(provider, save), 'AISettingsModal.consent.request');
     } else {
       save();
     }
@@ -499,9 +493,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
 
   const handleSaveLocalLlmConfig = () => {
     if (debouncedEnableLocalLlm) {
-      void Promise.resolve(consent.request('local', saveLocalLlmConfig)).catch((error: unknown) => {
-        void handleError(error, 'AISettingsModal.consent.request', { showSnackbar: false });
-      });
+      inBackground(consent.request('local', saveLocalLlmConfig), 'AISettingsModal.consent.request');
     } else {
       saveLocalLlmConfig();
     }
@@ -531,11 +523,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: ownKeyEnabled[provider],
       onValueChange: (value: boolean) => {
         if (value) {
-          void Promise.resolve(
-            consent.request(provider, () => ownKeyEnableHandlers[provider](true))
-          ).catch((error: unknown) => {
-            void handleError(error, 'AISettingsModal.consent.request', { showSnackbar: false });
-          });
+          inBackground(
+            consent.request(provider, () => ownKeyEnableHandlers[provider](true)),
+            'AISettingsModal.consent.request'
+          );
         } else {
           ownKeyEnableHandlers[provider](false);
         }
@@ -558,11 +549,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: debouncedEnableLocalLlm,
       onValueChange: (value: boolean) => {
         if (value) {
-          void Promise.resolve(
-            consent.request('local', () => handleEnableLocalLlmWithThinking(true))
-          ).catch((error: unknown) => {
-            void handleError(error, 'AISettingsModal.consent.request', { showSnackbar: false });
-          });
+          inBackground(
+            consent.request('local', () => handleEnableLocalLlmWithThinking(true)),
+            'AISettingsModal.consent.request'
+          );
         } else {
           handleEnableLocalLlmWithThinking(false);
         }
@@ -648,13 +638,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
                   value: debouncedUseMusclogFreeTier,
                   onValueChange: (value: boolean) => {
                     if (needsFreeTierConsent(debouncedUseMusclogFreeTier, value)) {
-                      void Promise.resolve(
-                        consent.request('gateway', () => handleChange('useMusclogFreeTier', true))
-                      ).catch((error: unknown) => {
-                        void handleError(error, 'AISettingsModal.consent.request', {
-                          showSnackbar: false,
-                        });
-                      });
+                      inBackground(
+                        consent.request('gateway', () => handleChange('useMusclogFreeTier', true)),
+                        'AISettingsModal.consent.request'
+                      );
                     } else {
                       handleChange('useMusclogFreeTier', value);
                     }

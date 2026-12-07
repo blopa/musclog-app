@@ -33,6 +33,7 @@ import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
 import i18n, { AVAILABLE_LANGUAGES, EN_US, languageLabels } from '@/lang/lang';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -95,11 +96,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
 
   useEffect(() => {
     if (!visible) {
-      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
-        void handleError(error, 'BasicSettingsModal.flushAllPendingChanges', {
-          showSnackbar: false,
-        });
-      });
+      inBackground(flushAllPendingChanges(), 'BasicSettingsModal.flushAllPendingChanges');
     }
   }, [visible, flushAllPendingChanges]);
 
@@ -174,9 +171,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
     description: lang,
     onPress: () => {
       handleChange('language', lang);
-      void Promise.resolve(i18n.changeLanguage(lang)).catch((error: unknown) => {
-        void handleError(error, 'BasicSettingsModal.i18n.changeLanguage', { showSnackbar: false });
-      });
+      inBackground(i18n.changeLanguage(lang), 'BasicSettingsModal.i18n.changeLanguage');
     },
   }));
 

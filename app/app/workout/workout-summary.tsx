@@ -34,6 +34,7 @@ import { startCoachReply } from '@/services/coachReplyStream';
 import { recordPositiveMoment } from '@/services/reviewPrompt';
 import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatWorkoutDuration } from '@/utils/workout';
@@ -97,9 +98,7 @@ export default function WorkoutSummaryScreen() {
       }
     };
 
-    void consumeHealthPrompt().catch((error) => {
-      console.error('Background task failed in app/app/workout/workout-summary.tsx:', error);
-    });
+    inBackground(consumeHealthPrompt(), 'WorkoutSummaryScreen.consumeHealthPrompt');
 
     return () => {
       cancelled = true;
@@ -229,9 +228,10 @@ export default function WorkoutSummaryScreen() {
           payloadJson: JSON.stringify(workoutCompletedPayload),
         });
 
-        void setUnreadCount('exercise', (prev) => prev + 1).catch((error) => {
-          console.error('Background task failed in app/app/workout/workout-summary.tsx:', error);
-        });
+        inBackground(
+          setUnreadCount('exercise', (prev) => prev + 1),
+          'WorkoutSummaryScreen.setUnreadCount'
+        );
 
         setShowConfetti(true);
         setIsLoading(false);
@@ -251,9 +251,7 @@ export default function WorkoutSummaryScreen() {
       }
     };
 
-    void loadWorkoutData().catch((error) => {
-      console.error('Background task failed in app/app/workout/workout-summary.tsx:', error);
-    });
+    inBackground(loadWorkoutData(), 'WorkoutSummaryScreen.loadWorkoutData');
   }, [i18n.language, i18n.resolvedLanguage, setUnreadCount, t, units, workoutLogId]);
 
   const handleGoHome = () => {

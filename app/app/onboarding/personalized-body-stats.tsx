@@ -27,6 +27,7 @@ import {
   localCalendarDayDate,
   parseLocalCalendarDate,
 } from '@/utils/calendarDate';
+import { inBackground } from '@/utils/inBackground';
 import {
   type PersonalizedSetupData,
   pickBodyStats,
@@ -94,12 +95,7 @@ export default function PersonalizedBodyStatsScreen() {
       }
     }
 
-    void load().catch((error) => {
-      console.error(
-        'Background task failed in app/app/onboarding/personalized-body-stats.tsx:',
-        error
-      );
-    });
+    inBackground(load(), 'PersonalizedBodyStatsScreen.load');
   }, []);
 
   const handleContinue = useCallback(async () => {

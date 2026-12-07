@@ -10,6 +10,7 @@ import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { type MuscleGroup } from '@/database/models';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { saveExerciseImage } from '@/utils/file';
@@ -44,11 +45,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
   const theme = useTheme();
   const { t } = useTranslation();
   const [exerciseName, setExerciseName] = useSubModalState(visible, '');
-  const [nameError, setNameError] = useSubModalState<string | null>(visible, null);
-  const [primaryMuscleError, setPrimaryMuscleError] = useSubModalState<string | null>(
-    visible,
-    null
-  );
+  const { errors, validate, clearError } = useFieldErrors<'name' | 'primaryMuscle'>(visible);
   const [primaryMuscle, setPrimaryMuscle] = useSubModalState<string | null>(visible, null);
   const [secondaryMuscles, setSecondaryMuscles] = useSubModalState<string[]>(visible, []);
   const [isBodyweightOnly, setIsBodyweightOnly] = useSubModalVisibility(visible);
@@ -69,16 +66,11 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
   }));
 
   const handleCreateExercise = async () => {
-    const missingName = !exerciseName.trim();
-    if (missingName) {
-      setNameError(t('exercises.createExercise.nameRequired'));
-    }
-
-    if (!primaryMuscle) {
-      setPrimaryMuscleError(t('exercises.createExercise.primaryMuscleRequired'));
-    }
-
-    if (missingName || !primaryMuscle) {
+    const isValid = validate({
+      name: !exerciseName.trim() && t('exercises.createExercise.nameRequired'),
+      primaryMuscle: !primaryMuscle && t('exercises.createExercise.primaryMuscleRequired'),
+    });
+    if (!isValid || !primaryMuscle) {
       return;
     }
 
@@ -132,7 +124,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
 
   const handleSelectPrimaryMuscle = (muscle: string) => {
     setPrimaryMuscle(muscle);
-    setPrimaryMuscleError(null);
+    clearError('primaryMuscle');
     setIsPickerVisible(false);
   };
 
@@ -181,9 +173,9 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
               value={exerciseName}
               onChangeText={(value) => {
                 setExerciseName(value);
-                setNameError(null);
+                clearError('name');
               }}
-              error={nameError}
+              error={errors.name}
               placeholder={t('exercises.createExercise.exerciseNamePlaceholder')}
             />
           </View>
@@ -217,7 +209,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
                   </View>
                 </View>
               </Pressable>
-              <FieldError message={primaryMuscleError} />
+              <FieldError message={errors.primaryMuscle} />
             </View>
 
             <View style={{ gap: theme.spacing.gap.sm }}>

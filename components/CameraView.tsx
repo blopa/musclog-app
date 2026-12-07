@@ -31,7 +31,7 @@ import { captureWithSnapshotLadder } from '@/components/cameraShutter';
 import { runCameraWarmUp } from '@/components/cameraWarmUp';
 import { readHasCamera, usableCameraDevices } from '@/utils/cameraAvailability';
 import { toFileUri } from '@/utils/file';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 export type CameraViewRef = {
   takePictureAsync: () => Promise<{ uri: string }>;
@@ -165,10 +165,9 @@ const NativeCameraView = forwardRef<CameraViewRef, CameraViewProps>(
       }
 
       hasWarmedUpRef.current = true;
-      void Promise.resolve(runCameraWarmUp(takePhoto, () => cameraRef.current !== null)).catch(
-        (error: unknown) => {
-          void handleError(error, 'CameraView.runCameraWarmUp', { showSnackbar: false });
-        }
+      inBackground(
+        runCameraWarmUp(takePhoto, () => cameraRef.current !== null),
+        'CameraView.runCameraWarmUp'
       );
     }, [takePhoto]);
 

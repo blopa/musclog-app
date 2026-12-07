@@ -25,7 +25,7 @@ import { type PauseChoice, useNotificationPreferences } from '@/hooks/useNotific
 import { useTheme } from '@/hooks/useTheme';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   ACCOUNTABILITY_STYLES,
   type AccountabilityStyle,
@@ -97,11 +97,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       return;
     }
 
-    void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
-      void handleError(error, 'NotificationsSettingsModal.flushAllPendingChanges', {
-        showSnackbar: false,
-      });
-    });
+    inBackground(flushAllPendingChanges(), 'NotificationsSettingsModal.flushAllPendingChanges');
     void refreshAllNotifications().catch(() => undefined);
   }, [visible, flushAllPendingChanges]);
 

@@ -29,7 +29,7 @@ import { useFoods } from '@/hooks/useFoods';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import type { FoodAmountValue } from '@/utils/foodAmountEntry';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 import { FullScreenModal } from './FullScreenModal';
 import { ScannedFoodDetailsModal } from './ScannedFoodDetailsModal';
@@ -86,32 +86,32 @@ export function AddFoodItemToMealModal({
     }
 
     let cancelled = false;
-    MealService.getSubrecipeCandidates(parentMealId)
-      .then(async (meals) => {
-        const resolved = await resolveMeals(meals.map((meal) => meal.id));
+    inBackground(
+      MealService.getSubrecipeCandidates(parentMealId)
+        .then(async (meals) => {
+          const resolved = await resolveMeals(meals.map((meal) => meal.id));
 
-        return meals.flatMap((meal): RecipeOption[] => {
-          const view = resolved.get(meal.id);
+          return meals.flatMap((meal): RecipeOption[] => {
+            const view = resolved.get(meal.id);
 
-          return view
-            ? [
-                {
-                  meal,
-                  referenceGrams: view.referenceGrams,
-                  calories: view.totalNutrients.calories,
-                },
-              ]
-            : [];
-        });
-      })
-      .then((options) => {
-        if (!cancelled) {
-          setRecipeOptions(options.filter((option) => option.referenceGrams > 0));
-        }
-      })
-      .catch((error) => {
-        void handleError(error, 'AddFoodItemToMealModal.loadRecipes', { showSnackbar: false });
-      });
+            return view
+              ? [
+                  {
+                    meal,
+                    referenceGrams: view.referenceGrams,
+                    calories: view.totalNutrients.calories,
+                  },
+                ]
+              : [];
+          });
+        })
+        .then((options) => {
+          if (!cancelled) {
+            setRecipeOptions(options.filter((option) => option.referenceGrams > 0));
+          }
+        }),
+      'AddFoodItemToMealModal.loadRecipes'
+    );
 
     return () => {
       cancelled = true;

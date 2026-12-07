@@ -33,7 +33,7 @@ import {
   getExerciseTypeTranslationKey,
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
@@ -217,7 +217,7 @@ export default function ExerciseGoalCreationModal({
     setIsLoadingHistory(true);
     setTargetDate(null);
     setHasManuallySetTargetDate(false);
-    void Promise.resolve(
+    inBackground(
       Promise.all([
         WorkoutAnalytics.getProgressiveOverloadData(selectedExercise.id),
         WorkoutAnalytics.getRecentFirstSetAverage1RM(selectedExercise.id),
@@ -255,10 +255,9 @@ export default function ExerciseGoalCreationModal({
             );
           }
         })
-        .finally(() => setIsLoadingHistory(false))
-    ).catch((error: unknown) => {
-      void handleError(error, 'ExerciseGoalCreationModal.Promise.all', { showSnackbar: false });
-    });
+        .finally(() => setIsLoadingHistory(false)),
+      'ExerciseGoalCreationModal.loadExerciseStats'
+    );
   }, [
     selectedExercise,
     goalType,

@@ -23,6 +23,7 @@ import { type LiftingExperience } from '@/database/models/User';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { type ActivityLevel } from '@/utils/aiOnboarding/contract';
+import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
@@ -175,8 +176,8 @@ export default function PersonalizedExperienceScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    void readPersonalizedSetup()
-      .then((saved) => {
+    inBackground(
+      readPersonalizedSetup().then((saved) => {
         if (cancelled) {
           return;
         }
@@ -188,13 +189,9 @@ export default function PersonalizedExperienceScreen() {
         if (saved.activityLevel) {
           setActivityLevel(saved.activityLevel);
         }
-      })
-      .catch((error) => {
-        console.error(
-          'Background task failed in app/app/onboarding/personalized-experience.tsx:',
-          error
-        );
-      });
+      }),
+      'PersonalizedExperienceScreen.readPersonalizedSetup'
+    );
 
     return () => {
       cancelled = true;

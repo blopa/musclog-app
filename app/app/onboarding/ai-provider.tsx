@@ -26,6 +26,7 @@ import { AiService } from '@/services/AiService';
 import type { AiKeyTestResult } from '@/utils/aiKeyTest';
 import type { CoachAIProvider } from '@/utils/coachAI';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { isMusclogGatewayAvailable } from '@/utils/musclogGatewayAvailability';
 
 type KeyProvider = 'gemini' | 'openai' | 'claude';
@@ -86,15 +87,16 @@ export default function AiProviderScreen() {
   useEffect(() => {
     let cancelled = false;
     const providers: CoachAIProvider[] = ['gemini', 'openai', 'claude', 'on-device', 'local'];
-    void Promise.all(providers.map((provider) => AiService.getAiConfigForProvider(provider)))
-      .then((configs) => {
-        if (!cancelled) {
-          setReady(Object.fromEntries(providers.map((p, i) => [p, configs[i] !== null])));
+    inBackground(
+      Promise.all(providers.map((provider) => AiService.getAiConfigForProvider(provider))).then(
+        (configs) => {
+          if (!cancelled) {
+            setReady(Object.fromEntries(providers.map((p, i) => [p, configs[i] !== null])));
+          }
         }
-      })
-      .catch((error) => {
-        console.error('Background task failed in app/app/onboarding/ai-provider.tsx:', error);
-      });
+      ),
+      'AiProviderScreen.readProviderConfigs'
+    );
 
     return () => {
       cancelled = true;
@@ -142,15 +144,12 @@ export default function AiProviderScreen() {
 
   const checkKey = () => {
     if (entry) {
-      void consent
-        .request(entry, () => {
-          void testAndUseKey().catch((error) => {
-            console.error('Background task failed in app/app/onboarding/ai-provider.tsx:', error);
-          });
-        })
-        .catch((error) => {
-          console.error('Background task failed in app/app/onboarding/ai-provider.tsx:', error);
-        });
+      inBackground(
+        consent.request(entry, () => {
+          inBackground(testAndUseKey(), 'AiProviderScreen.testAndUseKey');
+        }),
+        'AiProviderScreen.requestConsent'
+      );
     }
   };
 
@@ -187,15 +186,13 @@ export default function AiProviderScreen() {
                 subtitle={t('aiOnboarding.provider.gatewayHint')}
                 onPress={() =>
                   consent.request('gateway', () => {
-                    void attempt(async () => {
-                      await enableFreeTier();
-                      await choose('gateway');
-                    }).catch((error) => {
-                      console.error(
-                        'Background task failed in app/app/onboarding/ai-provider.tsx:',
-                        error
-                      );
-                    });
+                    inBackground(
+                      attempt(async () => {
+                        await enableFreeTier();
+                        await choose('gateway');
+                      }),
+                      'AiProviderScreen.useFreeTier'
+                    );
                   })
                 }
               />

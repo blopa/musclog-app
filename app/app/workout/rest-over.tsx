@@ -26,6 +26,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 export default function RestOverScreen() {
@@ -120,9 +121,7 @@ export default function RestOverScreen() {
       }
     };
 
-    void loadData().catch((error) => {
-      console.error('Background task failed in app/app/workout/rest-over.tsx:', error);
-    });
+    inBackground(loadData(), 'RestOverScreen.loadData');
   }, [workoutLogId, nextSetOrder, t]);
 
   const nextExerciseDisplayWeight = useMemo(() => {

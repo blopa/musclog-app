@@ -31,6 +31,7 @@ import {
 } from '@/utils/activeWorkoutStorage';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { hapticBeat, resolveRestSeconds, restPhase } from '@/utils/restTimer';
 import { playRestBeat } from '@/utils/restTimerHaptics';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -177,9 +178,7 @@ export default function RestTimerScreen() {
         endAtRef.current = storedEndAt;
 
         if (remaining <= 0) {
-          void navigateToNextScreen().catch((error) => {
-            console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-          });
+          inBackground(navigateToNextScreen(), 'RestTimerScreen.navigateToNextScreen');
           return;
         }
 
@@ -191,18 +190,14 @@ export default function RestTimerScreen() {
         const duration = resolveRestSeconds(completedSet.set.restTimeAfter, defaultRestSeconds);
         const endAt = Date.now() + duration * 1000;
         endAtRef.current = endAt;
-        void setRestTimerEndAt(workoutLogId, endAt).catch((error) => {
-          console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-        });
+        inBackground(setRestTimerEndAt(workoutLogId, endAt), 'RestTimerScreen.setRestTimerEndAt');
         setInitialRestTime(duration);
         setRestTime(duration);
         setIsTimerReady(true);
       }
     };
 
-    void init().catch((error) => {
-      console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-    });
+    inBackground(init(), 'RestTimerScreen.init');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [completedSet, workoutLogId]);
 
@@ -216,16 +211,16 @@ export default function RestTimerScreen() {
       return;
     }
 
-    void NotificationService.scheduleRestTimerNotification(initialRestTime, workoutLogId).catch(
-      (error) => {
-        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-      }
+    inBackground(
+      NotificationService.scheduleRestTimerNotification(initialRestTime, workoutLogId),
+      'RestTimerScreen.scheduleRestTimerNotification'
     );
 
     return () => {
-      void NotificationService.cancelRestTimerNotification().catch((error) => {
-        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-      });
+      inBackground(
+        NotificationService.cancelRestTimerNotification(),
+        'RestTimerScreen.cancelRestTimerNotification'
+      );
     };
   }, [isLoading, completedSet, initialRestTime, workoutLogId]);
 
@@ -292,9 +287,7 @@ export default function RestTimerScreen() {
     }
 
     const timer = setTimeout(() => {
-      void navigateToNextScreen().catch((error) => {
-        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-      });
+      inBackground(navigateToNextScreen(), 'RestTimerScreen.navigateToNextScreen');
     }, 500);
     return () => clearTimeout(timer);
   }, [restTime, isLoading, workoutLogId, completedSet, nextSet, router, navigateToNextScreen]);
@@ -315,9 +308,10 @@ export default function RestTimerScreen() {
     setRestTime(remaining);
 
     if (workoutLogId) {
-      void setRestTimerEndAt(workoutLogId, endAtRef.current).catch((error) => {
-        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-      });
+      inBackground(
+        setRestTimerEndAt(workoutLogId, endAtRef.current),
+        'RestTimerScreen.setRestTimerEndAt'
+      );
     }
 
     const doTask = async () => {
@@ -331,9 +325,7 @@ export default function RestTimerScreen() {
       }
     };
 
-    void doTask().catch((error) => {
-      console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-    });
+    inBackground(doTask(), 'RestTimerScreen.doTask');
   };
 
   const handlePlus5s = () => {
@@ -342,9 +334,10 @@ export default function RestTimerScreen() {
     setRestTime(remaining);
 
     if (workoutLogId) {
-      void setRestTimerEndAt(workoutLogId, endAtRef.current).catch((error) => {
-        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-      });
+      inBackground(
+        setRestTimerEndAt(workoutLogId, endAtRef.current),
+        'RestTimerScreen.setRestTimerEndAt'
+      );
     }
 
     const doTask = async () => {
@@ -358,16 +351,12 @@ export default function RestTimerScreen() {
       }
     };
 
-    void doTask().catch((error) => {
-      console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-    });
+    inBackground(doTask(), 'RestTimerScreen.doTask');
   };
 
   const handleSkipRest = () => {
     if (workoutLogId) {
-      void navigateToNextScreen().catch((error) => {
-        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-      });
+      inBackground(navigateToNextScreen(), 'RestTimerScreen.navigateToNextScreen');
     } else {
       router.back();
     }
@@ -512,12 +501,7 @@ export default function RestTimerScreen() {
                     },
                   }}
                   onPress={() => {
-                    void navigateToNextScreen().catch((error) => {
-                      console.error(
-                        'Background task failed in app/app/workout/rest-timer.tsx:',
-                        error
-                      );
-                    });
+                    inBackground(navigateToNextScreen(), 'RestTimerScreen.navigateToNextScreen');
                   }}
                   ctaLabel={<UpNextLabel />}
                 />

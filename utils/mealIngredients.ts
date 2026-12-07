@@ -3,9 +3,9 @@ import { randomUUID } from 'expo-crypto';
 import type Food from '@/database/models/Food';
 import type { MicrosData } from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
-import { collapseDensities, type FoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import type { ResolvedFoodRow, ResolvedSubrecipeRow } from '@/database/services/mealResolution';
 import type { RecipeNestingError, SaveMealIngredient } from '@/database/services/MealService';
+import { collapseDensities, type FoodDensityUpdate } from '@/utils/foodDensity';
 import { parseVolumeUnit, type VolumeEntry, type VolumeUnit } from '@/utils/foodVolume';
 import type { MealNutrients, SubrecipeBasis } from '@/utils/recipeGraph';
 

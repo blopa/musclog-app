@@ -2420,3 +2420,13 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 **Open:** read the two tags on the next WORKOUT-NC events. A persistent 500, 503 or 504 is Google's outage and should stop being reported, like the 429 and dropped-connection cases above; a 400 is a request defect to fix.
 
 **Guard:** `utils/__tests__/aiErrors.test.ts` (`aiErrorTags`), `utils/__tests__/coachAIErrorReporting.test.ts`, `utils/__tests__/handleError.test.ts`.
+
+## Background failures stopped reaching Sentry (2026-12-07)
+
+**Symptom:** none visible. Failures of fire-and-forget work (scheduling the rest-timer notification, loading a screen's data) no longer produced Sentry events.
+
+**Root cause:** a lint cleanup replaced calls that ignored `no-floating-promises` with `.catch((error) => console.error(…))`. An unhandled rejection is captured by `@sentry/react-native` by default; a handled one is not, and `sentry-init.ts` drops breadcrumbs, so the `console.error` reached nobody.
+
+**Fix:** `inBackground(task, context)` (`utils/inBackground.ts`) reports the failure through `handleError` without a snackbar, and every hand-written background handler calls it. Satisfy a floating-promise lint with it, never with a handler that only logs.
+
+**Guard:** `utils/__tests__/inBackground.test.ts`.

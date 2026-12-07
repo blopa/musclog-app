@@ -71,7 +71,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   binaryToSelectedMacros,
   NUTRITION_DISPLAY_MACROS,
@@ -208,23 +208,17 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     }
 
     const available = currentAvailableHomeActions();
-    void Promise.resolve(
+    inBackground(
       SettingsService.getNutritionDisplay().then((binary) => {
         setSelectedMacros(binaryToSelectedMacros(binary));
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'VisualSettingsModal.SettingsService.getNutritionDisplay', {
-        showSnackbar: false,
-      });
-    });
-    void Promise.resolve(SettingsService.getHomeSummaryCard().then(setHomeSummaryCard)).catch(
-      (error: unknown) => {
-        void handleError(error, 'VisualSettingsModal.SettingsService.getHomeSummaryCard', {
-          showSnackbar: false,
-        });
-      }
+      }),
+      'VisualSettingsModal.SettingsService.getNutritionDisplay'
     );
-    void Promise.resolve(
+    inBackground(
+      SettingsService.getHomeSummaryCard().then(setHomeSummaryCard),
+      'VisualSettingsModal.SettingsService.getHomeSummaryCard'
+    );
+    inBackground(
       SettingsService.getHomeActions().then((raw) => {
         const stored = parseHomeActions(raw);
         const reconciled = reconcileHomeActions(stored, available);
@@ -232,12 +226,9 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
         if (reconciled !== stored) {
           void SettingsService.setHomeActions(reconciled);
         }
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'VisualSettingsModal.SettingsService.getHomeActions', {
-        showSnackbar: false,
-      });
-    });
+      }),
+      'VisualSettingsModal.SettingsService.getHomeActions'
+    );
   }, [visible]);
 
   const handleThemeChange = async (option: ThemeOption) => {
@@ -347,9 +338,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           title: getItemLabel(item),
           description: getItemDescription(item),
           onPress: () => {
-            void Promise.resolve(setNavSlot(activeSlot, item)).catch((error: unknown) => {
-              void handleError(error, 'VisualSettingsModal.setNavSlot', { showSnackbar: false });
-            });
+            inBackground(setNavSlot(activeSlot, item), 'VisualSettingsModal.setNavSlot');
           },
         }))
       : [];

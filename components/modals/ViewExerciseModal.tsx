@@ -49,7 +49,7 @@ import {
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { summarizeOneRepMaxTrend } from '@/utils/oneRepMaxTrend';
 import { isStrengthGraded } from '@/utils/strengthGradedLifts';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -219,9 +219,7 @@ export default function ViewExerciseModal({
     }
 
     const runLoad = () => {
-      void Promise.resolve(loadStatsAndWorkouts(exercise)).catch((error: unknown) => {
-        void handleError(error, 'ViewExerciseModal.loadStatsAndWorkouts', { showSnackbar: false });
-      });
+      inBackground(loadStatsAndWorkouts(exercise), 'ViewExerciseModal.loadStatsAndWorkouts');
     };
 
     runLoad();
@@ -372,16 +370,13 @@ export default function ViewExerciseModal({
       return;
     }
 
-    void Promise.resolve(
+    inBackground(
       checkExerciseDependencies(exercise.id).then((warning) => {
         setDependencyWarning(warning);
         setDeleteConfirmVisible(true);
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'ViewExerciseModal.checkExerciseDependencies', {
-        showSnackbar: false,
-      });
-    });
+      }),
+      'ViewExerciseModal.checkExerciseDependencies'
+    );
   };
 
   const handleConfirmDelete = async () => {

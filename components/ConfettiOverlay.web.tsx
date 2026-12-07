@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 
 import { LoggyCameo } from '@/components/LoggyCameo';
 import type { LoggyPoseName } from '@/components/LoggyPose';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 type Props = {
   withLoggy?: boolean;
@@ -22,15 +22,14 @@ const ConfettiOverlay = ({ withLoggy = true, pose }: Props) => {
     document.body.appendChild(canvas);
 
     const myConfetti = confetti.create(canvas, { resize: true });
-    void Promise.resolve(
+    inBackground(
       myConfetti({
         particleCount: 150,
         spread: 80,
         origin: { y: 0.4 },
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'ConfettiOverlay.myConfetti', { showSnackbar: false });
-    });
+      }),
+      'ConfettiOverlay.myConfetti'
+    );
 
     return () => {
       myConfetti.reset();

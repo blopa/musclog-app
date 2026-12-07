@@ -44,6 +44,7 @@ import { useUserMetricDataLogs } from '@/hooks/useUserMetricDataLogs';
 import { useWorkoutLogDataLogs } from '@/hooks/useWorkoutLogDataLogs';
 import { useWorkoutTemplateDataLogs } from '@/hooks/useWorkoutTemplateDataLogs';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
@@ -1508,9 +1509,7 @@ export function DataLogModal({
           onClose={() => {
             setPastWorkoutDetailVisible(false);
             setPastWorkoutDetailId(null);
-            void Promise.resolve(refresh()).catch((error: unknown) => {
-              void handleError(error, 'DataLogModal.refresh', { showSnackbar: false });
-            });
+            inBackground(refresh(), 'DataLogModal.refresh');
           }}
           workoutId={pastWorkoutDetailId}
         />
@@ -1528,9 +1527,7 @@ export function DataLogModal({
           visible={createMealModalVisible}
           onClose={() => setCreateMealModalVisible(false)}
           onSave={() => {
-            void Promise.resolve(refresh()).catch((error: unknown) => {
-              void handleError(error, 'DataLogModal.refresh', { showSnackbar: false });
-            });
+            inBackground(refresh(), 'DataLogModal.refresh');
             setCreateMealModalVisible(false);
           }}
         />
@@ -1540,9 +1537,7 @@ export function DataLogModal({
           visible={createFoodModalVisible}
           trackFoodAfterSave={true}
           onClose={() => {
-            void Promise.resolve(refresh()).catch((error: unknown) => {
-              void handleError(error, 'DataLogModal.refresh', { showSnackbar: false });
-            });
+            inBackground(refresh(), 'DataLogModal.refresh');
             setCreateFoodModalVisible(false);
           }}
           isAiEnabled={isAiConfigured}
@@ -1559,9 +1554,7 @@ export function DataLogModal({
           visible={createFoodPortionModalVisible}
           onClose={() => setCreateFoodPortionModalVisible(false)}
           onCreatePortion={() => {
-            void Promise.resolve(refresh()).catch((error: unknown) => {
-              void handleError(error, 'DataLogModal.refresh', { showSnackbar: false });
-            });
+            inBackground(refresh(), 'DataLogModal.refresh');
             setCreateFoodPortionModalVisible(false);
           }}
         />

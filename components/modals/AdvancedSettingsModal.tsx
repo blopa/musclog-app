@@ -21,7 +21,7 @@ import { SectionLabel } from '@/components/theme/SectionLabel';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -56,11 +56,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
 
   useEffect(() => {
     if (!visible) {
-      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
-        void handleError(error, 'AdvancedSettingsModal.flushAllPendingChanges', {
-          showSnackbar: false,
-        });
-      });
+      inBackground(flushAllPendingChanges(), 'AdvancedSettingsModal.flushAllPendingChanges');
     }
   }, [visible, flushAllPendingChanges]);
 

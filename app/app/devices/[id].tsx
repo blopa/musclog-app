@@ -31,13 +31,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { connectSensor } from '@/services/devices/sensorActions';
 import { sensorLink } from '@/services/devices/sensorLink';
 import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
-import {
-  batteryPercentOf,
-  deviceStatus,
-  fixableBlockerOf,
-  isLinkInProgress,
-  isReceiving,
-} from '@/utils/devices/linkMachine';
+import { linkForDevice } from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
 
 const NAME_MAX_LENGTH = 40;
@@ -84,11 +78,9 @@ function DeviceDetail({ device }: { device: BleDevice }) {
   const [draft, setDraft] = useState('');
   const [openSection, setOpenSection] = useState<'help' | 'technical' | null>(null);
 
-  const isThisDevice = link.deviceId === device.deviceId;
-  const status = deviceStatus(link, device.deviceId);
-  const isConnectedOrTrying = isThisDevice && isLinkInProgress(link);
+  const { status, isConnectedOrTrying, blockedBy, batteryPercent, receiving, lastError } =
+    linkForDevice(link, device.deviceId);
   const title = sensorTitle(device, t);
-  const batteryPercent = isThisDevice ? batteryPercentOf(link) : null;
   const battery =
     batteryPercent !== null
       ? t('devices.battery', {
@@ -98,9 +90,6 @@ function DeviceDetail({ device }: { device: BleDevice }) {
           }),
         })
       : null;
-  const blockedBy = isThisDevice ? fixableBlockerOf(link) : null;
-  const receiving = isThisDevice ? isReceiving(link) : false;
-  const lastProblem = isThisDevice ? link.lastError : null;
 
   const toggle = (section: 'help' | 'technical') => () =>
     setOpenSection((current) => (current === section ? null : section));
@@ -249,7 +238,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
             <TextButton label={t('devices.detail.copy')} onPress={copyId} />
             <TechnicalRow
               label={t('devices.detail.lastProblem')}
-              value={lastProblem ?? t('devices.detail.noProblem')}
+              value={lastError ?? t('devices.detail.noProblem')}
             />
             {__DEV__ ? (
               <TextButton

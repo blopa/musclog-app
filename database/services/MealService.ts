@@ -8,11 +8,9 @@ import MealSubrecipe from '@/database/models/MealSubrecipe';
 import NutritionLog from '@/database/models/NutritionLog';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
-import {
-  type FoodDensityUpdate,
-  planFoodDensityUpdates,
-} from '@/database/services/foodDensityUpdate';
+import { planFoodDensityUpdates } from '@/database/services/foodDensityUpdate';
 import { type ResolvedMeal, resolveMeals } from '@/database/services/mealResolution';
+import { type FoodDensityUpdate } from '@/utils/foodDensity';
 import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import {
@@ -22,7 +20,7 @@ import {
   wouldCreateCycle,
 } from '@/utils/recipeGraph';
 
-import { retryAfterRepair } from './DatabaseRepairService';
+import { withRepair } from './DatabaseRepairService';
 
 const MEAL_SUGGESTION_LOOKBACK_MS = 60 * 24 * 60 * 60 * 1000;
 
@@ -184,27 +182,12 @@ function reconcileRows<
 
 export class MealService {
   static async getAllMeals(): Promise<Meal[]> {
-    return this.getAllMealsInternal();
-  }
-
-  private static async getAllMealsInternal(repairAttempted = false): Promise<Meal[]> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.meals, async () => {
       return await database
         .get<Meal>('meals')
         .query(Q.where('deleted_at', Q.eq(null)))
         .fetch();
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.meals, () =>
-          this.getAllMealsInternal(true)
-        );
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getMealsPaginated(limit: number, offset: number): Promise<Meal[]> {
@@ -251,35 +234,20 @@ export class MealService {
   }
 
   static async getMealWithFoods(mealId: string): Promise<{ meal: Meal; foods: MealFood[] } | null> {
-    return this.getMealWithFoodsInternal(mealId);
-  }
-
-  private static async getMealWithFoodsInternal(
-    mealId: string,
-    repairAttempted = false
-  ): Promise<{ meal: Meal; foods: MealFood[] } | null> {
     try {
-      const meal = await database.get<Meal>('meals').find(mealId);
+      return await withRepair(REPAIR_DESCRIPTORS.meals, async () => {
+        const meal = await database.get<Meal>('meals').find(mealId);
 
-      if (meal.deletedAt) {
-        return null;
-      }
-
-      const allFoods = await meal.mealFoods.fetch();
-      const foods = allFoods.filter((f) => !f.deletedAt);
-
-      return { meal, foods };
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.meals, () =>
-          this.getMealWithFoodsInternal(mealId, true)
-        );
-
-        if (repaired !== undefined) {
-          return repaired;
+        if (meal.deletedAt) {
+          return null;
         }
-      }
 
+        const allFoods = await meal.mealFoods.fetch();
+        const foods = allFoods.filter((f) => !f.deletedAt);
+
+        return { meal, foods };
+      });
+    } catch (error) {
       await handleError(error, 'MealService.getMealWithFoods', {
         showSnackbar: false,
       });

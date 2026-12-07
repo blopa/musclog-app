@@ -26,6 +26,7 @@ import { isCloudAiBlockedForAge } from '@/services/aiAccess';
 import { recordAiConsent } from '@/services/aiConsentRecord';
 import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
 import { AI_ACCURACY_CONSENT_KEY } from '@/utils/aiConsent';
+import { inBackground } from '@/utils/inBackground';
 import { isMusclogGatewayAvailable } from '@/utils/musclogGatewayAvailability';
 import { type AiChoice, availableAiChoices, defaultAiChoice } from '@/utils/onboardingAiChoice';
 import { websitePageUrl } from '@/utils/websiteUrl';
@@ -108,9 +109,7 @@ export default function MusclogApiScreen() {
     }
 
     handedOn.current = true;
-    void finish(false).catch((error) => {
-      console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
-    });
+    inBackground(finish(false), 'MusclogApiScreen.finish');
   }, [premiumRequested, premium.useHostedAi, finish]);
 
   useEffect(() => {
@@ -119,9 +118,7 @@ export default function MusclogApiScreen() {
     }
 
     handedOn.current = true;
-    void finish(false).catch((error) => {
-      console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
-    });
+    inBackground(finish(false), 'MusclogApiScreen.finish');
   }, [aiSettingsOpened, aiSettingsOpen, isAiConfigured, finish]);
 
   const handleContinue = () => {
@@ -129,24 +126,18 @@ export default function MusclogApiScreen() {
     switch (selected) {
       case 'premium':
         if (premium.useHostedAi) {
-          void finish(false).catch((error) => {
-            console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
-          });
+          inBackground(finish(false), 'MusclogApiScreen.finish');
         } else {
           setPremiumRequested(true);
         }
 
         return;
       case 'free':
-        void finish(true).catch((error) => {
-          console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
-        });
+        inBackground(finish(true), 'MusclogApiScreen.finish');
 
         return;
       default:
-        void finish(false).catch((error) => {
-          console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
-        });
+        inBackground(finish(false), 'MusclogApiScreen.finish');
     }
   };
 

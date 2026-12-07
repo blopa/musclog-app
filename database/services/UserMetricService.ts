@@ -18,7 +18,7 @@ import {
 import { handleError } from '@/utils/handleError';
 import { ianaZoneToTimezoneAt, isTimezoneOffset } from '@/utils/timezone';
 
-import { retryAfterRepair } from './DatabaseRepairService';
+import { withRepair } from './DatabaseRepairService';
 import { metricValueKg } from './weighInTwins';
 
 const MAX_KEY_BELOW_DATE_MS = MS_PER_SOLAR_DAY + TIMEZONE_QUERY_BUFFER_MS;
@@ -89,14 +89,7 @@ export class UserMetricService {
   }
 
   static async getLatest(type: UserMetricType | string): Promise<UserMetric | null> {
-    return this.getLatestInternal(type);
-  }
-
-  private static async getLatestInternal(
-    type: UserMetricType | string,
-    repairAttempted = false
-  ): Promise<UserMetric | null> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.userMetrics, async () => {
       const metrics = await database
         .get<UserMetric>('user_metrics')
         .query(
@@ -108,19 +101,7 @@ export class UserMetricService {
         )
         .fetch();
       return metrics[0] ?? null;
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.userMetrics, () =>
-          this.getLatestInternal(type, true)
-        );
-
-        if (repaired !== undefined) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getLatestOnOrBefore(
@@ -183,17 +164,7 @@ export class UserMetricService {
     limit?: number,
     offset?: number
   ): Promise<UserMetric[]> {
-    return this.getMetricsHistoryInternal(type, dateRange, limit, offset);
-  }
-
-  private static async getMetricsHistoryInternal(
-    type?: UserMetricType | string,
-    dateRange?: { startDate: number; endDate: number },
-    limit?: number,
-    offset?: number,
-    repairAttempted = false
-  ): Promise<UserMetric[]> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.userMetrics, async () => {
       let query = database
         .get<UserMetric>('user_metrics')
         .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('date', Q.desc));
@@ -232,23 +203,12 @@ export class UserMetricService {
       }
 
       return raw;
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.userMetrics, () =>
-          this.getMetricsHistoryInternal(type, dateRange, limit, offset, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async createMetric(plain: NewMetric): Promise<UserMetric> {
-    return this.createMetricInternal(plain);
+    const [metric] = await this.createMetrics([plain]);
+    return metric;
   }
 
   static async createMetrics(
@@ -259,7 +219,30 @@ export class UserMetricService {
       return [];
     }
 
-    return this.createMetricsInternal(plains, options);
+    return withRepair(REPAIR_DESCRIPTORS.userMetrics, async () => {
+      const batch = await UserMetricService.encryptMetrics(plains);
+      const metrics = await database.write(async () => {
+        const records = UserMetricService.prepareCreateMetrics(batch);
+        const { alsoCommit } = options;
+        await commitPrepared(database, alsoCommit?.existing ?? [], async () => [
+          ...records,
+          ...(alsoCommit ? await alsoCommit.prepare() : []),
+        ]);
+
+        for (const [index, record] of records.entries()) {
+          const noteText = plains[index].note?.trim();
+          if (noteText) {
+            await record.setNote(noteText);
+          }
+        }
+
+        return records;
+      });
+
+      await UserMetricService.mirrorToHealthPlatform(metrics, plains);
+
+      return metrics;
+    });
   }
 
   static async encryptMetrics(plains: readonly NewMetric[]): Promise<EncryptedMetricBatch> {
@@ -322,117 +305,6 @@ export class UserMetricService {
           });
         });
       }
-    }
-  }
-
-  static async retryingAfterRepair<T>(run: () => Promise<T>): Promise<T> {
-    try {
-      return await run();
-    } catch (error) {
-      const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.userMetrics, run);
-      if (repaired !== undefined) {
-        return repaired;
-      }
-
-      throw error;
-    }
-  }
-
-  private static createMetricsInternal(
-    plains: readonly NewMetric[],
-    options: CreateMetricsOptions
-  ): Promise<UserMetric[]> {
-    return UserMetricService.retryingAfterRepair(async () => {
-      const batch = await UserMetricService.encryptMetrics(plains);
-      const metrics = await database.write(async () => {
-        const records = UserMetricService.prepareCreateMetrics(batch);
-        const { alsoCommit } = options;
-        await commitPrepared(database, alsoCommit?.existing ?? [], async () => [
-          ...records,
-          ...(alsoCommit ? await alsoCommit.prepare() : []),
-        ]);
-
-        for (const [index, record] of records.entries()) {
-          const noteText = plains[index].note?.trim();
-          if (noteText) {
-            await record.setNote(noteText);
-          }
-        }
-
-        return records;
-      });
-
-      await UserMetricService.mirrorToHealthPlatform(metrics, plains);
-
-      return metrics;
-    });
-  }
-
-  private static async createMetricInternal(
-    plain: NewMetric,
-    repairAttempted = false
-  ): Promise<UserMetric> {
-    try {
-      const encrypted = await encryptUserMetricFields({
-        value: plain.value,
-        unit: plain.unit,
-        date: plain.date,
-      });
-
-      const metric = await database.write(async () => {
-        const newMetric = await database.get<UserMetric>('user_metrics').create((record) => {
-          record.type = plain.type as UserMetricType;
-          record.externalId = plain.externalId;
-          record.supplementId = plain.supplementId;
-          record.scaleReadingId = plain.scaleReadingId;
-          record.valueRaw = encrypted.value;
-          record.unitRaw = encrypted.unit;
-          record.date = plain.date;
-          record.timezone = plain.timezone;
-          record.createdAt = Date.now();
-          record.updatedAt = Date.now();
-        });
-
-        if (plain.note && plain.note.trim()) {
-          await newMetric.setNote(plain.note.trim());
-        }
-
-        return newMetric;
-      });
-
-      if ((Platform.OS === 'android' || Platform.OS === 'ios') && !plain.externalId) {
-        const hcId = await writeUserMetricToHealthConnect({
-          metricId: metric.id,
-          type: plain.type,
-          value: plain.value,
-          date: plain.date,
-          recording: plain.scaleReadingId ? 'scale' : undefined,
-        }).catch((err) => {
-          void handleError(err, 'UserMetricService.saveUserMetric.healthConnect');
-        });
-
-        if (hcId) {
-          await database.write(async () => {
-            await metric.update((record) => {
-              record.externalId = hcId;
-            });
-          });
-        }
-      }
-
-      return metric;
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.userMetrics, () =>
-          this.createMetricInternal(plain, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
     }
   }
 

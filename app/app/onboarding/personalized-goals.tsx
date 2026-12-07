@@ -13,6 +13,7 @@ import { Button } from '@/components/theme/Button';
 import { type FitnessGoal, type WeightGoal } from '@/database/models/User';
 import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useTheme } from '@/hooks/useTheme';
+import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
@@ -32,8 +33,8 @@ export default function PersonalizedGoalsScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    void readPersonalizedSetup()
-      .then((saved) => {
+    inBackground(
+      readPersonalizedSetup().then((saved) => {
         if (cancelled) {
           return;
         }
@@ -45,13 +46,9 @@ export default function PersonalizedGoalsScreen() {
         if (saved.weightGoal) {
           setWeightGoal(saved.weightGoal);
         }
-      })
-      .catch((error) => {
-        console.error(
-          'Background task failed in app/app/onboarding/personalized-goals.tsx:',
-          error
-        );
-      });
+      }),
+      'PersonalizedGoalsScreen.readPersonalizedSetup'
+    );
 
     return () => {
       cancelled = true;

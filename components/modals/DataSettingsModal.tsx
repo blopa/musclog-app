@@ -42,6 +42,7 @@ import { clearAllAppData } from '@/utils/clearAppData';
 import { authenticateForDangerousAction } from '@/utils/dangerousActionAuth';
 import { exportDatabase, importDatabase } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 import { BleWorkoutDataModal } from './BleWorkoutDataModal';
 import { CenteredModal } from './CenteredModal';
@@ -83,11 +84,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
 
   useEffect(() => {
     if (!visible) {
-      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
-        void handleError(error, 'DataSettingsModal.flushAllPendingChanges', {
-          showSnackbar: false,
-        });
-      });
+      inBackground(flushAllPendingChanges(), 'DataSettingsModal.flushAllPendingChanges');
     }
   }, [visible, flushAllPendingChanges]);
 

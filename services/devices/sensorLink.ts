@@ -21,6 +21,7 @@ import {
   wantedTimers,
 } from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { reportMessage } from '@/utils/sentry';
 
 import { getSensorTransport } from './transport';
@@ -176,9 +177,7 @@ class SensorLink {
     this.transport = transport;
     const appState = AppState.addEventListener('change', (next) => {
       if (next === 'active') {
-        this.reconcile().catch((error) =>
-          handleError(error, 'devices.reconcile', { showSnackbar: false })
-        );
+        inBackground(this.reconcile(), 'devices.reconcile');
       }
     });
     this.unsubscribers = [
@@ -465,9 +464,7 @@ class SensorLink {
   private markUsed() {
     const { deviceId } = this.state;
     if (deviceId) {
-      BleDeviceService.markUsed(deviceId).catch((error) =>
-        handleError(error, 'devices.markUsed', { showSnackbar: false })
-      );
+      inBackground(BleDeviceService.markUsed(deviceId), 'devices.markUsed');
     }
   }
 

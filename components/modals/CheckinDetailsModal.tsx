@@ -27,6 +27,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayPlusDays, localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   isDynamicNutritionGoalValid,
   normalizeNutritionGoalTargetWeight,
@@ -115,9 +116,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       }
     }
 
-    void Promise.resolve(loadData()).catch((error: unknown) => {
-      void handleError(error, 'CheckinDetailsModal.loadData', { showSnackbar: false });
-    });
+    inBackground(loadData(), 'CheckinDetailsModal.loadData');
   }, [checkinId]);
 
   const handleReadjust = async () => {

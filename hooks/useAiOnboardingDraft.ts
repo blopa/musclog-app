@@ -8,7 +8,7 @@ import {
   readAiDraft,
   writeAiDraft,
 } from '@/utils/aiOnboarding/draftStorage';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 export const COMPOSER_SAVE_DELAY_MS = 500;
 
@@ -61,8 +61,8 @@ export function useAiOnboardingDraft(mode: AiOnboardingMode): AiOnboardingDraftA
   useEffect(() => {
     let cancelled = false;
     discarded.current = false;
-    void readAiDraft(mode)
-      .then((saved) => {
+    inBackground(
+      readAiDraft(mode).then((saved) => {
         if (cancelled) {
           return;
         }
@@ -70,10 +70,9 @@ export function useAiOnboardingDraft(mode: AiOnboardingMode): AiOnboardingDraftA
         const draft = saved ?? newDraft(mode);
         draftRef.current = draft;
         setState({ loading: false, draft, hasSaved: saved !== null });
-      })
-      .catch((error) => {
-        void handleError(error, 'useAiOnboardingDraft.read', { showSnackbar: false });
-      });
+      }),
+      'useAiOnboardingDraft.read'
+    );
 
     return () => {
       cancelled = true;

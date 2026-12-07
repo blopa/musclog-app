@@ -3066,10 +3066,10 @@ describe('WorkoutTemplateService delete and restore', () => {
   });
 
   it('soft-deletes the template and its live children with one timestamp in one batch', async () => {
-    const now = await WorkoutTemplateService.deleteTemplate('t1');
+    await WorkoutTemplateService.deleteTemplate('t1');
 
+    const now = tables.workout_templates[0].deletedAt;
     expect(typeof now).toBe('number');
-    expect(tables.workout_templates[0].deletedAt).toBe(now);
     expect(tables.workout_template_exercises[0].deletedAt).toBe(now);
     expect(tables.workout_template_sets[0].deletedAt).toBe(now);
     expect(tables.schedules[0].deletedAt).toBe(now);
@@ -3080,9 +3080,9 @@ describe('WorkoutTemplateService delete and restore', () => {
   });
 
   it('restores exactly the rows deleted with that timestamp', async () => {
-    const now = await WorkoutTemplateService.deleteTemplate('t1');
+    await WorkoutTemplateService.deleteTemplate('t1');
 
-    await WorkoutTemplateService.restoreTemplate('t1', now);
+    await WorkoutTemplateService.restoreTemplate('t1');
 
     expect(tables.workout_templates[0].deletedAt).toBeUndefined();
     expect(tables.workout_template_exercises[0].deletedAt).toBeUndefined();

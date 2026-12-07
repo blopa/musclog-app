@@ -20,6 +20,7 @@ import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayKeyPlusCalendarDaysFromNow } from '@/utils/calendarDate';
+import { inBackground } from '@/utils/inBackground';
 import {
   calculateNutritionPlan,
   eatingPhaseToWeightGoal,
@@ -76,9 +77,7 @@ export default function NutritionGoalsScreen() {
       } catch {}
     };
 
-    void doTask().catch((error) => {
-      console.error('Background task failed in app/app/onboarding/nutrition-goals.tsx:', error);
-    });
+    inBackground(doTask(), 'NutritionGoalsScreen.doTask');
 
     return () => {
       isMounted = false;

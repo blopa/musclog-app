@@ -122,10 +122,7 @@ function allowedEngineImport(importer: string, target: string): boolean {
     return target === 'services/devices/radioArbiter';
   }
 
-  if (
-    importer === 'services/healthConnectFitness.ts' ||
-    importer === 'services/healthConnectFitness.ios.ts'
-  ) {
+  if (importer === 'database/services/weighInTwins.ts') {
     return target === 'utils/scales/weighInMatch';
   }
 
@@ -168,21 +165,27 @@ describe('scale engine isolation', () => {
   });
 
   it('keeps the health sync to the match helper alone', () => {
-    const healthFiles = [
-      'services/healthConnectFitness.ts',
-      'services/healthConnectFitness.ios.ts',
-    ];
-
-    for (const file of healthFiles) {
-      const scaleTargets = importsOf(file)
+    const scaleTargetsOf = (file: string) =>
+      importsOf(file)
         .map((entry) => entry.target)
         .filter(
           (target) =>
             target !== null && (target.includes('scales') || target.includes('ScaleReading'))
         );
 
-      expect({ file, scaleTargets }).toEqual({ file, scaleTargets: ['utils/scales/weighInMatch'] });
+    for (const file of [
+      'services/healthConnectFitness.ts',
+      'services/healthConnectFitness.ios.ts',
+    ]) {
+      expect(importsOf(file).map((entry) => entry.target)).toContain(
+        'database/services/weighInTwins'
+      );
+      expect({ file, scaleTargets: scaleTargetsOf(file) }).toEqual({ file, scaleTargets: [] });
     }
+
+    expect(scaleTargetsOf('database/services/weighInTwins.ts')).toEqual([
+      'utils/scales/weighInMatch',
+    ]);
   });
 
   it('is not imported by the scale capture screen from any file', () => {

@@ -75,6 +75,7 @@ import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { gramsToDisplay } from '@/utils/unitConversion';
@@ -388,17 +389,14 @@ export function FoodSearchModal({
     }
 
     let mounted = true;
-    void Promise.resolve(
+    inBackground(
       FoodPortionService.get100gPortion().then((portion) => {
         if (mounted) {
           setPortion100gName(portion?.name ?? '100g');
         }
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'FoodSearchModal.FoodPortionService.get100gPortion', {
-        showSnackbar: false,
-      });
-    });
+      }),
+      'FoodSearchModal.FoodPortionService.get100gPortion'
+    );
     return () => {
       mounted = false;
     };

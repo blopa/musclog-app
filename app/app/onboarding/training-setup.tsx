@@ -27,6 +27,7 @@ import type { LiftingExperience } from '@/database/models/User';
 import { useTheme } from '@/hooks/useTheme';
 import { BREAK_LENGTH_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
 import { BREAK_LENGTHS, type BreakLength } from '@/utils/comeback/comebackState';
+import { inBackground } from '@/utils/inBackground';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import {
   DEFAULT_TRAINING_DAYS,
@@ -112,8 +113,8 @@ export default function TrainingSetupScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    void AsyncStorage.getItem(TRAINING_SETUP_DATA)
-      .then((raw) => {
+    inBackground(
+      AsyncStorage.getItem(TRAINING_SETUP_DATA).then((raw) => {
         const saved = parseTrainingSetup(raw);
         if (cancelled || !saved) {
           return;
@@ -130,10 +131,9 @@ export default function TrainingSetupScreen() {
           setComingBack(true);
           setBreakLength(saved.comingBack.breakLength);
         }
-      })
-      .catch((error) => {
-        console.error('Background task failed in app/app/onboarding/training-setup.tsx:', error);
-      });
+      }),
+      'TrainingSetupScreen.readTrainingSetup'
+    );
 
     return () => {
       cancelled = true;

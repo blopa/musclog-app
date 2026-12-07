@@ -90,6 +90,7 @@ import { createThumbnail } from '@/utils/file';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
@@ -756,9 +757,7 @@ export function CoachModal({
 
   useEffect(() => {
     if (visible) {
-      void Promise.resolve(clearUnreadCount(conversationContext)).catch((error: unknown) => {
-        void handleError(error, 'CoachModal.clearUnreadCount', { showSnackbar: false });
-      });
+      inBackground(clearUnreadCount(conversationContext), 'CoachModal.clearUnreadCount');
     }
   }, [visible, conversationContext, clearUnreadCount]);
 

@@ -53,6 +53,7 @@ import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
 import { isBarLoadedEquipment } from '@/utils/gym';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   activeWorkoutClock,
   type ActiveWorkoutUpdateSeconds,
@@ -187,14 +188,15 @@ export default function WorkoutSessionScreen() {
   );
   useEffect(() => {
     if (workoutLog && !workoutLog.completedAt) {
-      void NotificationService.updateActiveWorkoutNotification(
-        workoutLog.workoutName || t('freeTraining.title'),
-        notificationDuration,
-        session.currentSetData?.exercise.name,
-        workoutLog.id
-      ).catch((error) => {
-        console.error('Background task failed in app/app/workout/workout-session.tsx:', error);
-      });
+      inBackground(
+        NotificationService.updateActiveWorkoutNotification(
+          workoutLog.workoutName || t('freeTraining.title'),
+          notificationDuration,
+          session.currentSetData?.exercise.name,
+          workoutLog.id
+        ),
+        'WorkoutSessionScreen.updateActiveWorkoutNotification'
+      );
     }
   }, [workoutLog, notificationDuration, session.currentSetData?.exercise.name, t]);
 
@@ -209,20 +211,21 @@ export default function WorkoutSessionScreen() {
   }, [unfinishedLogId, unfinishedDone, resolvedSetCount, unfinishedName]);
   useEffect(() => {
     if (workoutLog?.id && !workoutLog.completedAt) {
-      void NotificationService.scheduleWorkoutDurationWarning(workoutLog.startedAt).catch(
-        (error) => {
-          console.error('Background task failed in app/app/workout/workout-session.tsx:', error);
-        }
+      inBackground(
+        NotificationService.scheduleWorkoutDurationWarning(workoutLog.startedAt),
+        'WorkoutSessionScreen.scheduleWorkoutDurationWarning'
       );
     }
 
     return () => {
-      void NotificationService.dismissActiveWorkoutNotification().catch((error) => {
-        console.error('Background task failed in app/app/workout/workout-session.tsx:', error);
-      });
-      void NotificationService.cancelWorkoutDurationWarning().catch((error) => {
-        console.error('Background task failed in app/app/workout/workout-session.tsx:', error);
-      });
+      inBackground(
+        NotificationService.dismissActiveWorkoutNotification(),
+        'WorkoutSessionScreen.dismissActiveWorkoutNotification'
+      );
+      inBackground(
+        NotificationService.cancelWorkoutDurationWarning(),
+        'WorkoutSessionScreen.cancelWorkoutDurationWarning'
+      );
     };
   }, [workoutLog?.id, workoutLog?.completedAt, workoutLog?.startedAt]);
   useEffect(() => {
@@ -352,12 +355,7 @@ export default function WorkoutSessionScreen() {
           onClose={close}
           workoutLogId={workoutLog.id}
           onAdded={() => {
-            void refresh().catch((error) => {
-              console.error(
-                'Background task failed in app/app/workout/workout-session.tsx:',
-                error
-              );
-            });
+            inBackground(refresh(), 'WorkoutSessionScreen.refresh');
             close();
           }}
         />

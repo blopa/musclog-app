@@ -27,7 +27,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
 import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
 import { AI_ACCURACY_CONSENT_KEY, withAiAccuracyConsent } from '@/utils/aiConsent';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   busyLineFor,
   dismissPremiumActionFailure,
@@ -110,7 +110,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
 
     let cancelled = false;
 
-    void Promise.resolve(
+    inBackground(
       Promise.resolve().then(() => {
         if (cancelled || !takePremiumConsentPending()) {
           return;
@@ -120,10 +120,9 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           setDialog('consent');
           setDialogOpen(true);
         }
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'PremiumModal.Promise.resolve', { showSnackbar: false });
-    });
+      }),
+      'PremiumModal.openPendingConsent'
+    );
 
     return () => {
       cancelled = true;
@@ -232,9 +231,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
       disabled={busy}
       loading={busy ? isActing('restore') : undefined}
       onPress={() => {
-        void Promise.resolve(premium.restore()).catch((error: unknown) => {
-          void handleError(error, 'PremiumModal.premium.restore', { showSnackbar: false });
-        });
+        inBackground(premium.restore(), 'PremiumModal.premium.restore');
       }}
     />
   );
@@ -271,9 +268,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           align="center"
           disabled={busy}
           onPress={() => {
-            void Promise.resolve(premium.restore()).catch((error: unknown) => {
-              void handleError(error, 'PremiumModal.premium.restore', { showSnackbar: false });
-            });
+            inBackground(premium.restore(), 'PremiumModal.premium.restore');
           }}
         />
       );
@@ -297,11 +292,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
               disabled={busy}
               loading={busy ? isActing('subscribe') : undefined}
               onPress={() => {
-                void Promise.resolve(premium.subscribe()).catch((error: unknown) => {
-                  void handleError(error, 'PremiumModal.premium.subscribe', {
-                    showSnackbar: false,
-                  });
-                });
+                inBackground(premium.subscribe(), 'PremiumModal.premium.subscribe');
               }}
             />
             <Text
@@ -342,9 +333,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
             value: premium.useHostedAi,
             disabled: !((view.canUseHosted && !underAge) || premium.useHostedAi) || busy,
             onValueChange: (on: boolean) => {
-              void Promise.resolve(handleToggle(on)).catch((error: unknown) => {
-                void handleError(error, 'PremiumModal.handleToggle', { showSnackbar: false });
-              });
+              inBackground(handleToggle(on), 'PremiumModal.handleToggle');
             },
           },
         ]}

@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { InfoCard } from '@/components/cards/InfoCard';
 import { useWorkoutFueling } from '@/hooks/useWorkoutFueling';
 import { getDismissedInsights, setInsightDismissed } from '@/utils/activeWorkoutStorage';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 export function WorkoutSessionInsights({ logId, startedAt }: { logId: string; startedAt: number }) {
   const { t } = useTranslation();
@@ -14,17 +14,14 @@ export function WorkoutSessionInsights({ logId, startedAt }: { logId: string; st
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
     let live = true;
-    void Promise.resolve(
+    inBackground(
       getDismissedInsights(logId).then((value) => {
         if (live) {
           setDismissed(!!value.fueling);
         }
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'WorkoutSessionInsights.getDismissedInsights', {
-        showSnackbar: false,
-      });
-    });
+      }),
+      'WorkoutSessionInsights.getDismissedInsights'
+    );
     return () => {
       live = false;
     };

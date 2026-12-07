@@ -31,6 +31,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { ageForCalculations, asBirthday, ASSUMED_AGE, birthdayPickerDate } from '@/utils/ageGate';
 import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
+import { inBackground } from '@/utils/inBackground';
 import { calculateNutritionPlan } from '@/utils/nutritionCalculator';
 import { aiStepRoute, ON_DEVICE_AI_ROUTE } from '@/utils/onboardingRoutes';
 import { parseTrainingSetup, planWeightGoal } from '@/utils/onboardingTraining';
@@ -100,9 +101,7 @@ export default function QuickBodyStatsScreen() {
       }
     }
 
-    void load().catch((error) => {
-      console.error('Background task failed in app/app/onboarding/quick-body-stats.tsx:', error);
-    });
+    inBackground(load(), 'QuickBodyStatsScreen.load');
   }, []);
 
   const handleContinue = useCallback(async () => {

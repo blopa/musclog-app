@@ -110,3 +110,21 @@ export function foundationFoodDensity(externalId: string | null | undefined): nu
   const entry = FOUNDATION_DENSITIES[externalId];
   return entry && isPlausibleGramsPerMl(entry.gramsPerMl) ? entry.gramsPerMl : undefined;
 }
+
+export type FoodDensityUpdate = {
+  foodId: string;
+  gramsPerMl: number;
+};
+
+export function collapseDensities(
+  entries: Iterable<{ foodId: string; gramsPerMl?: number }>
+): FoodDensityUpdate[] {
+  const byFoodId = new Map<string, number>();
+  for (const { foodId, gramsPerMl } of entries) {
+    if (gramsPerMl !== undefined) {
+      byFoodId.set(foodId, gramsPerMl);
+    }
+  }
+
+  return [...byFoodId].map(([foodId, gramsPerMl]) => ({ foodId, gramsPerMl }));
+}

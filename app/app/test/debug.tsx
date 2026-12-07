@@ -28,6 +28,7 @@ import { simulateSensors } from '@/services/devices/transport';
 import { NotificationService } from '@/services/NotificationService';
 import { getMuscleGroupTranslationKey } from '@/utils/exerciseTranslation';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   isOnDeviceAiAvailable,
   isOnDeviceAiCapable,
@@ -109,9 +110,7 @@ export default function DebugTestScreen() {
       await checkMigrationData();
     };
 
-    void fetchData().catch((error) => {
-      console.error('Background task failed in app/app/test/debug.tsx:', error);
-    });
+    inBackground(fetchData(), 'DebugScreen.fetchData');
   }, [checkMigrationData]);
 
   const addExercise = async () => {
@@ -154,9 +153,7 @@ export default function DebugTestScreen() {
           await exercise.destroyPermanently();
         }
       });
-      void fetchExercises().catch((error) => {
-        console.error('Background task failed in app/app/test/debug.tsx:', error);
-      });
+      inBackground(fetchExercises(), 'DebugScreen.fetchExercises');
     } catch (error) {
       console.error('Error clearing exercises:', error);
     }

@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { NotificationService } from '@/services/NotificationService';
 import { isProduction } from '@/utils/app';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 type ErrorFallbackScreenProps = {
   error: unknown;
@@ -19,14 +19,9 @@ export function ErrorFallbackScreen({ error, resetError, errorInfo }: ErrorFallb
   const [showDetails, setShowDetails] = useState(!isProduction());
 
   useEffect(() => {
-    void Promise.resolve(NotificationService.dismissActiveWorkoutNotification()).catch(
-      (error: unknown) => {
-        void handleError(
-          error,
-          'ErrorFallbackScreen.NotificationService.dismissActiveWorkoutNotification',
-          { showSnackbar: false }
-        );
-      }
+    inBackground(
+      NotificationService.dismissActiveWorkoutNotification(),
+      'ErrorFallbackScreen.NotificationService.dismissActiveWorkoutNotification'
     );
   }, []);
 

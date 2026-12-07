@@ -48,7 +48,7 @@ import {
   resolveDynamicGoalPreview,
   resolveGoalTrajectoryCalories,
 } from '@/utils/dynamicNutritionTarget';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   bmiFromWeightAndHeightM,
   calculateMacros,
@@ -401,8 +401,8 @@ export function NutritionGoalsBody({
   };
 
   useEffect(() => {
-    void UserMetricService.getLatest('height')
-      .then(async (metric) => {
+    inBackground(
+      UserMetricService.getLatest('height').then(async (metric) => {
         if (!metric) {
           return;
         }
@@ -414,15 +414,14 @@ export function NutritionGoalsBody({
 
         const cm = storedHeightToCm(dec.value, dec.unit);
         setUserHeightM(convert(cm, 'cm').to('m') as number);
-      })
-      .catch((error: unknown) => {
-        void handleError(error, 'NutritionGoalsBody.loadHeight', { showSnackbar: false });
-      });
+      }),
+      'NutritionGoalsBody.loadHeight'
+    );
   }, []);
 
   useEffect(() => {
-    void UserMetricService.getLatest('weight')
-      .then(async (metric) => {
+    inBackground(
+      UserMetricService.getLatest('weight').then(async (metric) => {
         if (!metric) {
           return;
         }
@@ -431,13 +430,12 @@ export function NutritionGoalsBody({
         if (dec != null) {
           setLatestWeightKg(storedWeightToKg(dec.value, dec.unit));
         }
-      })
-      .catch((error: unknown) => {
-        void handleError(error, 'NutritionGoalsBody.loadWeight', { showSnackbar: false });
-      });
+      }),
+      'NutritionGoalsBody.loadWeight'
+    );
 
-    void UserMetricService.getLatest('body_fat')
-      .then(async (metric) => {
+    inBackground(
+      UserMetricService.getLatest('body_fat').then(async (metric) => {
         if (!metric) {
           return;
         }
@@ -446,10 +444,9 @@ export function NutritionGoalsBody({
         if (dec != null) {
           setLatestBodyFatPercent(dec.value);
         }
-      })
-      .catch((error: unknown) => {
-        void handleError(error, 'NutritionGoalsBody.loadBodyFat', { showSnackbar: false });
-      });
+      }),
+      'NutritionGoalsBody.loadBodyFat'
+    );
   }, []);
 
   const { user } = useUser();

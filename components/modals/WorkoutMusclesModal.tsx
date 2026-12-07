@@ -10,7 +10,7 @@ import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import { useChartCapture } from '@/hooks/useChartCapture';
 import { useTheme } from '@/hooks/useTheme';
 import { type BleWorkoutSample, readBleDataPointsFile } from '@/utils/bleWorkoutDataStorage';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import type { VolumeTrend } from '@/utils/volumeTrend';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -42,7 +42,7 @@ function useSetRepCharts(sets: ExerciseSetRef[]): Map<string, LineChartDataPoint
     }
 
     let cancelled = false;
-    void Promise.resolve(
+    inBackground(
       Promise.all(
         sets.map(async (set) => {
           const samples = await readBleDataPointsFile(set.id);
@@ -55,10 +55,9 @@ function useSetRepCharts(sets: ExerciseSetRef[]): Map<string, LineChartDataPoint
 
         setCharts(new Map(results.map((r) => [r.id, r.points])));
         setLoadedKey(key);
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'WorkoutMusclesModal.Promise.all', { showSnackbar: false });
-    });
+      }),
+      'WorkoutMusclesModal.loadBleSamples'
+    );
 
     return () => {
       cancelled = true;

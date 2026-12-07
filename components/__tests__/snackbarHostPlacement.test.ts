@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, relative } from 'path';
 
 const ROOT = join(__dirname, '..', '..');
-const HOST = '<SnackbarHost />';
+const HOST = '<SnackbarHost';
 
 function read(relativePath: string): string {
   return readFileSync(join(ROOT, relativePath), 'utf8');
@@ -61,6 +61,12 @@ describe('snackbar host placement', () => {
     const text = read('app/app/_layout.tsx');
 
     expect(text.indexOf(HOST)).toBeLessThan(text.indexOf('<AppLockOverlay />'));
+  });
+
+  it('marks only the root layout host as the one above the bottom bar', () => {
+    expect(read('app/app/_layout.tsx')).toContain('<SnackbarHost isRoot />');
+    expect(read('components/theme/Modal.tsx')).toContain('<SnackbarHost />');
+    expect(read('components/theme/Modal.ios.tsx')).toContain('<SnackbarHost />');
   });
 
   it('gives every file that renders a raw native Modal its own host, since a native Modal is its own window', () => {

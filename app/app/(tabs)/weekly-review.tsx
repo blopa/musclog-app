@@ -44,6 +44,7 @@ import { NutritionNotificationService } from '@/services/NutritionNotificationSe
 import { recordPositiveMoment } from '@/services/reviewPrompt';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import type { ComebackFeel } from '@/utils/comeback/comebackState';
+import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 import type { TrainingDecision } from '@/utils/trainingWeekDecision';
 import { hasWeeklyActivity, shouldShowWeeklyReviewWelcome } from '@/utils/weeklyReviewEmptyState';
@@ -286,9 +287,7 @@ export default function WeeklyReviewScreen() {
             checkinId={open.id}
             onClose={() => {
               closePanel();
-              void reload().catch((error) => {
-                console.error('Background task failed in app/app/(tabs)/weekly-review.tsx:', error);
-              });
+              inBackground(reload(), 'WeeklyReviewScreen.reload');
             }}
           />
         );
@@ -318,9 +317,7 @@ export default function WeeklyReviewScreen() {
             tab="fitness"
             onClose={() => {
               closePanel();
-              void reload().catch((error) => {
-                console.error('Background task failed in app/app/(tabs)/weekly-review.tsx:', error);
-              });
+              inBackground(reload(), 'WeeklyReviewScreen.reload');
             }}
           />
         );
@@ -331,9 +328,7 @@ export default function WeeklyReviewScreen() {
             templateId={data.training.next.template.id}
             onClose={() => {
               closePanel();
-              void reload().catch((error) => {
-                console.error('Background task failed in app/app/(tabs)/weekly-review.tsx:', error);
-              });
+              inBackground(reload(), 'WeeklyReviewScreen.reload');
             }}
           />
         ) : null;

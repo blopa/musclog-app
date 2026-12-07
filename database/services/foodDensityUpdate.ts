@@ -2,24 +2,7 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import Food from '@/database/models/Food';
 import { fetchMapByIds } from '@/database/queryByIds';
-
-export type FoodDensityUpdate = {
-  foodId: string;
-  gramsPerMl: number;
-};
-
-export function collapseDensities(
-  entries: Iterable<{ foodId: string; gramsPerMl?: number }>
-): FoodDensityUpdate[] {
-  const byFoodId = new Map<string, number>();
-  for (const { foodId, gramsPerMl } of entries) {
-    if (gramsPerMl !== undefined) {
-      byFoodId.set(foodId, gramsPerMl);
-    }
-  }
-
-  return [...byFoodId].map(([foodId, gramsPerMl]) => ({ foodId, gramsPerMl }));
-}
+import { collapseDensities, type FoodDensityUpdate } from '@/utils/foodDensity';
 
 export function planFoodDensityUpdate(
   food: Food | null | undefined,

@@ -22,7 +22,7 @@ import { MetricType as AppMetricType } from '@/services/healthDataTransform';
 import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 import { formatMetricEntryDate } from '@/utils/formatDateLabels';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { kgToDisplay, storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 
 import AddUserMetricEntryModal from './AddUserMetricEntryModal';
@@ -94,7 +94,7 @@ export default function BodyMetricsHistoryModal({
       return;
     }
 
-    void Promise.resolve(
+    inBackground(
       UserMetricService.getLatest('height').then(async (m) => {
         if (!m) {
           setLatestHeightCm(null);
@@ -103,15 +103,12 @@ export default function BodyMetricsHistoryModal({
 
         const dec = await m.getDecrypted();
         setLatestHeightCm(storedHeightToCm(dec.value, dec.unit));
-      })
-    ).catch((error: unknown) => {
-      void handleError(error, 'BodyMetricsHistoryModal.UserMetricService.getLatest', {
-        showSnackbar: false,
-      });
-    });
+      }),
+      'BodyMetricsHistoryModal.UserMetricService.getLatest'
+    );
 
     if (selectedMetric === 'ffmi') {
-      void Promise.resolve(
+      inBackground(
         UserMetricService.getLatest('body_fat').then(async (m) => {
           if (!m) {
             setLatestBodyFatPct(null);
@@ -120,12 +117,9 @@ export default function BodyMetricsHistoryModal({
 
           const dec = await m.getDecrypted();
           setLatestBodyFatPct(dec.value);
-        })
-      ).catch((error: unknown) => {
-        void handleError(error, 'BodyMetricsHistoryModal.UserMetricService.getLatest', {
-          showSnackbar: false,
-        });
-      });
+        }),
+        'BodyMetricsHistoryModal.UserMetricService.getLatest'
+      );
     }
   }, [selectedMetric]);
 
@@ -470,9 +464,7 @@ export default function BodyMetricsHistoryModal({
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoadingMore && !isLoading) {
-      void Promise.resolve(loadMore()).catch((error: unknown) => {
-        void handleError(error, 'BodyMetricsHistoryModal.loadMore', { showSnackbar: false });
-      });
+      inBackground(loadMore(), 'BodyMetricsHistoryModal.loadMore');
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);
 
