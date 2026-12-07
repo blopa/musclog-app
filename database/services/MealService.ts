@@ -165,7 +165,10 @@ async function assertValidNesting(
   }
 }
 
-function reconcileRows<TInput, TRow extends Model>(params: {
+function reconcileRows<
+  TInput,
+  TRow extends Model & { deletedAt?: number | null; updatedAt: number },
+>(params: {
   inputs: readonly TInput[];
   existingRows: readonly TRow[];
   getExistingId: (input: TInput) => string | undefined;
