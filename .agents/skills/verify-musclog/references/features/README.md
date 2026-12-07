@@ -70,7 +70,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 - [data-management](data-management.md): Export and restore a full backup, manage local safety backups, import workout history, check storage and clear app data. Also: backup, export, restore, import, csv, strong, hevy, fitnotes, clear data, storage, encryption.
 - [notifications](notifications.md): Local reminders for workouts, rest alerts, nutrition, weekly review, cycle and comeback, with quiet hours and a pause. (android + ios only) Also: reminder, alert, rest timer, quiet hours, pause, weekly review reminder.
 - [settings](settings.md): The Settings tab: one list that opens profile and units, appearance, notifications, app lock, workouts, tracking, AI, data and help. Also: settings, preferences, options, configuration, units, language, theme.
-- [sharing-and-transfer](sharing-and-transfer.md): Share a workout, meal or food day to another phone, send data with light (Optical Transfer), and open Musclog links. Also: share, send to phone, optical transfer, qr, open link, musclog.app open, game boy.
+- [sharing-and-transfer](sharing-and-transfer.md): Share a workout, meal or food day to another phone, send a meal or food as a link, send data with light (Optical Transfer), and open Musclog links. Also: share, send to phone, share link, optical transfer, qr, open link, musclog.app open, game boy.
 
 ### Public website
 

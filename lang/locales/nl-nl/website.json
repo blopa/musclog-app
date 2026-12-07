@@ -572,6 +572,7 @@
       "title": "Openen in Musclog",
       "descriptionWorkout": "Je trainingsschema is klaar. Open het in Musclog om het te bekijken voordat er iets wordt opgeslagen.",
       "descriptionFood": "Je voedingslog is klaar. Open het in Musclog om het te bekijken voordat er iets wordt opgeslagen.",
+      "descriptionShare": "Er is een maaltijd of voedingsmiddel met je gedeeld. Open het in Musclog om het te bekijken voordat er iets wordt opgeslagen.",
       "descriptionEmpty": "Deze link bevat geen gegevens om te importeren. Ga terug naar je chat en tik de link opnieuw aan.",
       "openButton": "Openen in Musclog",
       "countdown": "Musclog wordt geopend over {{seconds}}…",

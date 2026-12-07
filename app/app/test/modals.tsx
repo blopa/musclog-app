@@ -86,6 +86,7 @@ import { SavedForLaterModal } from '@/components/modals/SavedForLaterModal';
 import { ScannedFoodDetailsModal } from '@/components/modals/ScannedFoodDetailsModal';
 import { SelectModal } from '@/components/modals/SelectModal';
 import { SessionFeedbackModal } from '@/components/modals/SessionFeedbackModal';
+import { ShareLinkImportModal } from '@/components/modals/ShareLinkImportModal';
 import { SupporterModal } from '@/components/modals/SupporterModal';
 import { ThirdPartyNoticesModal } from '@/components/modals/ThirdPartyNoticesModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
@@ -115,8 +116,73 @@ import {
   MAX_MEAL_PHOTOS,
   mealPhotoDraftReducer,
 } from '@/utils/mealPhotoDraft';
+import {
+  type MealShareEnvelope,
+  MUSCLOG_SHARE_ENVELOPE_VERSION,
+} from '@/utils/share/shareEnvelope';
 
 const TEST_WORKOUT_METADATA_NOW = Date.now();
+
+const SHARE_LINK_FIXTURE_ENVELOPE: MealShareEnvelope = {
+  _musclogShare: MUSCLOG_SHARE_ENVELOPE_VERSION,
+  createdAtMs: TEST_WORKOUT_METADATA_NOW,
+  kind: 'meal',
+  kindVersion: 1,
+  records: {
+    food_food_portions: [],
+    food_portions: [],
+    foods: [
+      {
+        calories: 130,
+        carbs: 28,
+        fat: 0.3,
+        fiber: 0.4,
+        id: 'share-food-rice',
+        name: 'Rice',
+        protein: 2.7,
+      },
+      {
+        calories: 165,
+        carbs: 0,
+        fat: 3.6,
+        fiber: 0,
+        id: 'share-food-chicken',
+        name: 'Chicken breast',
+        protein: 31,
+      },
+    ],
+    meal_food_portions: [],
+    meal_foods: [
+      {
+        amount: 150,
+        food_id: 'share-food-rice',
+        id: 'share-meal-food-rice',
+        meal_id: 'share-meal',
+      },
+      {
+        amount: 120,
+        food_id: 'share-food-chicken',
+        id: 'share-meal-food-chicken',
+        meal_id: 'share-meal',
+      },
+    ],
+    meals: [{ id: 'share-meal', name: 'Chicken and rice' }],
+  },
+  rootId: 'share-meal',
+  rootTable: 'meals',
+  summary: {
+    hasImage: false,
+    ingredients: [
+      { amount: 150, calories: 195, name: 'Rice', unit: 'g' },
+      { amount: 120, calories: 198, name: 'Chicken breast', unit: 'g' },
+    ],
+    name: 'Chicken and rice',
+    nutritionBasis: 'per_recipe',
+    totals: { calories: 393, carbs: 42, fat: 4.8, fiber: 0.6, protein: 41.2 },
+  },
+};
+
+const SHARE_LINK_FIXTURE = { key: 1, text: JSON.stringify(SHARE_LINK_FIXTURE_ENVELOPE) };
 
 const MEAL_PHOTO_FIXTURE_URIS = [
   require('@/assets/nutrition-tracking.png'),
@@ -198,6 +264,7 @@ export default function ModalsTestScreen() {
   const [isExternalWorkoutPlanVisible, setIsExternalWorkoutPlanVisible] = useState(false);
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
   const [isThirdPartyNoticesVisible, setIsThirdPartyNoticesVisible] = useState(false);
+  const [isShareLinkImportVisible, setIsShareLinkImportVisible] = useState(false);
   const [isMealPhotoDetailsVisible, setIsMealPhotoDetailsVisible] = useState(false);
   const [mealPhotoDraft, dispatchMealPhotoDraft] = useReducer(mealPhotoDraftReducer, {
     ...EMPTY_MEAL_PHOTO_DRAFT,
@@ -650,6 +717,13 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => setIsThirdPartyNoticesVisible(true)}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Share Link Import Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setIsShareLinkImportVisible(true)}
             />
           </View>
 
@@ -1979,6 +2053,12 @@ export default function ModalsTestScreen() {
         visible={isExternalFoodLogVisible}
         onClose={() => setIsExternalFoodLogVisible(false)}
         logDate={new Date()}
+      />
+
+      <ShareLinkImportModal
+        visible={isShareLinkImportVisible}
+        onClose={() => setIsShareLinkImportVisible(false)}
+        incoming={isShareLinkImportVisible ? SHARE_LINK_FIXTURE : null}
       />
 
       <PremiumFixtureContext.Provider

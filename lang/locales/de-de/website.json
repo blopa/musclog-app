@@ -572,6 +572,7 @@
       "title": "In Musclog öffnen",
       "descriptionWorkout": "Dein Trainingsplan ist bereit. Öffne ihn in Musclog, um ihn zu prüfen, bevor etwas gespeichert wird.",
       "descriptionFood": "Dein Ernährungsprotokoll ist bereit. Öffne es in Musclog, um es zu prüfen, bevor etwas gespeichert wird.",
+      "descriptionShare": "Dir wurde eine Mahlzeit oder ein Lebensmittel geteilt. Öffne es in Musclog, um es zu sehen, bevor etwas gespeichert wird.",
       "descriptionEmpty": "Dieser Link enthält keine Daten zum Importieren. Geh zurück in deinen Chat und tippe den Link erneut an.",
       "openButton": "In Musclog öffnen",
       "countdown": "Musclog wird in {{seconds}} geöffnet…",

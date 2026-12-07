@@ -79,6 +79,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Tab "Food" in the bottom bar (route `/app/nutrition/food`). The date navigator at the top moves between days; the picker opens from the date.
 - Daily summary card menu (its menu button; testID `daily-summary-menu`) holds the day-level actions.
 - A meal section's menu → "Move to another day", "Copy to another day", "Copy a previous day" (the last opens `CopyDayFromHistoryModal`).
+- A food's, a meal section's and a grouped meal's menus also hold "Send to another phone" and "Share link" (see [sharing-and-transfer](sharing-and-transfer.md)). A link that someone shared with you opens "Shared with you" on this screen.
 - Long-press a diary card to start selection; the selection bar shows "Cancel selection" (accessibility label) and "Actions".
 - Bulk actions sheet titles: "Copy to another day", "Move to another day", "Change portion", "Combine into meal", "Create meal", "Delete selected".
 - Fasting card: "Mark as fasting day", confirmation title "Mark as fasting day?", button "Unmark fasting day" once marked.

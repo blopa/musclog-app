@@ -572,6 +572,7 @@
       "title": "Ouvrir dans Musclog",
       "descriptionWorkout": "Ton programme d'entraînement est prêt. Ouvre-le dans Musclog pour le vérifier avant que quoi que ce soit ne soit enregistré.",
       "descriptionFood": "Ton journal alimentaire est prêt. Ouvre-le dans Musclog pour le vérifier avant que quoi que ce soit ne soit enregistré.",
+      "descriptionShare": "Un repas ou un aliment vous a été partagé. Ouvrez-le dans Musclog pour le voir avant que quoi que ce soit ne soit enregistré.",
       "descriptionEmpty": "Ce lien ne contient aucune donnée à importer. Retourne dans ton chat et touche à nouveau le lien.",
       "openButton": "Ouvrir dans Musclog",
       "countdown": "Ouverture de Musclog dans {{seconds}}…",

@@ -572,6 +572,7 @@
       "title": "Open in Musclog",
       "descriptionWorkout": "Your workout plan is ready. Open it in Musclog to review it before anything is saved.",
       "descriptionFood": "Your food log is ready. Open it in Musclog to review it before anything is saved.",
+      "descriptionShare": "A meal or a food was shared with you. Open it in Musclog to see it before anything is saved.",
       "descriptionEmpty": "This link has no data to import. Go back to your chat and tap the link again.",
       "openButton": "Open in Musclog",
       "countdown": "Opening Musclog in {{seconds}}…",

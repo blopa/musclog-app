@@ -14,6 +14,7 @@ export function useFoodScreenModals() {
   const [isMyMealsModalVisible, setIsMyMealsModalVisible] = useState(false);
   const [isQuickTrackMealModalVisible, setIsQuickTrackMealModalVisible] = useState(false);
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
+  const [isShareLinkVisible, setIsShareLinkVisible] = useState(false);
   const [isCreateCustomFoodVisible, setIsCreateCustomFoodVisible] = useState(false);
   const [hasSavedForLaterItems, setHasSavedForLaterItems] = useState(false);
   const [isSavedForLaterModalVisible, setIsSavedForLaterModalVisible] = useState(false);
@@ -49,6 +50,8 @@ export function useFoodScreenModals() {
   const closeQuickTrackMeal = useCallback(() => setIsQuickTrackMealModalVisible(false), []);
   const openExternalFoodLog = useCallback(() => setIsExternalFoodLogVisible(true), []);
   const closeExternalFoodLog = useCallback(() => setIsExternalFoodLogVisible(false), []);
+  const openShareLink = useCallback(() => setIsShareLinkVisible(true), []);
+  const closeShareLink = useCallback(() => setIsShareLinkVisible(false), []);
   const openDailySummaryMenu = useCallback(() => setIsDailySummaryMenuVisible(true), []);
   const closeDailySummaryMenu = useCallback(() => setIsDailySummaryMenuVisible(false), []);
   const openGoalsManagement = useCallback(() => setIsGoalsManagementModalVisible(true), []);
@@ -101,6 +104,11 @@ export function useFoodScreenModals() {
       visible: isExternalFoodLogVisible,
       open: openExternalFoodLog,
       close: closeExternalFoodLog,
+    },
+    shareLink: {
+      visible: isShareLinkVisible,
+      open: openShareLink,
+      close: closeShareLink,
     },
     dailySummaryMenu: {
       visible: isDailySummaryMenuVisible,

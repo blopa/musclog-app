@@ -431,6 +431,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/ExternalFoodLogModal.tsx': { fixture: 'Open External Food Log Modal' },
   'components/modals/ExternalWorkoutPlanModal.tsx': { fixture: 'Open External Workout Plan Modal' },
+  'components/modals/ShareLinkImportModal.tsx': { fixture: 'Open Share Link Import Modal' },
   'components/modals/FullScreenModal.tsx': { fixture: 'Open Full Screen Modal' },
   'components/modals/GenerateWorkoutWithAiModal.tsx': {
     unaudited: 'not scripted yet: Workouts → create workout → generate with AI',

@@ -189,6 +189,9 @@
       "sendToPhone": "Invia a un altro telefono",
       "sendFoodToPhoneDesc": "Trasferisci questo alimento con codici QR animati",
       "sendMealToPhoneDesc": "Trasferisci questo pasto con codici QR animati",
+      "shareLink": "Condividi link",
+      "shareFoodLinkDesc": "Invia un link che aggiunge questo alimento al Musclog di qualcuno",
+      "shareMealLinkDesc": "Invia un link che aggiunge questo pasto al Musclog di qualcuno",
       "mergeDuplicates": "Unisci alimenti duplicati",
       "mergeDuplicatesDesc": "Unisci le voci dello stesso alimento in una sola",
       "mergeDuplicatesNone": "Nessun alimento duplicato in questo pasto",
@@ -226,7 +229,7 @@
         "editMeal": "Modifica pasto",
         "editMealDesc": "Modifica nome e ingredienti del pasto",
         "shareMealAsRecipe": "Condividi il pasto come ricetta",
-        "shareMealAsRecipeDesc": "Condividi ingredienti e istruzioni come testo",
+        "shareMealAsRecipeDesc": "Invia gli ingredienti come testo, con un link che apre il pasto in Musclog",
         "sendToPhone": "Invia a un altro telefono",
         "sendToPhoneDesc": "Trasferisci questo pasto con codici QR animati",
         "shareRecipeIngredientLine": "{{amount}} di {{name}}",
@@ -662,6 +665,17 @@
       "deleteSuccess_few": "{{count}} elementi eliminati",
       "deleteSuccess_many": "{{count}} elementi eliminati",
       "deleteSuccess_other": "{{count}} elementi eliminati"
+    },
+    "shareLink": {
+      "openIn": "Aprilo in Musclog:",
+      "mealHeadline": "{{name}}, {{energy}}",
+      "foodWithBrand": "{{name}} ({{brand}})",
+      "tooLarge": "È troppo grande per essere condiviso come link. Usa Invia a un altro telefono.",
+      "receiveTitle": "Condiviso con te",
+      "reading": "Apertura del link…",
+      "damaged": "Questo link è danneggiato o incompleto. Chiedine uno nuovo. Non è stato salvato nulla.",
+      "tooNew": "Questo link è stato creato da una versione più recente di Musclog. Aggiorna l’app, poi apri di nuovo il link.",
+      "dayByLink": "Una giornata del diario alimentare non può essere aperta da un link. Chiedi di inviarla con Invia a un altro telefono."
     },
     "externalLog": {
       "title": "Registra con ChatGPT o Claude",

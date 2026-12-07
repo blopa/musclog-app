@@ -30,7 +30,7 @@ export const OPEN_LINK_SUGGESTED_MAX_CHARS = 8000;
  */
 export const OPEN_FORWARD_SECONDS = 5;
 
-export const OPEN_LINK_KINDS = ['workout', 'food'] as const;
+export const OPEN_LINK_KINDS = ['workout', 'food', 'share'] as const;
 export type OpenLinkKind = (typeof OPEN_LINK_KINDS)[number];
 
 export type OpenLink = { kind: OpenLinkKind; payload: string };
@@ -38,6 +38,7 @@ export type OpenLink = { kind: OpenLinkKind; payload: string };
 export const OPEN_LINK_ROUTES: Record<OpenLinkKind, string> = {
   workout: '/app/workout/workouts',
   food: '/app/nutrition/food',
+  share: '/app/nutrition/food',
 };
 
 export const MAX_OPEN_LINK_PAYLOAD_CHARS = 64 * 1024;

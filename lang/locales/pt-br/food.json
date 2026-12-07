@@ -189,6 +189,9 @@
       "sendToPhone": "Enviar para outro celular",
       "sendFoodToPhoneDesc": "Transfira este alimento com códigos QR animados",
       "sendMealToPhoneDesc": "Transfira esta refeição com códigos QR animados",
+      "shareLink": "Compartilhar link",
+      "shareFoodLinkDesc": "Envie um link que adiciona este alimento ao Musclog de alguém",
+      "shareMealLinkDesc": "Envie um link que adiciona esta refeição ao Musclog de alguém",
       "mergeDuplicates": "Mesclar Alimentos Duplicados",
       "mergeDuplicatesDesc": "Combinar entradas do mesmo alimento em uma só",
       "mergeDuplicatesNone": "Nenhum alimento duplicado encontrado nesta refeição",
@@ -226,7 +229,7 @@
         "editMeal": "Editar Refeição",
         "editMealDesc": "Modificar nome e ingredientes da refeição",
         "shareMealAsRecipe": "Compartilhar refeição como receita",
-        "shareMealAsRecipeDesc": "Compartilhar ingredientes e instruções como texto",
+        "shareMealAsRecipeDesc": "Enviar os ingredientes como texto, com um link que abre a refeição no Musclog",
         "sendToPhone": "Enviar para outro celular",
         "sendToPhoneDesc": "Transfira esta refeição com códigos QR animados",
         "shareRecipeIngredientLine": "{{amount}} de {{name}}",
@@ -662,6 +665,17 @@
       "deleteSuccess_few": "{{count}} itens excluídos",
       "deleteSuccess_many": "{{count}} itens excluídos",
       "deleteSuccess_other": "{{count}} itens excluídos"
+    },
+    "shareLink": {
+      "openIn": "Abra no Musclog:",
+      "mealHeadline": "{{name}}, {{energy}}",
+      "foodWithBrand": "{{name}} ({{brand}})",
+      "tooLarge": "É grande demais para compartilhar como link. Use Enviar para outro celular.",
+      "receiveTitle": "Compartilhado com você",
+      "reading": "Abrindo o link…",
+      "damaged": "Este link está danificado ou incompleto. Peça um novo. Nada foi salvo.",
+      "tooNew": "Este link foi feito por uma versão mais nova do Musclog. Atualize o app e abra o link de novo.",
+      "dayByLink": "Um dia do diário alimentar não pode ser aberto por link. Peça para enviá-lo com Enviar para outro celular."
     },
     "externalLog": {
       "title": "Registrar com ChatGPT ou Claude",

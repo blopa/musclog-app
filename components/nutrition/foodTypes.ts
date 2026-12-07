@@ -42,7 +42,9 @@ export type MealGroup = {
   totalNutrients: MacroTotals;
 };
 
-export function mealGroupShareTarget(group: MealGroup): ShareSendTarget {
+export function mealGroupShareTarget(
+  group: MealGroup
+): Extract<ShareSendTarget, { kind: 'loggedMeal' }> {
   return {
     kind: 'loggedMeal',
     logs: group.entries.map((entry) => entry.log),

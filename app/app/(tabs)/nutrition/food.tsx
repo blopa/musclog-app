@@ -4,6 +4,7 @@ import {
   Copy,
   Edit,
   GitMerge,
+  Link2,
   QrCode,
   Save,
   Scale,
@@ -42,6 +43,7 @@ import MyMealsModal from '@/components/modals/MyMealsModal';
 import { type NutritionGoals, NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
 import { SavedForLaterModal } from '@/components/modals/SavedForLaterModal';
 import { SaveForLaterPortionModal } from '@/components/modals/SaveForLaterPortionModal';
+import { ShareLinkImportModal } from '@/components/modals/ShareLinkImportModal';
 import {
   ShareOpticalSendModal,
   type ShareSendTarget,
@@ -109,6 +111,7 @@ import { useMealGroupUi } from '@/hooks/useMealGroupUi';
 import { useMealUi } from '@/hooks/useMealUi';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
+import { useShareLink } from '@/hooks/useShareLink';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 import AiService from '@/services/AiService';
@@ -234,6 +237,9 @@ export default function FoodScreen() {
     'food',
     screenModals.externalFoodLog.open
   );
+  const { incoming: incomingShareLink, clearIncoming: clearIncomingShareLink } =
+    useIncomingOpenLink('share', screenModals.shareLink.open);
+  const { shareLink } = useShareLink();
 
   const {
     date: dateParam,
@@ -640,6 +646,14 @@ export default function FoodScreen() {
     }
   };
 
+  const handleShareMealGroupLink = () => {
+    const mealGroup = selectedMealGroup;
+    closeMealGroupMenu(true);
+    if (mealGroup) {
+      void shareLink(mealGroupShareTarget(mealGroup));
+    }
+  };
+
   const handleMealGroupGetInsights = () => {
     openGroupInsights();
   };
@@ -779,10 +793,26 @@ export default function FoodScreen() {
     }
   };
 
+  const handleShareFoodLink = () => {
+    const food = selectedFoodItem?.food;
+    closeFoodMenu(true);
+    if (food) {
+      void shareLink({ foodId: food.id, kind: 'food' });
+    }
+  };
+
   const sendToPhoneMenuItem = (descriptionKey: string, onPress: () => void) => ({
     icon: QrCode,
     iconColor: theme.colors.status.purple,
     title: t('food.actions.sendToPhone'),
+    description: t(descriptionKey),
+    onPress,
+  });
+
+  const shareLinkMenuItem = (descriptionKey: string, onPress: () => void) => ({
+    icon: Link2,
+    iconColor: theme.colors.status.purple,
+    title: t('food.actions.shareLink'),
     description: t(descriptionKey),
     onPress,
   });
@@ -824,7 +854,10 @@ export default function FoodScreen() {
       onPress: handleFoodCreateMeal,
     },
     ...(selectedFoodItem?.food
-      ? [sendToPhoneMenuItem('food.actions.sendFoodToPhoneDesc', handleSendFoodToPhone)]
+      ? [
+          sendToPhoneMenuItem('food.actions.sendFoodToPhoneDesc', handleSendFoodToPhone),
+          shareLinkMenuItem('food.actions.shareFoodLinkDesc', handleShareFoodLink),
+        ]
       : []),
     {
       icon: Save,
@@ -865,29 +898,45 @@ export default function FoodScreen() {
     openCreateMeal(items);
   };
 
-  const handleSendMealToPhone = () => {
+  const takeMealSectionShareTarget = (): Extract<
+    ShareSendTarget,
+    { kind: 'loggedMeal' }
+  > | null => {
     const mealType = selectedMealForMenu;
     closeMealMenu();
     if (!mealType) {
-      return;
+      return null;
     }
 
     const logs = (mealsByType[mealType] || []).map((entry) => entry.log);
+    clearMealSelection();
     if (logs.length === 0) {
       showSnackbar('error', t('food.createMeal.noFoods'));
-      clearMealSelection();
-      return;
+      return null;
     }
 
-    setShareTarget({
+    return {
       kind: 'loggedMeal',
       logs,
       name: t('opticalTransfer.share.loggedMealName', {
         date: formatLocalCalendarDayNumericIntl(selectedDate, appLocale),
         meal: t(`food.meals.${mealType}`),
       }),
-    });
-    clearMealSelection();
+    };
+  };
+
+  const handleSendMealToPhone = () => {
+    const target = takeMealSectionShareTarget();
+    if (target) {
+      setShareTarget(target);
+    }
+  };
+
+  const handleShareMealLink = () => {
+    const target = takeMealSectionShareTarget();
+    if (target) {
+      void shareLink(target);
+    }
   };
 
   const handleSendDayToPhone = () => {
@@ -1113,6 +1162,7 @@ export default function FoodScreen() {
       onPress: () => requestMealAction('split'),
     },
     sendToPhoneMenuItem('food.actions.sendMealToPhoneDesc', handleSendMealToPhone),
+    shareLinkMenuItem('food.actions.shareMealLinkDesc', handleShareMealLink),
     {
       icon: Save,
       iconColor: theme.colors.accent.primary,
@@ -1191,6 +1241,7 @@ export default function FoodScreen() {
       onPress: () => requestGroupAction('split'),
     },
     sendToPhoneMenuItem('food.actions.sendMealToPhoneDesc', handleSendMealGroupToPhone),
+    shareLinkMenuItem('food.actions.shareMealLinkDesc', handleShareMealGroupLink),
     {
       icon: Save,
       iconColor: theme.colors.accent.primary,
@@ -1530,6 +1581,15 @@ export default function FoodScreen() {
             inBackground(refresh(), 'FoodScreen.refresh');
             triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
           }}
+        />
+
+        <ShareLinkImportModal
+          visible={screenModals.shareLink.visible}
+          onClose={() => {
+            screenModals.shareLink.close();
+            clearIncomingShareLink();
+          }}
+          incoming={incomingShareLink}
         />
 
         <CreateMealModal

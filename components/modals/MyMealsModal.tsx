@@ -25,6 +25,7 @@ import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
+import { useShareLink } from '@/hooks/useShareLink';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
@@ -142,6 +143,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { formatMass } = useFoodMass();
   const { shareText } = useNativeShareText();
+  const { shareLinkLines } = useShareLink();
   const { isAiConfigured } = useSettings();
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -435,10 +437,11 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         }
 
         const description = meal.description?.trim() ?? '';
-        const message =
+        const recipe =
           description.length > 0
             ? `${ingredientLines.join('\n')}\n\n${description}`
             : ingredientLines.join('\n');
+        const message = [recipe, ...(await shareLinkLines({ kind: 'meal', mealId }))].join('\n');
 
         await shareText(message, { title: meal.name ?? undefined });
       } catch (error) {
@@ -447,7 +450,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         });
       }
     },
-    [formatMass, formatRoundedDecimal, shareText, showSnackbar, t, setMenuMealId]
+    [formatMass, formatRoundedDecimal, shareLinkLines, shareText, showSnackbar, t, setMenuMealId]
   );
 
   const handleConfirmDelete = async () => {

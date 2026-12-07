@@ -15,6 +15,7 @@ describe('open link wiring', () => {
       "useIncomingOpenLink(\n    'food'",
       '<ExternalFoodLogModal',
     ],
+    ['app/app/(tabs)/nutrition/food.tsx', "useIncomingOpenLink('share'", '<ShareLinkImportModal'],
   ])('%s holds the payload above its lock gate and gives it to the modal', (path, hook, modal) => {
     const source = read(path);
     const hookAt = source.indexOf(hook);

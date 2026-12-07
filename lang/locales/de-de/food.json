@@ -189,6 +189,9 @@
       "sendToPhone": "An anderes Handy senden",
       "sendFoodToPhoneDesc": "Dieses Lebensmittel mit animierten QR-Codes übertragen",
       "sendMealToPhoneDesc": "Diese Mahlzeit mit animierten QR-Codes übertragen",
+      "shareLink": "Link teilen",
+      "shareFoodLinkDesc": "Einen Link senden, der dieses Lebensmittel in die Musclog von jemandem hinzufügt",
+      "shareMealLinkDesc": "Einen Link senden, der diese Mahlzeit in die Musclog von jemandem hinzufügt",
       "mergeDuplicates": "Doppelte Lebensmittel zusammenführen",
       "mergeDuplicatesDesc": "Einträge desselben Lebensmittels zu einem zusammenfassen",
       "mergeDuplicatesNone": "In dieser Mahlzeit gibt es keine doppelten Lebensmittel",
@@ -226,7 +229,7 @@
         "editMeal": "Mahlzeit bearbeiten",
         "editMealDesc": "Name und Zutaten der Mahlzeit ändern",
         "shareMealAsRecipe": "Mahlzeit als Rezept teilen",
-        "shareMealAsRecipeDesc": "Zutaten und Zubereitung als Text teilen",
+        "shareMealAsRecipeDesc": "Zutaten als Text senden, mit einem Link, der die Mahlzeit in Musclog öffnet",
         "sendToPhone": "An anderes Handy senden",
         "sendToPhoneDesc": "Diese Mahlzeit mit animierten QR-Codes übertragen",
         "shareRecipeIngredientLine": "{{amount}} {{name}}",
@@ -662,6 +665,17 @@
       "deleteSuccess_few": "{{count}} Einträge gelöscht",
       "deleteSuccess_many": "{{count}} Einträge gelöscht",
       "deleteSuccess_other": "{{count}} Einträge gelöscht"
+    },
+    "shareLink": {
+      "openIn": "In Musclog öffnen:",
+      "mealHeadline": "{{name}}, {{energy}}",
+      "foodWithBrand": "{{name}} ({{brand}})",
+      "tooLarge": "Dafür ist es zu groß, um es als Link zu teilen. Nutze stattdessen „An anderes Handy senden“.",
+      "receiveTitle": "Mit dir geteilt",
+      "reading": "Link wird geöffnet…",
+      "damaged": "Dieser Link ist beschädigt oder unvollständig. Bitte frag nach einem neuen. Es wurde nichts gespeichert.",
+      "tooNew": "Dieser Link stammt von einer neueren Version von Musclog. Aktualisiere die App und öffne den Link dann erneut.",
+      "dayByLink": "Ein Tag aus dem Ernährungstagebuch kann nicht über einen Link geöffnet werden. Bitte lass ihn mit „An anderes Handy senden“ schicken."
     },
     "externalLog": {
       "title": "Mit ChatGPT oder Claude erfassen",

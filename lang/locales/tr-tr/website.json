@@ -572,6 +572,7 @@
       "title": "Musclog'da aç",
       "descriptionWorkout": "Antrenman planın hazır. Hiçbir şey kaydedilmeden önce incelemek için Musclog'da aç.",
       "descriptionFood": "Besin kaydın hazır. Hiçbir şey kaydedilmeden önce incelemek için Musclog'da aç.",
+      "descriptionShare": "Sana bir öğün veya besin paylaşıldı. Hiçbir şey kaydedilmeden önce görmek için Musclog’da aç.",
       "descriptionEmpty": "Bu bağlantıda içe aktarılacak veri yok. Sohbetine dön ve bağlantıya yeniden dokun.",
       "openButton": "Musclog'da aç",
       "countdown": "Musclog {{seconds}} saniye içinde açılıyor…",

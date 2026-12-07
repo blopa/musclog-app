@@ -189,6 +189,9 @@
       "sendToPhone": "Başka bir telefona gönder",
       "sendFoodToPhoneDesc": "Bu besini animasyonlu QR kodlarla aktar",
       "sendMealToPhoneDesc": "Bu öğünü animasyonlu QR kodlarla aktar",
+      "shareLink": "Bağlantıyı paylaş",
+      "shareFoodLinkDesc": "Bu besini birinin Musclog uygulamasına ekleyen bir bağlantı gönder",
+      "shareMealLinkDesc": "Bu öğünü birinin Musclog uygulamasına ekleyen bir bağlantı gönder",
       "mergeDuplicates": "Yinelenen besinleri birleştir",
       "mergeDuplicatesDesc": "Aynı besinin kayıtlarını tek kayda topla",
       "mergeDuplicatesNone": "Bu öğünde yinelenen besin bulunamadı",
@@ -226,7 +229,7 @@
         "editMeal": "Öğünü düzenle",
         "editMealDesc": "Öğün adını ve malzemelerini değiştir",
         "shareMealAsRecipe": "Öğünü tarif olarak paylaş",
-        "shareMealAsRecipeDesc": "Malzemeleri ve hazırlanışı metin olarak paylaş",
+        "shareMealAsRecipeDesc": "Malzemeleri metin olarak gönder; öğünü Musclog’da açan bir bağlantıyla birlikte",
         "sendToPhone": "Başka bir telefona gönder",
         "sendToPhoneDesc": "Bu öğünü animasyonlu QR kodlarla aktar",
         "shareRecipeIngredientLine": "{{amount}} {{name}}",
@@ -662,6 +665,17 @@
       "deleteSuccess_few": "{{count}} öğe silindi",
       "deleteSuccess_many": "{{count}} öğe silindi",
       "deleteSuccess_other": "{{count}} öğe silindi"
+    },
+    "shareLink": {
+      "openIn": "Musclog’da aç:",
+      "mealHeadline": "{{name}}, {{energy}}",
+      "foodWithBrand": "{{name}} ({{brand}})",
+      "tooLarge": "Bağlantı olarak paylaşmak için çok büyük. Bunun yerine Başka bir telefona gönder seçeneğini kullan.",
+      "receiveTitle": "Seninle paylaşıldı",
+      "reading": "Bağlantı açılıyor…",
+      "damaged": "Bu bağlantı bozuk veya eksik. Yeni bir tane iste. Hiçbir şey kaydedilmedi.",
+      "tooNew": "Bu bağlantı Musclog’un daha yeni bir sürümüyle oluşturuldu. Uygulamayı güncelle, sonra bağlantıyı yeniden aç.",
+      "dayByLink": "Besin günlüğünün bir günü bağlantıdan açılamaz. Başka bir telefona gönder seçeneğiyle gönderilmesini iste."
     },
     "externalLog": {
       "title": "ChatGPT ya da Claude ile kaydet",

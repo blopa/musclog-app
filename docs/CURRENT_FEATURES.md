@@ -402,6 +402,13 @@ The source of truth for user-facing features that ship today, grouped by area.
   cartridge database, or one day of its food log, to any of those receivers. No internet, cable,
   or account is required. Protocol rationale and measurements are in
   [RESEARCH.md](RESEARCH.md#optical-transfer).
+- **Share a meal or a food as a link** — "Share link" in a food's, a meal section's or a grouped meal's ⋮
+  menu in the food diary, and My Meals' "Share as recipe" (the text recipe now ends with the link),
+  sends a short readable message with a `https://musclog.app/open#share=…` link through the share sheet.
+  The link holds the whole meal, compressed, and nothing is uploaded anywhere. Tapping it opens Musclog
+  with the same preview as an optical transfer, and nothing is saved until you tap save; without the
+  app it opens a page with the download links. Links carry no photo, and a diary day can't be sent this
+  way (use Send to another phone).
 - Automatic local backups before any restore or destructive exercise-catalogue cutover, kept in the app's documents folder (not the cache), browsable and restorable from settings; a restore does not wipe anything if that backup cannot be made
 - Settings → Third-party notices credits Open Food Facts, USDA, free-exercise-db, the on-device models and every bundled open source package; food details credit the database a product came from
 - Complete database reset option
