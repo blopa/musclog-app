@@ -1,7 +1,12 @@
 import { de, enUS } from 'date-fns/locale';
 import type { TFunction } from 'i18next';
 
-import { formatDateRangeLabel, formatMetricEntryDate } from '@/utils/formatDateLabels';
+import {
+  formatDateRangeLabel,
+  formatMetricEntryDate,
+  formatMonthDay,
+  formatRelativeDay,
+} from '@/utils/formatDateLabels';
 
 const t = ((key: string) => key) as unknown as TFunction;
 
@@ -65,5 +70,41 @@ describe('formatMetricEntryDate', () => {
     expect(formatMetricEntryDate(new Date(2026, 7, 12, 9, 5).getTime(), t, enUS)).toBe(
       'bodyMetrics.dateFormats.today, 9:05 AM'
     );
+  });
+});
+
+describe('formatMonthDay', () => {
+  it('orders day and month the way the locale does', () => {
+    const date = new Date(2026, 2, 5);
+
+    expect(formatMonthDay(date, de)).toBe('5. März');
+    expect(formatMonthDay(date, enUS)).toBe('Mar 5');
+  });
+});
+
+describe('formatRelativeDay', () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date(2026, 7, 12, 12, 0));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const on = (month: number, day: number) => new Date(2026, month, day, 9, 5).getTime();
+
+  it('names today, yesterday and an earlier weekday of this week', () => {
+    expect(formatRelativeDay(on(7, 12), t, enUS)).toBe('common.today');
+    expect(formatRelativeDay(on(7, 11), t, enUS)).toBe('common.yesterday');
+    expect(formatRelativeDay(on(7, 10), t, enUS)).toBe('Monday');
+  });
+
+  it('writes an older day in the locale order, without the year', () => {
+    expect(formatRelativeDay(on(2, 5), t, de)).toBe('5. März');
+  });
+
+  it('adds the year when the caller asks for a full date', () => {
+    expect(formatRelativeDay(on(2, 5), t, de, 'PP')).toBe('5. März 2026');
+    expect(formatRelativeDay(on(2, 5), t, de, 'P')).toBe('05.03.2026');
   });
 });

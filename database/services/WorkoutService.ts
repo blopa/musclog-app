@@ -108,6 +108,28 @@ async function forgetDeletedActiveWorkout(deletedRootIds: string[]): Promise<voi
   }
 }
 
+async function assertNoActiveWorkout(): Promise<void> {
+  const activeWorkoutLogId = await getActiveWorkoutLogId();
+  if (!activeWorkoutLogId) {
+    return;
+  }
+
+  let activeWorkout: null | WorkoutLog = null;
+  try {
+    activeWorkout = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
+  } catch {
+    await clearActiveWorkoutLogId();
+  }
+
+  if (activeWorkout) {
+    if (!activeWorkout.deletedAt && !activeWorkout.completedAt) {
+      throw new ActiveWorkoutExistsError();
+    }
+
+    await clearActiveWorkoutLogId();
+  }
+}
+
 function withWorkoutRepair<T>(run: () => Promise<T>): Promise<T> {
   return withRepair(REPAIR_DESCRIPTORS.workoutLogs, run, {
     onRepaired: forgetDeletedActiveWorkout,
@@ -124,30 +146,14 @@ export class WorkoutService {
           throw new Error('Cannot start workout from a deleted template');
         }
 
-        const activeWorkoutLogId = await getActiveWorkoutLogId();
-        if (activeWorkoutLogId) {
-          let activeWorkout: null | WorkoutLog = null;
-          try {
-            activeWorkout = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
-          } catch {
-            await clearActiveWorkoutLogId();
-          }
-
-          if (activeWorkout) {
-            if (!activeWorkout.deletedAt && !activeWorkout.completedAt) {
-              throw new ActiveWorkoutExistsError();
-            }
-
-            await clearActiveWorkoutLogId();
-          }
-        }
+        await assertNoActiveWorkout();
 
         const workoutLog = await template.startWorkout(planId);
 
         try {
           await WorkoutProgressionService.applyStartProgression(workoutLog.id);
         } catch (progressionError) {
-          void handleError(progressionError, 'WorkoutProgressionService.applyStartProgression');
+          handleError(progressionError, 'WorkoutProgressionService.applyStartProgression');
         }
 
         await setActiveWorkoutLogId(workoutLog.id);
@@ -173,23 +179,7 @@ export class WorkoutService {
   ): Promise<WorkoutLog> {
     try {
       return await withWorkoutRepair(async () => {
-        const activeWorkoutLogId = await getActiveWorkoutLogId();
-        if (activeWorkoutLogId) {
-          let activeWorkout: null | WorkoutLog = null;
-          try {
-            activeWorkout = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
-          } catch {
-            await clearActiveWorkoutLogId();
-          }
-
-          if (activeWorkout) {
-            if (!activeWorkout.deletedAt && !activeWorkout.completedAt) {
-              throw new ActiveWorkoutExistsError();
-            }
-
-            await clearActiveWorkoutLogId();
-          }
-        }
+        await assertNoActiveWorkout();
 
         const now = Date.now();
         const workoutLog = await database.write(async () => {
@@ -403,7 +393,7 @@ export class WorkoutService {
           }
         } catch (err) {
           console.warn('MWEM calorie calculation failed:', err);
-          void handleError(err, 'WorkoutService.calculateMwemCalories');
+          handleError(err, 'WorkoutService.calculateMwemCalories');
         }
 
         const personalRecords = await WorkoutAnalytics.detectPersonalRecords(completedWorkout);
@@ -458,7 +448,7 @@ export class WorkoutService {
           }
         } catch (err) {
           console.warn('Health Connect workout write failed:', err);
-          void handleError(err, 'WorkoutService.writeWorkoutToHealthConnect');
+          handleError(err, 'WorkoutService.writeWorkoutToHealthConnect');
         }
 
         return {

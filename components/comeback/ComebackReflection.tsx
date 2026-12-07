@@ -41,7 +41,7 @@ export function ComebackReflection({
     try {
       await work();
     } catch (error) {
-      await handleError(error, 'comebackReflection', {
+      handleError(error, 'comebackReflection', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

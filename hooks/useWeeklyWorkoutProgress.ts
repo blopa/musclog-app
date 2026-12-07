@@ -45,7 +45,7 @@ export function useWeeklyWorkoutProgress({
         isLoading: false,
       });
     } catch (error) {
-      void handleError(error, 'useWeeklyWorkoutProgress.loadProgress');
+      handleError(error, 'useWeeklyWorkoutProgress.loadProgress');
       console.error('Error loading weekly workout progress:', error);
       setProgress((prev) => ({ ...prev, isLoading: false }));
     }

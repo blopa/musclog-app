@@ -78,14 +78,14 @@ async function exportCurrentLog(log: NutritionLog, label: string): Promise<void>
         try {
           await deleteNutritionLogsFromHealthConnect([result.externalId]);
         } catch (cleanupError) {
-          void handleError(cleanupError, `${label}.cleanupUntrackedMirror`);
+          handleError(cleanupError, `${label}.cleanupUntrackedMirror`);
         }
 
         throw idPersistenceError;
       }
     }
   } catch (err) {
-    void handleError(err, label);
+    handleError(err, label);
   }
 }
 
@@ -115,7 +115,7 @@ export async function removeLogsFromHealthPlatform(
       try {
         await deleteNutritionLogsFromHealthConnect(externalIds);
       } catch (err) {
-        void handleError(err, label);
+        handleError(err, label);
       }
     }
   );

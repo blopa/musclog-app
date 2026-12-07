@@ -43,7 +43,7 @@ export function useFavoriteFoods({
         setTotalCount(count);
         setError(null);
       } catch (err) {
-        void handleError(err, 'useFavoriteFoods.loadCount');
+        handleError(err, 'useFavoriteFoods.loadCount');
         console.error('Error loading favorite foods count:', err);
         setError(err as Error);
         setTotalCount(0);
@@ -72,7 +72,7 @@ export function useFavoriteFoods({
       setHasMore(foodsList.length === initialLimit && foodsList.length < count);
       setCurrentOffset(foodsList.length);
     } catch (err) {
-      void handleError(err, 'useFavoriteFoods.loadFavorites');
+      handleError(err, 'useFavoriteFoods.loadFavorites');
       console.error('Error loading favorite foods:', err);
       setFoods([]);
       setHasMore(false);
@@ -111,7 +111,7 @@ export function useFavoriteFoods({
         setHasMore(newOffset < totalCount);
       }
     } catch (err) {
-      void handleError(err, 'useFavoriteFoods.loadMoreFavorites');
+      handleError(err, 'useFavoriteFoods.loadMoreFavorites');
       console.error('Error loading more favorite foods:', err);
       setHasMore(false);
       setError(err as Error);

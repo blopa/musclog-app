@@ -55,7 +55,7 @@ import { Button } from '@/components/theme/Button';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
-import { resolveMeals } from '@/database/services/mealResolution';
+import { withMealTotals } from '@/database/services/mealResolution';
 import { NutritionService } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFavoriteFoods } from '@/hooks/useFavoriteFoods';
@@ -77,7 +77,6 @@ import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
-import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
@@ -747,9 +746,7 @@ export function FoodSearchModal({
       }
 
       try {
-        const resolved = await resolveMeals(meals.map((meal) => meal.id));
-        const transformed = meals.map((meal) => {
-          const nutrients = resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS;
+        const transformed = (await withMealTotals(meals)).map(({ meal, totals: nutrients }) => {
           return {
             meal,
             name: meal.name ?? '',
@@ -907,7 +904,7 @@ export function FoodSearchModal({
       closeAfterNested();
       confirmHaptic();
     } catch (err) {
-      void handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
+      handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
         snackbarMessage: t('foodSearch.sameAsYesterdayError'),
       });
     } finally {

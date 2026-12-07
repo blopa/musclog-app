@@ -226,7 +226,7 @@ export async function writeUserMetricToHealthConnect(
       return s?.uuid;
     }
   } catch (e) {
-    void handleError(e, 'healthConnectFitness.ios.writeUserMetricToHealthConnect');
+    handleError(e, 'healthConnectFitness.ios.writeUserMetricToHealthConnect');
     console.warn('[healthConnectFitness.iOS] writeUserMetricToHealthConnect failed:', e);
   }
 
@@ -274,7 +274,7 @@ export async function syncFitnessMetrics(
       totals.skipped += counts.skipped;
     } catch (err) {
       if (reportErrors) {
-        void handleError(err, 'healthConnectFitness.ios.syncLoop');
+        handleError(err, 'healthConnectFitness.ios.syncLoop');
       }
     }
   }
@@ -288,7 +288,7 @@ export async function syncFitnessMetrics(
     }
   } catch (err) {
     if (reportErrors) {
-      void handleError(err, 'healthConnectFitness.ios.syncDailySteps');
+      handleError(err, 'healthConnectFitness.ios.syncDailySteps');
     }
   }
 

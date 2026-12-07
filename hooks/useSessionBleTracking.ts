@@ -219,7 +219,7 @@ export function useSessionBleTracking({
 
         return true;
       } catch (err) {
-        void handleError(err, 'workout-session.stopTrackingAndSave');
+        handleError(err, 'workout-session.stopTrackingAndSave');
         return false;
       } finally {
         savingRef.current = false;
@@ -306,7 +306,7 @@ export function useSessionBleTracking({
       recordingRef.current = recording;
       setRecordingStartedAt(recording.startedAt);
     } catch (err) {
-      void handleError(err, 'workout-session.handleStartTracking');
+      handleError(err, 'workout-session.handleStartTracking');
     }
   }, [currentSetData, workoutLog, reps, device]);
 

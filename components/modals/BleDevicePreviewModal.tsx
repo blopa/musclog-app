@@ -110,6 +110,64 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
     { label: t('devices.liveData.gyro'), value: 'gyro' },
   ];
 
+  const renderLiveData = () => {
+    if (!isConnected) {
+      return (
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-sm text-text-tertiary">{t('devices.liveData.disconnected')}</Text>
+        </View>
+      );
+    }
+
+    if (buffer.length < 2) {
+      return (
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-sm text-text-tertiary">{t('devices.liveData.waiting')}</Text>
+        </View>
+      );
+    }
+
+    return (
+      <CartesianChart
+        data={buffer as unknown as Record<string, number>[]}
+        xKey="x"
+        yKeys={['a', 'b', 'c']}
+        domain={{ x: xDomain, y: yDomain }}
+        domainPadding={{ top: 8, bottom: 8, left: 0, right: 0 }}
+        axisOptions={{
+          lineColor: theme.colors.border.light,
+          labelColor: 'transparent',
+        }}
+      >
+        {({ points }) => {
+          const p = points as unknown as Record<string, { x: number; y: number }[]>;
+          return (
+            <>
+              <Line
+                points={toPointsArray(p.a)}
+                color={theme.colors.accent.primary}
+                strokeWidth={2}
+                curveType="linear"
+              />
+              <Line
+                points={toPointsArray(p.b)}
+                color={theme.colors.status.success}
+                strokeWidth={2}
+                curveType="linear"
+              />
+              <Line
+                points={toPointsArray(p.c)}
+                color={theme.colors.status.warning}
+                strokeWidth={2}
+                curveType="linear"
+              />
+            </>
+          );
+        }}
+      </CartesianChart>
+    );
+  };
+
   return (
     <FullScreenModal visible={visible} onClose={onClose} title={t('devices.liveData.title')}>
       <View className="gap-4 p-4">
@@ -119,59 +177,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
           onValueChange={(v) => handleModeChange(v as DataMode)}
         />
 
-        <View style={{ height: 240 }}>
-          {!isConnected ? (
-            <View className="flex-1 items-center justify-center">
-              <Text className="text-sm text-text-tertiary">
-                {t('devices.liveData.disconnected')}
-              </Text>
-            </View>
-          ) : null}
-          {isConnected && buffer.length < 2 ? (
-            <View className="flex-1 items-center justify-center">
-              <Text className="text-sm text-text-tertiary">{t('devices.liveData.waiting')}</Text>
-            </View>
-          ) : null}
-          {isConnected && buffer.length >= 2 ? (
-            <CartesianChart
-              data={buffer as unknown as Record<string, number>[]}
-              xKey="x"
-              yKeys={['a', 'b', 'c']}
-              domain={{ x: xDomain, y: yDomain }}
-              domainPadding={{ top: 8, bottom: 8, left: 0, right: 0 }}
-              axisOptions={{
-                lineColor: theme.colors.border.light,
-                labelColor: 'transparent',
-              }}
-            >
-              {({ points }) => {
-                const p = points as unknown as Record<string, { x: number; y: number }[]>;
-                return (
-                  <>
-                    <Line
-                      points={toPointsArray(p.a)}
-                      color={theme.colors.accent.primary}
-                      strokeWidth={2}
-                      curveType="linear"
-                    />
-                    <Line
-                      points={toPointsArray(p.b)}
-                      color={theme.colors.status.success}
-                      strokeWidth={2}
-                      curveType="linear"
-                    />
-                    <Line
-                      points={toPointsArray(p.c)}
-                      color={theme.colors.status.warning}
-                      strokeWidth={2}
-                      curveType="linear"
-                    />
-                  </>
-                );
-              }}
-            </CartesianChart>
-          ) : null}
-        </View>
+        <View style={{ height: 240 }}>{renderLiveData()}</View>
 
         {last ? (
           <View className="flex-row justify-around rounded-control border border-border-light bg-bg-primary py-4">

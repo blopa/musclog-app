@@ -12,7 +12,7 @@ async function saved(context: string, change: () => Promise<void>): Promise<bool
 
     return true;
   } catch (error) {
-    void handleError(error, context, { showSnackbar: false });
+    handleError(error, context, { showSnackbar: false });
 
     return false;
   }

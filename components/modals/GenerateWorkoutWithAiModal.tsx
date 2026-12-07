@@ -93,7 +93,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
       setPreferences('');
       handleClose();
     } catch (error) {
-      void handleError(error, 'GenerateWorkoutWithAiModal.save', {
+      handleError(error, 'GenerateWorkoutWithAiModal.save', {
         snackbarMessage: t('workouts.aiGeneration.errorMessage'),
       });
     } finally {

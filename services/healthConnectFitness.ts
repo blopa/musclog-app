@@ -171,7 +171,7 @@ export async function writeUserMetricToHealthConnect(
     const ids = await healthConnectService.insertRecords([record]);
     return ids[0];
   } catch (err) {
-    void handleError(err, 'healthConnectFitness.android.writeUserMetricToHealthConnect');
+    handleError(err, 'healthConnectFitness.android.writeUserMetricToHealthConnect');
     console.warn('[healthConnectFitness] writeUserMetricToHealthConnect failed:', err);
     return undefined;
   }
@@ -232,7 +232,7 @@ export async function syncFitnessMetrics(
       totals.skipped += counts.skipped;
     } catch (err) {
       if (reportErrors) {
-        void handleError(err, 'healthConnectFitness.android.syncLoop');
+        handleError(err, 'healthConnectFitness.android.syncLoop');
       }
     }
   }
@@ -251,7 +251,7 @@ export async function syncFitnessMetrics(
     }
   } catch (err) {
     if (reportErrors) {
-      void handleError(err, 'healthConnectFitness.android.syncDailySteps');
+      handleError(err, 'healthConnectFitness.android.syncDailySteps');
     }
   }
 

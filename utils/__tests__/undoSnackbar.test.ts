@@ -1,4 +1,4 @@
-import { showUndoSnackbar } from '@/utils/undoSnackbar';
+import { runWithUndo, showUndoSnackbar } from '@/utils/undoSnackbar';
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
 
@@ -54,5 +54,35 @@ describe('showUndoSnackbar', () => {
     expect(mockHandleError).toHaveBeenCalledWith(failure, 'test.context', {
       snackbarMessage: 'snackbar.undoFailed',
     });
+  });
+});
+
+describe('runWithUndo', () => {
+  const params = {
+    errorMessage: 'delete failed',
+    errorContext: 'test.delete',
+    message: 'Note deleted',
+    undo: jest.fn(),
+    undoContext: 'test.undo',
+  };
+
+  it('offers Undo once the change went through', async () => {
+    await expect(runWithUndo({ ...params, run: async () => undefined })).resolves.toBe(true);
+
+    expect(mockShowSnackbar).toHaveBeenCalledWith('success', 'Note deleted', expect.anything());
+    expect(mockHandleError).not.toHaveBeenCalled();
+  });
+
+  it('reports a failed change and offers no Undo', async () => {
+    const failure = new Error('locked');
+
+    await expect(runWithUndo({ ...params, run: () => Promise.reject(failure) })).resolves.toBe(
+      false
+    );
+
+    expect(mockHandleError).toHaveBeenCalledWith(failure, 'test.delete', {
+      snackbarMessage: 'delete failed',
+    });
+    expect(mockShowSnackbar).not.toHaveBeenCalled();
   });
 });

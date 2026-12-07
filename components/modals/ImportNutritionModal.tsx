@@ -56,7 +56,7 @@ export function ImportNutritionModal({
       onNutritionImported?.(parsed);
       onClose();
     } catch (error) {
-      void handleError(error, 'ImportNutritionModal.handleProcess', {
+      handleError(error, 'ImportNutritionModal.handleProcess', {
         snackbarMessage: t('nutrition.processingFailed'),
       });
     } finally {

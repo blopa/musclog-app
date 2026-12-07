@@ -34,7 +34,7 @@ export function useAiConsentGate() {
           return;
         }
       } catch (error) {
-        void handleError(error, 'useAiConsentGate.request', { showSnackbar: false });
+        handleError(error, 'useAiConsentGate.request', { showSnackbar: false });
       }
 
       setPending({ provider, run });
@@ -53,7 +53,7 @@ export function useAiConsentGate() {
     try {
       await recordAiConsent(provider);
     } catch (error) {
-      await handleError(error, 'useAiConsentGate.record');
+      handleError(error, 'useAiConsentGate.record');
       return;
     }
 

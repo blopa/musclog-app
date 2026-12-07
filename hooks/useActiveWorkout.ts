@@ -80,7 +80,7 @@ export function useActiveWorkout(workoutLogId?: string) {
       })
       .catch((err) => {
         console.error('Error getting active workout:', err);
-        void handleError(err, 'useActiveWorkout.getActiveWorkout');
+        handleError(err, 'useActiveWorkout.getActiveWorkout');
         setResolvedLogId(null);
         setNoActiveError(err instanceof Error ? err.message : 'Failed to get active workout');
       });

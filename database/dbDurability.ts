@@ -83,7 +83,7 @@ export async function updateNutritionLogCountBaseline(): Promise<void> {
   try {
     await writeBaseline(await countNutritionLogs());
   } catch (error) {
-    void handleError(error, 'dbDurability.updateNutritionLogCountBaseline');
+    handleError(error, 'dbDurability.updateNutritionLogCountBaseline');
   }
 }
 
@@ -127,7 +127,7 @@ export async function checkpointWalToMainDbFile(): Promise<void> {
       },
     });
   } catch (error) {
-    void handleError(error, 'dbDurability.checkpointWalToMainDbFile');
+    handleError(error, 'dbDurability.checkpointWalToMainDbFile');
   }
 }
 
@@ -168,7 +168,7 @@ async function initializeDbDurabilityMonitoring(): Promise<void> {
       });
     }
   } catch (error) {
-    void handleError(error, 'dbDurability.startDbDurabilityMonitoring');
+    handleError(error, 'dbDurability.startDbDurabilityMonitoring');
   }
 }
 
@@ -209,6 +209,6 @@ async function reportNutritionLogLossIfAny(): Promise<void> {
 
     await writeBaseline(actual);
   } catch (error) {
-    void handleError(error, 'dbDurability.reportNutritionLogLossIfAny');
+    handleError(error, 'dbDurability.reportNutritionLogLossIfAny');
   }
 }

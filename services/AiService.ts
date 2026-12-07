@@ -219,7 +219,7 @@ export class AiService {
 
       return { ...config, failover: { candidates: fallbacks } };
     } catch (error) {
-      void handleError(error, 'AiService.getAiConfig');
+      handleError(error, 'AiService.getAiConfig');
       console.error('[AiService] Error resolving AI config:', error);
       return null;
     }
@@ -234,7 +234,7 @@ export class AiService {
 
       return build ? await build(language) : null;
     } catch (error) {
-      void handleError(error, 'AiService.getAiConfigForProvider');
+      handleError(error, 'AiService.getAiConfigForProvider');
       console.error('[AiService] Error resolving AI config for provider:', error);
       return null;
     }

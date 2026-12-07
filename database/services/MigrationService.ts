@@ -202,7 +202,7 @@ export class MigrationService {
       return (result[0]?.count ?? 0) > 0;
     } catch (error) {
       console.error('Error accessing old database:', error);
-      void handleError(error, 'MigrationService.hasOldDatabaseData');
+      handleError(error, 'MigrationService.hasOldDatabaseData');
       return false;
     }
   }
@@ -238,7 +238,7 @@ export class MigrationService {
       return result.length > 0;
     } catch (error) {
       console.error(`Error checking if table ${tableName} exists:`, error);
-      void handleError(error, 'MigrationService.checkTableExists');
+      handleError(error, 'MigrationService.checkTableExists');
       return false;
     }
   }
@@ -273,7 +273,7 @@ export class MigrationService {
       return date.getTime();
     } catch (error) {
       console.warn('Failed to parse timestamp:', textTimestamp);
-      void handleError(error, 'MigrationService.parseTimestamp');
+      handleError(error, 'MigrationService.parseTimestamp');
       return Date.now();
     }
   }
@@ -426,7 +426,7 @@ export class MigrationService {
               'Encrypted value:',
               encryptedValue
             );
-            void handleError(error, 'MigrationService.migrateUserMetricsEntry');
+            handleError(error, 'MigrationService.migrateUserMetricsEntry');
           }
         }
       }
@@ -654,7 +654,7 @@ export class MigrationService {
       return bestMatch?.id || null;
     } catch (error) {
       console.error('Error finding food by nutritional profile:', error);
-      void handleError(error, 'MigrationService.findFoodByNutritionalProfile');
+      handleError(error, 'MigrationService.findFoodByNutritionalProfile');
       return null;
     }
   }
@@ -882,7 +882,7 @@ export class MigrationService {
         migratedCount++;
       } catch (error) {
         console.error('Error migrating nutrition log:', error, 'Data:', oldLog);
-        void handleError(error, 'MigrationService.migrateNutritionLog');
+        handleError(error, 'MigrationService.migrateNutritionLog');
       }
 
       processedRows++;
@@ -1988,7 +1988,7 @@ export class MigrationService {
         await this.estimateMigratedWorkoutCalories();
       } catch (error) {
         console.error('Error estimating migrated workout calories:', error);
-        void handleError(error, 'MigrationService.estimateMigratedWorkoutCalories');
+        handleError(error, 'MigrationService.estimateMigratedWorkoutCalories');
       }
 
       try {
@@ -1996,7 +1996,7 @@ export class MigrationService {
         await this.migrateChatMessages();
       } catch (error) {
         console.error('Error migrating chat messages:', error);
-        void handleError(error, 'MigrationService.migrateChatMessages');
+        handleError(error, 'MigrationService.migrateChatMessages');
       }
 
       console.log('Deduplicating food entries...');
@@ -2011,7 +2011,7 @@ export class MigrationService {
       console.log('Migration completed successfully!');
     } catch (error) {
       console.error('Migration failed:', error);
-      void handleError(error, 'MigrationService.runMigration');
+      handleError(error, 'MigrationService.runMigration');
       result.error = error instanceof Error ? error.message : 'Unknown error';
       result.details.errors.push(result.error);
       result.success = false;
@@ -2146,7 +2146,7 @@ export class MigrationService {
       }
     } catch (error) {
       console.error('Error getting migration summary:', error);
-      void handleError(error, 'MigrationService.getMigrationSummary');
+      handleError(error, 'MigrationService.getMigrationSummary');
     }
 
     return {

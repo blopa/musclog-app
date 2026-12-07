@@ -107,7 +107,7 @@ export class CardioLogService {
       }
     } catch (err) {
       console.warn('Health Connect cardio write failed:', err);
-      void handleError(err, 'CardioLogService.logCardioSession.healthWrite');
+      handleError(err, 'CardioLogService.logCardioSession.healthWrite');
     }
 
     return workoutLog;

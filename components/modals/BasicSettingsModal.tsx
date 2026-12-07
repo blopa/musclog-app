@@ -188,7 +188,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
       const total = await translate(language ?? EN_US);
       showSnackbar('success', total > 0 ? t(doneKey, { total }) : t(nothingKey));
     } catch (error) {
-      void handleError(error, `BasicSettingsModal.translate.${translateKind}`, {
+      handleError(error, `BasicSettingsModal.translate.${translateKind}`, {
         showSnackbar: false,
       });
       showSnackbar('error', t(failedKey));

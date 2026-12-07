@@ -67,7 +67,7 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
       });
       onClose();
     } catch (err) {
-      void handleError(err, 'CoachQuickSettingsModal.handleSave', {
+      handleError(err, 'CoachQuickSettingsModal.handleSave', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {

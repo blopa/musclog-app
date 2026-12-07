@@ -114,7 +114,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
 
       setPanel(null);
     } catch (error) {
-      await handleError(error, 'devices.rename');
+      handleError(error, 'devices.rename');
     }
   };
 
@@ -129,7 +129,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
       setPanel(null);
       router.back();
     } catch (error) {
-      await handleError(error, 'devices.forget');
+      handleError(error, 'devices.forget');
     }
   };
 

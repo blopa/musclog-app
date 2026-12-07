@@ -263,3 +263,14 @@ export async function resolveRecipeData(
 export async function resolveMeals(ids: readonly string[]): Promise<Map<string, ResolvedMeal>> {
   return resolveRecipeData(await loadRecipeData(ids), ids);
 }
+
+export async function withMealTotals<T extends { id: string }>(
+  meals: readonly T[]
+): Promise<{ meal: T; totals: MealNutrients }[]> {
+  const resolved = await resolveMeals(meals.map((meal) => meal.id));
+
+  return meals.map((meal) => ({
+    meal,
+    totals: resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS,
+  }));
+}

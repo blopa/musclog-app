@@ -31,7 +31,7 @@ async function applyAppIcon(name: string | null): Promise<void> {
 }
 
 function reportFailure(error: unknown): void {
-  void handleError(error, 'themeAppIcon.apply', { showSnackbar: false });
+  handleError(error, 'themeAppIcon.apply', { showSnackbar: false });
 }
 
 function ensureBackgroundSubscription(): void {

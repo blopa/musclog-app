@@ -108,7 +108,7 @@ async function releaseProjector(): Promise<void> {
   try {
     await context.releaseMultimodal();
   } catch (error) {
-    void handleError(error, 'localModels.releaseProjector', { showSnackbar: false });
+    handleError(error, 'localModels.releaseProjector', { showSnackbar: false });
   }
 }
 
@@ -140,7 +140,7 @@ async function performUnload(): Promise<void> {
     await current.releaseMultimodal().catch(() => undefined);
     await current.release();
   } catch (error) {
-    void handleError(error, 'localModels.unload', { showSnackbar: false });
+    handleError(error, 'localModels.unload', { showSnackbar: false });
   }
 }
 
@@ -406,7 +406,7 @@ async function embedOne(installed: InstalledLocalModel, text: string): Promise<n
     return embedding;
   } finally {
     await encoder.release().catch((error: unknown) => {
-      void handleError(error, 'localModels.unloadRouter', { showSnackbar: false });
+      handleError(error, 'localModels.unloadRouter', { showSnackbar: false });
     });
   }
 }

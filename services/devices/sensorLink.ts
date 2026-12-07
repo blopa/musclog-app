@@ -269,7 +269,7 @@ class SensorLink {
         transport.connect(deviceId, { attemptId, rearm });
       })
       .catch((error) => {
-        void handleError(error, 'devices.connect', { showSnackbar: false });
+        handleError(error, 'devices.connect', { showSnackbar: false });
         this.giveUp(attemptId, 'connectFailed');
       });
   }

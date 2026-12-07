@@ -206,7 +206,7 @@ export default class NutritionLog extends Model {
           return this.amount * (portion.gramWeight ?? 0);
         }
       } catch (error) {
-        void handleError(error, 'NutritionLog.getGramWeight');
+        handleError(error, 'NutritionLog.getGramWeight');
       }
     }
 
@@ -360,7 +360,7 @@ export default class NutritionLog extends Model {
           : (await this.getGramWeight()) / 100;
       return scaleMicros(food.micros ?? {}, scale);
     } catch (error) {
-      void handleError(error, 'NutritionLog.getConsumedMicros');
+      handleError(error, 'NutritionLog.getConsumedMicros');
       return {};
     }
   }

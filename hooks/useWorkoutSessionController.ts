@@ -184,7 +184,7 @@ export function useWorkoutSessionController(
     try {
       await action();
     } catch (e) {
-      void handleError(e, `workout-session.${context}`, { showSnackbar: false });
+      handleError(e, `workout-session.${context}`, { showSnackbar: false });
     }
   };
 
@@ -261,7 +261,7 @@ export function useWorkoutSessionController(
       return true;
     } catch (e) {
       setError(e instanceof Error ? e : new Error(String(e)));
-      void handleError(e, 'workout-session.action', { showSnackbar: false });
+      handleError(e, 'workout-session.action', { showSnackbar: false });
       return false;
     } finally {
       lock.current = false;

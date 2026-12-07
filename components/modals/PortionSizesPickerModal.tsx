@@ -248,7 +248,7 @@ export function PortionSizesPickerModal({
         setLocalSelectedIds((prev) => Array.from(new Set([...prev, created.id])));
       }
     } catch (err) {
-      void handleError(err, 'PortionSizesPickerModal.handleCreatePortion', {
+      handleError(err, 'PortionSizesPickerModal.handleCreatePortion', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

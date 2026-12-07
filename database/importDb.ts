@@ -187,7 +187,7 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     const details = validationResult.details;
     const errorMessage = `Export validation failed with ${details.length} error(s):\n${details.slice(0, 10).join('\n')}${details.length > 10 ? '\n...and more' : ''}`;
 
-    void handleError(new Error(errorMessage), 'importDb.validateExport');
+    handleError(new Error(errorMessage), 'importDb.validateExport');
 
     throw new Error(errorMessage);
   }

@@ -29,7 +29,7 @@ export function useAiGuidedExit(
         discard();
       }
     } catch (error) {
-      void handleError(error, 'useAiGuidedExit');
+      handleError(error, 'useAiGuidedExit');
     }
 
     router.replace(GUIDED_START_ROUTE as never);

@@ -98,7 +98,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
     }
 
     inBackground(flushAllPendingChanges(), 'NotificationsSettingsModal.flushAllPendingChanges');
-    void refreshAllNotifications().catch(() => undefined);
+    inBackground(refreshAllNotifications(), 'NotificationsSettingsModal.refreshNotifications');
   }, [visible, flushAllPendingChanges]);
 
   const icon = (Icon: typeof Bell, tint: string, background: string) => (

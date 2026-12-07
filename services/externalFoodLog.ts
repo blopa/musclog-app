@@ -34,7 +34,7 @@ export async function loadFoodLogInstructions(language: string): Promise<string>
       }));
     }
   } catch (error) {
-    void handleError(error, 'externalFoodLog.loadFoundationFoods');
+    handleError(error, 'externalFoodLog.loadFoundationFoods');
   }
 
   return buildFoodLogInstructions({ language, foundationFoods });

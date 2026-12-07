@@ -49,7 +49,7 @@ async function attempt<T>(
     return await work();
   } catch (error) {
     failures.push(step);
-    await handleError(error, `comebackSetup.${step}`, { showSnackbar: false });
+    handleError(error, `comebackSetup.${step}`, { showSnackbar: false });
 
     return null;
   }

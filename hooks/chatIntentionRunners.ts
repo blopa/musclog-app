@@ -126,7 +126,7 @@ export async function runTrackMealIntention(
   );
   const mealImageUri = base64Image
     ? await saveBase64ImageToFile(base64Image).catch((error: unknown) => {
-        void handleError(error, 'chatIntentionRunners.saveMealPhoto', { showSnackbar: false });
+        handleError(error, 'chatIntentionRunners.saveMealPhoto', { showSnackbar: false });
 
         return undefined;
       })

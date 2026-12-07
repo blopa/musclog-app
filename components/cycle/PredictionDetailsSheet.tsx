@@ -35,7 +35,7 @@ export function PredictionDetailsSheet({ visible, onClose }: PredictionDetailsSh
     try {
       await updatePeriod(period.id, { excludedFromStats: !use });
     } catch (error) {
-      void handleError(error, 'PredictionDetailsSheet.toggle', {
+      handleError(error, 'PredictionDetailsSheet.toggle', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

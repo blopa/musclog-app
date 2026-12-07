@@ -1,6 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
 import type { Locale } from 'date-fns';
-import { format, isThisWeek, isToday, isYesterday } from 'date-fns';
 import type { TFunction } from 'i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +12,7 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import i18n from '@/lang/lang';
 import { type Theme } from '@/theme';
 import { formatAppInteger } from '@/utils/formatAppNumber';
+import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { handleError } from '@/utils/handleError';
 import {
   calculateDateRange,
@@ -75,23 +75,6 @@ export type UseWorkoutHistoryResultGrouped = {
 
 export type UseWorkoutHistoryResult = UseWorkoutHistoryResultFlat | UseWorkoutHistoryResultGrouped;
 
-function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): string {
-  const date = new Date(timestamp);
-  if (isToday(date)) {
-    return t('common.today');
-  }
-
-  if (isYesterday(date)) {
-    return t('common.yesterday');
-  }
-
-  if (isThisWeek(date)) {
-    return format(date, 'EEEE', { locale });
-  }
-
-  return format(date, 'MMM d', { locale });
-}
-
 function formatDurationForRecentWorkout(minutes: number): string {
   const loc = i18n.resolvedLanguage ?? i18n.language;
   if (minutes < 60) {
@@ -127,7 +110,7 @@ async function processWorkoutSimple(
   }
 
   const dateTimestamp = workout.startedAt || workout.completedAt || Date.now();
-  const dateStr = formatRelativeDate(dateTimestamp, t, locale);
+  const dateStr = formatRelativeDay(dateTimestamp, t, locale);
 
   return {
     id: workout.id,
@@ -263,7 +246,7 @@ export function useWorkoutHistory({
         setHasMore(nextBatch.length > 0);
       }
     } catch (err) {
-      void handleError(err, 'useWorkoutHistory.loadHistory');
+      handleError(err, 'useWorkoutHistory.loadHistory');
       console.error('Error loading workout history:', err);
       if (groupByMonth) {
         setSections([]);
@@ -343,7 +326,7 @@ export function useWorkoutHistory({
         setHasMore(nextBatch.length > 0);
       }
     } catch (err) {
-      void handleError(err, 'useWorkoutHistory.loadMoreWorkouts');
+      handleError(err, 'useWorkoutHistory.loadMoreWorkouts');
       console.error('Error loading more workouts:', err);
       setHasMore(false);
     } finally {

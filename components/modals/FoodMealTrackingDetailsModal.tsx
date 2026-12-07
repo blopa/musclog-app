@@ -35,7 +35,7 @@ import {
 import {
   type AmountEntry,
   TrackedAmountInput,
-  type TrackedAmountSource,
+  type TrackedAmountInputProps,
 } from '@/components/modals/TrackedAmountInput';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
@@ -1586,9 +1586,6 @@ export function FoodMealTrackingDetailsModal({
       onFoodTracked,
       onNutritionLogTracked,
     },
-    feedback: {
-      t,
-    },
   });
 
   const handleFoodNotFoundClose = useCallback(() => {
@@ -1619,20 +1616,32 @@ export function FoodMealTrackingDetailsModal({
     );
   }
 
-  const amountSource: TrackedAmountSource =
-    mode === 'meal'
-      ? { kind: 'meal', totalGrams: totalMealGrams }
-      : {
-          kind: 'food',
-          volumeFood,
-          amountEntry,
-          onAmountEntryModeChange: setAmountEntry,
-          onAmountEntryChange: handleAmountEntryChange,
-          food: food || localFood || undefined,
-          foodName: foodMealName,
-          productServingSize: parsedProductServingSize,
-          productMeasures: parsedProductMeasures,
-        };
+  const getAmountInput = (): TrackedAmountInputProps => {
+    if (mode === 'meal') {
+      const amount = { value: mealAmountGrams, onChange: setMealAmountGrams };
+
+      return resolvedMealServingMode
+        ? { ...amount, kind: 'servings', unitLabel: servingUnitLabel }
+        : { ...amount, kind: 'mealGrams', totalGrams: totalMealGrams };
+    }
+
+    const amount = { value: servingSize, onChange: setServingSize };
+    if (resolvedFoodServingMode) {
+      return { ...amount, kind: 'servings', unitLabel: servingUnitLabel };
+    }
+
+    return {
+      ...amount,
+      kind: 'foodGrams',
+      food: volumeFood ?? undefined,
+      foodName: foodMealName,
+      amountEntry,
+      onSwitchEntry: setAmountEntry,
+      onVolumeChange: handleAmountEntryChange,
+      productServingSize: parsedProductServingSize,
+      productMeasures: parsedProductMeasures,
+    };
+  };
 
   const getActionLabel = (): string => {
     if (meal) {
@@ -1657,35 +1666,19 @@ export function FoodMealTrackingDetailsModal({
         scrollable={true}
         scrollViewRef={scrollViewRef}
         headerRight={
-          mode !== 'meal' ? (
-            <Pressable
-              onPress={() => setIsFavorite(!isFavorite)}
-              className="flex-row items-center gap-1"
-            >
-              <BookmarkPlus
-                size={theme.iconSize.sm}
-                color={theme.colors.accent.primary}
-                fill={isFavorite ? theme.colors.accent.primary : 'none'}
-              />
-              <Text className="text-sm font-medium text-accent-primary">
-                {t('food.foodDetails.addFavorite')}
-              </Text>
-            </Pressable>
-          ) : (
-            <Pressable
-              onPress={() => setIsFavorite(!isFavorite)}
-              className="flex-row items-center gap-1"
-            >
-              <BookmarkPlus
-                size={theme.iconSize.sm}
-                color={theme.colors.accent.primary}
-                fill={isFavorite ? theme.colors.accent.primary : 'none'}
-              />
-              <Text className="text-sm font-medium text-accent-primary">
-                {t('food.foodDetails.addFavorite')}
-              </Text>
-            </Pressable>
-          )
+          <Pressable
+            onPress={() => setIsFavorite(!isFavorite)}
+            className="flex-row items-center gap-1"
+          >
+            <BookmarkPlus
+              size={theme.iconSize.sm}
+              color={theme.colors.accent.primary}
+              fill={isFavorite ? theme.colors.accent.primary : 'none'}
+            />
+            <Text className="text-sm font-medium text-accent-primary">
+              {t('food.foodDetails.addFavorite')}
+            </Text>
+          </Pressable>
         }
         footer={
           <View className="pb-6">
@@ -1745,13 +1738,7 @@ export function FoodMealTrackingDetailsModal({
           />
 
           <View className="mt-6 gap-6">
-            <TrackedAmountInput
-              value={mode === 'meal' ? mealAmountGrams : servingSize}
-              onChange={mode === 'meal' ? setMealAmountGrams : setServingSize}
-              countsServings={mode === 'meal' ? resolvedMealServingMode : resolvedFoodServingMode}
-              servingUnitLabel={servingUnitLabel}
-              source={amountSource}
-            />
+            <TrackedAmountInput {...getAmountInput()} />
 
             <View>
               <Text className="mb-3 text-xs font-semibold text-text-secondary">

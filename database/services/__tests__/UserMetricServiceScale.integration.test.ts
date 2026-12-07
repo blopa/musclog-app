@@ -8,6 +8,7 @@ jest.mock('@/services/healthConnectFitness', () => ({
 
 import { database } from '@/database/database-instance';
 import type UserMetric from '@/database/models/UserMetric';
+import { DatabaseRepairService } from '@/database/services/DatabaseRepairService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 
 const DAY = new Date(2026, 10, 26).getTime();
@@ -80,5 +81,27 @@ describe('UserMetricService with a scale reading', () => {
     ]);
 
     expect(mockWriteToHealth).not.toHaveBeenCalled();
+  });
+
+  it('does not write the rows again when something after the commit fails', async () => {
+    const repair = jest
+      .spyOn(DatabaseRepairService, 'repairIfNeeded')
+      .mockResolvedValue({ attempted: true, reindexed: true, deletedRootIds: [] });
+    const mirror = jest
+      .spyOn(UserMetricService, 'mirrorToHealthPlatform')
+      .mockRejectedValueOnce(new Error('after commit'));
+    const rows = () => database.get<UserMetric>('user_metrics').query().fetchCount();
+    const before = await rows();
+
+    await expect(
+      UserMetricService.createMetrics([
+        { type: 'weight', value: 80, unit: 'kg', date: DAY, timezone: 'UTC' },
+      ])
+    ).rejects.toThrow('after commit');
+
+    expect(await rows()).toBe(before + 1);
+    expect(repair).not.toHaveBeenCalled();
+    repair.mockRestore();
+    mirror.mockRestore();
   });
 });

@@ -41,7 +41,7 @@ export function CycleTrackingModeSettings({ onClose }: { onClose: () => void }) 
     try {
       await setTrackingMode(mode);
     } catch (error) {
-      await handleError(error, 'CycleTrackingModeSettings.select', {
+      handleError(error, 'CycleTrackingModeSettings.select', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

@@ -50,7 +50,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       const loaded = await loadAllBleWorkoutFiles();
       setFiles(loaded);
     } catch (err) {
-      void handleError(err, 'BleWorkoutDataModal.refresh');
+      handleError(err, 'BleWorkoutDataModal.refresh');
     } finally {
       setIsLoading(false);
     }
@@ -81,7 +81,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       try {
         await Sharing.shareAsync(file.uri, { mimeType: 'application/json' });
       } catch (err) {
-        void handleError(err, 'BleWorkoutDataModal.handleShare');
+        handleError(err, 'BleWorkoutDataModal.handleShare');
       } finally {
         setIsProcessing(false);
       }
@@ -106,7 +106,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       setFileToDelete(null);
       await refresh();
     } catch (err) {
-      void handleError(err, 'BleWorkoutDataModal.handleConfirmDelete', {
+      handleError(err, 'BleWorkoutDataModal.handleConfirmDelete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -134,7 +134,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       setIsDeleteAllModalVisible(false);
       await refresh();
     } catch (err) {
-      void handleError(err, 'BleWorkoutDataModal.handleConfirmDeleteAll', {
+      handleError(err, 'BleWorkoutDataModal.handleConfirmDeleteAll', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -153,7 +153,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       zipUri = await createBleWorkoutZipFile(files.map((file) => file.uri));
       await Sharing.shareAsync(zipUri, { mimeType: 'application/zip' });
     } catch (err) {
-      void handleError(err, 'BleWorkoutDataModal.handleShareAll', {
+      handleError(err, 'BleWorkoutDataModal.handleShareAll', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

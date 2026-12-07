@@ -14,7 +14,7 @@ function enqueue(task: () => Promise<void>): Promise<void> {
     try {
       await task();
     } catch (error) {
-      void handleError(error, 'restGameHighscore', { showSnackbar: false });
+      handleError(error, 'restGameHighscore', { showSnackbar: false });
     }
   });
 }

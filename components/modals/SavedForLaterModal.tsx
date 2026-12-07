@@ -5,6 +5,7 @@ import { FlatList, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { LoadableContent } from '@/components/LoadableContent';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { TrackSavedForLaterFoodMealModal } from '@/components/modals/TrackSavedForLaterFoodMealModal';
@@ -82,7 +83,7 @@ export function SavedForLaterModal({
       );
       setGroups(resolvedGroups);
     } catch (error) {
-      void handleError(error, 'SavedForLaterModal.fetchGroups');
+      handleError(error, 'SavedForLaterModal.fetchGroups');
     } finally {
       setIsLoading(false);
     }
@@ -117,7 +118,7 @@ export function SavedForLaterModal({
       setIsDeleteConfirmationVisible(false);
       setSelectedGroup(null);
     } catch (error) {
-      void handleError(error, 'SavedForLaterModal.handleConfirmDelete');
+      handleError(error, 'SavedForLaterModal.handleConfirmDelete');
     } finally {
       setIsActionLoading(false);
     }
@@ -134,7 +135,7 @@ export function SavedForLaterModal({
       onTracked?.();
       nested.closeAfterNested();
     } catch (error) {
-      void handleError(error, 'SavedForLaterModal.handleConfirmTrack');
+      handleError(error, 'SavedForLaterModal.handleConfirmTrack');
     } finally {
       setIsActionLoading(false);
       setIsTrackModalVisible(false);
@@ -204,37 +205,42 @@ export function SavedForLaterModal({
       subtitle={t('food.mealGroup.savedForLaterModal.subtitle')}
     >
       <View className="flex-1 px-4 pt-4">
-        {isLoading ? (
-          <View className="gap-4">
-            {[1, 2, 3].map((i) => (
-              <SkeletonLoader
-                key={i}
-                width="100%"
-                height={100}
-                borderRadius={theme.borderRadius.lg}
-              />
-            ))}
-          </View>
-        ) : null}
-        {!isLoading && groups.length === 0 ? (
-          <EmptyStateCard
-            icon={Utensils}
-            title={t('food.mealGroup.savedForLaterModal.noSavedMeals')}
-            description={t('food.mealGroup.savedForLaterModal.noSavedMealsDesc')}
-            buttonLabel={t('common.close')}
-            onButtonPress={onClose}
-            buttonVariant="secondary"
-          />
-        ) : null}
-        {!isLoading && groups.length > 0 ? (
-          <FlatList
-            data={groups}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.group.id}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 100 }}
-          />
-        ) : null}
+        <LoadableContent
+          isLoading={isLoading}
+          loading={
+            <View className="gap-4">
+              {[1, 2, 3].map((i) => (
+                <SkeletonLoader
+                  key={i}
+                  width="100%"
+                  height={100}
+                  borderRadius={theme.borderRadius.lg}
+                />
+              ))}
+            </View>
+          }
+          content={groups.length > 0 ? groups : null}
+          empty={
+            <EmptyStateCard
+              icon={Utensils}
+              title={t('food.mealGroup.savedForLaterModal.noSavedMeals')}
+              description={t('food.mealGroup.savedForLaterModal.noSavedMealsDesc')}
+              buttonLabel={t('common.close')}
+              onButtonPress={onClose}
+              buttonVariant="secondary"
+            />
+          }
+        >
+          {(list) => (
+            <FlatList
+              data={list}
+              renderItem={renderItem}
+              keyExtractor={(item) => item.group.id}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingBottom: 100 }}
+            />
+          )}
+        </LoadableContent>
       </View>
 
       <NestedModalScope closer={nested}>

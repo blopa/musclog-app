@@ -422,7 +422,7 @@ export class NutritionService {
           totals.byMealType[mealType].alcohol += nutrients.alcohol;
         } catch (error) {
           console.error('Error calculating nutrients for log:', error);
-          void handleError(error, 'NutritionService.getDailyNutrients.logLoop');
+          handleError(error, 'NutritionService.getDailyNutrients.logLoop');
           continue;
         }
       }
@@ -430,7 +430,7 @@ export class NutritionService {
       return totals;
     } catch (error) {
       console.error('Error getting daily nutrients:', error);
-      void handleError(error, 'NutritionService.getDailyNutrients');
+      handleError(error, 'NutritionService.getDailyNutrients');
       return {
         calories: 0,
         protein: 0,
@@ -1487,7 +1487,7 @@ export class NutritionService {
         undefined,
         { imageUrl: options.imageUrl }
       ).catch((err) => {
-        void handleError(err, 'NutritionService.logCustomMealsBatch.createMeal');
+        handleError(err, 'NutritionService.logCustomMealsBatch.createMeal');
       });
     }
 

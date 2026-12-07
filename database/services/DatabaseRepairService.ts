@@ -212,7 +212,7 @@ async function reindexTables(tableNames: readonly string[]): Promise<boolean> {
     });
     return true;
   } catch (error) {
-    void handleError(error, 'DatabaseRepairService.reindexTables');
+    handleError(error, 'DatabaseRepairService.reindexTables');
     return false;
   }
 }
@@ -288,7 +288,7 @@ async function softDeleteRootRecords(
       const deletedSetIds = collectByTable.get('workout_log_sets') ?? [];
       void deleteBleDataPointsFiles(deletedSetIds).catch(() => {});
     } catch (error) {
-      void handleError(error, 'DatabaseRepairService.softDeleteRootRecords');
+      handleError(error, 'DatabaseRepairService.softDeleteRootRecords');
     }
   }
 
@@ -389,7 +389,7 @@ export class DatabaseRepairService {
 
     const promise = runRepair(error, descriptor)
       .catch((repairError) => {
-        void handleError(repairError, 'DatabaseRepairService.repairIfNeeded');
+        handleError(repairError, 'DatabaseRepairService.repairIfNeeded');
         return {
           attempted: true,
           repaired: false,
@@ -438,7 +438,7 @@ export async function withRepair<T>(
     try {
       return await run();
     } catch (retryError) {
-      void handleError(retryError, 'DatabaseRepairService.withRepair');
+      handleError(retryError, 'DatabaseRepairService.withRepair');
       throw error;
     }
   }

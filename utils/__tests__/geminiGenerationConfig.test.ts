@@ -6,7 +6,7 @@ import {
   geminiModelFamily,
 } from '../gemini';
 
-jest.mock('../sentry', () => ({ captureMessage: jest.fn() }));
+jest.mock('../sentry', () => ({ reportMessage: jest.fn() }));
 
 const ALL_MODELS = [
   'gemini-4-argon',

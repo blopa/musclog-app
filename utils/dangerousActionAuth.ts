@@ -17,7 +17,7 @@ export async function authenticateForDangerousAction(
     const result = await LocalAuthentication.authenticateAsync({ promptMessage });
     return result.success;
   } catch (error) {
-    void handleError(error, errorContext);
+    handleError(error, errorContext);
     return false;
   }
 }

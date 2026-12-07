@@ -803,6 +803,31 @@ export function NutritionGoalsBody({
         },
       };
 
+  const renderDynamicPreview = () => {
+    if (previewUnavailable && previewState.status === 'error') {
+      return (
+        <View>
+          <Text accessibilityRole="alert" className="text-sm text-text-secondary">
+            {t('common.error')}
+          </Text>
+          <Button label={t('snackbar.retry')} onPress={retryPreview} />
+        </View>
+      );
+    }
+
+    if (previewUnavailable) {
+      return <Text className="text-sm text-text-secondary">{t('common.loading')}</Text>;
+    }
+
+    return (
+      <Text className="text-sm text-text-secondary">
+        {t('nutritionGoals.dynamicInfo', {
+          kcal: formatEnergyWithUnit(effectiveCalories),
+        })}
+      </Text>
+    );
+  };
+
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false} style={webScrollViewStyle}>
       <View className="gap-4 px-6 pb-6 pt-2">
@@ -836,24 +861,7 @@ export function NutritionGoalsBody({
               backgroundColor: theme.colors.accent.primary10,
             }}
           >
-            {previewUnavailable && previewState.status === 'error' ? (
-              <View>
-                <Text accessibilityRole="alert" className="text-sm text-text-secondary">
-                  {t('common.error')}
-                </Text>
-                <Button label={t('snackbar.retry')} onPress={retryPreview} />
-              </View>
-            ) : null}
-            {previewUnavailable && previewState.status !== 'error' ? (
-              <Text className="text-sm text-text-secondary">{t('common.loading')}</Text>
-            ) : null}
-            {previewUnavailable ? null : (
-              <Text className="text-sm text-text-secondary">
-                {t('nutritionGoals.dynamicInfo', {
-                  kcal: formatEnergyWithUnit(effectiveCalories),
-                })}
-              </Text>
-            )}
+            {renderDynamicPreview()}
           </View>
         ) : null}
 

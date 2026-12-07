@@ -12,7 +12,7 @@ import { DEFAULT_GEMINI_MODEL } from '@/constants/ai';
 
 import type { AiEffort } from './aiEffort';
 import { AiInvalidKeyError } from './aiErrors';
-import { captureMessage } from './sentry';
+import { reportMessage } from './sentry';
 
 const getModel = async () => {
   return DEFAULT_GEMINI_MODEL;
@@ -49,7 +49,7 @@ const getGenerativeAI = async ({
   }
 
   const fail = async (): Promise<never> => {
-    captureMessage('No API key provided for generative AI').catch(() => {});
+    reportMessage('No API key provided for generative AI');
     throw new AiInvalidKeyError('gemini', 'No API key provided for generative AI');
   };
 

@@ -164,7 +164,7 @@ export function reportAiError(error: unknown, context: string): void {
       error instanceof OnDeviceUnavailableError
     );
 
-  void handleError(error, context, {
+  handleError(error, context, {
     sendToSentry,
     tags: sendToSentry ? aiErrorTags(error) : undefined,
   });

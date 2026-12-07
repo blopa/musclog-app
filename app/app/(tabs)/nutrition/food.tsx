@@ -330,7 +330,7 @@ export default function FoodScreen() {
         );
         closeEditCurrentGoal();
       } catch (error) {
-        await handleError(error, 'food.saveCurrentNutritionGoal', {
+        handleError(error, 'food.saveCurrentNutritionGoal', {
           snackbarMessage: t('errors.somethingWentWrong'),
           consoleMessage: 'Failed to update current nutrition goal:',
         });
@@ -671,7 +671,7 @@ export default function FoodScreen() {
       await refresh();
       await checkSavedMeals();
     } catch (error) {
-      void handleError(error, 'food.handleSaveMealForLater', {
+      handleError(error, 'food.handleSaveMealForLater', {
         snackbarMessage: t('food.mealGroup.saveForLaterError'),
       });
     } finally {
@@ -719,7 +719,7 @@ export default function FoodScreen() {
       closeGroupInsights();
       openCoach();
     } catch (error) {
-      void handleError(error, 'food.getMealGroupInsights', {
+      handleError(error, 'food.getMealGroupInsights', {
         snackbarMessage: t('food.actions.getMealInsightsError'),
       });
     } finally {
@@ -756,7 +756,7 @@ export default function FoodScreen() {
       );
       await refresh();
     } catch (error) {
-      await handleError(error, 'food.unpackMealGroup', {
+      handleError(error, 'food.unpackMealGroup', {
         snackbarMessage: t('food.mealGroup.unpackError'),
       });
     }
@@ -957,7 +957,7 @@ export default function FoodScreen() {
       confirmHaptic();
       await refresh();
     } catch (error) {
-      await handleError(error, 'food.mergeDuplicateFoods', {
+      handleError(error, 'food.mergeDuplicateFoods', {
         snackbarMessage: t('food.actions.mergeDuplicatesError'),
         consoleMessage: 'Error merging duplicate foods:',
       });
@@ -992,7 +992,7 @@ export default function FoodScreen() {
       showSnackbar('success', t('food.actions.copyDaySuccess', { count }));
       await refresh();
     } catch (error) {
-      await handleError(error, 'food.copyDayFromHistory', {
+      handleError(error, 'food.copyDayFromHistory', {
         snackbarMessage: t('food.actions.copyDayError'),
         consoleMessage: 'Error copying day from history:',
       });
@@ -1041,7 +1041,7 @@ export default function FoodScreen() {
       closeMealInsights();
       openCoach();
     } catch (error) {
-      await handleError(error, 'food.getMealInsights', {
+      handleError(error, 'food.getMealInsights', {
         snackbarMessage: t('food.actions.getMealInsightsError'),
         consoleMessage: 'Error getting meal insights:',
       });
@@ -1775,7 +1775,7 @@ export default function FoodScreen() {
             try {
               await refresh();
             } catch (_error) {
-              await handleError(_error, 'food.handleRefresh', {
+              handleError(_error, 'food.handleRefresh', {
                 snackbarMessage: t('food.errors.refreshFailed'),
               });
 

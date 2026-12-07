@@ -44,7 +44,7 @@ async function readCycleInputs(): Promise<CycleWidgetInputs> {
   try {
     return await loadCycleWidgetInputs();
   } catch (error) {
-    void handleError(error, 'widgets.cycle', { showSnackbar: false });
+    handleError(error, 'widgets.cycle', { showSnackbar: false });
     return UNREADABLE_CYCLE_INPUTS;
   }
 }
@@ -81,7 +81,7 @@ function sharedCameraImage(): Promise<string> {
     widgetsDirectory ? copyCameraArtwork(widgetsDirectory) : Promise.resolve('')
   ).catch((error) => {
     cameraImage = undefined;
-    void handleError(error, 'widgets.cameraArtwork', { showSnackbar: false });
+    handleError(error, 'widgets.cameraArtwork', { showSnackbar: false });
     return '';
   });
 
@@ -102,7 +102,7 @@ export function WidgetSync() {
 
     const palette = widgetPalette(theme.colors);
     const report = (error: unknown) => {
-      void handleError(error, 'widgets.refresh', { showSnackbar: false });
+      handleError(error, 'widgets.refresh', { showSnackbar: false });
     };
 
     const nutritionQueue = createWidgetRefreshQueue(

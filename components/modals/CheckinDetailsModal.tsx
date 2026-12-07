@@ -129,7 +129,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
 
   const handleGoalsSave = async (goals: NutritionGoals) => {
     if (!isDynamicNutritionGoalValid(goals)) {
-      void handleError(
+      handleError(
         new Error(t('nutritionGoals.dynamicRequiredFields')),
         'CheckinDetailsModal.validate',
         {
@@ -167,7 +167,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL);
       nested.closeAfterNested();
     } catch (e) {
-      void handleError(e, 'CheckinDetailsModal.handleSave', {
+      handleError(e, 'CheckinDetailsModal.handleSave', {
         snackbarMessage: t('nutritionGoals.errorSaving'),
       });
     }

@@ -815,7 +815,7 @@ export class WorkoutTemplateService {
       }
     } catch (err) {
       console.warn('Failed to fetch suggested weight from history:', err);
-      void handleError(err, 'WorkoutTemplateService.getSuggestedWeight');
+      handleError(err, 'WorkoutTemplateService.getSuggestedWeight');
     }
 
     const user = await UserService.getCurrentUser();

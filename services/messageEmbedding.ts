@@ -45,7 +45,7 @@ async function embedText(text: string): Promise<Embedding> {
 
     return embedding;
   } catch (error) {
-    void handleError(error, 'messageEmbedding.embed', { showSnackbar: false });
+    handleError(error, 'messageEmbedding.embed', { showSnackbar: false });
 
     return null;
   }

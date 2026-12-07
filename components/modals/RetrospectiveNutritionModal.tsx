@@ -60,7 +60,7 @@ export function RetrospectiveNutritionModal({
       onNutritionEntered?.(parsed);
       onClose();
     } catch (error) {
-      void handleError(error, 'RetrospectiveNutritionModal.handleProcess', {
+      handleError(error, 'RetrospectiveNutritionModal.handleProcess', {
         snackbarMessage: t('nutrition.processingFailed'),
       });
     } finally {

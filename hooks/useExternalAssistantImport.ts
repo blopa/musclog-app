@@ -91,7 +91,7 @@ export function useExternalAssistantImport({
     try {
       return await latest.current.buildInstructions();
     } catch (error) {
-      void handleError(error, `${scope}.instructions`);
+      handleError(error, `${scope}.instructions`);
       return null;
     }
   }, [scope]);
@@ -102,7 +102,7 @@ export function useExternalAssistantImport({
         await Clipboard.setStringAsync(instructions);
         return true;
       } catch (error) {
-        void handleError(error, `${scope}.copy`);
+        handleError(error, `${scope}.copy`);
         return false;
       }
     },
@@ -151,7 +151,7 @@ export function useExternalAssistantImport({
     try {
       await shareText(instructions);
     } catch (error) {
-      void handleError(error, `${scope}.share`);
+      handleError(error, `${scope}.share`);
     }
   };
 
@@ -197,7 +197,7 @@ export function useExternalAssistantImport({
 
       setFileError(picked.status === 'tooLarge' ? t(copy.tooLarge) : await acceptText(picked.text));
     } catch (error) {
-      void handleError(error, `${scope}.importFile`);
+      handleError(error, `${scope}.importFile`);
       setFileError(t(copy.fileRead));
     }
   };

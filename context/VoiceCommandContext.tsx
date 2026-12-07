@@ -169,7 +169,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         }
 
         setState(null);
-        void handleError(error, 'voiceCommand.findWorkout', { showSnackbar: false });
+        handleError(error, 'voiceCommand.findWorkout', { showSnackbar: false });
         showError(t(FAILED_MESSAGE.messageKey));
       }
     },

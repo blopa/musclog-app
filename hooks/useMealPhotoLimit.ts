@@ -37,7 +37,7 @@ export function useMealPhotoLimit(active: boolean, aiProvider?: AiProviderKind |
           setLimit(config ? photoLimit(undefined) : fallbackLimitForProvider(aiProvider));
         }
       } catch (error) {
-        void handleError(error, 'useMealPhotoLimit', { showSnackbar: false });
+        handleError(error, 'useMealPhotoLimit', { showSnackbar: false });
         if (!cancelled) {
           setLimit(fallbackLimitForProvider(aiProvider));
         }

@@ -65,7 +65,7 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
       });
       onClose();
     } catch (error) {
-      void handleError(error, 'EditPeriodModal.save', {
+      handleError(error, 'EditPeriodModal.save', {
         snackbarMessage: t(periodErrorKey(error)),
       });
     } finally {
@@ -90,7 +90,7 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
         },
       });
     } catch (error) {
-      void handleError(error, 'EditPeriodModal.delete', {
+      handleError(error, 'EditPeriodModal.delete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

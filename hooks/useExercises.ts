@@ -148,7 +148,7 @@ export function useExercises({
 
       setExercises(exercisesList);
     } catch (err) {
-      void handleError(err, 'useExercises.loadExercises');
+      handleError(err, 'useExercises.loadExercises');
       console.error('Error loading exercises:', err);
       setExercises([]);
       setHasMore(false);
@@ -198,7 +198,7 @@ export function useExercises({
       setCurrentOffset((prev) => prev + moreExercises.length);
       setHasMore(page.length > batchSize);
     } catch (err) {
-      void handleError(err, 'useExercises.loadMoreExercises');
+      handleError(err, 'useExercises.loadMoreExercises');
       console.error('Error loading more exercises:', err);
       setHasMore(false);
     } finally {

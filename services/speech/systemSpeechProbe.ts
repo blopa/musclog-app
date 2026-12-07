@@ -108,7 +108,7 @@ export function refreshSystemSpeechProbe(force = false): Promise<void> {
       publish(base, locales);
     })
     .catch((error: unknown) => {
-      void handleError(error, 'speech.systemProbe', { showSnackbar: false });
+      handleError(error, 'speech.systemProbe', { showSnackbar: false });
     })
     .finally(() => {
       inFlight = null;

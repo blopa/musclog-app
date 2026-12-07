@@ -32,7 +32,7 @@ export function QuickLogRow({ day }: QuickLogRowProps) {
     try {
       return await patchDayLog(day, update);
     } catch (error) {
-      void handleError(error, 'QuickLogRow.save', {
+      handleError(error, 'QuickLogRow.save', {
         sendToSentry: false,
         snackbarMessage: t('errors.somethingWentWrong'),
       });

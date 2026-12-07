@@ -50,7 +50,7 @@ export function useReviewApply(work: () => Promise<void>) {
     try {
       await work();
     } catch (error) {
-      void handleError(error, 'AiReviewScreen.apply');
+      handleError(error, 'AiReviewScreen.apply');
       setFailed(true);
     } finally {
       setApplying(false);

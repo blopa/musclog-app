@@ -15,7 +15,7 @@ import {
   RecipeNestingError,
   type SaveMealFields,
 } from '@/database/services/MealService';
-import { resolveMeals } from '@/database/services/mealResolution';
+import { resolveMeals, withMealTotals } from '@/database/services/mealResolution';
 
 const food = (name: string, calories: number, protein = 0, carbs = 0, fat = 0) =>
   database.write(() =>
@@ -202,6 +202,18 @@ describe('recipes: editable amounts, volume, nesting', () => {
     const candidates = await MealService.getSubrecipeCandidates(sauce.id);
     expect(candidates.map((meal) => meal.id)).not.toContain(chili.id);
     expect(candidates.map((meal) => meal.id)).not.toContain(sauce.id);
+  });
+
+  it('pairs each meal with its totals, and zeroes for one that no longer resolves', async () => {
+    const oats = await food('Oats', 400);
+    const meal = await MealService.saveMeal(null, fields('Porridge'), [
+      { kind: 'food', foodId: oats.id, amount: 50 },
+    ]);
+
+    const paired = await withMealTotals([meal, { id: 'missing' }]);
+
+    expect(paired.map((entry) => entry.totals.calories)).toEqual([200, 0]);
+    expect(paired[0].meal).toBe(meal);
   });
 
   it('keeps counting a recipe that was deleted from My Meals', async () => {

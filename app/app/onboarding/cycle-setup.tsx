@@ -127,7 +127,7 @@ export default function CycleSetup() {
     } catch (error) {
       const snackbarMessage = t(periodErrorKey(error));
 
-      await handleError(error, 'CycleSetup.handleFinish', {
+      handleError(error, 'CycleSetup.handleFinish', {
         snackbarMessage,
         consoleMessage: 'Error saving cycle setup:',
       });

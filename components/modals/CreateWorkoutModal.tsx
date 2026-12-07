@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { LoadableContent } from '@/components/LoadableContent';
 import { Button } from '@/components/theme/Button';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
@@ -496,60 +497,65 @@ export default function CreateWorkoutModal({
               borderColor: theme.colors.border.light,
             }}
           >
-            {isLoading ? (
-              <View className="items-center justify-center py-8">
-                <ActivityIndicator size="large" color={theme.colors.accent.primary} />
-              </View>
-            ) : null}
-            {!isLoading && exercises.length > 0 ? (
-              <>
-                <OptionsMultiSelector
-                  title={t('createWorkout.exercisesInWorkout')}
-                  options={exercises.map((exercise) => ({
-                    ...exercise,
-                    description: `${exercise.description.replace(/\s*@\s*$/, '')} · ${progressionRuleSummary(
-                      t,
-                      exerciseMetadata.get(exercise.id)?.progression,
-                      (n) => formatInteger(n, { useGrouping: false })
-                    )}`,
-                  }))}
-                  selectedIds={selectedExercises}
-                  onChange={((ids: any) => setSelectedExercises(ids)) as any}
-                  onOrderChange={handleExerciseOrderChange as any}
-                  onDelete={handleDeleteExercises as any}
-                  onOptionPress={(id) => setRuleExerciseId(String(id))}
-                  isEditable={true}
-                />
-                <Text className="mt-2 text-xs text-text-tertiary">
-                  {t('createWorkout.ruleTapHint')}
-                </Text>
-                <View style={{ marginTop: theme.spacing.margin.md }}>
+            <LoadableContent
+              isLoading={isLoading}
+              loading={
+                <View className="items-center justify-center py-8">
+                  <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+                </View>
+              }
+              content={exercises.length > 0 ? exercises : null}
+              empty={
+                <View className="items-center justify-center py-8">
+                  <Text className="mb-4 text-center text-text-secondary">
+                    {t('createWorkout.noExercisesPlaceholder')}
+                  </Text>
                   <Button
-                    variant="dashed"
+                    label={t('workouts.addExercise.title')}
+                    variant="secondary"
                     size="sm"
                     width="full"
-                    icon={Plus}
-                    label={t('workouts.addExercise.title')}
+                    icon={PlusSquare}
                     onPress={() => setAddExerciseVisible(true)}
                   />
                 </View>
-              </>
-            ) : null}
-            {!isLoading && exercises.length === 0 ? (
-              <View className="items-center justify-center py-8">
-                <Text className="mb-4 text-center text-text-secondary">
-                  {t('createWorkout.noExercisesPlaceholder')}
-                </Text>
-                <Button
-                  label={t('workouts.addExercise.title')}
-                  variant="secondary"
-                  size="sm"
-                  width="full"
-                  icon={PlusSquare}
-                  onPress={() => setAddExerciseVisible(true)}
-                />
-              </View>
-            ) : null}
+              }
+            >
+              {(list) => (
+                <>
+                  <OptionsMultiSelector
+                    title={t('createWorkout.exercisesInWorkout')}
+                    options={list.map((exercise) => ({
+                      ...exercise,
+                      description: `${exercise.description.replace(/\s*@\s*$/, '')} · ${progressionRuleSummary(
+                        t,
+                        exerciseMetadata.get(exercise.id)?.progression,
+                        (n) => formatInteger(n, { useGrouping: false })
+                      )}`,
+                    }))}
+                    selectedIds={selectedExercises}
+                    onChange={((ids: any) => setSelectedExercises(ids)) as any}
+                    onOrderChange={handleExerciseOrderChange as any}
+                    onDelete={handleDeleteExercises as any}
+                    onOptionPress={(id) => setRuleExerciseId(String(id))}
+                    isEditable={true}
+                  />
+                  <Text className="mt-2 text-xs text-text-tertiary">
+                    {t('createWorkout.ruleTapHint')}
+                  </Text>
+                  <View style={{ marginTop: theme.spacing.margin.md }}>
+                    <Button
+                      variant="dashed"
+                      size="sm"
+                      width="full"
+                      icon={Plus}
+                      label={t('workouts.addExercise.title')}
+                      onPress={() => setAddExerciseVisible(true)}
+                    />
+                  </View>
+                </>
+              )}
+            </LoadableContent>
           </View>
         </View>
       </KeyboardAwareScrollView>

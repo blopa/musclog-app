@@ -51,7 +51,7 @@ export function useAlternateBarcodeSource({
         onExhausted?.();
       }
     } catch (error) {
-      void handleError(error, errorContext);
+      handleError(error, errorContext);
       setAlternateSourceLookupFailed(true);
       onExhausted?.();
     } finally {

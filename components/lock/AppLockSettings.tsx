@@ -34,7 +34,7 @@ export function AppLockSettings() {
         showSnackbar('error', t('lock.settings.noCredential'));
       }
     } catch (error) {
-      void handleError(error, 'AppLockSettings.setScope', {
+      handleError(error, 'AppLockSettings.setScope', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

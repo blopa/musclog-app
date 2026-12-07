@@ -18,3 +18,24 @@ export function showUndoSnackbar(params: {
     },
   });
 }
+
+export async function runWithUndo(params: {
+  run: () => Promise<unknown>;
+  errorMessage: string;
+  errorContext: string;
+  message: string;
+  undo: () => Promise<unknown>;
+  undoContext: string;
+}): Promise<boolean> {
+  try {
+    await params.run();
+  } catch (error) {
+    handleError(error, params.errorContext, { snackbarMessage: params.errorMessage });
+
+    return false;
+  }
+
+  showUndoSnackbar({ message: params.message, undo: params.undo, context: params.undoContext });
+
+  return true;
+}

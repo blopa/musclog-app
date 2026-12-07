@@ -13,43 +13,45 @@ jest.mock('@/utils/app', () => ({ isProduction: () => true }));
 
 const mockShowSnackbar = jest.mocked(showSnackbar);
 
+const flushReporting = () => new Promise<void>((resolve) => setImmediate(resolve));
+
 describe('handleError', () => {
   beforeEach(() => {
     mockCaptureException.mockReset();
   });
 
-  it('sends the context as a Sentry tag, where it is actually attached to the event', async () => {
+  it('sends the context as a Sentry tag, where it is actually attached to the event', () => {
     const error = new Error('boom');
 
-    await handleError(error, 'FoodSearchModal.handleSameAsYesterday');
+    handleError(error, 'FoodSearchModal.handleSameAsYesterday');
 
     expect(mockCaptureException).toHaveBeenCalledWith(error, {
       captureContext: { tags: { context: 'FoodSearchModal.handleSameAsYesterday' } },
     });
   });
 
-  it('merges extra tags with the context tag', async () => {
+  it('merges extra tags with the context tag', () => {
     const error = new Error('boom');
 
-    await handleError(error, 'ctx', { tags: { ai_http_status: '503' } });
+    handleError(error, 'ctx', { tags: { ai_http_status: '503' } });
 
     expect(mockCaptureException).toHaveBeenCalledWith(error, {
       captureContext: { tags: { ai_http_status: '503', context: 'ctx' } },
     });
   });
 
-  it('keeps the real context when an extra tag tries to override it', async () => {
+  it('keeps the real context when an extra tag tries to override it', () => {
     const error = new Error('boom');
 
-    await handleError(error, 'ctx', { tags: { context: 'other' } });
+    handleError(error, 'ctx', { tags: { context: 'other' } });
 
     expect(mockCaptureException).toHaveBeenCalledWith(error, {
       captureContext: { tags: { context: 'ctx' } },
     });
   });
 
-  it('does not report when sendToSentry is false', async () => {
-    await handleError(new Error('boom'), 'ctx', { sendToSentry: false });
+  it('does not report when sendToSentry is false', () => {
+    handleError(new Error('boom'), 'ctx', { sendToSentry: false });
 
     expect(mockCaptureException).not.toHaveBeenCalled();
   });
@@ -63,11 +65,10 @@ describe('handleError', () => {
     mockCaptureException.mockRejectedValue(reportingError);
 
     try {
-      await expect(
-        handleError(originalError, 'test.context', {
-          snackbarMessage: 'Something failed',
-        })
-      ).resolves.toBeUndefined();
+      handleError(originalError, 'test.context', {
+        snackbarMessage: 'Something failed',
+      });
+      await flushReporting();
 
       expect(consoleError).toHaveBeenCalledWith(
         'Failed to report error to Sentry:',

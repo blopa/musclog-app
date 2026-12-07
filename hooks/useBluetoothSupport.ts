@@ -24,7 +24,7 @@ export function useBluetoothSupport(): boolean | null {
         }
       })
       .catch((error) => {
-        void handleError(error, 'devices.support', { showSnackbar: false });
+        handleError(error, 'devices.support', { showSnackbar: false });
         if (!cancelled) {
           setSupported(true);
         }

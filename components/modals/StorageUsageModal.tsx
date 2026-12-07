@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
+import { LoadableContent } from '@/components/LoadableContent';
 import { Button } from '@/components/theme/Button';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -105,7 +106,7 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
         }
 
         setFailed(true);
-        void handleError(error, 'StorageUsageModal.measure', { showSnackbar: false });
+        handleError(error, 'StorageUsageModal.measure', { showSnackbar: false });
       })
       .finally(() => {
         if (!cancelled) {
@@ -132,7 +133,7 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
           : t('settings.advancedSettings.storage.nothingToClear')
       );
     } catch (error) {
-      void handleError(error, 'StorageUsageModal.handleClear', {
+      handleError(error, 'StorageUsageModal.handleClear', {
         snackbarMessage: t('settings.advancedSettings.storage.clearFailed'),
       });
     } finally {
@@ -147,79 +148,84 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
       title={t('settings.advancedSettings.storage.title')}
     >
       <ScrollView className="mt-6 px-4">
-        {isLoading ? (
-          <View className="gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <SkeletonLoader key={i} height={72} width="100%" />
-            ))}
-          </View>
-        ) : null}
-        {!isLoading && (failed || !report) ? (
-          <View className="gap-4">
-            <Text className="text-base text-text-secondary">
-              {t('settings.advancedSettings.storage.unavailable')}
-            </Text>
-            <Button
-              label={t('settings.advancedSettings.storage.retry')}
-              variant="outline"
-              onPress={reload}
-            />
-          </View>
-        ) : null}
-        {!isLoading && !failed && report ? (
-          <View className="gap-6 pb-8">
-            <View>
-              <Text className="text-sm font-semibold text-text-secondary">
-                {t('settings.advancedSettings.storage.total')}
-              </Text>
-              <Text
-                className="text-3xl font-bold text-text-primary"
-                style={{ fontVariant: ['tabular-nums'] }}
-              >
-                {formatSize(report.totalBytes)}
-              </Text>
-            </View>
-
-            <ListGroup>
-              {report.categories.map((category) => (
-                <View
-                  key={category.id}
-                  className="flex-row flex-wrap items-center gap-3"
-                  style={{
-                    paddingHorizontal: theme.spacing.padding.base,
-                    paddingVertical: theme.spacing.padding.base,
-                  }}
-                >
-                  <View className="min-w-0 grow basis-[160px]">
-                    <Text className="text-base font-semibold text-text-primary">
-                      {t(CATEGORY_NAME_KEYS[category.id])}
-                    </Text>
-                    <Text className="text-sm text-text-secondary">
-                      {t(CATEGORY_DESCRIPTION_KEYS[category.id])}
-                    </Text>
-                  </View>
-                  <View className="shrink-0 items-end gap-2">
-                    <Text
-                      className="text-base font-semibold text-text-primary"
-                      style={{ fontVariant: ['tabular-nums'] }}
-                    >
-                      {formatSize(category.bytes)}
-                    </Text>
-                    {isClearableStorageCategory(category.id) ? (
-                      <Button
-                        label={t('settings.advancedSettings.storage.clear')}
-                        variant="outline"
-                        size="sm"
-                        disabled={category.bytes === 0}
-                        onPress={() => setClearTarget(category.id as ClearableStorageCategoryId)}
-                      />
-                    ) : null}
-                  </View>
-                </View>
+        <LoadableContent
+          isLoading={isLoading}
+          loading={
+            <View className="gap-4">
+              {[1, 2, 3, 4].map((i) => (
+                <SkeletonLoader key={i} height={72} width="100%" />
               ))}
-            </ListGroup>
-          </View>
-        ) : null}
+            </View>
+          }
+          content={failed ? null : (report ?? null)}
+          empty={
+            <View className="gap-4">
+              <Text className="text-base text-text-secondary">
+                {t('settings.advancedSettings.storage.unavailable')}
+              </Text>
+              <Button
+                label={t('settings.advancedSettings.storage.retry')}
+                variant="outline"
+                onPress={reload}
+              />
+            </View>
+          }
+        >
+          {(report) => (
+            <View className="gap-6 pb-8">
+              <View>
+                <Text className="text-sm font-semibold text-text-secondary">
+                  {t('settings.advancedSettings.storage.total')}
+                </Text>
+                <Text
+                  className="text-3xl font-bold text-text-primary"
+                  style={{ fontVariant: ['tabular-nums'] }}
+                >
+                  {formatSize(report.totalBytes)}
+                </Text>
+              </View>
+
+              <ListGroup>
+                {report.categories.map((category) => (
+                  <View
+                    key={category.id}
+                    className="flex-row flex-wrap items-center gap-3"
+                    style={{
+                      paddingHorizontal: theme.spacing.padding.base,
+                      paddingVertical: theme.spacing.padding.base,
+                    }}
+                  >
+                    <View className="min-w-0 grow basis-[160px]">
+                      <Text className="text-base font-semibold text-text-primary">
+                        {t(CATEGORY_NAME_KEYS[category.id])}
+                      </Text>
+                      <Text className="text-sm text-text-secondary">
+                        {t(CATEGORY_DESCRIPTION_KEYS[category.id])}
+                      </Text>
+                    </View>
+                    <View className="shrink-0 items-end gap-2">
+                      <Text
+                        className="text-base font-semibold text-text-primary"
+                        style={{ fontVariant: ['tabular-nums'] }}
+                      >
+                        {formatSize(category.bytes)}
+                      </Text>
+                      {isClearableStorageCategory(category.id) ? (
+                        <Button
+                          label={t('settings.advancedSettings.storage.clear')}
+                          variant="outline"
+                          size="sm"
+                          disabled={category.bytes === 0}
+                          onPress={() => setClearTarget(category.id as ClearableStorageCategoryId)}
+                        />
+                      ) : null}
+                    </View>
+                  </View>
+                ))}
+              </ListGroup>
+            </View>
+          )}
+        </LoadableContent>
       </ScrollView>
 
       <ConfirmationModal

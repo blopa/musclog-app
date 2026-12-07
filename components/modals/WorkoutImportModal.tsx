@@ -96,7 +96,7 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
       try {
         await WorkoutImportService.undoBatch(batchId);
       } catch (error) {
-        void handleError(error, 'WorkoutImportModal.undo');
+        handleError(error, 'WorkoutImportModal.undo');
       }
 
       setPanel({ kind: 'none' });

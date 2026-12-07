@@ -497,7 +497,7 @@ export default function SmartCameraModal({
       closeAfterNested();
     } catch (error) {
       console.error('Error logging meal:', error);
-      void handleError(error, 'SmartCameraModal.handleLogMeal');
+      handleError(error, 'SmartCameraModal.handleLogMeal');
       showSnackbar('error', t('food.aiCamera.mealLoggingFailed'));
       throw error;
     }

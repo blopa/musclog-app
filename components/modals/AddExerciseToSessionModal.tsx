@@ -203,7 +203,7 @@ export function AddExerciseToSessionModal({
       onAdded?.();
       onClose();
     } catch (err) {
-      void handleError(err, 'AddExerciseToSessionModal.handleSubmit', {
+      handleError(err, 'AddExerciseToSessionModal.handleSubmit', {
         snackbarMessage: err instanceof Error ? err.message : t('common.error'),
       });
     } finally {

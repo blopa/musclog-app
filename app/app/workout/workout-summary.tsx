@@ -94,7 +94,7 @@ export default function WorkoutSummaryScreen() {
           }
         }
       } catch (e) {
-        void handleError(e, 'workout-summary.healthPrompt');
+        handleError(e, 'workout-summary.healthPrompt');
       }
     };
 
@@ -312,7 +312,7 @@ export default function WorkoutSummaryScreen() {
       router.navigate(HOME_ROUTE);
       openCoach();
     } catch (err) {
-      await handleError(err, 'workout-summary.getFeedback', {
+      handleError(err, 'workout-summary.getFeedback', {
         snackbarMessage: t('workout.summary.failedToGetFeedback'),
         consoleMessage: '[WorkoutSummary] Error getting feedback:',
       });

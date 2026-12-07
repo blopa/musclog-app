@@ -36,7 +36,7 @@ export async function runEntryOnboardingRedirect(
           replaceIfNeeded(router, currentPath, '/app/onboarding/landing');
         }
       } catch (error) {
-        void handleError(error, `${errorContext}.restoreOnboardingStep`);
+        handleError(error, `${errorContext}.restoreOnboardingStep`);
         replaceIfNeeded(router, currentPath, '/app/onboarding/landing');
       }
 
@@ -46,7 +46,7 @@ export async function runEntryOnboardingRedirect(
       return false;
     }
   } catch (error) {
-    void handleError(error, `${errorContext}.checkOnboardingStatus`);
+    handleError(error, `${errorContext}.checkOnboardingStatus`);
     replaceIfNeeded(router, currentPath, '/app');
     return null;
   }

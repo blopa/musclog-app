@@ -155,7 +155,7 @@ export default function LandingScreen() {
           router.navigate('/app');
         }
       } catch (error) {
-        void handleError(error, 'landing.initializeApp', {
+        handleError(error, 'landing.initializeApp', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       } finally {

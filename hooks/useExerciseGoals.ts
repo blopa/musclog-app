@@ -65,7 +65,7 @@ export function useExerciseGoals({
         }
       }
     } catch (err) {
-      void handleError(err, 'useExerciseGoals.loadGoals');
+      handleError(err, 'useExerciseGoals.loadGoals');
       console.error('Error loading exercise goals:', err);
       setGoals([]);
       setHasMore(false);
@@ -94,7 +94,7 @@ export function useExerciseGoals({
         }
       }
     } catch (err) {
-      void handleError(err, 'useExerciseGoals.loadMoreGoals');
+      handleError(err, 'useExerciseGoals.loadMoreGoals');
       console.error('Error loading more exercise goals:', err);
       setHasMore(false);
     } finally {

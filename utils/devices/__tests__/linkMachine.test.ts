@@ -1,5 +1,5 @@
 import type { WitMotionLinkEnd } from '@/modules/witmotion-ble/src/types';
-import type { LinkState, LinkStatePhase } from '@/utils/devices/linkMachine';
+import type { LinkState } from '@/utils/devices/linkMachine';
 import {
   attemptIdOf,
   batteryPercentOf,
@@ -333,7 +333,7 @@ describe('linkReducer stop and release', () => {
     });
   });
 
-  const phases: LinkStatePhase[] = [
+  const phases: LinkState['phase'][] = [
     'idle',
     'connecting',
     'preparing',

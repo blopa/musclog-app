@@ -7,6 +7,7 @@ import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native
 import { GenericCard } from '@/components/cards/GenericCard';
 import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard';
 import { LineChart } from '@/components/charts/LineChart';
+import { LoadableContent } from '@/components/LoadableContent';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -547,169 +548,180 @@ export default function BodyMetricsHistoryModal({
             </View>
 
             <View className="mb-6">
-              {isLoading ? (
-                <GenericCard variant="flat">
-                  <View className="p-5">
-                    <View className="mb-6 flex-row items-center justify-between">
-                      <View className="flex-1 gap-2">
-                        <SkeletonLoader width={theme.size['24']} height={theme.size['3']} />
-                        <View className="flex-row items-baseline gap-2">
-                          <SkeletonLoader width={theme.size['20']} height={theme.size['8']} />
-                          <SkeletonLoader width={theme.size['8']} height={theme.size['5']} />
+              <LoadableContent
+                isLoading={isLoading}
+                loading={
+                  <GenericCard variant="flat">
+                    <View className="p-5">
+                      <View className="mb-6 flex-row items-center justify-between">
+                        <View className="flex-1 gap-2">
+                          <SkeletonLoader width={theme.size['24']} height={theme.size['3']} />
+                          <View className="flex-row items-baseline gap-2">
+                            <SkeletonLoader width={theme.size['20']} height={theme.size['8']} />
+                            <SkeletonLoader width={theme.size['8']} height={theme.size['5']} />
+                          </View>
+                        </View>
+                        <View
+                          className="flex-row gap-1 rounded-control p-1"
+                          style={{ backgroundColor: theme.colors.background.raised50 }}
+                        >
+                          <SkeletonLoader
+                            width={theme.size['12']}
+                            height={theme.size['6']}
+                            borderRadius={theme.borderRadius.md}
+                          />
+                          <SkeletonLoader
+                            width={theme.size['12']}
+                            height={theme.size['6']}
+                            borderRadius={theme.borderRadius.md}
+                          />
+                          <SkeletonLoader
+                            width={theme.size['12']}
+                            height={theme.size['6']}
+                            borderRadius={theme.borderRadius.md}
+                          />
                         </View>
                       </View>
-                      <View
-                        className="flex-row gap-1 rounded-control p-1"
-                        style={{ backgroundColor: theme.colors.background.raised50 }}
-                      >
-                        <SkeletonLoader
-                          width={theme.size['12']}
-                          height={theme.size['6']}
-                          borderRadius={theme.borderRadius.md}
-                        />
-                        <SkeletonLoader
-                          width={theme.size['12']}
-                          height={theme.size['6']}
-                          borderRadius={theme.borderRadius.md}
-                        />
-                        <SkeletonLoader
-                          width={theme.size['12']}
-                          height={theme.size['6']}
-                          borderRadius={theme.borderRadius.md}
-                        />
-                      </View>
+                      <SkeletonLoader
+                        width="100%"
+                        height={theme.size['40']}
+                        borderRadius={theme.borderRadius.lg}
+                      />
                     </View>
-                    <SkeletonLoader
-                      width="100%"
-                      height={theme.size['40']}
-                      borderRadius={theme.borderRadius.lg}
-                    />
-                  </View>
-                </GenericCard>
-              ) : null}
-              {!isLoading && currentMetric ? (
-                <GenericCard variant="flat">
-                  <View className="p-5">
-                    <View className="mb-6 flex-row flex-wrap items-center justify-between gap-3">
-                      <View className="min-w-0 shrink">
-                        <Text className="mb-1 text-xs font-medium text-text-secondary">
-                          {`${t('bodyMetrics.current.label')} ${currentMetric.label}`}
-                        </Text>
-                        <View className="flex-row items-baseline gap-1">
-                          <Text className="text-3xl font-bold tabular-nums text-text-primary">
-                            {currentMetric.current}
+                  </GenericCard>
+                }
+                content={currentMetric ?? null}
+                empty={
+                  <GenericCard variant="flat">
+                    <View className="p-5">
+                      <Text className="text-center text-text-secondary">
+                        {t('bodyMetrics.noDataAvailable')}
+                      </Text>
+                    </View>
+                  </GenericCard>
+                }
+              >
+                {(metric) => (
+                  <GenericCard variant="flat">
+                    <View className="p-5">
+                      <View className="mb-6 flex-row flex-wrap items-center justify-between gap-3">
+                        <View className="min-w-0 shrink">
+                          <Text className="mb-1 text-xs font-medium text-text-secondary">
+                            {`${t('bodyMetrics.current.label')} ${metric.label}`}
                           </Text>
-                          {currentMetric.unit && currentMetric.unit.length > 0 ? (
-                            <Text className="ml-1 text-lg font-medium text-text-tertiary">
-                              {currentMetric.unit}
+                          <View className="flex-row items-baseline gap-1">
+                            <Text className="text-3xl font-bold tabular-nums text-text-primary">
+                              {metric.current}
                             </Text>
-                          ) : null}
+                            {metric.unit && metric.unit.length > 0 ? (
+                              <Text className="ml-1 text-lg font-medium text-text-tertiary">
+                                {metric.unit}
+                              </Text>
+                            ) : null}
+                          </View>
+                        </View>
+                        <View
+                          className="shrink-0 flex-row rounded-control p-1"
+                          style={{ backgroundColor: theme.colors.background.raised50 }}
+                        >
+                          <Pressable
+                            onPress={() => setSelectedPeriod('30D')}
+                            className="rounded-inner px-3 py-1"
+                            style={
+                              selectedPeriod === '30D'
+                                ? {
+                                    backgroundColor: theme.colors.accent.primary10,
+                                  }
+                                : {}
+                            }
+                          >
+                            <Text
+                              className={`text-[10px] font-bold ${
+                                selectedPeriod === '30D'
+                                  ? 'text-accent-primary'
+                                  : 'text-text-tertiary'
+                              }`}
+                            >
+                              30D
+                            </Text>
+                          </Pressable>
+                          <Pressable
+                            onPress={() => setSelectedPeriod('3M')}
+                            className="rounded-inner px-3 py-1"
+                            style={
+                              selectedPeriod === '3M'
+                                ? {
+                                    backgroundColor: theme.colors.accent.primary10,
+                                  }
+                                : {}
+                            }
+                          >
+                            <Text
+                              className={`text-[10px] font-bold ${
+                                selectedPeriod === '3M'
+                                  ? 'text-accent-primary'
+                                  : 'text-text-tertiary'
+                              }`}
+                            >
+                              3M
+                            </Text>
+                          </Pressable>
+                          <Pressable
+                            onPress={() => setSelectedPeriod('6M')}
+                            className="rounded-inner px-3 py-1"
+                            style={
+                              selectedPeriod === '6M'
+                                ? {
+                                    backgroundColor: theme.colors.accent.primary10,
+                                  }
+                                : {}
+                            }
+                          >
+                            <Text
+                              className={`text-[10px] font-bold ${
+                                selectedPeriod === '6M'
+                                  ? 'text-accent-primary'
+                                  : 'text-text-tertiary'
+                              }`}
+                            >
+                              6M
+                            </Text>
+                          </Pressable>
+                          <Pressable
+                            onPress={() => setSelectedPeriod('1Y')}
+                            className="rounded-inner px-3 py-1"
+                            style={
+                              selectedPeriod === '1Y'
+                                ? {
+                                    backgroundColor: theme.colors.accent.primary10,
+                                  }
+                                : {}
+                            }
+                          >
+                            <Text
+                              className={`text-[10px] font-bold ${
+                                selectedPeriod === '1Y'
+                                  ? 'text-accent-primary'
+                                  : 'text-text-tertiary'
+                              }`}
+                            >
+                              1Y
+                            </Text>
+                          </Pressable>
                         </View>
                       </View>
-                      <View
-                        className="shrink-0 flex-row rounded-control p-1"
-                        style={{ backgroundColor: theme.colors.background.raised50 }}
-                      >
-                        <Pressable
-                          onPress={() => setSelectedPeriod('30D')}
-                          className="rounded-inner px-3 py-1"
-                          style={
-                            selectedPeriod === '30D'
-                              ? {
-                                  backgroundColor: theme.colors.accent.primary10,
-                                }
-                              : {}
-                          }
-                        >
-                          <Text
-                            className={`text-[10px] font-bold ${
-                              selectedPeriod === '30D'
-                                ? 'text-accent-primary'
-                                : 'text-text-tertiary'
-                            }`}
-                          >
-                            30D
-                          </Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={() => setSelectedPeriod('3M')}
-                          className="rounded-inner px-3 py-1"
-                          style={
-                            selectedPeriod === '3M'
-                              ? {
-                                  backgroundColor: theme.colors.accent.primary10,
-                                }
-                              : {}
-                          }
-                        >
-                          <Text
-                            className={`text-[10px] font-bold ${
-                              selectedPeriod === '3M' ? 'text-accent-primary' : 'text-text-tertiary'
-                            }`}
-                          >
-                            3M
-                          </Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={() => setSelectedPeriod('6M')}
-                          className="rounded-inner px-3 py-1"
-                          style={
-                            selectedPeriod === '6M'
-                              ? {
-                                  backgroundColor: theme.colors.accent.primary10,
-                                }
-                              : {}
-                          }
-                        >
-                          <Text
-                            className={`text-[10px] font-bold ${
-                              selectedPeriod === '6M' ? 'text-accent-primary' : 'text-text-tertiary'
-                            }`}
-                          >
-                            6M
-                          </Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={() => setSelectedPeriod('1Y')}
-                          className="rounded-inner px-3 py-1"
-                          style={
-                            selectedPeriod === '1Y'
-                              ? {
-                                  backgroundColor: theme.colors.accent.primary10,
-                                }
-                              : {}
-                          }
-                        >
-                          <Text
-                            className={`text-[10px] font-bold ${
-                              selectedPeriod === '1Y' ? 'text-accent-primary' : 'text-text-tertiary'
-                            }`}
-                          >
-                            1Y
-                          </Text>
-                        </Pressable>
-                      </View>
-                    </View>
 
-                    <LineChart
-                      data={chartData}
-                      xAxisLabels={xAxisLabels}
-                      yAxisLabels={yAxisLabels}
-                      onInteractionStart={() => setIsScrollEnabled(false)}
-                      onInteractionEnd={() => setIsScrollEnabled(true)}
-                    />
-                  </View>
-                </GenericCard>
-              ) : null}
-              {!isLoading && !currentMetric ? (
-                <GenericCard variant="flat">
-                  <View className="p-5">
-                    <Text className="text-center text-text-secondary">
-                      {t('bodyMetrics.noDataAvailable')}
-                    </Text>
-                  </View>
-                </GenericCard>
-              ) : null}
+                      <LineChart
+                        data={chartData}
+                        xAxisLabels={xAxisLabels}
+                        yAxisLabels={yAxisLabels}
+                        onInteractionStart={() => setIsScrollEnabled(false)}
+                        onInteractionEnd={() => setIsScrollEnabled(true)}
+                      />
+                    </View>
+                  </GenericCard>
+                )}
+              </LoadableContent>
             </View>
 
             <View className="mb-6">

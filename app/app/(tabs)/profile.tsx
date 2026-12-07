@@ -309,7 +309,7 @@ export default function ProfileScreen() {
         } as never);
       }
     } catch (err) {
-      void handleError(err, 'profile.handleSavePersonalInfo', {
+      handleError(err, 'profile.handleSavePersonalInfo', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -319,7 +319,7 @@ export default function ProfileScreen() {
     try {
       await persistFitnessDetails(data);
     } catch (err) {
-      void handleError(err, 'profile.handleSaveFitnessDetails', {
+      handleError(err, 'profile.handleSaveFitnessDetails', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

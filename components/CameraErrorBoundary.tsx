@@ -57,7 +57,7 @@ export function reportCameraError(error: unknown, context: string): void {
   handleError(error, context, {
     showSnackbar: false,
     sendToSentry: !isCameraRefusedByDevice(error),
-  }).catch(() => {});
+  });
 }
 
 const BODY_KEYS = {

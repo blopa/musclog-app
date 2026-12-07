@@ -128,6 +128,34 @@ export function UserMenuModal({
     })
     .filter((entry) => entry !== null);
 
+  const renderAvatar = () => {
+    if (user.avatarIcon) {
+      return (
+        <View className="h-full w-full items-center justify-center rounded-full">
+          {createElement(
+            getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).IconComponent,
+            {
+              size: 24,
+              color: getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).color,
+            }
+          )}
+        </View>
+      );
+    }
+
+    if (user.avatar) {
+      return <Image source={user.avatar} className="h-full w-full" resizeMode="cover" />;
+    }
+
+    return (
+      <View className="h-full w-full items-center justify-center rounded-full">
+        <Text className="text-lg font-semibold text-text-primary">
+          {user.name?.charAt(0).toUpperCase() || 'G'}
+        </Text>
+      </View>
+    );
+  };
+
   return (
     <Modal
       visible={visible}
@@ -166,29 +194,7 @@ export function UserMenuModal({
                         : theme.colors.background.imageLight,
                     }}
                   >
-                    {user.avatarIcon ? (
-                      <View className="h-full w-full items-center justify-center rounded-full">
-                        {createElement(
-                          getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor)
-                            .IconComponent,
-                          {
-                            size: 24,
-                            color: getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor)
-                              .color,
-                          }
-                        )}
-                      </View>
-                    ) : null}
-                    {!user.avatarIcon && user.avatar ? (
-                      <Image source={user.avatar} className="h-full w-full" resizeMode="cover" />
-                    ) : null}
-                    {!user.avatarIcon && !user.avatar ? (
-                      <View className="h-full w-full items-center justify-center rounded-full">
-                        <Text className="text-lg font-semibold text-text-primary">
-                          {user.name?.charAt(0).toUpperCase() || 'G'}
-                        </Text>
-                      </View>
-                    ) : null}
+                    {renderAvatar()}
                   </View>
                   <View>
                     <Text className="text-sm text-text-secondary">{t('userMenu.greeting')}</Text>

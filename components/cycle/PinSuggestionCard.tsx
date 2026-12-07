@@ -62,7 +62,7 @@ export function PinSuggestionCard() {
       }));
       setOffered([...offered, key]);
     } catch (error) {
-      void handleError(error, 'PinSuggestionCard.answer', {
+      handleError(error, 'PinSuggestionCard.answer', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

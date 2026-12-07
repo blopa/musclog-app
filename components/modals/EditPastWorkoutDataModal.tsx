@@ -287,7 +287,7 @@ export default function EditPastWorkoutDataModal({
       setIsSaving(false);
     } catch (err) {
       setIsSaving(false);
-      void handleError(err, 'EditPastWorkoutDataModal.handleSave', {
+      handleError(err, 'EditPastWorkoutDataModal.handleSave', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
