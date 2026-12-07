@@ -1,7 +1,12 @@
 import { Model, Query } from '@nozbe/watermelondb';
 import { children, field, writer } from '@nozbe/watermelondb/decorators';
 
-import { MAX_RECIPE_DEPTH } from '@/utils/recipeGraph';
+import { resolveMealGraph } from '@/database/services/mealResolution';
+import {
+  type MealNutrients,
+  type MealNutritionBasis,
+  ZERO_MEAL_NUTRIENTS,
+} from '@/utils/recipeGraph';
 
 import { MealFood } from './index';
 import MealSubrecipe from './MealSubrecipe';
@@ -21,7 +26,7 @@ export default class Meal extends Model {
   @field('image_url') imageUrl?: string;
   @field('is_favorite') declare isFavorite: boolean;
   @field('prepared_weight_grams') preparedWeightGrams?: number;
-  @field('nutrition_basis') nutritionBasis?: 'per_recipe' | 'per_serving' | 'per_gram';
+  @field('nutrition_basis') nutritionBasis?: MealNutritionBasis;
   @field('recipe_servings_count') recipeServingsCount?: number;
   @field('default_portion_name') defaultPortionName?: string;
   @field('serving_grams') servingGrams?: number;
@@ -33,7 +38,7 @@ export default class Meal extends Model {
   @children('meal_foods') declare mealFoods: Query<MealFood>;
   @children('meal_subrecipes') declare subrecipes: Query<MealSubrecipe>;
 
-  get resolvedNutritionBasis(): 'per_recipe' | 'per_serving' | 'per_gram' {
+  get resolvedNutritionBasis(): MealNutritionBasis {
     if (this.nutritionBasis === 'per_serving') {
       return 'per_serving';
     }
@@ -78,119 +83,33 @@ export default class Meal extends Model {
   }
 
   async getRawGrams(): Promise<number> {
-    const [allMealFoods, allSubrecipes] = await Promise.all([
-      this.mealFoods.fetch(),
-      this.subrecipes.fetch(),
-    ]);
+    const resolved = await resolveMealGraph(this.id, {
+      allowDeletedRoot: true,
+      includeNutrients: false,
+    });
 
-    let grams = 0;
-    for (const mealFood of allMealFoods.filter((mf) => !mf.deletedAt)) {
-      grams += await mealFood.getReferenceGramWeight();
-    }
-
-    for (const subrecipe of allSubrecipes.filter((row) => !row.deletedAt)) {
-      grams += Number.isFinite(subrecipe.amountG) ? Math.max(0, subrecipe.amountG) : 0;
-    }
-
-    return grams;
+    return resolved?.rawGrams ?? 0;
   }
 
   async getReferenceGrams(): Promise<number> {
-    if (
-      this.preparedWeightGrams != null &&
-      Number.isFinite(this.preparedWeightGrams) &&
-      this.preparedWeightGrams > 0
-    ) {
-      return this.preparedWeightGrams;
-    }
+    const resolved = await resolveMealGraph(this.id, {
+      allowDeletedRoot: true,
+      includeNutrients: false,
+    });
 
-    return this.getRawGrams();
+    return resolved?.referenceGrams ?? 0;
   }
 
-  async getTotalNutrients(): Promise<{
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-  }> {
-    return this.totalsWithin(new Set([this.id]));
+  async getTotalNutrients(): Promise<MealNutrients> {
+    const resolved = await resolveMealGraph(this.id, {
+      allowDeletedRoot: true,
+      includeNutrients: true,
+    });
+
+    return resolved?.totalNutrients ?? { ...ZERO_MEAL_NUTRIENTS };
   }
 
-  private async totalsWithin(path: ReadonlySet<string>): Promise<{
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-  }> {
-    const [allMealFoods, allSubrecipes] = await Promise.all([
-      this.mealFoods.fetch(),
-      this.subrecipes.fetch(),
-    ]);
-    const mealFoods = allMealFoods.filter((mf) => !mf.deletedAt);
-
-    let totalCalories = 0;
-    let totalProtein = 0;
-    let totalCarbs = 0;
-    let totalFat = 0;
-    let totalFiber = 0;
-
-    for (const mealFood of mealFoods) {
-      const nutrients = await mealFood.getNutrients();
-
-      totalCalories += nutrients.calories;
-      totalProtein += nutrients.protein;
-      totalCarbs += nutrients.carbs;
-      totalFat += nutrients.fat;
-      totalFiber += nutrients.fiber;
-    }
-
-    if (path.size <= MAX_RECIPE_DEPTH) {
-      for (const subrecipe of allSubrecipes.filter((row) => !row.deletedAt)) {
-        if (path.has(subrecipe.subrecipeMealId)) {
-          continue;
-        }
-
-        let child: Meal;
-        try {
-          child = await this.collections.get<Meal>('meals').find(subrecipe.subrecipeMealId);
-        } catch {
-          continue;
-        }
-
-        const reference = await child.getReferenceGrams();
-        if (reference <= 0) {
-          continue;
-        }
-
-        const scale = Math.max(0, subrecipe.amountG) / reference;
-        const nested = await child.totalsWithin(new Set([...path, child.id]));
-
-        totalCalories += nested.calories * scale;
-        totalProtein += nested.protein * scale;
-        totalCarbs += nested.carbs * scale;
-        totalFat += nested.fat * scale;
-        totalFiber += nested.fiber * scale;
-      }
-    }
-
-    return {
-      calories: totalCalories,
-      protein: totalProtein,
-      carbs: totalCarbs,
-      fat: totalFat,
-      fiber: totalFiber,
-    };
-  }
-
-  async getNutrientsPerServings(servings: number = 1): Promise<{
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-  }> {
+  async getNutrientsPerServings(servings: number = 1): Promise<MealNutrients> {
     const totals = await this.getTotalNutrients();
     const divisor = servings ?? 1;
 

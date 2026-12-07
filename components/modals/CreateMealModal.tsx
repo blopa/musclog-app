@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next';
 import { Apple, BookOpen, Camera, Check, CheckCircle2, Plus, Trash2 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,20 +18,13 @@ import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import Meal from '@/database/models/Meal';
 import {
-  type FoodDensityUpdate,
+  type MealNutritionBasis,
   MealService,
   RecipeNestingError,
-  type SaveMealIngredient,
 } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { syncMealPortionFromForm } from '@/database/services/syncMealPortionFromForm';
-import {
-  createIngredientLocalId,
-  type FoodIngredient,
-  type Ingredient,
-  type SubrecipeIngredient,
-  useEditMealIngredients,
-} from '@/hooks/useEditMealIngredients';
+import { useEditMealIngredients } from '@/hooks/useEditMealIngredients';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -45,9 +37,18 @@ import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
-import type { VolumeEntry } from '@/utils/foodVolume';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
+import {
+  buildIngredientFromFood,
+  buildIngredientFromRecipe,
+  type FoodIngredient,
+  type Ingredient,
+  NESTING_ERROR_KEYS,
+  sumIngredientAdditionalNutrition,
+  sumIngredientMacros,
+  toSaveIngredients,
+} from '@/utils/mealIngredients';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { type AddedFood, type AddedRecipe, AddFoodItemToMealModal } from './AddFoodItemToMealModal';
@@ -70,142 +71,6 @@ type CreateMealModalProps = {
   onFirstNutritionLog?: () => void;
   onFirstMealCreated?: () => void;
 };
-
-async function buildIngredientFromFood(
-  food: Food,
-  amount: number,
-  t: TFunction,
-  volume?: VolumeEntry
-): Promise<FoodIngredient> {
-  const volumeFields = {
-    enteredUnit: volume?.enteredUnit,
-    enteredAmount: volume?.enteredAmount,
-    gramsPerMl: volume?.gramsPerMl,
-    foodGramsPerMl: food.gramsPerMl ?? null,
-  };
-  if (food.resolvedNutritionBasis === 'per_serving') {
-    const nutrients = food.getNutrientsForServingCount(amount);
-    const baseGrams = await food.getBaseGramWeight();
-    return {
-      kind: 'food',
-      ...volumeFields,
-      localId: createIngredientLocalId(food.id),
-      foodId: food.id,
-      name: food.name ?? t('meals.unknownFood'),
-      amount,
-      referenceGrams: amount * baseGrams,
-      isPerServing: true,
-      calories: nutrients.calories,
-      protein: nutrients.protein,
-      carbs: nutrients.carbs,
-      fat: nutrients.fat,
-      fiber: nutrients.fiber,
-      sugar: (food.micros?.sugar ?? 0) * amount,
-      saturatedFat: (food.micros?.saturatedFat ?? 0) * amount,
-      sodium: (food.micros?.sodium ?? 0) * amount,
-      alcohol: (food.micros?.alcohol ?? 0) * amount,
-      potassium: (food.micros?.potassium ?? 0) * amount,
-      magnesium: (food.micros?.magnesium ?? 0) * amount,
-      zinc: (food.micros?.zinc ?? 0) * amount,
-    };
-  }
-
-  const multiplier = amount / 100;
-  return {
-    kind: 'food',
-    ...volumeFields,
-    localId: createIngredientLocalId(food.id),
-    foodId: food.id,
-    name: food.name ?? t('meals.unknownFood'),
-    amount,
-    referenceGrams: amount,
-    isPerServing: false,
-    calories: food.calories * multiplier,
-    protein: food.protein * multiplier,
-    carbs: food.carbs * multiplier,
-    fat: food.fat * multiplier,
-    fiber: food.fiber * multiplier,
-    sugar: (food.micros?.sugar ?? 0) * multiplier,
-    saturatedFat: (food.micros?.saturatedFat ?? 0) * multiplier,
-    sodium: (food.micros?.sodium ?? 0) * multiplier,
-    alcohol: (food.micros?.alcohol ?? 0) * multiplier,
-    potassium: (food.micros?.potassium ?? 0) * multiplier,
-    magnesium: (food.micros?.magnesium ?? 0) * multiplier,
-    zinc: (food.micros?.zinc ?? 0) * multiplier,
-  };
-}
-
-const NESTING_ERROR_KEYS = {
-  cycle: 'food.recipe.nestingErrors.cycle',
-  depth: 'food.recipe.nestingErrors.depth',
-  missing: 'food.recipe.nestingErrors.missing',
-} as const satisfies Record<RecipeNestingError['reason'], string>;
-
-async function buildIngredientFromRecipe(
-  meal: Meal,
-  amountGrams: number
-): Promise<SubrecipeIngredient> {
-  const [totals, referenceGrams] = await Promise.all([
-    meal.getTotalNutrients(),
-    meal.getReferenceGrams(),
-  ]);
-  const scale = referenceGrams > 0 ? amountGrams / referenceGrams : 0;
-
-  return {
-    kind: 'subrecipe',
-    localId: createIngredientLocalId(meal.id),
-    subrecipeMealId: meal.id,
-    name: meal.name ?? '',
-    isDeleted: false,
-    amount: amountGrams,
-    referenceGrams: amountGrams,
-    recipeReferenceGrams: referenceGrams,
-    recipeBasis: meal.resolvedNutritionBasis,
-    recipeServingsCount: meal.recipeServingsCount ?? 1,
-    servingGrams: meal.servingGrams ?? undefined,
-    calories: totals.calories * scale,
-    protein: totals.protein * scale,
-    carbs: totals.carbs * scale,
-    fat: totals.fat * scale,
-    fiber: totals.fiber * scale,
-  };
-}
-
-function toSaveIngredients(ingredients: readonly Ingredient[]): {
-  items: SaveMealIngredient[];
-  densities: FoodDensityUpdate[];
-} {
-  const densities = new Map<string, number>();
-  const items = ingredients.map((ingredient): SaveMealIngredient => {
-    if (ingredient.kind === 'subrecipe') {
-      return {
-        kind: 'subrecipe',
-        subrecipeRowId: ingredient.subrecipeRowId,
-        subrecipeMealId: ingredient.subrecipeMealId,
-        amountGrams: ingredient.amount,
-      };
-    }
-
-    if (ingredient.gramsPerMl !== undefined) {
-      densities.set(ingredient.foodId, ingredient.gramsPerMl);
-    }
-
-    return {
-      kind: 'food',
-      mealFoodId: ingredient.mealFoodId,
-      foodId: ingredient.foodId,
-      amount: ingredient.amount,
-      portionId: ingredient.portionId,
-      enteredUnit: ingredient.enteredUnit,
-      enteredAmount: ingredient.enteredAmount,
-    };
-  });
-
-  return {
-    items,
-    densities: [...densities].map(([foodId, gramsPerMl]) => ({ foodId, gramsPerMl })),
-  };
-}
 
 export function CreateMealModal({
   visible,
@@ -272,9 +137,10 @@ export function CreateMealModal({
     () => meal?.preparedWeightGrams ?? undefined,
     [meal]
   );
-  const [nutritionBasis, setNutritionBasis] = useKeyedState<
-    'per_recipe' | 'per_serving' | 'per_gram'
-  >(() => meal?.nutritionBasis ?? 'per_recipe', [meal]);
+  const [nutritionBasis, setNutritionBasis] = useKeyedState<MealNutritionBasis>(
+    () => meal?.nutritionBasis ?? 'per_recipe',
+    [meal]
+  );
   const [recipeServingsCount, setRecipeServingsCount] = useKeyedState<number>(
     () => meal?.recipeServingsCount ?? 1,
     [meal]
@@ -301,7 +167,7 @@ export function CreateMealModal({
 
       Promise.all(
         initialFoods.map((item: { food: Food; amount: number }) =>
-          buildIngredientFromFood(item.food, item.amount, t)
+          buildIngredientFromFood(item.food, item.amount, t('meals.unknownFood'))
         )
       )
         .then((newIngredients) => {
@@ -321,43 +187,6 @@ export function CreateMealModal({
       };
     }
   }, [visible, initialFoods, meal, setIngredients, t]);
-
-  const totalMacros = useMemo(() => {
-    return ingredients.reduce(
-      (acc, ingredient) => ({
-        calories: acc.calories + ingredient.calories,
-        protein: acc.protein + ingredient.protein,
-        carbs: acc.carbs + ingredient.carbs,
-        fat: acc.fat + ingredient.fat,
-      }),
-      { calories: 0, protein: 0, carbs: 0, fat: 0 }
-    );
-  }, [ingredients]);
-
-  const totalAdditionalNutrition = useMemo(() => {
-    return ingredients.reduce(
-      (acc, ingredient) => ({
-        fiber: acc.fiber + ingredient.fiber,
-        sugar: acc.sugar + (ingredient.sugar ?? 0),
-        saturatedFat: acc.saturatedFat + (ingredient.saturatedFat ?? 0),
-        sodium: acc.sodium + (ingredient.sodium ?? 0),
-        alcohol: acc.alcohol + (ingredient.alcohol ?? 0),
-        potassium: acc.potassium + (ingredient.potassium ?? 0),
-        magnesium: acc.magnesium + (ingredient.magnesium ?? 0),
-        zinc: acc.zinc + (ingredient.zinc ?? 0),
-      }),
-      {
-        fiber: 0,
-        sugar: 0,
-        saturatedFat: 0,
-        sodium: 0,
-        alcohol: 0,
-        potassium: 0,
-        magnesium: 0,
-        zinc: 0,
-      }
-    );
-  }, [ingredients]);
 
   const totalMealGrams = useMemo(
     () => ingredients.reduce((sum, ing) => sum + ing.referenceGrams, 0),
@@ -413,35 +242,15 @@ export function CreateMealModal({
     servingGrams,
   ]);
 
-  const displayedMealTotals = useMemo(() => {
-    if (isQuickTrack) {
-      return {
-        calories: totalMacros.calories * quickTrackScale,
-        protein: totalMacros.protein * quickTrackScale,
-        carbs: totalMacros.carbs * quickTrackScale,
-        fat: totalMacros.fat * quickTrackScale,
-      };
-    }
+  const displayedMealTotals = useMemo(
+    () => sumIngredientMacros(ingredients, isQuickTrack ? quickTrackScale : 1),
+    [ingredients, isQuickTrack, quickTrackScale]
+  );
 
-    return totalMacros;
-  }, [isQuickTrack, quickTrackScale, totalMacros]);
-
-  const displayedAdditionalNutrition = useMemo(() => {
-    if (isQuickTrack) {
-      return {
-        fiber: totalAdditionalNutrition.fiber * quickTrackScale,
-        sugar: totalAdditionalNutrition.sugar * quickTrackScale,
-        saturatedFat: totalAdditionalNutrition.saturatedFat * quickTrackScale,
-        sodium: totalAdditionalNutrition.sodium * quickTrackScale,
-        alcohol: totalAdditionalNutrition.alcohol * quickTrackScale,
-        potassium: totalAdditionalNutrition.potassium * quickTrackScale,
-        magnesium: totalAdditionalNutrition.magnesium * quickTrackScale,
-        zinc: totalAdditionalNutrition.zinc * quickTrackScale,
-      };
-    }
-
-    return totalAdditionalNutrition;
-  }, [isQuickTrack, quickTrackScale, totalAdditionalNutrition]);
+  const displayedAdditionalNutrition = useMemo(
+    () => sumIngredientAdditionalNutrition(ingredients, isQuickTrack ? quickTrackScale : 1),
+    [ingredients, isQuickTrack, quickTrackScale]
+  );
 
   const mealNutritionCardFood = useMemo(
     () => ({
@@ -573,29 +382,23 @@ export function CreateMealModal({
       }
 
       const loggedDateTime = withCurrentTimeOnDay(selectedDate);
-      for (const ing of ingredients) {
-        if (ing.kind !== 'food') {
-          continue;
-        }
-
-        await NutritionService.logFood(
-          ing.foodId,
-          loggedDateTime,
-          selectedMealType,
-          ing.amount * quickTrackScale,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          ing.enteredUnit && ing.enteredAmount
-            ? {
-                enteredUnit: ing.enteredUnit,
-                enteredAmount: ing.enteredAmount * quickTrackScale,
-                gramsPerMl: ing.gramsPerMl,
-              }
-            : { gramsPerMl: ing.gramsPerMl }
-        );
-      }
+      const foodEntries = ingredients
+        .filter((ing): ing is FoodIngredient => ing.kind === 'food')
+        .map((ing) => ({
+          foodId: ing.foodId,
+          date: loggedDateTime,
+          mealType: selectedMealType,
+          amount: ing.amount * quickTrackScale,
+          volume:
+            ing.enteredUnit && ing.enteredAmount
+              ? {
+                  enteredUnit: ing.enteredUnit,
+                  enteredAmount: ing.enteredAmount * quickTrackScale,
+                  gramsPerMl: ing.gramsPerMl,
+                }
+              : { gramsPerMl: ing.gramsPerMl },
+        }));
+      await NutritionService.logFoods(foodEntries);
 
       onTracked?.();
       onFirstNutritionLog?.();
@@ -761,7 +564,7 @@ export function CreateMealModal({
     try {
       const newIngredients = await Promise.all(
         selectedFoods.map((item) =>
-          buildIngredientFromFood(item.food, item.amount, t, {
+          buildIngredientFromFood(item.food, item.amount, t('meals.unknownFood'), {
             enteredUnit: item.enteredUnit,
             enteredAmount: item.enteredAmount,
             gramsPerMl: item.gramsPerMl,
@@ -930,7 +733,7 @@ export function CreateMealModal({
               },
             ]}
             activeTab={nutritionBasis}
-            onTabChange={(id) => setNutritionBasis(id as 'per_recipe' | 'per_serving' | 'per_gram')}
+            onTabChange={(id) => setNutritionBasis(id as MealNutritionBasis)}
             showContainer={false}
           />
           {nutritionBasis === 'per_serving' || nutritionBasis === 'per_gram' ? (

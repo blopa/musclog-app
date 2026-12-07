@@ -81,7 +81,7 @@ import {
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
-import { type VolumeEntry, type VolumeUnit } from '@/utils/foodVolume';
+import { parseVolumeUnit, type VolumeEntry } from '@/utils/foodVolume';
 import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import {
@@ -381,7 +381,7 @@ export function FoodMealTrackingDetailsModal({
   const volumeFood = mode === 'meal' || resolvedFoodServingMode ? null : (food ?? localFood);
   const [volumeEntry, setVolumeEntry] = useKeyedState<VolumeEntry | null>(() => {
     const entry = sanitizeVolumeEntry({
-      enteredUnit: foodLog?.enteredUnit as VolumeUnit | undefined,
+      enteredUnit: parseVolumeUnit(foodLog?.enteredUnit),
       enteredAmount: foodLog?.enteredAmount,
     });
 
@@ -649,48 +649,52 @@ export function FoodMealTrackingDetailsModal({
 
         if (resolved) {
           const rawGrams = resolved.rawGrams;
-          const ingredientLabels: MealIngredient[] = [];
-          for (const mf of resolved.foodRows) {
-            const [gramWeight, nutrients] = await Promise.all([
-              mf.getReferenceGramWeight(),
-              mf.getNutrients(),
-            ]);
+          const [foodLabels, subrecipeLabels] = await Promise.all([
+            Promise.all(
+              resolved.foodRows.map(async (mf): Promise<MealIngredient> => {
+                const [gramWeight, mfNutrients] = await Promise.all([
+                  mf.getReferenceGramWeight(),
+                  mf.getNutrients(),
+                ]);
 
-            let ingredientName = t('food.unknownFood');
-            try {
-              const ingredientFood = await mf.food;
-              if (ingredientFood?.name?.trim()) {
-                ingredientName = ingredientFood.name.trim();
-              }
-            } catch (error) {
-              console.warn('Error loading meal ingredient food:', error);
-            }
+                let ingredientName = t('food.unknownFood');
+                try {
+                  const ingredientFood = await mf.food;
+                  if (ingredientFood?.name?.trim()) {
+                    ingredientName = ingredientFood.name.trim();
+                  }
+                } catch (error) {
+                  console.warn('Error loading meal ingredient food:', error);
+                }
 
-            ingredientLabels.push({
-              name: ingredientName,
-              grams: roundToDecimalPlaces(gramWeight),
-              kcal: roundToDecimalPlaces(nutrients.calories),
-              protein: roundToDecimalPlaces(nutrients.protein),
-              carbs: roundToDecimalPlaces(nutrients.carbs),
-              fat: roundToDecimalPlaces(nutrients.fat),
-            });
-          }
+                return {
+                  name: ingredientName,
+                  grams: roundToDecimalPlaces(gramWeight),
+                  kcal: roundToDecimalPlaces(mfNutrients.calories),
+                  protein: roundToDecimalPlaces(mfNutrients.protein),
+                  carbs: roundToDecimalPlaces(mfNutrients.carbs),
+                  fat: roundToDecimalPlaces(mfNutrients.fat),
+                };
+              })
+            ),
+            Promise.all(
+              resolved.subrecipeRows.map(async (row): Promise<MealIngredient> => {
+                const summary = await MealService.getSubrecipeSummary(row);
+                return {
+                  name: t('food.recipe.ingredientName', {
+                    name: summary.meal?.name?.trim() || t('food.recipe.deletedName'),
+                  }),
+                  grams: roundToDecimalPlaces(row.amountG),
+                  kcal: roundToDecimalPlaces(summary.nutrients.calories),
+                  protein: roundToDecimalPlaces(summary.nutrients.protein),
+                  carbs: roundToDecimalPlaces(summary.nutrients.carbs),
+                  fat: roundToDecimalPlaces(summary.nutrients.fat),
+                };
+              })
+            ),
+          ]);
 
-          for (const row of resolved.subrecipeRows) {
-            const summary = await MealService.getSubrecipeSummary(row);
-            ingredientLabels.push({
-              name: t('food.recipe.ingredientName', {
-                name: summary.meal?.name?.trim() || t('food.recipe.deletedName'),
-              }),
-              grams: roundToDecimalPlaces(row.amountG),
-              kcal: roundToDecimalPlaces(summary.nutrients.calories),
-              protein: roundToDecimalPlaces(summary.nutrients.protein),
-              carbs: roundToDecimalPlaces(summary.nutrients.carbs),
-              fat: roundToDecimalPlaces(summary.nutrients.fat),
-            });
-          }
-
-          setMealIngredientLabels(ingredientLabels);
+          setMealIngredientLabels([...foodLabels, ...subrecipeLabels]);
           const referenceGrams = Math.round(meal.preparedWeightGrams ?? rawGrams);
           setTotalMealGrams(referenceGrams);
           if (meal.resolvedNutritionBasis === 'per_recipe') {

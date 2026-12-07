@@ -1,10 +1,41 @@
 export const MAX_RECIPE_DEPTH = 5;
 
+export type MealNutritionBasis = 'per_recipe' | 'per_serving' | 'per_gram';
+
+export type SubrecipeBasis = MealNutritionBasis;
+
+export type MealNutrients = {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+};
+
+export const ZERO_MEAL_NUTRIENTS: MealNutrients = {
+  calories: 0,
+  protein: 0,
+  carbs: 0,
+  fat: 0,
+  fiber: 0,
+};
+
+export function scaleMealNutrients(nutrients: MealNutrients, scale: number): MealNutrients {
+  return {
+    calories: nutrients.calories * scale,
+    protein: nutrients.protein * scale,
+    carbs: nutrients.carbs * scale,
+    fat: nutrients.fat * scale,
+    fiber: nutrients.fiber * scale,
+  };
+}
+
 export type RecipeFoodLine = {
   foodId: string;
   amount: number;
   portionId?: string;
   referenceGrams: number;
+  nutrients?: MealNutrients;
 };
 
 export type RecipeSubrecipeLine = {
@@ -22,6 +53,7 @@ export type RecipeGraph = ReadonlyMap<string, RecipeNode>;
 
 export type FlatRecipeLine = RecipeFoodLine & {
   viaMealId: string;
+  nutrients?: MealNutrients;
 };
 
 export type RecipeIssue = {
@@ -34,8 +66,6 @@ export type FlatRecipe = {
   rawGrams: number;
   issues: RecipeIssue[];
 };
-
-export type SubrecipeBasis = 'per_recipe' | 'per_serving' | 'per_gram';
 
 function finiteNonNegative(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;
@@ -182,6 +212,7 @@ export function flattenRecipe(rootId: string, graph: RecipeGraph): FlatRecipe {
         portionId: line.portionId,
         referenceGrams: line.referenceGrams * scale,
         viaMealId: mealId,
+        ...(line.nutrients ? { nutrients: scaleMealNutrients(line.nutrients, scale) } : {}),
       });
     }
 
@@ -215,6 +246,23 @@ export function flattenRecipe(rootId: string, graph: RecipeGraph): FlatRecipe {
   visit(rootId, root, 1, new Set([rootId]), 0);
 
   return { lines, rawGrams: rawRecipeGrams(root), issues };
+}
+
+export function sumFlatRecipeNutrients(lines: readonly FlatRecipeLine[]): MealNutrients {
+  const total = { ...ZERO_MEAL_NUTRIENTS };
+  for (const line of lines) {
+    if (!line.nutrients) {
+      continue;
+    }
+
+    total.calories += line.nutrients.calories;
+    total.protein += line.nutrients.protein;
+    total.carbs += line.nutrients.carbs;
+    total.fat += line.nutrients.fat;
+    total.fiber += line.nutrients.fiber;
+  }
+
+  return total;
 }
 
 export function subrecipeAmountGrams(input: {

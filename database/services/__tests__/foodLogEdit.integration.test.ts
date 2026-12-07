@@ -204,4 +204,59 @@ describe('logging an amount typed in a volume unit', () => {
     expect(stored.enteredAmount).toBe(2);
     expect((await database.get<Food>('foods').find(food.id)).gramsPerMl).toBe(0.92);
   });
+
+  it('logs multiple foods atomically in one batch with deduplicated density updates', async () => {
+    const oliveOil = await oil();
+    const milk = await FoodService.createCustomFood('Milk', {
+      calories: 61,
+      protein: 3.2,
+      carbs: 4.8,
+      fat: 3.3,
+      fiber: 0,
+    });
+
+    const batchSpy = jest.spyOn(database, 'batch');
+    try {
+      const logs = await NutritionService.logFoods([
+        {
+          foodId: oliveOil.id,
+          date: lunchtime,
+          mealType: 'lunch',
+          amount: 13.65,
+          volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 0.91 },
+        },
+        {
+          foodId: milk.id,
+          date: lunchtime,
+          mealType: 'lunch',
+          amount: 257.5,
+          volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
+        },
+        {
+          foodId: oliveOil.id,
+          date: lunchtime,
+          mealType: 'dinner',
+          amount: 9.2,
+          volume: { enteredUnit: 'tsp', enteredAmount: 2, gramsPerMl: 0.92 },
+        },
+      ]);
+
+      expect(batchSpy).toHaveBeenCalledTimes(1);
+      expect(batchSpy.mock.calls[0]).toHaveLength(5);
+      expect(logs).toHaveLength(3);
+
+      const storedLogs = await Promise.all(
+        logs.map((log) => database.get<NutritionLog>('nutrition_logs').find(log.id))
+      );
+      expect(storedLogs.map((log) => [log.enteredUnit, log.enteredAmount])).toEqual([
+        ['tbsp', 1],
+        ['cup', 1],
+        ['tsp', 2],
+      ]);
+      expect((await database.get<Food>('foods').find(oliveOil.id)).gramsPerMl).toBe(0.92);
+      expect((await database.get<Food>('foods').find(milk.id)).gramsPerMl).toBe(1.03);
+    } finally {
+      batchSpy.mockRestore();
+    }
+  });
 });

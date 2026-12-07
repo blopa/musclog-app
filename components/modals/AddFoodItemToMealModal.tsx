@@ -1,7 +1,7 @@
 import { BookOpen, Check, PlusCircle, ScanLine } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { type AccessibilityRole, ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
@@ -26,30 +26,24 @@ import { FullScreenModal } from './FullScreenModal';
 import { ScannedFoodDetailsModal } from './ScannedFoodDetailsModal';
 import { useBarcodeCameraModal } from './useBarcodeCameraModal';
 
-type FoodResultCardProps = {
-  food: Food;
+type SelectableResultCardProps = {
   isSelected: boolean;
-  value: FoodAmountValue;
   onToggle: () => void;
-  onValueChange: (value: FoodAmountValue) => void;
+  testID?: string;
+  accessibilityRole?: AccessibilityRole;
+  children: ReactNode;
+  expanded: ReactNode;
 };
 
-function FoodResultCard({ food, isSelected, value, onToggle, onValueChange }: FoodResultCardProps) {
+function SelectableResultCard({
+  isSelected,
+  onToggle,
+  testID,
+  accessibilityRole,
+  children,
+  expanded,
+}: SelectableResultCardProps) {
   const theme = useTheme();
-  const { t } = useTranslation();
-  const { formatRoundedDecimal } = useFormatAppNumber();
-  const { intuitiveEatingMode } = useSettings();
-  const { toDisplay, unitLabel } = useEnergyUnit();
-  const isPerServing = food.resolvedNutritionBasis === 'per_serving';
-  const amount = value.amount;
-  const calories = formatRoundedDecimal(
-    toDisplay(isPerServing ? food.calories * amount : (food.calories * amount) / 100),
-    2
-  );
-
-  const calorieLabel = intuitiveEatingMode
-    ? `0 ${unitLabel}`
-    : `${isSelected ? calories : formatRoundedDecimal(toDisplay(food.calories), 2)} ${unitLabel}`;
 
   return (
     <View
@@ -61,7 +55,13 @@ function FoodResultCard({ food, isSelected, value, onToggle, onValueChange }: Fo
         borderColor: isSelected ? theme.colors.accent.primary : theme.colors.border.light,
       }}
     >
-      <Pressable onPress={onToggle} style={{ flexDirection: 'row', gap: theme.spacing.gap.md }}>
+      <Pressable
+        accessibilityRole={accessibilityRole}
+        accessibilityState={accessibilityRole === 'checkbox' ? { checked: isSelected } : undefined}
+        onPress={onToggle}
+        style={{ flexDirection: 'row', gap: theme.spacing.gap.md }}
+        testID={testID}
+      >
         <View style={{ paddingTop: theme.spacing.padding.xs }}>
           <View
             style={{
@@ -84,133 +84,8 @@ function FoodResultCard({ food, isSelected, value, onToggle, onValueChange }: Fo
             ) : null}
           </View>
         </View>
-
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              gap: theme.spacing.gap.sm,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: theme.typography.fontSize.base,
-                fontWeight: isSelected
-                  ? theme.typography.fontWeight.bold
-                  : theme.typography.fontWeight.medium,
-                color: theme.colors.text.primary,
-                flex: 1,
-              }}
-            >
-              {food.name}
-            </Text>
-            <View
-              style={{
-                backgroundColor: isSelected
-                  ? theme.colors.accent.primary10
-                  : theme.colors.background.ink5,
-                paddingHorizontal: theme.spacing.padding.sm,
-                paddingVertical: theme.spacing.padding.xs,
-                borderRadius: theme.borderRadius.md,
-              }}
-            >
-              <Text
-                style={[
-                  {
-                    fontSize: theme.typography.fontSize.xs,
-                    fontWeight: theme.typography.fontWeight.bold,
-                    color: isSelected ? theme.colors.accent.primary : theme.colors.text.secondary,
-                  },
-                  intuitiveEatingMode ? blurFilter(4) : undefined,
-                ]}
-              >
-                {calorieLabel}
-              </Text>
-            </View>
-          </View>
-
-          <Text
-            style={{
-              fontSize: theme.typography.fontSize.xs,
-              color: theme.colors.text.primary,
-              marginTop: theme.size.xs,
-            }}
-          >
-            {food.brand ? `${food.brand} • ` : ''}
-            {isPerServing ? t('food.foodDetails.perServing') : t('food.portions.100g')}
-          </Text>
-
-          <View
-            style={{
-              flexDirection: 'row',
-              gap: theme.spacing.gap.sm,
-              marginTop: theme.spacing.gap.sm,
-              opacity: isSelected ? 1 : theme.colors.opacity.strong,
-            }}
-          >
-            <Text
-              style={[
-                {
-                  fontSize: theme.typography.fontSize.xs,
-                  color: theme.colors.text.primary,
-                  fontWeight: theme.typography.fontWeight.medium,
-                },
-                intuitiveEatingMode ? blurFilter(4) : undefined,
-              ]}
-            >
-              {t('foodSearch.macroProtein', {
-                value: intuitiveEatingMode
-                  ? '0'
-                  : formatRoundedDecimal(
-                      isPerServing ? food.protein * amount : (food.protein * amount) / 100,
-                      2
-                    ),
-              })}
-            </Text>
-            <Text
-              style={[
-                {
-                  fontSize: theme.typography.fontSize.xs,
-                  color: theme.colors.text.primary,
-                  fontWeight: theme.typography.fontWeight.medium,
-                },
-                intuitiveEatingMode ? blurFilter(4) : undefined,
-              ]}
-            >
-              {t('foodSearch.macroCarbs', {
-                value: intuitiveEatingMode
-                  ? '0'
-                  : formatRoundedDecimal(
-                      isPerServing ? food.carbs * amount : (food.carbs * amount) / 100,
-                      2
-                    ),
-              })}
-            </Text>
-            <Text
-              style={[
-                {
-                  fontSize: theme.typography.fontSize.xs,
-                  color: theme.colors.text.primary,
-                  fontWeight: theme.typography.fontWeight.medium,
-                },
-                intuitiveEatingMode ? blurFilter(4) : undefined,
-              ]}
-            >
-              {t('foodSearch.macroFat', {
-                value: intuitiveEatingMode
-                  ? '0'
-                  : formatRoundedDecimal(
-                      isPerServing ? food.fat * amount : (food.fat * amount) / 100,
-                      2
-                    ),
-              })}
-            </Text>
-          </View>
-        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
       </Pressable>
-
       {isSelected ? (
         <View
           style={{
@@ -221,17 +96,186 @@ function FoodResultCard({ food, isSelected, value, onToggle, onValueChange }: Fo
             borderColor: theme.colors.border.light,
           }}
         >
-          <FoodAmountInput
-            label={t('food.addFoodItemToMeal.amount')}
-            foodName={food.name ?? t('food.unknownFood')}
-            basis={isPerServing ? 'per_serving' : 'per_100g'}
-            value={value}
-            foodGramsPerMl={food.gramsPerMl}
-            onChange={onValueChange}
-          />
+          {expanded}
         </View>
       ) : null}
     </View>
+  );
+}
+
+function EmptyResultsState({ message }: { message: string }) {
+  const theme = useTheme();
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: theme.spacing.padding['4xl'],
+      }}
+    >
+      <Text
+        style={{
+          fontSize: theme.typography.fontSize.sm,
+          color: theme.colors.text.tertiary,
+          textAlign: 'center',
+        }}
+      >
+        {message}
+      </Text>
+    </View>
+  );
+}
+
+type FoodResultCardProps = {
+  food: Food;
+  isSelected: boolean;
+  value: FoodAmountValue;
+  onToggle: () => void;
+  onValueChange: (value: FoodAmountValue) => void;
+};
+
+function FoodResultCard({ food, isSelected, value, onToggle, onValueChange }: FoodResultCardProps) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { formatRoundedDecimal } = useFormatAppNumber();
+  const { intuitiveEatingMode } = useSettings();
+  const { toDisplay, unitLabel } = useEnergyUnit();
+  const isPerServing = food.resolvedNutritionBasis === 'per_serving';
+  const amount = value.amount;
+  const nutrients = isPerServing
+    ? food.getNutrientsForServingCount(amount)
+    : food.getNutrientsForAmount(amount);
+  const calories = formatRoundedDecimal(toDisplay(nutrients.calories), 2);
+
+  const calorieLabel = intuitiveEatingMode
+    ? `0 ${unitLabel}`
+    : `${isSelected ? calories : formatRoundedDecimal(toDisplay(food.calories), 2)} ${unitLabel}`;
+
+  return (
+    <SelectableResultCard
+      isSelected={isSelected}
+      onToggle={onToggle}
+      expanded={
+        <FoodAmountInput
+          label={t('food.addFoodItemToMeal.amount')}
+          foodName={food.name ?? t('food.unknownFood')}
+          basis={isPerServing ? 'per_serving' : 'per_100g'}
+          value={value}
+          foodGramsPerMl={food.gramsPerMl}
+          onChange={onValueChange}
+        />
+      }
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          gap: theme.spacing.gap.sm,
+        }}
+      >
+        <Text
+          style={{
+            fontSize: theme.typography.fontSize.base,
+            fontWeight: isSelected
+              ? theme.typography.fontWeight.bold
+              : theme.typography.fontWeight.medium,
+            color: theme.colors.text.primary,
+            flex: 1,
+          }}
+        >
+          {food.name}
+        </Text>
+        <View
+          style={{
+            backgroundColor: isSelected
+              ? theme.colors.accent.primary10
+              : theme.colors.background.ink5,
+            paddingHorizontal: theme.spacing.padding.sm,
+            paddingVertical: theme.spacing.padding.xs,
+            borderRadius: theme.borderRadius.md,
+          }}
+        >
+          <Text
+            style={[
+              {
+                fontSize: theme.typography.fontSize.xs,
+                fontWeight: theme.typography.fontWeight.bold,
+                color: isSelected ? theme.colors.accent.primary : theme.colors.text.secondary,
+              },
+              intuitiveEatingMode ? blurFilter(4) : undefined,
+            ]}
+          >
+            {calorieLabel}
+          </Text>
+        </View>
+      </View>
+
+      <Text
+        style={{
+          fontSize: theme.typography.fontSize.xs,
+          color: theme.colors.text.primary,
+          marginTop: theme.size.xs,
+        }}
+      >
+        {food.brand ? `${food.brand} • ` : ''}
+        {isPerServing ? t('food.foodDetails.perServing') : t('food.portions.100g')}
+      </Text>
+
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: theme.spacing.gap.sm,
+          marginTop: theme.spacing.gap.sm,
+          opacity: isSelected ? 1 : theme.colors.opacity.strong,
+        }}
+      >
+        <Text
+          style={[
+            {
+              fontSize: theme.typography.fontSize.xs,
+              color: theme.colors.text.primary,
+              fontWeight: theme.typography.fontWeight.medium,
+            },
+            intuitiveEatingMode ? blurFilter(4) : undefined,
+          ]}
+        >
+          {t('foodSearch.macroProtein', {
+            value: intuitiveEatingMode ? '0' : formatRoundedDecimal(nutrients.protein, 2),
+          })}
+        </Text>
+        <Text
+          style={[
+            {
+              fontSize: theme.typography.fontSize.xs,
+              color: theme.colors.text.primary,
+              fontWeight: theme.typography.fontWeight.medium,
+            },
+            intuitiveEatingMode ? blurFilter(4) : undefined,
+          ]}
+        >
+          {t('foodSearch.macroCarbs', {
+            value: intuitiveEatingMode ? '0' : formatRoundedDecimal(nutrients.carbs, 2),
+          })}
+        </Text>
+        <Text
+          style={[
+            {
+              fontSize: theme.typography.fontSize.xs,
+              color: theme.colors.text.primary,
+              fontWeight: theme.typography.fontWeight.medium,
+            },
+            intuitiveEatingMode ? blurFilter(4) : undefined,
+          ]}
+        >
+          {t('foodSearch.macroFat', {
+            value: intuitiveEatingMode ? '0' : formatRoundedDecimal(nutrients.fat, 2),
+          })}
+        </Text>
+      </View>
+    </SelectableResultCard>
   );
 }
 
@@ -254,6 +298,10 @@ type AddFoodItemToMealModalProps = {
 };
 
 type PickerTab = 'foods' | 'meals';
+
+type SelectedEntry =
+  | { kind: 'food'; selected: boolean; value: FoodAmountValue }
+  | { kind: 'recipe'; selected: boolean; amountGrams: number };
 
 function startingValue(food: Food): FoodAmountValue {
   return { amount: food.resolvedNutritionBasis === 'per_serving' ? 1 : 100 };
@@ -292,90 +340,45 @@ function RecipeResultCard({
   const calories = formatRoundedDecimal(toDisplay(option.calories * scale), 2);
 
   return (
-    <View
-      style={{
-        backgroundColor: theme.colors.background.cardElevated,
-        borderRadius: theme.borderRadius.md,
-        padding: theme.spacing.padding.md,
-        borderWidth: theme.borderWidth.thin,
-        borderColor: isSelected ? theme.colors.accent.primary : theme.colors.border.light,
-      }}
+    <SelectableResultCard
+      isSelected={isSelected}
+      onToggle={onToggle}
+      testID={`recipe-card-${option.meal.id}`}
+      accessibilityRole="checkbox"
+      expanded={
+        <RecipeAmountInput
+          label={t('food.addFoodItemToMeal.amount')}
+          basis={option.meal.resolvedNutritionBasis}
+          referenceGrams={option.referenceGrams}
+          recipeServingsCount={option.meal.recipeServingsCount ?? 1}
+          amountGrams={amountGrams}
+          onChange={onAmountChange}
+        />
+      }
     >
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: isSelected }}
-        onPress={onToggle}
-        style={{ flexDirection: 'row', gap: theme.spacing.gap.md }}
-        testID={`recipe-card-${option.meal.id}`}
+      <Text
+        style={{
+          fontSize: theme.typography.fontSize.base,
+          fontWeight: isSelected
+            ? theme.typography.fontWeight.bold
+            : theme.typography.fontWeight.medium,
+          color: theme.colors.text.primary,
+        }}
       >
-        <View style={{ paddingTop: theme.spacing.padding.xs }}>
-          <View
-            style={{
-              width: theme.size.xl,
-              height: theme.size.xl,
-              borderRadius: theme.borderRadius.md,
-              backgroundColor: isSelected ? theme.colors.accent.primary : 'transparent',
-              borderWidth: isSelected ? 0 : theme.borderWidth.medium,
-              borderColor: theme.colors.text.tertiary,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {isSelected ? (
-              <Check
-                size={theme.iconSize.sm}
-                color={theme.colors.text.onAccent}
-                strokeWidth={theme.strokeWidth.thick}
-              />
-            ) : null}
-          </View>
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text
-            style={{
-              fontSize: theme.typography.fontSize.base,
-              fontWeight: isSelected
-                ? theme.typography.fontWeight.bold
-                : theme.typography.fontWeight.medium,
-              color: theme.colors.text.primary,
-            }}
-          >
-            {option.meal.name}
-          </Text>
-          <View className="mt-1 flex-row flex-wrap items-center gap-2">
-            <BookOpen size={theme.iconSize.sm} color={theme.colors.text.secondary} />
-            <Text
-              style={[
-                { fontSize: theme.typography.fontSize.xs, color: theme.colors.text.secondary },
-                intuitiveEatingMode ? blurFilter(4) : undefined,
-              ]}
-            >
-              {t('food.recipe.tag')} · {intuitiveEatingMode ? '0' : calories} {unitLabel}
-            </Text>
-          </View>
-        </View>
-      </Pressable>
-      {isSelected ? (
-        <View
-          style={{
-            marginTop: theme.spacing.padding.md,
-            paddingTop: theme.spacing.padding.md,
-            borderTopWidth: theme.borderWidth.thin,
-            borderStyle: 'dashed',
-            borderColor: theme.colors.border.light,
-          }}
+        {option.meal.name}
+      </Text>
+      <View className="mt-1 flex-row flex-wrap items-center gap-2">
+        <BookOpen size={theme.iconSize.sm} color={theme.colors.text.secondary} />
+        <Text
+          style={[
+            { fontSize: theme.typography.fontSize.xs, color: theme.colors.text.secondary },
+            intuitiveEatingMode ? blurFilter(4) : undefined,
+          ]}
         >
-          <RecipeAmountInput
-            label={t('food.addFoodItemToMeal.amount')}
-            basis={option.meal.resolvedNutritionBasis}
-            referenceGrams={option.referenceGrams}
-            recipeServingsCount={option.meal.recipeServingsCount ?? 1}
-            amountGrams={amountGrams}
-            onChange={onAmountChange}
-          />
-        </View>
-      ) : null}
-    </View>
+          {t('food.recipe.tag')} · {intuitiveEatingMode ? '0' : calories} {unitLabel}
+        </Text>
+      </View>
+    </SelectableResultCard>
   );
 }
 
@@ -390,12 +393,7 @@ export function AddFoodItemToMealModal({
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [tab, setTab] = useState<PickerTab>('foods');
-  const [selectedItems, setSelectedItems] = useState<
-    Record<string, { selected: boolean; value: FoodAmountValue }>
-  >({});
-  const [selectedRecipes, setSelectedRecipes] = useState<
-    Record<string, { selected: boolean; amountGrams: number }>
-  >({});
+  const [selections, setSelections] = useState<Record<string, SelectedEntry>>({});
   const [recipeOptions, setRecipeOptions] = useState<RecipeOption[]>([]);
   const canAddRecipes = onAddRecipes !== undefined;
 
@@ -452,56 +450,43 @@ export function AddFoodItemToMealModal({
     (option.meal.name ?? '').toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
 
-  const selectedCount =
-    Object.values(selectedItems).filter((i) => i.selected).length +
-    Object.values(selectedRecipes).filter((i) => i.selected).length;
+  const selectedCount = Object.values(selections).filter((entry) => entry.selected).length;
 
-  const toggleItem = (food: Food) => {
-    setSelectedItems((prev) => {
-      const current = prev[food.id] || { selected: false, value: startingValue(food) };
-
+  const toggleSelection = (key: string, createDefault: () => SelectedEntry) => {
+    setSelections((prev) => {
+      const current = prev[key] ?? createDefault();
+      const selected = !current.selected;
       return {
         ...prev,
-        [food.id]: { ...current, selected: !current.selected },
+        [key]: current.kind === 'food' ? { ...current, selected } : { ...current, selected },
       };
     });
   };
 
-  const updateValue = (food: Food, value: FoodAmountValue) => {
-    setSelectedItems((prev) => ({
+  const updateSelection = (key: string, buildEntry: (selected: boolean) => SelectedEntry) => {
+    setSelections((prev) => ({
       ...prev,
-      [food.id]: { selected: prev[food.id]?.selected ?? true, value },
-    }));
-  };
-
-  const toggleRecipe = (option: RecipeOption) => {
-    setSelectedRecipes((prev) => {
-      const current = prev[option.meal.id] || {
-        selected: false,
-        amountGrams: startingRecipeGrams(option),
-      };
-
-      return { ...prev, [option.meal.id]: { ...current, selected: !current.selected } };
-    });
-  };
-
-  const updateRecipeAmount = (option: RecipeOption, amountGrams: number) => {
-    setSelectedRecipes((prev) => ({
-      ...prev,
-      [option.meal.id]: { selected: prev[option.meal.id]?.selected ?? true, amountGrams },
+      [key]: buildEntry(prev[key]?.selected ?? true),
     }));
   };
 
   const handleAdd = () => {
-    const foodsToAdd = foods
-      .filter((f) => selectedItems[f.id]?.selected)
-      .map((f) => ({ food: f, ...selectedItems[f.id].value }));
-    const recipesToAdd = recipeOptions
-      .filter((option) => selectedRecipes[option.meal.id]?.selected)
-      .map((option) => ({
-        meal: option.meal,
-        amountGrams: selectedRecipes[option.meal.id].amountGrams,
-      }));
+    const foodsToAdd: AddedFood[] = [];
+    for (const food of foods) {
+      const entry = selections[`food:${food.id}`];
+      if (entry?.kind === 'food' && entry.selected) {
+        foodsToAdd.push({ food, ...entry.value });
+      }
+    }
+
+    const recipesToAdd: AddedRecipe[] = [];
+    for (const option of recipeOptions) {
+      const entry = selections[`recipe:${option.meal.id}`];
+      if (entry?.kind === 'recipe' && entry.selected) {
+        recipesToAdd.push({ meal: option.meal, amountGrams: entry.amountGrams });
+      }
+    }
+
     onAddFoods?.(foodsToAdd);
     if (recipesToAdd.length > 0) {
       onAddRecipes?.(recipesToAdd);
@@ -518,44 +503,47 @@ export function AddFoodItemToMealModal({
   if (canAddRecipes && tab === 'meals') {
     resultsContent =
       visibleRecipes.length === 0 ? (
-        <View
-          style={{
-            flex: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingVertical: theme.spacing.padding['4xl'],
-          }}
-        >
-          <Text
-            style={{
-              fontSize: theme.typography.fontSize.sm,
-              color: theme.colors.text.tertiary,
-              textAlign: 'center',
-            }}
-          >
-            {searchQuery.trim()
+        <EmptyResultsState
+          message={
+            searchQuery.trim()
               ? t('food.addFoodItemToMeal.noResults')
-              : t('food.addFoodItemToMeal.noRecipes')}
-          </Text>
-        </View>
+              : t('food.addFoodItemToMeal.noRecipes')
+          }
+        />
       ) : (
         <KeyboardAwareScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ gap: theme.spacing.gap.md }}
           bottomOffset={16}
         >
-          {visibleRecipes.map((option) => (
-            <RecipeResultCard
-              key={option.meal.id}
-              option={option}
-              isSelected={!!selectedRecipes[option.meal.id]?.selected}
-              amountGrams={
-                selectedRecipes[option.meal.id]?.amountGrams ?? startingRecipeGrams(option)
-              }
-              onToggle={() => toggleRecipe(option)}
-              onAmountChange={(grams) => updateRecipeAmount(option, grams)}
-            />
-          ))}
+          {visibleRecipes.map((option) => {
+            const key = `recipe:${option.meal.id}`;
+            const entry = selections[key];
+            const recipeEntry = entry?.kind === 'recipe' ? entry : undefined;
+
+            return (
+              <RecipeResultCard
+                key={option.meal.id}
+                option={option}
+                isSelected={!!recipeEntry?.selected}
+                amountGrams={recipeEntry?.amountGrams ?? startingRecipeGrams(option)}
+                onToggle={() =>
+                  toggleSelection(key, () => ({
+                    kind: 'recipe',
+                    selected: false,
+                    amountGrams: startingRecipeGrams(option),
+                  }))
+                }
+                onAmountChange={(grams) =>
+                  updateSelection(key, (selected) => ({
+                    kind: 'recipe',
+                    selected,
+                    amountGrams: grams,
+                  }))
+                }
+              />
+            );
+          })}
           <View style={{ height: theme.size['100'] }} />
         </KeyboardAwareScrollView>
       );
@@ -583,26 +571,13 @@ export function AddFoodItemToMealModal({
     );
   } else if (foods.length === 0) {
     resultsContent = (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingVertical: theme.spacing.padding['4xl'],
-        }}
-      >
-        <Text
-          style={{
-            fontSize: theme.typography.fontSize.sm,
-            color: theme.colors.text.tertiary,
-            textAlign: 'center',
-          }}
-        >
-          {searchQuery.trim()
+      <EmptyResultsState
+        message={
+          searchQuery.trim()
             ? t('food.addFoodItemToMeal.noResults')
-            : t('food.addFoodItemToMeal.noFoods')}
-        </Text>
-      </View>
+            : t('food.addFoodItemToMeal.noFoods')
+        }
+      />
     );
   } else {
     resultsContent = (
@@ -611,16 +586,34 @@ export function AddFoodItemToMealModal({
         contentContainerStyle={{ gap: theme.spacing.gap.md }}
         bottomOffset={16}
       >
-        {foods.map((food) => (
-          <FoodResultCard
-            key={food.id}
-            food={food}
-            isSelected={!!selectedItems[food.id]?.selected}
-            value={selectedItems[food.id]?.value ?? startingValue(food)}
-            onToggle={() => toggleItem(food)}
-            onValueChange={(next) => updateValue(food, next)}
-          />
-        ))}
+        {foods.map((food) => {
+          const key = `food:${food.id}`;
+          const entry = selections[key];
+          const foodEntry = entry?.kind === 'food' ? entry : undefined;
+
+          return (
+            <FoodResultCard
+              key={food.id}
+              food={food}
+              isSelected={!!foodEntry?.selected}
+              value={foodEntry?.value ?? startingValue(food)}
+              onToggle={() =>
+                toggleSelection(key, () => ({
+                  kind: 'food',
+                  selected: false,
+                  value: startingValue(food),
+                }))
+              }
+              onValueChange={(next) =>
+                updateSelection(key, (selected) => ({
+                  kind: 'food',
+                  selected,
+                  value: next,
+                }))
+              }
+            />
+          );
+        })}
         {hasMore ? (
           <View className="py-3">
             <Button

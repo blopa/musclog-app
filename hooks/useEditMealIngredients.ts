@@ -4,60 +4,16 @@ import { useTranslation } from 'react-i18next';
 import Meal from '@/database/models/Meal';
 import { MealService } from '@/database/services/MealService';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { parseVolumeUnit, type VolumeUnit } from '@/utils/foodVolume';
+import { parseVolumeUnit } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
-import type { SubrecipeBasis } from '@/utils/recipeGraph';
+import { type Ingredient, microsWithDefaults } from '@/utils/mealIngredients';
 
-type IngredientBase = {
-  localId: string;
-  name: string;
-  amount: number;
-  referenceGrams: number;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  fiber: number;
-  sugar?: number;
-  saturatedFat?: number;
-  sodium?: number;
-  alcohol?: number;
-  potassium?: number;
-  magnesium?: number;
-  zinc?: number;
-};
-
-export type FoodIngredient = IngredientBase & {
-  kind: 'food';
-  mealFoodId?: string;
-  foodId: string;
-  isPerServing: boolean;
-  portionId?: string;
-  enteredUnit?: VolumeUnit;
-  enteredAmount?: number;
-  foodGramsPerMl?: number | null;
-  gramsPerMl?: number;
-};
-
-export type SubrecipeIngredient = IngredientBase & {
-  kind: 'subrecipe';
-  subrecipeRowId?: string;
-  subrecipeMealId: string;
-  isDeleted: boolean;
-  recipeReferenceGrams: number;
-  recipeBasis: SubrecipeBasis;
-  recipeServingsCount: number;
-  servingGrams?: number;
-};
-
-export type Ingredient = FoodIngredient | SubrecipeIngredient;
-
-let ingredientLocalIdCounter = 0;
-
-export function createIngredientLocalId(prefix: string): string {
-  ingredientLocalIdCounter += 1;
-  return `${prefix}-${ingredientLocalIdCounter}`;
-}
+export {
+  createIngredientLocalId,
+  type FoodIngredient,
+  type Ingredient,
+  type SubrecipeIngredient,
+} from '@/utils/mealIngredients';
 
 export function useEditMealIngredients(meal: Meal | undefined) {
   const { t } = useTranslation();
@@ -103,13 +59,7 @@ export function useEditMealIngredients(meal: Meal | undefined) {
               carbs: nutrients.carbs,
               fat: nutrients.fat,
               fiber: nutrients.fiber,
-              sugar: micros.sugar ?? 0,
-              saturatedFat: micros.saturatedFat ?? 0,
-              sodium: micros.sodium ?? 0,
-              alcohol: micros.alcohol ?? 0,
-              potassium: micros.potassium ?? 0,
-              magnesium: micros.magnesium ?? 0,
-              zinc: micros.zinc ?? 0,
+              ...microsWithDefaults(micros),
             };
           } catch (error) {
             await handleError(error, 'useEditMealIngredients.loadIngredient', {
