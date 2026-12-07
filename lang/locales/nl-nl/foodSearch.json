@@ -8,10 +8,12 @@
     "viewAll": "Alles bekijken",
     "yourFoods": "Jouw items ({{count}})",
     "openFoodFacts": "Open Food Facts ({{count}})",
+    "cnf": "Canadian Nutrient File ({{count}})",
     "usda": "USDA ({{count}})",
     "filters": {
       "allResults": "Alle resultaten",
       "openFoodFacts": "Open Food Facts",
+      "cnf": "Canadian Nutrient File",
       "usda": "USDA",
       "meals": "Maaltijden",
       "favorites": "Favorieten"
@@ -30,6 +32,7 @@
     "loadingMore": "Meer laden...",
     "loadMoreLocal": "Meer lokale items laden",
     "loadMoreAPI": "Meer van Open Food Facts laden",
+    "loadMoreCnf": "Meer uit het Canadian Nutrient File laden",
     "loadMoreUSDA": "Meer van USDA laden",
     "loadingMeals": "Maaltijden laden...",
     "noResultsFor": "Geen resultaten gevonden voor \"{{query}}\"",
@@ -48,6 +51,13 @@
     "sameAsYesterdayError": "Bijhouden van sommige items mislukt",
     "errorLoadingAPI": "Laden van resultaten van Open Food Facts mislukt",
     "errorLoadingUSDA": "Laden van resultaten van USDA mislukt",
+    "cnfNotice": {
+      "notInstalled": "Het Canadian Nutrient File staat aan maar is nog niet gedownload ({{size}}). Download het eenmaal om het offline te doorzoeken.",
+      "downloading": "Canadian Nutrient File wordt gedownload…",
+      "failed": "Het Canadian Nutrient File kon niet worden gedownload.",
+      "download": "Downloaden",
+      "retry": "Opnieuw proberen"
+    },
     "retrySearch": "Opnieuw",
     "cancelSearch": "Annuleren",
     "macroProtein": "E: {{value}}g",
@@ -57,7 +67,8 @@
     "credit": {
       "openFoodFacts": "Productgegevens: © bijdragers aan Open Food Facts, Open Database License.",
       "usda": "Voedingsgegevens: USDA FoodData Central.",
-      "musclog": "Productgegevens: Musclog-voedingsdatabase, van supermarkten in Nederland. Musclog is niet aan hen gelieerd."
+      "musclog": "Productgegevens: Musclog-voedingsdatabase, van supermarkten in Nederland. Musclog is niet aan hen gelieerd.",
+      "cnf": "Voedingsgegevens: Canadian Nutrient File, Health Canada, 2026, weergegeven per 100 g en per portie. Musclog is niet gelieerd aan of goedgekeurd door Health Canada."
     }
   }
 }

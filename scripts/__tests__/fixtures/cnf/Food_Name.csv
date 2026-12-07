@@ -1,0 +1,10 @@
+﻿Food_Code,Food_Description_EN,Food_Description_FR,Alternate_Description_EN,Alternate_Description_FR,Food_Source_Code,USDA_NDB_Code,CNF_Food_Group_Code,Comment_EN,Comment_FR,ScientificName,Food_Last_Updated_Date
+2,Cheese souffle,Soufflé au fromage,,,20,,22,,,,2012-06-28
+7,"Frozen entree, beef pot roast with potatoes and vegetables, heated","Met surgelé, bœuf braisé, pomme de terre et légumes, réchauffé","Beef pot roast, beef stew, Rôti de bœuf, bœuf braisé","patate, patates, pommes de terre",37,,22,,,,2026-01-28
+426,"Salad dressing, French, homemade, unspecified oil","Vinaigrette, Française, faite maison, huile non spécifiée",,,0,04133,4,,,,2026-01-28
+970,"Soup, cauliflower, dehydrated","Soupe, chou-fleur, déshydratée",,,0,06078,6,,,,2012-06-29
+1700,"Applesauce, canned, unsweetened","Pomme, purée (compote), conserve, non sucrée","unsweetened, no added sugar, no sugar added, without added sugar","non sucré, sans sucre ajouté",3,09019,9,"apples only, no other fruit included (response from USDA 2019)","Pommes seulement, pas d'autres fruits inclus (réponse du USDA 2019)",,2026-01-28
+2920,"Carbonated drinks, cola, fast-food cola","Boissons gazeuses, cola, restaurant-minute","pop, soda, soft drink, fountain drink, Pepsi, Coke, Coca-Cola, Root Beer, rootbeer, Dr Pepper, Doctor Pepper","liqueur, soda, boisson gazeuse, boisson gazéifiée, liqueur douce, boisson en fontaine, Pepsi, Coke, Coca, Coca-Cola, Root Beer, racinette, Dr Pepper, Doctor Pepper",0,14400,14,,,,2026-01-28
+2943,"Alcohol, beer, regular, (5% alcohol by volume)","Boisson alcoolisée, bière, ordinaire (5% alcool par volume)",,,1,14003,14,,,,2026-01-28
+3584,"Game meat, goat, roasted","Gibier, viande, chèvre, rôti",,,0,17169,17,,,,2012-06-21
+7215,"Apple, Granny Smith, raw, with skin","Pomme, Granny Smith, crue, avec pelure",,,0,09502,9,,,,2014-02-24

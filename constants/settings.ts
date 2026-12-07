@@ -1,4 +1,5 @@
 import { THEME_DEFINITIONS, THEME_IDS as REGISTRY_THEME_IDS } from '@/theme.registry';
+import { prefersCnfFirst } from '@/utils/cnf/cnfRegion';
 
 export const UNITS_SETTING_TYPE = 'unit_system';
 
@@ -252,7 +253,7 @@ export function parseWorkoutAutonomy(raw: string | null | undefined): WorkoutAut
   return raw === 'manual' || raw === 'suggest' ? raw : DEFAULT_WORKOUT_AUTONOMY;
 }
 
-const FOOD_SEARCH_PROVIDERS = ['openfood', 'usda', 'musclog'] as const;
+const FOOD_SEARCH_PROVIDERS = ['openfood', 'usda', 'musclog', 'cnf'] as const;
 export type FoodSearchProvider = (typeof FOOD_SEARCH_PROVIDERS)[number];
 export type FoodSearchSource = string;
 
@@ -264,6 +265,12 @@ const DEFAULT_FOOD_SEARCH_PROVIDERS: readonly FoodSearchProvider[] = [
   'musclog',
 ];
 export const DEFAULT_FOOD_SEARCH_SOURCE = JSON.stringify(DEFAULT_FOOD_SEARCH_PROVIDERS);
+
+export function defaultFoodSearchSourceForRegion(regionCode: string | null | undefined): string {
+  return prefersCnfFirst(regionCode)
+    ? JSON.stringify([...DEFAULT_FOOD_SEARCH_PROVIDERS, 'cnf'])
+    : DEFAULT_FOOD_SEARCH_SOURCE;
+}
 
 function decodeFoodSearchSource(raw: string | null | undefined): FoodSearchProvider[] {
   if (raw == null || raw === '') {
@@ -315,7 +322,7 @@ export function setFoodSourceEnabled(
   );
 }
 
-export type FoodSource = 'user' | 'usda' | 'ai' | 'openfood' | 'foundation' | 'musclog';
+export type FoodSource = 'user' | 'usda' | 'ai' | 'openfood' | 'foundation' | 'musclog' | 'cnf';
 export type ChartTooltipPosition = 'left' | 'right';
 export type NutritionLogHistoryDays = 'none' | '7' | '30' | '60' | '90';
 export type WorkoutHistoryDays = 'none' | '7' | '30' | '60' | '90';

@@ -731,7 +731,7 @@
           },
           "foodData": {
             "title": "Lebensmitteldatenbanken",
-            "content": "Wenn du nach einem Lebensmittel suchst oder einen Barcode scannst, werden der Suchtext oder der Barcode an die Lebensmitteldatenbank gesendet, die in den Einstellungen der App gewählt ist: Open Food Facts, die Datenbank USDA FoodData Central oder die eigene Lebensmitteldatenbank von Musclog, die Produktinformationen aus Supermärkten in den Niederlanden enthält. Mit diesen Anfragen wird kein Konto, kein Name und keine andere persönliche Information verknüpft, obwohl sie, wie jede Internetanfrage, dem empfangenden Dienst deine IP-Adresse verraten. Du kannst auch wählen, nur in den Lebensmitteln zu suchen, die auf deinem Gerät gespeichert sind."
+            "content": "Wenn du nach einem Lebensmittel suchst oder einen Barcode scannst, werden der Suchtext oder der Barcode an die Lebensmitteldatenbank gesendet, die in den Einstellungen der App gewählt ist: Open Food Facts, die Datenbank USDA FoodData Central oder die eigene Lebensmitteldatenbank von Musclog, die Produktinformationen aus Supermärkten in den Niederlanden enthält. Mit diesen Anfragen wird kein Konto, kein Name und keine andere persönliche Information verknüpft, obwohl sie, wie jede Internetanfrage, dem empfangenden Dienst deine IP-Adresse verraten. Wenn du das Canadian Nutrient File einschaltest, lädt die App die Lebensmitteldaten von Health Canada einmal von der Website von Musclog herunter und durchsucht sie dann auf deinem Gerät, sodass das, was du suchst, nirgendwohin gesendet wird. Du kannst auch wählen, nur in den Lebensmitteln zu suchen, die auf deinem Gerät gespeichert sind."
           },
           "supporter": {
             "title": "Unterstützungskäufe",

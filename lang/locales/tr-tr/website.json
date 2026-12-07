@@ -731,7 +731,7 @@
           },
           "foodData": {
             "title": "Besin veritabanları",
-            "content": "Bir besin aradığınızda veya bir barkod taradığınızda, arama metni veya barkod, uygulamanın ayarlarında seçtiğiniz besin veritabanına gönderilir: Open Food Facts, USDA FoodData Central veritabanı veya Hollanda'daki süpermarketlerden ürün bilgisi içeren Musclog'un kendi besin veritabanı. Bu isteklere hesap, ad ya da başka kişisel bilgi eklenmez; ancak her internet isteği gibi, isteği alan hizmete IP adresinizi açığa çıkarırlar. Yalnızca Cihazınızda kayıtlı besinlerde arama yapmayı da seçebilirsiniz."
+            "content": "Bir besin aradığınızda veya bir barkod taradığınızda, arama metni veya barkod, uygulamanın ayarlarında seçtiğiniz besin veritabanına gönderilir: Open Food Facts, USDA FoodData Central veritabanı veya Hollanda'daki süpermarketlerden ürün bilgisi içeren Musclog'un kendi besin veritabanı. Bu isteklere hesap, ad ya da başka kişisel bilgi eklenmez; ancak her internet isteği gibi, isteği alan hizmete IP adresinizi açığa çıkarırlar. Canadian Nutrient File'ı açarsanız, uygulama Health Canada'nın besin verilerini Musclog'un web sitesinden bir kez indirir ve sonra bunları cihazınızda arar; bu yüzden aradığınız şey hiçbir yere gönderilmez. Yalnızca Cihazınızda kayıtlı besinlerde arama yapmayı da seçebilirsiniz."
           },
           "supporter": {
             "title": "Destek satın alımları",

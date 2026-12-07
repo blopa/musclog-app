@@ -5,7 +5,7 @@ summary: "Where foods come from (Open Food Facts, USDA, Musclog, your own) and h
 area: food
 platforms: [android, ios, web]
 status: shipped
-keywords: [food search, food library, custom food, portion, serving, barcode, nutri-score, nova, eco-score, usda, open food facts]
+keywords: [food search, food library, custom food, portion, serving, barcode, nutri-score, nova, eco-score, usda, open food facts, canadian nutrient file, cnf, health canada]
 routes: [/app/nutrition/food]
 sources:
   - components/modals/FoodSearchModal.tsx
@@ -28,6 +28,15 @@ sources:
   - utils/openFoodFactsMapper.ts
   - utils/musclogProduct.ts
   - utils/bundledText.ts
+  - hooks/useCnfSearch.ts
+  - hooks/useCnfCatalogue.ts
+  - services/cnf/cnfCatalogueStore.ts
+  - services/cnf/cnfStorage.ts
+  - services/cnf/cnfStorage.web.ts
+  - utils/cnf/*.ts
+  - components/settings/CnfDatasetControls.tsx
+  - scripts/generate-cnf-dataset.js
+  - data/cnfNutrients.json
 tests:
   - database/services/__tests__/FoodAliasService.integration.test.ts
   - database/services/__tests__/FoodPortionServiceUsage.test.ts
@@ -38,6 +47,13 @@ tests:
   - utils/__tests__/carbsConvention.test.ts
   - utils/__tests__/foodDensity.test.ts
   - data/__tests__/foundationFoodCatalogue.test.ts
+  - utils/cnf/__tests__/cnf.test.ts
+  - services/cnf/__tests__/cnfCatalogueStore.test.ts
+  - scripts/__tests__/cnfDataset.test.ts
+  - data/__tests__/cnfDataset.test.ts
+  - database/services/__tests__/FoodServiceCnf.integration.test.ts
+  - constants/__tests__/foodSearchSources.test.ts
+  - components/settings/__tests__/CnfDatasetControls.dom.test.tsx
 tables: [foods, food_portions, food_food_portions, food_aliases]
 settings: [food_search_source, include_fiber_in_carbs]
 related: [food-logging, meals, nutrition-goals, settings, data-management]
@@ -48,18 +64,20 @@ runtime: []
 
 ## Overview
 
-Every food you log comes from one of four places: a search in Open Food Facts, USDA, the Musclog barcode database, or your own database (custom foods and the built-in foundation foods). This page covers the database itself: how a food is named and described, how its portions and grams work, which quality badges it shows, and how carbs and fiber are counted. You use it when you search for a food, create one, or check why a value looks the way it does.
+Every food you log comes from one of five places: a search in Open Food Facts, USDA, the Canadian Nutrient File (downloaded once and searched offline), the Musclog barcode database, or your own database (custom foods and the built-in foundation foods). This page covers the database itself: how a food is named and described, how its portions and grams work, which quality badges it shows, and how carbs and fiber are counted. You use it when you search for a food, create one, or check why a value looks the way it does.
 
 ## Availability
 
-- Platforms: Android, iOS and web, one code path. Barcode scanning needs the camera, which is native-only (see [smart-camera](smart-camera.md)).
-- Settings → Basic settings → "Food search sources" has separate switches for Open Food Facts, USDA and Musclog. Local foods are always available; turning all sources off limits search to local foods.
+- Platforms: Android, iOS and web, one code path (the Canadian Nutrient File is the same on all three; its download and offline store run on web too). Barcode scanning needs the camera, which is native-only (see [smart-camera](smart-camera.md)).
+- Settings → Basic settings → "Food search sources" has separate switches for five sources: Open Food Facts, USDA, Musclog, and "Canadian Nutrient File" (`cnf`). Local foods are always available; turning all sources off limits search to local foods.
+- Canadian Nutrient File needs no key. New installs in Canada start with it on; everyone else turns it on. When it is on but not downloaded, its switch row shows "Not downloaded yet" with a Download button, and a search shows a notice with a Download button. Once downloaded it is searched offline, in English and French (the app language picks the name shown, so a French app shows French names). It is not a barcode source.
 - USDA needs an API key in the app build; its switch is unavailable without one. Musclog supplies barcode lookups only.
 - No subscription is needed. Online search needs a network connection; local foods work offline.
 
 ## Sub-features
 
-- `search`: searches enabled text-search sources and local foods in one list (`FoodSearchModal`).
+- `search`: searches enabled text-search sources and local foods in one list (`FoodSearchModal`). Canadian Nutrient File results form their own "Canadian Nutrient File (n)" section and filter tab, shown first on devices whose region is Canada.
+- `cnf-dataset`: the Canadian Nutrient File download, update and removal (`CnfDatasetControls`). Foods carry external id `cnf:<food code>`; a food's details show its household servings (for example "1 medium") and the credit line.
 - `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting.
 - `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Data → Advanced "Manage portions data" and picked in `PortionSizesPickerModal`.
 - `serving-size`: `ServingSizeSelector` shows a food's amount in grams or ounces, or as a portion count.
@@ -115,6 +133,10 @@ Every food you log comes from one of four places: a search in Open Food Facts, U
 - Intended: a foundation food's stored words may not be English. AI lists and meal matching read the English copy through `getEnglishFoundationFoodText`.
 - Intended: "Translate foods" never runs by itself. It renames only untouched rows and rows whose text matches a built-in copy; your own wording is kept.
 - Intended: a remembered pick (`food_aliases`) is keyed by the normalized ingredient name, exact match only. "Fried rice" is not "rice". Deleting a food soft-deletes its picks.
+- Intended: Canadian Nutrient File has no barcode lookup; it is searched by name only.
+- Intended: the dataset file is published on musclog.app (website deploy), so the download works only after that deploy.
+- Intended: a nutrient the Canadian Nutrient File does not publish is left blank, not 0.
+- Intended: a logged Canadian Nutrient File food is saved like any other food, so it keeps working offline and after the dataset is removed.
 - Observed: the portion manager is in Settings → Data → Advanced rather than next to the food it applies to.
 
 ## Verification status

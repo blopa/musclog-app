@@ -7,6 +7,8 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
 import { combineLocalDateAndTime, instantForDateTimeInTimezone } from '@/utils/calendarDate';
+import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
+import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
 import {
   type ExternalFoodProductSource,
   type ProductDetailsQueryData,
@@ -322,6 +324,10 @@ export class FoodMealTrackingActionService {
       barcodeForSave
     );
 
+    if (externalProduct.source === 'cnf') {
+      return this.saveCnfProduct(productToSave as CnfProduct, input);
+    }
+
     if (externalProduct.source === 'musclog') {
       return FoodService.createFromMusclogProduct(
         productToSave,
@@ -362,6 +368,41 @@ export class FoodMealTrackingActionService {
             ? productToSave.nova_group
             : input.productFromSearch?.novaGroup,
         labels: extractLabelsFromOFFProduct(productToSave) ?? input.productFromSearch?.labels,
+      },
+      input.matchedPortion
+    );
+  }
+
+  private static async saveCnfProduct(
+    product: CnfProduct,
+    input: CreateFoodFromExternalProductInput
+  ): Promise<Food> {
+    const { nutrition, isFavorite } = input;
+    if (!nutrition.editedOverrides) {
+      const saved = await FoodService.getFoodByExternalId(cnfExternalId(product.foodCode));
+      if (saved) {
+        if (isFavorite && !saved.isFavorite) {
+          await saved.toggleFavorite();
+        }
+
+        return saved;
+      }
+    }
+
+    const { calories, protein, carbs, fat, fiber } = nutrition.nutritionalData;
+    return FoodService.createFromCnfProduct(
+      product,
+      {
+        calories,
+        protein,
+        carbs,
+        fat,
+        fiber,
+        micros: {
+          ...cnfMicrosFromNutrition(product.nutrition),
+          ...nutrition.editedOverrides?.micros,
+        },
+        isFavorite,
       },
       input.matchedPortion
     );
@@ -409,6 +450,15 @@ export class FoodMealTrackingActionService {
         description: editedOverrides.name?.trim() || usda.description,
         gtinUpc: editedOverrides.barcode?.trim() || usda.gtinUpc || fallbackBarcode,
         ingredients: editedOverrides.description?.trim() || usda.ingredients,
+      };
+    }
+
+    if (source === 'cnf') {
+      const cnf = product as CnfProduct;
+      return {
+        ...cnf,
+        name: editedOverrides.name?.trim() || cnf.name,
+        comment: editedOverrides.description?.trim() || cnf.comment,
       };
     }
 

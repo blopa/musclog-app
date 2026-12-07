@@ -8,10 +8,12 @@
     "viewAll": "Показать все",
     "yourFoods": "Ваши продукты ({{count}})",
     "openFoodFacts": "Open Food Facts ({{count}})",
+    "cnf": "Canadian Nutrient File ({{count}})",
     "usda": "USDA ({{count}})",
     "filters": {
       "allResults": "Все результаты",
       "openFoodFacts": "Open Food Facts",
+      "cnf": "Canadian Nutrient File",
       "usda": "USDA",
       "meals": "Приёмы пищи",
       "favorites": "Избранное"
@@ -30,6 +32,7 @@
     "loadingMore": "Загрузка ещё...",
     "loadMoreLocal": "Загрузить ещё локальные продукты",
     "loadMoreAPI": "Загрузить ещё из Open Food Facts",
+    "loadMoreCnf": "Загрузить ещё из Canadian Nutrient File",
     "loadMoreUSDA": "Загрузить ещё из USDA",
     "loadingMeals": "Загрузка приёмов пищи...",
     "noResultsFor": "Результатов по запросу «{{query}}» не найдено",
@@ -48,6 +51,13 @@
     "sameAsYesterdayError": "Не удалось записать некоторые продукты",
     "errorLoadingAPI": "Не удалось загрузить результаты из Open Food Facts",
     "errorLoadingUSDA": "Не удалось загрузить результаты из USDA",
+    "cnfNotice": {
+      "notInstalled": "Canadian Nutrient File включён, но ещё не загружен ({{size}}). Загрузите его один раз, чтобы искать офлайн.",
+      "downloading": "Загрузка Canadian Nutrient File…",
+      "failed": "Не удалось загрузить Canadian Nutrient File.",
+      "download": "Загрузить",
+      "retry": "Повторить"
+    },
     "retrySearch": "Повторить",
     "cancelSearch": "Отмена",
     "macroProtein": "Б: {{value}}г",
@@ -57,7 +67,8 @@
     "credit": {
       "openFoodFacts": "Данные о продуктах: © участники Open Food Facts, Open Database License.",
       "usda": "Данные о продуктах питания: USDA FoodData Central.",
-      "musclog": "Данные о продуктах: база продуктов Musclog, данные из супермаркетов в Нидерландах. Musclog не связан с ними."
+      "musclog": "Данные о продуктах: база продуктов Musclog, данные из супермаркетов в Нидерландах. Musclog не связан с ними.",
+      "cnf": "Данные о продуктах: Canadian Nutrient File, Health Canada, 2026, указаны на 100 г и на порцию. Musclog не связан с Health Canada и не одобрен ею."
     }
   }
 }

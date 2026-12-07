@@ -14,6 +14,7 @@ import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { SettingsCard } from '@/components/cards/SettingsCard';
+import { CnfDatasetControls } from '@/components/settings/CnfDatasetControls';
 import { Button } from '@/components/theme/Button';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
@@ -30,9 +31,11 @@ import { CatalogueTranslationService } from '@/database/services/CatalogueTransl
 import SettingsService from '@/database/services/SettingsService';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSettings } from '@/hooks/useSettings';
+import { useStorageSizeFormatter } from '@/hooks/useStorageSizeFormatter';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
 import i18n, { AVAILABLE_LANGUAGES, EN_US, languageLabels } from '@/lang/lang';
+import { CNF_DATASET } from '@/utils/cnf/cnfDataset';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 
@@ -101,6 +104,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
   }, [visible, flushAllPendingChanges]);
 
   const hasUsdaApiKey = !!process.env.EXPO_PUBLIC_USDA_API_KEY;
+  const formatStorageSize = useStorageSizeFormatter();
 
   const selectedFoodSources = foodSearchSource ?? DEFAULT_FOOD_SEARCH_SOURCE;
   const foodSourceItems = [
@@ -138,6 +142,16 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
           'foodSearchSource',
           setFoodSourceEnabled(selectedFoodSources, 'musclog', value)
         ),
+    },
+    {
+      key: 'cnf',
+      label: t('settings.basicSettings.foodSearchCnf'),
+      subtitle: t('settings.basicSettings.foodSearchCnfDescription', {
+        size: formatStorageSize(CNF_DATASET.bytes),
+      }),
+      value: isFoodSourceEnabled(selectedFoodSources, 'cnf'),
+      onValueChange: (value: boolean) =>
+        handleChange('foodSearchSource', setFoodSourceEnabled(selectedFoodSources, 'cnf', value)),
     },
   ];
 
@@ -278,6 +292,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
             {t('settings.basicSettings.foodSearchLocalAlways')}
           </Text>
           <ToggleInput items={foodSourceItems} />
+          {isFoodSourceEnabled(selectedFoodSources, 'cnf') ? <CnfDatasetControls /> : null}
         </View>
 
         <View

@@ -8,10 +8,12 @@
     "viewAll": "View all",
     "yourFoods": "Your Foods ({{count}})",
     "openFoodFacts": "Open Food Facts ({{count}})",
+    "cnf": "Canadian Nutrient File ({{count}})",
     "usda": "USDA ({{count}})",
     "filters": {
       "allResults": "All results",
       "openFoodFacts": "Open Food Facts",
+      "cnf": "Canadian Nutrient File",
       "usda": "USDA",
       "meals": "Meals",
       "favorites": "Favorites"
@@ -30,6 +32,7 @@
     "loadingMore": "Loading more...",
     "loadMoreLocal": "Load more local foods",
     "loadMoreAPI": "Load more from Open Food Facts",
+    "loadMoreCnf": "Load more from the Canadian Nutrient File",
     "loadMoreUSDA": "Load more from USDA",
     "loadingMeals": "Loading meals...",
     "noResultsFor": "No results found for \"{{query}}\"",
@@ -48,6 +51,13 @@
     "sameAsYesterdayError": "Failed to log some foods",
     "errorLoadingAPI": "Failed to load results from Open Food Facts",
     "errorLoadingUSDA": "Failed to load results from USDA",
+    "cnfNotice": {
+      "notInstalled": "The Canadian Nutrient File is turned on but not downloaded yet ({{size}}). Download it once to search it offline.",
+      "downloading": "Downloading the Canadian Nutrient File…",
+      "failed": "The Canadian Nutrient File could not be downloaded.",
+      "download": "Download",
+      "retry": "Try again"
+    },
     "retrySearch": "Retry",
     "cancelSearch": "Cancel",
     "macroProtein": "P: {{value}}g",
@@ -57,7 +67,8 @@
     "credit": {
       "openFoodFacts": "Product data: © Open Food Facts contributors, Open Database License.",
       "usda": "Food data: USDA FoodData Central.",
-      "musclog": "Product data: Musclog food database, from supermarkets in the Netherlands. Musclog is not affiliated with them."
+      "musclog": "Product data: Musclog food database, from supermarkets in the Netherlands. Musclog is not affiliated with them.",
+      "cnf": "Food data: Canadian Nutrient File, Health Canada, 2026, shown per 100 g and per serving. Musclog is not affiliated with or endorsed by Health Canada."
     }
   }
 }

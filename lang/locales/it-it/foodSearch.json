@@ -8,10 +8,12 @@
     "viewAll": "Vedi tutto",
     "yourFoods": "I tuoi alimenti ({{count}})",
     "openFoodFacts": "Open Food Facts ({{count}})",
+    "cnf": "Canadian Nutrient File ({{count}})",
     "usda": "USDA ({{count}})",
     "filters": {
       "allResults": "Tutti i risultati",
       "openFoodFacts": "Open Food Facts",
+      "cnf": "Canadian Nutrient File",
       "usda": "USDA",
       "meals": "Pasti",
       "favorites": "Preferiti"
@@ -30,6 +32,7 @@
     "loadingMore": "Caricamento di altri...",
     "loadMoreLocal": "Carica altri alimenti locali",
     "loadMoreAPI": "Carica altri da Open Food Facts",
+    "loadMoreCnf": "Carica altri dal Canadian Nutrient File",
     "loadMoreUSDA": "Carica altri da USDA",
     "loadingMeals": "Caricamento dei pasti...",
     "noResultsFor": "Nessun risultato per \"{{query}}\"",
@@ -48,6 +51,13 @@
     "sameAsYesterdayError": "Impossibile registrare alcuni alimenti",
     "errorLoadingAPI": "Impossibile caricare i risultati da Open Food Facts",
     "errorLoadingUSDA": "Impossibile caricare i risultati da USDA",
+    "cnfNotice": {
+      "notInstalled": "Il Canadian Nutrient File è attivo ma non ancora scaricato ({{size}}). Scaricalo una volta per cercare offline.",
+      "downloading": "Download del Canadian Nutrient File…",
+      "failed": "Impossibile scaricare il Canadian Nutrient File.",
+      "download": "Scarica",
+      "retry": "Riprova"
+    },
     "retrySearch": "Riprova",
     "cancelSearch": "Annulla",
     "macroProtein": "P: {{value}}g",
@@ -57,7 +67,8 @@
     "credit": {
       "openFoodFacts": "Dati dei prodotti: © collaboratori di Open Food Facts, Open Database License.",
       "usda": "Dati alimentari: USDA FoodData Central.",
-      "musclog": "Dati dei prodotti: database alimentare Musclog, dai supermercati nei Paesi Bassi. Musclog non è affiliato a questi supermercati."
+      "musclog": "Dati dei prodotti: database alimentare Musclog, dai supermercati nei Paesi Bassi. Musclog non è affiliato a questi supermercati.",
+      "cnf": "Dati alimentari: Canadian Nutrient File, Health Canada, 2026, indicati per 100 g e per porzione. Musclog non è affiliata a Health Canada né approvata da essa."
     }
   }
 }

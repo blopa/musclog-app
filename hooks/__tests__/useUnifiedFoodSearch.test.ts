@@ -35,11 +35,12 @@ jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ energyUnit: 'kcal', formatEnergyWithUnit: String }),
 }));
 
+let mockLocalFoods: Array<Record<string, unknown>> = [];
+
 jest.mock('@/hooks/useFoods', () => {
-  const foods: never[] = [];
   return {
     useFoods: () => ({
-      foods,
+      foods: mockLocalFoods,
       isLoading: false,
       loadMore: jest.fn(),
       hasMore: false,
@@ -47,6 +48,32 @@ jest.mock('@/hooks/useFoods', () => {
     }),
   };
 });
+
+const CNF_PRODUCT = {
+  source: 'cnf' as const,
+  foodCode: 7215,
+  name: 'Apple, Granny Smith, raw, with skin',
+  groupName: 'Fruits',
+  comment: '',
+  nutrition: { calories: 58, protein: 0.44, carbs: 13.61, fat: 0.19, fiber: 2.8 },
+  measures: [],
+};
+
+const DEFAULT_CNF_STATE = {
+  products: [],
+  total: 0,
+  hasMore: false,
+  status: 'off',
+  loadMore: jest.fn(),
+};
+
+let mockCnfState: Record<string, unknown> = { ...DEFAULT_CNF_STATE };
+
+jest.mock('@/hooks/useCnfSearch', () => ({
+  useCnfSearch: (args: { enabled: boolean }) => mockUseCnfSearch(args),
+}));
+
+const mockUseCnfSearch = jest.fn((_args: { enabled: boolean }) => mockCnfState);
 
 type PendingRequest = {
   url: string;
@@ -101,6 +128,9 @@ describe('useUnifiedFoodSearch', () => {
   beforeEach(() => {
     requests = [];
     mockFoodSearchSource = 'openfood';
+    mockLocalFoods = [];
+    mockCnfState = { ...DEFAULT_CNF_STATE };
+    mockUseCnfSearch.mockClear();
     installFetch();
   });
 
@@ -141,5 +171,100 @@ describe('useUnifiedFoodSearch', () => {
     unmount();
 
     expect(requests[0].signal?.aborted).toBe(true);
+  });
+});
+
+describe('Canadian Nutrient File', () => {
+  beforeEach(() => {
+    requests = [];
+    mockLocalFoods = [];
+    mockCnfState = { ...DEFAULT_CNF_STATE };
+    mockUseCnfSearch.mockClear();
+    installFetch();
+  });
+
+  it('shows CNF results offline with cnf:<code> ids and never calls the network', async () => {
+    mockFoodSearchSource = '["cnf"]';
+    mockCnfState = { ...DEFAULT_CNF_STATE, products: [CNF_PRODUCT], status: 'ready' };
+
+    const { result } = renderSearch('apple');
+    await waitFor(() => expect(result.current.resultsBySource.cnf).toHaveLength(1));
+
+    const [cnfResult] = result.current.resultsBySource.cnf;
+    expect(cnfResult.id).toBe('cnf:7215');
+    expect(cnfResult.source).toBe('cnf');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('disables the CNF search when the provider is off', async () => {
+    mockFoodSearchSource = '["openfood"]';
+
+    renderSearch('apple');
+
+    await waitFor(() =>
+      expect(mockUseCnfSearch).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: false }))
+    );
+  });
+
+  it('hides a CNF result already saved as a local food with the same externalId and keeps the others', async () => {
+    mockFoodSearchSource = '["cnf"]';
+    mockLocalFoods = [
+      {
+        id: 'local-1',
+        name: 'My apple',
+        externalId: 'cnf:7215',
+        calories: 58,
+        protein: 0.4,
+        carbs: 13.6,
+        fat: 0.2,
+        fiber: 2.8,
+      },
+    ];
+    mockCnfState = {
+      ...DEFAULT_CNF_STATE,
+      products: [CNF_PRODUCT, { ...CNF_PRODUCT, foodCode: 9999, name: 'Apple, Gala, raw' }],
+      status: 'ready',
+    };
+
+    const { result } = renderSearch('apple');
+    await waitFor(() => expect(result.current.resultsBySource.cnf).toHaveLength(1));
+
+    expect(result.current.resultsBySource.cnf.map((food) => food.id)).toEqual(['cnf:9999']);
+  });
+
+  it('passes the catalogue status through', async () => {
+    mockFoodSearchSource = '["cnf"]';
+    mockCnfState = { ...DEFAULT_CNF_STATE, status: 'notInstalled' };
+
+    const { result } = renderSearch('apple');
+    await waitFor(() => expect(result.current.cnfStatus).toBe('notInstalled'));
+  });
+
+  it('is an initial load while the catalogue loads and is not once it is ready', async () => {
+    mockFoodSearchSource = '["cnf"]';
+    mockCnfState = { ...DEFAULT_CNF_STATE, status: 'loading' };
+
+    const { result, rerender } = renderSearch('apple');
+    await waitFor(() => expect(result.current.cnfStatus).toBe('loading'));
+    expect(result.current.isInitialLoad).toBe(true);
+
+    mockCnfState = { ...DEFAULT_CNF_STATE, status: 'ready' };
+    rerender({ searchTerm: 'apple' });
+    await waitFor(() => expect(result.current.cnfStatus).toBe('ready'));
+    expect(result.current.isInitialLoad).toBe(false);
+  });
+
+  it('keeps Open Food Facts results alongside CNF results', async () => {
+    mockFoodSearchSource = '["openfood","cnf"]';
+    mockCnfState = { ...DEFAULT_CNF_STATE, products: [CNF_PRODUCT], status: 'ready' };
+
+    const { result } = renderSearch('apple');
+    await waitFor(() => expect(requests).toHaveLength(1));
+
+    await act(async () => requests[0].respond('Apple Juice'));
+    await waitFor(() =>
+      expect(result.current.resultsBySource.api.map((food) => food.name)).toEqual(['Apple Juice'])
+    );
+    expect(result.current.resultsBySource.cnf.map((food) => food.id)).toEqual(['cnf:7215']);
   });
 });

@@ -731,7 +731,7 @@
           },
           "foodData": {
             "title": "Voedingsdatabases",
-            "content": "Wanneer U naar een voedingsmiddel zoekt of een barcode scant, wordt de zoektekst of barcode gestuurd naar de voedingsdatabase die in de instellingen van de applicatie is gekozen: Open Food Facts, de USDA FoodData Central-database of de eigen voedingsdatabase van Musclog, die productinformatie van supermarkten in Nederland bevat. Er wordt geen account, naam of andere persoonlijke informatie aan deze verzoeken gekoppeld, hoewel ze, zoals elk internetverzoek, Uw IP-adres onthullen aan de dienst die ze ontvangt. U kunt ook kiezen alleen te zoeken in de voedingsmiddelen die op Uw Apparaat zijn opgeslagen."
+            "content": "Wanneer U naar een voedingsmiddel zoekt of een barcode scant, wordt de zoektekst of barcode gestuurd naar de voedingsdatabase die in de instellingen van de applicatie is gekozen: Open Food Facts, de USDA FoodData Central-database of de eigen voedingsdatabase van Musclog, die productinformatie van supermarkten in Nederland bevat. Er wordt geen account, naam of andere persoonlijke informatie aan deze verzoeken gekoppeld, hoewel ze, zoals elk internetverzoek, Uw IP-adres onthullen aan de dienst die ze ontvangt. Als U het Canadian Nutrient File inschakelt, downloadt de applicatie de voedingsgegevens van Health Canada eenmaal van de website van Musclog en doorzoekt ze daarna op Uw Apparaat, zodat wat U zoekt nergens naartoe wordt gestuurd. U kunt ook kiezen alleen te zoeken in de voedingsmiddelen die op Uw Apparaat zijn opgeslagen."
           },
           "supporter": {
             "title": "Steunaankopen",

@@ -388,6 +388,7 @@
       "updateFood": "Mettre à jour l'aliment",
       "sourceOpenFood": "Open Food Facts",
       "sourceUsda": "USDA",
+      "sourceCnf": "Fichier canadien sur les éléments nutritifs",
       "sourceAi": "IA",
       "sourceMusclog": "Musclog",
       "incompleteNutritionWarning": "Les données nutritionnelles de ce produit sont incomplètes. Touche l'icône de modification pour les ajouter à la main.",

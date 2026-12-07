@@ -8,10 +8,12 @@
     "viewAll": "Tümünü gör",
     "yourFoods": "Besinlerin ({{count}})",
     "openFoodFacts": "Open Food Facts ({{count}})",
+    "cnf": "Canadian Nutrient File ({{count}})",
     "usda": "USDA ({{count}})",
     "filters": {
       "allResults": "Tüm sonuçlar",
       "openFoodFacts": "Open Food Facts",
+      "cnf": "Canadian Nutrient File",
       "usda": "USDA",
       "meals": "Öğünler",
       "favorites": "Favoriler"
@@ -30,6 +32,7 @@
     "loadingMore": "Daha fazlası yükleniyor...",
     "loadMoreLocal": "Daha fazla yerel besin yükle",
     "loadMoreAPI": "Open Food Facts'ten daha fazla yükle",
+    "loadMoreCnf": "Canadian Nutrient File'dan daha fazla yükle",
     "loadMoreUSDA": "USDA'dan daha fazla yükle",
     "loadingMeals": "Öğünler yükleniyor...",
     "noResultsFor": "\"{{query}}\" için sonuç bulunamadı",
@@ -48,6 +51,13 @@
     "sameAsYesterdayError": "Bazı besinler kaydedilemedi",
     "errorLoadingAPI": "Open Food Facts'ten sonuçlar yüklenemedi",
     "errorLoadingUSDA": "USDA'dan sonuçlar yüklenemedi",
+    "cnfNotice": {
+      "notInstalled": "Canadian Nutrient File açık ama henüz indirilmedi ({{size}}). Çevrimdışı aramak için bir kez indirin.",
+      "downloading": "Canadian Nutrient File indiriliyor…",
+      "failed": "Canadian Nutrient File indirilemedi.",
+      "download": "İndir",
+      "retry": "Yeniden dene"
+    },
     "retrySearch": "Yeniden dene",
     "cancelSearch": "Vazgeç",
     "macroProtein": "P: {{value}}g",
@@ -57,7 +67,8 @@
     "credit": {
       "openFoodFacts": "Ürün verileri: © Open Food Facts katkıda bulunanları, Open Database License.",
       "usda": "Besin verileri: USDA FoodData Central.",
-      "musclog": "Ürün verileri: Musclog besin veritabanı, Hollanda'daki süpermarketlerden. Musclog bunlarla bağlantılı değildir."
+      "musclog": "Ürün verileri: Musclog besin veritabanı, Hollanda'daki süpermarketlerden. Musclog bunlarla bağlantılı değildir.",
+      "cnf": "Besin verileri: Canadian Nutrient File, Health Canada, 2026, 100 g ve porsiyon başına gösterilir. Musclog, Health Canada ile bağlantılı değildir ve onun onayı yoktur."
     }
   }
 }

@@ -731,7 +731,7 @@
           },
           "foodData": {
             "title": "Bases de datos de alimentos",
-            "content": "Cuando buscas un alimento o escaneas un código de barras, el texto de búsqueda o el código de barras se envía a la base de datos de alimentos seleccionada en los ajustes de la aplicación: Open Food Facts, la base de datos USDA FoodData Central o la base de datos de alimentos propia de Musclog, que contiene información de productos de supermercados de los Países Bajos. A estas solicitudes no se adjunta ninguna cuenta, nombre ni otra información personal, aunque, como cualquier solicitud de Internet, revelan tu dirección IP al servicio que las recibe. También puedes elegir buscar solo entre los alimentos guardados en tu dispositivo."
+            "content": "Cuando buscas un alimento o escaneas un código de barras, el texto de búsqueda o el código de barras se envía a la base de datos de alimentos seleccionada en los ajustes de la aplicación: Open Food Facts, la base de datos USDA FoodData Central o la base de datos de alimentos propia de Musclog, que contiene información de productos de supermercados de los Países Bajos. A estas solicitudes no se adjunta ninguna cuenta, nombre ni otra información personal, aunque, como cualquier solicitud de Internet, revelan tu dirección IP al servicio que las recibe. Si activas el Canadian Nutrient File, la aplicación descarga los datos de alimentos de Health Canada una vez desde el sitio web de Musclog y después los busca en tu dispositivo, así que lo que buscas no se envía a ningún sitio. También puedes elegir buscar solo entre los alimentos guardados en tu dispositivo."
           },
           "supporter": {
             "title": "Compras de apoyo",

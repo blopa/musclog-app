@@ -731,7 +731,7 @@
           },
           "foodData": {
             "title": "Food Databases",
-            "content": "When You search for a food or scan a barcode, the search text or barcode is sent to the food database selected in the application's settings: Open Food Facts, the USDA FoodData Central database or Musclog's own food database, which holds product information from supermarkets in the Netherlands. No account, name or other personal information is attached to these requests, although, like any internet request, they reveal Your IP address to the service that receives them. You can also choose to search only the foods stored on Your Device."
+            "content": "When You search for a food or scan a barcode, the search text or barcode is sent to the food database selected in the application's settings: Open Food Facts, the USDA FoodData Central database or Musclog's own food database, which holds product information from supermarkets in the Netherlands. No account, name or other personal information is attached to these requests, although, like any internet request, they reveal Your IP address to the service that receives them. If You turn on the Canadian Nutrient File, the application downloads Health Canada's food data once from Musclog's website and then searches it on Your Device, so what You search for is not sent anywhere. You can also choose to search only the foods stored on Your Device."
           },
           "supporter": {
             "title": "Supporter Purchases",

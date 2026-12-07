@@ -731,7 +731,7 @@
           },
           "foodData": {
             "title": "Bancos de dados de alimentos",
-            "content": "Quando você pesquisa um alimento ou escaneia um código de barras, o texto da busca ou o código de barras é enviado ao banco de alimentos escolhido nas configurações do aplicativo: Open Food Facts, o banco USDA FoodData Central ou o banco de alimentos próprio do Musclog, que contém informações de produtos de supermercados nos Países Baixos. Nenhuma conta, nome ou outra informação pessoal é anexada a essas solicitações, embora, como qualquer solicitação pela internet, elas revelem o seu endereço IP ao serviço que as recebe. Você também pode optar por pesquisar apenas os alimentos armazenados no seu dispositivo."
+            "content": "Quando você pesquisa um alimento ou escaneia um código de barras, o texto da busca ou o código de barras é enviado ao banco de alimentos escolhido nas configurações do aplicativo: Open Food Facts, o banco USDA FoodData Central ou o banco de alimentos próprio do Musclog, que contém informações de produtos de supermercados nos Países Baixos. Nenhuma conta, nome ou outra informação pessoal é anexada a essas solicitações, embora, como qualquer solicitação pela internet, elas revelem o seu endereço IP ao serviço que as recebe. Se você ativar o Canadian Nutrient File, o aplicativo baixa os dados de alimentos da Health Canada uma vez pelo site do Musclog e depois pesquisa neles no seu dispositivo, então o que você pesquisa não é enviado a lugar nenhum. Você também pode optar por pesquisar apenas os alimentos armazenados no seu dispositivo."
           },
           "supporter": {
             "title": "Compras de apoio",

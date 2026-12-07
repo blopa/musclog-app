@@ -67,6 +67,8 @@ import {
   localCalendarDayDate,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
+import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
+import { isCnfProduct } from '@/utils/cnf/cnfProduct';
 import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
@@ -153,7 +155,7 @@ type FoodDetailsModalProps = {
   initialMealType?: MealType;
   initialDate?: Date;
   initialServingSize?: number;
-  source?: 'openfood' | 'usda' | 'local' | 'ai' | 'foundation';
+  source?: 'openfood' | 'usda' | 'local' | 'ai' | 'foundation' | 'cnf';
   onAddFood?: (data: { servingSize: number; meal: string; date: Date }) => void;
   onLogMeal?: (data: { meal: string; date: Date }) => void;
   onBarcodeLookupComplete?: () => void;
@@ -595,9 +597,10 @@ export function FoodMealTrackingDetailsModal({
       }
 
       const nutriments = productFromSearch ? getNutrimentsWithFallback(productFromSearch) : null;
-      const isUSDASearchResult = productFromSearch?.source === 'usda';
+      const carriesOwnNutrition =
+        productFromSearch?.source === 'usda' || isCnfProduct(productFromSearch);
 
-      if (getProductName(productFromSearch).found && (nutriments || isUSDASearchResult)) {
+      if (getProductName(productFromSearch).found && (nutriments || carriesOwnNutrition)) {
         setIsFoodDetailsModalVisible(true);
         onBarcodeLookupComplete?.();
         return;
@@ -788,6 +791,10 @@ export function FoodMealTrackingDetailsModal({
       return parseProductNutritionPer100g(detailsSource, effectiveProductDetails.product);
     }
 
+    if (isCnfProduct(productFromSearch)) {
+      return parseProductNutritionPer100g('cnf', productFromSearch);
+    }
+
     if (productFromSearch && productFromSearch.source === 'usda') {
       const mappedProduct = mapUSDAFoodToUnified(productFromSearch as any);
       const nutrients = (productFromSearch as any).foodNutrients as any[];
@@ -920,8 +927,12 @@ export function FoodMealTrackingDetailsModal({
       return { ...foodLogDecrypted.loggedMicros };
     }
 
+    if (isCnfProduct(productFromSearch)) {
+      return cnfMicrosFromNutrition(productFromSearch.nutrition);
+    }
+
     return microsFromNutrition(rawNutritionalData);
-  }, [food, localFood, foodLog, foodLogDecrypted, rawNutritionalData]);
+  }, [food, localFood, foodLog, foodLogDecrypted, productFromSearch, rawNutritionalData]);
 
   const inferredCaloriesPer100g = useMemo(() => {
     return inferCaloriesFromMacrosPer100g(
@@ -1132,6 +1143,10 @@ export function FoodMealTrackingDetailsModal({
       return '';
     }
 
+    if (isCnfProduct(productFromSearch)) {
+      return productFromSearch.groupName;
+    }
+
     if (productFromSearch) {
       if (productFromSearch.source === 'usda') {
         const brand = productFromSearch.brandOwner || productFromSearch.brandName;
@@ -1262,7 +1277,7 @@ export function FoodMealTrackingDetailsModal({
   ]);
 
   const parsedProductServingSize = useMemo(() => {
-    if (productFromSearch?.source === 'usda') {
+    if (productFromSearch?.source === 'usda' || productFromSearch?.source === 'cnf') {
       return undefined;
     }
 
@@ -1291,6 +1306,10 @@ export function FoodMealTrackingDetailsModal({
   }, [productFromSearch?.source, productFromSearch?.serving_size]);
 
   const parsedProductMeasures = useMemo(() => {
+    if (isCnfProduct(productFromSearch)) {
+      return productFromSearch.measures.length > 0 ? productFromSearch.measures : undefined;
+    }
+
     const result: { name: string; gramWeight: number }[] = [];
 
     // foodMeasures from search results (Survey FNDDS foods)
@@ -1409,11 +1428,13 @@ export function FoodMealTrackingDetailsModal({
     const scaleFactor = resolvedFoodServingMode ? servingSize : servingSize / 100;
 
     const effectiveProductDetails = refetchedProductDetails ?? productDetails;
-    let dataSource: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | undefined;
+    let dataSource: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | 'cnf' | undefined;
     if (food || localFood) {
       dataSource = 'local';
     } else if (initialSource === 'ai') {
       dataSource = 'ai';
+    } else if (isCnfProduct(productFromSearch)) {
+      dataSource = 'cnf';
     } else if ((effectiveProductDetails as any)?.source === 'musclog') {
       dataSource = 'musclog';
     } else if (

@@ -8,10 +8,12 @@
     "viewAll": "Ver Todo",
     "yourFoods": "Tus Alimentos ({{count}})",
     "openFoodFacts": "Open Food Facts ({{count}})",
+    "cnf": "Canadian Nutrient File ({{count}})",
     "usda": "USDA ({{count}})",
     "filters": {
       "allResults": "Todos los Resultados",
       "openFoodFacts": "Open Food Facts",
+      "cnf": "Canadian Nutrient File",
       "usda": "USDA",
       "meals": "Comidas",
       "favorites": "Favoritos"
@@ -30,6 +32,7 @@
     "loadingMore": "Cargando más...",
     "loadMoreLocal": "Cargar más alimentos locales",
     "loadMoreAPI": "Cargar más de Open Food Facts",
+    "loadMoreCnf": "Cargar más del Canadian Nutrient File",
     "loadMoreUSDA": "Cargar más de USDA",
     "loadingMeals": "Cargando comidas...",
     "noResultsFor": "No se encontraron resultados para \"{{query}}\"",
@@ -48,6 +51,13 @@
     "sameAsYesterdayError": "Error al registrar algunos alimentos",
     "errorLoadingAPI": "Error al cargar los resultados de Open Food Facts",
     "errorLoadingUSDA": "Error al cargar los resultados de USDA",
+    "cnfNotice": {
+      "notInstalled": "El Canadian Nutrient File está activado, pero aún no se ha descargado ({{size}}). Descárgalo una vez para buscar sin conexión.",
+      "downloading": "Descargando el Canadian Nutrient File…",
+      "failed": "No se pudo descargar el Canadian Nutrient File.",
+      "download": "Descargar",
+      "retry": "Reintentar"
+    },
     "retrySearch": "Reintentar",
     "cancelSearch": "Cancelar",
     "macroProtein": "P: {{value}}g",
@@ -57,7 +67,8 @@
     "credit": {
       "openFoodFacts": "Datos de productos: © colaboradores de Open Food Facts, licencia Open Database License.",
       "usda": "Datos de alimentos: USDA FoodData Central.",
-      "musclog": "Datos de productos: base de datos de alimentos de Musclog, con información de supermercados de los Países Bajos. Musclog no está afiliada a ellos."
+      "musclog": "Datos de productos: base de datos de alimentos de Musclog, con información de supermercados de los Países Bajos. Musclog no está afiliada a ellos.",
+      "cnf": "Datos de alimentos: Canadian Nutrient File, Health Canada, 2026, mostrados por 100 g y por ración. Musclog no está afiliada a Health Canada ni avalada por esta."
     }
   }
 }

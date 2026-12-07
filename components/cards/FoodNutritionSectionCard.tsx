@@ -35,7 +35,7 @@ type FoodData = {
   protein: number;
   carbs: number;
   fat: number;
-  source?: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog';
+  source?: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | 'cnf';
 };
 
 type NutritionalData = {

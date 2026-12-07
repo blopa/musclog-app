@@ -20,6 +20,9 @@
  *   total = carbs + fiber. https://eur-lex.europa.eu/eli/reg/2011/1169/oj
  *   Plain-language US-vs-EU comparison:
  *   https://blog.trustwell.com/how-carbs-are-calculated-in-different-countries
+ * - **Canadian Nutrient File (Health Canada)** — nutrient 205 is named "Carbohydrate, total (by
+ *   difference)" (INFOODS tag CHOCDF) and fiber is the separate nutrient 291, so it **includes
+ *   fiber** → already `total`. https://open.canada.ca/data/en/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109
  * - **Open Food Facts** — stores a single `carbohydrates` field copied from the package without
  *   recording the convention, so it is *mixed*: EU products are net, US/Canada products already total.
  *   https://github.com/openfoodfacts/openfoodfacts-server/issues/5675
@@ -45,12 +48,14 @@ import {
 
 export type CarbsConvention = 'total' | 'net' | 'off-mixed';
 
-export type FoodSourceForCarbs = 'usda' | 'openfood' | 'musclog' | 'ai';
+export type FoodSourceForCarbs = 'usda' | 'openfood' | 'musclog' | 'ai' | 'cnf';
 
 export const FOOD_SOURCE_CARBS_CONVENTION: Record<FoodSourceForCarbs, CarbsConvention> = {
   // USDA "Carbohydrate, by difference" already includes fiber. No transform today, but routed through
   // the helper so it has an explicit, future-proof entry point if normalization is ever needed.
   usda: 'total',
+  // Canadian Nutrient File nutrient 205 is "Carbohydrate, total (by difference)": it includes fiber.
+  cnf: 'total',
   // Open Food Facts is mixed (EU net vs US total); resolved per product.
   openfood: 'off-mixed',
   // Musclog scrapes EU (Dutch) supermarket labels → available carbohydrate (fiber-excluded).

@@ -388,6 +388,7 @@
       "updateFood": "Besini güncelle",
       "sourceOpenFood": "Open Food Facts",
       "sourceUsda": "USDA",
+      "sourceCnf": "Canadian Nutrient File",
       "sourceAi": "Yapay zekâ",
       "sourceMusclog": "Musclog",
       "incompleteNutritionWarning": "Bu ürün için besin verileri eksik. Eklemek için düzenle simgesine dokun.",

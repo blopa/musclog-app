@@ -44,7 +44,7 @@ Musclog has been in development since March 2024. The 1.x app was written by han
 
 Nothing is uploaded to a Musclog server. Some features contact third parties only when you use them:
 
-- Food search: independently enable Open Food Facts, USDA, and the Musclog barcode database in Settings → Basic settings. USDA requires an API key in the build (`EXPO_PUBLIC_USDA_API_KEY`); turning all sources off leaves local foods available.
+- Food search: independently enable Open Food Facts, USDA, the Canadian Nutrient File (Health Canada, English and French, downloaded once and searched offline), and the Musclog barcode database in Settings → Basic settings. USDA requires an API key in the build (`EXPO_PUBLIC_USDA_API_KEY`); turning all sources off leaves local foods available.
 - AI coach and photo analysis: nothing is sent until you choose a provider. Your own Google Gemini, OpenAI or Anthropic Claude key sends requests to that provider; a local or self-hosted server sends them to the address you give; AI on your phone (Apple Intelligence on iOS 26, or a downloaded model) answers on the device and needs the network only for the one-time model download. There is also an opt-in Musclog free tier that forwards requests through OpenRouter to Google AI Studio's free Gemma model (Google may use what is sent to improve its products); it asks for consent before it is turned on. Musclog Iron (formerly Musclog Premium), an optional monthly subscription for a hosted AI allowance (no key needed), sends requests through Musclog's own service and an AI gateway (OpenRouter or Otari) to zero-data-retention providers only, and shows by default on native builds (the `EXPO_PUBLIC_HIDE_PREMIUM_UI=1` EAS variable hides it); everything else in the app stays free.
 - Supporter purchases: opening the Support Musclog screen, or buying or restoring there, contacts RevenueCat and the app store with an identifier made on the device.
 - Crash reports (Sentry): on by default and sent only if the build includes a Sentry DSN; they start with the app, so a crash right after opening it is reported too, and you can turn them off under Settings → Tracking preferences → Privacy & diagnostics ("Anonymous bug report"). A report holds the error and where it happened, the app version and the device model; no name, email, workouts, food or body data.
@@ -87,7 +87,7 @@ Licensed under [GPL-3.0](LICENSE). Bundled exercise data is CC0 (free-exercise-d
 
 - **Daily Food Logging**: Track meals (breakfast, lunch, dinner, snack) with detailed macro and calorie info
 - **Barcode Scanning**: Add foods instantly by scanning product barcodes with your camera
-- **Food Search**: Search Open Food Facts, USDA, or a local barcode database — configurable per user
+- **Food Search**: Search Open Food Facts, USDA, the Canadian Nutrient File (downloaded once, searched offline), or a local barcode database — configurable per user
 - **Custom Foods & Meals**: Create your own food entries and save meal templates for quick access
 - **Meal Display**: AI-generated and saved meals are shown as a single item (not individual ingredients) in the food log
 - **Micronutrient Tracking**: Track 40+ vitamins and minerals beyond basic macros

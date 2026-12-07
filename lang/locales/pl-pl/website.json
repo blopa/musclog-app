@@ -731,7 +731,7 @@
           },
           "foodData": {
             "title": "Bazy produktów",
-            "content": "Gdy wyszukujesz produkt lub skanujesz kod kreskowy, tekst wyszukiwania lub kod jest wysyłany do bazy produktów wybranej w ustawieniach aplikacji: Open Food Facts, bazy USDA FoodData Central albo własnej bazy Musclog, która zawiera informacje o produktach z supermarketów w Holandii. Do tych żądań nie dołącza się konta, imienia ani innych danych osobowych, chociaż jak każde żądanie w internecie ujawniają Twój adres IP usłudze, która je odbiera. Możesz też wybrać wyszukiwanie wyłącznie wśród produktów zapisanych na Twoim urządzeniu."
+            "content": "Gdy wyszukujesz produkt lub skanujesz kod kreskowy, tekst wyszukiwania lub kod jest wysyłany do bazy produktów wybranej w ustawieniach aplikacji: Open Food Facts, bazy USDA FoodData Central albo własnej bazy Musclog, która zawiera informacje o produktach z supermarketów w Holandii. Do tych żądań nie dołącza się konta, imienia ani innych danych osobowych, chociaż jak każde żądanie w internecie ujawniają Twój adres IP usłudze, która je odbiera. Jeśli włączysz Canadian Nutrient File, aplikacja pobiera dane o żywności z Health Canada raz ze strony Musclog, a potem przeszukuje je na Twoim urządzeniu, więc to, czego szukasz, nigdzie nie jest wysyłane. Możesz też wybrać wyszukiwanie wyłącznie wśród produktów zapisanych na Twoim urządzeniu."
           },
           "supporter": {
             "title": "Zakupy wspierające",

@@ -10,6 +10,9 @@ import {
   SearchResultProduct,
   SuccessFoodProductState,
 } from '@/types/openFoodFacts';
+import { mapCnfProductToUnified } from '@/utils/cnf/cnfMapper';
+import type { CnfSourceStatus } from '@/utils/cnf/cnfStatus';
+import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
@@ -17,6 +20,7 @@ import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnit, getMassUnitI18nKey } from '@/utils/units';
 import { mapUSDAFoodToUnified, type USDAFood } from '@/utils/usdaMapper';
 
+import { useCnfSearch } from './useCnfSearch';
 import { useEnergyUnit } from './useEnergyUnit';
 import { useFoods } from './useFoods';
 import { useSettings } from './useSettings';
@@ -35,12 +39,12 @@ export type UnifiedFoodResult = {
   carbs?: number;
   fat?: number;
   fiber?: number;
-  source: 'local' | 'openfood' | 'usda' | 'foundation';
+  source: 'local' | 'openfood' | 'usda' | 'foundation' | 'cnf';
   nutriscore?: string;
   ecoscore?: string;
   novaGroup?: number;
   labels?: FoodLabels;
-  _raw?: Food | Record<string, unknown> | SearchResultProduct | USDAFood;
+  _raw?: Food | Record<string, unknown> | SearchResultProduct | USDAFood | CnfProduct;
 };
 
 export interface UseUnifiedFoodSearchProps {
@@ -51,6 +55,7 @@ export interface UseUnifiedFoodSearchProps {
   localLimit?: number;
   apiLimit?: number;
   usdaLimit?: number;
+  cnfLimit?: number;
   debounceMs?: number;
 }
 
@@ -62,6 +67,7 @@ export function useUnifiedFoodSearch({
   localLimit = 10,
   apiLimit = 20,
   usdaLimit = 20,
+  cnfLimit = 10,
   debounceMs = 300,
 }: UseUnifiedFoodSearchProps) {
   const { t } = useTranslation();
@@ -86,6 +92,7 @@ export function useUnifiedFoodSearch({
   const includeOpenFood = isFoodSourceEnabled(foodSearchSource, 'openfood');
   const includeUSDA =
     !!process.env.EXPO_PUBLIC_USDA_API_KEY && isFoodSourceEnabled(foodSearchSource, 'usda');
+  const includeCnf = includeAPI && isFoodSourceEnabled(foodSearchSource, 'cnf');
 
   useEffect(() => {
     if (debounceTimerRef.current) {
@@ -353,6 +360,12 @@ export function useUnifiedFoodSearch({
     updateUsdaResults();
   }, [isUsdaSuccess, usdaError, usdaPageResults, usdaOffset, isLoadingUSDA]);
 
+  const cnfSearch = useCnfSearch({
+    searchTerm: debouncedSearchTerm,
+    enabled: enabled && includeCnf,
+    pageSize: cnfLimit,
+  });
+
   const localResults = useMemo(() => {
     if (!includeLocal) {
       return [];
@@ -418,12 +431,27 @@ export function useUnifiedFoodSearch({
     return accumulatedUsdaResults.map((food) => mapUSDAFoodToUnified(food, units, energyUnit));
   }, [accumulatedUsdaResults, includeAPI, includeUSDA, units, energyUnit]);
 
+  const cnfResultsFormatted = useMemo(() => {
+    const savedExternalIds = new Set(
+      localFoods.flatMap((food) => (food.externalId ? [food.externalId] : []))
+    );
+
+    return cnfSearch.products
+      .map((product) => mapCnfProductToUnified(product, units, energyUnit))
+      .filter((result) => !savedExternalIds.has(result.id));
+  }, [cnfSearch.products, localFoods, units, energyUnit]);
+
   const combinedResults = useMemo(() => {
     if (!debouncedSearchTerm || debouncedSearchTerm.length < 2) {
       return [];
     }
 
-    const allResults = [...localResults, ...apiResultsFormatted, ...usdaResultsFormatted];
+    const allResults = [
+      ...localResults,
+      ...cnfResultsFormatted,
+      ...apiResultsFormatted,
+      ...usdaResultsFormatted,
+    ];
 
     const seenBarcodes = new Set<string>();
     const seenNames = new Set<string>();
@@ -448,7 +476,13 @@ export function useUnifiedFoodSearch({
       seenNames.add(normalizedName);
       return true;
     });
-  }, [debouncedSearchTerm, localResults, apiResultsFormatted, usdaResultsFormatted]);
+  }, [
+    debouncedSearchTerm,
+    localResults,
+    cnfResultsFormatted,
+    apiResultsFormatted,
+    usdaResultsFormatted,
+  ]);
 
   const resultsBySource = useMemo(
     () => ({
@@ -456,8 +490,9 @@ export function useUnifiedFoodSearch({
       local: localResults,
       api: apiResultsFormatted,
       usda: usdaResultsFormatted,
+      cnf: cnfResultsFormatted,
     }),
-    [combinedResults, localResults, apiResultsFormatted, usdaResultsFormatted]
+    [combinedResults, localResults, apiResultsFormatted, usdaResultsFormatted, cnfResultsFormatted]
   );
 
   const loadMoreLocal = useCallback(async () => {
@@ -492,7 +527,11 @@ export function useUnifiedFoodSearch({
 
   const isLoading = isLoadingLocal;
   const isApiLoading = isLoadingAPI || isLoadingUSDA;
-  const hasApiResults = apiResultsFormatted.length > 0 || usdaResultsFormatted.length > 0;
+  const hasApiResults =
+    apiResultsFormatted.length > 0 ||
+    usdaResultsFormatted.length > 0 ||
+    cnfResultsFormatted.length > 0;
+  const cnfStatus: CnfSourceStatus = cnfSearch.status;
 
   const cancelSearch = useCallback(() => {
     void queryClient.cancelQueries({ queryKey: ['food-search-api'] });
@@ -512,16 +551,23 @@ export function useUnifiedFoodSearch({
     error: apiError || usdaError,
     hasResults: combinedResults.length > 0,
     localCount: localResults.length,
-    apiCount: apiResultsFormatted.length + usdaResultsFormatted.length,
+    apiCount: apiResultsFormatted.length + usdaResultsFormatted.length + cnfResultsFormatted.length,
     totalCount: combinedResults.length,
     hasLocalResults: localResults.length > 0,
     hasApiResults,
     isInitialLoad:
-      (isLoadingLocal || (includeOpenFood && !apiCompleted) || (includeUSDA && !usdaCompleted)) &&
+      (isLoadingLocal ||
+        (includeOpenFood && !apiCompleted) ||
+        (includeUSDA && !usdaCompleted) ||
+        cnfStatus === 'checking' ||
+        cnfStatus === 'loading') &&
       combinedResults.length === 0,
     hasMoreLocal,
     hasMoreAPI,
     hasMoreUSDA,
+    hasMoreCnf: cnfSearch.hasMore,
+    loadMoreCnf: cnfSearch.loadMore,
+    cnfStatus,
     isLoadingMoreLocal: isLoadingMoreFoods,
     isLoadingMoreAPI,
     isLoadingMoreUSDA,

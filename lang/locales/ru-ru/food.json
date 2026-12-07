@@ -388,6 +388,7 @@
       "updateFood": "Обновить продукт",
       "sourceOpenFood": "Open Food Facts",
       "sourceUsda": "USDA",
+      "sourceCnf": "Canadian Nutrient File",
       "sourceAi": "ИИ",
       "sourceMusclog": "Musclog",
       "incompleteNutritionWarning": "Данные о питании для этого продукта отсутствуют. Нажмите на иконку редактирования, чтобы добавить вручную.",

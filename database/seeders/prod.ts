@@ -6,7 +6,7 @@ import { COACH_WELCOME_KEYS, COACH_WELCOME_PAYLOAD_JSON } from '@/constants/coac
 import { ENCRYPTION_KEY, SEEDING_COMPLETE_KEY } from '@/constants/database';
 import { SUPPORTER_DEVICE_STATE } from '@/constants/misc';
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { DEFAULT_FOOD_SEARCH_SOURCE } from '@/constants/settings';
+import { defaultFoodSearchSourceForRegion } from '@/constants/settings';
 import {
   ALL_CONFETTI_ACTIVITIES,
   CONFETTI_INTERACTIONS_KEY,
@@ -275,7 +275,9 @@ export async function seedDatabaseContents(
   await SettingsService.setNavSlot(3, 'coach');
   console.log('Set default navigation bar slots: workouts, food, coach');
 
-  await SettingsService.setFoodSearchSource(DEFAULT_FOOD_SEARCH_SOURCE);
+  await SettingsService.setFoodSearchSource(
+    defaultFoodSearchSourceForRegion(Localization.getLocales()[0]?.regionCode)
+  );
   console.log('Set default food search sources');
 
   await SettingsService.setSendFoundationFoodsToLlm(true);

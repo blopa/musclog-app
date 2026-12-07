@@ -77,7 +77,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 - Log meals by type: breakfast, lunch, dinner, snack
 - Track calories, protein, carbs, fiber, fat, and 40+ vitamins/minerals
-- Search food databases: Open Food Facts, USDA, Musclog barcode DB, local-only
+- Search food databases: Open Food Facts, USDA, the Canadian Nutrient File (Health Canada, English and French, downloaded once and searched offline), Musclog barcode DB, local-only
 - The 223 built-in foundation foods are named and described in the app language chosen at first launch (all ten languages; machine translated with hand corrections), and food search also finds them by their English name. Foods already on a phone keep the language they were created in until translated from Settings
 - Settings → Profile and units can translate the built-in foods and the built-in exercises, each separately, into the current app language on demand (never automatically); names you edited, your own items and past diary entries are kept
 - Barcode scanner for instant product lookup; the screen stays awake while it is scanning

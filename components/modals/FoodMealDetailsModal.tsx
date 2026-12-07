@@ -142,7 +142,7 @@ export function FoodMealDetailsModal({
     protein: nutrients.protein,
     carbs: nutrients.carbs,
     fat: nutrients.fat,
-    source: food?.source as 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | undefined,
+    source: food?.source as 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | 'cnf' | undefined,
   };
 
   const nutritionalData = {

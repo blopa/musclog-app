@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { isFoodSourceEnabled, type FoodSearchSource } from '@/constants/settings';
+import { type FoodSearchSource, isFoodSourceEnabled } from '@/constants/settings';
 import { isSuccessStatus } from '@/types/guards/openFoodFacts';
 import type { ProductState } from '@/types/openFoodFacts';
 import {
   areCoreMacrosEffectivelyZero,
+  type BarcodeFoodProductSource,
   type BarcodeNutritionSource,
-  type ExternalFoodProductSource,
   parseCoreMacrosFromAlternateSource,
   type ProductDetailsQueryData,
 } from '@/utils/externalFoodProduct';
@@ -114,7 +114,7 @@ type BarcodeLookup = (
   signal?: AbortSignal
 ) => Promise<ProductDetailsQueryData | null>;
 
-const BARCODE_LOOKUPS: Record<ExternalFoodProductSource, BarcodeLookup> = {
+const BARCODE_LOOKUPS: Record<BarcodeFoodProductSource, BarcodeLookup> = {
   openfood: fetchOFFProductByBarcode,
   usda: async (barcode, signal) => {
     const product = await fetchUSDAProductByBarcode(barcode, signal);
@@ -127,7 +127,7 @@ const BARCODE_LOOKUPS: Record<ExternalFoodProductSource, BarcodeLookup> = {
 };
 
 async function firstFoundProduct(
-  sources: ExternalFoodProductSource[],
+  sources: BarcodeFoodProductSource[],
   barcode: string,
   signal: AbortSignal
 ): Promise<ProductDetailsQueryData | null> {
@@ -169,10 +169,10 @@ async function findBarcodeProduct(
   searchSource: FoodSearchSource,
   signal: AbortSignal
 ): Promise<ProductDetailsQueryData | null> {
-  const allows = (source: ExternalFoodProductSource) =>
+  const allows = (source: BarcodeFoodProductSource) =>
     isFoodSourceEnabled(searchSource, source) &&
     (source !== 'usda' || !!process.env.EXPO_PUBLIC_USDA_API_KEY);
-  const stages: ExternalFoodProductSource[][] = [
+  const stages: BarcodeFoodProductSource[][] = [
     (['openfood', 'usda'] as const).filter(allows),
     (['musclog'] as const).filter(allows),
   ];
@@ -249,6 +249,7 @@ export function useFoodProductDetails(
         ) {
           return { status: 'failure' };
         }
+
         const product = await fetchUSDAProductById(usdaId, signal);
         return product ? { status: 'success', product, source: 'usda' } : { status: 'failure' };
       }
