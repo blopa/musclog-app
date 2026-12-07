@@ -296,6 +296,14 @@ export function shouldSeedLayoutAuditData() {
   return new URLSearchParams(window.location.search).get('layoutAuditData') === 'true';
 }
 
+export function shouldSeedRecipeScreenshotData() {
+  if (process.env.EXPO_PUBLIC_SCREENSHOT_MODE !== '1' || typeof window === 'undefined') {
+    return false;
+  }
+
+  return new URLSearchParams(window.location.search).get('recipeScreenshotData') === 'true';
+}
+
 async function ensureFoodImagesDir(): Promise<void> {}
 
 export async function saveBase64ImageToFile(base64: string): Promise<string> {

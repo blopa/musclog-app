@@ -38,8 +38,13 @@ export async function navigateTo(page: Page, url: string) {
   await page.waitForTimeout(3000);
 }
 
-export async function seedDemoData(page: Page, { layoutAuditData = false } = {}) {
-  const extra = layoutAuditData ? '&layoutAuditData=true' : '';
+export async function seedDemoData(
+  page: Page,
+  { layoutAuditData = false, recipeScreenshotData = false } = {}
+) {
+  const extra =
+    (layoutAuditData ? '&layoutAuditData=true' : '') +
+    (recipeScreenshotData ? '&recipeScreenshotData=true' : '');
   await page.goto(`${APP_URL}/onboarding/landing?demoModeEnabled=true${extra}`, {
     timeout: 60000,
   });

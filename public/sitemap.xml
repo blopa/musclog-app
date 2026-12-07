@@ -6186,6 +6186,9 @@
     <loc>https://musclog.app/en/blog/page/6</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/page/7</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/category/engineering</loc>
   </url>
   <url>
@@ -6361,6 +6364,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/free-programs</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/game</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/game-boy</loc>
@@ -6585,6 +6591,9 @@
     <loc>https://musclog.app/en/blog/tag/rpe</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/sensors</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/seo</loc>
   </url>
   <url>
@@ -6685,6 +6694,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/workout-tracking</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/workouts</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/01/body-recomposition-eat-at-maintenance-lift-and-track-the-trend</loc>
@@ -6864,6 +6876,12 @@
     <loc>https://musclog.app/en/blog/2026/11/you-can-support-musclog-now-and-nothing-gets-locked</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/12/adding-a-motion-sensor-no-longer-feels-like-a-developer-tool</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/12/how-musclogs-coach-decides-which-data-to-read</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/i-taught-loggy-to-bench-press-and-turned-it-into-a-rest-timer-game</loc>
   </url>
 </urlset>
