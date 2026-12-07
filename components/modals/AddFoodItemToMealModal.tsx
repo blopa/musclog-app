@@ -31,6 +31,7 @@ type SelectableResultCardProps = {
   onToggle: () => void;
   testID?: string;
   accessibilityRole?: AccessibilityRole;
+  accessibilityLabel: string;
   children: ReactNode;
   expanded: ReactNode;
 };
@@ -40,6 +41,7 @@ function SelectableResultCard({
   onToggle,
   testID,
   accessibilityRole,
+  accessibilityLabel,
   children,
   expanded,
 }: SelectableResultCardProps) {
@@ -56,6 +58,7 @@ function SelectableResultCard({
       }}
     >
       <Pressable
+        accessibilityLabel={accessibilityLabel}
         accessibilityRole={accessibilityRole}
         accessibilityState={accessibilityRole === 'checkbox' ? { checked: isSelected } : undefined}
         onPress={onToggle}
@@ -149,6 +152,7 @@ function FoodResultCard({ food, isSelected, value, onToggle, onValueChange }: Fo
     : food.getNutrientsForAmount(amount);
   const calories = formatRoundedDecimal(toDisplay(nutrients.calories), 2);
 
+  const foodName = food.name ?? t('food.unknownFood');
   const calorieLabel = intuitiveEatingMode
     ? `0 ${unitLabel}`
     : `${isSelected ? calories : formatRoundedDecimal(toDisplay(food.calories), 2)} ${unitLabel}`;
@@ -157,10 +161,11 @@ function FoodResultCard({ food, isSelected, value, onToggle, onValueChange }: Fo
     <SelectableResultCard
       isSelected={isSelected}
       onToggle={onToggle}
+      accessibilityLabel={foodName}
       expanded={
         <FoodAmountInput
           label={t('food.addFoodItemToMeal.amount')}
-          foodName={food.name ?? t('food.unknownFood')}
+          foodName={foodName}
           basis={isPerServing ? 'per_serving' : 'per_100g'}
           value={value}
           foodGramsPerMl={food.gramsPerMl}
@@ -345,6 +350,7 @@ function RecipeResultCard({
       onToggle={onToggle}
       testID={`recipe-card-${option.meal.id}`}
       accessibilityRole="checkbox"
+      accessibilityLabel={option.meal.name}
       expanded={
         <RecipeAmountInput
           label={t('food.addFoodItemToMeal.amount')}
