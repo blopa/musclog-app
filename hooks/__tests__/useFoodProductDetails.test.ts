@@ -6,7 +6,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act, createElement, type ReactNode } from 'react';
 
-import { isFoodSourceEnabled, setFoodSourceEnabled } from '@/constants/settings';
+import {
+  DEFAULT_FOOD_SEARCH_SOURCE,
+  isFoodSourceEnabled,
+  normalizeFoodSearchSource,
+  setFoodSourceEnabled,
+} from '@/constants/settings';
 import { findAlternateBarcodeSource, useFoodProductDetails } from '@/hooks/useFoodProductDetails';
 
 let mockFoodSearchSource = 'both';
@@ -296,11 +301,25 @@ describe('food source selections', () => {
         isFoodSourceEnabled('both', source as 'openfood' | 'usda' | 'musclog')
       )
     ).toEqual([true, true, true]);
-    expect(setFoodSourceEnabled('both', 'usda', false)).toBe('openfood+musclog');
-    expect(setFoodSourceEnabled('openfood+musclog', 'openfood', false)).toBe('musclog');
-    expect(setFoodSourceEnabled('musclog', 'musclog', false)).toBe('none');
-    expect(setFoodSourceEnabled('none', 'usda', true)).toBe('usda');
-    expect(setFoodSourceEnabled('usda', 'openfood', true)).toBe('openfood+usda');
-    expect(setFoodSourceEnabled('openfood+usda', 'musclog', true)).toBe('both');
+    expect(setFoodSourceEnabled('both', 'usda', false)).toBe('["openfood","musclog"]');
+    expect(setFoodSourceEnabled('openfood+musclog', 'openfood', false)).toBe('["musclog"]');
+    expect(setFoodSourceEnabled('musclog', 'musclog', false)).toBe('[]');
+    expect(setFoodSourceEnabled('none', 'usda', true)).toBe('["usda"]');
+    expect(setFoodSourceEnabled('usda', 'openfood', true)).toBe('["openfood","usda"]');
+    expect(setFoodSourceEnabled('openfood+usda', 'musclog', true)).toBe(DEFAULT_FOOD_SEARCH_SOURCE);
+    expect(isFoodSourceEnabled('["openfood","musclog"]', 'usda')).toBe(false);
+  });
+
+  it('normalizes saved selections and rejects malformed values', () => {
+    expect(normalizeFoodSearchSource(null)).toBe(DEFAULT_FOOD_SEARCH_SOURCE);
+    expect(normalizeFoodSearchSource('both')).toBe('["openfood","usda","musclog"]');
+    expect(normalizeFoodSearchSource('none')).toBe('[]');
+    expect(normalizeFoodSearchSource('usda+musclog')).toBe('["usda","musclog"]');
+    expect(normalizeFoodSearchSource('["musclog","openfood","musclog"]')).toBe(
+      '["openfood","musclog"]'
+    );
+    expect(normalizeFoodSearchSource('openfood+unknown')).toBe('[]');
+    expect(normalizeFoodSearchSource('["openfood",')).toBe('[]');
+    expect(normalizeFoodSearchSource('["openfood",1]')).toBe('[]');
   });
 });

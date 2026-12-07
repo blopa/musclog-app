@@ -252,17 +252,56 @@ export function parseWorkoutAutonomy(raw: string | null | undefined): WorkoutAut
   return raw === 'manual' || raw === 'suggest' ? raw : DEFAULT_WORKOUT_AUTONOMY;
 }
 
-export type FoodSearchProvider = 'openfood' | 'usda' | 'musclog';
-export type FoodSearchSource =
-  'both' | FoodSearchProvider | 'none' | 'openfood+usda' | 'openfood+musclog' | 'usda+musclog';
+const FOOD_SEARCH_PROVIDERS = ['openfood', 'usda', 'musclog'] as const;
+export type FoodSearchProvider = (typeof FOOD_SEARCH_PROVIDERS)[number];
+export type FoodSearchSource = string;
 
-const FOOD_SEARCH_PROVIDERS: FoodSearchProvider[] = ['openfood', 'usda', 'musclog'];
+// Freeze the legacy meanings even when new providers are added.
+const LEGACY_FOOD_SEARCH_PROVIDERS = ['openfood', 'usda', 'musclog'];
+const DEFAULT_FOOD_SEARCH_PROVIDERS: readonly FoodSearchProvider[] = [
+  'openfood',
+  'usda',
+  'musclog',
+];
+export const DEFAULT_FOOD_SEARCH_SOURCE = JSON.stringify(DEFAULT_FOOD_SEARCH_PROVIDERS);
+
+function decodeFoodSearchSource(raw: string | null | undefined): FoodSearchProvider[] {
+  if (raw == null || raw === '') {
+    return ['openfood', 'usda', 'musclog'];
+  }
+
+  let selected: unknown;
+  if (raw === 'both') {
+    selected = LEGACY_FOOD_SEARCH_PROVIDERS;
+  } else if (raw === 'none') {
+    selected = [];
+  } else if (raw.startsWith('[')) {
+    try {
+      selected = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  } else {
+    const parts = raw.split('+');
+    selected = parts.every((part) => LEGACY_FOOD_SEARCH_PROVIDERS.includes(part)) ? parts : [];
+  }
+
+  if (!Array.isArray(selected) || !selected.every((item) => typeof item === 'string')) {
+    return [];
+  }
+
+  return FOOD_SEARCH_PROVIDERS.filter((provider) => selected.includes(provider));
+}
+
+export function normalizeFoodSearchSource(raw: string | null | undefined): string {
+  return JSON.stringify(decodeFoodSearchSource(raw));
+}
 
 export function isFoodSourceEnabled(
   selection: FoodSearchSource,
   provider: FoodSearchProvider
 ): boolean {
-  return selection === 'both' || selection.split('+').includes(provider);
+  return decodeFoodSearchSource(selection).includes(provider);
 }
 
 export function setFoodSourceEnabled(
@@ -270,13 +309,12 @@ export function setFoodSourceEnabled(
   provider: FoodSearchProvider,
   enabled: boolean
 ): FoodSearchSource {
-  const selected = FOOD_SEARCH_PROVIDERS.filter((item) =>
-    item === provider ? enabled : isFoodSourceEnabled(selection, item)
+  const selected = decodeFoodSearchSource(selection);
+  return JSON.stringify(
+    FOOD_SEARCH_PROVIDERS.filter((item) => (item === provider ? enabled : selected.includes(item)))
   );
-  if (selected.length === 3) return 'both';
-  if (selected.length === 0) return 'none';
-  return selected.join('+') as FoodSearchSource;
 }
+
 export type FoodSource = 'user' | 'usda' | 'ai' | 'openfood' | 'foundation' | 'musclog';
 export type ChartTooltipPosition = 'left' | 'right';
 export type NutritionLogHistoryDays = 'none' | '7' | '30' | '60' | '90';

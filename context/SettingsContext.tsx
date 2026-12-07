@@ -29,6 +29,7 @@ import {
   CONNECT_HEALTH_DATA_SETTING_TYPE,
   CONVERSATION_CONTEXT,
   DAILY_NUTRITION_INSIGHTS_SETTING_TYPE,
+  DEFAULT_FOOD_SEARCH_SOURCE,
   DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
   ENABLE_FASTED_DAY_SETTING_TYPE,
   ENABLE_GOOGLE_GEMINI_SETTING_TYPE,
@@ -52,6 +53,7 @@ import {
   NAV_SLOT_2_SETTING_TYPE,
   NAV_SLOT_3_SETTING_TYPE,
   type NavItemKey,
+  normalizeFoodSearchSource,
   NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE,
   NOTIFICATIONS_MENSTRUAL_CYCLE_SETTING_TYPE,
   NOTIFICATIONS_NUTRITION_OVERVIEW_SETTING_TYPE,
@@ -253,7 +255,7 @@ const DEFAULT_STATE: SettingsState = {
   navSlot1: 'workouts',
   navSlot2: 'food',
   navSlot3: 'coach',
-  foodSearchSource: 'both',
+  foodSearchSource: DEFAULT_FOOD_SEARCH_SOURCE,
   conversationContext: 'general',
   chartTooltipPosition: 'right',
   maxAiMemories: 50,
@@ -347,7 +349,7 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
   const rawNavSlot1 = getString(map, NAV_SLOT_1_SETTING_TYPE);
   const rawNavSlot2 = getString(map, NAV_SLOT_2_SETTING_TYPE);
   const rawNavSlot3 = getString(map, NAV_SLOT_3_SETTING_TYPE);
-  const rawFoodSearchSource = getString(map, FOOD_SEARCH_SOURCE_SETTING_TYPE);
+  const rawFoodSearchSource = map.get(FOOD_SEARCH_SOURCE_SETTING_TYPE);
   const rawNutritionLogHistoryDays = getString(map, NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE);
   const rawWorkoutHistoryDays = getString(map, WORKOUT_HISTORY_DAYS_SETTING_TYPE);
   const rawConversationContext = getString(map, CONVERSATION_CONTEXT);
@@ -402,7 +404,7 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
     navSlot1: (rawNavSlot1 as NavItemKey) || 'workouts',
     navSlot2: (rawNavSlot2 as NavItemKey) || 'food',
     navSlot3: (rawNavSlot3 as NavItemKey) || 'profile',
-    foodSearchSource: (rawFoodSearchSource as FoodSearchSource) || 'both',
+    foodSearchSource: normalizeFoodSearchSource(rawFoodSearchSource),
     conversationContext:
       (rawConversationContext as 'general' | 'exercise' | 'nutrition') || 'general',
     chartTooltipPosition: (rawChartTooltipPosition as ChartTooltipPosition) || 'right',

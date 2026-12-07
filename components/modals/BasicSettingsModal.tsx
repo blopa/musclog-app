@@ -19,7 +19,12 @@ import { ListGroup } from '@/components/theme/ListGroup';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { isFoodSourceEnabled, setFoodSourceEnabled, type EnergyUnit } from '@/constants/settings';
+import {
+  DEFAULT_FOOD_SEARCH_SOURCE,
+  type EnergyUnit,
+  isFoodSourceEnabled,
+  setFoodSourceEnabled,
+} from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { CatalogueTranslationService } from '@/database/services/CatalogueTranslationService';
 import SettingsService from '@/database/services/SettingsService';
@@ -97,7 +102,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
 
   const hasUsdaApiKey = !!process.env.EXPO_PUBLIC_USDA_API_KEY;
 
-  const selectedFoodSources = foodSearchSource ?? 'both';
+  const selectedFoodSources = foodSearchSource ?? DEFAULT_FOOD_SEARCH_SOURCE;
   const foodSourceItems = [
     {
       key: 'openfood',
