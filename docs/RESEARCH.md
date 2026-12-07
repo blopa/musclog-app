@@ -894,6 +894,25 @@ copy's links point at the copies, not at the sender's ids.
 
 **Traps found while converting about 130 files.** Turning state that the user edits into a derived `useMemo` throws away the edit (a reorderable exercise list lost every reorder): keep the state and re-seed it from the derived value. A guarded render-time set must compare numbers with `Object.is`, since `NaN !== NaN` re-renders forever. A value the static website export renders must not move from a post-mount effect into an initializer that reads the environment, or the HTML stops matching the browser's first render. A render-time update is lost when the state it sets still holds an update React skipped: React replays the skipped update from the old base state and leaves out every update made during render. The first conversion used a `useOnChange(value, callback)` hook (a `seen` state plus setters called during render); its `seen` kept the new value while the target state's update was dropped, so nothing fired again (the nutrition goals editor's calorie field opened on the total from before the tap). It also never ran on the first render, so every call site repeated its seed in the `useState` initializer. `useKeyedState` replaced it everywhere: the dependencies and the value are one state, so React keeps or drops them together, and `hooks/__tests__/useKeyedState.test.ts` reproduces the race with a transition update queued in the same tap (the old hook fails it). Its type parameter defaults to `never`, so a seed that reads `previous` without an explicit type is a compile error instead of an `unknown` value. ESLint does not report a missing import in TypeScript (`no-undef` is off); `npm run typecheck` does.
 
+## Lint rules borrowed from Shopify's web-configs (2026-12-07)
+
+Shopify published no React Native lint rules: its React Native retrospectives (2025 and 2026) do not mention linting. The only public tooling is [`Shopify/web-configs`](https://github.com/Shopify/web-configs): `@shopify/eslint-plugin` (29 custom rules, one doc page each, web-oriented: Polaris, webpack, Sinon) and a four-option `@shopify/prettier-config` (ours differs on `printWidth`, `trailingComma` and `bracketSpacing`, with no reason to change). Each rule was measured against this repo before it was adopted or left.
+
+**Adopted** (`eslint.config.js`):
+
+- Jest snapshots are banned in test files (Shopify's `jest-no-snapshots`): `jest/no-restricted-matchers` over `BANNED_SNAPSHOT_MATCHERS`, an error. The repo had none. The rule bans a matcher only per modifier chain, so the table is generated for `not.`, `resolves.`, `rejects.` and their combinations.
+- `local/prefer-early-return` (`eslint-rules/prefer-early-return.js`, a warning; Shopify's `prefer-early-return`): a function whose whole body is one `if` with no `else` around more than `maximumStatements` (default 1) statements. A leading directive such as `'worklet'` is ignored. There is no autofix, because inverting a condition safely is a judgment call. When added it reported 81 functions in 65 files, nearly a third of them effect callbacks; they stay warnings like the other style rules (`no-nested-ternary` has 52).
+
+**Measured and not adopted:**
+
+- `jsx-no-hardcoded-content` (`react/jsx-no-literals` already ships with the Expo config): 758 findings, 451 of them in test routes and most of the rest punctuation or unit glyphs (`›`, `%`, `:`). About 47 carry words outside test routes, mostly dev pages and the landing copy in `app/+html.tsx`.
+- `no-namespace-imports`: 66 files use them, and the project requires them for `ImageManipulator` and `Sentry`.
+- `restrict-full-import`, `images-no-direct-imports`: no whole-module lodash import and no direct image import exists to stop.
+- `react-hooks-strict-return`: no hook returns an array of three or more.
+- `strict-component-boundaries`, `no-ancestor-directory-import`: the no-barrel-files and `@/` alias rules already cover them.
+- `jsx-no-complex-expressions`: `no-nested-ternary` and `local/no-jsx-logical-expression` cover most of it.
+- `prefer-module-scope-constants`: about 54 indented `SCREAMING_SNAKE` constants by grep, not examined.
+
 ## Agent orchestration: what each tool enforces
 
 The policy is the "Orchestration" section at the top of `AGENTS.md`; the tool files only pin models

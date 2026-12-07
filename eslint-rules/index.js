@@ -11,6 +11,7 @@ const noLongBlockComment = require('./no-long-block-comment');
 const noSetStateInEffectWrapper = require('./no-set-state-in-effect-wrapper');
 const preferUseEffectEvent = require('./prefer-use-effect-event');
 const noRenderPhaseSetState = require('./no-render-phase-set-state');
+const preferEarlyReturn = require('./prefer-early-return');
 const { createHash } = require('node:crypto');
 const { readdirSync, readFileSync } = require('node:fs');
 const path = require('node:path');
@@ -39,5 +40,6 @@ module.exports = {
     'no-set-state-in-effect-wrapper': noSetStateInEffectWrapper,
     'prefer-use-effect-event': preferUseEffectEvent,
     'no-render-phase-set-state': noRenderPhaseSetState,
+    'prefer-early-return': preferEarlyReturn,
   },
 };
