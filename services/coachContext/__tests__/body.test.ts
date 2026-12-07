@@ -52,7 +52,18 @@ describe('retrieveBody', () => {
     await expect(retrieveBody(request)).resolves.toBeNull();
   });
 
-  it('short form is weight and trend only', async () => {
+  it('keeps measurements and body fat even if the person never logged weight', async () => {
+    LATEST_BY_TYPE.waist = metric(TODAY_MORNING, 84, 'cm');
+    LATEST_BY_TYPE.body_fat = metric(TODAY_MORNING, 15.2);
+
+    const block = await retrieveBody(request);
+
+    expect(block?.short).toContain('- Waist: 84 cm; Body fat: 15.2%.');
+    expect(block?.long).toContain('- Waist: 84 cm, measured 2026-12-03 Thu.');
+    expect(block?.long).toContain('- Body fat: 15.2%, logged 2026-12-03 Thu.');
+  });
+
+  it('short form keeps weight, trend and compact readings', async () => {
     LATEST_BY_TYPE.weight = metric(TODAY_MORNING, 82.4, 'kg');
     LATEST_BY_TYPE.waist = metric(TODAY_MORNING, 84, 'cm');
     LATEST_BY_TYPE.body_fat = metric(TODAY_MORNING, 15.2);
@@ -63,8 +74,7 @@ describe('retrieveBody', () => {
     const block = await retrieveBody(request);
 
     expect(block?.short).toContain('- Latest weight: 82.4 kg, weighed 2026-12-03 Thu.');
-    expect(block?.short).not.toContain('Waist');
-    expect(block?.short).not.toContain('Body fat');
+    expect(block?.short).toContain('- Waist: 84 cm; Body fat: 15.2%.');
   });
 
   it('long form adds the latest measurements and body fat, one read each', async () => {

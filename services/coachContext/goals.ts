@@ -4,29 +4,56 @@ import { NutritionTargetService } from '@/database/services/NutritionTargetServi
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserService } from '@/database/services/UserService';
 import { attempt } from '@/utils/attempt';
+import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { bothForms } from '@/utils/coachContext/contextSources';
 import { formatGoals, type GoalsInput } from '@/utils/coachContext/formatGoals';
 import type { Retriever } from '@/utils/coachContext/types';
+import { normalizeNutritionGoalTargetWeight } from '@/utils/nutritionGoalHelpers';
 
-type NutritionPart = Pick<GoalsInput, 'targets' | 'eatingPhase'>;
+type NutritionPart = Pick<GoalsInput, 'targets' | 'eatingPhase' | 'bodyTargets'>;
+
+const NO_NUTRITION: NutritionPart = { targets: null, eatingPhase: null, bodyTargets: null };
 
 async function readNutritionTargets(now: Date): Promise<NutritionPart> {
   const goal = await NutritionGoalService.getCurrent();
   if (!goal) {
-    return { targets: null, eatingPhase: null };
+    return NO_NUTRITION;
   }
 
-  const resolved = await NutritionTargetService.resolve(goal, now);
+  const resolved = await attempt(
+    'goals.resolveNutritionTargets',
+    () => NutritionTargetService.resolve(goal, now),
+    null
+  );
+  const weightKg = normalizeNutritionGoalTargetWeight(goal.targetWeight);
+  const targetDate = goal.targetDate == null ? null : new Date(goal.targetDate);
+  const bodyFatPercent = goal.targetBodyFat;
 
   return {
-    targets: {
-      calories: resolved.totalCalories,
-      protein: resolved.protein,
-      carbs: resolved.carbs,
-      fat: resolved.fats,
-      fiber: resolved.fiber,
-    },
+    targets: resolved
+      ? {
+          calories: resolved.totalCalories,
+          protein: resolved.protein,
+          carbs: resolved.carbs,
+          fat: resolved.fats,
+          fiber: resolved.fiber,
+        }
+      : null,
     eatingPhase: goal.eatingPhase,
+    bodyTargets: {
+      weightKg: weightKg != null && Number.isFinite(weightKg) ? weightKg : null,
+      bodyFatPercent:
+        bodyFatPercent != null &&
+        Number.isFinite(bodyFatPercent) &&
+        bodyFatPercent > 0 &&
+        bodyFatPercent <= 100
+          ? bodyFatPercent
+          : null,
+      date:
+        targetDate && Number.isFinite(targetDate.getTime())
+          ? formatLocalCalendarDayIso(targetDate)
+          : null,
+    },
   };
 }
 
@@ -63,11 +90,8 @@ export const retrieveGoals: Retriever = async (request) => {
   );
   const [nutrition, person, exercise] = await Promise.all([
     intuitive
-      ? Promise.resolve<NutritionPart>({ targets: null, eatingPhase: null })
-      : attempt('goals.nutrition', () => readNutritionTargets(request.now), {
-          targets: null,
-          eatingPhase: null,
-        }),
+      ? Promise.resolve(NO_NUTRITION)
+      : attempt('goals.nutrition', () => readNutritionTargets(request.now), NO_NUTRITION),
     attempt('goals.person', readPersonGoals, { fitnessGoal: null, weightGoal: null }),
     attempt('goals.exercise', readExerciseGoals, {
       oneRmGoals: [],
