@@ -1,13 +1,21 @@
 import { Flag, Save, Trash2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
+
+const DIALOG_SPRING = { damping: 34, mass: 1, stiffness: 321 };
 
 type EndWorkoutModalProps = {
   visible: boolean;
@@ -25,42 +33,20 @@ export function EndWorkoutModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const cramped = useIsCramped();
-  const [scaleAnim] = useState(() => new Animated.Value(0));
-  const [opacityAnim] = useState(() => new Animated.Value(0));
+  const scale = useSharedValue(0);
+  const opacity = useSharedValue(0);
+  const popStyle = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ scale: scale.get() }],
+  }));
   const [isSaving, setIsSaving] = useState(false);
   const [isDiscarding, setIsDiscarding] = useState(false);
   const isBusy = isSaving || isDiscarding;
 
   useEffect(() => {
-    if (visible) {
-      Animated.parallel([
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          useNativeDriver: true,
-          tension: 65,
-          friction: 11,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    } else {
-      Animated.parallel([
-        Animated.timing(scaleAnim, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }
-  }, [visible, scaleAnim, opacityAnim]);
+    scale.set(visible ? withSpring(1, DIALOG_SPRING) : withTiming(0, { duration: 200 }));
+    opacity.set(withTiming(visible ? 1 : 0, { duration: 200 }));
+  }, [visible, scale, opacity]);
 
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'centered' });
 
@@ -82,15 +68,16 @@ export function EndWorkoutModal({
           style={{ width: '100%', maxWidth: theme.size['384'] }}
         >
           <Animated.View
-            style={{
-              transform: [{ scale: scaleAnim }],
-              opacity: opacityAnim,
-              borderRadius: theme.borderRadius['3xl'],
-              borderWidth: theme.borderWidth.thin,
-              borderColor: theme.colors.border.dark,
-              overflow: 'hidden',
-              width: '100%',
-            }}
+            style={[
+              {
+                borderRadius: theme.borderRadius['3xl'],
+                borderWidth: theme.borderWidth.thin,
+                borderColor: theme.colors.border.dark,
+                overflow: 'hidden',
+                width: '100%',
+              },
+              popStyle,
+            ]}
           >
             <View
               style={{
