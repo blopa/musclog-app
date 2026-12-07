@@ -35,6 +35,14 @@ import {
 } from '@/utils/onDeviceAi';
 import { formatDuration } from '@/utils/workout';
 
+function displaySettingValue(type: string, value: string): string {
+  if (type !== UNITS_SETTING_TYPE) {
+    return value;
+  }
+
+  return value === '0' ? 'metric' : 'imperial';
+}
+
 export default function DebugTestScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -474,6 +482,35 @@ export default function DebugTestScreen() {
     }
   };
 
+  const renderExerciseList = () => {
+    if (loading) {
+      return <Text className="py-8 text-center text-text-tertiary">Loading...</Text>;
+    }
+
+    if (exercises.length === 0) {
+      return (
+        <Text className="py-8 text-center text-text-tertiary">No exercises found in database.</Text>
+      );
+    }
+
+    return exercises.map((exercise) => (
+      <View
+        key={exercise.id}
+        className="flex-row items-center justify-between rounded-control border border-border-accent bg-bg-tint p-4"
+      >
+        <View>
+          <Text className="text-lg font-semibold text-text-primary">{exercise.name}</Text>
+          <Text className="text-sm text-text-secondary">
+            {t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? ''))}
+          </Text>
+        </View>
+        <Pressable onPress={() => deleteExercise(exercise)}>
+          <Trash2 size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
+        </Pressable>
+      </View>
+    ));
+  };
+
   return (
     <MasterLayout>
       <KeyboardAwareScrollView
@@ -907,11 +944,7 @@ export default function DebugTestScreen() {
                       </Text>
                       <Text className="text-text-primary">
                         <Text className="font-bold">Value:</Text>{' '}
-                        {setting.type === UNITS_SETTING_TYPE
-                          ? setting.value === '0'
-                            ? 'metric'
-                            : 'imperial'
-                          : setting.value}
+                        {displaySettingValue(setting.type, setting.value)}
                       </Text>
                     </View>
                   ))}
@@ -976,32 +1009,7 @@ export default function DebugTestScreen() {
             </View>
           </View>
 
-          <View className="gap-3">
-            {loading ? (
-              <Text className="py-8 text-center text-text-tertiary">Loading...</Text>
-            ) : exercises.length === 0 ? (
-              <Text className="py-8 text-center text-text-tertiary">
-                No exercises found in database.
-              </Text>
-            ) : (
-              exercises.map((exercise) => (
-                <View
-                  key={exercise.id}
-                  className="flex-row items-center justify-between rounded-control border border-border-accent bg-bg-tint p-4"
-                >
-                  <View>
-                    <Text className="text-lg font-semibold text-text-primary">{exercise.name}</Text>
-                    <Text className="text-sm text-text-secondary">
-                      {t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? ''))}
-                    </Text>
-                  </View>
-                  <Pressable onPress={() => deleteExercise(exercise)}>
-                    <Trash2 size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                  </Pressable>
-                </View>
-              ))
-            )}
-          </View>
+          <View className="gap-3">{renderExerciseList()}</View>
         </View>
       </KeyboardAwareScrollView>
     </MasterLayout>

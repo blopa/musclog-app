@@ -370,6 +370,165 @@ export default function HomeScreen() {
     return () => subscription.remove();
   }, [openCamera, router]);
 
+  const renderRecentFoods = () => {
+    if (isLoadingRecentFoods) {
+      return (
+        <View className="gap-3">
+          {[1, 2].map((i) => (
+            <View key={i} className="flex-row items-center gap-4 rounded-card bg-bg-tint p-5">
+              <View className="flex-row items-center gap-3">
+                <SkeletonLoader
+                  width={theme.size['10']}
+                  height={theme.size['10']}
+                  borderRadius={theme.borderRadius.xl}
+                />
+                <View className="flex-1 gap-2">
+                  <SkeletonLoader width="60%" height={theme.size['4']} />
+                  <View className="flex-row gap-2">
+                    <SkeletonLoader
+                      width={theme.size['60']}
+                      height={theme.size['5']}
+                      borderRadius={theme.borderRadius['10']}
+                    />
+                    <SkeletonLoader
+                      width={theme.size['60']}
+                      height={theme.size['5']}
+                      borderRadius={theme.borderRadius['10']}
+                    />
+                    <SkeletonLoader
+                      width={theme.size['60']}
+                      height={theme.size['5']}
+                      borderRadius={theme.borderRadius['10']}
+                    />
+                  </View>
+                </View>
+              </View>
+              <SkeletonLoader width={theme.size['12']} height={theme.size['4']} />
+            </View>
+          ))}
+        </View>
+      );
+    }
+
+    if (recentNutritionLogs.length === 0) {
+      return (
+        <AnimatedContent>
+          <WorkoutFoodEmptyState type="food" onButtonPress={() => setIsAddFoodVisible(true)} />
+        </AnimatedContent>
+      );
+    }
+
+    return (
+      <AnimatedContent>
+        <View className="gap-3">
+          {recentNutritionLogs.slice(0, 2).map((entry) => (
+            <FoodItemCard
+              key={entry.log.id}
+              variant="compact"
+              name={entry.displayName}
+              calories={entry.nutrients.calories}
+              protein={entry.nutrients.protein}
+              carbs={entry.nutrients.carbs}
+              fat={entry.nutrients.fat}
+              portion={entry.gramWeight}
+              image={entry.food?.imageUrl ? { uri: entry.food.imageUrl } : undefined}
+              mealType={entry.log.type}
+              intuitiveMode={intuitiveEatingMode}
+              onPress={() =>
+                setSelectedLogEntry({
+                  log: entry.log,
+                  food: entry.food,
+                  nutrients: entry.nutrients,
+                  gramWeight: entry.gramWeight,
+                  displayName: entry.displayName,
+                  mealType: entry.log.type,
+                })
+              }
+            />
+          ))}
+
+          <Button
+            variant="dashed"
+            size="sm"
+            width="full"
+            icon={Plus}
+            label={t('food.meals.addFood')}
+            onPress={() => setIsAddFoodVisible(true)}
+          />
+        </View>
+      </AnimatedContent>
+    );
+  };
+
+  const renderRecentWorkouts = () => {
+    if (isLoadingRecent) {
+      return (
+        <View className="gap-3">
+          {[1, 2].map((i) => (
+            <View
+              key={i}
+              className="rounded-card border bg-bg-card p-4"
+              style={{ borderColor: theme.colors.background.ink5 }}
+            >
+              <View className="flex-row items-center gap-3">
+                <SkeletonLoader
+                  width={theme.size['12']}
+                  height={theme.size['12']}
+                  borderRadius={theme.borderRadius.md}
+                />
+                <View className="flex-1 gap-2">
+                  <SkeletonLoader width="70%" height={theme.size['4']} />
+                  <SkeletonLoader width="50%" height={theme.size['3']} />
+                </View>
+              </View>
+            </View>
+          ))}
+        </View>
+      );
+    }
+
+    if (recentWorkouts.length === 0) {
+      return (
+        <AnimatedContent>
+          <WorkoutFoodEmptyState
+            type="workout"
+            onButtonPress={() => router.navigate('/app/workout/workouts')}
+          />
+        </AnimatedContent>
+      );
+    }
+
+    return (
+      <AnimatedContent>
+        <View className="gap-3">
+          {recentWorkouts.map((workout) => (
+            <DetailedItemCard
+              key={workout.id}
+              item={{
+                name: workout.name,
+                media: workout.image,
+                itemOne: { value: formatEnergy(workout.calories), icon: Flame },
+                itemTwo: { value: workout.duration, icon: Clock },
+                itemThree: {
+                  value: workout.prs !== null ? workout.prs : '--',
+                  icon: Trophy,
+                },
+              }}
+              description={`${workout.date} • ${workout.duration}`}
+              onPress={() => setSelectedWorkoutId(workout.id)}
+            />
+          ))}
+
+          <TextButton
+            label={t('startWorkout.label')}
+            icon={Plus}
+            onPress={() => router.navigate('/app/workout/workouts')}
+          />
+        </View>
+      </AnimatedContent>
+    );
+  };
+
   return (
     <MasterLayout>
       <WhatsNewAutoPrompt suppressed={widgetCameraLaunch} />
@@ -495,85 +654,7 @@ export default function HomeScreen() {
             />
           </View>
 
-          {isLoadingRecentFoods ? (
-            <View className="gap-3">
-              {[1, 2].map((i) => (
-                <View key={i} className="flex-row items-center gap-4 rounded-card bg-bg-tint p-5">
-                  <View className="flex-row items-center gap-3">
-                    <SkeletonLoader
-                      width={theme.size['10']}
-                      height={theme.size['10']}
-                      borderRadius={theme.borderRadius.xl}
-                    />
-                    <View className="flex-1 gap-2">
-                      <SkeletonLoader width="60%" height={theme.size['4']} />
-                      <View className="flex-row gap-2">
-                        <SkeletonLoader
-                          width={theme.size['60']}
-                          height={theme.size['5']}
-                          borderRadius={theme.borderRadius['10']}
-                        />
-                        <SkeletonLoader
-                          width={theme.size['60']}
-                          height={theme.size['5']}
-                          borderRadius={theme.borderRadius['10']}
-                        />
-                        <SkeletonLoader
-                          width={theme.size['60']}
-                          height={theme.size['5']}
-                          borderRadius={theme.borderRadius['10']}
-                        />
-                      </View>
-                    </View>
-                  </View>
-                  <SkeletonLoader width={theme.size['12']} height={theme.size['4']} />
-                </View>
-              ))}
-            </View>
-          ) : recentNutritionLogs.length === 0 ? (
-            <AnimatedContent>
-              <WorkoutFoodEmptyState type="food" onButtonPress={() => setIsAddFoodVisible(true)} />
-            </AnimatedContent>
-          ) : (
-            <AnimatedContent>
-              <View className="gap-3">
-                {recentNutritionLogs.slice(0, 2).map((entry) => (
-                  <FoodItemCard
-                    key={entry.log.id}
-                    variant="compact"
-                    name={entry.displayName}
-                    calories={entry.nutrients.calories}
-                    protein={entry.nutrients.protein}
-                    carbs={entry.nutrients.carbs}
-                    fat={entry.nutrients.fat}
-                    portion={entry.gramWeight}
-                    image={entry.food?.imageUrl ? { uri: entry.food.imageUrl } : undefined}
-                    mealType={entry.log.type}
-                    intuitiveMode={intuitiveEatingMode}
-                    onPress={() =>
-                      setSelectedLogEntry({
-                        log: entry.log,
-                        food: entry.food,
-                        nutrients: entry.nutrients,
-                        gramWeight: entry.gramWeight,
-                        displayName: entry.displayName,
-                        mealType: entry.log.type,
-                      })
-                    }
-                  />
-                ))}
-
-                <Button
-                  variant="dashed"
-                  size="sm"
-                  width="full"
-                  icon={Plus}
-                  label={t('food.meals.addFood')}
-                  onPress={() => setIsAddFoodVisible(true)}
-                />
-              </View>
-            </AnimatedContent>
-          )}
+          {renderRecentFoods()}
         </View>
 
         <View className="mx-4 mb-6">
@@ -587,64 +668,7 @@ export default function HomeScreen() {
             />
           </View>
 
-          {isLoadingRecent ? (
-            <View className="gap-3">
-              {[1, 2].map((i) => (
-                <View
-                  key={i}
-                  className="rounded-card border bg-bg-card p-4"
-                  style={{ borderColor: theme.colors.background.ink5 }}
-                >
-                  <View className="flex-row items-center gap-3">
-                    <SkeletonLoader
-                      width={theme.size['12']}
-                      height={theme.size['12']}
-                      borderRadius={theme.borderRadius.md}
-                    />
-                    <View className="flex-1 gap-2">
-                      <SkeletonLoader width="70%" height={theme.size['4']} />
-                      <SkeletonLoader width="50%" height={theme.size['3']} />
-                    </View>
-                  </View>
-                </View>
-              ))}
-            </View>
-          ) : recentWorkouts.length === 0 ? (
-            <AnimatedContent>
-              <WorkoutFoodEmptyState
-                type="workout"
-                onButtonPress={() => router.navigate('/app/workout/workouts')}
-              />
-            </AnimatedContent>
-          ) : (
-            <AnimatedContent>
-              <View className="gap-3">
-                {recentWorkouts.map((workout) => (
-                  <DetailedItemCard
-                    key={workout.id}
-                    item={{
-                      name: workout.name,
-                      media: workout.image,
-                      itemOne: { value: formatEnergy(workout.calories), icon: Flame },
-                      itemTwo: { value: workout.duration, icon: Clock },
-                      itemThree: {
-                        value: workout.prs !== null ? workout.prs : '--',
-                        icon: Trophy,
-                      },
-                    }}
-                    description={`${workout.date} • ${workout.duration}`}
-                    onPress={() => setSelectedWorkoutId(workout.id)}
-                  />
-                ))}
-
-                <TextButton
-                  label={t('startWorkout.label')}
-                  icon={Plus}
-                  onPress={() => router.navigate('/app/workout/workouts')}
-                />
-              </View>
-            </AnimatedContent>
-          )}
+          {renderRecentWorkouts()}
         </View>
 
         <View className="h-24" />

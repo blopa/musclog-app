@@ -7,6 +7,7 @@ import {
   OPTICAL_PAYLOAD_KIND_SHARE,
 } from '@/utils/optical/container';
 import {
+  type MealShareIngredient,
   type MusclogShareEnvelope,
   SHARE_ASSET_REF_PREFIX,
   type ShareAsset,
@@ -42,6 +43,17 @@ export function shareRow(model: { id: string; _raw?: Record<string, unknown> }):
         value !== ''
     )
   );
+}
+
+export function ingredientUnit(
+  food: Food,
+  portion: FoodPortion | undefined
+): MealShareIngredient['unit'] {
+  if (food.resolvedNutritionBasis === 'per_serving') {
+    return 'serving';
+  }
+
+  return portion ? 'portion' : 'g';
 }
 
 export function isActive(model: { deletedAt?: number } | null | undefined): boolean {

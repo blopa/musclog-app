@@ -153,7 +153,8 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
               <SkeletonLoader key={i} height={72} width="100%" />
             ))}
           </View>
-        ) : failed || !report ? (
+        ) : null}
+        {!isLoading && (failed || !report) ? (
           <View className="gap-4">
             <Text className="text-base text-text-secondary">
               {t('settings.advancedSettings.storage.unavailable')}
@@ -164,7 +165,8 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
               onPress={reload}
             />
           </View>
-        ) : (
+        ) : null}
+        {!isLoading && !failed && report ? (
           <View className="gap-6 pb-8">
             <View>
               <Text className="text-sm font-semibold text-text-secondary">
@@ -217,7 +219,7 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
               ))}
             </ListGroup>
           </View>
-        )}
+        ) : null}
       </ScrollView>
 
       <ConfirmationModal

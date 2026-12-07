@@ -178,15 +178,17 @@ export function UserMenuModal({
                           }
                         )}
                       </View>
-                    ) : user.avatar ? (
+                    ) : null}
+                    {!user.avatarIcon && user.avatar ? (
                       <Image source={user.avatar} className="h-full w-full" resizeMode="cover" />
-                    ) : (
+                    ) : null}
+                    {!user.avatarIcon && !user.avatar ? (
                       <View className="h-full w-full items-center justify-center rounded-full">
                         <Text className="text-lg font-semibold text-text-primary">
                           {user.name?.charAt(0).toUpperCase() || 'G'}
                         </Text>
                       </View>
-                    )}
+                    ) : null}
                   </View>
                   <View>
                     <Text className="text-sm text-text-secondary">{t('userMenu.greeting')}</Text>

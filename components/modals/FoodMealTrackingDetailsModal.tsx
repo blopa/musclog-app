@@ -1739,64 +1739,64 @@ export function FoodMealTrackingDetailsModal({
           />
 
           <View className="mt-6 gap-6">
-            {mode !== 'meal' ? (
-              resolvedFoodServingMode ? (
-                <View className="rounded-card border border-border-light bg-bg-card p-4">
-                  <StepperInput
-                    label={t('food.foodDetails.servings')}
+            {mode !== 'meal' && resolvedFoodServingMode ? (
+              <View className="rounded-card border border-border-light bg-bg-card p-4">
+                <StepperInput
+                  label={t('food.foodDetails.servings')}
+                  value={servingSize}
+                  step={0.5}
+                  maxFractionDigits={2}
+                  onIncrement={() => setServingSize((prev) => prev + 0.5)}
+                  onDecrement={() => setServingSize((prev) => Math.max(0.5, prev - 0.5))}
+                  onChangeValue={setServingSize}
+                  unit={servingUnitLabel || t('food.foodDetails.serving')}
+                />
+              </View>
+            ) : null}
+            {mode !== 'meal' && !resolvedFoodServingMode ? (
+              <View className="gap-3">
+                {volumeFood && amountEntry.mode === 'volume' ? (
+                  <View className="rounded-card border border-border-light bg-bg-card p-4">
+                    <FoodAmountInput
+                      label={t('food.addFoodItemToMeal.amount')}
+                      foodName={volumeFood.name ?? foodMealName}
+                      basis="per_100g"
+                      value={{ amount: servingSize, ...amountEntry.volume }}
+                      foodGramsPerMl={volumeFood.gramsPerMl}
+                      onChange={handleAmountEntryChange}
+                      testID="food-details-amount"
+                    />
+                  </View>
+                ) : (
+                  <ServingSizeSelector
                     value={servingSize}
-                    step={0.5}
-                    maxFractionDigits={2}
-                    onIncrement={() => setServingSize((prev) => prev + 0.5)}
-                    onDecrement={() => setServingSize((prev) => Math.max(0.5, prev - 0.5))}
-                    onChangeValue={setServingSize}
-                    unit={servingUnitLabel || t('food.foodDetails.serving')}
+                    onChange={setServingSize}
+                    food={food || localFood || undefined}
+                    productServingSize={parsedProductServingSize}
+                    productMeasures={parsedProductMeasures}
+                    showPortionSelector={Boolean(food || localFood)}
                   />
-                </View>
-              ) : (
-                <View className="gap-3">
-                  {volumeFood && amountEntry.mode === 'volume' ? (
-                    <View className="rounded-card border border-border-light bg-bg-card p-4">
-                      <FoodAmountInput
-                        label={t('food.addFoodItemToMeal.amount')}
-                        foodName={volumeFood.name ?? foodMealName}
-                        basis="per_100g"
-                        value={{ amount: servingSize, ...amountEntry.volume }}
-                        foodGramsPerMl={volumeFood.gramsPerMl}
-                        onChange={handleAmountEntryChange}
-                        testID="food-details-amount"
-                      />
-                    </View>
-                  ) : (
-                    <ServingSizeSelector
-                      value={servingSize}
-                      onChange={setServingSize}
-                      food={food || localFood || undefined}
-                      productServingSize={parsedProductServingSize}
-                      productMeasures={parsedProductMeasures}
-                      showPortionSelector={Boolean(food || localFood)}
-                    />
-                  )}
-                  {volumeFood ? (
-                    <TextButton
-                      label={
+                )}
+                {volumeFood ? (
+                  <TextButton
+                    label={
+                      amountEntry.mode === 'volume'
+                        ? t('food.volume.usePortions')
+                        : t('food.volume.useVolume')
+                    }
+                    onPress={() =>
+                      setAmountEntry(
                         amountEntry.mode === 'volume'
-                          ? t('food.volume.usePortions')
-                          : t('food.volume.useVolume')
-                      }
-                      onPress={() =>
-                        setAmountEntry(
-                          amountEntry.mode === 'volume'
-                            ? { mode: 'portions' }
-                            : { mode: 'volume', volume: {} }
-                        )
-                      }
-                      testID="food-details-volume-toggle"
-                    />
-                  ) : null}
-                </View>
-              )
-            ) : resolvedMealServingMode ? (
+                          ? { mode: 'portions' }
+                          : { mode: 'volume', volume: {} }
+                      )
+                    }
+                    testID="food-details-volume-toggle"
+                  />
+                ) : null}
+              </View>
+            ) : null}
+            {mode === 'meal' && resolvedMealServingMode ? (
               <View className="rounded-card border border-border-light bg-bg-card p-4">
                 <StepperInput
                   label={t('food.foodDetails.servings')}
@@ -1809,7 +1809,8 @@ export function FoodMealTrackingDetailsModal({
                   unit={servingUnitLabel || t('food.foodDetails.serving')}
                 />
               </View>
-            ) : (
+            ) : null}
+            {mode === 'meal' && !resolvedMealServingMode ? (
               <ServingSizeSelector
                 value={mealAmountGrams}
                 onChange={(v) => setMealAmountGrams(Math.round(v))}
@@ -1824,7 +1825,7 @@ export function FoodMealTrackingDetailsModal({
                     : []
                 }
               />
-            )}
+            ) : null}
 
             <View>
               <Text className="mb-3 text-xs font-semibold text-text-secondary">

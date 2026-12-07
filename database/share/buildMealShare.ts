@@ -23,6 +23,7 @@ import {
   applyCarriedFoodImage,
   applyShareImage,
   defaultPortionLink,
+  ingredientUnit,
   isActive,
   optionalNumber,
   prepareShareImage,
@@ -145,8 +146,7 @@ export async function buildMealShareEnvelope(
   }
 
   const foodIngredients = rootMealFoods.map(({ food, model, portion }): MealShareIngredient => {
-    const unit =
-      food.resolvedNutritionBasis === 'per_serving' ? 'serving' : portion ? 'portion' : 'g';
+    const unit = ingredientUnit(food, portion);
 
     return {
       amount: model.amount,

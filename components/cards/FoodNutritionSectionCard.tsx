@@ -153,6 +153,55 @@ export function FoodNutritionSectionCard({
 
   const showLoadingOnly = isLoadingDetails && (mode === 'externalProduct' || mode === null);
 
+  const renderSourceStatus = () => {
+    if (!(onTryAnotherSource || isRefetchingSource || alternateSourceNotFound)) {
+      return null;
+    }
+
+    if (isRefetchingSource) {
+      return (
+        <View className="mt-3 items-center justify-center py-14">
+          <View style={{ transform: [{ scale: 2.25 }] }}>
+            <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          </View>
+        </View>
+      );
+    }
+
+    if (alternateSourceNotFound) {
+      return (
+        <View className="mt-3">
+          <InfoCard
+            variant="warning"
+            icon={AlertCircle}
+            label={t('food.foodDetails.zeroMacrosNotFoundTitle')}
+            message={t('food.foodDetails.zeroMacrosNotFoundBody')}
+            expandable={false}
+            size="sm"
+          />
+        </View>
+      );
+    }
+
+    return (
+      <View className="mt-3 gap-2">
+        <InfoCard
+          variant="warning"
+          icon={AlertCircle}
+          label={t('food.foodDetails.zeroMacrosBannerTitle')}
+          message={t('food.foodDetails.zeroMacrosWarningBody')}
+          expandable={false}
+          size="sm"
+        />
+        <Pressable onPress={onTryAnotherSource} hitSlop={8} className="self-start">
+          <Text className="text-xs font-semibold" style={{ color: theme.colors.status.warning }}>
+            {t('food.foodDetails.tryAnotherSource')}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  };
+
   return (
     <View className="mt-6">
       <View className="relative">
@@ -209,45 +258,7 @@ export function FoodNutritionSectionCard({
         </View>
       ) : null}
 
-      {onTryAnotherSource || isRefetchingSource || alternateSourceNotFound ? (
-        isRefetchingSource ? (
-          <View className="mt-3 items-center justify-center py-14">
-            <View style={{ transform: [{ scale: 2.25 }] }}>
-              <ActivityIndicator size="large" color={theme.colors.accent.primary} />
-            </View>
-          </View>
-        ) : alternateSourceNotFound ? (
-          <View className="mt-3">
-            <InfoCard
-              variant="warning"
-              icon={AlertCircle}
-              label={t('food.foodDetails.zeroMacrosNotFoundTitle')}
-              message={t('food.foodDetails.zeroMacrosNotFoundBody')}
-              expandable={false}
-              size="sm"
-            />
-          </View>
-        ) : (
-          <View className="mt-3 gap-2">
-            <InfoCard
-              variant="warning"
-              icon={AlertCircle}
-              label={t('food.foodDetails.zeroMacrosBannerTitle')}
-              message={t('food.foodDetails.zeroMacrosWarningBody')}
-              expandable={false}
-              size="sm"
-            />
-            <Pressable onPress={onTryAnotherSource} hitSlop={8} className="self-start">
-              <Text
-                className="text-xs font-semibold"
-                style={{ color: theme.colors.status.warning }}
-              >
-                {t('food.foodDetails.tryAnotherSource')}
-              </Text>
-            </Pressable>
-          </View>
-        )
-      ) : null}
+      {renderSourceStatus()}
 
       {caloriesTooLowWarning ? (
         <View className="mt-3 gap-2">
@@ -434,7 +445,9 @@ export function FoodNutritionSectionCard({
                 ) : null}
               </View>
             </View>
-          ) : showLoadingOnly ? (
+          ) : null}
+
+          {!showAdditionalNutrition && showLoadingOnly ? (
             <View className="mt-4 rounded-card border border-border-light bg-bg-tint p-4">
               <View className="flex-row items-center justify-center gap-2">
                 <ActivityIndicator size="small" color={theme.colors.accent.primary} />

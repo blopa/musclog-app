@@ -56,14 +56,25 @@ const FIRST_WORKOUT_POSE_HEIGHT = 104;
 const isExperience = (value: unknown): value is LiftingExperience =>
   value === 'beginner' || value === 'intermediate' || value === 'advanced';
 
+function totalStepsForMode(mode: string | undefined): number | null {
+  if (mode === 'personalized') {
+    return PERSONALIZED_SETUP_STEPS;
+  }
+
+  if (mode === 'quick') {
+    return 7;
+  }
+
+  return null;
+}
+
 export default function FirstWorkoutScreen() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
-  const totalSteps =
-    mode === 'personalized' ? PERSONALIZED_SETUP_STEPS : mode === 'quick' ? 7 : null;
+  const totalSteps = totalStepsForMode(mode);
 
   const [setup, setSetup] = useState<TrainingSetupData | null>(null);
   const [experience, setExperience] = useState<LiftingExperience>('beginner');

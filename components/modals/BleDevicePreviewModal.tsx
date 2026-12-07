@@ -66,8 +66,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
 
     lastRenderRef.current = now;
 
-    const vec =
-      mode === 'angle' ? liveData.angle : mode === 'accel' ? liveData.accel : liveData.gyro;
+    const vec = { angle: liveData.angle, accel: liveData.accel, gyro: liveData.gyro }[mode];
     if (!vec) {
       return;
     }
@@ -103,7 +102,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
   }, [buffer]);
 
   const last = buffer[buffer.length - 1];
-  const unitForMode = mode === 'angle' ? '°' : mode === 'accel' ? ' g' : ' °/s';
+  const unitForMode = { angle: '°', accel: ' g', gyro: ' °/s' }[mode];
 
   const segmentOptions = [
     { label: t('devices.liveData.angle'), value: 'angle' },
@@ -127,11 +126,13 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
                 {t('devices.liveData.disconnected')}
               </Text>
             </View>
-          ) : buffer.length < 2 ? (
+          ) : null}
+          {isConnected && buffer.length < 2 ? (
             <View className="flex-1 items-center justify-center">
               <Text className="text-sm text-text-tertiary">{t('devices.liveData.waiting')}</Text>
             </View>
-          ) : (
+          ) : null}
+          {isConnected && buffer.length >= 2 ? (
             <CartesianChart
               data={buffer as unknown as Record<string, number>[]}
               xKey="x"
@@ -169,7 +170,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
                 );
               }}
             </CartesianChart>
-          )}
+          ) : null}
         </View>
 
         {last ? (

@@ -41,19 +41,22 @@ export function OpticalNutritionDaySharePreview({ summary }: OpticalNutritionDay
       <View className="gap-2">
         {summary.entries.map((entry, index) => {
           const amount = formatRoundedDecimal(entry.amount, 2);
-          const line =
-            entry.unit === 'g'
-              ? t('opticalTransfer.share.ingredientGrams', {
-                  amount: formatMass(entry.amount),
-                  name: entry.name,
-                })
-              : entry.unit === 'serving'
-                ? t('opticalTransfer.share.ingredientServings', { amount, name: entry.name })
-                : t('opticalTransfer.share.ingredientPortions', {
-                    amount,
-                    name: entry.name,
-                    portion: entry.portionName,
-                  });
+          let line: string;
+          if (entry.unit === 'g') {
+            line = t('opticalTransfer.share.ingredientGrams', {
+              amount: formatMass(entry.amount),
+              name: entry.name,
+            });
+          } else if (entry.unit === 'serving') {
+            line = t('opticalTransfer.share.ingredientServings', { amount, name: entry.name });
+          } else {
+            line = t('opticalTransfer.share.ingredientPortions', {
+              amount,
+              name: entry.name,
+              portion: entry.portionName,
+            });
+          }
+
           return (
             <Text className="text-sm text-text-secondary" key={`${entry.name}-${index}`}>
               {line}

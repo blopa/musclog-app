@@ -51,11 +51,14 @@ export function DatePickerInput({
   const singleLine = dateDisplay === 'single-line';
 
   if (variant === 'inlineNav') {
-    const display = isToday(selectedDate)
-      ? t('datePicker.today')
-      : isYesterday(selectedDate)
-        ? t('datePicker.yesterday')
-        : format(selectedDate, 'MMM d, yyyy', { locale: dateFnsLocale });
+    let display: string;
+    if (isToday(selectedDate)) {
+      display = t('datePicker.today');
+    } else if (isYesterday(selectedDate)) {
+      display = t('datePicker.yesterday');
+    } else {
+      display = format(selectedDate, 'MMM d, yyyy', { locale: dateFnsLocale });
+    }
 
     return (
       <Pressable
@@ -124,7 +127,8 @@ export function DatePickerInput({
               >
                 {unsetPlaceholder}
               </Text>
-            ) : singleLine ? (
+            ) : null}
+            {!showUnsetPlaceholder && singleLine ? (
               <Text
                 className={`font-semibold text-text-primary ${alignDateEnd ? 'text-right' : ''}`}
                 numberOfLines={1}
@@ -134,7 +138,8 @@ export function DatePickerInput({
                   ? t('food.foodDetails.today')
                   : format(selectedDate, 'MMM d, yyyy', { locale: dateFnsLocale })}
               </Text>
-            ) : (
+            ) : null}
+            {!showUnsetPlaceholder && !singleLine ? (
               <>
                 <Text
                   className={`font-medium text-text-primary ${alignDateEnd ? 'text-right' : ''}`}
@@ -147,7 +152,7 @@ export function DatePickerInput({
                   {format(selectedDate, 'MMMM d, yyyy', { locale: dateFnsLocale })}
                 </Text>
               </>
-            )}
+            ) : null}
           </View>
         </View>
       </PickerFieldSurface>

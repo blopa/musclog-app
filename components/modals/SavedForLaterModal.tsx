@@ -215,7 +215,8 @@ export function SavedForLaterModal({
               />
             ))}
           </View>
-        ) : groups.length === 0 ? (
+        ) : null}
+        {!isLoading && groups.length === 0 ? (
           <EmptyStateCard
             icon={Utensils}
             title={t('food.mealGroup.savedForLaterModal.noSavedMeals')}
@@ -224,7 +225,8 @@ export function SavedForLaterModal({
             onButtonPress={onClose}
             buttonVariant="secondary"
           />
-        ) : (
+        ) : null}
+        {!isLoading && groups.length > 0 ? (
           <FlatList
             data={groups}
             renderItem={renderItem}
@@ -232,7 +234,7 @@ export function SavedForLaterModal({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 100 }}
           />
-        )}
+        ) : null}
       </View>
 
       <NestedModalScope closer={nested}>

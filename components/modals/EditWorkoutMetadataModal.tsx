@@ -93,12 +93,17 @@ export default function EditWorkoutMetadataModal({
     target: 'started' | 'completed';
     visible: boolean;
   }>(
-    (previous) =>
-      previous === undefined
-        ? { type: 'date', target: 'started', visible: false }
-        : visible
-          ? previous.value
-          : { ...previous.value, visible: false },
+    (previous) => {
+      if (previous === undefined) {
+        return { type: 'date', target: 'started', visible: false };
+      }
+
+      if (visible) {
+        return previous.value;
+      }
+
+      return { ...previous.value, visible: false };
+    },
     [visible]
   );
 

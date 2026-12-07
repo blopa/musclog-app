@@ -96,11 +96,10 @@ async function readCacheEntries(): Promise<CacheEntry[]> {
         return null;
       }
 
-      const bytes = info.isDirectory
-        ? TEMPORARY_CACHE_DIRECTORIES.has(name)
-          ? await sizeOf(uri)
-          : 0
-        : info.size;
+      let bytes = info.size;
+      if (info.isDirectory) {
+        bytes = TEMPORARY_CACHE_DIRECTORIES.has(name) ? await sizeOf(uri) : 0;
+      }
 
       return { name, uri, isDirectory: info.isDirectory, bytes, modifiedMs: info.modifiedMs };
     })

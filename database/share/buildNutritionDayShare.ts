@@ -20,6 +20,7 @@ import { NUTRITION_DAY_SHARE_SPEC } from '@/utils/share/shareKinds';
 import {
   applyCarriedFoodImage,
   defaultPortionLink,
+  ingredientUnit,
   isActive,
   type ShareBuild,
   shareRow,
@@ -91,8 +92,7 @@ async function resolveEntry(log: NutritionLog): Promise<ResolvedEntry | undefine
     delete row.portion_id;
   }
 
-  const unit =
-    food.resolvedNutritionBasis === 'per_serving' ? 'serving' : portion ? 'portion' : 'g';
+  const unit = ingredientUnit(food, portion);
   return {
     food,
     nutrients,

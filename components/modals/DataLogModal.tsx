@@ -351,12 +351,12 @@ export function getDataLogModalTranslations(
       deleteDesc: t('goalsManagement.manageGoalData.deleteGoalDesc'),
       formatCaloriesMacros: () => '',
       formatItemSubtitle: (item) => {
-        const targetWeight =
-          units != null && item.goalTargetWeight != null
-            ? Number(kgToDisplay(item.goalTargetWeight, units).toFixed(1))
-            : item.goalTargetWeight != null
-              ? Number(item.goalTargetWeight.toFixed(1))
-              : null;
+        let targetWeight: number | null = null;
+        if (item.goalTargetWeight != null) {
+          const weight =
+            units != null ? kgToDisplay(item.goalTargetWeight, units) : item.goalTargetWeight;
+          targetWeight = Number(weight.toFixed(1));
+        }
 
         if (item.isDynamic) {
           return targetWeight != null
@@ -1402,7 +1402,8 @@ export function DataLogModal({
                   </View>
                 ))}
               </View>
-            ) : typedDayGroups.length === 0 ? (
+            ) : null}
+            {!isLoading && typedDayGroups.length === 0 ? (
               <View
                 className="items-center justify-center py-12"
                 style={{ backgroundColor: theme.colors.background.card }}
@@ -1425,21 +1426,22 @@ export function DataLogModal({
                   {translations.noItemsDesc}
                 </Text>
               </View>
-            ) : (
-              typedDayGroups.map((dayData) => (
-                <View
-                  key={`${dayData.date}-${dayData.dateTimestamp}`}
-                  className="flex flex-col gap-2"
-                >
-                  <View>
-                    <Text className="text-sm font-semibold text-text-secondary">
-                      {dayData.date}
-                    </Text>
+            ) : null}
+            {!isLoading && typedDayGroups.length > 0
+              ? typedDayGroups.map((dayData) => (
+                  <View
+                    key={`${dayData.date}-${dayData.dateTimestamp}`}
+                    className="flex flex-col gap-2"
+                  >
+                    <View>
+                      <Text className="text-sm font-semibold text-text-secondary">
+                        {dayData.date}
+                      </Text>
+                    </View>
+                    <View className="flex flex-col gap-2">{dayData.items.map(renderItem)}</View>
                   </View>
-                  <View className="flex flex-col gap-2">{dayData.items.map(renderItem)}</View>
-                </View>
-              ))
-            )}
+                ))
+              : null}
 
             {!isLoading && hasMore ? (
               <View className="py-4">

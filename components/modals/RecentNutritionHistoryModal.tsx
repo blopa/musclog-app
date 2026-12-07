@@ -102,6 +102,37 @@ export function RecentNutritionHistoryModal({
     portion100gName,
   ]);
 
+  const renderRecentFoods = () => {
+    if (isLoading) {
+      return (
+        <View className="items-center justify-center py-8">
+          <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+        </View>
+      );
+    }
+
+    if (foods.length > 0) {
+      return (
+        <>
+          {foods.map((food) => (
+            <FoodSearchItemCard
+              key={food.id}
+              food={food}
+              onAddPress={() => onFoodClick(food)}
+              intuitiveMode={intuitiveMode}
+            />
+          ))}
+        </>
+      );
+    }
+
+    return (
+      <View className="py-8 text-center">
+        <Text className="text-center text-text-tertiary">{t('foodSearch.noRecentFoods')}</Text>
+      </View>
+    );
+  };
+
   return (
     <FullScreenModal
       visible={visible}
@@ -119,30 +150,7 @@ export function RecentNutritionHistoryModal({
             backgroundColor: theme.colors.background.primary,
           }}
         >
-          <View className="gap-1.5">
-            {isLoading ? (
-              <View className="items-center justify-center py-8">
-                <ActivityIndicator size="small" color={theme.colors.accent.primary} />
-              </View>
-            ) : foods.length > 0 ? (
-              <>
-                {foods.map((food) => (
-                  <FoodSearchItemCard
-                    key={food.id}
-                    food={food}
-                    onAddPress={() => onFoodClick(food)}
-                    intuitiveMode={intuitiveMode}
-                  />
-                ))}
-              </>
-            ) : (
-              <View className="py-8 text-center">
-                <Text className="text-center text-text-tertiary">
-                  {t('foodSearch.noRecentFoods')}
-                </Text>
-              </View>
-            )}
-          </View>
+          <View className="gap-1.5">{renderRecentFoods()}</View>
         </ScrollView>
       </View>
     </FullScreenModal>

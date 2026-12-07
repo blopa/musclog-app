@@ -1256,6 +1256,15 @@ export default function FoodScreen() {
       }
     : undefined;
 
+  let mergeDuplicatesMealName = '';
+  if (selectedMealGroup) {
+    mergeDuplicatesMealName = selectedMealGroup.mealName;
+  } else if (selectedMealForMenu) {
+    mergeDuplicatesMealName = t(
+      `food.meals.${selectedMealForMenu === 'snack' ? 'snacks' : selectedMealForMenu}`
+    );
+  }
+
   return (
     <MasterLayout>
       <ScreenHeader
@@ -1700,13 +1709,7 @@ export default function FoodScreen() {
           onConfirm={handleConfirmMergeDuplicates}
           title={t('food.actions.mergeDuplicatesConfirmTitle')}
           message={t('food.actions.mergeDuplicatesConfirmMessage', {
-            mealName: selectedMealGroup
-              ? selectedMealGroup.mealName
-              : selectedMealForMenu
-                ? t(
-                    `food.meals.${selectedMealForMenu === 'snack' ? 'snacks' : selectedMealForMenu}`
-                  )
-                : '',
+            mealName: mergeDuplicatesMealName,
           })}
           confirmLabel={t('food.actions.mergeDuplicatesConfirm')}
           cancelLabel={t('common.cancel')}

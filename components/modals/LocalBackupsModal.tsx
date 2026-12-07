@@ -245,7 +245,8 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
               />
             ))}
           </View>
-        ) : backups.length === 0 ? (
+        ) : null}
+        {!isLoading && backups.length === 0 ? (
           <View className="items-center justify-center py-12">
             <MaterialIcons name="backup" size={48} color={theme.colors.text.tertiary} />
             <Text className="mt-4 text-base font-medium text-text-secondary">
@@ -255,7 +256,8 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
               {t('settings.advancedSettings.localBackups.noBackupsDesc')}
             </Text>
           </View>
-        ) : (
+        ) : null}
+        {!isLoading && backups.length > 0 ? (
           <View className="gap-3">
             {backups.map((backup) => (
               <GenericCard
@@ -280,7 +282,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
               </GenericCard>
             ))}
           </View>
-        )}
+        ) : null}
       </ScrollView>
 
       <BottomPopUpMenu

@@ -59,6 +59,53 @@ function ExercisePickerModal({
     batchSize: 20,
   });
 
+  const renderExercises = () => {
+    if (isLoading && exercises.length === 0) {
+      return (
+        <View className="items-center justify-center py-16">
+          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+        </View>
+      );
+    }
+
+    if (exercises.length === 0) {
+      return (
+        <View className="items-center justify-center py-16">
+          <Text className="text-text-tertiary">No exercises found</Text>
+        </View>
+      );
+    }
+
+    return (
+      <>
+        {exercises.map((item) => (
+          <Pressable
+            key={item.id}
+            onPress={() => onSelect(item)}
+            className="border-b border-border-light py-3"
+          >
+            <Text className="font-medium text-text-primary">{item.name}</Text>
+            <Text className="mt-0.5 text-xs text-text-tertiary">
+              {item.muscleGroup} · {item.equipmentType}
+            </Text>
+          </Pressable>
+        ))}
+        {hasMore ? (
+          <View className="py-4">
+            <Button
+              label={isLoadingMore ? 'Loading…' : 'Load more'}
+              size="sm"
+              variant="secondary"
+              onPress={() => void loadMore()}
+              disabled={isLoadingMore}
+              loading={isLoadingMore}
+            />
+          </View>
+        ) : null}
+      </>
+    );
+  };
+
   return (
     <FullScreenModal
       visible={visible}
@@ -79,42 +126,7 @@ function ExercisePickerModal({
           />
         </View>
 
-        {isLoading && exercises.length === 0 ? (
-          <View className="items-center justify-center py-16">
-            <ActivityIndicator size="large" color={theme.colors.accent.primary} />
-          </View>
-        ) : exercises.length === 0 ? (
-          <View className="items-center justify-center py-16">
-            <Text className="text-text-tertiary">No exercises found</Text>
-          </View>
-        ) : (
-          <>
-            {exercises.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => onSelect(item)}
-                className="border-b border-border-light py-3"
-              >
-                <Text className="font-medium text-text-primary">{item.name}</Text>
-                <Text className="mt-0.5 text-xs text-text-tertiary">
-                  {item.muscleGroup} · {item.equipmentType}
-                </Text>
-              </Pressable>
-            ))}
-            {hasMore ? (
-              <View className="py-4">
-                <Button
-                  label={isLoadingMore ? 'Loading…' : 'Load more'}
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => void loadMore()}
-                  disabled={isLoadingMore}
-                  loading={isLoadingMore}
-                />
-              </View>
-            ) : null}
-          </>
-        )}
+        {renderExercises()}
       </View>
     </FullScreenModal>
   );

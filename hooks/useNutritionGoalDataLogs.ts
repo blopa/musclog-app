@@ -72,9 +72,16 @@ async function goalToDisplayItem(
   );
   const phaseLabel = getPhaseLabel(goal.eatingPhase, t);
   const dateLabel = format(new Date(goal.createdAt), 'MMM d, yyyy', { locale });
+  let modePrefix = '';
+  if (resolved.mode === 'weekly') {
+    modePrefix = `${t('weeklyReview.modes.weekly')} • `;
+  } else if (resolved.isDynamic) {
+    modePrefix = `${t('nutritionGoals.dynamicBadge')} • `;
+  }
+
   return {
     id: goal.id,
-    name: `${resolved.mode === 'weekly' ? `${t('weeklyReview.modes.weekly')} • ` : resolved.isDynamic ? `${t('nutritionGoals.dynamicBadge')} • ` : ''}${phaseLabel} • ${dateLabel}`,
+    name: `${modePrefix}${phaseLabel} • ${dateLabel}`, // TODO: use i18n here
     icon: ICON,
     iconColor: iconColors.color,
     iconBgColor: iconColors.bg,

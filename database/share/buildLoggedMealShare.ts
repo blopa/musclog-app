@@ -15,6 +15,7 @@ import { MEAL_SHARE_BASE_VERSION, MEAL_SHARE_SPEC } from '@/utils/share/shareKin
 import {
   applyCarriedFoodImage,
   defaultPortionLink,
+  ingredientUnit,
   isActive,
   type ShareBuild,
   shareRow,
@@ -70,11 +71,7 @@ async function resolveIngredient(log: NutritionLog): Promise<LoggedIngredient | 
 
   const portion = await carriablePortion(log, food);
   const nutrients = await log.getNutrients();
-  const amount = portion
-    ? log.amount
-    : food.resolvedNutritionBasis === 'per_serving'
-      ? log.amount
-      : await log.getGramWeight();
+  const amount = ingredientUnit(food, portion) === 'g' ? await log.getGramWeight() : log.amount;
 
   return { amount, food, log, nutrients, portion };
 }
@@ -131,8 +128,7 @@ export async function buildLoggedMealShareEnvelope(
 
   const summaryIngredients: MealShareIngredient[] = ingredients.map(
     ({ amount, food, nutrients, portion }) => {
-      const unit =
-        food.resolvedNutritionBasis === 'per_serving' ? 'serving' : portion ? 'portion' : 'g';
+      const unit = ingredientUnit(food, portion);
       return {
         amount,
         calories: nutrients.calories,

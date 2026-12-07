@@ -615,7 +615,8 @@ export default function BodyMetricsHistoryModal({
                     />
                   </View>
                 </GenericCard>
-              ) : currentMetric ? (
+              ) : null}
+              {!isLoading && currentMetric ? (
                 <GenericCard variant="flat">
                   <View className="p-5">
                     <View className="mb-6 flex-row flex-wrap items-center justify-between gap-3">
@@ -728,7 +729,8 @@ export default function BodyMetricsHistoryModal({
                     />
                   </View>
                 </GenericCard>
-              ) : (
+              ) : null}
+              {!isLoading && !currentMetric ? (
                 <GenericCard variant="flat">
                   <View className="p-5">
                     <Text className="text-center text-text-secondary">
@@ -736,7 +738,7 @@ export default function BodyMetricsHistoryModal({
                     </Text>
                   </View>
                 </GenericCard>
-              )}
+              ) : null}
             </View>
 
             <View className="mb-6">

@@ -234,6 +234,18 @@ export function OptionsMultiSelector<T extends string | number>({
     const isGroupFirst = groupIndices[0] === 0;
     const isGroupLast = groupIndices[groupIndices.length - 1] === orderedOptions.length - 1;
 
+    const optionBorderColor = () => {
+      if (selected) {
+        return theme.colors.accent.primary;
+      }
+
+      if (hasGroups && groupColor) {
+        return groupColor + '40';
+      }
+
+      return theme.colors.border.light;
+    };
+
     return (
       <Animated.View
         key={String(option.id)}
@@ -303,11 +315,7 @@ export function OptionsMultiSelector<T extends string | number>({
                   padding: theme.spacing.padding.base,
                   borderRadius: theme.borderRadius.md,
                   borderWidth: theme.borderWidth.thin,
-                  borderColor: selected
-                    ? theme.colors.accent.primary
-                    : hasGroups && groupColor
-                      ? groupColor + '40'
-                      : theme.colors.border.light,
+                  borderColor: optionBorderColor(),
                   backgroundColor:
                     hasGroups && groupColor ? groupColor + '08' : theme.colors.background.card,
                   transform: [{ scale: pressed && !disablePressAnimation ? 0.98 : 1 }],
@@ -415,9 +423,8 @@ export function OptionsMultiSelector<T extends string | number>({
                         />
                       ) : null}
                     </View>
-                  ) : option.trailingHighlight ? null : (
-                    <View />
-                  )}
+                  ) : null}
+                  {!showCheckboxes && !option.trailingHighlight ? <View /> : null}
                 </View>
               </View>
             )}
@@ -447,44 +454,43 @@ export function OptionsMultiSelector<T extends string | number>({
         >
           {title}
         </Text>
-        {isEditable ? (
-          selectionEnabled ? (
-            <Pressable
-              onPress={() => {
-                try {
-                  onChange([] as any);
-                } catch (e) {}
+        {isEditable && selectionEnabled ? (
+          <Pressable
+            onPress={() => {
+              try {
+                onChange([] as any);
+              } catch (e) {}
 
-                setSelectionEnabled(false);
+              setSelectionEnabled(false);
+            }}
+            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+          >
+            <Text
+              style={{
+                color: theme.colors.accent.primary,
+                fontWeight: theme.typography.fontWeight.bold,
+                fontSize: theme.typography.fontSize.xs,
               }}
-              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
             >
-              <Text
-                style={{
-                  color: theme.colors.accent.primary,
-                  fontWeight: theme.typography.fontWeight.bold,
-                  fontSize: theme.typography.fontSize.xs,
-                }}
-              >
-                {t('optionsSelector.done')}
-              </Text>
-            </Pressable>
-          ) : (
-            <Pressable
-              onPress={() => setSelectionEnabled(true)}
-              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+              {t('optionsSelector.done')}
+            </Text>
+          </Pressable>
+        ) : null}
+        {isEditable && !selectionEnabled ? (
+          <Pressable
+            onPress={() => setSelectionEnabled(true)}
+            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+          >
+            <Text
+              style={{
+                color: theme.colors.accent.primary,
+                fontWeight: theme.typography.fontWeight.bold,
+                fontSize: theme.typography.fontSize.xs,
+              }}
             >
-              <Text
-                style={{
-                  color: theme.colors.accent.primary,
-                  fontWeight: theme.typography.fontWeight.bold,
-                  fontSize: theme.typography.fontSize.xs,
-                }}
-              >
-                {t('optionsSelector.edit')}
-              </Text>
-            </Pressable>
-          )
+              {t('optionsSelector.edit')}
+            </Text>
+          </Pressable>
         ) : null}
       </View>
 

@@ -220,14 +220,13 @@ export class WeeklyReviewService {
           timezone: saved.timezone,
         }
       : weeklyReviewPeriod(reviewDay ?? new Date(), weekday);
-    const goal = saved
-      ? saved.nutritionGoalId
-        ? await database
-            .get<NutritionGoal>('nutrition_goals')
-            .find(saved.nutritionGoalId)
-            .catch(() => null)
-        : null
-      : await NutritionGoalService.getCurrent();
+    const savedGoal = saved?.nutritionGoalId
+      ? await database
+          .get<NutritionGoal>('nutrition_goals')
+          .find(saved.nutritionGoalId)
+          .catch(() => null)
+      : null;
+    const goal = saved ? savedGoal : await NutritionGoalService.getCurrent();
     const [reviews, intuitive, workouts, upcoming, activity] = await Promise.all([
       this.history(),
       SettingsService.getIntuitiveEatingMode(),

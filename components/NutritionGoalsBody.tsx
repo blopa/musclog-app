@@ -130,6 +130,18 @@ type NutritionGoalsModalBodyProps = {
   hideEatingPhase?: boolean;
 };
 
+function targetModeFromValue(value: string): 'manual' | 'daily' | 'weekly' {
+  if (value === 'weekly') {
+    return 'weekly';
+  }
+
+  if (value === 'daily') {
+    return 'daily';
+  }
+
+  return 'manual';
+}
+
 function getMacroInsight(
   proteinPercentage: number,
   carbsPercentage: number,
@@ -796,9 +808,7 @@ export function NutritionGoalsBody({
               { label: t('nutritionGoals.modeOptions.weekly'), value: 'weekly' },
             ]}
             value={targetMode}
-            onValueChange={(val) =>
-              setTargetMode(val === 'weekly' ? 'weekly' : val === 'daily' ? 'daily' : 'manual')
-            }
+            onValueChange={(val) => setTargetMode(targetModeFromValue(val))}
           />
           <Text className="px-1 text-sm text-text-secondary">
             {t(`nutritionGoals.modeHints.${targetMode}`)}
@@ -813,18 +823,18 @@ export function NutritionGoalsBody({
               backgroundColor: theme.colors.accent.primary10,
             }}
           >
-            {previewUnavailable ? (
-              previewState.status === 'error' ? (
-                <View>
-                  <Text accessibilityRole="alert" className="text-sm text-text-secondary">
-                    {t('common.error')}
-                  </Text>
-                  <Button label={t('snackbar.retry')} onPress={retryPreview} />
-                </View>
-              ) : (
-                <Text className="text-sm text-text-secondary">{t('common.loading')}</Text>
-              )
-            ) : (
+            {previewUnavailable && previewState.status === 'error' ? (
+              <View>
+                <Text accessibilityRole="alert" className="text-sm text-text-secondary">
+                  {t('common.error')}
+                </Text>
+                <Button label={t('snackbar.retry')} onPress={retryPreview} />
+              </View>
+            ) : null}
+            {previewUnavailable && previewState.status !== 'error' ? (
+              <Text className="text-sm text-text-secondary">{t('common.loading')}</Text>
+            ) : null}
+            {previewUnavailable ? null : (
               <Text className="text-sm text-text-secondary">
                 {t('nutritionGoals.dynamicInfo', {
                   kcal: formatEnergyWithUnit(effectiveCalories),

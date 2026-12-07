@@ -156,6 +156,15 @@ function EmptyState({ hasSearchQuery, isRangeLimited }: EmptyStateProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
+  let message: string;
+  if (hasSearchQuery) {
+    message = t('pastWorkoutHistory.noWorkoutsFound');
+  } else if (isRangeLimited) {
+    message = t('pastWorkoutHistory.noWorkoutsInRange');
+  } else {
+    message = t('pastWorkoutHistory.noWorkoutHistory');
+  }
+
   return (
     <View className="flex-1 items-center justify-center px-4 py-20">
       <Text
@@ -165,11 +174,7 @@ function EmptyState({ hasSearchQuery, isRangeLimited }: EmptyStateProps) {
           textAlign: 'center',
         }}
       >
-        {hasSearchQuery
-          ? t('pastWorkoutHistory.noWorkoutsFound')
-          : isRangeLimited
-            ? t('pastWorkoutHistory.noWorkoutsInRange')
-            : t('pastWorkoutHistory.noWorkoutHistory')}
+        {message}
       </Text>
     </View>
   );
@@ -410,11 +415,11 @@ function PastWorkoutsHistoryModal({
           onFilterPress={() => setIsFilterMenuVisible(true)}
         />
 
-        {isLoading ? (
-          <WorkoutHistorySkeleton />
-        ) : workoutHistoryData.length === 0 ? (
+        {isLoading ? <WorkoutHistorySkeleton /> : null}
+        {!isLoading && workoutHistoryData.length === 0 ? (
           <EmptyState hasSearchQuery={!!searchQuery} isRangeLimited={filters.dateRange !== 'all'} />
-        ) : (
+        ) : null}
+        {!isLoading && workoutHistoryData.length > 0 ? (
           <SectionList
             className="flex-1"
             sections={listSections}
@@ -428,7 +433,7 @@ function PastWorkoutsHistoryModal({
             onEndReachedThreshold={0.5}
             ListFooterComponent={<LoadingMoreFooter isLoadingMore={isLoadingMore} />}
           />
-        )}
+        ) : null}
       </View>
 
       <PastWorkoutsHistoryFilterMenu

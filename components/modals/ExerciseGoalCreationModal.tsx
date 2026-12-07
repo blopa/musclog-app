@@ -537,6 +537,60 @@ export default function ExerciseGoalCreationModal({
       );
     }
 
+    const renderExerciseList = () => {
+      if (exercisesLoading && filteredExercises.length === 0) {
+        return (
+          <View className="items-center justify-center py-12">
+            <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          </View>
+        );
+      }
+
+      if (filteredExercises.length > 0) {
+        return (
+          <>
+            <OptionsSelector
+              title=""
+              options={filteredExercises}
+              selectedId={undefined}
+              onSelect={handleSelectExercise as any}
+            />
+            {hasMore ? (
+              <View className="py-4">
+                <Button
+                  label={isLoadingMore ? t('common.loading') : t('common.loadMore')}
+                  variant="outline"
+                  size="md"
+                  width="full"
+                  onPress={loadMore}
+                  disabled={isLoadingMore}
+                  loading={isLoadingMore}
+                />
+              </View>
+            ) : null}
+          </>
+        );
+      }
+
+      return (
+        <View className="items-center justify-center py-12">
+          <Text
+            style={{
+              fontSize: theme.typography.fontSize.base,
+              color: theme.colors.text.secondary,
+              textAlign: 'center',
+            }}
+          >
+            {searchQuery
+              ? t('workouts.addExercise.noExercisesFound', { query: searchQuery })
+              : t('workouts.addExercise.noExercisesAvailable', {
+                  muscle: muscleTabs.find((tab) => tab.id === activeMuscle)?.label ?? activeMuscle,
+                })}
+          </Text>
+        </View>
+      );
+    };
+
     return (
       <View style={{ gap: 16 }}>
         <View>
@@ -558,52 +612,7 @@ export default function ExerciseGoalCreationModal({
             icon={<Search size={theme.iconSize.lg} color={theme.colors.text.tertiary} />}
           />
         </View>
-        <View>
-          {exercisesLoading && filteredExercises.length === 0 ? (
-            <View className="items-center justify-center py-12">
-              <ActivityIndicator size="large" color={theme.colors.accent.primary} />
-            </View>
-          ) : filteredExercises.length > 0 ? (
-            <>
-              <OptionsSelector
-                title=""
-                options={filteredExercises}
-                selectedId={undefined}
-                onSelect={handleSelectExercise as any}
-              />
-              {hasMore ? (
-                <View className="py-4">
-                  <Button
-                    label={isLoadingMore ? t('common.loading') : t('common.loadMore')}
-                    variant="outline"
-                    size="md"
-                    width="full"
-                    onPress={loadMore}
-                    disabled={isLoadingMore}
-                    loading={isLoadingMore}
-                  />
-                </View>
-              ) : null}
-            </>
-          ) : (
-            <View className="items-center justify-center py-12">
-              <Text
-                style={{
-                  fontSize: theme.typography.fontSize.base,
-                  color: theme.colors.text.secondary,
-                  textAlign: 'center',
-                }}
-              >
-                {searchQuery
-                  ? t('workouts.addExercise.noExercisesFound', { query: searchQuery })
-                  : t('workouts.addExercise.noExercisesAvailable', {
-                      muscle:
-                        muscleTabs.find((tab) => tab.id === activeMuscle)?.label ?? activeMuscle,
-                    })}
-              </Text>
-            </View>
-          )}
-        </View>
+        <View>{renderExerciseList()}</View>
       </View>
     );
   };
