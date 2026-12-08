@@ -37,8 +37,6 @@ const VENDORED_SKILLS = [
   'upgrading-expo',
 ];
 
-const EXTERNAL_SCRIPTS = new Set(['cli:build']);
-
 const PROMPT_FILES = [
   'utils/prompts.ts',
   'utils/mealPassPrompts.ts',
@@ -227,7 +225,7 @@ describe('agent instruction files stay true to the repository', () => {
         .forEach((lineText, index) => {
           for (const match of lineText.matchAll(/npm run ([a-z0-9][a-z0-9:_-]*)/g)) {
             const name = match[1].replace(/:$/, '');
-            if (!scripts.has(name) && !EXTERNAL_SCRIPTS.has(name)) {
+            if (!scripts.has(name)) {
               broken.push(`${file}:${index + 1} npm run ${name}`);
             }
           }

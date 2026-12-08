@@ -14,7 +14,6 @@ const SKIPPED_DIRECTORIES = new Set([
   'scripts',
   'premium-worker',
   'infra',
-  'promo-video',
   'gameboy',
   'tiny-decision-model',
   'coach-context-model',

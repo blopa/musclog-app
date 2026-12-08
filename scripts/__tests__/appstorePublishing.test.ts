@@ -509,7 +509,7 @@ describe('appstore.sh screenshots from-captures', () => {
     );
 
     expect(r.code).not.toBe(0);
-    expect(r.out).toContain('npm run screenshots:app-store-iphone');
+    expect(r.out).toContain('npm run promo -- screenshots:app-store-iphone');
   });
 
   it('refuses a source folder with no numbered captures', () => {

@@ -282,6 +282,12 @@ exists; without one the presence commands behave exactly as before.
 - Apple, App Store Connect Help, [Product page optimization](https://developer.apple.com/help/app-store-connect/create-product-page-optimization-tests/overview-of-product-page-optimization): tests of "up to three different app icons, screenshots, and previews". Custom product pages: "up to 70" per app ([configure multiple product page versions](https://developer.apple.com/help/app-store-connect/create-custom-product-pages/configure-multiple-product-page-versions); both read from summaries: confirm in App Store Connect).
 - Google Play Console Help, [Run A/B tests on your store listing](https://support.google.com/googleplay/android-developer/answer/6227309): icon, feature graphic, screenshots and descriptions can be tested; one default graphics experiment or up to five localized ones at a time; up to two variants; tests stop automatically after six months; test one asset at a time. There is no experiment API: experiments are created and read in Play Console (`gplay experiments support` says the same).
 
+## Short videos
+
+9:16 social videos and the YouTube promo are made by the private `../musclog-promotions` checkout
+(`npm run promo -- promo-shorts:record`, `npm run promo -- promo-shorts`, `npm run promo -- promo-video`);
+how they are made and the rules for them are documented there.
+
 ## Change ledger
 
 Rows marked prepared are pending deployment; their dates and review dates are provisional until they ship.

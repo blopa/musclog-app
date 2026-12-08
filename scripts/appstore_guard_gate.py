@@ -54,7 +54,6 @@ EXCLUDED_TOP = {
     "docs": "documentation",
     "doc": "documentation",
     "scripts": "developer tooling, never in the app",
-    "promo-video": "separate package, not in the app",
     "screenshots": "store and website captures",
     "layout-audit-report": "generated",
     "public": "the website's static files",

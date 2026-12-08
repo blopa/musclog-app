@@ -166,7 +166,6 @@ module.exports = defineConfig([
       '**/*.spec.ts',
       '**/*.spec.tsx',
       'gameboy/**',
-      'promo-video/**',
       'spikes/**',
       'vendor/ble-scale-sync/**',
       'services/premium-worker/**',
