@@ -59,6 +59,13 @@ const BANNED_MEMBERS = [
     allow: [],
   },
   {
+    module: 'react-native',
+    names: ['Animated'],
+    message:
+      'Animate with react-native-reanimated: a native-driven Animated view leaves measure() at its start position, so Pressable drops taps (docs/FIXES.md).',
+    allow: [],
+  },
+  {
     module: '@sentry/react-native',
     namespace: 'Sentry',
     names: ['ErrorBoundary', 'withErrorBoundary'],

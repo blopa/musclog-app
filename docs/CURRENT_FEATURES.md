@@ -35,7 +35,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - "Build with ChatGPT or Claude" on the Create workout screen (no AI provider needed): Musclog copies instructions, ChatGPT or Claude interviews you about goals, days, equipment and exercises to avoid, and it ends with an "Open in Musclog" link that opens the plan straight on the review screen (when the phone opens the link in a browser instead of the app, the page counts down 5 seconds and then forwards to Musclog by itself, with a button as fallback; the same plan also comes back as pasted JSON, a pasted link or the `musclog-workout-plan.json` file). A review screen shows the workouts, sets and reps, and lists any exercise Musclog doesn't have before anything is saved; creating it makes a normal plan (pinned to weekdays when the file names them, otherwise rotating) with suggested starting weights from your profile
 - Drag-and-drop exercise reordering during or after a session
 - Superset / exercise grouping via shared group ID
-- Rest timer with a configurable default rest, optional auto-start (or a "Start rest" button), a large countdown that scales with the screen, a "Get ready" state before the end that is spoken as well as coloured and whose lead time is yours to pick (off / 10 / 20 / 30 s), a haptic countdown with a standard or strong firmness, a rest-over alert whose sound can be turned off (it keeps the vibration), and the next set's load shown prominently
+- Rest timer with a configurable default rest, optional auto-start (or a "Start rest" button), a bar under the workout that opens into a large countdown, a "Get ready" state before the end whose lead time is yours to pick (off / 10 / 20 / 30 s), a haptic countdown with a standard or strong firmness, and a rest-over alert whose sound can be turned off (it keeps the vibration)
 - Without a gym profile, barbell targets move in standard plate pairs and dumbbell or machine targets keep your own numbers (12 kg dumbbells progress to 14.5, never jumping to 15)
 - Smart warm-up sets: one tap adds a ramp (an empty-bar set on heavy barbell lifts, then 40 / 60 / 80%) before an exercise's first working set, snapped to weights your gym can actually load. Warm-ups are marked "W" in history and are excluded from volume, personal records, estimated 1RM, progression, goals and the figures the AI coach sees (calories and Health Connect still count them)
 - Inline and Guided workout views share direct numeric entry, one-tap set completion/reopening (an emptied weight or reps field is outlined and named instead of saving 0), optional effort details (reps in reserve and RPE are linked, and either one rates the set for progression), Finish pinned within thumb reach once every set is done, persistent rest timers, superset order, and explicit Finish Workout. Inline is a per-exercise set table (set, last time, weight, reps, ✓) where tapping "Last time" repeats those numbers; Guided is one set at a time over the exercise photo with large −/+ steppers and Complete set pinned above the rest timer, so it never needs a scroll. New installs use Inline; existing users keep Guided until switching. Pending inputs survive switching and restart. On narrow screens or with larger text, Last time stays fully visible below the row.
@@ -77,7 +77,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 - Log meals by type: breakfast, lunch, dinner, snack
 - Track calories, protein, carbs, fiber, fat, and 40+ vitamins/minerals
-- Search food databases: Open Food Facts, USDA, Musclog barcode DB, local-only
+- Search food databases: Open Food Facts, USDA, the Canadian Nutrient File (Health Canada, English and French, downloaded once and searched offline), Musclog barcode DB, local-only
 - The 223 built-in foundation foods are named and described in the app language chosen at first launch (all ten languages; machine translated with hand corrections), and food search also finds them by their English name. Foods already on a phone keep the language they were created in until translated from Settings
 - Settings → Profile and units can translate the built-in foods and the built-in exercises, each separately, into the current app language on demand (never automatically); names you edited, your own items and past diary entries are kept
 - Barcode scanner for instant product lookup; the screen stays awake while it is scanning
@@ -402,6 +402,13 @@ The source of truth for user-facing features that ship today, grouped by area.
   cartridge database, or one day of its food log, to any of those receivers. No internet, cable,
   or account is required. Protocol rationale and measurements are in
   [RESEARCH.md](RESEARCH.md#optical-transfer).
+- **Share a meal or a food as a link** — "Share link" in a food's, a meal section's or a grouped meal's ⋮
+  menu in the food diary, and My Meals' "Share as recipe" (the text recipe now ends with the link),
+  sends a short readable message with a `https://musclog.app/open#share=…` link through the share sheet.
+  The link holds the whole meal, compressed, and nothing is uploaded anywhere. Tapping it opens Musclog
+  with the same preview as an optical transfer, and nothing is saved until you tap save; without the
+  app it opens a page with the download links. Links carry no photo, and a diary day can't be sent this
+  way (use Send to another phone).
 - Automatic local backups before any restore or destructive exercise-catalogue cutover, kept in the app's documents folder (not the cache), browsable and restorable from settings; a restore does not wipe anything if that backup cannot be made
 - Settings → Third-party notices credits Open Food Facts, USDA, free-exercise-db, the on-device models and every bundled open source package; food details credit the database a product came from
 - Complete database reset option

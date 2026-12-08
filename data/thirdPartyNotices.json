@@ -64,6 +64,14 @@
     "copyright": "U.S. Department of Agriculture, Agricultural Research Service"
   },
   {
+    "id": "canadian-nutrient-file",
+    "name": "Canadian Nutrient File, 2026 (Health Canada)",
+    "license": "Open Government Licence - Canada",
+    "licenseUrl": "https://open.canada.ca/en/open-government-licence-canada",
+    "projectUrl": "https://open.canada.ca/data/en/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109",
+    "copyright": "Contains information licensed under the Open Government Licence - Canada. Source: Canadian Nutrient File, Health Canada, 2026. Musclog converts the files into its own format and shows values per 100 g and per serving; nutrient values are not changed. This is not an official version, and Musclog is not affiliated with or endorsed by Health Canada."
+  },
+  {
     "id": "free-exercise-db",
     "name": "free-exercise-db",
     "license": "Public domain (Unlicense)",

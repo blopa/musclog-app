@@ -129,7 +129,7 @@ async function probe(target: Session): Promise<OnDeviceStatus> {
     target.initialized = true;
     recompute(target);
   } catch (error) {
-    void handleError(error, 'onDeviceStatus.refresh', { showSnackbar: false });
+    handleError(error, 'onDeviceStatus.refresh', { showSnackbar: false });
   }
 
   return snapshotOf(target);

@@ -35,7 +35,7 @@ import {
 import {
   type AmountEntry,
   TrackedAmountInput,
-  type TrackedAmountSource,
+  type TrackedAmountInputProps,
 } from '@/components/modals/TrackedAmountInput';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
@@ -67,6 +67,8 @@ import {
   localCalendarDayDate,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
+import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
+import { isCnfProduct } from '@/utils/cnf/cnfProduct';
 import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
@@ -153,7 +155,7 @@ type FoodDetailsModalProps = {
   initialMealType?: MealType;
   initialDate?: Date;
   initialServingSize?: number;
-  source?: 'openfood' | 'usda' | 'local' | 'ai' | 'foundation';
+  source?: 'openfood' | 'usda' | 'local' | 'ai' | 'foundation' | 'cnf';
   onAddFood?: (data: { servingSize: number; meal: string; date: Date }) => void;
   onLogMeal?: (data: { meal: string; date: Date }) => void;
   onBarcodeLookupComplete?: () => void;
@@ -595,9 +597,10 @@ export function FoodMealTrackingDetailsModal({
       }
 
       const nutriments = productFromSearch ? getNutrimentsWithFallback(productFromSearch) : null;
-      const isUSDASearchResult = productFromSearch?.source === 'usda';
+      const carriesOwnNutrition =
+        productFromSearch?.source === 'usda' || isCnfProduct(productFromSearch);
 
-      if (getProductName(productFromSearch).found && (nutriments || isUSDASearchResult)) {
+      if (getProductName(productFromSearch).found && (nutriments || carriesOwnNutrition)) {
         setIsFoodDetailsModalVisible(true);
         onBarcodeLookupComplete?.();
         return;
@@ -788,6 +791,10 @@ export function FoodMealTrackingDetailsModal({
       return parseProductNutritionPer100g(detailsSource, effectiveProductDetails.product);
     }
 
+    if (isCnfProduct(productFromSearch)) {
+      return parseProductNutritionPer100g('cnf', productFromSearch);
+    }
+
     if (productFromSearch && productFromSearch.source === 'usda') {
       const mappedProduct = mapUSDAFoodToUnified(productFromSearch as any);
       const nutrients = (productFromSearch as any).foodNutrients as any[];
@@ -920,8 +927,12 @@ export function FoodMealTrackingDetailsModal({
       return { ...foodLogDecrypted.loggedMicros };
     }
 
+    if (isCnfProduct(productFromSearch)) {
+      return cnfMicrosFromNutrition(productFromSearch.nutrition);
+    }
+
     return microsFromNutrition(rawNutritionalData);
-  }, [food, localFood, foodLog, foodLogDecrypted, rawNutritionalData]);
+  }, [food, localFood, foodLog, foodLogDecrypted, productFromSearch, rawNutritionalData]);
 
   const inferredCaloriesPer100g = useMemo(() => {
     return inferCaloriesFromMacrosPer100g(
@@ -1132,6 +1143,10 @@ export function FoodMealTrackingDetailsModal({
       return '';
     }
 
+    if (isCnfProduct(productFromSearch)) {
+      return productFromSearch.groupName;
+    }
+
     if (productFromSearch) {
       if (productFromSearch.source === 'usda') {
         const brand = productFromSearch.brandOwner || productFromSearch.brandName;
@@ -1262,7 +1277,7 @@ export function FoodMealTrackingDetailsModal({
   ]);
 
   const parsedProductServingSize = useMemo(() => {
-    if (productFromSearch?.source === 'usda') {
+    if (productFromSearch?.source === 'usda' || productFromSearch?.source === 'cnf') {
       return undefined;
     }
 
@@ -1291,6 +1306,10 @@ export function FoodMealTrackingDetailsModal({
   }, [productFromSearch?.source, productFromSearch?.serving_size]);
 
   const parsedProductMeasures = useMemo(() => {
+    if (isCnfProduct(productFromSearch)) {
+      return productFromSearch.measures.length > 0 ? productFromSearch.measures : undefined;
+    }
+
     const result: { name: string; gramWeight: number }[] = [];
 
     // foodMeasures from search results (Survey FNDDS foods)
@@ -1409,11 +1428,13 @@ export function FoodMealTrackingDetailsModal({
     const scaleFactor = resolvedFoodServingMode ? servingSize : servingSize / 100;
 
     const effectiveProductDetails = refetchedProductDetails ?? productDetails;
-    let dataSource: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | undefined;
+    let dataSource: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | 'cnf' | undefined;
     if (food || localFood) {
       dataSource = 'local';
     } else if (initialSource === 'ai') {
       dataSource = 'ai';
+    } else if (isCnfProduct(productFromSearch)) {
+      dataSource = 'cnf';
     } else if ((effectiveProductDetails as any)?.source === 'musclog') {
       dataSource = 'musclog';
     } else if (
@@ -1586,9 +1607,6 @@ export function FoodMealTrackingDetailsModal({
       onFoodTracked,
       onNutritionLogTracked,
     },
-    feedback: {
-      t,
-    },
   });
 
   const handleFoodNotFoundClose = useCallback(() => {
@@ -1619,20 +1637,32 @@ export function FoodMealTrackingDetailsModal({
     );
   }
 
-  const amountSource: TrackedAmountSource =
-    mode === 'meal'
-      ? { kind: 'meal', totalGrams: totalMealGrams }
-      : {
-          kind: 'food',
-          volumeFood,
-          amountEntry,
-          onAmountEntryModeChange: setAmountEntry,
-          onAmountEntryChange: handleAmountEntryChange,
-          food: food || localFood || undefined,
-          foodName: foodMealName,
-          productServingSize: parsedProductServingSize,
-          productMeasures: parsedProductMeasures,
-        };
+  const getAmountInput = (): TrackedAmountInputProps => {
+    if (mode === 'meal') {
+      const amount = { value: mealAmountGrams, onChange: setMealAmountGrams };
+
+      return resolvedMealServingMode
+        ? { ...amount, kind: 'servings', unitLabel: servingUnitLabel }
+        : { ...amount, kind: 'mealGrams', totalGrams: totalMealGrams };
+    }
+
+    const amount = { value: servingSize, onChange: setServingSize };
+    if (resolvedFoodServingMode) {
+      return { ...amount, kind: 'servings', unitLabel: servingUnitLabel };
+    }
+
+    return {
+      ...amount,
+      kind: 'foodGrams',
+      food: volumeFood ?? undefined,
+      foodName: foodMealName,
+      amountEntry,
+      onSwitchEntry: setAmountEntry,
+      onVolumeChange: handleAmountEntryChange,
+      productServingSize: parsedProductServingSize,
+      productMeasures: parsedProductMeasures,
+    };
+  };
 
   const getActionLabel = (): string => {
     if (meal) {
@@ -1657,35 +1687,19 @@ export function FoodMealTrackingDetailsModal({
         scrollable={true}
         scrollViewRef={scrollViewRef}
         headerRight={
-          mode !== 'meal' ? (
-            <Pressable
-              onPress={() => setIsFavorite(!isFavorite)}
-              className="flex-row items-center gap-1"
-            >
-              <BookmarkPlus
-                size={theme.iconSize.sm}
-                color={theme.colors.accent.primary}
-                fill={isFavorite ? theme.colors.accent.primary : 'none'}
-              />
-              <Text className="text-sm font-medium text-accent-primary">
-                {t('food.foodDetails.addFavorite')}
-              </Text>
-            </Pressable>
-          ) : (
-            <Pressable
-              onPress={() => setIsFavorite(!isFavorite)}
-              className="flex-row items-center gap-1"
-            >
-              <BookmarkPlus
-                size={theme.iconSize.sm}
-                color={theme.colors.accent.primary}
-                fill={isFavorite ? theme.colors.accent.primary : 'none'}
-              />
-              <Text className="text-sm font-medium text-accent-primary">
-                {t('food.foodDetails.addFavorite')}
-              </Text>
-            </Pressable>
-          )
+          <Pressable
+            onPress={() => setIsFavorite(!isFavorite)}
+            className="flex-row items-center gap-1"
+          >
+            <BookmarkPlus
+              size={theme.iconSize.sm}
+              color={theme.colors.accent.primary}
+              fill={isFavorite ? theme.colors.accent.primary : 'none'}
+            />
+            <Text className="text-sm font-medium text-accent-primary">
+              {t('food.foodDetails.addFavorite')}
+            </Text>
+          </Pressable>
         }
         footer={
           <View className="pb-6">
@@ -1745,13 +1759,7 @@ export function FoodMealTrackingDetailsModal({
           />
 
           <View className="mt-6 gap-6">
-            <TrackedAmountInput
-              value={mode === 'meal' ? mealAmountGrams : servingSize}
-              onChange={mode === 'meal' ? setMealAmountGrams : setServingSize}
-              countsServings={mode === 'meal' ? resolvedMealServingMode : resolvedFoodServingMode}
-              servingUnitLabel={servingUnitLabel}
-              source={amountSource}
-            />
+            <TrackedAmountInput {...getAmountInput()} />
 
             <View>
               <Text className="mb-3 text-xs font-semibold text-text-secondary">

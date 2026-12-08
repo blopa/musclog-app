@@ -55,7 +55,7 @@ export function useSessionExerciseActions({
       await refresh();
       return true;
     } catch (err) {
-      void handleError(err, `workout-session.${label}`, {
+      handleError(err, `workout-session.${label}`, {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
       return false;
@@ -102,7 +102,7 @@ export function useSessionExerciseActions({
           await GymService.removeEquipment(gym.id, replaced.equipmentType);
         }
       } catch (err) {
-        void handleError(err, 'workout-session.rememberSwapChoice', {
+        handleError(err, 'workout-session.rememberSwapChoice', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
         return;

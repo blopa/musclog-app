@@ -572,6 +572,7 @@
       "title": "Ouvrir dans Musclog",
       "descriptionWorkout": "Ton programme d'entraînement est prêt. Ouvre-le dans Musclog pour le vérifier avant que quoi que ce soit ne soit enregistré.",
       "descriptionFood": "Ton journal alimentaire est prêt. Ouvre-le dans Musclog pour le vérifier avant que quoi que ce soit ne soit enregistré.",
+      "descriptionShare": "Un repas ou un aliment vous a été partagé. Ouvrez-le dans Musclog pour le voir avant que quoi que ce soit ne soit enregistré.",
       "descriptionEmpty": "Ce lien ne contient aucune donnée à importer. Retourne dans ton chat et touche à nouveau le lien.",
       "openButton": "Ouvrir dans Musclog",
       "countdown": "Ouverture de Musclog dans {{seconds}}…",
@@ -605,7 +606,7 @@
     "privacy": {
       "titleStart": "Politique de",
       "titleHighlight": "confidentialité",
-      "lastUpdated": "Dernière mise à jour : 2 décembre 2026",
+      "lastUpdated": "Dernière mise à jour : 7 décembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protection des données",
@@ -731,7 +732,7 @@
           },
           "foodData": {
             "title": "Bases d'aliments",
-            "content": "Quand Tu recherches un aliment ou scannes un code-barres, le texte de recherche ou le code-barres est envoyé à la base d'aliments choisie dans les paramètres de l'application : Open Food Facts, la base USDA FoodData Central ou la base alimentaire propre à Musclog, qui contient les informations produits des supermarchés aux Pays-Bas. Aucun compte, nom ni autre information personnelle n'est joint à ces requêtes, même si, comme toute requête Internet, elles révèlent Ton adresse IP au service qui les reçoit. Tu peux aussi choisir de ne rechercher que les aliments enregistrés sur Ton Appareil."
+            "content": "Quand Tu recherches un aliment ou scannes un code-barres, le texte de recherche ou le code-barres est envoyé à la base d'aliments choisie dans les paramètres de l'application : Open Food Facts, la base USDA FoodData Central ou la base alimentaire propre à Musclog, qui contient les informations produits des supermarchés aux Pays-Bas. Aucun compte, nom ni autre information personnelle n'est joint à ces requêtes, même si, comme toute requête Internet, elles révèlent Ton adresse IP au service qui les reçoit. Si Tu actives le Fichier canadien sur les éléments nutritifs, l'application télécharge une fois les données alimentaires de Santé Canada depuis le site de Musclog, puis les recherche sur Ton Appareil, de sorte que ce que Tu recherches n'est envoyé nulle part. Tu peux aussi choisir de ne rechercher que les aliments enregistrés sur Ton Appareil."
           },
           "supporter": {
             "title": "Achats de soutien",
@@ -830,7 +831,7 @@
           "content5": "Google Analytics conserve les données au niveau des événements pendant deux mois, puis les supprime ; les rapports agrégés à partir de ces données ne contiennent aucune donnée personnelle. Google agit en tant que sous-traitant en vertu d'un accord de traitement des données. Pour en savoir plus sur la façon dont Google traite les données, consulte la",
           "googlePrivacyPolicy": "politique de confidentialité de Google",
           "content6": "Ton choix de consentement est stocké localement dans ton navigateur (localStorage) et n'est jamais envoyé à Nos serveurs. Il sert uniquement à mémoriser ta préférence entre deux visites.",
-          "content7": "Si le lien que tu as suivi comporte des étiquettes de campagne (par exemple ?utm_source=reddit), le site les conserve dans le stockage de session de ton navigateur jusqu'à ce que tu fermes l'onglet, afin de savoir quelle publication ou annonce a mené à la visite. Elles ne sont envoyées à Google Analytics qu'après que tu as accepté les statistiques. Quand tu ouvres Google Play depuis ce site, les mêmes étiquettes sont ajoutées au lien de la boutique comme référence d'installation, ce qui nous permet de voir dans la Google Play Console combien d'installations proviennent de chaque campagne ; Google Play reçoit ces étiquettes parce que tu as suivi ce lien, et non depuis le stockage de ton navigateur. Les étiquettes décrivent le lien, jamais toi, et ne contiennent aucune donnée personnelle."
+          "content7": "Si le lien que tu as suivi comporte des étiquettes de campagne (par exemple ?utm_source=reddit), le site les conserve dans le stockage de session de ton navigateur jusqu'à ce que tu fermes l'onglet, afin de savoir quelle publication ou annonce a mené à la visite. Elles ne sont envoyées à Google Analytics qu'après que tu as accepté les statistiques. Quand tu ouvres Google Play depuis ce site, les mêmes étiquettes sont ajoutées au lien de la boutique comme référence d'installation, ce qui nous permet de voir dans la Google Play Console combien d'installations proviennent de chaque campagne ; Google Play reçoit ces étiquettes parce que tu as suivi ce lien, et non depuis le stockage de ton navigateur. Si tu es arrivé sans étiquettes de campagne, le lien de la boutique porte à la place une mention fixe indiquant que la visite vient de musclog.app, la même pour tous les visiteurs. Les étiquettes décrivent le lien, jamais toi, et ne contiennent aucune donnée personnelle."
         },
         "controller": {
           "title": "Qui est responsable de tes données",

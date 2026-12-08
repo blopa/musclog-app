@@ -10,7 +10,7 @@ export async function canEnableAppLock(): Promise<boolean> {
 
     return level !== LocalAuthentication.SecurityLevel.NONE;
   } catch (error) {
-    void handleError(error, 'appLock.canEnable');
+    handleError(error, 'appLock.canEnable');
 
     return false;
   }
@@ -25,7 +25,7 @@ export async function authenticateToUnlock(promptMessage: string): Promise<boole
 
     return result.success;
   } catch (error) {
-    void handleError(error, 'appLock.authenticate');
+    handleError(error, 'appLock.authenticate');
 
     return false;
   }

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
+import type Meal from '@/database/models/Meal';
 
 // A declaration, so it exists when the mocks below are built for the hoisted import.
 function mockNull() {
@@ -39,6 +40,11 @@ jest.mock('@/database/services/FoodService', () => ({
 }));
 jest.mock('@/database/services/FoodPortionService', () => ({ FoodPortionService: {} }));
 jest.mock('@/database/services/MealService', () => ({ MealService: {} }));
+const mockResolveMeals = jest.fn();
+jest.mock('@/database/services/mealResolution', () => ({
+  ZERO_MEAL_NUTRIENTS: { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
+  resolveMeals: (ids: string[]) => mockResolveMeals(ids),
+}));
 jest.mock('@/hooks/useFoodEditForm', () => {
   const reset = () => undefined;
   const form = {
@@ -61,7 +67,20 @@ jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: mockNull })
 jest.mock('@/components/BarcodeInput', () => ({ BarcodeInput: mockNull }));
 jest.mock('@/components/BottomPopUp', () => ({ BottomPopUp: mockNull }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
-  FoodNutritionSectionCard: mockNull,
+  FoodNutritionSectionCard: ({
+    nutritionalData,
+    ingredients,
+  }: {
+    nutritionalData: { calories: number };
+    ingredients?: { name: string; grams: number; kcal: number }[];
+  }) => (
+    <div>
+      <div>total {nutritionalData.calories}</div>
+      {ingredients?.map((item) => (
+        <div key={item.name}>{`${item.name} ${item.grams} ${item.kcal}`}</div>
+      ))}
+    </div>
+  ),
 }));
 jest.mock('@/components/cards/MealNutritionHighlightCard', () => ({}));
 jest.mock('@/components/FilterTabs', () => ({ FilterTabs: mockNull }));
@@ -77,7 +96,10 @@ jest.mock('@/components/theme/StepperInput', () => ({ StepperInput: mockNull }))
 jest.mock('@/components/theme/TextInput', () => ({ TextInput: mockNull }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: mockNull }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: mockNull }));
-jest.mock('@/components/modals/FullScreenModal', () => ({ FullScreenModal: mockNull }));
+jest.mock('@/components/modals/FullScreenModal', () => ({
+  FullScreenModal: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
+    visible ? children : null,
+}));
 jest.mock('@/components/modals/TimePickerInput', () => ({ TimePickerInput: mockNull }));
 jest.mock('@/components/modals/TimePickerModal', () => ({ TimePickerModal: mockNull }));
 
@@ -103,5 +125,34 @@ describe('FoodMealTrackingDetailsModal barcode lookup', () => {
     await waitFor(() => expect(screen.getByText('food-not-found')).toBeTruthy());
     expect(onBarcodeLookupComplete).toHaveBeenCalled();
     expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('FoodMealTrackingDetailsModal saved meal', () => {
+  it('shows the totals and ingredients of a saved meal', async () => {
+    const meal = { id: 'meal-1', isFavorite: false, resolvedNutritionBasis: 'per_recipe' };
+    const nutrients = { calories: 300, protein: 10, carbs: 50, fat: 5, fiber: 8 };
+    mockResolveMeals.mockResolvedValue(
+      new Map([
+        [
+          meal.id,
+          {
+            totalNutrients: nutrients,
+            rawGrams: 80,
+            foods: [{ food: { name: 'Oats' }, referenceGrams: 80, nutrients }],
+            subrecipes: [],
+          },
+        ],
+      ])
+    );
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal visible meal={meal as unknown as Meal} onClose={jest.fn()} />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('Oats 80 300')).toBeTruthy();
+    expect(screen.getByText('total 300')).toBeTruthy();
   });
 });

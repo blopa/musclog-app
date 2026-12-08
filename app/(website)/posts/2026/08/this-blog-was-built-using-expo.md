@@ -194,4 +194,4 @@ What it costs is that I am running three patches against a package marked alpha,
 That is the actual lesson, and it generalises past Expo: when you patch a dependency, the patch is not the deliverable. The test that tells you when the patch stops being needed — or stops being enough — is.
 
 - [Browse the source](https://github.com/blopa/musclog-app) — the website lives in `app/(website)/`, the patch in `patches/`
-- [Download Musclog](https://play.google.com/store/apps/details?id=com.werules.logger) for Android, or [join the iOS TestFlight](https://testflight.apple.com/join/mq3QMSHU)
+- [Download Musclog](https://play.google.com/store/apps/details?id=com.werules.logger&referrer=utm_source%3Dmusclog.app%26utm_medium%3Dwebsite) for Android, or [join the iOS TestFlight](https://testflight.apple.com/join/mq3QMSHU)

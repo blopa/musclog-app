@@ -55,6 +55,28 @@ jobs:
       - name: Run tests
         run: npm run test:ci
 
+  feature-map:
+    name: Feature Map
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Validate the feature map
+        run: npm run check-feature-map
+      - name: Check the Feature Map rule against the PR
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/feature-map.js impact --base "$BASE_REF" --enforce
+
   web:
     name: Static SEO and browser compatibility
     runs-on: ubuntu-latest

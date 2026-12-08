@@ -26,7 +26,7 @@ export function useActivityHeatmapDays(
     const start = addDays(end, -(weeks + 1) * 7);
     const subscription = ActivityHeatmapRepository.observeDays(source, start, end).subscribe({
       next: setDays,
-      error: (error) => void handleError(error, `useActivityHeatmapDays.${source}`),
+      error: (error) => handleError(error, `useActivityHeatmapDays.${source}`),
     });
 
     return () => subscription.unsubscribe();

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   type FoodMealTrackingActionNutrition,
@@ -21,9 +22,6 @@ type UseFoodMealTrackingActionsParams = {
     onFoodTracked?: () => void;
     onNutritionLogTracked?: () => void;
   };
-  feedback: {
-    t: (key: string) => string;
-  };
 };
 
 export function useFoodMealTrackingActions({
@@ -32,10 +30,9 @@ export function useFoodMealTrackingActions({
   nutrition,
   errorContext,
   callbacks,
-  feedback,
 }: UseFoodMealTrackingActionsParams) {
   const { onAddFood, onLogMeal, onClose, onFoodTracked, onNutritionLogTracked } = callbacks;
-  const { t } = feedback;
+  const { t } = useTranslation();
   const [isAddingFood, setIsAddingFood] = useState(false);
 
   const handleAddFood = useCallback(async () => {
@@ -68,7 +65,7 @@ export function useFoodMealTrackingActions({
       onFoodTracked?.();
       confirmHaptic();
     } catch (error) {
-      void handleError(error, errorContext, {
+      handleError(error, errorContext, {
         snackbarMessage: t('food.foodDetails.errorMessage'),
       });
     } finally {

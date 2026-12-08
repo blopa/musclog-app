@@ -22,7 +22,7 @@ export async function getAppleAvailability(): Promise<AppleAvailability> {
     try {
       return onDeviceAiModule.appleAvailability();
     } catch (error) {
-      void handleError(error, 'onDeviceAi.appleAvailability', { showSnackbar: false });
+      handleError(error, 'onDeviceAi.appleAvailability', { showSnackbar: false });
 
       return 'unknown';
     }
@@ -33,7 +33,7 @@ export async function getAppleAvailability(): Promise<AppleAvailability> {
 
     return availability === 'available' ? 'available' : 'unknown';
   } catch (error) {
-    void handleError(error, 'onDeviceAi.appleAvailability', { showSnackbar: false });
+    handleError(error, 'onDeviceAi.appleAvailability', { showSnackbar: false });
 
     return 'unknown';
   }
@@ -47,7 +47,7 @@ export async function isAppleLocaleSupported(languageTag: string): Promise<boole
   try {
     return onDeviceAiModule.appleSupportsLocale(languageTag);
   } catch (error) {
-    void handleError(error, 'onDeviceAi.appleLocale', { showSnackbar: false });
+    handleError(error, 'onDeviceAi.appleLocale', { showSnackbar: false });
     return false;
   }
 }

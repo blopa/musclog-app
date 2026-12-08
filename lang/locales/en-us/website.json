@@ -572,6 +572,7 @@
       "title": "Open in Musclog",
       "descriptionWorkout": "Your workout plan is ready. Open it in Musclog to review it before anything is saved.",
       "descriptionFood": "Your food log is ready. Open it in Musclog to review it before anything is saved.",
+      "descriptionShare": "A meal or a food was shared with you. Open it in Musclog to see it before anything is saved.",
       "descriptionEmpty": "This link has no data to import. Go back to your chat and tap the link again.",
       "openButton": "Open in Musclog",
       "countdown": "Opening Musclog in {{seconds}}…",
@@ -605,7 +606,7 @@
     "privacy": {
       "titleStart": "Privacy",
       "titleHighlight": "Policy",
-      "lastUpdated": "Last updated: December 2, 2026",
+      "lastUpdated": "Last updated: December 7, 2026",
       "highlights": {
         "dataProtection": {
           "title": "Data Protection",
@@ -731,7 +732,7 @@
           },
           "foodData": {
             "title": "Food Databases",
-            "content": "When You search for a food or scan a barcode, the search text or barcode is sent to the food database selected in the application's settings: Open Food Facts, the USDA FoodData Central database or Musclog's own food database, which holds product information from supermarkets in the Netherlands. No account, name or other personal information is attached to these requests, although, like any internet request, they reveal Your IP address to the service that receives them. You can also choose to search only the foods stored on Your Device."
+            "content": "When You search for a food or scan a barcode, the search text or barcode is sent to the food database selected in the application's settings: Open Food Facts, the USDA FoodData Central database or Musclog's own food database, which holds product information from supermarkets in the Netherlands. No account, name or other personal information is attached to these requests, although, like any internet request, they reveal Your IP address to the service that receives them. If You turn on the Canadian Nutrient File, the application downloads Health Canada's food data once from Musclog's website and then searches it on Your Device, so what You search for is not sent anywhere. You can also choose to search only the foods stored on Your Device."
           },
           "supporter": {
             "title": "Supporter Purchases",
@@ -830,7 +831,7 @@
           "content5": "Google Analytics keeps event-level data for two months and then deletes it; reports aggregated from it carry no personal data. Google acts as a data processor under a Data Processing Agreement. For more information on how Google handles data, see the",
           "googlePrivacyPolicy": "Google Privacy Policy",
           "content6": "Your consent choice is stored locally in your browser (localStorage) and is never sent to our servers. It is used solely to remember your preference between visits.",
-          "content7": "If the link you followed carries campaign tags (for example ?utm_source=reddit), the website keeps them in your browser's session storage until you close the tab, so it can tell which post or announcement led to a visit. They are sent to Google Analytics only after you accept analytics. When you open Google Play from this website, the same tags are added to the store link as an install referrer, which lets us see in Google Play Console how many installs came from each campaign; Google Play receives them because you followed that link, not from your browser storage. The tags describe the link, never you, and contain no personal data."
+          "content7": "If the link you followed carries campaign tags (for example ?utm_source=reddit), the website keeps them in your browser's session storage until you close the tab, so it can tell which post or announcement led to a visit. They are sent to Google Analytics only after you accept analytics. When you open Google Play from this website, the same tags are added to the store link as an install referrer, which lets us see in Google Play Console how many installs came from each campaign; Google Play receives them because you followed that link, not from your browser storage. If you did not arrive with campaign tags, the store link instead carries a fixed label saying the visit came from musclog.app, the same for every visitor. The tags describe the link, never you, and contain no personal data."
         },
         "controller": {
           "title": "Who Is Responsible for Your Data",

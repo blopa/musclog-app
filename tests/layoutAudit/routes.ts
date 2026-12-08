@@ -131,13 +131,7 @@ export interface AuditFlow {
 export const AUDIT_FLOWS: AuditFlow[] = [
   {
     name: 'workout',
-    files: [
-      'workout/workout-session',
-      'workout/workout-summary',
-      'workout/rest-timer',
-      'workout/rest-over',
-      'workout/exercise-transition',
-    ],
+    files: ['workout/workout-session', 'workout/workout-summary'],
     steps: [
       'workout-session (guided)',
       'workout-session (inline)',
@@ -150,9 +144,6 @@ export const AUDIT_FLOWS: AuditFlow[] = [
       'workout-session (notes)',
       'workout-session (workout options)',
       'workout-session (end workout)',
-      'workout-rest-timer',
-      'workout-rest-over',
-      'workout-exercise-transition',
       'workout-summary',
       'workout-summary (session feedback)',
     ],
@@ -440,6 +431,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/ExternalFoodLogModal.tsx': { fixture: 'Open External Food Log Modal' },
   'components/modals/ExternalWorkoutPlanModal.tsx': { fixture: 'Open External Workout Plan Modal' },
+  'components/modals/ShareLinkImportModal.tsx': { fixture: 'Open Share Link Import Modal' },
   'components/modals/FullScreenModal.tsx': { fixture: 'Open Full Screen Modal' },
   'components/modals/GenerateWorkoutWithAiModal.tsx': {
     unaudited: 'not scripted yet: Workouts → create workout → generate with AI',

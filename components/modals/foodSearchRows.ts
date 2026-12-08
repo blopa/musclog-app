@@ -1,13 +1,14 @@
 import type { TFunction } from 'i18next';
 
-export type PagedSource = 'local' | 'openfood' | 'usda' | 'favorites' | 'meals';
-export type ResultSource = 'local' | 'openfood' | 'usda';
-export type FoodSearchFilter = 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals';
+export type PagedSource = 'local' | 'openfood' | 'usda' | 'cnf' | 'favorites' | 'meals';
+export type ResultSource = 'local' | 'openfood' | 'usda' | 'cnf';
+export type FoodSearchFilter = 'all' | 'myFoods' | 'openfood' | 'usda' | 'cnf' | 'meals';
+export type CnfNoticeStatus = 'notInstalled' | 'downloading' | 'failed';
 
 type FoodLike = { id: string; name?: string | null };
 type MealLike = { meal: { id: string } };
 
-export type FoodRowDecoration = 'local' | 'api' | 'usda' | 'plain';
+export type FoodRowDecoration = 'local' | 'api' | 'usda' | 'cnf' | 'plain';
 
 export type FoodSearchRow<TFood extends FoodLike, TMeal extends MealLike> =
   | {
@@ -24,6 +25,7 @@ export type FoodSearchRow<TFood extends FoodLike, TMeal extends MealLike> =
   | { kind: 'loading'; key: string; size: 'large' | 'small'; label?: string; cancellable: boolean }
   | { kind: 'message'; key: string; text: string; hint?: string }
   | { kind: 'showMore'; key: string; source: ResultSource; label: string; loading: boolean }
+  | { kind: 'cnfNotice'; key: string; status: CnfNoticeStatus }
   | { kind: 'loadingMore'; key: string }
   | { kind: 'yesterday'; key: string };
 
@@ -47,9 +49,11 @@ export type FoodSearchRowsInput<TFood extends FoodLike, TMeal extends MealLike> 
     usdaError: boolean;
     showCancel: boolean;
     firstResolvedApi: ResultSource | null | undefined;
-    results: { local: TFood[]; api: TFood[]; usda: TFood[] };
+    results: { local: TFood[]; api: TFood[]; usda: TFood[]; cnf: TFood[] };
     filteredCount: number;
     paging: Record<ResultSource, SourcePaging>;
+    cnfFirst: boolean;
+    cnfNotice: CnfNoticeStatus | null;
   };
   favorites: { foods: TFood[]; isLoading: boolean; hasError: boolean; paging: SourcePaging };
   meals: { all: TMeal[]; filtered: TMeal[]; isLoading: boolean; paging: SourcePaging };
@@ -72,6 +76,7 @@ const SHOW_MORE_KEYS: Record<ResultSource, string> = {
   local: 'foodSearch.loadMoreLocal',
   openfood: 'foodSearch.loadMoreAPI',
   usda: 'foodSearch.loadMoreUSDA',
+  cnf: 'foodSearch.loadMoreCnf',
 };
 
 const isResultSource = (source: PagedSource): source is ResultSource => source in SHOW_MORE_KEYS;
@@ -131,6 +136,29 @@ function mealRows<TFood extends FoodLike, TMeal extends MealLike>(
     key: `meal-${mealData.meal.id}`,
     mealData,
   }));
+}
+
+function cnfResultSection<TFood extends FoodLike, TMeal extends MealLike>(
+  input: FoodSearchRowsInput<TFood, TMeal>
+): Section<TFood, TMeal> | null {
+  const { t, activeFilter, search } = input;
+  const foods = search.results.cnf;
+  if (!(activeFilter === 'all' || activeFilter === 'cnf') || foods.length === 0) {
+    return null;
+  }
+
+  return {
+    rows: [
+      {
+        kind: 'sourceDivider',
+        key: 'divider-cnf',
+        source: 'cnf',
+        label: t('foodSearch.cnf', { count: foods.length }),
+      },
+      ...foodRows<TFood, TMeal>('cnf', foods, 'cnf'),
+    ],
+    paging: { source: 'cnf', ...search.paging.cnf },
+  };
 }
 
 function searchSections<TFood extends FoodLike, TMeal extends MealLike>(
@@ -227,6 +255,11 @@ function searchSections<TFood extends FoodLike, TMeal extends MealLike>(
 
     const apiOrder: ('openfood' | 'usda')[] =
       search.firstResolvedApi === 'usda' ? ['usda', 'openfood'] : ['openfood', 'usda'];
+    const cnfSection = cnfResultSection<TFood, TMeal>(input);
+    if (cnfSection && search.cnfFirst) {
+      sections.push(cnfSection);
+    }
+
     for (const source of apiOrder) {
       const foods = source === 'openfood' ? results.api : results.usda;
       const error = source === 'openfood' ? search.apiError : search.usdaError;
@@ -250,6 +283,16 @@ function searchSections<TFood extends FoodLike, TMeal extends MealLike>(
         paging: { source, ...paging[source] },
       });
     }
+
+    if (cnfSection && !search.cnfFirst) {
+      sections.push(cnfSection);
+    }
+  }
+
+  if (search.cnfNotice && searchQuery.trim() && activeFilter === 'all') {
+    sections.push({
+      rows: [{ kind: 'cnfNotice', key: 'cnf-notice', status: search.cnfNotice }],
+    });
   }
 
   if (search.isLoadingAPI) {

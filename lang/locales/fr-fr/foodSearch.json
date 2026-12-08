@@ -8,10 +8,12 @@
     "viewAll": "Tout voir",
     "yourFoods": "Tes aliments ({{count}})",
     "openFoodFacts": "Open Food Facts ({{count}})",
+    "cnf": "Fichier canadien sur les éléments nutritifs ({{count}})",
     "usda": "USDA ({{count}})",
     "filters": {
       "allResults": "Tous les résultats",
       "openFoodFacts": "Open Food Facts",
+      "cnf": "Fichier canadien sur les éléments nutritifs",
       "usda": "USDA",
       "meals": "Repas",
       "favorites": "Favoris"
@@ -30,6 +32,7 @@
     "loadingMore": "Chargement...",
     "loadMoreLocal": "Charger plus d'aliments locaux",
     "loadMoreAPI": "Charger plus depuis Open Food Facts",
+    "loadMoreCnf": "Charger plus du Fichier canadien sur les éléments nutritifs",
     "loadMoreUSDA": "Charger plus depuis USDA",
     "loadingMeals": "Chargement des repas...",
     "noResultsFor": "Aucun résultat pour « {{query}} »",
@@ -48,6 +51,13 @@
     "sameAsYesterdayError": "Impossible de saisir certains aliments",
     "errorLoadingAPI": "Impossible de charger les résultats d'Open Food Facts",
     "errorLoadingUSDA": "Impossible de charger les résultats d'USDA",
+    "cnfNotice": {
+      "notInstalled": "Le Fichier canadien sur les éléments nutritifs est activé, mais pas encore téléchargé ({{size}}). Télécharge-le une fois pour le rechercher hors ligne.",
+      "downloading": "Téléchargement du Fichier canadien sur les éléments nutritifs…",
+      "failed": "Le Fichier canadien sur les éléments nutritifs n'a pas pu être téléchargé.",
+      "download": "Télécharger",
+      "retry": "Réessayer"
+    },
     "retrySearch": "Réessayer",
     "cancelSearch": "Annuler",
     "macroProtein": "P : {{value}} g",
@@ -57,7 +67,8 @@
     "credit": {
       "openFoodFacts": "Données produits : © contributeurs d'Open Food Facts, sous licence Open Database License.",
       "usda": "Données alimentaires : USDA FoodData Central.",
-      "musclog": "Données produits : base alimentaire Musclog, à partir de supermarchés aux Pays-Bas. Musclog n'est pas affilié à ces supermarchés."
+      "musclog": "Données produits : base alimentaire Musclog, à partir de supermarchés aux Pays-Bas. Musclog n'est pas affilié à ces supermarchés.",
+      "cnf": "Données alimentaires : Fichier canadien sur les éléments nutritifs, Santé Canada, 2026, indiquées pour 100 g et par portion. Musclog n'est ni affiliée à Santé Canada ni approuvée par elle."
     }
   }
 }

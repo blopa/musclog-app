@@ -74,7 +74,7 @@ export default function ComebackScreen() {
       setProgress(summary);
       setDepth(currentDepth);
     } catch (error) {
-      void handleError(error, 'comebackScreen.load');
+      handleError(error, 'comebackScreen.load');
     }
   }, [state]);
 
@@ -89,7 +89,7 @@ export default function ComebackScreen() {
     try {
       await work();
     } catch (error) {
-      await handleError(error, 'comebackScreen', {
+      handleError(error, 'comebackScreen', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

@@ -1,0 +1,107 @@
+---
+id: whats-new
+title: What's new
+summary: A short tour of changes that opens once after an upgrade, can be replayed from Settings, and is driven by version-named release files.
+area: shell
+platforms: [android, ios, web]
+status: shipped
+keywords: [changelog, release notes, tour, upgrade, announcement]
+routes:
+  - /app/test/debug
+sources:
+  - components/whatsNew/
+  - data/whatsNew/
+  - utils/whatsNew/
+  - components/cards/WhatsNewCard.tsx
+  - hooks/useWhatsNewAutoFlow.ts
+  - app/app/test/debug.tsx
+tests:
+  - utils/__tests__/whatsNewFlow.test.ts
+  - utils/__tests__/whatsNewSchema.test.ts
+  - utils/__tests__/whatsNewStorage.test.ts
+  - utils/__tests__/whatsNewVersion.test.ts
+  - utils/__tests__/whatsNewSettingIO.test.ts
+  - data/__tests__/whatsNewReleases.test.ts
+  - hooks/__tests__/useWhatsNewAutoFlow.test.ts
+  - hooks/__tests__/whatsNewModal.test.ts
+  - components/whatsNew/__tests__/WhatsNewPhrases.dom.test.tsx
+related: [home, settings, onboarding, premium]
+runtime: []
+---
+
+# What's new
+
+## Overview
+
+After an app update, Musclog shows a short tour of what changed: an intro page and one page per feature, with buttons to try the feature or skip. The tour is built from one JSON file per release. A person can replay the newest release from Settings at any time without changing what was seen.
+
+## Availability
+
+- Platforms: the tour is the same modal on Android, iOS and web.
+- The automatic tour runs only on Home, once per JavaScript session, after the database is ready and onboarding is complete. It is not shown while Home is unfocused or while a widget camera launch is in progress (`components/whatsNew/WhatsNewAutoPrompt.tsx`).
+- The stored record is the version the person has seen through (`whatsNewSeenThroughVersion`). It only moves forward.
+- A page may be gated by a condition: `cycleTracking` (cycle tracking on) or `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)). A gated page is left out when its condition does not hold.
+- Experimental status: none. Release content is data; no separate release-note screen exists.
+
+## Sub-features
+
+- `auto-tour`: the tour after an upgrade, shown on Home.
+- `replay`: Settings → "What's new" card (subtitle "Revisit the latest features and preferences") shows the newest release again without changing the stored record.
+- `intro-page`: a release's first page, with the title "What's new in Musclog" when the tour has several releases.
+- `feature-pages`: one page per feature with an icon, Loggy pose, phrases, steps or a hero banner.
+- `actions`: a page button can open a screen or a sheet (for example a Supporter or workout import sheet).
+- `debug`: Debug page → "What's new" section to show the record, clear it, set it, or preview a release.
+
+## User navigation
+
+- Automatic: open Home after an update. The tour's buttons are "Next", "Back", "Skip for now" (first page) and "Done" (last page). Closing with X or Back saves the record.
+- Replay: Settings → "What's new" card.
+- Debug: the debug page (`/app/test/debug`) → "What's new" section with "Clear record (simulate upgrade)", "Set seen-through version", "Preview release {{version}}". The debug route is a development route.
+- Single-page tours show "Not now" under the page's primary button, and "Done" once it has been opened.
+
+## User journeys
+
+1. Upgrade tour. Install a newer version that carries a release file, open the app and reach Home: the tour opens over Home. Tap "Next" through the pages, then "Done". Reopen Home: the tour does not return.
+2. Skip. On any page tap "Skip for now": the tour closes and the record is saved, so the tour does not return.
+3. Replay. Settings → "What's new": the newest release tour opens. Closing it leaves the stored record unchanged.
+4. Page action. On a feature page with an action button (for example opening a sheet), the sheet opens inside the tour; closing it returns to the page.
+5. Failure. If saving the choice fails, the tour shows "Couldn't save this choice. Please try again." with a retry.
+6. Debug reset. Debug page → "Clear record (simulate upgrade)", then reopen Home: the tour opens again.
+
+## Programmatic interaction
+
+- Debug route: `/app/test/debug` (development or screenshot builds only). Its What's new section is `components/whatsNew/WhatsNewDebugSection.tsx`.
+- Visible labels come from `lang/locales/en-us/whatsNew.json`: "What's new", "Next", "Back", "Done", "Skip for now", "Not now", "Try again".
+- Stable test ids were not found in the whats-new components; locate by visible text.
+- Existing automation: `tests/layoutAudit/flows/whatsNew.ts` walks the tour on Home page by page and then the Settings replay.
+
+## Verification
+
+- After a version upgrade (or after "Clear record" in debug), reaching Home shows the tour once.
+- After finishing or skipping, the stored `whatsNewSeenThroughVersion` equals the newest shown release version, and the tour does not reopen on the next launch.
+- Settings replay does not change the stored record.
+- A release with a gated page (premium, cycle tracking) hides that page when the condition is false.
+- Tests cover the flow, schema, storage, version rules and modal behavior (see the frontmatter list).
+
+## Implementation references
+
+- Modal and pages: `components/whatsNew/WhatsNewModal.tsx`, `components/whatsNew/WhatsNewIntro.tsx`, `components/whatsNew/WhatsNewBlockView.tsx`, `components/whatsNew/WhatsNewHero.tsx`, `components/whatsNew/WhatsNewPhrases.tsx`, `components/whatsNew/WhatsNewSteps.tsx`.
+- Auto prompt: `components/whatsNew/WhatsNewAutoPrompt.tsx`, `hooks/useWhatsNewAutoFlow.ts`.
+- Settings replay: `components/cards/WhatsNewCard.tsx` (rendered in `app/app/(tabs)/settings.tsx`).
+- Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release (`2.15.2.json` to `2.19.0.json`).
+- Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/catalog.ts`, `utils/whatsNew/context.ts`.
+- Debug: `app/app/test/debug.tsx`, `components/whatsNew/WhatsNewDebugSection.tsx`.
+
+## Gotchas
+
+- Intended: the record is "seen through this version" and never moves backward, including on downgrades.
+- Intended: the Settings replay shows the newest live release and does not write the record.
+- Intended: the page with the Musclog Iron banner (2.17.5) is gated by `isPremiumUiEnabled()`.
+- Observed: the stored record is included in backups, so a restored backup can suppress or re-enable the tour; restore behavior was read in source, not run.
+- Bug: none confirmed from source for this page.
+
+## Verification status
+
+- Source: read for the modal, the flow, the release registry and the Settings card.
+- Tests: unit tests for flow, schema, storage, version and modal behavior exist; no test drives the tour on a device.
+- Runtime: not exercised.

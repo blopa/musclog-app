@@ -119,7 +119,7 @@ export async function loadRoutedCoachContext(
 
     return assembled;
   } catch (error) {
-    void handleError(error, 'coachContext.route', { showSnackbar: false });
+    handleError(error, 'coachContext.route', { showSnackbar: false });
 
     return { kind: 'fallback' };
   }

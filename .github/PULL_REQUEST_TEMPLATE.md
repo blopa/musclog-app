@@ -13,3 +13,6 @@
 - [ ] `npm run check-translations` and `npm run check-locale-consistency` pass (new text has keys in every locale)
 - [ ] Screenshots attached for UI changes
 - [ ] Docs updated if behavior or architecture changed (see [AGENTS.md](../AGENTS.md))
+- [ ] Feature Map: pages under `.agents/skills/verify-musclog/references/features/` updated for any user-visible change, or the line below explains why not
+
+Feature Map: <updated | not needed — reason>

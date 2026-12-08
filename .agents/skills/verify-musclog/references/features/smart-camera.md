@@ -1,0 +1,132 @@
+---
+id: smart-camera
+title: Smart camera
+summary: One camera sheet for barcodes, nutrition labels and AI meal photos, with up to five photos per meal and a gallery pick.
+area: food
+platforms: [android, ios, web]
+status: shipped
+keywords: [camera, barcode, scan, meal photo, ai photo, label scan, gallery]
+gates: [isAiConfigured, hasCamera]
+sources:
+  - components/modals/AINutritionTrackingContextModal.tsx
+  - components/CameraView.tsx
+  - components/CameraView.web.tsx
+  - components/CameraErrorBoundary.tsx
+  - components/modals/SmartCameraModal.tsx
+  - components/modals/SmartCameraShell.tsx
+  - components/modals/BarcodeCameraModal.tsx
+  - components/modals/useBarcodeCameraModal.tsx
+  - components/SmartCameraModePicker.tsx
+  - components/SmartCameraFrame.tsx
+  - components/camera/
+  - context/SmartCameraContext.tsx
+  - utils/galleryImagePicker.ts
+  - utils/cameraAvailability.ts
+  - app/+native-intent.tsx
+tests:
+  - components/camera/__tests__/MealPhotoDetailsModal.dom.test.tsx
+  - components/camera/__tests__/useMealCameraSession.dom.test.tsx
+  - components/camera/__tests__/useMealPhotoEstimate.dom.test.tsx
+  - components/camera/__tests__/mealEstimateReview.test.ts
+  - components/modals/__tests__/smartCameraMealLogging.test.ts
+  - components/modals/__tests__/cameraKeepAwake.dom.test.tsx
+  - components/__tests__/cameraCallToActionGuards.test.ts
+  - components/__tests__/cameraShutter.test.ts
+  - components/__tests__/cameraWarmUp.test.ts
+  - components/__tests__/CameraErrorBoundary.dom.test.tsx
+settings: [ai_meal_camera_flow, ai_image_quality]
+testIds: [camera-cancel-processing]
+related: [food-logging, food-diary, ai-providers, on-device-ai, home, widgets, devices-bluetooth]
+runtime: []
+---
+
+# Smart camera
+
+## Overview
+
+A full-screen camera sheet the person opens to put food into the diary without typing. Three modes: "Barcode" reads a package barcode and looks the product up, "AI label" reads a nutrition label, and "AI meal" estimates a meal from one or more photos. The photo flow can collect up to five photos of one meal, a note and optional details, then estimate once. Nothing is logged until the person confirms the review.
+
+## Availability
+
+- Platforms: Android and iOS use `react-native-vision-camera` through `components/CameraView.tsx`. Web uses `components/CameraView.web.tsx`, which previews the browser camera and grabs the frame for the shutter; the browser asks for permission.
+- The camera needs hardware: `useHasCamera()` reads the device list natively and is always true on web. With no camera, camera buttons are not shown; the widget and old shortcuts do nothing.
+- "AI label" appears only when AI is configured (`isAiConfigured`); "AI meal" also needs a provider that can read photos (`isAiMealPhotoEnabled`). Without AI only "Barcode" is offered.
+- The AI meal estimate needs a provider that can read photos. Apple's on-device model cannot analyse meal photos, so the AI meal mode is simply not offered with it (the copy `food.aiCamera.onDeviceNotSupported` exists but no source reads it, so the person gets no explanation).
+- Gallery pick needs no camera and no media permission (the system picker).
+- Experimental or gated: none beyond the above.
+
+## Sub-features
+
+- `barcode-scan`: live scan with no shutter; a result sheet shows the product. "Search barcode" lets the person type the number instead.
+- `ai-label-scan`: one photo of a nutrition label, read by AI, shown for review.
+- `ai-meal-photo` in `quick` flow: shutter, estimate, review (the `ai_meal_camera_flow` setting value `quick`).
+- `ai-meal-photo` in `detailed` flow (default): photos collect in a draft; "Your meal" sheet with photo strip, optional name, note, origin, added fat and tags; then one "Estimate".
+- `gallery`: "Choose from gallery" adds a photo (up to the slots left in a meal draft).
+- `widget-open-camera`: the home screen widget opens barcode scan with the text search sheet.
+- `processing`: progress text while analysing ("AI is analyzing your meal...") and a cancel control (`camera-cancel-processing`).
+
+## User navigation
+
+- Entry 1: Food diary → "Add food to <meal>" → "AI camera" (AI configured) or "Scan barcode" (camera present). See [food-logging](food-logging.md).
+- Entry 2: the navigation bar's centre button opens the camera when its setting `nav_center_action` is `camera` (the other value is `voice`); The choice is listed in Visual settings (`VisualSettingsModal`, camera or voice; the default is camera).
+- Entry 3: Home quick actions "scan_barcode" and "ai_photo" open the camera (home screen actions, see [home](home.md)).
+- Entry 4: home screen widget (Android and iOS) with `open-camera`: opens barcode scan on Home (`app/+native-intent.tsx` stores the action; `app/app/(tabs)/index.tsx` drains it).
+- Mode picker labels at the top of the sheet: "Barcode", "AI label", "AI meal" (`food.aiCamera.modes`). The mode picker is hidden while a meal draft is open.
+- Titles per mode: "Snap your meal" (hint "Macros estimated by AI"), "Scan a label", "Scan a barcode" (hint "Detected automatically"). Sheet title "Camera".
+- Leave: the close control. With a meal draft open, closing reopens the draft sheet instead of closing the camera, unless an estimate is running.
+- Permission: "Camera permission is required to use this feature" with "Grant permission".
+
+- `AINutritionTrackingContextModal` ("Describe your meal") is the context sheet that asks for a description. The camera offers its button in every AI non-barcode mode (meal and label) while no photo draft exists, and My meals opens it too.
+
+## User journeys
+
+1. Barcode. Food diary → Add food → Scan barcode → hold the package in the frame ("Align the barcode inside the frame"). Expected: the product opens for review; "Track food" logs it. A code not found shows "No barcode found".
+2. Label. AI configured → AI camera → mode "AI label" → frame the nutrition facts → shutter. Expected: "Processing nutrients" then a review; log from the review.
+3. Meal, detailed flow. AI camera → "Snap your meal" → shutter. The photo joins the draft and the sheet "Your meal" opens with "Add a photo" (count shown as "1 of 5 photos"). Add more photos from the + tile or "Choose from gallery", fill the optional fields, then "Estimate". Expected: "AI is analyzing your meal..." then the review; the logged meal keeps the first photo.
+4. Meal, quick flow. Same, with `ai_meal_camera_flow` set to quick. Shutter goes straight to the estimate.
+5. Discard. In the "Your meal" sheet choose the close control: "Discard this meal?" with "Discard" or "Keep editing". Discard clears the draft.
+6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact.
+7. No camera permission. The sheet shows "Requesting camera permission..." then "Grant permission"; denying leaves the gallery pick available where the mode has one.
+8. Camera failure. "Camera unavailable" with "Try again" (and "You can still choose a photo from your gallery." when the gallery works).
+
+## Programmatic interaction
+
+- No route of its own: the sheet is a modal over Home or the Food diary. Open the Food tab (`/app/nutrition/food`) and use "Add food to …" → "AI camera".
+- testIDs: only `camera-cancel-processing` (the processing cancel control in `SmartCameraShell.tsx`). Shutter, mode buttons and photo tiles have none; use accessible text such as "Choose from gallery", "Add a photo", "Estimate", "Discard".
+- The web camera needs the browser's camera permission; the modal fixtures at `/app/test/modals` are the source of the layout-audit and store captures for modal screens.
+- Stored result: the logged meal's `nutrition_logs` rows, with `group_id` for a multi-food meal; no table changes until the review is confirmed.
+
+## Verification
+
+- After a barcode scan and "Track food", one `nutrition_logs` row exists for the product on the chosen day.
+- After an AI meal estimate and confirm, the diary shows the meal (a group when it has several foods) and the first photo is attached to it.
+- Photo count: the draft never exceeds five photos (`MAX_MEAL_PHOTOS` in `utils/mealPhotoDraft.ts`); a refused add leaves the draft unchanged.
+- Keep-awake: the screen stays awake while a barcode scanner is live and during processing; it follows the system timeout in other modes.
+- Web: the shutter returns the current preview frame; scanning works only where the browser grants the camera.
+- Covered by tests: the draft reducer and photo sheet (`MealPhotoDetailsModal.dom.test.tsx`, `useMealCameraSession.dom.test.tsx`), the estimate hooks, the review rules (`mealEstimateReview.test.ts`), meal logging through the camera (`smartCameraMealLogging.test.ts`), keep-awake (`cameraKeepAwake.dom.test.tsx`), camera call-to-action guards (`cameraCallToActionGuards.test.ts`), shutter and warm-up (`cameraShutter.test.ts`, `cameraWarmUp.test.ts`), and the error boundary (`CameraErrorBoundary.dom.test.tsx`).
+
+## Implementation references
+
+- Camera device and permission: `components/CameraView.tsx` (`useUsableCameraDevice`, `useHasCamera`, `useCameraPermissions`), `utils/cameraAvailability.ts`, `components/CameraView.web.tsx`, `components/CameraErrorBoundary.tsx`.
+- Sheet and modes: `components/modals/SmartCameraModal.tsx`, `components/modals/SmartCameraShell.tsx`, `components/SmartCameraModePicker.tsx`, `components/SmartCameraFrame.tsx`, `context/SmartCameraContext.tsx` (`openCamera` does nothing without a camera).
+- Barcode: `components/modals/BarcodeCameraModal.tsx`, `components/modals/useBarcodeCameraModal.tsx`.
+- AI meal photo flow: `components/camera/useMealCameraSession.ts`, `components/camera/MealPhotoDetailsModal.tsx`, `components/camera/useMealPhotoEstimate.ts`, `components/camera/MealDraftButton.tsx`, `components/camera/mealEstimateReview.ts`.
+- Gallery: `utils/galleryImagePicker.ts`.
+- Widget entry: `app/+native-intent.tsx`; the drain is in `app/app/(tabs)/index.tsx`.
+
+## Gotchas
+
+- Intended: barcode scanning has no shutter, and every still capture is cropped before it is processed.
+- Intended: the first photo is the one saved with the meal; the other photos only inform the estimate.
+- Intended: the Apple on-device model cannot read meal photos, so the AI meal mode is not offered with it.
+- Observed: `food.aiCamera.onDeviceNotSupported` ("configure OpenAI or Gemini") is never read, so an Apple on-device user sees the AI meal entry disappear without an explanation.
+- Intended: the camera never logs anything by itself; every estimate ends in a review.
+- Observed: the widget's `open-camera` always opens barcode scan with text search; I found no widget action that opens an AI mode.
+- Observed: the camera sheet's `camera-cancel-processing` control is the only testID in this feature's source.
+- Bug: none confirmed from source reading.
+
+## Verification status
+
+- Source: inspected the camera components, the sheet and its modes, the meal photo draft and the widget entry.
+- Tests: draft, estimate, review, keep-awake, call-to-action and shutter rules are unit or DOM tested; no test drives the camera hardware.
+- Runtime: not exercised.

@@ -12,10 +12,18 @@ type HandleErrorOptions = {
   tags?: Record<string, string>;
 };
 
-export async function handleError(
+export function handleError(
   error: unknown,
   context: string,
   options: HandleErrorOptions = {}
+): void {
+  void reportThenNotify(error, context, options);
+}
+
+async function reportThenNotify(
+  error: unknown,
+  context: string,
+  options: HandleErrorOptions
 ): Promise<void> {
   const {
     sendToSentry = true,

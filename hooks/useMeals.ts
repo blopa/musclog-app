@@ -5,10 +5,9 @@ import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
 import Meal from '@/database/models/Meal';
 import MealFood from '@/database/models/MealFood';
-import { resolveMeals } from '@/database/services/mealResolution';
+import { withMealTotals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { handleError } from '@/utils/handleError';
-import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 
 export interface UseMealsParams {
   mode?: 'list' | 'search' | 'favorites' | 'with-foods';
@@ -123,7 +122,7 @@ export function useMeals({
         setTotalCount(allMeals.length);
       }
     } catch (err) {
-      void handleError(err, 'useMeals.loadMeals');
+      handleError(err, 'useMeals.loadMeals');
       console.error('Error loading meals:', err);
       setMeals([]);
       setHasMore(false);
@@ -150,17 +149,15 @@ export function useMeals({
         setMeal(result.meal);
         setFoods(result.foods);
 
-        const nutrients =
-          (await resolveMeals([result.meal.id])).get(result.meal.id)?.totalNutrients ??
-          ZERO_MEAL_NUTRIENTS;
-        setTotalNutrients(nutrients);
+        const [{ totals }] = await withMealTotals([result.meal]);
+        setTotalNutrients(totals);
       } else {
         setMeal(null);
         setFoods([]);
         setTotalNutrients(undefined);
       }
     } catch (err) {
-      void handleError(err, 'useMeals.loadMealWithFoods');
+      handleError(err, 'useMeals.loadMealWithFoods');
       console.error('Error loading meal with foods:', err);
       setMeal(null);
       setFoods([]);
@@ -208,7 +205,7 @@ export function useMeals({
         setHasMore(newOffset < allMeals.length);
       }
     } catch (err) {
-      void handleError(err, 'useMeals.loadMoreMeals');
+      handleError(err, 'useMeals.loadMoreMeals');
       console.error('Error loading more meals:', err);
       setHasMore(false);
     } finally {

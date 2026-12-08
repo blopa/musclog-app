@@ -103,7 +103,11 @@ function gscDigest(gsc, ledgerEntries) {
 function ga4Digest(ga4) {
   return {
     weakLanding: analysis.findWeakLandingPages(ga4.landingPages),
-    conversions: analysis.conversionByPage(ga4.conversions, ga4.landingPages).slice(0, TOP),
+    conversions: analysis
+      .conversionByPage(ga4.conversions, ga4.landingPages, ga4.storeClicks)
+      .slice(0, TOP),
+    storeTotals: analysis.clicksByStore(ga4.storeClicks),
+    storeSplitSkipped: ga4.storeClicks?.skipped ?? null,
     sources: [...ga4.sources].sort((a, b) => b.sessions - a.sessions).slice(0, TOP),
     countries: [...ga4.countries].sort((a, b) => b.sessions - a.sessions).slice(0, 10),
     devices: ga4.devices,
@@ -399,16 +403,37 @@ function renderMarkdown(digest) {
     lines.push('### Where visitors move toward the app', '');
     lines.push(
       table(
-        ['Page', 'Sessions', 'Store clicks', 'Demo starts', 'Store clicks / session'],
+        [
+          'Page',
+          'Sessions',
+          'Store clicks',
+          'Google Play',
+          'App Store / TestFlight',
+          'Demo starts',
+          'Store clicks / session',
+        ],
         digest.ga4.conversions.map((row) => [
           row.page,
           row.sessions ?? 'n/a',
           row.storeClicks,
+          row.googlePlayClicks ?? 'n/a',
+          row.appStoreClicks ?? 'n/a',
           row.demoStarts,
           percent(row.storeClickRate),
         ])
       )
     );
+    if (digest.ga4.storeTotals) {
+      const totals = digest.ga4.storeTotals;
+
+      lines.push(
+        `By store: Google Play ${totals.googlePlay}, App Store / TestFlight ${totals.appStore}, no store recorded ${totals.unrecorded} (clicks sent before GA4 had the \`Store\` dimension).`,
+        ''
+      );
+    } else if (digest.ga4.storeSplitSkipped) {
+      lines.push(`_${digest.ga4.storeSplitSkipped}_`, '');
+    }
+
     lines.push('### Landing pages people leave quickly', '');
     lines.push(
       table(

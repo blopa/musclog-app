@@ -105,7 +105,7 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
 
       onTracked(count);
     } catch (err) {
-      void handleError(err, 'NutritionDebug.bulkTrack', {
+      handleError(err, 'NutritionDebug.bulkTrack', {
         snackbarMessage: 'Failed to bulk-track food',
       });
     } finally {

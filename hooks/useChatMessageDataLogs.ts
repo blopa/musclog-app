@@ -1,5 +1,4 @@
 import type { Locale } from 'date-fns';
-import { format, isThisWeek, isToday, isYesterday } from 'date-fns';
 import type { TFunction } from 'i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useCoachPersona } from '@/context/CoachPersonaContext';
 import { ChatService } from '@/database/services/ChatService';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { formatRelativeDay } from '@/utils/formatDateLabels';
 
 import { useDateFnsLocale } from './useDateFnsLocale';
 import { useTheme } from './useTheme';
@@ -29,23 +29,6 @@ export type ChatMessageDataDayGroup = {
 
 const BATCH_SIZE = 30;
 const PREVIEW_LENGTH = 80;
-
-function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): string {
-  const date = new Date(timestamp);
-  if (isToday(date)) {
-    return t('common.today');
-  }
-
-  if (isYesterday(date)) {
-    return t('common.yesterday');
-  }
-
-  if (isThisWeek(date)) {
-    return format(date, 'EEEE', { locale });
-  }
-
-  return format(date, 'MMM d', { locale });
-}
 
 function truncate(text: string, maxLength: number): string {
   if (text.length <= maxLength) {
@@ -72,7 +55,7 @@ function groupByDate(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, groupItems]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale),
       dateTimestamp,
       items: groupItems,
     }))
@@ -108,7 +91,7 @@ function mergeIntoDayGroups(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, groupItems]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale),
       dateTimestamp,
       items: groupItems,
     }))

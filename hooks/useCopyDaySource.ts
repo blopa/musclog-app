@@ -78,7 +78,7 @@ export function useCopyDaySource({
           setRecentDays([]);
         }
 
-        void handleError(error, 'copyDay.loadRecentDays', { showSnackbar: false });
+        handleError(error, 'copyDay.loadRecentDays', { showSnackbar: false });
       })
       .finally(() => {
         if (!cancelled) {
@@ -150,7 +150,7 @@ export function useCopyDaySource({
           setSections([]);
         }
 
-        void handleError(error, 'copyDay.loadSourceDay', { showSnackbar: false });
+        handleError(error, 'copyDay.loadSourceDay', { showSnackbar: false });
       } finally {
         if (!cancelled) {
           setIsLoadingPreview(false);

@@ -120,7 +120,7 @@ export function GenericEditModal({
       await onSave(formValues);
       onClose();
     } catch (error) {
-      void handleError(error, 'GenericEditModal.handleSave', {
+      handleError(error, 'GenericEditModal.handleSave', {
         snackbarMessage: error instanceof Error ? error.message : t('common.saveError'),
         snackbarOptions: { subtitle: t('common.saveErrorSubtitle') },
       });

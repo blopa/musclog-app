@@ -1,6 +1,6 @@
 # Sharing plan: workouts and meals as links and images
 
-Status: not started (written 2026-11-14). An active plan (see "Keep documentation in sync" in `AGENTS.md`): update the status
+Status: Phase 2 shipped 2026-12-07; Phase 1 partly (written 2026-11-14). An active plan (see "Keep documentation in sync" in `AGENTS.md`): update the status
 table as phases ship, fold lasting rules into `AGENTS.md` (open links, optical transfer) and
 `docs/CURRENT_FEATURES.md`, and delete this file when it is done.
 
@@ -45,10 +45,12 @@ Nothing is uploaded anywhere.
 3. **Links Musclog makes are compressed; links an assistant makes stay plain JSON.** A Musclog-made
    payload is `z1.<base64url of gzip(json)>`. The parser accepts both forms; the `z1.` prefix leaves room
    for a later `z2.`. Percent-encoded JSON grows about 2–3×, so compression keeps a 5-day plan around
-   2–4 KB, short enough for any chat app and for a printed QR code.
-4. **No photos inside links.** An embedded meal photo is tens of KB. A link carries either no photo or a
-   remote URL the food already has (Open Food Facts), the `linked` outcome of `prepareShareImage`. The
-   send sheet states which, in words, as `SHARE_PHOTO_NOTICE` already does for QR.
+   2–4 KB, short enough for any chat app. It is not short enough for one printed QR code: a version 40
+   code holds at most 2,953 bytes at the lowest error correction, and a code that dense is hard to scan
+   from a screen. A typical shared meal (about 1.4 KB) fits; a plan generally won't.
+4. **No photos inside links.** An embedded meal photo is tens of KB (about 41,000 characters once
+   encoded). Phase 2 sends no photo at all, not even a remote Open Food Facts URL
+   (`includeImage: false`); the receiver gets the meal without its picture. Photos stay on the QR path.
 5. **Share images are drawn on the phone** (capture a view, share the file), always with `musclog.app`
    on them, and carry the link in the accompanying text. Body data (weight, body fat) is off by default
    behind toggles, as in the year story's share sheet, and the toggles are never stored.
@@ -57,10 +59,10 @@ Nothing is uploaded anywhere.
 
 ## Phase 0: make links open the app (prerequisite, no code)
 
-- [ ] Fill `public/.well-known/assetlinks.json` with the real SHA-256 fingerprints: the Play App Signing
-      key (Play Console → Test and release → App integrity → App signing) and the EAS upload key
-      (`eas credentials -p android`). Until then Android never verifies the link, so every tap lands on
-      the bridge page instead of the app (`AGENTS.md`, open links).
+- [ ] Check the two SHA-256 fingerprints already in `public/.well-known/assetlinks.json` against the Play
+      App Signing key (Play Console → Test and release → App integrity → App signing) and the EAS upload
+      key (`eas credentials -p android`). If they are wrong Android never verifies the link, so every tap
+      lands on the bridge page instead of the app (`AGENTS.md`, open links).
 - [ ] Check that both `.well-known` files are served with 200, JSON and no redirect after deploy.
 - [ ] On a real device, open a hand-built `workout` link from WhatsApp and Gmail: app installed, app not
       installed, app locked.
@@ -91,28 +93,32 @@ Nothing is uploaded anywhere.
   intact); compressed encode ↔ decode; a size budget (the 5-day split link under 4,000 characters);
   damaged and oversized payloads; `openLinkWiring.test.ts` still passes.
 
-## Phase 2: share a meal or a food as a link
+## Phase 2: share a meal or a food as a link (shipped 2026-12-07)
 
-- New `OPEN_LINK_KINDS` entry `share`, routed by `app/+native-intent.tsx` to the food screen
-  (`OPEN_LINK_ROUTES`). Every share-envelope kind shipping today (`meal`, `food`, `nutritionDay`) lands
-  in nutrition.
-- **Sender:** the builders that exist (`buildMealShare`, `buildFoodShare`, `buildLoggedMealShare` for a
-  diary section) with photos limited to `linked`/none, then gzip → `z1.` → link. Entry points:
-  - My Meals → a meal's menu: "Share link", beside the QR option and the text recipe.
-  - The food diary → a grouped meal's menu: share as a recipe (`buildLoggedMealShare`).
-  - Custom food details → share.
-  - Diary days stay QR-only: a day is personal and has its own add/replace decision.
-- **Receiver:** the decoded text goes through `parseIncomingShare` → `parseShareEnvelope`, the same
-  boundary as a camera frame: column allowlists, `sanitizeRow`, and refusing `payloadKind` other than a
-  share. The UI is the existing `ShareImportPanel` inside a modal on the food screen (preview, then
-  save), so the link path and the QR path show the same thing. A `nutritionDay` envelope arriving by link
-  is refused with a clear message (Phase 2 keeps days on QR).
-- **Rules that carry over:** an optional field is absent, never `null` (`optionalNumber`, `readOptional`);
-  `MusclogShareError` codes decide "update the app" vs "this link is damaged"; `nutrition_logs.external_id`
-  is never shared.
-- **Tests:** builder → link → parser → import plan for meal and food; a meal with an Open Food Facts photo
-  becomes `linked`; a hostile envelope with extra columns is reduced to the allowlist; size budget (a
-  12-ingredient meal under 3,000 characters).
+What shipped:
+
+- `OPEN_LINK_KINDS` has `share`, routed by `app/+native-intent.tsx` to the food screen
+  (`OPEN_LINK_ROUTES`), which holds it with `useIncomingOpenLink('share', …)` above its `AreaLockGate`
+  and opens `ShareLinkImportModal` inside it.
+- **Format** (`utils/share/shareLink.ts`, pure): `z1.` + base64url (no padding) of gzip level 9 of the
+  envelope JSON. `compactShareEnvelope` drops every row's `created_at`/`updated_at` first, because
+  `planShareImport` stamps both on import anyway. Decoding accepts plain JSON too, inflates with a 1 MiB
+  cap (`too-large`), reads anything else as `malformed` and a later `zN.` as `unsupported-envelope`.
+- **Sender** (`database/share/buildShareLink.ts`, `hooks/useShareLink.ts`): the existing builders with
+  `includeImage: false`, then the link; a link over `OPEN_LINK_SUGGESTED_MAX_CHARS` is not offered
+  ("too big, use Send to another phone"). The message is a readable headline (meal name and energy, or
+  food name and brand) plus "Open it in Musclog:" and the link. Entry points:
+  - the food diary: a food's menu, a meal section's menu and a grouped meal's menu, each "Share link"
+    beside "Send to another phone";
+  - My Meals: "Share as recipe" now appends the link to the text recipe (no separate item).
+  - Diary days stay QR-only.
+- **Receiver**: the decoded text goes through `parseIncomingShareJson`, the same boundary as a camera
+  frame (column allowlists, `sanitizeRow`), and shows the existing `ShareImportPanel` (preview, then
+  save; the panel says what was saved, so there is no extra snackbar). A `nutritionDay` envelope is
+  refused (`dayByLink`), a newer format says "update the app", anything else "this link is damaged".
+- **Bridge page**: `/open` says "a meal or a food was shared with you" for this kind.
+- A typical meal link is about 1,400 characters; a 12-ingredient meal stays under 3,000
+  (`utils/__tests__/shareLink.test.ts`).
 
 ## Phase 3: contract revision for custom exercises
 
@@ -165,11 +171,11 @@ no server:
 
 ## Status
 
-| Phase                                    | Status      |
-| ---------------------------------------- | ----------- |
-| 0. assetlinks fingerprints, device tests | not started |
-| 1. Routine and plan links                | not started |
-| 2. Meal and food links                   | not started |
-| 3. Contract: custom exercises, RIR       | not started |
-| 4. Share images                          | not started |
-| 5. Bridge page preview                   | not started |
+| Phase                                    | Status                                                                                                                                        |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0. assetlinks fingerprints, device tests | fingerprints present, unverified; no device tests                                                                                             |
+| 1. Routine and plan links                | partly: a saved workout's share text carries a plain JSON `workout` link (`buildTemplateShare`); compression, plans and the sheet not started |
+| 2. Meal and food links                   | shipped 2026-12-07                                                                                                                            |
+| 3. Contract: custom exercises, RIR       | not started                                                                                                                                   |
+| 4. Share images                          | not started                                                                                                                                   |
+| 5. Bridge page preview                   | not started                                                                                                                                   |

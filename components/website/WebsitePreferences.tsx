@@ -1,5 +1,13 @@
 import { Check, Globe, Monitor, Palette, SlidersHorizontal, X } from 'lucide-react-native';
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -41,6 +49,10 @@ const LANGUAGE_LABELS: Record<string, { badge: string; label: string }> = {
   pl: { badge: 'PL', label: 'Polski' },
   tr: { badge: 'TR', label: 'Türkçe' },
 };
+
+export function languageName(language: string) {
+  return LANGUAGE_LABELS[localeForLanguage(language).prefix].label;
+}
 
 function rememberLanguage(language: string) {
   try {
@@ -87,15 +99,24 @@ function PreferenceOption({
   );
 }
 
-export function WebsitePreferences() {
+interface ExternalTrigger {
+  ref: RefObject<HTMLButtonElement | null>;
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+}
+
+export function WebsitePreferences({ externalTrigger }: { externalTrigger?: ExternalTrigger }) {
   const { t, i18n } = useTranslation();
   const themePreference = useThemePreference();
   const [activeTab, setActiveTab] = useState<'language' | 'theme'>('language');
-  const [isOpen, setIsOpen] = useState(false);
+  const [ownIsOpen, setOwnIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [noticeId, setNoticeId] = useState<number | null>(null);
   const dismissNotice = useCallback(() => setNoticeId(null), []);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const ownTriggerRef = useRef<HTMLButtonElement>(null);
+  const isOpen = externalTrigger?.isOpen ?? ownIsOpen;
+  const setIsOpen = externalTrigger?.setIsOpen ?? setOwnIsOpen;
+  const triggerRef = externalTrigger?.ref ?? ownTriggerRef;
   const panelRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const title = t('website.navigation.preferences');
@@ -157,7 +178,7 @@ export function WebsitePreferences() {
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('pointerdown', handlePointerDown);
     };
-  }, [isOpen, activeTab]);
+  }, [isOpen, activeTab, setIsOpen, triggerRef]);
 
   const page = isOpen ? parsePublicPath(window.location.pathname) : null;
   const logicalTarget = page ? `${page.path}${window.location.search}${window.location.hash}` : '/';
@@ -167,24 +188,26 @@ export function WebsitePreferences() {
 
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        title={title}
-        aria-label={title}
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? id : undefined}
-        aria-haspopup="dialog"
-        onClick={() => setIsOpen((current) => !current)}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors hover:bg-ink/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
-        style={{
-          color: HEADING_TEXT,
-          borderColor: isOpen ? brand(0.4) : ink(0.12),
-          backgroundColor: isOpen ? brand(0.12) : ink(0.04),
-        }}
-      >
-        <SlidersHorizontal size={20} aria-hidden={true} />
-      </button>
+      {externalTrigger ? null : (
+        <button
+          ref={ownTriggerRef}
+          type="button"
+          title={title}
+          aria-label={title}
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? id : undefined}
+          aria-haspopup="dialog"
+          onClick={() => setOwnIsOpen((current) => !current)}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors hover:bg-ink/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          style={{
+            color: HEADING_TEXT,
+            borderColor: isOpen ? brand(0.4) : ink(0.12),
+            backgroundColor: isOpen ? brand(0.12) : ink(0.04),
+          }}
+        >
+          <SlidersHorizontal size={20} aria-hidden={true} />
+        </button>
+      )}
       {isOpen
         ? createPortal(
             <div

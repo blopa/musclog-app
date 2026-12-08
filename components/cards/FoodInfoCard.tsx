@@ -21,14 +21,17 @@ type FoodInfoCardProps = {
     protein: number;
     carbs: number;
     fat: number;
-    source?: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog';
+    source?: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | 'cnf';
   };
   intuitiveMode?: boolean;
   showName?: boolean;
   onInfoPress?: () => void;
 };
 
-const getSourceText = (source: 'openfood' | 'usda' | 'ai' | 'musclog', t: TFunction): string => {
+const getSourceText = (
+  source: 'openfood' | 'usda' | 'ai' | 'musclog' | 'cnf',
+  t: TFunction
+): string => {
   switch (source) {
     case 'openfood':
       return t('food.foodDetails.sourceOpenFood');
@@ -38,6 +41,8 @@ const getSourceText = (source: 'openfood' | 'usda' | 'ai' | 'musclog', t: TFunct
       return t('food.foodDetails.sourceAi');
     case 'musclog':
       return t('food.foodDetails.sourceMusclog');
+    case 'cnf':
+      return t('food.foodDetails.sourceCnf');
     default:
       return '';
   }
@@ -88,7 +93,8 @@ export function FoodInfoCard({
             {food.source === 'openfood' ||
             food.source === 'usda' ||
             food.source === 'ai' ||
-            food.source === 'musclog' ? (
+            food.source === 'musclog' ||
+            food.source === 'cnf' ? (
               <Text className="mt-1 text-xs text-text-tertiary opacity-50">
                 {getSourceText(food.source, t)}
               </Text>

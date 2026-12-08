@@ -21,6 +21,45 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
+// `react-native-reanimated` and `react-native-worklets` ship ESM and need a native runtime. Every
+// sheet imports them, so these stand in for all suites; a suite with its own `jest.mock` overrides it.
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (callback, ...args) => callback(...args),
+}));
+
+jest.mock('react-native-reanimated', () => {
+  const React = require('react');
+  const { Text, View } = require('react-native');
+  const identity = (value) => value;
+
+  return {
+    __esModule: true,
+    default: { Text, View },
+    cancelAnimation: () => {},
+    Easing: { ease: identity, inOut: identity },
+    interpolateColor: (value, input, output) => output[0],
+    ReduceMotion: { Always: 'always', Never: 'never', System: 'system' },
+    useSharedValue: (initial) => {
+      const [shared] = React.useState(() => ({
+        value: initial,
+        get() {
+          return this.value;
+        },
+        set(next) {
+          this.value = next;
+        },
+      }));
+
+      return shared;
+    },
+    useAnimatedStyle: () => ({}),
+    useReducedMotion: () => false,
+    withRepeat: identity,
+    withSpring: identity,
+    withTiming: identity,
+  };
+});
+
 // `database/adapter.ts` builds a real SQLiteAdapter at module scope, which reaches for a
 // native driver that does not exist here. Because `database/database-instance.ts` imports
 // it, that would take down every suite whose module graph reaches the database — even

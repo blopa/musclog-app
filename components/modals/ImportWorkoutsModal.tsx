@@ -65,7 +65,7 @@ export function ImportWorkoutsModal({
         onClose();
       }
     } catch (error) {
-      void handleError(error, 'ImportWorkoutsModal.handleProcess', {
+      handleError(error, 'ImportWorkoutsModal.handleProcess', {
         snackbarMessage: t('workout.import.processingFailed'),
       });
     } finally {

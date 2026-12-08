@@ -168,7 +168,7 @@ export function CenterNavControl({
       await SettingsService.set(SETTINGS.navCenterAction, next);
       showSnackbar('success', t(SWITCHED_MESSAGE[next].messageKey));
     } catch (error) {
-      await handleError(error, 'navigation.switchCenterButton');
+      handleError(error, 'navigation.switchCenterButton');
     }
   };
 

@@ -587,6 +587,25 @@ describe('analytics', () => {
       expect(analytics.CONVERSION_EVENTS).toEqual(filter.filter.inListFilter.values);
     });
 
+    it('storeClicks() splits store-button clicks by the store dimension', async () => {
+      const keyPath = makeKeyFile();
+      const fetchImpl = jest.fn(async (url: string) =>
+        url.includes('runReport') ? response({ rows: [] }) : tokenResponse()
+      ) as unknown as FetchImpl;
+      const client = analytics.createAnalytics({ keyPath, propertyId: '123', fetchImpl });
+
+      await client.storeClicks(range);
+
+      const call = fetchImpl.mock.calls.find((c) => urlOf(c).includes('runReport'))!;
+      const body = bodyOf(call);
+      expect(body.dimensions).toEqual([{ name: 'pagePath' }, { name: 'customEvent:store' }]);
+      expect(body.metrics).toEqual([{ name: 'eventCount' }]);
+      expect(body.dimensionFilter).toEqual({
+        filter: { fieldName: 'eventName', stringFilter: { value: 'store_button_click' } },
+      });
+      expect(body.orderBys).toEqual([{ metric: { metricName: 'eventCount' }, desc: true }]);
+    });
+
     it('discoverProperties walks account summaries and data streams, stripping the property prefix', async () => {
       const keyPath = makeKeyFile();
       const fetchImpl = jest.fn(async (url: string) => {

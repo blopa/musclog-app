@@ -162,7 +162,7 @@ export function SetupFlow({ replaceId }: { replaceId?: string }) {
       setName(sensorTitle(record, t));
       dispatch({ type: 'confirm' });
     } catch (error) {
-      await handleError(error, 'devices.save', {
+      handleError(error, 'devices.save', {
         snackbarMessage: t('devices.setup.saveFailed'),
       });
     } finally {
@@ -179,7 +179,7 @@ export function SetupFlow({ replaceId }: { replaceId?: string }) {
 
       router.back();
     } catch (error) {
-      await handleError(error, 'devices.rename');
+      handleError(error, 'devices.rename');
     }
   };
 

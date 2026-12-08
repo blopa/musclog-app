@@ -8,6 +8,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { LoadableContent } from '@/components/LoadableContent';
 import { Button } from '@/components/theme/Button';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -901,7 +902,7 @@ export function DataLogModal({
 
       await refresh();
     } catch (error) {
-      void handleError(error, 'DataLogModal.handleToggleFavorite', {
+      handleError(error, 'DataLogModal.handleToggleFavorite', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -936,7 +937,7 @@ export function DataLogModal({
       try {
         await NutritionGoalService.regenerateCheckins(selectedItem.id);
       } catch (error) {
-        void handleError(error, 'DataLogModal.handleRegenerateCheckins', {
+        handleError(error, 'DataLogModal.handleRegenerateCheckins', {
           snackbarMessage: t('common.error'),
         });
       } finally {
@@ -985,7 +986,7 @@ export function DataLogModal({
 
       await refresh();
     } catch (error) {
-      void handleError(error, 'DataLogModal.handleDuplicate', {
+      handleError(error, 'DataLogModal.handleDuplicate', {
         snackbarMessage: t('common.duplicateFailed'),
       });
     } finally {
@@ -1077,7 +1078,7 @@ export function DataLogModal({
       await refresh();
       setDeleteModalVisible(false);
     } catch (error) {
-      void handleError(error, 'DataLogModal.handleDelete', {
+      handleError(error, 'DataLogModal.handleDelete', {
         snackbarMessage: t('common.deleteFailed'),
       });
     } finally {
@@ -1381,55 +1382,59 @@ export function DataLogModal({
           </View>
 
           <View className="mt-6 flex flex-col gap-3">
-            {isLoading ? (
-              <View className="flex flex-col gap-4">
-                <SkeletonLoader width={80} height={16} className="mb-2" />
-                {[1, 2, 3].map((i) => (
-                  <View
-                    key={i}
-                    className="rounded-card border p-4"
-                    style={{
-                      backgroundColor: theme.colors.background.card,
-                      borderColor: theme.colors.background.ink5,
-                    }}
-                  >
-                    <View className="flex-row items-center gap-4">
-                      <SkeletonLoader width={40} height={40} borderRadius={20} />
-                      <View className="flex-1 gap-2">
-                        <SkeletonLoader width="70%" height={16} />
-                        <SkeletonLoader width="50%" height={14} />
+            <LoadableContent
+              isLoading={isLoading}
+              loading={
+                <View className="flex flex-col gap-4">
+                  <SkeletonLoader width={80} height={16} className="mb-2" />
+                  {[1, 2, 3].map((i) => (
+                    <View
+                      key={i}
+                      className="rounded-card border p-4"
+                      style={{
+                        backgroundColor: theme.colors.background.card,
+                        borderColor: theme.colors.background.ink5,
+                      }}
+                    >
+                      <View className="flex-row items-center gap-4">
+                        <SkeletonLoader width={40} height={40} borderRadius={20} />
+                        <View className="flex-1 gap-2">
+                          <SkeletonLoader width="70%" height={16} />
+                          <SkeletonLoader width="50%" height={14} />
+                        </View>
                       </View>
                     </View>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-            {!isLoading && typedDayGroups.length === 0 ? (
-              <View
-                className="items-center justify-center py-12"
-                style={{ backgroundColor: theme.colors.background.card }}
-              >
-                <MaterialIcons
-                  name={getEmptyStateIconName(variant)}
-                  size={48}
-                  color={theme.colors.text.tertiary}
-                />
-                <Text
-                  className="mt-3 text-center text-base font-medium"
-                  style={{ color: theme.colors.text.secondary }}
+                  ))}
+                </View>
+              }
+              content={typedDayGroups.length > 0 ? typedDayGroups : null}
+              empty={
+                <View
+                  className="items-center justify-center py-12"
+                  style={{ backgroundColor: theme.colors.background.card }}
                 >
-                  {translations.noItemsText}
-                </Text>
-                <Text
-                  className="mt-1 text-center text-sm"
-                  style={{ color: theme.colors.text.tertiary }}
-                >
-                  {translations.noItemsDesc}
-                </Text>
-              </View>
-            ) : null}
-            {!isLoading && typedDayGroups.length > 0
-              ? typedDayGroups.map((dayData) => (
+                  <MaterialIcons
+                    name={getEmptyStateIconName(variant)}
+                    size={48}
+                    color={theme.colors.text.tertiary}
+                  />
+                  <Text
+                    className="mt-3 text-center text-base font-medium"
+                    style={{ color: theme.colors.text.secondary }}
+                  >
+                    {translations.noItemsText}
+                  </Text>
+                  <Text
+                    className="mt-1 text-center text-sm"
+                    style={{ color: theme.colors.text.tertiary }}
+                  >
+                    {translations.noItemsDesc}
+                  </Text>
+                </View>
+              }
+            >
+              {(dayGroups) =>
+                dayGroups.map((dayData) => (
                   <View
                     key={`${dayData.date}-${dayData.dateTimestamp}`}
                     className="flex flex-col gap-2"
@@ -1442,7 +1447,8 @@ export function DataLogModal({
                     <View className="flex flex-col gap-2">{dayData.items.map(renderItem)}</View>
                   </View>
                 ))
-              : null}
+              }
+            </LoadableContent>
 
             {!isLoading && hasMore ? (
               <View className="py-4">

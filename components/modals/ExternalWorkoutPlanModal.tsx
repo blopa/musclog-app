@@ -144,7 +144,7 @@ export function ExternalWorkoutPlanModal({
       onCreated?.();
       onClose();
     } catch (error) {
-      void handleError(error, 'ExternalWorkoutPlanModal.create');
+      handleError(error, 'ExternalWorkoutPlanModal.create');
       showSnackbar('error', t('common.error'));
     } finally {
       setIsCreating(false);

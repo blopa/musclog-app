@@ -52,7 +52,7 @@ export function VoiceConfirmSheet({
       showSnackbar('success', savedMessage);
       onClose(true);
     } catch (error) {
-      await handleError(error, errorContext, { snackbarMessage: saveErrorMessage });
+      handleError(error, errorContext, { snackbarMessage: saveErrorMessage });
       savingRef.current = false;
       setIsSaving(false);
     }

@@ -106,7 +106,7 @@ function finishRecognitionSession(session: Session, host: RecognitionSessionHost
   });
 
   if (result.kind === 'failure' && result.failure === 'failed') {
-    void handleError(
+    handleError(
       new Error(`speech-recognition-${session.errorCode ?? 'unknown'}`),
       'voiceInput.recognition',
       { showSnackbar: false }
@@ -202,7 +202,7 @@ function startRecognitionSession(
     try {
       recognize();
     } catch (error) {
-      void handleError(error, 'voiceInput.resume', { showSnackbar: false });
+      handleError(error, 'voiceInput.resume', { showSnackbar: false });
       return false;
     }
 
@@ -292,7 +292,7 @@ async function resolveRecognitionProvider(locale: string): Promise<RecognitionPr
 
     return availability.provider === 'local' ? 'local' : 'system';
   } catch (error) {
-    void handleError(error, 'voiceInput.provider', { showSnackbar: false });
+    handleError(error, 'voiceInput.provider', { showSnackbar: false });
 
     return 'system';
   }
@@ -384,7 +384,7 @@ async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Pro
   } catch (error) {
     closeRecognitionSession(hold);
 
-    void handleError(error, 'voiceInput.start', { showSnackbar: false });
+    handleError(error, 'voiceInput.start', { showSnackbar: false });
     if (!isStale()) {
       host.onEnd({ kind: 'failure', failure: 'failed' });
     }
@@ -522,7 +522,7 @@ export async function triggerLanguageDownload(
     const { status } = await loadSpeechModule().androidTriggerOfflineModelDownload({ locale });
     return status;
   } catch (error) {
-    void handleError(error, 'voiceInput.downloadLanguage', {
+    handleError(error, 'voiceInput.downloadLanguage', {
       snackbarMessage: errorMessage,
     });
     return null;
@@ -534,7 +534,7 @@ export async function acceptBrowserSpeechRecognition(): Promise<boolean> {
     await acceptBrowserVoice();
     return true;
   } catch (error) {
-    void handleError(error, 'voiceInput.acceptBrowserNotice');
+    handleError(error, 'voiceInput.acceptBrowserNotice');
     return false;
   }
 }

@@ -1,6 +1,5 @@
 {
   "workoutSession": {
-    "totalTime": "Totale tijd",
     "setOf": "Set {{current}} van {{total}}",
     "lastSetForExercise": "Laatste set voor deze oefening",
     "weight": "Gewicht",
@@ -22,9 +21,7 @@
       "cancel": "Annuleren",
       "confirm": "Ja, overslaan"
     },
-    "notFoundTitle": "Workout niet gevonden",
     "notFoundDescription": "Kon workoutsessie niet laden. Probeer het opnieuw.",
-    "goBack": "Terug",
     "bodyweight": "Lichaamsgewicht",
     "fuelingInsight": "Voedingsinzicht",
     "lowFuelingMessage": "Je hebt de afgelopen {{hours}} uur slechts {{carbs}}g koolhydraten geconsumeerd. Glycogeenvoorraden kunnen laag zijn. Richt je voor toekomstige sessies op meer koolhydraten vóór de workout. Een snelle snack nu kan nog steeds helpen bij je prestaties.",

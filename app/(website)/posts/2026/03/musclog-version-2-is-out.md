@@ -151,7 +151,7 @@ There is a lot more coming — I have a long list, and now I have somewhere sane
 
 ## Get it
 
-- [Download Musclog for Android](https://play.google.com/store/apps/details?id=com.werules.logger)
+- [Download Musclog for Android](https://play.google.com/store/apps/details?id=com.werules.logger&referrer=utm_source%3Dmusclog.app%26utm_medium%3Dwebsite)
 - [Join the iOS TestFlight](https://testflight.apple.com/join/mq3QMSHU)
 - [Browse the source on GitHub](https://github.com/blopa/musclog-app) — it is all there, including the parts I am not proud of
 

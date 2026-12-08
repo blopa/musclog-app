@@ -34,7 +34,7 @@ export async function dumpDatabase(
       asyncStorageData: await captureAsyncStorageDump(),
     });
   } catch (err) {
-    await handleError(err, 'dumpDatabase');
+    handleError(err, 'dumpDatabase');
     throw err;
   }
 }

@@ -1,0 +1,142 @@
+---
+id: food-diary
+title: Food diary
+summary: The daily list of everything eaten, grouped by meal or by time, with bulk select, copy and move, and fasting days.
+area: food
+platforms: [android, ios, web]
+status: shipped
+keywords: [calories, macros, log, meals, diary, fasting, copy day]
+gates: [enable_fasted_day]
+routes:
+  - /app/nutrition/food
+sources:
+  - components/DailySummaryBottomMenu.tsx
+  - components/modals/MealInsightsModal.tsx
+  - app/app/(tabs)/nutrition/food.tsx
+  - components/nutrition/MealSectionsList.tsx
+  - components/nutrition/CategoryGroupedDiary.tsx
+  - components/nutrition/TimeGroupedDiary.tsx
+  - components/nutrition/DiaryCards.tsx
+  - components/nutrition/foodDiaryLayout.ts
+  - components/nutrition/foodDiarySelection.ts
+  - components/nutrition/diaryActions.ts
+  - components/nutrition/BulkFoodActions.tsx
+  - components/nutrition/FoodSelectionBar.tsx
+  - components/nutrition/FastingDayCard.tsx
+  - components/nutrition/CopyDayPromptCard.tsx
+  - components/DateNavigator.tsx
+  - components/modals/CopyDayFromHistoryModal.tsx
+  - components/modals/MoveCopyMealModal.tsx
+  - hooks/useFoodDiarySelection.ts
+  - hooks/useFastingDay.ts
+  - database/nutritionDayCoverage.ts
+  - database/nutritionDayStatusRange.ts
+  - database/repositories/FastedDayRepository.ts
+  - database/models/FastedDay.ts
+tests:
+  - components/nutrition/__tests__/foodDiaryLayout.test.ts
+  - components/nutrition/__tests__/foodDiarySelection.test.ts
+  - components/nutrition/__tests__/diaryActions.test.ts
+  - components/modals/__tests__/CopyDayFromHistoryModal.dom.test.tsx
+  - constants/__tests__/foodDiarySettings.test.ts
+  - database/__tests__/nutritionDayCoverage.test.ts
+  - database/repositories/__tests__/FastedDayRepository.test.ts
+  - hooks/__tests__/useFastingDay.test.ts
+testIds: [food-selection-bar, food-selection-actions]
+settings: [food_diary_compact, food_diary_grouping, enable_fasted_day]
+tables: [nutrition_logs, fasted_days]
+related: [food-logging, food-database, meals, nutrition-goals, navigation, smart-camera]
+runtime: []
+---
+
+# Food diary
+
+## Overview
+
+The Food tab's main view: one page per day listing every food the person logged, with the day's totals and goal. Entries sit under their meal (Breakfast, Lunch, Dinner, Snacks, Other) or under the hour they were eaten. A person uses it to check what they ate, correct an entry, copy or move a meal to another day, and to mark a day they deliberately fasted so it counts as a real zero-calorie day.
+
+## Availability
+
+- Platforms: Android, iOS and web. The screen is the same on all three; the diary has no `.web.tsx` sibling.
+- No permission and no AI provider are needed. Adding food from the diary is always available.
+- Fasting days exist only when Advanced → Nutrition turns on `enable_fasted_day` (default off). With it off, no `fasted_days` row is read and the fasting card never appears.
+- Compact mode and grouping are display-only settings (`food_diary_compact`, `food_diary_grouping`), default off and `categories`.
+- Copy-a-previous-day needs at least one earlier day with logged food; otherwise the list says so.
+
+## Sub-features
+
+- `by-meal`: the default grouping. Cards sit under each meal type; a meal logged as one group shows as one card.
+- `by-time`: `food_diary_grouping = time`. Hourly sections from each entry's own time; entries with no usable time go to a trailing "No time" section. Adding from this view pre-fills the category from the hour.
+- `compact`: `food_diary_compact` on. Empty meals are hidden and one chip row offers "Add food to <meal>" for every category.
+- `bulk-select`: long-press a card to select loose entries or whole grouped meals; a bar appears with the selection count and an Actions button.
+- `copy-or-move`: per-meal and bulk copy or move to another day, with "Keep their meals" when the selection spans several meals.
+- `copy-previous-day`: copies everything logged on an earlier day into the selected day. A prompt card offers it on empty days.
+- `fasting-day`: on an empty, non-future day, a card offers "Mark as fasting day" (from 20:00 for today). Marked days count as 0 kcal in averages, TDEE and streaks.
+- `day-status-picker`: the date picker marks each day as tracked or fasted.
+
+## User navigation
+
+- Tab "Food" in the bottom bar (route `/app/nutrition/food`). The date navigator at the top moves between days; the picker opens from the date.
+- Daily summary card menu (its menu button; testID `daily-summary-menu`) holds the day-level actions.
+- A meal section's menu → "Move to another day", "Copy to another day", "Copy a previous day" (the last opens `CopyDayFromHistoryModal`).
+- A food's, a meal section's and a grouped meal's menus also hold "Send to another phone" and "Share link" (see [sharing-and-transfer](sharing-and-transfer.md)). A link that someone shared with you opens "Shared with you" on this screen.
+- Long-press a diary card to start selection; the selection bar shows "Cancel selection" (accessibility label) and "Actions".
+- Bulk actions sheet titles: "Copy to another day", "Move to another day", "Change portion", "Combine into meal", "Create meal", "Delete selected".
+- Fasting card: "Mark as fasting day", confirmation title "Mark as fasting day?", button "Unmark fasting day" once marked.
+- Deep links: the screen accepts `?date=yyyy-MM-dd` (opens that day) and `?open=myMeals|copyDay` (opens My Meals or the copy-day sheet).
+- Leave: back goes to Home; the Food tab stays mounted and follows midnight.
+
+- The summary card's menu (`components/DailySummaryBottomMenu.tsx`, on the diary and on Home) offers Edit goal, Copy day from history and Weekly Review. `MealInsightsModal` is the diary's meal insight sheet, with an optional context field before it runs.
+
+## User journeys
+
+1. Log and review. Open Food, see Breakfast/Lunch/Dinner/Snacks sections with totals. Tap a card to open its details.
+2. Switch grouping. Turn on "by time" in Visual settings → Food diary. Cards regroup into hour sections; the day total does not change.
+3. Compact view. Turn on compact in the same settings. Empty meals disappear; "Add food to …" chips stay available.
+4. Bulk move. Long-press a card, tap more cards, open Actions → "Move to another day", pick a day. The cards leave this day. Cancel: "Cancel selection" clears the selection without changes.
+5. Copy a previous day. Open the day menu → "Copy a previous day", pick a recent day, tick items (Select all / Deselect all), confirm. Expected: items added on top of today; if the target already has items, the sheet warns the copy is added on top.
+6. Mark a fasting day. With fasting enabled, open an empty past day, tap "Mark as fasting day", confirm. The card changes to "Fasting day" and the averages count it as 0 kcal. Unmark: "Unmark fasting day".
+7. Empty day. A day with nothing logged shows the add-food actions and, if the setting is on and the day is past or it is evening, the fasting card.
+8. Date picker status. Open the date picker: tracked and fasted days are marked; logged food wins when a day is both.
+
+## Programmatic interaction
+
+- Route `/app/nutrition/food`. On web the export is `dist/app/nutrition/food.html`; a fresh profile redirects to onboarding, so seed data first.
+- testIDs: `food-selection-bar` (the selection bar) and `food-selection-actions` (its action button). Everything else has no testID; locate by visible text such as "Copy a previous day", "Mark as fasting day", "Cancel selection".
+- Long-press on a card is the only way into selection; use a mouse long press on web after scrolling the card into view.
+- State needed: a seeded day with entries (demo seeding works); for fasting, `enable_fasted_day` on and an empty past day.
+- Stored data is readable from the web database rows `nutrition_logs` and `fasted_days` (LokiJS; wait about 500 ms after writes).
+
+## Verification
+
+- Entry moved or copied: `nutrition_logs` has the new rows with `date` on the target day and `deleted_at` empty; moved originals have `deleted_at` set.
+- Fasting day marked: a live `fasted_days` row for that day (`deleted_at` empty); unmarking soft-deletes it.
+- Grouping and compact settings change only the layout; the day total is the same in every combination.
+- After reload, the same entries and fasted days are shown.
+- Copy a previous day with zero recent days shows "No food was logged on that day." or "No recent days with logged food." instead of an empty sheet.
+- Averages: with fasting on, a flagged fasted day is a real day in the average (0 kcal); with it off, an empty day is ignored.
+- Covered by tests: layout (`foodDiaryLayout.test.ts`), selection derivation (`foodDiarySelection.test.ts`), action rules (`diaryActions.test.ts`), copy sheet (`CopyDayFromHistoryModal.dom.test.tsx`), coverage denominator (`nutritionDayCoverage.test.ts`), fasted rows (`FastedDayRepository.test.ts`), fasting card state (`useFastingDay.test.ts`), settings defaults (`foodDiarySettings.test.ts`). No automated test drives the screen end to end.
+
+## Implementation references
+
+- Screen and orchestration: `app/app/(tabs)/nutrition/food.tsx` (reads `date`, `open`, `openKey`).
+- Grouping: `components/nutrition/MealSectionsList.tsx` dispatches to `CategoryGroupedDiary.tsx` or `TimeGroupedDiary.tsx`; time buckets in `foodDiaryLayout.ts`; shared cards in `DiaryCards.tsx`.
+- Selection: `hooks/useFoodDiarySelection.ts` stores keys only; `foodDiarySelection.ts` derives the selection from the lists each render.
+- Bulk actions: `BulkFoodActions.tsx`, `FoodSelectionBar.tsx`, `diaryActions.ts`, `MoveCopyMealModal.tsx`.
+- Fasting: `hooks/useFastingDay.ts`, `FastingDayCard.tsx`, `database/repositories/FastedDayRepository.ts`, `database/models/FastedDay.ts`, `database/nutritionDayCoverage.ts`, `database/nutritionDayStatusRange.ts`.
+- Writes: `database/services/NutritionService.ts` (copy, move, regroup, delete).
+
+## Gotchas
+
+- Intended: a fasting day counts as 0 kcal in averages only when `enable_fasted_day` is on; with it off, `fasted_days` is not consulted at all.
+- Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.
+- Intended: a copied day is added on top of the target's existing items, never replacing them.
+- Intended: long-pressing a grouped meal selects the whole group, never one member of it.
+- Observed: the selection clears on day change, blur and Android back; I did not confirm it from a test.
+- Observed: `food.tsx` is over 1,800 lines and holds most of the screen's state; a change here should follow the owning hook or component.
+
+## Verification status
+
+- Source: inspected the screen, diary components, selection and fasting hooks, and the coverage and repository files.
+- Tests: pure layout, selection, action and coverage rules and the copy sheet are unit-tested; no test drives the screen.
+- Runtime: not exercised.

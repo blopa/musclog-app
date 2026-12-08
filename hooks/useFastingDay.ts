@@ -51,7 +51,7 @@ export function useFastingDay({
           setResolved({ dayKey: selectedDayKey, fasted: false });
         }
 
-        void handleError(error, 'food.loadFastedDay');
+        handleError(error, 'food.loadFastedDay');
       });
 
     return () => {
@@ -65,7 +65,7 @@ export function useFastingDay({
       await FastedDayRepository.markFasted(selectedDate);
       setResolved({ dayKey: utcDayKeyFromLocalDate(selectedDate), fasted: true });
     } catch (error) {
-      void handleError(error, 'food.markFastedDay');
+      handleError(error, 'food.markFastedDay');
     } finally {
       setFastingLoading(false);
       setConfirmVisible(false);
@@ -78,7 +78,7 @@ export function useFastingDay({
       await FastedDayRepository.unmarkFasted(selectedDate);
       setResolved({ dayKey: utcDayKeyFromLocalDate(selectedDate), fasted: false });
     } catch (error) {
-      void handleError(error, 'food.unmarkFastedDay');
+      handleError(error, 'food.unmarkFastedDay');
     } finally {
       setFastingLoading(false);
     }

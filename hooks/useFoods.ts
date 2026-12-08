@@ -87,7 +87,7 @@ export function useFoods({
 
       setFoods(foodsList);
     } catch (err) {
-      void handleError(err, 'useFoods.loadFoods');
+      handleError(err, 'useFoods.loadFoods');
       console.error('Error loading foods:', err);
       setFoods([]);
       setHasMore(false);
@@ -133,7 +133,7 @@ export function useFoods({
         setHasMore(newOffset < allFoods.length);
       }
     } catch (err) {
-      void handleError(err, 'useFoods.loadMoreFoods');
+      handleError(err, 'useFoods.loadMoreFoods');
       console.error('Error loading more foods:', err);
       setHasMore(false);
     } finally {

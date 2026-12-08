@@ -68,7 +68,7 @@ export function ComebackCard() {
     try {
       await work();
     } catch (error) {
-      await handleError(error, 'comebackCard', {
+      handleError(error, 'comebackCard', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

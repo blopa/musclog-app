@@ -2,8 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ScanLine, Sparkles } from 'lucide-react-native';
 import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { SystemBars } from 'react-native-edge-to-edge';
+import { StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CameraProcessingIndicator } from '@/components/CameraProcessingIndicator';
@@ -140,7 +139,7 @@ function SmartCameraShellBody({
 
   return (
     <View className="flex-1" style={{ backgroundColor: theme.colors.background.scrim90 }}>
-      <SystemBars style="light" />
+      <StatusBar animated barStyle="light-content" />
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="absolute inset-0">
           {cameraSlot}

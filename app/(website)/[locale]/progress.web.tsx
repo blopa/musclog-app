@@ -710,7 +710,7 @@ export default function ProgressWebsitePage() {
           setHasImportedData(userMetricsCount + nutritionCount + workoutCount > 0);
         }
       } catch (error) {
-        void handleError(error, 'website.progress.checkForImportedData');
+        handleError(error, 'website.progress.checkForImportedData');
         if (!cancelled) {
           setHasImportedData(false);
         }
@@ -746,7 +746,7 @@ export default function ProgressWebsitePage() {
       setHasImportedData(true);
       window.location.reload();
     } catch (error) {
-      void handleError(error, 'website.progress.import');
+      handleError(error, 'website.progress.import');
       setImportError(
         error instanceof Error ? error.message : t('website.progress.importCard.genericError')
       );

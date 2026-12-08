@@ -53,7 +53,7 @@ export function DiaryActionPanels({
     try {
       await write();
     } catch (error) {
-      await handleError(error, context, { snackbarMessage: errorMessage });
+      handleError(error, context, { snackbarMessage: errorMessage });
       throw error;
     }
   };
@@ -69,7 +69,7 @@ export function DiaryActionPanels({
     try {
       await refresh();
     } catch (error) {
-      await handleError(error, 'food.diary.refresh', {
+      handleError(error, 'food.diary.refresh', {
         snackbarMessage: t('food.errors.refreshFailed'),
       });
     }

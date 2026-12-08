@@ -5,7 +5,6 @@
       "description": "Nie udało się połączyć z serwerami Musclog. Sprawdź połączenie z internetem.",
       "tryAgain": "Spróbuj ponownie"
     },
-    "failedToLoadData": "Nie udało się wczytać danych",
     "somethingWentWrong": "Coś poszło nie tak",
     "genericDescription": "Wystąpił nieoczekiwany błąd.",
     "reload": "Wczytaj ponownie",

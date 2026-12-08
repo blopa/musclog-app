@@ -21,10 +21,12 @@ function input(
   } = {}
 ): FoodSearchRowsInput<Food, MealCard> {
   const { search, ...rest } = overrides;
-  const results = search?.results ?? {
+  const results = {
     local: foods('l', 2),
     api: foods('o', 3),
     usda: foods('u', 2),
+    cnf: [],
+    ...search?.results,
   };
 
   return {
@@ -51,8 +53,11 @@ function input(
       firstResolvedApi: 'openfood',
       results,
       filteredCount: results.local.length + results.api.length + results.usda.length,
-      paging: { local: done, openfood: done, usda: done },
+      paging: { local: done, openfood: done, usda: done, cnf: done },
+      cnfFirst: false,
+      cnfNotice: null,
       ...search,
+      results,
     },
   };
 }
@@ -231,5 +236,97 @@ describe('buildFoodSearchRows: browsing without a query', () => {
         favorites: { foods: [], isLoading: false, hasError: true, paging: done },
       }).rows.at(-1)
     ).toMatchObject({ text: 'foodSearch.loadFavoritesError' });
+  });
+});
+
+describe('buildFoodSearchRows: Canadian Nutrient File', () => {
+  const cnfFoods = foods('c', 2);
+  const withCnf = (overrides: Partial<FoodSearchRowsInput<Food, MealCard>['search']> = {}) =>
+    input({
+      search: {
+        results: { local: foods('l', 1), api: foods('o', 1), usda: foods('u', 1), cnf: cnfFoods },
+        ...overrides,
+      },
+    });
+  const dividers = (rows: { kind: string; key?: string }[]) =>
+    rows.filter((row) => row.kind === 'sourceDivider').map((row) => row.key);
+
+  it('places the CNF section after Open Food Facts and USDA by default', () => {
+    const { rows } = buildFoodSearchRows(withCnf());
+    expect(dividers(rows)).toEqual([
+      'divider-local',
+      'divider-openfood',
+      'divider-usda',
+      'divider-cnf',
+    ]);
+  });
+
+  it('places the CNF section first when the locale prefers it', () => {
+    const { rows } = buildFoodSearchRows(withCnf({ cnfFirst: true }));
+    expect(dividers(rows)).toEqual([
+      'divider-local',
+      'divider-cnf',
+      'divider-openfood',
+      'divider-usda',
+    ]);
+  });
+
+  it('hides the CNF section under other source tabs and shows it under the CNF tab', () => {
+    expect(dividers(buildFoodSearchRows(withCnf()).rows)).toContain('divider-cnf');
+    expect(dividers(buildFoodSearchRows({ ...withCnf(), activeFilter: 'openfood' }).rows)).toEqual([
+      'divider-openfood',
+    ]);
+    const cnfTab = buildFoodSearchRows({ ...withCnf(), activeFilter: 'cnf' });
+    expect(dividers(cnfTab.rows)).toEqual(['divider-cnf']);
+    expect(
+      cnfTab.rows.filter((row) => row.kind === 'food' && row.decoration === 'cnf')
+    ).toHaveLength(2);
+  });
+
+  it.each(['notInstalled', 'downloading', 'failed'] as const)(
+    'shows a %s notice only with a query under the All tab',
+    (status) => {
+      const { rows } = buildFoodSearchRows(withCnf({ cnfNotice: status }));
+      expect(rows.filter((row) => row.kind === 'cnfNotice')).toEqual([
+        { kind: 'cnfNotice', key: 'cnf-notice', status },
+      ]);
+      expect(
+        buildFoodSearchRows({ ...withCnf({ cnfNotice: status }), searchQuery: '' }).rows.some(
+          (row) => row.kind === 'cnfNotice'
+        )
+      ).toBe(false);
+      expect(
+        buildFoodSearchRows({ ...withCnf({ cnfNotice: status }), activeFilter: 'cnf' }).rows.some(
+          (row) => row.kind === 'cnfNotice'
+        )
+      ).toBe(false);
+    }
+  );
+
+  it('omits the notice when there is no notice status', () => {
+    const { rows } = buildFoodSearchRows(withCnf({ cnfNotice: null }));
+    expect(rows.some((row) => row.kind === 'cnfNotice')).toBe(false);
+  });
+
+  it('pages the CNF section as its own source when it is last', () => {
+    const { endReached, rows } = buildFoodSearchRows(
+      withCnf({ paging: { local: done, openfood: done, usda: done, cnf: more } })
+    );
+    expect(endReached).toBe('cnf');
+    expect(rows.some((row) => row.key === 'show-more-cnf')).toBe(false);
+  });
+
+  it('shows an inline "show more" for CNF when another section follows it', () => {
+    const { rows, endReached } = buildFoodSearchRows(
+      withCnf({ cnfFirst: true, paging: { local: done, openfood: done, usda: more, cnf: more } })
+    );
+    expect(endReached).toBe('usda');
+    expect(rows).toContainEqual({
+      kind: 'showMore',
+      key: 'show-more-cnf',
+      source: 'cnf',
+      label: 'foodSearch.loadMoreCnf',
+      loading: false,
+    });
   });
 });

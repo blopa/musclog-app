@@ -19,7 +19,7 @@ export function useEditWorkoutSets() {
       setIsSaving(false);
       return res;
     } catch (err) {
-      void handleError(err, 'useEditWorkoutSets.saveSets');
+      handleError(err, 'useEditWorkoutSets.saveSets');
       const e = err instanceof Error ? err : new Error(String(err));
       setError(e);
       setIsSaving(false);

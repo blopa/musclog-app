@@ -23,8 +23,6 @@ export const workoutFlow: FlowRunner = async (ctx) => {
   );
   await page.waitForURL(/workout-session/, { timeout: 30000 });
   await ctx.settle(2000);
-  const sessionUrl = page.url();
-  const workoutLogId = new URL(sessionUrl).searchParams.get('workoutLogId');
 
   await clickTopmost(page.getByText(tf('guided'), { exact: true }));
   await ctx.settle(800);
@@ -61,18 +59,6 @@ export const workoutFlow: FlowRunner = async (ctx) => {
 
   await restTimerSteps(ctx, tf);
   await sessionSheets(ctx, tf);
-
-  if (workoutLogId) {
-    await clickTopmost(page.getByTestId(completeIds[completeIds.length - 2]));
-    await ctx.settle(800);
-    await legacyRestScreens(ctx, workoutLogId);
-    await page.goto(sessionUrl, { timeout: 60000 });
-    await ctx.settle(1500);
-  } else {
-    for (const step of ['workout-rest-timer', 'workout-rest-over', 'workout-exercise-transition']) {
-      ctx.skip(step, 'the session URL carried no workoutLogId');
-    }
-  }
 
   await clickTopmost(page.getByRole('button', { name: tf('finish'), exact: true }));
   await ctx.settle(800);
@@ -178,58 +164,5 @@ async function sessionSheets(ctx: FlowContext, tf: (key: string) => string): Pro
     await ctx.settle(800);
     await ctx.overlay(step);
     await closeOverlay(ctx);
-  }
-}
-
-async function legacyRestScreens(ctx: FlowContext, workoutLogId: string): Promise<void> {
-  const { page } = ctx;
-  const exercises = (await ctx.rows('workout_log_exercises'))
-    .filter((row) => row.workout_log_id === workoutLogId)
-    .sort((a, b) => Number(a.exercise_order) - Number(b.exercise_order));
-  const exerciseIds = new Set(exercises.map((row) => row.id));
-  const sets = (await ctx.rows('workout_log_sets'))
-    .filter((row) => exerciseIds.has(row.log_exercise_id))
-    .sort((a, b) => Number(a.set_order) - Number(b.set_order));
-  const performed = sets.filter((row) => row.completion_status === 'performed');
-  const planned = sets.filter((row) => row.completion_status === 'planned');
-  const lastDone = performed[performed.length - 1];
-  const nextUp = planned.find((row) => Number(row.set_order) > Number(lastDone?.set_order ?? 0));
-  const solo = exercises.filter((row) => !row.group_id);
-  const [from, to] = solo.length >= 2 ? solo : exercises.slice(-2);
-
-  const screens: [step: string, path: string | null][] = [
-    [
-      'workout-rest-timer',
-      lastDone
-        ? `rest-timer?workoutLogId=${workoutLogId}&completedSetOrder=${lastDone.set_order}`
-        : null,
-    ],
-    [
-      'workout-rest-over',
-      nextUp ? `rest-over?workoutLogId=${workoutLogId}&nextSetOrder=${nextUp.set_order}` : null,
-    ],
-    [
-      'workout-exercise-transition',
-      from && to
-        ? `exercise-transition?workoutLogId=${workoutLogId}&completedExerciseId=${from.exercise_id}&nextExerciseId=${to.exercise_id}`
-        : null,
-    ],
-  ];
-
-  for (const [step, path] of screens) {
-    if (!path) {
-      ctx.skip(step, 'the live session had no set or exercise in the state this screen shows');
-      continue;
-    }
-
-    await page.goto(`${APP_URL}/workout/${path}`, { timeout: 60000 });
-    await ctx.settle(1500);
-    const screen = path.split('?')[0];
-    if (!new URL(page.url()).pathname.endsWith(screen)) {
-      ctx.skip(step, `opened ${screen}, which went on to ${new URL(page.url()).pathname}`);
-      continue;
-    }
-
-    await ctx.screen(step);
   }
 }

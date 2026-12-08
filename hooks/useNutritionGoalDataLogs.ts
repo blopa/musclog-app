@@ -1,5 +1,5 @@
 import type { Locale } from 'date-fns';
-import { format, isThisWeek, isToday, isYesterday } from 'date-fns';
+import { format } from 'date-fns';
 import type { TFunction } from 'i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import NutritionGoal, { type EatingPhase } from '@/database/models/NutritionGoal';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
+import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { normalizeNutritionGoalTargetWeight } from '@/utils/nutritionGoalHelpers';
 
 import { BATCH_SIZE } from './paginationConstants';
@@ -32,23 +33,6 @@ export type NutritionGoalDayGroup = {
 };
 
 const ICON = 'flag';
-
-function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): string {
-  const date = new Date(timestamp);
-  if (isToday(date)) {
-    return t('common.today');
-  }
-
-  if (isYesterday(date)) {
-    return t('common.yesterday');
-  }
-
-  if (isThisWeek(date)) {
-    return format(date, 'EEEE', { locale });
-  }
-
-  return format(date, 'P', { locale });
-}
 
 function getPhaseLabel(phase: EatingPhase, t: TFunction): string {
   const key = `goalsManagement.manageGoalData.phase${phase.charAt(0).toUpperCase()}${phase.slice(1)}`;
@@ -115,7 +99,7 @@ function groupGoalsByDate(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale, 'P'),
       dateTimestamp,
       items,
     }))
@@ -152,7 +136,7 @@ function mergeIntoDayGroups(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale, 'P'),
       dateTimestamp,
       items: items.sort((a, b) => b.id.localeCompare(a.id)),
     }))

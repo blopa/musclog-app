@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { LoadableContent } from '@/components/LoadableContent';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import { type MuscleGroup } from '@/database/models';
@@ -410,25 +411,33 @@ function PastWorkoutsHistoryModal({
           onFilterPress={() => setIsFilterMenuVisible(true)}
         />
 
-        {isLoading ? <WorkoutHistorySkeleton /> : null}
-        {!isLoading && workoutHistoryData.length === 0 ? (
-          <EmptyState hasSearchQuery={!!searchQuery} isRangeLimited={filters.dateRange !== 'all'} />
-        ) : null}
-        {!isLoading && workoutHistoryData.length > 0 ? (
-          <SectionList
-            className="flex-1"
-            sections={listSections}
-            keyExtractor={keyExtractor}
-            renderItem={renderWorkout}
-            renderSectionHeader={renderSectionHeader}
-            ItemSeparatorComponent={ItemSeparator}
-            stickySectionHeadersEnabled={false}
-            showsVerticalScrollIndicator={false}
-            onEndReached={handleEndReached}
-            onEndReachedThreshold={0.5}
-            ListFooterComponent={<LoadingMoreFooter isLoadingMore={isLoadingMore} />}
-          />
-        ) : null}
+        <LoadableContent
+          isLoading={isLoading}
+          loading={<WorkoutHistorySkeleton />}
+          content={workoutHistoryData.length > 0 ? listSections : null}
+          empty={
+            <EmptyState
+              hasSearchQuery={!!searchQuery}
+              isRangeLimited={filters.dateRange !== 'all'}
+            />
+          }
+        >
+          {(sections) => (
+            <SectionList
+              className="flex-1"
+              sections={sections}
+              keyExtractor={keyExtractor}
+              renderItem={renderWorkout}
+              renderSectionHeader={renderSectionHeader}
+              ItemSeparatorComponent={ItemSeparator}
+              stickySectionHeadersEnabled={false}
+              showsVerticalScrollIndicator={false}
+              onEndReached={handleEndReached}
+              onEndReachedThreshold={0.5}
+              ListFooterComponent={<LoadingMoreFooter isLoadingMore={isLoadingMore} />}
+            />
+          )}
+        </LoadableContent>
       </View>
 
       <PastWorkoutsHistoryFilterMenu

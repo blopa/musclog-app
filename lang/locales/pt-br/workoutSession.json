@@ -1,6 +1,5 @@
 {
   "workoutSession": {
-    "totalTime": "Tempo total",
     "setOf": "Série {{current}} de {{total}}",
     "lastSetForExercise": "Última série para este exercício",
     "weight": "Peso",
@@ -22,9 +21,7 @@
       "cancel": "Cancelar",
       "confirm": "Sim, Pular"
     },
-    "notFoundTitle": "Treino não encontrado",
     "notFoundDescription": "Não foi possível carregar sessão de treino. Por favor, tente novamente.",
-    "goBack": "Voltar",
     "bodyweight": "Peso Corporal",
     "fuelingInsight": "Insight de Energia",
     "lowFuelingMessage": "Você consumiu apenas {{carbs}}g de carboidratos nas últimas {{hours}} horas. Estoques de glicogênio podem estar baixos. Em sessões futuras, tente consumir mais carboidratos antes do treino. Um lanche rápido agora ainda pode ajudar no seu desempenho.",

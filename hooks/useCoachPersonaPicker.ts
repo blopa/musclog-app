@@ -27,7 +27,7 @@ export function useCoachPersonaPicker() {
 
         return true;
       } catch (error) {
-        void handleError(error, `useCoachPersonaPicker.${context}`, {
+        handleError(error, `useCoachPersonaPicker.${context}`, {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
 
@@ -63,7 +63,7 @@ export function useCoachPersonaPicker() {
 
       return thumbnail.base64 ? dataUriFromBase64(thumbnail.base64) : null;
     } catch (error) {
-      void handleError(error, 'useCoachPersonaPicker.pickAvatar', {
+      handleError(error, 'useCoachPersonaPicker.pickAvatar', {
         snackbarMessage: t('coach.personaPicker.custom.errorImage'),
       });
 

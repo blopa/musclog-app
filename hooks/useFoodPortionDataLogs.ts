@@ -1,11 +1,11 @@
 import type { Locale } from 'date-fns';
-import { format, isThisWeek, isToday, isYesterday } from 'date-fns';
 import type { TFunction } from 'i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
+import { formatRelativeDay } from '@/utils/formatDateLabels';
 
 import { BATCH_SIZE } from './paginationConstants';
 import { useDateFnsLocale } from './useDateFnsLocale';
@@ -25,23 +25,6 @@ export type FoodPortionDayGroup = {
   dateTimestamp: number;
   items: FoodPortionDisplayItem[];
 };
-
-function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): string {
-  const date = new Date(timestamp);
-  if (isToday(date)) {
-    return t('common.today');
-  }
-
-  if (isYesterday(date)) {
-    return t('common.yesterday');
-  }
-
-  if (isThisWeek(date)) {
-    return format(date, 'EEEE', { locale });
-  }
-
-  return format(date, 'MMM d', { locale });
-}
 
 function mapPortionIconToMaterial(icon?: string): string {
   if (!icon) {
@@ -92,7 +75,7 @@ function groupPortionsByDate(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale),
       dateTimestamp,
       items,
     }))
@@ -129,7 +112,7 @@ function mergeIntoDayGroups(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale),
       dateTimestamp,
       items: items.sort((a, b) => a.name.localeCompare(b.name)),
     }))

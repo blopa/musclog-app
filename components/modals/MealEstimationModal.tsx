@@ -161,7 +161,7 @@ export function MealEstimationModal({
       confirmHaptic();
       onClose();
     } catch (error) {
-      void handleError(error, 'MealEstimationModal.handleConfirmAndLog');
+      handleError(error, 'MealEstimationModal.handleConfirmAndLog');
       showSnackbar('error', t('nutrition.mealEstimation.logError'));
     }
   };

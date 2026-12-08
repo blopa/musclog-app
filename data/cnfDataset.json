@@ -1,0 +1,15 @@
+{
+  "edition": "2026",
+  "version": "2026.1",
+  "file": "cnf-2026.1.json",
+  "url": "https://musclog.app/data/cnf/cnf-2026.1.json",
+  "bytes": 2669163,
+  "sha256": "959e538a92fd355a773c338892da95a29b95c0884b654607804bd24203e90645",
+  "foodCount": 5993,
+  "source": {
+    "url": "https://open.canada.ca/data/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109/resource/019f2a90-e3a9-489d-b6e1-f74f4ba1d006/download/cnf_fcen_all-files-data_2026.zip",
+    "sha256": "f5faad8977ee6bbdd9d69c8649077cacd87d8658ad200509a4047db1e29edcdd",
+    "licence": "Open Government Licence - Canada",
+    "licenceUrl": "https://open.canada.ca/en/open-government-licence-canada"
+  }
+}

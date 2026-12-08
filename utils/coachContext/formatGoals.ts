@@ -1,5 +1,6 @@
 import type { Units } from '@/constants/settings';
 import type { ContextText } from '@/utils/coachContext/types';
+import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 
@@ -42,10 +43,6 @@ function whole(value: number): number {
   return Math.round(value);
 }
 
-function oneDecimal(value: number): number {
-  return Math.round(value * 10) / 10;
-}
-
 function shortLines(input: GoalsInput): string[] {
   const lines: string[] = [];
   if (input.targets) {
@@ -71,12 +68,12 @@ function shortLines(input: GoalsInput): string[] {
     const { weightKg, bodyFatPercent, date } = input.bodyTargets;
     if (weightKg != null) {
       lines.push(
-        `- Target body weight: ${oneDecimal(kgToDisplay(weightKg, input.units))} ${getWeightUnit(input.units)}.`
+        `- Target body weight: ${roundToDecimalPlaces(kgToDisplay(weightKg, input.units), 1)} ${getWeightUnit(input.units)}.`
       );
     }
 
     if (bodyFatPercent != null) {
-      lines.push(`- Target body fat: ${oneDecimal(bodyFatPercent)}%.`);
+      lines.push(`- Target body fat: ${roundToDecimalPlaces(bodyFatPercent, 1)}%.`);
     }
 
     if (date != null) {

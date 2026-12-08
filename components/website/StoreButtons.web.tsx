@@ -4,7 +4,11 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import { computePopoverTop } from '@/components/website/popoverPlacement';
-import { GOOGLE_PLAY_URL, TESTFLIGHT_URL } from '@/components/website/storeLinks';
+import {
+  GOOGLE_PLAY_URL,
+  TESTFLIGHT_URL,
+  WEBSITE_GOOGLE_PLAY_URL,
+} from '@/components/website/storeLinks';
 import { trackStoreButtonClick, withPlayReferrer } from '@/utils/websiteAnalytics';
 
 function AppleLogo() {
@@ -232,7 +236,7 @@ export function StoreButtons() {
         logo={<GooglePlayLogo />}
         title={t('googleTitle')}
         storeName={t('googleStore')}
-        href={GOOGLE_PLAY_URL}
+        href={WEBSITE_GOOGLE_PLAY_URL}
         onLinkClick={(event) => {
           event.currentTarget.href = withPlayReferrer(GOOGLE_PLAY_URL);
           trackStoreButtonClick({ store: 'google_play', availability: 'available' });
@@ -293,7 +297,7 @@ export function StoreButtons() {
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <QRCodeCard
-                    href={GOOGLE_PLAY_URL}
+                    href={withPlayReferrer(GOOGLE_PLAY_URL)}
                     label={t('qrGoogleLabel')}
                     alt={t('qrGoogleAlt')}
                     onLinkClick={() =>

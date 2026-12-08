@@ -622,4 +622,20 @@ describe('SettingsService', () => {
       spy.mockRestore();
     });
   });
+
+  describe('food search sources', () => {
+    it('reads legacy values and writes provider lists in the same setting', async () => {
+      const rows = installSettingsTable([{ type: 'food_search_source', value: 'both' }]);
+
+      await expect(SettingsService.getFoodSearchSource()).resolves.toBe(
+        '["openfood","usda","musclog"]'
+      );
+      expect(valuesFor(rows, 'food_search_source')).toEqual(['both']);
+
+      await SettingsService.setFoodSearchSource('["openfood","musclog"]');
+
+      await expect(SettingsService.getFoodSearchSource()).resolves.toBe('["openfood","musclog"]');
+      expect(valuesFor(rows, 'food_search_source')).toEqual(['["openfood","musclog"]']);
+    });
+  });
 });

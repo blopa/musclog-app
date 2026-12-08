@@ -162,7 +162,7 @@ export function useDefaultNutritionGoals(eatingPhase: EatingPhase = 'maintain') 
     };
 
     void compute().catch((error) => {
-      void handleError(error, 'useDefaultNutritionGoals.compute', { showSnackbar: false });
+      handleError(error, 'useDefaultNutritionGoals.compute', { showSnackbar: false });
       if (isMounted) {
         setDefaults(getFallbackDefaults(eatingPhase));
         setPlanData(null);

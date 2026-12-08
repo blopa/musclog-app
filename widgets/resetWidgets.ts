@@ -35,7 +35,7 @@ export async function resetWidgets(): Promise<void> {
     try {
       reset();
     } catch (error) {
-      void handleError(error, 'widgets.reset', { showSnackbar: false });
+      handleError(error, 'widgets.reset', { showSnackbar: false });
     }
   }
 }

@@ -79,3 +79,17 @@ describe('open links', () => {
     expect(isOnboardingCompleted).not.toHaveBeenCalled();
   });
 });
+
+describe('share links', () => {
+  it.each([true, false])('routes a share link to the food diary (initial=%s)', async (initial) => {
+    await expect(redirectSystemPath({ path: link('share'), initial })).resolves.toBe(
+      '/app/nutrition/food'
+    );
+  });
+
+  it('keeps the share payload pending for the food diary', async () => {
+    await redirectSystemPath({ path: link('share'), initial: true });
+
+    expect(takePendingOpenLink('share')).toEqual({ kind: 'share', payload: PAYLOAD });
+  });
+});

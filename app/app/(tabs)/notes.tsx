@@ -35,7 +35,7 @@ import { useVoiceActions, useVoiceTask } from '@/hooks/useVoiceActions';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { handleError } from '@/utils/handleError';
-import { showUndoSnackbar } from '@/utils/undoSnackbar';
+import { runWithUndo } from '@/utils/undoSnackbar';
 
 const NOTE_VOICE_KINDS = ['addNote'] as const;
 
@@ -107,7 +107,7 @@ export default function NotesScreen() {
         await NoteService.duplicateNote(note.id);
         confirmHaptic();
       } catch (error) {
-        await handleError(error, 'NotesScreen.handleDuplicateNote', {
+        handleError(error, 'NotesScreen.handleDuplicateNote', {
           snackbarMessage: t('notes.duplicateError'),
         });
       }
@@ -118,19 +118,13 @@ export default function NotesScreen() {
   const handleDeleteNote = useCallback(
     async (note: Note) => {
       const noteId = note.id;
-      try {
-        await NoteService.deleteNote(noteId);
-      } catch (error) {
-        await handleError(error, 'NotesScreen.handleDeleteNote', {
-          snackbarMessage: t('notes.deleteError'),
-        });
-        return;
-      }
-
-      showUndoSnackbar({
+      await runWithUndo({
+        run: () => NoteService.deleteNote(noteId),
+        errorMessage: t('notes.deleteError'),
+        errorContext: 'NotesScreen.handleDeleteNote',
         message: t('notes.deleteSuccess'),
         undo: () => NoteService.restoreNote(noteId),
-        context: 'NotesScreen.handleRestoreNote',
+        undoContext: 'NotesScreen.handleRestoreNote',
       });
     },
     [t]
@@ -154,7 +148,7 @@ export default function NotesScreen() {
         setIsCreateVisible(false);
         setVoiceDraft('');
       } catch (error) {
-        await handleError(error, 'NotesScreen.handleSaveNote', {
+        handleError(error, 'NotesScreen.handleSaveNote', {
           snackbarMessage: editingNote ? t('notes.updateError') : t('notes.createError'),
         });
       }

@@ -186,7 +186,7 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
           emitText(text, true);
         }
       } catch (error) {
-        void handleError(error, 'speech.localSlice', { showSnackbar: false });
+        handleError(error, 'speech.localSlice', { showSnackbar: false });
       }
     });
   }
@@ -235,7 +235,7 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
 
       emit('start', null);
     } catch (error) {
-      void handleError(error, 'speech.localStart', { showSnackbar: false });
+      handleError(error, 'speech.localStart', { showSnackbar: false });
       if (live(current)) {
         emitError('audio-capture');
         end(current);
@@ -272,7 +272,7 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
         emitError('no-speech');
       }
     } catch (error) {
-      void handleError(error, 'speech.localFinal', { showSnackbar: false });
+      handleError(error, 'speech.localFinal', { showSnackbar: false });
       if (live(current)) {
         emitError('client');
       }

@@ -298,7 +298,7 @@ function ComebackSetupBody({
 
       onDone(result);
     } catch (error) {
-      await handleError(error, 'comebackSetup.finish', {
+      handleError(error, 'comebackSetup.finish', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

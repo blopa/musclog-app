@@ -62,7 +62,7 @@ import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { showUndoSnackbar } from '@/utils/undoSnackbar';
+import { runWithUndo } from '@/utils/undoSnackbar';
 import { parseWorkoutReminderParams } from '@/utils/workoutReminderExplainer';
 
 interface PreviewTarget {
@@ -183,22 +183,19 @@ export default function WorkoutsScreen() {
 
   const handleDeleteWorkout = useCallback(
     async (templateId: string) => {
-      try {
-        await WorkoutTemplateService.deleteTemplate(templateId);
-      } catch (err) {
-        console.error('Error deleting workout:', err);
-        showSnackbar('error', t('workouts.deleteError'));
-        return;
-      }
-
-      confirmHaptic();
-      showUndoSnackbar({
+      const deleted = await runWithUndo({
+        run: () => WorkoutTemplateService.deleteTemplate(templateId),
+        errorMessage: t('workouts.deleteError'),
+        errorContext: 'workouts.deleteTemplate',
         message: t('workouts.deleteSuccess'),
         undo: () => WorkoutTemplateService.restoreTemplate(templateId),
-        context: 'workouts.restoreTemplate',
+        undoContext: 'workouts.restoreTemplate',
       });
+      if (deleted) {
+        confirmHaptic();
+      }
     },
-    [showSnackbar, t]
+    [t]
   );
 
   const {
@@ -232,7 +229,7 @@ export default function WorkoutsScreen() {
           return;
         }
 
-        void handleError(err, 'workouts.handleStartWorkout', {
+        handleError(err, 'workouts.handleStartWorkout', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       }
@@ -291,7 +288,7 @@ export default function WorkoutsScreen() {
         await WorkoutPlanService.setTemplatePlans(selectedWorkoutId, planIds);
         return true;
       } catch (error) {
-        await handleError(error, 'workouts.setTemplatePlans', {
+        handleError(error, 'workouts.setTemplatePlans', {
           snackbarMessage: t('workouts.plans.saveError'),
         });
         return false;
@@ -359,17 +356,14 @@ export default function WorkoutsScreen() {
                 searchQuery={searchQuery}
                 templates={templates}
                 onArchiveWorkout={async (templateId) => {
-                  try {
-                    await WorkoutTemplateService.archiveTemplate(templateId);
-                    showUndoSnackbar({
-                      message: t('workouts.archiveSuccess'),
-                      undo: () => WorkoutTemplateService.unarchiveTemplate(templateId),
-                      context: 'workouts.unarchive',
-                    });
-                  } catch (err) {
-                    console.error('Error archiving workout:', err);
-                    showSnackbar('error', t('workouts.archiveError'));
-                  }
+                  await runWithUndo({
+                    run: () => WorkoutTemplateService.archiveTemplate(templateId),
+                    errorMessage: t('workouts.archiveError'),
+                    errorContext: 'workouts.archiveTemplate',
+                    message: t('workouts.archiveSuccess'),
+                    undo: () => WorkoutTemplateService.unarchiveTemplate(templateId),
+                    undoContext: 'workouts.unarchive',
+                  });
                 }}
                 onClearSearch={() => setSearchQuery('')}
                 onCreateWorkout={() => setIsCreateOptionsVisible(true)}
@@ -589,7 +583,7 @@ export default function WorkoutsScreen() {
               setTodayCardRefreshKey((key) => key + 1);
             } catch (err) {
               console.error('Error discarding interrupted workout:', err);
-              void handleError(err, 'workouts.discardInterrupted');
+              handleError(err, 'workouts.discardInterrupted');
               showSnackbar('error', t('errors.somethingWentWrong'));
             } finally {
               setIsDiscardingInterrupted(false);
@@ -722,7 +716,7 @@ export default function WorkoutsScreen() {
               await WorkoutPlanService.deletePlan(selectedPlanId);
               confirmHaptic();
             } catch (error) {
-              await handleError(error, 'workouts.deletePlan', {
+              handleError(error, 'workouts.deletePlan', {
                 snackbarMessage: t('workouts.plans.deleteError'),
               });
             } finally {

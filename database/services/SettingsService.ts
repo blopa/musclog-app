@@ -15,6 +15,7 @@ import {
   CONNECT_HEALTH_DATA_SETTING_TYPE,
   CONVERSATION_CONTEXT,
   DAILY_NUTRITION_INSIGHTS_SETTING_TYPE,
+  DEFAULT_FOOD_SEARCH_SOURCE,
   DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
   DUMP_LLM_REQUESTS_SETTING_TYPE,
   ENABLE_FASTED_DAY_SETTING_TYPE,
@@ -40,6 +41,7 @@ import {
   NAV_SLOT_2_SETTING_TYPE,
   NAV_SLOT_3_SETTING_TYPE,
   type NavItemKey,
+  normalizeFoodSearchSource,
   NOTIFICATION_PREFERENCES_SETTING_TYPE,
   NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE,
   NOTIFICATIONS_MENSTRUAL_CYCLE_SETTING_TYPE,
@@ -552,7 +554,10 @@ export class SettingsService {
   }
 
   static async setFoodSearchSource(source: FoodSearchSource) {
-    await SettingsService.setStringSetting(FOOD_SEARCH_SOURCE_SETTING_TYPE, source);
+    await SettingsService.setStringSetting(
+      FOOD_SEARCH_SOURCE_SETTING_TYPE,
+      normalizeFoodSearchSource(source)
+    );
   }
 
   static async setNutritionLogHistoryDays(days: NutritionLogHistoryDays) {
@@ -727,10 +732,12 @@ export class SettingsService {
   }
 
   static async getFoodSearchSource(): Promise<FoodSearchSource> {
-    return (await SettingsService.getStringSetting(
-      FOOD_SEARCH_SOURCE_SETTING_TYPE,
-      'both'
-    )) as FoodSearchSource;
+    return normalizeFoodSearchSource(
+      await SettingsService.getStringSetting(
+        FOOD_SEARCH_SOURCE_SETTING_TYPE,
+        DEFAULT_FOOD_SEARCH_SOURCE
+      )
+    );
   }
 
   static async getNutritionLogHistoryDays(): Promise<NutritionLogHistoryDays> {

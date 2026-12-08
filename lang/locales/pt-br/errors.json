@@ -5,7 +5,6 @@
       "description": "Não conseguimos alcançar os servidores do Musclog. Por favor, verifique sua conexão com a internet.",
       "tryAgain": "Tentar Novamente"
     },
-    "failedToLoadData": "Falha ao carregar dados",
     "somethingWentWrong": "Algo deu errado",
     "genericDescription": "Ocorreu um erro inesperado.",
     "reload": "Recarregar",

@@ -128,7 +128,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       setEncryptionPhraseValue('');
       setIncludeDeletedRecords(true);
     } catch (err) {
-      void handleError(err, 'AdvancedSettingsModal.handleExportConfirm', {
+      handleError(err, 'AdvancedSettingsModal.handleExportConfirm', {
         snackbarMessage: t('settings.advancedSettings.exportFailedMessage'),
       });
     } finally {
@@ -150,7 +150,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       setImportModalVisible(false);
       setDecryptionPhrase('');
     } catch (err) {
-      void handleError(err, 'AdvancedSettingsModal.handleImportConfirm', {
+      handleError(err, 'AdvancedSettingsModal.handleImportConfirm', {
         snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
       });
     } finally {
@@ -172,7 +172,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
     try {
       await clearAllAppData();
     } catch (err) {
-      void handleError(err, 'DataSettingsModal.handleClearAppDataConfirm', {
+      handleError(err, 'DataSettingsModal.handleClearAppDataConfirm', {
         snackbarMessage: t('settings.advancedSettings.clearAppDataFailedMessage'),
       });
     } finally {
@@ -204,7 +204,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
             }
           }
         } catch (error) {
-          void handleError(error, 'AdvancedSettingsModal.onValueChange.biometrics');
+          handleError(error, 'AdvancedSettingsModal.onValueChange.biometrics');
         }
 
         setDisableEncryptionModalVisible(true);
@@ -244,7 +244,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
         return;
       }
     } catch (error) {
-      void handleError(error, 'DataSettingsModal.onAdvancedDataManagementConfirmed.biometrics');
+      handleError(error, 'DataSettingsModal.onAdvancedDataManagementConfirmed.biometrics');
     }
 
     handleChange('advancedDataManagement', true);

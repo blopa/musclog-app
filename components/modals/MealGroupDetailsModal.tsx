@@ -99,7 +99,7 @@ export function MealGroupDetailsModal({
     try {
       await scaleMealNutritionLogsToTotalGrams(entries, newTotalGrams);
     } catch (error) {
-      await handleError(error, 'MealGroupDetailsModal.scale', {
+      handleError(error, 'MealGroupDetailsModal.scale', {
         snackbarMessage: t('food.actions.scaleMealPortionError'),
       });
       return;

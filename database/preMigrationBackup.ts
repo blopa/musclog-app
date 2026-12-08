@@ -27,7 +27,7 @@ const formatVersion = (value: number | null): string => (value == null ? 'unknow
 async function reportBackupError(error: unknown, context: string): Promise<void> {
   try {
     const { handleError } = await import('../utils/handleError');
-    await handleError(error, context);
+    handleError(error, context);
   } catch {}
 }
 

@@ -39,7 +39,7 @@ export function YearInReviewCard() {
           setOfferYear(season.year);
         }
       } catch (error: unknown) {
-        await handleError(error, 'yearInReviewCard');
+        handleError(error, 'yearInReviewCard');
       }
     };
 

@@ -36,7 +36,7 @@ export function importUri(root: string, manifest: LocalModelManifest) {
 }
 
 export function reportModelFailure(error: unknown, operation: string) {
-  void handleError(error, `localModels.${operation}`, { showSnackbar: false });
+  handleError(error, `localModels.${operation}`, { showSnackbar: false });
 }
 
 export async function excludeFromBackup(root: string): Promise<void> {

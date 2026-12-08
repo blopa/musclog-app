@@ -5,7 +5,6 @@ const root = join(__dirname, '..', '..');
 
 const headings = [
   ['app/app/onboarding/health-connect.tsx', 'onboarding.healthConnect.health'],
-  ['components/RestOverTitle.tsx', 'restOver.over'],
   ['components/WorkoutSummaryHeader.tsx', 'workoutSummary.youCrushedIt'],
   ['components/WorkoutSummaryCelebration.web.tsx', 'workoutSummary.youCrushedIt'],
 ];

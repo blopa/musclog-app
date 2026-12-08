@@ -239,7 +239,7 @@ export default function DynamicMealCreatorModal({
       onFirstMealCreated?.();
       onSaved();
     } catch (error) {
-      void handleError(error, 'DynamicMealCreatorModal.handleFinishAndSave', {
+      handleError(error, 'DynamicMealCreatorModal.handleFinishAndSave', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

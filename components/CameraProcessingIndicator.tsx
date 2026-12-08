@@ -1,10 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { Path, Svg } from 'react-native-svg';
 
 import { useTheme } from '@/hooks/useTheme';
 import { type MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
+
+const SPIN_DURATION_MS = 2000;
 
 export const CameraProcessingIndicator = ({
   cameraMode = null,
@@ -15,7 +26,10 @@ export const CameraProcessingIndicator = ({
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [spinAnim] = useState(() => new Animated.Value(0));
+  const rotation = useSharedValue(0);
+  const spinStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.get()}deg` }],
+  }));
 
   const getProcessingText = useCallback(() => {
     // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
@@ -37,24 +51,18 @@ export const CameraProcessingIndicator = ({
   }, [cameraMode, t]);
 
   useEffect(() => {
-    const spin = Animated.loop(
-      Animated.timing(spinAnim, {
-        toValue: 1,
-        duration: 2000,
-        useNativeDriver: true,
-      })
+    rotation.set(
+      withRepeat(
+        withTiming(360, { duration: SPIN_DURATION_MS, easing: Easing.inOut(Easing.ease) }),
+        -1,
+        false,
+        undefined,
+        ReduceMotion.Never
+      )
     );
-    spin.start();
 
-    return () => {
-      spin.stop();
-    };
-  }, [spinAnim]);
-
-  const spin = spinAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg'],
-  });
+    return () => cancelAnimation(rotation);
+  }, [rotation]);
 
   return (
     <View className="flex-1 items-center justify-center">
@@ -68,13 +76,15 @@ export const CameraProcessingIndicator = ({
 
         <Animated.View
           className="absolute inset-0 rounded-full border-4"
-          style={{
-            borderTopColor: theme.colors.overlay.alwaysWhite70,
-            borderRightColor: theme.colors.status.indigo,
-            borderBottomColor: theme.colors.status.indigo,
-            borderLeftColor: theme.colors.overlay.alwaysWhite70,
-            transform: [{ rotate: spin }],
-          }}
+          style={[
+            {
+              borderTopColor: theme.colors.overlay.alwaysWhite70,
+              borderRightColor: theme.colors.status.indigo,
+              borderBottomColor: theme.colors.status.indigo,
+              borderLeftColor: theme.colors.overlay.alwaysWhite70,
+            },
+            spinStyle,
+          ]}
         />
 
         <View className="absolute inset-0 items-center justify-center">

@@ -41,7 +41,7 @@ export async function hasSeenSpeechSetupOffer(): Promise<boolean> {
   try {
     return (await AsyncStorage.getItem(SPEECH_SETUP_PROMPT_SEEN)) !== null;
   } catch (error) {
-    void handleError(error, 'speech.setupOfferRead', { showSnackbar: false });
+    handleError(error, 'speech.setupOfferRead', { showSnackbar: false });
 
     return true;
   }
@@ -51,7 +51,7 @@ export async function markSpeechSetupOfferSeen(): Promise<void> {
   try {
     await AsyncStorage.setItem(SPEECH_SETUP_PROMPT_SEEN, '1');
   } catch (error) {
-    void handleError(error, 'speech.setupOfferWrite', { showSnackbar: false });
+    handleError(error, 'speech.setupOfferWrite', { showSnackbar: false });
   }
 }
 

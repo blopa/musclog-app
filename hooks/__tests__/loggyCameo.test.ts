@@ -62,13 +62,25 @@ describe('LoggyCameo', () => {
   it('celebrates by default and takes the pose and height it is given', () => {
     const { result } = renderCameo();
     const [defaultCameo] = Children.toArray(result.current!.props.children) as any[];
-    const [pose] = Children.toArray(defaultCameo.props.children) as any[];
-    expect(pose.props).toMatchObject({ pose: 'celebrating', height: 200 });
+    const [backdrop, loggy] = Children.toArray(defaultCameo.props.children) as any[];
+    expect(backdrop.props.children.props.size).toBe(270);
+    expect(loggy.props.children.props).toMatchObject({ pose: 'celebrating', height: 200 });
 
     const { result: custom } = renderCameo({ pose: 'wave', height: 120 });
     const [customCameo] = Children.toArray(custom.current!.props.children) as any[];
-    const [customPose] = Children.toArray(customCameo.props.children) as any[];
-    expect(customPose.props).toMatchObject({ pose: 'wave', height: 120 });
+    const [customBackdrop, customLoggy] = Children.toArray(customCameo.props.children) as any[];
+    expect(customBackdrop.props.children.props.size).toBe(162);
+    expect(customLoggy.props.children.props).toMatchObject({ pose: 'wave', height: 120 });
+  });
+
+  it('draws Loggy after his backdrop in a positioned View, so web paints him on top', () => {
+    const { result } = renderCameo();
+    const [cameo] = Children.toArray(result.current!.props.children) as any[];
+    const [backdrop, loggy] = Children.toArray(cameo.props.children) as any[];
+
+    expect(backdrop.props.style.position).toBe('absolute');
+    expect(loggy.props.style.position).toBe('relative');
+    expect(loggy.props.children.type).toBe('LoggyPose');
   });
 
   it('stands in the upper middle, clear of the bottom edge where tab bars and Save buttons live', () => {

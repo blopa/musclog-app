@@ -12,8 +12,8 @@ import {
   UtensilsCrossed,
   Zap,
 } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { Animated, ScrollView, Text, View } from 'react-native';
+import React from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CaloriesRemainingCard } from '@/components/cards/CaloriesRemainingCard';
@@ -49,16 +49,13 @@ import { WeeklyStreakCard } from '@/components/cards/WeeklyStreakCard';
 import { WorkoutCard } from '@/components/cards/WorkoutCard';
 import { WorkoutStatCard } from '@/components/cards/WorkoutStatCard';
 import { WorkoutSummaryStatsCard } from '@/components/cards/WorkoutSummaryStatsCard';
-import { RestTimer } from '@/components/RestTimer';
 import { ListGroup } from '@/components/theme/ListGroup';
-import { UpNextLabel } from '@/components/UpNextLabel';
 import { useTheme } from '@/hooks/useTheme';
 
 import { TestSection } from './components/TestSection';
 
 export default function CardsTestScreen() {
   const theme = useTheme();
-  const rotationAnim = useMemo(() => new Animated.Value(0), []);
 
   return (
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
@@ -83,21 +80,6 @@ export default function CardsTestScreen() {
         </View>
 
         <View className="h-8" />
-
-        <TestSection title="Rest Timer" subtitle="Testing circular progress logic">
-          <View className="items-center justify-center p-4">
-            <Text className="mb-2 text-text-primary">Progress: 1 (Full)</Text>
-            <RestTimer restTime={90} initialRestTime={90} rotationAnim={rotationAnim} />
-          </View>
-          <View className="items-center justify-center p-4">
-            <Text className="mb-2 text-text-primary">Progress: 0.5 (Half)</Text>
-            <RestTimer restTime={45} initialRestTime={90} rotationAnim={rotationAnim} />
-          </View>
-          <View className="items-center justify-center p-4">
-            <Text className="mb-2 text-text-primary">Progress: 0 (Empty)</Text>
-            <RestTimer restTime={0} initialRestTime={90} rotationAnim={rotationAnim} />
-          </View>
-        </TestSection>
 
         <TestSection title="Weekly Streak" subtitle="Workouts this week and tracking streak">
           <WeeklyStreakCard
@@ -322,7 +304,6 @@ export default function CardsTestScreen() {
               media: require('../../../assets/musclog-icon-fallback.png'),
             }}
             onPress={() => console.log('Exercise pressed')}
-            ctaLabel={<UpNextLabel />}
           />
         </TestSection>
 

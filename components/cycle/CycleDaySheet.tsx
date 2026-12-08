@@ -127,7 +127,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
         units
       );
     } catch {
-      void handleError(new Error('invalid_observations'), 'CycleDaySheet.validation', {
+      handleError(new Error('invalid_observations'), 'CycleDaySheet.validation', {
         sendToSentry: false,
         snackbarMessage: t('cycle.personalize.invalidObservation'),
       });
@@ -144,7 +144,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
       promptStartPeriod(day, bleeding);
       onClose();
     } catch (error) {
-      void handleError(error, 'CycleDaySheet.save', {
+      handleError(error, 'CycleDaySheet.save', {
         sendToSentry: false,
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -160,7 +160,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
       await saveDayLog({ ...blankDayLog(day) }, null);
       nested.closeAfterNested();
     } catch (error) {
-      void handleError(error, 'CycleDaySheet.clear', {
+      handleError(error, 'CycleDaySheet.clear', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

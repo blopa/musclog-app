@@ -49,7 +49,7 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
     try {
       await SettingsService.set(SETTINGS.cycleShowPredictions, !hidden);
     } catch (error) {
-      void handleError(error, 'PredictionCard.setHidden', {
+      handleError(error, 'PredictionCard.setHidden', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -62,7 +62,7 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
         await SettingsService.set(SETTINGS.cycleShowPredictions, false);
       }
     } catch (error) {
-      void handleError(error, 'PredictionCard.dismissHint', {
+      handleError(error, 'PredictionCard.dismissHint', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

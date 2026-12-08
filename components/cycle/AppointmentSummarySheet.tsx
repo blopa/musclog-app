@@ -39,7 +39,7 @@ export function AppointmentSummarySheet({
       });
       onClose();
     } catch (error) {
-      void handleError(error, 'AppointmentSummarySheet.create', {
+      handleError(error, 'AppointmentSummarySheet.create', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

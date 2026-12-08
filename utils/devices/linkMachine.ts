@@ -10,9 +10,6 @@ import {
   ERRORS_NATIVE_DOES_NOT_REARM,
 } from './deviceErrors';
 
-export type LinkStatePhase =
-  'idle' | 'connecting' | 'preparing' | 'ready' | 'reconnecting' | 'failed' | 'blocked' | 'stopped';
-
 export type LinkBlocker = 'poweredOff' | 'access' | 'unsupported';
 
 export type LinkTimerName = 'connect' | 'data' | 'overdue' | 'receiving';

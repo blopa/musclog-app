@@ -78,6 +78,47 @@ export function DatePickerInput({
   const showClearCta = Boolean(showClearButton && !unset && onClear);
   const alignDateEnd = alignDateContentEnd || showClearCta;
 
+  const renderDateText = () => {
+    if (showUnsetPlaceholder) {
+      return (
+        <Text
+          className={`font-medium text-text-tertiary ${alignDateEnd ? 'text-right' : ''}`}
+          numberOfLines={singleLine ? 1 : undefined}
+          ellipsizeMode="tail"
+        >
+          {unsetPlaceholder}
+        </Text>
+      );
+    }
+
+    if (singleLine) {
+      return (
+        <Text
+          className={`font-semibold text-text-primary ${alignDateEnd ? 'text-right' : ''}`}
+          numberOfLines={1}
+          ellipsizeMode="tail"
+        >
+          {isSameDay(selectedDate, new Date())
+            ? t('food.foodDetails.today')
+            : format(selectedDate, 'PP', { locale: dateFnsLocale })}
+        </Text>
+      );
+    }
+
+    return (
+      <>
+        <Text className={`font-medium text-text-primary ${alignDateEnd ? 'text-right' : ''}`}>
+          {isSameDay(selectedDate, new Date())
+            ? t('food.foodDetails.today')
+            : format(selectedDate, 'EEEE', { locale: dateFnsLocale })}
+        </Text>
+        <Text className={`text-xs text-text-secondary ${alignDateEnd ? 'text-right' : ''}`}>
+          {format(selectedDate, 'PPP', { locale: dateFnsLocale })}
+        </Text>
+      </>
+    );
+  };
+
   return (
     <View className={`min-w-0 ${className ?? ''}`}>
       {!hideLabel ? (
@@ -119,40 +160,7 @@ export function DatePickerInput({
             </View>
           ) : null}
           <View className={`min-w-0 flex-1 ${alignDateEnd ? 'items-end' : ''}`}>
-            {showUnsetPlaceholder ? (
-              <Text
-                className={`font-medium text-text-tertiary ${alignDateEnd ? 'text-right' : ''}`}
-                numberOfLines={singleLine ? 1 : undefined}
-                ellipsizeMode="tail"
-              >
-                {unsetPlaceholder}
-              </Text>
-            ) : null}
-            {!showUnsetPlaceholder && singleLine ? (
-              <Text
-                className={`font-semibold text-text-primary ${alignDateEnd ? 'text-right' : ''}`}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {isSameDay(selectedDate, new Date())
-                  ? t('food.foodDetails.today')
-                  : format(selectedDate, 'PP', { locale: dateFnsLocale })}
-              </Text>
-            ) : null}
-            {!showUnsetPlaceholder && !singleLine ? (
-              <>
-                <Text
-                  className={`font-medium text-text-primary ${alignDateEnd ? 'text-right' : ''}`}
-                >
-                  {isSameDay(selectedDate, new Date())
-                    ? t('food.foodDetails.today')
-                    : format(selectedDate, 'EEEE', { locale: dateFnsLocale })}
-                </Text>
-                <Text className={`text-xs text-text-secondary ${alignDateEnd ? 'text-right' : ''}`}>
-                  {format(selectedDate, 'PPP', { locale: dateFnsLocale })}
-                </Text>
-              </>
-            ) : null}
+            {renderDateText()}
           </View>
         </View>
       </PickerFieldSurface>

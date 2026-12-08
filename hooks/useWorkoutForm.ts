@@ -108,7 +108,7 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
       });
       setExerciseMetadata(metadataMap);
     } catch (error) {
-      await handleError(error, 'useWorkoutForm.loadTemplate', {
+      handleError(error, 'useWorkoutForm.loadTemplate', {
         snackbarMessage: t('createWorkout.loadError'),
         consoleMessage: 'Error loading template:',
       });
@@ -177,7 +177,7 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
 
         setExercises((prev) => [...prev, newExercise]);
       } catch (error) {
-        await handleError(error, 'useWorkoutForm.addExercise', {
+        handleError(error, 'useWorkoutForm.addExercise', {
           snackbarMessage: t('createWorkout.addExerciseError'),
           consoleMessage: 'Error adding exercise:',
         });
@@ -215,7 +215,7 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
 
       onSaveSuccess?.();
     } catch (error) {
-      await handleError(error, 'useWorkoutForm.saveTemplate', {
+      handleError(error, 'useWorkoutForm.saveTemplate', {
         snackbarMessage: t('createWorkout.saveError'),
         consoleMessage: 'Error saving template:',
       });

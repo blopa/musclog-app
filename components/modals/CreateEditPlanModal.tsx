@@ -70,7 +70,7 @@ export function CreateEditPlanModal({
 
   useEffect(() => {
     if (loadError) {
-      void handleError(loadError, 'CreateEditPlanModal.load', {
+      handleError(loadError, 'CreateEditPlanModal.load', {
         snackbarMessage: t('workouts.plans.loadError'),
       });
     }
@@ -201,7 +201,7 @@ export function CreateEditPlanModal({
 
       closeAfterNested();
     } catch (error) {
-      await handleError(error, 'CreateEditPlanModal.save', {
+      handleError(error, 'CreateEditPlanModal.save', {
         snackbarMessage: t('workouts.plans.saveError'),
       });
     } finally {

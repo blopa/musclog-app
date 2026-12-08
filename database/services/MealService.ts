@@ -248,7 +248,7 @@ export class MealService {
         return { meal, foods };
       });
     } catch (error) {
-      await handleError(error, 'MealService.getMealWithFoods', {
+      handleError(error, 'MealService.getMealWithFoods', {
         showSnackbar: false,
       });
 
@@ -566,7 +566,7 @@ export class MealService {
     }
 
     if (resolved.issues.length > 0) {
-      await handleError(
+      handleError(
         new Error(
           `Recipe ${mealId} has unreadable nesting: ${resolved.issues.map((issue) => `${issue.kind}:${issue.mealId}`).join(', ')}`
         ),

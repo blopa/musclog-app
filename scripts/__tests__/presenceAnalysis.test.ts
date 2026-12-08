@@ -5,9 +5,13 @@ const analysis = require('../presence/analysis') as {
     previous: QueryRow[],
     keyFn: (row: QueryRow) => string
   ) => Comparison[];
+  clicksByStore: (
+    storeRows: StoreRow[] | { skipped: string } | undefined
+  ) => { googlePlay: number; appStore: number; unrecorded: number } | null;
   conversionByPage: (
     conversionRows: ConversionRow[],
-    landingRows: LandingRow[]
+    landingRows: LandingRow[],
+    storeRows?: StoreRow[] | { skipped: string }
   ) => ConversionPage[];
   expectedCtr: (position: number) => number;
   findCannibalization: (
@@ -92,7 +96,11 @@ type ConversionPage = {
   demoStarts: number;
   sessions: number | null;
   storeClickRate: number | null;
+  googlePlayClicks: number | null;
+  appStoreClicks: number | null;
 };
+
+type StoreRow = { pagePath: string; 'customEvent:store': string; eventCount: number };
 
 function row(
   query: string,
@@ -433,12 +441,78 @@ describe('presence analysis', () => {
         demoStarts: 10,
         sessions: null,
         storeClickRate: null,
+        googlePlayClicks: null,
+        appStoreClicks: null,
       });
       expect(result[1].page).toBe('/food');
       expect(result[1].storeClicks).toBe(5);
       expect(result[1].demoStarts).toBe(4);
       expect(result[1].sessions).toBe(50);
       expect(result[1].storeClickRate).toBeCloseTo(0.1);
+    });
+
+    it('splits store clicks per page when the store rows are given', () => {
+      const conversionRows = [
+        { eventName: 'store_button_click', pagePath: '/food?x=1', eventCount: 3 },
+        { eventName: 'store_button_click', pagePath: '/workouts', eventCount: 2 },
+        { eventName: 'demo_start', pagePath: '/food', eventCount: 4 },
+      ];
+      const landingRows = [{ landingPage: '/food', sessions: 10 }];
+      const storeRows = [
+        { pagePath: '/food', 'customEvent:store': 'google_play', eventCount: 1 },
+        { pagePath: '/food?y=2', 'customEvent:store': 'app_store', eventCount: 2 },
+        { pagePath: '/food', 'customEvent:store': '(not set)', eventCount: 9 },
+      ];
+
+      const result = analysis.conversionByPage(conversionRows, landingRows, storeRows);
+      const food = result.find((entry) => entry.page === '/food')!;
+      const workouts = result.find((entry) => entry.page === '/workouts')!;
+
+      expect(food.googlePlayClicks).toBe(1);
+      expect(food.appStoreClicks).toBe(2);
+      expect(workouts.googlePlayClicks).toBe(0);
+      expect(workouts.appStoreClicks).toBe(0);
+    });
+
+    it('leaves the split null when the store rows are missing or skipped', () => {
+      const conversionRows = [
+        { eventName: 'store_button_click', pagePath: '/food', eventCount: 3 },
+      ];
+      const landingRows = [{ landingPage: '/food', sessions: 10 }];
+
+      const missing = analysis.conversionByPage(conversionRows, landingRows);
+      const skipped = analysis.conversionByPage(conversionRows, landingRows, {
+        skipped: 'no dimension',
+      });
+
+      expect(missing[0].googlePlayClicks).toBeNull();
+      expect(missing[0].appStoreClicks).toBeNull();
+      expect(skipped[0].googlePlayClicks).toBeNull();
+      expect(skipped[0].appStoreClicks).toBeNull();
+      expect(missing[0].storeClicks).toBe(3);
+    });
+  });
+
+  describe('clicksByStore', () => {
+    it('totals clicks by store and counts every other value as unrecorded', () => {
+      const rows = [
+        { pagePath: '/food', 'customEvent:store': 'google_play', eventCount: 4 },
+        { pagePath: '/workouts', 'customEvent:store': 'google_play', eventCount: 1 },
+        { pagePath: '/food', 'customEvent:store': 'app_store', eventCount: 2 },
+        { pagePath: '/food', 'customEvent:store': '(not set)', eventCount: 5 },
+        { pagePath: '/faq', 'customEvent:store': '', eventCount: 1 },
+      ];
+
+      expect(analysis.clicksByStore(rows)).toEqual({ googlePlay: 5, appStore: 2, unrecorded: 6 });
+    });
+
+    it('returns null when the split is missing or skipped', () => {
+      expect(analysis.clicksByStore(undefined)).toBeNull();
+      expect(analysis.clicksByStore({ skipped: 'no dimension' })).toBeNull();
+    });
+
+    it('returns zero totals for an empty array', () => {
+      expect(analysis.clicksByStore([])).toEqual({ googlePlay: 0, appStore: 0, unrecorded: 0 });
     });
   });
 });

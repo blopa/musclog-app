@@ -2,7 +2,6 @@ import { X } from 'lucide-react-native';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import type { ViewInstance } from 'react-native';
 import {
-  Animated,
   Keyboard,
   Platform,
   Pressable,
@@ -12,6 +11,12 @@ import {
   TouchableWithoutFeedback, // it's deprecated, but using Pressable instead causes a gap below the modal on mobile
   View,
 } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { computeKeyboardSheetLift } from '@/components/keyboardSheetLift';
 import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
@@ -22,6 +27,8 @@ import { useTheme } from '@/hooks/useTheme';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 import { Modal } from './theme/Modal';
+
+const SHEET_SPRING = { damping: 34, mass: 1, stiffness: 321 };
 
 type BottomPopUpProps = {
   visible: boolean;
@@ -107,7 +114,11 @@ export function BottomPopUp({
     );
   };
 
-  const [slideAnim] = useState(() => new Animated.Value(theme.size['300']));
+  const hiddenOffset = theme.size['300'];
+  const translateY = useSharedValue<number>(hiddenOffset);
+  const slideStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.get() }],
+  }));
   const sheetRef = useRef<ViewInstance>(null);
   const [rawKeyboardBottomLift, setKeyboardBottomLift] = useState(0);
   const keyboardBottomLift = visible ? rawKeyboardBottomLift : 0;
@@ -176,21 +187,10 @@ export function BottomPopUp({
   }, [visible, androidSheetBottomMargin, minSheetTop, inputGap]);
 
   useEffect(() => {
-    if (visible) {
-      Animated.spring(slideAnim, {
-        toValue: 0,
-        useNativeDriver: true,
-        tension: 65,
-        friction: 11,
-      }).start();
-    } else {
-      Animated.timing(slideAnim, {
-        toValue: theme.size['300'],
-        duration: 250,
-        useNativeDriver: true,
-      }).start();
-    }
-  }, [visible, slideAnim, theme.size]);
+    translateY.set(
+      visible ? withSpring(0, SHEET_SPRING) : withTiming(hiddenOffset, { duration: 250 })
+    );
+  }, [visible, translateY, hiddenOffset]);
 
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'fullscreen' });
 
@@ -227,10 +227,10 @@ export function BottomPopUp({
           >
             <Animated.View
               ref={sheetRef}
-              className="border-t border-border-dark"
               style={[
                 {
-                  transform: [{ translateY: slideAnim }],
+                  borderTopWidth: theme.borderWidth.thin,
+                  borderColor: theme.colors.border.dark,
                   backgroundColor: sheetSurfaceColorValue,
                   overflow: 'hidden',
                   borderTopLeftRadius: theme.borderRadius['3xl'],
@@ -240,6 +240,7 @@ export function BottomPopUp({
                   marginBottom: androidSheetBottomMargin + keyboardBottomLift,
                 },
                 sheetHeightStyle,
+                slideStyle,
               ]}
             >
               <View className="border-b border-border-dark">

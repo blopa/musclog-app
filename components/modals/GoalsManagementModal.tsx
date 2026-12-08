@@ -160,7 +160,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       try {
         await NutritionGoalService.regenerateCheckins(goal.id);
       } catch (error) {
-        void handleError(error, 'GoalsManagementModal.handleRegenerateCheckins', {
+        handleError(error, 'GoalsManagementModal.handleRegenerateCheckins', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       } finally {
@@ -182,7 +182,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
         await refreshNutritionRef.current();
       }
     } catch (error) {
-      void handleError(error, 'GoalsManagementModal.handleConfirmDelete', {
+      handleError(error, 'GoalsManagementModal.handleConfirmDelete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -246,7 +246,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       setPendingWizardPrefill(null);
       triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL, 350);
     } catch (error) {
-      void handleError(error, 'GoalsManagementModal.handleSaveNutritionGoals', {
+      handleError(error, 'GoalsManagementModal.handleSaveNutritionGoals', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

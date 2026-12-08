@@ -88,7 +88,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
       );
       onClose();
     } catch (error) {
-      void handleError(error, 'CreateExerciseModal.handleSave', {
+      handleError(error, 'CreateExerciseModal.handleSave', {
         snackbarMessage: t('exercises.createExercise.createError'),
       });
     } finally {
@@ -106,7 +106,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
       const permanentUri = await saveExerciseImage(croppedPath, imageUri);
       setImageUri(permanentUri);
     } catch (err) {
-      void handleError(err, 'CreateExerciseModal.handleUploadImage', {
+      handleError(err, 'CreateExerciseModal.handleUploadImage', {
         snackbarMessage: t('exercises.createExercise.createError'),
       });
     }

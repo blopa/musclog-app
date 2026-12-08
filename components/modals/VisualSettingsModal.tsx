@@ -224,7 +224,10 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
         const reconciled = reconcileHomeActions(stored, available);
         setSelectedHomeActions(reconciled);
         if (reconciled !== stored) {
-          void SettingsService.setHomeActions(reconciled);
+          inBackground(
+            SettingsService.setHomeActions(reconciled),
+            'VisualSettingsModal.repairHomeActions'
+          );
         }
       }),
       'VisualSettingsModal.SettingsService.getHomeActions'

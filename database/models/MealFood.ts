@@ -71,7 +71,7 @@ export default class MealFood extends Model {
           return this.amount * (portion.gramWeight ?? 0);
         }
       } catch (error) {
-        void handleError(error, 'MealFood.getGramWeight');
+        handleError(error, 'MealFood.getGramWeight');
       }
     }
 
@@ -137,7 +137,7 @@ export default class MealFood extends Model {
     try {
       food = await this.food;
     } catch (error) {
-      await handleError(error, 'MealFood.getNutrients.loadFood', {
+      handleError(error, 'MealFood.getNutrients.loadFood', {
         showSnackbar: false,
       });
 
@@ -151,7 +151,7 @@ export default class MealFood extends Model {
     }
 
     if (!food) {
-      await handleError(
+      handleError(
         new Error(`MealFood ${this.id} is missing related food ${this.foodId}`),
         'MealFood.getNutrients.missingFood',
         { showSnackbar: false }
@@ -178,7 +178,7 @@ export default class MealFood extends Model {
           return food.getNutrientsForAmount(totalGrams);
         }
       } catch (error) {
-        void handleError(error, 'MealFood.getNutrients');
+        handleError(error, 'MealFood.getNutrients');
       }
     }
 

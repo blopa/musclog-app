@@ -1,5 +1,4 @@
 import { Q } from '@nozbe/watermelondb';
-import convert from 'convert';
 
 import { database } from '@/database/database-instance';
 import type UserMetric from '@/database/models/UserMetric';
@@ -10,10 +9,7 @@ import {
   metricQueryRange,
   type MetricRow,
 } from '@/utils/scales/weighInMatch';
-
-export function metricValueKg(value: number, unit: string | undefined): number {
-  return unit === 'lbs' ? (convert(value, 'lb').to('kg') as number) : value;
-}
+import { storedWeightToKg } from '@/utils/unitConversion';
 
 export async function readWeighInCandidates(
   type: string,
@@ -32,7 +28,7 @@ export async function readWeighInCandidates(
       return {
         id: row.id,
         measuredAt: row.date,
-        value: metricValueKg(value, unit),
+        value: storedWeightToKg(value, unit),
         deleted: row.deletedAt != null,
         deletedAt: row.deletedAt ?? null,
         scaleReadingId: row.scaleReadingId ?? null,

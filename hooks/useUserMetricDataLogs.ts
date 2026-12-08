@@ -1,5 +1,4 @@
 import type { Locale } from 'date-fns';
-import { format, isThisWeek, isToday, isYesterday } from 'date-fns';
 import type { TFunction } from 'i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { Units } from '@/constants/settings';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { metricDisplayUnit, metricValueToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 
 import { BATCH_SIZE } from './paginationConstants';
@@ -54,23 +54,6 @@ const ICON_BY_TYPE: Partial<Record<UserMetricType, string>> = {
   active_calories_burned: 'local-fire-department',
   ffmi: 'trending-up',
 };
-
-function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): string {
-  const date = new Date(timestamp);
-  if (isToday(date)) {
-    return t('common.today');
-  }
-
-  if (isYesterday(date)) {
-    return t('common.yesterday');
-  }
-
-  if (isThisWeek(date)) {
-    return format(date, 'EEEE', { locale });
-  }
-
-  return format(date, 'MMM d', { locale });
-}
 
 function getMetricTypeLabel(type: string, t: TFunction): string {
   const key = `bodyMetrics.metrics.${type}`;
@@ -129,7 +112,7 @@ function groupMetricsByDate(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale),
       dateTimestamp,
       items,
     }))
@@ -166,7 +149,7 @@ function mergeIntoDayGroups(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale),
       dateTimestamp,
       items: items.sort((a, b) => a.id.localeCompare(b.id)),
     }))

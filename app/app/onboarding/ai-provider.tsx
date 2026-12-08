@@ -116,7 +116,7 @@ export default function AiProviderScreen() {
     try {
       await work();
     } catch (error) {
-      void handleError(error, 'AiProviderScreen');
+      handleError(error, 'AiProviderScreen');
       setProblem(true);
     }
   }, []);

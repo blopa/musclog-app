@@ -63,7 +63,7 @@ export function CycleContextModal({ visible, onClose, context }: CycleContextMod
 
       onClose();
     } catch (error) {
-      void handleError(error, 'CycleContextModal.save', {
+      handleError(error, 'CycleContextModal.save', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -80,7 +80,7 @@ export function CycleContextModal({ visible, onClose, context }: CycleContextMod
       await removeContext(editing.id);
       onClose();
     } catch (error) {
-      void handleError(error, 'CycleContextModal.remove', {
+      handleError(error, 'CycleContextModal.remove', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -145,7 +145,7 @@ export function CycleContextModal({ visible, onClose, context }: CycleContextMod
                   reminders: { pause: { until: addCalendarDays(Date.now(), LOSS_QUIET_DAYS) } },
                 });
               } catch (error) {
-                void handleError(error, 'CycleContextModal.lossQuiet', {
+                handleError(error, 'CycleContextModal.lossQuiet', {
                   snackbarMessage: t('errors.somethingWentWrong'),
                 });
               }

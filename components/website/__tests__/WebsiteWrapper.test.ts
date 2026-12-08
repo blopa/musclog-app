@@ -18,7 +18,10 @@ function sliceBetween(startMarker: string, endMarker: string) {
 describe('website header navigation', () => {
   it('uses one combined preferences control in each responsive header layout', () => {
     const header = sliceBetween('export function Header()', 'export function Footer()');
-    expect(header.match(/<WebsitePreferences \/>/g)).toHaveLength(2);
+    const mobileMenu = sliceBetween('export function MobileMenu()', 'export function Header()');
+
+    expect(header.match(/<WebsitePreferences\b/g)).toHaveLength(1);
+    expect(mobileMenu).toMatch(/<WebsitePreferences\s+externalTrigger=/);
     expect(source).not.toMatch(/LanguagePicker|ThemePicker|ThemeOptions/);
   });
 
@@ -32,6 +35,20 @@ describe('website header navigation', () => {
     expect(source).toContain(
       'className="shrink-0 whitespace-nowrap px-5 py-2.5 text-sm font-bold"'
     );
+  });
+
+  it('shows the download button on phones, and the name beside it where it fits', () => {
+    const mobileCluster = sliceBetween(
+      '<div className="flex items-center gap-2 lg:hidden">',
+      '</DownloadModal>'
+    );
+
+    expect(mobileCluster).not.toMatch(/className="(?:[^"]* )?hidden [^"]*min-h-11/);
+    expect(mobileCluster).toContain('className="min-h-11 shrink-0');
+    expect(source).toContain(
+      'className="hidden flex-col leading-tight [@media(min-width:360px)]:flex"'
+    );
+    expect(source).toContain("aria-label={t('appName')}");
   });
 
   it('keeps the primary links in the intended order', () => {

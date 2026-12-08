@@ -1,6 +1,6 @@
 import { extractGeminiText } from '../gemini';
 
-jest.mock('../sentry', () => ({ captureMessage: jest.fn() }));
+jest.mock('../sentry', () => ({ reportMessage: jest.fn() }));
 
 const response = (parts: any[], extra: Record<string, unknown> = {}) => ({
   candidates: [{ content: { parts }, finishReason: 'STOP' }],

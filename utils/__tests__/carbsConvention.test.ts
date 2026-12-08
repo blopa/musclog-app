@@ -101,6 +101,7 @@ describe('carbsConvention', () => {
     it('maps each source to its documented convention', () => {
       expect(FOOD_SOURCE_CARBS_CONVENTION).toEqual({
         usda: 'total',
+        cnf: 'total',
         openfood: 'off-mixed',
         musclog: 'net',
         ai: 'net',

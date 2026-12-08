@@ -572,6 +572,7 @@
       "title": "Musclog'da aç",
       "descriptionWorkout": "Antrenman planın hazır. Hiçbir şey kaydedilmeden önce incelemek için Musclog'da aç.",
       "descriptionFood": "Besin kaydın hazır. Hiçbir şey kaydedilmeden önce incelemek için Musclog'da aç.",
+      "descriptionShare": "Sana bir öğün veya besin paylaşıldı. Hiçbir şey kaydedilmeden önce görmek için Musclog’da aç.",
       "descriptionEmpty": "Bu bağlantıda içe aktarılacak veri yok. Sohbetine dön ve bağlantıya yeniden dokun.",
       "openButton": "Musclog'da aç",
       "countdown": "Musclog {{seconds}} saniye içinde açılıyor…",
@@ -605,7 +606,7 @@
     "privacy": {
       "titleStart": "Gizlilik",
       "titleHighlight": "Politikası",
-      "lastUpdated": "Son güncelleme: 2 Aralık 2026",
+      "lastUpdated": "Son güncelleme: 7 Aralık 2026",
       "highlights": {
         "dataProtection": {
           "title": "Veri koruma",
@@ -731,7 +732,7 @@
           },
           "foodData": {
             "title": "Besin veritabanları",
-            "content": "Bir besin aradığınızda veya bir barkod taradığınızda, arama metni veya barkod, uygulamanın ayarlarında seçtiğiniz besin veritabanına gönderilir: Open Food Facts, USDA FoodData Central veritabanı veya Hollanda'daki süpermarketlerden ürün bilgisi içeren Musclog'un kendi besin veritabanı. Bu isteklere hesap, ad ya da başka kişisel bilgi eklenmez; ancak her internet isteği gibi, isteği alan hizmete IP adresinizi açığa çıkarırlar. Yalnızca Cihazınızda kayıtlı besinlerde arama yapmayı da seçebilirsiniz."
+            "content": "Bir besin aradığınızda veya bir barkod taradığınızda, arama metni veya barkod, uygulamanın ayarlarında seçtiğiniz besin veritabanına gönderilir: Open Food Facts, USDA FoodData Central veritabanı veya Hollanda'daki süpermarketlerden ürün bilgisi içeren Musclog'un kendi besin veritabanı. Bu isteklere hesap, ad ya da başka kişisel bilgi eklenmez; ancak her internet isteği gibi, isteği alan hizmete IP adresinizi açığa çıkarırlar. Canadian Nutrient File'ı açarsanız, uygulama Health Canada'nın besin verilerini Musclog'un web sitesinden bir kez indirir ve sonra bunları cihazınızda arar; bu yüzden aradığınız şey hiçbir yere gönderilmez. Yalnızca Cihazınızda kayıtlı besinlerde arama yapmayı da seçebilirsiniz."
           },
           "supporter": {
             "title": "Destek satın alımları",
@@ -830,7 +831,7 @@
           "content5": "Google Analytics, olay düzeyindeki verileri iki ay tutar ve sonra siler; bu verilerden derlenen raporlar kişisel veri içermez. Google, bir Veri İşleme Sözleşmesi kapsamında veri işleyen olarak hareket eder. Google'ın verileri nasıl işlediği hakkında daha fazla bilgi için bkz.",
           "googlePrivacyPolicy": "Google Gizlilik Politikası",
           "content6": "Çerez tercihin tarayıcında yerel olarak (localStorage) saklanır ve sunucularımıza hiç gönderilmez. Yalnızca ziyaretler arasında tercihini hatırlamak için kullanılır.",
-          "content7": "Takip ettiğin bağlantı kampanya etiketleri taşıyorsa (ör. ?utm_source=reddit), web sitesi bunları sekmeyi kapatana kadar tarayıcının oturum depolamasında tutar; böylece hangi gönderinin veya duyurunun ziyarete yol açtığını anlayabilir. Bunlar yalnızca analitiği kabul ettikten sonra Google Analytics'e gönderilir. Bu web sitesinden Google Play'i açtığında, aynı etiketler mağaza bağlantısına bir yükleme referansı olarak eklenir; bu sayede Google Play Console'da her kampanyadan kaç yükleme geldiğini görebiliriz. Google Play bu verileri tarayıcı depolamandan değil, takip ettiğin bağlantı nedeniyle alır. Etiketler bağlantıyı tanımlar, seni değil, ve kişisel veri içermez."
+          "content7": "Takip ettiğin bağlantı kampanya etiketleri taşıyorsa (ör. ?utm_source=reddit), web sitesi bunları sekmeyi kapatana kadar tarayıcının oturum depolamasında tutar; böylece hangi gönderinin veya duyurunun ziyarete yol açtığını anlayabilir. Bunlar yalnızca analitiği kabul ettikten sonra Google Analytics'e gönderilir. Bu web sitesinden Google Play'i açtığında, aynı etiketler mağaza bağlantısına bir yükleme referansı olarak eklenir; bu sayede Google Play Console'da her kampanyadan kaç yükleme geldiğini görebiliriz. Google Play bu verileri tarayıcı depolamandan değil, takip ettiğin bağlantı nedeniyle alır. Kampanya etiketi olmadan geldiysen, mağaza bağlantısı bunun yerine ziyaretin musclog.app'ten geldiğini belirten, her ziyaretçi için aynı olan sabit bir etiket taşır. Etiketler bağlantıyı tanımlar, seni değil, ve kişisel veri içermez."
         },
         "controller": {
           "title": "Verilerinden kim sorumlu",

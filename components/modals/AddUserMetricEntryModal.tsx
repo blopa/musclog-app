@@ -209,7 +209,7 @@ export default function AddUserMetricEntryModal({
 
       onClose();
     } catch (error) {
-      void handleError(error, 'AddUserMetricEntryModal.handleSave', {
+      handleError(error, 'AddUserMetricEntryModal.handleSave', {
         snackbarMessage: t('bodyMetrics.addEntry.errorSaving'),
       });
     } finally {

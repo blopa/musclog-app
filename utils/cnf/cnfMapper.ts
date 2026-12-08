@@ -1,0 +1,52 @@
+import { type EnergyUnit, Units } from '@/constants/settings';
+import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
+import i18n from '@/lang/lang';
+import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
+import { formatEnergyWithUnitLabel } from '@/utils/energyLabel';
+import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
+import { gramsToDisplay } from '@/utils/unitConversion';
+import { getMassUnitI18nKey } from '@/utils/units';
+
+import { cnfExternalId, type CnfProduct } from './cnfTypes';
+
+export function mapCnfProductToUnified(
+  product: CnfProduct,
+  units: Units = 'metric',
+  energyUnit: EnergyUnit = 'kcal'
+): UnifiedFoodResult {
+  const { calories: rawCalories, protein, carbs, fat, fiber } = product.nutrition;
+  const calories = resolveRoundedPer100gCaloriesForDisplay({
+    calories: rawCalories,
+    protein,
+    carbs,
+    fat,
+    fiber,
+  });
+  const label = product.groupName || i18n.t('food.generic');
+  const amount = units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100;
+
+  return {
+    id: cnfExternalId(product.foodCode),
+    name: product.name,
+    description:
+      calories > 0
+        ? i18n.t('food.descriptionFormat', {
+            brand: label,
+            calories: formatEnergyWithUnitLabel(calories, energyUnit),
+            amount,
+            unit: i18n.t(getMassUnitI18nKey(units)),
+          })
+        : `${label} • ${i18n.t('food.notAvailable')}`,
+    serving_size: '100g',
+    calories: calories > 0 ? calories : undefined,
+    protein: protein !== undefined ? Math.max(0, protein) : undefined,
+    carbs:
+      carbs !== undefined
+        ? totalCarbsForFoodSource('cnf', { carbs, fiber: fiber ?? 0 })
+        : undefined,
+    fat: fat !== undefined ? Math.max(0, fat) : undefined,
+    fiber: fiber !== undefined ? Math.max(0, fiber) : undefined,
+    source: 'cnf',
+    _raw: product,
+  };
+}

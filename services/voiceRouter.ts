@@ -46,7 +46,7 @@ export async function routeVoiceSentence(sentence: string): Promise<VoiceRoute |
 
     return routeFromEmbedding(embedding);
   } catch (error) {
-    void handleError(error, 'voiceRouter.route', { showSnackbar: false });
+    handleError(error, 'voiceRouter.route', { showSnackbar: false });
 
     return null;
   }

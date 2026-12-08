@@ -1,12 +1,11 @@
 import * as ExpoLinking from 'expo-linking';
 import { useRootNavigationState, useRouter } from 'expo-router';
-import { Bell, Clock, Flame, Plus, Trophy } from 'lucide-react-native';
+import { Bell } from 'lucide-react-native';
 import { createElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useHasCamera } from '@/components/CameraView';
-import { DetailedItemCard } from '@/components/cards/DetailedItemCard';
 import { HomeMoodPrompt } from '@/components/cards/HomeMoodPrompt';
 import { HomeSupplementPrompt } from '@/components/cards/HomeSupplementPrompt';
 import { HomeWaterPrompt } from '@/components/cards/HomeWaterPrompt';
@@ -20,6 +19,7 @@ import { DailyHomeSummary } from '@/components/home/DailyHomeSummary';
 import { HomeActionsRow } from '@/components/home/HomeActionsRow';
 import { HomeHeatmaps } from '@/components/home/HomeHeatmaps';
 import { HomeRecentFoods } from '@/components/home/HomeRecentFoods';
+import { HomeRecentWorkouts } from '@/components/home/HomeRecentWorkouts';
 import { WeeklyHomeSummary } from '@/components/home/WeeklyHomeSummary';
 import { YearInReviewCard } from '@/components/home/YearInReviewCard';
 import { MasterLayout } from '@/components/MasterLayout';
@@ -38,11 +38,9 @@ import { UserMenuModal } from '@/components/modals/UserMenuModal';
 import ShowMoreButton from '@/components/ShowMoreButton';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { TextButton } from '@/components/theme/TextButton';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import { WhatsNewAutoPrompt } from '@/components/whatsNew/WhatsNewAutoPrompt';
 import { WorkoutTodayCard } from '@/components/workout/WorkoutTodayCard';
-import { WorkoutFoodEmptyState } from '@/components/WorkoutFoodEmptyState';
 import { HomeActionKey } from '@/constants/homeActions';
 import { isStaticExport } from '@/constants/platform';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
@@ -53,7 +51,6 @@ import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
-import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
@@ -117,7 +114,6 @@ export default function HomeScreen() {
   } = useSettings();
   const { openCamera } = useSmartCamera();
   const hasCamera = useHasCamera();
-  const { formatEnergy } = useEnergyUnit();
   const { openCoach } = useCoach();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
 
@@ -290,7 +286,7 @@ export default function HomeScreen() {
         setIsNutritionGoalsVisible(false);
         triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL);
       } catch (error) {
-        await handleError(error, 'index.saveNutritionGoals', {
+        handleError(error, 'index.saveNutritionGoals', {
           snackbarMessage: t('errors.somethingWentWrong'),
           consoleMessage: 'Failed to save nutrition goals:',
         });
@@ -313,7 +309,7 @@ export default function HomeScreen() {
         );
         setIsEditCurrentGoalVisible(false);
       } catch (error) {
-        await handleError(error, 'index.saveCurrentNutritionGoal', {
+        handleError(error, 'index.saveCurrentNutritionGoal', {
           snackbarMessage: t('errors.somethingWentWrong'),
           consoleMessage: 'Failed to update current nutrition goal:',
         });
@@ -368,75 +364,6 @@ export default function HomeScreen() {
     const subscription = ExpoLinking.addEventListener('url', handleUrl);
     return () => subscription.remove();
   }, [openCamera, router]);
-
-  const renderRecentWorkouts = () => {
-    if (isLoadingRecent) {
-      return (
-        <View className="gap-3">
-          {[1, 2].map((i) => (
-            <View
-              key={i}
-              className="rounded-card border bg-bg-card p-4"
-              style={{ borderColor: theme.colors.background.ink5 }}
-            >
-              <View className="flex-row items-center gap-3">
-                <SkeletonLoader
-                  width={theme.size['12']}
-                  height={theme.size['12']}
-                  borderRadius={theme.borderRadius.md}
-                />
-                <View className="flex-1 gap-2">
-                  <SkeletonLoader width="70%" height={theme.size['4']} />
-                  <SkeletonLoader width="50%" height={theme.size['3']} />
-                </View>
-              </View>
-            </View>
-          ))}
-        </View>
-      );
-    }
-
-    if (recentWorkouts.length === 0) {
-      return (
-        <AnimatedContent>
-          <WorkoutFoodEmptyState
-            type="workout"
-            onButtonPress={() => router.navigate('/app/workout/workouts')}
-          />
-        </AnimatedContent>
-      );
-    }
-
-    return (
-      <AnimatedContent>
-        <View className="gap-3">
-          {recentWorkouts.map((workout) => (
-            <DetailedItemCard
-              key={workout.id}
-              item={{
-                name: workout.name,
-                media: workout.image,
-                itemOne: { value: formatEnergy(workout.calories), icon: Flame },
-                itemTwo: { value: workout.duration, icon: Clock },
-                itemThree: {
-                  value: workout.prs !== null ? workout.prs : '--',
-                  icon: Trophy,
-                },
-              }}
-              description={`${workout.date} • ${workout.duration}`}
-              onPress={() => setSelectedWorkoutId(workout.id)}
-            />
-          ))}
-
-          <TextButton
-            label={t('startWorkout.label')}
-            icon={Plus}
-            onPress={() => router.navigate('/app/workout/workouts')}
-          />
-        </View>
-      </AnimatedContent>
-    );
-  };
 
   return (
     <MasterLayout>
@@ -592,7 +519,12 @@ export default function HomeScreen() {
             />
           </View>
 
-          {renderRecentWorkouts()}
+          <HomeRecentWorkouts
+            workouts={recentWorkouts}
+            isLoading={isLoadingRecent}
+            onStartWorkout={() => router.navigate('/app/workout/workouts')}
+            onSelectWorkout={setSelectedWorkoutId}
+          />
         </View>
 
         <View className="h-24" />

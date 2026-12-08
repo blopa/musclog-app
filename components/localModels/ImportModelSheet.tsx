@@ -66,7 +66,7 @@ export function ImportModelSheet({ visible, onClose, manifest, onImport }: Impor
 
       setErrorKey(IMPORT_ERROR_KEYS[result.reason]);
     } catch (error) {
-      void handleError(error, 'localModels.importPick', { showSnackbar: false });
+      handleError(error, 'localModels.importPick', { showSnackbar: false });
       setErrorKey(IMPORT_ERROR_KEYS.storage);
     } finally {
       setBusy(false);

@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
 import { localeStaticParams } from '@/components/website/localeStaticParams';
-import { GOOGLE_PLAY_URL, TESTFLIGHT_URL } from '@/components/website/storeLinks';
+import {
+  GOOGLE_PLAY_URL,
+  TESTFLIGHT_URL,
+  WEBSITE_GOOGLE_PLAY_URL,
+} from '@/components/website/storeLinks';
 import { BRAND_GREEN_BRIGHT, hue } from '@/components/website/websiteColors';
 import { WebsiteLoggy } from '@/components/website/WebsiteLoggy';
 import { fixedMetadataFor } from '@/components/website/websiteMetadata';
@@ -62,7 +66,7 @@ export default function Download() {
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-5 sm:gap-6">
             <a
-              href={GOOGLE_PLAY_URL}
+              href={WEBSITE_GOOGLE_PLAY_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t('googleLabel')}

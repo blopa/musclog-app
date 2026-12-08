@@ -2,6 +2,7 @@ import { format, type Locale } from 'date-fns';
 import type { TFunction } from 'i18next';
 
 import { formatAppInteger } from './formatAppNumber';
+import { formatMonthDay } from './formatDateLabels';
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -53,5 +54,7 @@ export function formatRelativeTime(
   }
 
   const sameYear = new Date(timestamp).getFullYear() === new Date(now).getFullYear();
-  return format(timestamp, sameYear ? 'MMM d' : 'PP', { locale: dateFnsLocale });
+  return sameYear
+    ? formatMonthDay(timestamp, dateFnsLocale)
+    : format(timestamp, 'PP', { locale: dateFnsLocale });
 }

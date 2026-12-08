@@ -55,7 +55,7 @@ export function ComebackDeficitOffer({ state }: { state: ComebackState }) {
     try {
       await work();
     } catch (error) {
-      await handleError(error, 'comebackDeficitOffer', {
+      handleError(error, 'comebackDeficitOffer', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

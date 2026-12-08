@@ -1,13 +1,13 @@
 import type { Locale } from 'date-fns';
-import { format, isThisWeek, isToday, isYesterday } from 'date-fns';
 import type { TFunction } from 'i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Meal from '@/database/models/Meal';
-import { resolveMeals } from '@/database/services/mealResolution';
+import { withMealTotals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
-import { type MealNutrients, ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
+import { formatRelativeDay } from '@/utils/formatDateLabels';
+import type { MealNutrients } from '@/utils/recipeGraph';
 
 import { BATCH_SIZE } from './paginationConstants';
 import { useDateFnsLocale } from './useDateFnsLocale';
@@ -35,23 +35,6 @@ export type MealDataDayGroup = {
   items: MealDataDisplayItem[];
 };
 
-function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): string {
-  const date = new Date(timestamp);
-  if (isToday(date)) {
-    return t('common.today');
-  }
-
-  if (isYesterday(date)) {
-    return t('common.yesterday');
-  }
-
-  if (isThisWeek(date)) {
-    return format(date, 'EEEE', { locale });
-  }
-
-  return format(date, 'MMM d', { locale });
-}
-
 function pickIconForMeal(name: string, isAiGenerated: boolean): MealDataDisplayItem['icon'] {
   if (isAiGenerated) {
     return 'fastfood';
@@ -77,11 +60,13 @@ function pickIconForMeal(name: string, isAiGenerated: boolean): MealDataDisplayI
   return 'restaurant';
 }
 
+type IconColors = Record<string, { color: string; bg: string }>;
+
 function mealToDisplayItem(
   meal: Meal,
   nutrients: MealNutrients,
   t: TFunction,
-  iconColors: Record<string, { color: string; bg: string }>
+  iconColors: IconColors
 ): MealDataDisplayItem {
   const icon = pickIconForMeal(meal.name, meal.isAiGenerated);
   const colors = iconColors[icon] ?? iconColors.restaurant;
@@ -120,7 +105,7 @@ function groupMealsByDate(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale),
       dateTimestamp,
       items,
     }))
@@ -157,7 +142,7 @@ function mergeIntoDayGroups(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale),
       dateTimestamp,
       items: items.sort((a, b) => a.id.localeCompare(b.id)),
     }))
@@ -195,6 +180,13 @@ export interface UseMealDataLogsResult {
   hasMore: boolean;
   loadMore: () => Promise<void>;
   refresh: () => Promise<void>;
+}
+
+async function toDisplayResults(meals: Meal[], t: TFunction, iconColors: IconColors) {
+  return (await withMealTotals(meals)).map(({ meal, totals }) => ({
+    item: mealToDisplayItem(meal, totals, t, iconColors),
+    dateTimestamp: meal.createdAt,
+  }));
 }
 
 export function useMealDataLogs({
@@ -235,16 +227,7 @@ export function useMealDataLogs({
 
     try {
       const meals = await MealService.getMealsPaginated(batchSize, 0);
-      const resolved = await resolveMeals(meals.map((meal) => meal.id));
-      const results = meals.map((meal) => ({
-        item: mealToDisplayItem(
-          meal,
-          resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS,
-          t,
-          iconColors
-        ),
-        dateTimestamp: meal.createdAt,
-      }));
+      const results = await toDisplayResults(meals, t, iconColors);
       const groups = groupMealsByDate(results, t, dateFnsLocale);
       setDayGroups(groups);
       setHasMore(meals.length === batchSize);
@@ -273,16 +256,7 @@ export function useMealDataLogs({
         return;
       }
 
-      const resolved = await resolveMeals(meals.map((meal) => meal.id));
-      const results = meals.map((meal) => ({
-        item: mealToDisplayItem(
-          meal,
-          resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS,
-          t,
-          iconColors
-        ),
-        dateTimestamp: meal.createdAt,
-      }));
+      const results = await toDisplayResults(meals, t, iconColors);
 
       setDayGroups((prev) => mergeIntoDayGroups(prev, results, t, dateFnsLocale));
       setHasMore(meals.length === batchSize);

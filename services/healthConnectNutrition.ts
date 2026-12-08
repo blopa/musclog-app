@@ -128,7 +128,7 @@ export async function writeNutritionLogToHealthConnect(
     const [externalId] = await healthConnectService.insertRecords([record]);
     return externalId ? { status: 'written', externalId } : NOT_WRITTEN;
   } catch (err) {
-    void handleError(err, 'healthConnectNutrition.android.writeNutritionLogToHealthConnect');
+    handleError(err, 'healthConnectNutrition.android.writeNutritionLogToHealthConnect');
     console.warn('[healthConnectNutrition] writeNutritionLogToHealthConnect failed:', err);
     return NOT_WRITTEN;
   }

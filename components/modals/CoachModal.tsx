@@ -1100,7 +1100,7 @@ export function CoachModal({
 
       await shareText(lines.join('\n'));
     } catch (err) {
-      void handleError(err, 'CoachModal.handleShareHistory', {
+      handleError(err, 'CoachModal.handleShareHistory', {
         snackbarMessage: t('coach.share.failed'),
       });
     }
@@ -1130,7 +1130,7 @@ export function CoachModal({
     try {
       await clearHistory(conversationContext);
     } catch (err) {
-      void handleError(err, 'CoachModal.handleConfirmClearHistory', {
+      handleError(err, 'CoachModal.handleConfirmClearHistory', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {
@@ -1149,7 +1149,7 @@ export function CoachModal({
     try {
       await deleteMessage(id);
     } catch (err) {
-      void handleError(err, 'CoachModal.handleConfirmDeleteMessage', {
+      handleError(err, 'CoachModal.handleConfirmDeleteMessage', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {
@@ -1179,7 +1179,7 @@ export function CoachModal({
         })
       );
     } catch (error) {
-      void handleError(error, 'CoachModal.handleConfirmReport', {
+      handleError(error, 'CoachModal.handleConfirmReport', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {

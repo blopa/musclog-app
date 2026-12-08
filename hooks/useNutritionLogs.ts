@@ -383,7 +383,7 @@ export function useNutritionLogs({
         setTotalCount(allLogs.length);
       }
     } catch (err) {
-      void handleError(err, 'useNutritionLogs.loadLogs');
+      handleError(err, 'useNutritionLogs.loadLogs');
       console.error('Error loading nutrition logs:', err);
       setLogs([]);
       setHasMore(false);
@@ -448,7 +448,7 @@ export function useNutritionLogs({
         setHasMore(newOffset < allLogs.length);
       }
     } catch (err) {
-      void handleError(err, 'useNutritionLogs.loadMoreLogs');
+      handleError(err, 'useNutritionLogs.loadMoreLogs');
       console.error('Error loading more nutrition logs:', err);
       setHasMore(false);
     } finally {

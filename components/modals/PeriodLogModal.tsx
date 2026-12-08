@@ -94,7 +94,7 @@ export function PeriodLogModal({
 
       onClose();
     } catch (error) {
-      void handleError(error, 'PeriodLogModal.handleSave', {
+      handleError(error, 'PeriodLogModal.handleSave', {
         snackbarMessage: t(periodErrorKey(error)),
       });
     } finally {

@@ -43,6 +43,7 @@ import {
 import { useUsableCameraDevice } from '@/components/CameraView';
 import { SmartCameraFrameOverlay } from '@/components/SmartCameraFrame';
 import { Button } from '@/components/theme/Button';
+import { inBackground } from '@/utils/inBackground';
 
 const QR_ONLY: CodeType[] = ['qr'];
 
@@ -97,7 +98,7 @@ function ScannerCamera({
     }
 
     hasAutoAskedRef.current = true;
-    void requestPermission();
+    inBackground(requestPermission(), 'OpticalScannerCamera.requestPermission');
   }, [active, hasPermission, requestPermission]);
 
   const hasTorch = device?.hasTorch ?? false;

@@ -8,8 +8,15 @@ import { Stack } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { cssInterop } from 'nativewind';
 import { useEffect, useState } from 'react';
-import { FlatList, Platform, ScrollView, SectionList, TouchableOpacity, View } from 'react-native';
-import { SystemBars } from 'react-native-edge-to-edge';
+import {
+  FlatList,
+  Platform,
+  ScrollView,
+  SectionList,
+  StatusBar,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -101,7 +108,7 @@ function AppContent() {
     <>
       <DocumentTitle />
       {Platform.OS !== 'web' ? (
-        <SystemBars style={themeMode === 'dark' ? 'light' : 'dark'} />
+        <StatusBar animated barStyle={themeMode === 'dark' ? 'light-content' : 'dark-content'} />
       ) : null}
       <LanguageInitializer />
       <WidgetSync />

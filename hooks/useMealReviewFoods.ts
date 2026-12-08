@@ -86,7 +86,7 @@ export function useMealReviewFoods(
           showSnackbar('error', t(REFUSED_PICKS[result.reason]));
         }
       } catch (error) {
-        void handleError(error, 'useMealReviewFoods.replace', { showSnackbar: false });
+        handleError(error, 'useMealReviewFoods.replace', { showSnackbar: false });
         showSnackbar('error', t('food.estimateReview.replaceFailed'));
       } finally {
         setIsReplacing(false);
@@ -106,7 +106,7 @@ export function useMealReviewFoods(
     try {
       await FoodAliasService.remember(picks);
     } catch (error) {
-      void handleError(error, 'useMealReviewFoods.rememberChanged', { showSnackbar: false });
+      handleError(error, 'useMealReviewFoods.rememberChanged', { showSnackbar: false });
     }
   }, [changedRows, foods]);
 

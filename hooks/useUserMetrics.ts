@@ -299,7 +299,7 @@ export function useUserMetrics({
           );
         })
         .catch((error) => {
-          void handleError(error, 'useUserMetrics.refreshLatest', { showSnackbar: false });
+          handleError(error, 'useUserMetrics.refreshLatest', { showSnackbar: false });
         })
         .finally(() => setIsLoadingLatest(false));
     };

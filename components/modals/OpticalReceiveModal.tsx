@@ -147,7 +147,7 @@ export function OpticalReceiveModal({
       setRestored(true);
       showSnackbar('success', t('opticalTransfer.receive.restored'));
     } catch (error) {
-      void handleError(error, 'OpticalReceiveModal.handleRestore', {
+      handleError(error, 'OpticalReceiveModal.handleRestore', {
         snackbarMessage: t('opticalTransfer.receive.restoreFailed'),
       });
     } finally {
@@ -173,7 +173,7 @@ export function OpticalReceiveModal({
         showSnackbar('success', shareSavedSentence({ envelope, formatInteger, result, t }).title);
         onShareImported?.();
       } catch (error) {
-        void handleError(error, 'OpticalReceiveModal.handleSaveShare', {
+        handleError(error, 'OpticalReceiveModal.handleSaveShare', {
           snackbarMessage: t('opticalTransfer.share.saveFailed'),
         });
       } finally {

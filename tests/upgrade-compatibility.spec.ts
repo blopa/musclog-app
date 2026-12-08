@@ -89,7 +89,8 @@ test.describe('SDK 58 compatibility', () => {
   test('the landing page hydrates and its mobile menu and preferences work', async ({ page }) => {
     await page.goto(`${base}/en`);
     await expect(page.locator('main h1')).toBeVisible();
-    await page.getByRole('button', { name: 'Preferences', exact: true }).click();
+    await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+    await page.getByRole('button', { name: /^Preferences\b/ }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('tab', { name: 'Theme', exact: true }).click();
     await expect(page.getByRole('radiogroup')).toBeVisible();
@@ -98,7 +99,8 @@ test.describe('SDK 58 compatibility', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Open menu', exact: true })).toBeFocused();
-    await page.getByRole('button', { name: 'Preferences', exact: true }).click();
+    await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+    await page.getByRole('button', { name: /^Preferences\b/ }).click();
     await page.getByRole('tab', { name: 'Language', exact: true }).click();
     await page.getByText('Español', { exact: true }).click();
     await expect(page).toHaveTitle(fixedPageSeo('home', 'es-es').title);
@@ -167,7 +169,8 @@ test.describe('SDK 58 compatibility', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       expect(documentRequests).toBe(1);
 
-      await page.getByRole('button', { name: 'Preferences', exact: true }).click();
+      await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+      await page.getByRole('button', { name: /^Preferences\b/ }).click();
       await page.getByRole('tab', { name: 'Language', exact: true }).click();
       await expect(page.locator('a[hreflang="es"]')).toHaveAttribute(
         'href',

@@ -1,3 +1,5 @@
+import { WEBSITE_PLAY_REFERRER } from '@/components/website/storeLinks';
+
 export type AnalyticsConsentState = 'accepted' | 'rejected' | null;
 
 export const ANALYTICS_CONSENT_STORAGE_KEY = 'musclog.analytics-consent';
@@ -237,10 +239,9 @@ export function getCampaign(): CampaignParams {
 }
 
 export function withPlayReferrer(url: string): string {
-  const campaign = getCampaign();
-  const referrer = new URLSearchParams(campaign as Record<string, string>).toString();
+  const campaign = new URLSearchParams(getCampaign() as Record<string, string>).toString();
 
-  return referrer ? `${url}&referrer=${encodeURIComponent(referrer)}` : url;
+  return `${url}&referrer=${encodeURIComponent(campaign || WEBSITE_PLAY_REFERRER)}`;
 }
 
 export function trackStoreButtonClick(params: {

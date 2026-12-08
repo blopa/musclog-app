@@ -626,7 +626,7 @@ export default function PastWorkoutDetailModal({
         });
       }
     } catch (err) {
-      void handleError(err, 'PastWorkoutDetailModal.handleSaveToHealthConnect', {
+      handleError(err, 'PastWorkoutDetailModal.handleSaveToHealthConnect', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -871,7 +871,7 @@ export default function PastWorkoutDetailModal({
               await saveSets(workoutId, updates, deletedSetIds);
               reload();
             } catch (err) {
-              void handleError(err, 'PastWorkoutDetailModal.saveEditedSets', {
+              handleError(err, 'PastWorkoutDetailModal.saveEditedSets', {
                 snackbarMessage: t('errors.somethingWentWrong'),
               });
             }

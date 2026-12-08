@@ -572,6 +572,7 @@
       "title": "Otwórz w Musclog",
       "descriptionWorkout": "Twój plan treningowy jest gotowy. Otwórz go w Musclog, aby go przejrzeć, zanim cokolwiek zostanie zapisane.",
       "descriptionFood": "Twój dziennik posiłków jest gotowy. Otwórz go w Musclog, aby go przejrzeć, zanim cokolwiek zostanie zapisane.",
+      "descriptionShare": "Ktoś udostępnił ci posiłek lub produkt. Otwórz go w Musclog, aby zobaczyć, zanim cokolwiek zostanie zapisane.",
       "descriptionEmpty": "Ten link nie zawiera danych do importu. Wróć do czatu i kliknij link ponownie.",
       "openButton": "Otwórz w Musclog",
       "countdown": "Otwieranie Musclog za {{seconds}}…",
@@ -605,7 +606,7 @@
     "privacy": {
       "titleStart": "Polityka",
       "titleHighlight": "prywatności",
-      "lastUpdated": "Ostatnia aktualizacja: 2 grudnia 2026",
+      "lastUpdated": "Ostatnia aktualizacja: 7 grudnia 2026",
       "highlights": {
         "dataProtection": {
           "title": "Ochrona danych",
@@ -731,7 +732,7 @@
           },
           "foodData": {
             "title": "Bazy produktów",
-            "content": "Gdy wyszukujesz produkt lub skanujesz kod kreskowy, tekst wyszukiwania lub kod jest wysyłany do bazy produktów wybranej w ustawieniach aplikacji: Open Food Facts, bazy USDA FoodData Central albo własnej bazy Musclog, która zawiera informacje o produktach z supermarketów w Holandii. Do tych żądań nie dołącza się konta, imienia ani innych danych osobowych, chociaż jak każde żądanie w internecie ujawniają Twój adres IP usłudze, która je odbiera. Możesz też wybrać wyszukiwanie wyłącznie wśród produktów zapisanych na Twoim urządzeniu."
+            "content": "Gdy wyszukujesz produkt lub skanujesz kod kreskowy, tekst wyszukiwania lub kod jest wysyłany do bazy produktów wybranej w ustawieniach aplikacji: Open Food Facts, bazy USDA FoodData Central albo własnej bazy Musclog, która zawiera informacje o produktach z supermarketów w Holandii. Do tych żądań nie dołącza się konta, imienia ani innych danych osobowych, chociaż jak każde żądanie w internecie ujawniają Twój adres IP usłudze, która je odbiera. Jeśli włączysz Canadian Nutrient File, aplikacja pobiera dane o żywności z Health Canada raz ze strony Musclog, a potem przeszukuje je na Twoim urządzeniu, więc to, czego szukasz, nigdzie nie jest wysyłane. Możesz też wybrać wyszukiwanie wyłącznie wśród produktów zapisanych na Twoim urządzeniu."
           },
           "supporter": {
             "title": "Zakupy wspierające",
@@ -830,7 +831,7 @@
           "content5": "Google Analytics przechowuje dane na poziomie zdarzeń przez dwa miesiące, a potem je usuwa; raporty zagregowane z nich nie zawierają danych osobowych. Google działa jako podmiot przetwarzający na podstawie Umowy o przetwarzaniu danych. Więcej informacji o tym, jak Google obsługuje dane, znajdziesz w",
           "googlePrivacyPolicy": "Polityce prywatności Google",
           "content6": "Twój wybór zgody jest zapisywany lokalnie w przeglądarce (localStorage) i nigdy nie jest wysyłany na nasze serwery. Służy wyłącznie do zapamiętania Twoich preferencji między wizytami.",
-          "content7": "Jeśli link, w który kliknąłeś, zawiera tagi kampanii (na przykład ?utm_source=reddit), strona przechowuje je w pamięci sesji przeglądarki do momentu zamknięcia karty, aby wiedzieć, który wpis lub ogłoszenie doprowadziło do wizyty. Są one wysyłane do Google Analytics dopiero po zaakceptowaniu analityki. Gdy z tej strony otworzysz Google Play, te same tagi zostaną dodane do linku do sklepu jako referrer instalacji, dzięki czemu w Konsoli Google Play widzimy, ile instalacji pochodziło z każdej kampanii; Google Play otrzymuje je, ponieważ kliknąłeś ten link, a nie z pamięci przeglądarki. Tagi opisują link, nigdy Ciebie, i nie zawierają danych osobowych."
+          "content7": "Jeśli link, w który kliknąłeś, zawiera tagi kampanii (na przykład ?utm_source=reddit), strona przechowuje je w pamięci sesji przeglądarki do momentu zamknięcia karty, aby wiedzieć, który wpis lub ogłoszenie doprowadziło do wizyty. Są one wysyłane do Google Analytics dopiero po zaakceptowaniu analityki. Gdy z tej strony otworzysz Google Play, te same tagi zostaną dodane do linku do sklepu jako referrer instalacji, dzięki czemu w Konsoli Google Play widzimy, ile instalacji pochodziło z każdej kampanii; Google Play otrzymuje je, ponieważ kliknąłeś ten link, a nie z pamięci przeglądarki. Jeśli trafiłeś na stronę bez tagów kampanii, link do sklepu zawiera zamiast nich stałą etykietę informującą, że wizyta pochodzi z musclog.app, taką samą dla wszystkich odwiedzających. Tagi opisują link, nigdy Ciebie, i nie zawierają danych osobowych."
         },
         "controller": {
           "title": "Kto odpowiada za Twoje dane",

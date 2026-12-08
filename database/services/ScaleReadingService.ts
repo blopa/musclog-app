@@ -180,14 +180,14 @@ async function readLedgerWindow(
 async function decide(
   input: SaveReadingInput,
   assessment: AssessedReading,
-  reading: FinalWeighIn,
-  latest: { weightKg: number; measuredAt: number } | null
+  reading: FinalWeighIn
 ): Promise<{ decision: ReadingDecision; household: HouseholdCheck | null }> {
   const rules = nutritionRules.scale;
   const memoryKey = memoryKeyOf(input.scaleDeviceId, reading);
-  const [ledger, metrics] = await Promise.all([
+  const [ledger, metrics, latest] = await Promise.all([
     readLedgerWindow(input.scaleDeviceId, reading, memoryKey),
     readWeighInCandidates('weight', reading.measuredAt),
+    UserMetricService.readLatestWeightReadingInWriter(),
   ]);
 
   const readingMatch = findDuplicateReading(
@@ -234,18 +234,13 @@ async function decide(
   };
 }
 
-async function saveAssessed(
-  input: SaveReadingInput,
-  assessment: AssessedReading,
-  now: number
-): Promise<SaveReadingResult> {
+async function commitReading(input: SaveReadingInput, assessment: AssessedReading, now: number) {
   const reading = finalOf(assessment.reading);
   const readingId = randomUUID();
   const plains = metricPlains(reading, readingId, getTimezoneAt(reading.measuredAt));
-  const [encryptedPayload, metricBatch, latest] = await Promise.all([
+  const [encryptedPayload, metricBatch] = await Promise.all([
     encryptDatabaseValue(serializeLedgerPayload(reading)),
     UserMetricService.encryptMetrics(plains),
-    UserMetricService.getLatestWeightReading(),
   ]);
   const ledger = {
     id: readingId,
@@ -256,7 +251,7 @@ async function saveAssessed(
   };
 
   const outcome = await database.write(async () => {
-    const { decision, household } = await decide(input, assessment, reading, latest);
+    const { decision, household } = await decide(input, assessment, reading);
 
     switch (decision.kind) {
       case 'reject':
@@ -276,22 +271,7 @@ async function saveAssessed(
     }
   });
 
-  if (outcome.kind === 'pending') {
-    return { ...outcome, readingId, dropped: assessment.dropped };
-  }
-
-  if (outcome.kind !== 'saved') {
-    return outcome;
-  }
-
-  await UserMetricService.mirrorToHealthPlatform(outcome.metrics, plains);
-
-  return {
-    kind: 'saved',
-    readingId,
-    metricIds: outcome.metrics.map((metric) => metric.id),
-    dropped: assessment.dropped,
-  };
+  return { outcome, readingId, plains };
 }
 
 async function findLedgerRow(readingId: string): Promise<ScaleReading | null> {
@@ -304,7 +284,7 @@ async function findLedgerRow(readingId: string): Promise<ScaleReading | null> {
 }
 
 export class ScaleReadingService {
-  static saveReading(input: SaveReadingInput): Promise<SaveReadingResult> {
+  static async saveReading(input: SaveReadingInput): Promise<SaveReadingResult> {
     const now = input.now ?? Date.now();
     const assessment = assessReading({
       draft: { ...input.reading, scaleDeviceId: input.scaleDeviceId },
@@ -314,10 +294,29 @@ export class ScaleReadingService {
       now,
     });
     if (assessment.verdict.kind === 'reject') {
-      return Promise.resolve({ kind: 'rejected', reason: assessment.verdict.reason });
+      return { kind: 'rejected', reason: assessment.verdict.reason };
     }
 
-    return withRepair(REPAIR_DESCRIPTORS.userMetrics, () => saveAssessed(input, assessment, now));
+    const { outcome, readingId, plains } = await withRepair(REPAIR_DESCRIPTORS.userMetrics, () =>
+      commitReading(input, assessment, now)
+    );
+
+    if (outcome.kind === 'pending') {
+      return { ...outcome, readingId, dropped: assessment.dropped };
+    }
+
+    if (outcome.kind !== 'saved') {
+      return outcome;
+    }
+
+    await UserMetricService.mirrorToHealthPlatform(outcome.metrics, plains);
+
+    return {
+      kind: 'saved',
+      readingId,
+      metricIds: outcome.metrics.map((metric) => metric.id),
+      dropped: assessment.dropped,
+    };
   }
 
   static undo(readingId: string, now: number = Date.now()): Promise<UndoResult> {

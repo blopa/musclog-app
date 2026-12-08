@@ -33,7 +33,7 @@ export function useTableQuery<T>({
         setData(next);
       }
     } catch (error) {
-      void handleError(error, scope, { showSnackbar: false });
+      handleError(error, scope, { showSnackbar: false });
       if (isNewest()) {
         setData(empty);
       }

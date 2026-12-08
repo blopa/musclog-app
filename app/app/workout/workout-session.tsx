@@ -234,7 +234,7 @@ export default function WorkoutSessionScreen() {
     }
 
     void NotificationService.cancelUnfinishedWorkoutReminder();
-    void refreshAllNotifications().catch(() => undefined);
+    inBackground(refreshAllNotifications(), 'workout-session.refreshNotifications');
     router.replace(
       `/app/workout/workout-summary?workoutLogId=${workoutLog.id}${params.showFeedback === '1' ? '&showSessionFeedback=1' : ''}`
     );
@@ -252,7 +252,7 @@ export default function WorkoutSessionScreen() {
       try {
         await ble.finishSetRecording();
       } catch (error) {
-        void handleError(error, 'workout-session.finishSensor', { showSnackbar: false });
+        handleError(error, 'workout-session.finishSensor', { showSnackbar: false });
       }
 
       if (!(await controller.finish())) {
@@ -303,7 +303,7 @@ export default function WorkoutSessionScreen() {
 
       await refresh();
     } catch (error) {
-      void handleError(error, 'workout-session.warmups', {
+      handleError(error, 'workout-session.warmups', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

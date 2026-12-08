@@ -1,8 +1,10 @@
+import * as Localization from 'expo-localization';
 import type { TFunction } from 'i18next';
 import {
   AlertTriangle,
   Apple,
   Beef,
+  BookOpen,
   Carrot,
   Coffee,
   Cookie,
@@ -52,10 +54,11 @@ import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
+import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
-import { resolveMeals } from '@/database/services/mealResolution';
+import { withMealTotals } from '@/database/services/mealResolution';
 import { NutritionService } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFavoriteFoods } from '@/hooks/useFavoriteFoods';
@@ -67,17 +70,20 @@ import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import useNutritionLogs from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
+import { useStorageSizeFormatter } from '@/hooks/useStorageSizeFormatter';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnifiedFoodSearch';
 import { useYesterdayMealData } from '@/hooks/useYesterdayMealData';
+import { cnfCatalogueStore } from '@/services/cnf/cnfCatalogueStore';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
+import { CNF_DATASET } from '@/utils/cnf/cnfDataset';
+import { prefersCnfFirst } from '@/utils/cnf/cnfRegion';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
-import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
@@ -92,6 +98,22 @@ import {
 } from './foodSearchRows';
 import { FullScreenModal } from './FullScreenModal';
 import { RecentNutritionHistoryModal } from './RecentNutritionHistoryModal';
+
+function productFromSearchFor(food: UnifiedFoodResult): unknown {
+  if (food.source === 'cnf') {
+    return food._raw;
+  }
+
+  return food.source === 'openfood' || food.source === 'usda'
+    ? { ...food._raw, source: food.source }
+    : undefined;
+}
+
+const CNF_NOTICE_KEYS = {
+  notInstalled: 'foodSearch.cnfNotice.notInstalled',
+  downloading: 'foodSearch.cnfNotice.downloading',
+  failed: 'foodSearch.cnfNotice.failed',
+} as const;
 
 const FOOD_ICONS: LucideIcon[] = [
   Apple,
@@ -458,7 +480,11 @@ export function FoodSearchModal({
   ]);
 
   const { apiLimit: openFoodLimit, usdaLimit } = useMemo(() => {
-    if (foodSearchSource === 'both') {
+    if (
+      isFoodSourceEnabled(foodSearchSource, 'openfood') &&
+      isFoodSourceEnabled(foodSearchSource, 'usda') &&
+      process.env.EXPO_PUBLIC_USDA_API_KEY
+    ) {
       return { apiLimit: 10, usdaLimit: 10 };
     }
 
@@ -479,12 +505,15 @@ export function FoodSearchModal({
     hasMoreLocal,
     hasMoreAPI,
     hasMoreUSDA,
+    hasMoreCnf,
     isLoadingMoreLocal,
     isLoadingMoreAPI,
     isLoadingMoreUSDA,
     loadMoreLocal,
     loadMoreAPI,
     loadMoreUSDA,
+    loadMoreCnf,
+    cnfStatus,
     firstResolvedApi,
     retryAPI,
     retryUSDA,
@@ -504,9 +533,13 @@ export function FoodSearchModal({
   const activeTab =
     (!searchMode.showMealsTab && activeFilter === 'meals') ||
     (activeFilter === 'openfood' && resultsBySource.api.length === 0) ||
-    (activeFilter === 'usda' && resultsBySource.usda.length === 0)
+    (activeFilter === 'usda' && resultsBySource.usda.length === 0) ||
+    (activeFilter === 'cnf' && resultsBySource.cnf.length === 0)
       ? 'all'
       : activeFilter;
+
+  const cnfFirst = useMemo(() => prefersCnfFirst(Localization.getLocales()[0]?.regionCode), []);
+  const formatStorageSize = useStorageSizeFormatter();
 
   useKeepScreenAwake('food-search-api', visible && isLoadingAPI);
 
@@ -747,9 +780,7 @@ export function FoodSearchModal({
       }
 
       try {
-        const resolved = await resolveMeals(meals.map((meal) => meal.id));
-        const transformed = meals.map((meal) => {
-          const nutrients = resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS;
+        const transformed = (await withMealTotals(meals)).map(({ meal, totals: nutrients }) => {
           return {
             meal,
             name: meal.name ?? '',
@@ -801,6 +832,8 @@ export function FoodSearchModal({
         return resultsBySource.api;
       case 'usda':
         return resultsBySource.usda;
+      case 'cnf':
+        return resultsBySource.cnf;
       case 'all':
       default:
         return resultsBySource.all;
@@ -830,6 +863,14 @@ export function FoodSearchModal({
             },
           ]
         : []),
+      ...(resultsBySource.cnf.length > 0
+        ? [
+            {
+              id: 'cnf' as const,
+              label: `${t('foodSearch.filters.cnf')} (${resultsBySource.cnf.length})`,
+            },
+          ]
+        : []),
       ...(!searchMode.showMealsTab
         ? []
         : [
@@ -850,6 +891,7 @@ export function FoodSearchModal({
     resultsBySource.all.length,
     resultsBySource.api.length,
     resultsBySource.usda.length,
+    resultsBySource.cnf.length,
     formatCount,
     favoriteFoodsCount,
     searchQuery,
@@ -907,7 +949,7 @@ export function FoodSearchModal({
       closeAfterNested();
       confirmHaptic();
     } catch (err) {
-      void handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
+      handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
         snackbarMessage: t('foodSearch.sameAsYesterdayError'),
       });
     } finally {
@@ -944,12 +986,19 @@ export function FoodSearchModal({
         local: resultsBySource.local,
         api: resultsBySource.api,
         usda: resultsBySource.usda,
+        cnf: resultsBySource.cnf,
       },
+      cnfFirst,
+      cnfNotice:
+        cnfStatus === 'notInstalled' || cnfStatus === 'downloading' || cnfStatus === 'failed'
+          ? cnfStatus
+          : null,
       filteredCount: filteredResults.length,
       paging: {
         local: { hasMore: hasMoreLocal, isLoadingMore: isLoadingMoreLocal },
         openfood: { hasMore: hasMoreAPI, isLoadingMore: isLoadingMoreAPI },
         usda: { hasMore: hasMoreUSDA, isLoadingMore: isLoadingMoreUSDA },
+        cnf: { hasMore: hasMoreCnf, isLoadingMore: false },
       },
     },
     favorites: {
@@ -981,6 +1030,7 @@ export function FoodSearchModal({
     openfood: { load: loadMoreAPI, isLoadingMore: isLoadingMoreAPI },
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
     usda: { load: loadMoreUSDA, isLoadingMore: isLoadingMoreUSDA },
+    cnf: { load: loadMoreCnf, isLoadingMore: false },
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
     favorites: { load: loadMoreFavoriteFoods, isLoadingMore: isLoadingMoreFavorites },
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
@@ -997,6 +1047,7 @@ export function FoodSearchModal({
     local: { icon: UtensilsCrossed, color: theme.colors.accent.primary },
     openfood: { icon: Globe, color: theme.colors.text.tertiary },
     usda: { icon: Landmark, color: theme.colors.text.tertiary },
+    cnf: { icon: BookOpen, color: theme.colors.text.tertiary },
   };
 
   const renderRow = ({
@@ -1047,7 +1098,11 @@ export function FoodSearchModal({
             iconColor: theme.colors.accent.primary,
             iconBgColor: theme.colors.accent.primary10,
           };
-        } else if (row.decoration === 'usda' || (row.decoration === 'api' && !row.food.imageUrl)) {
+        } else if (
+          row.decoration === 'usda' ||
+          row.decoration === 'cnf' ||
+          (row.decoration === 'api' && !row.food.imageUrl)
+        ) {
           food = { ...row.food, iconComponent: searchSessionIcon };
         }
 
@@ -1103,6 +1158,41 @@ export function FoodSearchModal({
                 width="full"
               />
             </View>
+          </View>
+        );
+      case 'cnfNotice':
+        return (
+          <View
+            className="mb-4 flex-row items-center gap-3 rounded-control border p-3"
+            style={{
+              backgroundColor: theme.colors.background.card,
+              borderColor: theme.colors.border.light,
+            }}
+          >
+            <Text className="flex-1 text-xs text-text-secondary">
+              {row.status === 'notInstalled'
+                ? t(CNF_NOTICE_KEYS.notInstalled, { size: formatStorageSize(CNF_DATASET.bytes) })
+                : t(CNF_NOTICE_KEYS[row.status])}
+            </Text>
+            {row.status === 'downloading' ? (
+              <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+            ) : (
+              <View className="shrink-0">
+                <Button
+                  label={t(
+                    row.status === 'failed'
+                      ? 'foodSearch.cnfNotice.retry'
+                      : 'foodSearch.cnfNotice.download'
+                  )}
+                  onPress={() =>
+                    inBackground(cnfCatalogueStore.download(), 'FoodSearchModal.cnfDownload')
+                  }
+                  size="sm"
+                  variant="outline"
+                  width="full"
+                />
+              </View>
+            )}
           </View>
         );
       case 'loading':
@@ -1267,16 +1357,14 @@ export function FoodSearchModal({
                 setSelectedFood(null);
               }}
               barcode={
-                selectedFood.source === 'local' || selectedFood.source === 'usda'
+                selectedFood.source === 'local' ||
+                selectedFood.source === 'usda' ||
+                selectedFood.source === 'cnf'
                   ? undefined
                   : selectedFood.id
               }
               source={selectedFood.source}
-              productFromSearch={
-                selectedFood.source === 'openfood' || selectedFood.source === 'usda'
-                  ? { ...selectedFood._raw, source: selectedFood.source }
-                  : undefined
-              }
+              productFromSearch={productFromSearchFor(selectedFood)}
               food={selectedFood.source === 'local' ? (selectedFood._raw as any) : undefined}
               initialMealType={mealType}
               initialDate={logDate}

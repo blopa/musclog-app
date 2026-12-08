@@ -27,7 +27,7 @@ export function useYearInReview(year: number, showWeight: boolean): UseYearInRev
         }
       })
       .catch((error: unknown) => {
-        void handleError(error, 'yearInReview.load');
+        handleError(error, 'yearInReview.load');
         if (!cancelled) {
           setFailed(true);
         }

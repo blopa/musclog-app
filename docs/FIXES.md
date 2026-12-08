@@ -3,6 +3,31 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## A menu row lit up when tapped and did nothing (2026-12-07)
+
+**Symptom**: in a bottom sheet (the food diary's ⋮ menu, the day summary menu) a row showed its press
+feedback and nothing happened; tapping again worked. Only sometimes.
+
+**Cause**: `BottomPopUp` slid in with React Native's `Animated` and `useNativeDriver: true`. The
+native driver moves the view on screen but leaves the layout tree, which `measure()` reads, at the
+start position until the animation ends. `Pressability` measures the row on touch down and, on any
+touch move, checks the finger against that rectangle. During the slide the rectangle was 300 pt below
+the row, so a finger that moved at all counted as having left and `onPress` was dropped. The spring
+looks settled after about 300 ms but ends after about 1 s. The sheet slid only on its first open and
+after being dismissed, not after choosing a row, hence "sometimes".
+
+Measured on a Pixel 6 (Android 17, React Native 0.88.1): the touch at y=745 pt while `measure()`
+reported the row at 1015–1068, against 715–768 once the spring had ended.
+
+**Fix**: `BottomPopUp` animates with `react-native-reanimated`, which writes each frame to the layout
+tree, and `EndWorkoutModal` (same pattern, scaling from 0) lost its own animation. This relies on
+the `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` and `IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS` static flags
+staying off (their default, `utils/__tests__/reanimatedStaticFlags.test.ts`). ESLint rejects
+importing React Native's `Animated`, so no animation can bring the stale rectangle back.
+
+**Reproducing**: `adb shell input tap` never moves, so it cannot show this. Use a short swipe of a
+few pixels, e.g. `adb shell input swipe 500 1955 504 1958 90`, within a second of the sheet opening.
+
 ## Sentry reports included inferred location (2026-12-07)
 
 **Cause**: Sentry can derive city, region and country from the IP address of the incoming report,
@@ -1480,6 +1505,18 @@ Two `CameraView.tsx` props prevent the historical multi-second shutter path:
 
 Verify camera changes on a release APK; the original issue did not reproduce in development.
 Shutter and warm-up telemetry is emitted to logcat and Sentry.
+
+The warm-up (`components/cameraWarmUp.ts`) is one silent `takePhoto()` per mounted camera, deleted at
+once and never awaited by the shutter. It makes CameraX converge focus, exposure and white balance
+before the person's snapshot, and primes the `takePhoto()` fallback. It reports `camera-warm-up-slow`
+or `camera-warm-up-failed`, because CameraX serializes captures and a stalled one blocks that
+fallback.
+
+An abort is not a failure. Switching the code scanner on or off rebinds the session in place, and
+leaving the app stops it; either one rejects a pending capture with CameraX's `Camera is closed.`
+while the React camera is still mounted, so checking the ref alone reported it as a failed warm-up.
+That message is ignored under the slow threshold and still reported at or above it, where it means
+the capture had already stalled. The rebuilt session is not warmed again.
 
 The shared gallery entry point is `utils/galleryImagePicker.ts`. It uses the modern system picker,
 needs no media-library permission, selects at quality 1, and leaves the single lossy re-encode to the

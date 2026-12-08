@@ -1,9 +1,8 @@
-import { type Model, Q } from '@nozbe/watermelondb';
+import { Q } from '@nozbe/watermelondb';
 import convert, { type Unit } from 'convert';
 import { Platform } from 'react-native';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
-import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { dayRangeClauses } from '@/database/dayKeyQuery';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
@@ -17,9 +16,9 @@ import {
 } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { ianaZoneToTimezoneAt, isTimezoneOffset } from '@/utils/timezone';
+import { storedWeightToKg } from '@/utils/unitConversion';
 
 import { withRepair } from './DatabaseRepairService';
-import { metricValueKg } from './weighInTwins';
 
 const MAX_KEY_BELOW_DATE_MS = MS_PER_SOLAR_DAY + TIMEZONE_QUERY_BUFFER_MS;
 
@@ -40,27 +39,42 @@ export type EncryptedMetricBatch = {
   fields: { value: string; unit: string }[];
 };
 
-export type CreateMetricsOptions = {
-  alsoCommit?: {
-    existing: Model[];
-    prepare: () => Model[] | Promise<Model[]>;
-  };
-};
+async function queryLatest(type: UserMetricType | string): Promise<UserMetric | null> {
+  const metrics = await database
+    .get<UserMetric>('user_metrics')
+    .query(
+      Q.where('type', type),
+      Q.where('deleted_at', Q.eq(null)),
+      Q.sortBy('date', Q.desc),
+      Q.sortBy('updated_at', Q.desc),
+      Q.take(1)
+    )
+    .fetch();
+
+  return metrics[0] ?? null;
+}
+
+async function toWeightReading(
+  metric: UserMetric | null
+): Promise<{ weightKg: number; measuredAt: number } | null> {
+  if (!metric) {
+    return null;
+  }
+
+  const { value, unit } = await metric.getDecrypted();
+
+  return { weightKg: storedWeightToKg(value, unit), measuredAt: metric.date };
+}
 
 export class UserMetricService {
-  static async getLatestWeightReading(): Promise<{ weightKg: number; measuredAt: number } | null> {
-    const weightMetric = await UserMetricService.getLatest('weight');
-    if (!weightMetric) {
-      return null;
-    }
-
-    const { value, unit } = await weightMetric.getDecrypted();
-
-    return { weightKg: metricValueKg(value, unit), measuredAt: weightMetric.date };
+  static async readLatestWeightReadingInWriter() {
+    return toWeightReading(await queryLatest('weight'));
   }
 
   static async getLatestWeightKg(): Promise<number | null> {
-    return (await UserMetricService.getLatestWeightReading())?.weightKg ?? null;
+    const reading = await toWeightReading(await UserMetricService.getLatest('weight'));
+
+    return reading?.weightKg ?? null;
   }
 
   static async getLatestHeightCm(): Promise<number | null> {
@@ -89,19 +103,7 @@ export class UserMetricService {
   }
 
   static async getLatest(type: UserMetricType | string): Promise<UserMetric | null> {
-    return withRepair(REPAIR_DESCRIPTORS.userMetrics, async () => {
-      const metrics = await database
-        .get<UserMetric>('user_metrics')
-        .query(
-          Q.where('type', type),
-          Q.where('deleted_at', Q.eq(null)),
-          Q.sortBy('date', Q.desc),
-          Q.sortBy('updated_at', Q.desc),
-          Q.take(1)
-        )
-        .fetch();
-      return metrics[0] ?? null;
-    });
+    return withRepair(REPAIR_DESCRIPTORS.userMetrics, () => queryLatest(type));
   }
 
   static async getLatestOnOrBefore(
@@ -211,23 +213,17 @@ export class UserMetricService {
     return metric;
   }
 
-  static async createMetrics(
-    plains: readonly NewMetric[],
-    options: CreateMetricsOptions = {}
-  ): Promise<UserMetric[]> {
+  static async createMetrics(plains: readonly NewMetric[]): Promise<UserMetric[]> {
     if (plains.length === 0) {
       return [];
     }
 
-    return withRepair(REPAIR_DESCRIPTORS.userMetrics, async () => {
+    const metrics = await withRepair(REPAIR_DESCRIPTORS.userMetrics, async () => {
       const batch = await UserMetricService.encryptMetrics(plains);
-      const metrics = await database.write(async () => {
+
+      return database.write(async () => {
         const records = UserMetricService.prepareCreateMetrics(batch);
-        const { alsoCommit } = options;
-        await commitPrepared(database, alsoCommit?.existing ?? [], async () => [
-          ...records,
-          ...(alsoCommit ? await alsoCommit.prepare() : []),
-        ]);
+        await database.batch(...records);
 
         for (const [index, record] of records.entries()) {
           const noteText = plains[index].note?.trim();
@@ -238,11 +234,11 @@ export class UserMetricService {
 
         return records;
       });
-
-      await UserMetricService.mirrorToHealthPlatform(metrics, plains);
-
-      return metrics;
     });
+
+    await UserMetricService.mirrorToHealthPlatform(metrics, plains);
+
+    return metrics;
   }
 
   static async encryptMetrics(plains: readonly NewMetric[]): Promise<EncryptedMetricBatch> {
@@ -295,7 +291,7 @@ export class UserMetricService {
         date: plain.date,
         recording: plain.scaleReadingId ? 'scale' : undefined,
       }).catch((err) => {
-        void handleError(err, 'UserMetricService.createMetrics.healthConnect');
+        handleError(err, 'UserMetricService.createMetrics.healthConnect');
       });
 
       if (hcId) {

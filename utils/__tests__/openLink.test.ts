@@ -5,6 +5,7 @@ import {
   findOpenLinkInText,
   MAX_OPEN_LINK_PAYLOAD_CHARS,
   OPEN_LINK_BASE_URL,
+  OPEN_LINK_ROUTES,
   parseOpenFragment,
   parseOpenLink,
 } from '../openLink';
@@ -212,5 +213,22 @@ describe('subscribePendingOpenLink', () => {
     unsubscribe();
     setPendingOpenLink({ kind: 'food', payload: 'q' });
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('share links', () => {
+  it('reads a share link as the share kind', () => {
+    expect(parseOpenLink('https://musclog.app/open#share=z1.abc')).toEqual({
+      matches: true,
+      link: { kind: 'share', payload: 'z1.abc' },
+    });
+  });
+
+  it('reads a share fragment on its own', () => {
+    expect(parseOpenFragment('#share=z1.abc')).toEqual({ kind: 'share', payload: 'z1.abc' });
+  });
+
+  it('opens the food diary for a share', () => {
+    expect(OPEN_LINK_ROUTES.share).toBe('/app/nutrition/food');
   });
 });

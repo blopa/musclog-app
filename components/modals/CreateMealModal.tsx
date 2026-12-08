@@ -317,7 +317,7 @@ export function CreateMealModal({
       const parents = await MealService.getRecipesUsing(meal.id);
       setRecipesUsingMeal(parents.map((parent) => parent.name ?? '').filter(Boolean));
     } catch (error) {
-      await handleError(error, 'CreateMealModal.loadRecipesUsing', { showSnackbar: false });
+      handleError(error, 'CreateMealModal.loadRecipesUsing', { showSnackbar: false });
       setRecipesUsingMeal([]);
     }
 
@@ -339,7 +339,7 @@ export function CreateMealModal({
       onSave?.();
       nested.closeAfterNested();
     } catch (error) {
-      void handleError(error, 'CreateMealModal.handleDeleteMeal', {
+      handleError(error, 'CreateMealModal.handleDeleteMeal', {
         snackbarMessage: t('common.deleteFailed'),
       });
     } finally {
@@ -415,7 +415,7 @@ export function CreateMealModal({
       onClose();
       confirmHaptic();
     } catch (error) {
-      void handleError(error, 'CreateMealModal.handleTrack', {
+      handleError(error, 'CreateMealModal.handleTrack', {
         snackbarMessage: t('food.quickTrackMeal.errorMessage'),
       });
     } finally {
@@ -433,7 +433,7 @@ export function CreateMealModal({
       const permanentUri = await saveMealImage(croppedPath, imageUrl);
       setImageUrl(permanentUri);
     } catch (error) {
-      void handleError(error, 'CreateMealModal.handlePickImage', {
+      handleError(error, 'CreateMealModal.handlePickImage', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -488,7 +488,7 @@ export function CreateMealModal({
         return;
       }
 
-      void handleError(error, 'CreateMealModal.handleSave', {
+      handleError(error, 'CreateMealModal.handleSave', {
         snackbarMessage: t('food.createMeal.saveFailed'),
       });
     } finally {
@@ -550,7 +550,7 @@ export function CreateMealModal({
       setIngredients((prev) => [...prev, ...newIngredients]);
       clearError('ingredients');
     } catch (error) {
-      void handleError(error, 'CreateMealModal.handleAddRecipes', {
+      handleError(error, 'CreateMealModal.handleAddRecipes', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -576,7 +576,7 @@ export function CreateMealModal({
       clearError('ingredients');
       setIsAddFoodVisible(false);
     } catch (error) {
-      void handleError(error, 'CreateMealModal.handleAddFoods', {
+      handleError(error, 'CreateMealModal.handleAddFoods', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

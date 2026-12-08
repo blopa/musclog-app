@@ -254,7 +254,7 @@ export default function CreateCustomFoodModal({
 
         setIsFoodDetailsVisible(true);
       } catch (err) {
-        void handleError(err, 'CreateCustomFoodModal.handleSave', {
+        handleError(err, 'CreateCustomFoodModal.handleSave', {
           snackbarMessage: t('food.newCustomFood.errorSaving'),
         });
       } finally {
@@ -292,7 +292,7 @@ export default function CreateCustomFoodModal({
       const permanentUri = await saveFoodImage(croppedPath, imageUrl || undefined);
       setImageUrl(permanentUri);
     } catch (error) {
-      void handleError(error, 'CreateCustomFoodModal.handlePickImage', {
+      handleError(error, 'CreateCustomFoodModal.handlePickImage', {
         snackbarMessage: t('food.newCustomFood.errorSaving'),
       });
     }

@@ -1,0 +1,117 @@
+---
+id: home
+title: Home
+summary: "The first screen after onboarding: today's summary card, quick actions, recent activity, heatmaps and reminders that can appear at the top."
+area: shell
+platforms: [android, ios, web]
+status: shipped
+keywords: [dashboard, today, summary, quick actions, heatmap, streak]
+routes:
+  - /app
+sources:
+  - app/app/(tabs)/index.tsx
+  - components/home/
+  - constants/homeActions.ts
+  - utils/macroStreak.ts
+  - components/cards/HomeSupplementPrompt.tsx
+  - hooks/usePendingSupplements.ts
+tests:
+  - components/home/__tests__/homeActions.test.ts
+  - components/home/__tests__/dailyHomeStats.test.ts
+  - components/home/__tests__/homeHeatmaps.test.ts
+  - components/home/__tests__/homeNutritionOwnership.test.ts
+  - constants/__tests__/homeActions.test.ts
+testIds: [home-account-menu, year-in-review-card, app-update-banner]
+settings: [home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
+tables: [nutrition_logs, workout_logs, supplements]
+gates: [isAiConfigured]
+related: [navigation, onboarding, food-diary, workout-library, weekly-review, comeback-mode, year-in-review, widgets, whats-new]
+runtime: []
+---
+
+# Home
+
+## Overview
+
+Home shows what matters today in one screen: how much has been eaten against the goal, the day's steps and energy balance, quick actions to start a workout or log food, the latest foods and workouts, and activity heatmaps. Reminders such as a due Weekly Review, a comeback offer or the year in review appear above the fold when they apply and disappear when they do not.
+
+## Availability
+
+- Platforms: Android, iOS and web from the same screen (`app/app/(tabs)/index.tsx`).
+- Hidden on Home by device: the scan barcode action is offered only off the web and with a camera (`components/home/homeActions.ts`); the AI photo action needs an AI provider.
+- Steps and energy balance need the platform health sync and permission; the strip also needs a calorie goal for the energy cells.
+- The daily summary card is replaced by the weekly streak card when `home_summary_card` is `weekly_streak`.
+- The Home first-run tour and the update banner are separate prompts (see [whats-new](whats-new.md)).
+
+## Sub-features
+
+- `summary-card`: `daily_summary` (calories and macros for the day) or `weekly_streak` (workouts this week and logging streak).
+- `daily-stat-strip`: steps, burned so far, eaten, and the deficit/surplus balance (`show_home_steps`).
+- `home-actions`: a grid of 2 to 4 quick actions, chosen in Settings → Home actions. Labels: "Start workout", "Track food", "Scan barcode", "AI photo", "My meals", "Add note", "Log walk/run".
+- `heatmaps`: `home_heatmaps` (off, workouts, nutrition, both) in layouts `full`, `side_by_side` or `compact`.
+- `recent-sections`: "Recent foods" and "Recent workouts", each with "See all".
+- `prompts`: comeback offer, Weekly Review due card, year in review, today's workout card and the daily mood prompt (`show_daily_mood_prompt`).
+- `supplement-prompt`: for each supplement with a reminder, a card asks "Did you take {{name}} today?" with "Taken" and "Not taken" (`components/cards/HomeSupplementPrompt.tsx`, reading `supplements` through `hooks/usePendingSupplements.ts`). Supplements are added in Manage supplements.
+
+## User navigation
+
+- Home is the first bottom-bar item and the target of back from any tab (see [navigation](navigation.md)).
+- Account button (test id `home-account-menu`) opens the user menu; the bell button (accessibility label "Notifications") opens the notification list.
+- Tapping a quick action opens its screen: `/app/workout/workouts` for "Start workout", `/app/nutrition/food` for "Track food", `/app/notes` for "Add note".
+- Recent sections: "See all" opens the matching list (Food diary for foods; the workouts area for workouts).
+- Heatmaps: the hint "Tap a day for details" (`home.heatmaps.tapHint`) marks days as tappable.
+
+- Advanced settings → Daily water prompt (`show_daily_water_prompt`) and Daily supplement prompt (`show_daily_supplement_prompt`) switch the two reminder cards on Home. Visual settings → Nutrition display (`nutrition_display`) chooses which macros the summary card shows.
+
+## User journeys
+
+1. Read today. Open Home: the summary card shows calories eaten against the goal and the macros, with the strip below it.
+2. Log food from Home. Tap "Track food": the Food diary opens on today. Log an entry and come back: the summary and "Recent foods" update.
+3. Start a workout. Tap "Start workout": the workouts list opens; pick a workout to begin a session.
+4. Change the actions. Settings → Home actions → "Edit actions": pick 2 to 4 actions. They appear in pick order on Home.
+5. Switch the summary card. Settings → Home summary card → "Weekly streak": the card shows this week's workouts and logging streak.
+6. Turn heatmaps on. Settings → Home heatmaps: pick workouts, nutrition or both; the layout options appear with it.
+7. Empty day. A new install with no entries shows empty recent sections and a summary with zero consumed.
+8. Mood prompt. With `show_daily_mood_prompt` on, Home can show a mood prompt (`HomeMoodPrompt`); the once-per-day rule was not confirmed from source.
+9. Due Weekly Review. When a review is ready, a compact Weekly Review card appears; tapping it opens the review.
+
+## Programmatic interaction
+
+- Route: `/app` (web: `dist/app/index.html`). Seed demo data on web with `/app/onboarding/landing?demoModeEnabled=true` (see [onboarding](onboarding.md)).
+- Stable test ids: `home-account-menu` (account button), `year-in-review-card` and `year-in-review-open` (year card), `app-update-banner`, `app-update-view`, `app-update-dismiss`.
+- Other controls are found by visible text ("Track food", "Start workout", "See all") or the accessibility labels above.
+- Settings that change Home are written through the settings screens; there is no direct toggle route.
+
+## Verification
+
+- After logging a meal in the diary and returning, the summary's consumed value and "Recent foods" include it.
+- After starting and finishing a workout, "Recent workouts" lists it.
+- Changing `home_summary_card` replaces the card immediately without a restart.
+- Heatmap layouts: `full` scrolls horizontally, `compact` draws one short card.
+- With the step sync off, the strip shows only the energy cells that remain.
+- Tests: `homeActions.test.ts` (action availability and reconciliation), `dailyHomeStats.test.ts` (strip cells), `homeHeatmaps.test.ts` (self-gating), `homeNutritionOwnership.test.ts` (one nutrition subscription on Home).
+
+## Implementation references
+
+- Screen: `app/app/(tabs)/index.tsx` (composes the cards, prompts and the account menu).
+- Summary and strip: `components/home/DailyHomeSummary.tsx`, `components/home/WeeklyHomeSummary.tsx`, `components/home/DailyHomeFooter.tsx`, `components/home/dailyHomeStats.ts`.
+- Actions: `constants/homeActions.ts` (`HOME_ACTION_KEYS`, reconciliation), `components/home/homeActions.ts` (labels and availability), `components/home/HomeActionsRow.tsx`, `components/home/HomeActionsPicker.tsx`.
+- Heatmaps: `components/home/HomeHeatmaps.tsx`.
+- Recent sections: `components/home/HomeRecentFoods.tsx`, `components/home/HomeRecentWorkouts.tsx`.
+- Streak: `utils/macroStreak.ts`.
+
+## Gotchas
+
+- Intended: "Burned so far" is energy spent up to now, not the whole day's expenditure.
+- Intended: the scan barcode action is hidden on the web and when no camera is present.
+- Intended: `homeActions` stores only a fixed list of 2 to 4 keys; a stored choice that the device cannot offer is dropped at render, not edited in storage.
+- Observed: the mood prompt's frequency and the "See all" destination for recent workouts were not confirmed from source.
+- Bug: none confirmed from source for this page.
+
+- Observed: `last_home_water_prompt_answered_day` is bookkeeping written by `SettingsService` for the water prompt; no screen shows it.
+
+## Verification status
+
+- Source: read for the screen, the cards and the action table.
+- Tests: action, stat, heatmap and ownership tests exist; no test drives the screen end to end.
+- Runtime: not exercised.

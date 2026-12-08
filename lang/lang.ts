@@ -81,7 +81,6 @@ import deDeEndWorkout from './locales/de-de/endWorkout.json';
 import deDeErrors from './locales/de-de/errors.json';
 import deDeExerciseGoals from './locales/de-de/exerciseGoals.json';
 import deDeExercises from './locales/de-de/exercises.json';
-import deDeExerciseTransition from './locales/de-de/exerciseTransition.json';
 import deDeExpiresIn from './locales/de-de/expires_in.json';
 import deDeFocus from './locales/de-de/focus.json';
 import deDeFood from './locales/de-de/food.json';
@@ -114,8 +113,6 @@ import deDePremium from './locales/de-de/premium.json';
 import deDeProfile from './locales/de-de/profile.json';
 import deDeProgress from './locales/de-de/progress.json';
 import deDeReplaceExercise from './locales/de-de/replaceExercise.json';
-import deDeRestOver from './locales/de-de/restOver.json';
-import deDeRestTimer from './locales/de-de/restTimer.json';
 import deDeSessionFeedback from './locales/de-de/sessionFeedback.json';
 import deDeSettings from './locales/de-de/settings.json';
 import deDeSnackbar from './locales/de-de/snackbar.json';
@@ -194,7 +191,6 @@ import enUsEndWorkout from './locales/en-us/endWorkout.json';
 import enUsErrors from './locales/en-us/errors.json';
 import enUsExerciseGoals from './locales/en-us/exerciseGoals.json';
 import enUsExercises from './locales/en-us/exercises.json';
-import enUsExerciseTransition from './locales/en-us/exerciseTransition.json';
 import enUsExpiresIn from './locales/en-us/expires_in.json';
 import enUsFocus from './locales/en-us/focus.json';
 import enUsFood from './locales/en-us/food.json';
@@ -227,8 +223,6 @@ import enUsPremium from './locales/en-us/premium.json';
 import enUsProfile from './locales/en-us/profile.json';
 import enUsProgress from './locales/en-us/progress.json';
 import enUsReplaceExercise from './locales/en-us/replaceExercise.json';
-import enUsRestOver from './locales/en-us/restOver.json';
-import enUsRestTimer from './locales/en-us/restTimer.json';
 import enUsSessionFeedback from './locales/en-us/sessionFeedback.json';
 import enUsSettings from './locales/en-us/settings.json';
 import enUsSnackbar from './locales/en-us/snackbar.json';
@@ -307,7 +301,6 @@ import esEsEndWorkout from './locales/es-es/endWorkout.json';
 import esEsErrors from './locales/es-es/errors.json';
 import esEsExerciseGoals from './locales/es-es/exerciseGoals.json';
 import esEsExercises from './locales/es-es/exercises.json';
-import esEsExerciseTransition from './locales/es-es/exerciseTransition.json';
 import esEsExpiresIn from './locales/es-es/expires_in.json';
 import esEsFocus from './locales/es-es/focus.json';
 import esEsFood from './locales/es-es/food.json';
@@ -340,8 +333,6 @@ import esEsPremium from './locales/es-es/premium.json';
 import esEsProfile from './locales/es-es/profile.json';
 import esEsProgress from './locales/es-es/progress.json';
 import esEsReplaceExercise from './locales/es-es/replaceExercise.json';
-import esEsRestOver from './locales/es-es/restOver.json';
-import esEsRestTimer from './locales/es-es/restTimer.json';
 import esEsSessionFeedback from './locales/es-es/sessionFeedback.json';
 import esEsSettings from './locales/es-es/settings.json';
 import esEsSnackbar from './locales/es-es/snackbar.json';
@@ -420,7 +411,6 @@ import frFrEndWorkout from './locales/fr-fr/endWorkout.json';
 import frFrErrors from './locales/fr-fr/errors.json';
 import frFrExerciseGoals from './locales/fr-fr/exerciseGoals.json';
 import frFrExercises from './locales/fr-fr/exercises.json';
-import frFrExerciseTransition from './locales/fr-fr/exerciseTransition.json';
 import frFrExpiresIn from './locales/fr-fr/expires_in.json';
 import frFrFocus from './locales/fr-fr/focus.json';
 import frFrFood from './locales/fr-fr/food.json';
@@ -453,8 +443,6 @@ import frFrPremium from './locales/fr-fr/premium.json';
 import frFrProfile from './locales/fr-fr/profile.json';
 import frFrProgress from './locales/fr-fr/progress.json';
 import frFrReplaceExercise from './locales/fr-fr/replaceExercise.json';
-import frFrRestOver from './locales/fr-fr/restOver.json';
-import frFrRestTimer from './locales/fr-fr/restTimer.json';
 import frFrSessionFeedback from './locales/fr-fr/sessionFeedback.json';
 import frFrSettings from './locales/fr-fr/settings.json';
 import frFrSnackbar from './locales/fr-fr/snackbar.json';
@@ -533,7 +521,6 @@ import itItEndWorkout from './locales/it-it/endWorkout.json';
 import itItErrors from './locales/it-it/errors.json';
 import itItExerciseGoals from './locales/it-it/exerciseGoals.json';
 import itItExercises from './locales/it-it/exercises.json';
-import itItExerciseTransition from './locales/it-it/exerciseTransition.json';
 import itItExpiresIn from './locales/it-it/expires_in.json';
 import itItFocus from './locales/it-it/focus.json';
 import itItFood from './locales/it-it/food.json';
@@ -566,8 +553,6 @@ import itItPremium from './locales/it-it/premium.json';
 import itItProfile from './locales/it-it/profile.json';
 import itItProgress from './locales/it-it/progress.json';
 import itItReplaceExercise from './locales/it-it/replaceExercise.json';
-import itItRestOver from './locales/it-it/restOver.json';
-import itItRestTimer from './locales/it-it/restTimer.json';
 import itItSessionFeedback from './locales/it-it/sessionFeedback.json';
 import itItSettings from './locales/it-it/settings.json';
 import itItSnackbar from './locales/it-it/snackbar.json';
@@ -646,7 +631,6 @@ import nlNlEndWorkout from './locales/nl-nl/endWorkout.json';
 import nlNlErrors from './locales/nl-nl/errors.json';
 import nlNlExerciseGoals from './locales/nl-nl/exerciseGoals.json';
 import nlNlExercises from './locales/nl-nl/exercises.json';
-import nlNlExerciseTransition from './locales/nl-nl/exerciseTransition.json';
 import nlNlExpiresIn from './locales/nl-nl/expires_in.json';
 import nlNlFocus from './locales/nl-nl/focus.json';
 import nlNlFood from './locales/nl-nl/food.json';
@@ -679,8 +663,6 @@ import nlNlPremium from './locales/nl-nl/premium.json';
 import nlNlProfile from './locales/nl-nl/profile.json';
 import nlNlProgress from './locales/nl-nl/progress.json';
 import nlNlReplaceExercise from './locales/nl-nl/replaceExercise.json';
-import nlNlRestOver from './locales/nl-nl/restOver.json';
-import nlNlRestTimer from './locales/nl-nl/restTimer.json';
 import nlNlSessionFeedback from './locales/nl-nl/sessionFeedback.json';
 import nlNlSettings from './locales/nl-nl/settings.json';
 import nlNlSnackbar from './locales/nl-nl/snackbar.json';
@@ -759,7 +741,6 @@ import plPlEndWorkout from './locales/pl-pl/endWorkout.json';
 import plPlErrors from './locales/pl-pl/errors.json';
 import plPlExerciseGoals from './locales/pl-pl/exerciseGoals.json';
 import plPlExercises from './locales/pl-pl/exercises.json';
-import plPlExerciseTransition from './locales/pl-pl/exerciseTransition.json';
 import plPlExpiresIn from './locales/pl-pl/expires_in.json';
 import plPlFocus from './locales/pl-pl/focus.json';
 import plPlFood from './locales/pl-pl/food.json';
@@ -792,8 +773,6 @@ import plPlPremium from './locales/pl-pl/premium.json';
 import plPlProfile from './locales/pl-pl/profile.json';
 import plPlProgress from './locales/pl-pl/progress.json';
 import plPlReplaceExercise from './locales/pl-pl/replaceExercise.json';
-import plPlRestOver from './locales/pl-pl/restOver.json';
-import plPlRestTimer from './locales/pl-pl/restTimer.json';
 import plPlSessionFeedback from './locales/pl-pl/sessionFeedback.json';
 import plPlSettings from './locales/pl-pl/settings.json';
 import plPlSnackbar from './locales/pl-pl/snackbar.json';
@@ -872,7 +851,6 @@ import ptBrEndWorkout from './locales/pt-br/endWorkout.json';
 import ptBrErrors from './locales/pt-br/errors.json';
 import ptBrExerciseGoals from './locales/pt-br/exerciseGoals.json';
 import ptBrExercises from './locales/pt-br/exercises.json';
-import ptBrExerciseTransition from './locales/pt-br/exerciseTransition.json';
 import ptBrExpiresIn from './locales/pt-br/expires_in.json';
 import ptBrFocus from './locales/pt-br/focus.json';
 import ptBrFood from './locales/pt-br/food.json';
@@ -905,8 +883,6 @@ import ptBrPremium from './locales/pt-br/premium.json';
 import ptBrProfile from './locales/pt-br/profile.json';
 import ptBrProgress from './locales/pt-br/progress.json';
 import ptBrReplaceExercise from './locales/pt-br/replaceExercise.json';
-import ptBrRestOver from './locales/pt-br/restOver.json';
-import ptBrRestTimer from './locales/pt-br/restTimer.json';
 import ptBrSessionFeedback from './locales/pt-br/sessionFeedback.json';
 import ptBrSettings from './locales/pt-br/settings.json';
 import ptBrSnackbar from './locales/pt-br/snackbar.json';
@@ -985,7 +961,6 @@ import ruRuEndWorkout from './locales/ru-ru/endWorkout.json';
 import ruRuErrors from './locales/ru-ru/errors.json';
 import ruRuExerciseGoals from './locales/ru-ru/exerciseGoals.json';
 import ruRuExercises from './locales/ru-ru/exercises.json';
-import ruRuExerciseTransition from './locales/ru-ru/exerciseTransition.json';
 import ruRuExpiresIn from './locales/ru-ru/expires_in.json';
 import ruRuFocus from './locales/ru-ru/focus.json';
 import ruRuFood from './locales/ru-ru/food.json';
@@ -1018,8 +993,6 @@ import ruRuPremium from './locales/ru-ru/premium.json';
 import ruRuProfile from './locales/ru-ru/profile.json';
 import ruRuProgress from './locales/ru-ru/progress.json';
 import ruRuReplaceExercise from './locales/ru-ru/replaceExercise.json';
-import ruRuRestOver from './locales/ru-ru/restOver.json';
-import ruRuRestTimer from './locales/ru-ru/restTimer.json';
 import ruRuSessionFeedback from './locales/ru-ru/sessionFeedback.json';
 import ruRuSettings from './locales/ru-ru/settings.json';
 import ruRuSnackbar from './locales/ru-ru/snackbar.json';
@@ -1098,7 +1071,6 @@ import trTrEndWorkout from './locales/tr-tr/endWorkout.json';
 import trTrErrors from './locales/tr-tr/errors.json';
 import trTrExerciseGoals from './locales/tr-tr/exerciseGoals.json';
 import trTrExercises from './locales/tr-tr/exercises.json';
-import trTrExerciseTransition from './locales/tr-tr/exerciseTransition.json';
 import trTrExpiresIn from './locales/tr-tr/expires_in.json';
 import trTrFocus from './locales/tr-tr/focus.json';
 import trTrFood from './locales/tr-tr/food.json';
@@ -1131,8 +1103,6 @@ import trTrPremium from './locales/tr-tr/premium.json';
 import trTrProfile from './locales/tr-tr/profile.json';
 import trTrProgress from './locales/tr-tr/progress.json';
 import trTrReplaceExercise from './locales/tr-tr/replaceExercise.json';
-import trTrRestOver from './locales/tr-tr/restOver.json';
-import trTrRestTimer from './locales/tr-tr/restTimer.json';
 import trTrSessionFeedback from './locales/tr-tr/sessionFeedback.json';
 import trTrSettings from './locales/tr-tr/settings.json';
 import trTrSnackbar from './locales/tr-tr/snackbar.json';
@@ -1269,7 +1239,6 @@ const resources = {
       ...deDeEndWorkout,
       ...deDeErrors,
       ...deDeExerciseGoals,
-      ...deDeExerciseTransition,
       ...deDeExercises,
       ...deDeExpiresIn,
       ...deDeFocus,
@@ -1303,8 +1272,6 @@ const resources = {
       ...deDeProfile,
       ...deDeProgress,
       ...deDeReplaceExercise,
-      ...deDeRestOver,
-      ...deDeRestTimer,
       ...deDeSessionFeedback,
       ...deDeSettings,
       ...deDeSnackbar,
@@ -1386,7 +1353,6 @@ const resources = {
       ...enUsEndWorkout,
       ...enUsErrors,
       ...enUsExerciseGoals,
-      ...enUsExerciseTransition,
       ...enUsExercises,
       ...enUsExpiresIn,
       ...enUsFocus,
@@ -1420,8 +1386,6 @@ const resources = {
       ...enUsProfile,
       ...enUsProgress,
       ...enUsReplaceExercise,
-      ...enUsRestOver,
-      ...enUsRestTimer,
       ...enUsSessionFeedback,
       ...enUsSettings,
       ...enUsSnackbar,
@@ -1503,7 +1467,6 @@ const resources = {
       ...esEsEndWorkout,
       ...esEsErrors,
       ...esEsExerciseGoals,
-      ...esEsExerciseTransition,
       ...esEsExercises,
       ...esEsExpiresIn,
       ...esEsFocus,
@@ -1537,8 +1500,6 @@ const resources = {
       ...esEsProfile,
       ...esEsProgress,
       ...esEsReplaceExercise,
-      ...esEsRestOver,
-      ...esEsRestTimer,
       ...esEsSessionFeedback,
       ...esEsSettings,
       ...esEsSnackbar,
@@ -1620,7 +1581,6 @@ const resources = {
       ...frFrEndWorkout,
       ...frFrErrors,
       ...frFrExerciseGoals,
-      ...frFrExerciseTransition,
       ...frFrExercises,
       ...frFrExpiresIn,
       ...frFrFocus,
@@ -1654,8 +1614,6 @@ const resources = {
       ...frFrProfile,
       ...frFrProgress,
       ...frFrReplaceExercise,
-      ...frFrRestOver,
-      ...frFrRestTimer,
       ...frFrSessionFeedback,
       ...frFrSettings,
       ...frFrSnackbar,
@@ -1737,7 +1695,6 @@ const resources = {
       ...itItEndWorkout,
       ...itItErrors,
       ...itItExerciseGoals,
-      ...itItExerciseTransition,
       ...itItExercises,
       ...itItExpiresIn,
       ...itItFocus,
@@ -1771,8 +1728,6 @@ const resources = {
       ...itItProfile,
       ...itItProgress,
       ...itItReplaceExercise,
-      ...itItRestOver,
-      ...itItRestTimer,
       ...itItSessionFeedback,
       ...itItSettings,
       ...itItSnackbar,
@@ -1854,7 +1809,6 @@ const resources = {
       ...nlNlEndWorkout,
       ...nlNlErrors,
       ...nlNlExerciseGoals,
-      ...nlNlExerciseTransition,
       ...nlNlExercises,
       ...nlNlExpiresIn,
       ...nlNlFocus,
@@ -1888,8 +1842,6 @@ const resources = {
       ...nlNlProfile,
       ...nlNlProgress,
       ...nlNlReplaceExercise,
-      ...nlNlRestOver,
-      ...nlNlRestTimer,
       ...nlNlSessionFeedback,
       ...nlNlSettings,
       ...nlNlSnackbar,
@@ -1971,7 +1923,6 @@ const resources = {
       ...plPlEndWorkout,
       ...plPlErrors,
       ...plPlExerciseGoals,
-      ...plPlExerciseTransition,
       ...plPlExercises,
       ...plPlExpiresIn,
       ...plPlFocus,
@@ -2005,8 +1956,6 @@ const resources = {
       ...plPlProfile,
       ...plPlProgress,
       ...plPlReplaceExercise,
-      ...plPlRestOver,
-      ...plPlRestTimer,
       ...plPlSessionFeedback,
       ...plPlSettings,
       ...plPlSnackbar,
@@ -2088,7 +2037,6 @@ const resources = {
       ...ptBrEndWorkout,
       ...ptBrErrors,
       ...ptBrExerciseGoals,
-      ...ptBrExerciseTransition,
       ...ptBrExercises,
       ...ptBrExpiresIn,
       ...ptBrFocus,
@@ -2122,8 +2070,6 @@ const resources = {
       ...ptBrProfile,
       ...ptBrProgress,
       ...ptBrReplaceExercise,
-      ...ptBrRestOver,
-      ...ptBrRestTimer,
       ...ptBrSessionFeedback,
       ...ptBrSettings,
       ...ptBrSnackbar,
@@ -2205,7 +2151,6 @@ const resources = {
       ...ruRuEndWorkout,
       ...ruRuErrors,
       ...ruRuExerciseGoals,
-      ...ruRuExerciseTransition,
       ...ruRuExercises,
       ...ruRuExpiresIn,
       ...ruRuFocus,
@@ -2239,8 +2184,6 @@ const resources = {
       ...ruRuProfile,
       ...ruRuProgress,
       ...ruRuReplaceExercise,
-      ...ruRuRestOver,
-      ...ruRuRestTimer,
       ...ruRuSessionFeedback,
       ...ruRuSettings,
       ...ruRuSnackbar,
@@ -2322,7 +2265,6 @@ const resources = {
       ...trTrEndWorkout,
       ...trTrErrors,
       ...trTrExerciseGoals,
-      ...trTrExerciseTransition,
       ...trTrExercises,
       ...trTrExpiresIn,
       ...trTrFocus,
@@ -2356,8 +2298,6 @@ const resources = {
       ...trTrProfile,
       ...trTrProgress,
       ...trTrReplaceExercise,
-      ...trTrRestOver,
-      ...trTrRestTimer,
       ...trTrSessionFeedback,
       ...trTrSettings,
       ...trTrSnackbar,

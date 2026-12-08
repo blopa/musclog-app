@@ -153,7 +153,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
       onLogged?.();
       onClose();
     } catch (err) {
-      void handleError(err, 'LogCardioModal.handleSave');
+      handleError(err, 'LogCardioModal.handleSave');
       setError(t('cardio.failed'));
     } finally {
       setIsSaving(false);

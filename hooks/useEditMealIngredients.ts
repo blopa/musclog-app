@@ -41,7 +41,7 @@ export function useEditMealIngredients(meal: Meal | undefined) {
       })
       .catch((error) => {
         if (!cancelled) {
-          void handleError(error, 'useEditMealIngredients.loadMeal', {
+          handleError(error, 'useEditMealIngredients.loadMeal', {
             showSnackbar: false,
           });
         }

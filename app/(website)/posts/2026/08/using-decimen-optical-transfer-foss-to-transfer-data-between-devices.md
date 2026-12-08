@@ -236,7 +236,7 @@ Go and look at the project anyway. It is a genuinely great idea, executed carefu
 
 In Musclog, it lives in **Settings → Data → Optical Transfer**, and meals are shared from the meal list. Point one phone at the other. That is the whole interaction.
 
-- [Download Musclog for Android](https://play.google.com/store/apps/details?id=com.werules.logger)
+- [Download Musclog for Android](https://play.google.com/store/apps/details?id=com.werules.logger&referrer=utm_source%3Dmusclog.app%26utm_medium%3Dwebsite)
 - [Join the iOS TestFlight](https://testflight.apple.com/join/mq3QMSHU)
 - [Read the source on GitHub](https://github.com/blopa/musclog-app) — the optical code is under `utils/optical/`
 - [decimen-optical-transfer](https://github.com/bashalarmistalt/decimen-optical-transfer), the project this is built on

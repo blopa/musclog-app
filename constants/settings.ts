@@ -1,4 +1,5 @@
 import { THEME_DEFINITIONS, THEME_IDS as REGISTRY_THEME_IDS } from '@/theme.registry';
+import { prefersCnfFirst } from '@/utils/cnf/cnfRegion';
 
 export const UNITS_SETTING_TYPE = 'unit_system';
 
@@ -252,8 +253,76 @@ export function parseWorkoutAutonomy(raw: string | null | undefined): WorkoutAut
   return raw === 'manual' || raw === 'suggest' ? raw : DEFAULT_WORKOUT_AUTONOMY;
 }
 
-export type FoodSearchSource = 'both' | 'openfood' | 'usda' | 'musclog' | 'none';
-export type FoodSource = 'user' | 'usda' | 'ai' | 'openfood' | 'foundation' | 'musclog';
+const FOOD_SEARCH_PROVIDERS = ['openfood', 'usda', 'musclog', 'cnf'] as const;
+export type FoodSearchProvider = (typeof FOOD_SEARCH_PROVIDERS)[number];
+export type FoodSearchSource = string;
+
+// Freeze the legacy meanings even when new providers are added.
+const LEGACY_FOOD_SEARCH_PROVIDERS = ['openfood', 'usda', 'musclog'];
+const DEFAULT_FOOD_SEARCH_PROVIDERS: readonly FoodSearchProvider[] = [
+  'openfood',
+  'usda',
+  'musclog',
+];
+export const DEFAULT_FOOD_SEARCH_SOURCE = JSON.stringify(DEFAULT_FOOD_SEARCH_PROVIDERS);
+
+export function defaultFoodSearchSourceForRegion(regionCode: string | null | undefined): string {
+  return prefersCnfFirst(regionCode)
+    ? JSON.stringify([...DEFAULT_FOOD_SEARCH_PROVIDERS, 'cnf'])
+    : DEFAULT_FOOD_SEARCH_SOURCE;
+}
+
+function decodeFoodSearchSource(raw: string | null | undefined): FoodSearchProvider[] {
+  if (raw == null || raw === '') {
+    return ['openfood', 'usda', 'musclog'];
+  }
+
+  let selected: unknown;
+  if (raw === 'both') {
+    selected = LEGACY_FOOD_SEARCH_PROVIDERS;
+  } else if (raw === 'none') {
+    selected = [];
+  } else if (raw.startsWith('[')) {
+    try {
+      selected = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  } else {
+    const parts = raw.split('+');
+    selected = parts.every((part) => LEGACY_FOOD_SEARCH_PROVIDERS.includes(part)) ? parts : [];
+  }
+
+  if (!Array.isArray(selected) || !selected.every((item) => typeof item === 'string')) {
+    return [];
+  }
+
+  return FOOD_SEARCH_PROVIDERS.filter((provider) => selected.includes(provider));
+}
+
+export function normalizeFoodSearchSource(raw: string | null | undefined): string {
+  return JSON.stringify(decodeFoodSearchSource(raw));
+}
+
+export function isFoodSourceEnabled(
+  selection: FoodSearchSource,
+  provider: FoodSearchProvider
+): boolean {
+  return decodeFoodSearchSource(selection).includes(provider);
+}
+
+export function setFoodSourceEnabled(
+  selection: FoodSearchSource,
+  provider: FoodSearchProvider,
+  enabled: boolean
+): FoodSearchSource {
+  const selected = decodeFoodSearchSource(selection);
+  return JSON.stringify(
+    FOOD_SEARCH_PROVIDERS.filter((item) => (item === provider ? enabled : selected.includes(item)))
+  );
+}
+
+export type FoodSource = 'user' | 'usda' | 'ai' | 'openfood' | 'foundation' | 'musclog' | 'cnf';
 export type ChartTooltipPosition = 'left' | 'right';
 export type NutritionLogHistoryDays = 'none' | '7' | '30' | '60' | '90';
 export type WorkoutHistoryDays = 'none' | '7' | '30' | '60' | '90';

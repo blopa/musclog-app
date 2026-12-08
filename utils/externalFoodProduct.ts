@@ -2,6 +2,7 @@ import type { MicrosData } from '@/database/models';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
 import type { ProductState } from '@/types/openFoodFacts';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
+import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 import type { FoodDisplayQuality } from '@/utils/foodDisplayQuality';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
 import {
@@ -23,7 +24,8 @@ import {
   type USDAFoodWithServingFields,
 } from '@/utils/usdaMapper';
 
-export type ExternalFoodProductSource = 'openfood' | 'usda' | 'musclog';
+export type ExternalFoodProductSource = 'openfood' | 'usda' | 'musclog' | 'cnf';
+export type BarcodeFoodProductSource = Exclude<ExternalFoodProductSource, 'cnf'>;
 export type BarcodeNutritionSource = ExternalFoodProductSource | null;
 export type BarcodeSearchProduct = {
   source?: ExternalFoodProductSource | string;
@@ -59,6 +61,10 @@ export function inferBarcodeNutritionSource(
     return 'musclog';
   }
 
+  if (explicit === 'cnf') {
+    return 'cnf';
+  }
+
   if (explicit === 'openfood') {
     return 'openfood';
   }
@@ -91,6 +97,10 @@ export function resolveExternalFoodSource(
 
   if (productHints?.source === 'musclog') {
     return 'musclog';
+  }
+
+  if (productHints?.source === 'cnf') {
+    return 'cnf';
   }
 
   return 'openfood';
@@ -248,6 +258,27 @@ function parseUSDANutritionPer100g(product: USDAFood): ProductNutritionPer100g {
   };
 }
 
+function parseCnfNutritionPer100g(product: CnfProduct): ProductNutritionPer100g {
+  const n = product.nutrition;
+  const fiber = toFiniteMacro(n.fiber);
+
+  return {
+    ...EMPTY_PRODUCT_NUTRITION,
+    calories: toFiniteMacro(n.calories),
+    protein: toFiniteMacro(n.protein),
+    carbs: totalCarbsForFoodSource('cnf', { carbs: toFiniteMacro(n.carbs), fiber }),
+    fat: toFiniteMacro(n.fat),
+    fiber,
+    sugar: toFiniteMacro(n.sugar),
+    saturatedFat: toFiniteMacro(n.saturatedFat),
+    sodium: toFiniteMacro(n.sodium),
+    alcohol: toFiniteMacro(n.alcohol),
+    potassium: toFiniteMacro(n.potassium),
+    magnesium: toFiniteMacro(n.magnesium),
+    zinc: toFiniteMacro(n.zinc),
+  };
+}
+
 function parseOFFNutritionPer100g(product: OpenFoodFactsNutritionProduct): ProductNutritionPer100g {
   const { salt, ...nutrition } = parseOpenFoodFactsNutritionPer100g(product).nutrition;
   return nutrition;
@@ -285,8 +316,12 @@ export function parsePlainNutrimentsNutritionPer100g(
 
 export function parseProductNutritionPer100g(
   source: ExternalFoodProductSource,
-  product: OpenFoodFactsNutritionProduct | USDAFood | MusclogProduct
+  product: OpenFoodFactsNutritionProduct | USDAFood | MusclogProduct | CnfProduct
 ): ProductNutritionPer100g {
+  if (source === 'cnf') {
+    return parseCnfNutritionPer100g(product as CnfProduct);
+  }
+
   if (source === 'musclog') {
     return parseMusclogNutritionPer100g(product as MusclogProduct);
   }

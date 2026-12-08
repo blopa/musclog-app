@@ -26,7 +26,7 @@ async function record(_moment: ReviewMoment): Promise<void> {
       await StoreReview.requestReview();
     }
   } catch (e) {
-    void handleError(e, 'reviewPrompt');
+    handleError(e, 'reviewPrompt');
   }
 }
 

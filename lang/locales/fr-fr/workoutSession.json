@@ -1,6 +1,5 @@
 {
   "workoutSession": {
-    "totalTime": "Durée totale",
     "setOf": "Série {{current}} sur {{total}}",
     "lastSetForExercise": "Dernière série de cet exercice",
     "weight": "Poids",
@@ -22,9 +21,7 @@
       "cancel": "Annuler",
       "confirm": "Oui, passer"
     },
-    "notFoundTitle": "Séance introuvable",
     "notFoundDescription": "Impossible de charger la séance. Réessaie.",
-    "goBack": "Retour",
     "bodyweight": "Poids de corps",
     "fuelingInsight": "Apport énergétique",
     "lowFuelingMessage": "Tu n’as consommé que {{carbs}} g de glucides au cours des {{hours}} dernières heures. Tes réserves de glycogène sont peut-être basses. Pour les prochaines séances, vise plus de glucides avant l’entraînement. Une petite collation maintenant peut encore aider tes performances.",

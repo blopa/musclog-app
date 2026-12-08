@@ -94,7 +94,7 @@ class HealthDataSyncService {
       return settings.length > 0 && settings[0].value === 'true';
     } catch (error) {
       if (reportErrors) {
-        void handleError(error, 'healthDataSync.isSyncEnabled');
+        handleError(error, 'healthDataSync.isSyncEnabled');
       }
 
       return false;
@@ -123,7 +123,7 @@ class HealthDataSyncService {
 
       return parseInt(settings[0].value, 10);
     } catch (error) {
-      void handleError(error, 'healthDataSync.getLastSyncTime');
+      handleError(error, 'healthDataSync.getLastSyncTime');
       console.error('Error getting last sync time:', error);
       return 0;
     }
@@ -232,7 +232,7 @@ class HealthDataSyncService {
             : HealthConnectErrorFactory.unknownError(error as Error);
         result.errors.push(syncError);
         if (trigger === 'manual' && !isHealthPermissionError(syncError)) {
-          await handleError(syncError, 'healthDataSync.syncFitnessMetrics', {
+          handleError(syncError, 'healthDataSync.syncFitnessMetrics', {
             showSnackbar: false,
           });
         }
@@ -253,7 +253,7 @@ class HealthDataSyncService {
             : HealthConnectErrorFactory.unknownError(error as Error);
         result.errors.push(syncError);
         if (trigger === 'manual' && !isHealthPermissionError(syncError)) {
-          await handleError(syncError, 'healthDataSync.syncNutrition', {
+          handleError(syncError, 'healthDataSync.syncNutrition', {
             showSnackbar: false,
           });
         }
@@ -271,7 +271,7 @@ class HealthDataSyncService {
       result.errors.push(syncError);
 
       if (trigger === 'manual' && !isHealthPermissionError(syncError)) {
-        await handleError(syncError, 'healthDataSync.syncHealthData', {
+        handleError(syncError, 'healthDataSync.syncHealthData', {
           showSnackbar: false,
         });
       }

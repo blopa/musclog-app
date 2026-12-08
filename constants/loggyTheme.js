@@ -49,13 +49,40 @@ function applyLoggyColors(svg, colors) {
   return svg.replace(THEMED_COLOR_PATTERN, (_match, role) => colors[role]);
 }
 
+const LOGGY_BACKDROP_TINTS = Object.freeze({
+  wood: Object.freeze({ role: 'body', share: 0.135 }),
+  grain: Object.freeze({ role: 'body', share: 0.24 }),
+  ring: Object.freeze({ role: 'shade', share: 0.48 }),
+});
+
+function tintOverWhite(hex, share) {
+  const channels = [1, 3, 5].map((start) => {
+    const channel = parseInt(hex.slice(start, start + 2), 16);
+    return Math.round(255 - (255 - channel) * share)
+      .toString(16)
+      .padStart(2, '0');
+  });
+
+  return `#${channels.join('')}`;
+}
+
+function loggyBackdropColors(colors) {
+  return Object.freeze({
+    wood: tintOverWhite(colors[LOGGY_BACKDROP_TINTS.wood.role], LOGGY_BACKDROP_TINTS.wood.share),
+    grain: tintOverWhite(colors[LOGGY_BACKDROP_TINTS.grain.role], LOGGY_BACKDROP_TINTS.grain.share),
+    ring: tintOverWhite(colors[LOGGY_BACKDROP_TINTS.ring.role], LOGGY_BACKDROP_TINTS.ring.share),
+  });
+}
+
 module.exports = {
+  LOGGY_BACKDROP_TINTS,
   LOGGY_CLASSIC,
   LOGGY_COLORS_BY_THEME,
   LOGGY_COLOR_ROLES,
   THEMED_COLOR_PATTERN,
   THEMED_LOGGY_CLASSES,
   applyLoggyColors,
+  loggyBackdropColors,
   loggyColorsForTheme,
   loggyPaletteId,
   themedColor,

@@ -42,7 +42,7 @@ export function CyclePreferences() {
     try {
       await action();
     } catch (error) {
-      void handleError(error, 'CyclePreferences.save', {
+      handleError(error, 'CyclePreferences.save', {
         sendToSentry: false,
         snackbarMessage: t('errors.somethingWentWrong'),
       });

@@ -504,7 +504,7 @@ export function ScannedFoodDetailsModal({
       onAddFood?.({ food: newFood, amount });
       onClose();
     } catch (saveError) {
-      void handleError(saveError, 'ScannedFoodDetailsModal.handleAddFood', {
+      handleError(saveError, 'ScannedFoodDetailsModal.handleAddFood', {
         showSnackbar: false,
       });
     }

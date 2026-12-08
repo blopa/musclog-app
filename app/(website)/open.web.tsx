@@ -10,6 +10,7 @@ import {
   buildOpenSchemeUrl,
   OPEN_FORWARD_SECONDS,
   type OpenLink,
+  type OpenLinkKind,
   parseOpenFragment,
 } from '@/utils/openLink';
 
@@ -29,6 +30,11 @@ export default function Open() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.open' });
   const { formatInteger } = useFormatAppNumber();
   const href = useWebsiteHref();
+  const describe = {
+    food: () => t('descriptionFood'),
+    share: () => t('descriptionShare'),
+    workout: () => t('descriptionWorkout'),
+  } satisfies Record<OpenLinkKind, () => string>;
   const [link, setLink] = useState<OpenLink | null>(null);
 
   useEffect(() => {
@@ -57,9 +63,7 @@ export default function Open() {
         {t('title')}
       </h1>
       <p className="mt-4 text-balance text-base leading-7 text-text-secondary sm:text-lg">
-        {link === null
-          ? t('descriptionEmpty')
-          : t(link.kind === 'workout' ? 'descriptionWorkout' : 'descriptionFood')}
+        {link === null ? t('descriptionEmpty') : describe[link.kind]()}
       </p>
 
       {schemeUrl === null ? null : (

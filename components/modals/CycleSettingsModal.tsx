@@ -80,7 +80,7 @@ export function CycleSettingsModal({ visible, onClose }: CycleSettingsModalProps
     try {
       await action();
     } catch (error) {
-      void handleError(error, context, { snackbarMessage: t('errors.somethingWentWrong') });
+      handleError(error, context, { snackbarMessage: t('errors.somethingWentWrong') });
     }
   };
 

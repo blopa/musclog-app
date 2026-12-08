@@ -19,7 +19,7 @@ export function useSavedDevices(): SavedDevices {
         next: (rows) => setState({ devices: sortByLastUsed(rows), isLoading: false }),
         error: (error: Error) => {
           setState({ devices: NO_DEVICES, isLoading: false });
-          void handleError(error, 'devices.observeSaved', { showSnackbar: false });
+          handleError(error, 'devices.observeSaved', { showSnackbar: false });
         },
       });
 

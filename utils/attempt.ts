@@ -4,7 +4,7 @@ export async function attempt<T>(label: string, read: () => Promise<T>, fallback
   try {
     return await read();
   } catch (error) {
-    void handleError(error, label, { showSnackbar: false });
+    handleError(error, label, { showSnackbar: false });
 
     return fallback;
   }

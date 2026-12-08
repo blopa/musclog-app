@@ -1,11 +1,12 @@
 import type { Locale } from 'date-fns';
-import { format, isThisWeek, isToday, isYesterday } from 'date-fns';
+import { format } from 'date-fns';
 import type { TFunction } from 'i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type NutritionCheckin from '@/database/models/NutritionCheckin';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
+import { formatRelativeDay } from '@/utils/formatDateLabels';
 
 import { BATCH_SIZE } from './paginationConstants';
 import { useDateFnsLocale } from './useDateFnsLocale';
@@ -29,23 +30,6 @@ export type NutritionCheckinDayGroup = {
 };
 
 const ICON = 'event-note';
-
-function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): string {
-  const date = new Date(timestamp);
-  if (isToday(date)) {
-    return t('common.today');
-  }
-
-  if (isYesterday(date)) {
-    return t('common.yesterday');
-  }
-
-  if (isThisWeek(date)) {
-    return format(date, 'EEEE', { locale });
-  }
-
-  return format(date, 'PP', { locale });
-}
 
 function checkinToDisplayItem(
   checkin: NutritionCheckin,
@@ -83,7 +67,7 @@ function groupCheckinsByDate(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale, 'PP'),
       dateTimestamp,
       items,
     }))
@@ -120,7 +104,7 @@ function mergeIntoDayGroups(
 
   return Array.from(groupMap.entries())
     .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDate(dateTimestamp, t, locale),
+      date: formatRelativeDay(dateTimestamp, t, locale, 'PP'),
       dateTimestamp,
       items: items.sort((a, b) => b.id.localeCompare(a.id)),
     }))

@@ -6,6 +6,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { LoadableContent } from '@/components/LoadableContent';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -77,7 +78,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
         setRequireExportEncryption(false);
       }
     } catch (error) {
-      void handleError(error, 'LocalBackupsModal.fetchBackups');
+      handleError(error, 'LocalBackupsModal.fetchBackups');
       setDatabaseFailedToInitiate(true);
       setRequireExportEncryption(false);
       setBackups([]);
@@ -147,7 +148,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
         await reloadApp();
       }, 1500);
     } catch (error) {
-      void handleError(error, 'LocalBackupsModal.handleConfirmRestore', {
+      handleError(error, 'LocalBackupsModal.handleConfirmRestore', {
         snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
       });
     } finally {
@@ -234,55 +235,60 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
       title={t('settings.advancedSettings.localBackups.title')}
     >
       <ScrollView className="mt-6 px-4">
-        {isLoading ? (
-          <View className="gap-4">
-            {[1, 2, 3].map((i) => (
-              <SkeletonLoader
-                key={i}
-                height={80}
-                width="100%"
-                borderRadius={theme.borderRadius.lg}
-              />
-            ))}
-          </View>
-        ) : null}
-        {!isLoading && backups.length === 0 ? (
-          <View className="items-center justify-center py-12">
-            <MaterialIcons name="backup" size={48} color={theme.colors.text.tertiary} />
-            <Text className="mt-4 text-base font-medium text-text-secondary">
-              {t('settings.advancedSettings.localBackups.noBackups')}
-            </Text>
-            <Text className="mt-2 text-center text-sm text-text-tertiary">
-              {t('settings.advancedSettings.localBackups.noBackupsDesc')}
-            </Text>
-          </View>
-        ) : null}
-        {!isLoading && backups.length > 0 ? (
-          <View className="gap-3">
-            {backups.map((backup) => (
-              <GenericCard
-                key={backup.uri}
-                variant="flat"
-                isPressable
-                onPress={() => handleItemPress(backup)}
-              >
-                <View className="flex-row items-center justify-between p-4">
-                  <View className="flex-1 gap-1">
-                    <Text className="text-base font-semibold text-text-primary">
-                      {backupTitle(backup)}
-                    </Text>
-                    <Text className="text-sm text-text-secondary">
-                      {t('settings.advancedSettings.localBackups.backupDate', {
-                        date: format(new Date(backup.createdAt), 'PPPp'),
-                      })}
-                    </Text>
+        <LoadableContent
+          isLoading={isLoading}
+          loading={
+            <View className="gap-4">
+              {[1, 2, 3].map((i) => (
+                <SkeletonLoader
+                  key={i}
+                  height={80}
+                  width="100%"
+                  borderRadius={theme.borderRadius.lg}
+                />
+              ))}
+            </View>
+          }
+          content={backups.length > 0 ? backups : null}
+          empty={
+            <View className="items-center justify-center py-12">
+              <MaterialIcons name="backup" size={48} color={theme.colors.text.tertiary} />
+              <Text className="mt-4 text-base font-medium text-text-secondary">
+                {t('settings.advancedSettings.localBackups.noBackups')}
+              </Text>
+              <Text className="mt-2 text-center text-sm text-text-tertiary">
+                {t('settings.advancedSettings.localBackups.noBackupsDesc')}
+              </Text>
+            </View>
+          }
+        >
+          {(list) => (
+            <View className="gap-3">
+              {list.map((backup) => (
+                <GenericCard
+                  key={backup.uri}
+                  variant="flat"
+                  isPressable
+                  onPress={() => handleItemPress(backup)}
+                >
+                  <View className="flex-row items-center justify-between p-4">
+                    <View className="flex-1 gap-1">
+                      <Text className="text-base font-semibold text-text-primary">
+                        {backupTitle(backup)}
+                      </Text>
+                      <Text className="text-sm text-text-secondary">
+                        {t('settings.advancedSettings.localBackups.backupDate', {
+                          date: format(new Date(backup.createdAt), 'PPPp'),
+                        })}
+                      </Text>
+                    </View>
+                    <MenuButton onPress={() => handleItemPress(backup)} />
                   </View>
-                  <MenuButton onPress={() => handleItemPress(backup)} />
-                </View>
-              </GenericCard>
-            ))}
-          </View>
-        ) : null}
+                </GenericCard>
+              ))}
+            </View>
+          )}
+        </LoadableContent>
       </ScrollView>
 
       <BottomPopUpMenu

@@ -1,6 +1,5 @@
 {
   "workoutSession": {
-    "totalTime": "Toplam süre",
     "setOf": "Set {{current}} / {{total}}",
     "lastSetForExercise": "Bu egzersizdeki son set",
     "weight": "Ağırlık",
@@ -22,9 +21,7 @@
       "cancel": "İptal",
       "confirm": "Evet, atla"
     },
-    "notFoundTitle": "Antrenman bulunamadı",
     "notFoundDescription": "Antrenman seansı yüklenemedi. Lütfen tekrar dene.",
-    "goBack": "Geri dön",
     "bodyweight": "Vücut ağırlığı",
     "fuelingInsight": "Beslenme analizi",
     "lowFuelingMessage": "Son {{hours}} saatte yalnızca {{carbs}}g karbonhidrat tükettin. Glikojen depoların düşük olabilir. Sonraki seanslar için antrenman öncesi daha fazla karbonhidrat hedefle. Şimdi atıştıracağın hızlı bir şey yine de performansına yardımcı olabilir.",
