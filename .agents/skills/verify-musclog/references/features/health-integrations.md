@@ -100,7 +100,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 
 ## Verification
 
-- Visible: after a meal is logged with write on, the health app shows a nutrition entry for it (real device only).
+- Android release smoke test: install a native build over an existing installation with Health Connect enabled. Open Basic settings and check that granted types still show as connected. Import a test weigh-in from Health Connect, then log a test meal in Musclog and confirm one nutrition record appears in Health Connect. Delete the test meal and confirm its mirror is removed. On a clean install, also check that the OS permission sheet opens.
 - Database: `nutrition_health_ownership` gains a row for each log Musclog owns; deleting the log keeps the fact.
 - Safety rule (intended): a missing mirror record never deletes a local log. Pulls check owned log ids first.
 - Persistence: the three toggles and the master switch survive restart (stored in settings).
@@ -122,7 +122,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - Intended: an imported record from another app is never overwritten; a corrected copy is written beside it.
 - Intended: the daily steps refresh stamps its clock only on success, so one declined permission does not block retries for a long time.
 - Intended: scale weigh-ins read from Health are matched against existing weigh-ins and a twin is skipped (`database/services/weighInTwins.ts`).
-- Observed: the Health Connect manifest entries come from the library's own plugin; this pass did not re-read the generated manifest, so the exact declared list is not claimed beyond `healthPermissionsShared.ts`.
+- Intended: Android uses the Health Connect TurboModule in a native build. The permissions manifest test checks the declared record permissions; Jest mocks the module and cannot catch native registration or permission-sheet failures.
 - Observed: the "Read health data" and "Write health data" rows only appear while "Connect health data" is on (`BasicSettingsModal.tsx`); what happens to their stored values when it is turned off was not confirmed.
 
 ## Verification status
