@@ -294,7 +294,6 @@
     "react-native-body-highlighter": "^3.2.0",
     "react-native-css-interop": "^0.2.7",
     "react-native-device-info": "15.0.2",
-    "react-native-edge-to-edge": "^1.8.2",
     "react-native-fast-confetti": "^2.0.2",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-get-random-values": "~2.1.0",
