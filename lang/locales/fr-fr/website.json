@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Politique de",
       "titleHighlight": "confidentialité",
-      "lastUpdated": "Dernière mise à jour : 7 décembre 2026",
+      "lastUpdated": "Dernière mise à jour : 8 décembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protection des données",
@@ -812,7 +812,7 @@
         },
         "crashReports": {
           "title": "Rapports de plantage anonymes",
-          "content": "L'application peut envoyer des rapports de plantage anonymes à Sentry, un service de suivi des erreurs, afin que Nous puissions trouver et corriger les bugs. Cette option est activée par défaut et peut être désactivée à tout moment avec l'interrupteur « Rapport de bug anonyme » dans Paramètres → Sauvegardes et données. Tant qu'elle est désactivée, l'application n'envoie aucun rapport de plantage, y compris les rapports sur les pannes de la base de données. Un rapport contient l'erreur et l'endroit où elle s'est produite, la version de l'application et le modèle de l'appareil. Il ne contient ni nom, ni compte, ni adresse e-mail. Il n'est pas censé contenir les séances, les aliments ou les données corporelles que Tu enregistres, et l'application supprime les clés, les adresses e-mail et les textes cités des messages d'erreur avant l'envoi, même si un message peut encore contenir un fragment de ce qui était traité. Les rapports de plantages natifs peuvent inclure un identifiant aléatoire que Sentry crée pour l'installation, qui n'est pas lié à Toi. Comme toute requête Internet, un rapport révèle Ton adresse IP à Sentry ; Nous ne l'utilisons pas pour T'identifier. Par ailleurs, si Tu choisis de signaler une réponse de l'IA dans le chat, l'application envoie cette réponse, avec la version de l'application, la plateforme et la langue, à Sentry après que Tu as confirmé, que les rapports de plantage soient activés ou non."
+          "content": "L'application peut envoyer des rapports de plantage anonymes à Sentry, un service de suivi des erreurs, afin que Nous puissions trouver et corriger les bugs. Cette option est activée par défaut et peut être désactivée à tout moment avec l'interrupteur « Rapport de bug anonyme » dans Réglages → Préférences de suivi. Tant qu'elle est désactivée, l'application n'envoie aucun rapport de plantage, y compris les rapports sur les pannes de la base de données. Un rapport contient l'erreur et l'endroit où elle s'est produite, la version de l'application et le modèle de l'appareil. Il ne contient ni nom, ni compte, ni adresse e-mail. Il n'est pas censé contenir les séances, les aliments ou les données corporelles que Tu enregistres, et l'application supprime les clés, les adresses e-mail et les textes cités des messages d'erreur avant l'envoi, même si un message peut encore contenir un fragment de ce qui était traité. Les rapports de plantages natifs peuvent inclure un identifiant aléatoire que Sentry crée pour l'installation, qui n'est pas lié à Toi. Comme toute requête Internet, un rapport révèle Ton adresse IP à Sentry ; Nous ne l'utilisons pas pour T'identifier. Par ailleurs, si Tu choisis de signaler une réponse de l'IA dans le chat, l'application envoie cette réponse, avec la version de l'application, la plateforme et la langue, à Sentry après que Tu as confirmé, que les rapports de plantage soient activés ou non."
         },
         "analytics": {
           "title": "Statistiques du site web",

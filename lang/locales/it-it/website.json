@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Informativa",
       "titleHighlight": "sulla privacy",
-      "lastUpdated": "Ultimo aggiornamento: 7 dicembre 2026",
+      "lastUpdated": "Ultimo aggiornamento: 8 dicembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protezione dei dati",
@@ -812,7 +812,7 @@
         },
         "crashReports": {
           "title": "Segnalazioni anonime di errori",
-          "content": "L'app può inviare segnalazioni anonime di arresti anomali a Sentry, un servizio di monitoraggio degli errori, così possiamo trovare e correggere i bug. È attiva per impostazione predefinita e può essere disattivata in qualsiasi momento con l'interruttore «Segnalazione anonima di errori» in Impostazioni → Backup e dati. Mentre è disattivata, l'app non invia alcuna segnalazione di arresto anomalo, incluse quelle sui guasti del database. Una segnalazione contiene l'errore e il punto in cui si è verificato, la versione dell'app e il modello del dispositivo. Non contiene nome, account né indirizzo email. Non dovrebbe contenere gli allenamenti, gli alimenti o i dati corporei che registri, e l'app rimuove chiavi, indirizzi email e testo citato dai messaggi di errore prima dell'invio, anche se un messaggio può ancora contenere un frammento di ciò che era in elaborazione. Le segnalazioni di arresti anomali nativi possono includere un identificativo casuale creato da Sentry per l'installazione, che non è collegato a Te. Come ogni richiesta internet, una segnalazione rivela il Tuo indirizzo IP a Sentry; non lo usiamo per identificarti. A parte, se scegli di segnalare una risposta dell'AI nella chat, l'app invia quella risposta, con la versione dell'app, la piattaforma e la lingua, a Sentry dopo la Tua conferma, che le segnalazioni di arresto anomalo siano attive o no."
+          "content": "L'app può inviare segnalazioni anonime di arresti anomali a Sentry, un servizio di monitoraggio degli errori, così possiamo trovare e correggere i bug. È attiva per impostazione predefinita e può essere disattivata in qualsiasi momento con l'interruttore «Segnalazione anonima di errori» in Impostazioni → Preferenze di monitoraggio. Mentre è disattivata, l'app non invia alcuna segnalazione di arresto anomalo, incluse quelle sui guasti del database. Una segnalazione contiene l'errore e il punto in cui si è verificato, la versione dell'app e il modello del dispositivo. Non contiene nome, account né indirizzo email. Non dovrebbe contenere gli allenamenti, gli alimenti o i dati corporei che registri, e l'app rimuove chiavi, indirizzi email e testo citato dai messaggi di errore prima dell'invio, anche se un messaggio può ancora contenere un frammento di ciò che era in elaborazione. Le segnalazioni di arresti anomali nativi possono includere un identificativo casuale creato da Sentry per l'installazione, che non è collegato a Te. Come ogni richiesta internet, una segnalazione rivela il Tuo indirizzo IP a Sentry; non lo usiamo per identificarti. A parte, se scegli di segnalare una risposta dell'AI nella chat, l'app invia quella risposta, con la versione dell'app, la piattaforma e la lingua, a Sentry dopo la Tua conferma, che le segnalazioni di arresto anomalo siano attive o no."
         },
         "analytics": {
           "title": "Analisi del sito web",

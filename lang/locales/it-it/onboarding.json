@@ -151,6 +151,7 @@
       "tagline": "Gratuita, 100% tua",
       "description": "Registra allenamenti e alimentazione. Non serve un account. Ogni funzione è gratuita tranne il pacchetto facoltativo di Musclog Iron.",
       "storedLocally": "I tuoi dati sono salvati sul dispositivo",
+      "crashReports": "Le segnalazioni anonime di errori sono attive. Puoi disattivarle in {{settings}} → {{section}}.",
       "viewTerms": "Leggi i termini",
       "preparingApp": "Preparazione dell'app in corso...",
       "migratingPreamble": "Aggiornamento dalla versione precedente di Musclog. Stiamo trasferendo i tuoi dati.",

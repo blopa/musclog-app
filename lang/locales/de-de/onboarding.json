@@ -151,6 +151,7 @@
       "tagline": "Kostenlos, 100 % deins",
       "description": "Erfasse deine Trainings und deine Ernährung. Du brauchst kein Konto. Jede Funktion ist kostenlos außer dem optionalen Kontingent von Musclog Iron.",
       "storedLocally": "Deine Einträge werden auf deinem Gerät gespeichert",
+      "crashReports": "Anonyme Absturzberichte sind aktiviert. Du kannst sie in {{settings}} → {{section}} ausschalten.",
       "viewTerms": "Nutzungsbedingungen ansehen",
       "preparingApp": "Die App wird für dich vorbereitet …",
       "migratingPreamble": "Aktualisierung von der vorherigen Musclog-Version. Wir übernehmen deine Daten.",

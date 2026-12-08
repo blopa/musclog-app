@@ -175,6 +175,7 @@
       "importData": "Importar Datos",
       "importOptically": "Importar datos desde otro móvil",
       "storedLocally": "Tus registros se guardan en tu dispositivo",
+      "crashReports": "Los informes de fallos anónimos están activados. Puedes desactivarlos en {{settings}} → {{section}}.",
       "personalizedSetup": "Configuración Personalizada",
       "personalizedSetupSteps": "11 pasos",
       "personalizedSetupSubtitle": "Obtén TDEE preciso, macros y recomendaciones personalizadas",

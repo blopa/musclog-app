@@ -175,6 +175,7 @@
       "importData": "Импорт данных",
       "importOptically": "Импортировать данные с другого телефона",
       "storedLocally": "Ваши записи хранятся на устройстве",
+      "crashReports": "Анонимные отчёты о сбоях включены. Отключить их можно в {{settings}} → {{section}}.",
       "personalizedSetup": "Персонализированная настройка",
       "personalizedSetupSteps": "11 шагов",
       "personalizedSetupSubtitle": "Получите точный TDEE, макросы и персональные рекомендации",

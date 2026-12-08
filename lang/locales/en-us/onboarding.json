@@ -151,6 +151,7 @@
       "tagline": "Free to use, 100% yours",
       "description": "Track your workouts and nutrition. No account needed. Every feature is free except the optional Musclog Iron allowance.",
       "storedLocally": "Your logs are stored on your device",
+      "crashReports": "Anonymous crash reports are on. Turn them off in {{settings}} → {{section}}.",
       "viewTerms": "View terms",
       "preparingApp": "Preparing the app for you...",
       "migratingPreamble": "Upgrading from the previous Musclog. We're bringing your data over.",

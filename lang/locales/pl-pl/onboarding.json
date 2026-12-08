@@ -151,6 +151,7 @@
       "tagline": "Za darmo, 100% twoje",
       "description": "Śledź treningi i odżywianie. Nie potrzebujesz konta. Każda funkcja jest za darmo, poza opcjonalnym pakietem Musclog Iron.",
       "storedLocally": "Twoje dane są zapisywane na urządzeniu",
+      "crashReports": "Anonimowe raporty o awariach są włączone. Możesz je wyłączyć w {{settings}} → {{section}}.",
       "viewTerms": "Zobacz regulamin",
       "preparingApp": "Przygotowywanie aplikacji...",
       "migratingPreamble": "Aktualizacja z poprzedniej wersji Musclog. Przenosimy twoje dane.",

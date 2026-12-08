@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Privacybeleid",
       "titleHighlight": "",
-      "lastUpdated": "Laatst bijgewerkt: 7 december 2026",
+      "lastUpdated": "Laatst bijgewerkt: 8 december 2026",
       "highlights": {
         "dataProtection": {
           "title": "Gegevensbescherming",
@@ -812,7 +812,7 @@
         },
         "crashReports": {
           "title": "Anonieme crashrapporten",
-          "content": "De applicatie kan anonieme crashrapporten naar Sentry sturen, een dienst voor foutopsporing, zodat Wij bugs kunnen vinden en oplossen. Dit staat standaard aan en kan op elk moment worden uitgeschakeld met de schakelaar “Anoniem foutrapport” onder Instellingen → Back-ups en gegevens. Zolang deze uit staat, stuurt de applicatie helemaal geen crashrapporten, ook niet over databasefouten. Een rapport bevat de fout en waar die optrad, de appversie en het apparaatmodel. Het bevat geen naam, account of e-mailadres. Het is niet bedoeld om de trainings-, voedings- of lichaamsgegevens te bevatten die U invoert, en de applicatie verwijdert sleutels, e-mailadressen en geciteerde tekst uit foutmeldingen voordat ze worden verstuurd, al kan een melding nog steeds een fragment bevatten van wat er werd verwerkt. Rapporten over native crashes kunnen een willekeurige identificatie bevatten die Sentry voor de installatie aanmaakt, die niet aan U is gekoppeld. Net als elk internetverzoek onthult een rapport Uw IP-adres aan Sentry; Wij gebruiken dat niet om U te identificeren. Als U ervoor kiest een AI-antwoord in de chat te melden, stuurt de applicatie dat antwoord, samen met de appversie, het platform en de taal, na Uw bevestiging naar Sentry, ongeacht of crashrapporten aan staan."
+          "content": "De applicatie kan anonieme crashrapporten naar Sentry sturen, een dienst voor foutopsporing, zodat Wij bugs kunnen vinden en oplossen. Dit staat standaard aan en kan op elk moment worden uitgeschakeld met de schakelaar “Anoniem foutrapport” onder Instellingen → Trackingvoorkeuren. Zolang deze uit staat, stuurt de applicatie helemaal geen crashrapporten, ook niet over databasefouten. Een rapport bevat de fout en waar die optrad, de appversie en het apparaatmodel. Het bevat geen naam, account of e-mailadres. Het is niet bedoeld om de trainings-, voedings- of lichaamsgegevens te bevatten die U invoert, en de applicatie verwijdert sleutels, e-mailadressen en geciteerde tekst uit foutmeldingen voordat ze worden verstuurd, al kan een melding nog steeds een fragment bevatten van wat er werd verwerkt. Rapporten over native crashes kunnen een willekeurige identificatie bevatten die Sentry voor de installatie aanmaakt, die niet aan U is gekoppeld. Net als elk internetverzoek onthult een rapport Uw IP-adres aan Sentry; Wij gebruiken dat niet om U te identificeren. Als U ervoor kiest een AI-antwoord in de chat te melden, stuurt de applicatie dat antwoord, samen met de appversie, het platform en de taal, na Uw bevestiging naar Sentry, ongeacht of crashrapporten aan staan."
         },
         "analytics": {
           "title": "Website-analyse",

@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Política de",
       "titleHighlight": "Privacidad",
-      "lastUpdated": "Última actualización: 7 de diciembre de 2026",
+      "lastUpdated": "Última actualización: 8 de diciembre de 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protección de datos",
@@ -812,7 +812,7 @@
         },
         "crashReports": {
           "title": "Informes de fallos anónimos",
-          "content": "La aplicación puede enviar informes de fallos anónimos a Sentry, un servicio de seguimiento de errores, para que podamos encontrar y corregir errores. Esta opción está activada de forma predeterminada y puede desactivarse en cualquier momento con el interruptor \"Informe de Errores Anónimo\" en Ajustes → Copias y datos. Mientras esté desactivada, la aplicación no envía ningún informe de fallos, incluidos los de fallos de la base de datos. Un informe contiene el error y dónde se produjo, la versión de la aplicación y el modelo del dispositivo. No contiene nombre, cuenta ni dirección de correo electrónico, y no está pensado para contener los entrenamientos, alimentos o datos corporales que registras; la aplicación elimina claves, direcciones de correo electrónico y texto citado de los mensajes de error antes de enviarlos, aunque un mensaje puede contener aún un fragmento de lo que se estaba procesando. Los informes sobre fallos nativos pueden incluir un identificador aleatorio que Sentry crea para la instalación, que no está vinculado a ti. Como cualquier solicitud de Internet, un informe revela tu dirección IP a Sentry; no la usamos para identificarte. Por separado, si eliges informar de una respuesta de la IA en el chat, la aplicación envía esa respuesta, con la versión de la app, la plataforma y el idioma, a Sentry después de que lo confirmes, tengas o no activados los informes de fallos."
+          "content": "La aplicación puede enviar informes de fallos anónimos a Sentry, un servicio de seguimiento de errores, para que podamos encontrar y corregir errores. Esta opción está activada de forma predeterminada y puede desactivarse en cualquier momento con el interruptor \"Informe de Errores Anónimo\" en Ajustes → Preferencias de seguimiento. Mientras esté desactivada, la aplicación no envía ningún informe de fallos, incluidos los de fallos de la base de datos. Un informe contiene el error y dónde se produjo, la versión de la aplicación y el modelo del dispositivo. No contiene nombre, cuenta ni dirección de correo electrónico, y no está pensado para contener los entrenamientos, alimentos o datos corporales que registras; la aplicación elimina claves, direcciones de correo electrónico y texto citado de los mensajes de error antes de enviarlos, aunque un mensaje puede contener aún un fragmento de lo que se estaba procesando. Los informes sobre fallos nativos pueden incluir un identificador aleatorio que Sentry crea para la instalación, que no está vinculado a ti. Como cualquier solicitud de Internet, un informe revela tu dirección IP a Sentry; no la usamos para identificarte. Por separado, si eliges informar de una respuesta de la IA en el chat, la aplicación envía esa respuesta, con la versión de la app, la plataforma y el idioma, a Sentry después de que lo confirmes, tengas o no activados los informes de fallos."
         },
         "analytics": {
           "title": "Analítica del sitio web",

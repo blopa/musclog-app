@@ -151,6 +151,7 @@
       "tagline": "Gratuit, 100 % à toi",
       "description": "Suis tes séances et ta nutrition. Aucun compte requis. Chaque fonctionnalité est gratuite, sauf le forfait facultatif de Musclog Iron.",
       "storedLocally": "Tes données sont enregistrées sur ton appareil",
+      "crashReports": "Les rapports de plantage anonymes sont activés. Désactive-les dans {{settings}} → {{section}}.",
       "viewTerms": "Voir les conditions",
       "preparingApp": "Préparation de l'application...",
       "migratingPreamble": "Mise à niveau depuis la version précédente de Musclog. Nous transférons tes données.",

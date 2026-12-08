@@ -68,7 +68,7 @@ A new install opens on the landing screen. From there a person chooses how to se
 
 ## Sub-features
 
-- `landing`: "Personalized setup", "Quick setup", "AI setup", "Import data", "Import data from another phone", plus "View terms" and "View privacy".
+- `landing`: "Personalized setup", "Quick setup", "AI setup", "Import data", "Import data from another phone", plus "View terms" and "View privacy". Under the app name it says the logs are stored on the device and that anonymous crash reports are on, with where to turn them off (`onboarding.landing.crashReports`, filled from the live Settings and Tracking preferences labels).
 - `quick-setup`: preferences, body stats, goals, training setup (2 of 7), nutrition goals and results, first workout.
 - `personalized-setup`: the quick path plus cycle setup, experience, coach persona and the Musclog AI choice; 11 steps.
 - `ai-setup`: AI setup chat or a guided review (`ai-chat`, `ai-review`, `ai-provider`, `ai-external`); the answers are applied only after review.
@@ -137,7 +137,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 - Intended: birthday is optional; a missing birthday is not treated as an age.
 - Intended: the personalized progress bar shows 11 segments until the cycle question, then shrinks to the real path length; the landing label "11 steps" is the longest path.
 - Observed: the order of quick-setup steps and the personalized step numbering were read from the step routes and the routes tests and not run on a device.
-- Bug: none confirmed from source for this page.
+- The "Anonymous bug report" switch is in Settings → Tracking preferences → Privacy & diagnostics (`AdvancedSettingsModal`; the "Backups and data" row is a different screen). The landing notice names the screen from the live labels, and the privacy policy (`website.privacy.sections.crashReports.content`, every locale) names the same one; `utils/__tests__/landingCrashReportNotice.test.ts` pins both.
 
 ## Verification status
 
