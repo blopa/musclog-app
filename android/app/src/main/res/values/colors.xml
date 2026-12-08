@@ -3,11 +3,11 @@
   <color name="iconBackground">#0a0a0a</color>
   <color name="colorPrimary">#023c69</color>
   <color name="notification_icon_color">#ffffff</color>
+  <color name="iconBackgroundKineticDepth">#0a0a0a</color>
   <color name="iconBackgroundKineticLight">#fcfcfc</color>
   <color name="iconBackgroundKineticShock">#0a0a0a</color>
   <color name="iconBackgroundKineticVolt">#0a0a0a</color>
   <color name="iconBackgroundKineticBlush">#fcfcfc</color>
   <color name="iconBackgroundKineticVaria">#0a0a0a</color>
   <color name="iconBackgroundKineticScope">#0a0a0a</color>
-  <color name="iconBackgroundKineticDepth">#0a0a0a</color>
 </resources>
