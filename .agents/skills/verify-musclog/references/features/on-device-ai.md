@@ -103,6 +103,7 @@ On-device AI answers the coach and reads meal photos on the phone. Nothing is se
 
 - After a download completes, the state is "Ready. Works offline, with meal photos." (or "for text only" for a text model). The file is installed under the app's local-ai folder (`constants/localModels.ts`, `LOCAL_AI_DIRECTORY`); the installed record is what the app reads on restart.
 - With on-device AI on and no network, the coach answers a simple question. The reply comes from the phone and the app sends no request to a server (confirm with the network off).
+- Android release smoke test: install a native build on an ARM64 phone with the default photo-capable model ready. With the network off, cold-start the app, send a short coach message, then submit a meal photo for estimation. Both should return a result without switching to a cloud provider. A web run or text-only model cannot verify the photo path.
 - A plan request on-device is refused with the not-available message.
 - Delete: the state returns to "Download", and the coach falls back to its unconfigured sheet if no other provider is on.
 - Without a real model: the download and install logic is covered by Jest mocks; the llama.rn runtime is replaced by mocks. Real model answers, latency, and whether a phone has enough memory can only be checked on a physical device.
@@ -113,7 +114,7 @@ On-device AI answers the coach and reads meal photos on the phone. Nothing is se
 - Section and card: `components/settings/OnDeviceAiSection.tsx`, `components/settings/SmartRoutingSection.tsx`, `components/localModels/LocalModelCard.tsx`.
 - Setup service: `services/onDeviceAiSetup.ts` (enable, disable, engine choice; never rejects).
 - Model store and files: `services/localModels/modelStore.ts` (two instances: photo model and text model; the router store), `modelDownload.ts`, `modelInstall.ts`, `modelDiskScan.ts`, `modelFolders.ts`; `utils/localModels/` for the device gate and file matching.
-- Runtime: `services/localModels/llamaRuntime.ts` (one context at a time; a photo request goes to the default model).
+- Runtime: `services/localModels/llamaRuntime.ts` (one context at a time; a photo request goes to the default model). Android uses CPU inference. `plugins/withLlamaRn.js` disables the optional OpenCL and Hexagon backend and trims its native binaries, so the generated manifest does not need the vendor OpenCL or DSP library declarations.
 - Engines: `utils/onDeviceEngine.ts`, `utils/onDeviceAi.ios.ts` (Apple), `utils/onDeviceAi.ts` and `utils/onDeviceAi.web.ts` (unsupported stubs).
 - Pain safeguard: `utils/painMention.ts`.
 - Manifests and RAM gates: `constants/localModels.ts`.
