@@ -6,7 +6,6 @@ import { describeAiError } from '@/utils/aiErrors';
 import { reportAiError } from '@/utils/coachAI';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { createPhaseTimer } from '@/utils/phaseTimer';
-import { toTranslate } from '@/utils/translate';
 
 export type CameraAiConfig = NonNullable<Awaited<ReturnType<typeof AiService.getAiConfig>>> & {
   signal: AbortSignal;
@@ -102,8 +101,7 @@ export function useCameraAiProcessing(): CameraAiProcessing {
         if (!controller.signal.aborted) {
           console.error(`[SmartCamera] ${logLabel}:`, error);
           reportAiError(error, timerName);
-          errorMessage =
-            describeAiError(error, toTranslate(t)) ?? t('food.aiCamera.aiAnalysisFailed');
+          errorMessage = describeAiError(error, t) ?? t('food.aiCamera.aiAnalysisFailed');
         }
       } finally {
         timer.log(outcome);

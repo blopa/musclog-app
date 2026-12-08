@@ -1,4 +1,5 @@
 import { isRecord } from '@/utils/isRecord';
+import type { Translate } from '@/utils/translate';
 
 export type CoachContextSource =
   | { kind: 'profile' }
@@ -114,7 +115,7 @@ export function parseCoachContextReport(value: unknown): CoachContextReport | nu
 }
 
 export type DescribeContextDeps = {
-  t: (key: CoachContextCopyKey, options?: Record<string, unknown>) => string;
+  t: Translate;
   formatDay: (isoDay: string) => string;
 };
 

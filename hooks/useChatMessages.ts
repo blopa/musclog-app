@@ -73,7 +73,6 @@ import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { providerPolicyFor } from '@/utils/providerPolicy';
-import { toTranslate } from '@/utils/translate';
 import { buildWorkoutCompletedSummaryForLLM } from '@/utils/workoutAI';
 
 export interface ExtendedIMessage extends IMessage {
@@ -380,7 +379,7 @@ export function useChatMessages(
           setEphemeralCreditsError(true);
           setEphemeralErrorMessage(t('coach.errors.creditsExhausted'));
         } else {
-          const actionable = event.error ? describeAiError(event.error, toTranslate(t)) : null;
+          const actionable = event.error ? describeAiError(event.error, t) : null;
           setEphemeralErrorMessage(actionable ?? event.fallbackMessage);
         }
       }),
@@ -782,7 +781,7 @@ export function useChatMessages(
         } catch (error) {
           console.error('[useChatMessages] sendMessage error:', error);
           reportAiError(error, 'useChatMessages.sendMessage');
-          const actionable = describeAiError(error, toTranslate(t));
+          const actionable = describeAiError(error, t);
           const creditsExhausted = error instanceof AiCreditsError || isAiCreditsError(error);
           if (creditsExhausted) {
             setEphemeralCreditsError(true);

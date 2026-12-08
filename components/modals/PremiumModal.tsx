@@ -41,7 +41,6 @@ import {
   PREMIUM_PRIVACY_PATH,
   PREMIUM_TERMS_PATH,
 } from '@/utils/premium/premiumLinks';
-import { toTranslate } from '@/utils/translate';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
 export const PREMIUM_BUSY_KEYS: Record<PremiumBusyLine, string> = {
@@ -161,7 +160,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     }
 
     const { key, params } = premiumNoticeCopy(notice, renewal);
-    const text = toTranslate(t)(key, params);
+    const text = t(key, params ?? {});
 
     return (
       <View

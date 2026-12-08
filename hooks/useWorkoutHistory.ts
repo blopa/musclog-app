@@ -14,7 +14,6 @@ import { type Theme } from '@/theme';
 import { formatAppInteger } from '@/utils/formatAppNumber';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { handleError } from '@/utils/handleError';
-import { toTranslate } from '@/utils/translate';
 import {
   calculateDateRange,
   filterWorkoutsBySearch,
@@ -222,7 +221,7 @@ export function useWorkoutHistory({
         const validWorkouts = await processWorkouts(
           workoutLogs,
           workoutFilters,
-          toTranslate(t),
+          t,
           units,
           theme,
           energyUnit
@@ -299,7 +298,7 @@ export function useWorkoutHistory({
         const validWorkouts = await processWorkouts(
           workoutLogs,
           workoutFilters,
-          toTranslate(t),
+          t,
           units,
           theme,
           energyUnit

@@ -44,7 +44,6 @@ import {
 } from '@/utils/mealEstimateProgress';
 import { formatRecipeLines } from '@/utils/recipeShareText';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
-import { toTranslate } from '@/utils/translate';
 
 import { AddMealModal } from './AddMealModal';
 import { AINutritionTrackingContextModal } from './AINutritionTrackingContextModal';
@@ -350,10 +349,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         await refresh();
       } catch (error) {
         reportAiError(error, 'MyMealsModal.handleGenerateMealAIWithContext');
-        showSnackbar(
-          'error',
-          describeAiError(error, toTranslate(t)) ?? t('meals.generateAI.errorMessage')
-        );
+        showSnackbar('error', describeAiError(error, t) ?? t('meals.generateAI.errorMessage'));
       } finally {
         setIsGeneratingMealAI(false);
         setMealProgress(null);
@@ -488,7 +484,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   const showLoading = isLoading || isTransforming || isGeneratingMealAI;
   const generatingText = mealProgress
-    ? toTranslate(t)(mealProgress.key, mealProgress.options)
+    ? t(mealProgress.key, mealProgress.options ?? {})
     : t('meals.generateAI.generating');
 
   const getEmptyStateTitle = () => {

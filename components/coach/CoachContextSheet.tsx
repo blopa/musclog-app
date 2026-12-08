@@ -8,7 +8,6 @@ import {
   type CoachContextReport,
   describeCoachContextSource,
 } from '@/utils/coachContext/contextSources';
-import { toTranslate } from '@/utils/translate';
 
 type CoachContextSheetProps = {
   visible: boolean;
@@ -20,7 +19,7 @@ export function CoachContextSheet({ visible, onClose, report }: CoachContextShee
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const translate = toTranslate(t);
+  const translate = t;
   const formatDay = (isoDay: string) =>
     formatLocalCalendarMonthDayShortIntl(parseLocalCalendarDate(isoDay), locale);
 
