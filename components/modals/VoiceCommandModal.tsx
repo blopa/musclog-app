@@ -14,6 +14,7 @@ import { ListRow } from '@/components/theme/ListRow';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
+import { toTranslate } from '@/utils/translate';
 import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 import type { VoiceActionTool, VoiceConfirmAction } from '@/utils/voiceCommand/types';
 import type { WorkoutChoice } from '@/utils/voiceCommand/workoutMatch';
@@ -142,7 +143,7 @@ export function VoiceCommandModal({
             accessibilityLiveRegion="polite"
             className="text-center text-sm text-text-secondary"
           >
-            {t(progress.key, progress.options)}
+            {toTranslate(t)(progress.key, progress.options)}
           </Text>
         ) : null}
         {state?.kind === 'pick' ? (

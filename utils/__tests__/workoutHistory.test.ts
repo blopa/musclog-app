@@ -1,3 +1,4 @@
+import type { Translate } from '@/utils/translate';
 import { Activity, Dumbbell, Square } from 'lucide-react-native';
 
 import { database } from '@/database';
@@ -5,7 +6,6 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { darkTheme as theme } from '@/theme';
 import { localDayKeyPlusCalendarDaysFromNow } from '@/utils/calendarDate';
 import type {
-  TranslationFunction,
   WorkoutFilters,
   WorkoutHistoryItem,
   WorkoutHistorySection,
@@ -39,7 +39,7 @@ jest.mock('@/lang/lang', () => {
   };
 });
 
-const t: TranslationFunction = (key, options) =>
+const t: Translate = (key, options) =>
   options
     ? `${key}(${Object.entries(options)
         .map(([name, value]) => `${name}=${String(value)}`)

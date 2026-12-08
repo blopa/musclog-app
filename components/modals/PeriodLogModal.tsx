@@ -13,6 +13,7 @@ import { type EndChoice, resolveEnd } from '@/utils/cycle/periodEnd';
 import { periodErrorKey } from '@/utils/cycle/periodErrors';
 import { getPastPeriodQuickDates } from '@/utils/cycleUtils';
 import { handleError } from '@/utils/handleError';
+import { toTranslate } from '@/utils/translate';
 
 import { CenteredModal } from './CenteredModal';
 import { DatePickerInput } from './DatePickerInput';
@@ -104,7 +105,7 @@ export function PeriodLogModal({
 
   const quickDates =
     mode === 'past'
-      ? getPastPeriodQuickDates(t)
+      ? getPastPeriodQuickDates(toTranslate(t))
       : [
           { label: t('common.yesterday'), date: localCalendarDayDate(subDays(today, 1)) },
           { label: t('common.oneWeekAgo'), date: localCalendarDayDate(subWeeks(today, 1)) },

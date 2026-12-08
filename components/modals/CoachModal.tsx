@@ -91,6 +91,7 @@ import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { toTranslate } from '@/utils/translate';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
@@ -1562,7 +1563,7 @@ export function CoachModal({
             accessibilityLiveRegion="polite"
           >
             <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
-              {t(trackMealProgress.key, trackMealProgress.options)}
+              {toTranslate(t)(trackMealProgress.key, trackMealProgress.options)}
             </Text>
           </View>
         ) : null}

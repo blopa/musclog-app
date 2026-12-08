@@ -1,4 +1,5 @@
 import i18n from '@/lang/lang';
+import { toTranslate } from '@/utils/translate';
 
 import { describeAiError } from './aiErrors';
 import { showSnackbar } from './snackbarService';
@@ -22,7 +23,7 @@ export function holdAiErrorNotices(): () => void {
 }
 
 export function notifyUserFacingAiError(error: unknown, now: number = Date.now()): void {
-  const message = describeAiError(error, (key, options) => i18n.t(key, options) as string);
+  const message = describeAiError(error, toTranslate(i18n.t));
   if (!message || heldNotices > 0 || now - lastNoticeAt < NOTICE_COOLDOWN_MS) {
     return;
   }

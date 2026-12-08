@@ -22,6 +22,7 @@ import { formatDistance, formatPace } from './cardioFormat';
 import { getDateFnsLocale } from './dateFnsLocale';
 import { formatEnergyAmount } from './energyUnit';
 import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
+import type { Translate } from './translate';
 import { getWeightUnitI18nKey } from './units';
 import { isPerformedWorkoutSet } from './workoutSetCompletion';
 
@@ -63,9 +64,7 @@ export type WorkoutHistorySection = {
   workouts: WorkoutHistoryItem[];
 };
 
-export type TranslationFunction = (key: string, options?: Record<string, unknown>) => string;
-
-export function formatDuration(minutes: number, t: TranslationFunction, locale: string): string {
+export function formatDuration(minutes: number, t: Translate, locale: string): string {
   if (minutes < 60) {
     return `${formatAppInteger(locale, minutes)} ${t('common.min')}`;
   }
@@ -81,12 +80,7 @@ export function formatDuration(minutes: number, t: TranslationFunction, locale: 
     : t('common.duration.hoursOnly', { hours: formatAppInteger(locale, hours) });
 }
 
-export function formatVolume(
-  volume: number,
-  t: TranslationFunction,
-  units: Units,
-  locale: string
-): string {
+export function formatVolume(volume: number, t: Translate, units: Units, locale: string): string {
   const unit = t(getWeightUnitI18nKey(units));
   if (volume >= 1000) {
     return `${formatAppDecimal(locale, volume / 1000, 1)}k ${unit}`;
@@ -223,7 +217,7 @@ export function calculateDateRange(dateRange: '30' | '90' | 'all'): DateRange | 
 export async function processWorkouts(
   workouts: WorkoutLog[],
   filters: WorkoutFilters,
-  t: TranslationFunction,
+  t: Translate,
   units: Units,
   theme: Theme,
   energyUnit: EnergyUnit = 'kcal'

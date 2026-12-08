@@ -14,6 +14,7 @@ import { Path, Svg } from 'react-native-svg';
 
 import { useTheme } from '@/hooks/useTheme';
 import { type MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
+import { toTranslate } from '@/utils/translate';
 
 const SPIN_DURATION_MS = 2000;
 
@@ -120,7 +121,7 @@ export const CameraProcessingIndicator = ({
           style={{ color: theme.colors.overlay.alwaysWhite70 }}
           accessibilityLiveRegion={statusLine ? 'polite' : undefined}
         >
-          {statusLine ? t(statusLine.key, statusLine.options) : getSubText()}
+          {statusLine ? toTranslate(t)(statusLine.key, statusLine.options) : getSubText()}
         </Text>
       </View>
     </View>

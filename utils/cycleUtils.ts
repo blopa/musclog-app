@@ -1,10 +1,9 @@
 import { subWeeks } from 'date-fns';
 
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import type { Translate } from '@/utils/translate';
 
-export function getPastPeriodQuickDates(
-  t: (key: string, opts?: Record<string, unknown>) => string
-): { label: string; date: Date }[] {
+export function getPastPeriodQuickDates(t: Translate): { label: string; date: Date }[] {
   const now = new Date();
   return [
     { label: t('common.weeksAgo', { count: 4 }), date: localCalendarDayDate(subWeeks(now, 4)) },

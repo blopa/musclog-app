@@ -22,6 +22,7 @@ import type { CycleTrackingMode } from '@/utils/cycle/trackingMode';
 import { getPastPeriodQuickDates } from '@/utils/cycleUtils';
 import { handleError } from '@/utils/handleError';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
+import { toTranslate } from '@/utils/translate';
 
 type PastPeriod = {
   startDate: Date;
@@ -234,7 +235,7 @@ export default function CycleSetup() {
         onDateSelect={handlePastPeriodDateSelect}
         maxDate={localCalendarDayDate(new Date())}
         maxYear={getLocalCalendarYear(new Date())}
-        quickDates={getPastPeriodQuickDates(t)}
+        quickDates={getPastPeriodQuickDates(toTranslate(t))}
       />
     </MasterLayout>
   );

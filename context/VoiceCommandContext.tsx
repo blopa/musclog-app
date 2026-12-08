@@ -40,6 +40,7 @@ import { combineLocalDateAndTime, formatLocalCalendarDayIso } from '@/utils/cale
 import { AiCreditsError } from '@/utils/coachAI';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
+import { toTranslate } from '@/utils/translate';
 import type { VoiceAction, VoiceActionTool, VoiceScreen } from '@/utils/voiceCommand/types';
 import { setPendingVoiceAction } from '@/utils/voiceCommand/voiceActionInbox';
 import type { WorkoutChoice } from '@/utils/voiceCommand/workoutMatch';
@@ -339,7 +340,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
           }
 
           showError(
-            describeAiError(error, (key, options) => t(key, options) as string, locale) ??
+            describeAiError(error, toTranslate(t), locale) ??
               (error instanceof AiCreditsError ? error.message : t(FAILED_MESSAGE.messageKey))
           );
         }

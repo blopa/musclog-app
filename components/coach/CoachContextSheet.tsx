@@ -5,10 +5,10 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { useTheme } from '@/hooks/useTheme';
 import { formatLocalCalendarMonthDayShortIntl, parseLocalCalendarDate } from '@/utils/calendarDate';
 import {
-  type CoachContextCopyKey,
   type CoachContextReport,
   describeCoachContextSource,
 } from '@/utils/coachContext/contextSources';
+import { toTranslate } from '@/utils/translate';
 
 type CoachContextSheetProps = {
   visible: boolean;
@@ -20,8 +20,7 @@ export function CoachContextSheet({ visible, onClose, report }: CoachContextShee
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const translate = (key: CoachContextCopyKey, options?: Record<string, unknown>) =>
-    t(key, options) as string;
+  const translate = toTranslate(t);
   const formatDay = (isoDay: string) =>
     formatLocalCalendarMonthDayShortIntl(parseLocalCalendarDate(isoDay), locale);
 

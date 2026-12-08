@@ -12,6 +12,7 @@ import { useLocalToday } from '@/hooks/useLocalToday';
 import { useSettings } from '@/hooks/useSettings';
 import { localNextDayStartMsFromDate } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+import { toTranslate } from '@/utils/translate';
 import { widgetEvents } from '@/utils/widgetEvents';
 
 import ActivityHeatmapWidget from './ActivityHeatmapWidget';
@@ -156,7 +157,7 @@ export function WidgetSync() {
             date,
             days: await loadActivityWidgetDays(date),
             palette,
-            translate: (key, options) => t(key, options),
+            translate: toTranslate(t),
           }),
         };
       },
