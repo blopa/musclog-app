@@ -42,6 +42,7 @@ import {
   InputToolbarProps,
   SendProps,
 } from 'react-native-gifted-chat';
+import Animated from 'react-native-reanimated';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
@@ -69,6 +70,7 @@ import { MuscleService } from '@/database/services/MuscleService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { type ExtendedIMessage, useChatMessages } from '@/hooks/useChatMessages';
+import { useConversationTransition } from '@/hooks/useConversationTransition';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useHostedWaitCue } from '@/hooks/useHostedWaitCue';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
@@ -116,13 +118,13 @@ const getConversationContextBackgroundColor = (
 ): string => {
   switch (conversationContext) {
     case 'general':
-      return 'transparent';
+      return theme.colors.background.primary;
     case 'exercise':
       return theme.colors.status.info20;
     case 'nutrition':
       return theme.colors.accent.primary20;
     default:
-      return 'transparent';
+      return theme.colors.background.primary;
   }
 };
 
@@ -676,6 +678,7 @@ export function CoachModal({
     pendingIntention,
     isSending,
     trackMealProgress,
+    isLoading,
     isLoadingMore,
     hasMore,
     loadMore,
@@ -694,6 +697,7 @@ export function CoachModal({
     showConfetti,
   } = useChatMessages(conversationContext, initialIntention);
 
+  const chatAreaStyle = useConversationTransition(conversationContext, isLoading);
   const { clearUnreadCount, unreadCountsByContext } = useUnreadChat();
   const { showSnackbar } = useSnackbar();
   const { shareText } = useNativeShareText();
@@ -1460,60 +1464,68 @@ export function CoachModal({
       confettiWithLoggy={false}
     >
       <View className="flex-1 bg-bg-primary">
-        <View
-          className="flex-row items-center gap-3 border-b px-4 py-3"
+        <Animated.View
           style={{
-            borderColor: theme.colors.border.light,
             backgroundColor: getConversationContextBackgroundColor(conversationContext, theme),
+            transitionProperty: 'backgroundColor',
+            transitionDuration: 250,
           }}
         >
-          <View className="relative">
-            <Image
-              source={persona.avatarSource}
-              className="rounded-full"
-              style={{
-                width: theme.size['10'],
-                height: theme.size['10'],
-                borderWidth: theme.borderWidth.medium,
-                borderColor: theme.colors.accent.primary40,
-              }}
-              resizeMode="cover"
-            />
-            <View
-              className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2"
-              style={{
-                backgroundColor: statusColor,
-                borderColor: theme.colors.background.primary,
-                borderWidth: theme.borderWidth.medium,
-              }}
-            />
-          </View>
-          <View className="flex-1">
-            <View className="flex-row flex-wrap items-baseline gap-1.5">
-              <Text className="text-lg font-semibold text-text-primary">{persona.name}</Text>
-              <Text className="text-sm font-medium" style={{ color: theme.colors.text.secondary }}>
-                - {conversationContext.charAt(0).toUpperCase() + conversationContext.slice(1)}
-              </Text>
-            </View>
-            <View className="flex-row items-center gap-1">
+          <View
+            className="flex-row items-center gap-3 border-b px-4 py-3"
+            style={{ borderColor: theme.colors.border.light }}
+          >
+            <View className="relative">
+              <Image
+                source={persona.avatarSource}
+                className="rounded-full"
+                style={{
+                  width: theme.size['10'],
+                  height: theme.size['10'],
+                  borderWidth: theme.borderWidth.medium,
+                  borderColor: theme.colors.accent.primary40,
+                }}
+                resizeMode="cover"
+              />
               <View
-                className="h-1.5 w-1.5 rounded-full"
+                className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2"
                 style={{
                   backgroundColor: statusColor,
+                  borderColor: theme.colors.background.primary,
+                  borderWidth: theme.borderWidth.medium,
                 }}
               />
-              <Text
-                className="text-xs font-medium"
-                style={{
-                  color: statusColor,
-                }}
-              >
-                {t(statusBadge.labelKey)}
-              </Text>
             </View>
+            <View className="flex-1">
+              <View className="flex-row flex-wrap items-baseline gap-1.5">
+                <Text className="text-lg font-semibold text-text-primary">{persona.name}</Text>
+                <Text
+                  className="text-sm font-medium"
+                  style={{ color: theme.colors.text.secondary }}
+                >
+                  - {conversationContext.charAt(0).toUpperCase() + conversationContext.slice(1)}
+                </Text>
+              </View>
+              <View className="flex-row items-center gap-1">
+                <View
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{
+                    backgroundColor: statusColor,
+                  }}
+                />
+                <Text
+                  className="text-xs font-medium"
+                  style={{
+                    color: statusColor,
+                  }}
+                >
+                  {t(statusBadge.labelKey)}
+                </Text>
+              </View>
+            </View>
+            {contextIcon}
           </View>
-          {contextIcon}
-        </View>
+        </Animated.View>
 
         <View className="border-b px-4 py-3" style={{ borderColor: theme.colors.border.light }}>
           <SegmentedControl
@@ -1579,61 +1591,65 @@ export function CoachModal({
           </View>
         ) : null}
 
-        <View
-          className="flex-1"
-          style={keyboardHeight > 0 ? { paddingBottom: keyboardHeight - insets.bottom } : undefined}
-        >
-          <GiftedChat
-            messages={displayMessages}
-            onSend={onSend}
-            user={{ _id: 1 }}
-            isTyping={isWaitingForReply}
-            renderBubble={gcRenderBubble}
-            renderAvatar={gcRenderAvatar}
-            renderCustomView={gcRenderCustomView}
-            renderInputToolbar={gcRenderInputToolbar}
-            renderComposer={gcRenderComposer}
-            renderSend={gcRenderSend}
-            renderAccessory={renderAccessory}
-            renderDay={gcRenderDay}
-            renderMessageImage={gcRenderMessageImage}
-            scrollToBottomComponent={gcScrollToBottomComponent}
-            minInputToolbarHeight={0}
-            listProps={{
-              contentContainerStyle: {
-                paddingBottom: theme.spacing.padding.base,
-                paddingHorizontal: theme.spacing.padding.base,
-              },
-              ListFooterComponent: hasMore ? (
-                <Pressable
-                  onPress={loadMore}
-                  disabled={isLoadingMore}
-                  className="mb-4 items-center py-2"
-                >
-                  {isLoadingMore ? (
-                    <ActivityIndicator size="small" color={theme.colors.accent.primary} />
-                  ) : (
-                    <Text
-                      className="text-sm font-medium"
-                      style={{ color: theme.colors.accent.primary }}
-                    >
-                      {t('replaceExercise.loadMore')}
-                    </Text>
-                  )}
-                </Pressable>
-              ) : null,
-            }}
-          />
+        <Animated.View style={[{ flex: 1 }, chatAreaStyle]}>
+          <View
+            className="flex-1"
+            style={
+              keyboardHeight > 0 ? { paddingBottom: keyboardHeight - insets.bottom } : undefined
+            }
+          >
+            <GiftedChat
+              messages={displayMessages}
+              onSend={onSend}
+              user={{ _id: 1 }}
+              isTyping={isWaitingForReply}
+              renderBubble={gcRenderBubble}
+              renderAvatar={gcRenderAvatar}
+              renderCustomView={gcRenderCustomView}
+              renderInputToolbar={gcRenderInputToolbar}
+              renderComposer={gcRenderComposer}
+              renderSend={gcRenderSend}
+              renderAccessory={renderAccessory}
+              renderDay={gcRenderDay}
+              renderMessageImage={gcRenderMessageImage}
+              scrollToBottomComponent={gcScrollToBottomComponent}
+              minInputToolbarHeight={0}
+              listProps={{
+                contentContainerStyle: {
+                  paddingBottom: theme.spacing.padding.base,
+                  paddingHorizontal: theme.spacing.padding.base,
+                },
+                ListFooterComponent: hasMore ? (
+                  <Pressable
+                    onPress={loadMore}
+                    disabled={isLoadingMore}
+                    className="mb-4 items-center py-2"
+                  >
+                    {isLoadingMore ? (
+                      <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+                    ) : (
+                      <Text
+                        className="text-sm font-medium"
+                        style={{ color: theme.colors.accent.primary }}
+                      >
+                        {t('replaceExercise.loadMore')}
+                      </Text>
+                    )}
+                  </Pressable>
+                ) : null,
+              }}
+            />
 
-          {keyboardHeight > 0 ? null : (
-            <View
-              className="px-4 py-2"
-              style={{ backgroundColor: theme.colors.background.primary }}
-            >
-              <AiOutputNotice kind="chat" align="center" />
-            </View>
-          )}
-        </View>
+            {keyboardHeight > 0 ? null : (
+              <View
+                className="px-4 py-2"
+                style={{ backgroundColor: theme.colors.background.primary }}
+              >
+                <AiOutputNotice kind="chat" align="center" />
+              </View>
+            )}
+          </View>
+        </Animated.View>
       </View>
 
       <PastWorkoutDetailModal

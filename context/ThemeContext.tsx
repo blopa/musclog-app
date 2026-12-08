@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { Platform, useColorScheme, View } from 'react-native';
 
+import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { useSettings } from '@/hooks/useSettings';
 import { type Theme, THEMES } from '@/theme';
@@ -20,6 +21,7 @@ import {
   subscribeToThemeMirror,
 } from '@/utils/themeMirror';
 import { getThemeMode, resolveThemeId } from '@/utils/themeSelection';
+import { revealThemeTransition } from '@/utils/themeTransition';
 
 type ThemeContextValue = {
   theme: Theme;
@@ -89,6 +91,10 @@ export function ThemeProvider({
   }, [isLoading, mirror, themeId, themePreference]);
 
   useEffect(() => {
+    revealThemeTransition();
+  }, [themeId]);
+
+  useEffect(() => {
     colorScheme.set(
       Platform.OS === 'web' || themePreference !== 'system' ? value.themeMode : 'system'
     );
@@ -121,7 +127,7 @@ export function ThemeProvider({
             : [{ flex: 1 }, THEME_VARIABLES[themeId]]
         }
       >
-        {children}
+        <ThemeTransitionHost>{children}</ThemeTransitionHost>
       </View>
     </ThemeContext.Provider>
   );

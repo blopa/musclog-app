@@ -127,6 +127,7 @@ const INITIAL_LIMIT = 10;
 const BATCH_SIZE = 10;
 
 const COACH_USER = { _id: 2 };
+const NO_MESSAGES: ExtendedIMessage[] = [];
 
 export function toGiftedMessage(record: ChatMessage): ExtendedIMessage {
   const isCoach = record.sender === 'coach';
@@ -254,6 +255,7 @@ export function useChatMessages(
   const [messages, setMessages] = useState<ExtendedIMessage[]>([]);
   const [pendingCoachMessage, setPendingCoachMessage] = useState<ExtendedIMessage | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadedContext, setLoadedContext] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [trackMealProgress, setTrackMealProgress] = useState<MealEstimateProgressLine | null>(null);
@@ -282,49 +284,40 @@ export function useChatMessages(
       const requestedIntention = requestedIntentionRef.current;
       requestedIntentionRef.current = null;
 
-      if (requestedIntention) {
-        await AsyncStorage.setItem(CHAT_INTENTION_KEY, requestedIntention);
-      }
-
-      const intention =
-        requestedIntention ?? parseChatIntention(await AsyncStorage.getItem(CHAT_INTENTION_KEY));
-      if (!cancelled) {
-        setPendingIntention(intention);
-      }
-
       try {
-        const records = await ChatService.getMessagesByContext(
-          conversationContext,
-          INITIAL_LIMIT,
-          0
-        );
+        const [storedIntention, fetched] = await Promise.all([
+          requestedIntention
+            ? AsyncStorage.setItem(CHAT_INTENTION_KEY, requestedIntention).then(
+                () => requestedIntention
+              )
+            : AsyncStorage.getItem(CHAT_INTENTION_KEY).then(parseChatIntention),
+          ChatService.getMessagesByContext(conversationContext, INITIAL_LIMIT + 1, 0),
+        ]);
         if (cancelled) {
           return;
         }
 
+        const records = fetched.slice(0, INITIAL_LIMIT);
+
         // records are DESC (newest first) — right for GiftedChat
+        setPendingIntention(storedIntention);
         setMessages(records.map(toGiftedMessage));
         rawMessagesRef.current = [...records].reverse();
         setCurrentOffset(records.length);
+        setHasMore(fetched.length > INITIAL_LIMIT);
+        setLoadedContext(conversationContext);
+        setIsLoading(false);
 
         const restoredText = await consumeRestoredComposerText(conversationContext);
         if (!cancelled && restoredText !== null) {
           setFailedMessageText(restoredText);
-        }
-
-        const lookAhead = await ChatService.getMessagesByContext(
-          conversationContext,
-          1,
-          records.length
-        );
-        if (!cancelled) {
-          setHasMore(lookAhead.length > 0);
         }
       } catch (err) {
         handleError(err, 'useChatMessages.loadMessages');
         console.error('[useChatMessages] initial load error:', err);
       } finally {
         if (!cancelled) {
+          setLoadedContext(conversationContext);
           setIsLoading(false);
         }
       }
@@ -911,12 +904,14 @@ export function useChatMessages(
     };
   }, [ephemeralErrorMessage, ephemeralCreditsError]);
 
+  const isShowingContext = loadedContext === conversationContext;
+
   return {
-    messages,
+    messages: isShowingContext ? messages : NO_MESSAGES,
     pendingCoachMessage,
     streamingMessage,
     replyPhase,
-    isLoading,
+    isLoading: isLoading || !isShowingContext,
     isLoadingMore,
     isSending: isSending || isReplyPending,
     trackMealProgress,

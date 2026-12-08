@@ -35,6 +35,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { useThemePreference } from '@/hooks/useTheme';
 import { THEME_DEFINITIONS } from '@/theme.registry';
 import { setMirroredThemePreference } from '@/utils/themeMirror';
+import { changeThemeAnimated } from '@/utils/themeTransition';
 
 const THEME_OPTIONS = ['system', ...THEME_IDS] as const satisfies readonly ThemeOption[];
 const LANGUAGE_LABELS: Record<string, { badge: string; label: string }> = {
@@ -374,8 +375,10 @@ export function WebsitePreferences({ externalTrigger }: { externalTrigger?: Exte
                         label={t(`settings.theme.options.${option}.label`)}
                         selected={themePreference === option}
                         onSelect={() => {
-                          setMirroredThemePreference(option);
-                          SettingsService.setTheme(option).catch((error) =>
+                          changeThemeAnimated(async () => {
+                            setMirroredThemePreference(option);
+                            await SettingsService.setTheme(option);
+                          }).catch((error) =>
                             console.warn('[WebsitePreferences] Failed to save theme:', error)
                           );
                         }}

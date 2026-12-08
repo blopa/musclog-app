@@ -294,7 +294,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Named theme selection: Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush,
   Kinetic Varia or Kinetic Scope, plus a System option that follows the device's light/dark appearance.
   All themes share high-contrast neutral surfaces (near-black on the dark ones, white-grey on the light
-  ones) and differ by their accent colour
+  ones) and differ by their accent colour. Switching themes is animated: the old screen fades out over the new one (reduce motion turns it off)
 - Theme-matched app icon on Android and iOS: picking a named theme switches the home-screen icon to
   that theme's colors (on Android once you leave the app; iOS shows its own confirmation alert).
   The System option and Kinetic Depth use the default icon

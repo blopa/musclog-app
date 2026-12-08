@@ -17,6 +17,12 @@ if (typeof global.TextEncoder === 'undefined') {
   Object.assign(global, { TextDecoder, TextEncoder });
 }
 
+// The transition host draws a Skia snapshot, and Skia ships ESM that Jest cannot load. Every suite
+// that reaches ThemeProvider or a themed Modal gets a pass-through instead.
+jest.mock('@/components/theme/ThemeTransitionHost', () => ({
+  ThemeTransitionHost: ({ children }) => children,
+}));
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );

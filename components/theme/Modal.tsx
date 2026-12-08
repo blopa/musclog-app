@@ -4,6 +4,7 @@ import { Modal as RNModal } from 'react-native';
 import { FatalErrorOverlay } from '@/components/FatalErrorOverlay';
 import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { SnackbarHost } from '@/components/SnackbarHost';
+import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 
 export type ShellAwareModalProps = {
   visible: boolean;
@@ -33,7 +34,7 @@ export function Modal({
       onShow={onShow}
       statusBarTranslucent={statusBarTranslucent}
     >
-      {children}
+      {transparent ? children : <ThemeTransitionHost>{children}</ThemeTransitionHost>}
       <SnackbarHost />
       <AppLockOverlay />
       <FatalErrorOverlay />
