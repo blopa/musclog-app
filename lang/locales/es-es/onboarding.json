@@ -96,16 +96,6 @@
         "noBleeding": "Seguimiento sin sangrado",
         "noBleedingDescription": "No tengo periodos (por ejemplo tras una cirugía o con hormonas que los suprimen) pero quiero registrar cómo me siento."
       },
-      "goal": {
-        "title": "Objetivo de Sincronización",
-        "description": "¿Cuál es tu enfoque principal para la sincronización hormonal?",
-        "performance": "Optimizar Rendimiento",
-        "performanceDescription": "Optimización de fuerza máxima y récords personales.",
-        "symptoms": "Gestionar Síntomas",
-        "symptomsDescription": "Enfoque en la comodidad y recuperación durante los cambios.",
-        "energy": "Predecir Bajones de Energía",
-        "energyDescription": "Anticipar bajones y ajustar la intensidad en consecuencia."
-      },
       "pastPeriods": {
         "title": "Periodos Pasados (Opcional)",
         "description": "Agregar fechas de periodos pasados ayuda a la app a aprender la duración de tu ciclo y hacer mejores predicciones de inmediato.",
@@ -316,11 +306,6 @@
     "personalizedCycle": {
       "title": "Una pregunta más",
       "subtitle": "Esto nos ayuda a darte información más personalizada.",
-      "question": "¿Menstrúas?",
-      "yes": "Sí",
-      "yesDesc": "Me gustaría registrar mi ciclo",
-      "no": "No",
-      "noDesc": "Omitir seguimiento del ciclo",
       "continue": "Continuar"
     },
     "trainingSetup": {

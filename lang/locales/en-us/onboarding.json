@@ -96,16 +96,6 @@
         "noBleeding": "Tracking without bleeding",
         "noBleedingDescription": "I don't have periods (for example after surgery or on suppressing hormones) but want to track how I feel."
       },
-      "goal": {
-        "title": "Sync goal",
-        "description": "What is your primary focus for hormonal syncing?",
-        "performance": "Optimize performance",
-        "performanceDescription": "Peak strength and PR optimization.",
-        "symptoms": "Manage symptoms",
-        "symptomsDescription": "Focus on comfort and recovery during shifts.",
-        "energy": "Predict energy lows",
-        "energyDescription": "Anticipate lows and adjust intensity accordingly."
-      },
       "pastPeriods": {
         "title": "Past periods (optional)",
         "description": "Adding past period start dates helps the app learn your cycle length and make better predictions right away.",
@@ -265,11 +255,6 @@
     "personalizedCycle": {
       "title": "One more question",
       "subtitle": "This helps us give you more personalized insights.",
-      "question": "Do you menstruate?",
-      "yes": "Yes",
-      "yesDesc": "I'd like to track my cycle",
-      "no": "No",
-      "noDesc": "Skip cycle tracking",
       "continue": "Continue"
     },
     "musclogApi": {

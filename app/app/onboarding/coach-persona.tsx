@@ -10,7 +10,7 @@ import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
-import { NUTRITION_RESULTS_ROUTE, PERSONALIZED_SETUP_STEPS } from '@/utils/onboardingRoutes';
+import { personalizedResultsRoute, personalizedTotalFromParam } from '@/utils/onboardingRoutes';
 
 export default function CoachPersonaScreen() {
   const theme = useTheme();
@@ -23,10 +23,10 @@ export default function CoachPersonaScreen() {
   }>();
 
   const quickStepNum = quickStep ? Number(quickStep) : null;
-  const quickTotalNum = quickTotal ? Number(quickTotal) : PERSONALIZED_SETUP_STEPS;
+  const quickTotalNum = personalizedTotalFromParam(quickTotal);
 
   const handleContinue = () => {
-    router.navigate(NUTRITION_RESULTS_ROUTE as never);
+    router.navigate(personalizedResultsRoute(quickTotalNum) as never);
   };
 
   return (

@@ -96,16 +96,6 @@
         "noBleeding": "Monitoraggio senza sanguinamento",
         "noBleedingDescription": "Non ho le mestruazioni (ad esempio dopo un intervento o con ormoni soppressivi) ma voglio monitorare come mi sento."
       },
-      "goal": {
-        "title": "Obiettivo di sincronizzazione",
-        "description": "Qual è il tuo obiettivo principale per sincronizzare gli ormoni?",
-        "performance": "Ottimizzare le prestazioni",
-        "performanceDescription": "Massima forza e ottimizzazione dei PR.",
-        "symptoms": "Gestire i sintomi",
-        "symptomsDescription": "Concentrati sul benessere e sul recupero.",
-        "energy": "Prevedere i cali di energia",
-        "energyDescription": "Anticipa i cali e regola l'intensità di conseguenza."
-      },
       "pastPeriods": {
         "title": "Mestruazioni passate (facoltativo)",
         "description": "Aggiungere le date di inizio delle mestruazioni passate aiuta l'app a imparare la durata del tuo ciclo e a fare previsioni migliori fin da subito.",
@@ -265,11 +255,6 @@
     "personalizedCycle": {
       "title": "Un'ultima domanda",
       "subtitle": "Ci aiuta a darti approfondimenti più personalizzati.",
-      "question": "Hai le mestruazioni?",
-      "yes": "Sì",
-      "yesDesc": "Vorrei monitorare il mio ciclo",
-      "no": "No",
-      "noDesc": "Salta il monitoraggio del ciclo",
       "continue": "Continua"
     },
     "musclogApi": {

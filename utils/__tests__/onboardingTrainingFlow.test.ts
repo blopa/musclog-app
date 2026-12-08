@@ -64,12 +64,16 @@ describe('onboarding training flow wiring', () => {
     const results = read('app/app/onboarding/nutrition-goals-results.tsx');
     expect(results).toContain('current={6} total={7}');
     expect(results).toMatch(
-      /current=\{PERSONALIZED_STEP\.results\}\s+total=\{PERSONALIZED_SETUP_STEPS\}/
+      /current=\{personalizedClosingProgress\('results', personalizedTotal\)\.step\}\s+total=\{personalizedTotal\}/
     );
+    expect(results).toContain('personalizedTotalFromParam(params.quickTotal)');
+    expect(results).toContain('total: personalizedTotalFromParam(params.quickTotal)');
     expect(PERSONALIZED_STEP.results).toBe(PERSONALIZED_STEP.firstWorkout - 1);
     expect(results).toContain("isPersonalizedSetup ? 'personalized' : 'quick'");
     const firstWorkout = read('app/app/onboarding/first-workout.tsx');
-    expect(firstWorkout).toMatch(/mode === 'personalized'\) \{\s*return PERSONALIZED_SETUP_STEPS;/);
+    expect(firstWorkout).toMatch(
+      /mode === 'personalized'\) \{\s*return personalizedTotalFromParam\(quickTotal\);/
+    );
     expect(firstWorkout).toMatch(/mode === 'quick'\) \{\s*return 7;/);
     expect(firstWorkout).toContain(
       '<QuickSetupProgressBar current={totalSteps} total={totalSteps}'

@@ -96,16 +96,6 @@
         "noBleeding": "Bijhouden zonder bloeding",
         "noBleedingDescription": "Ik heb geen menstruatie (bijvoorbeeld na een operatie of door onderdrukkende hormonen) maar wil bijhouden hoe ik me voel."
       },
-      "goal": {
-        "title": "Sync-doel",
-        "description": "Wat is je primaire focus voor hormonale synchronisatie?",
-        "performance": "Prestaties optimaliseren",
-        "performanceDescription": "Maximale kracht en PR-optimalisatie.",
-        "symptoms": "Symptomen beheersen",
-        "symptomsDescription": "Focus op comfort en herstel tijdens veranderingen.",
-        "energy": "Energiedips voorspellen",
-        "energyDescription": "Anticipeer op dips en pas de intensiteit aan."
-      },
       "pastPeriods": {
         "title": "Eerdere menstruaties (optioneel)",
         "description": "Het toevoegen van datums van eerdere menstruaties helpt de app je cycluslengte te leren en direct betere voorspellingen te doen.",
@@ -316,11 +306,6 @@
     "personalizedCycle": {
       "title": "Nog één vraag",
       "subtitle": "Dit helpt ons meer gepersonaliseerde inzichten te geven.",
-      "question": "Menstrueer je?",
-      "yes": "Ja",
-      "yesDesc": "Ik wil mijn cyclus bijhouden",
-      "no": "Nee",
-      "noDesc": "Cyclus bijhouden overslaan",
       "continue": "Doorgaan"
     },
     "trainingSetup": {

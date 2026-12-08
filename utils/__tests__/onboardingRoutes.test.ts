@@ -6,7 +6,13 @@ import {
   ON_DEVICE_AI_OPTIONS_ROUTE,
   ON_DEVICE_AI_ROUTE,
   routeAfterLocalAi,
+  personalizedClosingProgress,
   personalizedCycleRoutes,
+  type PersonalizedPath,
+  personalizedProgress,
+  personalizedResultsRoute,
+  type PersonalizedScreen,
+  personalizedTotalFromParam,
   PROFILE_RESULTS_ROUTE,
   PROFILE_ROUTE,
   PERSONALIZED_SETUP_STEPS,
@@ -16,28 +22,31 @@ import {
   resolveResultsCompletion,
 } from '@/utils/onboardingRoutes';
 
+const stepOf = (route: string) => Number(/quickStep=(\d+)/.exec(route)![1]);
+const totalOf = (route: string) => Number(/quickTotal=(\d+)/.exec(route)![1]);
+const nextOf = (route: string) =>
+  decodeURIComponent(new URL(route, 'https://x').searchParams.get('nextRoute') ?? '');
+
 describe('personalizedCycleRoutes', () => {
-  it('goes through the Musclog AI step by default, with the step numbers the screens show', () => {
+  it('goes through the Musclog AI step by default, numbered for the path the person is on', () => {
     const { direct, afterCycle } = personalizedCycleRoutes(false);
 
     expect(direct).toContain('/app/onboarding/on-device-ai?');
-    expect(direct).toContain('quickStep=8&quickTotal=11');
-    expect(afterCycle).toContain('quickStep=9&quickTotal=11');
+    expect(direct).toContain('quickStep=7&quickTotal=10');
+    expect(afterCycle).toContain('quickStep=8&quickTotal=11');
   });
 
   it('hands the Musclog AI step on to the coach step, one step later', () => {
     const { direct, afterCycle } = personalizedCycleRoutes(false);
-    const nextOf = (route: string) =>
-      decodeURIComponent(new URL(route, 'https://x').searchParams.get('nextRoute') ?? '');
 
-    expect(nextOf(direct)).toBe('/app/onboarding/coach-persona?quickStep=9&quickTotal=11');
-    expect(nextOf(afterCycle)).toBe('/app/onboarding/coach-persona?quickStep=10&quickTotal=11');
+    expect(nextOf(direct)).toBe('/app/onboarding/coach-persona?quickStep=8&quickTotal=10');
+    expect(nextOf(afterCycle)).toBe('/app/onboarding/coach-persona?quickStep=9&quickTotal=11');
   });
 
   it('skips the Musclog AI step when the person already chose a provider, but still asks for a coach', () => {
     expect(personalizedCycleRoutes(true)).toEqual({
-      direct: '/app/onboarding/coach-persona?quickStep=8&quickTotal=11',
-      afterCycle: '/app/onboarding/coach-persona?quickStep=9&quickTotal=11',
+      direct: '/app/onboarding/coach-persona?quickStep=7&quickTotal=9',
+      afterCycle: '/app/onboarding/coach-persona?quickStep=8&quickTotal=10',
     });
   });
 
@@ -58,12 +67,113 @@ describe('personalizedCycleRoutes', () => {
     expect(steps).toEqual([...steps].sort((a, b) => a - b));
     expect(new Set(steps).size).toBe(steps.length);
     expect(PERSONALIZED_SETUP_STEPS).toBe(PERSONALIZED_STEP.firstWorkout);
+    expect(PERSONALIZED_STEP).toEqual({
+      preferences: 1,
+      training: 2,
+      experience: 3,
+      goals: 4,
+      bodyStats: 5,
+      cycleQuestion: 6,
+      cycleSetup: 7,
+      aiStep: 8,
+      coachPersona: 9,
+      results: 10,
+      firstWorkout: 11,
+    });
   });
 
   it('opens the cycle setup on its own step of the same total', () => {
     expect(personalizedCycleSetupRoute('regular', 'next')).toBe(
       `/app/onboarding/cycle-setup?tracking=regular&nextRoute=next&quickStep=${PERSONALIZED_STEP.cycleSetup}&quickTotal=${PERSONALIZED_SETUP_STEPS}`
     );
+    expect(personalizedCycleSetupRoute('regular', 'next', true)).toBe(
+      `/app/onboarding/cycle-setup?tracking=regular&nextRoute=next&quickStep=7&quickTotal=10`
+    );
+  });
+});
+
+describe('personalizedProgress', () => {
+  const flags = [true, false];
+  const paths: PersonalizedPath[] = flags.flatMap((cycleSetup) =>
+    flags.flatMap((aiStep) => flags.map((coachPersona) => ({ cycleSetup, aiStep, coachPersona })))
+  );
+  const screens = Object.keys(PERSONALIZED_STEP) as PersonalizedScreen[];
+  const screensOn = (path: PersonalizedPath) =>
+    screens.filter(
+      (screen) =>
+        !(screen === 'cycleSetup' && !path.cycleSetup) &&
+        !(screen === 'aiStep' && !path.aiStep) &&
+        !(screen === 'coachPersona' && !path.coachPersona)
+    );
+
+  it.each(paths)('numbers each screen on %j once, from 1 to the total, with no gap', (path) => {
+    const onPath = screensOn(path);
+
+    expect(onPath.map((screen) => personalizedProgress(screen, path).step)).toEqual(
+      onPath.map((_, index) => index + 1)
+    );
+    expect(personalizedProgress('firstWorkout', path).total).toBe(onPath.length);
+  });
+
+  it('shows the full path until the person has answered what shortens it', () => {
+    expect(personalizedProgress('bodyStats')).toEqual({ step: 5, total: 11 });
+    expect(personalizedProgress('firstWorkout')).toEqual({ step: 11, total: 11 });
+  });
+
+  it.each([
+    { skipMusclogApi: false, cycleSetup: false, localAi: false },
+    { skipMusclogApi: false, cycleSetup: true, localAi: false },
+    { skipMusclogApi: false, cycleSetup: false, localAi: true },
+    { skipMusclogApi: false, cycleSetup: true, localAi: true },
+    { skipMusclogApi: true, cycleSetup: false, localAi: false },
+    { skipMusclogApi: true, cycleSetup: true, localAi: false },
+  ])('counts the routes from the cycle question to the first workout one by one: %j', (path) => {
+    const routes = personalizedCycleRoutes(path.skipMusclogApi);
+    const afterCycleQuestion = path.cycleSetup ? routes.afterCycle : routes.direct;
+    const coachRoute = path.skipMusclogApi ? afterCycleQuestion : nextOf(afterCycleQuestion);
+    const sequence: { step: number; total: number }[] = [];
+
+    if (path.cycleSetup) {
+      const setup = personalizedCycleSetupRoute('regular', 'next', path.skipMusclogApi);
+      sequence.push({ step: stepOf(setup), total: totalOf(setup) });
+    }
+
+    if (!path.skipMusclogApi) {
+      sequence.push({ step: stepOf(afterCycleQuestion), total: totalOf(afterCycleQuestion) });
+    }
+
+    const resultsRoute = path.localAi
+      ? routeAfterLocalAi(coachRoute)
+      : personalizedResultsRoute(totalOf(coachRoute));
+
+    if (!path.localAi) {
+      sequence.push({ step: stepOf(coachRoute), total: totalOf(coachRoute) });
+    }
+
+    const total = totalOf(resultsRoute);
+    sequence.push(
+      personalizedClosingProgress('results', total),
+      personalizedClosingProgress('firstWorkout', total)
+    );
+
+    const steps = sequence.map(({ step }) => step);
+
+    expect(steps).toEqual(steps.map((_, index) => steps[0] + index));
+    expect(new Set(sequence.map((entry) => entry.total)).size).toBeLessThanOrEqual(2);
+    expect(steps[steps.length - 1]).toBe(total);
+  });
+
+  it('reads the total from a screen address and falls back to the full path', () => {
+    expect(personalizedTotalFromParam('9')).toBe(9);
+    expect(personalizedTotalFromParam(undefined)).toBe(PERSONALIZED_SETUP_STEPS);
+    expect(personalizedTotalFromParam('')).toBe(PERSONALIZED_SETUP_STEPS);
+    expect(personalizedTotalFromParam('abc')).toBe(PERSONALIZED_SETUP_STEPS);
+    expect(personalizedTotalFromParam('1')).toBe(PERSONALIZED_SETUP_STEPS);
+  });
+
+  it('puts the results one step before the first workout, which ends the bar', () => {
+    expect(personalizedClosingProgress('results', 10)).toEqual({ step: 9, total: 10 });
+    expect(personalizedClosingProgress('firstWorkout', 10)).toEqual({ step: 10, total: 10 });
   });
 });
 
@@ -79,6 +189,15 @@ describe('resolveResultsCompletion', () => {
     expect(resolveResultsCompletion({ ...base, context: 'onboarding', mode: 'quick' }).route).toBe(
       '/app/onboarding/first-workout?mode=quick'
     );
+  });
+
+  it('hands the personalized total on to the first workout', () => {
+    expect(resolveResultsCompletion({ ...base, context: 'onboarding', total: 9 }).route).toBe(
+      '/app/onboarding/first-workout?mode=personalized&quickTotal=9'
+    );
+    expect(
+      resolveResultsCompletion({ ...base, context: 'onboarding', mode: 'quick', total: 9 }).route
+    ).toBe('/app/onboarding/first-workout?mode=quick');
   });
 
   it('without training answers, ends on the Health prompt (native) or home (web)', () => {
@@ -169,6 +288,9 @@ describe('the AI step routes', () => {
 
   it('skips the coach question after local AI, and leaves every other route alone', () => {
     expect(routeAfterLocalAi('/app/onboarding/coach-persona?quickStep=9&quickTotal=11')).toBe(
+      '/app/onboarding/nutrition-goals-results?aiGenerated=true&personalizedSetup=true&quickTotal=10'
+    );
+    expect(routeAfterLocalAi('/app/onboarding/coach-persona')).toBe(
       '/app/onboarding/nutrition-goals-results?aiGenerated=true&personalizedSetup=true'
     );
     expect(

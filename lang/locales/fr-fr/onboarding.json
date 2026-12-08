@@ -96,16 +96,6 @@
         "noBleeding": "Suivi sans saignement",
         "noBleedingDescription": "Je n'ai pas de règles (par exemple après une opération ou sous traitement hormonal freinant les règles) mais je veux suivre mon ressenti."
       },
-      "goal": {
-        "title": "Objectif de synchronisation",
-        "description": "Quelle est ta priorité principale pour la synchronisation hormonale ?",
-        "performance": "Optimiser la performance",
-        "performanceDescription": "Pic de force et optimisation des records.",
-        "symptoms": "Gérer les symptômes",
-        "symptomsDescription": "Privilégier le confort et la récupération.",
-        "energy": "Anticiper les baisses d'énergie",
-        "energyDescription": "Prévoir les creux et ajuster l'intensité en conséquence."
-      },
       "pastPeriods": {
         "title": "Règles passées (facultatif)",
         "description": "Ajouter les dates de début de règles passées aide l'application à apprendre la durée de ton cycle et à mieux prévoir dès maintenant.",
@@ -265,11 +255,6 @@
     "personalizedCycle": {
       "title": "Une question de plus",
       "subtitle": "Cela nous aide à te donner des analyses plus personnalisées.",
-      "question": "As-tu des règles ?",
-      "yes": "Oui",
-      "yesDesc": "Je veux suivre mon cycle",
-      "no": "Non",
-      "noDesc": "Passer le suivi du cycle",
       "continue": "Continuer"
     },
     "musclogApi": {

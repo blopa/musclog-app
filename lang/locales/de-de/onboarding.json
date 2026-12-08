@@ -96,16 +96,6 @@
         "noBleeding": "Erfassen ohne Blutung",
         "noBleedingDescription": "Ich habe keine Periode (zum Beispiel nach einer OP oder durch unterdrückende Hormone), möchte aber trotzdem erfassen, wie ich mich fühle."
       },
-      "goal": {
-        "title": "Ziel des Zyklus-Trackings",
-        "description": "Was ist dein Hauptfokus beim hormonellen Abgleich?",
-        "performance": "Leistung optimieren",
-        "performanceDescription": "Maximale Kraft und Bestleistungen.",
-        "symptoms": "Symptome lindern",
-        "symptomsDescription": "Fokus auf Wohlbefinden und Erholung.",
-        "energy": "Energietiefs vorhersagen",
-        "energyDescription": "Tiefs vorausahnen und die Intensität entsprechend anpassen."
-      },
       "pastPeriods": {
         "title": "Vergangene Perioden (optional)",
         "description": "Vergangene Startdaten der Periode helfen der App, deine Zykluslänge zu lernen und sofort bessere Vorhersagen zu treffen.",
@@ -265,11 +255,6 @@
     "personalizedCycle": {
       "title": "Noch eine Frage",
       "subtitle": "Damit können wir dir noch persönlichere Einblicke geben.",
-      "question": "Hast du eine Menstruation?",
-      "yes": "Ja",
-      "yesDesc": "Ich möchte meinen Zyklus erfassen",
-      "no": "Nein",
-      "noDesc": "Zyklus-Tracking überspringen",
       "continue": "Weiter"
     },
     "musclogApi": {
