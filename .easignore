@@ -178,8 +178,6 @@ android/play
 ios/appstore
 .asc
 
-.presence/
-
 # Sentry issue dumps (scripts/fetch_sentry_issues.py); they can hold user data.
 sentry-issues
 

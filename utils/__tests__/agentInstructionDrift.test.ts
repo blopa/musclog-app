@@ -15,8 +15,6 @@ const PROJECT_SKILLS = [
   'deslop-musclog',
   'fix-sentry-issue',
   'maintain-feature-map',
-  'musclog-aso-research',
-  'musclog-online-presence-research',
   'thermo-nuclear-code-quality-review',
   'thermo-nuclear-code-security-review',
   'trace-image-to-svg',
