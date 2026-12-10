@@ -531,6 +531,7 @@
     "aiLabelContext": {
       "title": "Sobre este rótulo",
       "energyUnit": "Energia no rótulo",
+      "energyAuto": "Auto",
       "note": "Observação sobre o rótulo",
       "placeholder": "ex.: Iogurte de morango. Leia a coluna por 100 g."
     },

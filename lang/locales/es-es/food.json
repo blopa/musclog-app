@@ -531,6 +531,7 @@
     "aiLabelContext": {
       "title": "Sobre esta etiqueta",
       "energyUnit": "Energía en la etiqueta",
+      "energyAuto": "Auto",
       "note": "Nota sobre la etiqueta",
       "placeholder": "p. ej. Yogur de fresa. Lee la columna por 100 g."
     },

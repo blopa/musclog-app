@@ -1,99 +1,139 @@
-import {
-  type LabelReading,
-  labelReadingToEstimate,
-  macroEstimateToAiLabelProduct,
-} from '../aiLabelProduct';
+import { type LabelReply, labelEstimateToProduct, labelReplyToEstimate } from '../aiLabelProduct';
 import { parsePlainNutrimentsNutritionPer100g } from '../externalFoodProduct';
 
-const reviewed = (reading: LabelReading) =>
-  parsePlainNutrimentsNutritionPer100g(
-    macroEstimateToAiLabelProduct(labelReadingToEstimate(reading))
-  );
+const reading = (
+  reply: Record<string, unknown>,
+  energyUnit: '' | 'kcal' | 'kj' = '',
+  labelText = ''
+) => labelEstimateToProduct(labelReplyToEstimate(reply as LabelReply, energyUnit, labelText));
+
+const reviewed = (reply: Record<string, unknown>) =>
+  parsePlainNutrimentsNutritionPer100g(reading(reply));
 
 describe('a label reading in the review', () => {
   it('adds the fiber to the net carbs of a label that leaves it out', () => {
     expect(
-      reviewed({ name: 'Muesli', kcal: 184, protein: 5, carbs: 30, fat: 4, fiber: 4, grams: 50 })
+      reviewed({
+        name: 'Muesli',
+        energyText: '184 kcal',
+        protein: 5,
+        carbs: 30,
+        fat: 4,
+        fiber: 4,
+        grams: 50,
+      })
     ).toMatchObject({ calories: 368, protein: 10, carbs: 68, fat: 8, fiber: 8 });
   });
 
   it('keeps the carbs of a label whose carbs already include fiber', () => {
     expect(
-      reviewed({ name: 'Granola', kcal: 368, protein: 10, carbs: 68, fat: 8, fiber: 8, grams: 100 })
+      reviewed({
+        name: 'Granola',
+        energyText: '368 kcal',
+        protein: 10,
+        carbs: 68,
+        fat: 8,
+        fiber: 8,
+        grams: 100,
+      })
     ).toMatchObject({ calories: 368, carbs: 68, fiber: 8 });
   });
 
-  it('reads an energy figure copied from a kilojoule-only label as kilojoules', () => {
-    const result = reviewed({
-      name: 'Muesli',
-      kcal: 1540,
-      protein: 10,
-      carbs: 60,
-      fat: 8,
-      fiber: 8,
-      grams: 100,
-    });
+  it('reads a reply without fiber as no fiber', () => {
+    expect(
+      reviewed({ name: 'Muesli', energyText: '184 kcal', protein: 5, carbs: 30, fat: 4, grams: 50 })
+    ).toMatchObject({ carbs: 60, fiber: 0 });
+  });
+
+  it('keeps the kilocalories of a wine as printed', () => {
+    expect(
+      reviewed({
+        name: 'Dry wine',
+        energyText: '83 kcal',
+        protein: 0.1,
+        carbs: 2.6,
+        fat: 0,
+        fiber: 0,
+        grams: 100,
+      })
+    ).toMatchObject({ calories: 83 });
+  });
+});
+
+describe('the energy of a label reading', () => {
+  const muesli = { name: 'Muesli', protein: 10, carbs: 60, fat: 8, fiber: 8, grams: 100 };
+
+  it('converts a kilojoule figure to kilocalories', () => {
+    const result = reviewed({ ...muesli, energyText: '1540 kJ' });
 
     expect(result.calories).toBeCloseTo(1540 / 4.184, 5);
     expect(result.carbs).toBe(68);
   });
 
-  it('converts kilojoules on a small serving too', () => {
-    const result = reviewed({
-      name: 'Cracker',
-      kcal: 261,
-      protein: 1.5,
-      carbs: 10.5,
-      fat: 1.5,
-      fiber: 0.45,
-      grams: 15,
-    });
-
-    expect(result.calories).toBeCloseTo(((261 / 15) * 100) / 4.184, 5);
+  it('reads the kilocalorie figure of a label printed in both units when no unit is asked for', () => {
+    expect(reviewed({ ...muesli, energyText: '1540 kJ / 368 kcal' }).calories).toBeCloseTo(368, 5);
   });
 
-  it('leaves an energy figure that fits the macros neither way as it was read', () => {
+  it('reads the kilojoule figure of a label printed in both units when kilojoules are asked for', () => {
     expect(
-      reviewed({ name: 'Wine', kcal: 350, protein: 0.1, carbs: 2.6, fat: 0, fiber: 0, grams: 100 })
-        .calories
-    ).toBe(350);
+      reading({ ...muesli, energyText: '1540 kJ / 368 kcal' }, 'kj').nutriments['energy-kcal_100g']
+    ).toBeCloseTo(1540 / 4.184, 5);
   });
 
-  it('leaves a figure too small to tell apart as it was read', () => {
-    expect(
-      reviewed({ name: 'Diet cola', kcal: 4, protein: 0, carbs: 0.2, fat: 0, fiber: 0, grams: 100 })
-        .calories
-    ).toBe(4);
+  it('keeps a kilocalorie figure given when kilojoules were asked for', () => {
+    expect(reviewed({ ...muesli, energyText: '368 kcal' }).calories).toBeCloseTo(368, 5);
   });
 
-  it.each([
-    ['a dry wine', 83, 2.6],
-    ['a champagne', 76, 1.4],
-    ['a vermouth', 150, 14],
-  ])('keeps the kilocalories of %s, whose alcohol no macro explains', (name, kcal, carbs) => {
-    expect(
-      reviewed({ name, kcal, protein: 0.1, carbs, fat: 0, fiber: 0, grams: 100 }).calories
-    ).toBe(kcal);
+  it('reads a bare number as kilocalories', () => {
+    expect(reviewed({ ...muesli, energyText: 368 }).calories).toBe(368);
   });
 
-  it('reads a reply without fiber as no fiber', () => {
+  it('reads no energy text as zero kilocalories when there is no label text', () => {
+    expect(reviewed({ ...muesli }).calories).toBe(0);
+  });
+
+  it('leaves no energyText key on the estimate', () => {
     expect(
-      reviewed({
-        name: 'Muesli',
-        kcal: 184,
-        protein: 5,
-        carbs: 30,
-        fat: 4,
-        grams: 50,
-      } as unknown as LabelReading)
-    ).toMatchObject({ carbs: 60, fiber: 0 });
+      labelReplyToEstimate({ ...muesli, energyText: '1540 kJ' } as LabelReply, 'kj', '')
+    ).not.toHaveProperty('energyText');
+  });
+});
+
+describe('the product of a label reading', () => {
+  it('has the ai source', () => {
+    expect(reading({ name: 'Cola', energyText: '42 kcal', carbs: 10.6, grams: 100 }).source).toBe(
+      'ai'
+    );
+  });
+
+  it('treats a serving of zero grams as 100 grams', () => {
+    const product = reading({ name: 'Cola', energyText: '42 kcal', carbs: 10.6, grams: 0 });
+
+    expect(product.serving_size).toBe(100);
+    expect(product.nutriments['energy-kcal_100g']).toBe(42);
+  });
+
+  it('treats a missing serving as 100 grams with every nutriment finite', () => {
+    const product = reading({ name: 'Cola', energyText: '42 kcal', carbs: 10.6 });
+
+    expect(product.serving_size).toBe(100);
+    for (const value of Object.values(product.nutriments)) {
+      expect(Number.isFinite(value)).toBe(true);
+    }
   });
 });
 
 describe('the barcode of a label reading', () => {
-  const cola = { name: 'Cola', kcal: 42, protein: 0, carbs: 10.6, fat: 0, fiber: 0, grams: 100 };
-  const barcodeOf = (barcode: string | null | undefined) =>
-    macroEstimateToAiLabelProduct({ ...cola, barcode: barcode as string }).code;
+  const cola = {
+    name: 'Cola',
+    energyText: '42 kcal',
+    protein: 0,
+    carbs: 10.6,
+    fat: 0,
+    fiber: 0,
+    grams: 100,
+  };
+  const barcodeOf = (barcode: string | null | undefined) => reading({ ...cola, barcode }).code;
 
   it.each([
     ['an EAN-13', '3017620425035', '3017620425035'],
@@ -115,31 +155,5 @@ describe('the barcode of a label reading', () => {
     ['it is not digits', 'not visible'],
   ])('sets no code when %s', (_, read) => {
     expect(barcodeOf(read)).toBeUndefined();
-  });
-});
-
-describe('a label reading that carries kilojoules', () => {
-  const muesli = { name: 'Muesli', protein: 10, carbs: 60, fat: 8, fiber: 8, grams: 100 };
-
-  it('converts the kilojoules it was asked for', () => {
-    const result = reviewed({ ...muesli, kj: 1540 });
-
-    expect(result.calories).toBeCloseTo(1540 / 4.184, 5);
-    expect(result.carbs).toBe(68);
-  });
-
-  it('keeps a kilocalorie figure given when kilojoules were asked for', () => {
-    const result = reviewed({ ...muesli, kj: 368 });
-
-    expect(result.calories).toBeCloseTo(368, 5);
-    expect(result.carbs).toBe(68);
-  });
-
-  it('never multiplies a kilocalorie figure', () => {
-    expect(reviewed({ ...muesli, kcal: 368 / 4.184 }).calories).toBeCloseTo(368 / 4.184, 5);
-  });
-
-  it('leaves no kj key on the estimate', () => {
-    expect(labelReadingToEstimate({ ...muesli, kj: 1540 })).not.toHaveProperty('kj');
   });
 });

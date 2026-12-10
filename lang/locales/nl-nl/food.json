@@ -531,6 +531,7 @@
     "aiLabelContext": {
       "title": "Over dit etiket",
       "energyUnit": "Energie op het etiket",
+      "energyAuto": "Auto",
       "note": "Opmerking over het etiket",
       "placeholder": "bijv. Aardbeienyoghurt. Lees de kolom per 100 g."
     },

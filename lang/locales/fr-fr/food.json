@@ -531,6 +531,7 @@
     "aiLabelContext": {
       "title": "À propos de cette étiquette",
       "energyUnit": "Énergie sur l'étiquette",
+      "energyAuto": "Auto",
       "note": "Note sur l’étiquette",
       "placeholder": "ex. : Yaourt à la fraise. Lis la colonne pour 100 g."
     },

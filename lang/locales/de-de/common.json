@@ -161,6 +161,8 @@
       "openCamera": "Kamera öffnen",
       "chooseFromGallery": "Aus der Galerie wählen",
       "takePhoto": "Foto aufnehmen",
+      "turnFlashOn": "Blitz einschalten",
+      "turnFlashOff": "Blitz ausschalten",
       "increase": "Erhöhen",
       "decrease": "Verringern",
       "moreInfo": "Weitere Informationen",

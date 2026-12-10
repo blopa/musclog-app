@@ -74,10 +74,17 @@ const FUNCTIONS: [string, () => Promise<unknown>][] = [
     'calculateNextWorkoutVolume',
     () => coachFeatures.calculateNextWorkoutVolume(config, 'Legs', {}),
   ],
-  ['extractMacrosFromLabelPhoto', () => coachFeatures.extractMacrosFromLabelPhoto(config, 'AAAA')],
+  [
+    'extractMacrosFromLabelPhoto',
+    () => coachFeatures.extractMacrosFromLabelPhoto(config, 'AAAA', { energyUnit: '', note: '' }),
+  ],
   [
     'extractMacrosFromLabelText',
-    () => coachFeatures.extractMacrosFromLabelText(config, 'Protein 10 g'),
+    () =>
+      coachFeatures.extractMacrosFromLabelText(config, 'Protein 10 g', {
+        energyUnit: '',
+        note: '',
+      }),
   ],
   ['parsePastWorkouts', () => coachFeatures.parsePastWorkouts(config, 'bench 5x5', [])],
   ['parsePastNutrition', () => coachFeatures.parsePastNutrition(config, 'two eggs')],

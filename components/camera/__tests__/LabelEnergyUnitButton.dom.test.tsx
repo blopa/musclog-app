@@ -9,6 +9,12 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 
 describe('LabelEnergyUnitButton', () => {
+  it('shows the automatic label when no unit is chosen', () => {
+    render(<LabelEnergyUnitButton unit="" onChange={jest.fn()} />);
+
+    expect(screen.getByText('food.aiLabelContext.energyAuto')).toBeTruthy();
+  });
+
   it('shows kcal when kilocalories are chosen', () => {
     render(<LabelEnergyUnitButton unit="kcal" onChange={jest.fn()} />);
 
@@ -30,12 +36,29 @@ describe('LabelEnergyUnitButton', () => {
     expect(onChange).toHaveBeenCalledWith('kj');
   });
 
-  it('switches to kcal from kJ', () => {
+  it('switches from kJ back to automatic', () => {
     const onChange = jest.fn();
     render(<LabelEnergyUnitButton unit="kj" onChange={onChange} />);
 
     fireEvent.click(screen.getByRole('button'));
 
-    expect(onChange).toHaveBeenCalledWith('kcal');
+    expect(onChange).toHaveBeenCalledWith('');
+  });
+
+  it('cycles automatic, kcal, kJ and back to automatic', () => {
+    const onChange = jest.fn();
+    const { rerender } = render(<LabelEnergyUnitButton unit="" onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole('button'));
+    expect(onChange).toHaveBeenLastCalledWith('kcal');
+
+    rerender(<LabelEnergyUnitButton unit="kcal" onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button'));
+    expect(onChange).toHaveBeenLastCalledWith('kj');
+
+    rerender(<LabelEnergyUnitButton unit="kj" onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button'));
+    expect(onChange).toHaveBeenLastCalledWith('');
+    expect(onChange).toHaveBeenCalledTimes(3);
   });
 });

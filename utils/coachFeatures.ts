@@ -1,10 +1,15 @@
-import type { EnergyUnit } from '@/constants/settings';
+import type { LabelEnergyUnitChoice } from '@/constants/settings';
 import i18n, { DEFAULT_LANG } from '@/lang/lang';
 
 import { notifyUserFacingAiError } from './aiErrorNotice';
 import { AiCancelledError } from './aiErrors';
 import { withFailover } from './aiFailover';
-import { type LabelReading, labelReadingToEstimate } from './aiLabelProduct';
+import {
+  type AiLabelProduct,
+  labelEstimateToProduct,
+  type LabelReply,
+  labelReplyToEstimate,
+} from './aiLabelProduct';
 import { reviewAndRevise, runSamples, sameValue } from './aiPasses';
 import { getExtractionArbiterMessage, getPlanReviewInstruction } from './aiReviewPrompts';
 import { EXTRACTION_FIRST_READINGS, extractionSamples, THINKING_PIPELINE } from './aiThinkingLevel';
@@ -31,7 +36,6 @@ import {
 } from './coachAI';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
-import { formatMealPhotoContext, type MealPhotoContext } from './mealPhotoContext';
 import { mealPlanFindings, workoutPlanFindings, workoutVolumeFindings } from './planFindings';
 import {
   createWorkoutPlanPrompt,
@@ -406,33 +410,47 @@ async function extractWithConsensus<T>(
   }
 }
 
+export type LabelHint = { energyUnit: LabelEnergyUnitChoice; note: string };
+
+const formatLabelNote = (note: string): string =>
+  note.trim() ? `Note about this label: ${note.trim()}` : '';
+
+async function readLabel(
+  config: CoachAIConfig,
+  energyUnit: LabelEnergyUnitChoice,
+  labelText: string,
+  request: (schema: object, followUp?: FollowUp) => Promise<LabelReply | null | undefined>
+): Promise<AiLabelProduct | null> {
+  const schema = schemaOfFunction(getEstimateMacrosFunctions(mealSchemaDialect(config)));
+  const estimate = await extractWithConsensus<MacroEstimate>(config, async (followUp) => {
+    const reply = await request(schema, followUp);
+
+    return reply && labelReplyToEstimate(reply, energyUnit, labelText);
+  });
+
+  return estimate && labelEstimateToProduct(estimate);
+}
+
 async function extractMacrosFromLabelPhotoJob(
   config: CoachAIConfig,
   base64Image: string,
-  context?: MealPhotoContext | null,
-  energyUnit: EnergyUnit = 'kcal'
-): Promise<MacroEstimate | null> {
+  { energyUnit, note }: LabelHint
+): Promise<AiLabelProduct | null> {
   return userFacing('extractMacrosFromLabelPhoto', async () => {
     const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelPrompt(energyUnit));
     const base64 = base64Image.replace(/^data:image\/\w+;base64,/, '');
     const mimeType = base64Image.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
-    const schema = schemaOfFunction(
-      getEstimateMacrosFunctions(energyUnit, mealSchemaDialect(config))
-    );
-    const userMessageSuffix = formatMealPhotoContext(context);
 
-    const reading = await extractWithConsensus<LabelReading>(config, (followUp) =>
-      generateWithImagesStructured<LabelReading>(config, {
+    return readLabel(config, energyUnit, '', (schema, followUp) =>
+      generateWithImagesStructured<LabelReply>(config, {
         systemPrompt,
         images: [{ base64, mimeType }],
         schema,
         schemaName: 'estimateMacros',
-        userMessageSuffix,
+        userMessageSuffix: formatLabelNote(note),
         followUp,
       })
     );
-
-    return reading && labelReadingToEstimate(reading);
   });
 }
 
@@ -443,26 +461,21 @@ export const extractMacrosFromLabelPhoto = withFailover(extractMacrosFromLabelPh
 async function extractMacrosFromLabelTextJob(
   config: CoachAIConfig,
   ocrText: string,
-  context?: MealPhotoContext | null,
-  energyUnit: EnergyUnit = 'kcal'
-): Promise<MacroEstimate | null> {
+  { energyUnit, note }: LabelHint
+): Promise<AiLabelProduct | null> {
   return userFacing('extractMacrosFromLabelText', async () => {
-    const contextText = formatMealPhotoContext(context);
-    if (!ocrText.trim() && !contextText) {
+    const noteText = formatLabelNote(note);
+    if (!ocrText.trim() && !noteText) {
       return null;
     }
 
     const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelTextPrompt(energyUnit));
-    const schema = schemaOfFunction(
-      getEstimateMacrosFunctions(energyUnit, mealSchemaDialect(config))
-    );
     const userMessage = wrapUserContent(
-      (ocrText.trim() || 'No text extracted from the label.') +
-        (contextText ? `\n\n${contextText}` : '')
+      (ocrText.trim() || 'No text extracted from the label.') + (noteText ? `\n\n${noteText}` : '')
     );
 
-    const reading = await extractWithConsensus<LabelReading>(config, (followUp) =>
-      generateStructured<LabelReading>(config, {
+    return readLabel(config, energyUnit, ocrText, (schema, followUp) =>
+      generateStructured<LabelReply>(config, {
         systemPrompt,
         userMessage,
         schema,
@@ -470,8 +483,6 @@ async function extractMacrosFromLabelTextJob(
         followUp,
       })
     );
-
-    return reading && labelReadingToEstimate(reading);
   });
 }
 

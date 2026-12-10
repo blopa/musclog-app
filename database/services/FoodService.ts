@@ -10,6 +10,7 @@ import FoodPortion from '@/database/models/FoodPortion';
 import MealFood from '@/database/models/MealFood';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { ProductV3 } from '@/types/openFoodFacts';
+import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
 import { getMusclogQualityScores, type MusclogProduct } from '@/utils/musclogProduct';
 import { getProductName } from '@/utils/openFoodFactsMapper';
@@ -295,6 +296,67 @@ export class FoodService {
         ...measurePortions,
         ...measurePortions.map((portion) => link(portion.id, false))
       );
+
+      return food;
+    });
+  }
+
+  static async createFromAiLabel(
+    product: AiLabelProduct,
+    nutritionData: {
+      calories: number;
+      protein: number;
+      carbs: number;
+      fat: number;
+      fiber: number;
+      micros: MicrosData;
+      isFavorite: boolean;
+    },
+    customPortion?: FoodPortion | null
+  ): Promise<Food> {
+    const defaultPortion =
+      customPortion ??
+      (await FoodPortionService.createFoodPortion('100g', 100, 'scale', 'basic', {
+        kind: 'mass',
+        scope: 'global',
+      }));
+
+    return await database.write(async () => {
+      const now = Date.now();
+      const foods = database.get<Food>('foods');
+      const barcodeIsFree =
+        Boolean(product.code) &&
+        (await foods
+          .query(Q.where('deleted_at', Q.eq(null)), Q.where('barcode', product.code!))
+          .fetchCount()) === 0;
+
+      const food = foods.prepareCreate((record) => {
+        record.isAiGenerated = true;
+        record.name = product.product_name;
+        record.barcode = barcodeIsFree ? product.code : undefined;
+        record.description = product.ingredients_text || undefined;
+        record.calories = Math.max(0, nutritionData.calories);
+        record.protein = Math.max(0, nutritionData.protein);
+        record.carbs = Math.max(0, nutritionData.carbs);
+        record.fat = Math.max(0, nutritionData.fat);
+        record.fiber = Math.max(0, nutritionData.fiber);
+        record.micros = nutritionData.micros;
+        record.isFavorite = nutritionData.isFavorite;
+        record.source = 'ai';
+        record.nutritionBasis = 'per_100g';
+        record.createdAt = now;
+        record.updatedAt = now;
+      });
+
+      const link = database.get<FoodFoodPortion>('food_food_portions').prepareCreate((record) => {
+        record.foodId = food.id;
+        record.foodPortionId = defaultPortion.id;
+        record.isDefault = true;
+        record.createdAt = now;
+        record.updatedAt = now;
+      });
+
+      await database.batch(food, link);
 
       return food;
     });

@@ -1431,7 +1431,7 @@ export function FoodMealTrackingDetailsModal({
     let dataSource: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | 'cnf' | undefined;
     if (food || localFood) {
       dataSource = 'local';
-    } else if (initialSource === 'ai') {
+    } else if (initialSource === 'ai' || productFromSearch?.source === 'ai') {
       dataSource = 'ai';
     } else if (isCnfProduct(productFromSearch)) {
       dataSource = 'cnf';

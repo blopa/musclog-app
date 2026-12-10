@@ -11,42 +11,39 @@ const builders = [
 ] as const;
 
 describe.each(builders)('the %s label prompt', (_, buildPrompt) => {
-  it('leaves units and arithmetic to the app by default', () => {
-    const prompt = buildPrompt();
+  it.each([
+    ['', 'copy the energy value word for word'],
+    ['kcal', 'copy the energy in kcal word for word'],
+    ['kj', 'copy the energy in kJ word for word'],
+  ] as const)('asks for the energy as printed when the unit is %j', (unit, phrase) => {
+    const prompt = buildPrompt(unit);
 
-    expect(prompt).not.toMatch(/kilojoule|\bkJ\b/i);
+    expect(prompt).toContain(phrase);
     expect(prompt).not.toContain('4.184');
     expect(prompt).not.toContain('without fiber');
     expect(prompt).not.toContain('Keep in mind the relation between macros and calories');
   });
-
-  it('asks for kilojoules when the label is read in kJ', () => {
-    const prompt = buildPrompt('kj');
-
-    expect(prompt).toContain('kJ');
-    expect(prompt).not.toContain('4.184');
-    expect(prompt).not.toContain('without fiber');
-  });
 });
 
 describe('the label energy schema', () => {
-  const energyProperties = (energyUnit?: 'kcal' | 'kj', dialect?: MealSchemaDialect) => {
-    const [fn] = getEstimateMacrosFunctions(energyUnit, dialect) as any[];
+  const parametersOf = (dialect: MealSchemaDialect) => {
+    const [fn] = getEstimateMacrosFunctions(dialect) as any[];
     return fn.parameters;
   };
 
-  it('names the energy field kj when kilojoules are asked for', () => {
-    const parameters = energyProperties('kj');
+  it('reads the energy as a string as printed, with neither kcal nor kj', () => {
+    const parameters = parametersOf('gemini');
 
-    expect(parameters.properties).toHaveProperty('kj');
+    expect(parameters.properties.energyText.type).toBe('string');
     expect(parameters.properties).not.toHaveProperty('kcal');
-    expect(parameters.required).toContain('kj');
+    expect(parameters.properties).not.toHaveProperty('kj');
+    expect(parameters.required).toContain('energyText');
   });
 
   it.each<MealSchemaDialect>(['gemini', 'claude', 'on-device', 'gguf', 'optional'])(
     'leaves the barcode out of the required fields for %s',
     (dialect) => {
-      const parameters = energyProperties('kcal', dialect);
+      const parameters = parametersOf(dialect);
 
       expect(parameters.properties.barcode.type).toBe('string');
       expect(parameters.required).not.toContain('barcode');
@@ -54,16 +51,9 @@ describe('the label energy schema', () => {
   );
 
   it('lets a strict OpenAI reply answer null for the barcode', () => {
-    const parameters = energyProperties('kcal', 'openai');
+    const parameters = parametersOf('openai');
 
     expect(parameters.properties.barcode.type).toEqual(['string', 'null']);
     expect(parameters.required).toEqual(Object.keys(parameters.properties));
-  });
-
-  it('names the energy field kcal by default', () => {
-    const parameters = energyProperties();
-
-    expect(parameters.properties).toHaveProperty('kcal');
-    expect(parameters.properties).not.toHaveProperty('kj');
   });
 });

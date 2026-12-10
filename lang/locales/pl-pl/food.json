@@ -531,6 +531,7 @@
     "aiLabelContext": {
       "title": "O tej etykiecie",
       "energyUnit": "Energia na etykiecie",
+      "energyAuto": "Auto",
       "note": "Uwaga o etykiecie",
       "placeholder": "np. Jogurt truskawkowy. Czytaj kolumnę na 100 g."
     },

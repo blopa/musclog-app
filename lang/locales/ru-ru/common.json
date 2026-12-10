@@ -161,6 +161,8 @@
       "openCamera": "Открыть камеру",
       "chooseFromGallery": "Выбрать из галереи",
       "takePhoto": "Сделать снимок",
+      "turnFlashOn": "Включить вспышку",
+      "turnFlashOff": "Выключить вспышку",
       "increase": "Увеличить",
       "decrease": "Уменьшить",
       "moreInfo": "Подробнее",

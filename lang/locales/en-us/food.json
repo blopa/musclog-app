@@ -531,6 +531,7 @@
     "aiLabelContext": {
       "title": "About this label",
       "energyUnit": "Energy on the label",
+      "energyAuto": "Auto",
       "note": "Note about the label",
       "placeholder": "e.g. Strawberry yoghurt. Read the per 100 g column."
     },

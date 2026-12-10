@@ -167,6 +167,63 @@ References:
 - <https://developers.google.com/android/reference/com/google/mlkit/vision/barcode/BarcodeScanning>
 - <https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner>
 
+### Reading a label's energy (2026-12-10)
+
+Labels print kJ, kcal or both, and the local models kept returning the wrong one. Measured before
+changing it: 22 label texts as OCR gives them (12 with both units, 5 kcal only, 5 kJ only; English,
+Dutch, Portuguese, German, Polish, Russian, French; inline and table layouts), the same labels drawn
+as clean images for the vision tests, LFM2.5-VL-450M Q4_0 and LFM2.5-1.2B Instruct Q4_0 in
+llama.cpp b13043, temperature 0, with the reply held to a JSON schema as llama.rn does it. Synthetic
+labels, not real photos; cloud models were not measured. Harness and raw replies are in the separate
+`musclog-benchmarks` repository, `2026-12-10-label-energy/`.
+
+Energy read correctly from the OCR text:
+
+| What the model was asked for                                           | 450M                          | 1.2B  |
+| ---------------------------------------------------------------------- | ----------------------------- | ----- |
+| Copy the energy as printed into a string, code reads the unit (in use) | 22/22 (21 without the backup) | 22/22 |
+| Before: a number field named `kcal` or `kj`, the right one given       | 19/22                         | 18/22 |
+| A separate request first: "kJ, kcal or both?" (unit answer only)       | 7/22                          | 12/22 |
+
+Earlier round on 12 labels, same setup:
+
+| Schema                                   | 450M | 1.2B |
+| ---------------------------------------- | ---- | ---- |
+| One required number named after one unit | 6/12 | 5/12 |
+| `kcal` and `kj`, both optional           | 1/12 | 1/12 |
+| `kcal` and `kj`, both required           | 5/12 | 5/12 |
+| `kcal` and `kj`, required and nullable   | 5/12 | 5/12 |
+| `anyOf`: at least one of the two         | 7/12 | 8/12 |
+| A number plus a `unit` enum              | 3/12 | 5/12 |
+
+From the image, 450M only (the 1.2B has no vision): the old number field 7/22, the copied string 3/22
+(10/22 with the field last in the schema), one `energy` number 1/22, image plus OCR text in one
+request 2 to 3/22.
+
+What it means:
+
+- **Small models copy well and classify badly.** Asked for `kcal`, both put the kJ figure in it about
+  half the time. Asked which units a label has, the 450M says "kcal" and the 1.2B "both".
+- **Optional energy fields are skipped** (10 or 11 of 12 replies had no energy at all). "At least one
+  of the two" has to be one required field, and a string holds one figure or both.
+- **The wording matters.** "copy the energy value word for word, with its unit" beat "copy the whole
+  energy line", which made the 450M copy the "per 100 g" heading. A field called `energyLine` did far
+  worse than `energyText`.
+- **The photo is no help to the 450M**, alone or beside the OCR text, so on-device label reading stays
+  OCR text only.
+- **A macro-based unit check cannot work for every food**: alcohol carries energy no macro shows, so a
+  wine's 83 kcal was converted to 20. It was removed.
+
+What `readLabelEnergyKcal` (`utils/labelEnergy.ts`) does with the copy: two figures about 4.184 apart
+are the kcal and kJ of the same energy; otherwise the figure with the picked unit (kcal when nothing
+is picked), else any figure with a unit. When the OCR text names only one unit, that unit wins over
+whatever the model wrote ("230 kJ" for a US label's "Calories 230"). When the copy holds no figure, it
+is read from the OCR text. That backup exists only on the OCR path.
+
+Picking a unit changes the instruction to "the energy in kcal" or "the energy in kJ". Replayed through
+the shipped code, including labels that do not print the picked unit: kcal picked 34/34 (450M) and
+32/34 (1.2B), kJ picked 34/34 and 34/34.
+
 ## Reactive WatermelonDB data
 
 The default pattern is a service-owned query observed by a focused hook. WatermelonDB broadcasts

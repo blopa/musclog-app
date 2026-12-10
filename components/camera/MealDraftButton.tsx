@@ -14,8 +14,8 @@ export function MealDraftButton({ uri, count, accessibilityLabel, onPress }: Mea
   const theme = useTheme();
 
   return (
-    <View accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
-      <SmartCameraRoundButton size="md" onPress={onPress}>
+    <View>
+      <SmartCameraRoundButton size="md" accessibilityLabel={accessibilityLabel} onPress={onPress}>
         <Image
           source={{ uri }}
           resizeMode="cover"

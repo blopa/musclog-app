@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 type SmartCameraRoundButtonProps = {
-  accessibilityLabel?: string;
+  accessibilityLabel: string;
   children: ReactNode;
   disabled?: boolean;
   onPress: () => void;
@@ -45,10 +45,15 @@ export function SmartCameraRoundButton({
 }
 
 export function SmartCameraTextSearchButton({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
-    <SmartCameraRoundButton size="md" onPress={onPress}>
+    <SmartCameraRoundButton
+      size="md"
+      accessibilityLabel={t('food.aiCamera.barcodeTextSearchTitle')}
+      onPress={onPress}
+    >
       <Search size={theme.iconSize.lg} color={theme.colors.text.alwaysWhite} />
     </SmartCameraRoundButton>
   );
@@ -73,16 +78,20 @@ export function SmartCameraTopActions({
   onClose,
   onFlashToggle,
 }: SmartCameraTopActionsProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
     <View className="relative z-20 flex-row items-center justify-between px-4 pb-2 pt-4">
-      <SmartCameraRoundButton onPress={onClose}>
+      <SmartCameraRoundButton accessibilityLabel={t('common.close')} onPress={onClose}>
         <X size={theme.iconSize.lg} color={theme.colors.text.alwaysWhite} />
       </SmartCameraRoundButton>
 
       {onFlashToggle ? (
         <SmartCameraRoundButton
+          accessibilityLabel={t(
+            flashEnabled ? 'common.a11y.turnFlashOff' : 'common.a11y.turnFlashOn'
+          )}
           onPress={onFlashToggle}
           disabled={controlsLocked}
           opacity={controlsLocked ? theme.colors.opacity.medium : 1}

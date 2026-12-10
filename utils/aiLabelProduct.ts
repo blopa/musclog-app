@@ -1,17 +1,16 @@
+import type { LabelEnergyUnitChoice } from '@/constants/settings';
+
 import { totalCarbsForFoodSource } from './carbsConvention';
 import type { MacroEstimate } from './coachAI';
-import { kjToKcal } from './energyUnit';
-import {
-  type CheckableIngredient,
-  energyMatchesMacros,
-  ingredientMacroProblems,
-} from './mealPlausibility';
+import { readLabelEnergyKcal } from './labelEnergy';
 
-export type LabelReading = Omit<MacroEstimate, 'kcal'> & { kcal?: number; kj?: number };
+export type LabelReply = Omit<MacroEstimate, 'kcal'> & { energyText?: string };
 
 export type AiLabelProduct = {
+  source: 'ai';
   code?: string;
   product_name: string;
+  ingredients_text?: string;
   nutriments: {
     'energy-kcal_100g': number;
     proteins_100g: number;
@@ -35,50 +34,38 @@ function printedBarcode(value: string | null | undefined): string | undefined {
   return checksum % 10 === 0 ? digits : undefined;
 }
 
-function per100g(estimate: MacroEstimate): CheckableIngredient {
-  const grams = estimate.grams ?? 100;
-  const scale = (value: number | undefined): number => ((value ?? 0) / grams) * 100;
-
-  return {
-    kcal: scale(estimate.kcal),
-    protein: scale(estimate.protein),
-    carbs: scale(estimate.carbs),
-    fat: scale(estimate.fat),
-    fiber: scale(estimate.fiber),
-    grams: 100,
-  };
+export function labelReplyToEstimate(
+  { energyText, ...reply }: LabelReply,
+  energyUnit: LabelEnergyUnitChoice,
+  labelText: string
+): MacroEstimate {
+  return { ...reply, kcal: readLabelEnergyKcal(String(energyText ?? ''), energyUnit, labelText) };
 }
 
-export function labelReadingToEstimate({ kj, kcal = 0, ...rest }: LabelReading): MacroEstimate {
-  const [asRead, inOtherUnit] =
-    typeof kj === 'number' ? [kjToKcal(kj), kj] : [kcal, kjToKcal(kcal)];
-  const estimate = { ...rest, kcal: asRead };
-  const converted = { ...rest, kcal: inOtherUnit };
-  const readInWrongUnit =
-    ingredientMacroProblems(per100g(estimate)).includes('energyMismatch') &&
-    energyMatchesMacros(per100g(converted));
-
-  return readInWrongUnit ? converted : estimate;
-}
-
-export function macroEstimateToAiLabelProduct(result: MacroEstimate): AiLabelProduct {
-  const { kcal, protein, carbs, fat, fiber = 0 } = per100g(result);
-  const code = printedBarcode(result.barcode);
+export function labelEstimateToProduct(estimate: MacroEstimate): AiLabelProduct {
+  const grams = estimate.grams || 100;
+  const per100g = (value: number | undefined): number => ((value ?? 0) / grams) * 100;
+  const kcal = per100g(estimate.kcal);
+  const protein = per100g(estimate.protein);
+  const fat = per100g(estimate.fat);
+  const fiber = per100g(estimate.fiber);
+  const code = printedBarcode(estimate.barcode);
 
   return {
+    source: 'ai',
     ...(code ? { code } : {}),
-    product_name: result.name,
+    product_name: estimate.name,
     nutriments: {
       'energy-kcal_100g': kcal,
       proteins_100g: protein,
       carbohydrates_100g: totalCarbsForFoodSource('aiLabel', {
-        carbs,
+        carbs: per100g(estimate.carbs),
         fiber,
         energyReconciliation: { statedKcalPer100g: kcal, protein, fat },
       }),
       fat_100g: fat,
       fiber_100g: fiber,
     },
-    serving_size: result.grams ?? 100,
+    serving_size: grams,
   };
 }

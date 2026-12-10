@@ -531,6 +531,7 @@
     "aiLabelContext": {
       "title": "Informazioni sull’etichetta",
       "energyUnit": "Energia sull'etichetta",
+      "energyAuto": "Auto",
       "note": "Nota sull’etichetta",
       "placeholder": "es. Yogurt alla fragola. Leggi la colonna per 100 g."
     },

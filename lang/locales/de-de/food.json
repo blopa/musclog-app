@@ -531,6 +531,7 @@
     "aiLabelContext": {
       "title": "Zu diesem Etikett",
       "energyUnit": "Energie auf dem Etikett",
+      "energyAuto": "Auto",
       "note": "Hinweis zum Etikett",
       "placeholder": "z. B. Erdbeerjoghurt. Lies die Spalte pro 100 g."
     },

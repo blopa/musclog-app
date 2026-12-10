@@ -161,6 +161,8 @@
       "openCamera": "Apri fotocamera",
       "chooseFromGallery": "Scegli dalla galleria",
       "takePhoto": "Scatta foto",
+      "turnFlashOn": "Attiva il flash",
+      "turnFlashOff": "Disattiva il flash",
       "increase": "Aumenta",
       "decrease": "Diminuisci",
       "moreInfo": "Più informazioni",

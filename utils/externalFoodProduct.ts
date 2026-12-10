@@ -24,8 +24,8 @@ import {
   type USDAFoodWithServingFields,
 } from '@/utils/usdaMapper';
 
-export type ExternalFoodProductSource = 'openfood' | 'usda' | 'musclog' | 'cnf';
-export type BarcodeFoodProductSource = Exclude<ExternalFoodProductSource, 'cnf'>;
+export type ExternalFoodProductSource = 'openfood' | 'usda' | 'musclog' | 'cnf' | 'ai';
+export type BarcodeFoodProductSource = Exclude<ExternalFoodProductSource, 'cnf' | 'ai'>;
 export type BarcodeNutritionSource = ExternalFoodProductSource | null;
 export type BarcodeSearchProduct = {
   source?: ExternalFoodProductSource | string;
@@ -101,6 +101,10 @@ export function resolveExternalFoodSource(
 
   if (productHints?.source === 'cnf') {
     return 'cnf';
+  }
+
+  if (productHints?.source === 'ai') {
+    return 'ai';
   }
 
   return 'openfood';

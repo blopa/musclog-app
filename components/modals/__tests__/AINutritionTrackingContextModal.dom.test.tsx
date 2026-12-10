@@ -63,7 +63,7 @@ describe('the AI context sheet of the label scan', () => {
     expect(screen.queryByText('meal-context-fields', { exact: false })).toBeNull();
   });
 
-  it('changes the label energy unit to kj when the kJ segment is pressed', () => {
+  it('offers automatic, kcal and kJ as segments without changing the unit yet', () => {
     render(
       <AILabelContextModal
         visible
@@ -73,9 +73,45 @@ describe('the AI context sheet of the label scan', () => {
       />
     );
 
+    expect(screen.getByText('food.aiLabelContext.energyAuto')).toBeTruthy();
+    expect(screen.getByText('common.energyUnit.kcal')).toBeTruthy();
+    expect(screen.getByText('common.energyUnit.kj')).toBeTruthy();
+
     fireEvent.click(screen.getByText('common.energyUnit.kj'));
 
+    expect(labelEnergy.onChange).not.toHaveBeenCalled();
+  });
+
+  it('saves the chosen unit and the note on apply', () => {
+    const onApply = jest.fn();
+    const onClose = jest.fn();
+    render(
+      <AILabelContextModal visible onClose={onClose} onApply={onApply} labelEnergy={labelEnergy} />
+    );
+
+    fireEvent.click(screen.getByText('common.energyUnit.kj'));
+    fireEvent.click(screen.getByText('food.aiNutritionContext.applyContext'));
+
     expect(labelEnergy.onChange).toHaveBeenCalledWith('kj');
+    expect(onApply).toHaveBeenCalledWith('');
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('clears a remembered kJ unit when automatic is chosen and applied', () => {
+    const onChange = jest.fn();
+    render(
+      <AILabelContextModal
+        visible
+        onClose={jest.fn()}
+        onApply={jest.fn()}
+        labelEnergy={{ unit: 'kj', onChange }}
+      />
+    );
+
+    fireEvent.click(screen.getByText('food.aiLabelContext.energyAuto'));
+    fireEvent.click(screen.getByText('food.aiNutritionContext.applyContext'));
+
+    expect(onChange).toHaveBeenCalledWith('');
   });
 
   it('hands over the trimmed note on apply', () => {

@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { logTrackedMeal } from '@/services/trackedMealLogging';
 import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
 
+import type { CameraAiProcessing } from '../useCameraAiProcessing';
 import { useMealCameraSession } from '../useMealCameraSession';
 
 let mockFlow: 'quick' | 'detailed' = 'quick';
@@ -13,9 +14,6 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ aiMealCameraFlow: mockFlow, aiProvider: 'gemini' }),
 }));
 jest.mock('@/hooks/useMealPhotoLimit', () => ({ useMealPhotoLimit: () => 5 }));
-jest.mock('../useCameraAiProcessing', () => ({
-  useCameraAiProcessing: () => ({ isBusy: () => false, abandon: mockAbandon }),
-}));
 const mockAbandon = jest.fn();
 jest.mock('../useMealPhotoEstimate', () => ({
   useMealPhotoEstimate: () => mockEstimate,
@@ -42,8 +40,13 @@ const when = {
   ingredients: loggedIngredients,
 };
 
+const ai = {
+  isBusy: () => false,
+  abandon: mockAbandon,
+} as unknown as CameraAiProcessing;
+
 const render = () =>
-  renderHook(({ visible }) => useMealCameraSession({ visible, cameraMode: 'ai-meal-photo' }), {
+  renderHook(({ visible }) => useMealCameraSession({ visible, cameraMode: 'ai-meal-photo', ai }), {
     initialProps: { visible: true },
   });
 

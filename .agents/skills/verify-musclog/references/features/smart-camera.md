@@ -24,7 +24,7 @@ sources:
   - context/SmartCameraContext.tsx
   - utils/galleryImagePicker.ts
   - utils/aiLabelProduct.ts
-  - hooks/useLabelEnergyUnit.ts
+  - utils/labelEnergy.ts
   - utils/cameraAvailability.ts
   - app/+native-intent.tsx
 tests:
@@ -36,7 +36,9 @@ tests:
   - utils/__tests__/labelPrompts.test.ts
   - utils/__tests__/coachAILabelEnergyUnit.test.ts
   - constants/__tests__/labelEnergyUnit.test.ts
-  - hooks/__tests__/useLabelEnergyUnit.test.ts
+  - utils/__tests__/labelEnergy.test.ts
+  - components/camera/__tests__/useLabelScanSession.dom.test.tsx
+  - database/services/__tests__/aiLabelFood.integration.test.ts
   - components/modals/__tests__/AINutritionTrackingContextModal.dom.test.tsx
   - components/camera/__tests__/LabelEnergyUnitButton.dom.test.tsx
   - components/modals/__tests__/smartCameraMealLogging.test.ts
@@ -70,7 +72,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 
 - `barcode-scan`: live scan with no shutter; a result sheet shows the product. "Search barcode" lets the person type the number instead.
 - `ai-label-scan`: one photo of a nutrition label, read by AI, shown for review.
-- `label-energy-unit`: in "AI label" mode a button beside the context button shows "kcal" or "kJ" and switches it; the context sheet ("About this label") has the same choice under "Energy on the label", plus "Note about the label" (no description or quick tags); a note is dropped when the camera closes, and the meal's note is never sent with a label. It starts from the Energy unit setting and is remembered without changing it.
+- `label-energy-unit`: in "AI label" mode a button beside the context button shows "Auto", "kcal" or "kJ" and cycles through them; the context sheet ("About this label") has the same three under "Energy on the label", saved by "Apply context" (Cancel changes nothing), plus "Note about the label" (no description or quick tags). The unit choice is remembered until changed; it starts at "Auto", does not follow the Energy unit setting and does not change it. A note is dropped when the camera closes, and the meal's note is never sent with a label.
 - `ai-meal-photo` in `quick` flow: shutter, estimate, review (the `ai_meal_camera_flow` setting value `quick`).
 - `ai-meal-photo` in `detailed` flow (default): photos collect in a draft; "Your meal" sheet with photo strip, optional name, note, origin, added fat and tags; then one "Estimate".
 - `gallery`: "Choose from gallery" adds a photo (up to the slots left in a meal draft).
@@ -113,7 +115,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - After a barcode scan and "Track food", one `nutrition_logs` row exists for the product on the chosen day.
 - After an AI meal estimate and confirm, the diary shows the meal (a group when it has several foods) and the first photo is attached to it.
 - Photo count: the draft never exceeds five photos (`MAX_MEAL_PHOTOS` in `utils/mealPhotoDraft.ts`); a refused add leaves the draft unchanged.
-- Label scan: the review shows the label's fiber, and carbs include fiber (on a label that leaves fiber out they read higher than printed by that amount). An energy figure copied from a kilojoule-only label is converted to kcal before the review, only when the converted figure matches the macros; otherwise it is kept as read and the review's "Calories don't match the macros" warning flags it. An alcoholic drink keeps its printed kcal. A barcode whose digits are printed on the label is saved with the food; without one, or with a check digit that does not match, the food has no barcode.
+- Label scan: the review shows the label's fiber, and carbs include fiber (on a label that leaves fiber out they read higher than printed by that amount). The energy is read from the label's own text, in kcal or kJ, and shown in the person's Energy unit: on "Auto" a label printing both gives its kcal figure and a kJ-only label is converted; with "kcal" or "kJ" picked that figure is the one asked for, and a label that only prints the other one is still read in the unit it prints. A barcode whose digits are printed on the label is saved with the food unless another of the person's foods already has it; without one, or with a check digit that does not match, the food has no barcode.
 - Keep-awake: the screen stays awake while a barcode scanner is live and during processing; it follows the system timeout in other modes.
 - Web: the shutter returns the current preview frame; scanning works only where the browser grants the camera.
 - Covered by tests: the draft reducer and photo sheet (`MealPhotoDetailsModal.dom.test.tsx`, `useMealCameraSession.dom.test.tsx`), the estimate hooks, the review rules (`mealEstimateReview.test.ts`), meal logging through the camera (`smartCameraMealLogging.test.ts`), keep-awake (`cameraKeepAwake.dom.test.tsx`), camera call-to-action guards (`cameraCallToActionGuards.test.ts`), shutter and warm-up (`cameraShutter.test.ts`, `cameraWarmUp.test.ts`), and the error boundary (`CameraErrorBoundary.dom.test.tsx`).
@@ -124,7 +126,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Sheet and modes: `components/modals/SmartCameraModal.tsx`, `components/modals/SmartCameraShell.tsx`, `components/SmartCameraModePicker.tsx`, `components/SmartCameraFrame.tsx`, `context/SmartCameraContext.tsx` (`openCamera` does nothing without a camera).
 - Barcode: `components/modals/BarcodeCameraModal.tsx`, `components/modals/useBarcodeCameraModal.tsx`.
 - AI meal photo flow: `components/camera/useMealCameraSession.ts`, `components/camera/MealPhotoDetailsModal.tsx`, `components/camera/useMealPhotoEstimate.ts`, `components/camera/MealDraftButton.tsx`, `components/camera/mealEstimateReview.ts`.
-- Label scan: the result becomes the reviewed product in `utils/aiLabelProduct.ts`.
+- Label scan: `components/camera/useLabelScanSession.ts` (OCR or photo), the energy text is read by `utils/labelEnergy.ts`, the reply becomes the reviewed product in `utils/aiLabelProduct.ts`, and `FoodService.createFromAiLabel` saves it as an AI food.
 - Gallery: `utils/galleryImagePicker.ts`.
 - Widget entry: `app/+native-intent.tsx`; the drain is in `app/app/(tabs)/index.tsx`.
 
@@ -137,7 +139,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Intended: the camera never logs anything by itself; every estimate ends in a review.
 - Observed: the widget's `open-camera` always opens barcode scan with text search; I found no widget action that opens an AI mode.
 - Observed: the camera sheet's `camera-cancel-processing` control is the only testID in this feature's source.
-- Bug: a label printing about 83 kcal and 5 g of carbs per 100 ml (an off-dry wine) is still read as kJ and shows about 20 kcal with no warning; the label scan does not read alcohol.
+- Intended: the model only copies the energy text; code decides the unit (`docs/RESEARCH.md` → Reading a label's energy).
 
 ## Verification status
 

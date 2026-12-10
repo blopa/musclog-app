@@ -130,6 +130,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 ## Gotchas
 
 - Intended: food carbs are stored as total carbs including fiber. Each source converts at ingestion; AI estimates and Musclog sources are treated as net and get fiber added; an AI label reading is judged from its printed energy, like Open Food Facts. See `utils/carbsConvention.ts`.
+- Intended: a food saved from an AI label scan is an AI food (not an Open Food Facts one), and it takes the printed barcode only when no other food has it, so an earlier barcode food keeps winning the lookup.
 - Intended: a foundation food's stored words may not be English. AI lists and meal matching read the English copy through `getEnglishFoundationFoodText`.
 - Intended: "Translate foods" never runs by itself. It renames only untouched rows and rows whose text matches a built-in copy; your own wording is kept.
 - Intended: a remembered pick (`food_aliases`) is keyed by the normalized ingredient name, exact match only. "Fried rice" is not "rice". Deleting a food soft-deletes its picks.

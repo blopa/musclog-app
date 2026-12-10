@@ -10,6 +10,8 @@ import {
 } from '@/components/camera/LabelEnergyUnitButton';
 import { MealDraftButton } from '@/components/camera/MealDraftButton';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
+import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
+import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { CameraView, type CameraViewRef } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
@@ -31,16 +33,11 @@ import {
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useLabelEnergyUnit } from '@/hooks/useLabelEnergyUnit';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { recognizeText as ocrRecognizeText } from '@/services/OcrService';
-import { type AiLabelProduct, macroEstimateToAiLabelProduct } from '@/utils/aiLabelProduct';
+import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import { type MacroEstimate } from '@/utils/coachAI';
-import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
-import { readFileAsStringAsync } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -211,7 +208,7 @@ export default function SmartCameraModal({
   permissionGranted,
   onRequestPermission,
 }: CameraModalProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const router = useRouter();
   const [flashEnabled, setFlashEnabled] = useState(false);
@@ -222,9 +219,19 @@ export default function SmartCameraModal({
         : previous.value,
     [mode, isAiEnabled, isAIVisionEnabled]
   );
-  const meal = useMealCameraSession({ visible, cameraMode });
-  const { ai } = meal;
+  const ai = useCameraAiProcessing();
+  const meal = useMealCameraSession({ visible, cameraMode, ai });
   const [activeOverlay, setActiveOverlay] = useSubModalState<CameraOverlay | null>(visible, null);
+  const showLabelProduct = useCallback(
+    (product: AiLabelProduct) => setActiveOverlay({ kind: 'aiLabelDetails', product }),
+    [setActiveOverlay]
+  );
+  const label = useLabelScanSession({
+    visible,
+    ai,
+    prefersText: useOcrBeforeAi || !isAIVisionEnabled,
+    onProduct: showLabelProduct,
+  });
   const [barcodeTextSearchValue, setBarcodeTextSearchValue] = useState('');
   const [selectedMealType, setSelectedMealType] = useState<MealType>('lunch');
 
@@ -233,8 +240,6 @@ export default function SmartCameraModal({
   const shouldShowBarcodeTextSearch = showBarcodeTextSearch && cameraMode === 'barcode-scan';
 
   const barcode = useBarcodeScanner({ visible, onBarcodeScanned, onClose });
-  const { labelEnergyUnit, setLabelEnergyUnit } = useLabelEnergyUnit();
-  const [labelNote, setLabelNote] = useSubModalState(visible, '');
   const nested = useCloseAfterNestedModals(onClose);
   const { isSearchingBarcodeRef } = barcode;
 
@@ -293,91 +298,18 @@ export default function SmartCameraModal({
     visible && (ai.processing || barcode.isSearchingBarcode || isScanningForBarcode)
   );
 
-  const { takePhoto, clearError } = meal;
-  const { run: runCameraAiTask, isBusy: isAiBusy } = ai;
+  const { takePhoto: takeMealPhoto, clearError } = meal;
+  const { takePhoto: readLabelPhoto } = label;
 
   const processAiPhoto = useCallback(
     async (fileUri: string) => {
       if (cameraMode === 'ai-meal-photo') {
-        await takePhoto(fileUri);
-
-        return;
+        await takeMealPhoto(fileUri);
+      } else if (cameraMode === 'ai-label-scan') {
+        await readLabelPhoto(fileUri);
       }
-
-      if (cameraMode !== 'ai-label-scan' || isAiBusy()) {
-        return;
-      }
-
-      clearError();
-
-      await runCameraAiTask({
-        timerName: 'SmartCamera.aiPhoto',
-        logLabel: 'Error processing AI photo',
-        onError: (message) => showSnackbar('error', message),
-        task: async ({ signal, config }) => {
-          const labelContext = { description: labelNote, tags: [] };
-          let result: MacroEstimate | null = null;
-
-          if (useOcrBeforeAi || !isAIVisionEnabled || config.provider === 'on-device') {
-            const ocrLanguage = i18n.resolvedLanguage ?? i18n.language;
-            const { text } = await ocrRecognizeText(fileUri, ocrLanguage);
-            if (signal.aborted) {
-              return null;
-            }
-
-            if (!text.trim()) {
-              return t('food.aiCamera.aiAnalysisFailed');
-            }
-
-            result = await extractMacrosFromLabelText(config, text, labelContext, labelEnergyUnit);
-          } else {
-            const base64 = await readFileAsStringAsync(fileUri, {
-              encoding: 'base64',
-            } as { encoding: 'base64' });
-            if (signal.aborted) {
-              return null;
-            }
-
-            result = await extractMacrosFromLabelPhoto(
-              config,
-              base64,
-              labelContext,
-              labelEnergyUnit
-            );
-          }
-
-          if (signal.aborted) {
-            return null;
-          }
-
-          if (!result) {
-            return t('food.aiCamera.aiAnalysisFailed');
-          }
-
-          setActiveOverlay({
-            kind: 'aiLabelDetails',
-            product: macroEstimateToAiLabelProduct(result),
-          });
-
-          return null;
-        },
-      });
     },
-    [
-      cameraMode,
-      takePhoto,
-      clearError,
-      setActiveOverlay,
-      labelNote,
-      isAIVisionEnabled,
-      i18n.language,
-      i18n.resolvedLanguage,
-      runCameraAiTask,
-      isAiBusy,
-      labelEnergyUnit,
-      t,
-      useOcrBeforeAi,
-    ]
+    [cameraMode, takeMealPhoto, readLabelPhoto]
   );
 
   const { takePicture, pickFromGallery } = useCameraCaptureFlow({
@@ -506,12 +438,11 @@ export default function SmartCameraModal({
     barcode.handleBarcodeTextSearchSubmit(value);
   }, [barcode, barcodeTextSearchValue, setActiveOverlay]);
 
-  const labelEnergy =
-    cameraMode === 'ai-label-scan' ? { unit: labelEnergyUnit, onChange: setLabelEnergyUnit } : null;
+  const labelEnergy = cameraMode === 'ai-label-scan' ? label.energy : null;
 
   const bottomRightControl = (
     <BottomRightControl
-      hasContext={Boolean(labelEnergy ? labelNote : meal.note)}
+      hasContext={Boolean(labelEnergy ? label.note : meal.note)}
       cameraMode={cameraMode}
       hideCameraModePicker={hideCameraModePicker}
       isAiEnabled={isAiEnabled}
@@ -624,8 +555,8 @@ export default function SmartCameraModal({
               <AILabelContextModal
                 visible={true}
                 onClose={() => setActiveOverlay(null)}
-                onApply={setLabelNote}
-                initialNote={labelNote}
+                onApply={label.setNote}
+                initialNote={label.note}
                 labelEnergy={labelEnergy}
               />
             ) : (

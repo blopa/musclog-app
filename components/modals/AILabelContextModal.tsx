@@ -3,10 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
-import type { LabelEnergyControl } from '@/components/camera/LabelEnergyUnitButton';
+import {
+  LABEL_ENERGY_CHOICES,
+  type LabelEnergyControl,
+  labelEnergyText,
+} from '@/components/camera/LabelEnergyUnitButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
-import { ENERGY_UNIT_LABEL_KEYS, ENERGY_UNIT_OPTIONS, type EnergyUnit } from '@/constants/settings';
+import type { LabelEnergyUnitChoice } from '@/constants/settings';
 
 import { AiContextSheet } from './AiContextSheet';
 
@@ -27,12 +31,18 @@ export function AILabelContextModal({
 }: AILabelContextModalProps) {
   const { t } = useTranslation();
   const [note, setNote] = useState(initialNote);
+  const [unit, setUnit] = useState(labelEnergy.unit);
+
+  const handleApply = () => {
+    labelEnergy.onChange(unit);
+    onApply(note.trim());
+  };
 
   return (
     <AiContextSheet
       visible={visible}
       onClose={onClose}
-      onApply={() => onApply(note.trim())}
+      onApply={handleApply}
       title={t('food.aiLabelContext.title')}
     >
       <View className="gap-2">
@@ -40,12 +50,12 @@ export function AILabelContextModal({
           {t('food.aiLabelContext.energyUnit')}
         </Text>
         <SegmentedControl
-          options={ENERGY_UNIT_OPTIONS.map((unit) => ({
-            label: t(ENERGY_UNIT_LABEL_KEYS[unit]),
-            value: unit,
+          options={LABEL_ENERGY_CHOICES.map((choice) => ({
+            label: labelEnergyText(choice, t),
+            value: choice,
           }))}
-          value={labelEnergy.unit}
-          onValueChange={(value) => labelEnergy.onChange(value as EnergyUnit)}
+          value={unit}
+          onValueChange={(value) => setUnit(value as LabelEnergyUnitChoice)}
         />
       </View>
 

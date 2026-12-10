@@ -4,7 +4,7 @@ import OpenAI from 'openai';
 
 import type { AiProviderKind } from '@/constants/ai';
 import type { ResolvedCoachPersona } from '@/constants/coachPersonas';
-import type { EnergyUnit, Units } from '@/constants/settings';
+import type { LabelEnergyUnitChoice, Units } from '@/constants/settings';
 import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
 import { User } from '@/database/models';
 import Food from '@/database/models/Food';
@@ -1364,22 +1364,33 @@ export const getMealAnalysisPrompt = async (
   return sections.join('\n');
 };
 
-export const getExtractMacrosFromLabelPrompt = (energyUnit: EnergyUnit = 'kcal'): string => {
+const LABEL_ENERGY_TO_COPY: Record<LabelEnergyUnitChoice, string> = {
+  '': 'the energy value',
+  kcal: 'the energy in kcal',
+  kj: 'the energy in kJ',
+};
+
+const getLabelEnergyInstruction = (energyUnit: LabelEnergyUnitChoice): string =>
+  `In "energyText", copy ${LABEL_ENERGY_TO_COPY[energyUnit]} word for word, with its unit.`;
+
+export const getExtractMacrosFromLabelPrompt = (energyUnit: LabelEnergyUnitChoice): string => {
   return [
     'You are an expert at reading and extracting data from nutrition labels.',
     'Use OCR to read all text from the provided nutrition label image.',
-    `Extract all nutritional information: ${energyUnit === 'kj' ? 'energy in kilojoules (kJ)' : 'calories'}, protein, carbs, fat, fiber, sugars, sodium, etc.`,
+    'Extract all nutritional information: energy, protein, carbs, fat, fiber, sugars, sodium, etc.',
+    getLabelEnergyInstruction(energyUnit),
     'If a barcode or EAN code is visible (typically 8-14 digits), extract it as well.',
     'Return the extracted nutritional data in structured format.',
   ].join('\n');
 };
 
-export const getExtractMacrosFromLabelTextPrompt = (energyUnit: EnergyUnit = 'kcal'): string => {
+export const getExtractMacrosFromLabelTextPrompt = (energyUnit: LabelEnergyUnitChoice): string => {
   return [
     'You are an expert at reading and extracting data from nutrition labels.',
-    `The following text was extracted by OCR from a nutrition label image. Extract all nutritional information: ${energyUnit === 'kj' ? 'energy in kilojoules (kJ)' : 'calories (kcal)'}, protein, carbs, fat, fiber, sugars, sodium, etc.`,
+    'The following text was extracted by OCR from a nutrition label image. Extract all nutritional information: energy, protein, carbs, fat, fiber, sugars, sodium, etc.',
+    getLabelEnergyInstruction(energyUnit),
     'If a barcode or EAN code appears in the text (typically 8-14 digits), extract it as well.',
-    `Return the extracted nutritional data in the same structured format as for label images (name, ${energyUnit}, carbs, fat, protein, grams; optional barcode).`,
+    'Return the extracted nutritional data in the same structured format as for label images (name, energyText, carbs, fat, protein, grams; optional barcode).',
     'Use the product name or a short description as "name" if present in the text.',
   ].join('\n');
 };
@@ -1994,8 +2005,7 @@ export const getEstimateMissingIngredientsFunctions = ():
 ];
 
 export const getEstimateMacrosFunctions = (
-  energyUnit: EnergyUnit = 'kcal',
-  dialect: MealSchemaDialect = 'gemini'
+  dialect: MealSchemaDialect
 ): FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
   const barcodeDescription =
     'Product barcode (EAN/UPC), only if its digits are printed on the label. Never guess or make one up.';
@@ -2005,9 +2015,9 @@ export const getEstimateMacrosFunctions = (
       type: 'string',
       description: 'Name of the food item',
     },
-    [energyUnit]: {
-      type: 'number',
-      description: energyUnit === 'kj' ? 'Kilojoules' : 'Kilocalories',
+    energyText: {
+      type: 'string',
+      description: 'The energy copied exactly as printed on the label, with its unit',
     },
     carbs: {
       type: 'number',
@@ -2033,7 +2043,7 @@ export const getEstimateMacrosFunctions = (
       ? { type: ['string', 'null'], description: `${barcodeDescription} null when none is.` }
       : { type: 'string', description: `${barcodeDescription} Omit it when none is.` },
   };
-  const required = ['name', energyUnit, 'carbs', 'fat', 'protein', 'fiber', 'grams'];
+  const required = ['name', 'energyText', 'carbs', 'fat', 'protein', 'fiber', 'grams'];
 
   return [
     {

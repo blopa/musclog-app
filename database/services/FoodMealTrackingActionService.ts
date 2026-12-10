@@ -6,6 +6,7 @@ import type Meal from '@/database/models/Meal';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
+import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { combineLocalDateAndTime, instantForDateTimeInTimezone } from '@/utils/calendarDate';
 import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
 import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
@@ -326,6 +327,14 @@ export class FoodMealTrackingActionService {
 
     if (externalProduct.source === 'cnf') {
       return this.saveCnfProduct(productToSave as CnfProduct, input);
+    }
+
+    if (externalProduct.source === 'ai') {
+      return FoodService.createFromAiLabel(
+        productToSave as AiLabelProduct,
+        this.buildNutritionPayload(nutrition, isFavorite),
+        input.matchedPortion
+      );
     }
 
     if (externalProduct.source === 'musclog') {
