@@ -21,6 +21,7 @@ sources:
   - components/camera/
   - context/SmartCameraContext.tsx
   - utils/galleryImagePicker.ts
+  - utils/aiLabelProduct.ts
   - utils/cameraAvailability.ts
   - app/+native-intent.tsx
 tests:
@@ -28,6 +29,8 @@ tests:
   - components/camera/__tests__/useMealCameraSession.dom.test.tsx
   - components/camera/__tests__/useMealPhotoEstimate.dom.test.tsx
   - components/camera/__tests__/mealEstimateReview.test.ts
+  - utils/__tests__/aiLabelProduct.test.ts
+  - utils/__tests__/labelPrompts.test.ts
   - components/modals/__tests__/smartCameraMealLogging.test.ts
   - components/modals/__tests__/cameraKeepAwake.dom.test.tsx
   - components/__tests__/cameraCallToActionGuards.test.ts
@@ -101,6 +104,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - After a barcode scan and "Track food", one `nutrition_logs` row exists for the product on the chosen day.
 - After an AI meal estimate and confirm, the diary shows the meal (a group when it has several foods) and the first photo is attached to it.
 - Photo count: the draft never exceeds five photos (`MAX_MEAL_PHOTOS` in `utils/mealPhotoDraft.ts`); a refused add leaves the draft unchanged.
+- Label scan: the review is in the person's energy unit and shows the label's fiber; carbs include fiber, so on a label that leaves fiber out they read higher than printed by that amount.
 - Keep-awake: the screen stays awake while a barcode scanner is live and during processing; it follows the system timeout in other modes.
 - Web: the shutter returns the current preview frame; scanning works only where the browser grants the camera.
 - Covered by tests: the draft reducer and photo sheet (`MealPhotoDetailsModal.dom.test.tsx`, `useMealCameraSession.dom.test.tsx`), the estimate hooks, the review rules (`mealEstimateReview.test.ts`), meal logging through the camera (`smartCameraMealLogging.test.ts`), keep-awake (`cameraKeepAwake.dom.test.tsx`), camera call-to-action guards (`cameraCallToActionGuards.test.ts`), shutter and warm-up (`cameraShutter.test.ts`, `cameraWarmUp.test.ts`), and the error boundary (`CameraErrorBoundary.dom.test.tsx`).
@@ -111,6 +115,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Sheet and modes: `components/modals/SmartCameraModal.tsx`, `components/modals/SmartCameraShell.tsx`, `components/SmartCameraModePicker.tsx`, `components/SmartCameraFrame.tsx`, `context/SmartCameraContext.tsx` (`openCamera` does nothing without a camera).
 - Barcode: `components/modals/BarcodeCameraModal.tsx`, `components/modals/useBarcodeCameraModal.tsx`.
 - AI meal photo flow: `components/camera/useMealCameraSession.ts`, `components/camera/MealPhotoDetailsModal.tsx`, `components/camera/useMealPhotoEstimate.ts`, `components/camera/MealDraftButton.tsx`, `components/camera/mealEstimateReview.ts`.
+- Label scan: the result becomes the reviewed product in `utils/aiLabelProduct.ts`.
 - Gallery: `utils/galleryImagePicker.ts`.
 - Widget entry: `app/+native-intent.tsx`; the drain is in `app/app/(tabs)/index.tsx`.
 

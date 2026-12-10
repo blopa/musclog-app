@@ -31,6 +31,7 @@ import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedMo
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { recognizeText as ocrRecognizeText } from '@/services/OcrService';
+import { type AiLabelProduct, macroEstimateToAiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { type MacroEstimate } from '@/utils/coachAI';
 import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
@@ -167,17 +168,6 @@ function BottomRightControl({
   return <View className="h-12 w-12" />;
 }
 
-type AiLabelProduct = {
-  product_name: string;
-  nutriments: {
-    'energy-kcal_100g': number;
-    proteins_100g: number;
-    carbohydrates_100g: number;
-    fat_100g: number;
-  };
-  serving_size: number;
-};
-
 type CameraOverlay =
   | { kind: 'context' }
   | { kind: 'barcodeTextSearch' }
@@ -286,22 +276,6 @@ export default function SmartCameraModal({
     !ai.processing &&
     !isAnyChildModalVisible;
 
-  const macroEstimateToAiLabelProduct = useCallback((result: MacroEstimate): AiLabelProduct => {
-    const grams = result.grams ?? 100;
-    const scale = 100 / grams;
-
-    return {
-      product_name: result.name,
-      nutriments: {
-        'energy-kcal_100g': result.kcal * scale,
-        proteins_100g: result.protein * scale,
-        carbohydrates_100g: result.carbs * scale,
-        fat_100g: result.fat * scale,
-      },
-      serving_size: grams,
-    };
-  }, []);
-
   useEffect(() => {
     if (!visible) {
       isSearchingBarcodeRef.current = false;
@@ -388,7 +362,6 @@ export default function SmartCameraModal({
       isAIVisionEnabled,
       i18n.language,
       i18n.resolvedLanguage,
-      macroEstimateToAiLabelProduct,
       runCameraAiTask,
       isAiBusy,
       t,
