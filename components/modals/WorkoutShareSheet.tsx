@@ -1,21 +1,19 @@
-import * as Clipboard from 'expo-clipboard';
 import { Copy, FileJson, Send } from 'lucide-react-native';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { useSnackbar } from '@/context/SnackbarContext';
 import {
   type WorkoutExport,
   WorkoutExportService,
   type WorkoutExportTarget,
 } from '@/database/services/WorkoutExportService';
+import { useCopyText } from '@/hooks/useCopyText';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useTheme } from '@/hooks/useTheme';
 import { WORKOUT_PLAN_FILE_NAME } from '@/utils/aiWorkoutPlan/instructions';
 import type { ExportLoss } from '@/utils/aiWorkoutPlan/templateShare';
-import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
 import { shareTextFile } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
 
@@ -39,7 +37,7 @@ type WorkoutShareSheetProps = {
 export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { showSnackbar } = useSnackbar();
+  const copyText = useCopyText();
   const { shareText } = useNativeShareText();
   const [built, setBuilt] = useState<WorkoutExport | null>(null);
 
@@ -77,13 +75,6 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
     }
   };
 
-  const copy = async (json: string) => {
-    await Clipboard.setStringAsync(json);
-    if (!systemConfirmsCopy()) {
-      showSnackbar('success', t('workouts.shareSheet.jsonCopied'));
-    }
-  };
-
   const items: BottomPopUpMenuItem[] = [];
   const notes: string[] = [];
 
@@ -109,7 +100,7 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
           title: t('workouts.shareSheet.copyJson'),
           description: t('workouts.shareSheet.copyJsonDescription'),
           keepOpenOnPress: true,
-          onPress: () => void run(() => copy(file.json)),
+          onPress: () => void run(() => copyText(file.json, t('workouts.shareSheet.jsonCopied'))),
         },
         {
           icon: FileJson,

@@ -1,5 +1,5 @@
 import { Paperclip } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -28,7 +28,7 @@ import { buildWorkoutPlanInstructions } from '@/utils/aiWorkoutPlan/instructions
 import { parseWorkoutPlanText } from '@/utils/aiWorkoutPlan/parse';
 import { type ResolvedPlan, resolvePlanExercises } from '@/utils/aiWorkoutPlan/resolveExercises';
 import { planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
-import { exerciseSlugFromId } from '@/utils/exerciseImage';
+import { appExerciseId, exerciseSlugFromId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
 
 import { AssistantFilesSheet } from './AssistantFilesSheet';
@@ -71,7 +71,7 @@ type ExternalWorkoutPlanModalProps = {
 type Review = {
   resolved: ResolvedPlan;
   skippedExercises: number;
-  ownNames: ReadonlyMap<string, string>;
+  exerciseNames: ReadonlyMap<string, string>;
 };
 
 async function loadOwnExercises() {
@@ -103,12 +103,6 @@ export function ExternalWorkoutPlanModal({
   const [isCreating, setIsCreating] = useState(false);
   const [isFilesVisible, setIsFilesVisible] = useSubModalVisibility(visible);
 
-  const catalogue = useMemo(() => (visible ? getExerciseCatalogue(locale) : []), [visible, locale]);
-  const displayNames = useMemo(
-    () => new Map(catalogue.map((entry) => [entry.exerciseSlug, entry.name])),
-    [catalogue]
-  );
-
   const accept = async (text: string): Promise<string | null> => {
     const result = parseWorkoutPlanText(text);
     if (!result.ok) {
@@ -131,7 +125,12 @@ export function ExternalWorkoutPlanModal({
     setReview({
       resolved,
       skippedExercises: result.skippedExercises,
-      ownNames: new Map(ownExercises.map((exercise) => [exercise.id, exercise.name])),
+      exerciseNames: new Map([
+        ...getExerciseCatalogue(locale).map(
+          (entry) => [appExerciseId(entry.exerciseSlug), entry.name] as const
+        ),
+        ...ownExercises.map((exercise) => [exercise.id, exercise.name] as const),
+      ]),
     });
     return null;
   };
@@ -191,7 +190,7 @@ export function ExternalWorkoutPlanModal({
   };
 
   const renderReview = (current: Review) => {
-    const { resolved, skippedExercises, ownNames } = current;
+    const { resolved, skippedExercises, exerciseNames } = current;
     const { plan, workouts, unmatched } = resolved;
     const unmatchedNames = Array.from(new Set(unmatched.map((item) => item.requested))).join(', ');
 
@@ -231,16 +230,14 @@ export function ExternalWorkoutPlanModal({
             </SectionLabel>
             {workout.exercises.map((exercise) => (
               <View
-                key={exercise.exerciseSlug}
+                key={exercise.exerciseId}
                 className="flex-row flex-wrap items-baseline justify-between gap-x-3"
               >
                 <Text
                   className="min-w-0 grow basis-[160px]"
                   style={textStyle(theme.colors.text.primary, theme.typography.fontSize.base)}
                 >
-                  {displayNames.get(exercise.exerciseSlug) ??
-                    ownNames.get(exercise.exerciseSlug) ??
-                    exercise.exerciseSlug}
+                  {exerciseNames.get(exercise.exerciseId)}
                 </Text>
                 <Text
                   className="shrink-0 tabular-nums"

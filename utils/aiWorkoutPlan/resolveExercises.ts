@@ -1,10 +1,12 @@
+import { appExerciseId } from '@/utils/exerciseImage';
+
 import type { PlanExercise, WorkoutPlanDraft } from './contract';
 
 export type CatalogueNames = { exerciseSlug: string; names: readonly string[] };
 
 export type OwnExercise = { id: string; name: string };
 
-export type ResolvedExercise = PlanExercise & { exerciseId?: string };
+export type ResolvedExercise = Omit<PlanExercise, 'exerciseSlug'> & { exerciseId: string };
 
 export type ResolvedWorkout = { name?: string; exercises: ResolvedExercise[] };
 
@@ -59,33 +61,31 @@ export function resolvePlanExercises(
     addToIndex(ownByKey, normalizeExerciseKey(name), id);
   }
 
-  const own = (id: string | undefined) => (id ? { exerciseSlug: id, exerciseId: id } : undefined);
-
-  const find = (requested: string): { exerciseSlug: string; exerciseId?: string } | undefined => {
+  const findExerciseId = (requested: string): string | undefined => {
     if (slugs.has(requested)) {
-      return { exerciseSlug: requested };
+      return appExerciseId(requested);
     }
 
     const key = normalizeExerciseKey(requested);
     const namedByThePerson = onlyMatch(ownByName.get(ownNameKey(requested)));
     if (namedByThePerson) {
-      return own(namedByThePerson);
+      return namedByThePerson;
     }
 
-    const fromCatalogue = onlyMatch(byKey.get(key));
-    return fromCatalogue ? { exerciseSlug: fromCatalogue } : own(onlyMatch(ownByKey.get(key)));
+    const slug = onlyMatch(byKey.get(key));
+    return slug ? appExerciseId(slug) : onlyMatch(ownByKey.get(key));
   };
 
   const unmatched: UnmatchedExercise[] = [];
   const workouts: ResolvedWorkout[] = [];
   plan.workouts.forEach((workout, workoutIndex) => {
     const exercises: ResolvedExercise[] = [];
-    for (const exercise of workout.exercises) {
-      const match = find(exercise.exerciseSlug);
-      if (!match) {
-        unmatched.push({ requested: exercise.exerciseSlug, workoutIndex });
-      } else if (!exercises.some((chosen) => chosen.exerciseSlug === match.exerciseSlug)) {
-        exercises.push({ ...exercise, ...match });
+    for (const { exerciseSlug: requested, ...exercise } of workout.exercises) {
+      const exerciseId = findExerciseId(requested);
+      if (!exerciseId) {
+        unmatched.push({ requested, workoutIndex });
+      } else if (!exercises.some((chosen) => chosen.exerciseId === exerciseId)) {
+        exercises.push({ ...exercise, exerciseId });
       }
     }
 

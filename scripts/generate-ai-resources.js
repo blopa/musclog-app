@@ -12,26 +12,14 @@
  * A new major version writes new file names; keep the old ones for the apps that still link them.
  */
 const fs = require('fs');
-const Module = require('module');
 const path = require('path');
 const createJiti = require('jiti');
 
 const ROOT = path.join(__dirname, '..');
 
 function loadPublicResources() {
-  const resolveFilename = Module._resolveFilename;
-  // jiti 1 hands a `.json` import to Node's own require without applying its alias option.
-  Module._resolveFilename = function resolveAlias(request, ...rest) {
-    const target = request.startsWith('@/') ? path.join(ROOT, request.slice(2)) : request;
-    return resolveFilename.call(this, target, ...rest);
-  };
-
-  try {
-    const jiti = createJiti(__filename, { alias: { '@': ROOT } });
-    return jiti(path.join(ROOT, 'utils/aiWorkoutPlan/publicResources.ts')).buildPublicResources();
-  } finally {
-    Module._resolveFilename = resolveFilename;
-  }
+  const jiti = createJiti(__filename, { alias: { '@': ROOT } });
+  return jiti(path.join(ROOT, 'utils/aiWorkoutPlan/publicResources.ts')).buildPublicResources();
 }
 
 function writePublicResources(publicDirectory = path.join(ROOT, 'public')) {

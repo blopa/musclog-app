@@ -5,13 +5,11 @@ import { utf8ByteLength } from '@/utils/aiOnboarding/contractParse';
 import { MAX_PLAN_BYTES } from '@/utils/aiWorkoutPlan/contract';
 import {
   buildPlanExport,
-  buildTemplateShare,
   type ExportLoss,
   type PlanExport,
   planShareUrl,
   type ShareablePlan,
   type ShareableTemplate,
-  templateToPlanDocument,
 } from '@/utils/aiWorkoutPlan/templateShare';
 import { parseProgressionRule } from '@/utils/progressionRuleSchema';
 import { dayNameToIndex } from '@/utils/weekdays';
@@ -56,7 +54,7 @@ async function loadWorkout(templateId: string): Promise<LoadedWorkout | null> {
     description: template.description,
     weekDays: schedule.map((entry) => dayNameToIndex(entry.dayOfWeek)).filter((day) => day >= 0),
     exerciseNames: templateExercises.flatMap(
-      (templateExercise) => exercises.get(templateExercise.exerciseId)?.name ?? []
+      (templateExercise) => exercises.get(templateExercise.exerciseId)?.name || []
     ),
     exercises: templateExercises.map((templateExercise) => ({
       exerciseId: templateExercise.exerciseId,
@@ -100,6 +98,22 @@ async function loadPlan(planId: string): Promise<LoadedPlan> {
   };
 }
 
+async function loadWorkoutAsPlan(templateId: string): Promise<LoadedPlan> {
+  const workout = await loadWorkout(templateId);
+  if (!workout) {
+    throw new Error('Workout not found');
+  }
+
+  return { name: workout.name, description: workout.description, workouts: [workout] };
+}
+
+function withoutWeekDays(plan: LoadedPlan): LoadedPlan {
+  return {
+    ...plan,
+    workouts: plan.workouts.map((workout) => ({ ...workout, weekDays: undefined })),
+  };
+}
+
 function toFile(built: PlanExport | null): WorkoutJsonExport | null {
   if (!built) {
     return null;
@@ -116,40 +130,30 @@ function toFile(built: PlanExport | null): WorkoutJsonExport | null {
   };
 }
 
-function planMessage(plan: LoadedPlan, url: string | null) {
+function shareMessage(plan: LoadedPlan, url: string | null, namesEachWorkout: boolean) {
   return [
     plan.name,
     ...(plan.description ? [plan.description] : []),
-    ...plan.workouts.flatMap((workout) => [
-      '',
-      workout.name,
-      ...workout.exerciseNames.map((name) => `• ${name}`),
-    ]),
+    ...plan.workouts.flatMap((workout) => {
+      const lines = [
+        ...(namesEachWorkout ? [workout.name] : []),
+        ...workout.exerciseNames.map((name) => `• ${name}`),
+      ];
+
+      return lines.length > 0 ? ['', ...lines] : [];
+    }),
     ...(url ? ['', i18n.t('workouts.shareOpenLink'), url] : []),
   ].join('\n');
 }
 
 export class WorkoutExportService {
   static async build({ kind, id }: WorkoutExportTarget): Promise<WorkoutExport> {
-    if (kind === 'workout') {
-      const [message, workout] = await Promise.all([
-        WorkoutTemplateService.getShareMessage(id),
-        loadWorkout(id),
-      ]);
-
-      return {
-        message,
-        hasLink: !!workout && buildTemplateShare(workout) !== null,
-        file: toFile(workout ? templateToPlanDocument(workout, 'byName') : null),
-      };
-    }
-
-    const plan = await loadPlan(id);
-    const forLink = buildPlanExport(plan, 'leaveOut');
-    const url = forLink ? planShareUrl(forLink.document) : null;
+    const isPlan = kind === 'plan';
+    const plan = isPlan ? await loadPlan(id) : await loadWorkoutAsPlan(id);
+    const url = planShareUrl(isPlan ? plan : withoutWeekDays(plan));
 
     return {
-      message: planMessage(plan, url),
+      message: shareMessage(plan, url, isPlan),
       hasLink: url !== null,
       file: toFile(buildPlanExport(plan, 'byName')),
     };

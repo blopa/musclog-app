@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
-import exercisesData from '@/data/exercisesData.json';
-import exercisesEnUS from '@/data/exercisesEnUS.json';
-
+/* eslint-disable no-relative-import-paths/no-relative-import-paths -- jiti, which loads this file for scripts/generate-ai-resources.js, does not apply the @/ alias to a .json import */
+import exercisesData from '../../data/exercisesData.json';
+import exercisesEnUS from '../../data/exercisesEnUS.json';
+/* eslint-enable no-relative-import-paths/no-relative-import-paths */
 import {
   EXERCISE_CATALOGUE_PATH,
   PLAN_EXAMPLE_PATH,

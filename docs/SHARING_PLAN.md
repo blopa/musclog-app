@@ -10,7 +10,7 @@ Sharing today doesn't help anyone discover Musclog:
 
 | What                                   | Today                                                                      | Problem                                         |
 | -------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------- |
-| A routine (workout library card menu)  | Plain text from `WorkoutTemplateService.getShareMessage`                   | No link; a friend has to retype it              |
+| A routine (workout library card menu)  | Text and a plain link from `WorkoutExportService.build`                    | A long routine gets no link                     |
 | A finished workout (`workout-summary`) | Plain text (`handleShareSummary`): duration, volume, kcal, PR count        | No image, no link, nothing to try               |
 | A saved meal (`MyMealsModal`)          | Plain-text recipe, or a phone-to-phone QR stream (`ShareOpticalSendModal`) | QR only works with both phones in the same room |
 | A food, a diary day                    | QR stream only                                                             | Same                                            |
@@ -69,8 +69,8 @@ Nothing is uploaded anywhere.
 
 ## Phase 1: share a routine or a plan as a link
 
-- **Export:** a pure `templateToPlanDocument(template, exercises, sets)` in `utils/aiWorkoutPlan/` (the
-  inverse of `toTemplate.ts`), plus `planToPlanDocument` for a whole plan. Rules:
+- **Export:** a pure `buildPlanExport(plan, ownExercisePolicy)` in `utils/aiWorkoutPlan/templateShare.ts`
+  (the inverse of `toTemplate.ts`); one workout is exported as a plan holding it. Rules:
   - Catalogue exercises go by `exerciseSlug`. Exercises migrated from the legacy catalogue map through
     their slug where one exists.
   - Sets × reps comes from the working sets. A pyramid or back-off block, warm-ups, set types,

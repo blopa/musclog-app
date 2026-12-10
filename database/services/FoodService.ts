@@ -3,7 +3,7 @@ import convert from 'convert';
 
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { database } from '@/database/database-instance';
-import Food, { type FoodLabels, type MicrosData } from '@/database/models/Food';
+import Food, { type MicrosData } from '@/database/models/Food';
 import FoodAlias from '@/database/models/FoodAlias';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
@@ -54,399 +54,240 @@ function matchesSearchTerm(food: Food, term: string, includeDescription: boolean
   return Boolean(includeDescription && food.description?.toLowerCase().includes(needle));
 }
 
+type Per100gNutrition = {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber?: number;
+  sugar?: number;
+  saturatedFat?: number;
+  sodium?: number;
+  micros?: MicrosData;
+  isFavorite?: boolean;
+};
+
+type Per100gFoodDetails = Pick<Food, 'name' | 'source'> &
+  Partial<
+    Pick<
+      Food,
+      | 'brand'
+      | 'barcode'
+      | 'description'
+      | 'externalId'
+      | 'imageUrl'
+      | 'isAiGenerated'
+      | 'nutriscore'
+      | 'ecoscore'
+      | 'novaGroup'
+      | 'labels'
+    >
+  >;
+
+type Per100gFoodOptions = {
+  portion?: FoodPortion | null;
+  measures?: readonly { name: string; gramWeight: number }[];
+  skipTakenBarcode?: boolean;
+};
+
+function withoutEmpty<T extends object>(values: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(values).filter(([, value]) => value !== undefined && value !== null)
+  ) as Partial<T>;
+}
+
+async function createPer100gFood(
+  details: Per100gFoodDetails,
+  nutrition: Per100gNutrition,
+  { portion, measures = [], skipTakenBarcode = false }: Per100gFoodOptions = {}
+): Promise<Food> {
+  const defaultPortion =
+    portion ??
+    (await FoodPortionService.createFoodPortion('100g', 100, 'scale', 'basic', {
+      kind: 'mass',
+      scope: 'global',
+    }));
+
+  return await database.write(async () => {
+    const now = Date.now();
+    const foods = database.get<Food>('foods');
+    const portions = database.get<FoodPortion>('food_portions');
+    const links = database.get<FoodFoodPortion>('food_food_portions');
+    const barcodeIsTaken =
+      skipTakenBarcode &&
+      !!details.barcode &&
+      (await foods
+        .query(Q.where('deleted_at', Q.eq(null)), Q.where('barcode', details.barcode))
+        .fetchCount()) > 0;
+
+    const food = foods.prepareCreate((record) => {
+      Object.assign(
+        record,
+        withoutEmpty({ ...details, barcode: barcodeIsTaken ? undefined : details.barcode })
+      );
+      record.isAiGenerated = details.isAiGenerated ?? false;
+      record.calories = Math.max(0, nutrition.calories);
+      record.protein = Math.max(0, nutrition.protein);
+      record.carbs = Math.max(0, nutrition.carbs);
+      record.fat = Math.max(0, nutrition.fat);
+      record.fiber = Math.max(0, nutrition.fiber || 0);
+      record.micros = withoutEmpty<MicrosData>({
+        sugar: nutrition.sugar,
+        saturatedFat: nutrition.saturatedFat,
+        sodium: nutrition.sodium,
+        ...nutrition.micros,
+      });
+      record.isFavorite = nutrition.isFavorite ?? false;
+      record.nutritionBasis = 'per_100g';
+      record.createdAt = now;
+      record.updatedAt = now;
+    });
+
+    const link = (portionId: string, isDefault: boolean) =>
+      links.prepareCreate((record) => {
+        record.foodId = food.id;
+        record.foodPortionId = portionId;
+        record.isDefault = isDefault;
+        record.createdAt = now;
+        record.updatedAt = now;
+      });
+
+    const measurePortions = measures.map((measure) =>
+      portions.prepareCreate((record) => {
+        record.name = measure.name;
+        record.gramWeight = measure.gramWeight;
+        record.source = 'custom';
+        record.kind = 'mass';
+        record.scope = 'private';
+        record.ownerType = 'food';
+        record.ownerId = food.id;
+        record.createdAt = now;
+        record.updatedAt = now;
+      })
+    );
+
+    await database.batch(
+      food,
+      link(defaultPortion.id, true),
+      ...measurePortions,
+      ...measurePortions.map((measurePortion) => link(measurePortion.id, false))
+    );
+
+    return food;
+  });
+}
+
 export class FoodService {
   static async createFromV3Product(
     product: ProductV3,
-    nutritionData: {
-      calories: number;
-      protein: number;
-      carbs: number;
-      fat: number;
-      fiber?: number;
-      sugar?: number;
-      saturatedFat?: number;
-      sodium?: number;
-      micros?: MicrosData;
-      isFavorite?: boolean;
-      nutriscore?: string;
-      ecoscore?: string;
-      novaGroup?: number;
-      labels?: FoodLabels;
-    },
+    nutritionData: Per100gNutrition &
+      Pick<Per100gFoodDetails, 'nutriscore' | 'ecoscore' | 'novaGroup' | 'labels'>,
     customPortion?: FoodPortion | null,
     externalId?: string
   ): Promise<Food> {
-    const defaultPortion =
-      customPortion ??
-      (await FoodPortionService.createFoodPortion('100g', 100, 'scale', 'basic', {
-        kind: 'mass',
-        scope: 'global',
-      }));
+    const { nutriscore, ecoscore, novaGroup, labels } = nutritionData;
 
-    return await database.write(async () => {
-      const now = Date.now();
-
-      const food = await database.get<Food>('foods').create((food) => {
-        food.isAiGenerated = false;
-        food.name = getProductName(product);
-        food.brand = product.brands;
-        food.barcode = product.code;
-        food.externalId = externalId ?? product._id;
-        food.imageUrl = product.image_url;
-        food.description = (product as any).ingredients_text || undefined;
-
-        food.calories = Math.max(0, nutritionData.calories);
-        food.protein = Math.max(0, nutritionData.protein);
-        food.carbs = Math.max(0, nutritionData.carbs);
-        food.fat = Math.max(0, nutritionData.fat);
-        food.fiber = Math.max(0, nutritionData.fiber || 0);
-
-        const micros = {
-          sugar: nutritionData.sugar,
-          saturatedFat: nutritionData.saturatedFat,
-          sodium: nutritionData.sodium,
-          ...nutritionData.micros,
-        };
-
-        food.micros = Object.fromEntries(
-          Object.entries(micros).filter(([_, value]) => value !== undefined)
-        );
-
-        food.isFavorite = nutritionData.isFavorite ?? false;
-        food.source = 'openfood';
-        food.nutritionBasis = 'per_100g';
-        if (nutritionData.nutriscore != null) {
-          food.nutriscore = nutritionData.nutriscore;
-        }
-
-        if (nutritionData.ecoscore != null) {
-          food.ecoscore = nutritionData.ecoscore;
-        }
-
-        if (nutritionData.novaGroup != null) {
-          food.novaGroup = nutritionData.novaGroup;
-        }
-
-        if (nutritionData.labels != null) {
-          food.labels = nutritionData.labels;
-        }
-
-        food.createdAt = now;
-        food.updatedAt = now;
-      });
-
-      await database.get<FoodFoodPortion>('food_food_portions').create((ffp) => {
-        ffp.foodId = food.id;
-        ffp.foodPortionId = defaultPortion.id;
-        ffp.isDefault = true;
-        ffp.createdAt = now;
-        ffp.updatedAt = now;
-      });
-
-      return food;
-    });
+    return createPer100gFood(
+      {
+        source: 'openfood',
+        name: getProductName(product),
+        brand: product.brands,
+        barcode: product.code,
+        externalId: externalId ?? product._id,
+        imageUrl: product.image_url,
+        description: (product as any).ingredients_text || undefined,
+        nutriscore,
+        ecoscore,
+        novaGroup,
+        labels,
+      },
+      nutritionData,
+      { portion: customPortion }
+    );
   }
 
   static async createFromUSDAProduct(
     product: any,
-    nutritionData: {
-      calories: number;
-      protein: number;
-      carbs: number;
-      fat: number;
-      fiber?: number;
-      sugar?: number;
-      saturatedFat?: number;
-      sodium?: number;
-      micros?: MicrosData;
-      isFavorite?: boolean;
-    },
+    nutritionData: Per100gNutrition,
     customPortion?: FoodPortion | null,
     externalId?: string
   ): Promise<Food> {
-    const defaultPortion =
-      customPortion ??
-      (await FoodPortionService.createFoodPortion('100g', 100, 'scale', 'basic', {
-        kind: 'mass',
-        scope: 'global',
-      }));
-
-    return await database.write(async () => {
-      const now = Date.now();
-
-      const food = await database.get<Food>('foods').create((food) => {
-        food.isAiGenerated = false;
-        food.name = product.description;
-        food.brand = product.brandOwner || product.brandName;
-        food.barcode = product.gtinUpc || String(product.fdcId);
-        food.externalId = externalId ?? String(product.fdcId);
-        food.description = product.ingredients || undefined;
-
-        food.calories = Math.max(0, nutritionData.calories);
-        food.protein = Math.max(0, nutritionData.protein);
-        food.carbs = Math.max(0, nutritionData.carbs);
-        food.fat = Math.max(0, nutritionData.fat);
-        food.fiber = Math.max(0, nutritionData.fiber || 0);
-
-        const micros = {
-          sugar: nutritionData.sugar,
-          saturatedFat: nutritionData.saturatedFat,
-          sodium: nutritionData.sodium,
-          ...nutritionData.micros,
-        };
-
-        food.micros = Object.fromEntries(
-          Object.entries(micros).filter(([_, value]) => value !== undefined)
-        );
-
-        food.isFavorite = nutritionData.isFavorite ?? false;
-        food.source = 'usda';
-        food.nutritionBasis = 'per_100g';
-        food.createdAt = now;
-        food.updatedAt = now;
-      });
-
-      await database.get<FoodFoodPortion>('food_food_portions').create((ffp) => {
-        ffp.foodId = food.id;
-        ffp.foodPortionId = defaultPortion.id;
-        ffp.isDefault = true;
-        ffp.createdAt = now;
-        ffp.updatedAt = now;
-      });
-
-      return food;
-    });
+    return createPer100gFood(
+      {
+        source: 'usda',
+        name: product.description,
+        brand: product.brandOwner || product.brandName,
+        barcode: product.gtinUpc || String(product.fdcId),
+        externalId: externalId ?? String(product.fdcId),
+        description: product.ingredients || undefined,
+      },
+      nutritionData,
+      { portion: customPortion }
+    );
   }
 
   static async createFromCnfProduct(
     product: CnfProduct,
-    nutritionData: {
-      calories: number;
-      protein: number;
-      carbs: number;
-      fat: number;
-      fiber: number;
-      micros: MicrosData;
-      isFavorite: boolean;
-    },
+    nutritionData: Per100gNutrition,
     customPortion?: FoodPortion | null
   ): Promise<Food> {
-    const defaultPortion =
-      customPortion ??
-      (await FoodPortionService.createFoodPortion('100g', 100, 'scale', 'basic', {
-        kind: 'mass',
-        scope: 'global',
-      }));
-
-    return await database.write(async () => {
-      const now = Date.now();
-      const foods = database.get<Food>('foods');
-      const portions = database.get<FoodPortion>('food_portions');
-      const links = database.get<FoodFoodPortion>('food_food_portions');
-
-      const food = foods.prepareCreate((record) => {
-        record.isAiGenerated = false;
-        record.name = product.name;
-        record.brand = product.groupName || undefined;
-        record.externalId = cnfExternalId(product.foodCode);
-        record.description = product.comment || undefined;
-        record.calories = Math.max(0, nutritionData.calories);
-        record.protein = Math.max(0, nutritionData.protein);
-        record.carbs = Math.max(0, nutritionData.carbs);
-        record.fat = Math.max(0, nutritionData.fat);
-        record.fiber = Math.max(0, nutritionData.fiber);
-        record.micros = Object.fromEntries(
-          Object.entries(nutritionData.micros).filter(([, value]) => value !== undefined)
-        );
-        record.isFavorite = nutritionData.isFavorite;
-        record.source = 'cnf';
-        record.nutritionBasis = 'per_100g';
-        record.createdAt = now;
-        record.updatedAt = now;
-      });
-
-      const link = (portionId: string, isDefault: boolean) =>
-        links.prepareCreate((record) => {
-          record.foodId = food.id;
-          record.foodPortionId = portionId;
-          record.isDefault = isDefault;
-          record.createdAt = now;
-          record.updatedAt = now;
-        });
-
-      const measurePortions = product.measures
-        .filter((measure) => measure.gramWeight > 0 && measure.gramWeight !== 100)
-        .map((measure) =>
-          portions.prepareCreate((record) => {
-            record.name = measure.name;
-            record.gramWeight = measure.gramWeight;
-            record.source = 'custom';
-            record.kind = 'mass';
-            record.scope = 'private';
-            record.ownerType = 'food';
-            record.ownerId = food.id;
-            record.createdAt = now;
-            record.updatedAt = now;
-          })
-        );
-
-      await database.batch(
-        food,
-        link(defaultPortion.id, true),
-        ...measurePortions,
-        ...measurePortions.map((portion) => link(portion.id, false))
-      );
-
-      return food;
-    });
+    return createPer100gFood(
+      {
+        source: 'cnf',
+        name: product.name,
+        brand: product.groupName || undefined,
+        externalId: cnfExternalId(product.foodCode),
+        description: product.comment || undefined,
+      },
+      nutritionData,
+      {
+        portion: customPortion,
+        measures: product.measures.filter(
+          (measure) => measure.gramWeight > 0 && measure.gramWeight !== 100
+        ),
+      }
+    );
   }
 
   static async createFromAiLabel(
     product: AiLabelProduct,
-    nutritionData: {
-      calories: number;
-      protein: number;
-      carbs: number;
-      fat: number;
-      fiber: number;
-      micros: MicrosData;
-      isFavorite: boolean;
-    },
+    nutritionData: Per100gNutrition,
     customPortion?: FoodPortion | null
   ): Promise<Food> {
-    const defaultPortion =
-      customPortion ??
-      (await FoodPortionService.createFoodPortion('100g', 100, 'scale', 'basic', {
-        kind: 'mass',
-        scope: 'global',
-      }));
-
-    return await database.write(async () => {
-      const now = Date.now();
-      const foods = database.get<Food>('foods');
-      const barcodeIsFree =
-        Boolean(product.code) &&
-        (await foods
-          .query(Q.where('deleted_at', Q.eq(null)), Q.where('barcode', product.code!))
-          .fetchCount()) === 0;
-
-      const food = foods.prepareCreate((record) => {
-        record.isAiGenerated = true;
-        record.name = product.product_name;
-        record.barcode = barcodeIsFree ? product.code : undefined;
-        record.description = product.ingredients_text || undefined;
-        record.calories = Math.max(0, nutritionData.calories);
-        record.protein = Math.max(0, nutritionData.protein);
-        record.carbs = Math.max(0, nutritionData.carbs);
-        record.fat = Math.max(0, nutritionData.fat);
-        record.fiber = Math.max(0, nutritionData.fiber);
-        record.micros = nutritionData.micros;
-        record.isFavorite = nutritionData.isFavorite;
-        record.source = 'ai';
-        record.nutritionBasis = 'per_100g';
-        record.createdAt = now;
-        record.updatedAt = now;
-      });
-
-      const link = database.get<FoodFoodPortion>('food_food_portions').prepareCreate((record) => {
-        record.foodId = food.id;
-        record.foodPortionId = defaultPortion.id;
-        record.isDefault = true;
-        record.createdAt = now;
-        record.updatedAt = now;
-      });
-
-      await database.batch(food, link);
-
-      return food;
-    });
+    return createPer100gFood(
+      {
+        source: 'ai',
+        isAiGenerated: true,
+        name: product.product_name,
+        barcode: product.code || undefined,
+        description: product.ingredients_text || undefined,
+      },
+      nutritionData,
+      { portion: customPortion, skipTakenBarcode: true }
+    );
   }
 
   static async createFromMusclogProduct(
     product: MusclogProduct & { name: string; description?: string; [key: string]: any },
-    nutritionData: {
-      calories: number;
-      protein: number;
-      carbs: number;
-      fat: number;
-      fiber?: number;
-      sugar?: number;
-      saturatedFat?: number;
-      sodium?: number;
-      micros?: MicrosData;
-      isFavorite?: boolean;
-    },
+    nutritionData: Per100gNutrition,
     barcode?: string
   ): Promise<Food> {
-    const defaultPortion = await FoodPortionService.createFoodPortion(
-      '100g',
-      100,
-      'scale',
-      'basic',
-      { kind: 'mass', scope: 'global' }
+    const { nutriscore, novaGroup, labels } = getMusclogQualityScores(product);
+
+    return createPer100gFood(
+      {
+        source: 'musclog',
+        name: product.name,
+        brand: product.brand,
+        barcode,
+        externalId: barcode,
+        description: product.description,
+        nutriscore,
+        novaGroup,
+        labels,
+      },
+      nutritionData
     );
-    const quality = getMusclogQualityScores(product);
-
-    return await database.write(async () => {
-      const now = Date.now();
-
-      const food = await database.get<Food>('foods').create((food) => {
-        food.isAiGenerated = false;
-        food.name = product.name;
-        food.brand = product.brand;
-        food.barcode = barcode;
-        food.externalId = barcode;
-        food.description = product.description;
-
-        food.calories = Math.max(0, nutritionData.calories);
-        food.protein = Math.max(0, nutritionData.protein);
-        food.carbs = Math.max(0, nutritionData.carbs);
-        food.fat = Math.max(0, nutritionData.fat);
-        food.fiber = Math.max(0, nutritionData.fiber || 0);
-
-        const micros = {
-          sugar: nutritionData.sugar,
-          saturatedFat: nutritionData.saturatedFat,
-          sodium: nutritionData.sodium,
-          ...nutritionData.micros,
-        };
-
-        food.micros = Object.fromEntries(
-          Object.entries(micros).filter(([_, value]) => value !== undefined)
-        );
-
-        food.isFavorite = nutritionData.isFavorite ?? false;
-        food.source = 'musclog';
-        food.nutritionBasis = 'per_100g';
-
-        const { nutriscore, novaGroup, labels } = quality;
-
-        if (nutriscore != null) {
-          food.nutriscore = nutriscore;
-        }
-
-        if (novaGroup != null) {
-          food.novaGroup = novaGroup;
-        }
-
-        if (labels != null) {
-          food.labels = labels;
-        }
-
-        food.createdAt = now;
-        food.updatedAt = now;
-      });
-
-      await database.get<FoodFoodPortion>('food_food_portions').create((ffp) => {
-        ffp.foodId = food.id;
-        ffp.foodPortionId = defaultPortion.id;
-        ffp.isDefault = true;
-        ffp.createdAt = now;
-        ffp.updatedAt = now;
-      });
-
-      return food;
-    });
   }
 
   static async createCustomFood(

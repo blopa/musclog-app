@@ -35,7 +35,7 @@ export type CameraAiProcessing = {
   abandon: () => void;
 };
 
-export function useCameraAiProcessing(): CameraAiProcessing {
+export function useCameraAiProcessing(isHostOpen = true): CameraAiProcessing {
   const { t } = useTranslation();
   const abortRef = useRef<AbortController | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -48,7 +48,7 @@ export function useCameraAiProcessing(): CameraAiProcessing {
     abortRef.current = null;
   }, []);
 
-  useEffect(() => abandon, [abandon]);
+  useEffect(() => (isHostOpen ? abandon : undefined), [isHostOpen, abandon]);
 
   const run = useCallback(
     async ({ timerName, logLabel, task, onError, onFinish }: RunCameraAiTaskParams) => {

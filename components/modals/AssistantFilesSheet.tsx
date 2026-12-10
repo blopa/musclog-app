@@ -1,9 +1,8 @@
-import * as Clipboard from 'expo-clipboard';
 import { Copy, FileJson, List } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { useSnackbar } from '@/context/SnackbarContext';
+import { useCopyText } from '@/hooks/useCopyText';
 import { useTheme } from '@/hooks/useTheme';
 import {
   buildExerciseCatalogueText,
@@ -11,7 +10,6 @@ import {
   EXERCISE_CATALOGUE_FILE_NAME,
   PLAN_SCHEMA_FILE_NAME,
 } from '@/utils/aiWorkoutPlan/publicResources';
-import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
 import { shareTextFile } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
 
@@ -23,7 +21,7 @@ type AssistantFilesSheetProps = {
 export function AssistantFilesSheet({ visible, onClose }: AssistantFilesSheetProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { showSnackbar } = useSnackbar();
+  const copyText = useCopyText();
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -33,12 +31,8 @@ export function AssistantFilesSheet({ visible, onClose }: AssistantFilesSheetPro
     }
   };
 
-  const copySchema = async () => {
-    await Clipboard.setStringAsync(buildPlanSchemaText());
-    if (!systemConfirmsCopy()) {
-      showSnackbar('success', t('workouts.externalPlan.files.schemaCopied'));
-    }
-  };
+  const copySchema = () =>
+    copyText(buildPlanSchemaText(), t('workouts.externalPlan.files.schemaCopied'));
 
   return (
     <BottomPopUpMenu

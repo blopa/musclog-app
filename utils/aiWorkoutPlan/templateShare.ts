@@ -75,11 +75,6 @@ export type PlanExport = {
   ownExercises: number;
 };
 
-export type TemplateShare = {
-  url: string;
-  skippedExercises: number;
-};
-
 type ExportedWorkout = {
   workout: PlanDocument['workouts'][number];
   weekDays: readonly number[];
@@ -268,25 +263,13 @@ export function buildPlanExport(
   };
 }
 
-export function templateToPlanDocument(
-  template: ShareableTemplate,
-  ownExercisePolicy: OwnExercisePolicy = 'leaveOut'
-): PlanExport | null {
-  return buildPlanExport(
-    { name: template.name, description: template.description, workouts: [template] },
-    ownExercisePolicy
-  );
-}
+export function planShareUrl(plan: ShareablePlan): string | null {
+  const built = buildPlanExport(plan, 'leaveOut');
+  if (!built) {
+    return null;
+  }
 
-export function planShareUrl(document: PlanDocument): string | null {
-  const url = buildOpenHttpsUrl({ kind: 'workout', payload: JSON.stringify(document) });
+  const url = buildOpenHttpsUrl({ kind: 'workout', payload: JSON.stringify(built.document) });
 
   return url.length > OPEN_LINK_SUGGESTED_MAX_CHARS ? null : url;
-}
-
-export function buildTemplateShare(template: ShareableTemplate): TemplateShare | null {
-  const built = templateToPlanDocument({ ...template, weekDays: undefined });
-  const url = built ? planShareUrl(built.document) : null;
-
-  return built && url ? { url, skippedExercises: built.skippedExercises } : null;
 }

@@ -118,7 +118,7 @@ engineering posts keep their place; post them to Hacker News with the "Show HN" 
 The `/open#workout=<payload>` bridge already works on GitHub Pages: the payload lives in the URL fragment,
 so no server ever sees it. Two follow-ups would turn sharing into free distribution:
 
-- ~~Share a routine as an `https://musclog.app/open#workout=…` link~~ (done: `WorkoutTemplateService.getShareMessage` appends it through `buildTemplateShare`).
+- ~~Share a routine as an `https://musclog.app/open#workout=…` link~~ (done: `WorkoutExportService.build` appends it through `planShareUrl`).
 - Make the workout summary's share an image card drawn on the phone (the `useChartCapture` path the year
   story uses) with `musclog.app` on it, instead of plain text.
 

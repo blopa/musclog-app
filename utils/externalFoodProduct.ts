@@ -65,6 +65,10 @@ export function inferBarcodeNutritionSource(
     return 'cnf';
   }
 
+  if (explicit === 'ai') {
+    return 'ai';
+  }
+
   if (explicit === 'openfood') {
     return 'openfood';
   }
@@ -322,19 +326,17 @@ export function parseProductNutritionPer100g(
   source: ExternalFoodProductSource,
   product: OpenFoodFactsNutritionProduct | USDAFood | MusclogProduct | CnfProduct
 ): ProductNutritionPer100g {
-  if (source === 'cnf') {
-    return parseCnfNutritionPer100g(product as CnfProduct);
+  switch (source) {
+    case 'cnf':
+      return parseCnfNutritionPer100g(product as CnfProduct);
+    case 'musclog':
+      return parseMusclogNutritionPer100g(product as MusclogProduct);
+    case 'usda':
+      return parseUSDANutritionPer100g(product as USDAFood);
+    case 'openfood':
+    case 'ai':
+      return parseOFFNutritionPer100g(product as OpenFoodFactsNutritionProduct);
   }
-
-  if (source === 'musclog') {
-    return parseMusclogNutritionPer100g(product as MusclogProduct);
-  }
-
-  if (source === 'usda') {
-    return parseUSDANutritionPer100g(product as USDAFood);
-  }
-
-  return parseOFFNutritionPer100g(product as OpenFoodFactsNutritionProduct);
 }
 
 export function microsFromNutrition(n: Partial<ProductNutritionPer100g>): MicrosData {

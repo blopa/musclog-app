@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
@@ -49,13 +49,6 @@ export function useMealCameraSession({
   const [review, setReview] = useSubModalState<MealReview | null>(visible, null);
   const [note, setNote] = useState<PhotoNote | null>(null);
   const [typedNote, setTypedNote] = useState<PhotoNote>(EMPTY_NOTE);
-
-  const { abandon } = ai;
-  useEffect(() => {
-    if (!visible) {
-      abandon();
-    }
-  }, [visible, abandon]);
 
   const controls = mealCameraControls({
     detailedFlow: detailed,

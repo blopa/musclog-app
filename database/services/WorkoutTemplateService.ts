@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import type { Units } from '@/constants/settings';
 import { DEFAULT_WORKOUT_TYPE } from '@/constants/workoutTypes';
-import type { RawWorkoutTemplate, RawWorkoutTemplateExercise } from '@/data/workoutTemplates';
+import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
 import { clearStalePending, commitPrepared, getLastCommitFailure } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import Exercise from '@/database/models/Exercise';
@@ -23,7 +23,6 @@ import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTempla
 import i18n from '@/lang/lang';
 import { getTheme } from '@/theme';
 import { joinRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
-import { buildTemplateShare } from '@/utils/aiWorkoutPlan/templateShare';
 import { distributeWeekDays } from '@/utils/comeback/comebackSchedule';
 import { appExerciseId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
@@ -864,23 +863,21 @@ export class WorkoutTemplateService {
       throw new Error('Template exercises must be an array');
     }
 
-    const exercises = rawTemplate.exercises.filter(
-      (
-        e
-      ): e is RawWorkoutTemplateExercise & {
-        exerciseSlug: string;
-        day: number;
-        sets: number;
-        reps: number;
-      } =>
-        typeof e === 'object' &&
-        e !== null &&
-        typeof e.exerciseSlug === 'string' &&
-        e.exerciseSlug.length > 0 &&
-        typeof e.day === 'number' &&
-        typeof e.sets === 'number' &&
-        typeof e.reps === 'number'
-    );
+    const exercises = rawTemplate.exercises.flatMap((entry) => {
+      if (typeof entry !== 'object' || entry === null) {
+        return [];
+      }
+
+      const { day, sets, reps, exerciseSlug } = entry;
+      const exerciseId = entry.exerciseId || (exerciseSlug ? appExerciseId(exerciseSlug) : '');
+
+      return exerciseId &&
+        typeof day === 'number' &&
+        typeof sets === 'number' &&
+        typeof reps === 'number'
+        ? [{ ...entry, exerciseId, day, sets, reps }]
+        : [];
+    });
 
     if (exercises.length === 0) {
       throw new Error('Template has no valid exercises');
@@ -930,17 +927,16 @@ export class WorkoutTemplateService {
 
       const exerciseMap = new Map<string, (typeof exercises)[0]>();
       dayExercises.forEach((exercise) => {
-        if (!exerciseMap.has(exercise.exerciseSlug)) {
-          exerciseMap.set(exercise.exerciseSlug, exercise);
+        if (!exerciseMap.has(exercise.exerciseId)) {
+          exerciseMap.set(exercise.exerciseId, exercise);
         }
       });
 
       const exercisesInWorkout: ExerciseInWorkout[] = [];
-      for (const [exerciseSlug, exerciseData] of exerciseMap) {
-        const databaseExerciseId = exerciseData.exerciseId ?? appExerciseId(exerciseSlug);
-        const dbExercise = exerciseById.get(databaseExerciseId);
+      for (const [exerciseId, exerciseData] of exerciseMap) {
+        const dbExercise = exerciseById.get(exerciseId);
         if (!dbExercise) {
-          console.warn(`Exercise slug ${exerciseSlug} not found in database, skipping`);
+          console.warn(`Exercise ${exerciseId} not found in database, skipping`);
           continue;
         }
 
@@ -961,11 +957,11 @@ export class WorkoutTemplateService {
           liftingExperience,
           age,
           isBodyweight,
-          unitsFor(databaseExerciseId)
+          unitsFor(exerciseId)
         );
 
         exercisesInWorkout.push({
-          id: databaseExerciseId,
+          id: exerciseId,
           label: dbExercise.name ?? '',
           description: `${exerciseData.sets} sets × ${exerciseData.reps} reps`,
           icon: Icon,
@@ -1233,46 +1229,6 @@ export class WorkoutTemplateService {
 
     const years = Math.floor(diffDays / 365);
     return i18n.t('common.yearsAgo', { count: years });
-  }
-
-  static async getShareMessage(templateId: string): Promise<string> {
-    const { template, templateExercises, sets } = await this.getTemplateWithDetails(templateId);
-    const exerciseIds = [
-      ...new Set(templateExercises.map((te) => te.exerciseId).filter(Boolean)),
-    ] as string[];
-    const exercises =
-      exerciseIds.length > 0
-        ? await database
-            .get<Exercise>('exercises')
-            .query(Q.where('id', Q.oneOf(exerciseIds)))
-            .fetch()
-        : [];
-    const exerciseNames = templateExercises
-      .map((te) => exercises.find((e) => e.id === te.exerciseId)?.name)
-      .filter(Boolean) as string[];
-    const share = buildTemplateShare({
-      name: template.name ?? '',
-      description: template.description,
-      exercises: templateExercises.map((te) => ({
-        exerciseId: te.exerciseId,
-        notes: te.notes,
-        groupId: te.groupId,
-        sets: sets
-          .filter((set) => set.templateExerciseId === te.id)
-          .map((set) => ({
-            targetReps: set.targetReps,
-            restTimeAfter: set.restTimeAfter,
-            setType: set.setType,
-          })),
-      })),
-    });
-    const lines = [
-      template.name ?? '',
-      ...(template.description ? [template.description] : []),
-      ...(exerciseNames.length > 0 ? ['', ...exerciseNames.map((name) => `• ${name}`)] : []),
-      ...(share ? ['', i18n.t('workouts.shareOpenLink'), share.url] : []),
-    ];
-    return lines.join('\n');
   }
 
   static async deleteTemplate(id: string): Promise<void> {
