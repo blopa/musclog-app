@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energie auf dem Etikett: {{unit}}",
       "requestingPermission": "Kamerazugriff wird angefragt …",
       "permissionRequired": "Für diese Funktion brauchen wir Zugriff auf die Kamera",
       "grantPermission": "Zugriff erlauben",
@@ -528,6 +529,7 @@
       "identifyingPhoto_many": "Foto {{index}} von {{count}} wird betrachtet…"
     },
     "aiNutritionContext": {
+      "labelEnergyUnit": "Energie auf dem Etikett",
       "title": "Kontext für die KI hinzufügen",
       "describeYourMeal": "Beschreibe deine Mahlzeit",
       "placeholder": "z. B. Selbstgemacht mit Olivenöl, etwa 2 Tassen Nudeln …",

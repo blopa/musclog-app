@@ -142,6 +142,7 @@ const REGISTERED_SETTINGS = [
   'speechEngine',
   'speechLocalModel',
   'energyUnit',
+  'labelEnergyUnit',
   'sensorAutoConnect',
 ] as const satisfies readonly SettingName[];
 

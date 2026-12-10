@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 type SmartCameraRoundButtonProps = {
+  accessibilityLabel?: string;
   children: ReactNode;
   disabled?: boolean;
   onPress: () => void;
@@ -13,6 +14,7 @@ type SmartCameraRoundButtonProps = {
 };
 
 export function SmartCameraRoundButton({
+  accessibilityLabel,
   children,
   disabled = false,
   onPress,
@@ -23,6 +25,8 @@ export function SmartCameraRoundButton({
 
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
       className={`${size === 'sm' ? 'h-10 w-10' : 'h-12 w-12'} items-center justify-center rounded-full`}

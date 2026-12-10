@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energía en la etiqueta: {{unit}}",
       "requestingPermission": "Solicitando permiso para la cámara...",
       "permissionRequired": "Se requiere permiso de la cámara para usar esta función",
       "grantPermission": "Otorgar Permiso",
@@ -528,6 +529,7 @@
       "identifyingPhoto_many": "Mirando la foto {{index}} de {{count}}…"
     },
     "aiNutritionContext": {
+      "labelEnergyUnit": "Energía en la etiqueta",
       "title": "Añadir Contexto para la IA",
       "describeYourMeal": "Describe tu comida",
       "placeholder": "ej. Este es un plato casero con aceite de oliva, unas 2 tazas de pasta...",

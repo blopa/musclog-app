@@ -6,7 +6,14 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { MealContextFields } from '@/components/camera/MealContextFields';
+import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { ENERGY_UNIT_OPTIONS, type EnergyUnit } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
+
+const ENERGY_UNIT_LABEL_KEYS: Record<EnergyUnit, string> = {
+  kcal: 'common.energyUnit.kcal',
+  kj: 'common.energyUnit.kj',
+};
 
 type AINutritionTrackingContextModalProps = {
   visible: boolean;
@@ -19,6 +26,8 @@ type AINutritionTrackingContextModalProps = {
   initialDescription?: string;
   initialTags?: string[];
   onDraftChange?: (context: { description: string; tags: string[] }) => void;
+  labelEnergyUnit?: EnergyUnit;
+  onLabelEnergyUnitChange?: (unit: EnergyUnit) => void;
 };
 
 export function AINutritionTrackingContextModal({
@@ -32,6 +41,8 @@ export function AINutritionTrackingContextModal({
   initialDescription = '',
   initialTags = [],
   onDraftChange,
+  labelEnergyUnit,
+  onLabelEnergyUnitChange,
 }: AINutritionTrackingContextModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -84,6 +95,22 @@ export function AINutritionTrackingContextModal({
       }
     >
       <View className="pt-2" style={{ gap: theme.spacing.gap.xl }}>
+        {labelEnergyUnit && onLabelEnergyUnitChange ? (
+          <View className="gap-2">
+            <Text className="text-sm font-semibold text-text-primary">
+              {t('food.aiNutritionContext.labelEnergyUnit')}
+            </Text>
+            <SegmentedControl
+              options={ENERGY_UNIT_OPTIONS.map((unit) => ({
+                label: t(ENERGY_UNIT_LABEL_KEYS[unit]),
+                value: unit,
+              }))}
+              value={labelEnergyUnit}
+              onValueChange={(value) => onLabelEnergyUnitChange(value as EnergyUnit)}
+            />
+          </View>
+        ) : null}
+
         <MealContextFields
           description={mealDescription}
           onDescriptionChange={(text) => {

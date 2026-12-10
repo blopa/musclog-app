@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Etiketteki enerji: {{unit}}",
       "requestingPermission": "Kamera izni isteniyor...",
       "permissionRequired": "Bu özelliği kullanmak için kamera izni gerekli",
       "grantPermission": "İzin ver",
@@ -528,6 +529,7 @@
       "identifyingPhoto_many": "{{count}} fotoğrafın {{index}}. fotoğrafına bakılıyor…"
     },
     "aiNutritionContext": {
+      "labelEnergyUnit": "Etiketteki enerji",
       "title": "Yapay zekâ için bağlam ekle",
       "describeYourMeal": "Öğününü anlat",
       "placeholder": "ör. Zeytinyağlı, yaklaşık 2 bardak makarnalı ev yapımı bir yemek...",

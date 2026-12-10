@@ -4,7 +4,7 @@ import OpenAI from 'openai';
 
 import type { AiProviderKind } from '@/constants/ai';
 import type { ResolvedCoachPersona } from '@/constants/coachPersonas';
-import type { Units } from '@/constants/settings';
+import type { EnergyUnit, Units } from '@/constants/settings';
 import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
 import { User } from '@/database/models';
 import Food from '@/database/models/Food';
@@ -1364,22 +1364,22 @@ export const getMealAnalysisPrompt = async (
   return sections.join('\n');
 };
 
-export const getExtractMacrosFromLabelPrompt = (): string => {
+export const getExtractMacrosFromLabelPrompt = (energyUnit: EnergyUnit = 'kcal'): string => {
   return [
     'You are an expert at reading and extracting data from nutrition labels.',
     'Use OCR to read all text from the provided nutrition label image.',
-    'Extract all nutritional information: calories, protein, carbs, fat, fiber, sugars, sodium, etc.',
+    `Extract all nutritional information: ${energyUnit === 'kj' ? 'energy in kilojoules (kJ)' : 'calories'}, protein, carbs, fat, fiber, sugars, sodium, etc.`,
     'If a barcode or EAN code is visible (typically 8-14 digits), extract it as well.',
     'Return the extracted nutritional data in structured format.',
   ].join('\n');
 };
 
-export const getExtractMacrosFromLabelTextPrompt = (): string => {
+export const getExtractMacrosFromLabelTextPrompt = (energyUnit: EnergyUnit = 'kcal'): string => {
   return [
     'You are an expert at reading and extracting data from nutrition labels.',
-    'The following text was extracted by OCR from a nutrition label image. Extract all nutritional information: calories (kcal), protein, carbs, fat, fiber, sugars, sodium, etc.',
+    `The following text was extracted by OCR from a nutrition label image. Extract all nutritional information: ${energyUnit === 'kj' ? 'energy in kilojoules (kJ)' : 'calories (kcal)'}, protein, carbs, fat, fiber, sugars, sodium, etc.`,
     'If a barcode or EAN code appears in the text (typically 8-14 digits), extract it as well.',
-    'Return the extracted nutritional data in the same structured format as for label images (name, kcal, carbs, fat, protein, grams; optional barcode).',
+    `Return the extracted nutritional data in the same structured format as for label images (name, ${energyUnit}, carbs, fat, protein, grams; optional barcode).`,
     'Use the product name or a short description as "name" if present in the text.',
   ].join('\n');
 };
@@ -1995,16 +1995,17 @@ export const getEstimateMissingIngredientsFunctions = ():
 
 export const getEstimateMacrosFunctions = (
   includeBarcode: boolean = false,
-  includeFoundationFoods: boolean = false
+  includeFoundationFoods: boolean = false,
+  energyUnit: EnergyUnit = 'kcal'
 ): FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
   const properties: any = {
     name: {
       type: 'string',
       description: 'Name of the food item',
     },
-    kcal: {
+    [energyUnit]: {
       type: 'number',
-      description: 'Kilocalories',
+      description: energyUnit === 'kj' ? 'Kilojoules' : 'Kilocalories',
     },
     carbs: {
       type: 'number',
@@ -2043,7 +2044,7 @@ export const getEstimateMacrosFunctions = (
     };
   }
 
-  const required = ['name', 'kcal', 'carbs', 'fat', 'protein', 'fiber', 'grams'];
+  const required = ['name', energyUnit, 'carbs', 'fat', 'protein', 'fiber', 'grams'];
   if (includeBarcode) {
     required.push('barcode');
   }

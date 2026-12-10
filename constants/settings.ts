@@ -4,6 +4,7 @@ import { prefersCnfFirst } from '@/utils/cnf/cnfRegion';
 export const UNITS_SETTING_TYPE = 'unit_system';
 
 export const ENERGY_UNIT_SETTING_TYPE = 'energy_unit';
+export const LABEL_ENERGY_UNIT_SETTING_TYPE = 'label_energy_unit';
 
 export const THEME_SETTING_TYPE = 'theme';
 
@@ -350,6 +351,12 @@ export type EnergyUnit = (typeof ENERGY_UNIT_OPTIONS)[number];
 
 export function parseEnergyUnit(raw: string | null | undefined): EnergyUnit {
   return ENERGY_UNIT_OPTIONS.find((option) => option === raw) ?? 'kcal';
+}
+
+export type LabelEnergyUnitChoice = EnergyUnit | '';
+
+export function parseLabelEnergyUnitChoice(raw: string | null | undefined): LabelEnergyUnitChoice {
+  return ENERGY_UNIT_OPTIONS.find((option) => option === raw) ?? '';
 }
 
 export const FOOD_DIARY_GROUPING_OPTIONS = ['categories', 'time'] as const;

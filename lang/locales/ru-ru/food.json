@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Энергия на этикетке: {{unit}}",
       "requestingPermission": "Запрос разрешения на камеру...",
       "permissionRequired": "Для использования этой функции требуется разрешение на камеру",
       "grantPermission": "Предоставить разрешение",
@@ -528,6 +529,7 @@
       "identifyingPhoto_other": "Смотрим на фото {{index}} из {{count}}…"
     },
     "aiNutritionContext": {
+      "labelEnergyUnit": "Энергия на этикетке",
       "title": "Добавить контекст для ИИ",
       "describeYourMeal": "Опишите ваш приём пищи",
       "placeholder": "например, Домашнее блюдо с оливковым маслом, около 2 чашек макарон...",

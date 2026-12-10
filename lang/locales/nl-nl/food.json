@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energie op het etiket: {{unit}}",
       "requestingPermission": "Cameratoegang aanvragen...",
       "permissionRequired": "Cameratoegang is vereist om deze functie te gebruiken",
       "grantPermission": "Toegang verlenen",
@@ -528,6 +529,7 @@
       "identifyingPhoto_many": "Foto {{index}} van {{count}} bekijken…"
     },
     "aiNutritionContext": {
+      "labelEnergyUnit": "Energie op het etiket",
       "title": "Context toevoegen voor AI",
       "describeYourMeal": "Beschrijf je maaltijd",
       "placeholder": "bijv. Dit is een zelfgemaakt gerecht met olijfol, ongeveer 2 kopjes pasta...",

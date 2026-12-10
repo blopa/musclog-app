@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energia no rótulo: {{unit}}",
       "requestingPermission": "Solicitando permissão da câmera...",
       "permissionRequired": "A permissão da câmera é necessária para usar este recurso",
       "grantPermission": "Conceder Permissão",
@@ -528,6 +529,7 @@
       "identifyingPhoto_many": "Olhando a foto {{index}} de {{count}}…"
     },
     "aiNutritionContext": {
+      "labelEnergyUnit": "Energia no rótulo",
       "title": "Adicionar Contexto para IA",
       "describeYourMeal": "Descreva sua refeição",
       "placeholder": "ex: Este é um prato caseiro com azeite, cerca de 2 xícaras de macarrão...",

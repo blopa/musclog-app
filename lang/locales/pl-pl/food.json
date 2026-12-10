@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energia na etykiecie: {{unit}}",
       "requestingPermission": "Proszę o dostęp do aparatu...",
       "permissionRequired": "Do korzystania z tej funkcji potrzebny jest dostęp do aparatu",
       "grantPermission": "Zezwól",
@@ -528,6 +529,7 @@
       "identifyingPhoto_other": "Oglądamy zdjęcie {{index}} z {{count}}…"
     },
     "aiNutritionContext": {
+      "labelEnergyUnit": "Energia na etykiecie",
       "title": "Dodaj kontekst dla AI",
       "describeYourMeal": "Opisz swój posiłek",
       "placeholder": "np. domowe danie na oliwie, około 2 szklanek makaronu...",

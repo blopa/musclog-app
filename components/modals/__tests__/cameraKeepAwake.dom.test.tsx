@@ -13,6 +13,12 @@ let mockBarcode: { detectedBarcode: string | null; isSearchingBarcode: boolean }
 let mockIsProcessing = false;
 
 jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
+jest.mock('@/hooks/useLabelEnergyUnit', () => ({
+  useLabelEnergyUnit: () => ({ labelEnergyUnit: 'kcal', setLabelEnergyUnit: jest.fn() }),
+}));
+jest.mock('@/components/camera/LabelEnergyUnitButton', () => ({
+  LabelEnergyUnitButton: () => null,
+}));
 jest.mock('@/hooks/useKeepScreenAwake', () => ({
   useKeepScreenAwake: (_tag: string, enabled: boolean) => mockKeepAwake(enabled),
 }));

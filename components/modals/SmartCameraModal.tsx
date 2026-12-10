@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { LabelEnergyUnitButton } from '@/components/camera/LabelEnergyUnitButton';
 import { MealDraftButton } from '@/components/camera/MealDraftButton';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
 import { type PhotoNote, useMealCameraSession } from '@/components/camera/useMealCameraSession';
@@ -16,6 +17,7 @@ import {
   SmartCameraTextSearchButton,
 } from '@/components/SmartCameraActions';
 import type { CameraMode } from '@/constants/camera';
+import { type EnergyUnit } from '@/constants/settings';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type MealType } from '@/database/models';
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
@@ -27,6 +29,7 @@ import {
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useLabelEnergyUnit } from '@/hooks/useLabelEnergyUnit';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -110,6 +113,7 @@ type BottomRightControlProps = {
   showTextSearch: boolean;
   mealDraft?: { firstPhotoUri: string; count: number; label: string; onPress: () => void } | null;
   collectsMealPhotos: boolean;
+  labelEnergy: { unit: EnergyUnit; onChange: (unit: EnergyUnit) => void } | null;
 };
 
 function BottomRightControl({
@@ -122,6 +126,7 @@ function BottomRightControl({
   showTextSearch,
   mealDraft,
   collectsMealPhotos,
+  labelEnergy,
 }: BottomRightControlProps) {
   const theme = useTheme();
 
@@ -143,7 +148,7 @@ function BottomRightControl({
   }
 
   if (isAiEnabled && cameraMode !== 'barcode-scan') {
-    return (
+    const contextButton = (
       <SmartCameraRoundButton
         size="md"
         onPress={onContextPress}
@@ -162,6 +167,17 @@ function BottomRightControl({
           })}
         />
       </SmartCameraRoundButton>
+    );
+
+    return labelEnergy ? (
+      // The negative margin cancels the extra width, so the shutter stays centred and Android
+      // still delivers touches, which it does only inside the parent's bounds.
+      <View className="-ml-12 flex-row items-center gap-2">
+        <LabelEnergyUnitButton unit={labelEnergy.unit} onChange={labelEnergy.onChange} />
+        {contextButton}
+      </View>
+    ) : (
+      contextButton
     );
   }
 
@@ -231,6 +247,7 @@ export default function SmartCameraModal({
   const shouldShowBarcodeTextSearch = showBarcodeTextSearch && cameraMode === 'barcode-scan';
 
   const barcode = useBarcodeScanner({ visible, onBarcodeScanned, onClose });
+  const { labelEnergyUnit, setLabelEnergyUnit } = useLabelEnergyUnit();
   const nested = useCloseAfterNestedModals(onClose);
   const { isSearchingBarcodeRef } = barcode;
 
@@ -324,7 +341,12 @@ export default function SmartCameraModal({
               return t('food.aiCamera.aiAnalysisFailed');
             }
 
-            result = await extractMacrosFromLabelText(config, text, note ?? undefined);
+            result = await extractMacrosFromLabelText(
+              config,
+              text,
+              note ?? undefined,
+              labelEnergyUnit
+            );
           } else {
             const base64 = await readFileAsStringAsync(fileUri, {
               encoding: 'base64',
@@ -333,7 +355,12 @@ export default function SmartCameraModal({
               return null;
             }
 
-            result = await extractMacrosFromLabelPhoto(config, base64, note ?? undefined);
+            result = await extractMacrosFromLabelPhoto(
+              config,
+              base64,
+              note ?? undefined,
+              labelEnergyUnit
+            );
           }
 
           if (signal.aborted) {
@@ -346,7 +373,7 @@ export default function SmartCameraModal({
 
           setActiveOverlay({
             kind: 'aiLabelDetails',
-            product: macroEstimateToAiLabelProduct(result),
+            product: macroEstimateToAiLabelProduct(result, labelEnergyUnit),
           });
 
           return null;
@@ -364,6 +391,7 @@ export default function SmartCameraModal({
       i18n.resolvedLanguage,
       runCameraAiTask,
       isAiBusy,
+      labelEnergyUnit,
       t,
       useOcrBeforeAi,
     ]
@@ -505,6 +533,11 @@ export default function SmartCameraModal({
       onTextSearchPress={() => setActiveOverlay({ kind: 'barcodeTextSearch' })}
       showTextSearch={shouldShowBarcodeTextSearch}
       collectsMealPhotos={meal.collectsPhotos}
+      labelEnergy={
+        cameraMode === 'ai-label-scan'
+          ? { unit: labelEnergyUnit, onChange: setLabelEnergyUnit }
+          : null
+      }
       mealDraft={
         meal.draft.photos.length > 0
           ? {
@@ -612,6 +645,8 @@ export default function SmartCameraModal({
               initialDescription={meal.typedNote.description}
               initialTags={meal.typedNote.tags}
               onDraftChange={meal.setTypedNote}
+              labelEnergyUnit={cameraMode === 'ai-label-scan' ? labelEnergyUnit : undefined}
+              onLabelEnergyUnitChange={setLabelEnergyUnit}
             />
           ) : null}
 

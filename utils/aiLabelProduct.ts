@@ -1,6 +1,8 @@
+import type { EnergyUnit } from '@/constants/settings';
+
 import { totalCarbsForFoodSource } from './carbsConvention';
 import type { MacroEstimate } from './coachAI';
-import { KJ_PER_KCAL } from './energyUnit';
+import { kcalToKj, kjToKcal } from './energyUnit';
 import {
   type CheckableIngredient,
   ingredientMacroProblems,
@@ -29,17 +31,20 @@ const ENERGY_PROBLEMS: readonly MacroProblem[] = [
 const energyFitsMacros = (reading: CheckableIngredient): boolean =>
   !ingredientMacroProblems(reading).some((problem) => ENERGY_PROBLEMS.includes(problem));
 
-function labelEnergyKcal(per100g: CheckableIngredient): number {
+function labelEnergyKcal(per100g: CheckableIngredient, readAs: EnergyUnit): number {
   if (energyFitsMacros(per100g)) {
     return per100g.kcal;
   }
 
-  const fromKilojoules = per100g.kcal / KJ_PER_KCAL;
+  const otherUnit = readAs === 'kj' ? kcalToKj(per100g.kcal) : kjToKcal(per100g.kcal);
 
-  return energyFitsMacros({ ...per100g, kcal: fromKilojoules }) ? fromKilojoules : per100g.kcal;
+  return energyFitsMacros({ ...per100g, kcal: otherUnit }) ? otherUnit : per100g.kcal;
 }
 
-export function macroEstimateToAiLabelProduct(result: MacroEstimate): AiLabelProduct {
+export function macroEstimateToAiLabelProduct(
+  result: MacroEstimate,
+  readAs: EnergyUnit = 'kcal'
+): AiLabelProduct {
   const grams = result.grams ?? 100;
   const per100g = (value: number | undefined): number => ((value ?? 0) / grams) * 100;
   const printed = {
@@ -50,7 +55,7 @@ export function macroEstimateToAiLabelProduct(result: MacroEstimate): AiLabelPro
     fiber: per100g(result.fiber),
     grams: 100,
   };
-  const kcal = labelEnergyKcal(printed);
+  const kcal = labelEnergyKcal(printed, readAs);
 
   return {
     product_name: result.name,

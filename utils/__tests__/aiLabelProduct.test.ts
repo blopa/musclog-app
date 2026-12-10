@@ -74,3 +74,33 @@ describe('macroEstimateToAiLabelProduct', () => {
     ).toMatchObject({ carbs: 60, fiber: 0 });
   });
 });
+
+describe('macroEstimateToAiLabelProduct energy unit asked for', () => {
+  const muesli: MacroEstimate = {
+    name: 'Muesli',
+    kcal: 368 / 4.184,
+    protein: 10,
+    carbs: 60,
+    fat: 8,
+    fiber: 8,
+    grams: 100,
+  };
+
+  it('reads a kilocalorie figure given when kilojoules were asked for as kilocalories', () => {
+    const result = parsePlainNutrimentsNutritionPer100g(
+      macroEstimateToAiLabelProduct(muesli, 'kj')
+    );
+
+    expect(result).toMatchObject({ calories: 368, carbs: 68 });
+    expect(result.calories).toBeCloseTo(368, 5);
+    expect(result.carbs).toBe(68);
+  });
+
+  it('tries only the other unit', () => {
+    const result = parsePlainNutrimentsNutritionPer100g(
+      macroEstimateToAiLabelProduct(muesli, 'kcal')
+    );
+
+    expect(result.calories).toBeCloseTo(368 / 4.184, 5);
+  });
+});
