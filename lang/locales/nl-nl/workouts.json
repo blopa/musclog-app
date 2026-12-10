@@ -57,7 +57,9 @@
       "deleteConfirmation": {
         "title": "Workoutplan verwijderen?",
         "message": "\"{{name}}\" verwijderen? De workouts worden niet verwijderd."
-      }
+      },
+      "shareTitle": "Plan delen",
+      "shareDescription": "Verstuur het, of kopieer het als JSON"
     },
     "archive": "Archiveren",
     "archiveSuccess": "Training gearchiveerd",
@@ -142,7 +144,7 @@
       "browseTemplates": "Bladeren door sjablonen",
       "browseTemplatesSubtitle": "Verken door experts gemaakte programma's en favorieten van de community.",
       "externalAi": "Maken met ChatGPT of Claude",
-      "externalAiSubtitle": "Chat met een assistent buiten Musclog en importeer daarna het plan dat die schrijft."
+      "externalAiSubtitle": "Ontwerp een plan, of laat je bestaande routine overzetten met een assistent buiten Musclog."
     },
     "browseTemplatesModal": {
       "title": "Sjablonen bladeren",
@@ -203,10 +205,10 @@
     },
     "externalPlan": {
       "title": "Maken met ChatGPT of Claude",
-      "intro": "ChatGPT of Claude kan vragen stellen over je doelen en apparatuur en geeft je daarna een link die het plan hier opent. Je verlaat Musclog even; er wordt niets opgeslagen tot je het plan controleert.",
+      "intro": "ChatGPT of Claude kan samen met jou een nieuw plan ontwerpen, of een routine die je al hebt (notities, een spreadsheet, een foto, een andere app) omzetten in een plan voor Musclog. Er wordt niets opgeslagen tot je het hier hebt nagekeken.",
       "steps": {
-        "one": "Open ChatGPT of Claude. De instructies worden voor je gekopieerd: plak ze in de chat.",
-        "two": "Beantwoord de vragen. Aan het eind krijg je een link \"Openen in Musclog\" en het plan als JSON.",
+        "one": "Open ChatGPT of Claude. De instructies worden voor je gekopieerd: plak ze als het berichtveld leeg is.",
+        "two": "Zeg wat je wilt, of plak of voeg je routine toe. Het eindigt met een link \"Openen in Musclog\" en het plan als JSON.",
         "three": "Tik op de link op deze telefoon. Opent die Musclog niet, plak dan de JSON (of de link) of importeer het bestand."
       },
       "backSection": "Stap 2: breng het plan terug",
@@ -242,7 +244,19 @@
         "create": "Plan aanmaken",
         "differentFile": "Een ander bestand gebruiken"
       },
-      "linkError": "De link van je assistent kon niet worden gelezen. {{reason}} Plak in plaats daarvan het JSON-blok uit de chat."
+      "linkError": "De link van je assistent kon niet worden gelezen. {{reason}} Plak in plaats daarvan het JSON-blok uit de chat.",
+      "files": {
+        "open": "Kan de assistent geen weblinks openen?",
+        "title": "Bestanden voor de assistent",
+        "subtitle": "Voeg beide toe aan de chat als hij geen weblinks kan openen.",
+        "exercises": "Oefeningenlijst delen",
+        "exercisesDescription": "Elke Musclog-oefening en de code die een plan ervoor gebruikt",
+        "schema": "Planformaat delen",
+        "schemaDescription": "Het JSON-schema waaraan een plan moet voldoen",
+        "copySchema": "Planformaat kopiëren",
+        "copySchemaDescription": "Om als tekst in de chat te plakken",
+        "schemaCopied": "Planformaat gekopieerd"
+      }
     },
     "aiGeneration": {
       "title": "Genereren met AI",
@@ -271,6 +285,33 @@
     "history": {
       "title": "Trainingsgeschiedenis",
       "description": "Bekijk alle sessies die je hebt voltooid"
+    },
+    "shareSheet": {
+      "title": "Delen",
+      "message": "Verstuur als bericht",
+      "messageWithLink": "De oefeningen en een link die ze in Musclog opent",
+      "messageWithoutLink": "De lijst met oefeningen, als tekst",
+      "copyJson": "Kopiëren als JSON",
+      "copyJsonDescription": "Plak het in ChatGPT of Claude om het aan te passen",
+      "jsonFile": "JSON-bestand delen",
+      "jsonFileDescription": "Een kopie die je later kunt bewaren, bewerken of importeren",
+      "jsonCopied": "JSON gekopieerd",
+      "notIncluded": "De JSON laat weg: {{items}}.",
+      "losses": {
+        "weights": "gewichten",
+        "warmups": "warming-upsets",
+        "setDetails": "verschillen tussen sets",
+        "progression": "progressieregels",
+        "weekDays": "de weekdagen",
+        "workoutDescriptions": "beschrijvingen van trainingen",
+        "extraWorkouts": "trainingen na de zevende"
+      },
+      "skipped_one": "{{count}} oefening kon niet worden opgenomen.",
+      "skipped_few": "{{count}} oefeningen konden niet worden opgenomen.",
+      "skipped_many": "{{count}} oefeningen konden niet worden opgenomen.",
+      "skipped_other": "{{count}} oefeningen konden niet worden opgenomen.",
+      "ownExercises": "Oefeningen die je zelf hebt gemaakt staan op naam in de lijst.",
+      "nothingToExport": "Er zijn geen oefeningen om in een JSON-bestand te zetten."
     }
   }
 }

@@ -275,6 +275,8 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Supporter Modal (Restore Only)',
   'Open Supporter Modal (Failed)',
   'Open AI Label Context Modal',
+  'Open Assistant Files Sheet',
+  'Open Workout Share Sheet',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [...MODAL_BUTTON_TEXTS, ...AUDIT_ONLY_MODAL_BUTTONS];
@@ -433,7 +435,9 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     fixture: 'Open Free Session Exercise Complete Modal',
   },
   'components/modals/ExternalFoodLogModal.tsx': { fixture: 'Open External Food Log Modal' },
+  'components/modals/AssistantFilesSheet.tsx': { fixture: 'Open Assistant Files Sheet' },
   'components/modals/ExternalWorkoutPlanModal.tsx': { fixture: 'Open External Workout Plan Modal' },
+  'components/modals/WorkoutShareSheet.tsx': { fixture: 'Open Workout Share Sheet' },
   'components/modals/ShareLinkImportModal.tsx': { fixture: 'Open Share Link Import Modal' },
   'components/modals/FullScreenModal.tsx': { fixture: 'Open Full Screen Modal' },
   'components/modals/GenerateWorkoutWithAiModal.tsx': {

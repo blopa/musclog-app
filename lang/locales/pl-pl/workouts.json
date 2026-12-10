@@ -57,7 +57,9 @@
       "deleteConfirmation": {
         "title": "Usunąć plan treningowy?",
         "message": "Usunąć „{{name}}”? Jego treningi nie zostaną usunięte."
-      }
+      },
+      "shareTitle": "Udostępnij plan",
+      "shareDescription": "Wyślij go lub skopiuj jako JSON"
     },
     "archive": "Archiwizuj",
     "archiveSuccess": "Trening zarchiwizowany",
@@ -142,7 +144,7 @@
       "browseTemplates": "Przeglądaj szablony",
       "browseTemplatesSubtitle": "Poznaj programy stworzone przez ekspertów i ulubione społeczności.",
       "externalAi": "Zbuduj w ChatGPT lub Claude",
-      "externalAiSubtitle": "Porozmawiaj z asystentem spoza Musclog, a potem zaimportuj plan, który napisze."
+      "externalAiSubtitle": "Zaprojektuj plan albo przenieś istniejący rozkład z pomocą asystenta spoza Musclog."
     },
     "browseTemplatesModal": {
       "title": "Przeglądaj szablony",
@@ -203,10 +205,10 @@
     },
     "externalPlan": {
       "title": "Zbuduj w ChatGPT lub Claude",
-      "intro": "ChatGPT lub Claude mogą zapytać o cele i sprzęt, a potem podadzą link, który otworzy plan tutaj. Na chwilę opuścisz Musclog; nic nie zostanie zapisane, dopóki nie przejrzysz planu.",
+      "intro": "ChatGPT lub Claude mogą razem z tobą zaprojektować nowy plan albo zamienić już istniejący rozkład (notatki, arkusz, zdjęcie, inną aplikację) w plan dla Musclog. Nic nie zostanie zapisane, dopóki go tu nie sprawdzisz.",
       "steps": {
-        "one": "Otwórz ChatGPT lub Claude. Instrukcje są skopiowane: wklej je do czatu.",
-        "two": "Odpowiedz na pytania. Na końcu pojawi się link „Otwórz w Musclog” i plan w formacie JSON.",
+        "one": "Otwórz ChatGPT lub Claude. Instrukcje są skopiowane: jeśli pole wiadomości jest puste, wklej je.",
+        "two": "Napisz, czego chcesz, albo wklej lub dołącz swój rozkład. Na końcu pojawi się link „Otwórz w Musclog” i plan w formacie JSON.",
         "three": "Stuknij link na tym telefonie. Jeśli Musclog się nie otworzy, wklej JSON (albo link) lub zaimportuj plik."
       },
       "backSection": "Krok 2: przenieś plan z powrotem",
@@ -242,7 +244,19 @@
         "create": "Utwórz plan",
         "differentFile": "Użyj innego pliku"
       },
-      "linkError": "Nie udało się odczytać linku od asystenta. {{reason}} Zamiast tego wklej blok JSON z czatu."
+      "linkError": "Nie udało się odczytać linku od asystenta. {{reason}} Zamiast tego wklej blok JSON z czatu.",
+      "files": {
+        "open": "Asystent nie może otwierać linków?",
+        "title": "Pliki dla asystenta",
+        "subtitle": "Dołącz oba do czatu, jeśli asystent nie może otwierać linków.",
+        "exercises": "Udostępnij listę ćwiczeń",
+        "exercisesDescription": "Wszystkie ćwiczenia Musclog i kod, którego plan używa dla każdego",
+        "schema": "Udostępnij format planu",
+        "schemaDescription": "Schemat JSON, do którego musi pasować plan",
+        "copySchema": "Kopiuj format planu",
+        "copySchemaDescription": "Do wklejenia w czacie jako tekst",
+        "schemaCopied": "Skopiowano format planu"
+      }
     },
     "aiGeneration": {
       "title": "Generuj z AI",
@@ -271,6 +285,33 @@
     "history": {
       "title": "Historia treningów",
       "description": "Zobacz każdą ukończoną sesję"
+    },
+    "shareSheet": {
+      "title": "Udostępnij",
+      "message": "Wyślij jako wiadomość",
+      "messageWithLink": "Ćwiczenia i link, który otwiera je w Musclog",
+      "messageWithoutLink": "Lista ćwiczeń jako tekst",
+      "copyJson": "Kopiuj jako JSON",
+      "copyJsonDescription": "Wklej w ChatGPT lub Claude, aby zmienić",
+      "jsonFile": "Udostępnij plik JSON",
+      "jsonFileDescription": "Kopia, którą można zachować, edytować lub zaimportować później",
+      "jsonCopied": "Skopiowano JSON",
+      "notIncluded": "JSON pomija: {{items}}.",
+      "losses": {
+        "weights": "ciężary",
+        "warmups": "serie rozgrzewkowe",
+        "setDetails": "różnice między seriami",
+        "progression": "reguły progresji",
+        "weekDays": "dni tygodnia",
+        "workoutDescriptions": "opisy treningów",
+        "extraWorkouts": "treningi powyżej siódmego"
+      },
+      "skipped_one": "Nie udało się dołączyć {{count}} ćwiczenia.",
+      "skipped_few": "Nie udało się dołączyć {{count}} ćwiczeń.",
+      "skipped_many": "Nie udało się dołączyć {{count}} ćwiczeń.",
+      "skipped_other": "Nie udało się dołączyć {{count}} ćwiczenia.",
+      "ownExercises": "Twoje własne ćwiczenia są wymienione z nazwy.",
+      "nothingToExport": "Brak ćwiczeń do zapisania w pliku JSON."
     }
   }
 }

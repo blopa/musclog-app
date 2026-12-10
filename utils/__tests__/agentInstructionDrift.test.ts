@@ -50,12 +50,6 @@ const PROMPT_FILES = [
 
 const PRESSURE_ALLOWED: readonly { file: string; text: string; reason: string }[] = [
   {
-    file: 'utils/aiWorkoutPlan/instructions.ts',
-    text: 'Each exercise MUST be named by one of the exact slugs below',
-    reason:
-      'an assistant that writes a slug outside the list produces a plan the import cannot read',
-  },
-  {
     file: 'utils/prompts.ts',
     text: 'Do NOT invent reference numbers',
     reason:

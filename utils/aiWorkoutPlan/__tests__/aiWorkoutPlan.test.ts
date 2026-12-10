@@ -1,12 +1,19 @@
 import exercisesData from '@/data/exercisesData.json';
+import { buildExternalChatUrl } from '@/utils/aiOnboarding/instructions';
 import {
   buildOpenHttpsUrl,
   OPEN_LINK_BASE_URL,
   OPEN_LINK_SUGGESTED_MAX_CHARS,
 } from '@/utils/openLink';
-import { MAX_PLAN_BYTES, PLAN_MAJOR, PLAN_SCHEMA_ID, planDocumentSchema } from '../contract';
 import {
-  buildPlanJsonSchema,
+  EXERCISE_CATALOGUE_URL,
+  MAX_PLAN_BYTES,
+  PLAN_EXAMPLE_URL,
+  PLAN_MAJOR,
+  PLAN_SCHEMA_ID,
+  PLAN_SCHEMA_URL,
+} from '../contract';
+import {
   buildWorkoutPlanInstructions,
   WORKOUT_INSTRUCTIONS_REVISION,
   WORKOUT_PLAN_FILE_NAME,
@@ -226,6 +233,39 @@ describe('resolvePlanExercises', () => {
     expect(unmatched).toHaveLength(1);
   });
 
+  it('matches the person’s own exercises by name and gives their id', () => {
+    const { workouts, unmatched } = resolvePlanExercises(plan(['sled PUSH', 'Барьер']), CATALOGUE, [
+      { id: 'own-1', name: 'Sled push' },
+      { id: 'own-2', name: 'Барьер' },
+    ]);
+
+    expect(unmatched).toEqual([]);
+    expect(workouts[0].exercises.map((exercise) => exercise.exerciseId)).toEqual([
+      'own-1',
+      'own-2',
+    ]);
+  });
+
+  it('prefers a catalogue slug, then the name the person used, then a catalogue name', () => {
+    const own = [{ id: 'own-1', name: 'Barbell Squat' }];
+    const bySlug = resolvePlanExercises(plan(['Barbell_Squat']), CATALOGUE, own);
+    const byOwnName = resolvePlanExercises(plan(['Barbell Squat']), CATALOGUE, own);
+    const byOtherName = resolvePlanExercises(plan(['agachamento com barra']), CATALOGUE, own);
+
+    expect(bySlug.workouts[0].exercises[0].exerciseId).toBeUndefined();
+    expect(byOwnName.workouts[0].exercises[0].exerciseId).toBe('own-1');
+    expect(byOtherName.workouts[0].exercises[0].exerciseSlug).toBe('Barbell_Squat');
+  });
+
+  it('does not guess between two own exercises with one name', () => {
+    const { unmatched } = resolvePlanExercises(plan(['Sled push']), CATALOGUE, [
+      { id: 'own-1', name: 'Sled push' },
+      { id: 'own-2', name: 'Sled push' },
+    ]);
+
+    expect(unmatched).toHaveLength(1);
+  });
+
   it('resolves every slug the catalogue ships', () => {
     const catalogue = SLUGS.map((exerciseSlug) => ({ exerciseSlug, names: [] }));
     const sample = SLUGS.filter((_, index) => index % 7 === 0).slice(0, 20);
@@ -301,6 +341,17 @@ describe('planToRawTemplate', () => {
       cycleType: 'weekly',
       weekDays: [0, 2],
     });
+  });
+
+  it('hands the id of an own exercise to the import', () => {
+    const { plan } = resolved();
+    const { template } = planToRawTemplate(plan, [
+      { exercises: [{ exerciseSlug: 'own-1', exerciseId: 'own-1', sets: 2, reps: 15 }] },
+    ]);
+
+    expect(template.exercises).toEqual([
+      { exerciseSlug: 'own-1', exerciseId: 'own-1', day: 1, sets: 2, reps: 15 },
+    ]);
   });
 
   it('renumbers days after an unmatched workout was dropped', () => {
@@ -382,56 +433,66 @@ describe('parseWorkoutPlanText with an open link', () => {
 });
 
 describe('buildWorkoutPlanInstructions', () => {
-  const text = buildWorkoutPlanInstructions({ language: 'pt-BR', exerciseSlugs: SLUGS });
+  const text = buildWorkoutPlanInstructions({ language: 'pt-BR' });
 
-  it('carries the revision, the language, the file name and the embedded schema', () => {
+  it('carries the revision, the language and the file name', () => {
+    expect(WORKOUT_INSTRUCTIONS_REVISION).toBe(3);
     expect(text).toContain(`revision ${WORKOUT_INSTRUCTIONS_REVISION}`);
     expect(text).toContain('"pt-BR"');
     expect(text).toContain(WORKOUT_PLAN_FILE_NAME);
-    expect(text).toContain(JSON.stringify(buildPlanJsonSchema()));
   });
 
-  it('lists every exercise slug exactly as the app knows it', () => {
-    expect(text).toContain(SLUGS.join(','));
-    expect(SLUGS.length).toBeGreaterThan(800);
+  it('links the exercise list, the schema and the example instead of carrying them', () => {
+    expect(text).toContain(EXERCISE_CATALOGUE_URL);
+    expect(text).toContain(PLAN_SCHEMA_URL);
+    expect(text).toContain(PLAN_EXAMPLE_URL);
+    expect(text).not.toContain('Barbell_Bench_Press_-_Medium_Grip');
+    expect(text).not.toContain('"properties"');
+    expect(text).toMatch(/cannot open them, ask me to attach/);
+    expect(text).toMatch(/Never write slugs from memory/);
   });
 
-  it('states the rules the brief requires', () => {
-    expect(text).toMatch(/at most 2 or 3/);
-    expect(text).toMatch(/Never invent/);
+  it.each(['en-US', 'pt-BR', 'ru-RU'])(
+    'is short enough to open ChatGPT and Claude already filled in (%s)',
+    (language) => {
+      const prompt = buildWorkoutPlanInstructions({ language });
+
+      expect(buildExternalChatUrl('chatgpt', prompt).prefilled).toBe(true);
+      expect(buildExternalChatUrl('claude', prompt).prefilled).toBe(true);
+    }
+  );
+
+  it('converts an existing routine without an interview and designs one with few questions', () => {
+    expect(text).toMatch(/design a new plan, or convert one I already have/);
+    expect(text).toMatch(/keep its workouts, exercises, order, sets and reps/);
+    expect(text).toMatch(/No interview/);
+    expect(text).toMatch(/at most 3 questions at a time/);
     expect(text).toMatch(/confirm/i);
-    expect(text).toMatch(/Do not include loads/);
-    expect(text).toMatch(/single JSON code block/);
-    expect(text).toMatch(/could not validate/);
+    expect(text).toMatch(/exerciseSlug missing from the list is my own exercise/);
+  });
+
+  it('shows a shape the app reads', () => {
+    const shape = text.split('\n').find((line) => line.startsWith('- Shape: '));
+
+    expect(parseWorkoutPlanText(shape?.slice('- Shape: '.length) ?? '')).toMatchObject({
+      ok: true,
+      skippedExercises: 0,
+    });
   });
 
   it('asks for the open link, its encoding rule and the JSON fallback', () => {
-    expect(WORKOUT_INSTRUCTIONS_REVISION).toBe(2);
     expect(text).toContain(`[Open in Musclog](${OPEN_LINK_BASE_URL}#workout=<encoded JSON>)`);
     expect(text).toContain('A-Z a-z 0-9 - _ . ~');
     expect(text).toContain("urllib.parse.quote(minified, safe='')");
     expect(text).toContain(String(OPEN_LINK_SUGGESTED_MAX_CHARS));
+    expect(text).toMatch(/validate the JSON against the schema/);
+    expect(text).toMatch(/could not validate/);
     expect(text).toMatch(/Paste JSON/);
     expect(text).toMatch(/phone that has Musclog/);
-    expect(text).not.toMatch(/import the file/);
   });
 
   it('holds nothing about the person and is deterministic', () => {
     expect(text).not.toMatch(/api[_ -]?key/i);
-    expect(buildWorkoutPlanInstructions({ language: 'pt-BR', exerciseSlugs: SLUGS })).toBe(text);
-  });
-
-  it('describes a schema the sample document satisfies', () => {
-    const schema = buildPlanJsonSchema() as {
-      properties: Record<string, unknown>;
-      required: string[];
-    };
-
-    expect(schema.properties.schema).toEqual({ const: PLAN_SCHEMA_ID });
-    expect(schema.required).toEqual(
-      expect.arrayContaining(['schema', 'version', 'title', 'workouts'])
-    );
-    expect(planDocumentSchema.safeParse(document()).success).toBe(true);
-    expect(planDocumentSchema.safeParse(document({ loads: 1 })).success).toBe(false);
+    expect(buildWorkoutPlanInstructions({ language: 'pt-BR' })).toBe(text);
   });
 });

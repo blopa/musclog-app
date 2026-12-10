@@ -15,12 +15,14 @@ import { useTheme } from '@/hooks/useTheme';
 type ExternalAssistantHandoffProps = {
   copy: ExternalHandoffCopy;
   handoff: ReturnType<typeof useExternalAssistantImport>;
+  leaveExtra?: ReactNode;
   children?: ReactNode;
 };
 
 export function ExternalAssistantHandoff({
   copy,
   handoff,
+  leaveExtra,
   children,
 }: ExternalAssistantHandoffProps) {
   const theme = useTheme();
@@ -87,6 +89,7 @@ export function ExternalAssistantHandoff({
         <Text style={{ color: theme.colors.text.tertiary, fontSize: fontSize.sm }}>
           {t(copy.privacy)}
         </Text>
+        {leaveExtra}
       </View>
 
       <View className="gap-3">

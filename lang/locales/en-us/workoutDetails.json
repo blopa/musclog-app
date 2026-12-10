@@ -8,7 +8,7 @@
     "duplicate": "Duplicate",
     "duplicateDescription": "Create a copy of this workout",
     "share": "Share",
-    "shareDescription": "Share workout with others",
+    "shareDescription": "Send it, or copy it as JSON",
     "delete": "Delete",
     "deleteDescription": "Permanently remove this workout"
   }

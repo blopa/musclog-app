@@ -133,7 +133,7 @@ Licensed under [GPL-3.0](LICENSE). Bundled exercise data is CC0 (free-exercise-d
 - **Photo Analysis**: AI-powered food photo and nutrition label analysis; optional local OCR pre-processing
 - **Thinking levels**: Off, Medium, High and Tokenmaxxing set how hard the AI thinks and how many requests a job makes. Higher levels read a meal's recipe and confirm its foods against your own, review and fact-check answers, and read labels and imports several times and compare them. There are no tools and no agent loops: the app's code decides every extra request and whether a second answer replaces the first. See [THINKING_LEVELS.md](docs/THINKING_LEVELS.md) for every request each level makes
 - **Workout Generation**: AI-generated workout plans tailored to your goals; exercises you restricted are swapped or dropped, and weights come from your own history
-- **Bring your own assistant**: build a workout plan or log food in ChatGPT or Claude and bring it into Musclog with a link, pasted JSON or a file, no AI provider needed
+- **Bring your own assistant**: build a workout plan, convert one you already have or log food in ChatGPT or Claude and bring it into Musclog with a link, pasted JSON or a file, no AI provider needed; saved workouts and plans export as the same JSON
 - **Custom System Prompts**: Create and toggle multiple context-specific prompts (general, nutrition, exercise)
 - **Flexible Config**: Choose model, configure API keys, set insight frequency, control conversation history length and photo quality
 

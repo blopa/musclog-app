@@ -22,6 +22,7 @@ import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanReposi
 import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTemplateRepository';
 import i18n from '@/lang/lang';
 import { getTheme } from '@/theme';
+import { joinRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
 import { buildTemplateShare } from '@/utils/aiWorkoutPlan/templateShare';
 import { distributeWeekDays } from '@/utils/comeback/comebackSchedule';
 import { appExerciseId } from '@/utils/exerciseImage';
@@ -936,7 +937,7 @@ export class WorkoutTemplateService {
 
       const exercisesInWorkout: ExerciseInWorkout[] = [];
       for (const [exerciseSlug, exerciseData] of exerciseMap) {
-        const databaseExerciseId = appExerciseId(exerciseSlug);
+        const databaseExerciseId = exerciseData.exerciseId ?? appExerciseId(exerciseSlug);
         const dbExercise = exerciseById.get(databaseExerciseId);
         if (!dbExercise) {
           console.warn(`Exercise slug ${exerciseSlug} not found in database, skipping`);
@@ -973,15 +974,7 @@ export class WorkoutTemplateService {
           groupId: exerciseData.supersetGroup
             ? `${rawTemplate.title}-day-${day}-${exerciseData.supersetGroup}`
             : undefined,
-          notes:
-            [
-              typeof exerciseData.minReps === 'number' && exerciseData.minReps !== exerciseData.reps
-                ? `Target ${exerciseData.minReps}–${exerciseData.reps} reps`
-                : undefined,
-              exerciseData.notes,
-            ]
-              .filter((note): note is string => !!note)
-              .join(' • ') || undefined,
+          notes: joinRepRangeNote(exerciseData.reps, exerciseData.minReps, exerciseData.notes),
           sets: exerciseData.sets,
           reps: exerciseData.reps,
           weight: suggestedWeight,

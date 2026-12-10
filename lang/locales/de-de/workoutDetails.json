@@ -8,7 +8,7 @@
     "duplicate": "Duplizieren",
     "duplicateDescription": "Eine Kopie dieses Trainings erstellen",
     "share": "Teilen",
-    "shareDescription": "Training mit anderen teilen",
+    "shareDescription": "Senden oder als JSON kopieren",
     "delete": "Löschen",
     "deleteDescription": "Dieses Training dauerhaft entfernen"
   }

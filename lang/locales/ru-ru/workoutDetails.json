@@ -8,7 +8,7 @@
     "duplicate": "Дублировать",
     "duplicateDescription": "Создать копию тренировки",
     "share": "Поделиться",
-    "shareDescription": "Поделиться тренировкой с другими",
+    "shareDescription": "Отправить или скопировать как JSON",
     "delete": "Удалить",
     "deleteDescription": "Безвозвратно удалить тренировку"
   }

@@ -171,11 +171,11 @@ no server:
 
 ## Status
 
-| Phase                                    | Status                                                                                                                                        |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0. assetlinks fingerprints, device tests | fingerprints present, unverified; no device tests                                                                                             |
-| 1. Routine and plan links                | partly: a saved workout's share text carries a plain JSON `workout` link (`buildTemplateShare`); compression, plans and the sheet not started |
-| 2. Meal and food links                   | shipped 2026-12-07                                                                                                                            |
-| 3. Contract: custom exercises, RIR       | not started                                                                                                                                   |
-| 4. Share images                          | not started                                                                                                                                   |
-| 5. Bridge page preview                   | not started                                                                                                                                   |
+| Phase                                    | Status                                                                                                                                                                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0. assetlinks fingerprints, device tests | fingerprints present, unverified; no device tests                                                                                                                                                                                          |
+| 1. Routine and plan links                | partly: workouts and plans share from a sheet (`WorkoutShareSheet`) as a message with a plain JSON `workout` link, or as JSON with own exercises by name and the losses listed (2026-12-10); compression and the `source` hint not started |
+| 2. Meal and food links                   | shipped 2026-12-07                                                                                                                                                                                                                         |
+| 3. Contract: custom exercises, RIR       | not started                                                                                                                                                                                                                                |
+| 4. Share images                          | not started                                                                                                                                                                                                                                |
+| 5. Bridge page preview                   | not started                                                                                                                                                                                                                                |

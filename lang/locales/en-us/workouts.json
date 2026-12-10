@@ -57,7 +57,9 @@
       "deleteConfirmation": {
         "title": "Delete workout plan?",
         "message": "Delete \"{{name}}\"? Its workouts will not be deleted."
-      }
+      },
+      "shareTitle": "Share plan",
+      "shareDescription": "Send it, or copy it as JSON"
     },
     "archive": "Archive",
     "archiveSuccess": "Workout archived",
@@ -142,7 +144,7 @@
       "browseTemplates": "Browse templates",
       "browseTemplatesSubtitle": "Explore expert-created programs and community favorites.",
       "externalAi": "Build with ChatGPT or Claude",
-      "externalAiSubtitle": "Chat with an assistant outside Musclog, then import the plan it writes."
+      "externalAiSubtitle": "Design a plan, or bring in the routine you already have, with an assistant outside Musclog."
     },
     "browseTemplatesModal": {
       "title": "Browse templates",
@@ -203,10 +205,10 @@
     },
     "externalPlan": {
       "title": "Build with ChatGPT or Claude",
-      "intro": "ChatGPT or Claude can ask about your goals and equipment, then give you a link that opens the plan here. You leave Musclog for a moment; nothing is saved until you review the plan.",
+      "intro": "ChatGPT or Claude can design a new plan with you, or turn a routine you already have (notes, a spreadsheet, a photo, another app) into one for Musclog. Nothing is saved until you review it here.",
       "steps": {
-        "one": "Open ChatGPT or Claude. The instructions are copied for you: paste them into the chat.",
-        "two": "Answer its questions. It will end with an \"Open in Musclog\" link and the plan as JSON.",
+        "one": "Open ChatGPT or Claude. The instructions are copied for you: if the message box is empty, paste them.",
+        "two": "Say what you want, or paste or attach your routine. It ends with an \"Open in Musclog\" link and the plan as JSON.",
         "three": "Tap the link on this phone. If it doesn't open Musclog, paste the JSON (or the link) or import the file."
       },
       "backSection": "Step 2: bring the plan back",
@@ -242,7 +244,19 @@
         "create": "Create plan",
         "differentFile": "Use a different file"
       },
-      "linkError": "The link from your assistant couldn't be read. {{reason}} Paste the JSON block from the chat instead."
+      "linkError": "The link from your assistant couldn't be read. {{reason}} Paste the JSON block from the chat instead.",
+      "files": {
+        "open": "Assistant can't open web links?",
+        "title": "Files for the assistant",
+        "subtitle": "Attach both to the chat if it can't open web links.",
+        "exercises": "Share exercise list",
+        "exercisesDescription": "Every Musclog exercise and the code a plan uses for it",
+        "schema": "Share plan format",
+        "schemaDescription": "The JSON schema a plan has to follow",
+        "copySchema": "Copy plan format",
+        "copySchemaDescription": "To paste into the chat as text",
+        "schemaCopied": "Plan format copied"
+      }
     },
     "aiGeneration": {
       "title": "Generate with AI",
@@ -271,6 +285,33 @@
     "history": {
       "title": "Workout history",
       "description": "See every session you've completed"
+    },
+    "shareSheet": {
+      "title": "Share",
+      "message": "Send as message",
+      "messageWithLink": "The exercises and a link that opens them in Musclog",
+      "messageWithoutLink": "The list of exercises, as text",
+      "copyJson": "Copy as JSON",
+      "copyJsonDescription": "Paste it into ChatGPT or Claude to change it",
+      "jsonFile": "Share JSON file",
+      "jsonFileDescription": "A copy you can keep, edit or import later",
+      "jsonCopied": "JSON copied",
+      "notIncluded": "The JSON leaves out: {{items}}.",
+      "losses": {
+        "weights": "weights",
+        "warmups": "warm-up sets",
+        "setDetails": "differences between sets",
+        "progression": "progression rules",
+        "weekDays": "the weekly days",
+        "workoutDescriptions": "workout descriptions",
+        "extraWorkouts": "workouts after the seventh"
+      },
+      "skipped_one": "{{count}} exercise couldn't be included.",
+      "skipped_few": "{{count}} exercises couldn't be included.",
+      "skipped_many": "{{count}} exercises couldn't be included.",
+      "skipped_other": "{{count}} exercises couldn't be included.",
+      "ownExercises": "Exercises you created are listed by name.",
+      "nothingToExport": "There are no exercises to put in a JSON file."
     }
   }
 }

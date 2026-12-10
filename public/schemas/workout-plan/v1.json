@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "musclog-workout-plan"
+    },
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "weekdays": {
+      "maxItems": 7,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday"
+        ]
+      },
+      "description": "Only for fixed training days. The workouts rotate through these days in order. Leave it out otherwise."
+    },
+    "workouts": {
+      "minItems": 1,
+      "maxItems": 7,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "exercises": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exerciseSlug": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "A \"slug\" from https://musclog.app/data/exercises/v1.json, copied exactly. A name that is not in that list is only matched to an exercise the person created themselves."
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10,
+                  "description": "Number of working sets. Warm-up sets are not part of a plan."
+                },
+                "reps": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "description": "Target reps per set. For a rep range, the top of it."
+                },
+                "minReps": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "description": "The bottom of a rep range, lower than \"reps\"."
+                },
+                "restSeconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 600,
+                  "description": "Rest after each set, in seconds."
+                },
+                "notes": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "A short cue for this exercise."
+                },
+                "supersetGroup": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20,
+                  "description": "The same short label, such as \"A\", on exercises done back to back."
+                }
+              },
+              "required": [
+                "exerciseSlug",
+                "sets",
+                "reps"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "exercises"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "version",
+    "title",
+    "workouts"
+  ],
+  "additionalProperties": false,
+  "$id": "https://musclog.app/schemas/workout-plan/v1.json",
+  "title": "Musclog workout plan",
+  "examples": [
+    {
+      "schema": "musclog-workout-plan",
+      "version": 1,
+      "title": "Upper / lower",
+      "description": "Two workouts, four days a week.",
+      "difficulty": "intermediate",
+      "weekdays": [
+        "monday",
+        "tuesday",
+        "thursday",
+        "friday"
+      ],
+      "workouts": [
+        {
+          "name": "Upper",
+          "exercises": [
+            {
+              "exerciseSlug": "Barbell_Bench_Press_-_Medium_Grip",
+              "sets": 4,
+              "reps": 8,
+              "minReps": 6,
+              "restSeconds": 150
+            },
+            {
+              "exerciseSlug": "Bent_Over_Barbell_Row",
+              "sets": 4,
+              "reps": 10,
+              "minReps": 8,
+              "restSeconds": 120,
+              "notes": "Pause at the top."
+            },
+            {
+              "exerciseSlug": "Dumbbell_Bicep_Curl",
+              "sets": 3,
+              "reps": 12,
+              "supersetGroup": "A"
+            },
+            {
+              "exerciseSlug": "Triceps_Pushdown",
+              "sets": 3,
+              "reps": 12,
+              "restSeconds": 60,
+              "supersetGroup": "A"
+            }
+          ]
+        },
+        {
+          "name": "Lower",
+          "exercises": [
+            {
+              "exerciseSlug": "Barbell_Squat",
+              "sets": 4,
+              "reps": 8,
+              "restSeconds": 180
+            },
+            {
+              "exerciseSlug": "Romanian_Deadlift",
+              "sets": 3,
+              "reps": 10,
+              "restSeconds": 120
+            },
+            {
+              "exerciseSlug": "Leg_Press",
+              "sets": 3,
+              "reps": 12
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

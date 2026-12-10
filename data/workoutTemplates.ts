@@ -19,6 +19,8 @@ export type RawWorkoutTemplate = {
 export type RawWorkoutTemplateExercise = {
   progression?: import('@/utils/progressionRuleSchema').ProgressionRule | null;
   exerciseSlug?: string;
+  /** Set for an exercise outside the bundled catalogue, which has no slug to derive an id from. */
+  exerciseId?: string;
   day?: number;
   sets?: number;
   reps?: number;

@@ -57,7 +57,9 @@
       "deleteConfirmation": {
         "title": "Antrenman planı silinsin mi?",
         "message": "\"{{name}}\" silinsin mi? Antrenmanları silinmeyecek."
-      }
+      },
+      "shareTitle": "Planı paylaş",
+      "shareDescription": "Gönder ya da JSON olarak kopyala"
     },
     "archive": "Arşivle",
     "archiveSuccess": "Antrenman arşivlendi",
@@ -142,7 +144,7 @@
       "browseTemplates": "Şablonlara göz at",
       "browseTemplatesSubtitle": "Uzmanların hazırladığı programları ve topluluğun favorilerini keşfet.",
       "externalAi": "ChatGPT ya da Claude ile oluştur",
-      "externalAiSubtitle": "Musclog dışında bir asistanla sohbet et, sonra yazdığı planı içe aktar."
+      "externalAiSubtitle": "Musclog dışında bir asistanla bir plan tasarla ya da mevcut rutinini aktar."
     },
     "browseTemplatesModal": {
       "title": "Şablonlara göz at",
@@ -203,10 +205,10 @@
     },
     "externalPlan": {
       "title": "ChatGPT ya da Claude ile oluştur",
-      "intro": "ChatGPT ya da Claude hedeflerini ve ekipmanını sorabilir, sonra planı burada açan bir bağlantı verir. Bir an Musclog'dan ayrılırsın; plan gözden geçirilene kadar hiçbir şey kaydedilmez.",
+      "intro": "ChatGPT ya da Claude seninle yeni bir plan tasarlayabilir ya da zaten sahip olduğun bir rutini (notlar, bir tablo, bir fotoğraf, başka bir uygulama) Musclog için bir plana çevirebilir. İncelemeden hiçbir şey kaydedilmez.",
       "steps": {
-        "one": "ChatGPT ya da Claude'u aç. Talimatlar senin için kopyalandı: sohbete yapıştır.",
-        "two": "Sorularını yanıtla. Sonunda \"Musclog'da aç\" bağlantısı ve plan JSON olarak gelir.",
+        "one": "ChatGPT ya da Claude'u aç. Talimatlar senin için kopyalandı: mesaj kutusu boşsa yapıştır.",
+        "two": "İstediğini yaz ya da rutinini yapıştır ya da ekle. Sonunda \"Musclog'da aç\" bağlantısı ve plan JSON olarak gelir.",
         "three": "Bu telefonda bağlantıya dokun. Musclog açılmazsa JSON'u (ya da bağlantıyı) yapıştır ya da dosyayı içe aktar."
       },
       "backSection": "2. adım: planı geri getir",
@@ -242,7 +244,19 @@
         "create": "Planı oluştur",
         "differentFile": "Başka bir dosya kullan"
       },
-      "linkError": "Asistanından gelen bağlantı okunamadı. {{reason}} Bunun yerine sohbetteki JSON bloğunu yapıştır."
+      "linkError": "Asistanından gelen bağlantı okunamadı. {{reason}} Bunun yerine sohbetteki JSON bloğunu yapıştır.",
+      "files": {
+        "open": "Asistan web bağlantılarını açamıyor mu?",
+        "title": "Asistan için dosyalar",
+        "subtitle": "Web bağlantılarını açamıyorsa ikisini de sohbete ekle.",
+        "exercises": "Egzersiz listesini paylaş",
+        "exercisesDescription": "Tüm Musclog egzersizleri ve bir planın her biri için kullandığı kod",
+        "schema": "Plan biçimini paylaş",
+        "schemaDescription": "Bir planın uyması gereken JSON şeması",
+        "copySchema": "Plan biçimini kopyala",
+        "copySchemaDescription": "Metin olarak sohbete yapıştırmak için",
+        "schemaCopied": "Plan biçimi kopyalandı"
+      }
     },
     "aiGeneration": {
       "title": "Yapay zekâyla oluştur",
@@ -271,6 +285,33 @@
     "history": {
       "title": "Antrenman geçmişi",
       "description": "Tamamladığın her seansı gör"
+    },
+    "shareSheet": {
+      "title": "Paylaş",
+      "message": "Mesaj olarak gönder",
+      "messageWithLink": "Egzersizler ve onları Musclog'da açan bir bağlantı",
+      "messageWithoutLink": "Egzersiz listesi, metin olarak",
+      "copyJson": "JSON olarak kopyala",
+      "copyJsonDescription": "Değiştirmek için ChatGPT ya da Claude'a yapıştır",
+      "jsonFile": "JSON dosyasını paylaş",
+      "jsonFileDescription": "Sonra saklayabileceğin, düzenleyebileceğin ya da içe aktarabileceğin bir kopya",
+      "jsonCopied": "JSON kopyalandı",
+      "notIncluded": "JSON şunları dışarıda bırakır: {{items}}.",
+      "losses": {
+        "weights": "ağırlıklar",
+        "warmups": "ısınma setleri",
+        "setDetails": "setler arasındaki farklar",
+        "progression": "ilerleme kuralları",
+        "weekDays": "haftalık günler",
+        "workoutDescriptions": "antrenman açıklamaları",
+        "extraWorkouts": "yedinciden sonraki antrenmanlar"
+      },
+      "skipped_one": "{{count}} egzersiz eklenemedi.",
+      "skipped_few": "{{count}} egzersiz eklenemedi.",
+      "skipped_many": "{{count}} egzersiz eklenemedi.",
+      "skipped_other": "{{count}} egzersiz eklenemedi.",
+      "ownExercises": "Kendi oluşturduğun egzersizler adlarıyla listelenir.",
+      "nothingToExport": "JSON dosyasına koyacak egzersiz yok."
     }
   }
 }

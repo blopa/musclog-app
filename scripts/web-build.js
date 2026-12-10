@@ -42,6 +42,9 @@ const IGNORED_PREFIXES = [
 ];
 
 const GENERATED_BY_BUILD = new Set([
+  'public/data/exercises/v1.json',
+  'public/schemas/workout-plan/v1.example.json',
+  'public/schemas/workout-plan/v1.json',
   'public/llms.txt',
   'public/robots.txt',
   'public/sitemap.xml',

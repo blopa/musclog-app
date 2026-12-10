@@ -28,3 +28,7 @@ coach-context-model/eval/
 
 # Copied from BLE Scale Sync by scripts/vendor-ble-scale-sync.js; a hand edit fails vendorBleScaleSync.test.ts
 vendor/ble-scale-sync/
+
+# Written by scripts/generate-ai-resources.js; publicResources.test.ts fails on a hand edit
+public/data/exercises/
+public/schemas/

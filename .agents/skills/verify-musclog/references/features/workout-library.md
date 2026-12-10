@@ -5,7 +5,7 @@ summary: Browse, create, edit, archive and schedule saved workouts and workout p
 area: workouts
 platforms: [android, ios, web]
 status: shipped
-keywords: [workouts, templates, routine, plan, weekly plan, rotating plan, schedule, browse templates]
+keywords: [workouts, templates, routine, plan, weekly plan, rotating plan, schedule, browse templates, chatgpt, claude, export, json]
 gates: [isAiConfigured]
 routes:
   - /app/workout/workouts
@@ -25,6 +25,12 @@ sources:
   - components/modals/BrowseTemplatesModal.tsx
   - components/modals/GenerateWorkoutWithAiModal.tsx
   - components/modals/ExternalWorkoutPlanModal.tsx
+  - components/modals/AssistantFilesSheet.tsx
+  - components/modals/WorkoutShareSheet.tsx
+  - database/services/WorkoutExportService.ts
+  - scripts/generate-ai-resources.js
+  - public/data/exercises/
+  - public/schemas/workout-plan/
   - components/modals/FilterWorkoutsModal.tsx
   - database/services/WorkoutTemplateService.ts
   - database/services/WorkoutPlanService.ts
@@ -36,26 +42,29 @@ tests:
   - hooks/__tests__/useWorkoutPlans.test.ts
   - hooks/__tests__/useWorkoutTemplates.test.ts
   - utils/aiWorkoutPlan/__tests__/aiWorkoutPlan.test.ts
+  - utils/aiWorkoutPlan/__tests__/publicResources.test.ts
+  - utils/aiWorkoutPlan/__tests__/templateShare.test.ts
+  - database/services/__tests__/WorkoutExportService.test.ts
   - components/modals/__tests__/GenerateWorkoutWithAiModal.dom.test.tsx
   - data/__tests__/workoutTemplatesData.test.ts
 testIds: [workout-today]
 tables: [workout_templates, workout_template_exercises, workout_template_sets, workout_plans, workout_plan_templates, schedules]
 related: [workout-session, workout-history, exercise-library, ai-coach, sharing-and-transfer, navigation]
-runtime: []
+runtime: [web]
 ---
 
 # Workout library
 
 ## Overview
 
-The Workouts tab is where a person keeps their saved workouts (templates) and groups them into plans. A workout is a named list of exercises with planned sets, reps and loads. A plan either repeats on chosen weekdays (weekly) or cycles through its workouts in order (rotating). From here a person starts a session, previews a workout, edits or archives it, or creates new ones from scratch, from a bundled program, with AI, or from a plan file built in ChatGPT or Claude.
+The Workouts tab is where a person keeps their saved workouts (templates) and groups them into plans. A workout is a named list of exercises with planned sets, reps and loads. A plan either repeats on chosen weekdays (weekly) or cycles through its workouts in order (rotating). From here a person starts a session, previews a workout, edits or archives it, or creates new ones from scratch, from a bundled program, with AI, or from a plan file built in ChatGPT or Claude. A workout or a plan can also be shared, or exported as that same plan file.
 
 ## Availability
 
 - Platforms: Android, iOS and web. The screen and its modals have no `.web` or `.ios` sibling and no `Platform.OS` branch of their own; the rest-alert prompt on the session screen is the one part that skips web (see [workout-session](workout-session.md)).
 - No permission is needed. No subscription is needed.
 - "Generate with AI" is offered only while `isAiConfigured` is true and the chosen provider can write a plan (`intentionNeedsCloudAi` in `components/coach/coachIntentions.ts`). With on-device AI alone the entry is hidden.
-- "Build with ChatGPT or Claude" needs no AI provider in the app; it works with the external assistant only.
+- "Build with ChatGPT or Claude" needs no AI provider in the app; it works with the external assistant only. Its instructions link to files on musclog.app, so the assistant needs web access or the attached files.
 - The Today card appears only when there is something to show (a workout scheduled today, a rotation next, an active session, or a finished workout today).
 
 ## Sub-features
@@ -66,7 +75,9 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `create-from-scratch`: "Create from empty template" opens the workout form.
 - `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only).
 - `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; "Create workouts" turns a program into one workout per day.
-- `external-plan`: "Build with ChatGPT or Claude" imports a `musclog-workout-plan` document (see Gotchas).
+- `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back.
+- `assistant-files`: "Assistant can't open web links?" opens "Files for the assistant": "Share exercise list", "Share plan format", "Copy plan format".
+- `share-export`: "Share" on a workout and "Share plan" on a plan open a sheet with "Send as message", "Copy as JSON" and "Share JSON file"; its footer says what the JSON leaves out.
 - `plan-editor`: "New workout plan" / "Edit workout plan": name, description, icon, "Schedule type" (Weekly or Rotating) and the member list.
 - `plan-assignment`: "Add to plan" on a workout picks which plans include it.
 - `today-card`: the one primary action on the screen, `testID` `workout-today`.
@@ -81,7 +92,8 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Home's start-workout action (`start_workout` in `app/app/(tabs)/index.tsx`) navigates to the same screen.
 - Back leaves to Home (tab behavior). The screen header menu holds "Create workout" (opens `CreateWorkoutOptionsModal`), "Workout plans" items (create and edit or delete a plan), "Cardio", "Workout history" and goals.
 - `CreateWorkoutOptionsModal` offers "Start free training", "Generate with AI" (cloud AI only), "Create from empty template", "Browse templates" and "Build with ChatGPT or Claude".
-- Card menu (`WorkoutDetailsMenu`): Preview, Edit, Duplicate, "Add to plan", Share and Delete. Archive is a card action wired through `onArchive`.
+- Card menu (`WorkoutDetailsMenu`): Preview, Edit, Duplicate, "Add to plan", Share (opens `WorkoutShareSheet`) and Delete. Archive is a card action wired through `onArchive`.
+- Plan menu (the menu button on a plan section): "Edit workout plan", "Share plan" and "Delete plan".
 - Visible names: "My workouts", "Workout plans", "Create workout", "Browse templates", "Generate with AI", "Create from empty template", "Build with ChatGPT or Claude", "Filter workouts", "Add to plan", "Archive".
 
 - `WorkoutOptionsModal` is the options sheet for a saved workout on the Workouts tab, and `WorkoutDetailsMenu` is the workout's details menu. The insights choice in Create workout is stored as `workout_insights`.
@@ -100,6 +112,8 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 10. Cancel and error paths. Closing a sheet without saving changes nothing. A failed save shows "Failed to save workout plan"; a failed archive shows "Failed to archive workout".
 11. Empty library. With no workouts the list shows the empty state; "Clear search" clears a search that matched nothing.
 12. Generate with AI (AI configured with a cloud provider). "Generate with AI" → describe preferences → "Generate plan" → review → "Save plan". Nothing is saved before "Save plan". The AI button is absent when no cloud provider is set up.
+13. Build or convert with an assistant. "Create workout" → "Build with ChatGPT or Claude" → "Open ChatGPT" (instructions copied and prefilled) → tap the assistant's link, or "Paste JSON" → review → "Create plan". Nothing is saved before "Create plan". Exercises you created are matched by name; unknown ones are listed and left out.
+14. Export. Card menu → "Share" → "Copy as JSON" → "JSON copied". Pasting it into "Paste JSON" on the assistant screen shows the same workout in the review. Plan menu → "Share plan" does the same for a whole plan.
 
 ## Programmatic interaction
 
@@ -107,6 +121,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `testID`: `workout-today` (the Today card). The rest of the screen has no test ids; locate controls by visible text from `lang/locales/en-us/workouts.json`.
 - Preview deep link: `previewTemplateId` query parameter (see the route above).
 - Existing automation: `tests/layoutAudit/routes.ts` lists the route; `app/app/test/progression-flow.tsx` drives a workout through a seeded progression flow.
+- Fixtures: `/app/test/modals` has "Open Assistant Files Sheet" and "Open Workout Share Sheet".
 
 ## Verification
 
@@ -116,7 +131,8 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Archive and delete are soft (`deleted_at` set); the row is hidden from the list after reload.
 - After reload the library and plans are unchanged.
 - Units: loads on the cards follow the account's weight unit (`useSettings().units`); the stored value is kilograms.
-- Automated coverage: `WorkoutPlanService` and `WorkoutTemplateService` tests cover membership and save rules; `useWorkoutPlans` and `useWorkoutTemplates` cover the hooks; the AI plan contract is covered by `aiWorkoutPlan.test.ts`. No automated test drives the screen end to end.
+- Export: the clipboard or file holds `"schema": "musclog-workout-plan"`; importing it again creates the same workouts, sets and reps, and the weekdays when the file could express them.
+- Automated coverage: `WorkoutPlanService` and `WorkoutTemplateService` tests cover membership and save rules; `useWorkoutPlans` and `useWorkoutTemplates` cover the hooks; the AI plan contract is covered by `aiWorkoutPlan.test.ts`. `templateShare.test.ts` and `WorkoutExportService.test.ts` cover the export and its losses, `publicResources.test.ts` the three public files. No automated test drives the screen end to end.
 
 ## Implementation references
 
@@ -124,7 +140,9 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Library rendering: `components/workout/WorkoutLibraryContent.tsx`, `components/workout/WorkoutPlanSection.tsx`, `components/workout/WorkoutTodayCard.tsx`.
 - Plan assignment (shared with `CreateWorkoutModal`): `components/workout/usePlanAssignment.tsx`.
 - Data: `database/services/WorkoutTemplateService.ts` (`createPlanWithTemplates`, `createWorkoutsFromJsonTemplate`), `database/services/WorkoutPlanService.ts` (`savePlan` is the only way to change an existing plan).
-- External plan: `utils/aiWorkoutPlan/` (contract, parser, instructions, `toTemplate.ts`), `components/modals/ExternalWorkoutPlanModal.tsx`.
+- External plan: `utils/aiWorkoutPlan/` (contract, parser, instructions, `toTemplate.ts`), `components/modals/ExternalWorkoutPlanModal.tsx`, `components/modals/AssistantFilesSheet.tsx`.
+- Share and export: `components/modals/WorkoutShareSheet.tsx`, `database/services/WorkoutExportService.ts`, `utils/aiWorkoutPlan/templateShare.ts`.
+- Public files for assistants: `utils/aiWorkoutPlan/publicResources.ts`, `scripts/generate-ai-resources.js`, `public/data/exercises/v1.json`, `public/schemas/workout-plan/v1.json`.
 - Bundled programs: `data/workoutTemplatesData.json`, `components/modals/BrowseTemplatesModal.tsx`.
 
 ## Gotchas
@@ -135,11 +153,13 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: a workout in a weekly plan takes its weekdays from the plan. A standalone schedule is ignored for a workout that belongs to any plan.
 - Intended: "Generate with AI" never saves before the review's "Save plan".
 - Intended: the external plan from ChatGPT or Claude is not filtered by the restricted-exercise list (it is checked at session start instead).
-- Observed: the external plan prompt carries every catalogue exercise, so the copy-to-clipboard step is what works in practice; the URL prefill rarely applies.
+- Intended: the instructions link to the exercise list and plan format on musclog.app instead of carrying them, so those files must be deployed before an app that links to them is released.
+- Intended: the JSON export has no loads or warm-up sets, and a weekly schedule travels only when the import can rebuild it exactly.
+- Intended: an exercise listed twice in one workout is exported once and counted as left out.
 - Intended: program workouts are named by day, not by their program title.
 
 ## Verification status
 
-- Source: read for the screen, the library and plan components, the plan and template services, the AI plan contract and the bundled programs.
-- Tests: service and hook tests exist for plans and templates; no test drives the screen.
-- Runtime: not exercised.
+- Source: read for the screen, the library and plan components, the plan and template services, the AI plan contract, the share and export path and the bundled programs.
+- Tests: service and hook tests exist for plans and templates, and unit tests for the plan contract, the export and the public files; no test drives the screen.
+- Runtime: web, 2026-12-10, assistant and export flows only: on the demo profile, a workout's "Share" sheet copied the JSON, sent the message to a stubbed `navigator.share` and downloaded the file; "Open ChatGPT" opened a prefilled address; "Files for the assistant" downloaded the exercise list and plan format and copied the format; a pasted two-workout weekly plan was reviewed and created, and "Share plan" copied it back unchanged. Not exercised: the rest of the library, Android, iOS.
