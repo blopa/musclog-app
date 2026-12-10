@@ -57,17 +57,19 @@ const IS_NULL = { kind: 'eq', value: null };
 function makeCollection(prefix: string, options: { find?: unknown; rows?: unknown[] } = {}) {
   const created: any[] = [];
   const queryClauses: unknown[][] = [];
+  const build = (callback: (r: any) => void) => {
+    const record: any = { id: `${prefix}-${created.length + 1}` };
+    callback(record);
+    created.push(record);
+    return record;
+  };
 
   return {
     created,
     queryClauses,
     find: jest.fn().mockResolvedValue(options.find),
-    create: jest.fn((callback: (r: any) => void) => {
-      const record: any = { id: `${prefix}-${created.length + 1}` };
-      callback(record);
-      created.push(record);
-      return record;
-    }),
+    create: jest.fn(build),
+    prepareCreate: jest.fn(build),
     query: jest.fn((...clauses: unknown[]) => {
       queryClauses.push(clauses);
       const built: any = {

@@ -9,16 +9,16 @@ jest.mock('@/database/services/WorkoutPlanService', () => ({
   WorkoutPlanService: { getPlanSnapshot: jest.fn() },
 }));
 jest.mock('@/database/services/WorkoutTemplateService', () => ({
-  WorkoutTemplateService: { getTemplateWithDetails: jest.fn(), getShareMessage: jest.fn() },
+  WorkoutTemplateService: { getTemplateWithDetails: jest.fn() },
 }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 
 const details = (
   id: string,
   exerciseId: string,
-  { weight = 0, schedule = [] as string[], deleted = false } = {}
+  { weight = 0, schedule = [] as string[], deleted = false, description = '' } = {}
 ) => ({
-  template: { id, name: `Workout ${id}`, deletedAt: deleted ? 1 : undefined },
+  template: { id, name: `Workout ${id}`, description, deletedAt: deleted ? 1 : undefined },
   templateExercises: [{ id: `${id}-block`, exerciseId }],
   sets: [{ templateExerciseId: `${id}-block`, targetReps: 8, targetWeight: weight }],
   schedule: schedule.map((dayOfWeek) => ({ dayOfWeek })),
@@ -39,7 +39,6 @@ beforeEach(() => {
   jest
     .mocked(WorkoutTemplateService.getTemplateWithDetails)
     .mockImplementation(async (id) => TEMPLATES[id] as never);
-  jest.mocked(WorkoutTemplateService.getShareMessage).mockResolvedValue('the message');
   jest.mocked(fetchMapByIds).mockResolvedValue(NAMES as never);
 });
 
@@ -48,7 +47,7 @@ describe('WorkoutExportService', () => {
     const built = await WorkoutExportService.build({ kind: 'workout', id: 'a' });
     const parsed = parseWorkoutPlanText(built.file?.json ?? '');
 
-    expect(built).toMatchObject({ message: 'the message', hasLink: true });
+    expect(built.hasLink).toBe(true);
     expect(built.file).toMatchObject({ losses: ['weights'], skippedExercises: 0 });
     expect(parsed).toMatchObject({
       ok: true,
@@ -56,9 +55,40 @@ describe('WorkoutExportService', () => {
     });
   });
 
+  it('shares one workout as its name, its exercises and a link without its days', async () => {
+    jest
+      .mocked(WorkoutTemplateService.getTemplateWithDetails)
+      .mockResolvedValueOnce(
+        details('a', 'fx-Barbell_Squat', { schedule: ['Wednesday'], description: 'Heavy' }) as never
+      );
+
+    const { message } = await WorkoutExportService.build({ kind: 'workout', id: 'a' });
+    const lines = message.split('\n');
+    const url = decodeURIComponent(lines[lines.length - 1]);
+
+    expect(lines.slice(0, -1)).toEqual([
+      'Workout a',
+      'Heavy',
+      '',
+      '• Barbell Squat',
+      '',
+      'workouts.shareOpenLink',
+    ]);
+    expect(url).toMatch(/^https:\/\/musclog\.app\/open#workout=/);
+    expect(url).toContain('"exerciseSlug":"Barbell_Squat"');
+    expect(url).not.toContain('weekdays');
+  });
+
+  it('fails for a workout that is gone', async () => {
+    await expect(WorkoutExportService.build({ kind: 'workout', id: 'gone' })).rejects.toThrow(
+      'Workout not found'
+    );
+  });
+
   it('has a file but no link for a workout made only of the person’s own exercises', async () => {
     const built = await WorkoutExportService.build({ kind: 'workout', id: 'b' });
 
+    expect(built.message).toBe('Workout b\n\n• Sled push');
     expect(built.hasLink).toBe(false);
     expect(built.file?.ownExercises).toBe(1);
     expect(built.file?.json).toContain('"exerciseSlug": "Sled push"');
@@ -86,8 +116,9 @@ describe('WorkoutExportService', () => {
       'Workout b',
     ]);
     expect(built.hasLink).toBe(true);
-    expect(built.message).toContain('Split');
-    expect(built.message).toContain('• Sled push');
+    expect(built.message).toContain(
+      'Split\n\nWorkout a\n• Barbell Squat\n\nWorkout b\n• Sled push'
+    );
     expect(built.message).toContain('https://musclog.app/open#workout=');
   });
 

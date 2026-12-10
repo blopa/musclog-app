@@ -14,7 +14,6 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ aiMealCameraFlow: mockFlow, aiProvider: 'gemini' }),
 }));
 jest.mock('@/hooks/useMealPhotoLimit', () => ({ useMealPhotoLimit: () => 5 }));
-const mockAbandon = jest.fn();
 jest.mock('../useMealPhotoEstimate', () => ({
   useMealPhotoEstimate: () => mockEstimate,
 }));
@@ -42,7 +41,6 @@ const when = {
 
 const ai = {
   isBusy: () => false,
-  abandon: mockAbandon,
 } as unknown as CameraAiProcessing;
 
 const render = () =>
@@ -98,12 +96,11 @@ describe('the detailed flow', () => {
     expect(hook.result.current.isSheetVisible).toBe(false);
   });
 
-  it('forgets the draft and abandons the request when the camera closes', async () => {
+  it('forgets the draft when the camera closes', async () => {
     const hook = render();
     await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
     await act(async () => hook.rerender({ visible: false }));
 
-    expect(mockAbandon).toHaveBeenCalled();
     expect(hook.result.current.draft.photos).toEqual([]);
     expect(hook.result.current.isSheetVisible).toBe(false);
   });

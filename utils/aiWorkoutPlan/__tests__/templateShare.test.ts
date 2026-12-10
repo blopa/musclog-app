@@ -6,9 +6,10 @@ import { parseWorkoutPlanText } from '../parse';
 import { joinRepRangeNote } from '../repRangeNote';
 import {
   buildPlanExport,
-  buildTemplateShare,
+  type OwnExercisePolicy,
   type PlanExport,
-  templateToPlanDocument,
+  planShareUrl,
+  type ShareableTemplate,
 } from '../templateShare';
 
 const set = (targetReps: number, extra: Record<string, unknown> = {}) => ({
@@ -16,9 +17,15 @@ const set = (targetReps: number, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-describe('templateToPlanDocument', () => {
+const exportOne = (template: ShareableTemplate, policy: OwnExercisePolicy = 'leaveOut') =>
+  buildPlanExport(
+    { name: template.name, description: template.description, workouts: [template] },
+    policy
+  );
+
+describe('exporting one workout', () => {
   it('builds a document the plan contract accepts, from catalogue exercises only', () => {
-    const built = templateToPlanDocument({
+    const built = exportOne({
       name: ' Push day ',
       description: 'Chest and triceps',
       exercises: [
@@ -56,7 +63,7 @@ describe('templateToPlanDocument', () => {
   });
 
   it('gives each shared group a label and keeps warm-ups out of the set count', () => {
-    const built = templateToPlanDocument({
+    const built = exportOne({
       name: 'Arms',
       exercises: [
         {
@@ -76,13 +83,13 @@ describe('templateToPlanDocument', () => {
 
   it('returns null when nothing can travel', () => {
     expect(
-      templateToPlanDocument({ name: 'Mine', exercises: [{ exerciseId: 'x', sets: [set(5)] }] })
+      exportOne({ name: 'Mine', exercises: [{ exerciseId: 'x', sets: [set(5)] }] })
     ).toBeNull();
-    expect(templateToPlanDocument({ name: 'Empty', exercises: [] })).toBeNull();
+    expect(exportOne({ name: 'Empty', exercises: [] })).toBeNull();
   });
 
   it('keeps every number inside the contract bounds', () => {
-    const built = templateToPlanDocument({
+    const built = exportOne({
       name: 'x'.repeat(200),
       exercises: [
         {
@@ -96,22 +103,27 @@ describe('templateToPlanDocument', () => {
   });
 });
 
-describe('buildTemplateShare', () => {
-  const template = {
+describe('planShareUrl', () => {
+  const plan = {
     name: 'Legs (heavy) & more',
-    exercises: [{ exerciseId: 'fx-Barbell_Squat', sets: [set(8), set(8), set(8)] }],
+    workouts: [
+      {
+        name: 'Legs (heavy) & more',
+        exercises: [{ exerciseId: 'fx-Barbell_Squat', sets: [set(8), set(8), set(8)] }],
+      },
+    ],
   };
 
   it('is an open link the app and the review parse back into the same plan', () => {
-    const share = buildTemplateShare(template);
+    const url = planShareUrl(plan) ?? '';
 
-    expect(share?.url.startsWith('https://musclog.app/open#workout=')).toBe(true);
-    expect(share?.url).not.toMatch(/[()'!*]/);
+    expect(url.startsWith('https://musclog.app/open#workout=')).toBe(true);
+    expect(url).not.toMatch(/[()'!*]/);
 
-    const link = parseOpenLink(share!.url);
+    const link = parseOpenLink(url);
     expect(link).toMatchObject({ matches: true, link: { kind: 'workout' } });
 
-    const parsed = parseWorkoutPlanText(share!.url);
+    const parsed = parseWorkoutPlanText(url);
     expect(parsed.ok).toBe(true);
     expect(parsed.ok && parsed.plan.title).toBe('Legs (heavy) & more');
     expect(parsed.ok && parsed.plan.workouts[0].exercises[0]).toMatchObject({
@@ -131,7 +143,7 @@ describe('buildTemplateShare', () => {
       })),
     };
 
-    expect(buildTemplateShare(big)).toBeNull();
+    expect(planShareUrl({ name: 'Big', workouts: [big] })).toBeNull();
     expect(OPEN_LINK_SUGGESTED_MAX_CHARS).toBeGreaterThan(0);
   });
 });
@@ -148,14 +160,14 @@ describe('what a JSON export keeps and says it loses', () => {
       ],
     };
 
-    expect(templateToPlanDocument(template, 'byName')).toMatchObject({
+    expect(exportOne(template, 'byName')).toMatchObject({
       ownExercises: 1,
       skippedExercises: 0,
       document: {
         workouts: [{ exercises: [{ exerciseSlug: 'Sled push' }, { exerciseSlug: 'Leg_Press' }] }],
       },
     });
-    expect(templateToPlanDocument(template)).toMatchObject({
+    expect(exportOne(template)).toMatchObject({
       ownExercises: 0,
       skippedExercises: 1,
     });
@@ -163,7 +175,7 @@ describe('what a JSON export keeps and says it loses', () => {
 
   it('reports nothing lost for a workout the format holds whole', () => {
     expect(
-      templateToPlanDocument({
+      exportOne({
         name: 'Plain',
         exercises: [
           {
@@ -177,7 +189,7 @@ describe('what a JSON export keeps and says it loses', () => {
   });
 
   it('names weights, warm-ups, set details and progression rules', () => {
-    const built = templateToPlanDocument({
+    const built = exportOne({
       name: 'Heavy',
       exercises: [
         {
@@ -197,7 +209,7 @@ describe('what a JSON export keeps and says it loses', () => {
 
   it('turns the note an import wrote for a rep range back into a range', () => {
     const block = (notes: string, reps: number) =>
-      templateToPlanDocument({
+      exportOne({
         name: 'A',
         exercises: [{ exerciseId: 'fx-Leg_Press', notes, sets: [set(reps), set(reps)] }],
       });
@@ -224,7 +236,7 @@ describe('what a JSON export keeps and says it loses', () => {
   it('leaves out a repeated exercise, which an import would drop', () => {
     const squat = { exerciseId: 'fx-Barbell_Squat', sets: [set(5)] };
 
-    expect(templateToPlanDocument({ name: 'A', exercises: [squat, squat] })).toMatchObject({
+    expect(exportOne({ name: 'A', exercises: [squat, squat] })).toMatchObject({
       skippedExercises: 1,
     });
   });

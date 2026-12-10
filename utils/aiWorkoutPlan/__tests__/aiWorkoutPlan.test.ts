@@ -205,10 +205,10 @@ describe('resolvePlanExercises', () => {
       CATALOGUE
     );
 
-    expect(workouts[0].exercises.map((exercise) => exercise.exerciseSlug)).toEqual([
-      'Barbell_Squat',
-      '3_4_Sit-Up',
-      'Barbell_Curl',
+    expect(workouts[0].exercises.map((exercise) => exercise.exerciseId)).toEqual([
+      'fx-Barbell_Squat',
+      'fx-3_4_Sit-Up',
+      'fx-Barbell_Curl',
     ]);
     expect(unmatched).toEqual([]);
   });
@@ -252,9 +252,9 @@ describe('resolvePlanExercises', () => {
     const byOwnName = resolvePlanExercises(plan(['Barbell Squat']), CATALOGUE, own);
     const byOtherName = resolvePlanExercises(plan(['agachamento com barra']), CATALOGUE, own);
 
-    expect(bySlug.workouts[0].exercises[0].exerciseId).toBeUndefined();
+    expect(bySlug.workouts[0].exercises[0].exerciseId).toBe('fx-Barbell_Squat');
     expect(byOwnName.workouts[0].exercises[0].exerciseId).toBe('own-1');
-    expect(byOtherName.workouts[0].exercises[0].exerciseSlug).toBe('Barbell_Squat');
+    expect(byOtherName.workouts[0].exercises[0].exerciseId).toBe('fx-Barbell_Squat');
   });
 
   it('does not guess between two own exercises with one name', () => {
@@ -272,7 +272,9 @@ describe('resolvePlanExercises', () => {
     const { workouts, unmatched } = resolvePlanExercises(plan(sample), catalogue);
 
     expect(unmatched).toEqual([]);
-    expect(workouts[0].exercises.map((exercise) => exercise.exerciseSlug)).toEqual(sample);
+    expect(workouts[0].exercises.map((exercise) => exercise.exerciseId)).toEqual(
+      sample.map((slug) => `fx-${slug}`)
+    );
   });
 });
 
@@ -319,7 +321,7 @@ describe('planToRawTemplate', () => {
       dayNames: { '1': 'Push' },
       exercises: [
         {
-          exerciseSlug: 'Barbell_Squat',
+          exerciseId: 'fx-Barbell_Squat',
           day: 1,
           sets: 3,
           reps: 12,
@@ -328,7 +330,7 @@ describe('planToRawTemplate', () => {
           notes: 'Brace',
           supersetGroup: 'A',
         },
-        { exerciseSlug: 'Barbell_Curl', day: 2, sets: 2, reps: 15 },
+        { exerciseId: 'fx-Barbell_Curl', day: 2, sets: 2, reps: 15 },
       ],
     });
     expect(options).toEqual({});
@@ -346,23 +348,21 @@ describe('planToRawTemplate', () => {
   it('hands the id of an own exercise to the import', () => {
     const { plan } = resolved();
     const { template } = planToRawTemplate(plan, [
-      { exercises: [{ exerciseSlug: 'own-1', exerciseId: 'own-1', sets: 2, reps: 15 }] },
+      { exercises: [{ exerciseId: 'own-1', sets: 2, reps: 15 }] },
     ]);
 
-    expect(template.exercises).toEqual([
-      { exerciseSlug: 'own-1', exerciseId: 'own-1', day: 1, sets: 2, reps: 15 },
-    ]);
+    expect(template.exercises).toEqual([{ exerciseId: 'own-1', day: 1, sets: 2, reps: 15 }]);
   });
 
   it('renumbers days after an unmatched workout was dropped', () => {
     const { plan } = resolved();
     const { template } = planToRawTemplate(plan, [
-      { name: 'Only', exercises: [{ exerciseSlug: 'Barbell_Curl', sets: 2, reps: 15 }] },
+      { name: 'Only', exercises: [{ exerciseId: 'fx-Barbell_Curl', sets: 2, reps: 15 }] },
     ]);
 
     expect(template.dayNames).toEqual({ '1': 'Only' });
     expect(template.exercises).toEqual([
-      { exerciseSlug: 'Barbell_Curl', day: 1, sets: 2, reps: 15 },
+      { exerciseId: 'fx-Barbell_Curl', day: 1, sets: 2, reps: 15 },
     ]);
   });
 });
