@@ -147,7 +147,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Choose between Google Gemini, OpenAI or Anthropic Claude models (or a local LLM); Claude takes your own API key, with a "Test key" check, a model picker (Opus, Sonnet, Haiku) and streamed coach replies like the other providers
 - AI retains contextual memory of your preferences and history for relevant advice; what it keeps about you (an injury, a preference, equipment) is shared by the General, Nutrition and Exercise chats, and a newer fact replaces an older, similar one
 - The coach reads your recent messages word for word and knows when each was sent, so it picks up where you left off and notices when you have been away
-- AI food photo and nutrition label analysis. For the label scan you can say whether the label prints kilocalories or kilojoules; it starts from your Energy unit setting and is remembered separately.
+- AI food photo and nutrition label analysis. For the label scan you can say whether the label prints kilocalories or kilojoules; it starts from your Energy unit setting and is remembered separately. The label scan has its own context sheet, with that choice and a short note about the label. When the barcode's digits are printed on the label, the food is saved with that barcode.
 - AI-generated workout plans and full meal plans
 - AI insights based on your actual logged data (workouts, nutrition, body metrics)
 - AI has access to your goals, workout history, and nutrition logs

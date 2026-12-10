@@ -528,8 +528,13 @@
       "identifyingPhoto_few": "Analyse de la photo {{index}} sur {{count}}…",
       "identifyingPhoto_many": "Analyse de la photo {{index}} sur {{count}}…"
     },
+    "aiLabelContext": {
+      "title": "À propos de cette étiquette",
+      "energyUnit": "Énergie sur l'étiquette",
+      "note": "Note sur l’étiquette",
+      "placeholder": "ex. : Yaourt à la fraise. Lis la colonne pour 100 g."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Énergie sur l'étiquette",
       "title": "Ajouter du contexte pour l'IA",
       "describeYourMeal": "Décris ton repas",
       "placeholder": "ex. plat maison à l'huile d'olive, environ 2 tasses de pâtes...",

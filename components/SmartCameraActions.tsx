@@ -10,6 +10,7 @@ type SmartCameraRoundButtonProps = {
   disabled?: boolean;
   onPress: () => void;
   opacity?: number;
+  selected?: boolean;
   size?: 'sm' | 'md';
 };
 
@@ -19,6 +20,7 @@ export function SmartCameraRoundButton({
   disabled = false,
   onPress,
   opacity,
+  selected = false,
   size = 'sm',
 }: SmartCameraRoundButtonProps) {
   const theme = useTheme();
@@ -31,7 +33,7 @@ export function SmartCameraRoundButton({
       disabled={disabled}
       className={`${size === 'sm' ? 'h-10 w-10' : 'h-12 w-12'} items-center justify-center rounded-full`}
       style={{
-        backgroundColor: theme.colors.background.scrim80,
+        backgroundColor: selected ? theme.colors.accent.primary : theme.colors.background.scrim80,
         borderWidth: theme.borderWidth.thin,
         borderColor: theme.colors.overlay.alwaysWhite20,
         ...(opacity === undefined ? {} : { opacity }),
@@ -113,24 +115,26 @@ export function SmartCameraBottomActions({
   const theme = useTheme();
 
   return (
-    <View className="flex-row items-center justify-between px-2">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('common.a11y.chooseFromGallery')}
-        className="h-12 w-12 items-center justify-center rounded-control active:scale-95"
-        style={[
-          {
-            backgroundColor: theme.colors.background.scrim80,
-            borderWidth: theme.borderWidth.thin,
-            borderColor: theme.colors.background.ink20,
-          },
-          { opacity: controlsLocked ? theme.colors.opacity.medium : 1 },
-        ]}
-        disabled={controlsLocked}
-        onPress={onGalleryPress}
-      >
-        <Images size={theme.iconSize.lg} color={theme.colors.text.alwaysWhite} />
-      </Pressable>
+    <View className="flex-row items-center px-2">
+      <View className="flex-1 items-start">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.a11y.chooseFromGallery')}
+          className="h-12 w-12 items-center justify-center rounded-control active:scale-95"
+          style={[
+            {
+              backgroundColor: theme.colors.background.scrim80,
+              borderWidth: theme.borderWidth.thin,
+              borderColor: theme.colors.background.ink20,
+            },
+            { opacity: controlsLocked ? theme.colors.opacity.medium : 1 },
+          ]}
+          disabled={controlsLocked}
+          onPress={onGalleryPress}
+        >
+          <Images size={theme.iconSize.lg} color={theme.colors.text.alwaysWhite} />
+        </Pressable>
+      </View>
 
       {onShutterPress ? (
         <Pressable
@@ -161,7 +165,9 @@ export function SmartCameraBottomActions({
         <View className="h-20 w-20" />
       )}
 
-      {bottomRightControl ?? <View className="h-12 w-12" />}
+      <View className="flex-1 items-end">
+        {bottomRightControl ?? <View className="h-12 w-12" />}
+      </View>
     </View>
   );
 }

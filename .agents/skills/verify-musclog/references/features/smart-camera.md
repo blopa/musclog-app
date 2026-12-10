@@ -14,6 +14,8 @@ sources:
   - components/CameraErrorBoundary.tsx
   - components/modals/SmartCameraModal.tsx
   - components/modals/SmartCameraShell.tsx
+  - components/modals/AiContextSheet.tsx
+  - components/modals/AILabelContextModal.tsx
   - components/modals/BarcodeCameraModal.tsx
   - components/modals/useBarcodeCameraModal.tsx
   - components/SmartCameraModePicker.tsx
@@ -68,7 +70,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 
 - `barcode-scan`: live scan with no shutter; a result sheet shows the product. "Search barcode" lets the person type the number instead.
 - `ai-label-scan`: one photo of a nutrition label, read by AI, shown for review.
-- `label-energy-unit`: in "AI label" mode a button beside the context button shows "kcal" or "kJ" and switches it; the context sheet has the same choice under "Energy on the label". It starts from the Energy unit setting and is remembered without changing it.
+- `label-energy-unit`: in "AI label" mode a button beside the context button shows "kcal" or "kJ" and switches it; the context sheet ("About this label") has the same choice under "Energy on the label", plus "Note about the label" (no description or quick tags); a note is dropped when the camera closes, and the meal's note is never sent with a label. It starts from the Energy unit setting and is remembered without changing it.
 - `ai-meal-photo` in `quick` flow: shutter, estimate, review (the `ai_meal_camera_flow` setting value `quick`).
 - `ai-meal-photo` in `detailed` flow (default): photos collect in a draft; "Your meal" sheet with photo strip, optional name, note, origin, added fat and tags; then one "Estimate".
 - `gallery`: "Choose from gallery" adds a photo (up to the slots left in a meal draft).
@@ -86,7 +88,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Leave: the close control. With a meal draft open, closing reopens the draft sheet instead of closing the camera, unless an estimate is running.
 - Permission: "Camera permission is required to use this feature" with "Grant permission".
 
-- `AINutritionTrackingContextModal` ("Describe your meal") is the context sheet that asks for a description. The camera offers its button in every AI non-barcode mode (meal and label) while no photo draft exists, and My meals opens it too.
+- The camera offers the context button in every AI non-barcode mode (meal and label) while no photo draft exists. In meal mode it opens `AINutritionTrackingContextModal` ("Add context for AI": description and quick tags), which My meals opens too; in label mode it opens `AILabelContextModal`.
 
 ## User journeys
 
@@ -111,7 +113,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - After a barcode scan and "Track food", one `nutrition_logs` row exists for the product on the chosen day.
 - After an AI meal estimate and confirm, the diary shows the meal (a group when it has several foods) and the first photo is attached to it.
 - Photo count: the draft never exceeds five photos (`MAX_MEAL_PHOTOS` in `utils/mealPhotoDraft.ts`); a refused add leaves the draft unchanged.
-- Label scan: the review shows the label's fiber, and carbs include fiber (on a label that leaves fiber out they read higher than printed by that amount). An energy figure copied from a kilojoule-only label is converted to kcal before the review; one that fits the macros neither way is kept as read and the review's "Calories don't match the macros" warning flags it.
+- Label scan: the review shows the label's fiber, and carbs include fiber (on a label that leaves fiber out they read higher than printed by that amount). An energy figure copied from a kilojoule-only label is converted to kcal before the review, only when the converted figure matches the macros; otherwise it is kept as read and the review's "Calories don't match the macros" warning flags it. An alcoholic drink keeps its printed kcal. A barcode whose digits are printed on the label is saved with the food; without one, or with a check digit that does not match, the food has no barcode.
 - Keep-awake: the screen stays awake while a barcode scanner is live and during processing; it follows the system timeout in other modes.
 - Web: the shutter returns the current preview frame; scanning works only where the browser grants the camera.
 - Covered by tests: the draft reducer and photo sheet (`MealPhotoDetailsModal.dom.test.tsx`, `useMealCameraSession.dom.test.tsx`), the estimate hooks, the review rules (`mealEstimateReview.test.ts`), meal logging through the camera (`smartCameraMealLogging.test.ts`), keep-awake (`cameraKeepAwake.dom.test.tsx`), camera call-to-action guards (`cameraCallToActionGuards.test.ts`), shutter and warm-up (`cameraShutter.test.ts`, `cameraWarmUp.test.ts`), and the error boundary (`CameraErrorBoundary.dom.test.tsx`).
@@ -135,7 +137,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Intended: the camera never logs anything by itself; every estimate ends in a review.
 - Observed: the widget's `open-camera` always opens barcode scan with text search; I found no widget action that opens an AI mode.
 - Observed: the camera sheet's `camera-cancel-processing` control is the only testID in this feature's source.
-- Bug: none confirmed from source reading.
+- Bug: a label printing about 83 kcal and 5 g of carbs per 100 ml (an off-dry wine) is still read as kJ and shows about 20 kcal with no warning; the label scan does not read alcohol.
 
 ## Verification status
 

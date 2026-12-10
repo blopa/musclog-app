@@ -1994,11 +1994,13 @@ export const getEstimateMissingIngredientsFunctions = ():
 ];
 
 export const getEstimateMacrosFunctions = (
-  includeBarcode: boolean = false,
-  includeFoundationFoods: boolean = false,
-  energyUnit: EnergyUnit = 'kcal'
+  energyUnit: EnergyUnit = 'kcal',
+  dialect: MealSchemaDialect = 'gemini'
 ): FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
-  const properties: any = {
+  const barcodeDescription =
+    'Product barcode (EAN/UPC), only if its digits are printed on the label. Never guess or make one up.';
+  const isStrict = dialect === 'openai';
+  const properties = {
     name: {
       type: 'string',
       description: 'Name of the food item',
@@ -2027,27 +2029,11 @@ export const getEstimateMacrosFunctions = (
       type: 'number',
       description: 'Total weight of the food item',
     },
+    barcode: isStrict
+      ? { type: ['string', 'null'], description: `${barcodeDescription} null when none is.` }
+      : { type: 'string', description: `${barcodeDescription} Omit it when none is.` },
   };
-
-  if (includeBarcode) {
-    properties.barcode = {
-      type: 'string',
-      description: 'Product barcode/EAN code if visible (8-14 digits)',
-    };
-  }
-
-  if (includeFoundationFoods) {
-    properties.foodId = {
-      type: 'string',
-      description:
-        'The reference number (the digits before "|") of the matching line in the foundation foods list. Omit it when no line matches.',
-    };
-  }
-
   const required = ['name', energyUnit, 'carbs', 'fat', 'protein', 'fiber', 'grams'];
-  if (includeBarcode) {
-    required.push('barcode');
-  }
 
   return [
     {
@@ -2056,7 +2042,7 @@ export const getEstimateMacrosFunctions = (
       parameters: {
         type: 'object',
         properties,
-        required,
+        required: isStrict ? [...required, 'barcode'] : required,
       },
     },
   ];

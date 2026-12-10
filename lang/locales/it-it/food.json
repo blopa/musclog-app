@@ -528,8 +528,13 @@
       "identifyingPhoto_few": "Guardo la foto {{index}} di {{count}}…",
       "identifyingPhoto_many": "Guardo la foto {{index}} di {{count}}…"
     },
+    "aiLabelContext": {
+      "title": "Informazioni sull’etichetta",
+      "energyUnit": "Energia sull'etichetta",
+      "note": "Nota sull’etichetta",
+      "placeholder": "es. Yogurt alla fragola. Leggi la colonna per 100 g."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Energia sull'etichetta",
       "title": "Aggiungi contesto per l'IA",
       "describeYourMeal": "Descrivi il tuo pasto",
       "placeholder": "es. È un piatto fatto in casa con olio d'oliva, circa 2 tazze di pasta...",

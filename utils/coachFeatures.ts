@@ -4,6 +4,7 @@ import i18n, { DEFAULT_LANG } from '@/lang/lang';
 import { notifyUserFacingAiError } from './aiErrorNotice';
 import { AiCancelledError } from './aiErrors';
 import { withFailover } from './aiFailover';
+import { type LabelReading, labelReadingToEstimate } from './aiLabelProduct';
 import { reviewAndRevise, runSamples, sameValue } from './aiPasses';
 import { getExtractionArbiterMessage, getPlanReviewInstruction } from './aiReviewPrompts';
 import { EXTRACTION_FIRST_READINGS, extractionSamples, THINKING_PIPELINE } from './aiThinkingLevel';
@@ -28,7 +29,6 @@ import {
   schemaOfFunction,
   thinkingLevelFor,
 } from './coachAI';
-import { kjToKcal } from './energyUnit';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
 import { formatMealPhotoContext, type MealPhotoContext } from './mealPhotoContext';
@@ -406,19 +406,6 @@ async function extractWithConsensus<T>(
   }
 }
 
-function labelReadingInKcal(
-  reading: MacroEstimate | null,
-  energyUnit: EnergyUnit
-): MacroEstimate | null {
-  if (!reading || energyUnit !== 'kj') {
-    return reading;
-  }
-
-  const { kj, ...rest } = reading as MacroEstimate & { kj?: number };
-
-  return typeof kj === 'number' ? { ...rest, kcal: kjToKcal(kj) } : rest;
-}
-
 async function extractMacrosFromLabelPhotoJob(
   config: CoachAIConfig,
   base64Image: string,
@@ -429,11 +416,13 @@ async function extractMacrosFromLabelPhotoJob(
     const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelPrompt(energyUnit));
     const base64 = base64Image.replace(/^data:image\/\w+;base64,/, '');
     const mimeType = base64Image.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
-    const schema = schemaOfFunction(getEstimateMacrosFunctions(true, false, energyUnit));
+    const schema = schemaOfFunction(
+      getEstimateMacrosFunctions(energyUnit, mealSchemaDialect(config))
+    );
     const userMessageSuffix = formatMealPhotoContext(context);
 
-    const reading = await extractWithConsensus<MacroEstimate>(config, (followUp) =>
-      generateWithImagesStructured<MacroEstimate>(config, {
+    const reading = await extractWithConsensus<LabelReading>(config, (followUp) =>
+      generateWithImagesStructured<LabelReading>(config, {
         systemPrompt,
         images: [{ base64, mimeType }],
         schema,
@@ -443,7 +432,7 @@ async function extractMacrosFromLabelPhotoJob(
       })
     );
 
-    return labelReadingInKcal(reading, energyUnit);
+    return reading && labelReadingToEstimate(reading);
   });
 }
 
@@ -464,14 +453,16 @@ async function extractMacrosFromLabelTextJob(
     }
 
     const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelTextPrompt(energyUnit));
-    const schema = schemaOfFunction(getEstimateMacrosFunctions(true, false, energyUnit));
+    const schema = schemaOfFunction(
+      getEstimateMacrosFunctions(energyUnit, mealSchemaDialect(config))
+    );
     const userMessage = wrapUserContent(
       (ocrText.trim() || 'No text extracted from the label.') +
         (contextText ? `\n\n${contextText}` : '')
     );
 
-    const reading = await extractWithConsensus<MacroEstimate>(config, (followUp) =>
-      generateStructured<MacroEstimate>(config, {
+    const reading = await extractWithConsensus<LabelReading>(config, (followUp) =>
+      generateStructured<LabelReading>(config, {
         systemPrompt,
         userMessage,
         schema,
@@ -480,7 +471,7 @@ async function extractMacrosFromLabelTextJob(
       })
     );
 
-    return labelReadingInKcal(reading, energyUnit);
+    return reading && labelReadingToEstimate(reading);
   });
 }
 

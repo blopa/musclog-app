@@ -1,3 +1,4 @@
+import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit } from '@/constants/settings';
 import type { Theme } from '@/theme';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { energyToDisplay } from '@/utils/energyUnit';
@@ -116,12 +117,10 @@ export function buildNutritionWidgetSnapshot({
   palette: WidgetPalette;
   locale: string;
   translate: (key: string) => string;
-  energyUnit?: 'kcal' | 'kj';
+  energyUnit?: EnergyUnit;
 }): NutritionWidgetSnapshot {
   const carbs = digestibleCarbs(nutrients.carbs, nutrients.fiber);
-  const unitLabel = translate(
-    energyUnit === 'kj' ? 'common.energyUnit.kj' : 'common.energyUnit.kcal'
-  );
+  const unitLabel = translate(ENERGY_UNIT_LABEL_KEYS[energyUnit]);
   const macros = [
     {
       key: 'protein',

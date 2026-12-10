@@ -528,8 +528,13 @@
       "identifyingPhoto_many": "Oglądamy zdjęcie {{index}} z {{count}}…",
       "identifyingPhoto_other": "Oglądamy zdjęcie {{index}} z {{count}}…"
     },
+    "aiLabelContext": {
+      "title": "O tej etykiecie",
+      "energyUnit": "Energia na etykiecie",
+      "note": "Uwaga o etykiecie",
+      "placeholder": "np. Jogurt truskawkowy. Czytaj kolumnę na 100 g."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Energia na etykiecie",
       "title": "Dodaj kontekst dla AI",
       "describeYourMeal": "Opisz swój posiłek",
       "placeholder": "np. domowe danie na oliwie, około 2 szklanek makaronu...",

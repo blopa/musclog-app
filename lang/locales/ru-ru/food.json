@@ -528,8 +528,13 @@
       "identifyingPhoto_many": "Смотрим на фото {{index}} из {{count}}…",
       "identifyingPhoto_other": "Смотрим на фото {{index}} из {{count}}…"
     },
+    "aiLabelContext": {
+      "title": "Об этой этикетке",
+      "energyUnit": "Энергия на этикетке",
+      "note": "Заметка об этикетке",
+      "placeholder": "напр. Клубничный йогурт. Возьми значения на 100 г."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Энергия на этикетке",
       "title": "Добавить контекст для ИИ",
       "describeYourMeal": "Опишите ваш приём пищи",
       "placeholder": "например, Домашнее блюдо с оливковым маслом, около 2 чашек макарон...",

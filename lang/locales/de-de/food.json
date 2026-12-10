@@ -528,8 +528,13 @@
       "identifyingPhoto_few": "Foto {{index}} von {{count}} wird betrachtet…",
       "identifyingPhoto_many": "Foto {{index}} von {{count}} wird betrachtet…"
     },
+    "aiLabelContext": {
+      "title": "Zu diesem Etikett",
+      "energyUnit": "Energie auf dem Etikett",
+      "note": "Hinweis zum Etikett",
+      "placeholder": "z. B. Erdbeerjoghurt. Lies die Spalte pro 100 g."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Energie auf dem Etikett",
       "title": "Kontext für die KI hinzufügen",
       "describeYourMeal": "Beschreibe deine Mahlzeit",
       "placeholder": "z. B. Selbstgemacht mit Olivenöl, etwa 2 Tassen Nudeln …",

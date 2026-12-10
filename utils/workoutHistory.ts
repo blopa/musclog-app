@@ -2,7 +2,7 @@ import { Q } from '@nozbe/watermelondb';
 import { format } from 'date-fns';
 import { Activity, Dumbbell, Square } from 'lucide-react-native';
 
-import type { EnergyUnit, Units } from '@/constants/settings';
+import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit, type Units } from '@/constants/settings';
 import { database } from '@/database';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
@@ -297,7 +297,7 @@ export async function processWorkouts(
         stats.push({
           label: t('pastWorkoutHistory.stats.calories'),
           value: `${formatEnergyAmount(appLocale, workout.caloriesBurned, energyUnit)} ${t(
-            energyUnit === 'kj' ? 'common.energyUnit.kj' : 'common.energyUnit.kcal'
+            ENERGY_UNIT_LABEL_KEYS[energyUnit]
           )}`,
         });
       }

@@ -15,6 +15,7 @@ import { AdvancedSettingsModal } from '@/components/modals/AdvancedSettingsModal
 import { AIBehaviorSettingsModal } from '@/components/modals/AIBehaviorSettingsModal';
 import { AiCustomPromptEditModal } from '@/components/modals/AiCustomPromptEditModal';
 import { AiCustomPromptsModal } from '@/components/modals/AiCustomPromptsModal';
+import { AILabelContextModal } from '@/components/modals/AILabelContextModal';
 import { AINotConfiguredModal } from '@/components/modals/AINotConfiguredModal';
 import { AINutritionTrackingContextModal } from '@/components/modals/AINutritionTrackingContextModal';
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
@@ -349,6 +350,8 @@ export default function ModalsTestScreen() {
   const [isRetrospectiveNutritionVisible, setIsRetrospectiveNutritionVisible] = useState(false);
 
   const [isAiNutritionContextVisible, setIsAiNutritionContextVisible] = useState(false);
+
+  const [isAiLabelContextVisible, setIsAiLabelContextVisible] = useState(false);
 
   const [isAiCustomPromptsVisible, setIsAiCustomPromptsVisible] = useState(false);
 
@@ -1663,6 +1666,13 @@ export default function ModalsTestScreen() {
               width="full"
               onPress={() => setIsAiNutritionContextVisible(true)}
             />
+            <View className="h-3" />
+            <Button
+              label="Open AI Label Context Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setIsAiLabelContextVisible(true)}
+            />
           </View>
 
           <View className="mb-6">
@@ -2611,6 +2621,13 @@ export default function ModalsTestScreen() {
         visible={isAiNutritionContextVisible}
         onClose={() => setIsAiNutritionContextVisible(false)}
         onApply={(context) => console.log('AI context applied:', context)}
+      />
+
+      <AILabelContextModal
+        visible={isAiLabelContextVisible}
+        onClose={() => setIsAiLabelContextVisible(false)}
+        onApply={(note) => console.log('AI label note applied:', note)}
+        labelEnergy={{ unit: 'kcal', onChange: (unit) => console.log('Label energy unit:', unit) }}
       />
 
       <AiCustomPromptsModal

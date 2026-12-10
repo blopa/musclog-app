@@ -528,8 +528,13 @@
       "identifyingPhoto_few": "{{count}} fotoğrafın {{index}}. fotoğrafına bakılıyor…",
       "identifyingPhoto_many": "{{count}} fotoğrafın {{index}}. fotoğrafına bakılıyor…"
     },
+    "aiLabelContext": {
+      "title": "Bu etiket hakkında",
+      "energyUnit": "Etiketteki enerji",
+      "note": "Etiketle ilgili not",
+      "placeholder": "örn. Çilekli yoğurt. 100 g sütununu oku."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Etiketteki enerji",
       "title": "Yapay zekâ için bağlam ekle",
       "describeYourMeal": "Öğününü anlat",
       "placeholder": "ör. Zeytinyağlı, yaklaşık 2 bardak makarnalı ev yapımı bir yemek...",

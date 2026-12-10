@@ -3,6 +3,7 @@ import {
   getExtractMacrosFromLabelPrompt,
   getExtractMacrosFromLabelTextPrompt,
 } from '../prompts';
+import type { MealSchemaDialect } from '../structuredDialect';
 
 const builders = [
   ['photo', getExtractMacrosFromLabelPrompt],
@@ -29,8 +30,8 @@ describe.each(builders)('the %s label prompt', (_, buildPrompt) => {
 });
 
 describe('the label energy schema', () => {
-  const energyProperties = (energyUnit?: 'kcal' | 'kj') => {
-    const [fn] = getEstimateMacrosFunctions(true, false, energyUnit) as any[];
+  const energyProperties = (energyUnit?: 'kcal' | 'kj', dialect?: MealSchemaDialect) => {
+    const [fn] = getEstimateMacrosFunctions(energyUnit, dialect) as any[];
     return fn.parameters;
   };
 
@@ -40,6 +41,23 @@ describe('the label energy schema', () => {
     expect(parameters.properties).toHaveProperty('kj');
     expect(parameters.properties).not.toHaveProperty('kcal');
     expect(parameters.required).toContain('kj');
+  });
+
+  it.each<MealSchemaDialect>(['gemini', 'claude', 'on-device', 'gguf', 'optional'])(
+    'leaves the barcode out of the required fields for %s',
+    (dialect) => {
+      const parameters = energyProperties('kcal', dialect);
+
+      expect(parameters.properties.barcode.type).toBe('string');
+      expect(parameters.required).not.toContain('barcode');
+    }
+  );
+
+  it('lets a strict OpenAI reply answer null for the barcode', () => {
+    const parameters = energyProperties('kcal', 'openai');
+
+    expect(parameters.properties.barcode.type).toEqual(['string', 'null']);
+    expect(parameters.required).toEqual(Object.keys(parameters.properties));
   });
 
   it('names the energy field kcal by default', () => {

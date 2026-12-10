@@ -33,6 +33,15 @@ export function macroEnergyKcal(ingredient: CheckableIngredient): number {
   );
 }
 
+export function energyMatchesMacros(ingredient: CheckableIngredient): boolean {
+  const computed = macroEnergyKcal(ingredient);
+
+  return (
+    Math.abs(ingredient.kcal - computed) <=
+    ENERGY_TOLERANCE_SHARE * Math.max(ingredient.kcal, computed)
+  );
+}
+
 export function ingredientMacroProblems(ingredient: CheckableIngredient): MacroProblem[] {
   const values = [
     ingredient.kcal,

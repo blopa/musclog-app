@@ -528,8 +528,13 @@
       "identifyingPhoto_few": "Foto {{index}} van {{count}} bekijken…",
       "identifyingPhoto_many": "Foto {{index}} van {{count}} bekijken…"
     },
+    "aiLabelContext": {
+      "title": "Over dit etiket",
+      "energyUnit": "Energie op het etiket",
+      "note": "Opmerking over het etiket",
+      "placeholder": "bijv. Aardbeienyoghurt. Lees de kolom per 100 g."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Energie op het etiket",
       "title": "Context toevoegen voor AI",
       "describeYourMeal": "Beschrijf je maaltijd",
       "placeholder": "bijv. Dit is een zelfgemaakt gerecht met olijfol, ongeveer 2 kopjes pasta...",

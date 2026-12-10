@@ -63,6 +63,7 @@ jest.mock('@/utils/file', () => ({}));
 jest.mock('@/utils/handleError', () => ({}));
 jest.mock('@/utils/snackbarService', () => ({}));
 jest.mock('@/components/modals/AddFoodModal', () => ({ AddFoodModal: mockNull }));
+jest.mock('@/components/modals/AILabelContextModal', () => ({ AILabelContextModal: mockNull }));
 jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
   AINutritionTrackingContextModal: mockNull,
 }));

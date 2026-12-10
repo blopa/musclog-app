@@ -274,6 +274,7 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Supporter Modal (Not Allowed)',
   'Open Supporter Modal (Restore Only)',
   'Open Supporter Modal (Failed)',
+  'Open AI Label Context Modal',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [...MODAL_BUTTON_TEXTS, ...AUDIT_ONLY_MODAL_BUTTONS];
@@ -322,6 +323,8 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/AINutritionTrackingContextModal.tsx': {
     fixture: 'Open AI Nutrition Context Modal',
   },
+  'components/modals/AILabelContextModal.tsx': { fixture: 'Open AI Label Context Modal' },
+  'components/modals/AiContextSheet.tsx': { fixture: 'Open AI Label Context Modal' },
   'components/modals/AISettingsModal.tsx': { fixture: 'Open AI Settings Modal' },
   'components/modals/AIBehaviorSettingsModal.tsx': { fixture: 'Open AI Behavior Modal' },
   'components/modals/ThirdPartyNoticesModal.tsx': { fixture: 'Open Third Party Notices Modal' },

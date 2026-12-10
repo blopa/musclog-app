@@ -528,8 +528,13 @@
       "identifyingPhoto_few": "Olhando a foto {{index}} de {{count}}…",
       "identifyingPhoto_many": "Olhando a foto {{index}} de {{count}}…"
     },
+    "aiLabelContext": {
+      "title": "Sobre este rótulo",
+      "energyUnit": "Energia no rótulo",
+      "note": "Observação sobre o rótulo",
+      "placeholder": "ex.: Iogurte de morango. Leia a coluna por 100 g."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Energia no rótulo",
       "title": "Adicionar Contexto para IA",
       "describeYourMeal": "Descreva sua refeição",
       "placeholder": "ex: Este é um prato caseiro com azeite, cerca de 2 xícaras de macarrão...",

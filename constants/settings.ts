@@ -349,6 +349,11 @@ export function parseHomeHeatmapLayout(raw: string | null | undefined): HomeHeat
 export const ENERGY_UNIT_OPTIONS = ['kcal', 'kj'] as const;
 export type EnergyUnit = (typeof ENERGY_UNIT_OPTIONS)[number];
 
+export const ENERGY_UNIT_LABEL_KEYS: Record<EnergyUnit, string> = {
+  kcal: 'common.energyUnit.kcal',
+  kj: 'common.energyUnit.kj',
+};
+
 export function parseEnergyUnit(raw: string | null | undefined): EnergyUnit {
   return ENERGY_UNIT_OPTIONS.find((option) => option === raw) ?? 'kcal';
 }

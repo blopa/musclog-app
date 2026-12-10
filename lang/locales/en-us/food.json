@@ -528,8 +528,13 @@
       "identifyingPhoto_few": "Looking at photo {{index}} of {{count}}…",
       "identifyingPhoto_many": "Looking at photo {{index}} of {{count}}…"
     },
+    "aiLabelContext": {
+      "title": "About this label",
+      "energyUnit": "Energy on the label",
+      "note": "Note about the label",
+      "placeholder": "e.g. Strawberry yoghurt. Read the per 100 g column."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Energy on the label",
       "title": "Add context for AI",
       "describeYourMeal": "Describe your meal",
       "placeholder": "e.g. This is a homemade dish with olive oil, about 2 cups of pasta...",

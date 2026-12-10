@@ -528,8 +528,13 @@
       "identifyingPhoto_few": "Mirando la foto {{index}} de {{count}}…",
       "identifyingPhoto_many": "Mirando la foto {{index}} de {{count}}…"
     },
+    "aiLabelContext": {
+      "title": "Sobre esta etiqueta",
+      "energyUnit": "Energía en la etiqueta",
+      "note": "Nota sobre la etiqueta",
+      "placeholder": "p. ej. Yogur de fresa. Lee la columna por 100 g."
+    },
     "aiNutritionContext": {
-      "labelEnergyUnit": "Energía en la etiqueta",
       "title": "Añadir Contexto para la IA",
       "describeYourMeal": "Describe tu comida",
       "placeholder": "ej. Este es un plato casero con aceite de oliva, unas 2 tazas de pasta...",
