@@ -37,8 +37,6 @@ const VENDORED_SKILLS = [
   'upgrading-expo',
 ];
 
-const EXTERNAL_SCRIPTS = new Set(['cli:build']);
-
 const PROMPT_FILES = [
   'utils/prompts.ts',
   'utils/mealPassPrompts.ts',
@@ -51,12 +49,6 @@ const PROMPT_FILES = [
 ];
 
 const PRESSURE_ALLOWED: readonly { file: string; text: string; reason: string }[] = [
-  {
-    file: 'utils/aiWorkoutPlan/instructions.ts',
-    text: 'Each exercise MUST be named by one of the exact slugs below',
-    reason:
-      'an assistant that writes a slug outside the list produces a plan the import cannot read',
-  },
   {
     file: 'utils/prompts.ts',
     text: 'Do NOT invent reference numbers',
@@ -227,7 +219,7 @@ describe('agent instruction files stay true to the repository', () => {
         .forEach((lineText, index) => {
           for (const match of lineText.matchAll(/npm run ([a-z0-9][a-z0-9:_-]*)/g)) {
             const name = match[1].replace(/:$/, '');
-            if (!scripts.has(name) && !EXTERNAL_SCRIPTS.has(name)) {
+            if (!scripts.has(name)) {
               broken.push(`${file}:${index + 1} npm run ${name}`);
             }
           }

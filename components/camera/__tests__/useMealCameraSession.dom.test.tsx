@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { logTrackedMeal } from '@/services/trackedMealLogging';
 import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
 
+import type { CameraAiProcessing } from '../useCameraAiProcessing';
 import { useMealCameraSession } from '../useMealCameraSession';
 
 let mockFlow: 'quick' | 'detailed' = 'quick';
@@ -13,10 +14,6 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ aiMealCameraFlow: mockFlow, aiProvider: 'gemini' }),
 }));
 jest.mock('@/hooks/useMealPhotoLimit', () => ({ useMealPhotoLimit: () => 5 }));
-jest.mock('../useCameraAiProcessing', () => ({
-  useCameraAiProcessing: () => ({ isBusy: () => false, abandon: mockAbandon }),
-}));
-const mockAbandon = jest.fn();
 jest.mock('../useMealPhotoEstimate', () => ({
   useMealPhotoEstimate: () => mockEstimate,
 }));
@@ -42,8 +39,12 @@ const when = {
   ingredients: loggedIngredients,
 };
 
+const ai = {
+  isBusy: () => false,
+} as unknown as CameraAiProcessing;
+
 const render = () =>
-  renderHook(({ visible }) => useMealCameraSession({ visible, cameraMode: 'ai-meal-photo' }), {
+  renderHook(({ visible }) => useMealCameraSession({ visible, cameraMode: 'ai-meal-photo', ai }), {
     initialProps: { visible: true },
   });
 
@@ -95,12 +96,11 @@ describe('the detailed flow', () => {
     expect(hook.result.current.isSheetVisible).toBe(false);
   });
 
-  it('forgets the draft and abandons the request when the camera closes', async () => {
+  it('forgets the draft when the camera closes', async () => {
     const hook = render();
     await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
     await act(async () => hook.rerender({ visible: false }));
 
-    expect(mockAbandon).toHaveBeenCalled();
     expect(hook.result.current.draft.photos).toEqual([]);
     expect(hook.result.current.isSheetVisible).toBe(false);
   });

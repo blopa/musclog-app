@@ -120,7 +120,7 @@ export const CameraProcessingIndicator = ({
           style={{ color: theme.colors.overlay.alwaysWhite70 }}
           accessibilityLiveRegion={statusLine ? 'polite' : undefined}
         >
-          {statusLine ? t(statusLine.key, statusLine.options) : getSubText()}
+          {statusLine ? t(statusLine.key, statusLine.options ?? {}) : getSubText()}
         </Text>
       </View>
     </View>

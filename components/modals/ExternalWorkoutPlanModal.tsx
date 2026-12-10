@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { Paperclip } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -7,8 +8,10 @@ import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { Button } from '@/components/theme/Button';
 import { SectionLabel } from '@/components/theme/SectionLabel';
+import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { getAllLocaleExerciseNamesBySlug, getExerciseCatalogue } from '@/data/exerciseCatalogue';
+import { ExerciseService } from '@/database/services/ExerciseService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import {
   EMPTY_IMPORT_ERROR_KEY,
@@ -18,14 +21,17 @@ import {
 } from '@/hooks/useExternalAssistantImport';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { MAX_PLAN_BYTES, type PlanParseError } from '@/utils/aiWorkoutPlan/contract';
 import { buildWorkoutPlanInstructions } from '@/utils/aiWorkoutPlan/instructions';
 import { parseWorkoutPlanText } from '@/utils/aiWorkoutPlan/parse';
 import { type ResolvedPlan, resolvePlanExercises } from '@/utils/aiWorkoutPlan/resolveExercises';
 import { planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
+import { appExerciseId, exerciseSlugFromId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
 
+import { AssistantFilesSheet } from './AssistantFilesSheet';
 import { FullScreenModal } from './FullScreenModal';
 
 const IMPORT_ERROR_KEYS: Record<PlanParseError, string> = {
@@ -62,7 +68,24 @@ type ExternalWorkoutPlanModalProps = {
   incoming?: IncomingOpenLink | null;
 };
 
-type Review = { resolved: ResolvedPlan; skippedExercises: number };
+type Review = {
+  resolved: ResolvedPlan;
+  skippedExercises: number;
+  exerciseNames: ReadonlyMap<string, string>;
+};
+
+async function loadOwnExercises() {
+  try {
+    const exercises = await ExerciseService.getAllExercises();
+
+    return exercises
+      .filter((exercise) => !exerciseSlugFromId(exercise.id))
+      .map((exercise) => ({ id: exercise.id, name: exercise.name ?? '' }));
+  } catch (error) {
+    handleError(error, 'ExternalWorkoutPlanModal.ownExercises', { showSnackbar: false });
+    return [];
+  }
+}
 
 export function ExternalWorkoutPlanModal({
   visible,
@@ -78,40 +101,42 @@ export function ExternalWorkoutPlanModal({
 
   const [review, setReview] = useState<Review | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [isFilesVisible, setIsFilesVisible] = useSubModalVisibility(visible);
 
-  const catalogue = useMemo(() => (visible ? getExerciseCatalogue(locale) : []), [visible, locale]);
-  const displayNames = useMemo(
-    () => new Map(catalogue.map((entry) => [entry.exerciseSlug, entry.name])),
-    [catalogue]
-  );
-
-  const accept = (text: string): string | null => {
+  const accept = async (text: string): Promise<string | null> => {
     const result = parseWorkoutPlanText(text);
     if (!result.ok) {
       return t(IMPORT_ERROR_KEYS[result.error]);
     }
 
+    const ownExercises = await loadOwnExercises();
     const resolved = resolvePlanExercises(
       result.plan,
       Array.from(getAllLocaleExerciseNamesBySlug(), ([exerciseSlug, names]) => ({
         exerciseSlug,
         names,
-      }))
+      })),
+      ownExercises
     );
     if (resolved.workouts.length === 0) {
       return t(IMPORT_ERROR_KEYS.noExercises);
     }
 
-    setReview({ resolved, skippedExercises: result.skippedExercises });
+    setReview({
+      resolved,
+      skippedExercises: result.skippedExercises,
+      exerciseNames: new Map([
+        ...getExerciseCatalogue(locale).map(
+          (entry) => [appExerciseId(entry.exerciseSlug), entry.name] as const
+        ),
+        ...ownExercises.map((exercise) => [exercise.id, exercise.name] as const),
+      ]),
+    });
     return null;
   };
 
   const handoff = useExternalAssistantImport({
-    buildInstructions: () =>
-      buildWorkoutPlanInstructions({
-        language: locale,
-        exerciseSlugs: catalogue.map((entry) => entry.exerciseSlug),
-      }),
+    buildInstructions: () => buildWorkoutPlanInstructions({ language: locale }),
     maxBytes: MAX_PLAN_BYTES,
     accept,
     copy: HANDOFF_COPY,
@@ -165,7 +190,7 @@ export function ExternalWorkoutPlanModal({
   };
 
   const renderReview = (current: Review) => {
-    const { resolved, skippedExercises } = current;
+    const { resolved, skippedExercises, exerciseNames } = current;
     const { plan, workouts, unmatched } = resolved;
     const unmatchedNames = Array.from(new Set(unmatched.map((item) => item.requested))).join(', ');
 
@@ -205,14 +230,14 @@ export function ExternalWorkoutPlanModal({
             </SectionLabel>
             {workout.exercises.map((exercise) => (
               <View
-                key={exercise.exerciseSlug}
+                key={exercise.exerciseId}
                 className="flex-row flex-wrap items-baseline justify-between gap-x-3"
               >
                 <Text
                   className="min-w-0 grow basis-[160px]"
                   style={textStyle(theme.colors.text.primary, theme.typography.fontSize.base)}
                 >
-                  {displayNames.get(exercise.exerciseSlug) ?? exercise.exerciseSlug}
+                  {exerciseNames.get(exercise.exerciseId)}
                 </Text>
                 <Text
                   className="shrink-0 tabular-nums"
@@ -273,7 +298,17 @@ export function ExternalWorkoutPlanModal({
       {review ? (
         renderReview(review)
       ) : (
-        <ExternalAssistantHandoff copy={HANDOFF_COPY} handoff={handoff} />
+        <ExternalAssistantHandoff
+          copy={HANDOFF_COPY}
+          handoff={handoff}
+          leaveExtra={
+            <TextButton
+              label={t('workouts.externalPlan.files.open')}
+              icon={Paperclip}
+              onPress={() => setIsFilesVisible(true)}
+            />
+          }
+        />
       )}
 
       <PasteJsonSheet
@@ -282,6 +317,7 @@ export function ExternalWorkoutPlanModal({
         subtitle={t('workouts.externalPlan.paste.subtitle')}
         placeholder={t('workouts.externalPlan.paste.placeholder')}
       />
+      <AssistantFilesSheet visible={isFilesVisible} onClose={() => setIsFilesVisible(false)} />
     </FullScreenModal>
   );
 }

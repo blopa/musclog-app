@@ -6,22 +6,85 @@ export const PERSONALIZED_CYCLE_ROUTE = '/app/onboarding/personalized-cycle';
 
 export const COACH_PERSONA_ROUTE = '/app/onboarding/coach-persona';
 
-export const PERSONALIZED_STEP = {
-  preferences: 1,
-  training: 2,
-  experience: 3,
-  goals: 4,
-  bodyStats: 5,
-  cycleQuestion: 7,
-  cycleSetup: 8,
-  results: 10,
-  firstWorkout: 11,
-} as const;
+const PERSONALIZED_SCREENS = [
+  'preferences',
+  'training',
+  'experience',
+  'goals',
+  'bodyStats',
+  'cycleQuestion',
+  'cycleSetup',
+  'aiStep',
+  'coachPersona',
+  'results',
+  'firstWorkout',
+] as const;
 
-export const PERSONALIZED_SETUP_STEPS = PERSONALIZED_STEP.firstWorkout;
+export type PersonalizedScreen = (typeof PERSONALIZED_SCREENS)[number];
 
-const coachPersonaRoute = (quickStep: number) =>
-  `${COACH_PERSONA_ROUTE}?quickStep=${quickStep}&quickTotal=${PERSONALIZED_SETUP_STEPS}`;
+export type PersonalizedPath = {
+  cycleSetup: boolean;
+  aiStep: boolean;
+  coachPersona: boolean;
+};
+
+export const FULL_PERSONALIZED_PATH: PersonalizedPath = {
+  cycleSetup: true,
+  aiStep: true,
+  coachPersona: true,
+};
+
+const OPTIONAL_SCREEN_FLAGS: Partial<Record<PersonalizedScreen, keyof PersonalizedPath>> = {
+  cycleSetup: 'cycleSetup',
+  aiStep: 'aiStep',
+  coachPersona: 'coachPersona',
+};
+
+const isOnPath = (screen: PersonalizedScreen, path: PersonalizedPath): boolean => {
+  const flag = OPTIONAL_SCREEN_FLAGS[screen];
+
+  return flag === undefined || path[flag];
+};
+
+export function personalizedProgress(
+  screen: PersonalizedScreen,
+  path: PersonalizedPath = FULL_PERSONALIZED_PATH
+): { step: number; total: number } {
+  const upToScreen = PERSONALIZED_SCREENS.slice(0, PERSONALIZED_SCREENS.indexOf(screen) + 1);
+
+  return {
+    step: upToScreen.filter((candidate) => isOnPath(candidate, path)).length,
+    total: PERSONALIZED_SCREENS.filter((candidate) => isOnPath(candidate, path)).length,
+  };
+}
+
+export const PERSONALIZED_STEP = Object.fromEntries(
+  PERSONALIZED_SCREENS.map((screen) => [screen, personalizedProgress(screen).step])
+) as Record<PersonalizedScreen, number>;
+
+export const PERSONALIZED_SETUP_STEPS = PERSONALIZED_SCREENS.length;
+
+export function personalizedTotalFromParam(value: string | undefined): number {
+  const total = Number(value);
+
+  return Number.isInteger(total) && total > 1 ? total : PERSONALIZED_SETUP_STEPS;
+}
+
+export function personalizedClosingProgress(
+  screen: 'results' | 'firstWorkout',
+  total: number
+): { step: number; total: number } {
+  return { step: screen === 'results' ? total - 1 : total, total };
+}
+
+export const personalizedResultsRoute = (total: number) =>
+  `${NUTRITION_RESULTS_ROUTE}&quickTotal=${total}`;
+
+const coachPersonaRoute = (path: PersonalizedPath) => {
+  const { step, total } = personalizedProgress('coachPersona', path);
+
+  return `${COACH_PERSONA_ROUTE}?quickStep=${step}&quickTotal=${total}`;
+};
 
 export const ON_DEVICE_AI_ROUTE = '/app/onboarding/on-device-ai';
 export const ON_DEVICE_AI_OPTIONS_ROUTE = '/app/onboarding/on-device-ai-options';
@@ -44,29 +107,57 @@ export function aiStepRoute(
 }
 
 export function routeAfterLocalAi(nextRoute: string): string {
-  return nextRoute.startsWith(COACH_PERSONA_ROUTE) ? NUTRITION_RESULTS_ROUTE : nextRoute;
+  if (!nextRoute.startsWith(COACH_PERSONA_ROUTE)) {
+    return nextRoute;
+  }
+
+  const coachTotal = /[?&]quickTotal=(\d+)/.exec(nextRoute)?.[1];
+
+  return coachTotal === undefined
+    ? NUTRITION_RESULTS_ROUTE
+    : personalizedResultsRoute(Number(coachTotal) - 1);
 }
 
-const musclogApiRoute = (quickStep: number) =>
-  aiStepRoute(ON_DEVICE_AI_ROUTE, {
-    nextRoute: coachPersonaRoute(quickStep + 1),
-    quickStep,
-    quickTotal: PERSONALIZED_SETUP_STEPS,
-  });
+const nextAfterCycleQuestion = (path: PersonalizedPath) => {
+  if (!path.aiStep) {
+    return coachPersonaRoute(path);
+  }
 
-export const personalizedCycleSetupRoute = (tracking: string, nextRoute: string) =>
-  `/app/onboarding/cycle-setup?tracking=${tracking}&nextRoute=${nextRoute}&quickStep=${PERSONALIZED_STEP.cycleSetup}&quickTotal=${PERSONALIZED_SETUP_STEPS}`;
+  const { step, total } = personalizedProgress('aiStep', path);
+
+  return aiStepRoute(ON_DEVICE_AI_ROUTE, {
+    nextRoute: coachPersonaRoute(path),
+    quickStep: step,
+    quickTotal: total,
+  });
+};
+
+const pathAfterCycleQuestion = (
+  skipMusclogApi: boolean,
+  cycleSetup: boolean
+): PersonalizedPath => ({ cycleSetup, aiStep: !skipMusclogApi, coachPersona: true });
+
+export const personalizedCycleSetupRoute = (
+  tracking: string,
+  nextRoute: string,
+  skipMusclogApi = false
+) => {
+  const { step, total } = personalizedProgress(
+    'cycleSetup',
+    pathAfterCycleQuestion(skipMusclogApi, true)
+  );
+
+  return `/app/onboarding/cycle-setup?tracking=${tracking}&nextRoute=${nextRoute}&quickStep=${step}&quickTotal=${total}`;
+};
 
 export function personalizedCycleRoutes(skipMusclogApi: boolean): {
   direct: string;
   afterCycle: string;
 } {
-  const afterQuestion = PERSONALIZED_STEP.cycleQuestion + 1;
-  const afterSetup = PERSONALIZED_STEP.cycleSetup + 1;
-
-  return skipMusclogApi
-    ? { direct: coachPersonaRoute(afterQuestion), afterCycle: coachPersonaRoute(afterSetup) }
-    : { direct: musclogApiRoute(afterQuestion), afterCycle: musclogApiRoute(afterSetup) };
+  return {
+    direct: nextAfterCycleQuestion(pathAfterCycleQuestion(skipMusclogApi, false)),
+    afterCycle: nextAfterCycleQuestion(pathAfterCycleQuestion(skipMusclogApi, true)),
+  };
 }
 
 export type ResultsContext = 'onboarding' | 'profile';
@@ -76,11 +167,13 @@ export function resolveResultsCompletion({
   hasTraining,
   isWeb,
   mode,
+  total,
 }: {
   context: ResultsContext;
   hasTraining: boolean;
   isWeb: boolean;
   mode: 'quick' | 'personalized';
+  total?: number;
 }): { applyTraining: boolean; completeOnboarding: boolean; route: string } {
   if (context === 'profile') {
     return { applyTraining: false, completeOnboarding: false, route: PROFILE_ROUTE };
@@ -90,7 +183,7 @@ export function resolveResultsCompletion({
     return {
       applyTraining: true,
       completeOnboarding: true,
-      route: `/app/onboarding/first-workout?mode=${mode}`,
+      route: `/app/onboarding/first-workout?mode=${mode}${mode === 'personalized' && total !== undefined ? `&quickTotal=${total}` : ''}`,
     };
   }
 

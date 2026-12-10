@@ -15,9 +15,11 @@ import { AdvancedSettingsModal } from '@/components/modals/AdvancedSettingsModal
 import { AIBehaviorSettingsModal } from '@/components/modals/AIBehaviorSettingsModal';
 import { AiCustomPromptEditModal } from '@/components/modals/AiCustomPromptEditModal';
 import { AiCustomPromptsModal } from '@/components/modals/AiCustomPromptsModal';
+import { AILabelContextModal } from '@/components/modals/AILabelContextModal';
 import { AINotConfiguredModal } from '@/components/modals/AINotConfiguredModal';
 import { AINutritionTrackingContextModal } from '@/components/modals/AINutritionTrackingContextModal';
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
+import { AssistantFilesSheet } from '@/components/modals/AssistantFilesSheet';
 import { BasicSettingsModal } from '@/components/modals/BasicSettingsModal';
 import BodyMetricsHistoryModal from '@/components/modals/BodyMetricsHistoryModal';
 import { BrowseTemplatesModal } from '@/components/modals/BrowseTemplatesModal';
@@ -97,6 +99,7 @@ import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
+import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { PREMIUM_FIXTURE_STATES } from '@/components/premium/premiumFixtureStates';
 import { SUPPORTER_FIXTURE_STATES } from '@/components/supporter/supporterFixtureStates';
 import { Button } from '@/components/theme/Button';
@@ -110,6 +113,7 @@ import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { PremiumFixtureContext } from '@/hooks/usePremium';
 import { SupporterFixtureContext } from '@/hooks/useSupporter';
+import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
   EMPTY_MEAL_PHOTO_DRAFT,
@@ -262,6 +266,9 @@ export default function ModalsTestScreen() {
 
   const [isCreateWorkoutOptionsVisible, setIsCreateWorkoutOptionsVisible] = useState(false);
   const [isExternalWorkoutPlanVisible, setIsExternalWorkoutPlanVisible] = useState(false);
+  const [isAssistantFilesVisible, setIsAssistantFilesVisible] = useState(false);
+  const [workoutShareTarget, setWorkoutShareTarget] = useState<WorkoutShareTarget | null>(null);
+  const { templates: shareableTemplates } = useWorkoutTemplates();
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
   const [isThirdPartyNoticesVisible, setIsThirdPartyNoticesVisible] = useState(false);
   const [isShareLinkImportVisible, setIsShareLinkImportVisible] = useState(false);
@@ -349,6 +356,8 @@ export default function ModalsTestScreen() {
   const [isRetrospectiveNutritionVisible, setIsRetrospectiveNutritionVisible] = useState(false);
 
   const [isAiNutritionContextVisible, setIsAiNutritionContextVisible] = useState(false);
+
+  const [isAiLabelContextVisible, setIsAiLabelContextVisible] = useState(false);
 
   const [isAiCustomPromptsVisible, setIsAiCustomPromptsVisible] = useState(false);
 
@@ -1039,6 +1048,25 @@ export default function ModalsTestScreen() {
             />
             <View className="h-3" />
             <Button
+              label="Open Assistant Files Sheet"
+              variant="outline"
+              width="full"
+              onPress={() => setIsAssistantFilesVisible(true)}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Workout Share Sheet"
+              variant="outline"
+              width="full"
+              onPress={() => {
+                const template = shareableTemplates[0];
+                if (template) {
+                  setWorkoutShareTarget({ kind: 'workout', id: template.id, name: template.name });
+                }
+              }}
+            />
+            <View className="h-3" />
+            <Button
               label="Open Session Overview"
               variant="outline"
               width="full"
@@ -1663,6 +1691,13 @@ export default function ModalsTestScreen() {
               width="full"
               onPress={() => setIsAiNutritionContextVisible(true)}
             />
+            <View className="h-3" />
+            <Button
+              label="Open AI Label Context Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setIsAiLabelContextVisible(true)}
+            />
           </View>
 
           <View className="mb-6">
@@ -2212,6 +2247,18 @@ export default function ModalsTestScreen() {
         onClose={() => setIsExternalWorkoutPlanVisible(false)}
       />
 
+      <AssistantFilesSheet
+        visible={isAssistantFilesVisible}
+        onClose={() => setIsAssistantFilesVisible(false)}
+      />
+
+      {workoutShareTarget ? (
+        <WorkoutShareSheet
+          target={workoutShareTarget}
+          onClose={() => setWorkoutShareTarget(null)}
+        />
+      ) : null}
+
       <ReplaceExerciseModal
         visible={isReplaceExerciseVisible}
         onClose={() => setIsReplaceExerciseVisible(false)}
@@ -2611,6 +2658,13 @@ export default function ModalsTestScreen() {
         visible={isAiNutritionContextVisible}
         onClose={() => setIsAiNutritionContextVisible(false)}
         onApply={(context) => console.log('AI context applied:', context)}
+      />
+
+      <AILabelContextModal
+        visible={isAiLabelContextVisible}
+        onClose={() => setIsAiLabelContextVisible(false)}
+        onApply={(note) => console.log('AI label note applied:', note)}
+        labelEnergy={{ unit: 'kcal', onChange: (unit) => console.log('Label energy unit:', unit) }}
       />
 
       <AiCustomPromptsModal

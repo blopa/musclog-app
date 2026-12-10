@@ -18,6 +18,10 @@ sources:
   - modules/theme-app-icon/
   - utils/themeMirror.ts
   - utils/themePrepaint.ts
+  - utils/themeTransition.ts
+  - utils/themeTransition.web.ts
+  - components/theme/ThemeTransitionHost.tsx
+  - components/theme/ThemeTransitionHost.web.tsx
 tests:
   - constants/__tests__/themeAppIcons.test.ts
   - services/__tests__/themeAppIcon.test.ts
@@ -43,7 +47,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Sub-features
 
-- Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia and Scope (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme.
+- Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia and Scope (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
 - Loggy: "Show Loggy" (the mascot on welcome, empty and celebration screens) and "Animated Loggy" (he moves a little when he appears). The AI coach keeps its own picture when Loggy is hidden.
 - Launcher icon: follows the chosen theme when the theme is picked (native only).
 - Language: one of ten (`lang/locales/`): English (US), Spanish (Spain), Dutch, Portuguese (Brazil), Russian, German, French, Italian, Polish and Turkish. The picker lists each language by its name from `languageLabels`.
@@ -96,6 +100,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Intended: on iOS each change shows a system alert, so the code never switches to the icon already shown.
 - Observed: the theme picker writes the setting first, then switches the icon. A failed iOS icon switch is reported through the service's failure handler; the theme is not rolled back (`services/themeAppIcon.ts`, `VisualSettingsModal.tsx`).
 - Observed: web has no launcher icon, so a theme change there only recolours the page.
+- Observed: the crossfade needs a device run to see. Natively it takes a Skia snapshot of the screen (`makeImageFromView`) through each `ThemeTransitionHost`; a transparent modal is not wrapped, so nothing is drawn over it. Web uses a CSS class on `<html>` instead (`utils/themeTransition.web.ts`).
 
 ## Verification status
 

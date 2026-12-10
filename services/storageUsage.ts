@@ -9,7 +9,16 @@ import { Platform } from 'react-native';
 
 import { DATABASE_NAME } from '@/constants/database';
 import { getStoredBackups } from '@/database/preMigrationBackup';
-import { deleteAllLocalAiModels, getLocalModelRoot } from '@/services/localModels/modelStore';
+import {
+  deleteAllLocalAiModels,
+  getLocalModelRoot,
+  localModelStore,
+} from '@/services/localModels/modelStore';
+import {
+  clearSimulatedStorage,
+  isLocalModelSimulated,
+  measureSimulatedStorage,
+} from '@/services/localModels/webSimulation';
 import {
   type CacheEntry,
   type ClearableStorageCategoryId,
@@ -27,7 +36,8 @@ const EXERCISE_IMAGE_CACHE_DIRECTORY = 'exercise-images';
 const SENSOR_RECORDING_DIRECTORY = 'ble-workout-data';
 
 export const isStorageUsageSupported = (): boolean =>
-  Platform.OS !== 'web' && Boolean(documentDirectory) && Boolean(cacheDirectory);
+  isLocalModelSimulated() ||
+  (Platform.OS !== 'web' && Boolean(documentDirectory) && Boolean(cacheDirectory));
 
 const withTrailingSlash = (uri: string): string => (uri.endsWith('/') ? uri : `${uri}/`);
 const stripTrailingSlash = (uri: string): string => uri.replace(/\/+$/, '');
@@ -141,7 +151,18 @@ async function databaseBytes(): Promise<number> {
   return sizes.reduce((sum, size) => sum + size, 0);
 }
 
+function reportOf(categories: StorageCategorySize[]): StorageReport {
+  return {
+    categories,
+    totalBytes: categories.reduce((sum, category) => sum + category.bytes, 0),
+  };
+}
+
 export async function measureStorage(): Promise<StorageReport | null> {
+  if (isLocalModelSimulated()) {
+    return reportOf(await measureSimulatedStorage(localModelStore));
+  }
+
   if (!isStorageUsageSupported() || !documentDirectory) {
     return null;
   }
@@ -177,10 +198,7 @@ export async function measureStorage(): Promise<StorageReport | null> {
     { id: 'temporary', bytes: temporary },
   ];
 
-  return {
-    categories,
-    totalBytes: categories.reduce((sum, category) => sum + category.bytes, 0),
-  };
+  return reportOf(categories);
 }
 
 async function deleteAll(uris: string[]): Promise<void> {
@@ -218,6 +236,10 @@ async function clearTemporaryFiles(): Promise<number> {
 export async function clearStorageCategory(id: ClearableStorageCategoryId): Promise<number> {
   if (!isStorageUsageSupported()) {
     throw new Error('Storage cleanup is not available on this platform');
+  }
+
+  if (isLocalModelSimulated()) {
+    return clearSimulatedStorage(localModelStore, id);
   }
 
   // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check

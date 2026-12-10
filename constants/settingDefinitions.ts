@@ -49,6 +49,8 @@ import {
   type HomeHeatmaps,
   INCLUDE_FIBER_IN_CARBS_SETTING_TYPE,
   INTUITIVE_EATING_MODE_SETTING_TYPE,
+  LABEL_ENERGY_UNIT_SETTING_TYPE,
+  type LabelEnergyUnitChoice,
   NAV_CENTER_ACTION_SETTING_TYPE,
   type NavCenterAction,
   NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE,
@@ -66,6 +68,7 @@ import {
   parseFoodDiaryGrouping,
   parseHomeHeatmapLayout,
   parseHomeHeatmaps,
+  parseLabelEnergyUnitChoice,
   parseNavCenterAction,
   parseRestAlertSound,
   parseRestHapticStrength,
@@ -281,6 +284,10 @@ export const SETTINGS = {
     parseHomeHeatmapLayout
   ),
   energyUnit: choiceSetting<EnergyUnit>(ENERGY_UNIT_SETTING_TYPE, parseEnergyUnit),
+  labelEnergyUnit: choiceSetting<LabelEnergyUnitChoice>(
+    LABEL_ENERGY_UNIT_SETTING_TYPE,
+    parseLabelEnergyUnitChoice
+  ),
   foodDiaryCompact: booleanSetting(FOOD_DIARY_COMPACT_SETTING_TYPE, false),
   animatedLoggy: booleanSetting(ANIMATED_LOGGY_SETTING_TYPE, true),
   showLoggy: booleanSetting(SHOW_LOGGY_SETTING_TYPE, true),

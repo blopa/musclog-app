@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Polityka",
       "titleHighlight": "prywatności",
-      "lastUpdated": "Ostatnia aktualizacja: 7 grudnia 2026",
+      "lastUpdated": "Ostatnia aktualizacja: 8 grudnia 2026",
       "highlights": {
         "dataProtection": {
           "title": "Ochrona danych",
@@ -812,7 +812,7 @@
         },
         "crashReports": {
           "title": "Anonimowe raporty o awariach",
-          "content": "Aplikacja może wysyłać anonimowe raporty o awariach do Sentry, usługi śledzenia błędów, żebyśmy mogli znajdować i naprawiać błędy. Jest to domyślnie włączone i można to wyłączyć w dowolnym momencie przełącznikiem „Anonimowe zgłoszenia błędów” w Ustawieniach → Kopie zapasowe i dane. Gdy jest wyłączone, aplikacja nie wysyła w ogóle żadnych raportów o awariach, także o błędach bazy danych. Raport zawiera błąd i miejsce, w którym wystąpił, wersję aplikacji oraz model urządzenia. Nie zawiera imienia, konta ani adresu e-mail. Nie ma w nim zawierać treningów, odżywiania ani danych o ciele, które zapisujesz, a aplikacja usuwa klucze, adresy e-mail i cytaty z komunikatów o błędach przed wysłaniem, chociaż komunikat nadal może zawierać fragment tego, co było przetwarzane. Raporty o awariach natywnych mogą zawierać losowy identyfikator, który Sentry tworzy dla instalacji; nie jest on powiązany z Tobą. Jak każde żądanie w internecie, raport ujawnia Twój adres IP usłudze Sentry; nie używamy go, by Cię zidentyfikować. Osobno, jeśli zdecydujesz się zgłosić odpowiedź AI na czacie, aplikacja wyśle tę odpowiedź wraz z wersją aplikacji, platformą i językiem do Sentry po Twoim potwierdzeniu, niezależnie od tego, czy raporty o awariach są włączone."
+          "content": "Aplikacja może wysyłać anonimowe raporty o awariach do Sentry, usługi śledzenia błędów, żebyśmy mogli znajdować i naprawiać błędy. Jest to domyślnie włączone i można to wyłączyć w dowolnym momencie przełącznikiem „Anonimowe zgłoszenia błędów” w Ustawieniach → Preferencje śledzenia. Gdy jest wyłączone, aplikacja nie wysyła w ogóle żadnych raportów o awariach, także o błędach bazy danych. Raport zawiera błąd i miejsce, w którym wystąpił, wersję aplikacji oraz model urządzenia. Nie zawiera imienia, konta ani adresu e-mail. Nie ma w nim zawierać treningów, odżywiania ani danych o ciele, które zapisujesz, a aplikacja usuwa klucze, adresy e-mail i cytaty z komunikatów o błędach przed wysłaniem, chociaż komunikat nadal może zawierać fragment tego, co było przetwarzane. Raporty o awariach natywnych mogą zawierać losowy identyfikator, który Sentry tworzy dla instalacji; nie jest on powiązany z Tobą. Jak każde żądanie w internecie, raport ujawnia Twój adres IP usłudze Sentry; nie używamy go, by Cię zidentyfikować. Osobno, jeśli zdecydujesz się zgłosić odpowiedź AI na czacie, aplikacja wyśle tę odpowiedź wraz z wersją aplikacji, platformą i językiem do Sentry po Twoim potwierdzeniu, niezależnie od tego, czy raporty o awariach są włączone."
         },
         "analytics": {
           "title": "Analityka strony",

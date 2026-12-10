@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 
 import { useSnackbar } from '@/context/SnackbarContext';
+import { useCopyText } from '@/hooks/useCopyText';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { buildExternalChatUrl, type ExternalTarget } from '@/utils/aiOnboarding/instructions';
-import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
 import { handleError } from '@/utils/handleError';
 import { pickTextFile } from '@/utils/pickTextFile';
 
@@ -72,6 +72,7 @@ export function useExternalAssistantImport({
 }: ExternalAssistantImportOptions) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
+  const copyText = useCopyText();
   const { shareText } = useNativeShareText();
 
   const [pasteOpen, setPasteOpen] = useSubModalVisibility(visible);
@@ -97,9 +98,9 @@ export function useExternalAssistantImport({
   }, [scope]);
 
   const copyToClipboard = useCallback(
-    async (instructions: string): Promise<boolean> => {
+    async (write: () => Promise<unknown>): Promise<boolean> => {
       try {
-        await Clipboard.setStringAsync(instructions);
+        await write();
         return true;
       } catch (error) {
         handleError(error, `${scope}.copy`);
@@ -117,7 +118,7 @@ export function useExternalAssistantImport({
       return;
     }
 
-    const copied = await copyToClipboard(instructions);
+    const copied = await copyToClipboard(() => Clipboard.setStringAsync(instructions));
     await latest.current.onLeave?.();
     if (copied) {
       showSnackbar('success', t(copy.copiedPaste), { duration: 4000 });
@@ -133,11 +134,10 @@ export function useExternalAssistantImport({
   const copyOnly = async () => {
     setFallbackNotice(false);
     const instructions = await loadInstructions();
-    if (instructions !== null && (await copyToClipboard(instructions))) {
-      if (!systemConfirmsCopy()) {
-        showSnackbar('success', t(copy.copied));
-      }
-    } else {
+    const copied =
+      instructions !== null &&
+      (await copyToClipboard(() => copyText(instructions, t(copy.copied))));
+    if (!copied) {
       setFallbackNotice(true);
     }
   };

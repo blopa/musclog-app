@@ -6,6 +6,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Share2,
   Target,
   Trash2,
 } from 'lucide-react-native';
@@ -31,6 +32,7 @@ import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
+import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextInput } from '@/components/theme/TextInput';
@@ -49,7 +51,6 @@ import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/Wo
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -160,6 +161,7 @@ export default function WorkoutsScreen() {
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
   const [isDeletePlanConfirmationVisible, setIsDeletePlanConfirmationVisible] = useState(false);
   const [isDeletingPlan, setIsDeletingPlan] = useState(false);
+  const [shareTarget, setShareTarget] = useState<WorkoutShareTarget | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -171,7 +173,6 @@ export default function WorkoutsScreen() {
   );
 
   const { showSnackbar } = useSnackbar();
-  const { shareText } = useNativeShareText();
 
   const handleActiveWorkoutExists = useCallback(() => {
     showSnackbar('error', t('workouts.interruptedSession.alreadyActive'));
@@ -412,14 +413,10 @@ export default function WorkoutsScreen() {
               showSnackbar('error', t('workouts.duplicateError'));
             }
           }}
-          onShare={async () => {
+          onShare={() => {
             setIsMenuVisible(false);
-            try {
-              const message = await WorkoutTemplateService.getShareMessage(selectedWorkoutId);
-              await shareText(message);
-            } catch (err) {
-              console.error('Error sharing workout:', err);
-              showSnackbar('error', t('common.error'));
+            if (selectedWorkoutId) {
+              setShareTarget({ kind: 'workout', id: selectedWorkoutId, name: selectedWorkoutName });
             }
           }}
           onDelete={() => {
@@ -617,6 +614,19 @@ export default function WorkoutsScreen() {
               },
             },
             {
+              icon: Share2,
+              iconColor: theme.colors.text.primary,
+              title: t('workouts.plans.shareTitle'),
+              description: t('workouts.plans.shareDescription'),
+              onPress: () => {
+                setShareTarget({
+                  kind: 'plan',
+                  id: selectedPlanId,
+                  name: plans.find((plan) => plan.id === selectedPlanId)?.name ?? '',
+                });
+              },
+            },
+            {
               icon: Trash2,
               iconColor: theme.colors.status.error,
               title: t('workouts.plans.deleteTitle'),
@@ -693,6 +703,9 @@ export default function WorkoutsScreen() {
         visible at a time, so no dismissed modal is left holding the iOS presenter.
       */}
         {planAssignment.modals}
+        {shareTarget ? (
+          <WorkoutShareSheet target={shareTarget} onClose={() => setShareTarget(null)} />
+        ) : null}
         {isPlanEditorVisible ? (
           <CreateEditPlanModal
             visible={true}

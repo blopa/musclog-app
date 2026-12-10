@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energie op het etiket: {{unit}}",
       "requestingPermission": "Cameratoegang aanvragen...",
       "permissionRequired": "Cameratoegang is vereist om deze functie te gebruiken",
       "grantPermission": "Toegang verlenen",
@@ -526,6 +527,13 @@
       "observingPhotos_many": "Je {{count}} foto's zorgvuldig bekijken…",
       "identifyingPhoto_few": "Foto {{index}} van {{count}} bekijken…",
       "identifyingPhoto_many": "Foto {{index}} van {{count}} bekijken…"
+    },
+    "aiLabelContext": {
+      "title": "Over dit etiket",
+      "energyUnit": "Energie op het etiket",
+      "energyAuto": "Auto",
+      "note": "Opmerking over het etiket",
+      "placeholder": "bijv. Aardbeienyoghurt. Lees de kolom per 100 g."
     },
     "aiNutritionContext": {
       "title": "Context toevoegen voor AI",

@@ -96,16 +96,6 @@
         "noBleeding": "Śledzenie bez krwawienia",
         "noBleedingDescription": "Nie mam miesiączki (np. po operacji albo na hormonach tłumiących), ale chcę śledzić, jak się czuję."
       },
-      "goal": {
-        "title": "Cel synchronizacji",
-        "description": "Na czym głównie zależy ci przy synchronizacji hormonalnej?",
-        "performance": "Optymalizacja wyników",
-        "performanceDescription": "Szczytowa siła i optymalizacja rekordów.",
-        "symptoms": "Łagodzenie objawów",
-        "symptomsDescription": "Komfort i regeneracja na co dzień.",
-        "energy": "Przewidywanie spadków energii",
-        "energyDescription": "Przewiduj spadki i odpowiednio dopasuj intensywność."
-      },
       "pastPeriods": {
         "title": "Minione okresy (opcjonalnie)",
         "description": "Dodanie dat rozpoczęcia dawnych okresów pomaga aplikacji od razu poznać długość twojego cyklu i lepiej przewidywać.",
@@ -161,6 +151,7 @@
       "tagline": "Za darmo, 100% twoje",
       "description": "Śledź treningi i odżywianie. Nie potrzebujesz konta. Każda funkcja jest za darmo, poza opcjonalnym pakietem Musclog Iron.",
       "storedLocally": "Twoje dane są zapisywane na urządzeniu",
+      "crashReports": "Anonimowe raporty o awariach są włączone. Możesz je wyłączyć w {{settings}} → {{section}}.",
       "viewTerms": "Zobacz regulamin",
       "preparingApp": "Przygotowywanie aplikacji...",
       "migratingPreamble": "Aktualizacja z poprzedniej wersji Musclog. Przenosimy twoje dane.",
@@ -265,11 +256,6 @@
     "personalizedCycle": {
       "title": "Jeszcze jedno pytanie",
       "subtitle": "Pozwoli nam to dać ci bardziej spersonalizowane wskazówki.",
-      "question": "Czy miewasz miesiączkę?",
-      "yes": "Tak",
-      "yesDesc": "Chcę śledzić swój cykl",
-      "no": "Nie",
-      "noDesc": "Pomiń śledzenie cyklu",
       "continue": "Dalej"
     },
     "musclogApi": {

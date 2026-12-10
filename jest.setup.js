@@ -14,6 +14,12 @@ if (process.env.JEST_ENVIRONMENT !== 'jsdom') {
   // This prevents conflicts with jsdom's window object
 }
 
+// The transition host draws a Skia snapshot, and Skia ships ESM that Jest cannot load. Every suite
+// that reaches ThemeProvider or a themed Modal gets a pass-through instead.
+jest.mock('@/components/theme/ThemeTransitionHost', () => ({
+  ThemeTransitionHost: ({ children }) => children,
+}));
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );

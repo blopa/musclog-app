@@ -12,6 +12,7 @@ import { deriveOnDeviceStatus, type OnDeviceStatus } from '@/utils/onDeviceStatu
 
 import { isDevWebLocalModel } from './devWebBridge';
 import { localModelStore, localRouterStore, localTextModelStore } from './modelStore';
+import { isLocalModelSimulated } from './webSimulation';
 
 /**
  * Apple's availability is read through an inline require: `utils/onDeviceAi.ios` imports the
@@ -63,7 +64,7 @@ let session = createSession();
 const { subscribe, notify, clear: clearListeners } = createListeners();
 
 function deviceOk(): boolean {
-  if (isDevWebLocalModel()) {
+  if (isDevWebLocalModel() || isLocalModelSimulated()) {
     return true;
   }
 

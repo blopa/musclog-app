@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
+import type { CameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { type MealReview, useMealPhotoEstimate } from '@/components/camera/useMealPhotoEstimate';
 import type { LogMealData } from '@/components/modals/LogMealModal';
 import type { CameraMode } from '@/constants/camera';
@@ -25,16 +25,17 @@ const EMPTY_NOTE: PhotoNote = { description: '', tags: [] };
 export function useMealCameraSession({
   visible,
   cameraMode,
+  ai,
 }: {
   visible: boolean;
   cameraMode: CameraMode;
+  ai: CameraAiProcessing;
 }) {
   const { t } = useTranslation();
   const { aiMealCameraFlow, aiProvider } = useSettings();
   const detailed = aiMealCameraFlow === 'detailed';
   const isMealPhotoMode = cameraMode === 'ai-meal-photo';
 
-  const ai = useCameraAiProcessing();
   const estimate = useMealPhotoEstimate(ai);
   const photoLimit = useMealPhotoLimit(visible && detailed, aiProvider);
 
@@ -48,13 +49,6 @@ export function useMealCameraSession({
   const [review, setReview] = useSubModalState<MealReview | null>(visible, null);
   const [note, setNote] = useState<PhotoNote | null>(null);
   const [typedNote, setTypedNote] = useState<PhotoNote>(EMPTY_NOTE);
-
-  const { abandon } = ai;
-  useEffect(() => {
-    if (!visible) {
-      abandon();
-    }
-  }, [visible, abandon]);
 
   const controls = mealCameraControls({
     detailedFlow: detailed,
@@ -157,7 +151,6 @@ export function useMealCameraSession({
   );
 
   return {
-    ai,
     collectsPhotos: detailed && isMealPhotoMode,
     draft,
     dispatch,

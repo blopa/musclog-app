@@ -5,68 +5,21 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+const { BASE_PATH, BUILD_HEADER, createDistServer } = require('../scripts/dist-server');
+const { describeStamp, inspect } = require('../scripts/web-build');
+
 const PORT = Number(process.env.MUSCLOG_TEST_PORT ?? 8081);
 const DIST_PATH = path.join(__dirname, '..', 'dist');
-const BASE_PATH = '/musclog-app';
 
-const MIME_TYPES = {
-  '.html': 'text/html',
-  '.js': 'application/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
-  '.webp': 'image/webp',
-};
-
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://localhost:${PORT}`);
-  let filePath = url.pathname;
-
-  let relativePath = filePath;
-  if (filePath.startsWith(BASE_PATH)) {
-    relativePath = filePath.substring(BASE_PATH.length);
-  }
-
-  if (relativePath === '/' || relativePath === '') {
-    relativePath = '/index.html';
-  }
-
-  let fullPath = path.join(DIST_PATH, relativePath);
-  const exportedHtml = [`${fullPath}.html`, path.join(fullPath, 'index.html')].find(
-    (candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()
-  );
-  if (exportedHtml) {
-    fullPath = exportedHtml;
-  }
-
-  if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
-    const ext = path.extname(fullPath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-    fs.createReadStream(fullPath).pipe(res);
-  } else {
-    const indexPath = path.join(DIST_PATH, 'index.html');
-    if (fs.existsSync(indexPath)) {
-      res.writeHead(200, { 'Content-Type': 'text/html' });
-      fs.createReadStream(indexPath).pipe(res);
-    } else {
-      res.writeHead(404);
-      res.end('Not Found');
-    }
-  }
-});
-
-function isServerUp() {
+function probeServer() {
   return new Promise((resolve) => {
     http
       .get(`http://localhost:${PORT}${BASE_PATH}/`, (res) => {
-        resolve(res.statusCode === 200);
+        res.resume();
+        resolve({ up: res.statusCode === 200, staticBuild: BUILD_HEADER in res.headers });
       })
       .on('error', () => {
-        resolve(false);
+        resolve({ up: false, staticBuild: false });
       });
   });
 }
@@ -91,11 +44,33 @@ function runPlaywright() {
   });
 }
 
-async function run() {
-  const alreadyUp = await isServerUp();
+function reportBuild() {
+  try {
+    const { stamp, decision } = inspect(process.env.MUSCLOG_WEB_BUILD_MODE ?? 'screenshot');
+    console.log(stamp ? `dist/ holds: ${describeStamp(stamp)}` : 'dist/ has no build record.');
+    if (!decision.current) {
+      console.warn(`Warning: dist/ is stale (${decision.reason}). Run npm run screenshots:build.`);
+    }
 
-  if (alreadyUp) {
+    return stamp?.fingerprint.slice(0, 12);
+  } catch (error) {
+    console.warn(`Could not read the build record: ${error.message}`);
+    return undefined;
+  }
+}
+
+async function run() {
+  const existing = await probeServer();
+
+  if (existing.up) {
     console.log(`Server already running on port ${PORT}, reusing it.`);
+    if (!existing.staticBuild) {
+      console.warn(
+        `Warning: port ${PORT} is not served by the static dist/ server (a dev server?). ` +
+          'Runs against a dev server are much slower; stop it or set MUSCLOG_TEST_PORT.'
+      );
+    }
+
     try {
       await runPlaywright();
     } catch (e) {
@@ -112,13 +87,14 @@ async function run() {
     process.exit(1);
   }
 
+  const server = createDistServer(DIST_PATH, { buildId: reportBuild() });
   console.log('Starting built-in Node server...');
   server.listen(PORT, async () => {
     console.log(`Server listening on port ${PORT} at ${BASE_PATH}`);
 
     let retries = 0;
     while (retries < 20) {
-      if (await isServerUp()) {
+      if ((await probeServer()).up) {
         break;
       }
 

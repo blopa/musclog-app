@@ -96,16 +96,6 @@
         "noBleeding": "Acompanhamento sem sangramento",
         "noBleedingDescription": "Não menstruo (por exemplo após cirurgia ou com hormônios que suprimem) mas quero acompanhar como me sinto."
       },
-      "goal": {
-        "title": "Meta de Sincronização",
-        "description": "Qual é seu foco principal para sincronização hormonal?",
-        "performance": "Otimizar Desempenho",
-        "performanceDescription": "Força de pico e otimização de PR.",
-        "symptoms": "Gerenciar Sintomas",
-        "symptomsDescription": "Foco em conforto e recuperação durante mudanças.",
-        "energy": "Prever Quedas de Energia",
-        "energyDescription": "Antecipar quedas e ajustar intensidade conforme necessário."
-      },
       "pastPeriods": {
         "title": "Períodos Passados (Opcional)",
         "description": "Adicionar datas de períodos passados ajuda o app a aprender a duração do seu ciclo e fazer melhores previsões de imediato.",
@@ -185,6 +175,7 @@
       "importData": "Importar Dados",
       "importOptically": "Importar dados de outro celular",
       "storedLocally": "Seus registros ficam armazenados no seu dispositivo",
+      "crashReports": "Relatórios anônimos de falhas estão ativados. Você pode desativá-los em {{settings}} → {{section}}.",
       "personalizedSetup": "Configuração Personalizada",
       "personalizedSetupSteps": "11 etapas",
       "personalizedSetupSubtitle": "Obtenha TDEE preciso, macros e recomendações personalizadas",
@@ -316,11 +307,6 @@
     "personalizedCycle": {
       "title": "Mais uma pergunta",
       "subtitle": "Isso nos ajuda a fornecer insights mais personalizados.",
-      "question": "Você menstrua?",
-      "yes": "Sim",
-      "yesDesc": "Gostaria de acompanhar meu ciclo",
-      "no": "Não",
-      "noDesc": "Pular rastreamento do ciclo",
       "continue": "Continuar"
     },
     "trainingSetup": {

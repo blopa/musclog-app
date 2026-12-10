@@ -39,9 +39,10 @@ jest.mock('../prompts', () => ({
 
 const openai: CoachAIConfig = { provider: 'openai', model: 'gpt', apiKey: 'k', language: 'en-US' };
 const reply = (value: unknown) => ({ choices: [{ message: { content: JSON.stringify(value) } }] });
+const hint = { energyUnit: '' as const, note: '' };
 const label = (protein: number) => ({
   name: 'Oat bar',
-  calories: 200,
+  energyText: '200 kcal',
   protein,
   carbs: 30,
   fat: 6,
@@ -63,9 +64,9 @@ describe('extractions at each thinking level', () => {
     mockThinking.level = level;
     mockCreate.mockResolvedValue(reply(label(10)));
 
-    const result = await extractMacrosFromLabelText(openai, 'Protein 10 g');
+    const result = await extractMacrosFromLabelText(openai, 'Protein 10 g', hint);
 
-    expect(result).toMatchObject({ protein: 10 });
+    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 10 }) });
     expect(mockCreate).toHaveBeenCalledTimes(1);
   });
 
@@ -73,9 +74,9 @@ describe('extractions at each thinking level', () => {
     mockThinking.level = 'high';
     mockCreate.mockResolvedValue(reply(label(10)));
 
-    const result = await extractMacrosFromLabelText(openai, 'Protein 10 g');
+    const result = await extractMacrosFromLabelText(openai, 'Protein 10 g', hint);
 
-    expect(result).toMatchObject({ protein: 10 });
+    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 10 }) });
     expect(mockCreate).toHaveBeenCalledTimes(2);
   });
 
@@ -86,12 +87,12 @@ describe('extractions at each thinking level', () => {
       .mockResolvedValueOnce(reply(label(16)))
       .mockResolvedValueOnce(reply(label(12)));
 
-    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g');
+    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g', hint);
 
     expect(mockCreate).toHaveBeenCalledTimes(3);
     expect(lastUserMessage(2)).toContain('Protein 12 g');
     expect(lastUserMessage(2)).toContain('Disputed fields: protein');
-    expect(result).toMatchObject({ protein: 12 });
+    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 12 }) });
   });
 
   it('lets the arbiter settle only the disputed field, never one the readings agreed on', async () => {
@@ -99,11 +100,16 @@ describe('extractions at each thinking level', () => {
     mockCreate
       .mockResolvedValueOnce(reply(label(10)))
       .mockResolvedValueOnce(reply(label(16)))
-      .mockResolvedValueOnce(reply({ ...label(12), calories: 999, name: 'Something else' }));
+      .mockResolvedValueOnce(
+        reply({ ...label(12), energyText: '999 kcal', name: 'Something else' })
+      );
 
-    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g');
+    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g', hint);
 
-    expect(result).toMatchObject({ protein: 12, calories: 200, name: 'Oat bar' });
+    expect(result).toMatchObject({
+      nutriments: expect.objectContaining({ proteins_100g: 12, 'energy-kcal_100g': 200 }),
+      product_name: 'Oat bar',
+    });
   });
 
   it('keeps the combined readings when the arbiter fails', async () => {
@@ -113,18 +119,21 @@ describe('extractions at each thinking level', () => {
       .mockResolvedValueOnce(reply(label(16)))
       .mockRejectedValueOnce(Object.assign(new Error('boom'), { status: 400 }));
 
-    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g');
+    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g', hint);
 
-    expect(result).toMatchObject({ protein: 13, name: 'Oat bar' });
+    expect(result).toMatchObject({
+      nutriments: expect.objectContaining({ proteins_100g: 13 }),
+      product_name: 'Oat bar',
+    });
   });
 
   it('stops at two readings at tokenmaxxing when they agree', async () => {
     mockThinking.level = 'tokenmaxxing';
     mockCreate.mockResolvedValue(reply(label(10)));
 
-    const result = await extractMacrosFromLabelText(openai, 'Protein 10 g');
+    const result = await extractMacrosFromLabelText(openai, 'Protein 10 g', hint);
 
-    expect(result).toMatchObject({ protein: 10 });
+    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 10 }) });
     expect(mockCreate).toHaveBeenCalledTimes(2);
   });
 
@@ -136,12 +145,12 @@ describe('extractions at each thinking level', () => {
       .mockResolvedValueOnce(reply(label(30)))
       .mockResolvedValueOnce(reply(label(12)));
 
-    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g');
+    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g', hint);
 
     expect(mockCreate).toHaveBeenCalledTimes(4);
     expect(lastUserMessage(2)).not.toContain('Disputed fields');
     expect(lastUserMessage(3)).toContain('Disputed fields: protein');
-    expect(result).toMatchObject({ protein: 12 });
+    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 12 }) });
   });
 
   it('still asks the arbiter when the third reading fails', async () => {
@@ -152,11 +161,11 @@ describe('extractions at each thinking level', () => {
       .mockRejectedValueOnce(Object.assign(new Error('boom'), { status: 400 }))
       .mockResolvedValueOnce(reply(label(12)));
 
-    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g');
+    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g', hint);
 
     expect(mockCreate).toHaveBeenCalledTimes(4);
     expect(lastUserMessage(3)).toContain('Disputed fields: protein');
-    expect(result).toMatchObject({ protein: 12 });
+    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 12 }) });
   });
 
   it('takes another reading when one of the first two fails, so tokenmaxxing never ends on a single reading', async () => {
@@ -166,10 +175,10 @@ describe('extractions at each thinking level', () => {
       .mockResolvedValueOnce(reply(label(12)))
       .mockResolvedValueOnce(reply(label(12)));
 
-    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g');
+    const result = await extractMacrosFromLabelText(openai, 'Protein 12 g', hint);
 
     expect(mockCreate).toHaveBeenCalledTimes(3);
-    expect(result).toMatchObject({ protein: 12 });
+    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 12 }) });
     expect(lastUserMessage(2)).not.toContain('Disputed fields');
   });
 
@@ -180,7 +189,7 @@ describe('extractions at each thinking level', () => {
       .mockResolvedValueOnce(reply(label(16)))
       .mockRejectedValueOnce(new AiCancelledError());
 
-    await expect(extractMacrosFromLabelText(openai, 'Protein 12 g')).resolves.toBeNull();
+    await expect(extractMacrosFromLabelText(openai, 'Protein 12 g', hint)).resolves.toBeNull();
     expect(mockCreate).toHaveBeenCalledTimes(3);
   });
 
@@ -201,7 +210,7 @@ describe('extractions at each thinking level', () => {
     mockThinking.level = 'high';
     mockCreate.mockRejectedValue(new AiCancelledError());
 
-    await expect(extractMacrosFromLabelText(openai, 'Protein 10 g')).resolves.toBeNull();
+    await expect(extractMacrosFromLabelText(openai, 'Protein 10 g', hint)).resolves.toBeNull();
     expect(mockCreate).toHaveBeenCalledTimes(2);
   });
 
@@ -211,7 +220,8 @@ describe('extractions at each thinking level', () => {
 
     await extractMacrosFromLabelText(
       { ...openai, provider: 'gateway', baseUrl: 'https://openrouter.ai/api/v1' },
-      'Protein 10 g'
+      'Protein 10 g',
+      hint
     );
 
     expect(mockCreate).toHaveBeenCalledTimes(1);

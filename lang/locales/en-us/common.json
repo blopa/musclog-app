@@ -161,6 +161,8 @@
       "openCamera": "Open camera",
       "chooseFromGallery": "Choose from gallery",
       "takePhoto": "Take photo",
+      "turnFlashOn": "Turn flash on",
+      "turnFlashOff": "Turn flash off",
       "increase": "Increase",
       "decrease": "Decrease",
       "moreInfo": "More information",

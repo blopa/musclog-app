@@ -484,7 +484,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   const showLoading = isLoading || isTransforming || isGeneratingMealAI;
   const generatingText = mealProgress
-    ? t(mealProgress.key, mealProgress.options)
+    ? t(mealProgress.key, mealProgress.options ?? {})
     : t('meals.generateAI.generating');
 
   const getEmptyStateTitle = () => {

@@ -91,6 +91,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 - Settings → Navigation bar: a changed slot appears in the bar after returning to Home.
 - The Cycle entry follows the tracking setting; with it off, the bar has no Cycle item.
 - Back from a pushed screen returns to the previous screen; back on Home leaves the app.
+- Android release smoke test: in both gesture and three-button navigation modes, open Home and a pushed screen. Check that the header and bottom controls clear the transparent system bars and that system icons remain legible in light and dark themes. The web navigation check does not exercise Android system insets.
 - Unit coverage: `destinationNavigation.test.ts` (tab and single-stack routing), `useNavigationItems.test.ts` (availability), `navigationReachability.test.ts` (every destination reachable).
 
 ## Implementation references

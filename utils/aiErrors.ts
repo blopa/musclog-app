@@ -9,6 +9,7 @@
 import type { CoachAIProvider } from './coachAI';
 import { formatMediumDate } from './formatMediumDate';
 import { HOSTED_KINDS, HostedAiError, hostedErrorKindOf } from './hostedAiError';
+import type { Translate } from './translate';
 
 export class AiInvalidKeyError extends Error {
   readonly provider: CoachAIProvider;
@@ -249,11 +250,7 @@ const PROVIDER_LABELS: Record<CoachAIProvider, string> = {
   'on-device': 'On-device',
 };
 
-export function describeAiError(
-  error: unknown,
-  t: (key: string, options?: Record<string, unknown>) => string,
-  locale?: string
-): string | null {
+export function describeAiError(error: unknown, t: Translate, locale?: string): string | null {
   if (error instanceof AiInvalidKeyError) {
     return t('errors.aiInvalidApiKey', { provider: PROVIDER_LABELS[error.provider] });
   }
@@ -282,11 +279,7 @@ export function describeAiError(
   return null;
 }
 
-function describeHostedError(
-  error: HostedAiError,
-  t: (key: string, options?: Record<string, unknown>) => string,
-  locale?: string
-): string {
+function describeHostedError(error: HostedAiError, t: Translate, locale?: string): string {
   if (error.hostedKind === 'budget') {
     const date = formatMediumDate(error.resetsAt, locale ?? 'en');
     return date ? t(HOSTED_KINDS.budget.i18nKey, { date }) : t('errors.hostedBudgetNoDate');

@@ -11,6 +11,7 @@ const NOTICE_SURFACES: readonly [file: string, kind: string][] = [
   ['components/modals/CoachModal.tsx', 'kind="chat"'],
   ['components/modals/LogMealModal.tsx', 'kind="estimate"'],
   ['components/modals/AINutritionTrackingContextModal.tsx', 'kind="estimate"'],
+  ['components/modals/AILabelContextModal.tsx', 'kind="import"'],
   ['components/modals/ExternalFoodLogModal.tsx', 'kind="estimate"'],
   ['components/modals/GenerateWorkoutWithAiModal.tsx', 'kind="plan"'],
   ['components/modals/ExternalWorkoutPlanModal.tsx', 'kind="plan"'],

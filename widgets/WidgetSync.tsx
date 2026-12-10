@@ -156,7 +156,7 @@ export function WidgetSync() {
             date,
             days: await loadActivityWidgetDays(date),
             palette,
-            translate: (key, options) => t(key, options),
+            translate: t,
           }),
         };
       },

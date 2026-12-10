@@ -5,6 +5,7 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 
 import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { SnackbarHost } from '@/components/SnackbarHost';
+import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import { useModalPresentationWatchdog } from '@/hooks/useModalPresentationWatchdog';
 import { NestedModalContext, useNestedModalGuard } from '@/hooks/useNestedModalGuard';
 
@@ -48,7 +49,7 @@ export function Modal({
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           <NestedModalContext.Provider value={tracker}>
-            {children}
+            {transparent ? children : <ThemeTransitionHost>{children}</ThemeTransitionHost>}
             <SnackbarHost />
             <AppLockOverlay />
           </NestedModalContext.Provider>

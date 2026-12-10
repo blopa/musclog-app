@@ -13,6 +13,15 @@ let mockBarcode: { detectedBarcode: string | null; isSearchingBarcode: boolean }
 let mockIsProcessing = false;
 
 jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
+jest.mock('@/components/camera/useLabelScanSession', () => ({
+  useLabelScanSession: () => ({ energy: { unit: '', onChange: jest.fn() }, note: '' }),
+}));
+jest.mock('@/components/camera/useCameraAiProcessing', () => ({
+  useCameraAiProcessing: () => ({ processing: mockIsProcessing }),
+}));
+jest.mock('@/components/camera/LabelEnergyUnitButton', () => ({
+  LabelEnergyUnitButton: () => null,
+}));
 jest.mock('@/hooks/useKeepScreenAwake', () => ({
   useKeepScreenAwake: (_tag: string, enabled: boolean) => mockKeepAwake(enabled),
 }));
@@ -21,7 +30,6 @@ jest.mock('@/hooks/useBarcodeScanner', () => ({
 }));
 jest.mock('@/components/camera/useMealCameraSession', () => ({
   useMealCameraSession: () => ({
-    ai: { processing: mockIsProcessing },
     controls: {},
     draft: { photos: [] },
     review: null,
@@ -50,13 +58,10 @@ jest.mock('@/components/CameraView', () => ({ CameraView: mockNull }));
 jest.mock('@/components/ConfettiOverlay', () => ({ __esModule: true, default: mockNull }));
 jest.mock('@/components/SmartCameraActions', () => ({}));
 jest.mock('@/context/ConfettiInteractionsContext', () => ({ ConfettiActivity: {} }));
-jest.mock('@/services/OcrService', () => ({}));
-jest.mock('@/utils/coachAI', () => ({}));
-jest.mock('@/utils/coachFeatures', () => ({}));
-jest.mock('@/utils/file', () => ({}));
 jest.mock('@/utils/handleError', () => ({}));
 jest.mock('@/utils/snackbarService', () => ({}));
 jest.mock('@/components/modals/AddFoodModal', () => ({ AddFoodModal: mockNull }));
+jest.mock('@/components/modals/AILabelContextModal', () => ({ AILabelContextModal: mockNull }));
 jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
   AINutritionTrackingContextModal: mockNull,
 }));

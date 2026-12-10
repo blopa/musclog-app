@@ -45,8 +45,8 @@ import {
   NutritionPlan,
 } from '@/utils/nutritionCalculator';
 import {
-  PERSONALIZED_SETUP_STEPS,
-  PERSONALIZED_STEP,
+  personalizedClosingProgress,
+  personalizedTotalFromParam,
   PROFILE_ROUTE,
   resolveResultsCompletion,
 } from '@/utils/onboardingRoutes';
@@ -72,11 +72,13 @@ export default function NutritionGoalsResults() {
     plan?: string;
     quickSetup?: string;
     personalizedSetup?: string;
+    quickTotal?: string;
     context?: string;
   }>();
   const aiGenerated = params.aiGenerated === 'true';
   const isQuickSetup = params.quickSetup === 'true';
   const isPersonalizedSetup = params.personalizedSetup === 'true';
+  const personalizedTotal = personalizedTotalFromParam(params.quickTotal);
   const isProfileContext = params.context === 'profile';
   const [isSaving, setIsSaving] = useState(false);
   const [storedPlan, setStoredPlan] = useState<NutritionPlan | null>(null);
@@ -394,6 +396,7 @@ export default function NutritionGoalsResults() {
         hasTraining: training !== null,
         isWeb: Platform.OS === 'web',
         mode: isPersonalizedSetup ? 'personalized' : 'quick',
+        total: personalizedTotalFromParam(params.quickTotal),
       });
       if (completion.applyTraining && training) {
         await applyTrainingSetup(training);
@@ -456,8 +459,8 @@ export default function NutritionGoalsResults() {
       {isQuickSetup ? <QuickSetupProgressBar current={6} total={7} /> : null}
       {isPersonalizedSetup ? (
         <QuickSetupProgressBar
-          current={PERSONALIZED_STEP.results}
-          total={PERSONALIZED_SETUP_STEPS}
+          current={personalizedClosingProgress('results', personalizedTotal).step}
+          total={personalizedTotal}
         />
       ) : null}
       <ScrollView
@@ -1166,6 +1169,7 @@ export default function NutritionGoalsResults() {
                     isAdjusting: 'true',
                     quickSetup: isQuickSetup ? 'true' : 'false',
                     personalizedSetup: isPersonalizedSetup ? 'true' : 'false',
+                    ...(params.quickTotal ? { quickTotal: String(personalizedTotal) } : {}),
                   },
                 });
               }}

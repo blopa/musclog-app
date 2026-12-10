@@ -36,13 +36,12 @@ export default function PersonalizedCycleScreen() {
     setIsSaving(true);
     try {
       await setCurrentOnboardingStep('/app/onboarding/personalized-cycle');
-      const routes = personalizedCycleRoutes(
-        (await readPersonalizedSetup()).skipMusclogApi === true
-      );
+      const skipMusclogApi = (await readPersonalizedSetup()).skipMusclogApi === true;
+      const routes = personalizedCycleRoutes(skipMusclogApi);
 
       if (menstruates !== 'skip') {
         const nextRoute = encodeURIComponent(routes.afterCycle);
-        router.navigate(personalizedCycleSetupRoute(menstruates, nextRoute));
+        router.navigate(personalizedCycleSetupRoute(menstruates, nextRoute, skipMusclogApi));
       } else {
         router.navigate(routes.direct);
       }

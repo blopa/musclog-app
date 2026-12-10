@@ -146,6 +146,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Observed: the Home hero's "Open web demo" link goes to `/app`, but no app route file for the bare `/app` address was found; I could not confirm where it resolves. Check in a browser before relying on it.
 - Observed: the blog's language switch shows an English-only notice rather than changing the post language; this is by design, but the notice is transient.
 - Observed: `programRoutes.js` and `blogRoutes.js` are read by the SEO generator outside the bundle, so renaming a program slug or blog URL shape changes the sitemap and must be followed by `npm run web` to regenerate the SEO files.
+- Intended: the theme picker in `WebsitePreferences.tsx` goes through `changeThemeAnimated`, which adds a `theme-transitioning` class to `<html>` for about 400 ms so colours ease rather than snap (`utils/themeTransition.web.ts`).
 
 ## Verification status
 

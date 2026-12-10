@@ -22,6 +22,7 @@ sources:
   - constants/chat.ts
   - constants/coachPersonas.ts
   - hooks/useChatMessages.ts
+  - hooks/useConversationTransition.ts
   - services/coachReplyStream.ts
   - services/coachReplyStore.ts
   - services/coachPersona.ts
@@ -51,7 +52,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 
 ## Sub-features
 
-- `chat`: free conversation in one of three contexts (General, Fitness, Nutrition), switched with the context control at the top of the chat (each shows its unread count). Each context has its own history.
+- `chat`: free conversation in one of three contexts (General, Fitness, Nutrition), switched with the context control at the top of the chat (each shows its unread count). Each context has its own history. Switching context shows an empty chat for a moment, then the messages ease in.
 - `context-sheet`: "What the coach saw for this reply" under a reply opens `CoachContextSheet` ("What the coach saw"), an information sheet listing the data given to the model for that reply; it is not the context picker.
 - `failed-send`: a reply that fails while the chat is open removes the sent message, puts its text back in the composer and shows an error banner; a reply interrupted by the app being killed is recovered at the next start.
 - `intention-chips`: five armable intentions, each a chip that parks a prompt and runs on the next send: Create workout (`GENERATE_MY_WORKOUTS`), Meal plan (`GENERATE_MEAL_PLAN`), Analyze progress (`ANALYZE_PROGRESS`), Track meal (`TRACK_MEAL`), Nutrition check (`NUTRITION_CHECK`). Registry: `components/coach/coachIntentions.ts`.
@@ -116,6 +117,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - Observed: the bottom-bar label is "Chat" while the account-menu label is "Coach" (copy from `home.json` and `userMenu.json`). Both open the same modal.
 - Observed: a reply that is still being written keeps running after the modal closes and is saved when done (`coachReplyStream.ts`), so reopening the chat can show a finished reply that was not on screen.
 - Observed: the Chat header's status shows "Online" with a cloud provider and "On-Device AI" with on-device AI (`coach.status`, `coach.statusOnDevice`).
+- Observed: while a context's messages load, the message area is empty, then fades and slides in over 220 ms (`hooks/useConversationTransition.ts`). The previous context's messages are never shown under the new header.
 
 ## Verification status
 

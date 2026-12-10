@@ -67,6 +67,8 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
     visible,
     null
   );
+  // Outlives `clearTarget`, so the dialog keeps its text while it fades out.
+  const [askedAbout, setAskedAbout] = useState<ClearableStorageCategoryId | null>(null);
 
   const unitLabels = useMemo<Record<StorageUnitKey, string>>(
     () => ({
@@ -216,7 +218,11 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
                           variant="outline"
                           size="sm"
                           disabled={category.bytes === 0}
-                          onPress={() => setClearTarget(category.id as ClearableStorageCategoryId)}
+                          onPress={() => {
+                            const id = category.id as ClearableStorageCategoryId;
+                            setAskedAbout(id);
+                            setClearTarget(id);
+                          }}
                         />
                       ) : null}
                     </View>
@@ -233,9 +239,9 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
         onClose={() => setClearTarget(null)}
         onConfirm={handleClear}
         title={t('settings.advancedSettings.storage.clearTitle', {
-          name: clearTarget ? t(CATEGORY_NAME_KEYS[clearTarget]) : '',
+          name: askedAbout ? t(CATEGORY_NAME_KEYS[askedAbout]) : '',
         })}
-        message={clearTarget ? t(CLEAR_MESSAGE_KEYS[clearTarget]) : ''}
+        message={askedAbout ? t(CLEAR_MESSAGE_KEYS[askedAbout]) : ''}
         confirmLabel={t('settings.advancedSettings.storage.clear')}
       />
     </FullScreenModal>

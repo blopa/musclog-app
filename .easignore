@@ -146,10 +146,6 @@ gameboy
 tiny-decision-model
 coach-context-model
 
-# The promotional video (a separate Remotion package with its own node_modules); see
-# AGENTS.md -> promo-video.
-promo-video
-
 # Standalone feasibility spikes (docs/plans/musclog-premium.md), never part of the app.
 spikes
 
@@ -181,8 +177,6 @@ app/(website)/posts
 android/play
 ios/appstore
 .asc
-
-.presence/
 
 # Sentry issue dumps (scripts/fetch_sentry_issues.py); they can hold user data.
 sentry-issues

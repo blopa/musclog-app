@@ -142,7 +142,7 @@ export function VoiceCommandModal({
             accessibilityLiveRegion="polite"
             className="text-center text-sm text-text-secondary"
           >
-            {t(progress.key, progress.options)}
+            {t(progress.key, progress.options ?? {})}
           </Text>
         ) : null}
         {state?.kind === 'pick' ? (

@@ -12,6 +12,14 @@ export const PLAN_SCHEMA_ID = 'musclog-workout-plan';
 export const PLAN_MAJOR = 1;
 export const MAX_PLAN_BYTES = 64 * 1024;
 
+export const PLAN_SITE_ORIGIN = 'https://musclog.app';
+export const EXERCISE_CATALOGUE_PATH = '/data/exercises/v1.json';
+export const PLAN_SCHEMA_PATH = `/schemas/workout-plan/v${PLAN_MAJOR}.json`;
+export const PLAN_EXAMPLE_PATH = `/schemas/workout-plan/v${PLAN_MAJOR}.example.json`;
+export const EXERCISE_CATALOGUE_URL = `${PLAN_SITE_ORIGIN}${EXERCISE_CATALOGUE_PATH}`;
+export const PLAN_SCHEMA_URL = `${PLAN_SITE_ORIGIN}${PLAN_SCHEMA_PATH}`;
+export const PLAN_EXAMPLE_URL = `${PLAN_SITE_ORIGIN}${PLAN_EXAMPLE_PATH}`;
+
 export const TITLE_MAX = 80;
 export const DESCRIPTION_MAX = 500;
 export const WORKOUT_NAME_MAX = 60;
@@ -38,13 +46,46 @@ export const PLAN_WEEKDAYS = [
 ] as const;
 
 const exerciseSchema = z.strictObject({
-  exerciseSlug: z.string().min(1).max(SLUG_MAX),
-  sets: z.number().int().min(SETS_RANGE[0]).max(SETS_RANGE[1]),
-  reps: z.number().int().min(REPS_RANGE[0]).max(REPS_RANGE[1]),
-  minReps: z.number().int().min(REPS_RANGE[0]).max(REPS_RANGE[1]).optional(),
-  restSeconds: z.number().int().min(REST_SECONDS_RANGE[0]).max(REST_SECONDS_RANGE[1]).optional(),
-  notes: z.string().max(NOTES_MAX).optional(),
-  supersetGroup: z.string().min(1).max(SUPERSET_GROUP_MAX).optional(),
+  exerciseSlug: z
+    .string()
+    .min(1)
+    .max(SLUG_MAX)
+    .describe(
+      `A "slug" from ${EXERCISE_CATALOGUE_URL}, copied exactly. A name that is not in that list is only matched to an exercise the person created themselves.`
+    ),
+  sets: z
+    .number()
+    .int()
+    .min(SETS_RANGE[0])
+    .max(SETS_RANGE[1])
+    .describe('Number of working sets. Warm-up sets are not part of a plan.'),
+  reps: z
+    .number()
+    .int()
+    .min(REPS_RANGE[0])
+    .max(REPS_RANGE[1])
+    .describe('Target reps per set. For a rep range, the top of it.'),
+  minReps: z
+    .number()
+    .int()
+    .min(REPS_RANGE[0])
+    .max(REPS_RANGE[1])
+    .describe('The bottom of a rep range, lower than "reps".')
+    .optional(),
+  restSeconds: z
+    .number()
+    .int()
+    .min(REST_SECONDS_RANGE[0])
+    .max(REST_SECONDS_RANGE[1])
+    .describe('Rest after each set, in seconds.')
+    .optional(),
+  notes: z.string().max(NOTES_MAX).describe('A short cue for this exercise.').optional(),
+  supersetGroup: z
+    .string()
+    .min(1)
+    .max(SUPERSET_GROUP_MAX)
+    .describe('The same short label, such as "A", on exercises done back to back.')
+    .optional(),
 });
 
 const workoutSchema = z.strictObject({
@@ -58,9 +99,17 @@ export const planDocumentSchema = z.strictObject({
   title: z.string().min(1).max(TITLE_MAX),
   description: z.string().max(DESCRIPTION_MAX).optional(),
   difficulty: z.enum(PLAN_DIFFICULTIES).optional(),
-  weekdays: z.array(z.enum(PLAN_WEEKDAYS)).max(7).optional(),
+  weekdays: z
+    .array(z.enum(PLAN_WEEKDAYS))
+    .max(7)
+    .describe(
+      'Only for fixed training days. The workouts rotate through these days in order. Leave it out otherwise.'
+    )
+    .optional(),
   workouts: z.array(workoutSchema).min(1).max(MAX_WORKOUTS),
 });
+
+export type PlanDocument = z.infer<typeof planDocumentSchema>;
 
 export type PlanExercise = {
   exerciseSlug: string;

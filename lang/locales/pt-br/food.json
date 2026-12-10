@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energia no rótulo: {{unit}}",
       "requestingPermission": "Solicitando permissão da câmera...",
       "permissionRequired": "A permissão da câmera é necessária para usar este recurso",
       "grantPermission": "Conceder Permissão",
@@ -526,6 +527,13 @@
       "observingPhotos_many": "Dando uma olhada cuidadosa nas suas {{count}} fotos…",
       "identifyingPhoto_few": "Olhando a foto {{index}} de {{count}}…",
       "identifyingPhoto_many": "Olhando a foto {{index}} de {{count}}…"
+    },
+    "aiLabelContext": {
+      "title": "Sobre este rótulo",
+      "energyUnit": "Energia no rótulo",
+      "energyAuto": "Auto",
+      "note": "Observação sobre o rótulo",
+      "placeholder": "ex.: Iogurte de morango. Leia a coluna por 100 g."
     },
     "aiNutritionContext": {
       "title": "Adicionar Contexto para IA",

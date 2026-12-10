@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energia sull'etichetta: {{unit}}",
       "requestingPermission": "Richiesta del permesso per la fotocamera...",
       "permissionRequired": "Per usare questa funzione serve il permesso per la fotocamera",
       "grantPermission": "Concedi il permesso",
@@ -526,6 +527,13 @@
       "observingPhotos_many": "Guardo con attenzione le tue {{count}} foto…",
       "identifyingPhoto_few": "Guardo la foto {{index}} di {{count}}…",
       "identifyingPhoto_many": "Guardo la foto {{index}} di {{count}}…"
+    },
+    "aiLabelContext": {
+      "title": "Informazioni sull’etichetta",
+      "energyUnit": "Energia sull'etichetta",
+      "energyAuto": "Auto",
+      "note": "Nota sull’etichetta",
+      "placeholder": "es. Yogurt alla fragola. Leggi la colonna per 100 g."
     },
     "aiNutritionContext": {
       "title": "Aggiungi contesto per l'IA",

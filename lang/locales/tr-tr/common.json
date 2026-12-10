@@ -161,6 +161,8 @@
       "openCamera": "Kamerayı aç",
       "chooseFromGallery": "Galeriden seç",
       "takePhoto": "Fotoğraf çek",
+      "turnFlashOn": "Flaşı aç",
+      "turnFlashOff": "Flaşı kapat",
       "increase": "Artır",
       "decrease": "Azalt",
       "moreInfo": "Daha fazla bilgi",

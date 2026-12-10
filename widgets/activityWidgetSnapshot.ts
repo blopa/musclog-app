@@ -2,6 +2,7 @@ import { ACTIVITY_HEATMAP_SOURCES, type ActivityHeatmapSource } from '@/constant
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { ACTIVITY_LEVEL_OPACITY, buildActivityStrip } from '@/utils/activityHeatmap';
 import { ACTIVITY_SOURCES } from '@/utils/activityHeatmapData';
+import type { Translate } from '@/utils/translate';
 
 import { INITIAL_WIDGET_PALETTE, widgetColorWithAlpha, type WidgetPalette } from './widgetSnapshot';
 
@@ -55,7 +56,7 @@ export function buildActivityWidgetSnapshot({
   date: Date;
   days: Record<ActivityHeatmapSource, ActivityHeatmapDay[]>;
   palette: WidgetPalette;
-  translate: (key: string, options?: { count: number }) => string;
+  translate: Translate;
 }): ActivityWidgetSnapshot {
   return {
     state: 'ready',

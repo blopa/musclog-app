@@ -68,7 +68,7 @@ A new install opens on the landing screen. From there a person chooses how to se
 
 ## Sub-features
 
-- `landing`: "Personalized setup", "Quick setup", "AI setup", "Import data", "Import data from another phone", plus "View terms" and "View privacy".
+- `landing`: "Personalized setup", "Quick setup", "AI setup", "Import data", "Import data from another phone", plus "View terms" and "View privacy". Under the app name it says the logs are stored on the device and that anonymous crash reports are on, with where to turn them off (`onboarding.landing.crashReports`, filled from the live Settings and Tracking preferences labels).
 - `quick-setup`: preferences, body stats, goals, training setup (2 of 7), nutrition goals and results, first workout.
 - `personalized-setup`: the quick path plus cycle setup, experience, coach persona and the Musclog AI choice; 11 steps.
 - `ai-setup`: AI setup chat or a guided review (`ai-chat`, `ai-review`, `ai-provider`, `ai-external`); the answers are applied only after review.
@@ -84,7 +84,7 @@ Quick setup, in order (`quick-preferences` → `training-setup` → `quick-goals
 5. `nutrition-goals-results`: the calculated plan, accepted or adjusted (`nutrition-goals` opens to adjust it).
 6. `first-workout`: the starter workout, then Home.
 
-Personalized setup, in order (11 steps): `personalized-preferences` (1) → `training-setup` (2) → `personalized-experience` (3) → `personalized-goals` (4) → `personalized-body-stats` (5) → `personalized-cycle` (7, asks whether to set up cycle tracking; `cycle-setup` is step 8) → the AI step (`on-device-ai` or `musclog-api`, skipped when Musclog AI is not chosen) → `coach-persona` (9) → `nutrition-goals-results` (10) → `first-workout` (11).
+Personalized setup, in order (11 steps on the longest path): `personalized-preferences` (1) → `training-setup` (2) → `personalized-experience` (3) → `personalized-goals` (4) → `personalized-body-stats` (5) → `personalized-cycle` (6, asks whether to track bleeding or symptoms, or skip) → `cycle-setup` (7, only when tracking was chosen) → the AI step (8: `on-device-ai`, `on-device-ai-options` or `musclog-api`, one step over up to three screens; skipped when a provider was already set up in AI setup) → `coach-persona` (9, skipped after on-device AI is chosen) → `nutrition-goals-results` (10) → `first-workout` (11). The bar counts the screens on the path the person is on, so skipping cycle setup, the AI step or the coach question shortens the total from the cycle question on (for example 10 or 9) and the numbers stay consecutive (`personalizedProgress` in `utils/onboardingRoutes.ts`; the total travels in the `quickTotal` query parameter, also through "Adjust goals manually").
 
 AI setup: `ai-setup` (landing "AI setup") opens `ai-provider` (choose a provider) when no provider is set, otherwise `ai-chat` (answer questions), or `ai-external` (copy the instructions to ChatGPT or Claude and paste the reply). `ai-chat` and `ai-external` both reach `ai-review`, where the summary is applied only when accepted.
 
@@ -135,8 +135,9 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 - Intended: onboarding answers are applied only after the nutrition plan or the AI review is accepted.
 - Intended: the AI setup transcript is kept apart from the coach's chat history.
 - Intended: birthday is optional; a missing birthday is not treated as an age.
-- Observed: the order of quick-setup steps was read from the step routes and not run on a device.
-- Bug: none confirmed from source for this page.
+- Intended: the personalized progress bar shows 11 segments until the cycle question, then shrinks to the real path length; the landing label "11 steps" is the longest path.
+- Observed: the order of quick-setup steps and the personalized step numbering were read from the step routes and the routes tests and not run on a device.
+- The "Anonymous bug report" switch is in Settings → Tracking preferences → Privacy & diagnostics (`AdvancedSettingsModal`; the "Backups and data" row is a different screen). The landing notice names the screen from the live labels, and the privacy policy (`website.privacy.sections.crashReports.content`, every locale) names the same one; `utils/__tests__/landingCrashReportNotice.test.ts` pins both.
 
 ## Verification status
 

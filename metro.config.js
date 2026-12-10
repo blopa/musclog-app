@@ -6,16 +6,11 @@ const config = getSentryExpoConfig(__dirname);
 
 config.resolver.assetExts = [...(config.resolver.assetExts ?? []), 'wasm'];
 
-// promo-video/ is a separate Remotion package with its own node_modules (React 18, three.js);
-// nothing in the app imports it, so keep Metro from crawling it. spikes/ holds standalone
-// feasibility experiments (docs/plans/musclog-premium.md) with their own node_modules, and
-// services/premium-worker/ is the Premium Cloudflare Worker (its own package, never imported).
+// spikes/ holds standalone feasibility experiments (docs/plans/musclog-premium.md) with their own
+// node_modules, and services/premium-worker/ is the Premium Cloudflare Worker (its own package,
+// never imported).
 config.resolver.blockList = [
   ...[].concat(config.resolver.blockList ?? []),
-  /^promo-video$/,
-  new RegExp(
-    `^${path.join(__dirname, 'promo-video').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/]`
-  ),
   /^spikes$/,
   new RegExp(`^${path.join(__dirname, 'spikes').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/]`),
   new RegExp(

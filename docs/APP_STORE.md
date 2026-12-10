@@ -231,10 +231,9 @@ it for each version (Apple requires it from the second version on).
 
 `ios/appstore/screenshots/<apple locale>/iphone/*.png` fills the `IPHONE_65` set (1242×2688 or 1284×2778 px) and
 `.../ipad/*.png` the `IPAD_PRO_3GEN_129` set (2048×2732 or 2064×2752 px), up to 10 each, in file-name order.
-Both are produced by one command, `npm run screenshots:app-store-listing` (builds the web app once; `npm run
-screenshots:app-store-iphone` and `npm run screenshots:app-store-ipad` do one half). `npm run
-screenshots:store-missing` generates only what is not there yet, for this store and Google Play (`-- --list` shows
-the steps first).
+Both are made by the private `../musclog-promotions` checkout (`npm run promo -- screenshots:app-store-listing`;
+`screenshots:app-store-iphone` and `screenshots:app-store-ipad` do one half, `screenshots:store-missing` only what is
+not there yet). The iPhone set is eight designed frames per language, the iPad set four unframed captures.
 
 ```
 scripts/appstore.sh screenshots from-captures [--from DIR] [--locale en-US] [--kind iphone|ipad]
@@ -244,26 +243,8 @@ scripts/appstore.sh screenshots up          # asks, then REPLACES each set with 
 scripts/appstore.sh screenshots list        # what App Store Connect has now
 ```
 
-- **iPhone: designed frames, eight per language.** The Playwright config `playwright.app-store-phone.config.ts` runs
-  the Play phone spec at 440×956 CSS px × 3 (1320×2868, an iPhone 17 Pro Max screen) into
-  `screenshots/app-store-listing/iphone/<locale>/`; `scripts/google-play-phone-screenshots.js render --target
-appstore` places each capture in a 3D iPhone 17 Pro Max with a caption (the design is
-  `screenshots/app-store-listing/iphone.osg.json`, an Open Screenshot Generator project: boards 2568×5556, rendered at
-  1284×2778) and writes `ios/appstore/screenshots/<apple locale>/iphone/NN-<screen>.png` for each of the ten
-  languages (Apple names `it`, `pl`, `ru` and `tr` without a region). The captions and the screen order are Play's, and a Jest test pins that both designs carry the same text and
-  that none mentions Android, Google Play or Health Connect; a screen or caption that is only true on one platform
-  gets its own text in `iphone.osg.json`. A render replaces the numbered files of those folders and removes any other
-  (a stale screen never stays on the store). A render needs WebGL: see the `screenshots:app-store-listing`
-  bullet in `AGENTS.md` for the software-GL Chromium wrapper (`MUSCLOG_CHROMIUM_PATH`), and
-  `npm run screenshots:app-store-iphone:studio` edits the design visually.
-- **iPad: unframed captures, four, in each of the ten app languages.** `app.json` has `supportsTablet: true`, so App Store Connect asks for iPad
-  screenshots too. `playwright.app-store-ipad.config.ts` runs the Play tablet spec at 516×688 CSS px × 4 (2064×2752)
-  into `screenshots/app-store-listing/ipad/<locale>/NN-<screen>.png` (home, workout, food, goals; the project's `perLocale` metadata makes the spec loop over every bundled language, switching through Settings like the phone spec). The viewport is
-  deliberately narrow: from 1024 CSS px up the web build draws the website's desktop shell (QR code, store links)
-  around the app (`global.css`, `min-width: 1024px`, not the user agent). `scripts/appstore.sh screenshots
-from-captures --kind ipad` copies one locale into `ios/appstore/screenshots/<apple locale>/ipad/`, replacing the folder (`npm run screenshots:app-store-ipad:sync` does all ten).
-  Whether the app should declare iPad support at all is the owner's call (a build-config change); these captures
-  exist so the store requirement can be met.
+- `app.json` has `supportsTablet: true`, so App Store Connect asks for iPad screenshots too. Whether the app should
+  declare iPad support at all is the owner's call (a build-config change).
 - `from-captures` copies the numbered `NN-name.png` files of `--from DIR` (default for `--kind ipad`:
   `screenshots/app-store-listing/ipad/<locale>`; `--kind iphone` has no default, since the iPhone set is rendered) and
   replaces the target folder. The raw captures of the app-store suite (`npm run screenshots`,
@@ -360,15 +341,8 @@ App Privacy labels: unchanged (Purchase History, User ID and Device ID are alrea
 
 `eas build --profile premium-harness` (extends `production`, sets `EXPO_PUBLIC_PREMIUM_HARNESS=1`) makes the build that runs the RevenueCat sandbox matrix (`docs/PREMIUM_WORKER.md` → Running G2 and G9). It goes to TestFlight only, never to App Review or a release. The app links `react-native-purchases` (it adds its own privacy manifest), so the App Privacy labels must disclose the RevenueCat SDK before a release that contains it; re-run the compliance guard then.
 
-## ASO research (read-only, 2026-12-02)
+## ASO research
 
-Until the first public version is approved (submitted 2026-12-05), its own rank rows read `not_listed` and `asc reviews` is empty; keyword, competitor and listing research work from public storefronts regardless. `npm run aso:audit` reads `ios/appstore/` and proposes the keyword field; it never writes. Overview, sources and the ledger: `docs/ONLINE_PRESENCE.md` → App store optimization (ASO).
-
-- **`asc` is behind an allowlist** (`ASC_ALLOWED_COMMANDS`, `scripts/aso/sources/asc.js`, pinned by a test): version, auth status, status, `reviews` (list, ratings, summarizations, digest), `analytics` (requests, view, reports view, instances links, segments, download, compare: it lists requests and never creates one), `insights weekly`, `metadata keywords audit`, `apps search-keywords list`, `optimize keywords rank|score|discover`, `optimize search plan`, `product-pages custom-pages list`, `product-pages experiments list` and `app-tags list`. Anything else is refused before it runs, as is `--confirm`, `--yes`, `--force` or `--submit` (also in the `--flag=value` form).
-- **Apple popularity** needs Apple Ads: an ads profile, an ad account and a genre (`MUSCLOG_ASO_ADS_PROFILE`, `MUSCLOG_ASO_AD_ACCOUNT`, `MUSCLOG_ASO_GENRE`, or `aso.asc` in `.presence/config.json`) for `asc optimize keywords score`. It has not been run with real credentials; without them the digest labels popularity as the autocomplete heuristic or unavailable.
-- **The keyword field is 100 bytes**, not characters, per [Apple's reference](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information); App Store Connect is the final validator. The proposal is comma separated without spaces, leaves out words already in the name and subtitle (Apple indexes those) and any competitor name; check text with `node scripts/aso.js lint --store app-store --locale <locale> --field keywords --text "..."`. Apple does not index the description or the promotional text.
-- **Tests and pages stay in App Store Connect**: [product page optimization](https://developer.apple.com/help/app-store-connect/create-product-page-optimization-tests/overview-of-product-page-optimization) tests icons, screenshots and previews (up to three treatments), and custom product pages are listed at "up to 70" per app by Apple's help. Both pages were read from summaries: confirm in App Store Connect before relying on the numbers.
-
-## Store screenshots (rules moved from AGENTS.md)
-
-- `npm run screenshots:app-store-listing`: builds once, then produces every image `ios/appstore/screenshots/` holds; `screenshots:app-store-iphone` and `screenshots:app-store-ipad` run one half (each also builds; `:capture`/`:render`/`:run`/`:sync` skip steps, `screenshots:app-store-iphone:studio` opens the editor). **iPhone** (`IPHONE_65`, 1284×2778, eight screens per language): `playwright.app-store-phone.config.ts` runs the Play phone spec (`tests/google-play-phone-screenshots.spec.ts`, which now reads its output folder from the project's `outputRoot` metadata) at 440×956 CSS px × 3 (1320×2868, an iPhone 17 Pro Max screen) into `screenshots/app-store-listing/iphone/<locale>/`, then `node scripts/google-play-phone-screenshots.js render --target appstore` composes them with `screenshots/app-store-listing/iphone.osg.json` (the Play design on a 3D iPhone 17 Pro Max, `deep-blue`; boards 2568×5556 scaled to 1284×2778) and writes `ios/appstore/screenshots/<apple locale>/iphone/NN-<screen>.png` for each of the ten languages (Apple folders `it`, `pl`, `ru` and `tr` carry no region), deleting any other numbered file in the folders it renders. Captions are the Play captions (same eight screens, same order) and the test pins that both designs carry identical text and name no Android, Google Play or Health Connect; **a caption or screen that is true on only one platform gets its own text in `iphone.osg.json`**. `--target play|appstore` and `--locales en-US,ru` work on `render` and `studio`; `OSG_VERBOSE=1` prints the editor's console. **A render needs WebGL**: Playwright's Chromium starts without a GL backend on this machine (`osg doctor` says "webgl: no context", and the run dies with "Cannot read properties of undefined (reading 'status')"), so point `MUSCLOG_CHROMIUM_PATH` at a wrapper script that execs that Chromium with `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist` (software WebGL, which is also what the design was made with). **iPad** (`IPAD_PRO_3GEN_129`, 2064×2752): `playwright.app-store-ipad.config.ts` runs the Play tablet spec at 516×688 CSS px × 4 (a viewport of 1024 px or wider makes the web build draw the website's desktop shell, QR code included, around the app: `global.css` keys it on `min-width: 1024px`, not on the user agent, so mobile emulation alone does not avoid it) into `screenshots/app-store-listing/ipad/<locale>/NN-<screen>.png` for every bundled language (home, workout, food, goals; unframed captures), and `screenshots:app-store-ipad:sync` runs `scripts/appstore.sh screenshots from-captures --kind ipad` per locale, replacing each `ios/appstore/screenshots/<apple locale>/ipad/`. `from-captures --kind iphone` needs an explicit `--from` and is only for raw captures: the app-store suite's own captures (`npm run screenshots`, `screenshots/app-store/<theme>/…`) are web-layout working files, **never a store source**: the web build has no phone-only rows (the Devices row for Bluetooth sensors is hidden there), so what it shows is not what the app shows. Nothing is uploaded; `scripts/appstore.sh screenshots validate` is the check and `up` stays an explicit request.
+Keyword, rank, competitor and listing research is done from the private `../musclog-promotions` checkout
+(`npm run promo -- aso:audit`; the other commands, how it works and its rules are there). It is read-only
+towards the store.

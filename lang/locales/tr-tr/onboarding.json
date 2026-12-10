@@ -96,16 +96,6 @@
         "noBleeding": "Kanamasız takip",
         "noBleedingDescription": "Adet dönemim yok (ör. ameliyat sonrası ya da hormon baskılayıcı kullanımda) ama nasıl hissettiğimi takip etmek istiyorum."
       },
-      "goal": {
-        "title": "Senkronizasyon hedefi",
-        "description": "Hormonal senkronizasyon için birincil odağın ne?",
-        "performance": "Performansı optimize et",
-        "performanceDescription": "Zirve güç ve kişisel rekor optimizasyonu.",
-        "symptoms": "Belirtileri yönet",
-        "symptomsDescription": "Vardiyalarda konfor ve toparlanmaya odaklan.",
-        "energy": "Enerji düşüşlerini öngör",
-        "energyDescription": "Düşüşleri önceden gör ve yoğunluğu buna göre ayarla."
-      },
       "pastPeriods": {
         "title": "Geçmiş adet dönemleri (isteğe bağlı)",
         "description": "Geçmiş adet dönemlerinin başlangıç tarihlerini eklemek, uygulamanın döngü uzunluğunu öğrenmesine ve hemen daha iyi tahminler yapmasına yardımcı olur.",
@@ -161,6 +151,7 @@
       "tagline": "Ücretsiz, %100 senin",
       "description": "Antrenmanlarını ve beslenmeni takip et. Hesap gerekmez. Her özellik ücretsiz, opsiyonel Musclog Iron paketi hariç.",
       "storedLocally": "Kayıtların cihazında saklanır",
+      "crashReports": "Anonim çökme raporları açık. Bunları {{settings}} → {{section}} ekranından kapatabilirsin.",
       "viewTerms": "Koşulları gör",
       "preparingApp": "Uygulama senin için hazırlanıyor...",
       "migratingPreamble": "Önceki Musclog'dan yükseltiliyorsun. Verilerini buraya taşıyoruz.",
@@ -265,11 +256,6 @@
     "personalizedCycle": {
       "title": "Bir soru daha",
       "subtitle": "Sana daha kişisel içgörüler sunmamıza yardımcı olur.",
-      "question": "Adet görüyor musun?",
-      "yes": "Evet",
-      "yesDesc": "Döngümü takip etmek isterim",
-      "no": "Hayır",
-      "noDesc": "Döngü takibini atla",
       "continue": "Devam et"
     },
     "musclogApi": {

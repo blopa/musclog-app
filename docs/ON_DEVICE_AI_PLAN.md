@@ -80,7 +80,7 @@ Deviations from the plan below, on purpose: (1) the downloaded model lives in An
 
 **Onboarding**
 
-- Quick setup (7 steps) and personalized setup (11 steps) both pass through `app/app/onboarding/musclog-api.tsx` via `musclogApiRoute(nextRoute)` (`utils/onboardingRoutes.ts:44`), called from `quick-body-stats.tsx:199` and `personalizedCycleRoutes` (57-70).
+- Quick setup (7 steps) and personalized setup (11 steps) both pass through `app/app/onboarding/musclog-api.tsx` via `aiStepRoute` (`utils/onboardingRoutes.ts`), called from `quick-body-stats.tsx` and `personalizedCycleRoutes`.
 - The choices come from `availableAiChoices` (`utils/onboardingAiChoice.ts`): Iron, free tier, none.
 - BYOK is reachable only through landing → "Set up with AI" → `ai-provider.tsx`, Profile, What's New `openProfileAiSetup`, and Settings → AI.
 - `skipMusclogApi` skips the step after a key or free tier was chosen.
@@ -155,7 +155,7 @@ Deviations from the plan below, on purpose: (1) the downloaded model lives in An
 
 ## 3. Onboarding flow, copy, states
 
-The two new screens replace the single Musclog AI step. They count as **one step**, so step totals (7 and 11) and `PERSONALIZED_STEP` do not change. The route builders (`musclogApiRoute`) point at the first new screen and keep passing `nextRoute` unchanged. Watch the double-decoding pitfall noted in AGENTS.md.
+The two new screens replace the single Musclog AI step. They count as **one step**, so step totals (7 and 11) and `PERSONALIZED_STEP` do not change. The route builders (`aiStepRoute`, `personalizedCycleRoutes`) point at the first new screen and keep passing `nextRoute` unchanged. Watch the double-decoding pitfall noted in AGENTS.md.
 
 ```mermaid
 flowchart TD

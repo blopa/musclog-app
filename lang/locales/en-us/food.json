@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energy on the label: {{unit}}",
       "requestingPermission": "Requesting camera permission...",
       "permissionRequired": "Camera permission is required to use this feature",
       "grantPermission": "Grant permission",
@@ -526,6 +527,13 @@
       "observingPhotos_many": "Taking a careful first look at your {{count}} photos…",
       "identifyingPhoto_few": "Looking at photo {{index}} of {{count}}…",
       "identifyingPhoto_many": "Looking at photo {{index}} of {{count}}…"
+    },
+    "aiLabelContext": {
+      "title": "About this label",
+      "energyUnit": "Energy on the label",
+      "energyAuto": "Auto",
+      "note": "Note about the label",
+      "placeholder": "e.g. Strawberry yoghurt. Read the per 100 g column."
     },
     "aiNutritionContext": {
       "title": "Add context for AI",

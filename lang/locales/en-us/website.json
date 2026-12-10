@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Privacy",
       "titleHighlight": "Policy",
-      "lastUpdated": "Last updated: December 7, 2026",
+      "lastUpdated": "Last updated: December 8, 2026",
       "highlights": {
         "dataProtection": {
           "title": "Data Protection",
@@ -812,7 +812,7 @@
         },
         "crashReports": {
           "title": "Anonymous Crash Reports",
-          "content": "The application can send anonymous crash reports to Sentry, an error-tracking service, so We can find and fix bugs. This is on by default and can be turned off at any time with the \"Anonymous bug report\" switch in Settings → Backups and data. While it is off, the application sends no crash reports at all, including reports about database failures. A report contains the error and where it happened, the app version and the device model. It contains no name, account or email address. It is not meant to contain the workouts, food or body data You log, and the application removes keys, email addresses and quoted text from error messages before sending, although a message can still hold a fragment of what was being processed. Reports about native crashes may include a random identifier that Sentry creates for the installation, which is not linked to You. Like any internet request, a report reveals Your IP address to Sentry; We do not use it to identify You. Separately, if You choose to report an AI reply in the chat, the application sends that reply, with the app version, platform and language, to Sentry after You confirm, whether or not crash reports are on."
+          "content": "The application can send anonymous crash reports to Sentry, an error-tracking service, so We can find and fix bugs. This is on by default and can be turned off at any time with the \"Anonymous bug report\" switch in Settings → Tracking preferences. While it is off, the application sends no crash reports at all, including reports about database failures. A report contains the error and where it happened, the app version and the device model. It contains no name, account or email address. It is not meant to contain the workouts, food or body data You log, and the application removes keys, email addresses and quoted text from error messages before sending, although a message can still hold a fragment of what was being processed. Reports about native crashes may include a random identifier that Sentry creates for the installation, which is not linked to You. Like any internet request, a report reveals Your IP address to Sentry; We do not use it to identify You. Separately, if You choose to report an AI reply in the chat, the application sends that reply, with the app version, platform and language, to Sentry after You confirm, whether or not crash reports are on."
         },
         "analytics": {
           "title": "Website Analytics",

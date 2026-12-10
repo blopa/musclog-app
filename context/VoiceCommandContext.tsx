@@ -339,7 +339,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
           }
 
           showError(
-            describeAiError(error, (key, options) => t(key, options) as string, locale) ??
+            describeAiError(error, t, locale) ??
               (error instanceof AiCreditsError ? error.message : t(FAILED_MESSAGE.messageKey))
           );
         }

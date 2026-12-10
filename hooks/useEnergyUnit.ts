@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { EnergyUnit } from '@/constants/settings';
+import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import {
@@ -17,7 +17,7 @@ export function useEnergyUnit() {
   const { energyUnit } = useSettings();
   const unit: EnergyUnit = energyUnit;
 
-  const unitLabel = t(unit === 'kj' ? 'common.energyUnit.kj' : 'common.energyUnit.kcal');
+  const unitLabel = t(ENERGY_UNIT_LABEL_KEYS[unit]);
 
   const toDisplay = useCallback((kcal: number) => energyToDisplay(kcal, unit), [unit]);
   const fromDisplay = useCallback((value: number) => displayToEnergyKcal(value, unit), [unit]);

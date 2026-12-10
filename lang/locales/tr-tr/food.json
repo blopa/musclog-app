@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Etiketteki enerji: {{unit}}",
       "requestingPermission": "Kamera izni isteniyor...",
       "permissionRequired": "Bu özelliği kullanmak için kamera izni gerekli",
       "grantPermission": "İzin ver",
@@ -526,6 +527,13 @@
       "observingPhotos_many": "{{count}} fotoğrafınıza dikkatle ilk bakış atılıyor…",
       "identifyingPhoto_few": "{{count}} fotoğrafın {{index}}. fotoğrafına bakılıyor…",
       "identifyingPhoto_many": "{{count}} fotoğrafın {{index}}. fotoğrafına bakılıyor…"
+    },
+    "aiLabelContext": {
+      "title": "Bu etiket hakkında",
+      "energyUnit": "Etiketteki enerji",
+      "energyAuto": "Oto",
+      "note": "Etiketle ilgili not",
+      "placeholder": "örn. Çilekli yoğurt. 100 g sütununu oku."
     },
     "aiNutritionContext": {
       "title": "Yapay zekâ için bağlam ekle",

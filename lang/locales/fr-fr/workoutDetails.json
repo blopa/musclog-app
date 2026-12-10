@@ -8,7 +8,7 @@
     "duplicate": "Dupliquer",
     "duplicateDescription": "Créer une copie de cette séance",
     "share": "Partager",
-    "shareDescription": "Partager la séance avec d'autres",
+    "shareDescription": "Envoie-le, ou copie-le en JSON",
     "delete": "Supprimer",
     "deleteDescription": "Supprimer définitivement cette séance"
   }

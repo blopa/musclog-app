@@ -160,7 +160,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     }
 
     const { key, params } = premiumNoticeCopy(notice, renewal);
-    const text = t(key, params);
+    const text = params ? t(key, params) : t(key);
 
     return (
       <View

@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Política de",
       "titleHighlight": "Privacidade",
-      "lastUpdated": "Última atualização: 7 de dezembro de 2026",
+      "lastUpdated": "Última atualização: 8 de dezembro de 2026",
       "highlights": {
         "dataProtection": {
           "title": "Proteção de dados",
@@ -812,7 +812,7 @@
         },
         "crashReports": {
           "title": "Relatórios anônimos de falhas",
-          "content": "O aplicativo pode enviar relatórios anônimos de falhas ao Sentry, um serviço de rastreamento de erros, para que possamos encontrar e corrigir bugs. Isso vem ativado por padrão e pode ser desligado a qualquer momento com a chave \"Relatório Anônimo de Bugs\" em Configurações → Backups e dados. Enquanto estiver desligada, o aplicativo não envia nenhum relatório de falha, inclusive os de falhas no banco de dados. Um relatório contém o erro e onde ele ocorreu, a versão do aplicativo e o modelo do dispositivo. Ele não contém nome, conta nem endereço de e-mail, e não deve conter os treinos, alimentos ou dados corporais que você registra; o aplicativo remove chaves, endereços de e-mail e texto citado das mensagens de erro antes de enviá-las, embora uma mensagem ainda possa conter um trecho do que estava sendo processado. Relatórios sobre falhas nativas podem incluir um identificador aleatório que o Sentry cria para a instalação, que não está ligado a você. Como qualquer solicitação pela internet, um relatório revela seu endereço IP ao Sentry; não o usamos para identificar você. Separadamente, se você escolher relatar uma resposta da IA no chat, o aplicativo envia essa resposta, com a versão do app, a plataforma e o idioma, ao Sentry depois que você confirmar, estejam os relatórios de falhas ativados ou não."
+          "content": "O aplicativo pode enviar relatórios anônimos de falhas ao Sentry, um serviço de rastreamento de erros, para que possamos encontrar e corrigir bugs. Isso vem ativado por padrão e pode ser desligado a qualquer momento com a chave \"Relatório Anônimo de Bugs\" em Configurações → Preferências de registro. Enquanto estiver desligada, o aplicativo não envia nenhum relatório de falha, inclusive os de falhas no banco de dados. Um relatório contém o erro e onde ele ocorreu, a versão do aplicativo e o modelo do dispositivo. Ele não contém nome, conta nem endereço de e-mail, e não deve conter os treinos, alimentos ou dados corporais que você registra; o aplicativo remove chaves, endereços de e-mail e texto citado das mensagens de erro antes de enviá-las, embora uma mensagem ainda possa conter um trecho do que estava sendo processado. Relatórios sobre falhas nativas podem incluir um identificador aleatório que o Sentry cria para a instalação, que não está ligado a você. Como qualquer solicitação pela internet, um relatório revela seu endereço IP ao Sentry; não o usamos para identificar você. Separadamente, se você escolher relatar uma resposta da IA no chat, o aplicativo envia essa resposta, com a versão do app, a plataforma e o idioma, ao Sentry depois que você confirmar, estejam os relatórios de falhas ativados ou não."
         },
         "analytics": {
           "title": "Análise do site",

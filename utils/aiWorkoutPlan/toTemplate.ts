@@ -20,7 +20,7 @@ export function planToRawTemplate(
 
     for (const exercise of workout.exercises) {
       exercises.push({
-        exerciseSlug: exercise.exerciseSlug,
+        exerciseId: exercise.exerciseId,
         day,
         sets: exercise.sets,
         reps: exercise.reps,

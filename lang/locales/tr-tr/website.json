@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Gizlilik",
       "titleHighlight": "Politikası",
-      "lastUpdated": "Son güncelleme: 7 Aralık 2026",
+      "lastUpdated": "Son güncelleme: 8 Aralık 2026",
       "highlights": {
         "dataProtection": {
           "title": "Veri koruma",
@@ -812,7 +812,7 @@
         },
         "crashReports": {
           "title": "Anonim çökme raporları",
-          "content": "Uygulama, hataları bulup düzeltebilmemiz için hata izleme hizmeti Sentry'ye anonim çökme raporları gönderebilir. Bu varsayılan olarak açıktır ve Ayarlar → Yedekler ve veriler içindeki “Anonim hata raporu” anahtarıyla istediğin zaman kapatılabilir. Kapalıyken uygulama, veritabanı hataları dahil hiçbir çökme raporu göndermez. Bir rapor, hatayı ve nerede oluştuğunu, uygulama sürümünü ve cihaz modelini içerir. Ad, hesap veya e-posta adresi içermez. Kaydettiğin antrenmanları, besinleri ya da vücut verilerini içermemesi amaçlanır; uygulama da gönderilmeden önce hata mesajlarındaki anahtarları, e-posta adreslerini ve alıntıları kaldırır; yine de bir mesaj, işlenmekte olan şeyden bir parça içerebilir. Yerel çökmelerle ilgili raporlar, Sentry'nin kurulum için oluşturduğu rastgele bir tanımlayıcı içerebilir; bu tanımlayıcı seninle bağlantılı değildir. Her internet isteği gibi, bir rapor IP adresinizi Sentry'ye açığa çıkarır; biz bunu sizi tanımlamak için kullanmayız. Ayrıca, sohbette bir yapay zekâ yanıtını bildirmeyi seçersen, uygulama bu yanıtı uygulama sürümü, platform ve dille birlikte, çökme raporları açık olsun ya da olmasın, sen onayladıktan sonra Sentry'ye gönderir."
+          "content": "Uygulama, hataları bulup düzeltebilmemiz için hata izleme hizmeti Sentry'ye anonim çökme raporları gönderebilir. Bu varsayılan olarak açıktır ve Ayarlar → Takip tercihleri içindeki “Anonim hata raporu” anahtarıyla istediğin zaman kapatılabilir. Kapalıyken uygulama, veritabanı hataları dahil hiçbir çökme raporu göndermez. Bir rapor, hatayı ve nerede oluştuğunu, uygulama sürümünü ve cihaz modelini içerir. Ad, hesap veya e-posta adresi içermez. Kaydettiğin antrenmanları, besinleri ya da vücut verilerini içermemesi amaçlanır; uygulama da gönderilmeden önce hata mesajlarındaki anahtarları, e-posta adreslerini ve alıntıları kaldırır; yine de bir mesaj, işlenmekte olan şeyden bir parça içerebilir. Yerel çökmelerle ilgili raporlar, Sentry'nin kurulum için oluşturduğu rastgele bir tanımlayıcı içerebilir; bu tanımlayıcı seninle bağlantılı değildir. Her internet isteği gibi, bir rapor IP adresinizi Sentry'ye açığa çıkarır; biz bunu sizi tanımlamak için kullanmayız. Ayrıca, sohbette bir yapay zekâ yanıtını bildirmeyi seçersen, uygulama bu yanıtı uygulama sürümü, platform ve dille birlikte, çökme raporları açık olsun ya da olmasın, sen onayladıktan sonra Sentry'ye gönderir."
         },
         "analytics": {
           "title": "Web sitesi analitiği",

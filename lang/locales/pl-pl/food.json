@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energia na etykiecie: {{unit}}",
       "requestingPermission": "Proszę o dostęp do aparatu...",
       "permissionRequired": "Do korzystania z tej funkcji potrzebny jest dostęp do aparatu",
       "grantPermission": "Zezwól",
@@ -526,6 +527,13 @@
       "identifyingPhoto_few": "Oglądamy zdjęcie {{index}} z {{count}}…",
       "identifyingPhoto_many": "Oglądamy zdjęcie {{index}} z {{count}}…",
       "identifyingPhoto_other": "Oglądamy zdjęcie {{index}} z {{count}}…"
+    },
+    "aiLabelContext": {
+      "title": "O tej etykiecie",
+      "energyUnit": "Energia na etykiecie",
+      "energyAuto": "Auto",
+      "note": "Uwaga o etykiecie",
+      "placeholder": "np. Jogurt truskawkowy. Czytaj kolumnę na 100 g."
     },
     "aiNutritionContext": {
       "title": "Dodaj kontekst dla AI",

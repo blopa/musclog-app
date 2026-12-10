@@ -50,7 +50,7 @@ import { websitePageUrl } from '@/utils/websiteUrl';
 
 const LANDING_POSE_MAX_HEIGHT = 152;
 const LANDING_POSE_MIN_HEIGHT = 88;
-const LANDING_RESERVED_HEIGHT = 640;
+const LANDING_RESERVED_HEIGHT = 672;
 
 type SetupOptionProps = {
   label: string;
@@ -299,6 +299,20 @@ export default function LandingScreen() {
                       {t('onboarding.landing.storedLocally')}
                     </Text>
                   </View>
+
+                  <Text
+                    className="text-center"
+                    style={{
+                      color: theme.colors.text.secondary,
+                      fontSize: theme.typography.fontSize.xs,
+                      maxWidth: theme.maxWidth.md,
+                    }}
+                  >
+                    {t('onboarding.landing.crashReports', {
+                      settings: t('settings.title'),
+                      section: t('settings.appBehaviorSettings.title'),
+                    })}
+                  </Text>
                 </View>
               </View>
 

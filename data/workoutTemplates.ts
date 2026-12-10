@@ -19,6 +19,7 @@ export type RawWorkoutTemplate = {
 export type RawWorkoutTemplateExercise = {
   progression?: import('@/utils/progressionRuleSchema').ProgressionRule | null;
   exerciseSlug?: string;
+  exerciseId?: string;
   day?: number;
   sets?: number;
   reps?: number;

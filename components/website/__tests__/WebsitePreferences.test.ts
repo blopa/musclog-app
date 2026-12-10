@@ -29,6 +29,9 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { setTheme: jest.fn().mockResolvedValue(undefined) },
 }));
 jest.mock('@/utils/themeMirror', () => ({ setMirroredThemePreference: jest.fn() }));
+jest.mock('@/utils/themeTransition', () => ({
+  changeThemeAnimated: (apply: () => Promise<void>) => apply(),
+}));
 
 beforeEach(() => {
   jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({

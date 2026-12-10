@@ -10,6 +10,7 @@ import {
 import { devVoiceRouterBaseUrl, isDevWebLocalModel } from './devWebBridge';
 import type { InstalledLocalModel } from './modelFolders';
 import type { LocalModelSnapshot, LocalModelStore } from './modelStore';
+import { createSimulatedModelStore } from './webSimulation';
 
 export type { LocalModelSnapshot, LocalModelStore };
 
@@ -64,7 +65,10 @@ function inertStore(
   };
 }
 
-export const localModelStore: LocalModelStore = inertStore(DEFAULT_LOCAL_MODEL, snapshot);
+const simulated = createSimulatedModelStore(DEFAULT_LOCAL_MODEL);
+
+export const localModelStore: LocalModelStore =
+  simulated ?? inertStore(DEFAULT_LOCAL_MODEL, snapshot);
 
 export const localTextModelStore: LocalModelStore = inertStore(LOCAL_TEXT_MODEL, optionalSnapshot);
 
@@ -84,8 +88,10 @@ export async function getFreeDiskBytes(): Promise<number | null> {
   return null;
 }
 
-export async function deleteLocalModel(): Promise<void> {}
+export async function deleteLocalModel(): Promise<void> {
+  await simulated?.remove();
+}
 
-export async function deleteAllLocalAiModels(): Promise<void> {}
+export const deleteAllLocalAiModels = deleteLocalModel;
 
 export function resetLocalModelStoreForTests() {}

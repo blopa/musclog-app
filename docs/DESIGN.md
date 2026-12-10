@@ -603,6 +603,8 @@ subtitle.
   hold ends.
   `deslopGuards.test.ts` holds the loop allowlist and blur. Every animation uses
   `react-native-reanimated`; ESLint rejects React Native's `Animated` (`docs/FIXES.md`).
+- **A theme change crossfades; it never snaps.** Only a manual pick (Settings → Visual settings, or the website's preferences) goes through `changeThemeAnimated`: natively the screen is snapshotted through every mounted `ThemeTransitionHost` and the old picture fades out over the new theme (320 ms, with a 1.5 s fallback if the theme never changes); on web a class on `<html>` eases colours for about 400 ms. Boot, restore and the OS light/dark flip never animate. A new surface that paints its own window (a new native `Modal`) must mount a `ThemeTransitionHost`, or its part of the snapshot is missing. Reduce-motion skips the crossfade and turns off the web transition.
+- **Switching the coach's conversation eases in.** Choosing another context clears the chat at once, so the previous conversation never shows under the new header; the messages then fade in and slide from the side of the tab chosen (`useConversationTransition`, 220 ms). The same reduce-motion rule applies.
 
 ### Inputs
 

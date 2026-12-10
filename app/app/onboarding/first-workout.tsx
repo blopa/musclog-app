@@ -25,7 +25,7 @@ import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateServi
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
-import { PERSONALIZED_SETUP_STEPS } from '@/utils/onboardingRoutes';
+import { personalizedTotalFromParam } from '@/utils/onboardingRoutes';
 import {
   parseTrainingSetup,
   pickStarterTemplateIndex,
@@ -56,9 +56,12 @@ const FIRST_WORKOUT_POSE_HEIGHT = 104;
 const isExperience = (value: unknown): value is LiftingExperience =>
   value === 'beginner' || value === 'intermediate' || value === 'advanced';
 
-function totalStepsForMode(mode: string | undefined): number | null {
+function totalStepsForMode(
+  mode: string | undefined,
+  quickTotal: string | undefined
+): number | null {
   if (mode === 'personalized') {
-    return PERSONALIZED_SETUP_STEPS;
+    return personalizedTotalFromParam(quickTotal);
   }
 
   if (mode === 'quick') {
@@ -73,8 +76,8 @@ export default function FirstWorkoutScreen() {
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
-  const { mode } = useLocalSearchParams<{ mode?: string }>();
-  const totalSteps = totalStepsForMode(mode);
+  const { mode, quickTotal } = useLocalSearchParams<{ mode?: string; quickTotal?: string }>();
+  const totalSteps = totalStepsForMode(mode, quickTotal);
 
   const [setup, setSetup] = useState<TrainingSetupData | null>(null);
   const [experience, setExperience] = useState<LiftingExperience>('beginner');

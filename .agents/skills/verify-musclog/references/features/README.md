@@ -34,7 +34,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 - [exercise-library](exercise-library.md): Browse, search and open the built-in and custom exercises, with per-exercise units, notes, restrictions and rep ceilings. Also: exercises, catalogue, search, custom exercise, muscles, restrictions.
 - [gyms-and-plates](gyms-and-plates.md): Describe the equipment and plate sets of each gym, then use them for the plate calculator and weight steps. Also: gym, equipment, plates, bar weight, plate calculator, weight step.
 - [workout-history](workout-history.md): Browse, filter, open, edit and delete finished workouts, and import past training from Strong, Hevy or FitNotes CSV files. Also: past workouts, history, past session, import workouts, strong, hevy, fitnotes, csv, undo import, edit workout.
-- [workout-library](workout-library.md): Browse, create, edit, archive and schedule saved workouts and workout plans, and start one from the Workouts tab. Also: workouts, templates, routine, plan, weekly plan, rotating plan, schedule, browse templates.
+- [workout-library](workout-library.md): Browse, create, edit, archive and schedule saved workouts and workout plans, and start one from the Workouts tab. Also: workouts, templates, routine, plan, weekly plan, rotating plan, schedule, browse templates, chatgpt, claude, export, json.
 - [workout-session](workout-session.md): Log sets during a live workout with rest and work timers, automatic starting targets, swaps, warm-ups, and a summary when you finish. Also: log set, live workout, rest timer, reps, weight, finish workout, guided, inline, progression.
 
 ### Body, progress and cycle

@@ -49,6 +49,7 @@ export default function NutritionGoalsScreen() {
     checkinId?: string;
     quickSetup?: string;
     personalizedSetup?: string;
+    quickTotal?: string;
   }>();
   const isAdjusting = params.isAdjusting === 'true';
   const isCheckinAdjusting = params.isCheckinAdjusting === 'true';
@@ -191,6 +192,7 @@ export default function NutritionGoalsScreen() {
               aiGenerated: 'false',
               quickSetup: isQuickSetup ? 'true' : 'false',
               personalizedSetup: isPersonalizedSetup ? 'true' : 'false',
+              ...(params.quickTotal ? { quickTotal: params.quickTotal } : {}),
             },
           });
 
@@ -218,6 +220,7 @@ export default function NutritionGoalsScreen() {
       isCheckinAdjusting,
       isPersonalizedSetup,
       isQuickSetup,
+      params.quickTotal,
       router,
       t,
     ]

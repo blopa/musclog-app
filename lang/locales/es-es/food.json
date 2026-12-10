@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energía en la etiqueta: {{unit}}",
       "requestingPermission": "Solicitando permiso para la cámara...",
       "permissionRequired": "Se requiere permiso de la cámara para usar esta función",
       "grantPermission": "Otorgar Permiso",
@@ -526,6 +527,13 @@
       "observingPhotos_many": "Echando un primer vistazo cuidadoso a tus {{count}} fotos…",
       "identifyingPhoto_few": "Mirando la foto {{index}} de {{count}}…",
       "identifyingPhoto_many": "Mirando la foto {{index}} de {{count}}…"
+    },
+    "aiLabelContext": {
+      "title": "Sobre esta etiqueta",
+      "energyUnit": "Energía en la etiqueta",
+      "energyAuto": "Auto",
+      "note": "Nota sobre la etiqueta",
+      "placeholder": "p. ej. Yogur de fresa. Lee la columna por 100 g."
     },
     "aiNutritionContext": {
       "title": "Añadir Contexto para la IA",

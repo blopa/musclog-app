@@ -1,0 +1,70 @@
+{
+  "schema": "musclog-workout-plan",
+  "version": 1,
+  "title": "Upper / lower",
+  "description": "Two workouts, four days a week.",
+  "difficulty": "intermediate",
+  "weekdays": [
+    "monday",
+    "tuesday",
+    "thursday",
+    "friday"
+  ],
+  "workouts": [
+    {
+      "name": "Upper",
+      "exercises": [
+        {
+          "exerciseSlug": "Barbell_Bench_Press_-_Medium_Grip",
+          "sets": 4,
+          "reps": 8,
+          "minReps": 6,
+          "restSeconds": 150
+        },
+        {
+          "exerciseSlug": "Bent_Over_Barbell_Row",
+          "sets": 4,
+          "reps": 10,
+          "minReps": 8,
+          "restSeconds": 120,
+          "notes": "Pause at the top."
+        },
+        {
+          "exerciseSlug": "Dumbbell_Bicep_Curl",
+          "sets": 3,
+          "reps": 12,
+          "supersetGroup": "A"
+        },
+        {
+          "exerciseSlug": "Triceps_Pushdown",
+          "sets": 3,
+          "reps": 12,
+          "restSeconds": 60,
+          "supersetGroup": "A"
+        }
+      ]
+    },
+    {
+      "name": "Lower",
+      "exercises": [
+        {
+          "exerciseSlug": "Barbell_Squat",
+          "sets": 4,
+          "reps": 8,
+          "restSeconds": 180
+        },
+        {
+          "exerciseSlug": "Romanian_Deadlift",
+          "sets": 3,
+          "reps": 10,
+          "restSeconds": 120
+        },
+        {
+          "exerciseSlug": "Leg_Press",
+          "sets": 3,
+          "reps": 12
+        }
+      ]
+    }
+  ]
+}

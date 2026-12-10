@@ -79,6 +79,7 @@ import {
   selectedMacrosToBinary,
 } from '@/utils/nutritionDisplay';
 import { speechCanBeSetUp } from '@/utils/speechAvailability';
+import { changeThemeAnimated } from '@/utils/themeTransition';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -236,7 +237,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
 
   const handleThemeChange = async (option: ThemeOption) => {
     setThemePopupVisible(false);
-    await SettingsService.setTheme(option);
+    await changeThemeAnimated(() => SettingsService.setTheme(option));
     if (await syncAppIconWithTheme(option)) {
       showSnackbar('success', t('settings.theme.iconAppliesLater'));
     }

@@ -6,6 +6,7 @@ import type Meal from '@/database/models/Meal';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
+import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { combineLocalDateAndTime, instantForDateTimeInTimezone } from '@/utils/calendarDate';
 import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
 import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
@@ -328,6 +329,14 @@ export class FoodMealTrackingActionService {
       return this.saveCnfProduct(productToSave as CnfProduct, input);
     }
 
+    if (externalProduct.source === 'ai') {
+      return FoodService.createFromAiLabel(
+        productToSave as AiLabelProduct,
+        this.buildNutritionPayload(nutrition, isFavorite),
+        input.matchedPortion
+      );
+    }
+
     if (externalProduct.source === 'musclog') {
       return FoodService.createFromMusclogProduct(
         productToSave,
@@ -443,42 +452,47 @@ export class FoodMealTrackingActionService {
         : product;
     }
 
-    if (source === 'usda') {
-      const usda = product as USDAEditableProduct;
-      return {
-        ...product,
-        description: editedOverrides.name?.trim() || usda.description,
-        gtinUpc: editedOverrides.barcode?.trim() || usda.gtinUpc || fallbackBarcode,
-        ingredients: editedOverrides.description?.trim() || usda.ingredients,
-      };
-    }
+    switch (source) {
+      case 'usda': {
+        const usda = product as USDAEditableProduct;
+        return {
+          ...product,
+          description: editedOverrides.name?.trim() || usda.description,
+          gtinUpc: editedOverrides.barcode?.trim() || usda.gtinUpc || fallbackBarcode,
+          ingredients: editedOverrides.description?.trim() || usda.ingredients,
+        };
+      }
 
-    if (source === 'cnf') {
-      const cnf = product as CnfProduct;
-      return {
-        ...cnf,
-        name: editedOverrides.name?.trim() || cnf.name,
-        comment: editedOverrides.description?.trim() || cnf.comment,
-      };
-    }
+      case 'cnf': {
+        const cnf = product as CnfProduct;
+        return {
+          ...cnf,
+          name: editedOverrides.name?.trim() || cnf.name,
+          comment: editedOverrides.description?.trim() || cnf.comment,
+        };
+      }
 
-    if (source === 'musclog') {
-      const musclog = product as MusclogEditableProduct;
-      return {
-        ...product,
-        name: editedOverrides.name?.trim() || getProductName(product).name,
-        description: editedOverrides.description?.trim() || musclog.description,
-      };
-    }
+      case 'musclog': {
+        const musclog = product as MusclogEditableProduct;
+        return {
+          ...product,
+          name: editedOverrides.name?.trim() || getProductName(product).name,
+          description: editedOverrides.description?.trim() || musclog.description,
+        };
+      }
 
-    const off = product as OFFEditableProduct;
-    const fallbackName = getProductName(product).name;
-    return {
-      ...product,
-      product_name: (editedOverrides.name?.trim() || fallbackName).trim() || fallbackName,
-      code: (editedOverrides.barcode?.trim() || off.code || fallbackBarcode) ?? '',
-      ingredients_text: editedOverrides.description?.trim() || off.ingredients_text,
-    };
+      case 'openfood':
+      case 'ai': {
+        const off = product as OFFEditableProduct;
+        const fallbackName = getProductName(product).name;
+        return {
+          ...product,
+          product_name: (editedOverrides.name?.trim() || fallbackName).trim() || fallbackName,
+          code: (editedOverrides.barcode?.trim() || off.code || fallbackBarcode) ?? '',
+          ingredients_text: editedOverrides.description?.trim() || off.ingredients_text,
+        };
+      }
+    }
   }
 
   private static buildNutritionPayload(

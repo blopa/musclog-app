@@ -22,7 +22,7 @@ export function holdAiErrorNotices(): () => void {
 }
 
 export function notifyUserFacingAiError(error: unknown, now: number = Date.now()): void {
-  const message = describeAiError(error, (key, options) => i18n.t(key, options) as string);
+  const message = describeAiError(error, i18n.t);
   if (!message || heldNotices > 0 || now - lastNoticeAt < NOTICE_COOLDOWN_MS) {
     return;
   }

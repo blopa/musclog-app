@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Energie auf dem Etikett: {{unit}}",
       "requestingPermission": "Kamerazugriff wird angefragt …",
       "permissionRequired": "Für diese Funktion brauchen wir Zugriff auf die Kamera",
       "grantPermission": "Zugriff erlauben",
@@ -526,6 +527,13 @@
       "observingPhotos_many": "Deine {{count}} Fotos werden genau betrachtet…",
       "identifyingPhoto_few": "Foto {{index}} von {{count}} wird betrachtet…",
       "identifyingPhoto_many": "Foto {{index}} von {{count}} wird betrachtet…"
+    },
+    "aiLabelContext": {
+      "title": "Zu diesem Etikett",
+      "energyUnit": "Energie auf dem Etikett",
+      "energyAuto": "Auto",
+      "note": "Hinweis zum Etikett",
+      "placeholder": "z. B. Erdbeerjoghurt. Lies die Spalte pro 100 g."
     },
     "aiNutritionContext": {
       "title": "Kontext für die KI hinzufügen",

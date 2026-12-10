@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Энергия на этикетке: {{unit}}",
       "requestingPermission": "Запрос разрешения на камеру...",
       "permissionRequired": "Для использования этой функции требуется разрешение на камеру",
       "grantPermission": "Предоставить разрешение",
@@ -526,6 +527,13 @@
       "identifyingPhoto_few": "Смотрим на фото {{index}} из {{count}}…",
       "identifyingPhoto_many": "Смотрим на фото {{index}} из {{count}}…",
       "identifyingPhoto_other": "Смотрим на фото {{index}} из {{count}}…"
+    },
+    "aiLabelContext": {
+      "title": "Об этой этикетке",
+      "energyUnit": "Энергия на этикетке",
+      "energyAuto": "Авто",
+      "note": "Заметка об этикетке",
+      "placeholder": "напр. Клубничный йогурт. Возьми значения на 100 г."
     },
     "aiNutritionContext": {
       "title": "Добавить контекст для ИИ",

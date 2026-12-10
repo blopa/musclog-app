@@ -1,8 +1,14 @@
+import { appExerciseId } from '@/utils/exerciseImage';
+
 import type { PlanExercise, WorkoutPlanDraft } from './contract';
 
 export type CatalogueNames = { exerciseSlug: string; names: readonly string[] };
 
-export type ResolvedWorkout = { name?: string; exercises: PlanExercise[] };
+export type OwnExercise = { id: string; name: string };
+
+export type ResolvedExercise = Omit<PlanExercise, 'exerciseSlug'> & { exerciseId: string };
+
+export type ResolvedWorkout = { name?: string; exercises: ResolvedExercise[] };
 
 export type UnmatchedExercise = {
   requested: string;
@@ -24,43 +30,62 @@ export function normalizeExerciseKey(value: string): string {
     .trim();
 }
 
+const addToIndex = (index: Map<string, Set<string>>, key: string, id: string) => {
+  if (key) {
+    index.set(key, (index.get(key) ?? new Set<string>()).add(id));
+  }
+};
+
+const onlyMatch = (ids: Set<string> | undefined) => (ids?.size === 1 ? [...ids][0] : undefined);
+
+const ownNameKey = (name: string) => name.trim().toLowerCase();
+
 export function resolvePlanExercises(
   plan: WorkoutPlanDraft,
-  catalogue: readonly CatalogueNames[]
+  catalogue: readonly CatalogueNames[],
+  ownExercises: readonly OwnExercise[] = []
 ): ResolvedPlan {
-  const bySlug = new Map<string, string>();
+  const slugs = new Set<string>();
   const byKey = new Map<string, Set<string>>();
   for (const { exerciseSlug, names } of catalogue) {
-    bySlug.set(exerciseSlug, exerciseSlug);
-    for (const key of [exerciseSlug, ...names].map(normalizeExerciseKey)) {
-      if (key) {
-        const slugs = byKey.get(key) ?? new Set<string>();
-        slugs.add(exerciseSlug);
-        byKey.set(key, slugs);
-      }
+    slugs.add(exerciseSlug);
+    for (const name of [exerciseSlug, ...names]) {
+      addToIndex(byKey, normalizeExerciseKey(name), exerciseSlug);
     }
   }
 
-  const find = (requested: string): string | undefined => {
-    const exact = bySlug.get(requested);
-    if (exact) {
-      return exact;
+  const ownByName = new Map<string, Set<string>>();
+  const ownByKey = new Map<string, Set<string>>();
+  for (const { id, name } of ownExercises) {
+    addToIndex(ownByName, ownNameKey(name), id);
+    addToIndex(ownByKey, normalizeExerciseKey(name), id);
+  }
+
+  const findExerciseId = (requested: string): string | undefined => {
+    if (slugs.has(requested)) {
+      return appExerciseId(requested);
     }
 
-    const slugs = byKey.get(normalizeExerciseKey(requested));
-    return slugs?.size === 1 ? [...slugs][0] : undefined;
+    const key = normalizeExerciseKey(requested);
+    const namedByThePerson = onlyMatch(ownByName.get(ownNameKey(requested)));
+    if (namedByThePerson) {
+      return namedByThePerson;
+    }
+
+    const slug = onlyMatch(byKey.get(key));
+    return slug ? appExerciseId(slug) : onlyMatch(ownByKey.get(key));
   };
 
   const unmatched: UnmatchedExercise[] = [];
   const workouts: ResolvedWorkout[] = [];
   plan.workouts.forEach((workout, workoutIndex) => {
-    const exercises: PlanExercise[] = [];
-    for (const exercise of workout.exercises) {
-      const slug = find(exercise.exerciseSlug);
-      if (!slug) {
-        unmatched.push({ requested: exercise.exerciseSlug, workoutIndex });
-      } else if (!exercises.some((chosen) => chosen.exerciseSlug === slug)) {
-        exercises.push({ ...exercise, exerciseSlug: slug });
+    const exercises: ResolvedExercise[] = [];
+    for (const { exerciseSlug: requested, ...exercise } of workout.exercises) {
+      const exerciseId = findExerciseId(requested);
+      if (!exerciseId) {
+        unmatched.push({ requested, workoutIndex });
+      } else if (!exercises.some((chosen) => chosen.exerciseId === exerciseId)) {
+        exercises.push({ ...exercise, exerciseId });
       }
     }
 

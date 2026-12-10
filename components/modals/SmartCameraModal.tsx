@@ -1,12 +1,15 @@
 import { useRouter } from 'expo-router';
 import { MessageSquareText } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { LabelEnergyUnitButton } from '@/components/camera/LabelEnergyUnitButton';
 import { MealDraftButton } from '@/components/camera/MealDraftButton';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
-import { type PhotoNote, useMealCameraSession } from '@/components/camera/useMealCameraSession';
+import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
+import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
+import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { CameraView, type CameraViewRef } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
@@ -30,17 +33,15 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { recognizeText as ocrRecognizeText } from '@/services/OcrService';
+import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import { type MacroEstimate } from '@/utils/coachAI';
-import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
-import { readFileAsStringAsync } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 import { AddFoodModal } from './AddFoodModal';
+import { AILabelContextModal } from './AILabelContextModal';
 import { AINutritionTrackingContextModal } from './AINutritionTrackingContextModal';
 import { BarcodeTextSearchSheet } from './BarcodeTextSearchSheet';
 import CreateCustomFoodModal from './CreateCustomFoodModal';
@@ -67,116 +68,64 @@ const getSafeCameraMode = (
   return mode || 'ai-meal-photo';
 };
 
-const getContextButtonOpacity = (
-  hideCameraModePicker: boolean,
-  cameraMode: CameraMode,
-  strongOpacity: number
-): number => {
-  if (hideCameraModePicker) {
-    return 0;
-  }
-
-  if (cameraMode === 'barcode-scan') {
-    return strongOpacity;
-  }
-
-  return 1;
-};
-
-const getContextIconColor = (
-  cameraMode: CameraMode,
-  aiContext: PhotoNote | null,
-  colors: { tertiary: string; accent: string; primary: string }
-): string => {
-  if (cameraMode === 'barcode-scan') {
-    return colors.tertiary;
-  }
-
-  if (aiContext) {
-    return colors.accent;
-  }
-
-  return colors.primary;
-};
-
 type BottomRightControlProps = {
-  aiContext: PhotoNote | null;
-  cameraMode: CameraMode;
-  hideCameraModePicker: boolean;
-  isAiEnabled: boolean;
-  onContextPress: () => void;
-  onTextSearchPress: () => void;
-  showTextSearch: boolean;
-  mealDraft?: { firstPhotoUri: string; count: number; label: string; onPress: () => void } | null;
-  collectsMealPhotos: boolean;
+  onTextSearchPress?: () => void;
+  mealDraft: { photos: readonly string[]; onPress: () => void } | null;
+  photoContext: {
+    title: string;
+    isSet: boolean;
+    accessory: ReactNode;
+    onPress: () => void;
+  } | null;
+  isContextButtonHidden: boolean;
 };
 
 function BottomRightControl({
-  aiContext,
-  cameraMode,
-  hideCameraModePicker,
-  isAiEnabled,
-  onContextPress,
   onTextSearchPress,
-  showTextSearch,
   mealDraft,
-  collectsMealPhotos,
+  photoContext,
+  isContextButtonHidden,
 }: BottomRightControlProps) {
   const theme = useTheme();
+  const { t } = useTranslation();
 
-  if (showTextSearch) {
+  if (onTextSearchPress) {
     return <SmartCameraTextSearchButton onPress={onTextSearchPress} />;
   }
 
-  if (isAiEnabled && collectsMealPhotos) {
-    return mealDraft ? (
+  if (mealDraft && mealDraft.photos.length > 0) {
+    return (
       <MealDraftButton
-        uri={mealDraft.firstPhotoUri}
-        count={mealDraft.count}
-        accessibilityLabel={mealDraft.label}
+        uri={mealDraft.photos[0]}
+        count={mealDraft.photos.length}
+        accessibilityLabel={t('food.mealPhotos.reviewPhotos', { count: mealDraft.photos.length })}
         onPress={mealDraft.onPress}
       />
-    ) : (
-      <View className="h-12 w-12" />
     );
   }
 
-  if (isAiEnabled && cameraMode !== 'barcode-scan') {
-    return (
+  if (mealDraft || !photoContext) {
+    return <View className="h-12 w-12" />;
+  }
+
+  return (
+    <View className="flex-row items-center gap-2">
+      {photoContext.accessory}
       <SmartCameraRoundButton
+        accessibilityLabel={photoContext.title}
+        selected={photoContext.isSet}
         size="md"
-        onPress={onContextPress}
-        opacity={getContextButtonOpacity(
-          hideCameraModePicker,
-          cameraMode,
-          theme.colors.opacity.strong
-        )}
+        onPress={photoContext.onPress}
+        opacity={isContextButtonHidden ? 0 : 1}
       >
         <MessageSquareText
           size={theme.iconSize.lg}
-          color={getContextIconColor(cameraMode, aiContext, {
-            tertiary: theme.colors.text.tertiary,
-            accent: theme.colors.text.accent,
-            primary: theme.colors.text.primary,
-          })}
+          color={photoContext.isSet ? theme.colors.text.onAccent : theme.colors.text.alwaysWhite}
         />
       </SmartCameraRoundButton>
-    );
-  }
-
-  return <View className="h-12 w-12" />;
+    </View>
+  );
 }
-
-type AiLabelProduct = {
-  product_name: string;
-  nutriments: {
-    'energy-kcal_100g': number;
-    proteins_100g: number;
-    carbohydrates_100g: number;
-    fat_100g: number;
-  };
-  serving_size: number;
-};
 
 type CameraOverlay =
   | { kind: 'context' }
@@ -219,7 +168,7 @@ export default function SmartCameraModal({
   permissionGranted,
   onRequestPermission,
 }: CameraModalProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const router = useRouter();
   const [flashEnabled, setFlashEnabled] = useState(false);
@@ -230,9 +179,19 @@ export default function SmartCameraModal({
         : previous.value,
     [mode, isAiEnabled, isAIVisionEnabled]
   );
-  const meal = useMealCameraSession({ visible, cameraMode });
-  const { ai } = meal;
+  const ai = useCameraAiProcessing(visible);
+  const meal = useMealCameraSession({ visible, cameraMode, ai });
   const [activeOverlay, setActiveOverlay] = useSubModalState<CameraOverlay | null>(visible, null);
+  const showLabelProduct = useCallback(
+    (product: AiLabelProduct) => setActiveOverlay({ kind: 'aiLabelDetails', product }),
+    [setActiveOverlay]
+  );
+  const label = useLabelScanSession({
+    visible,
+    ai,
+    prefersText: useOcrBeforeAi || !isAIVisionEnabled,
+    onProduct: showLabelProduct,
+  });
   const [barcodeTextSearchValue, setBarcodeTextSearchValue] = useState('');
   const [selectedMealType, setSelectedMealType] = useState<MealType>('lunch');
 
@@ -286,22 +245,6 @@ export default function SmartCameraModal({
     !ai.processing &&
     !isAnyChildModalVisible;
 
-  const macroEstimateToAiLabelProduct = useCallback((result: MacroEstimate): AiLabelProduct => {
-    const grams = result.grams ?? 100;
-    const scale = 100 / grams;
-
-    return {
-      product_name: result.name,
-      nutriments: {
-        'energy-kcal_100g': result.kcal * scale,
-        proteins_100g: result.protein * scale,
-        carbohydrates_100g: result.carbs * scale,
-        fat_100g: result.fat * scale,
-      },
-      serving_size: grams,
-    };
-  }, []);
-
   useEffect(() => {
     if (!visible) {
       isSearchingBarcodeRef.current = false;
@@ -315,85 +258,18 @@ export default function SmartCameraModal({
     visible && (ai.processing || barcode.isSearchingBarcode || isScanningForBarcode)
   );
 
-  const { takePhoto, clearError, note } = meal;
-  const { run: runCameraAiTask, isBusy: isAiBusy } = ai;
+  const { takePhoto: takeMealPhoto, clearError } = meal;
+  const { takePhoto: readLabelPhoto } = label;
 
   const processAiPhoto = useCallback(
     async (fileUri: string) => {
       if (cameraMode === 'ai-meal-photo') {
-        await takePhoto(fileUri);
-
-        return;
+        await takeMealPhoto(fileUri);
+      } else if (cameraMode === 'ai-label-scan') {
+        await readLabelPhoto(fileUri);
       }
-
-      if (cameraMode !== 'ai-label-scan' || isAiBusy()) {
-        return;
-      }
-
-      clearError();
-
-      await runCameraAiTask({
-        timerName: 'SmartCamera.aiPhoto',
-        logLabel: 'Error processing AI photo',
-        onError: (message) => showSnackbar('error', message),
-        task: async ({ signal, config }) => {
-          let result: MacroEstimate | null = null;
-
-          if (useOcrBeforeAi || !isAIVisionEnabled || config.provider === 'on-device') {
-            const ocrLanguage = i18n.resolvedLanguage ?? i18n.language;
-            const { text } = await ocrRecognizeText(fileUri, ocrLanguage);
-            if (signal.aborted) {
-              return null;
-            }
-
-            if (!text.trim()) {
-              return t('food.aiCamera.aiAnalysisFailed');
-            }
-
-            result = await extractMacrosFromLabelText(config, text, note ?? undefined);
-          } else {
-            const base64 = await readFileAsStringAsync(fileUri, {
-              encoding: 'base64',
-            } as { encoding: 'base64' });
-            if (signal.aborted) {
-              return null;
-            }
-
-            result = await extractMacrosFromLabelPhoto(config, base64, note ?? undefined);
-          }
-
-          if (signal.aborted) {
-            return null;
-          }
-
-          if (!result) {
-            return t('food.aiCamera.aiAnalysisFailed');
-          }
-
-          setActiveOverlay({
-            kind: 'aiLabelDetails',
-            product: macroEstimateToAiLabelProduct(result),
-          });
-
-          return null;
-        },
-      });
     },
-    [
-      cameraMode,
-      takePhoto,
-      clearError,
-      setActiveOverlay,
-      note,
-      isAIVisionEnabled,
-      i18n.language,
-      i18n.resolvedLanguage,
-      macroEstimateToAiLabelProduct,
-      runCameraAiTask,
-      isAiBusy,
-      t,
-      useOcrBeforeAi,
-    ]
+    [cameraMode, takeMealPhoto, readLabelPhoto]
   );
 
   const { takePicture, pickFromGallery } = useCameraCaptureFlow({
@@ -522,26 +398,57 @@ export default function SmartCameraModal({
     barcode.handleBarcodeTextSearchSubmit(value);
   }, [barcode, barcodeTextSearchValue, setActiveOverlay]);
 
+  const closeOverlay = () => setActiveOverlay(null);
+  const photoContext =
+    cameraMode === 'ai-label-scan'
+      ? {
+          title: t('food.aiLabelContext.title'),
+          isSet: Boolean(label.note),
+          accessory: <LabelEnergyUnitButton {...label.energy} />,
+          renderSheet: () => (
+            <AILabelContextModal
+              visible={true}
+              onClose={closeOverlay}
+              onApply={label.setNote}
+              initialNote={label.note}
+              labelEnergy={label.energy}
+            />
+          ),
+        }
+      : {
+          title: t('food.aiNutritionContext.title'),
+          isSet: Boolean(meal.note),
+          accessory: null,
+          renderSheet: () => (
+            <AINutritionTrackingContextModal
+              visible={true}
+              onClose={closeOverlay}
+              onApply={meal.applyNote}
+              initialDescription={meal.typedNote.description}
+              initialTags={meal.typedNote.tags}
+              onDraftChange={meal.setTypedNote}
+            />
+          ),
+        };
+
   const bottomRightControl = (
     <BottomRightControl
-      aiContext={meal.note}
-      cameraMode={cameraMode}
-      hideCameraModePicker={hideCameraModePicker}
-      isAiEnabled={isAiEnabled}
-      onContextPress={() => setActiveOverlay({ kind: 'context' })}
-      onTextSearchPress={() => setActiveOverlay({ kind: 'barcodeTextSearch' })}
-      showTextSearch={shouldShowBarcodeTextSearch}
-      collectsMealPhotos={meal.collectsPhotos}
+      onTextSearchPress={
+        shouldShowBarcodeTextSearch
+          ? () => setActiveOverlay({ kind: 'barcodeTextSearch' })
+          : undefined
+      }
       mealDraft={
-        meal.draft.photos.length > 0
-          ? {
-              firstPhotoUri: meal.draft.photos[0],
-              count: meal.draft.photos.length,
-              label: t('food.mealPhotos.reviewPhotos', { count: meal.draft.photos.length }),
-              onPress: meal.openSheet,
-            }
+        isAiEnabled && meal.collectsPhotos
+          ? { photos: meal.draft.photos, onPress: meal.openSheet }
           : null
       }
+      photoContext={
+        isAiEnabled && !isBarcodeScanning
+          ? { ...photoContext, onPress: () => setActiveOverlay({ kind: 'context' }) }
+          : null
+      }
+      isContextButtonHidden={hideCameraModePicker}
     />
   );
 
@@ -631,16 +538,7 @@ export default function SmartCameraModal({
             />
           ) : null}
 
-          {activeOverlay?.kind === 'context' ? (
-            <AINutritionTrackingContextModal
-              visible={true}
-              onClose={() => setActiveOverlay(null)}
-              onApply={meal.applyNote}
-              initialDescription={meal.typedNote.description}
-              initialTags={meal.typedNote.tags}
-              onDraftChange={meal.setTypedNote}
-            />
-          ) : null}
+          {activeOverlay?.kind === 'context' ? photoContext.renderSheet() : null}
 
           {activeOverlay?.kind === 'barcodeTextSearch' ? (
             <BarcodeTextSearchSheet

@@ -8,7 +8,7 @@
     "duplicate": "Çoğalt",
     "duplicateDescription": "Bu antrenmanın bir kopyasını oluştur",
     "share": "Paylaş",
-    "shareDescription": "Antrenmanı başkalarıyla paylaş",
+    "shareDescription": "Gönder ya da JSON olarak kopyala",
     "delete": "Sil",
     "deleteDescription": "Bu antrenmanı kalıcı olarak kaldır"
   }

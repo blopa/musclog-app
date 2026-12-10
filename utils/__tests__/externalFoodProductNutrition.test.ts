@@ -1,6 +1,7 @@
 import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
+  inferBarcodeNutritionSource,
   microsFromNutrition,
   parseCoreMacrosFromAlternateSource,
   parsePlainNutrimentsNutritionPer100g,
@@ -9,6 +10,12 @@ import {
 import { mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 
 describe('externalFoodProduct nutrition parsing', () => {
+  describe('inferBarcodeNutritionSource — ai', () => {
+    it('returns ai when the search product is an AI label product', () => {
+      expect(inferBarcodeNutritionSource(null, { source: 'ai' })).toBe('ai');
+    });
+  });
+
   describe('parseProductNutritionPer100g — usda', () => {
     it('reads raw foodNutrients per 100g and converts minerals from mg to g', () => {
       const product = {

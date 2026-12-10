@@ -41,7 +41,8 @@ leads naturally into the app. Expect 3–6 months before search traffic shows up
 
 - [ ] Verify musclog.app in Google Search Console and submit `/sitemap.xml`, which the build already
       generates. Note the queries the site already ranks for; they decide which tools come first.
-      Once verified, `docs/ONLINE_PRESENCE.md` explains how to connect it to `npm run presence:snapshot`.
+      Once verified, the research docs in `../musclog-promotions` explain how to connect it to
+      `npm run promo -- presence:snapshot`.
 - [ ] Add a "Tools" entry to the header burger menu (`MobileMenu` `menuLinks`) and the footer. Don't add a
       homepage section: the homepage composition is pinned by `deslopGuards.test.ts`.
 
@@ -117,7 +118,7 @@ engineering posts keep their place; post them to Hacker News with the "Show HN" 
 The `/open#workout=<payload>` bridge already works on GitHub Pages: the payload lives in the URL fragment,
 so no server ever sees it. Two follow-ups would turn sharing into free distribution:
 
-- ~~Share a routine as an `https://musclog.app/open#workout=…` link~~ (done: `WorkoutTemplateService.getShareMessage` appends it through `buildTemplateShare`).
+- ~~Share a routine as an `https://musclog.app/open#workout=…` link~~ (done: `WorkoutExportService.build` appends it through `planShareUrl`).
 - Make the workout summary's share an image card drawn on the phone (the `useChartCapture` path the year
   story uses) with `musclog.app` on it, instead of plain text.
 
@@ -130,7 +131,7 @@ rather than the app.
 Phase 1 aimed at head terms ("1rm calculator", "push pull legs"), which big sites own; a domain with 8
 clicks a month will not rank there for a long time. This phase aims at narrower searches. Evidence is Google
 autocomplete (US English), which shows what people type but not how often. When Search Console has a few
-months of data, `npm run presence:snapshot` replaces this guesswork (`docs/ONLINE_PRESENCE.md`).
+months of data, `npm run promo -- presence:snapshot` replaces this guesswork.
 
 **Structural first: translations were invisible to search (done 2026-11-20).** Every locale shared the
 English URL and there was no `hreflang`, so Google indexed only English. Search Console already showed
@@ -159,7 +160,7 @@ Content, roughly in order of fit (demand you can see in autocomplete × how clos
 
 Rules on top of the ones above: one search intent per page; never two posts for the same query (merge
 instead, the digest's cannibalisation list will show it); a tool beats an article when the search says
-"calculator"; and each new page goes into `docs/ONLINE_PRESENCE.md`'s change ledger when it ships, with a
+"calculator"; and each new page goes into the change ledger in `../musclog-promotions` when it ships, with a
 review date, so its effect is measured. Off-site (no code): post the engineering stories to Hacker News and
 the lifter posts where people ask these questions (r/fitness daily threads, r/weightroom, r/GYM), tagged with
 `utm_source`, which `presence:snapshot` then shows in GA4's sources.
@@ -168,7 +169,7 @@ the lifter posts where people ask these questions (r/fitness daily threads, r/we
 
 | Phase                               | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0. Search Console, Tools navigation | done. `sitemap.xml` submitted and read (211 URLs, 0 errors, 2026-11-18); Search Console and GA4 are connected to `npm run presence:snapshot`                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 0. Search Console, Tools navigation | done. `sitemap.xml` submitted and read (211 URLs, 0 errors, 2026-11-18); Search Console and GA4 are connected to `npm run promo -- presence:snapshot`                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Tools 1–10                          | done. Competitor facts re-checked in a real browser on 2026-11-14 (Strong, Hevy, MyFitnessPal)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Blog posts (15 of 15)               | done, English only, under `app/(website)/posts/2026/11/`; categories `training`, `nutrition`, `guides` exist in all five locales                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Strong and FitNotes in the grid     | not done: the grid has no "unknown" state and 8 of its ~65 rows could be sourced for either app (verified quotes: Strong App Store listing, FitNotes Google Play listing). Needs a design decision first                                                                                                                                                                                                                                                                                                                                                        |

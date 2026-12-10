@@ -456,6 +456,7 @@
       }
     },
     "aiCamera": {
+      "labelEnergyUnit": "Énergie sur l'étiquette : {{unit}}",
       "requestingPermission": "Demande d'accès à la caméra...",
       "permissionRequired": "L'accès à la caméra est nécessaire pour utiliser cette fonction",
       "grantPermission": "Autoriser",
@@ -526,6 +527,13 @@
       "observingPhotos_many": "Premier examen attentif de vos {{count}} photos…",
       "identifyingPhoto_few": "Analyse de la photo {{index}} sur {{count}}…",
       "identifyingPhoto_many": "Analyse de la photo {{index}} sur {{count}}…"
+    },
+    "aiLabelContext": {
+      "title": "À propos de cette étiquette",
+      "energyUnit": "Énergie sur l'étiquette",
+      "energyAuto": "Auto",
+      "note": "Note sur l’étiquette",
+      "placeholder": "ex. : Yaourt à la fraise. Lis la colonne pour 100 g."
     },
     "aiNutritionContext": {
       "title": "Ajouter du contexte pour l'IA",
