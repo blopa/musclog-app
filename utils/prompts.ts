@@ -48,7 +48,6 @@ import {
   recentWorkoutsSection,
   workoutHistorySection,
 } from './coachPromptHistory';
-import { KJ_PER_KCAL } from './energyUnit';
 import { formatAppInteger } from './formatAppNumber';
 import { formatDisplayWeightKg } from './formatDisplayWeight';
 import {
@@ -1365,19 +1364,12 @@ export const getMealAnalysisPrompt = async (
   return sections.join('\n');
 };
 
-const LABEL_UNITS_NOTE = [
-  `Report energy in kcal. If the label shows both kilojoules (kJ) and calories (kcal or Cal), use the calories figure. If it shows only kilojoules, divide the kJ figure by ${KJ_PER_KCAL}.`,
-  'Report carbs without fiber. A US or Canadian "Total Carbohydrate" figure includes fiber, so subtract the fiber from it. European, UK, Australian and New Zealand labels already leave fiber out.',
-].join('\n');
-
 export const getExtractMacrosFromLabelPrompt = (): string => {
   return [
     'You are an expert at reading and extracting data from nutrition labels.',
     'Use OCR to read all text from the provided nutrition label image.',
     'Extract all nutritional information: calories, protein, carbs, fat, fiber, sugars, sodium, etc.',
     'If a barcode or EAN code is visible (typically 8-14 digits), extract it as well.',
-    LABEL_UNITS_NOTE,
-    MACRO_CALORIE_NOTE,
     'Return the extracted nutritional data in structured format.',
   ].join('\n');
 };
@@ -1387,8 +1379,6 @@ export const getExtractMacrosFromLabelTextPrompt = (): string => {
     'You are an expert at reading and extracting data from nutrition labels.',
     'The following text was extracted by OCR from a nutrition label image. Extract all nutritional information: calories (kcal), protein, carbs, fat, fiber, sugars, sodium, etc.',
     'If a barcode or EAN code appears in the text (typically 8-14 digits), extract it as well.',
-    LABEL_UNITS_NOTE,
-    MACRO_CALORIE_NOTE,
     'Return the extracted nutritional data in the same structured format as for label images (name, kcal, carbs, fat, protein, grams; optional barcode).',
     'Use the product name or a short description as "name" if present in the text.',
   ].join('\n');

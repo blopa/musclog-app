@@ -105,6 +105,7 @@ describe('carbsConvention', () => {
         openfood: 'off-mixed',
         musclog: 'net',
         ai: 'net',
+        aiLabel: 'off-mixed',
       });
     });
 

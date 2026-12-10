@@ -4,11 +4,11 @@ describe.each([
   ['photo', getExtractMacrosFromLabelPrompt],
   ['OCR text', getExtractMacrosFromLabelTextPrompt],
 ])('the %s label prompt', (_, buildPrompt) => {
-  it('says how to read a label that gives energy in kilojoules', () => {
-    expect(buildPrompt()).toContain('divide the kJ figure by 4.184');
-  });
+  it('leaves units and arithmetic to the app', () => {
+    const prompt = buildPrompt();
 
-  it('asks for carbs without fiber', () => {
-    expect(buildPrompt()).toContain('Report carbs without fiber');
+    expect(prompt).not.toMatch(/kilojoule|\bkJ\b|4\.184/i);
+    expect(prompt).not.toContain('without fiber');
+    expect(prompt).not.toContain('Keep in mind the relation between macros and calories');
   });
 });

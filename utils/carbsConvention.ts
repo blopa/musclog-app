@@ -48,7 +48,7 @@ import {
 
 export type CarbsConvention = 'total' | 'net' | 'off-mixed';
 
-export type FoodSourceForCarbs = 'usda' | 'openfood' | 'musclog' | 'ai' | 'cnf';
+export type FoodSourceForCarbs = 'usda' | 'openfood' | 'musclog' | 'ai' | 'aiLabel' | 'cnf';
 
 export const FOOD_SOURCE_CARBS_CONVENTION: Record<FoodSourceForCarbs, CarbsConvention> = {
   // USDA "Carbohydrate, by difference" already includes fiber. No transform today, but routed through
@@ -61,6 +61,7 @@ export const FOOD_SOURCE_CARBS_CONVENTION: Record<FoodSourceForCarbs, CarbsConve
   // Musclog scrapes EU (Dutch) supermarket labels → available carbohydrate (fiber-excluded).
   musclog: 'net',
   ai: 'net',
+  aiLabel: 'off-mixed',
 };
 
 export function manualEntryCarbsConvention(includesFiber: boolean): CarbsConvention {
