@@ -171,6 +171,36 @@ describe('parseTrainingRules', () => {
   });
 });
 
+describe('frequentExercises rules', () => {
+  it('pins the frequent exercises window and half-life', () => {
+    expect(trainingRules.frequentExercises).toEqual({ lookbackDays: 90, halfLifeDays: 28 });
+  });
+
+  it('refuses a lookback window outside its bounds', () => {
+    const low = clone();
+    low.frequentExercises.lookbackDays = 3;
+    expect(() => parseTrainingRules(low)).toThrow();
+    const high = clone();
+    high.frequentExercises.lookbackDays = 400;
+    expect(() => parseTrainingRules(high)).toThrow();
+  });
+
+  it('refuses a half-life that is zero or not a whole number', () => {
+    const zero = clone();
+    zero.frequentExercises.halfLifeDays = 0;
+    expect(() => parseTrainingRules(zero)).toThrow();
+    const fractional = clone();
+    fractional.frequentExercises.halfLifeDays = 2.5;
+    expect(() => parseTrainingRules(fractional)).toThrow();
+  });
+
+  it('refuses an unknown key inside frequentExercises', () => {
+    const extra = clone();
+    (extra.frequentExercises as Record<string, unknown>).extra = 1;
+    expect(() => parseTrainingRules(extra)).toThrow();
+  });
+});
+
 test('pins rest game timing and rejects invalid windows', () => {
   expect(trainingRules.restGame).toEqual({
     qteMinMs: 2500,

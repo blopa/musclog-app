@@ -10,7 +10,8 @@ import Exercise, {
   type MuscleGroup,
 } from '@/database/models/Exercise';
 import type ExerciseAlias from '@/database/models/ExerciseAlias';
-import { MAX_BATCH_OPERATIONS, MAX_QUERY_IDS } from '@/database/queryByIds';
+import { fetchMapByIds, MAX_BATCH_OPERATIONS, MAX_QUERY_IDS } from '@/database/queryByIds';
+import { ExerciseUsageRepository } from '@/database/repositories/ExerciseUsageRepository';
 
 export interface ExerciseListFilters {
   muscleGroup?: string;
@@ -314,19 +315,30 @@ export class ExerciseService {
   }
 
   static async getFrequentlyUsedExercises(limit: number = 10): Promise<Exercise[]> {
-    // TODO: Implement exercise usage tracking and frequency calculation
-    // This is a simplified version - in a real app you might want to add a usage counter
-    // For now, we'll return exercises ordered by source (app first), then JSON order
-    return await database
-      .get<Exercise>('exercises')
-      .query(
-        Q.where('deleted_at', Q.eq(null)),
-        Q.sortBy('source', Q.asc),
-        Q.sortBy('order_index', Q.asc),
-        Q.sortBy('created_at', Q.desc),
-        Q.take(limit)
-      )
-      .fetch();
+    if (limit <= 0) {
+      return [];
+    }
+
+    const ranked = await ExerciseUsageRepository.ranked();
+    const results: Exercise[] = [];
+    for (let start = 0; start < ranked.length && results.length < limit; start += limit) {
+      const batch = ranked.slice(start, start + limit);
+      const live = await fetchMapByIds<Exercise>(
+        'exercises',
+        'id',
+        batch.map(({ exerciseId }) => exerciseId),
+        Q.where('deleted_at', Q.eq(null))
+      );
+
+      for (const { exerciseId } of batch) {
+        const exercise = live.get(exerciseId);
+        if (exercise && results.length < limit) {
+          results.push(exercise);
+        }
+      }
+    }
+
+    return results;
   }
 
   static async duplicateExercise(id: string): Promise<Exercise> {
