@@ -220,12 +220,16 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
                       {file.exerciseName}
                     </Text>
                     <Text className="text-xs text-text-tertiary">
-                      {t('bleWorkoutData.setLabel', { number: file.setNumber })}
-                      {' · '}
-                      {formatDateTime(file.stoppedAt ?? file.startedAt)}
-                      {' · '}
-                      {t('bleWorkoutData.samples', { count: file.sampleCount })}
-                      {file.incomplete ? ` · ${t('bleWorkoutData.incomplete')}` : null}
+                      {[
+                        t('bleWorkoutData.setLabel', { number: file.setNumber }),
+                        formatDateTime(file.stoppedAt ?? file.startedAt),
+                        t('bleWorkoutData.samples', { count: file.sampleCount }),
+                        ...(file.incomplete ? [t('bleWorkoutData.incomplete')] : []),
+                      ].reduce(
+                        (first, second) =>
+                          first ? t('common.joinDot', { first, second }) : second,
+                        ''
+                      )}
                     </Text>
                   </View>
                   <View className="flex-row gap-2">

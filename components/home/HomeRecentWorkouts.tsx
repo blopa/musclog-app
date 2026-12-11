@@ -82,7 +82,7 @@ export function HomeRecentWorkouts({
                 icon: Trophy,
               },
             }}
-            description={`${workout.date} • ${workout.duration}`} // TODO: use i18n here
+            description={t('common.joinBullet', { first: workout.date, second: workout.duration })}
             onPress={() => onSelectWorkout(workout.id)}
           />
         ))}

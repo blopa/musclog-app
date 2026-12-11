@@ -51,6 +51,7 @@ export default function ProgramPage() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { i18n, t } = useTranslation(undefined, { keyPrefix: 'websitePrograms' });
   const { t: layoutT } = useTranslation(undefined, { keyPrefix: 'websiteTools.layout' });
+  const { t: commonT } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const language = i18n.resolvedLanguage ?? i18n.language;
   const href = useWebsiteHref();
@@ -105,11 +106,13 @@ export default function ProgramPage() {
           {program.title}
         </h1>
         <p className="mb-2 text-sm font-semibold" style={{ color: BODY_TEXT_SOFT }}>
-          {t(`difficulty.${program.difficulty}`)} ·{' '}
-          {t('index.workouts', { count: workoutCount(program) })}
-          {program.durationMinutes
-            ? ` · ${t('index.minutes', { minutes: program.durationMinutes })}`
-            : ''}
+          {[
+            t(`difficulty.${program.difficulty}`),
+            t('index.workouts', { count: workoutCount(program) }),
+            ...(program.durationMinutes
+              ? [t('index.minutes', { minutes: program.durationMinutes })]
+              : []),
+          ].reduce((first, second) => commonT('common.joinDot', { first, second }))}
         </p>
         <p className="mb-8 max-w-3xl text-base leading-relaxed" style={{ color: BODY_TEXT }}>
           {summary}

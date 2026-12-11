@@ -271,11 +271,14 @@ export default function CreateWorkoutModal({
                     title={t('createWorkout.exercisesInWorkout')}
                     options={list.map((exercise) => ({
                       ...exercise,
-                      description: `${exercise.description.replace(/\s*@\s*$/, '')} · ${progressionRuleSummary(
-                        t,
-                        exerciseMetadata.get(exercise.id)?.progression,
-                        (n) => formatInteger(n, { useGrouping: false })
-                      )}`,
+                      description: t('common.joinDot', {
+                        first: exercise.description.replace(/\s*@\s*$/, ''),
+                        second: progressionRuleSummary(
+                          t,
+                          exerciseMetadata.get(exercise.id)?.progression,
+                          (n) => formatInteger(n, { useGrouping: false })
+                        ),
+                      }),
                     }))}
                     selectedIds={selectedExercises}
                     onChange={((ids: any) => setSelectedExercises(ids)) as any}

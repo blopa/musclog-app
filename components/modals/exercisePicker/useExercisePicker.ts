@@ -76,8 +76,10 @@ export function useExercisePicker({ visible, listEnabled = visible }: UseExercis
           id: exercise.id,
           label: exercise.name ?? '',
           description: describeExerciseRow(
-            // TODO: use i18n here
-            `${t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? ''))} • ${t(getExerciseTypeTranslationKey(type))}`,
+            t('common.joinBullet', {
+              first: t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? '')),
+              second: t(getExerciseTypeTranslationKey(type)),
+            }),
             restrictionKindById.get(exercise.id),
             t
           ),

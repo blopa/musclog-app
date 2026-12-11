@@ -77,7 +77,10 @@ export function RecipeResultCard({
             intuitiveEatingMode ? blurFilter(4) : undefined,
           ]}
         >
-          {t('food.recipe.tag')} · {intuitiveEatingMode ? '0' : calories} {unitLabel}
+          {t('common.joinDot', {
+            first: t('food.recipe.tag'),
+            second: `${intuitiveEatingMode ? '0' : calories} ${unitLabel}`,
+          })}
         </Text>
       </View>
     </SelectableResultCard>

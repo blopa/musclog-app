@@ -340,7 +340,10 @@ export function CreateMealModal({
     }
 
     if (item.enteredUnit && item.enteredAmount) {
-      return `${formatRoundedDecimal(item.enteredAmount, 2)} ${t(VOLUME_UNIT_LABEL_KEYS[item.enteredUnit])} · ${formatMass(item.amount)}`;
+      return t('common.joinDot', {
+        first: `${formatRoundedDecimal(item.enteredAmount, 2)} ${t(VOLUME_UNIT_LABEL_KEYS[item.enteredUnit])}`,
+        second: formatMass(item.amount),
+      });
     }
 
     return formatMass(item.amount);

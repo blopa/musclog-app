@@ -93,10 +93,15 @@ export function PredictionDetailsSheet({ visible, onClose }: PredictionDetailsSh
             >
               <View className="flex-1">
                 <Text className="text-sm font-semibold text-text-primary">
-                  {date(row.start)}
                   {row.lengthDays != null
-                    ? ` · ${t('cycle.history.days', { count: row.lengthDays, days: formatInteger(row.lengthDays) })}`
-                    : ''}
+                    ? t('common.joinDot', {
+                        first: date(row.start),
+                        second: t('cycle.history.days', {
+                          count: row.lengthDays,
+                          days: formatInteger(row.lengthDays),
+                        }),
+                      })
+                    : date(row.start)}
                 </Text>
                 <Text className="text-xs text-text-tertiary">
                   {row.status === 'used'

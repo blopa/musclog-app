@@ -306,7 +306,7 @@ export function ScannedFoodDetailsModal({
       const brand = product?.brandOwner || product?.brandName;
       const category = product?.foodCategory || product?.dataType;
       if (brand && category) {
-        return `${brand} • ${category}`; // TODO: use i18n here
+        return t('common.joinBullet', { first: brand, second: category });
       }
 
       return brand || category || t('food.generic');
@@ -317,7 +317,7 @@ export function ScannedFoodDetailsModal({
       const brand = product?.brands;
       const categories = product?.categories;
       if (brand && categories) {
-        return `${brand} • ${categories}`; // TODO: use i18n here
+        return t('common.joinBullet', { first: brand, second: categories });
       }
 
       return brand || categories || t('food.generic');

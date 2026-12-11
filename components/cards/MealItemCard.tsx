@@ -139,7 +139,10 @@ export function MealItemCard({
                   fontSize: theme.typography.fontSize.xs,
                 }}
               >
-                {tags.join(' • ')}
+                {tags.reduce(
+                  (first, second) => (first ? t('common.joinBullet', { first, second }) : second),
+                  ''
+                )}
               </Text>
             </View>
             <MenuButton

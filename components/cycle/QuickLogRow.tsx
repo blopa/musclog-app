@@ -72,14 +72,12 @@ export function QuickLogRow({ day }: QuickLogRowProps) {
           {pinned.map((key) => {
             const current = existing?.symptoms.find((s) => s.key === key);
             const name = cycleSymptomLabel(key, t);
-            const severity = current?.severity
-              ? ` · ${t(SEVERITY_LABEL_KEYS[current.severity])}`
-              : '';
+            const severity = current?.severity ? t(SEVERITY_LABEL_KEYS[current.severity]) : '';
 
             return (
               <Chip
                 key={key}
-                label={`${name}${severity}`}
+                label={severity ? t('common.joinDot', { first: name, second: severity }) : name}
                 selected={current != null}
                 role="checkbox"
                 onPress={() =>

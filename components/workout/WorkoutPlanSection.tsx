@@ -51,12 +51,13 @@ export function WorkoutPlanSection({
               {section.plan.name}
             </Text>
             <Text className="mt-1 text-xs text-text-secondary" numberOfLines={1}>
-              {t('workouts.plans.workoutCount', { count: section.workouts.length })}
-              {' · '}
-              {t(`workouts.plans.cycleType.${section.plan.cycleType}`)}
-              {section.plan.difficulty
-                ? ` · ${t(`workouts.browseTemplatesModal.tabs.${section.plan.difficulty}`)}`
-                : ''}
+              {[
+                t('workouts.plans.workoutCount', { count: section.workouts.length }),
+                t(`workouts.plans.cycleType.${section.plan.cycleType}`),
+                ...(section.plan.difficulty
+                  ? [t(`workouts.browseTemplatesModal.tabs.${section.plan.difficulty}`)]
+                  : []),
+              ].reduce((first, second) => t('common.joinDot', { first, second }))}
             </Text>
           </View>
           <MenuButton

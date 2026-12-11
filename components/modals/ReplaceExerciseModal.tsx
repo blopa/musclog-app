@@ -277,9 +277,11 @@ export function ReplaceExerciseModal({
     return {
       id: exercise.id,
       label: exercise.name,
-      description: dislikedIds.has(exercise.id)
-        ? `${muscleGroupLabel} • ${mechanicLabel} • ${t('replaceExercise.disliked')}` // TODO: use i18n here
-        : `${muscleGroupLabel} • ${mechanicLabel}`, // TODO: use i18n here
+      description: [
+        muscleGroupLabel,
+        mechanicLabel,
+        ...(dislikedIds.has(exercise.id) ? [t('replaceExercise.disliked')] : []),
+      ].reduce((first, second) => t('common.joinBullet', { first, second })),
       icon: Dumbbell,
       iconBgColor: theme.colors.background.tint,
       iconColor: theme.colors.text.primary,

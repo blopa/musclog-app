@@ -213,10 +213,12 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
                   fontVariant: ['tabular-nums'],
                 }}
               >
-                {`${formatInteger(exercise.sets)} × ${formatInteger(exercise.reps)}`}
                 {exercise.weight
-                  ? ` · ${formatInteger(Math.round(kgToDisplay(exercise.weight, units)))} ${getWeightUnit(units)}`
-                  : ''}
+                  ? t('common.joinDot', {
+                      first: `${formatInteger(exercise.sets)} × ${formatInteger(exercise.reps)}`,
+                      second: `${formatInteger(Math.round(kgToDisplay(exercise.weight, units)))} ${getWeightUnit(units)}`,
+                    })
+                  : `${formatInteger(exercise.sets)} × ${formatInteger(exercise.reps)}`}
               </Text>
             </View>
           ))}

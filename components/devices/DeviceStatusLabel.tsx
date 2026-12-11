@@ -81,7 +81,10 @@ export function DeviceStatusLabel({ status, receiving = false }: DeviceStatusLab
 
   const text =
     status === 'ready' && receiving
-      ? `${t(DEVICE_STATUS_KEYS.ready)} · ${t('devices.status.receiving')}`
+      ? t('common.joinDot', {
+          first: t(DEVICE_STATUS_KEYS.ready),
+          second: t('devices.status.receiving'),
+        })
       : t(DEVICE_STATUS_KEYS[status]);
 
   return (

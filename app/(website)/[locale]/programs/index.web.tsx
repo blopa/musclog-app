@@ -17,6 +17,7 @@ import { fixedMetadataFor } from '@/components/website/websiteMetadata';
 export default function ProgramsIndexPage() {
   const { i18n, t } = useTranslation(undefined, { keyPrefix: 'websitePrograms' });
   const { t: layoutT } = useTranslation(undefined, { keyPrefix: 'websiteTools.layout' });
+  const { t: commonT } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
   const href = useWebsiteHref();
   const programs = useMemo(() => listPrograms(language), [language]);
@@ -43,11 +44,13 @@ export default function ProgramsIndexPage() {
                   {program.title}
                 </h2>
                 <p className="mt-1 text-sm font-semibold" style={{ color: BODY_TEXT_SOFT }}>
-                  {t(`difficulty.${program.difficulty}`)} ·{' '}
-                  {t('index.workouts', { count: workoutCount(program) })}
-                  {program.durationMinutes
-                    ? ` · ${t('index.minutes', { minutes: program.durationMinutes })}`
-                    : ''}
+                  {[
+                    t(`difficulty.${program.difficulty}`),
+                    t('index.workouts', { count: workoutCount(program) }),
+                    ...(program.durationMinutes
+                      ? [t('index.minutes', { minutes: program.durationMinutes })]
+                      : []),
+                  ].reduce((first, second) => commonT('common.joinDot', { first, second }))}
                 </p>
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed" style={{ color: BODY_TEXT }}>
                   {summaries[program.slug]}

@@ -224,6 +224,10 @@
       "minimumApp": "Musclog è per persone di {{age}} anni o più.",
       "cloudAi": "Musclog Iron e l'opzione AI gratuita sono per persone di {{age}} anni o più."
     },
-    "healthDisclaimer": "Obiettivi calorici, pesi e piani sono stime, non consigli medici. Se sei in gravidanza o stai allattando, hai o hai avuto un disturbo alimentare, oppure hai un infortunio o una condizione medica, parla con un medico o un altro professionista prima di seguirli."
+    "healthDisclaimer": "Obiettivi calorici, pesi e piani sono stime, non consigli medici. Se sei in gravidanza o stai allattando, hai o hai avuto un disturbo alimentare, oppure hai un infortunio o una condizione medica, parla con un medico o un altro professionista prima di seguirli.",
+    "joinBullet": "{{first}} • {{second}}",
+    "joinDot": "{{first}} · {{second}}",
+    "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
+    "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>"
   }
 }

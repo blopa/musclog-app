@@ -371,13 +371,15 @@ export function WorkoutTrainingView({
           busy={controller.busy}
           nextLabel={
             upcoming && upcomingRow && upcoming.id !== row.set.id
-              ? `${exerciseById.get(upcoming.exerciseId)?.name ?? ''} · ${
-                  upcomingRow.workingNumber == null
-                    ? t('workoutSession.warmup.badge')
-                    : t('trainingFlow.setLabel', {
-                        number: formatInteger(upcomingRow.workingNumber),
-                      })
-                }`
+              ? t('common.joinDot', {
+                  first: exerciseById.get(upcoming.exerciseId)?.name ?? '',
+                  second:
+                    upcomingRow.workingNumber == null
+                      ? t('workoutSession.warmup.badge')
+                      : t('trainingFlow.setLabel', {
+                          number: formatInteger(upcomingRow.workingNumber),
+                        }),
+                })
               : undefined
           }
           onPreviousExercise={

@@ -190,7 +190,12 @@ function DeviceDetail({ device }: { device: BleDevice }) {
       <View className="gap-3 rounded-card border border-border-light bg-bg-tint p-4">
         <DeviceStatusLabel status={status} receiving={receiving} />
         <Text className="text-sm text-text-secondary">
-          {[battery, lastUsed].filter(Boolean).join(' · ')}
+          {[battery, lastUsed]
+            .filter((value): value is string => Boolean(value))
+            .reduce(
+              (first, second) => (first ? t('common.joinDot', { first, second }) : second),
+              ''
+            )}
         </Text>
         <Button
           label={isConnectedOrTrying ? t('devices.detail.disconnect') : t('devices.detail.connect')}

@@ -1700,7 +1700,12 @@ export default function FoodScreen() {
           visible={isFoodMenuVisible}
           onClose={closeFoodMenu}
           title={selectedFoodItem?.displayName ?? t('food.generic')}
-          subtitle={`${getSimpleServingDisplay(selectedFoodItem?.gramWeight || 0, units, appLocale)} • ${t('common.amount_kcal', { amount: formatEnergyWithUnit(selectedFoodItem?.nutrients?.calories || 0) })}`} // TODO: use i18n here
+          subtitle={t('common.joinBullet', {
+            first: getSimpleServingDisplay(selectedFoodItem?.gramWeight || 0, units, appLocale),
+            second: t('common.amount_kcal', {
+              amount: formatEnergyWithUnit(selectedFoodItem?.nutrients?.calories || 0),
+            }),
+          })}
           items={foodMenuItems}
         />
 

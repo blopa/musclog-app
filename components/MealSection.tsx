@@ -1,5 +1,5 @@
 import { memo, ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -82,40 +82,36 @@ export const MealSectionHeader = memo(function MealSectionHeader({
               className="flex-row flex-wrap items-center justify-end"
               style={intuitiveMode ? blurFilter(4) : undefined}
             >
-              <Text
-                className="text-xs tabular-nums"
-                style={{ color: theme.colors.macros.protein.text }}
-              >
-                {t('common.labelColonValue', {
-                  label: t('food.macros.proteinShort'),
-                  value: t('common.weightFormatG', {
-                    value: intuitiveMode ? 0 : formatInteger(Math.round(totalProtein)),
-                  }),
-                })}
-              </Text>
-              <Text className="text-xs text-text-tertiary">{' · '}</Text>
-              <Text
-                className="text-xs tabular-nums"
-                style={{ color: theme.colors.macros.carbs.text }}
-              >
-                {t('common.labelColonValue', {
-                  label: t('food.macros.carbsShort'),
-                  value: t('common.weightFormatG', {
-                    value: intuitiveMode ? 0 : formatInteger(Math.round(totalCarbs)),
-                  }),
-                })}
-              </Text>
-              <Text className="text-xs text-text-tertiary">{' · '}</Text>
-              <Text
-                className="text-xs tabular-nums"
-                style={{ color: theme.colors.macros.fat.text }}
-              >
-                {t('common.labelColonValue', {
-                  label: t('food.macros.fatShort'),
-                  value: t('common.weightFormatG', {
-                    value: intuitiveMode ? 0 : formatInteger(Math.round(totalFat)),
-                  }),
-                })}
+              <Text className="text-xs tabular-nums">
+                <Trans
+                  i18nKey="common.macroSummaryRich"
+                  values={{
+                    protein: t('common.labelColonValue', {
+                      label: t('food.macros.proteinShort'),
+                      value: t('common.weightFormatG', {
+                        value: intuitiveMode ? 0 : formatInteger(Math.round(totalProtein)),
+                      }),
+                    }),
+                    carbs: t('common.labelColonValue', {
+                      label: t('food.macros.carbsShort'),
+                      value: t('common.weightFormatG', {
+                        value: intuitiveMode ? 0 : formatInteger(Math.round(totalCarbs)),
+                      }),
+                    }),
+                    fat: t('common.labelColonValue', {
+                      label: t('food.macros.fatShort'),
+                      value: t('common.weightFormatG', {
+                        value: intuitiveMode ? 0 : formatInteger(Math.round(totalFat)),
+                      }),
+                    }),
+                  }}
+                  components={{
+                    protein: <Text style={{ color: theme.colors.macros.protein.text }} />,
+                    carbs: <Text style={{ color: theme.colors.macros.carbs.text }} />,
+                    fat: <Text style={{ color: theme.colors.macros.fat.text }} />,
+                    separator: <Text className="text-text-tertiary" />,
+                  }}
+                />
               </Text>
             </View>
           ) : null}

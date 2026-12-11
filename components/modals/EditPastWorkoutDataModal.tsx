@@ -200,7 +200,10 @@ function SetCard({
               <NewNumericalInput
                 label={
                   item.rirRecorded === false
-                    ? `${t('workoutDetail.rir')} · ${t('trainingFlow.unrated')}`
+                    ? t('common.joinDot', {
+                        first: t('workoutDetail.rir'),
+                        second: t('trainingFlow.unrated'),
+                      })
                     : t('workoutDetail.rir')
                 }
                 value={item.repsInReserve}

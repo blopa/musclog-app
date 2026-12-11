@@ -36,7 +36,7 @@ export function mapCnfProductToUnified(
             amount,
             unit: i18n.t(getMassUnitI18nKey(units)),
           })
-        : `${label} • ${i18n.t('food.notAvailable')}`, // TODO: use i18n here
+        : i18n.t('common.joinBullet', { first: label, second: i18n.t('food.notAvailable') }),
     serving_size: '100g',
     calories: calories > 0 ? calories : undefined,
     protein: protein !== undefined ? Math.max(0, protein) : undefined,

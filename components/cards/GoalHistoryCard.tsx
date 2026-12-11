@@ -178,12 +178,11 @@ export function GoalHistoryCard({
                       className="text-text-secondary"
                       style={{ fontSize: theme.typography.fontSize.xs }}
                     >
-                      {t('goalHistoryCard.proteinPrefix')}:{formatInteger(goal.protein)}
-                      {t('goalHistoryCard.g')} • {t('goalHistoryCard.carbsPrefix')}:
-                      {formatInteger(goal.carbs)}
-                      {t('goalHistoryCard.g')} • {t('goalHistoryCard.fatPrefix')}:
-                      {formatInteger(goal.fat)}
-                      {t('goalHistoryCard.g')}
+                      {[
+                        `${t('goalHistoryCard.proteinPrefix')}:${formatInteger(goal.protein)}${t('goalHistoryCard.g')}`,
+                        `${t('goalHistoryCard.carbsPrefix')}:${formatInteger(goal.carbs)}${t('goalHistoryCard.g')}`,
+                        `${t('goalHistoryCard.fatPrefix')}:${formatInteger(goal.fat)}${t('goalHistoryCard.g')}`,
+                      ].reduce((first, second) => t('common.joinBullet', { first, second }))}
                     </Text>
                   </>
                 )}
