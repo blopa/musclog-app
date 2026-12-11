@@ -32,15 +32,42 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     children,
     footer,
+    onClose,
   }: {
     children?: React.ReactNode;
     footer?: React.ReactNode;
+    onClose?: () => void;
   }) => (
     <div>
+      <button type="button" onClick={onClose}>
+        close-form
+      </button>
       {children}
       {footer}
     </div>
   ),
+}));
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({
+    visible,
+    onClose,
+    onConfirm,
+  }: {
+    visible: boolean;
+    onClose: () => void;
+    onConfirm: () => void;
+  }) =>
+    visible ? (
+      <div>
+        <span>common.discardChanges.title</span>
+        <button type="button" onClick={onClose}>
+          common.discardChanges.keepEditing
+        </button>
+        <button type="button" onClick={onConfirm}>
+          common.discardChanges.discard
+        </button>
+      </div>
+    ) : null,
 }));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({
@@ -106,5 +133,131 @@ describe('EditPastWorkoutDataModal footer save', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('EditPastWorkoutDataModal weights', () => {
+  const poundSets = [
+    {
+      id: 's1',
+      weight: 176.3698097,
+      reps: 5,
+      partialReps: 0,
+      rest: 120,
+      repsInReserve: 2,
+      rirRecorded: true,
+    },
+  ];
+
+  it('shows a converted weight with at most one decimal in pounds', () => {
+    render(
+      <EditPastWorkoutDataModal
+        visible
+        onClose={jest.fn()}
+        onSave={jest.fn()}
+        workoutId="w1"
+        exerciseId="fx-bench"
+        initialSets={poundSets}
+        units="imperial"
+      />
+    );
+
+    expect(screen.getByText('176.4')).toBeTruthy();
+    expect(screen.queryByText(/176\.3698/)).toBeNull();
+  });
+
+  it('keeps the exact weight when it is not touched', async () => {
+    const onSave = jest.fn().mockResolvedValue(undefined);
+
+    render(
+      <EditPastWorkoutDataModal
+        visible
+        onClose={jest.fn()}
+        onSave={onSave}
+        workoutId="w1"
+        exerciseId="fx-bench"
+        initialSets={poundSets}
+        units="imperial"
+      />
+    );
+
+    fireEvent.click(screen.getByText('common.saveChanges'));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0][0].weight).toBe(176.3698097);
+  });
+
+  it('steps the weight by one and rounds the result', async () => {
+    const onSave = jest.fn().mockResolvedValue(undefined);
+
+    render(
+      <EditPastWorkoutDataModal
+        visible
+        onClose={jest.fn()}
+        onSave={onSave}
+        workoutId="w1"
+        exerciseId="fx-bench"
+        initialSets={poundSets}
+        units="imperial"
+      />
+    );
+
+    fireEvent.click(screen.getByLabelText('common.increaseValue'));
+    fireEvent.click(screen.getByText('common.saveChanges'));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0][0].weight).toBe(177.37);
+  });
+});
+
+describe('EditPastWorkoutDataModal discard check', () => {
+  const renderModal = (onClose = jest.fn()) => {
+    render(
+      <EditPastWorkoutDataModal
+        visible
+        onClose={onClose}
+        onSave={jest.fn()}
+        workoutId="w1"
+        exerciseId="fx-bench"
+        initialSets={initialSets}
+        units="metric"
+      />
+    );
+
+    return onClose;
+  };
+
+  it('closes at once when no set changed', () => {
+    const onClose = renderModal();
+
+    fireEvent.click(screen.getByText('close-form'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('common.discardChanges.title')).toBeNull();
+  });
+
+  it('asks first after a set is removed, and discards only on confirm', () => {
+    const onClose = renderModal();
+
+    fireEvent.click(screen.getByText('workoutDetail.remove'));
+    fireEvent.click(screen.getByText('close-form'));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText('common.discardChanges.title')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('common.discardChanges.discard'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays open when the person keeps editing', () => {
+    const onClose = renderModal();
+
+    fireEvent.click(screen.getByLabelText('common.increaseValue'));
+    fireEvent.click(screen.getByText('close-form'));
+    fireEvent.click(screen.getByText('common.discardChanges.keepEditing'));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByText('common.discardChanges.title')).toBeNull();
   });
 });

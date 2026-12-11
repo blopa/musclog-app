@@ -29,6 +29,12 @@
     "kcal": "kcal",
     "min": "min",
     "cancel": "Anuluj",
+    "discardChanges": {
+      "title": "Odrzucić zmiany?",
+      "message": "To, co tu wpisano, nie zostało zapisane.",
+      "discard": "Odrzuć",
+      "keepEditing": "Edytuj dalej"
+    },
     "tryAgain": "Spróbuj ponownie",
     "photo": "Zdjęcie",
     "loading": "Wczytywanie...",

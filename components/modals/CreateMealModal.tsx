@@ -25,6 +25,7 @@ import {
 import { MealService, RecipeNestingError } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { syncMealPortionFromForm } from '@/database/services/syncMealPortionFromForm';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEditMealIngredients } from '@/hooks/useEditMealIngredients';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
@@ -40,10 +41,10 @@ import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
+import { isFormDirty } from '@/utils/formDirty';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import {
   type FoodIngredient,
   type Ingredient,
@@ -52,6 +53,7 @@ import {
   sumIngredientMacros,
   toSaveIngredients,
 } from '@/utils/mealIngredients';
+import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import type { MealNutritionBasis } from '@/utils/recipeGraph';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
@@ -59,6 +61,7 @@ import { type AddedFood, type AddedRecipe, AddFoodItemToMealModal } from './AddF
 import { ConfirmationModal } from './ConfirmationModal';
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 import { IngredientAmountSheet } from './IngredientAmountSheet';
 
@@ -170,6 +173,10 @@ export function CreateMealModal({
     [meal]
   );
 
+  const [ingredientsEdited, setIngredientsEdited] = useKeyedState<boolean>(
+    () => false,
+    [visible, meal]
+  );
   const { ingredients, setIngredients } = useEditMealIngredients(isQuickTrack ? undefined : meal);
 
   useEffect(() => {
@@ -255,6 +262,58 @@ export function CreateMealModal({
     referenceMealGrams,
     servingGrams,
   ]);
+
+  const [seedDateMs] = useKeyedState<number>(
+    () => localCalendarDayDate(quickLogDate ?? logDate ?? new Date()).getTime(),
+    [visible, quickLogDate]
+  );
+  const [seedMealType] = useKeyedState<MealType>(
+    () => initialMealType ?? mealTypeForHour(new Date().getHours()),
+    [visible, initialMealType]
+  );
+  const seedMealAmountGrams = (() => {
+    if (!isQuickTrack) {
+      return 0;
+    }
+
+    return nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
+  })();
+  const discardGuard = useDiscardGuard({
+    visible,
+    isDirty: isFormDirty(
+      {
+        mealName,
+        mealDescription,
+        imageUrl,
+        preparedWeightGrams,
+        nutritionBasis,
+        recipeServingsCount,
+        defaultPortionName,
+        servingGrams,
+        saveToMyMeals,
+        selectedMealType,
+        selectedDate: selectedDate.getTime(),
+        mealAmountGrams: isQuickTrack ? mealAmountGrams : 0,
+        ingredientsEdited,
+      },
+      {
+        mealName: meal?.name ?? '',
+        mealDescription: meal?.description ?? '',
+        imageUrl: meal?.imageUrl ?? undefined,
+        preparedWeightGrams: meal?.preparedWeightGrams ?? undefined,
+        nutritionBasis: meal?.nutritionBasis ?? 'per_recipe',
+        recipeServingsCount: meal?.recipeServingsCount ?? 1,
+        defaultPortionName: meal?.defaultPortionName ?? '',
+        servingGrams: meal?.servingGrams ?? 100,
+        saveToMyMeals: false,
+        selectedMealType: seedMealType,
+        selectedDate: seedDateMs,
+        mealAmountGrams: seedMealAmountGrams,
+        ingredientsEdited: false,
+      }
+    ),
+    onDiscard: nested.closeAfterNested,
+  });
 
   const displayedMealTotals = useMemo(
     () => sumIngredientMacros(ingredients, isQuickTrack ? quickTrackScale : 1),
@@ -504,6 +563,7 @@ export function CreateMealModal({
   };
 
   const removeIngredient = (ingredientId: string) => {
+    setIngredientsEdited(true);
     setIngredients((prev) => prev.filter((item) => item.localId !== ingredientId));
   };
 
@@ -554,6 +614,7 @@ export function CreateMealModal({
       const newIngredients = await Promise.all(
         selectedRecipes.map((item) => buildIngredientFromRecipe(item.meal, item.amountGrams))
       );
+      setIngredientsEdited(true);
       setIngredients((prev) => [...prev, ...newIngredients]);
       clearError('ingredients');
     } catch (error) {
@@ -564,6 +625,7 @@ export function CreateMealModal({
   };
 
   const handleSaveIngredientAmount = (next: Ingredient) => {
+    setIngredientsEdited(true);
     setIngredients((prev) => prev.map((item) => (item.localId === next.localId ? next : item)));
     setEditingIngredientId(null);
   };
@@ -579,6 +641,7 @@ export function CreateMealModal({
           })
         )
       );
+      setIngredientsEdited(true);
       setIngredients((prev) => [...prev, ...newIngredients]);
       clearError('ingredients');
       setIsAddFoodVisible(false);
@@ -592,7 +655,7 @@ export function CreateMealModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={discardGuard.requestClose}
       title={getTitle()}
       headerRight={
         !isQuickTrack && meal ? (
@@ -1186,6 +1249,7 @@ export function CreateMealModal({
           variant="destructive"
           isLoading={isDeletingMeal}
         />
+        <DiscardChangesModal {...discardGuard.confirmationProps} />
       </NestedModalScope>
     </FullScreenModal>
   );

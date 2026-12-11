@@ -2,7 +2,7 @@
 title: 'I checked every "add" button in Musclog and fixed what got in the way'
 date: '2026-12-11'
 category: 'product-updates'
-description: 'I am a web developer figuring out app design as I go, so I researched how adding and logging things should work on a phone. Then I fixed food landing in the wrong meal, a button that did nothing, a weight you could not type, dead ends in workouts and food search, create buttons hidden in menus, and a handful of smaller detours.'
+description: 'I am a web developer figuring out app design as I go, so I researched how adding and logging things should work on a phone. Then I fixed food landing in the wrong meal, a button that did nothing, a weight you could not type, dead ends in workouts and food search, create buttons hidden in menus, forms that threw away what you typed, and a handful of smaller detours.'
 tags: ['Musclog', 'UX', 'Design', 'Food Tracking', 'Open Source']
 ---
 
@@ -31,8 +31,11 @@ The Add food sheet offers **Quick track meal**, for putting a few ingredients to
 
 It now works from Home too, and the sheet only shows the option where there is something behind it.
 
+The reason it broke is that I had wired that sheet up by hand on every screen that opens it, so each one ended up with a different set of rows. Home had one extra row and the diary had four. Now Home and the diary build the sheet from the same piece of code, so Home also offers **Track with ChatGPT or Claude** and **Track from saved for later** (once you have something saved), exactly like the diary does.
+
 ![The Add food sheet in Musclog with the Quick track meal option under search, barcode and AI camera](/images/blog/2026/12/ux-fixes-quick-sheet.webp 'The option that used to lead nowhere.')
 ![The Quick track meal screen with two ingredients, 276 kcal and a Track meal button](/images/blog/2026/12/ux-fixes-quick-track.webp 'Add the ingredients, then Track meal.')
+![The Add food sheet opened from Home, with the same rows as the one in the food diary](/images/blog/2026/12/ux-fixes-add-food-sheet.webp 'The same rows on Home and in the diary.')
 
 ## 3. A food search with no results left you stuck
 
@@ -91,8 +94,11 @@ I also noticed that the selected type and icon in that editor were white on ligh
 
 Editing a workout you had already finished had its own habit: **Save** was a small piece of text in the top corner, while most other forms save from a big button at the bottom. It is now a **Save changes** button at the bottom too.
 
+That screen had another problem, and I only noticed it because I was looking at it for the button. If you use pounds, the weight of each set was shown with every decimal of the conversion from kilograms, something like 176.3698097, cut off at the edge of the field, and the field only took whole numbers, so you could not type the real weight either. The weight is now the same kind of field as the weigh-in: tap the number to type it, or step it up and down. It shows one decimal in pounds and two in kilograms, and if you do not touch a weight, it is saved exactly as it was.
+
 ![The Today card in Musclog with a Preview and start button and a Start free training button under it](/images/blog/2026/12/ux-fixes-today-card.webp 'Start now, plan later.')
 ![The workout editor with the list of exercises directly below the title and description](/images/blog/2026/12/ux-fixes-editor.webp 'Exercises first.')
+![The Edit sets screen for a finished workout with the weight as a field you can type into, and a Save changes button at the bottom](/images/blog/2026/12/ux-fixes-past-editor.webp 'A weight you can read, and type.')
 
 ## 8. "Create" was hiding behind three dots
 
@@ -112,7 +118,19 @@ In the same spirit, the "+" in front of **Start workout** under your recent work
 
 I wrote these rules down in the design document, so that the next screen I build does not invent its own.
 
-## 9. Buttons a screen reader could not name
+## 9. Forms threw away what you typed
+
+Closing a form just closed it. If you had spent a minute writing a note, picking the exercises of a workout, or entering the nutrition of a custom food from its label, one swipe back or a stray tap on the X and all of it was gone, without a word. Only the meal photo sheet asked first.
+
+Now every form where you type something asks first: creating or editing a workout, editing the sets of a finished one, an exercise, a custom food, a meal (including Quick track meal), a note, and the record editors in Settings. If you changed something and try to leave, you get **Discard your changes?** with **Keep editing** and **Discard**. If you did not change anything, the form just closes, and saving never asks.
+
+The part I had to be careful about is what counts as a change. When you tap **Create "Zercher Carry"** in a search, the form opens with that name already in it, and closing it right away should not warn you about something you never typed. So each form remembers what it started with and compares against that. The one place that cannot do this is a meal's list of ingredients, because it loads after the form opens. There, any edit counts, even adding a food and removing it again.
+
+I put the check in one hook and one dialog instead of writing it five times, and added a test that lists the forms that must use it, so the next form I build does not forget.
+
+![The Create workout screen with a Discard your changes? question over it and the buttons Keep editing and Discard](/images/blog/2026/12/ux-fixes-discard.webp 'Asked before it is gone.')
+
+## 10. Buttons a screen reader could not name
 
 Musclog draws its three-dot menus, and a few other small icon buttons, with one shared piece of code. 27 of the 31 places using it gave the button no name, so a screen reader had nothing useful to read out. They all have one now, and the code no longer builds if a new one is added without it.
 
@@ -120,8 +138,7 @@ Musclog draws its three-dot menus, and a few other small icon buttons, with one 
 
 The research turned up more than this, and these are not done yet:
 
-- Several forms close without asking, even if you have already typed something.
-- The Add food sheet has too many choices, and it does not offer the same ones everywhere.
+- The Add food sheet has too many choices. Home and the diary offer the same ones now, but there are still five meal tiles above up to six ways to add, and I want to turn the tiles into one row of meal chips.
 - Forms still do not all save with the same words and icons.
 - Choosing an exercise is done by four different screens that should be one.
 

@@ -22,15 +22,36 @@ jest.mock('@/database/services/ExerciseService', () => ({
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/galleryImagePicker', () => ({ pickAndCropImageFromGallery: jest.fn() }));
 jest.mock('@/utils/file', () => ({ saveExerciseImage: jest.fn() }));
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({
+    visible,
+    onClose,
+    onConfirm,
+  }: {
+    visible: boolean;
+    onClose: () => void;
+    onConfirm: () => void;
+  }) =>
+    visible ? (
+      <div>
+        <p>common.discardChanges.title</p>
+        <button onClick={onConfirm}>common.discardChanges.discard</button>
+        <button onClick={onClose}>common.discardChanges.keepEditing</button>
+      </div>
+    ) : null,
+}));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     children,
     footer,
+    onClose,
   }: {
     children?: React.ReactNode;
     footer?: React.ReactNode;
+    onClose: () => void;
   }) => (
     <div>
+      <button onClick={onClose}>modal-close</button>
       {children}
       {footer}
     </div>
@@ -139,5 +160,64 @@ describe('CreateExerciseModal from the session picker', () => {
     expect(onCreated).toHaveBeenCalledWith(saved);
     expect(onClose).toHaveBeenCalled();
     expect(calls).toEqual(['created', 'closed']);
+  });
+});
+
+describe('CreateExerciseModal discard guard', () => {
+  beforeEach(() => {
+    createExercise.mockReset();
+  });
+
+  it('closes at once when nothing was typed', () => {
+    const onClose = jest.fn();
+    render(<CreateExerciseModal visible onClose={onClose} />);
+
+    fireEvent.click(screen.getByText('modal-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('common.discardChanges.title')).toBeNull();
+  });
+
+  it('asks before closing once a field was changed', () => {
+    const onClose = jest.fn();
+    render(<CreateExerciseModal visible onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Row' } });
+
+    fireEvent.click(screen.getByText('modal-close'));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText('common.discardChanges.title')).toBeTruthy();
+  });
+
+  it('stays open when the user keeps editing', () => {
+    const onClose = jest.fn();
+    render(<CreateExerciseModal visible onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Row' } });
+    fireEvent.click(screen.getByText('modal-close'));
+
+    fireEvent.click(screen.getByText('common.discardChanges.keepEditing'));
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('closes when the user confirms the discard', () => {
+    const onClose = jest.fn();
+    render(<CreateExerciseModal visible onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Row' } });
+    fireEvent.click(screen.getByText('modal-close'));
+
+    fireEvent.click(screen.getByText('common.discardChanges.discard'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not treat a name pre-filled from initialName as a change', () => {
+    const onClose = jest.fn();
+    render(<CreateExerciseModal visible initialName="Cable Crunch" onClose={onClose} />);
+
+    fireEvent.click(screen.getByText('modal-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('common.discardChanges.title')).toBeNull();
   });
 });

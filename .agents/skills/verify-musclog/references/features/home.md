@@ -20,6 +20,8 @@ tests:
   - components/home/__tests__/dailyHomeStats.test.ts
   - components/home/__tests__/homeHeatmaps.test.ts
   - components/home/__tests__/homeNutritionOwnership.test.ts
+  - hooks/__tests__/useAddFoodSheet.test.ts
+  - components/__tests__/addFoodSheetWiring.test.ts
   - constants/__tests__/homeActions.test.ts
 testIds: [home-account-menu, year-in-review-card, app-update-banner]
 settings: [home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
@@ -57,7 +59,7 @@ Home shows what matters today in one screen: how much has been eaten against the
 
 - Home is the first bottom-bar item and the target of back from any tab (see [navigation](navigation.md)).
 - Account button (test id `home-account-menu`) opens the user menu; the bell button (accessibility label "Notifications") opens the notification list.
-- Tapping a quick action opens its screen: `/app/workout/workouts` for "Start workout", `/app/notes?create=1` for "Add note", which opens the new-note form (see [notes](notes.md)). "Track food" opens the Add food sheet over Home (see [food-logging](food-logging.md)).
+- Tapping a quick action opens its screen: `/app/workout/workouts` for "Start workout", `/app/notes?create=1` for "Add note", which opens the new-note form (see [notes](notes.md)). "Track food" opens the Add food sheet over Home, with the same extra rows as the Food diary: "Quick track meal", "Track with ChatGPT or Claude" and, while saved-for-later items exist, "Track from saved for later" (see [food-logging](food-logging.md)).
 - Recent sections: "See all" opens the matching list (Food diary for foods; the workouts area for workouts).
 - Heatmaps: the hint "Tap a day for details" (`home.heatmaps.tapHint`) marks days as tappable.
 
@@ -66,7 +68,7 @@ Home shows what matters today in one screen: how much has been eaten against the
 ## User journeys
 
 1. Read today. Open Home: the summary card shows calories eaten against the goal and the macros, with the strip below it.
-2. Log food from Home. Tap "Track food", pick a method in the sheet (including "Quick track meal") and log: the summary and "Recent foods" update.
+2. Log food from Home. Tap "Track food", pick a method in the sheet (including "Quick track meal", "Track with ChatGPT or Claude" and, when something is saved, "Track from saved for later") and log: the summary and "Recent foods" update.
 3. Start a workout. Tap "Start workout": the workouts list opens; pick a workout to begin a session.
 4. Change the actions. Settings → Home actions → "Edit actions": pick 2 to 4 actions. They appear in pick order on Home.
 5. Switch the summary card. Settings → Home summary card → "Weekly streak": the card shows this week's workouts and logging streak.
@@ -97,11 +99,13 @@ Home shows what matters today in one screen: how much has been eaten against the
 - Summary and strip: `components/home/DailyHomeSummary.tsx`, `components/home/WeeklyHomeSummary.tsx`, `components/home/DailyHomeFooter.tsx`, `components/home/dailyHomeStats.ts`.
 - Actions: `constants/homeActions.ts` (`HOME_ACTION_KEYS`, reconciliation), `components/home/homeActions.ts` (labels and availability), `components/home/HomeActionsRow.tsx`, `components/home/HomeActionsPicker.tsx`.
 - Heatmaps: `components/home/HomeHeatmaps.tsx`.
+- Add food sheet extras: `hooks/useAddFoodSheet.ts` and `components/nutrition/AddFoodSheetModals.tsx`, shared with the Food diary.
 - Recent sections: `components/home/HomeRecentFoods.tsx`, `components/home/HomeRecentWorkouts.tsx`.
 - Streak: `utils/macroStreak.ts`.
 
 ## Gotchas
 
+- Intended: Home and the Food diary build the Add food sheet's extra rows from the same `useAddFoodSheet`; the saved-for-later row is re-read each time the sheet opens and is hidden while nothing is saved.
 - Intended: "Burned so far" is energy spent up to now, not the whole day's expenditure.
 - Intended: the scan barcode action is hidden on the web and when no camera is present.
 - Intended: `homeActions` stores only a fixed list of 2 to 4 keys; a stored choice that the device cannot offer is dropped at render, not edited in storage.

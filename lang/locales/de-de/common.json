@@ -29,6 +29,12 @@
     "kcal": "kcal",
     "min": "Min.",
     "cancel": "Abbrechen",
+    "discardChanges": {
+      "title": "Änderungen verwerfen?",
+      "message": "Was du hier eingegeben hast, wurde noch nicht gespeichert.",
+      "discard": "Verwerfen",
+      "keepEditing": "Weiter bearbeiten"
+    },
     "tryAgain": "Erneut versuchen",
     "photo": "Foto",
     "loading": "Wird geladen...",

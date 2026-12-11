@@ -29,6 +29,12 @@
     "kcal": "kcal",
     "min": "min",
     "cancel": "Annuleren",
+    "discardChanges": {
+      "title": "Wijzigingen weggooien?",
+      "message": "Wat je hier hebt ingevoerd is nog niet opgeslagen.",
+      "discard": "Weggooien",
+      "keepEditing": "Verder bewerken"
+    },
     "tryAgain": "Opnieuw proberen",
     "photo": "Foto",
     "loading": "Laden...",

@@ -26,6 +26,8 @@ sources:
   - components/nutrition/BulkFoodActions.tsx
   - components/nutrition/FoodSelectionBar.tsx
   - components/nutrition/FastingDayCard.tsx
+  - components/nutrition/AddFoodSheetModals.tsx
+  - hooks/useAddFoodSheet.ts
   - components/nutrition/CopyDayPromptCard.tsx
   - components/DateNavigator.tsx
   - components/modals/CopyDayFromHistoryModal.tsx
@@ -48,6 +50,8 @@ tests:
   - database/__tests__/nutritionDayCoverage.test.ts
   - database/repositories/__tests__/FastedDayRepository.test.ts
   - hooks/__tests__/useFastingDay.test.ts
+  - hooks/__tests__/useAddFoodSheet.test.ts
+  - components/__tests__/addFoodSheetWiring.test.ts
 testIds: [food-selection-bar, food-selection-actions]
 settings: [food_diary_compact, food_diary_grouping, enable_fasted_day]
 tables: [nutrition_logs, fasted_days]
@@ -143,6 +147,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.
 - Intended: a copied day is added on top of the target's existing items, never replacing them.
 - Intended: long-pressing a grouped meal selects the whole group, never one member of it.
+- Intended: the Add food sheet's extra rows ("Quick track meal", "Track with ChatGPT or Claude", and "Track from saved for later" while something is saved) come from `useAddFoodSheet` and `AddFoodSheetModals`, the same pair Home uses; the diary does not hold that state itself.
 - Intended: Increase portion only adds. Lowering an amount is Edit.
 - Intended: the amount field takes focus 450 ms after the sheet opens, because react-native-web gives focus back to the ⋮ menu as that menu fades out.
 - Observed: Increase portion is not on the single food details screen (`FoodMealDetailsModal`), only in the ⋮ menu and inside a grouped meal.

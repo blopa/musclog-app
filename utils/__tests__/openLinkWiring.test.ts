@@ -9,22 +9,32 @@ describe('open link wiring', () => {
       'app/app/(tabs)/workout/workouts.tsx',
       "useIncomingOpenLink(\n    'workout'",
       '<ExternalWorkoutPlanModal',
+      'incoming=',
     ],
     [
       'app/app/(tabs)/nutrition/food.tsx',
       "useIncomingOpenLink(\n    'food'",
-      '<ExternalFoodLogModal',
+      '<AddFoodSheetModals',
+      'incomingFoodLog=',
     ],
-    ['app/app/(tabs)/nutrition/food.tsx', "useIncomingOpenLink('share'", '<ShareLinkImportModal'],
-  ])('%s holds the payload above its lock gate and gives it to the modal', (path, hook, modal) => {
-    const source = read(path);
-    const hookAt = source.indexOf(hook);
-    const gateAt = source.indexOf('<AreaLockGate');
-    const modalAt = source.indexOf(modal);
+    [
+      'app/app/(tabs)/nutrition/food.tsx',
+      "useIncomingOpenLink('share'",
+      '<ShareLinkImportModal',
+      'incoming=',
+    ],
+  ])(
+    '%s holds the payload above its lock gate and gives it to the modal',
+    (path, hook, modal, prop) => {
+      const source = read(path);
+      const hookAt = source.indexOf(hook);
+      const gateAt = source.indexOf('<AreaLockGate');
+      const modalAt = source.indexOf(modal);
 
-    expect(hookAt).toBeGreaterThan(-1);
-    expect(gateAt).toBeGreaterThan(hookAt);
-    expect(modalAt).toBeGreaterThan(gateAt);
-    expect(source.slice(modalAt, modalAt + 400)).toContain('incoming=');
-  });
+      expect(hookAt).toBeGreaterThan(-1);
+      expect(gateAt).toBeGreaterThan(hookAt);
+      expect(modalAt).toBeGreaterThan(gateAt);
+      expect(source.slice(modalAt, modalAt + 400)).toContain(prop);
+    }
+  );
 });

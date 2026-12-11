@@ -48,6 +48,7 @@ tests:
   - components/workout/__tests__/WorkoutTodayCard.dom.test.tsx
   - components/modals/__tests__/GenerateWorkoutWithAiModal.dom.test.tsx
   - data/__tests__/workoutTemplatesData.test.ts
+  - components/modals/__tests__/CreateWorkoutModal.dom.test.tsx
 testIds: [workout-today]
 tables: [workout_templates, workout_template_exercises, workout_template_sets, workout_plans, workout_plan_templates, schedules]
 related: [workout-session, workout-history, exercise-library, ai-coach, sharing-and-transfer, navigation]
@@ -153,6 +154,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: `savePlan` replaces the whole membership in one write, so changing schedule type without clearing weekdays is impossible.
 - Intended: deleting a plan keeps its workouts; deleting a workout removes it from its plans.
 - Intended: a workout in a weekly plan takes its weekdays from the plan. A standalone schedule is ignored for a workout that belongs to any plan.
+- Intended: closing `CreateWorkoutModal` (create and edit a workout) after a change opens "Discard your changes?" ("Keep editing" / "Discard"); edit compares against the template as loaded, and saving never asks.
 - Intended: "Generate with AI" never saves before the review's "Save plan".
 - Intended: the external plan from ChatGPT or Claude is not filtered by the restricted-exercise list (it is checked at session start instead).
 - Intended: the instructions link to the exercise list and plan format on musclog.app instead of carrying them, so those files must be deployed before an app that links to them is released.

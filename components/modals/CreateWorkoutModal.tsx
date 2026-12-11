@@ -17,17 +17,21 @@ import {
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';
 import type { WorkoutType } from '@/constants/workoutTypes';
 import { WORKOUT_TYPES } from '@/constants/workoutTypes';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutForm } from '@/hooks/useWorkoutForm';
+import { isFormDirty } from '@/utils/formDirty';
 import { getWeekdayLabels } from '@/utils/workout';
 import { getWorkoutIcon, WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
 import { AddExerciseModal } from './AddExerciseModal';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type CreateWorkoutModalProps = {
@@ -82,6 +86,23 @@ export default function CreateWorkoutModal({
     handleDeleteExercises,
     showConfetti,
   } = useWorkoutForm({ templateId, onSaveSuccess: onClose });
+  const formSnapshot = {
+    workoutTitle,
+    description,
+    workoutInsights,
+    workoutType,
+    icon,
+    selectedDays,
+    selectedPlanIds,
+    exerciseIds: exercises.map((exercise) => exercise.id),
+    exerciseMetadata: [...exerciseMetadata.entries()],
+  };
+  const [loadedSnapshot] = useKeyedState<typeof formSnapshot | null>(
+    () => (isLoading ? null : formSnapshot),
+    [isLoading, templateId, visible]
+  );
+  const isDirty = loadedSnapshot !== null && isFormDirty(formSnapshot, loadedSnapshot);
+  const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
   const ruleExercise = ruleExerciseId
     ? exercises.find((exercise) => exercise.id === ruleExerciseId)
     : undefined;
@@ -115,7 +136,7 @@ export default function CreateWorkoutModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={guard.requestClose}
       title={isEditMode ? t('createWorkout.editTitle') : t('createWorkout.title')}
       scrollable={false}
       showConfetti={showConfetti}
@@ -591,6 +612,7 @@ export default function CreateWorkoutModal({
           onClose={() => setRuleExerciseId(null)}
         />
       ) : null}
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

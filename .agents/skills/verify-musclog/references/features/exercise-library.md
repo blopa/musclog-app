@@ -41,6 +41,7 @@ tests:
   - utils/__tests__/exerciseImage.test.ts
   - utils/__tests__/exerciseSubstitution.test.ts
   - data/__tests__/exerciseCatalogue.test.ts
+  - components/modals/__tests__/CreateExerciseModal.dom.test.tsx
 testIds: []
 settings: []
 tables: [exercises, exercise_aliases, exercise_restrictions, exercise_user_settings, muscles, exercise_muscles]
@@ -119,6 +120,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 
 - Intended: a built-in exercise's id is `fx-<slug>` and never changes; custom exercises have their own ids.
 - Intended: an injury restriction with an expiry stops counting once the expiry passes, without being deleted.
+- Intended: closing `CreateExerciseModal` after a change opens "Discard your changes?" ("Keep editing" / "Discard"); an untouched form closes at once and saving never asks. The exercise editor in `ViewExerciseModal` uses the same check through `GenericEditModal`.
 - Intended: "Dislike" ranks an exercise last but still allows it.
 - Intended: the pickers' tabs cover chest, back, legs and arms; an exercise of any other muscle group (core, abdomen, full body) is listed under All and in search only.
 - Observed: the library has no testIDs, so scripted checks must match visible text in the locale in use.

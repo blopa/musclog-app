@@ -8,12 +8,17 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { Button } from '@/components/theme/Button';
 import DashedButton from '@/components/theme/DashedButton';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
+import { StepperInput } from '@/components/theme/StepperInput';
 import type { Units } from '@/constants/settings';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
+import { isFormDirty } from '@/utils/formDirty';
 import { handleError } from '@/utils/handleError';
+import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type SetItem = {
@@ -26,6 +31,13 @@ type SetItem = {
   rirRecorded?: boolean;
   isPR?: boolean;
 };
+
+const WEIGHT_STEP = 1;
+const WEIGHT_FRACTION_DIGITS: Record<Units, number> = { metric: 2, imperial: 1 };
+
+function stepWeight(weight: number, delta: number) {
+  return Math.max(0, roundToDecimalPlaces(weight + delta, 2));
+}
 
 function SetCard({
   item,
@@ -55,6 +67,7 @@ function SetCard({
   const displayIndex = Number.isFinite(index) ? index + 1 : 1;
 
   const { t } = useTranslation();
+  const weightFractionDigits = WEIGHT_FRACTION_DIGITS[units];
   const weightLabelKey =
     units === 'imperial' ? 'workoutDetail.inputs.weightLbs' : 'workoutDetail.inputs.weightKg';
 
@@ -133,17 +146,23 @@ function SetCard({
             </Pressable>
           </View>
 
+          <View className="mb-4">
+            <StepperInput
+              label={t(weightLabelKey)}
+              value={item.weight}
+              step={WEIGHT_STEP}
+              maxFractionDigits={weightFractionDigits}
+              onIncrement={() =>
+                onChange(item.id, { weight: stepWeight(item.weight, WEIGHT_STEP) })
+              }
+              onDecrement={() =>
+                onChange(item.id, { weight: stepWeight(item.weight, -WEIGHT_STEP) })
+              }
+              onChangeValue={(weight) => onChange(item.id, { weight: Math.max(0, weight) })}
+            />
+          </View>
+
           <View className="mb-4 flex-row gap-4">
-            <View className="flex-1">
-              <NewNumericalInput
-                label={t(weightLabelKey)}
-                value={item.weight}
-                onChange={(v) => onChange(item.id, { weight: v })}
-                min={0}
-                step={1}
-                variant="compact"
-              />
-            </View>
             <View className="flex-1">
               <NewNumericalInput
                 label={t('workoutDetail.reps')}
@@ -154,9 +173,6 @@ function SetCard({
                 variant="compact"
               />
             </View>
-          </View>
-
-          <View className="flex-row gap-4">
             <View className="flex-1">
               <NewNumericalInput
                 label={t('workoutDetail.partial')}
@@ -167,6 +183,9 @@ function SetCard({
                 variant="compact"
               />
             </View>
+          </View>
+
+          <View className="flex-row gap-4">
             <View className="flex-1">
               <NewNumericalInput
                 label={t('workoutDetail.inputs.restSec')}
@@ -177,21 +196,20 @@ function SetCard({
                 variant="compact"
               />
             </View>
-          </View>
-
-          <View className="mt-4">
-            <NewNumericalInput
-              label={
-                item.rirRecorded === false
-                  ? `${t('workoutDetail.rir')} · ${t('trainingFlow.unrated')}`
-                  : t('workoutDetail.rir')
-              }
-              value={item.repsInReserve}
-              onChange={(v) => onChange(item.id, { repsInReserve: v, rirRecorded: true })}
-              min={0}
-              step={1}
-              variant="compact"
-            />
+            <View className="flex-1">
+              <NewNumericalInput
+                label={
+                  item.rirRecorded === false
+                    ? `${t('workoutDetail.rir')} · ${t('trainingFlow.unrated')}`
+                    : t('workoutDetail.rir')
+                }
+                value={item.repsInReserve}
+                onChange={(v) => onChange(item.id, { repsInReserve: v, rirRecorded: true })}
+                min={0}
+                step={1}
+                variant="compact"
+              />
+            </View>
           </View>
         </View>
       </GenericCard>
@@ -223,6 +241,11 @@ export default function EditPastWorkoutDataModal({
   const [sets, setSets] = useKeyedState<SetItem[]>(() => initialSets ?? [], [visible, initialSets]);
   const [isSaving, setIsSaving] = useState(false);
   const { t } = useTranslation();
+  const guard = useDiscardGuard({
+    visible,
+    isDirty: isFormDirty(sets, initialSets ?? []),
+    onDiscard: onClose,
+  });
 
   const handleChange = (id: string, patch: Partial<SetItem>) => {
     setSets((s) => s.map((it) => (it.id === id ? { ...it, ...patch } : it)));
@@ -296,7 +319,7 @@ export default function EditPastWorkoutDataModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={guard.requestClose}
       title={t('workoutDetail.editSetsTitle')}
       subtitle={''}
       footer={
@@ -339,6 +362,7 @@ export default function EditPastWorkoutDataModal({
           />
         </View>
       </View>
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

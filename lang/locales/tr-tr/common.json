@@ -29,6 +29,12 @@
     "kcal": "kcal",
     "min": "dk",
     "cancel": "İptal",
+    "discardChanges": {
+      "title": "Değişiklikler silinsin mi?",
+      "message": "Burada yazdıkların henüz kaydedilmedi.",
+      "discard": "Değişiklikleri sil",
+      "keepEditing": "Düzenlemeye devam et"
+    },
     "tryAgain": "Tekrar dene",
     "photo": "Fotoğraf",
     "loading": "Yükleniyor...",

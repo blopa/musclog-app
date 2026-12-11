@@ -335,6 +335,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited:
       'a ConfirmationModal with consent copy and no layout of its own; ConfirmationModal is audited by its fixture',
   },
+  'components/modals/DiscardChangesModal.tsx': {
+    unaudited:
+      'a ConfirmationModal with fixed copy and no layout of its own; ConfirmationModal is audited by its fixture',
+  },
   'components/modals/AddExerciseModal.tsx': { fixture: 'Open Add Exercise Modal' },
   'components/modals/AddExerciseToSessionModal.tsx': {
     fixture: 'Open Add Exercise To Session Modal',

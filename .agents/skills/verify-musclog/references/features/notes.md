@@ -22,6 +22,7 @@ tests:
   - database/services/__tests__/NoteService.test.ts
   - hooks/__tests__/useNotes.test.ts
   - utils/__tests__/noteText.test.ts
+  - components/modals/__tests__/GenericEditModal.dom.test.tsx
 tables: [notes]
 related: [ai-coach, voice-commands, navigation]
 runtime: [web]
@@ -60,7 +61,7 @@ A place to write something down now and decide what to do with it later: "70 g b
 
 1. Create a note. Open Notes → "Write your first note" (empty list) or "New note" → type a body (title optional) → "Save note". The note appears first under "Latest".
 2. Empty body. In the form leave the body blank and press "Save note": the form shows "Write something before saving" and nothing is saved.
-3. Edit. Note menu → Edit → change text → "Save note". The note keeps its position by creation time.
+3. Edit. Note menu → Edit → change text → "Save note". The note keeps its position by creation time. Closing the form (X, Android back, Cancel or Close) after something was changed opens "Discard your changes?" ("What you typed here has not been saved."): "Keep editing" stays, "Discard" closes. An untouched form, or one holding only what was prefilled, closes at once, and saving never asks.
 4. Duplicate. Note menu → Duplicate: a copy appears at the top of the list.
 5. Delete. Note menu → Delete: the note disappears and a "Note deleted" snackbar with an Undo action shows. Undo brings the note back in its old position. Saving, editing and duplicating show no success snackbar; only failures do.
 6. Track this (AI configured). Note menu → Track this: the coach opens with the text prefilled and the track-meal chip armed; the person reviews and sends.
@@ -93,6 +94,7 @@ A place to write something down now and decide what to do with it later: "70 g b
 ## Gotchas
 
 - `useNotes` must keep `observeWithColumns`; with `observe` an edited note stays stale (pinned by `hooks/__tests__/useNotes.test.ts`).
+- Intended: the note form is `GenericEditModal`, so closing it after typing asks "Discard your changes?"; an untouched form closes at once.
 - Never pass `openCoach` directly as an `onPress`: React Native hands it the press event as options.
 - Web writes reach IndexedDB about 500 ms later (LokiJS autosave). Wait before reloading or reading the store.
 - Notes are not part of any widget and are not mirrored to Health Connect or HealthKit.

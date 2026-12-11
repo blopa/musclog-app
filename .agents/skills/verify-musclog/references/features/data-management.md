@@ -27,6 +27,9 @@ sources:
   - services/storageUsage.ts
   - utils/storageUsage.ts
   - constants/exportImport.ts
+  - hooks/useDiscardGuard.ts
+  - components/modals/DiscardChangesModal.tsx
+  - utils/formDirty.ts
 tests:
   - database/__tests__/preMigrationBackup.test.ts
   - database/__tests__/preMigrationBackupWeb.test.ts
@@ -39,6 +42,9 @@ tests:
   - utils/workoutImport/__tests__/csv.test.ts
   - services/__tests__/storageUsage.test.ts
   - utils/__tests__/storageUsage.test.ts
+  - utils/__tests__/formDirty.test.ts
+  - hooks/__tests__/useDiscardGuard.test.ts
+  - components/modals/__tests__/GenericEditModal.dom.test.tsx
 settings: [require_export_encryption, advanced_data_management]
 tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings]
 related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets]
@@ -119,6 +125,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 ## Gotchas
 
+- Intended: the record editors in Settings → Data (`DataLogModal`) open `GenericEditModal`; closing one after a change asks "Discard your changes?" ("What you typed here has not been saved."), with "Keep editing" or "Discard". The check is `useDiscardGuard` over `isFormDirty` (undefined, null and "" are the same blank; 0 and false are real values) and the confirmation is `DiscardChangesModal`. Saving never asks.
 - Intended: a restore or clear always writes a safety copy first (`createPreRestoreBackup` throws if it cannot, and the restore stops).
 - Intended: safety copies are written to the documents directory, not the cache the system may empty.
 - Intended: a passphrase is optional unless the setting requires one; a backup without one is not private.

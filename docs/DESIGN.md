@@ -429,8 +429,17 @@ Choose by what is being created, not by which screen you are on. Take the first 
 - A search with no result offers to create what was typed.
 - Defaults come from context, then history, then the clock. Show the destination beside the commit
   button.
-- A form saves from a sticky footer, with a verb and a noun ("Save changes"), and asks before
-  discarding changes. Some older forms do not yet.
+- A form saves from a sticky footer, with a verb and a noun ("Save changes"). It asks before
+  discarding changes: take `useDiscardGuard({ visible, isDirty, onDiscard })` (`hooks/useDiscardGuard.ts`),
+  send every way out (the X, back, Cancel) through its `requestClose`, and render
+  `<DiscardChangesModal {...guard.confirmationProps} />` inside the form. `isDirty` is
+  `isFormDirty(current, seed)` (`utils/formDirty.ts`), where the seed is what the form held when it
+  opened, so a name carried over from "Create '{query}'" is not a change. A form owned by a screen
+  that unmounts it (it uses `useCloseAfterNestedModals`) passes `nested.closeAfterNested` as
+  `onDiscard` and puts the dialog inside its `NestedModalScope`. Saving never asks.
+- A control that can open the Add food sheet gets its rows from `useAddFoodSheet`
+  (`hooks/useAddFoodSheet.ts`) and renders `AddFoodSheetModals`, so Home and the diary offer the same
+  follow-up rows; a row is drawn only when its handler exists.
 - "+" means create or add. Never use it for navigation.
 - Targets are at least 44pt and every icon-only control has a label (`MenuButton` and `IconButton`
   require one in their types).

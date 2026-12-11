@@ -46,6 +46,7 @@ import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
 import { FoodService } from '@/database/services/FoodService';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -57,6 +58,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { manualEntryCarbsConvention, totalCarbsFromSource } from '@/utils/carbsConvention';
 import { deleteFoodImage, saveFoodImage } from '@/utils/file';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
+import { isFormDirty } from '@/utils/formDirty';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import {
@@ -66,6 +68,7 @@ import {
 } from '@/utils/localizedDecimalInput';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { PortionSizesPickerModal } from './PortionSizesPickerModal';
@@ -89,6 +92,47 @@ export default function CreateCustomFoodModal(props: NewCustomFoodModalProps) {
 
   return <CreateCustomFoodForm key={formSession} {...props} />;
 }
+
+const BLANK_MICRONUTRIENTS = {
+  sugar: '',
+  alcohol: '',
+  monoFat: '',
+  polyFat: '',
+  monounsaturatedFat: '',
+  saturatedFat: '',
+  transFat: '',
+  unsaturatedFat: '',
+  zinc: '',
+  vitaminK: '',
+  vitaminC: '',
+  vitaminB12: '',
+  vitaminA: '',
+  vitaminE: '',
+  thiamin: '',
+  selenium: '',
+  vitaminB6: '',
+  pantothenicAcid: '',
+  niacin: '',
+  calcium: '',
+  iodine: '',
+  molybdenum: '',
+  vitaminD: '',
+  manganese: '',
+  magnesium: '',
+  folicAcid: '',
+  copper: '',
+  iron: '',
+  chromium: '',
+  caffeine: '',
+  cholesterol: '',
+  phosphorus: '',
+  chloride: '',
+  folate: '',
+  biotin: '',
+  sodium: '',
+  riboflavin: '',
+  potassium: '',
+};
 
 function CreateCustomFoodForm({
   visible,
@@ -116,51 +160,52 @@ function CreateCustomFoodForm({
   const [carbs, setCarbs] = useState('');
   const [fat, setFat] = useState('');
   const [fiber, setFiber] = useState('');
-  const [micronutrients, setMicronutrients] = useState({
-    sugar: '',
-    alcohol: '',
-    monoFat: '',
-    polyFat: '',
-    monounsaturatedFat: '',
-    saturatedFat: '',
-    transFat: '',
-    unsaturatedFat: '',
-    zinc: '',
-    vitaminK: '',
-    vitaminC: '',
-    vitaminB12: '',
-    vitaminA: '',
-    vitaminE: '',
-    thiamin: '',
-    selenium: '',
-    vitaminB6: '',
-    pantothenicAcid: '',
-    niacin: '',
-    calcium: '',
-    iodine: '',
-    molybdenum: '',
-    vitaminD: '',
-    manganese: '',
-    magnesium: '',
-    folicAcid: '',
-    copper: '',
-    iron: '',
-    chromium: '',
-    caffeine: '',
-    cholesterol: '',
-    phosphorus: '',
-    chloride: '',
-    folate: '',
-    biotin: '',
-    sodium: '',
-    riboflavin: '',
-    potassium: '',
-  });
+  const [micronutrients, setMicronutrients] = useState(BLANK_MICRONUTRIENTS);
   const [microOpen, setMicroOpen] = useState(false);
   const [showPortionPicker, setShowPortionPicker] = useSubModalVisibility(visible);
   const [selectedPortionIds, setSelectedPortionIds] = useState<string[]>([]);
   const [nutritionBasis, setNutritionBasis] = useState<'per_100g' | 'per_serving'>('per_100g');
   const [servingName, setServingName] = useState('');
+
+  const formValues = {
+    foodName,
+    brand,
+    description,
+    barcode,
+    imageUrl,
+    isFavorite,
+    calories,
+    protein,
+    carbs,
+    fat,
+    fiber,
+    micronutrients,
+    selectedPortionIds,
+    nutritionBasis,
+    servingName,
+  };
+  const seedValues = {
+    foodName: initialName ?? '',
+    brand: '',
+    description: '',
+    barcode: '',
+    imageUrl: '',
+    isFavorite: false,
+    calories: '',
+    protein: '',
+    carbs: '',
+    fat: '',
+    fiber: '',
+    micronutrients: BLANK_MICRONUTRIENTS,
+    selectedPortionIds: [] as string[],
+    nutritionBasis: 'per_100g' as const,
+    servingName: '',
+  };
+  const discardGuard = useDiscardGuard({
+    visible,
+    isDirty: isFormDirty(formValues, seedValues),
+    onDiscard: nested.closeAfterNested,
+  });
 
   const { openScanner, scanner } = useBarcodeCameraModal(visible, setBarcode);
 
@@ -629,7 +674,7 @@ function CreateCustomFoodForm({
     <>
       <FullScreenModal
         visible={visible}
-        onClose={onClose}
+        onClose={discardGuard.requestClose}
         scrollable={false}
         title={t('food.newCustomFood.title')}
         footer={
@@ -1041,6 +1086,7 @@ function CreateCustomFoodForm({
               initialMealType={initialMealType}
             />
           ) : null}
+          <DiscardChangesModal {...discardGuard.confirmationProps} />
         </NestedModalScope>
         <PortionSizesPickerModal
           visible={showPortionPicker}

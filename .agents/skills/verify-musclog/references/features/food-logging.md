@@ -18,6 +18,8 @@ sources:
   - components/BarcodeInput.tsx
   - components/nutrition/FoodQuickActions.tsx
   - components/modals/CreateCustomFoodModal.tsx
+  - hooks/useAddFoodSheet.ts
+  - components/nutrition/AddFoodSheetModals.tsx
   - components/modals/ScannedFoodDetailsModal.tsx
   - components/modals/FoodMealTrackingDetailsModal.tsx
   - components/modals/FoodMealDetailsModal.tsx
@@ -38,6 +40,8 @@ tests:
   - components/modals/__tests__/FoodSearchModalPickMode.dom.test.tsx
   - components/modals/__tests__/FoodSearchModalCreate.dom.test.tsx
   - components/modals/__tests__/CreateCustomFoodModal.dom.test.tsx
+  - hooks/__tests__/useAddFoodSheet.test.ts
+  - components/__tests__/addFoodSheetWiring.test.ts
   - components/modals/__tests__/foodSearchRows.test.ts
   - components/modals/__tests__/FoodMealTrackingDetailsModal.dom.test.tsx
   - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
@@ -64,7 +68,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - "AI camera" in the add-food sheet is shown only when the food screen supplies its handler, which it does only on a device with a camera and when the active AI provider can read photos (`isAiMealPhotoEnabled`). With Apple's on-device model the option is hidden even though AI is configured.
 - "Scan barcode" is shown only when the owning screen supplies its handler; the food screen supplies it only when a camera exists.
 - "Track with ChatGPT or Claude" needs no in-app AI provider; it appears whenever the sheet is given its handler.
-- "Quick track meal", "Track meal", "Create custom food" and "Track from saved for later" need no AI and no camera. "Quick track meal" appears where the owning screen supplies its handler (the Food diary and Home).
+- "Quick track meal", "Track meal", "Create custom food" and "Track from saved for later" need no AI and no camera. "Quick track meal", "Track with ChatGPT or Claude" and "Track from saved for later" are supplied by `useAddFoodSheet` on both the Food diary and Home, so the two sheets offer the same rows; "Track from saved for later" shows only while saved-for-later items exist and is re-read each time the sheet opens.
 - Food search sources follow the independent Open Food Facts, USDA, Canadian Nutrient File and Musclog switches stored in `food_search_source`; local foods remain available.
 
 ## Sub-features
@@ -97,7 +101,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 1. Search and track. Diary → Add food to Lunch → Search for food → type "chicken" → pick a row → set grams → "Add to Lunch · Today". Expected: the entry appears under Lunch with the amount.
 2. Barcode. Add food → Scan barcode → align the code in the frame. A match opens the product details; "Add to <meal> · <day>" logs it. A code with no match is handled by the not-found sheet (see [food-database](food-database.md)).
-3. Custom food. Add food → Create custom food, or search a name that finds nothing and tap `Create "{name}"` → fill name and macros → save; the new food is then searchable.
+3. Custom food. Add food → Create custom food, or search a name that finds nothing and tap `Create "{name}"` → fill name and macros → save; the new food is then searchable. Closing the form after typing asks "Discard your changes?"; with only the carried name it closes at once.
 4. Quick track meal. Add food → Quick track meal → "Add ingredient" for each item → name it (required only when "Save to my meals" is on) → "Track meal". Expected: the ingredients appear as separate diary rows in the chosen meal (quick track writes loose rows, not a group).
 5. Track from saved. Add food → Track from saved for later → pick a saved meal and track it (the screen's own confirm button). Expected: entries appear in the diary and the saved item is removed from "Saved for later" (the group and its items are soft-deleted in the same batch).
 6. ChatGPT or Claude hand-off. Add food → Track with ChatGPT or Claude → copy the instructions, paste them into the AI app, then paste its JSON or the "Open in Musclog" link into "Paste food JSON" (or import the file). The review ("What you ate", "Total") lists the foods; nothing is saved until the "Log food" button. Leaving the step saves nothing.
@@ -126,7 +130,8 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Entry sheet: `components/modals/AddFoodModal.tsx` (option gating on its props); the diary passes handlers from `app/app/(tabs)/nutrition/food.tsx`.
 - Search: `components/modals/FoodSearchModal.tsx`, `components/modals/BarcodeTextSearchSheet.tsx`, `components/BarcodeInput.tsx`.
 - Quick actions: `components/nutrition/FoodQuickActions.tsx`.
-- Custom food: `components/modals/CreateCustomFoodModal.tsx`.
+- Custom food: `components/modals/CreateCustomFoodModal.tsx` (closing it after a change asks "Discard your changes?"; a name carried from `Create "{name}"` counts as untouched).
+- Add food sheet rows and their modals (Quick track meal form, external food log, Saved for later list): `hooks/useAddFoodSheet.ts`, `components/nutrition/AddFoodSheetModals.tsx`, used by Home and the Food diary.
 - Scanned product: `components/modals/ScannedFoodDetailsModal.tsx`.
 - Logged entry details: `components/modals/FoodMealTrackingDetailsModal.tsx`, `components/modals/FoodMealDetailsModal.tsx`.
 - AI meal review: `components/modals/LogMealModal.tsx`, `services/trackedMealLogging.ts`.
@@ -139,6 +144,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Intended: the file's carbs are net of fiber, and the service stores the total; the review shows the stored total so the review and the diary agree.
 - Intended: a food whose foundation id does not resolve and that brought no numbers is never logged at 0 kcal; the service reports it instead.
 - Intended: "Track with ChatGPT or Claude" is not gated on AI being configured, so it works for a person with no in-app provider.
+- Intended: the discard check compares the custom food form with what was prefilled; the name carried from `Create "{name}"` is not a change.
 - Observed: `RetrospectiveNutritionModal.tsx` is reached in source only from the `/app/test/modals` fixture (`app/app/test/modals.tsx`); I found no user-facing entry point for it.
 - Observed: quick tracking a multi-ingredient meal from `CreateMealModal` leaves the rows ungrouped, while the AI and saved-meal paths group them (`components/modals/CreateMealModal.tsx`). I did not confirm whether that is intended.
 - Observed: the locale keys `food.addFoodModal.aiCamera.badge` ("NEW") and `food.meals.trackOther` are not read by any source file.

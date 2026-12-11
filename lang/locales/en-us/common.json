@@ -29,6 +29,12 @@
     "kcal": "kcal",
     "min": "min",
     "cancel": "Cancel",
+    "discardChanges": {
+      "title": "Discard your changes?",
+      "message": "What you typed here has not been saved.",
+      "discard": "Discard",
+      "keepEditing": "Keep editing"
+    },
     "tryAgain": "Try again",
     "photo": "Photo",
     "loading": "Loading...",

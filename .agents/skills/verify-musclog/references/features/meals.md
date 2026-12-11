@@ -16,6 +16,7 @@ sources:
   - components/ZoomableImageModal.tsx
   - components/modals/MyMealsModal.tsx
   - components/modals/CreateMealModal.tsx
+  - components/nutrition/AddFoodSheetModals.tsx
   - components/modals/AddMealModal.tsx
   - components/modals/AddFoodItemToMealModal.tsx
   - components/modals/MealGroupDetailsModal.tsx
@@ -40,6 +41,8 @@ tests:
   - components/modals/__tests__/CreateMealModal.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
   - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
+  - hooks/__tests__/useAddFoodSheet.test.ts
+  - components/__tests__/addFoodSheetWiring.test.ts
 tables: [meals, meal_foods, meal_food_portions, meal_subrecipes, saved_for_later_groups, saved_for_later_items, nutrition_logs]
 settings: [ai_meal_camera_flow]
 related: [food-logging, food-database, food-diary, ai-coach, notes, nutrition-goals]
@@ -126,6 +129,9 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Intended: a single food is never a group. An AI estimate with one food is logged as that food.
 - Intended: `MealService.getMealSuggestions` counts usage by `logged_meal_name`, not by distinct `group_id`, so repeat loggings are counted correctly.
 - Intended: the review sheet's totals and the diary's totals are computed from the same list (`trackedMealTotals`), so they match.
+- Intended: closing `CreateMealModal` (create meal, edit meal and Quick track meal) after a change opens "Discard your changes?" ("Keep editing" / "Discard"); saving never asks.
+- Observed: in `CreateMealModal` the ingredient list has no seed to compare against, so any ingredient edit, even add-then-remove, counts as a change, while pre-filled ingredients alone do not.
+- Intended: the Saved for later list and the Quick track meal form open from the Add food sheet through `AddFoodSheetModals` (`hooks/useAddFoodSheet.ts`) on Home and the Food diary; the "Track from saved for later" row is hidden while nothing is saved.
 - Intended: "Track this meal" restores a saved meal by its saved name; the name is the person's own text and is not translated.
 - Observed: the exact label of the entry that opens My meals from the food screen menu was not confirmed in source; the modal title is "My meals".
 

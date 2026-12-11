@@ -11,14 +11,17 @@ import { ToggleInput } from '@/components/theme/ToggleInput';
 import { type MuscleGroup } from '@/database/models';
 import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { saveExerciseImage } from '@/utils/file';
+import { isFormDirty } from '@/utils/formDirty';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 const PRIMARY_MUSCLES_KEYS: (MuscleGroup | 'legs' | 'arms' | 'core')[] = [
@@ -48,13 +51,13 @@ type CreateExerciseModalProps = {
 export default function CreateExerciseModal({
   visible,
   onClose,
-  initialName,
+  initialName: initialNameProp,
   onCreated,
 }: CreateExerciseModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [exerciseName, setExerciseName] = useKeyedState<string>(
-    () => (visible ? (initialName ?? '') : ''),
+    () => (visible ? (initialNameProp ?? '') : ''),
     [visible]
   );
   const { errors, validate, clearError } = useFieldErrors<'name' | 'primaryMuscle'>(visible);
@@ -66,6 +69,20 @@ export default function CreateExerciseModal({
   const [imageUri, setImageUri] = useSubModalState<string | undefined>(visible, undefined);
   const [videoUrl, setVideoUrl] = useSubModalState(visible, '');
   const [showVideoInput, setShowVideoInput] = useSubModalVisibility(visible);
+
+  const seedName = visible ? (initialNameProp ?? '') : '';
+  const isDirty = isFormDirty(
+    { name: exerciseName, primaryMuscle, secondaryMuscles, isBodyweightOnly, imageUri, videoUrl },
+    {
+      name: seedName,
+      primaryMuscle: null,
+      secondaryMuscles: [],
+      isBodyweightOnly: false,
+      imageUri: undefined,
+      videoUrl: '',
+    }
+  );
+  const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
 
   const PRIMARY_MUSCLES = PRIMARY_MUSCLES_KEYS.map((value) => ({
     value,
@@ -156,7 +173,7 @@ export default function CreateExerciseModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={guard.requestClose}
       title={t('exercises.createExercise.title')}
       scrollable={false}
       footer={
@@ -361,6 +378,7 @@ export default function CreateExerciseModal({
         title={t('exercises.createExercise.primaryMuscleGroup')}
         items={pickerMenuItems}
       />
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

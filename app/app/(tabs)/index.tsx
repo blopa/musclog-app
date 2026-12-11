@@ -25,7 +25,6 @@ import { YearInReviewCard } from '@/components/home/YearInReviewCard';
 import { MasterLayout } from '@/components/MasterLayout';
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
-import { CreateMealModal } from '@/components/modals/CreateMealModal';
 import { FoodMealDetailsModal } from '@/components/modals/FoodMealDetailsModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
@@ -36,6 +35,7 @@ import { type NutritionGoals, NutritionGoalsModal } from '@/components/modals/Nu
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { UserMenuModal } from '@/components/modals/UserMenuModal';
+import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
 import ShowMoreButton from '@/components/ShowMoreButton';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -48,6 +48,7 @@ import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type CameraMode, useSmartCamera } from '@/context/SmartCameraContext';
 import { type MealType } from '@/database/models';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
+import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
@@ -171,7 +172,7 @@ export default function HomeScreen() {
   const [isCreateCustomFoodVisible, setIsCreateCustomFoodVisible] = useState(false);
   const [createFoodName, setCreateFoodName] = useState<string>();
   const [isMyMealsVisible, setIsMyMealsVisible] = useState(false);
-  const [isQuickTrackVisible, setIsQuickTrackVisible] = useState(false);
+  const addFoodSheet = useAddFoodSheet(isAddFoodVisible);
   const [isLogCardioVisible, setIsLogCardioVisible] = useState(false);
   const [isDailySummaryMenuVisible, setIsDailySummaryMenuVisible] = useState(false);
   const [isGoalsManagementModalVisible, setIsGoalsManagementModalVisible] = useState(false);
@@ -581,23 +582,19 @@ export default function HomeScreen() {
         onSearchFoodPress={handleSearchFoodPress}
         onCreateCustomFoodPress={handleCreateCustomFoodPress}
         onTrackCustomMealPress={handleTrackCustomMealPress}
-        onQuickTrackMealPress={() => setIsQuickTrackVisible(true)}
+        {...addFoodSheet.rows}
         isAiEnabled={isAiConfigured}
       />
 
-      {isQuickTrackVisible ? (
-        <CreateMealModal
-          visible
-          mode="quickTrack"
-          onClose={() => setIsQuickTrackVisible(false)}
-          onTracked={() => {
-            inBackground(refreshRecentNutritionLogs(), 'HomeScreen.refreshRecentNutritionLogs');
-            inBackground(dailySummary.refresh(), 'HomeScreen.refreshDailySummary');
-          }}
-          onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
-          onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
-        />
-      ) : null}
+      <AddFoodSheetModals
+        sheet={addFoodSheet}
+        onLogged={() => {
+          inBackground(refreshRecentNutritionLogs(), 'HomeScreen.refreshRecentNutritionLogs');
+          inBackground(dailySummary.refresh(), 'HomeScreen.refreshDailySummary');
+        }}
+        onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
+        onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
+      />
 
       <NutritionGoalsModal
         visible={isNutritionGoalsVisible}

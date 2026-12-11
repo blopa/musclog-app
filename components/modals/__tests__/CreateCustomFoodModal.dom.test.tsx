@@ -35,7 +35,7 @@ jest.mock('@/hooks/useFoodPortions', () => ({
   useFoodPortions: () => ({ portions: [], isLoading: false, refresh: jest.fn() }),
 }));
 jest.mock('@/hooks/useSubModalVisibility', () => ({
-  useSubModalVisibility: () => [false, jest.fn()],
+  useSubModalVisibility: () => jest.requireActual('react').useState(false),
 }));
 jest.mock('@/hooks/useNestedModalGuard', () => ({
   NestedModalScope: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -50,15 +50,18 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     title,
     children,
     footer,
+    onClose,
   }: {
     visible: boolean;
     title: string;
     children: React.ReactNode;
     footer?: React.ReactNode;
+    onClose: () => void;
   }) =>
     visible ? (
       <div>
         <h2>{title}</h2>
+        <button onClick={onClose}>screen-close</button>
         {children}
         {footer}
       </div>
@@ -92,6 +95,24 @@ jest.mock('react-native-keyboard-controller', () => {
   const { ScrollView } = jest.requireActual('react-native');
   return { KeyboardAwareScrollView: ScrollView };
 });
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({
+    visible,
+    onClose,
+    onConfirm,
+  }: {
+    visible: boolean;
+    onClose: () => void;
+    onConfirm: () => void;
+  }) =>
+    visible ? (
+      <div>
+        <p>common.discardChanges.title</p>
+        <button onClick={onConfirm}>common.discardChanges.discard</button>
+        <button onClick={onClose}>common.discardChanges.keepEditing</button>
+      </div>
+    ) : null,
+}));
 jest.mock('@/components/BarcodeInput', () => ({ BarcodeInput: () => null }));
 jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
 jest.mock('@/components/MacroInput', () => ({ MacroInput: () => null }));
@@ -147,5 +168,64 @@ describe('CreateCustomFoodModal initialName', () => {
     rerender(<CreateCustomFoodModal visible onClose={onClose} />);
 
     expect(nameField().value).toBe('Typed draft');
+  });
+});
+
+const DISCARD_TITLE = 'common.discardChanges.title';
+
+describe('CreateCustomFoodModal discard guard', () => {
+  it('closes at once when nothing was typed', () => {
+    const onClose = jest.fn();
+    render(<CreateCustomFoodModal visible onClose={onClose} />);
+
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
+  });
+
+  it('asks before closing after a field changed', () => {
+    const onClose = jest.fn();
+    render(<CreateCustomFoodModal visible onClose={onClose} />);
+    fireEvent.change(nameField(), { target: { value: 'Typed name' } });
+
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText(DISCARD_TITLE)).toBeTruthy();
+  });
+
+  it('closes when the discard is confirmed', () => {
+    const onClose = jest.fn();
+    render(<CreateCustomFoodModal visible onClose={onClose} />);
+    fireEvent.change(nameField(), { target: { value: 'Typed name' } });
+    fireEvent.click(screen.getByText('screen-close'));
+
+    fireEvent.click(screen.getByText('common.discardChanges.discard'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays open when the person keeps editing', () => {
+    const onClose = jest.fn();
+    render(<CreateCustomFoodModal visible onClose={onClose} />);
+    fireEvent.change(nameField(), { target: { value: 'Typed name' } });
+    fireEvent.click(screen.getByText('screen-close'));
+
+    fireEvent.click(screen.getByText('common.discardChanges.keepEditing'));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
+    expect(nameField().value).toBe('Typed name');
+  });
+
+  it('does not treat a pre-filled initial name as a change', () => {
+    const onClose = jest.fn();
+    render(<CreateCustomFoodModal visible onClose={onClose} initialName="Zorb bar" />);
+
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
   });
 });
