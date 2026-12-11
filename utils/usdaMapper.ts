@@ -90,7 +90,7 @@ export function mapUSDAFoodToUnified(
           amount: descriptionAmount,
           unit: descriptionUnit,
         })
-      : `${brand || food.dataType || i18n.t('food.generic')} • ${i18n.t('food.notAvailable')}`;
+      : `${brand || food.dataType || i18n.t('food.generic')} • ${i18n.t('food.notAvailable')}`; // TODO: use i18n here
 
   return {
     id: String(food.fdcId),

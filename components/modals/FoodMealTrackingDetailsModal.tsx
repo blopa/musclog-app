@@ -1147,7 +1147,7 @@ export function FoodMealTrackingDetailsModal({
         const brand = productFromSearch.brandOwner || productFromSearch.brandName;
         const category = productFromSearch.foodCategory;
         if (brand && category) {
-          return `${brand} • ${category}`;
+          return `${brand} • ${category}`; // TODO: use i18n here
         }
 
         return brand || category || '';
@@ -1156,7 +1156,7 @@ export function FoodMealTrackingDetailsModal({
       const brand = productFromSearch.brands;
       const categories = productFromSearch.categories;
       if (brand && categories) {
-        return `${brand} • ${categories}`;
+        return `${brand} • ${categories}`; // TODO: use i18n here
       }
 
       if (brand) {
@@ -1181,7 +1181,7 @@ export function FoodMealTrackingDetailsModal({
         const usdaBrand = (product as any).brandOwner || (product as any).brandName;
         const usdaCategory = (product as any).foodCategory;
         if (usdaBrand && usdaCategory) {
-          return `${usdaBrand} • ${usdaCategory}`;
+          return `${usdaBrand} • ${usdaCategory}`; // TODO: use i18n here
         }
 
         return usdaBrand || usdaCategory || '';
@@ -1192,7 +1192,7 @@ export function FoodMealTrackingDetailsModal({
       const categories = product2.categories;
 
       if (brand && categories) {
-        return `${brand} • ${categories}`;
+        return `${brand} • ${categories}`; // TODO: use i18n here
       }
 
       if (brand) {

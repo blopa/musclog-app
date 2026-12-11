@@ -1050,7 +1050,7 @@ export class WorkoutTemplateService {
       const now = Date.now();
 
       const newTemplate = await database.get<WorkoutTemplate>('workout_templates').create((t) => {
-        t.name = `${template.name} (Copy)`;
+        t.name = `${template.name} (Copy)`; // TODO: use i18n here
         t.description = template.description;
         t.workoutInsightsType = parseWorkoutInsightsType(template.workoutInsightsType);
         t.type = template.type ?? DEFAULT_WORKOUT_TYPE;

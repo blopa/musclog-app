@@ -650,7 +650,7 @@ export function mapOpenFoodFactsProduct(
           amount: units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100,
           unit: i18n.t(getMassUnitI18nKey(units)),
         })
-      : `${product.brands || product.generic_name || i18n.t('food.generic')} • ${i18n.t('food.notAvailable')}`,
+      : `${product.brands || product.generic_name || i18n.t('food.generic')} • ${i18n.t('food.notAvailable')}`, // TODO: use i18n here
     brand: product.brands,
     imageUrl: product.image_url,
     serving_size: product.serving_size,

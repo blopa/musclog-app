@@ -306,7 +306,7 @@ export class MealService {
       applyMealFields(
         meal,
         {
-          name: newName || `${originalMeal.name} (Copy)`,
+          name: newName || `${originalMeal.name} (Copy)`, // TODO: use i18n here
           description: originalMeal.description ?? '',
           isAiGenerated: false,
           preparedWeightGrams: originalMeal.preparedWeightGrams,

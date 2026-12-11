@@ -82,7 +82,7 @@ export function HomeRecentWorkouts({
                 icon: Trophy,
               },
             }}
-            description={`${workout.date} • ${workout.duration}`}
+            description={`${workout.date} • ${workout.duration}`} // TODO: use i18n here
             onPress={() => onSelectWorkout(workout.id)}
           />
         ))}

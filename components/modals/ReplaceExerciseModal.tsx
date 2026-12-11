@@ -278,8 +278,8 @@ export function ReplaceExerciseModal({
       id: exercise.id,
       label: exercise.name,
       description: dislikedIds.has(exercise.id)
-        ? `${muscleGroupLabel} • ${mechanicLabel} • ${t('replaceExercise.disliked')}`
-        : `${muscleGroupLabel} • ${mechanicLabel}`,
+        ? `${muscleGroupLabel} • ${mechanicLabel} • ${t('replaceExercise.disliked')}` // TODO: use i18n here
+        : `${muscleGroupLabel} • ${mechanicLabel}`, // TODO: use i18n here
       icon: Dumbbell,
       iconBgColor: theme.colors.background.tint,
       iconColor: theme.colors.text.primary,

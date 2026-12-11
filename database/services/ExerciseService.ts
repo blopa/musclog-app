@@ -352,7 +352,7 @@ export class ExerciseService {
       const now = Date.now();
 
       return await database.get<Exercise>('exercises').create((exercise) => {
-        exercise.name = `${originalExercise.name} (Copy)`;
+        exercise.name = `${originalExercise.name} (Copy)`; // TODO: use i18n here
         exercise.description = originalExercise.description;
         exercise.imageUrl = originalExercise.imageUrl;
         exercise.muscleGroup = originalExercise.muscleGroup;

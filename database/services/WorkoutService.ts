@@ -1175,7 +1175,7 @@ export class WorkoutService {
 
       const newLog = database.get<WorkoutLog>('workout_logs').prepareCreate((log) => {
         log.templateId = originalLog.templateId;
-        log.workoutName = `${originalLog.workoutName} (Copy)`;
+        log.workoutName = `${originalLog.workoutName} (Copy)`; // TODO: use i18n here
         log.type = originalLog.type;
         log.icon = originalLog.icon ?? undefined;
         log.startedAt = now;

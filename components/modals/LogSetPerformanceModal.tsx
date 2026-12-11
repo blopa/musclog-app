@@ -166,7 +166,7 @@ export function LogSetPerformanceModal({
       visible={visible}
       onClose={onClose}
       title={t('logSetPerformance.title')}
-      subtitle={`${setLabel} • ${exerciseName}`}
+      subtitle={`${setLabel} • ${exerciseName}`} // TODO: use i18n here
       footer={footer}
     >
       <ScrollView

@@ -13,5 +13,5 @@ export function describeExerciseRow(
   restriction: RestrictionKind | undefined,
   t: TFunction
 ): string {
-  return restriction ? `${base} • ${t(RESTRICTION_BADGE_KEYS[restriction])}` : base;
+  return restriction ? `${base} • ${t(RESTRICTION_BADGE_KEYS[restriction])}` : base; // TODO: use i18n here
 }

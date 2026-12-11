@@ -723,7 +723,7 @@ export class FoodService {
 
       const newFood = await database.get<Food>('foods').create((food) => {
         food.isAiGenerated = originalFood.isAiGenerated;
-        food.name = `${originalFood.name} (Copy)`;
+        food.name = `${originalFood.name} (Copy)`; // TODO: use i18n here
         food.brand = originalFood.brand;
         food.barcode = originalFood.barcode;
         food.description = originalFood.description;
