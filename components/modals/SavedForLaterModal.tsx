@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Trash2, Utensils } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +21,8 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { formatLocalCalendarDayIso, localCalendarDayDateFromDayKeyMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+
+const FOOD_DIARY_ROUTE = '/app/nutrition/food';
 
 type SavedForLaterModalProps = {
   visible: boolean;
@@ -48,9 +51,14 @@ export function SavedForLaterModal({
   initialDate,
 }: SavedForLaterModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
+  const router = useRouter();
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
+  const handleGoToDiary = useCallback(() => {
+    onClose();
+    router.navigate(FOOD_DIARY_ROUTE);
+  }, [onClose, router]);
   const [groups, setGroups] = useState<GroupWithNutrients[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedGroup, setSelectedGroup] = useState<GroupWithNutrients | null>(null);
@@ -226,8 +234,8 @@ export function SavedForLaterModal({
               icon={Utensils}
               title={t('food.mealGroup.savedForLaterModal.noSavedMeals')}
               description={t('food.mealGroup.savedForLaterModal.noSavedMealsDesc')}
-              buttonLabel={t('common.close')}
-              onButtonPress={onClose}
+              buttonLabel={t('food.mealGroup.savedForLaterModal.goToDiary')}
+              onButtonPress={handleGoToDiary}
               buttonVariant="secondary"
             />
           }

@@ -39,12 +39,14 @@ type CreateWorkoutModalProps = {
   visible: boolean;
   onClose: () => void;
   templateId?: string;
+  initialTitle?: string;
 };
 
 export default function CreateWorkoutModal({
   visible,
   onClose,
   templateId,
+  initialTitle,
 }: CreateWorkoutModalProps) {
   const theme = useTheme();
   const { unitsFor } = useExerciseUserSettings();
@@ -86,7 +88,7 @@ export default function CreateWorkoutModal({
     handleExerciseOrderChange,
     handleDeleteExercises,
     showConfetti,
-  } = useWorkoutForm({ templateId, onSaveSuccess: onClose });
+  } = useWorkoutForm({ templateId, onSaveSuccess: onClose, initialTitle });
   const formSnapshot = {
     workoutTitle,
     description,

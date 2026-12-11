@@ -18,6 +18,7 @@ type HomeRecentWorkoutsProps = {
   isLoading: boolean;
   onStartWorkout: () => void;
   onSelectWorkout: (workoutId: string) => void;
+  showStartWorkoutLink: boolean;
 };
 
 export function HomeRecentWorkouts({
@@ -25,6 +26,7 @@ export function HomeRecentWorkouts({
   isLoading,
   onStartWorkout,
   onSelectWorkout,
+  showStartWorkoutLink,
 }: HomeRecentWorkoutsProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -85,7 +87,9 @@ export function HomeRecentWorkouts({
           />
         ))}
 
-        <TextButton label={t('startWorkout.label')} onPress={onStartWorkout} />
+        {showStartWorkoutLink ? (
+          <TextButton label={t('startWorkout.label')} onPress={onStartWorkout} />
+        ) : null}
       </View>
     </AnimatedContent>
   );

@@ -49,6 +49,7 @@ import { inBackground } from '@/utils/inBackground';
 import {
   type FoodIngredient,
   type Ingredient,
+  ingredientsContentKey,
   NESTING_ERROR_KEYS,
   sumIngredientAdditionalNutrition,
   sumIngredientMacros,
@@ -179,11 +180,18 @@ export function CreateMealModal({
     [meal]
   );
 
-  const [ingredientsEdited, setIngredientsEdited] = useKeyedState<boolean>(
-    () => false,
-    [visible, meal]
+  const {
+    ingredients,
+    setIngredients,
+    isLoaded: ingredientsLoaded,
+  } = useEditMealIngredients(isQuickTrack ? undefined : meal);
+  const ingredientsKey = useMemo(() => ingredientsContentKey(ingredients), [ingredients]);
+  const [prefillSettled, setPrefillSettled] = useKeyedState<boolean>(() => false, [visible, meal]);
+  const ingredientsSeeded = ingredientsLoaded && (meal !== undefined || prefillSettled);
+  const [ingredientsBaseline] = useKeyedState<string | null>(
+    () => (ingredientsSeeded ? ingredientsKey : null),
+    [visible, meal, ingredientsSeeded]
   );
-  const { ingredients, setIngredients } = useEditMealIngredients(isQuickTrack ? undefined : meal);
 
   useEffect(() => {
     if (!visible || meal) {
@@ -192,6 +200,7 @@ export function CreateMealModal({
 
     if (!initialFoods || initialFoods.length === 0) {
       setIngredients([]);
+      setPrefillSettled(true);
       return;
     }
 
@@ -202,18 +211,24 @@ export function CreateMealModal({
         initialFoods.map((item: { food: Food; amount: number }) =>
           buildIngredientFromFood(item.food, item.amount, t('meals.unknownFood'))
         )
-      ).then((newIngredients) => {
-        if (!cancelled) {
-          setIngredients(newIngredients);
-        }
-      }),
+      )
+        .then((newIngredients) => {
+          if (!cancelled) {
+            setIngredients(newIngredients);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setPrefillSettled(true);
+          }
+        }),
       'CreateMealModal.prefillIngredients'
     );
 
     return () => {
       cancelled = true;
     };
-  }, [visible, initialFoods, meal, setIngredients, t]);
+  }, [visible, initialFoods, meal, setIngredients, setPrefillSettled, t]);
 
   const totalMealGrams = useMemo(
     () => ingredients.reduce((sum, ing) => sum + ing.referenceGrams, 0),
@@ -300,7 +315,7 @@ export function CreateMealModal({
         selectedMealType,
         selectedDate: selectedDate.getTime(),
         mealAmountGrams: isQuickTrack ? mealAmountGrams : 0,
-        ingredientsEdited,
+        ingredientsChanged: ingredientsBaseline !== null && ingredientsKey !== ingredientsBaseline,
       },
       {
         mealName: meal?.name ?? initialName ?? '',
@@ -315,7 +330,7 @@ export function CreateMealModal({
         selectedMealType: seedMealType,
         selectedDate: seedDateMs,
         mealAmountGrams: seedMealAmountGrams,
-        ingredientsEdited: false,
+        ingredientsChanged: false,
       }
     ),
     onDiscard: nested.closeAfterNested,
@@ -569,7 +584,6 @@ export function CreateMealModal({
   };
 
   const removeIngredient = (ingredientId: string) => {
-    setIngredientsEdited(true);
     setIngredients((prev) => prev.filter((item) => item.localId !== ingredientId));
   };
 
@@ -604,7 +618,6 @@ export function CreateMealModal({
       const newIngredients = await Promise.all(
         selectedRecipes.map((item) => buildIngredientFromRecipe(item.meal, item.amountGrams))
       );
-      setIngredientsEdited(true);
       setIngredients((prev) => [...prev, ...newIngredients]);
       clearError('ingredients');
     } catch (error) {
@@ -615,7 +628,6 @@ export function CreateMealModal({
   };
 
   const handleSaveIngredientAmount = (next: Ingredient) => {
-    setIngredientsEdited(true);
     setIngredients((prev) => prev.map((item) => (item.localId === next.localId ? next : item)));
     setEditingIngredientId(null);
   };
@@ -631,7 +643,6 @@ export function CreateMealModal({
           })
         )
       );
-      setIngredientsEdited(true);
       setIngredients((prev) => [...prev, ...newIngredients]);
       clearError('ingredients');
       setIsAddFoodVisible(false);

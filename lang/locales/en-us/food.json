@@ -630,6 +630,7 @@
         "subtitle": "Your temporary meals",
         "noSavedMeals": "No saved meals yet",
         "noSavedMealsDesc": "Meals you save for later will appear here",
+        "goToDiary": "Go to the food diary",
         "trackThisMeal": "Track this meal",
         "trackThisMealDesc": "Add this meal back to your daily log",
         "deleteMeal": "Delete",

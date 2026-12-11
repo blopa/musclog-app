@@ -51,7 +51,7 @@ Home shows what matters today in one screen: how much has been eaten against the
 - `daily-stat-strip`: steps, burned so far, eaten, and the deficit/surplus balance (`show_home_steps`).
 - `home-actions`: a grid of 2 to 4 quick actions, chosen in Settings → Home actions. Labels: "Start workout", "Track food", "Scan barcode", "AI photo", "My meals", "Add note", "Log walk/run".
 - `heatmaps`: `home_heatmaps` (off, workouts, nutrition, both) in layouts `full`, `side_by_side` or `compact`.
-- `recent-sections`: "Recent foods" and "Recent workouts", each with "See all".
+- `recent-sections`: "Recent foods" and "Recent workouts", each with "See all". Under "Recent workouts" a "Start workout" link appears only while the "Start workout" quick action is not on Home, so the two never repeat.
 - `prompts`: comeback offer, Weekly Review due card, year in review, today's workout card and the daily mood prompt (`show_daily_mood_prompt`).
 - `supplement-prompt`: for each supplement with a reminder, a card asks "Did you take {{name}} today?" with "Taken" and "Not taken" (`components/cards/HomeSupplementPrompt.tsx`, reading `supplements` through `hooks/usePendingSupplements.ts`). Supplements are added in Manage supplements.
 

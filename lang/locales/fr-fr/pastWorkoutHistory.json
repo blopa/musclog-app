@@ -3,6 +3,7 @@
     "title": "Historique des séances",
     "searchPlaceholder": "Rechercher des séances...",
     "noWorkoutsFound": "Aucune séance ne correspond à ta recherche.",
+    "createNamed": "Créer « {{name}} »",
     "noWorkoutHistory": "Aucun historique de séance pour l'instant.",
     "noWorkoutsInRange": "Aucune séance sur cette période. Essaie d'élargir le filtre.",
     "loadMore": "Charger plus",

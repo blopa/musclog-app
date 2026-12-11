@@ -73,7 +73,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 ## User journeys
 
 1. Browse history. Workouts tab → header menu → "Workout history". Sessions appear newest first. "Load more" fetches older ones.
-2. Search. Type in "Search sessions...". Non-matching text shows "No workouts found matching your search.".
+2. Search. Type in "Search sessions...". Non-matching text shows "No workouts found matching your search." and a `Create "{name}"` button, which opens Create workout with the name filled in. That button is not offered in the history of a single template.
 3. Filter. "Filter workouts" → choose a type, a minimum duration and a date range → "Apply filters". "Reset" clears them. A range with no sessions shows "No workouts in this date range.".
 4. Open a session. Tap it. The detail shows its sets; an unrated set reads "Unrated".
 5. Edit a session. Open it → "Edit" → change a set → "Save changes" (pinned at the bottom). Each set's weight is a stepper: tap the number to type it, or step by 1. It shows at most 1 decimal in pounds and 2 in kilograms, and a weight left untouched is saved with its exact stored value; reps, partials, rest and RIR stay numeric inputs. The list and totals update.

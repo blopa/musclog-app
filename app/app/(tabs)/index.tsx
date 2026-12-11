@@ -16,6 +16,7 @@ import { DailySummaryBottomMenu } from '@/components/DailySummaryBottomMenu';
 import { AppUpdateBanner } from '@/components/home/AppUpdateBanner';
 import { DailyHomeFooter } from '@/components/home/DailyHomeFooter';
 import { DailyHomeSummary } from '@/components/home/DailyHomeSummary';
+import { reconcileHomeActions } from '@/components/home/homeActions';
 import { HomeActionsRow } from '@/components/home/HomeActionsRow';
 import { HomeHeatmaps } from '@/components/home/HomeHeatmaps';
 import { HomeRecentFoods } from '@/components/home/HomeRecentFoods';
@@ -49,6 +50,7 @@ import { type CameraMode, useSmartCamera } from '@/context/SmartCameraContext';
 import { type MealType } from '@/database/models';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
+import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
@@ -116,6 +118,10 @@ export default function HomeScreen() {
   } = useSettings();
   const { openCamera } = useSmartCamera();
   const hasCamera = useHasCamera();
+  const availableHomeActions = useAvailableHomeActions();
+  const showStartWorkoutLink = !reconcileHomeActions(homeActions, availableHomeActions).includes(
+    'start_workout'
+  );
   const { openCoach } = useCoach();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
 
@@ -531,6 +537,7 @@ export default function HomeScreen() {
             isLoading={isLoadingRecent}
             onStartWorkout={() => router.navigate('/app/workout/workouts')}
             onSelectWorkout={setSelectedWorkoutId}
+            showStartWorkoutLink={showStartWorkoutLink}
           />
         </View>
 

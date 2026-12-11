@@ -630,6 +630,7 @@
         "subtitle": "Tes repas temporaires",
         "noSavedMeals": "Aucun repas gardé pour l'instant",
         "noSavedMealsDesc": "Les repas que tu gardes pour plus tard apparaîtront ici",
+        "goToDiary": "Aller au journal alimentaire",
         "trackThisMeal": "Saisir ce repas",
         "trackThisMealDesc": "Remettre ce repas dans ton journal du jour",
         "deleteMeal": "Supprimer",

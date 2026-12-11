@@ -16,6 +16,8 @@ sources:
   - components/ZoomableImageModal.tsx
   - components/modals/MyMealsModal.tsx
   - components/modals/CreateMealModal.tsx
+  - hooks/useEditMealIngredients.ts
+  - utils/mealIngredients.ts
   - components/nutrition/AddFoodSheetModals.tsx
   - components/modals/AddMealModal.tsx
   - components/modals/AddFoodItemToMealModal.tsx
@@ -91,7 +93,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 3. Adjust a logged meal. Tap the meal group card → "Adjust meal serving size" → enter total grams → save. Each food scales in proportion.
 4. Top up one food. Tap the meal group card → + on an ingredient → type an amount or pick a chip → "Add …". That ingredient and the meal's totals grow; the details stay open, so the next ingredient can be topped up too.
 5. Unpack. Group options → "Unpack meal" → the foods become separate diary items; a snackbar offers Undo. Unpack is offered only for a group of two or more items.
-6. Save for later. Group options → "Save for later" → choose the percentage, add an optional note → save. The meal leaves the diary and appears in "Saved for later". Empty state: "No saved meals yet".
+6. Save for later. Group options → "Save for later" → choose the percentage, add an optional note → save. The meal leaves the diary and appears in "Saved for later". Empty state: "No saved meals yet", with a "Go to the food diary" button that closes the list and opens the diary.
 7. Track a saved meal. Saved for later → "Track this meal" → the meal returns to the diary and a "Meal tracked successfully" snackbar shows.
 8. Combine. Select diary items → "Combine into meal" → name it → confirm. Cancel leaves the items untouched.
 9. AI estimate (AI configured). Type a meal or use the AI camera → review the foods in the estimate sheet → change any food with "Change food" → "Log food". Nothing is logged until you confirm.
@@ -129,7 +131,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Intended: a single food is never a group. An AI estimate with one food is logged as that food.
 - Intended: `MealService.getMealSuggestions` counts usage by `logged_meal_name`, not by distinct `group_id`, so repeat loggings are counted correctly.
 - Intended: the review sheet's totals and the diary's totals are computed from the same list (`trackedMealTotals`), so they match.
-- Intended: closing `CreateMealModal` (create meal, edit meal and Quick track meal) after a change opens "Discard your changes?" ("Keep editing" / "Discard"); saving never asks.
+- Intended: closing `CreateMealModal` (create meal, edit meal and Quick track meal) after a change opens "Discard your changes?" ("Keep editing" / "Discard"); saving never asks. The ingredient list is compared by content from the state it loaded in, so removing a food and adding it back is no change.
 - Observed: in `CreateMealModal` the ingredient list has no seed to compare against, so any ingredient edit, even add-then-remove, counts as a change, while pre-filled ingredients alone do not.
 - Intended: the Saved for later list and the Quick track meal form open from the Add food sheet through `AddFoodSheetModals` (`hooks/useAddFoodSheet.ts`) on Home and the Food diary; the "Track from saved for later" row is hidden while nothing is saved.
 - Intended: "Track this meal" restores a saved meal by its saved name; the name is the person's own text and is not translated.

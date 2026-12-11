@@ -3,6 +3,7 @@
     "title": "Historial de Entrenamientos",
     "searchPlaceholder": "Buscar sesiones...",
     "noWorkoutsFound": "No se encontraron entrenamientos que coincidan con tu búsqueda.",
+    "createNamed": "Crear \"{{name}}\"",
     "noWorkoutHistory": "Aún no hay historial de entrenamientos.",
     "noWorkoutsInRange": "No hay entrenamientos en este rango de fechas. Prueba a ampliar el rango del filtro.",
     "loadMore": "Cargar Más",

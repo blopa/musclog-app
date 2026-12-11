@@ -95,6 +95,15 @@ describe('visible create buttons', () => {
     expect(source).not.toMatch(/\bPlus\b/);
   });
 
+  it('Home hides the start link while the start workout tile is on screen', () => {
+    const source = read('components/home/HomeRecentWorkouts.tsx');
+    expect(source).toMatch(/\{showStartWorkoutLink \? \(\s*<TextButton/);
+    const index = read('app/app/(tabs)/index.tsx');
+    expect(index).toContain(
+      "!reconcileHomeActions(homeActions, availableHomeActions).includes(\n    'start_workout'\n  );"
+    );
+  });
+
   it('the weight card on Profile opens a new weigh-in', () => {
     const source = read('app/app/(tabs)/profile.tsx');
     expect(source).toContain(

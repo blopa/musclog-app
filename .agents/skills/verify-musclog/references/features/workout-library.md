@@ -19,6 +19,7 @@ sources:
   - components/workout/usePlanAssignment.tsx
   - components/workout/WorkoutPlanSection.tsx
   - components/modals/CreateWorkoutModal.tsx
+  - hooks/useWorkoutForm.ts
   - components/modals/CreateWorkoutOptionsModal.tsx
   - components/modals/CreateEditPlanModal.tsx
   - components/modals/WorkoutPlanPickerModal.tsx

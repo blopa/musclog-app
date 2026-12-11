@@ -3,6 +3,7 @@
     "title": "Workout-geschiedenis",
     "searchPlaceholder": "Sessies zoeken...",
     "noWorkoutsFound": "Geen workouts gevonden die overeenkomen met je zoekopdracht.",
+    "createNamed": "\"{{name}}\" maken",
     "noWorkoutHistory": "Nog geen workout-geschiedenis.",
     "noWorkoutsInRange": "Geen workouts in deze periode. Probeer het filterbereik te vergroten.",
     "loadMore": "Meer laden",

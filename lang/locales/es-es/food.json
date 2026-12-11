@@ -630,6 +630,7 @@
         "subtitle": "Tus comidas temporales",
         "noSavedMeals": "Aún no hay comidas guardadas",
         "noSavedMealsDesc": "Las comidas que guardes para después aparecerán aquí",
+        "goToDiary": "Ir al diario de comidas",
         "trackThisMeal": "Registrar esta comida",
         "trackThisMealDesc": "Añadir esta comida de nuevo a tu registro diario",
         "deleteMeal": "Eliminar",

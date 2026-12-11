@@ -17,6 +17,7 @@ export function useEditMealIngredients(meal: Meal | undefined) {
     (previous) => (previous === undefined || !meal ? [] : previous.value),
     [meal]
   );
+  const [isLoaded, setIsLoaded] = useKeyedState<boolean>(() => !meal, [meal]);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,30 +28,37 @@ export function useEditMealIngredients(meal: Meal | undefined) {
 
     resolveMeals([meal.id])
       .then((resolved) => {
-        const view = resolved.get(meal.id);
-        if (cancelled || !view) {
+        if (cancelled) {
           return;
         }
 
-        setIngredients([
-          ...view.foods.map((food) => ingredientFromFoodRow(food, t('food.unknownFood'))),
-          ...view.subrecipes.map((recipe) =>
-            ingredientFromSubrecipeRow(recipe, t('food.recipe.deletedName'))
-          ),
-        ]);
+        const view = resolved.get(meal.id);
+        if (view) {
+          setIngredients([
+            ...view.foods.map((food) => ingredientFromFoodRow(food, t('food.unknownFood'))),
+            ...view.subrecipes.map((recipe) =>
+              ingredientFromSubrecipeRow(recipe, t('food.recipe.deletedName'))
+            ),
+          ]);
+        }
+
+        setIsLoaded(true);
       })
       .catch((error) => {
-        if (!cancelled) {
-          handleError(error, 'useEditMealIngredients.loadMeal', {
-            showSnackbar: false,
-          });
+        if (cancelled) {
+          return;
         }
+
+        handleError(error, 'useEditMealIngredients.loadMeal', {
+          showSnackbar: false,
+        });
+        setIsLoaded(true);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [meal, t, setIngredients]);
+  }, [meal, t, setIngredients, setIsLoaded]);
 
-  return { ingredients, setIngredients };
+  return { ingredients, setIngredients, isLoaded };
 }
