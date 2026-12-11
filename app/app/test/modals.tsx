@@ -64,16 +64,13 @@ import { FreeSessionExerciseCompleteModal } from '@/components/modals/FreeSessio
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { GenericEditModal } from '@/components/modals/GenericEditModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
-import { ImportNutritionModal } from '@/components/modals/ImportNutritionModal';
 import { ImportWorkoutsModal } from '@/components/modals/ImportWorkoutsModal';
 import { LogMealModal } from '@/components/modals/LogMealModal';
 import { LogSetPerformanceModal } from '@/components/modals/LogSetPerformanceModal';
-import { MealEstimationModal } from '@/components/modals/MealEstimationModal';
 import { MoveCopyMealModal } from '@/components/modals/MoveCopyMealModal';
 import MyMealsModal from '@/components/modals/MyMealsModal';
 import { NotificationsModal } from '@/components/modals/NotificationsModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
-import { NutritionConfirmationModal } from '@/components/modals/NutritionConfirmationModal';
 import { NutritionGoals, NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
 import { PastWorkoutBottomMenu } from '@/components/modals/PastWorkoutBottomMenu';
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
@@ -339,19 +336,13 @@ export default function ModalsTestScreen() {
 
   const [isNutritionGoalDataVisible, setIsNutritionGoalDataVisible] = useState(false);
 
-  const [isMealEstimationVisible, setIsMealEstimationVisible] = useState(false);
-
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
   const [selectedTime, setSelectedTime] = useState(new Date());
 
   const [isFreeSessionExerciseCompleteVisible, setIsFreeSessionExerciseCompleteVisible] =
     useState(false);
 
-  const [isImportNutritionVisible, setIsImportNutritionVisible] = useState(false);
-
   const [isImportWorkoutsVisible, setIsImportWorkoutsVisible] = useState(false);
-
-  const [isNutritionConfirmationVisible, setIsNutritionConfirmationVisible] = useState(false);
 
   const [isRetrospectiveNutritionVisible, setIsRetrospectiveNutritionVisible] = useState(false);
 
@@ -1559,22 +1550,6 @@ export default function ModalsTestScreen() {
           </View>
 
           <View className="mb-6">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Meal Estimation Modal
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Modal for displaying AI-powered meal estimation with identified food items and
-              nutritional breakdown.
-            </Text>
-            <Button
-              label="Open Meal Estimation Modal"
-              variant="accent"
-              width="full"
-              onPress={() => setIsMealEstimationVisible(true)}
-            />
-          </View>
-
-          <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Time Picker Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
               Modal for selecting time with hour and minute controls.
@@ -1620,21 +1595,6 @@ export default function ModalsTestScreen() {
 
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Import Nutrition Modal
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Modal for pasting raw nutrition data to be parsed by AI.
-            </Text>
-            <Button
-              label="Open Import Nutrition Modal"
-              variant="accent"
-              width="full"
-              onPress={() => setIsImportNutritionVisible(true)}
-            />
-          </View>
-
-          <View className="mb-6">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
               Import Workouts Modal
             </Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1645,21 +1605,6 @@ export default function ModalsTestScreen() {
               variant="accent"
               width="full"
               onPress={() => setIsImportWorkoutsVisible(true)}
-            />
-          </View>
-
-          <View className="mb-6">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Nutrition Confirmation Modal
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Modal for reviewing and confirming AI-parsed nutrition entries before saving.
-            </Text>
-            <Button
-              label="Open Nutrition Confirmation Modal"
-              variant="accent"
-              width="full"
-              onPress={() => setIsNutritionConfirmationVisible(true)}
             />
           </View>
 
@@ -2553,12 +2498,6 @@ export default function ModalsTestScreen() {
         onClose={() => setIsNutritionGoalDataVisible(false)}
       />
 
-      <MealEstimationModal
-        visible={isMealEstimationVisible}
-        onClose={() => setIsMealEstimationVisible(false)}
-        mealImage="https://example.com/meal.jpg"
-      />
-
       <TimePickerModal
         visible={isTimePickerVisible}
         onClose={() => setIsTimePickerVisible(false)}
@@ -2602,31 +2541,9 @@ export default function ModalsTestScreen() {
         onFinishWorkout={() => console.log('Finish workout pressed')}
         isFinishing={false}
       />
-      <ImportNutritionModal
-        visible={isImportNutritionVisible}
-        onClose={() => setIsImportNutritionVisible(false)}
-      />
-
       <ImportWorkoutsModal
         visible={isImportWorkoutsVisible}
         onClose={() => setIsImportWorkoutsVisible(false)}
-      />
-
-      <NutritionConfirmationModal
-        visible={isNutritionConfirmationVisible}
-        onClose={() => setIsNutritionConfirmationVisible(false)}
-        onConfirm={(entries) => console.log('Confirmed entries:', entries)}
-        entries={[
-          {
-            productTitle: 'Oatmeal',
-            calories: 350,
-            protein: 12,
-            carbs: 60,
-            fat: 7,
-            fiber: 5,
-            mealType: 1,
-          },
-        ]}
       />
 
       <RetrospectiveNutritionModal

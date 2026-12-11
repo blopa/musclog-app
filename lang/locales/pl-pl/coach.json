@@ -61,7 +61,6 @@
     },
     "aiInstructions": {
       "parseWorkouts": "Przeanalizuj treningi i zwróć uporządkowaną listę.",
-      "parseNutrition": "Przeanalizuj dane o odżywianiu i zwróć uporządkowaną listę.",
       "parseRetrospectiveNutrition": "Przeanalizuj posiłki i zwróć uporządkowaną listę.",
       "generateWorkoutPlanWithHistory": "Wygeneruj plan treningowy na podstawie tej rozmowy.",
       "generateWorkoutPlanDefault": "Wygeneruj podstawowy plan treningowy na tydzień (np. podział na 3 dni)."

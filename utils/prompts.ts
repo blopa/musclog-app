@@ -1149,20 +1149,6 @@ export const getParsePastWorkoutsPrompt = async (
   ].join('\n');
 };
 
-export const getParsePastNutritionPrompt = async (
-  userMessage: string,
-  language: string = DEFAULT_LANG
-): Promise<string> => {
-  const sanitizedUserMessage = wrapUserContent(userMessage);
-
-  return [
-    await getBaseSystemPrompt(language),
-    "Parse past nutrition data from the user's text into structured entries. Parse up to 20 entries.",
-    'Extract: date, calories, protein, carbs, fat, fiber, and other macronutrients if available.',
-    sanitizedUserMessage,
-  ].join('\n');
-};
-
 export const getRetrospectiveNutritionPrompt = async (
   targetDate: string,
   userMessage: string,
@@ -1600,70 +1586,6 @@ export const getParsePastWorkoutsFunctions = ():
           },
         },
         required: ['pastWorkouts'],
-      },
-    },
-  ];
-};
-
-export const getParsePastNutritionFunctions = ():
-  FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
-  return [
-    {
-      name: 'parsePastNutrition',
-      description: 'Parses historical nutrition data from natural language text',
-      parameters: {
-        type: 'object',
-        properties: {
-          pastNutrition: {
-            type: 'array',
-            minItems: 1,
-            items: {
-              type: 'object',
-              properties: {
-                date: {
-                  type: 'string',
-                  description: 'Date in YYYY-MM-DD format',
-                },
-                calories: {
-                  type: 'number',
-                },
-                carbs: {
-                  type: 'number',
-                },
-                fat: {
-                  type: 'number',
-                },
-                protein: {
-                  type: 'number',
-                },
-                fiber: {
-                  type: 'number',
-                },
-                sugar: {
-                  type: 'number',
-                },
-                sodium: {
-                  type: 'number',
-                },
-                cholesterol: {
-                  type: 'number',
-                },
-              },
-              required: [
-                'date',
-                'calories',
-                'protein',
-                'carbs',
-                'fat',
-                'fiber',
-                'sugar',
-                'sodium',
-                'cholesterol',
-              ],
-            },
-          },
-        },
-        required: ['pastNutrition'],
       },
     },
   ];

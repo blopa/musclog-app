@@ -463,7 +463,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited:
       'not scripted yet: My Meals → a saved meal → tap an ingredient row (the fixture meal has no ingredients)',
   },
-  'components/modals/ImportNutritionModal.tsx': { fixture: 'Open Import Nutrition Modal' },
   'components/modals/ImportWorkoutsModal.tsx': { fixture: 'Open Import Workouts Modal' },
   'components/modals/LocalBackupsModal.tsx': {
     unaudited: 'not scripted yet: Settings → Backups and data → recovery points',
@@ -475,7 +474,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/ManageSupplementsModal.tsx': {
     unaudited: 'not scripted yet: Advanced settings → supplements',
   },
-  'components/modals/MealEstimationModal.tsx': { fixture: 'Open Meal Estimation Modal' },
   'components/modals/MealGroupDetailsModal.tsx': { flow: 'diary (grouped meal)' },
   'components/modals/MealInsightsModal.tsx': {
     unaudited: 'not scripted yet: diary → a grouped meal’s menu → insights (AI)',
@@ -485,9 +483,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/NotificationsModal.tsx': { fixture: 'Open Notifications Modal' },
   'components/modals/NotificationsSettingsModal.tsx': {
     fixture: 'Open Notifications Settings Modal',
-  },
-  'components/modals/NutritionConfirmationModal.tsx': {
-    fixture: 'Open Nutrition Confirmation Modal',
   },
   'components/modals/NutritionGoalsModal.tsx': { fixture: 'Open Nutrition Goals Modal' },
   'components/modals/OpticalReceiveModal.tsx': {

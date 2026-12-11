@@ -63,29 +63,6 @@ export function isValidNutritionEntry(entry: NutritionEntry): boolean {
   );
 }
 
-export function mealTypeToString(mealType: number): string {
-  const types: Record<number, string> = {
-    1: 'Breakfast',
-    2: 'Lunch',
-    3: 'Dinner',
-    4: 'Snack',
-    5: 'Other',
-  };
-  return types[mealType] || 'Unknown';
-}
-
-export function calculateNutritionTotals(entries: NutritionEntry[]) {
-  return {
-    totalCalories: entries.reduce((sum, e) => sum + e.calories, 0),
-    totalCarbs: entries.reduce((sum, e) => sum + e.carbs, 0),
-    totalFat: entries.reduce((sum, e) => sum + e.fat, 0),
-    totalProtein: entries.reduce((sum, e) => sum + e.protein, 0),
-    totalFiber: entries.reduce((sum, e) => sum + (e.fiber ?? 0), 0),
-    totalSodium: entries.reduce((sum, e) => sum + (e.sodium ?? 0), 0),
-    totalSugar: entries.reduce((sum, e) => sum + (e.sugar ?? 0), 0),
-  };
-}
-
 export async function processMealPlanResponse(response: GenerateMealPlanResponse): Promise<{
   mealIds: string[];
   description: string;

@@ -20,12 +20,6 @@
       "reason": "The word is 'betting' in a code comment ('Hermes support is not worth betting search on'). Musclog has no betting, odds or wagering feature."
     },
     {
-      "id": "BOTH-PLACEHOLDER",
-      "file": "components/modals/MealEstimationModal.tsx",
-      "checked": "2026-11-18",
-      "reason": "https://example.com/*.jpg are the sample items of MealEstimationModal's demo data, which only the guarded /app/test/modals fixture renders (nothing in the shipped screens imports the modal). Other example.com / example.org strings are in tests, the dev seeder and an input placeholder ('e.g. alex@example.com')."
-    },
-    {
       "id": "BOTH-SUBSCRIPTION-HARD-CANCEL",
       "file": "components/cameraShutter.ts",
       "checked": "2026-11-30",

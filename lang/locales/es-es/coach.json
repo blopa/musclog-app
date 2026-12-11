@@ -61,7 +61,6 @@
     },
     "aiInstructions": {
       "parseWorkouts": "Analiza los entrenamientos y devuelve la lista estructurada.",
-      "parseNutrition": "Analiza los datos de nutrición y devuelve la lista estructurada.",
       "parseRetrospectiveNutrition": "Analiza las comidas y devuelve la lista estructurada.",
       "generateWorkoutPlanWithHistory": "Genera un plan de entrenamiento basado en esta conversación.",
       "generateWorkoutPlanDefault": "Genera un plan de entrenamiento semanal básico (ej. división de 3 días)."

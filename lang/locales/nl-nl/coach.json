@@ -61,7 +61,6 @@
     },
     "aiInstructions": {
       "parseWorkouts": "Parse de workouts en geef de gestructureerde lijst terug.",
-      "parseNutrition": "Parse de voedingsgegevens en geef de gestructureerde lijst terug.",
       "parseRetrospectiveNutrition": "Parse de maaltijden en geef de gestructureerde lijst terug.",
       "generateWorkoutPlanWithHistory": "Genereer een workoutplan op basis van dit gesprek.",
       "generateWorkoutPlanDefault": "Genereer een eenvoudig wekelijks workoutplan (bijv. 3-daagse split)."

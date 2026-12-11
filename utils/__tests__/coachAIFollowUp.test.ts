@@ -1,5 +1,9 @@
 import { type CoachAIConfig } from '../coachAI';
-import { generateWorkoutPlan, getNutritionInsights, parsePastNutrition } from '../coachFeatures';
+import {
+  generateWorkoutPlan,
+  getNutritionInsights,
+  parseRetrospectiveNutrition,
+} from '../coachFeatures';
 import { extractRecipe } from '../coachMealSteps';
 
 const mockCreate = jest.fn();
@@ -36,7 +40,7 @@ jest.mock('../prompts', () => ({
   getActiveCustomPrompts: jest.fn(async () => ''),
   getNutritionInsightsPrompt: jest.fn(async () => 'DATA: protein 120 g, calories 2150 kcal'),
   createWorkoutPlanPrompt: jest.fn(async () => 'SYSTEM'),
-  getParsePastNutritionPrompt: jest.fn(async () => 'SYSTEM'),
+  getRetrospectiveNutritionPrompt: jest.fn(async () => 'SYSTEM'),
   getRecipeExtractionPrompt: jest.fn(async () => 'RECIPE SYSTEM'),
 }));
 
@@ -127,14 +131,17 @@ describe('review rounds resend the original request plus trusted text', () => {
       fiber: 1,
     });
     const answer = (n: number) => ({
-      pastNutrition: Array.from({ length: 3 }, (_, i) => ({ ...entry(n + i), date: '2026-11-01' })),
+      nutritionEntries: Array.from({ length: 3 }, (_, i) => ({
+        ...entry(n + i),
+        date: '2026-11-01',
+      })),
     });
     mockCreate
       .mockResolvedValueOnce(json(answer(1)))
       .mockResolvedValueOnce(json(answer(50)))
       .mockResolvedValue(json(answer(1)));
 
-    await parsePastNutrition(openai, 'I ate things');
+    await parseRetrospectiveNutrition(openai, 'I ate things', '2026-11-01');
 
     const arbiterCall = mockCreate.mock.calls.length - 1;
     const content = messagesOf(arbiterCall).at(-1)!.content;

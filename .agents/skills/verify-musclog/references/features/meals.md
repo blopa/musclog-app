@@ -26,7 +26,6 @@ sources:
   - components/modals/SavedForLaterModal.tsx
   - components/modals/DynamicMealCreatorModal.tsx
   - components/modals/LogMealModal.tsx
-  - components/modals/MealEstimationModal.tsx
   - components/modals/ScaleMealPortionModal.tsx
   - components/modals/MealReviewFoodList.tsx
   - database/services/MealService.ts
