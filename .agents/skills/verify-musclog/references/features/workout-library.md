@@ -72,6 +72,8 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 
 ## Sub-features
 
+- Duplicated workout templates get a default name using the current app language.
+
 - `filter-tabs`: All, Strength, Cardio, Flexibility, Archived (`workouts.filters.*`).
 - `search`: free-text search of workout names ("Search workouts...").
 - `plans`: plan sections above the library, "Workout plans", with "Unplanned" and "Unscheduled" groups; a flat layout is used when plans are not shown.

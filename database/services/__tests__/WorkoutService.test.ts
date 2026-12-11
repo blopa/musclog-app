@@ -1,4 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
+import i18n from '@/lang/lang';
 
 import { database } from '@/database/database-instance';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
@@ -138,6 +139,33 @@ describe('WorkoutService', () => {
     mockGetActiveWorkoutLogId.mockReset();
     mockGetActiveWorkoutLogId.mockResolvedValue(null);
     mockDatabase.get.mockReturnValue(collection() as any);
+  });
+
+  describe('duplicateWorkoutLog', () => {
+    it('uses the active language for the copied name', async () => {
+      const original = createMockWorkoutLog({ workoutName: 'Training' });
+      const copied = createMockWorkoutLog({ id: 'copy' });
+      mockDatabase.get.mockImplementation((table: string) =>
+        table === 'workout_logs'
+          ? ({
+              find: jest.fn().mockResolvedValue(original),
+              prepareCreate: jest.fn((build: (record: any) => void) => {
+                build(copied);
+                return copied;
+              }),
+            } as any)
+          : (collection() as any)
+      );
+      const previousLanguage = i18n.language;
+      try {
+        await i18n.changeLanguage('fr-FR');
+        expect((await WorkoutService.duplicateWorkoutLog('original')).workoutName).toBe(
+          'Training (Copie)'
+        );
+      } finally {
+        await i18n.changeLanguage(previousLanguage);
+      }
+    });
   });
 
   describe('startWorkoutFromTemplate', () => {

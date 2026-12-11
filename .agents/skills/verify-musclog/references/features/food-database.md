@@ -77,6 +77,8 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 ## Sub-features
 
+- Duplicated foods and portions get default names using the current app language.
+
 - `search`: searches enabled text-search sources and local foods in one list (`FoodSearchModal`). Canadian Nutrient File results form their own "Canadian Nutrient File (n)" section and filter tab, shown first on devices whose region is Canada.
 - `cnf-dataset`: the Canadian Nutrient File download, update and removal (`CnfDatasetControls`). Foods carry external id `cnf:<food code>`; a food's details show its household servings (for example "1 medium") and the credit line.
 - `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting. Closing it after a change asks "Discard your changes?"; a name carried from `Create "{query}"` alone closes at once.

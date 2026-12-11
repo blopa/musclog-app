@@ -12,6 +12,7 @@ import Exercise, {
 import type ExerciseAlias from '@/database/models/ExerciseAlias';
 import { fetchMapByIds, MAX_BATCH_OPERATIONS, MAX_QUERY_IDS } from '@/database/queryByIds';
 import { ExerciseUsageRepository } from '@/database/repositories/ExerciseUsageRepository';
+import i18n from '@/lang/lang';
 
 export interface ExerciseListFilters {
   muscleGroup?: string;
@@ -352,7 +353,7 @@ export class ExerciseService {
       const now = Date.now();
 
       return await database.get<Exercise>('exercises').create((exercise) => {
-        exercise.name = `${originalExercise.name} (Copy)`; // TODO: use i18n here
+        exercise.name = i18n.t('common.copyName', { name: originalExercise.name });
         exercise.description = originalExercise.description;
         exercise.imageUrl = originalExercise.imageUrl;
         exercise.muscleGroup = originalExercise.muscleGroup;

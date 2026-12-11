@@ -67,6 +67,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 ## Sub-features
 
 - `saved-meals`: "My meals" lists saved meals with All / High protein / Breakfast / Lunch filters and a search box. Tags are derived from macros and meal type.
+- Duplicated meals get a default name using the current app language, unless a name is supplied.
 - `create-meal`: a recipe built from foods, with a name, an optional description and a total. Opened as "Create new meal" (`food.createMeal.title`) or "Create meal" (`addMeal.createMeal`).
 - `log-meal`: logging a saved meal writes its foods to the diary, sharing one group id so the diary shows one card.
 - `meal-group`: a logged meal in the diary. Its details sheet edits the whole group, can scale its total grams ("Adjust meal serving size") and can unpack it into separate foods. Each ingredient row has a + that adds to just that food (Increase portion, see [food-diary](food-diary.md)); the details stay open and their totals update.

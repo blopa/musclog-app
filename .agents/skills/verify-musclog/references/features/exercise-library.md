@@ -79,6 +79,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - `search`: matches names in every bundled language, with plural and abbreviation handling.
 - `view`: the exercise sheet with muscles, equipment, mechanic, personal best and the workouts using it.
 - `custom-exercise`: create, edit, duplicate or delete an exercise you own.
+- Duplicated exercises get a default name using the current app language.
 - `frequent`: a Frequent tab in the exercise pickers (Add exercise, Add exercise to a session, and the exercise goal wizard) lists the exercises you did most in the 90 days up to your newest finished workout, with recent sessions counting more. Typing in the search field searches all exercises, as All does.
 - `create-from-picker`: the exercise pickers (add to workout, add to session, swap, exercise goal, and the library's own search, which also says "No exercises found" when nothing matches) offer `Create "{name}"` under a search that has no exercise of exactly that name. It opens "Create exercise" with the name filled in and picks the result.
 - `weight-unit`: a per-exercise kg or lbs override (`Weight unit`, default `Account setting`).

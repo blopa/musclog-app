@@ -228,6 +228,7 @@
     "joinBullet": "{{first}} • {{second}}",
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
-    "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>"
+    "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
+    "copyName": "{{name}} (Копия)"
   }
 }

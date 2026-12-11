@@ -51,6 +51,8 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 ## Sub-features
 
+- Duplicated workout logs get a default name using the current app language.
+
 - `history-list`: "Workout history" with search ("Search sessions..."), load-more paging and an end state.
 - `filters`: "Filter workouts" with workout type (All types, Strength, Cardio, HIIT, Yoga), minimum duration, date range (Last 30 days, Last 90 days, All time) and muscle group (multi-select). "Reset" and "Apply filters".
 - `session-detail`: `PastWorkoutDetailModal` shows total time, volume, calories, and per-exercise sets with weight, reps, partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Share is inside this view.

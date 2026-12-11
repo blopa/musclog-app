@@ -1,4 +1,5 @@
 import { ExerciseService } from '@/database/services/ExerciseService';
+import i18n from '@/lang/lang';
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -204,5 +205,26 @@ describe('ExerciseService.backfillSearchText', () => {
     await ExerciseService.backfillSearchText();
 
     expect(database.batch.mock.calls.map((call) => call.length)).toEqual([500, 500, 200]);
+  });
+});
+
+describe('ExerciseService.duplicateExercise', () => {
+  it('uses the active language for the copied name', async () => {
+    const original = { name: 'Squat', source: 'user' };
+    database.get.mockReturnValue({
+      find: jest.fn().mockResolvedValue(original),
+      create: jest.fn(async (build: (record: any) => void) => {
+        const record = { id: 'exercise-copy' };
+        build(record);
+        return record;
+      }),
+    });
+    const previousLanguage = i18n.language;
+    try {
+      await i18n.changeLanguage('fr-FR');
+      expect((await ExerciseService.duplicateExercise('exercise-1')).name).toBe('Squat (Copie)');
+    } finally {
+      await i18n.changeLanguage(previousLanguage);
+    }
   });
 });
