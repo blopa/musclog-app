@@ -191,6 +191,7 @@ export default function FoodScreen() {
   const {
     addFoodModalPreselectedMealType,
     clearMealSelection,
+    clearMealType,
     closeAddFoodModal,
     closeCreateMeal,
     closeMealInsights,
@@ -1489,8 +1490,14 @@ export default function FoodScreen() {
 
                     <FoodQuickActions
                       onScanBarcode={handleQuickScan}
-                      onSearchFood={() => screenModals.foodSearch.open('all')}
-                      onMyMeals={screenModals.myMeals.open}
+                      onSearchFood={() => {
+                        clearMealType();
+                        screenModals.foodSearch.open('all');
+                      }}
+                      onMyMeals={() => {
+                        clearMealType();
+                        screenModals.myMeals.open();
+                      }}
                       onMoreOptions={() => {
                         openAddFoodModal();
                       }}

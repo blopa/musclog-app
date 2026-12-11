@@ -6,28 +6,31 @@ Dec 11, 2026 · @Jubinganga
 
 Musclog's creation patterns are mostly reasonable. The real problems are a handful of broken or misleading flows, and no rule for where "add" lives on list screens. **Do not add a floating action button**: the bottom bar already has a large centre button, and a second floating circle would compete with it.
 
+**Status, 11 December 2026:** the five fixes below are done. D4, D6, D8 and most of the priority plan are still open; the Status columns have the detail.
+
 Fix these first, in this order:
 
-1. Food can be logged to the wrong meal. Searching from the diary at 15:12 opened "Add food to Breakfast".
-2. "Quick track meal" does nothing on Home and on the camera screen.
-3. In imperial units, a weigh-in such as 173.1 lb cannot be entered.
-4. A live workout has no way to add a set.
-5. A new exercise can only be created from Settings, not from the picker where it is missed.
+1. Food can be logged to the wrong meal. Searching from the diary at 15:12 opened "Add food to Breakfast". **Done.**
+2. "Quick track meal" does nothing on Home and on the camera screen. **Done.**
+3. In imperial units, a weigh-in such as 173.1 lb cannot be entered. **Done.**
+4. A live workout has no way to add a set. **Done.**
+5. A new exercise can only be created from Settings, not from the picker where it is missed. **Done.**
 
 ## Defects found
 
 "Seen" means reproduced in the web build with demo data. "Code" means read in source and not run.
 
-| # | Defect | Effect | Evidence |
-| --- | --- | --- | --- |
-| D1 | Search from the diary defaults to Breakfast and then keeps your last choice (`hooks/useMealUi.ts:23`). Home's search forces Snacks. The meal picker sits below the fold, under the pinned "Track food" button. | Food silently lands in the wrong meal. `utils/mealTypeForHour.ts` exists and the track step already infers from the clock, but the passed default overrides it. | Seen (title at 15:12), code (`FoodMealTrackingDetailsModal.tsx:252`) |
-| D2 | The Add food sheet always draws "Quick track meal", but Home (`index.tsx:569`) and the camera (`SmartCameraModal.tsx:581`) pass no handler. | The sheet closes and nothing happens. | Seen on Home, code for camera |
-| D3 | Weigh-in has no typing. It starts at 70 kg (154 lb) instead of your last weight. Imperial steps are whole pounds, with only +1, +2, +10 shortcuts (`AddUserMetricEntryModal.tsx`). | 173.1 lb cannot be entered. The saved value carries a hidden .32 from 70 kg. | Seen (starts at 154 beside a current 173.1), code |
-| D4 | The weigh-in form has a Time field, but save writes midnight (`localDayStartMs`) and never reads the time. | A control that does nothing. History shows "12:00 AM". | Code, seen in history |
-| D5 | A live session can add exercises and warm-ups but not one more set. No service method exists for it. | A 4th set cannot be logged. The past-workout editor does have "Add new set". | Seen (Inline and Guided), code |
-| D6 | The "More" chip on an exercise card opens the workout-wide menu (Add exercise, Preview, Settings, End workout). | The label promises options for that exercise. | Seen |
-| D7 | "Create exercise" opens only from Settings → Data → Exercise data → ⋮ (`DataLogModal.tsx:1553`). The picker's "No exercises found" offers nothing. | Dead end exactly when a custom exercise is needed. | Seen (no results), code |
-| D8 | No discard check on the workout, meal, custom food, exercise and note forms. Only the meal-photo sheet has one. | Back or swipe loses typed work. | Code, not run |
+| #   | Defect                                                                                                                                                                                                         | Effect                                                                                                                                                          | Evidence                                                             | Status                                                                                                                                                                                                                                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Search from the diary defaults to Breakfast and then keeps your last choice (`hooks/useMealUi.ts:23`). Home's search forces Snacks. The meal picker sits below the fold, under the pinned "Track food" button. | Food silently lands in the wrong meal. `utils/mealTypeForHour.ts` exists and the track step already infers from the clock, but the passed default overrides it. | Seen (title at 15:12), code (`FoodMealTrackingDetailsModal.tsx:252`) | **Done.** The meal you started from, otherwise the clock. Meal choices are pinned above "Add to {meal} · {day}".                                                                                                                             |
+| D2  | The Add food sheet always draws "Quick track meal", but Home (`index.tsx:569`) and the camera (`SmartCameraModal.tsx:581`) pass no handler.                                                                    | The sheet closes and nothing happens.                                                                                                                           | Seen on Home, code for camera                                        | **Done.** Works from Home, and the row is hidden without a handler. The camera's Add food sheet cannot be opened at all (its trigger was removed on 8 March 2026).                                                                           |
+| D3  | Weigh-in has no typing. It starts at 70 kg (154 lb) instead of your last weight. Imperial steps are whole pounds, with only +1, +2, +10 shortcuts (`AddUserMetricEntryModal.tsx`).                             | 173.1 lb cannot be entered. The saved value carries a hidden .32 from 70 kg.                                                                                    | Seen (starts at 154 beside a current 173.1), code                    | **Done.** Typed or stepped by 0.1, starting at the latest reading.                                                                                                                                                                           |
+| D4  | The weigh-in form has a Time field, but save writes midnight (`localDayStartMs`) and never reads the time.                                                                                                     | A control that does nothing. History shows "12:00 AM".                                                                                                          | Code, seen in history                                                | Open. `user_metrics.date` is a calendar day by design, so either remove the field or add a time column. Until then two weigh-ins on one day tie, and Body metrics history can show the earlier one as current (Profile shows the later one). |
+| D5  | A live session can add exercises and warm-ups but not one more set. No service method exists for it.                                                                                                           | A 4th set cannot be logged. The past-workout editor does have "Add new set".                                                                                    | Seen (Inline and Guided), code                                       | **Done.** "Add set" in both views; an added set that is not done can be removed.                                                                                                                                                             |
+| D6  | The "More" chip on an exercise card opens the workout-wide menu (Add exercise, Preview, Settings, End workout).                                                                                                | The label promises options for that exercise.                                                                                                                   | Seen                                                                 | Open.                                                                                                                                                                                                                                        |
+| D7  | "Create exercise" opens only from Settings → Data → Exercise data → ⋮ (`DataLogModal.tsx:1553`). The picker's "No exercises found" offers nothing.                                                             | Dead end exactly when a custom exercise is needed.                                                                                                              | Seen (no results), code                                              | **Done** in the add, swap and exercise-goal pickers. Food search is still open.                                                                                                                                                              |
+| D8  | No discard check on the workout, meal, custom food, exercise and note forms. Only the meal-photo sheet has one.                                                                                                | Back or swipe loses typed work.                                                                                                                                 | Code, not run                                                        | Open.                                                                                                                                                                                                                                        |
+| D9  | Three exercise pickers dropped core, abdomen and full-body exercises from "All" and from search.                                                                                                               | Those exercises could not be picked.                                                                                                                            | Found while fixing; code and a test                                  | **Done.**                                                                                                                                                                                                                                    |
 
 D1: the second and third screens are titled "Add food to Breakfast" in mid-afternoon.
 
@@ -56,83 +59,83 @@ D7 and D5: the empty picker offers no way to create the exercise, and the sessio
 
 ## Inventory and ratings
 
-Ratings: **Good** (keep), **OK** (acceptable), **Fix** (needs improvement), **Poor**. Paths are under `components/` unless they start with `app/`.
+Ratings: **Good** (keep), **OK** (acceptable), **Fix** (needs improvement), **Poor**. Paths are under `components/` unless they start with `app/`. Ratings are as audited; **fixed** marks what changed since.
 
 ### Food and nutrition
 
-| Action | Pattern and place | Source | Rating | Why |
-| --- | --- | --- | --- | --- |
-| Add food to a meal | Dashed button under the section | `MealSection.tsx` | Good | Contextual, pre-filled |
-| Add food (time view, compact view) | Dashed button or chips at the end | `nutrition/TimeGroupedDiary.tsx`, `CategoryGroupedDiary.tsx` | Good | Time view picks meal by hour |
-| Diary quick actions | 2×2 buttons under the summary card | `nutrition/FoodQuickActions.tsx` | OK | Scrolls away; Search has D1 |
-| Add food sheet | 5 meal tiles, up to 6 methods, 2 buttons | `modals/AddFoodModal.tsx` | Fix | Many choices; D2; rows differ by entry point |
-| Home "Track food" tile | Action tile | `home/HomeActionsRow.tsx` | OK | Opens the sheet above |
-| Home recent foods "Add food" | Dashed button | `home/HomeRecentFoods.tsx` | OK | Second route on the same screen |
-| Scan / AI photo | Centre button, tiles, quick action | `navigation/CenterNavControl.tsx` | Good | Reachable, hidden when unusable |
-| Pick a search result | 32px round "+" | `modals/FoodSearchModal.tsx:340` | Fix | Small target; opens a detail screen |
-| Create custom food from search | Text link, top right | `modals/FoodSearchModal.tsx:1261` | Fix | No button role; query is dropped |
-| Confirm a food | Sticky "Track food" | `modals/FoodMealTrackingDetailsModal.tsx` | Fix | Meal and date hidden below the fold |
-| Create a saved meal | Header ⋮, then a sheet | `modals/MyMealsModal.tsx:537` | Poor | Empty state says create one, offers no button |
-| Build a meal's ingredients | Dashed button, sticky save | `modals/CreateMealModal.tsx` | Good |  |
-| New nutrition goal | Header "+ New goal" | `modals/GoalsManagementModal.tsx` | OK |  |
+| Action                             | Pattern and place                        | Source                                                       | Rating | Why                                                          |
+| ---------------------------------- | ---------------------------------------- | ------------------------------------------------------------ | ------ | ------------------------------------------------------------ |
+| Add food to a meal                 | Dashed button under the section          | `MealSection.tsx`                                            | Good   | Contextual, pre-filled                                       |
+| Add food (time view, compact view) | Dashed button or chips at the end        | `nutrition/TimeGroupedDiary.tsx`, `CategoryGroupedDiary.tsx` | Good   | Time view picks meal by hour                                 |
+| Diary quick actions                | 2×2 buttons under the summary card       | `nutrition/FoodQuickActions.tsx`                             | OK     | Scrolls away; Search has D1                                  |
+| Add food sheet                     | 5 meal tiles, up to 6 methods, 2 buttons | `modals/AddFoodModal.tsx`                                    | Fix    | Many choices; rows differ by entry point. D2 **fixed**       |
+| Home "Track food" tile             | Action tile                              | `home/HomeActionsRow.tsx`                                    | OK     | Opens the sheet above                                        |
+| Home recent foods "Add food"       | Dashed button                            | `home/HomeRecentFoods.tsx`                                   | OK     | Second route on the same screen                              |
+| Scan / AI photo                    | Centre button, tiles, quick action       | `navigation/CenterNavControl.tsx`                            | Good   | Reachable, hidden when unusable                              |
+| Pick a search result               | 32px round "+"                           | `modals/FoodSearchModal.tsx:340`                             | Fix    | Small target; opens a detail screen                          |
+| Create custom food from search     | Text link, top right                     | `modals/FoodSearchModal.tsx:1261`                            | Fix    | No button role; query is dropped                             |
+| Confirm a food                     | Sticky "Track food"                      | `modals/FoodMealTrackingDetailsModal.tsx`                    | Fix    | **Fixed:** meal choices pinned above "Add to {meal} · {day}" |
+| Create a saved meal                | Header ⋮, then a sheet                   | `modals/MyMealsModal.tsx:537`                                | Poor   | Empty state says create one, offers no button                |
+| Build a meal's ingredients         | Dashed button, sticky save               | `modals/CreateMealModal.tsx`                                 | Good   |                                                              |
+| New nutrition goal                 | Header "+ New goal"                      | `modals/GoalsManagementModal.tsx`                            | OK     |                                                              |
 
 ### Training
 
-| Action | Pattern and place | Source | Rating | Why |
-| --- | --- | --- | --- | --- |
-| Start a planned workout | Primary button on Today card | `workout/WorkoutTodayCard.tsx` | Good |  |
-| Start an empty workout | ⋮ → Create workout template → Start free training | `modals/CreateWorkoutOptionsModal.tsx` | Poor | Starting is filed under creating |
-| Create a workout | Dashed button at list end, and ⋮ | `workout/WorkoutLibraryContent.tsx` | OK |  |
-| Create a plan | ⋮ only (also from the plan picker) | `app/app/(tabs)/workout/workouts.tsx` | OK | Rare action |
-| Add exercise to a template | Button below all settings | `modals/CreateWorkoutModal.tsx` | Fix | About two screens down |
-| Add exercise in a session | Dashed button, ⋮ menu | `workout/WorkoutTrainingView.tsx` | OK | Guided hides the button until all sets are done |
-| Add a set in a session | None |  | Poor | D5 |
-| Add warm-up sets | Chip on the exercise | `workout/session/ExerciseHeader.tsx` | Good |  |
-| Add a set to a past workout | Dashed button; text "Save" in header | `modals/EditPastWorkoutDataModal.tsx` | Fix | Different save placement, small target |
-| Create a custom exercise | Settings → Data → ⋮ | `modals/DataLogModal.tsx` | Poor | D7 |
-| Log a walk or run | ⋮ menu, optional Home tile | `modals/LogCardioModal.tsx` | OK |  |
-| New exercise goal | Header "+ New goal" | `modals/GoalsManagementModal.tsx` | OK |  |
-| Add a gym / a plate | Button at list end | `modals/WorkoutSettingsModal.tsx`, `EditGymModal.tsx` | Good |  |
+| Action                      | Pattern and place                                 | Source                                                | Rating | Why                                              |
+| --------------------------- | ------------------------------------------------- | ----------------------------------------------------- | ------ | ------------------------------------------------ |
+| Start a planned workout     | Primary button on Today card                      | `workout/WorkoutTodayCard.tsx`                        | Good   |                                                  |
+| Start an empty workout      | ⋮ → Create workout template → Start free training | `modals/CreateWorkoutOptionsModal.tsx`                | Poor   | Starting is filed under creating                 |
+| Create a workout            | Dashed button at list end, and ⋮                  | `workout/WorkoutLibraryContent.tsx`                   | OK     |                                                  |
+| Create a plan               | ⋮ only (also from the plan picker)                | `app/app/(tabs)/workout/workouts.tsx`                 | OK     | Rare action                                      |
+| Add exercise to a template  | Button below all settings                         | `modals/CreateWorkoutModal.tsx`                       | Fix    | About two screens down                           |
+| Add exercise in a session   | Dashed button, ⋮ menu                             | `workout/WorkoutTrainingView.tsx`                     | OK     | Guided hides the button until all sets are done  |
+| Add a set in a session      | None                                              |                                                       | Poor   | D5. **Fixed:** dashed "Add set" in both views    |
+| Add warm-up sets            | Chip on the exercise                              | `workout/session/ExerciseHeader.tsx`                  | Good   |                                                  |
+| Add a set to a past workout | Dashed button; text "Save" in header              | `modals/EditPastWorkoutDataModal.tsx`                 | Fix    | Different save placement, small target           |
+| Create a custom exercise    | Settings → Data → ⋮                               | `modals/DataLogModal.tsx`                             | Poor   | D7. **Fixed:** the exercise pickers offer it too |
+| Log a walk or run           | ⋮ menu, optional Home tile                        | `modals/LogCardioModal.tsx`                           | OK     |                                                  |
+| New exercise goal           | Header "+ New goal"                               | `modals/GoalsManagementModal.tsx`                     | OK     |                                                  |
+| Add a gym / a plate         | Button at list end                                | `modals/WorkoutSettingsModal.tsx`, `EditGymModal.tsx` | Good   |                                                  |
 
 ### Body, notes, cycle and settings
 
-| Action | Pattern and place | Source | Rating | Why |
-| --- | --- | --- | --- | --- |
-| Open a new weigh-in | Profile → History → "+ New metric" | `modals/BodyMetricsHistoryModal.tsx` | Fix | Nothing on the Weight card itself |
-| Enter the weigh-in | Steppers, sticky save | `modals/AddUserMetricEntryModal.tsx` | Poor | D3, D4 |
-| Mood, water, supplement | Inline Home cards | `cards/Home*Prompt.tsx` | Good |  |
-| New note | Header ⋮ with one item; button when empty | `app/app/(tabs)/notes.tsx` | Poor | Once a note exists, create is hidden |
-| Home "Add note" tile | Opens the notes list | `app/app/(tabs)/index.tsx` | Fix | Three taps to start typing |
-| Period start/end, quick log | Primary button, chips | `app/app/(tabs)/cycle.tsx` | Good |  |
-| Past period | "+" icon on History heading | same | OK |  |
-| AI custom prompt | "+" icon in header; button when empty | `modals/AiCustomPromptsModal.tsx` | OK |  |
-| Supplement | Header ⋮ with one item; button when empty | `modals/ManageSupplementsModal.tsx` | Fix | One-item menu |
-| Pair a sensor | Button at list end and empty state | `app/app/devices/index.tsx` | Good |  |
-| Data-log entries | Header ⋮ with one item | `modals/DataLogModal.tsx` | OK | Maintenance screen |
-| Home "Start workout" under recent workouts | Text button with "+" | `home/HomeRecentWorkouts.tsx` | Fix | "+" only navigates; duplicates the tile |
+| Action                                     | Pattern and place                         | Source                               | Rating | Why                                     |
+| ------------------------------------------ | ----------------------------------------- | ------------------------------------ | ------ | --------------------------------------- |
+| Open a new weigh-in                        | Profile → History → "+ New metric"        | `modals/BodyMetricsHistoryModal.tsx` | Fix    | Nothing on the Weight card itself       |
+| Enter the weigh-in                         | Steppers, sticky save                     | `modals/AddUserMetricEntryModal.tsx` | Poor   | D3 **fixed**, D4 open                   |
+| Mood, water, supplement                    | Inline Home cards                         | `cards/Home*Prompt.tsx`              | Good   |                                         |
+| New note                                   | Header ⋮ with one item; button when empty | `app/app/(tabs)/notes.tsx`           | Poor   | Once a note exists, create is hidden    |
+| Home "Add note" tile                       | Opens the notes list                      | `app/app/(tabs)/index.tsx`           | Fix    | Three taps to start typing              |
+| Period start/end, quick log                | Primary button, chips                     | `app/app/(tabs)/cycle.tsx`           | Good   |                                         |
+| Past period                                | "+" icon on History heading               | same                                 | OK     |                                         |
+| AI custom prompt                           | "+" icon in header; button when empty     | `modals/AiCustomPromptsModal.tsx`    | OK     |                                         |
+| Supplement                                 | Header ⋮ with one item; button when empty | `modals/ManageSupplementsModal.tsx`  | Fix    | One-item menu                           |
+| Pair a sensor                              | Button at list end and empty state        | `app/app/devices/index.tsx`          | Good   |                                         |
+| Data-log entries                           | Header ⋮ with one item                    | `modals/DataLogModal.tsx`            | OK     | Maintenance screen                      |
+| Home "Start workout" under recent workouts | Text button with "+"                      | `home/HomeRecentWorkouts.tsx`        | Fix    | "+" only navigates; duplicates the tile |
 
 ## Inconsistencies
 
-| Same job | What differs today |
-| --- | --- |
+| Same job                        | What differs today                                                                                                                                                                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Create an item on a list screen | Filled "+ New X" in header (Body metrics, Goals) · bare "+" (AI prompts) · ⋮ with one item (Notes, Supplements, data logs) · ⋮ with several (My meals) · button at list end (Gyms, Devices) · dashed at list end (Workouts) · text link (food search) |
-| Add an exercise | Dashed button · bordered button with a different plus icon (empty template) · filled button (empty session) · "Add next exercise" (free training) · menu row |
-| Choose an exercise | Separate pickers in `AddExerciseModal`, `AddExerciseToSessionModal`, `ExerciseGoalCreationModal` and `ExercisesModal` |
-| Default meal | Diary search: Breakfast or last chosen · Home search: Snacks · meal button: that meal · time view: by hour |
-| Add food sheet contents | Diary offers ChatGPT/Claude, Quick track and Saved for later · Home and camera omit them or show a dead row |
-| Save a form | Sticky footer · header text link (past workout) · sheet footer with Cancel |
-| Save label and icon | "Save", "Save entry", "Save note", "Save meal", "Track food" · check on the left, check-circle on the right, plus-circle, or none |
-| The "+" glyph | Create, add to a list, pick a result, or just navigate; also appears as PlusCircle, PlusSquare, ListPlus, CalendarPlus |
-| Empty state | Shared `EmptyStateCard` · hand-built variants (My meals without a button, Supplements, AI prompts, Cycle) |
+| Add an exercise                 | Dashed button · bordered button with a different plus icon (empty template) · filled button (empty session) · "Add next exercise" (free training) · menu row                                                                                          |
+| Choose an exercise              | Separate pickers in `AddExerciseModal`, `AddExerciseToSessionModal`, `ExerciseGoalCreationModal` and `ExercisesModal`                                                                                                                                 |
+| Default meal                    | **Fixed:** the meal button's meal, otherwise the clock (time view: by hour)                                                                                                                                                                           |
+| Add food sheet contents         | Diary offers ChatGPT/Claude, Quick track and Saved for later · Home now offers Quick track (**fixed**) but not the other two                                                                                                                          |
+| Save a form                     | Sticky footer · header text link (past workout) · sheet footer with Cancel                                                                                                                                                                            |
+| Save label and icon             | "Save", "Save entry", "Save note", "Save meal", "Track food" · check on the left, check-circle on the right, plus-circle, or none                                                                                                                     |
+| The "+" glyph                   | Create, add to a list, pick a result, or just navigate; also appears as PlusCircle, PlusSquare, ListPlus, CalendarPlus                                                                                                                                |
+| Empty state                     | Shared `EmptyStateCard` · hand-built variants (My meals without a button, Supplements, AI prompts, Cycle)                                                                                                                                             |
 
 ## Recommendations by screen
 
 ### Food tracking
 
-- **Default meal (D1).** Use the meal you launched from; otherwise `mealTypeForHour`. Never remember the last choice across entries.
-- **Show the destination at the commit button**: "Add to Dinner · Today", tappable to change. This makes a wrong default visible before it is saved.
-- **Add food sheet (D2).** Build it from one hook so every entry point offers the same rows. Replace the five tiles with one row of preselected meal chips, and move the two bottom buttons into the method list.
-- **Search with no result:** add "Create '{query}'" as a button under the message and pass the query on. Make the header link a real button and the row "+" 44px.
+- **Done.** **Default meal (D1).** Use the meal you launched from; otherwise `mealTypeForHour`. Never remember the last choice across entries.
+- **Done.** **Show the destination at the commit button**: "Add to Dinner · Today", tappable to change. This makes a wrong default visible before it is saved.
+- **Partly:** no dead row any more; one hook and the redesign are open. **Add food sheet (D2).** Build it from one hook so every entry point offers the same rows. Replace the five tiles with one row of preselected meal chips, and move the two bottom buttons into the method list.
+- Open. **Search with no result:** add "Create '{query}'" as a button under the message and pass the query on. Make the header link a real button and the row "+" 44px.
 
 ### My meals, Notes, Supplements
 
@@ -142,19 +145,19 @@ Ratings: **Good** (keep), **OK** (acceptable), **Fix** (needs improvement), **Po
 
 ### Weigh-in (D3, D4)
 
-- Use `StepperInput`, which already accepts typing, prefilled with the last weigh-in, with decimals in both unit systems.
+- **Done.** Use `StepperInput`, which already accepts typing, prefilled with the last weigh-in, with decimals in both unit systems.
 - NN/g and Apple both say steppers fit small adjustments; large or exact values need typing.
-- Save the chosen time, or remove the field.
-- Let the Weight card on Profile open the weigh-in directly.
+- Open. Save the chosen time, or remove the field.
+- Open. Let the Weight card on Profile open the weigh-in directly.
 
 ### Workouts
 
-- **Add set (D5):** a dashed "Add set" under each exercise's sets, in both views. Hevy places "+ Add Set" there.
-- **"More" chip (D6):** open actions for that exercise, or remove the chip; the header ⋮ already holds the workout menu.
-- **Empty workout:** a secondary "Start empty workout" on the Today card, especially on rest days. Hevy puts it at the top of its Workout tab.
-- **Template editor:** move Exercises directly under the name. Type, icon, insights and schedule can follow.
-- **Custom exercise (D7):** offer "Create '{query}'" in every picker and return with it selected.
-- **Past workout editor:** move Save to the sticky footer.
+- **Done.** **Add set (D5):** a dashed "Add set" under each exercise's sets, in both views. Hevy places "+ Add Set" there.
+- Open. **"More" chip (D6):** open actions for that exercise, or remove the chip; the header ⋮ already holds the workout menu.
+- Open. **Empty workout:** a secondary "Start empty workout" on the Today card, especially on rest days. Hevy puts it at the top of its Workout tab.
+- Open. **Template editor:** move Exercises directly under the name. Type, icon, insights and schedule can follow.
+- **Done.** **Custom exercise (D7):** offer "Create '{query}'" in every picker and return with it selected.
+- Open. **Past workout editor:** move Save to the sticky footer.
 
 ### All forms
 
@@ -165,21 +168,21 @@ Ratings: **Good** (keep), **OK** (acceptable), **Fix** (needs improvement), **Po
 
 Impact and effort are my judgment from the code; no usage data was used. Effort: S under a day, M one to three days, L more.
 
-| Order | Change | Impact | Effort |
-| --- | --- | --- | --- |
-| 1 | Meal default and visible destination (D1) | High | S |
-| 2 | Wire or hide "Quick track meal" (D2) | High | S |
-| 3 | Typed weigh-in, prefilled, time honoured (D3, D4) | High | S |
-| 4 | Visible create on My meals, Notes, Supplements; My meals empty button | High | S |
-| 5 | "Create '{query}'" in food search and exercise pickers (D7) | High | M |
-| 6 | Add set during a workout; fix "More" (D5, D6) | High | M |
-| 7 | Start empty workout on the Today card | Medium | S |
-| 8 | Discard confirmation on forms (D8) | Medium | M |
-| 9 | Exercises first in the template editor | Medium | S |
-| 10 | Touch targets, button roles, labels on 29 `MenuButton` uses | Medium | S |
-| 11 | One save footer, save wording and icons | Low | M |
-| 12 | Rework the Add food sheet | Medium | M |
-| 13 | One exercise picker for all four places | Low | L |
+| Order | Change                                                                | Impact | Effort | Status                                          |
+| ----- | --------------------------------------------------------------------- | ------ | ------ | ----------------------------------------------- |
+| 1     | Meal default and visible destination (D1)                             | High   | S      | **Done**                                        |
+| 2     | Wire or hide "Quick track meal" (D2)                                  | High   | S      | **Done**                                        |
+| 3     | Typed weigh-in, prefilled, time honoured (D3, D4)                     | High   | S      | Partly: typed and prefilled; time (D4) open     |
+| 4     | Visible create on My meals, Notes, Supplements; My meals empty button | High   | S      | Open                                            |
+| 5     | "Create '{query}'" in food search and exercise pickers (D7)           | High   | M      | Partly: exercise pickers done, food search open |
+| 6     | Add set during a workout; fix "More" (D5, D6)                         | High   | M      | Partly: add set done, "More" open               |
+| 7     | Start empty workout on the Today card                                 | Medium | S      | Open                                            |
+| 8     | Discard confirmation on forms (D8)                                    | Medium | M      | Open                                            |
+| 9     | Exercises first in the template editor                                | Medium | S      | Open                                            |
+| 10    | Touch targets, button roles, labels on 29 `MenuButton` uses           | Medium | S      | Open                                            |
+| 11    | One save footer, save wording and icons                               | Low    | M      | Open                                            |
+| 12    | Rework the Add food sheet                                             | Medium | M      | Open                                            |
+| 13    | One exercise picker for all four places                               | Low    | L      | Open                                            |
 
 Ship 1–4 together: all small, all user-visible. 5–9 form a second pass; 10–13 are consistency work.
 
@@ -187,14 +190,14 @@ Ship 1–4 together: all small, all user-visible. 5–9 form a second pass; 10�
 
 Choose by what is being created, not by which screen you are on. Take the first row that fits.
 
-| Situation | Use | Not |
-| --- | --- | --- |
-| A few fixed values logged often (mood, bleeding, effort) | Inline chips, saved on tap | A form |
-| The one next step in a state (complete set, period started) | Full-width primary button, near the bottom | An icon or menu |
-| Adding into a visible container (meal, exercise, short list) | Dashed "Add {thing}" at its end, context prefilled | A header button |
-| New item on a long or paged list screen | Header "+ New {thing}" | A dashed button at the end, or ⋮ |
-| Several ways to create | One visible button opening a chooser | A menu with one item |
-| Capture from anywhere | Centre button, Home tile | A new floating button |
+| Situation                                                    | Use                                                | Not                              |
+| ------------------------------------------------------------ | -------------------------------------------------- | -------------------------------- |
+| A few fixed values logged often (mood, bleeding, effort)     | Inline chips, saved on tap                         | A form                           |
+| The one next step in a state (complete set, period started)  | Full-width primary button, near the bottom         | An icon or menu                  |
+| Adding into a visible container (meal, exercise, short list) | Dashed "Add {thing}" at its end, context prefilled | A header button                  |
+| New item on a long or paged list screen                      | Header "+ New {thing}"                             | A dashed button at the end, or ⋮ |
+| Several ways to create                                       | One visible button opening a chooser               | A menu with one item             |
+| Capture from anywhere                                        | Centre button, Home tile                           | A new floating button            |
 
 **Rules that apply to all of them**
 
@@ -209,20 +212,20 @@ Choose by what is being created, not by which screen you are on. Take the first 
 
 ## Shared components and guards
 
-| Consolidate into | Replaces | Prevents |
-| --- | --- | --- |
-| `HeaderCreateButton` (plus icon and label) | Gradient buttons, bare "+", create-only ⋮ | New header variants |
-| `ListAddButton` | Both `DashedButton` and `Button variant="dashed"` | Two dashed styles |
-| `EmptyStateCard` everywhere, action required | Hand-built empty states | Dead-end empty screens |
-| `FormFooter` with discard guard | Footer, header and sheet saves | Lost input, mixed labels |
-| `useAddFoodSheet` | Three hand-wired `AddFoodModal` call sites | Dead or missing rows |
-| `mealTypeForHour` as the only default | `inferMealTypeFromTime` and the `'breakfast'` initial state | Wrong-meal logging |
-| One `ExercisePicker` | Four pickers | Missing create path |
+| Consolidate into                             | Replaces                                                    | Prevents                                                                                                                                                   |
+| -------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HeaderCreateButton` (plus icon and label)   | Gradient buttons, bare "+", create-only ⋮                   | New header variants                                                                                                                                        |
+| `ListAddButton`                              | Both `DashedButton` and `Button variant="dashed"`           | Two dashed styles                                                                                                                                          |
+| `EmptyStateCard` everywhere, action required | Hand-built empty states                                     | Dead-end empty screens                                                                                                                                     |
+| `FormFooter` with discard guard              | Footer, header and sheet saves                              | Lost input, mixed labels                                                                                                                                   |
+| `useAddFoodSheet`                            | Three hand-wired `AddFoodModal` call sites                  | Dead or missing rows                                                                                                                                       |
+| `mealTypeForHour` as the only default        | `inferMealTypeFromTime` and the `'breakfast'` initial state | Wrong-meal logging. **Done** on every screen a person can reach; the unreachable camera sheet and the fixture-only `MealEstimationModal` keep old defaults |
+| One `ExercisePicker`                         | Four pickers                                                | Missing create path                                                                                                                                        |
 
 **Guards worth adding**
 
 - Make `accessibilityLabel` required on `MenuButton`; 29 uses lack it today.
-- In `AddFoodModal`, draw a row only when its handler is passed, as the scan and AI rows already do.
+- **Done.** In `AddFoodModal`, draw a row only when its handler is passed, as the scan and AI rows already do.
 - A source test that fails on a bottom-sheet menu whose only item creates something.
 - Add this decision table to `docs/DESIGN.md` once you agree it.
 
@@ -259,4 +262,4 @@ A top-right create button is therefore a reach compromise. It is acceptable for 
 - **Not checked:** iOS or Android devices (keyboard, safe areas, back and swipe gestures, screen readers), large text, other languages, dark themes, widgets, camera and voice screens, onboarding, and sharing or import flows.
 - The inventory was done by hand after parallel research agents hit a usage limit. Rarely used creation points may be missing.
 - No user testing or analytics informed this. Frequency and priority are judgment calls.
-- No product code or repository file was changed. Feature Map: not needed, audit only.
+- No product code or repository file was changed. Feature Map: not needed, audit only. The status notes were added later, with the fixes.

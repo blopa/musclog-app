@@ -75,6 +75,8 @@ export function WorkoutTrainingView({
   onSelect,
   onAction,
   onWarmups,
+  onAddSet,
+  onRemoveSet,
   onAddExercise,
   onFinish,
   controls,
@@ -87,6 +89,8 @@ export function WorkoutTrainingView({
   onSelect: (id: string) => void;
   onAction: (logExerciseId: string, action: TrainingViewAction) => void;
   onWarmups: (logExerciseId: string, warmups: readonly WarmupSetPrescription[] | 'remove') => void;
+  onAddSet: (logExerciseId: string) => void;
+  onRemoveSet: (setId: string) => void;
   onAddExercise: () => void;
   onFinish: () => void;
   controls?: ReactNode;
@@ -293,6 +297,12 @@ export function WorkoutTrainingView({
       width="full"
     />
   );
+  const lastSet = allResolved
+    ? sets.reduce((last, set) => ((set.setOrder ?? 0) > (last.setOrder ?? 0) ? set : last))
+    : undefined;
+  const lastBlock = blocks.find((block) => block.logExerciseId === lastSet?.logExerciseId);
+  const lastExercise = lastBlock ? exerciseById.get(lastBlock.exerciseId) : undefined;
+  const showsGuidedSummary = controller.view === 'guided' && allResolved && !selectedLogExerciseId;
   const finishButton = (
     <View className="gap-3 pt-2">
       {allResolved ? (
@@ -310,6 +320,17 @@ export function WorkoutTrainingView({
             {t('trainingFlow.allDoneHint')}
           </Text>
         </View>
+      ) : null}
+      {showsGuidedSummary && lastBlock && lastExercise ? (
+        <Button
+          variant="dashed"
+          size="sm"
+          width="full"
+          icon={Plus}
+          label={t('trainingFlow.addSetTo', { name: lastExercise.name })}
+          disabled={controller.busy}
+          onPress={() => onAddSet(lastBlock.logExerciseId)}
+        />
       ) : null}
       {controller.view === 'inline' || allResolved ? (
         <Button
@@ -340,7 +361,7 @@ export function WorkoutTrainingView({
     const upcomingRow = upcomingBlock?.rows.find((candidate) => candidate.set.id === upcoming?.id);
     const units = unitsFor(currentBlock.exerciseId);
     body =
-      exercise && !(allResolved && !selectedLogExerciseId) ? (
+      exercise && !showsGuidedSummary ? (
         <GuidedExerciseView
           block={currentBlock}
           exercise={exercise}
@@ -378,6 +399,7 @@ export function WorkoutTrainingView({
           invalidField={problem?.setId === row.set.id ? problem.field : null}
           onEdit={(draft) => editDraft(row.set.id, draft)}
           onDetails={() => setDetailsSetId(row.set.id)}
+          onAddSet={() => onAddSet(currentBlock.logExerciseId)}
         />
       ) : null;
     pinnedAction = body ? (
@@ -424,6 +446,7 @@ export function WorkoutTrainingView({
                 onComplete={complete}
                 onSkip={skip}
                 onDetails={setDetailsSetId}
+                onAddSet={() => onAddSet(block.logExerciseId)}
                 showHint={index === 0}
               />
             </View>
@@ -521,6 +544,14 @@ export function WorkoutTrainingView({
             setDetailsSetId(null);
             skip(detailsSet.id);
           }}
+          onRemove={
+            detailsRow.prescription?.extra && detailsSet.completionStatus === 'planned'
+              ? () => {
+                  setDetailsSetId(null);
+                  onRemoveSet(detailsSet.id);
+                }
+              : undefined
+          }
           onClose={() => setDetailsSetId(null)}
         />
       ) : null}

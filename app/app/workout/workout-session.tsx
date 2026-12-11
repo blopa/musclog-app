@@ -282,34 +282,50 @@ export default function WorkoutSessionScreen() {
     setPanel(action === 'warmup' ? null : action);
   };
 
-  const onWarmups = async (
-    logExerciseId: string,
-    warmups: readonly WarmupSetPrescription[] | 'remove'
-  ) => {
-    const block = sets.find((set) => set.logExerciseId === logExerciseId);
-    if (!block || actionSaving) {
+  const runSetWrite = async (context: string, write: () => Promise<unknown>) => {
+    if (actionSaving) {
       return;
     }
 
     setActionSaving(true);
     try {
-      if (warmups === 'remove') {
-        await WorkoutLogExerciseService.removePlannedWarmupSets(block.logExerciseId);
-      } else {
-        await WorkoutLogExerciseService.addWarmupSets(block.logExerciseId, warmups, {
-          restTimeAfter: WARMUP_REST_SECONDS,
-        });
-      }
-
+      await write();
       await refresh();
     } catch (error) {
-      handleError(error, 'workout-session.warmups', {
-        snackbarMessage: t('errors.somethingWentWrong'),
-      });
+      handleError(error, context, { snackbarMessage: t('errors.somethingWentWrong') });
     } finally {
       setActionSaving(false);
     }
   };
+
+  const onWarmups = async (
+    logExerciseId: string,
+    warmups: readonly WarmupSetPrescription[] | 'remove'
+  ) => {
+    const block = sets.find((set) => set.logExerciseId === logExerciseId);
+    if (!block) {
+      return;
+    }
+
+    await runSetWrite('workout-session.warmups', () =>
+      warmups === 'remove'
+        ? WorkoutLogExerciseService.removePlannedWarmupSets(block.logExerciseId)
+        : WorkoutLogExerciseService.addWarmupSets(block.logExerciseId, warmups, {
+            restTimeAfter: WARMUP_REST_SECONDS,
+          })
+    );
+  };
+
+  const onAddSet = (logExerciseId: string) =>
+    runSetWrite('workout-session.addSet', async () => {
+      await WorkoutLogExerciseService.addSet(logExerciseId);
+      if (controller.view === 'guided') {
+        selectExercise(logExerciseId);
+      }
+    });
+
+  const onRemoveSet = (setId: string) =>
+    runSetWrite('workout-session.removeSet', () => WorkoutLogExerciseService.removeExtraSet(setId));
 
   const viewController = {
     ...controller,
@@ -538,6 +554,8 @@ export default function WorkoutSessionScreen() {
         onSelect={selectExercise}
         onAction={onAction}
         onWarmups={onWarmups}
+        onAddSet={onAddSet}
+        onRemoveSet={onRemoveSet}
         onAddExercise={() => setPanel('add')}
         onFinish={() => setPanel('end')}
         controls={

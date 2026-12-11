@@ -50,6 +50,7 @@ import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
 import { resolveMeals } from '@/database/services/mealResolution';
 import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
+import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodEditForm } from '@/hooks/useFoodEditForm';
 import { useFoodMealTrackingActions } from '@/hooks/useFoodMealTrackingActions';
@@ -85,6 +86,7 @@ import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEnt
 import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
 import { parseVolumeUnit } from '@/utils/foodVolume';
 import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
+import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
 import {
@@ -93,6 +95,7 @@ import {
   toFiniteMacro,
 } from '@/utils/inferCaloriesFromMacros';
 import { getDecimalSeparator } from '@/utils/localizedDecimalInput';
+import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
 import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
@@ -189,6 +192,7 @@ export function FoodMealTrackingDetailsModal({
 }: FoodDetailsModalProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
+  const dateFnsLocale = useDateFnsLocale();
   const locale = useMemo(
     () => i18n.resolvedLanguage ?? i18n.language,
     [i18n.resolvedLanguage, i18n.language]
@@ -197,20 +201,6 @@ export function FoodMealTrackingDetailsModal({
   const { energyUnit, unitLabel, toDisplay } = useEnergyUnit();
   const { units, alwaysAllowFoodEditing, intuitiveEatingMode } = useSettings();
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
-
-  const inferMealTypeFromTime = (): MealType => {
-    const currentHour = new Date().getHours();
-
-    if (currentHour >= 5 && currentHour < 11) {
-      return 'breakfast';
-    } else if (currentHour >= 11 && currentHour < 15) {
-      return 'lunch';
-    } else if (currentHour >= 15 && currentHour < 21) {
-      return 'dinner';
-    } else {
-      return 'snack';
-    }
-  };
 
   const initialServingWhileOpen =
     visible && initialServingSize && !foodLog ? initialServingSize : null;
@@ -249,9 +239,13 @@ export function FoodMealTrackingDetailsModal({
         return foodLog.type || 'other';
       }
 
-      return previous?.value ?? initialMealType ?? inferMealTypeFromTime();
+      const justOpened = visible && !previous?.deps[1];
+
+      return previous && !justOpened
+        ? previous.value
+        : (initialMealType ?? mealTypeForHour(new Date().getHours()));
     },
-    [foodLog]
+    [foodLog, visible]
   );
   const initialDateWhileOpen = visible && initialDate && !foodLog ? initialDate : null;
   const [selectedDate, setSelectedDate] = useKeyedState<Date>(
@@ -1665,15 +1659,14 @@ export function FoodMealTrackingDetailsModal({
   };
 
   const getActionLabel = (): string => {
-    if (meal) {
-      return t('meals.logMeal');
-    }
-
     if (foodLog) {
       return t('food.foodDetails.updateFood');
     }
 
-    return t('food.foodDetails.addFood');
+    return t('food.foodDetails.addTo', {
+      meal: mealTabs.find((tab) => tab.id === selectedMeal)?.label,
+      day: formatRelativeDay(selectedDate.getTime(), t, dateFnsLocale),
+    });
   };
 
   const actionLabel = getActionLabel();
@@ -1702,7 +1695,15 @@ export function FoodMealTrackingDetailsModal({
           </Pressable>
         }
         footer={
-          <View className="pb-6">
+          <View className="gap-3 pb-6">
+            <FilterTabs
+              tabs={mealTabs}
+              activeTab={selectedMeal}
+              onTabChange={(tabId) => setSelectedMeal(tabId as MealType)}
+              showContainer={false}
+              revealActiveTab
+              scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
+            />
             <Button
               label={actionLabel}
               icon={foodLog ? RefreshCcwDot : PlusCircle}
@@ -1760,19 +1761,6 @@ export function FoodMealTrackingDetailsModal({
 
           <View className="mt-6 gap-6">
             <TrackedAmountInput {...getAmountInput()} />
-
-            <View>
-              <Text className="mb-3 text-xs font-semibold text-text-secondary">
-                {t('food.foodDetails.meal')}
-              </Text>
-              <FilterTabs
-                tabs={mealTabs}
-                activeTab={selectedMeal}
-                onTabChange={(tabId) => setSelectedMeal(tabId as MealType)}
-                showContainer={false}
-                scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
-              />
-            </View>
 
             <DatePickerInput
               selectedDate={selectedDate}

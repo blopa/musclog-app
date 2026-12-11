@@ -195,6 +195,7 @@ export const AUDIT_FLOWS: AuditFlow[] = [
     steps: [
       'diary (food entry)',
       'diary (grouped meal)',
+      'diary (increase portion)',
       'diary (my meals)',
       'diary (meal options)',
       'diary (saved meal)',
@@ -464,6 +465,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited: 'not scripted yet: Settings → Backups and data → recovery points',
   },
   'components/modals/LogCardioModal.tsx': { flow: 'whats-new (cardio log)' },
+  'components/modals/IncreasePortionSheet.tsx': { flow: 'diary (increase portion)' },
   'components/modals/LogMealModal.tsx': { fixture: 'Open Log Meal Modal' },
   'components/modals/LogSetPerformanceModal.tsx': { fixture: 'Open Log Set Performance Modal' },
   'components/modals/ManageSupplementsModal.tsx': {

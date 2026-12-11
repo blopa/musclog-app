@@ -18,6 +18,9 @@ jest.mock('react-i18next', () => {
   return { useTranslation: () => value };
 });
 jest.mock('react-native-keyboard-controller', () => ({}));
+jest.mock('@/hooks/useDateFnsLocale', () => ({
+  useDateFnsLocale: () => require('date-fns/locale').enUS,
+}));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ units: 'metric', foodSearchSource: 'openfood' }),

@@ -39,7 +39,24 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => null }));
+jest.mock('@/components/BottomPopUpMenu', () => ({
+  BottomPopUpMenu: ({
+    visible,
+    items,
+  }: {
+    visible: boolean;
+    items: { title: string; onPress: () => void }[];
+  }) =>
+    visible ? (
+      <div>
+        {items.map((item) => (
+          <button key={item.title} onClick={item.onPress}>
+            {item.title}
+          </button>
+        ))}
+      </div>
+    ) : null,
+}));
 
 const createExercise = ExerciseService.createExercise as jest.Mock;
 const nameLabel = 'exercises.createExercise.exerciseName';
@@ -84,5 +101,43 @@ describe('CreateExerciseModal validation', () => {
 
     expect(screen.getByText(primaryRequired)).toBeTruthy();
     expect(createExercise).not.toHaveBeenCalled();
+  });
+});
+
+describe('CreateExerciseModal from the session picker', () => {
+  beforeEach(() => {
+    createExercise.mockReset();
+  });
+
+  it('pre-fills the name field with initialName', () => {
+    render(<CreateExerciseModal visible initialName="Cable Crunch" onClose={jest.fn()} />);
+
+    expect((screen.getByLabelText(nameLabel) as HTMLInputElement).value).toBe('Cable Crunch');
+  });
+
+  it('passes the saved exercise to onCreated before closing', async () => {
+    const saved = { id: 'fx-new', name: 'Cable Crunch' };
+    createExercise.mockResolvedValue(saved);
+    const calls: string[] = [];
+    const onCreated = jest.fn(() => calls.push('created'));
+    const onClose = jest.fn(() => calls.push('closed'));
+    render(
+      <CreateExerciseModal
+        visible
+        initialName="Cable Crunch"
+        onClose={onClose}
+        onCreated={onCreated}
+      />
+    );
+
+    fireEvent.click(screen.getByText('exercises.createExercise.selectPrimaryMuscle'));
+    fireEvent.click(screen.getByText('exercises.createExercise.muscleGroups.primary.chest'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('exercises.createExercise.createButton'));
+    });
+
+    expect(onCreated).toHaveBeenCalledWith(saved);
+    expect(onClose).toHaveBeenCalled();
+    expect(calls).toEqual(['created', 'closed']);
   });
 });

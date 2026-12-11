@@ -13,6 +13,21 @@ import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription, serializeSetPrescription } from '@/utils/setPrescription';
 import { isPlannedWorkoutSet, isWarmupSet, WARMUP_SET_TYPE } from '@/utils/workoutSetCompletion';
 
+async function fetchSetsOfSameWorkout(logExerciseId: string): Promise<WorkoutLogSet[]> {
+  const collection = database.get<WorkoutLogExercise>('workout_log_exercises');
+  const logExercise = await collection.find(logExerciseId);
+  const siblings = await collection
+    .query(Q.where('workout_log_id', logExercise.workoutLogId), Q.where('deleted_at', Q.eq(null)))
+    .fetch();
+
+  return fetchByIds<WorkoutLogSet>(
+    'workout_log_sets',
+    'log_exercise_id',
+    siblings.map((exercise) => exercise.id),
+    Q.where('deleted_at', Q.eq(null))
+  );
+}
+
 export class WorkoutLogExerciseService {
   static async replaceLogExercise(
     logExerciseId: string,
@@ -181,24 +196,7 @@ export class WorkoutLogExerciseService {
     }
 
     return await database.write(async () => {
-      const logExercise = await database
-        .get<WorkoutLogExercise>('workout_log_exercises')
-        .find(logExerciseId);
-      const siblingExercises = await database
-        .get<WorkoutLogExercise>('workout_log_exercises')
-        .query(
-          Q.where('workout_log_id', logExercise.workoutLogId),
-          Q.where('deleted_at', Q.eq(null))
-        )
-        .fetch();
-      const siblingIds = siblingExercises.map((exercise) => exercise.id);
-      const allSets = await fetchByIds<WorkoutLogSet>(
-        'workout_log_sets',
-        'log_exercise_id',
-        siblingIds,
-        Q.where('deleted_at', Q.eq(null))
-      );
-
+      const allSets = await fetchSetsOfSameWorkout(logExerciseId);
       const own = allSets.filter((set) => set.logExerciseId === logExerciseId);
       if (own.some(isWarmupSet)) {
         return 0;
@@ -249,6 +247,80 @@ export class WorkoutLogExerciseService {
       }
 
       return count;
+    });
+  }
+
+  static async addSet(logExerciseId: string): Promise<boolean> {
+    return await database.write(async () => {
+      const allSets = await fetchSetsOfSameWorkout(logExerciseId);
+      const own = allSets
+        .filter((set) => set.logExerciseId === logExerciseId)
+        .sort((a, b) => a.setOrder - b.setOrder);
+      const source = own.filter((set) => !isWarmupSet(set)).at(-1) ?? own.at(-1);
+      if (!source) {
+        return false;
+      }
+
+      const now = Date.now();
+      const lastOrder = own[own.length - 1].setOrder;
+      const { reps, weight, restTimeAfter, repsInReserve, rirRecorded } = source;
+      const setType = isWarmupSet(source) ? 'normal' : source.setType;
+      const isUntouched = isPlannedWorkoutSet(source);
+      const prescription = parseSetPrescription(source.prescriptionJson);
+      const values = { weightKg: weight, reps };
+      const operations: Model[] = [
+        ...allSets
+          .filter((set) => set.setOrder > lastOrder)
+          .map((set) =>
+            set.prepareUpdate((record) => {
+              record.setOrder = set.setOrder + 1;
+              record.updatedAt = now;
+            })
+          ),
+        database.get<WorkoutLogSet>('workout_log_sets').prepareCreate((record) => {
+          record.logExerciseId = logExerciseId;
+          record.reps = reps;
+          record.weight = weight;
+          record.partials = 0;
+          record.restTimeAfter = restTimeAfter;
+          if (isUntouched) {
+            record.repsInReserve = repsInReserve;
+            record.rirRecorded = rirRecorded;
+          } else {
+            writeSetEffort(record, null);
+          }
+
+          record.completionStatus = 'planned';
+          record.setType = setType;
+          record.setOrder = lastOrder + 1;
+          record.prescriptionJson = serializeSetPrescription({
+            plan: prescription?.plan ?? values,
+            recommendation: prescription?.recommendation ?? values,
+            planRepsInReserve: prescription?.planRepsInReserve,
+            extra: true,
+          });
+          record.createdAt = now;
+          record.updatedAt = now;
+        }),
+      ];
+
+      for (let start = 0; start < operations.length; start += MAX_BATCH_OPERATIONS) {
+        await database.batch(...operations.slice(start, start + MAX_BATCH_OPERATIONS));
+      }
+
+      return true;
+    });
+  }
+
+  static async removeExtraSet(setId: string): Promise<boolean> {
+    return await database.write(async () => {
+      const set = await database.get<WorkoutLogSet>('workout_log_sets').find(setId);
+      if (!isPlannedWorkoutSet(set) || !parseSetPrescription(set.prescriptionJson)?.extra) {
+        return false;
+      }
+
+      await database.batch(prepareSoftDelete(set, Date.now()));
+      return true;
     });
   }
 

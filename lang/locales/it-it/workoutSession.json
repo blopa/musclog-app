@@ -162,6 +162,9 @@
     "holdHintList": "Dove nulla è cambiato, gli obiettivi sono quelli della volta scorsa. Superali, oppure eguagliali con ripetizioni di riserva, e la prossima volta saliranno."
   },
   "trainingFlow": {
+    "addSet": "Aggiungi serie",
+    "removeSet": "Rimuovi serie",
+    "addSetTo": "Aggiungi serie a {{name}}",
     "inline": "In linea",
     "guided": "Guidata",
     "setLabel": "Serie {{number}}",

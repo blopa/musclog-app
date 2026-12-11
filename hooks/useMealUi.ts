@@ -20,7 +20,7 @@ const INITIAL_LOADING: MealLoadingState = {
 export function useMealUi() {
   const [addFoodModalPreselectedMealType, setAddFoodModalPreselectedMealType] =
     useState<MealType | null>(null);
-  const [selectedMealType, setSelectedMealType] = useState<MealType>('breakfast');
+  const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
   const [selectedMealForMenu, setSelectedMealForMenu] = useState<MealType | null>(null);
   const [createMealInitialFoods, setCreateMealInitialFoods] = useState<CreateMealItem[]>([]);
   const [dialog, setDialog] = useState<MealDialog>(null);
@@ -49,14 +49,12 @@ export function useMealUi() {
     },
     openAddFoodModal: (mealType: MealType | null = null) => {
       setAddFoodModalPreselectedMealType(mealType);
-      if (mealType != null) {
-        setSelectedMealType(mealType);
-      }
-
+      setSelectedMealType(mealType ?? undefined);
       setDialog('addFood');
     },
     closeAddFoodModal: () => setDialog(null),
     selectMealType: (mealType: MealType) => setSelectedMealType(mealType),
+    clearMealType: () => setSelectedMealType(undefined),
     openMergeDuplicates: () => setDialog('mergeDuplicates'),
     closeMergeDuplicates: () => {
       setDialog(null);

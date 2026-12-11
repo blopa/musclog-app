@@ -187,15 +187,17 @@ export function AddFoodModal({
                     }}
                   />
                 ) : null}
-                <TrackingMethodButton
-                  icon={PlusCircle}
-                  title={t('food.addFoodModal.quickTrackMeal')}
-                  description={t('food.addFoodModal.quickTrackMealDescription')}
-                  onPress={() => {
-                    onQuickTrackMealPress?.();
-                    onClose();
-                  }}
-                />
+                {onQuickTrackMealPress ? (
+                  <TrackingMethodButton
+                    icon={PlusCircle}
+                    title={t('food.addFoodModal.quickTrackMeal')}
+                    description={t('food.addFoodModal.quickTrackMealDescription')}
+                    onPress={() => {
+                      onQuickTrackMealPress();
+                      onClose();
+                    }}
+                  />
+                ) : null}
                 {hasSavedMeals ? (
                   <TrackingMethodButton
                     icon={Clock}

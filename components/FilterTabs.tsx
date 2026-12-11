@@ -1,10 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Check } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Platform,
   Pressable,
   ScrollView as RNScrollView,
+  type ScrollViewInstance,
   Text,
   View,
   ViewStyle,
@@ -41,6 +42,7 @@ type FilterTabsProps = {
   scrollViewContentContainerStyle?: ViewStyle;
   showContainer?: boolean;
   withCheckmark?: boolean;
+  revealActiveTab?: boolean;
   inactiveTextColor?: string;
   inactiveBackgroundColor?: string;
 };
@@ -53,6 +55,7 @@ export function FilterTabs({
   scrollViewContentContainerStyle,
   showContainer = true,
   withCheckmark = false,
+  revealActiveTab = false,
   inactiveTextColor,
   inactiveBackgroundColor,
 }: FilterTabsProps) {
@@ -62,8 +65,18 @@ export function FilterTabs({
   const [contentWidth, setContentWidth] = useState(0);
   const [offsetX, setOffsetX] = useState(0);
   const moreToTheRight = hidesContentToTheRight(viewportWidth, contentWidth, offsetX);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [activeTabEnd, setActiveTabEnd] = useState(0);
+
+  useEffect(() => {
+    const hidden = activeTabEnd + EDGE_FADE_WIDTH - viewportWidth;
+    if (revealActiveTab && viewportWidth > 0 && hidden > 0) {
+      scrollRef.current?.scrollTo({ x: hidden, animated: false });
+    }
+  }, [revealActiveTab, activeTabEnd, viewportWidth]);
   const scroller = (
     <ScrollView
+      ref={scrollRef}
       horizontal
       showsHorizontalScrollIndicator={false}
       onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
@@ -92,6 +105,11 @@ export function FilterTabs({
                 : { backgroundColor: inactiveBackgroundColor }),
             }}
             onPress={() => onTabChange(tab.id)}
+            onLayout={
+              revealActiveTab && isActive
+                ? ({ nativeEvent: { layout } }) => setActiveTabEnd(layout.x + layout.width)
+                : undefined
+            }
             {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
           >
             <Text

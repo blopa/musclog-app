@@ -74,6 +74,7 @@
     "noSearchResultsButtonLabel": "Limpar Pesquisa",
     "exercises": "Exercícios",
     "addExercise": {
+      "createNamed": "Criar \"{{name}}\"",
       "title": "Adicionar Exercício",
       "targetMuscle": "Músculo Alvo",
       "searchPlaceholder": "Pesquisar exercícios de {{muscle}}...",

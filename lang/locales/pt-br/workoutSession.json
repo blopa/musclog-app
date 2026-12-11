@@ -162,6 +162,9 @@
     "holdHintList": "Onde nada mudou, as metas são as da última vez. Supere-as, ou alcance-as com repetições de sobra, e elas sobem na próxima vez."
   },
   "trainingFlow": {
+    "addSet": "Adicionar série",
+    "removeSet": "Remover série",
+    "addSetTo": "Adicionar série a {{name}}",
     "inline": "Em linha",
     "guided": "Guiado",
     "setLabel": "Série {{number}}",

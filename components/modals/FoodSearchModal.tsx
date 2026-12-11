@@ -84,6 +84,7 @@ import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
+import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
@@ -351,7 +352,7 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
 export function FoodSearchModal({
   visible,
   onClose,
-  mealType,
+  mealType: launchMealType,
   logDate,
   initialTab = 'all',
   initialQuery,
@@ -371,6 +372,11 @@ export function FoodSearchModal({
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { foodSearchSource, intuitiveEatingMode, units } = useSettings();
   const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked };
+  const [clockMealType] = useKeyedState<MealType>(
+    () => mealTypeForHour(new Date().getHours()),
+    [visible]
+  );
+  const mealType = launchMealType ?? clockMealType;
   const seedDeps = [visible, initialTab, initialQuery, searchMode.isPick];
   const [searchQuery, setSearchQuery] = useKeyedState<string>((previous) => {
     if (visible && initialQuery) {
@@ -614,40 +620,19 @@ export function FoodSearchModal({
       setIsLoadingSuggested(true);
 
       try {
-        let mealKey: MealType;
         let titleKey = 'foodSearch.commonFoods';
 
-        if (mealType) {
-          mealKey = mealType;
-          if (mealType === 'breakfast') {
-            titleKey = 'foodSearch.commonBreakfastFoods';
-          } else if (mealType === 'lunch') {
-            titleKey = 'foodSearch.commonLunchFoods';
-          } else if (mealType === 'snack') {
-            titleKey = 'foodSearch.commonSnackFoods';
-          } else if (mealType === 'dinner') {
-            titleKey = 'foodSearch.commonDinnerFoods';
-          }
-        } else {
-          const hour = new Date().getHours();
-          if (hour < 10) {
-            mealKey = 'breakfast';
-            titleKey = 'foodSearch.commonBreakfastFoods';
-          } else if (hour < 14) {
-            mealKey = 'lunch';
-            titleKey = 'foodSearch.commonLunchFoods';
-          } else if (hour < 17) {
-            mealKey = 'snack';
-            titleKey = 'foodSearch.commonSnackFoods';
-          } else if (hour < 21) {
-            mealKey = 'dinner';
-            titleKey = 'foodSearch.commonDinnerFoods';
-          } else {
-            mealKey = 'other';
-          }
+        if (mealType === 'breakfast') {
+          titleKey = 'foodSearch.commonBreakfastFoods';
+        } else if (mealType === 'lunch') {
+          titleKey = 'foodSearch.commonLunchFoods';
+        } else if (mealType === 'snack') {
+          titleKey = 'foodSearch.commonSnackFoods';
+        } else if (mealType === 'dinner') {
+          titleKey = 'foodSearch.commonDinnerFoods';
         }
 
-        const byMeal = await NutritionService.getMostEatenFoodsByMealType(mealKey as any, 5);
+        const byMeal = await NutritionService.getMostEatenFoodsByMealType(mealType, 5);
         let foodsArr = byMeal.map((r) => r.food).filter(Boolean);
 
         if (!foodsArr || foodsArr.length === 0) {
@@ -920,16 +905,13 @@ export function FoodSearchModal({
     setIsFoodDetailsVisible(true);
   };
 
-  const mealLabel = mealType
-    ? t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`)
-    : t('food.meals.other');
+  const mealLabel = t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`);
 
   const handleConfirmSameAsYesterday = useCallback(async () => {
-    if (!yesterdayMealData || yesterdayMealData.logs.length === 0 || !mealType) {
+    if (!yesterdayMealData || yesterdayMealData.logs.length === 0) {
       return;
     }
 
-    const currentMealType: MealType = mealType;
     const targetDate = withCurrentTimeOnDay(localCalendarDayDate(logDate ?? new Date()));
     setIsAddingSameAsYesterday(true);
     try {
@@ -937,7 +919,7 @@ export function FoodSearchModal({
         yesterdayMealData.logs.map((log) => ({
           foodId: log.foodId,
           date: targetDate,
-          mealType: currentMealType,
+          mealType,
           amount: log.amount,
           portionId: log.portionId,
         }))
@@ -1273,11 +1255,7 @@ export function FoodSearchModal({
         title={
           searchMode.isPick
             ? t('food.estimateReview.chooseFood')
-            : t('food.meals.addFoodTo', {
-                meal: mealType
-                  ? t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`)
-                  : t('food.meals.other'),
-              })
+            : t('food.meals.addFoodTo', { meal: mealLabel })
         }
         headerRight={headerRight}
         scrollable={false}

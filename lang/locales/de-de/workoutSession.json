@@ -162,6 +162,9 @@
     "holdHintList": "Wo sich nichts geändert hat, gelten die Ziele von letztem Mal. Übertriffst du sie oder schaffst du sie mit Wdh. in Reserve, steigen sie beim nächsten Mal."
   },
   "trainingFlow": {
+    "addSet": "Satz hinzufügen",
+    "removeSet": "Satz entfernen",
+    "addSetTo": "Satz zu {{name}} hinzufügen",
     "inline": "Liste",
     "guided": "Geführt",
     "setLabel": "Satz {{number}}",

@@ -162,6 +162,9 @@
     "holdHintList": "Quand rien n’a changé, les objectifs sont ceux de la dernière fois. Dépasse-les, ou égale-les avec des rép. en réserve, et ils monteront la prochaine fois."
   },
   "trainingFlow": {
+    "addSet": "Ajouter une série",
+    "removeSet": "Retirer la série",
+    "addSetTo": "Ajouter une série à {{name}}",
     "inline": "En ligne",
     "guided": "Guidé",
     "setLabel": "Série {{number}}",

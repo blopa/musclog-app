@@ -596,6 +596,7 @@ export default function SmartCameraModal({
               trackFoodAfterSave={true}
               onClose={handleNewCustomFoodClose}
               isAiEnabled={isAiEnabled}
+              initialMealType={mealTypeForLog}
             />
           ) : null}
 
@@ -619,6 +620,7 @@ export default function SmartCameraModal({
               ingredients={meal.review.ingredients}
               onLogMeal={handleLogMeal}
               initialDate={logDate}
+              initialMealType={mealTypeForLog}
             />
           ) : null}
         </NestedModalScope>

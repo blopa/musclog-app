@@ -69,7 +69,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 ## User journeys
 
-1. Log a weigh-in. Profile → History → New metric. Choose "Weight", set the value with the steppers or by typing, adjust date and time if needed, press "Save entry". The history shows the new entry at the top and the Profile weight stat updates.
+1. Log a weigh-in. Profile → History → New metric. Choose "Weight". The field starts at the latest weigh-in (70 kg, 15% or 170 cm with none); tap the number to type it, or step by 0.1 (1 for height). Adjust the date if needed and press "Save entry", which is disabled until a value is changed or typed. The history shows the new entry at the top and the Profile weight stat updates.
 2. Log body fat. Same sheet, choose "Body fat" from the selector, enter the percentage, save. The entry appears with the body fat label.
 3. Log height. Choose "Height" and save; Profile height updates.
 4. Filter history. Open the filter control in history, choose a trend or sort order, press "Apply". Press "Reset" to clear.
@@ -107,6 +107,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 ## Gotchas
 
 - Intended: weight and body fat are encrypted, so a raw-SQL check sees ciphertext. `UserMetricService` decrypts through the model.
+- Bug: the add sheet has a Time field that is not saved; `user_metrics.date` is a calendar day (local midnight).
 - Intended: the add sheet offers only Weight, Body fat and Height; circumferences and other types are recorded through the data-log path.
 - Observed: the chart metric selector in `BodyMetricsHistoryModal` offers BMI and FFMI, which are derived values with no add path; no manual entry for them was found in the add sheet.
 - Observed: steps are read-only in the history; no manual entry path was found in the add sheet.

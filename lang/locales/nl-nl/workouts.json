@@ -74,6 +74,7 @@
     "noSearchResultsButtonLabel": "Zoekopdracht wissen",
     "exercises": "Oefeningen",
     "addExercise": {
+      "createNamed": "\"{{name}}\" aanmaken",
       "title": "Oefening toevoegen",
       "targetMuscle": "Doelspier",
       "searchPlaceholder": "Zoek {{muscle}} oefeningen...",

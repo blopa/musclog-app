@@ -74,6 +74,7 @@
     "noSearchResultsButtonLabel": "Aramayı temizle",
     "exercises": "Egzersizler",
     "addExercise": {
+      "createNamed": "\"{{name}}\" oluştur",
       "title": "Egzersiz ekle",
       "targetMuscle": "Hedef kas",
       "searchPlaceholder": "{{muscle}} egzersizlerinde ara...",

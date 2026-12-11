@@ -28,6 +28,7 @@ sources:
   - utils/aiFoodLog/
   - database/services/FoodAliasService.ts
   - database/services/NutritionService.ts
+  - hooks/useMealUi.ts
 tests:
   - services/__tests__/externalFoodLog.integration.test.ts
   - utils/aiFoodLog/__tests__/aiFoodLog.test.ts
@@ -38,6 +39,9 @@ tests:
   - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
   - components/nutrition/__tests__/foodQuickActions.test.ts
+  - hooks/__tests__/useMealUi.test.ts
+  - components/modals/__tests__/mealDefaults.dom.test.tsx
+  - components/modals/__tests__/AddFoodModalQuickTrack.dom.test.tsx
 settings: [food_search_source, ai_meal_camera_flow, always_allow_food_editing]
 tables: [nutrition_logs, foods, food_aliases, meals]
 related: [food-diary, food-database, smart-camera, meals, ai-coach, ai-providers, voice-commands, sharing-and-transfer]
@@ -56,7 +60,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - "AI camera" in the add-food sheet is shown only when the food screen supplies its handler, which it does only on a device with a camera and when the active AI provider can read photos (`isAiMealPhotoEnabled`). With Apple's on-device model the option is hidden even though AI is configured.
 - "Scan barcode" is shown only when the owning screen supplies its handler; the food screen supplies it only when a camera exists.
 - "Track with ChatGPT or Claude" needs no in-app AI provider; it appears whenever the sheet is given its handler.
-- "Quick track meal", "Track meal", "Create custom food" and "Track from saved for later" need no AI and no camera.
+- "Quick track meal", "Track meal", "Create custom food" and "Track from saved for later" need no AI and no camera. "Quick track meal" appears where the owning screen supplies its handler (the Food diary and Home).
 - Food search sources follow the independent Open Food Facts, USDA, Canadian Nutrient File and Musclog switches stored in `food_search_source`; local foods remain available.
 
 ## Sub-features
@@ -76,8 +80,10 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 - From the Food diary, tap "Add food to <meal>" (the chip row in compact mode, or a meal section). This opens `AddFoodModal`, titled "What did you eat?", subtitle "Choose a method to track your meal".
 - Options in that sheet, in order: "Search for food" (Search food databases and your own foods), "Scan barcode" (Quickly add packaged foods), "AI camera" (Instant recognition & macro estimation), "Track with ChatGPT or Claude" (Describe or photograph your food in your own AI app), "Quick track meal", "Track from saved for later", "Create custom food", "Track meal".
-- Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). Picking a row opens the amount step; "Track food" saves.
+- Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). Picking a row opens the amount step; "Add to <meal> · <day>" saves.
 - The meal sheet's "Other" button is the entry for meals outside the four main types.
+- Home's "Track food" action opens the same sheet.
+- Meal: an add started on a meal goes to that meal. One started without a meal (search, Home, camera, quick track) takes the meal of the time of day. A food's detail screen shows the meal tabs above its button, "Add to <meal> · <day>" ("Update food" when editing).
 - Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
 - Leave: close the sheet or back; nothing is saved until the final button.
 
@@ -85,8 +91,8 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 ## User journeys
 
-1. Search and track. Diary → Add food to Lunch → Search for food → type "chicken" → pick a row → set grams → "Track food". Expected: the entry appears under Lunch with the amount.
-2. Barcode. Add food → Scan barcode → align the code in the frame. A match opens the product details; "Track food" logs it. A code with no match is handled by the not-found sheet (see [food-database](food-database.md)).
+1. Search and track. Diary → Add food to Lunch → Search for food → type "chicken" → pick a row → set grams → "Add to Lunch · Today". Expected: the entry appears under Lunch with the amount.
+2. Barcode. Add food → Scan barcode → align the code in the frame. A match opens the product details; "Add to <meal> · <day>" logs it. A code with no match is handled by the not-found sheet (see [food-database](food-database.md)).
 3. Custom food. Add food → Create custom food → fill name and macros → save; the new food is then searchable.
 4. Quick track meal. Add food → Quick track meal → "Add ingredient" for each item → name it (required only when "Save to my meals" is on) → "Track meal". Expected: the ingredients appear as separate diary rows in the chosen meal (quick track writes loose rows, not a group).
 5. Track from saved. Add food → Track from saved for later → pick a saved meal and track it (the screen's own confirm button). Expected: entries appear in the diary and the saved item is removed from "Saved for later" (the group and its items are soft-deleted in the same batch).
@@ -97,14 +103,14 @@ The set of entry points that write a food into the diary. The person taps "Add f
 ## Programmatic interaction
 
 - No route of its own: every path opens a modal over `/app/nutrition/food`. Open the diary first, then tap "Add food to …" or the add-food control.
-- testIDs: none in these modals except amount controls in `FoodAmountInput.tsx` (`amount-unit-<unit>`, `amount-weight-hint`, `density-input`); the add-food options have no testIDs. Use accessible names or visible text such as "Search for food", "Track food", "Log food".
+- testIDs: none in these modals except amount controls in `FoodAmountInput.tsx` (`amount-unit-<unit>`, `amount-weight-hint`, `density-input`); the add-food options have no testIDs. Use accessible names or visible text such as "Search for food", "Add to", "Log food".
 - Required state: a seeded day (demo seeding works); AI configured for the AI camera option; a camera for barcode.
 - Stored result: new rows in `nutrition_logs` (`food_id`, `logged_food_name`, `logged_meal_name` for a group, `group_id`); a new `foods` row for custom or AI-created foods; `food_aliases` for a food the person picked for an AI estimate.
 - Web: wait about 500 ms after a save before reading the LokiJS store.
 
 ## Verification
 
-- After "Track food", the diary shows the entry under the chosen meal and the day total moves by its calories.
+- After "Add to <meal> · <day>", the diary shows the entry under the chosen meal and the day total moves by its calories.
 - `nutrition_logs` gets a row with the chosen `date`, `consumedTime` and `meal_type`; the `food_id` points at the food used.
 - A quick-tracked meal (Create meal modal, "Track meal") writes its rows through `NutritionService.logFoods` with no `group_id` and no `logged_meal_name`; an AI estimate or a saved meal logged through the meal path gets a shared `group_id`. A single food never gets a group.
 - Review totals equal the diary totals for the same items (carbs use the stored total convention; see `storedMealCarbs` in `utils/carbsConvention.ts`). The external-log integration test pins this.

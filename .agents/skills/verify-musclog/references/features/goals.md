@@ -57,7 +57,7 @@ A goal is a target the person sets for themselves and watches progress against. 
 - Goals management is opened from several screens: Home (nutrition and exercise tabs, `index.tsx`), Food (`nutrition/food.tsx`, the summary menu), Workouts (a menu item titled "Exercise goals", description "Track 1RM targets and workout frequency") and Weekly Review (`app/app/(tabs)/weekly-review.tsx`).
 - In the sheet: tab "Nutrition & body" or tab "Fitness & exercise".
 - Nutrition tab: "New goal" → "New goal" method sheet with "Answer a few questions" (guided wizard), "Calculate it for me" and "Set manually".
-- Fitness tab: "New goal" → "New exercise goal" sheet → "What do you want to track?" → "Lift goal" or "Consistency" → choose exercise (lift) → target → "Set goal".
+- Fitness tab: "New goal" → "New exercise goal" sheet → "What do you want to track?" → "Lift goal" or "Consistency" → choose exercise (lift; a search with no match offers `Create "{name}"`) → target → "Set goal".
 - Each goal card has a menu. Exercise goal actions are "Delete goal" (confirm "Delete goal").
 - No route of its own; close the sheet with its close control.
 

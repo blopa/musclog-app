@@ -11,12 +11,15 @@ import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { TextInput } from '@/components/theme/TextInput';
+import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
+import type Exercise from '@/database/models/Exercise';
 import type { MuscleGroup } from '@/database/models/Exercise';
 import { type ExerciseGoalType } from '@/database/models/ExerciseGoal';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { type ProgressiveOverloadDataPoint } from '@/database/services/WorkoutAnalytics';
+import { useCreatableExercises } from '@/hooks/useCreatableExercises';
 import { useExercises } from '@/hooks/useExercises';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -37,6 +40,7 @@ import { inBackground } from '@/utils/inBackground';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
+import CreateExerciseModal from './CreateExerciseModal';
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -183,7 +187,7 @@ export default function ExerciseGoalCreationModal({
   const [datePickerVisible, setDatePickerVisible] = useSubModalVisibility(visible);
 
   const {
-    exercises: allExercises,
+    exercises: listedExercises,
     isLoading: exercisesLoading,
     isLoadingMore,
     hasMore,
@@ -195,6 +199,13 @@ export default function ExerciseGoalCreationModal({
     initialLimit: 20,
     batchSize: 20,
   });
+
+  const {
+    exercises: allExercises,
+    newName,
+    setNewName,
+    setCreated,
+  } = useCreatableExercises(listedExercises, visible, searchQuery);
 
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [exerciseDataPoints, setExerciseDataPoints] = useKeyedState<ProgressiveOverloadDataPoint[]>(
@@ -337,10 +348,6 @@ export default function ExerciseGoalCreationModal({
     };
     allExercises.forEach((exercise) => {
       const group = normalizeMuscleGroup(exercise.muscleGroup ?? '');
-      if (!group) {
-        return;
-      }
-
       const exerciseType = getExerciseType(
         exercise.mechanicType ?? '',
         exercise.equipmentType ?? ''
@@ -363,7 +370,10 @@ export default function ExerciseGoalCreationModal({
         imageUrl: exercise.imageUrl,
       };
 
-      grouped[group].push(option);
+      if (group) {
+        grouped[group].push(option);
+      }
+
       grouped.all.push(option);
     });
     return grouped;
@@ -388,21 +398,28 @@ export default function ExerciseGoalCreationModal({
     }
   }, [step, targetDate, setStep, setTargetDate]);
 
+  const chooseExercise = useCallback(
+    (exercise: Exercise) => {
+      setSelectedExercise({
+        id: exercise.id,
+        name: exercise.name,
+        muscleGroup: exercise.muscleGroup ?? '',
+        imageUrl: exercise.imageUrl,
+        loadMultiplier: exercise.loadMultiplier ?? 1.0,
+      });
+      handleNext();
+    },
+    [handleNext, setSelectedExercise]
+  );
+
   const handleSelectExercise = useCallback(
     (id: string) => {
       const exercise = allExercises.find((e) => e.id === id);
       if (exercise) {
-        setSelectedExercise({
-          id: exercise.id,
-          name: exercise.name,
-          muscleGroup: exercise.muscleGroup ?? '',
-          imageUrl: exercise.imageUrl,
-          loadMultiplier: exercise.loadMultiplier ?? 1.0,
-        });
-        handleNext();
+        chooseExercise(exercise);
       }
     },
-    [allExercises, handleNext, setSelectedExercise]
+    [allExercises, chooseExercise]
   );
 
   const projection = useMemo<ProjectionResult | null>(() => {
@@ -611,6 +628,7 @@ export default function ExerciseGoalCreationModal({
           />
         </View>
         <View>{renderExerciseList()}</View>
+        <CreateExerciseButton query={searchQuery} exercises={allExercises} onPress={setNewName} />
       </View>
     );
   };
@@ -1017,6 +1035,17 @@ export default function ExerciseGoalCreationModal({
           setDatePickerVisible(false);
         }}
       />
+      {newName === null ? null : (
+        <CreateExerciseModal
+          visible
+          initialName={newName}
+          onClose={() => setNewName(null)}
+          onCreated={(exercise) => {
+            setCreated(exercise);
+            chooseExercise(exercise);
+          }}
+        />
+      )}
     </FullScreenModal>
   );
 

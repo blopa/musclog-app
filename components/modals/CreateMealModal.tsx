@@ -43,6 +43,7 @@ import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import {
   type FoodIngredient,
   type Ingredient,
@@ -84,7 +85,7 @@ export function CreateMealModal({
   logDate,
   onTracked,
   initialFoods,
-  initialMealType = 'lunch',
+  initialMealType,
   onFirstNutritionLog,
   onFirstMealCreated,
 }: CreateMealModalProps) {
@@ -140,7 +141,13 @@ export function CreateMealModal({
     [quickLogDate]
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [selectedMealType, setSelectedMealType] = useState<MealType>(initialMealType);
+  const [selectedMealType, setSelectedMealType] = useKeyedState<MealType>(
+    (previous) =>
+      previous === undefined || visible
+        ? (initialMealType ?? mealTypeForHour(new Date().getHours()))
+        : previous.value,
+    [visible, initialMealType]
+  );
   const [saveToMyMeals, setSaveToMyMeals] = useState(false);
   const [preparedWeightGrams, setPreparedWeightGrams] = useKeyedState<number | undefined>(
     () => meal?.preparedWeightGrams ?? undefined,

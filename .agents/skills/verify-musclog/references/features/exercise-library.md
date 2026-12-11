@@ -16,6 +16,8 @@ sources:
   - components/workout/ExerciseRestrictionSection.tsx
   - components/workout/ExerciseUserSettingsSection.tsx
   - components/workout/BodyweightRepCeilingPicker.tsx
+  - components/workout/CreateExerciseButton.tsx
+  - hooks/useCreatableExercises.ts
   - database/services/ExerciseService.ts
   - database/services/ExerciseAliasService.ts
   - database/services/ExerciseRestrictionService.ts
@@ -66,6 +68,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - `search`: matches names in every bundled language, with plural and abbreviation handling.
 - `view`: the exercise sheet with muscles, equipment, mechanic, personal best and the workouts using it.
 - `custom-exercise`: create, edit, duplicate or delete an exercise you own.
+- `create-from-picker`: the exercise pickers (add to workout, add to session, swap, exercise goal) offer `Create "{name}"` under a search that has no exercise of exactly that name. It opens "Create exercise" with the name filled in and picks the result.
 - `weight-unit`: a per-exercise kg or lbs override (`Weight unit`, default `Account setting`).
 - `note`: one note per exercise, under "Your preferences".
 - `suggestions`: Suggest normally, Dislike, Injury (with an "Avoid for" expiry), Never suggest.
@@ -86,7 +89,8 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 4. Note: type in "Note" and press "Save" (the note label is `exercises.viewExercise.preferences.noteLabel`). Saving an empty note clears it.
 5. Restrict: under "Suggestions" choose "Injury", set "Avoid for", or "Never suggest". The exercise then stops appearing in swaps and generated workouts. "Dislike" only ranks it last.
 6. Custom exercise: create one with "Create exercise" (name and primary muscle are required). It appears in search like a built-in.
-7. Failure: a save that fails shows "Couldn't save that. Please try again." under the restriction or preference section.
+7. Create while picking: in a picker, search a name that is not listed → `Create "{name}"` → choose the primary muscle → save. The picker shows it selected (the goal picker moves on to the target).
+8. Failure: a save that fails shows "Couldn't save that. Please try again." under the restriction or preference section.
 
 ## Programmatic interaction
 
@@ -116,6 +120,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - Intended: a built-in exercise's id is `fx-<slug>` and never changes; custom exercises have their own ids.
 - Intended: an injury restriction with an expiry stops counting once the expiry passes, without being deleted.
 - Intended: "Dislike" ranks an exercise last but still allows it.
+- Intended: the pickers' tabs cover chest, back, legs and arms; an exercise of any other muscle group (core, abdomen, full body) is listed under All and in search only.
 - Observed: the library has no testIDs, so scripted checks must match visible text in the locale in use.
 - Observed: the weight-unit precedence (exercise, then gym, then account) is implemented in `utils/unitConversion.ts` (`resolveWeightUnits`); this page did not trace every caller.
 

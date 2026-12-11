@@ -74,6 +74,7 @@
     "noSearchResultsButtonLabel": "Очистить поиск",
     "exercises": "Упражнения",
     "addExercise": {
+      "createNamed": "Создать «{{name}}»",
       "title": "Добавить упражнение",
       "targetMuscle": "Целевая мышца",
       "searchPlaceholder": "Поиск упражнений для {{muscle}}...",

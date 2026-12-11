@@ -25,6 +25,7 @@ import { YearInReviewCard } from '@/components/home/YearInReviewCard';
 import { MasterLayout } from '@/components/MasterLayout';
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
+import { CreateMealModal } from '@/components/modals/CreateMealModal';
 import { FoodMealDetailsModal } from '@/components/modals/FoodMealDetailsModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
@@ -169,11 +170,12 @@ export default function HomeScreen() {
   >('all');
   const [isCreateCustomFoodVisible, setIsCreateCustomFoodVisible] = useState(false);
   const [isMyMealsVisible, setIsMyMealsVisible] = useState(false);
+  const [isQuickTrackVisible, setIsQuickTrackVisible] = useState(false);
   const [isLogCardioVisible, setIsLogCardioVisible] = useState(false);
   const [isDailySummaryMenuVisible, setIsDailySummaryMenuVisible] = useState(false);
   const [isGoalsManagementModalVisible, setIsGoalsManagementModalVisible] = useState(false);
   const [goalsManagementTab, setGoalsManagementTab] = useState<GoalsManagementTab>('nutrition');
-  const [selectedMealType, setSelectedMealType] = useState<MealType>('breakfast');
+  const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
   const [isMoodPromptVisible, setIsMoodPromptVisible] = useState(false);
   const [isWaterPromptVisible, setIsWaterPromptVisible] = useState(false);
   const [selectedLogEntry, setSelectedLogEntry] = useState<{
@@ -262,7 +264,7 @@ export default function HomeScreen() {
 
   const handleSearchFoodPress = useCallback(() => {
     setIsAddFoodVisible(false);
-    setSelectedMealType('snack');
+    setSelectedMealType(undefined);
     setFoodSearchInitialTab('all');
     setIsFoodSearchVisible(true);
   }, []);
@@ -274,6 +276,7 @@ export default function HomeScreen() {
 
   const handleTrackCustomMealPress = useCallback(() => {
     setIsAddFoodVisible(false);
+    setSelectedMealType(undefined);
     setFoodSearchInitialTab('meals');
     setIsFoodSearchVisible(true);
   }, []);
@@ -575,8 +578,23 @@ export default function HomeScreen() {
         onSearchFoodPress={handleSearchFoodPress}
         onCreateCustomFoodPress={handleCreateCustomFoodPress}
         onTrackCustomMealPress={handleTrackCustomMealPress}
+        onQuickTrackMealPress={() => setIsQuickTrackVisible(true)}
         isAiEnabled={isAiConfigured}
       />
+
+      {isQuickTrackVisible ? (
+        <CreateMealModal
+          visible
+          mode="quickTrack"
+          onClose={() => setIsQuickTrackVisible(false)}
+          onTracked={() => {
+            inBackground(refreshRecentNutritionLogs(), 'HomeScreen.refreshRecentNutritionLogs');
+            inBackground(dailySummary.refresh(), 'HomeScreen.refreshDailySummary');
+          }}
+          onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
+          onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
+        />
+      ) : null}
 
       <NutritionGoalsModal
         visible={isNutritionGoalsVisible}

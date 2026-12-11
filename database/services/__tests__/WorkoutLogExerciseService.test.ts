@@ -1,5 +1,6 @@
 import { database } from '@/database/database-instance';
 import { WorkoutLogExerciseService } from '@/database/services/WorkoutLogExerciseService';
+import { serializeSetPrescription } from '@/utils/setPrescription';
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -482,6 +483,225 @@ describe('WorkoutLogExerciseService', () => {
       ]);
 
       expect(await WorkoutLogExerciseService.removePlannedWarmupSets('le-bench')).toBe(0);
+      expect(mockDatabase.batch).not.toHaveBeenCalled();
+    });
+  });
+  describe('extra sets added in a live workout', () => {
+    const setRecord = (fields: Record<string, unknown>) => {
+      const row: any = { weight: 100, reps: 5, restTimeAfter: 60, deletedAt: null, ...fields };
+      row.prepareUpdate = jest.fn((updater: (draft: any) => void) => {
+        updater(row);
+        return row;
+      });
+      return row;
+    };
+
+    const extraPrescription = (values: { weightKg: number; reps: number }) =>
+      serializeSetPrescription({ plan: values, recommendation: values, extra: true });
+
+    function installWorkout(sets: any[]) {
+      const created: any[] = [];
+      mockDatabase.get.mockImplementation((table: string) => {
+        if (table === 'workout_log_exercises') {
+          const bench = { id: 'le-bench', workoutLogId: 'wl-1' };
+          const squat = { id: 'le-squat', workoutLogId: 'wl-1' };
+          return {
+            find: jest.fn().mockResolvedValue(bench),
+            query: jest
+              .fn()
+              .mockReturnValue({ fetch: jest.fn().mockResolvedValue([bench, squat]) }),
+          } as any;
+        }
+        if (table === 'workout_log_sets') {
+          return {
+            query: jest.fn().mockReturnValue({ fetch: jest.fn().mockResolvedValue(sets) }),
+            prepareCreate: jest.fn((builder: (record: any) => void) => {
+              const record: any = {};
+              builder(record);
+              created.push(record);
+              return record;
+            }),
+          } as any;
+        }
+        return collection() as any;
+      });
+      return created;
+    }
+
+    it('adds a planned set after the last one, copying the last working set and marking it extra', async () => {
+      const first = setRecord({
+        id: 'bench-1',
+        logExerciseId: 'le-bench',
+        setOrder: 1,
+        weight: 80,
+        reps: 8,
+        restTimeAfter: 120,
+        completionStatus: 'planned',
+        setType: 'normal',
+        repsInReserve: 2,
+        rirRecorded: true,
+      });
+      const last = setRecord({
+        id: 'bench-2',
+        logExerciseId: 'le-bench',
+        setOrder: 2,
+        weight: 82.5,
+        reps: 6,
+        restTimeAfter: 150,
+        completionStatus: 'planned',
+        setType: 'normal',
+        repsInReserve: 1,
+        rirRecorded: true,
+      });
+      const created = installWorkout([first, last]);
+
+      expect(await WorkoutLogExerciseService.addSet('le-bench')).toBe(true);
+
+      expect(created).toHaveLength(1);
+      expect(created[0]).toMatchObject({
+        logExerciseId: 'le-bench',
+        weight: 82.5,
+        reps: 6,
+        restTimeAfter: 150,
+        setType: 'normal',
+        completionStatus: 'planned',
+        setOrder: 3,
+      });
+      expect(created[0].prescriptionJson).toContain('"extra":true');
+    });
+
+    it('moves every later set of the workout up one place and leaves earlier ones alone', async () => {
+      const benchOne = setRecord({
+        id: 'bench-1',
+        logExerciseId: 'le-bench',
+        setOrder: 1,
+        completionStatus: 'performed',
+        setType: 'normal',
+      });
+      const benchTwo = setRecord({
+        id: 'bench-2',
+        logExerciseId: 'le-bench',
+        setOrder: 2,
+        completionStatus: 'planned',
+        setType: 'normal',
+      });
+      const squatOne = setRecord({
+        id: 'squat-1',
+        logExerciseId: 'le-squat',
+        setOrder: 3,
+        completionStatus: 'planned',
+        setType: 'normal',
+      });
+      installWorkout([benchOne, benchTwo, squatOne]);
+
+      expect(await WorkoutLogExerciseService.addSet('le-bench')).toBe(true);
+
+      expect(benchOne.setOrder).toBe(1);
+      expect(benchTwo.setOrder).toBe(2);
+      expect(squatOne.setOrder).toBe(4);
+    });
+
+    it('copies the effort target of a planned source set into the new set', async () => {
+      const planned = setRecord({
+        id: 'bench-1',
+        logExerciseId: 'le-bench',
+        setOrder: 1,
+        completionStatus: 'planned',
+        setType: 'normal',
+        repsInReserve: 2,
+        rirRecorded: true,
+      });
+      const created = installWorkout([planned]);
+
+      await WorkoutLogExerciseService.addSet('le-bench');
+
+      expect(created[0]).toMatchObject({ repsInReserve: 2, rirRecorded: true });
+    });
+
+    it('leaves the new set unrated when the source set was already performed', async () => {
+      const performed = setRecord({
+        id: 'bench-1',
+        logExerciseId: 'le-bench',
+        setOrder: 1,
+        completionStatus: 'performed',
+        setType: 'normal',
+        repsInReserve: 3,
+        rirRecorded: true,
+      });
+      const created = installWorkout([performed]);
+
+      await WorkoutLogExerciseService.addSet('le-bench');
+
+      expect(created[0]).toMatchObject({ repsInReserve: 0, rirRecorded: false });
+      expect(created[0].completionStatus).toBe('planned');
+    });
+
+    it('makes the new set a normal set when the exercise only has warm-ups', async () => {
+      const warmup = setRecord({
+        id: 'bench-w1',
+        logExerciseId: 'le-bench',
+        setOrder: 1,
+        completionStatus: 'planned',
+        setType: 'warmup',
+      });
+      const created = installWorkout([warmup]);
+
+      expect(await WorkoutLogExerciseService.addSet('le-bench')).toBe(true);
+
+      expect(created[0].setType).toBe('normal');
+    });
+
+    it('writes nothing and returns false when the exercise has no sets', async () => {
+      const created = installWorkout([]);
+
+      expect(await WorkoutLogExerciseService.addSet('le-bench')).toBe(false);
+
+      expect(created).toHaveLength(0);
+      expect(mockDatabase.batch).not.toHaveBeenCalled();
+    });
+
+    it('soft-deletes a planned extra set', async () => {
+      const extra = setRecord({
+        id: 'extra-1',
+        completionStatus: 'planned',
+        prescriptionJson: extraPrescription({ weightKg: 100, reps: 5 }),
+      });
+      installTables({ workout_log_sets: { find: jest.fn().mockResolvedValue(extra) } });
+
+      expect(await WorkoutLogExerciseService.removeExtraSet('extra-1')).toBe(true);
+
+      expect(extra.deletedAt).toEqual(expect.any(Number));
+      expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses to remove a set that was not added as an extra', async () => {
+      const planned = setRecord({
+        id: 'bench-1',
+        completionStatus: 'planned',
+        prescriptionJson: serializeSetPrescription({
+          plan: { weightKg: 100, reps: 5 },
+          recommendation: { weightKg: 100, reps: 5 },
+        }),
+      });
+      installTables({ workout_log_sets: { find: jest.fn().mockResolvedValue(planned) } });
+
+      expect(await WorkoutLogExerciseService.removeExtraSet('bench-1')).toBe(false);
+
+      expect(planned.deletedAt).toBeNull();
+      expect(mockDatabase.batch).not.toHaveBeenCalled();
+    });
+
+    it('refuses to remove an extra set that was already performed', async () => {
+      const performed = setRecord({
+        id: 'extra-1',
+        completionStatus: 'performed',
+        prescriptionJson: extraPrescription({ weightKg: 100, reps: 5 }),
+      });
+      installTables({ workout_log_sets: { find: jest.fn().mockResolvedValue(performed) } });
+
+      expect(await WorkoutLogExerciseService.removeExtraSet('extra-1')).toBe(false);
+
+      expect(performed.deletedAt).toBeNull();
       expect(mockDatabase.batch).not.toHaveBeenCalled();
     });
   });

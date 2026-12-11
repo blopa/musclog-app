@@ -57,7 +57,7 @@ Home shows what matters today in one screen: how much has been eaten against the
 
 - Home is the first bottom-bar item and the target of back from any tab (see [navigation](navigation.md)).
 - Account button (test id `home-account-menu`) opens the user menu; the bell button (accessibility label "Notifications") opens the notification list.
-- Tapping a quick action opens its screen: `/app/workout/workouts` for "Start workout", `/app/nutrition/food` for "Track food", `/app/notes` for "Add note".
+- Tapping a quick action opens its screen: `/app/workout/workouts` for "Start workout", `/app/notes` for "Add note". "Track food" opens the Add food sheet over Home (see [food-logging](food-logging.md)).
 - Recent sections: "See all" opens the matching list (Food diary for foods; the workouts area for workouts).
 - Heatmaps: the hint "Tap a day for details" (`home.heatmaps.tapHint`) marks days as tappable.
 
@@ -66,7 +66,7 @@ Home shows what matters today in one screen: how much has been eaten against the
 ## User journeys
 
 1. Read today. Open Home: the summary card shows calories eaten against the goal and the macros, with the strip below it.
-2. Log food from Home. Tap "Track food": the Food diary opens on today. Log an entry and come back: the summary and "Recent foods" update.
+2. Log food from Home. Tap "Track food", pick a method in the sheet (including "Quick track meal") and log: the summary and "Recent foods" update.
 3. Start a workout. Tap "Start workout": the workouts list opens; pick a workout to begin a session.
 4. Change the actions. Settings → Home actions → "Edit actions": pick 2 to 4 actions. They appear in pick order on Home.
 5. Switch the summary card. Settings → Home summary card → "Weekly streak": the card shows this week's workouts and logging streak.

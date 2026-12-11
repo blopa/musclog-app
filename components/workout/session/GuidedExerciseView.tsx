@@ -146,6 +146,7 @@ export function GuidedExerciseView({
   onAction,
   onEdit,
   onDetails,
+  onAddSet,
 }: {
   block: SessionBlock;
   exercise: Exercise;
@@ -169,6 +170,7 @@ export function GuidedExerciseView({
   onAction: (action: SessionExerciseAction) => void;
   onEdit: (patch: Partial<SessionDraft>) => void;
   onDetails: () => void;
+  onAddSet: () => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -336,6 +338,16 @@ export function GuidedExerciseView({
               ? t('trainingFlow.rir', { value: values.rir })
               : t('trainingFlow.unrated')
           }
+        />
+
+        <Button
+          variant="dashed"
+          size="sm"
+          width="full"
+          icon={Plus}
+          label={t('trainingFlow.addSet')}
+          disabled={busy}
+          onPress={onAddSet}
         />
 
         {nextLabel ? (

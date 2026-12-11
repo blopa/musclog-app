@@ -9,11 +9,13 @@ import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { TextInput } from '@/components/theme/TextInput';
+import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import { describeExerciseRow } from '@/components/workout/describeExerciseRow';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { database } from '@/database';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
+import { useCreatableExercises } from '@/hooks/useCreatableExercises';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -24,6 +26,7 @@ import {
 } from '@/utils/exerciseTranslation';
 import { handleError } from '@/utils/handleError';
 
+import CreateExerciseModal from './CreateExerciseModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type MuscleGroupFilter = 'all' | 'chest' | 'back' | 'legs' | 'arms';
@@ -95,7 +98,7 @@ export function AddExerciseToSessionModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
-    exercises: allExercises,
+    exercises: listedExercises,
     isLoading,
     isLoadingMore,
     hasMore,
@@ -107,6 +110,13 @@ export function AddExerciseToSessionModal({
     initialLimit: 20,
     batchSize: 20,
   });
+
+  const {
+    exercises: allExercises,
+    newName,
+    setNewName,
+    setCreated,
+  } = useCreatableExercises(listedExercises, visible, searchQuery);
 
   const { active: restrictions } = useExerciseRestrictions();
   const restrictionKindById = useMemo(
@@ -124,10 +134,6 @@ export function AddExerciseToSessionModal({
     };
     allExercises.forEach((exercise) => {
       const group = normalizeMuscleGroup(exercise.muscleGroup ?? '');
-      if (!group) {
-        return;
-      }
-
       const equipment = (exercise.equipmentType ?? '').toLowerCase();
       const mechanic = (exercise.mechanicType ?? '').toLowerCase();
       let exerciseType = 'isolation';
@@ -160,7 +166,10 @@ export function AddExerciseToSessionModal({
         imageUrl: exercise.imageUrl,
       };
 
-      grouped[group].push(option);
+      if (group) {
+        grouped[group].push(option);
+      }
+
       grouped.all.push(option);
     });
 
@@ -337,10 +346,29 @@ export function AddExerciseToSessionModal({
                 icon={<Search size={theme.iconSize.lg} color={theme.colors.text.tertiary} />}
               />
             </View>
-            <View className="mb-8">{renderExerciseList()}</View>
+            <View className="mb-8 gap-3">
+              {renderExerciseList()}
+              <CreateExerciseButton
+                query={searchQuery}
+                exercises={allExercises}
+                onPress={setNewName}
+              />
+            </View>
           </>
         )}
       </View>
+
+      {newName === null ? null : (
+        <CreateExerciseModal
+          visible
+          initialName={newName}
+          onClose={() => setNewName(null)}
+          onCreated={(exercise) => {
+            setCreated(exercise);
+            setSelectedExerciseId(exercise.id);
+          }}
+        />
+      )}
     </FullScreenModal>
   );
 }

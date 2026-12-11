@@ -599,7 +599,12 @@ export class WorkoutProgressionService {
     );
     const sessions = recent.map((row) => {
       const working = allSets
-        .filter((set) => set.logExerciseId === row.id && !isWarmupSet(set))
+        .filter(
+          (set) =>
+            set.logExerciseId === row.id &&
+            !isWarmupSet(set) &&
+            (isPerformedWorkoutSet(set) || !parseSetPrescription(set.prescriptionJson)?.extra)
+        )
         .sort((a, b) => a.setOrder - b.setOrder);
       return {
         completedAt: happenedAt(row),

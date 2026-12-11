@@ -18,12 +18,14 @@ import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { TextInput } from '@/components/theme/TextInput';
+import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import { describeExerciseRow } from '@/components/workout/describeExerciseRow';
 import {
   ProgressionRuleRow,
   ProgressionRuleSheet,
 } from '@/components/workout/ProgressionRuleEditor';
 import { type EquipmentType, type MechanicType, type MuscleGroup } from '@/database/models';
+import { useCreatableExercises } from '@/hooks/useCreatableExercises';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
@@ -40,6 +42,7 @@ import type { ProgressionRule } from '@/utils/progressionRuleSchema';
 import { displayToKg } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
+import CreateExerciseModal from './CreateExerciseModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type MuscleGroupFilter = 'all' | 'chest' | 'back' | 'legs' | 'arms';
@@ -164,7 +167,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
   const [isRuleSheetVisible, setIsRuleSheetVisible] = useState(false);
 
   const {
-    exercises: allExercises,
+    exercises: listedExercises,
     isLoading,
     isLoadingMore,
     hasMore,
@@ -176,6 +179,13 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     initialLimit: 20,
     batchSize: 20,
   });
+
+  const {
+    exercises: allExercises,
+    newName,
+    setNewName,
+    setCreated,
+  } = useCreatableExercises(listedExercises, visible, searchQuery);
 
   const { active: restrictions } = useExerciseRestrictions();
   const restrictionKindById = useMemo(
@@ -194,10 +204,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
 
     allExercises.forEach((exercise) => {
       const muscleGroup = normalizeMuscleGroup(exercise.muscleGroup ?? '');
-      if (!muscleGroup) {
-        return;
-      }
-
       const exerciseType = getExerciseType(
         exercise.mechanicType ?? '',
         exercise.equipmentType ?? ''
@@ -227,7 +233,10 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
         type: exerciseType,
       };
 
-      groupedExercises[muscleGroup].push(exerciseOption);
+      if (muscleGroup) {
+        groupedExercises[muscleGroup].push(exerciseOption);
+      }
+
       groupedExercises.all.push(exerciseOption);
     });
 
@@ -538,7 +547,14 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               />
             </View>
 
-            <View className="mb-8">{exerciseListContent}</View>
+            <View className="mb-8 gap-3">
+              {exerciseListContent}
+              <CreateExerciseButton
+                query={searchQuery}
+                exercises={allExercises}
+                onPress={setNewName}
+              />
+            </View>
           </>
         )}
 
@@ -712,6 +728,19 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           />
         </View>
       </View>
+
+      {newName === null ? null : (
+        <CreateExerciseModal
+          visible
+          initialName={newName}
+          onClose={() => setNewName(null)}
+          onCreated={(exercise) => {
+            setCreated(exercise);
+            setActiveMuscle('all');
+            setSelectedExerciseId(exercise.id);
+          }}
+        />
+      )}
     </FullScreenModal>
   );
 }

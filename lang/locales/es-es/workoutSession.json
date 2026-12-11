@@ -162,6 +162,9 @@
     "holdHintList": "Donde no cambió nada, los objetivos son los de la última vez. Supéralos, o iguálalos con repeticiones de sobra, y subirán la próxima vez."
   },
   "trainingFlow": {
+    "addSet": "Añadir serie",
+    "removeSet": "Quitar serie",
+    "addSetTo": "Añadir serie a {{name}}",
     "inline": "En línea",
     "guided": "Guiado",
     "setLabel": "Serie {{number}}",

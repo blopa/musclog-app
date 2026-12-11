@@ -1,4 +1,4 @@
-import { SkipForward } from 'lucide-react-native';
+import { SkipForward, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -24,6 +24,7 @@ export function SetDetailsSheet({
   busy,
   onChange,
   onSkip,
+  onRemove,
   onClose,
 }: {
   title: string;
@@ -34,6 +35,7 @@ export function SetDetailsSheet({
   busy: boolean;
   onChange: (patch: Partial<SessionDraft>) => void;
   onSkip: () => void;
+  onRemove?: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -66,7 +68,17 @@ export function SetDetailsSheet({
             {t(EFFORT_PROBLEM_KEYS[key])}
           </Text>
         ))}
-        {canSkip ? (
+        {onRemove ? (
+          <Button
+            label={t('trainingFlow.removeSet')}
+            icon={Trash2}
+            variant="roseOutline"
+            width="full"
+            disabled={busy}
+            onPress={onRemove}
+          />
+        ) : null}
+        {canSkip && !onRemove ? (
           <Button
             label={t('trainingFlow.skipSet')}
             icon={SkipForward}

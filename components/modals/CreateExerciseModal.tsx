@@ -9,8 +9,10 @@ import { FieldError } from '@/components/theme/FieldError';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { type MuscleGroup } from '@/database/models';
+import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { saveExerciseImage } from '@/utils/file';
@@ -39,12 +41,22 @@ const SECONDARY_MUSCLES_KEYS: (MuscleGroup | 'abs' | 'forearms' | 'traps' | 'glu
 type CreateExerciseModalProps = {
   visible: boolean;
   onClose: () => void;
+  initialName?: string;
+  onCreated?: (exercise: Exercise) => void;
 };
 
-export default function CreateExerciseModal({ visible, onClose }: CreateExerciseModalProps) {
+export default function CreateExerciseModal({
+  visible,
+  onClose,
+  initialName,
+  onCreated,
+}: CreateExerciseModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [exerciseName, setExerciseName] = useSubModalState(visible, '');
+  const [exerciseName, setExerciseName] = useKeyedState<string>(
+    () => (visible ? (initialName ?? '') : ''),
+    [visible]
+  );
   const { errors, validate, clearError } = useFieldErrors<'name' | 'primaryMuscle'>(visible);
   const [primaryMuscle, setPrimaryMuscle] = useSubModalState<string | null>(visible, null);
   const [secondaryMuscles, setSecondaryMuscles] = useSubModalState<string[]>(visible, []);
@@ -77,7 +89,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
     setIsCreating(true);
     try {
       const equipmentType = isBodyweightOnly ? 'bodyweight' : 'other';
-      await ExerciseService.createExercise(
+      const exercise = await ExerciseService.createExercise(
         exerciseName.trim(),
         '',
         primaryMuscle as MuscleGroup,
@@ -86,6 +98,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
         1.0,
         imageUri
       );
+      onCreated?.(exercise);
       onClose();
     } catch (error) {
       handleError(error, 'CreateExerciseModal.handleSave', {

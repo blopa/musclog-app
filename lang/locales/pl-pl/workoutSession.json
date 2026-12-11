@@ -162,6 +162,9 @@
     "holdHintList": "Tam, gdzie nic się nie zmieniło, cele są takie jak ostatnio. Pokonaj je albo zrównaj z zapasem powtórzeń, a w przyszłości wzrosną."
   },
   "trainingFlow": {
+    "addSet": "Dodaj serię",
+    "removeSet": "Usuń serię",
+    "addSetTo": "Dodaj serię do: {{name}}",
     "inline": "Wiersz",
     "guided": "Prowadzony",
     "setLabel": "Seria {{number}}",

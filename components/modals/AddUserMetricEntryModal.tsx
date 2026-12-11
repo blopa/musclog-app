@@ -1,29 +1,29 @@
-import { CheckCircle, Minus, Plus } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { CheckCircle } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
 import { PagerView, type PagerViewRef } from '@/components/PagerView/PagerView';
 import { Button } from '@/components/theme/Button';
-import { Chip } from '@/components/theme/Chip';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { UserMetricType } from '@/database/models/UserMetric';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
-import { fitLineFontSize } from '@/utils/fitText';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
+import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
+import { getHeightUnit, getWeightUnit } from '@/utils/units';
 import { buildMetricEntryRows, markTouched, type MetricEntryField } from '@/utils/userMetricEntry';
 
 import { DatePickerInput } from './DatePickerInput';
@@ -37,9 +37,13 @@ type MetricType = Extract<UserMetricType, 'weight' | 'body_fat' | 'height'>;
 type MetricConfig = {
   label: string;
   unit: string;
-  defaultValue: number;
-  quickIncrements: number[];
   step: number;
+};
+
+type LatestReadings = {
+  weightKg: number | null;
+  heightCm: number | null;
+  bodyFat: number | null;
 };
 
 type AddUserMetricEntryModalProps = {
@@ -57,6 +61,19 @@ const metricToPageIndex: Record<MetricType, number> = {
 
 const DEFAULT_WEIGHT_KG = 70;
 const DEFAULT_HEIGHT_CM = 170;
+const DEFAULT_BODY_FAT = 15;
+const NO_READINGS: LatestReadings = { weightKg: null, heightCm: null, bodyFat: null };
+
+async function loadLatestReadings(): Promise<LatestReadings> {
+  const [weightKg, heightCm, bodyFatMetric] = await Promise.all([
+    UserMetricService.getLatestWeightKg(),
+    UserMetricService.getLatestHeightCm(),
+    UserMetricService.getLatest('body_fat'),
+  ]);
+  const bodyFat = bodyFatMetric ? (await bodyFatMetric.getDecrypted()).value : null;
+
+  return { weightKg, heightCm, bodyFat };
+}
 
 export default function AddUserMetricEntryModal({
   visible,
@@ -67,38 +84,21 @@ export default function AddUserMetricEntryModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const { units } = useSettings();
-  const { formatDecimal, formatInteger } = useFormatAppNumber();
   const pagerRef = useRef<PagerViewRef>(null);
   const [selectedMetric, setSelectedMetric] = useState<MetricType>('weight');
-  const [weight, setWeight] = useKeyedState<number>(
-    (previous) => {
-      if (previous === undefined || visible) {
-        if (units === 'imperial') {
-          return kgToDisplay(DEFAULT_WEIGHT_KG, units);
-        }
-
-        return DEFAULT_WEIGHT_KG;
-      }
-
-      return previous.value;
-    },
+  const [weightDraft, setWeightDraft] = useKeyedState<number | null>(
+    (previous) => (previous === undefined || visible ? null : previous.value),
     [visible ? units : null]
   );
-  const [bodyFat, setBodyFat] = useState(15.0);
-  const [height, setHeight] = useKeyedState<number>(
-    (previous) => {
-      if (previous === undefined || visible) {
-        if (units === 'imperial') {
-          return cmToDisplay(DEFAULT_HEIGHT_CM, units);
-        }
-
-        return DEFAULT_HEIGHT_CM;
-      }
-
-      return previous.value;
-    },
+  const [bodyFatDraft, setBodyFatDraft] = useKeyedState<number | null>(
+    (previous) => (previous === undefined || visible ? null : previous.value),
     [visible ? units : null]
   );
+  const [heightDraft, setHeightDraft] = useKeyedState<number | null>(
+    (previous) => (previous === undefined || visible ? null : previous.value),
+    [visible ? units : null]
+  );
+  const [latest, setLatest] = useState<LatestReadings>(NO_READINGS);
   const [mood, setMood] = useState(3);
   const [selectedDate, setSelectedDate] = useState(() =>
     localCalendarDayDate(initialDate ?? new Date())
@@ -115,7 +115,6 @@ export default function AddUserMetricEntryModal({
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
   const [isTimePickerVisible, setIsTimePickerVisible] = useSubModalVisibility(visible);
   const [pagerHeight, setPagerHeight] = useState<number | null>(null);
-  const { width: valueSlotWidth, fontScale, onLayout: onValueSlotLayout } = useMeasuredWidth();
   const [isSaving, setIsSaving] = useState(false);
 
   const pageIndexToMetric: MetricType[] = ['weight', 'body_fat', 'height'];
@@ -126,36 +125,64 @@ export default function AddUserMetricEntryModal({
     { label: t('bodyMetrics.metrics.height'), value: 'height' },
   ];
 
-  const metricConfigs: Record<MetricType, MetricConfig> = useMemo(() => {
-    const weightDefault =
-      units === 'imperial' ? kgToDisplay(DEFAULT_WEIGHT_KG, units) : DEFAULT_WEIGHT_KG;
-    const heightDefault =
-      units === 'imperial' ? cmToDisplay(DEFAULT_HEIGHT_CM, units) : DEFAULT_HEIGHT_CM;
+  const metricConfigs: Record<MetricType, MetricConfig> = {
+    weight: {
+      label: t('bodyMetrics.addEntry.enterWeight'),
+      unit: getWeightUnit(units),
+      step: 0.1,
+    },
+    body_fat: {
+      label: t('bodyMetrics.addEntry.enterBodyFat'),
+      unit: '%',
+      step: 0.1,
+    },
+    height: {
+      label: t('bodyMetrics.addEntry.enterHeight'),
+      unit: getHeightUnit(units),
+      step: 1,
+    },
+  };
 
-    return {
-      weight: {
-        label: t('bodyMetrics.addEntry.enterWeight'),
-        unit: units === 'imperial' ? 'lbs' : 'kg',
-        defaultValue: weightDefault,
-        quickIncrements: units === 'imperial' ? [1, 2, 10] : [0.5, 1.0, 5.0],
-        step: units === 'imperial' ? 1 : 0.1,
-      },
-      body_fat: {
-        label: t('bodyMetrics.addEntry.enterBodyFat'),
-        unit: '%',
-        defaultValue: 15.0,
-        quickIncrements: [0.5, 1.0, 2.0],
-        step: 0.1,
-      },
-      height: {
-        label: t('bodyMetrics.addEntry.enterHeight'),
-        unit: units === 'imperial' ? 'in' : 'cm',
-        defaultValue: heightDefault,
-        quickIncrements: units === 'imperial' ? [1, 2, 4] : [1, 5, 10],
-        step: 1,
-      },
+  const values: Record<MetricType, number> = {
+    weight:
+      weightDraft ??
+      roundToDecimalPlaces(kgToDisplay(latest.weightKg ?? DEFAULT_WEIGHT_KG, units), 1),
+    body_fat: bodyFatDraft ?? roundToDecimalPlaces(latest.bodyFat ?? DEFAULT_BODY_FAT, 1),
+    height:
+      heightDraft ??
+      roundToDecimalPlaces(cmToDisplay(latest.heightCm ?? DEFAULT_HEIGHT_CM, units), 1),
+  };
+
+  const setters: Record<MetricType, (value: number) => void> = {
+    weight: setWeightDraft,
+    body_fat: setBodyFatDraft,
+    height: setHeightDraft,
+  };
+
+  const setMetricValue = (metric: MetricType, value: number) => {
+    setTouched((previous) => markTouched(previous, metric));
+    setters[metric](Math.max(0, roundToDecimalPlaces(value, 1)));
+  };
+
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+
+    let cancelled = false;
+    inBackground(
+      loadLatestReadings().then((readings) => {
+        if (!cancelled) {
+          setLatest(readings);
+        }
+      }),
+      'AddUserMetricEntryModal.latest'
+    );
+
+    return () => {
+      cancelled = true;
     };
-  }, [units, t]);
+  }, [visible]);
 
   useEffect(() => {
     const pageIndex = metricToPageIndex[selectedMetric];
@@ -194,7 +221,12 @@ export default function AddUserMetricEntryModal({
     try {
       const rows = buildMetricEntryRows({
         touched,
-        draft: { weight, bodyFat, height, mood },
+        draft: {
+          weight: values.weight,
+          bodyFat: values.body_fat,
+          height: values.height,
+          mood,
+        },
         units,
         date: localDayStartMs(selectedDate),
         timezone: getCurrentTimezone(),
@@ -219,125 +251,21 @@ export default function AddUserMetricEntryModal({
 
   const renderMetricEntry = (metric: MetricType) => {
     const config = metricConfigs[metric];
-    let value = height;
-    if (metric === 'weight') {
-      value = weight;
-    } else if (metric === 'body_fat') {
-      value = bodyFat;
-    }
-
-    const handleIncrement = (amount: number) => {
-      setTouched((previous) => markTouched(previous, metric));
-      if (metric === 'weight') {
-        setWeight((prev) => Math.round((prev + amount) * 10) / 10);
-      } else if (metric === 'body_fat') {
-        setBodyFat((prev) => Math.round((prev + amount) * 10) / 10);
-      } else {
-        setHeight((prev) => Math.round((prev + amount) * 10) / 10);
-      }
-    };
-
-    const handleDecrement = () => {
-      setTouched((previous) => markTouched(previous, metric));
-      if (metric === 'weight') {
-        setWeight((prev) => Math.max(0, Math.round((prev - config.step) * 10) / 10));
-      } else if (metric === 'body_fat') {
-        setBodyFat((prev) => Math.max(0, Math.round((prev - config.step) * 10) / 10));
-      } else {
-        setHeight((prev) => Math.max(0, Math.round((prev - config.step) * 10) / 10));
-      }
-    };
-
-    const handleIncrementAction = () => {
-      setTouched((previous) => markTouched(previous, metric));
-      if (metric === 'weight') {
-        setWeight((prev) => Math.round((prev + config.step) * 10) / 10);
-      } else if (metric === 'body_fat') {
-        setBodyFat((prev) => Math.round((prev + config.step) * 10) / 10);
-      } else {
-        setHeight((prev) => Math.round((prev + config.step) * 10) / 10);
-      }
-    };
-
-    const valueText = config.step < 1 ? formatDecimal(value, 1) : formatInteger(Math.round(value));
+    const value = values[metric];
 
     return (
       <View className="p-6">
-        <View>
-          <Text className="mb-4 text-center text-xs font-semibold text-text-secondary">
-            {config.label} ({config.unit})
-          </Text>
-
-          <View
-            className="mb-6 flex-row items-center justify-between"
-            style={{
-              maxWidth: theme.size['280'],
-              width: '100%',
-              alignSelf: 'center',
-            }}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('common.a11y.decrease')}
-              onPress={handleDecrement}
-              className="h-14 w-14 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: theme.colors.background.cardElevated,
-                borderColor: theme.colors.background.ink10,
-                borderWidth: theme.borderWidth.thin,
-              }}
-            >
-              <Minus size={theme.iconSize.xl} color={theme.colors.text.primary} />
-            </Pressable>
-
-            <View className="min-w-0 flex-1 items-center" onLayout={onValueSlotLayout}>
-              <Text
-                className="text-center font-bold text-text-primary"
-                style={{
-                  fontSize: fitLineFontSize(valueText, valueSlotWidth, {
-                    maxSize: theme.typography.fontSize['6xl'],
-                    minSize: theme.typography.fontSize['2xl'],
-                    fontScale,
-                  }),
-                }}
-                numberOfLines={1}
-              >
-                {valueText}
-              </Text>
-            </View>
-
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('common.a11y.increase')}
-              onPress={handleIncrementAction}
-              className="h-14 w-14 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: theme.colors.background.cardElevated,
-                borderColor: theme.colors.background.ink10,
-                borderWidth: theme.borderWidth.thin,
-              }}
-            >
-              <Plus size={theme.iconSize.xl} color={theme.colors.text.primary} />
-            </Pressable>
-          </View>
-
-          <View
-            className="mb-6 flex-row flex-wrap justify-center"
-            style={{ gap: theme.spacing.gap.md }}
-          >
-            {config.quickIncrements.map((increment) => (
-              <Chip
-                key={increment}
-                role="button"
-                onPress={() => handleIncrement(increment)}
-                label={`+${
-                  increment % 1 === 0
-                    ? formatInteger(increment, { useGrouping: false })
-                    : formatDecimal(increment, 1)
-                }`}
-              />
-            ))}
-          </View>
+        <View className="mb-6">
+          <StepperInput
+            label={config.label}
+            value={value}
+            unit={config.unit}
+            step={config.step}
+            variant="portion"
+            onChangeValue={(next) => setMetricValue(metric, next)}
+            onIncrement={() => setMetricValue(metric, value + config.step)}
+            onDecrement={() => setMetricValue(metric, value - config.step)}
+          />
         </View>
 
         <View
