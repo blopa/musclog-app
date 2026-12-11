@@ -9,6 +9,7 @@
     "exercisesCount": "Exercices ({{count}})",
     "minsSpent": "{{minutes}} min passées",
     "saveError": "Impossible d'enregistrer les modifications. Réessaie.",
+    "saveDetails": "Enregistrer les détails",
     "set": "SÉRIE",
     "weight": "Charge",
     "reps": "Répétitions",

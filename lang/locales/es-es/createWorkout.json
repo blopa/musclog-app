@@ -1,7 +1,7 @@
 {
   "createWorkout": {
     "title": "Crear Nuevo Entrenamiento",
-    "save": "Guardar",
+    "save": "Guardar entrenamiento",
     "workoutIcon": "Icono de Entrenamiento",
     "essentials": "Esenciales",
     "workoutTitle": "Título del Entrenamiento",

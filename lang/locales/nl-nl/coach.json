@@ -95,6 +95,7 @@
     },
     "quickSettings": {
       "title": "Snelle instellingen",
+      "save": "Instellingen opslaan",
       "subtitle": "Pas aan hoe Loggy denkt en welke context het ontvangt."
     },
     "confirmClear": {
@@ -154,6 +155,7 @@
       "onDeviceNote": "AI op het apparaat gebruikt altijd Loggy. Schakel over op cloud-AI of lokale AI om een andere coach te kiezen.",
       "custom": {
         "title": "Eigen coach",
+        "save": "Coach opslaan",
         "nameLabel": "Naam",
         "namePlaceholder": "bijv. Coach Atlas",
         "voiceLabel": "Hoe hij praat",

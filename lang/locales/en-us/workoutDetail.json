@@ -9,6 +9,7 @@
     "exercisesCount": "Exercises ({{count}})",
     "minsSpent": "{{minutes}} mins spent",
     "saveError": "Failed to save changes. Please try again.",
+    "saveDetails": "Save details",
     "set": "SET",
     "weight": "Weight",
     "reps": "Reps",

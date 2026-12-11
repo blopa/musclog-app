@@ -104,7 +104,7 @@ export function Button({
   const metrics = getButtonMetrics(theme)[size];
   const [isPressed, setIsPressed] = useState(false);
   const isDisabled = disabled || loading;
-  const isOutlined = variant === 'outline' || variant === 'roseOutline' || variant === 'dashed';
+  const isOutlined = variant === 'outline' || variant === 'roseOutline';
 
   const ink = getButtonInk(theme, variant, isDisabled);
   const iconSize = iconBgColor ? theme.iconSize.sm : metrics.iconSize;

@@ -1,4 +1,4 @@
-import { Apple, BookOpen, Camera, Check, CheckCircle2, Plus, Trash2 } from 'lucide-react-native';
+import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Switch, Text, View } from 'react-native';
@@ -9,8 +9,9 @@ import { FilterTabs } from '@/components/FilterTabs';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
-import { Button } from '@/components/theme/Button';
 import { FieldError } from '@/components/theme/FieldError';
+import { FormFooter } from '@/components/theme/FormFooter';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
@@ -75,6 +76,7 @@ type CreateMealModalProps = {
   onTracked?: () => void;
   initialFoods?: { food: Food; amount: number }[];
   initialMealType?: MealType;
+  initialName?: string;
   onFirstNutritionLog?: () => void;
   onFirstMealCreated?: () => void;
 };
@@ -89,6 +91,7 @@ export function CreateMealModal({
   onTracked,
   initialFoods,
   initialMealType,
+  initialName,
   onFirstNutritionLog,
   onFirstMealCreated,
 }: CreateMealModalProps) {
@@ -103,7 +106,10 @@ export function CreateMealModal({
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
   const stepAmount = units === 'imperial' ? displayToGrams(0.5, units) : 10;
   const { showSnackbar } = useSnackbar();
-  const [mealName, setMealNameValue] = useKeyedState<string>(() => meal?.name ?? '', [meal]);
+  const [mealName, setMealNameValue] = useKeyedState<string>(
+    () => meal?.name ?? initialName ?? '',
+    [meal, initialName]
+  );
   const { errors, validate, clearError } = useFieldErrors<'name' | 'ingredients'>(visible);
   const setMealName = (value: string) => {
     setMealNameValue(value);
@@ -297,7 +303,7 @@ export function CreateMealModal({
         ingredientsEdited,
       },
       {
-        mealName: meal?.name ?? '',
+        mealName: meal?.name ?? initialName ?? '',
         mealDescription: meal?.description ?? '',
         imageUrl: meal?.imageUrl ?? undefined,
         preparedWeightGrams: meal?.preparedWeightGrams ?? undefined,
@@ -576,10 +582,6 @@ export function CreateMealModal({
       return t('food.quickTrackMeal.trackMeal');
     }
 
-    if (meal) {
-      return t('common.save');
-    }
-
     return t('food.createMeal.saveMeal');
   };
 
@@ -593,18 +595,6 @@ export function CreateMealModal({
     }
 
     return t('food.createMeal.title');
-  };
-
-  const getSaveIcon = () => {
-    if (isSaving) {
-      return undefined;
-    }
-
-    if (isQuickTrack) {
-      return Check;
-    }
-
-    return CheckCircle2;
   };
 
   const mealTypeOptions = useMemo(() => getMealTypeOptions(theme, t), [theme, t]);
@@ -669,12 +659,8 @@ export function CreateMealModal({
       }
       footer={
         <View className="px-4 pb-8 pt-2">
-          <Button
+          <FormFooter
             label={getSaveLabel()}
-            variant="gradientCta"
-            size="md"
-            width="full"
-            icon={getSaveIcon()}
             onPress={isQuickTrack ? handleTrack : handleSave}
             disabled={
               isSaving ||
@@ -999,19 +985,16 @@ export function CreateMealModal({
               ))
             )}
 
-            <Button
-              variant="dashed"
-              size="sm"
-              width="full"
-              icon={Plus}
-              label={
-                isQuickTrack
-                  ? t('food.quickTrackMeal.addIngredient')
-                  : t('food.createMeal.addFoodItem')
-              }
-              onPress={() => setIsAddFoodVisible(true)}
-              style={{ marginTop: theme.spacing.padding.sm }}
-            />
+            <View style={{ marginTop: theme.spacing.padding.sm }}>
+              <ListAddButton
+                label={
+                  isQuickTrack
+                    ? t('food.quickTrackMeal.addIngredient')
+                    : t('food.createMeal.addFoodItem')
+                }
+                onPress={() => setIsAddFoodVisible(true)}
+              />
+            </View>
             <FieldError message={errors.ingredients} />
           </View>
         </View>

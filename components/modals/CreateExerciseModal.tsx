@@ -4,8 +4,8 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { Button } from '@/components/theme/Button';
 import { FieldError } from '@/components/theme/FieldError';
+import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { type MuscleGroup } from '@/database/models';
@@ -177,12 +177,9 @@ export default function CreateExerciseModal({
       title={t('exercises.createExercise.title')}
       scrollable={false}
       footer={
-        <Button
+        <FormFooter
           label={t('exercises.createExercise.createButton')}
           onPress={handleCreateExercise}
-          variant="gradientCta"
-          size="md"
-          width="full"
           loading={isCreating}
           disabled={isCreating}
         />

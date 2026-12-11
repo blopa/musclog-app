@@ -1,3 +1,4 @@
+import { Target } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
@@ -5,6 +6,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { CurrentExerciseGoalCard } from '@/components/cards/CurrentExerciseGoalCard';
 import { ExerciseGoalHistoryCard } from '@/components/cards/ExerciseGoalHistoryCard';
 import { Button } from '@/components/theme/Button';
+import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { useExerciseGoals } from '@/hooks/useExerciseGoals';
@@ -69,10 +71,14 @@ export function FitnessGoalsTabContent({ visible, onNewGoal }: FitnessGoalsTabCo
         </View>
 
         {activeGoals.length === 0 && !isLoadingActive ? (
-          <View className="mb-8 items-center rounded-card bg-bg-tint p-8">
-            <Text className="text-center text-sm text-text-secondary">
-              {t('exerciseGoals.emptyState')}
-            </Text>
+          <View className="mb-8">
+            <EmptyStateCard
+              icon={Target}
+              title={t('exerciseGoals.noGoalsTitle')}
+              description={t('exerciseGoals.emptyState')}
+              buttonLabel={t('goalsManagement.newGoal')}
+              onButtonPress={onNewGoal}
+            />
           </View>
         ) : (
           <View className="mb-8">

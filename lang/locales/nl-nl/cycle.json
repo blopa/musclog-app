@@ -77,6 +77,7 @@
       "startDateLabel": "Menstruatie begon op",
       "endDateLabel": "Menstruatie eindigde op",
       "startedOn": "Menstruatie begon op",
+      "save": "Menstruatie opslaan",
       "useToday": "Gebruik vandaag"
     },
     "confidence": {
@@ -171,6 +172,7 @@
     },
     "context": {
       "title": "Levensfase en anticonceptie",
+      "save": "Context opslaan",
       "description": "Leg een wijziging vast vanaf een datum. Je eerdere geschiedenis blijft bewaard.",
       "effectiveFrom": "Geldt vanaf",
       "chooseSpecific": "Kies een specifiek type voor betere begeleiding.",
@@ -185,6 +187,7 @@
     },
     "daySheet": {
       "title": "Deze dag registreren",
+      "save": "Dag opslaan",
       "noSymptoms": "Geen symptomen vandaag",
       "noSymptomsLogged": "Geen symptomen",
       "moreSymptoms": "Meer symptomen",
@@ -248,6 +251,7 @@
       "tabCalendar": "Kalender",
       "tabHistory": "Menstruaties",
       "empty": "Nog geen menstruaties geregistreerd.",
+      "emptyDescription": "Leg een eerdere menstruatie vast om je geschiedenis op te bouwen.",
       "estimatedEnd": "Geschat einde",
       "unknownEnd": "Einde onbekend",
       "ongoing": "Bezig",

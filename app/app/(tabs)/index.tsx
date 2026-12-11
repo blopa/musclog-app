@@ -172,12 +172,12 @@ export default function HomeScreen() {
   const [isCreateCustomFoodVisible, setIsCreateCustomFoodVisible] = useState(false);
   const [createFoodName, setCreateFoodName] = useState<string>();
   const [isMyMealsVisible, setIsMyMealsVisible] = useState(false);
-  const addFoodSheet = useAddFoodSheet(isAddFoodVisible);
   const [isLogCardioVisible, setIsLogCardioVisible] = useState(false);
   const [isDailySummaryMenuVisible, setIsDailySummaryMenuVisible] = useState(false);
   const [isGoalsManagementModalVisible, setIsGoalsManagementModalVisible] = useState(false);
   const [goalsManagementTab, setGoalsManagementTab] = useState<GoalsManagementTab>('nutrition');
   const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
+  const addFoodSheet = useAddFoodSheet(isAddFoodVisible, setSelectedMealType);
   const [isMoodPromptVisible, setIsMoodPromptVisible] = useState(false);
   const [isWaterPromptVisible, setIsWaterPromptVisible] = useState(false);
   const [selectedLogEntry, setSelectedLogEntry] = useState<{
@@ -247,39 +247,39 @@ export default function HomeScreen() {
     [router, openCamera]
   );
 
-  const handleMealTypeSelect = useCallback((mealType: MealType) => {
+  const handleAiCameraPress = useCallback(
+    (mealType: MealType) => {
+      setIsAddFoodVisible(false);
+      openCamera({ mode: 'ai-meal-photo', mealType });
+    },
+    [openCamera]
+  );
+
+  const handleScanBarcodePress = useCallback(
+    (mealType: MealType) => {
+      setIsAddFoodVisible(false);
+      openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true, mealType });
+    },
+    [openCamera]
+  );
+
+  const handleSearchFoodPress = useCallback((mealType: MealType) => {
+    setIsAddFoodVisible(false);
     setSelectedMealType(mealType);
-    setIsAddFoodVisible(false);
     setFoodSearchInitialTab('all');
     setIsFoodSearchVisible(true);
   }, []);
 
-  const handleAiCameraPress = useCallback(() => {
-    setIsAddFoodVisible(false);
-    openCamera({ mode: 'ai-meal-photo' });
-  }, [openCamera]);
-
-  const handleScanBarcodePress = useCallback(() => {
-    setIsAddFoodVisible(false);
-    openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true });
-  }, [openCamera]);
-
-  const handleSearchFoodPress = useCallback(() => {
-    setIsAddFoodVisible(false);
-    setSelectedMealType(undefined);
-    setFoodSearchInitialTab('all');
-    setIsFoodSearchVisible(true);
-  }, []);
-
-  const handleCreateCustomFoodPress = useCallback(() => {
+  const handleCreateCustomFoodPress = useCallback((mealType: MealType) => {
+    setSelectedMealType(mealType);
     setCreateFoodName(undefined);
     setIsAddFoodVisible(false);
     setIsCreateCustomFoodVisible(true);
   }, []);
 
-  const handleTrackCustomMealPress = useCallback(() => {
+  const handleTrackCustomMealPress = useCallback((mealType: MealType) => {
     setIsAddFoodVisible(false);
-    setSelectedMealType(undefined);
+    setSelectedMealType(mealType);
     setFoodSearchInitialTab('meals');
     setIsFoodSearchVisible(true);
   }, []);
@@ -576,7 +576,6 @@ export default function HomeScreen() {
       <AddFoodModal
         visible={isAddFoodVisible}
         onClose={handleCloseAddFood}
-        onMealTypeSelect={handleMealTypeSelect}
         onAiCameraPress={hasCamera && isAiMealPhotoEnabled ? handleAiCameraPress : undefined}
         onScanBarcodePress={hasCamera ? handleScanBarcodePress : undefined}
         onSearchFoodPress={handleSearchFoodPress}
@@ -588,6 +587,7 @@ export default function HomeScreen() {
 
       <AddFoodSheetModals
         sheet={addFoodSheet}
+        mealType={selectedMealType}
         onLogged={() => {
           inBackground(refreshRecentNutritionLogs(), 'HomeScreen.refreshRecentNutritionLogs');
           inBackground(dailySummary.refresh(), 'HomeScreen.refreshDailySummary');
@@ -652,6 +652,7 @@ export default function HomeScreen() {
         onClose={handleCloseCreateCustomFood}
         isAiEnabled={isAiConfigured}
         initialName={createFoodName}
+        initialMealType={selectedMealType}
       />
 
       <FoodMealDetailsModal

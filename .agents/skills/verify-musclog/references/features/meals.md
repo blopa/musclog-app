@@ -95,7 +95,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 7. Track a saved meal. Saved for later → "Track this meal" → the meal returns to the diary and a "Meal tracked successfully" snackbar shows.
 8. Combine. Select diary items → "Combine into meal" → name it → confirm. Cancel leaves the items untouched.
 9. AI estimate (AI configured). Type a meal or use the AI camera → review the foods in the estimate sheet → change any food with "Change food" → "Log food". Nothing is logged until you confirm.
-10. Empty state. My meals with no items shows "No meals yet", "Create your first meal to get started" and a "New meal" button. A filter with no match shows "No meals found".
+10. Empty state. My meals with no items shows "No meals yet", "Create your first meal to get started" and a "New meal" button. A search with no match shows "No meals found" and a `Create "{name}"` button that opens the new-meal form with the name filled in; a filter with no match only shows the message.
 11. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open.
 
 ## Programmatic interaction

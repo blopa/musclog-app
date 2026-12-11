@@ -1,18 +1,14 @@
 import type { TFunction } from 'i18next';
 import { Dumbbell, Utensils } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
 
-import { useTheme } from '@/hooks/useTheme';
-
-import { GenericCard } from './cards/GenericCard';
-import { Button } from './theme/Button';
+import { EmptyStateCard } from './theme/EmptyStateCard';
 
 type EmptyStateType = 'workout' | 'food';
 
 type WorkoutFoodEmptyStateProps = {
   type: EmptyStateType;
-  onButtonPress?: () => void;
+  onButtonPress: () => void;
 };
 
 const getConfig = (type: EmptyStateType, t: TFunction) => {
@@ -23,7 +19,6 @@ const getConfig = (type: EmptyStateType, t: TFunction) => {
         title: t('emptyStates.workout.title'),
         description: t('emptyStates.workout.description'),
         buttonLabel: t('emptyStates.workout.button'),
-        buttonVariant: 'outline' as const,
       };
     case 'food':
       return {
@@ -31,40 +26,21 @@ const getConfig = (type: EmptyStateType, t: TFunction) => {
         title: t('emptyStates.food.title'),
         description: t('emptyStates.food.description'),
         buttonLabel: t('emptyStates.food.button'),
-        buttonVariant: 'outline' as const,
       };
   }
 };
 
 export function WorkoutFoodEmptyState({ type, onButtonPress }: WorkoutFoodEmptyStateProps) {
-  const theme = useTheme();
   const { t } = useTranslation();
   const config = getConfig(type, t);
-  const Icon = config.icon;
 
   return (
-    <GenericCard variant="flat">
-      <View className="flex-row items-center justify-between gap-3 px-4 py-3">
-        <View className="flex-1 flex-row items-center gap-3">
-          <View
-            className="h-10 w-10 items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.colors.background.tint }}
-          >
-            <Icon size={20} color={theme.colors.text.tertiary} />
-          </View>
-          <View className="flex-1 flex-col">
-            <Text className="text-sm font-semibold text-text-primary">{config.title}</Text>
-            <Text className="text-xs text-text-secondary">{config.description}</Text>
-          </View>
-        </View>
-        <Button
-          label={config.buttonLabel}
-          onPress={onButtonPress}
-          variant={config.buttonVariant}
-          size="sm"
-          width="auto"
-        />
-      </View>
-    </GenericCard>
+    <EmptyStateCard
+      icon={config.icon}
+      title={config.title}
+      description={config.description}
+      buttonLabel={config.buttonLabel}
+      onButtonPress={onButtonPress}
+    />
   );
 }

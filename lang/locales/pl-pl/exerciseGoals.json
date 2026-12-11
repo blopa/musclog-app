@@ -5,6 +5,7 @@
     "active": "Aktywne",
     "currentGoals": "Bieżące cele",
     "history": "Historia",
+    "noGoalsTitle": "Nie ma jeszcze celów ćwiczeń",
     "emptyState": "Ustaw pierwszy cel ćwiczenia, aby śledzić postępy siły.",
     "deleteGoal": "Usuń cel",
     "deleteGoalMessage": "Ten cel i jego historia postępów zostaną trwale usunięte.",

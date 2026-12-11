@@ -343,14 +343,6 @@ export default function SmartCameraModal({
     setActiveOverlay({ kind: 'foodSearch', initialTab: 'meals' });
   }, [setActiveOverlay]);
 
-  const handleMealTypeSelect = useCallback(
-    (mealType: MealType) => {
-      setSelectedMealType(mealType);
-      setActiveOverlay(null);
-    },
-    [setActiveOverlay]
-  );
-
   const handleAiCameraPress = useCallback(() => {
     setCameraMode('ai-meal-photo');
   }, [setCameraMode]);
@@ -584,12 +576,31 @@ export default function SmartCameraModal({
             <AddFoodModal
               visible={true}
               onClose={handleAddFoodClose}
-              onMealTypeSelect={handleMealTypeSelect}
-              onAiCameraPress={isAIVisionEnabled ? handleAiCameraPress : undefined}
-              onScanBarcodePress={handleScanBarcodePress}
-              onSearchFoodPress={handleSearchFoodPress}
-              onCreateCustomFoodPress={() => handleCreateCustomFood()}
-              onTrackCustomMealPress={handleTrackCustomMeal}
+              preselectedMealType={selectedMealType}
+              onAiCameraPress={
+                isAIVisionEnabled
+                  ? (mealType) => {
+                      setSelectedMealType(mealType);
+                      handleAiCameraPress();
+                    }
+                  : undefined
+              }
+              onScanBarcodePress={(mealType) => {
+                setSelectedMealType(mealType);
+                handleScanBarcodePress();
+              }}
+              onSearchFoodPress={(mealType) => {
+                setSelectedMealType(mealType);
+                handleSearchFoodPress();
+              }}
+              onCreateCustomFoodPress={(mealType) => {
+                setSelectedMealType(mealType);
+                handleCreateCustomFood();
+              }}
+              onTrackCustomMealPress={(mealType) => {
+                setSelectedMealType(mealType);
+                handleTrackCustomMeal();
+              }}
             />
           ) : null}
 

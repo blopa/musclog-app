@@ -1,4 +1,4 @@
-import { Pencil, Plus, QrCode, Search, Share2, Trash2, Utensils } from 'lucide-react-native';
+import { Pencil, QrCode, Search, Share2, Trash2, Utensils } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
@@ -7,7 +7,9 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
 import { MealItemCard } from '@/components/cards/MealItemCard';
 import { FilterTabs } from '@/components/FilterTabs';
-import { Button } from '@/components/theme/Button';
+import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { TextInput } from '@/components/theme/TextInput';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -147,6 +149,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   const { isAiConfigured } = useSettings();
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [createMealName, setCreateMealName] = useState<string | undefined>(undefined);
 
   const FILTER_TABS = [
     { id: 'all', label: t('meals.filters.all') },
@@ -526,6 +529,56 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);
 
+  const renderEmptyList = () => {
+    if (!searchQuery.trim() && activeFilter === 'all') {
+      return (
+        <View className="py-12">
+          <EmptyStateCard
+            icon={Utensils}
+            title={t('meals.noMealsYet')}
+            description={t('meals.createFirstMeal')}
+            buttonLabel={t('meals.newMeal')}
+            onButtonPress={() => setAddMealModalVisible(true)}
+          />
+        </View>
+      );
+    }
+
+    return (
+      <View className="items-center justify-center py-12">
+        <Text
+          className="mb-2 font-bold"
+          style={{
+            color: theme.colors.text.primary,
+            fontSize: theme.typography.fontSize.xl,
+          }}
+        >
+          {getEmptyStateTitle()}
+        </Text>
+        <Text
+          className="text-center font-medium"
+          style={{
+            color: theme.colors.text.tertiary,
+            fontSize: theme.typography.fontSize.sm,
+          }}
+        >
+          {getEmptyStateMessage()}
+        </Text>
+        {searchQuery.trim() && activeFilter === 'all' ? (
+          <View className="mt-6 w-full">
+            <ListAddButton
+              label={t('foodSearch.createNamed', { name: searchQuery.trim() })}
+              onPress={() => {
+                setCreateMealName(searchQuery.trim());
+                setCreateMealModalVisible(true);
+              }}
+            />
+          </View>
+        ) : null}
+      </View>
+    );
+  };
+
   return (
     <FullScreenModal
       visible={visible}
@@ -535,12 +588,8 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       showConfetti={showConfetti}
       closable={!isGeneratingMealAI}
       headerRight={
-        <Button
+        <HeaderCreateButton
           label={t('meals.newMeal')}
-          icon={Plus}
-          iconPosition="left"
-          variant="accent"
-          size="sm"
           onPress={() => setAddMealModalVisible(true)}
         />
       }
@@ -590,38 +639,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                 </Text>
               </View>
             ) : (
-              <View className="items-center justify-center py-12">
-                <Text
-                  className="mb-2 font-bold"
-                  style={{
-                    color: theme.colors.text.primary,
-                    fontSize: theme.typography.fontSize.xl,
-                  }}
-                >
-                  {getEmptyStateTitle()}
-                </Text>
-                <Text
-                  className="text-center font-medium"
-                  style={{
-                    color: theme.colors.text.tertiary,
-                    fontSize: theme.typography.fontSize.sm,
-                  }}
-                >
-                  {getEmptyStateMessage()}
-                </Text>
-                {!searchQuery.trim() && activeFilter === 'all' ? (
-                  <View className="mt-6">
-                    <Button
-                      label={t('meals.newMeal')}
-                      icon={Plus}
-                      iconPosition="left"
-                      variant="secondary"
-                      size="sm"
-                      onPress={() => setAddMealModalVisible(true)}
-                    />
-                  </View>
-                ) : null}
-              </View>
+              renderEmptyList()
             )
           }
           ListFooterComponent={
@@ -674,9 +692,11 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             <CreateMealModal
               visible={createMealModalVisible || !!editMealId}
               meal={editMealId ? mealsMap.get(editMealId) : undefined}
+              initialName={createMealName}
               onClose={() => {
                 setCreateMealModalVisible(false);
                 setEditMealId(null);
+                setCreateMealName(undefined);
               }}
               onSave={() => {
                 inBackground(refresh(), 'MyMealsModal.refresh');

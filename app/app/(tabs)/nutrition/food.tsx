@@ -236,7 +236,7 @@ export default function FoodScreen() {
   } = useMealGroupUi();
 
   const screenModals = useFoodScreenModals();
-  const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible);
+  const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible, selectMealType);
   const { incoming: incomingFoodLog, clearIncoming: clearIncomingFoodLog } = useIncomingOpenLink(
     'food',
     addFoodSheet.externalLog.open
@@ -1271,14 +1271,18 @@ export default function FoodScreen() {
 
   const openDiaryCamera = (
     mode: CameraMode,
-    { hideCameraModePicker = false, withMealType = true } = {}
+    {
+      hideCameraModePicker = false,
+      withMealType = true,
+      mealType = selectedMealType,
+    }: { hideCameraModePicker?: boolean; withMealType?: boolean; mealType?: MealType } = {}
   ) =>
     openCamera({
       mode,
       hideCameraModePicker,
       showBarcodeTextSearch: mode === 'barcode-scan',
       logDate: selectedDate,
-      mealType: withMealType ? selectedMealType : undefined,
+      mealType: withMealType ? mealType : undefined,
     });
 
   const handleQuickScan = hasCamera
@@ -1287,16 +1291,18 @@ export default function FoodScreen() {
 
   const handleAddFoodAiCamera =
     hasCamera && isAiMealPhotoEnabled
-      ? () => {
+      ? (mealType: MealType) => {
+          selectMealType(mealType);
           closeAddFoodModal();
-          openDiaryCamera('ai-meal-photo');
+          openDiaryCamera('ai-meal-photo', { mealType });
         }
       : undefined;
 
   const handleAddFoodBarcode = hasCamera
-    ? () => {
+    ? (mealType: MealType) => {
+        selectMealType(mealType);
         closeAddFoodModal();
-        openDiaryCamera('barcode-scan');
+        openDiaryCamera('barcode-scan', { mealType });
       }
     : undefined;
 
@@ -1542,25 +1548,23 @@ export default function FoodScreen() {
         <AddFoodModal
           isAiEnabled={isAiConfigured}
           visible={isAddFoodModalVisible}
-          showTrackByMealType={!addFoodModalPreselectedMealType}
+          preselectedMealType={addFoodModalPreselectedMealType}
           {...addFoodSheet.rows}
           onClose={closeAddFoodModal}
-          onMealTypeSelect={(mealType) => {
+          onAiCameraPress={handleAddFoodAiCamera}
+          onScanBarcodePress={handleAddFoodBarcode}
+          onSearchFoodPress={(mealType) => {
             selectMealType(mealType);
             closeAddFoodModal();
             screenModals.foodSearch.open('all');
           }}
-          onAiCameraPress={handleAddFoodAiCamera}
-          onScanBarcodePress={handleAddFoodBarcode}
-          onSearchFoodPress={() => {
-            closeAddFoodModal();
-            screenModals.foodSearch.open('all');
-          }}
-          onCreateCustomFoodPress={() => {
+          onCreateCustomFoodPress={(mealType) => {
+            selectMealType(mealType);
             closeAddFoodModal();
             screenModals.createCustomFood.open();
           }}
-          onTrackCustomMealPress={() => {
+          onTrackCustomMealPress={(mealType) => {
+            selectMealType(mealType);
             closeAddFoodModal();
             screenModals.foodSearch.open('meals');
           }}

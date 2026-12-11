@@ -5,6 +5,7 @@
     "active": "Attivo",
     "currentGoals": "Obiettivi attuali",
     "history": "Cronologia",
+    "noGoalsTitle": "Nessun obiettivo di esercizio ancora",
     "emptyState": "Imposta il tuo primo obiettivo di esercizio per iniziare a monitorare i progressi di forza.",
     "deleteGoal": "Elimina obiettivo",
     "deleteGoalMessage": "Questo obiettivo e la sua cronologia dei progressi verranno eliminati definitivamente.",

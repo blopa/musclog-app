@@ -4,7 +4,6 @@ import {
   Copy,
   History,
   Pencil,
-  Plus,
   StickyNote,
   Trash2,
   UtensilsCrossed,
@@ -24,6 +23,7 @@ import type { EditFieldConfig, EditFormValues } from '@/components/modals/Generi
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TRACK_MEAL } from '@/constants/chat';
 import type Note from '@/database/models/Note';
@@ -231,12 +231,8 @@ export default function NotesScreen() {
         destination="notes"
         actions={
           notes.length > 0 ? (
-            <Button
+            <HeaderCreateButton
               label={t('notes.form.createTitle')}
-              icon={Plus}
-              iconPosition="left"
-              variant="accent"
-              size="sm"
               onPress={() => setIsCreateVisible(true)}
             />
           ) : null

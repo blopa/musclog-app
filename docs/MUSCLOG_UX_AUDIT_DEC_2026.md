@@ -6,7 +6,7 @@ Dec 11, 2026 · @Jubinganga
 
 Musclog's creation patterns are mostly reasonable. The real problems are a handful of broken or misleading flows, and no rule for where "add" lives on list screens. **Do not add a floating action button**: the bottom bar already has a large centre button, and a second floating circle would compete with it.
 
-**Status, 11 December 2026:** the five fixes below are done, and so are D4, D6, D8, D10, priority items 3 to 10, and the smaller recommendations for Add note, the Weight card and the past workout editor. Items 11 and 13 are open, and item 12 is partly done (Home and the diary now build the Add food sheet from one hook); the Status columns have the detail.
+**Status, 11 December 2026:** the five fixes below are done, and so are D4, D6, D8, D10, priority items 3 to 10, and the smaller recommendations for Add note, the Weight card and the past workout editor. So are items 11, 12 and 13 (one save footer and wording, the Add food sheet redesign, one exercise picker); the Status columns have the detail. Not done: checking Save with the keyboard open on a real device, a pass on iOS and Android devices, and renders in Russian and in a dark theme.
 
 Fix these first, in this order:
 
@@ -117,17 +117,17 @@ Ratings: **Good** (keep), **OK** (acceptable), **Fix** (needs improvement), **Po
 
 ## Inconsistencies
 
-| Same job                        | What differs today                                                                                                                                                                                                                            |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Create an item on a list screen | Filled "+ New X" in header (Body metrics, Goals, and now My meals, Notes, Supplements) · bare "+" (AI prompts) · ⋮ with one item (data logs) · button at list end (Gyms, Devices) · dashed at list end (Workouts) · text button (food search) |
-| Add an exercise                 | Dashed button · bordered button with a different plus icon (empty template) · filled button (empty session) · "Add next exercise" (free training) · menu row                                                                                  |
-| Choose an exercise              | Separate pickers in `AddExerciseModal`, `AddExerciseToSessionModal`, `ExerciseGoalCreationModal` and `ExercisesModal`                                                                                                                         |
-| Default meal                    | **Fixed:** the meal button's meal, otherwise the clock (time view: by hour)                                                                                                                                                                   |
-| Add food sheet contents         | **Fixed:** Home and the diary both offer Quick track, ChatGPT/Claude and Saved for later, from one hook (`useAddFoodSheet`). The unreachable camera sheet and the test fixture keep their own                                                 |
-| Save a form                     | Sticky footer · sheet footer with Cancel. The past workout editor's header link is **fixed**                                                                                                                                                  |
-| Save label and icon             | "Save", "Save entry", "Save note", "Save meal", "Track food" · check on the left, check-circle on the right, plus-circle, or none                                                                                                             |
-| The "+" glyph                   | Create, add to a list, pick a result, or just navigate; also appears as PlusCircle, PlusSquare, ListPlus, CalendarPlus                                                                                                                        |
-| Empty state                     | Shared `EmptyStateCard` · hand-built variants (My meals, Supplements, AI prompts, Cycle)                                                                                                                                                      |
+| Same job                        | What differs today                                                                                                                                                                                                                            | Status                                                                                                                                                                                                                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create an item on a list screen | Filled "+ New X" in header (Body metrics, Goals, and now My meals, Notes, Supplements) · bare "+" (AI prompts) · ⋮ with one item (data logs) · button at list end (Gyms, Devices) · dashed at list end (Workouts) · text button (food search) | **Done.** `HeaderCreateButton` on long lists (My meals, Notes, Supplements, AI prompts, Goals, Body metrics, data logs); `ListAddButton` at the end of a visible list. Gyms and Devices keep their dashed add at the end of the list                                                           |
+| Add an exercise                 | Dashed button · bordered button with a different plus icon (empty template) · filled button (empty session) · "Add next exercise" (free training) · menu row                                                                                  | **Done.** One dashed `ListAddButton`. The empty session keeps its filled "Add exercise" (it is the empty state's create button) and free training keeps "Add next exercise"                                                                                                                    |
+| Choose an exercise              | Separate pickers in `AddExerciseModal`, `AddExerciseToSessionModal`, `ExerciseGoalCreationModal` and `ExercisesModal`                                                                                                                         | **Done:** Add exercise, Add exercise to a session and the goal wizard share `exercisePicker/` (search, tabs, list, "Create '{query}'"). The library keeps its accordions and gained the create row                                                                                             |
+| Default meal                    | **Fixed:** the meal button's meal, otherwise the clock (time view: by hour)                                                                                                                                                                   | **Done**                                                                                                                                                                                                                                                                                       |
+| Add food sheet contents         | **Fixed:** Home and the diary both offer Quick track, ChatGPT/Claude and Saved for later, from one hook (`useAddFoodSheet`). The unreachable camera sheet and the test fixture keep their own                                                 | **Done.** Also one row of meal chips instead of five tiles, with the two bottom buttons moved into the method list                                                                                                                                                                             |
+| Save a form                     | Sticky footer · sheet footer with Cancel. The past workout editor's header link is **fixed**                                                                                                                                                  | **Done.** Full-screen forms save from `FormFooter`; sheets pin Cancel and Save in their footer                                                                                                                                                                                                 |
+| Save label and icon             | "Save", "Save entry", "Save note", "Save meal", "Track food" · check on the left, check-circle on the right, plus-circle, or none                                                                                                             | **Done.** Verb and noun, no icon; "Track food" and other logging labels keep theirs                                                                                                                                                                                                            |
+| The "+" glyph                   | Create, add to a list, pick a result, or just navigate; also appears as PlusCircle, PlusSquare, ListPlus, CalendarPlus                                                                                                                        | **Partly.** Create buttons use one plus; `PlusCircle` stays on the tracking buttons ("Track food", "Add to meal")                                                                                                                                                                              |
+| Empty state                     | Shared `EmptyStateCard` · hand-built variants (My meals, Supplements, AI prompts, Cycle)                                                                                                                                                      | **Done.** Every hand-built empty state found (My meals, Supplements, AI prompts, Goals, past periods, data logs) is `EmptyStateCard` with a button that creates the first item. Left: the Saved for later list, whose button closes the sheet, and Gym restrictions, which have no create path |
 
 ## Recommendations by screen
 
@@ -135,7 +135,7 @@ Ratings: **Good** (keep), **OK** (acceptable), **Fix** (needs improvement), **Po
 
 - **Done.** **Default meal (D1).** Use the meal you launched from; otherwise `mealTypeForHour`. Never remember the last choice across entries.
 - **Done.** **Show the destination at the commit button**: "Add to Dinner · Today", tappable to change. This makes a wrong default visible before it is saved.
-- **Partly:** no dead row, and one hook (`useAddFoodSheet`) gives Home and the diary the same rows; the redesign is open. **Add food sheet (D2).** Build it from one hook so every entry point offers the same rows. Replace the five tiles with one row of preselected meal chips, and move the two bottom buttons into the method list.
+- **Done.** **Add food sheet (D2).** Build it from one hook so every entry point offers the same rows. Replace the five tiles with one row of preselected meal chips, and move the two bottom buttons into the method list.
 - **Done.** **Search with no result:** add "Create '{query}'" as a button under the message and pass the query on. Make the header link a real button and the row "+" 44px.
 
 ### My meals, Notes, Supplements
@@ -169,21 +169,21 @@ Ratings: **Good** (keep), **OK** (acceptable), **Fix** (needs improvement), **Po
 
 Impact and effort are my judgment from the code; no usage data was used. Effort: S under a day, M one to three days, L more.
 
-| Order | Change                                                                | Impact | Effort | Status                                                                |
-| ----- | --------------------------------------------------------------------- | ------ | ------ | --------------------------------------------------------------------- |
-| 1     | Meal default and visible destination (D1)                             | High   | S      | **Done**                                                              |
-| 2     | Wire or hide "Quick track meal" (D2)                                  | High   | S      | **Done**                                                              |
-| 3     | Typed weigh-in, prefilled, time honoured (D3, D4)                     | High   | S      | **Done**                                                              |
-| 4     | Visible create on My meals, Notes, Supplements; My meals empty button | High   | S      | **Done**                                                              |
-| 5     | "Create '{query}'" in food search and exercise pickers (D7)           | High   | M      | **Done**                                                              |
-| 6     | Add set during a workout; fix "More" (D5, D6)                         | High   | M      | **Done**                                                              |
-| 7     | Start empty workout on the Today card                                 | Medium | S      | **Done**                                                              |
-| 8     | Discard confirmation on forms (D8)                                    | Medium | M      | **Done**                                                              |
-| 9     | Exercises first in the template editor                                | Medium | S      | **Done**                                                              |
-| 10    | Touch targets, button roles, labels on 29 `MenuButton` uses           | Medium | S      | **Done**                                                              |
-| 11    | One save footer, save wording and icons                               | Low    | M      | Partly: the past workout editor saves from the footer                 |
-| 12    | Rework the Add food sheet                                             | Medium | M      | Partly: one hook, the same rows everywhere; the chip redesign is open |
-| 13    | One exercise picker for all four places                               | Low    | L      | Open                                                                  |
+| Order | Change                                                                | Impact | Effort | Status                                                            |
+| ----- | --------------------------------------------------------------------- | ------ | ------ | ----------------------------------------------------------------- |
+| 1     | Meal default and visible destination (D1)                             | High   | S      | **Done**                                                          |
+| 2     | Wire or hide "Quick track meal" (D2)                                  | High   | S      | **Done**                                                          |
+| 3     | Typed weigh-in, prefilled, time honoured (D3, D4)                     | High   | S      | **Done**                                                          |
+| 4     | Visible create on My meals, Notes, Supplements; My meals empty button | High   | S      | **Done**                                                          |
+| 5     | "Create '{query}'" in food search and exercise pickers (D7)           | High   | M      | **Done**                                                          |
+| 6     | Add set during a workout; fix "More" (D5, D6)                         | High   | M      | **Done**                                                          |
+| 7     | Start empty workout on the Today card                                 | Medium | S      | **Done**                                                          |
+| 8     | Discard confirmation on forms (D8)                                    | Medium | M      | **Done**                                                          |
+| 9     | Exercises first in the template editor                                | Medium | S      | **Done**                                                          |
+| 10    | Touch targets, button roles, labels on 29 `MenuButton` uses           | Medium | S      | **Done**                                                          |
+| 11    | One save footer, save wording and icons                               | Low    | M      | **Done**                                                          |
+| 12    | Rework the Add food sheet                                             | Medium | M      | **Done**                                                          |
+| 13    | One exercise picker for all four places                               | Low    | L      | **Done** for the three pickers; the library shares the create row |
 
 Ship 1–4 together: all small, all user-visible. 5–9 form a second pass; 10–13 are consistency work.
 
@@ -213,21 +213,21 @@ Choose by what is being created, not by which screen you are on. Take the first 
 
 ## Shared components and guards
 
-| Consolidate into                             | Replaces                                                    | Prevents                                                                                                                                                   |
-| -------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HeaderCreateButton` (plus icon and label)   | Gradient buttons, bare "+", create-only ⋮                   | New header variants                                                                                                                                        |
-| `ListAddButton`                              | Both `DashedButton` and `Button variant="dashed"`           | Two dashed styles                                                                                                                                          |
-| `EmptyStateCard` everywhere, action required | Hand-built empty states                                     | Dead-end empty screens                                                                                                                                     |
-| `FormFooter` with discard guard              | Footer, header and sheet saves                              | Lost input, mixed labels. **Partly done:** `useDiscardGuard` and `DiscardChangesModal` cover the discard half; one footer is open                          |
-| `useAddFoodSheet`                            | Three hand-wired `AddFoodModal` call sites                  | Dead or missing rows. **Done** for Home and the diary; the camera sheet cannot be opened and the fixture is a test page                                    |
-| `mealTypeForHour` as the only default        | `inferMealTypeFromTime` and the `'breakfast'` initial state | Wrong-meal logging. **Done** on every screen a person can reach; the unreachable camera sheet and the fixture-only `MealEstimationModal` keep old defaults |
-| One `ExercisePicker`                         | Four pickers                                                | Missing create path                                                                                                                                        |
+| Consolidate into                             | Replaces                                                    | Prevents                                                                                                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HeaderCreateButton` (plus icon and label)   | Gradient buttons, bare "+", create-only ⋮                   | New header variants                                                                                                                                                     |
+| `ListAddButton`                              | Both `DashedButton` and `Button variant="dashed"`           | Two dashed styles                                                                                                                                                       |
+| `EmptyStateCard` everywhere, action required | Hand-built empty states                                     | Dead-end empty screens                                                                                                                                                  |
+| `FormFooter` with discard guard              | Footer, header and sheet saves                              | Lost input, mixed labels. **Done:** `FormFooter` for full-screen forms, the sheet `footer` for sheets, `useDiscardGuard` and `DiscardChangesModal` for the discard half |
+| `useAddFoodSheet`                            | Three hand-wired `AddFoodModal` call sites                  | Dead or missing rows. **Done** for Home and the diary; the camera sheet cannot be opened and the fixture is a test page                                                 |
+| `mealTypeForHour` as the only default        | `inferMealTypeFromTime` and the `'breakfast'` initial state | Wrong-meal logging. **Done** on every screen a person can reach; the unreachable camera sheet and the fixture-only `MealEstimationModal` keep old defaults              |
+| One `ExercisePicker`                         | Four pickers                                                | Missing create path. **Done** as `useExercisePicker`, `ExercisePickerBrowse` and `ExercisePickerCreate` for three of them; the library shares the create row            |
 
 **Guards worth adding**
 
 - **Done.** Make `accessibilityLabel` required on `MenuButton`; 27 uses lacked it.
 - **Done.** In `AddFoodModal`, draw a row only when its handler is passed, as the scan and AI rows already do.
-- A source test that fails on a bottom-sheet menu whose only item creates something.
+- **Done.** A source test that fails on a bottom-sheet menu whose only item creates something (`createOnlyMenuGuard.test.ts`).
 - **Done.** Add this decision table to `docs/DESIGN.md`.
 
 ## Research and sources
@@ -263,4 +263,4 @@ A top-right create button is therefore a reach compromise. It is acceptable for 
 - **Not checked:** iOS or Android devices (keyboard, safe areas, back and swipe gestures, screen readers), large text, other languages, dark themes, widgets, camera and voice screens, onboarding, and sharing or import flows.
 - The inventory was done by hand after parallel research agents hit a usage limit. Rarely used creation points may be missing.
 - No user testing or analytics informed this. Frequency and priority are judgment calls.
-- No product code or repository file was changed. Feature Map: not needed, audit only. The status notes were added later, with the fixes. A form's discard check treats a value that was only prefilled as no change; the meal form cannot compare its ingredient list with a seed, so any ingredient edit there counts, even adding and removing the same food.
+- The fixes were made in the repository on 11 December 2026; the Feature Map pages and `docs/DESIGN.md` were updated with them. Left as it was: the Home "Start workout" link under recent workouts, which still duplicates the tile. Left open: a no-result "Create '{query}'" in the past workouts history, and the Saved for later empty-state button. A form's discard check treats a value that was only prefilled as no change; the meal form cannot compare its ingredient list with a seed, so any ingredient edit there counts, even adding and removing the same food.

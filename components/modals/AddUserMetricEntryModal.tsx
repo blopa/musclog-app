@@ -1,4 +1,3 @@
-import { CheckCircle } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -7,7 +6,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
 import { PagerView, type PagerViewRef } from '@/components/PagerView/PagerView';
-import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
@@ -295,14 +294,9 @@ export default function AddUserMetricEntryModal({
       title={t('bodyMetrics.addEntry.title')}
       scrollable={false}
       footer={
-        <Button
+        <FormFooter
           label={t('bodyMetrics.addEntry.saveEntry')}
           onPress={handleSave}
-          icon={CheckCircle}
-          iconPosition="right"
-          variant="gradientCta"
-          size="md"
-          width="full"
           loading={isSaving}
           disabled={isSaving || touched.length === 0}
         />

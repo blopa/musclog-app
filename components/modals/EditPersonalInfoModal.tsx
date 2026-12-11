@@ -1,9 +1,8 @@
-import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EditPersonalInfoBody, type PersonalInfo } from '@/components/EditPersonalInfoBody';
-import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -63,16 +62,7 @@ export function EditPersonalInfoModal({
       visible={visible}
       onClose={onClose}
       title={t('editPersonalInfo.title')}
-      footer={
-        <Button
-          label={t('editPersonalInfo.saveChanges')}
-          icon={Check}
-          variant="gradientCta"
-          size="md"
-          width="full"
-          onPress={handleFloatingSave}
-        />
-      }
+      footer={<FormFooter label={t('editPersonalInfo.saveChanges')} onPress={handleFloatingSave} />}
     >
       <EditPersonalInfoBody
         initialData={initialData}

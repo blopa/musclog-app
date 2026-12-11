@@ -296,7 +296,7 @@
     "addFoodModal": {
       "title": "O que você comeu?",
       "subtitle": "Escolha um método para registrar sua refeição",
-      "trackByMealType": "Registrar por Tipo de Refeição",
+      "trackByMealType": "Refeição",
       "trackingMethod": "Método de Registro",
       "aiCamera": {
         "title": "Câmera IA",
@@ -312,7 +312,9 @@
         "description": "Pesquise em bancos de alimentos e nos seus próprios alimentos"
       },
       "createCustomFood": "Criar Alimento Personalizado",
+      "createCustomFoodDescription": "Adicione um alimento próprio",
       "trackCustomMeal": "Registrar Refeição",
+      "trackCustomMealDescription": "Escolha uma refeição salva",
       "quickTrackMeal": "Registrar Refeição Rápida",
       "quickTrackMealDescription": "Monte uma refeição, registre agora. Opcionalmente salve em Minhas Refeições.",
       "trackFromSaved": "Registrar de Salvas para Depois",
@@ -566,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Criar Alimento Personalizado",
+      "save": "Salvar alimento",
       "oneServing": "1 porção",
       "foodName": "Nome do Alimento",
       "foodNamePlaceholder": "ex: Salada de Frango Caseira",
@@ -614,6 +617,7 @@
       "saveForLaterSuccess": "Refeição salva para depois",
       "saveForLaterError": "Falha ao salvar refeição para depois",
       "saveForLaterPercentageLabel": "Porcentagem a salvar",
+      "saveForLaterPortionSave": "Salvar porção",
       "saveForLaterNoteLabel": "Nota",
       "saveForLaterNotePlaceholder": "Adicione um lembrete para depois",
       "saveForLaterPortionHint": "Os {{remaining}}% restantes permanecerão na sua {{mealType}}",

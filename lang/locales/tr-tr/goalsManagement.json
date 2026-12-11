@@ -11,6 +11,7 @@
     "createCheckin": "Kontrol oluştur",
     "createCheckinDesc": "Yeni bir beslenme kontrol kaydı ekle",
     "emptyStateMessage": "Başlamak için yeni bir hedef oluştur",
+    "emptyStateDescription": "Beslenme hedefleri günlük kalori ve makrolarını belirler.",
     "editGoal": "Düzenle",
     "deleteGoalAction": "Sil",
     "deleteGoal": "Hedefi sil",

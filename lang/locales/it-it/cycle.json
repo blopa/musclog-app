@@ -77,6 +77,7 @@
       "startDateLabel": "Il ciclo è iniziato il",
       "endDateLabel": "Il ciclo è finito il",
       "startedOn": "Ciclo iniziato il",
+      "save": "Salva ciclo",
       "useToday": "Usa oggi"
     },
     "confidence": {
@@ -171,6 +172,7 @@
     },
     "context": {
       "title": "Fase di vita e contraccezione",
+      "save": "Salva contesto",
       "description": "Registra un cambiamento da una data in poi. La tua cronologia precedente resta.",
       "effectiveFrom": "Valido da",
       "chooseSpecific": "Scegli un tipo specifico per indicazioni migliori.",
@@ -185,6 +187,7 @@
     },
     "daySheet": {
       "title": "Registra questo giorno",
+      "save": "Salva giornata",
       "noSymptoms": "Nessun sintomo oggi",
       "noSymptomsLogged": "Nessun sintomo",
       "moreSymptoms": "Altri sintomi",
@@ -248,6 +251,7 @@
       "tabCalendar": "Calendario",
       "tabHistory": "Cicli",
       "empty": "Nessun ciclo ancora registrato.",
+      "emptyDescription": "Registra un ciclo passato per iniziare la cronologia.",
       "estimatedEnd": "Fine stimata",
       "unknownEnd": "Fine sconosciuta",
       "ongoing": "In corso",

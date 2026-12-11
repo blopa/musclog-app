@@ -1,7 +1,7 @@
 {
   "createWorkout": {
     "title": "Create new workout",
-    "save": "Save",
+    "save": "Save workout",
     "workoutIcon": "Workout icon",
     "essentials": "Essentials",
     "workoutTitle": "Workout title",

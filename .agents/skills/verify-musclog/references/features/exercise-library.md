@@ -12,6 +12,7 @@ sources:
   - components/modals/ExercisesModal.tsx
   - components/modals/ViewExerciseModal.tsx
   - components/modals/AddExerciseModal.tsx
+  - components/modals/exercisePicker/*.ts*
   - components/modals/CreateExerciseModal.tsx
   - components/workout/ExerciseRestrictionSection.tsx
   - components/workout/ExerciseUserSettingsSection.tsx
@@ -30,6 +31,8 @@ sources:
   - data/exercisesData.json
   - data/exercisesEnUS.json
 tests:
+  - components/modals/exercisePicker/__tests__/ExercisePicker.dom.test.tsx
+  - components/modals/exercisePicker/__tests__/exercisePickerModel.test.ts
   - database/services/__tests__/ExerciseService.search.test.ts
   - database/services/__tests__/ExerciseAliasService.test.ts
   - database/services/__tests__/ExerciseRestrictionService.test.ts
@@ -69,7 +72,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - `search`: matches names in every bundled language, with plural and abbreviation handling.
 - `view`: the exercise sheet with muscles, equipment, mechanic, personal best and the workouts using it.
 - `custom-exercise`: create, edit, duplicate or delete an exercise you own.
-- `create-from-picker`: the exercise pickers (add to workout, add to session, swap, exercise goal) offer `Create "{name}"` under a search that has no exercise of exactly that name. It opens "Create exercise" with the name filled in and picks the result.
+- `create-from-picker`: the exercise pickers (add to workout, add to session, swap, exercise goal, and the library's own search, which also says "No exercises found" when nothing matches) offer `Create "{name}"` under a search that has no exercise of exactly that name. It opens "Create exercise" with the name filled in and picks the result.
 - `weight-unit`: a per-exercise kg or lbs override (`Weight unit`, default `Account setting`).
 - `note`: one note per exercise, under "Your preferences".
 - `suggestions`: Suggest normally, Dislike, Injury (with an "Avoid for" expiry), Never suggest.
@@ -110,7 +113,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 
 ## Implementation references
 
-- Screens and sheets: `components/modals/ExercisesModal.tsx`, `ViewExerciseModal.tsx`, `AddExerciseModal.tsx`, `CreateExerciseModal.tsx`.
+- Screens and sheets: `components/modals/ExercisesModal.tsx`, `ViewExerciseModal.tsx`, `AddExerciseModal.tsx`, `CreateExerciseModal.tsx`. Add exercise, Add exercise to a session and the goal wizard share one search, muscle tabs and create row (`components/modals/exercisePicker/`: `useExercisePicker`, `ExercisePickerBrowse`, `ExercisePickerCreate`).
 - Per-exercise settings: `components/workout/ExerciseUserSettingsSection.tsx`, `ExerciseRestrictionSection.tsx`, `BodyweightRepCeilingPicker.tsx`.
 - Data: `database/services/ExerciseService.ts`, `ExerciseUserSettingsService.ts`, `ExerciseRestrictionService.ts`, `ExerciseAliasService.ts`, `AppExerciseCatalogueService.ts`.
 - Search and images: `utils/exerciseSearch.ts`, `utils/exerciseImage.ts` (`appExerciseId` builds `fx-<slug>`).

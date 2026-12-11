@@ -11,6 +11,7 @@
     "createCheckin": "Controle maken",
     "createCheckinDesc": "Voeg een nieuwe voedingscontrole toe",
     "emptyStateMessage": "Maak een nieuw doel om aan de slag te gaan",
+    "emptyStateDescription": "Voedingsdoelen bepalen je dagelijkse calorieën en macro's.",
     "editGoal": "Bewerken",
     "deleteGoalAction": "Verwijderen",
     "deleteGoal": "Doel verwijderen",

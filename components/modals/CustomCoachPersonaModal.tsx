@@ -1,5 +1,5 @@
 import { ImagePlus, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
@@ -13,6 +13,7 @@ import {
 } from '@/constants/coachPersonas';
 import { useCoachPersonaPicker } from '@/hooks/useCoachPersonaPicker';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { coachAvatarSource } from '@/utils/coachPersonaAvatar';
 import { validateInputSafety } from '@/utils/promptSanitizer';
@@ -24,21 +25,10 @@ type CustomCoachPersonaModalProps = {
 
 export function CustomCoachPersonaModal({ visible, onClose }: CustomCoachPersonaModalProps) {
   const { t } = useTranslation();
-
-  return (
-    <BottomPopUp visible={visible} onClose={onClose} title={t('coach.personaPicker.custom.title')}>
-      {visible ? <CustomCoachPersonaForm onClose={onClose} /> : null}
-    </BottomPopUp>
-  );
-}
-
-function CustomCoachPersonaForm({ onClose }: Pick<CustomCoachPersonaModalProps, 'onClose'>) {
-  const theme = useTheme();
-  const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { persona, saveCustomPersona, pickAvatar } = useCoachPersonaPicker();
 
-  const [draft, setDraft] = useState<CustomCoachPersona>(persona.custom);
+  const [draft, setDraft] = useKeyedState<CustomCoachPersona>(() => persona.custom, [visible]);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -68,6 +58,55 @@ function CustomCoachPersonaForm({ onClose }: Pick<CustomCoachPersonaModalProps, 
   };
 
   return (
+    <BottomPopUp
+      visible={visible}
+      onClose={onClose}
+      title={t('coach.personaPicker.custom.title')}
+      footer={
+        <View className="flex-row gap-4">
+          <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
+          <Button
+            label={t('coach.personaPicker.custom.save')}
+            onPress={handleSave}
+            disabled={isIncomplete || isSaving}
+            variant="accent"
+            width="flex-1"
+          />
+        </View>
+      }
+    >
+      {visible ? (
+        <CustomCoachPersonaFields
+          draft={draft}
+          setDraft={setDraft}
+          error={error}
+          onPickAvatar={handlePickAvatar}
+          formatInteger={formatInteger}
+        />
+      ) : null}
+    </BottomPopUp>
+  );
+}
+
+type CustomCoachPersonaFieldsProps = {
+  draft: CustomCoachPersona;
+  setDraft: Dispatch<SetStateAction<CustomCoachPersona>>;
+  error: string | null;
+  onPickAvatar: () => Promise<void>;
+  formatInteger: (value: number) => string;
+};
+
+function CustomCoachPersonaFields({
+  draft,
+  setDraft,
+  error,
+  onPickAvatar,
+  formatInteger,
+}: CustomCoachPersonaFieldsProps) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+
+  return (
     <View className="gap-6 p-6">
       <View className="flex-row items-center gap-4">
         <Image
@@ -86,7 +125,7 @@ function CustomCoachPersonaForm({ onClose }: Pick<CustomCoachPersonaModalProps, 
                 ? t('coach.personaPicker.custom.avatarChange')
                 : t('coach.personaPicker.custom.avatarPick')
             }
-            onPress={handlePickAvatar}
+            onPress={onPickAvatar}
             variant="outline"
             icon={ImagePlus}
           />
@@ -138,17 +177,6 @@ function CustomCoachPersonaForm({ onClose }: Pick<CustomCoachPersonaModalProps, 
           {error}
         </Text>
       ) : null}
-
-      <View className="mb-4 mt-2 flex-row gap-4">
-        <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
-        <Button
-          label={t('common.save')}
-          onPress={handleSave}
-          disabled={isIncomplete || isSaving}
-          variant="accent"
-          width="flex-1"
-        />
-      </View>
     </View>
   );
 }

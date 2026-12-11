@@ -11,6 +11,7 @@
     "createCheckin": "Check-in erstellen",
     "createCheckinDesc": "Einen neuen Ernährungs-Check-in hinzufügen",
     "emptyStateMessage": "Erstelle ein neues Ziel, um loszulegen",
+    "emptyStateDescription": "Ernährungsziele legen deine täglichen Kalorien und Makroziele fest.",
     "editGoal": "Bearbeiten",
     "deleteGoalAction": "Löschen",
     "deleteGoal": "Ziel löschen",

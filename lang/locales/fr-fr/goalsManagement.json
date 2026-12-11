@@ -11,6 +11,7 @@
     "createCheckin": "Créer un bilan",
     "createCheckinDesc": "Ajouter une nouvelle entrée de bilan nutritionnel",
     "emptyStateMessage": "Crée un nouvel objectif pour commencer",
+    "emptyStateDescription": "Les objectifs nutritionnels fixent tes calories et macros quotidiens.",
     "editGoal": "Modifier",
     "deleteGoalAction": "Supprimer",
     "deleteGoal": "Supprimer l'objectif",

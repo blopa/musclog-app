@@ -1,7 +1,7 @@
 {
   "createWorkout": {
     "title": "Nieuwe workout maken",
-    "save": "Opslaan",
+    "save": "Workout opslaan",
     "workoutIcon": "Workout-icoon",
     "essentials": "Basis",
     "workoutTitle": "Titel",

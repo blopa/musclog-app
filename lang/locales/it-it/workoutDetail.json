@@ -9,6 +9,7 @@
     "exercisesCount": "Esercizi ({{count}})",
     "minsSpent": "{{minutes}} min impiegati",
     "saveError": "Impossibile salvare le modifiche. Riprova.",
+    "saveDetails": "Salva dettagli",
     "set": "SERIE",
     "weight": "Peso",
     "reps": "Ripetizioni",

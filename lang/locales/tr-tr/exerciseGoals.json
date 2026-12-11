@@ -5,6 +5,7 @@
     "active": "Etkin",
     "currentGoals": "Mevcut hedefler",
     "history": "Geçmiş",
+    "noGoalsTitle": "Henüz egzersiz hedefi yok",
     "emptyState": "Güç ilerlemeni takip etmeye başlamak için ilk egzersiz hedefini belirle.",
     "deleteGoal": "Hedefi sil",
     "deleteGoalMessage": "Bu hedef ve ilerleme geçmişi kalıcı olarak silinecek.",

@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 
 const root = join(__dirname, '..', '..');
@@ -15,6 +15,28 @@ function elementProps(source: string, tag: string): string {
   const end = source.indexOf('/>', start);
   return source.slice(start, end);
 }
+
+describe('dashed add buttons', () => {
+  it('has no DashedButton or dashed variant left outside the test folders', () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(join(root, dir))) {
+        const rel = join(dir, name);
+        if (name === '__tests__' || rel === join('app', 'app', 'test')) continue;
+        if (statSync(join(root, rel)).isDirectory()) walk(rel);
+        else if (/\.tsx?$/.test(name)) files.push(rel);
+      }
+    };
+    walk('components');
+    walk(join('app', 'app'));
+
+    const offenders = files.filter((rel) => {
+      const source = code(rel);
+      return source.includes('DashedButton') || /variant="dashed"/.test(source);
+    });
+    expect(offenders).toEqual([]);
+  });
+});
 
 describe('NumericTextField', () => {
   const source = code('components/theme/NumericTextField.tsx');
@@ -166,5 +188,30 @@ describe('theme controls', () => {
     const source = code(path);
     expect(source).toContain('<NumericTextField');
     expect(source).not.toMatch(RAW_TEXT_INPUT);
+  });
+});
+
+describe('form save footers', () => {
+  const FOOTER_FORMS = [
+    'components/modals/CreateWorkoutModal.tsx',
+    'components/modals/CreateExerciseModal.tsx',
+    'components/modals/CreateCustomFoodModal.tsx',
+    'components/modals/GenericEditModal.tsx',
+    'components/modals/EditPastWorkoutDataModal.tsx',
+    'components/modals/AddUserMetricEntryModal.tsx',
+    'components/modals/CreateEditPlanModal.tsx',
+    'components/modals/EditPersonalInfoModal.tsx',
+    'components/modals/EditFitnessDetailsModal.tsx',
+    'components/modals/WorkoutPlanPickerModal.tsx',
+    'components/modals/EditWorkoutMetadataModal.tsx',
+    'components/modals/FoodMealTrackingDetailsModal.tsx',
+    'components/modals/ScannedFoodDetailsModal.tsx',
+    'components/modals/CreateMealModal.tsx',
+  ];
+
+  it.each(FOOTER_FORMS)('%s saves from FormFooter with no icon', (path) => {
+    const source = code(path);
+    expect(source).toContain("from '@/components/theme/FormFooter'");
+    expect(source).not.toMatch(/icon=\{(Check|CheckCircle2?|Save)\}/);
   });
 });

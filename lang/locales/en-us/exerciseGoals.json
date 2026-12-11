@@ -5,6 +5,7 @@
     "active": "Active",
     "currentGoals": "Current goals",
     "history": "History",
+    "noGoalsTitle": "No exercise goals yet",
     "emptyState": "Set your first exercise goal to start tracking strength progress.",
     "deleteGoal": "Delete goal",
     "deleteGoalMessage": "This goal and its progress history will be permanently deleted.",

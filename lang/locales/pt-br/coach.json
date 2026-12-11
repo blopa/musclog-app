@@ -95,6 +95,7 @@
     },
     "quickSettings": {
       "title": "Configurações rápidas",
+      "save": "Salvar configurações",
       "subtitle": "Ajuste como o Loggy pensa e qual contexto ele recebe."
     },
     "confirmClear": {
@@ -154,6 +155,7 @@
       "onDeviceNote": "A IA no dispositivo sempre usa o Loggy. Troque para uma IA na nuvem ou local para escolher outro treinador.",
       "custom": {
         "title": "Treinador personalizado",
+        "save": "Salvar treinador",
         "nameLabel": "Nome",
         "namePlaceholder": "ex.: Coach Atlas",
         "voiceLabel": "Como ele fala",

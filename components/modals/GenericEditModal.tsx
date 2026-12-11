@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Circle } from 'lucide-react-native';
+import { ChevronDown, Circle } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -7,6 +7,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { Button } from '@/components/theme/Button';
 import { FieldError } from '@/components/theme/FieldError';
+import { FormFooter } from '@/components/theme/FormFooter';
 import { IconPicker } from '@/components/theme/IconPicker';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
@@ -476,12 +477,8 @@ export function GenericEditModal({
       scrollable={false}
       title={title}
       footer={
-        <Button
+        <FormFooter
           label={submitLabel ?? t('common.saveChanges')}
-          icon={Check}
-          variant="gradientCta"
-          size="md"
-          width="full"
           onPress={handleSave}
           loading={isSaving}
           disabled={isLoading || isSaving}

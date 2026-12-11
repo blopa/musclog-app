@@ -8,7 +8,6 @@ export type ButtonVariant =
   | 'outline'
   | 'secondary'
   | 'secondaryGradient'
-  | 'dashed'
   | 'gradientCta'
   | 'rose'
   | 'roseOutline';
@@ -86,7 +85,7 @@ export function getButtonFill(
   isDisabled: boolean
 ): string | undefined {
   if (isDisabled) {
-    return variant === 'outline' || variant === 'roseOutline' || variant === 'dashed'
+    return variant === 'outline' || variant === 'roseOutline'
       ? undefined
       : theme.colors.background.ink10;
   }
@@ -100,7 +99,6 @@ export function getButtonFill(
     case 'secondaryGradient':
       return theme.colors.background.tint;
     case 'outline':
-    case 'dashed':
     case 'roseOutline':
       return undefined;
     default:
@@ -116,7 +114,6 @@ export function getButtonInk(theme: Theme, variant: ButtonVariant, isDisabled: b
   // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (variant) {
     case 'outline':
-    case 'dashed':
       return theme.colors.text.secondary;
     case 'roseOutline':
       return theme.colors.rose.brand;
@@ -146,7 +143,7 @@ export function getButtonIconInk(
 export function getButtonBorder(
   theme: Theme,
   variant: ButtonVariant
-): { borderWidth: number; borderStyle: 'solid' | 'dashed'; borderColor: string } {
+): { borderWidth: number; borderStyle: 'solid'; borderColor: string } {
   // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (variant) {
     case 'outline':
@@ -160,12 +157,6 @@ export function getButtonBorder(
         borderWidth: theme.borderWidth.thin,
         borderStyle: 'solid',
         borderColor: theme.colors.rose.brand,
-      };
-    case 'dashed':
-      return {
-        borderWidth: theme.borderWidth.thin,
-        borderStyle: 'dashed',
-        borderColor: theme.colors.border.dashed,
       };
     case 'secondary':
       return {

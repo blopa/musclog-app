@@ -49,6 +49,21 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
+jest.mock('@/components/theme/ListAddButton', () => ({
+  ListAddButton: ({
+    label,
+    onPress,
+    testID,
+  }: {
+    label: string;
+    onPress: () => void;
+    testID?: string;
+  }) => (
+    <button type="button" data-testid={testID} onClick={onPress}>
+      {label}
+    </button>
+  ),
+}));
 jest.mock('@/components/theme/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>

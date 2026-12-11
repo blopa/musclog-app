@@ -11,6 +11,7 @@
     "createCheckin": "Crea controllo",
     "createCheckinDesc": "Aggiungi una nuova voce di controllo nutrizionale",
     "emptyStateMessage": "Crea un nuovo obiettivo per iniziare",
+    "emptyStateDescription": "Gli obiettivi nutrizionali definiscono le calorie e i macro giornalieri.",
     "editGoal": "Modifica",
     "deleteGoalAction": "Elimina",
     "deleteGoal": "Elimina obiettivo",

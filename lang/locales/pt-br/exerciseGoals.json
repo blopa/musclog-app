@@ -5,6 +5,7 @@
     "active": "Ativa",
     "currentGoals": "Metas Atuais",
     "history": "Histórico",
+    "noGoalsTitle": "Ainda não há metas de exercício",
     "emptyState": "Defina sua primeira meta de exercício para começar a acompanhar o progresso de força.",
     "deleteGoal": "Excluir Meta",
     "deleteGoalMessage": "Esta meta e seu histórico de progresso serão permanentemente excluídos.",

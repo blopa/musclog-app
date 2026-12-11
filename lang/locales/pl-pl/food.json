@@ -296,7 +296,7 @@
     "addFoodModal": {
       "title": "Co jadłeś?",
       "subtitle": "Wybierz sposób zapisania posiłku",
-      "trackByMealType": "Zapisz według rodzaju posiłku",
+      "trackByMealType": "Posiłek",
       "trackingMethod": "Sposób zapisu",
       "aiCamera": {
         "title": "Kamera AI",
@@ -312,7 +312,9 @@
         "description": "Szukaj w bazach produktów i we własnych produktach"
       },
       "createCustomFood": "Utwórz własny produkt",
+      "createCustomFoodDescription": "Dodaj własny produkt",
       "trackCustomMeal": "Zapisz posiłek",
+      "trackCustomMealDescription": "Wybierz zapisany posiłek",
       "quickTrackMeal": "Szybko zapisz posiłek",
       "quickTrackMealDescription": "Zbuduj posiłek i zapisz go od razu. Opcjonalnie zapisz w Moich posiłkach.",
       "trackFromSaved": "Zapisz z odłożonych",
@@ -566,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Utwórz własny produkt",
+      "save": "Zapisz produkt",
       "oneServing": "1 porcja",
       "foodName": "Nazwa produktu",
       "foodNamePlaceholder": "np. domowa sałatka z kurczakiem",
@@ -614,6 +617,7 @@
       "saveForLaterSuccess": "Posiłek odłożono na później",
       "saveForLaterError": "Nie udało się odłożyć posiłku na później",
       "saveForLaterPercentageLabel": "Procent do odłożenia",
+      "saveForLaterPortionSave": "Zapisz porcję",
       "saveForLaterNoteLabel": "Notatka",
       "saveForLaterNotePlaceholder": "Dodaj przypomnienie na później",
       "saveForLaterPortionHint": "Pozostałe {{remaining}}% zostanie w twoim posiłku: {{mealType}}",

@@ -58,6 +58,18 @@ export function AiCustomPromptEditModal({
       visible={visible}
       onClose={onClose}
       title={prompt ? t('settings.aiSettings.editPrompt') : t('settings.aiSettings.addPrompt')}
+      footer={
+        <View className="flex-row gap-4">
+          <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
+          <Button
+            label={t('settings.aiSettings.savePrompt')}
+            onPress={handleSave}
+            disabled={isSaveDisabled}
+            variant="accent"
+            width="flex-1"
+          />
+        </View>
+      }
     >
       <View className="gap-6 p-6">
         <TextInput
@@ -100,17 +112,6 @@ export function AiCustomPromptEditModal({
             },
           ]}
         />
-
-        <View className="mb-4 mt-2 flex-row gap-4">
-          <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
-          <Button
-            label={t('common.save')}
-            onPress={handleSave}
-            disabled={isSaveDisabled}
-            variant="accent"
-            width="flex-1"
-          />
-        </View>
       </View>
     </BottomPopUp>
   );

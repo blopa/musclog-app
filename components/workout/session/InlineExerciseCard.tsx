@@ -1,8 +1,7 @@
-import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import type { Units } from '@/constants/settings';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import type Exercise from '@/database/models/Exercise';
@@ -151,15 +150,7 @@ export function InlineExerciseCard({
           ) : null}
         </View>
 
-        <Button
-          variant="dashed"
-          size="sm"
-          width="full"
-          icon={Plus}
-          label={t('trainingFlow.addSet')}
-          disabled={busy}
-          onPress={onAddSet}
-        />
+        <ListAddButton label={t('trainingFlow.addSet')} disabled={busy} onPress={onAddSet} />
       </View>
     </SurfaceColorProvider>
   );

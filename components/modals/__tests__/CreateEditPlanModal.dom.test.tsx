@@ -62,7 +62,7 @@ describe('CreateEditPlanModal validation', () => {
     render(<CreateEditPlanModal visible onClose={jest.fn()} />);
 
     await act(async () => {
-      fireEvent.click(screen.getByText('common.save'));
+      fireEvent.click(screen.getByText('workouts.plans.savePlan'));
     });
 
     expect(screen.getByText(nameRequired)).toBeTruthy();
@@ -73,7 +73,7 @@ describe('CreateEditPlanModal validation', () => {
     render(<CreateEditPlanModal visible onClose={jest.fn()} />);
 
     await act(async () => {
-      fireEvent.click(screen.getByText('common.save'));
+      fireEvent.click(screen.getByText('workouts.plans.savePlan'));
     });
     fireEvent.change(screen.getByLabelText('workouts.plans.nameLabel'), {
       target: { value: 'Push' },

@@ -1,10 +1,12 @@
 import { format } from 'date-fns';
+import { Target } from 'lucide-react-native';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { CurrentGoalsCard } from '@/components/cards/CurrentGoalsCard';
 import { GoalHistoryCard } from '@/components/cards/GoalHistoryCard';
+import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import NutritionGoal from '@/database/models/NutritionGoal';
 import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
@@ -43,6 +45,7 @@ interface CurrentGoal {
 interface NutritionGoalsTabContentProps {
   visible: boolean;
   onEditGoal: (goal: NutritionGoal) => void;
+  onCreateGoal: () => void;
   onDeleteGoal: (goal: NutritionGoal) => void;
   onRegenerateCheckins: (goal: NutritionGoal) => void;
   isRegenerating: boolean;
@@ -52,6 +55,7 @@ interface NutritionGoalsTabContentProps {
 export function NutritionGoalsTabContent({
   visible,
   onEditGoal,
+  onCreateGoal,
   onDeleteGoal,
   onRegenerateCheckins,
   isRegenerating,
@@ -182,11 +186,14 @@ export function NutritionGoalsTabContent({
         ) : null}
 
         {!currentGoal && historyWithRaw.length === 0 ? (
-          <View className="flex-1 items-center justify-center py-16">
-            <Text className="text-center text-text-secondary">{t('goalsManagement.subtitle')}</Text>
-            <Text className="mt-2 text-center text-xs text-text-tertiary">
-              {t('goalsManagement.emptyStateMessage')}
-            </Text>
+          <View className="py-16">
+            <EmptyStateCard
+              icon={Target}
+              title={t('goalsManagement.emptyStateMessage')}
+              description={t('goalsManagement.emptyStateDescription')}
+              buttonLabel={t('goalsManagement.newGoal')}
+              onButtonPress={onCreateGoal}
+            />
           </View>
         ) : null}
       </View>

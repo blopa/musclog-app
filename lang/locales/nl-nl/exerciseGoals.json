@@ -5,6 +5,7 @@
     "active": "Actief",
     "currentGoals": "Huidige doelen",
     "history": "Geschiedenis",
+    "noGoalsTitle": "Nog geen oefeningsdoelen",
     "emptyState": "Stel je eerste oefeningsdoel in om je krachtvoortgang bij te houden.",
     "deleteGoal": "Doel verwijderen",
     "deleteGoalMessage": "Dit doel en de bijbehorende voortgangsgeschiedenis worden permanent verwijderd.",

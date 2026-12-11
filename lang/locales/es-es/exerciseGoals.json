@@ -5,6 +5,7 @@
     "active": "Activos",
     "currentGoals": "Objetivos Actuales",
     "history": "Historial",
+    "noGoalsTitle": "Aún no hay objetivos de ejercicio",
     "emptyState": "Establece tu primer objetivo de ejercicio para empezar a seguir tu progreso de fuerza.",
     "deleteGoal": "Eliminar Objetivo",
     "deleteGoalMessage": "Este objetivo y su historial de progreso se eliminarán permanentemente.",

@@ -1,7 +1,7 @@
 {
   "createWorkout": {
     "title": "Créer une nouvelle séance",
-    "save": "Enregistrer",
+    "save": "Enregistrer la séance",
     "workoutIcon": "Icône de la séance",
     "essentials": "L'essentiel",
     "workoutTitle": "Titre de la séance",

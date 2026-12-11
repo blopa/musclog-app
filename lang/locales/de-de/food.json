@@ -296,7 +296,7 @@
     "addFoodModal": {
       "title": "Was hast du gegessen?",
       "subtitle": "Wähle eine Methode, um deine Mahlzeit zu erfassen",
-      "trackByMealType": "Nach Mahlzeit erfassen",
+      "trackByMealType": "Mahlzeit",
       "trackingMethod": "Erfassungsmethode",
       "aiCamera": {
         "title": "KI-Kamera",
@@ -312,7 +312,9 @@
         "description": "In Lebensmitteldatenbanken und deinen eigenen Lebensmitteln suchen"
       },
       "createCustomFood": "Eigenes Lebensmittel erstellen",
+      "createCustomFoodDescription": "Füge ein eigenes Lebensmittel hinzu",
       "trackCustomMeal": "Mahlzeit erfassen",
+      "trackCustomMealDescription": "Wähle eine gespeicherte Mahlzeit",
       "quickTrackMeal": "Mahlzeit schnell erfassen",
       "quickTrackMealDescription": "Stelle eine Mahlzeit zusammen und erfasse sie sofort. Optional in Meine Mahlzeiten speichern.",
       "trackFromSaved": "Aus Gespeichertem erfassen",
@@ -566,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Eigenes Lebensmittel erstellen",
+      "save": "Lebensmittel speichern",
       "oneServing": "1 Portion",
       "foodName": "Name des Lebensmittels",
       "foodNamePlaceholder": "z. B. Selbstgemachter Hähnchensalat",
@@ -614,6 +617,7 @@
       "saveForLaterSuccess": "Mahlzeit für später gespeichert",
       "saveForLaterError": "Mahlzeit konnte nicht für später gespeichert werden",
       "saveForLaterPercentageLabel": "Anteil zum Speichern",
+      "saveForLaterPortionSave": "Portion speichern",
       "saveForLaterNoteLabel": "Notiz",
       "saveForLaterNotePlaceholder": "Eine Erinnerung für später hinzufügen",
       "saveForLaterPortionHint": "Die restlichen {{remaining}}% bleiben in deinem {{mealType}}",

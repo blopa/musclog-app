@@ -95,6 +95,7 @@
     },
     "quickSettings": {
       "title": "Szybkie ustawienia",
+      "save": "Zapisz ustawienia",
       "subtitle": "Dostosuj, jak Loggy myśli i jaki kontekst otrzymuje."
     },
     "confirmClear": {
@@ -154,6 +155,7 @@
       "onDeviceNote": "AI na urządzeniu zawsze używa Loggy. Przełącz się na AI w chmurze lub lokalne, aby wybrać innego trenera.",
       "custom": {
         "title": "Własny trener",
+        "save": "Zapisz trenera",
         "nameLabel": "Imię",
         "namePlaceholder": "np. Trener Atlas",
         "voiceLabel": "Jak mówi",

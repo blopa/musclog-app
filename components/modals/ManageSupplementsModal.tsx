@@ -1,4 +1,4 @@
-import { Check, Pencil, Pill, Plus, Trash2 } from 'lucide-react-native';
+import { Pencil, Pill, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -7,6 +7,8 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { Button } from '@/components/theme/Button';
+import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -154,12 +156,8 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
         subtitle={t('settings.advancedSettings.manageSupplementsSubtitle')}
         headerRight={
           supplements.length > 0 ? (
-            <Button
+            <HeaderCreateButton
               label={t('settings.advancedSettings.addSupplement')}
-              icon={Plus}
-              iconPosition="left"
-              variant="accent"
-              size="sm"
               onPress={openCreateModal}
             />
           ) : undefined
@@ -167,21 +165,13 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
       >
         <View className="px-4 py-6">
           {supplements.length === 0 && !isLoading ? (
-            <View className="items-center rounded-card border border-border-light bg-bg-card px-6 py-10">
-              <Pill size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-              <Text className="mt-4 text-center text-base font-semibold text-text-primary">
-                {t('settings.advancedSettings.manageSupplementsEmpty')}
-              </Text>
-              <View className="mt-6 w-full">
-                <Button
-                  label={t('settings.advancedSettings.addSupplement')}
-                  onPress={openCreateModal}
-                  icon={Plus}
-                  variant="accent"
-                  width="full"
-                />
-              </View>
-            </View>
+            <EmptyStateCard
+              icon={Pill}
+              title={t('settings.advancedSettings.manageSupplementsEmpty')}
+              description={t('settings.advancedSettings.manageSupplementsEmptyDescription')}
+              buttonLabel={t('settings.advancedSettings.addSupplement')}
+              onButtonPress={openCreateModal}
+            />
           ) : (
             <View className="gap-3">
               {supplements.map((supplement) => (
@@ -255,9 +245,8 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
                 disabled={isSaving}
               />
               <Button
-                label={t('common.save')}
+                label={t('settings.advancedSettings.saveSupplement')}
                 onPress={() => void handleSave()}
-                icon={Check}
                 variant="gradientCta"
                 size="sm"
                 width="flex-1"

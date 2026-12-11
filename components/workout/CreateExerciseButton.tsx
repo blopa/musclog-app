@@ -1,7 +1,6 @@
-import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/theme/Button';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import type Exercise from '@/database/models/Exercise';
 
 export function CreateExerciseButton({
@@ -20,11 +19,7 @@ export function CreateExerciseButton({
   }
 
   return (
-    <Button
-      variant="dashed"
-      size="sm"
-      width="full"
-      icon={Plus}
+    <ListAddButton
       label={t('workouts.addExercise.createNamed', { name })}
       onPress={() => onPress(name)}
     />

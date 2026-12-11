@@ -38,6 +38,7 @@ import {
   type TrackedAmountInputProps,
 } from '@/components/modals/TrackedAmountInput';
 import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
 import type { DecryptedNutritionLogSnapshot, MealType, MicrosData } from '@/database/models';
@@ -1812,15 +1813,7 @@ export function FoodMealTrackingDetailsModal({
               <Edit3 size={theme.iconSize.md} color={theme.colors.accent.primary} />
             </View>
           }
-          footer={
-            <Button
-              label={t('common.save')}
-              variant="gradientCta"
-              size="sm"
-              width="full"
-              onPress={handleSaveEditPopUp}
-            />
-          }
+          footer={<FormFooter label={t('common.saveChanges')} onPress={handleSaveEditPopUp} />}
         >
           {editForm ? (
             <View className="gap-5">

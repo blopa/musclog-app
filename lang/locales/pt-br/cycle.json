@@ -77,6 +77,7 @@
       "startDateLabel": "Período começou em",
       "endDateLabel": "Período terminou em",
       "startedOn": "Período começou em",
+      "save": "Salvar período",
       "useToday": "Usar hoje"
     },
     "confidence": {
@@ -171,6 +172,7 @@
     },
     "context": {
       "title": "Fase da vida e anticoncepcional",
+      "save": "Salvar contexto",
       "description": "Registre uma mudança a partir de uma data. Seu histórico anterior é mantido.",
       "effectiveFrom": "Vale a partir de",
       "chooseSpecific": "Escolha um tipo específico para uma orientação melhor.",
@@ -185,6 +187,7 @@
     },
     "daySheet": {
       "title": "Registrar este dia",
+      "save": "Salvar dia",
       "noSymptoms": "Sem sintomas hoje",
       "noSymptomsLogged": "Sem sintomas",
       "moreSymptoms": "Mais sintomas",
@@ -248,6 +251,7 @@
       "tabCalendar": "Calendário",
       "tabHistory": "Períodos",
       "empty": "Nenhum período registrado ainda.",
+      "emptyDescription": "Registre um período passado para começar seu histórico.",
       "estimatedEnd": "Fim estimado",
       "unknownEnd": "Fim desconhecido",
       "ongoing": "Em andamento",

@@ -16,8 +16,6 @@ import {
   Leaf,
   Pencil,
   Pill,
-  Plus,
-  PlusCircle,
   Scale,
   Shield,
   Stethoscope,
@@ -38,7 +36,8 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BarcodeInput } from '@/components/BarcodeInput';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MacroInput } from '@/components/MacroInput';
-import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -678,14 +677,10 @@ function CreateCustomFoodForm({
         scrollable={false}
         title={t('food.newCustomFood.title')}
         footer={
-          <Button
-            label={t('common.save')}
-            variant="gradientCta"
-            size="md"
-            width="full"
+          <FormFooter
+            label={t('food.newCustomFood.save')}
             disabled={isSaveDisabled || isSaving}
             loading={isSaving}
-            icon={PlusCircle}
             onPress={handleSave}
           />
         }
@@ -930,11 +925,7 @@ function CreateCustomFoodForm({
                       </View>
                     );
                   })}
-                  <Button
-                    variant="dashed"
-                    width="full"
-                    size="sm"
-                    icon={Plus}
+                  <ListAddButton
                     disabled={isLoadingPortions}
                     onPress={() => setShowPortionPicker(true)}
                     label={

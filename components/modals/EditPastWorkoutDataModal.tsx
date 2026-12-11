@@ -1,12 +1,12 @@
-import { ChevronDown, ChevronUp, Plus as PlusIcon, Trash2 } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { Button } from '@/components/theme/Button';
-import DashedButton from '@/components/theme/DashedButton';
+import { FormFooter } from '@/components/theme/FormFooter';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { StepperInput } from '@/components/theme/StepperInput';
 import type { Units } from '@/constants/settings';
@@ -323,12 +323,9 @@ export default function EditPastWorkoutDataModal({
       title={t('workoutDetail.editSetsTitle')}
       subtitle={''}
       footer={
-        <Button
+        <FormFooter
           label={t('common.saveChanges')}
           onPress={handleSave}
-          variant="accent"
-          size="md"
-          width="full"
           loading={isSaving}
           disabled={isSaving}
         />
@@ -354,12 +351,7 @@ export default function EditPastWorkoutDataModal({
           </Animated.View>
         ))}
         <View style={{ marginTop: theme.spacing.gap.base }}>
-          <DashedButton
-            label={t('workoutDetail.addSet')}
-            onPress={handleAdd}
-            size="sm"
-            icon={<PlusIcon size={theme.iconSize.sm} color={theme.colors.text.secondary} />}
-          />
+          <ListAddButton label={t('workoutDetail.addSet')} onPress={handleAdd} />
         </View>
       </View>
       <DiscardChangesModal {...guard.confirmationProps} />

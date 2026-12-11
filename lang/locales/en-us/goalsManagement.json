@@ -11,6 +11,7 @@
     "createCheckin": "Create check-in",
     "createCheckinDesc": "Add a new nutrition check-in entry",
     "emptyStateMessage": "Create a new goal to get started",
+    "emptyStateDescription": "Nutrition goals set your daily calories and macros.",
     "editGoal": "Edit",
     "deleteGoalAction": "Delete",
     "deleteGoal": "Delete goal",

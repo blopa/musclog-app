@@ -16,7 +16,7 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
   BottomPopUpMenu: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
     visible ? <div>{children}</div> : null,
 }));
-jest.mock('@/components/MealTypeButton', () => ({ MealTypeButton: () => null }));
+jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
 jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
 jest.mock('@/components/theme/ListGroup', () => ({
   ListGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -32,7 +32,7 @@ jest.mock('@/components/TrackingMethodButton', () => ({
 
 describe('AddFoodModal quick track meal row', () => {
   it('is not shown without a quick track handler', () => {
-    render(<AddFoodModal visible onClose={jest.fn()} showTrackByMealType={false} />);
+    render(<AddFoodModal visible onClose={jest.fn()} />);
 
     expect(screen.queryByText('food.addFoodModal.quickTrackMeal')).toBeNull();
   });
@@ -45,7 +45,7 @@ describe('AddFoodModal quick track meal row', () => {
       <AddFoodModal
         visible
         onClose={onClose}
-        showTrackByMealType={false}
+
         onQuickTrackMealPress={onQuickTrackMealPress}
       />
     );

@@ -245,6 +245,18 @@ describe('CreateMealModal discard guard', () => {
     expect(screen.getByLabelText(mealNameLabel)).toBeTruthy();
   });
 
+  it('fills in the name carried over from a search and does not count it as a change', () => {
+    const onClose = jest.fn();
+    render(<CreateMealModal visible onClose={onClose} initialName="Porridge" />);
+
+    expect((screen.getByLabelText(mealNameLabel) as HTMLInputElement).value).toBe('Porridge');
+
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
+  });
+
   it('does not treat pre-filled ingredients as a change', async () => {
     const onClose = jest.fn();
     render(

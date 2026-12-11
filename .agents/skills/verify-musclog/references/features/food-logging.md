@@ -50,6 +50,7 @@ tests:
   - hooks/__tests__/useMealUi.test.ts
   - components/modals/__tests__/mealDefaults.dom.test.tsx
   - components/modals/__tests__/AddFoodModalQuickTrack.dom.test.tsx
+  - components/modals/__tests__/AddFoodModalMeals.dom.test.tsx
 settings: [food_search_source, ai_meal_camera_flow, always_allow_food_editing]
 tables: [nutrition_logs, foods, food_aliases, meals]
 related: [food-diary, food-database, smart-camera, meals, ai-coach, ai-providers, voice-commands, sharing-and-transfer]
@@ -86,7 +87,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 ## User navigation
 
-- From the Food diary, tap "Add food to <meal>" (the chip row in compact mode, or a meal section). This opens `AddFoodModal`, titled "What did you eat?", subtitle "Choose a method to track your meal".
+- From the Food diary, tap "Add food to <meal>" (the chip row in compact mode, or a meal section). This opens `AddFoodModal`, titled "What did you eat?", subtitle "Choose a method to track your meal". Under "Meal" a row of chips (Breakfast, Lunch, Dinner, Snacks, Other; they wrap on a phone) is preselected from the meal the add started from, otherwise from the time of day, never from the last choice; every method below uses the chosen meal.
 - Options in that sheet, in order: "Search for food" (Search food databases and your own foods), "Scan barcode" (Quickly add packaged foods), "AI camera" (Instant recognition & macro estimation), "Track with ChatGPT or Claude" (Describe or photograph your food in your own AI app), "Quick track meal", "Track from saved for later", "Create custom food", "Track meal".
 - Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). Picking a row opens the amount step; "Add to <meal> · <day>" saves. A search with no result offers `Create "{name}"`, which opens "Create custom food" with the name filled in; the header's "Create food" does the same with whatever is typed.
 - The meal sheet's "Other" button is the entry for meals outside the four main types.

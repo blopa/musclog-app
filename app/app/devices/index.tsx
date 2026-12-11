@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Activity, Ban, Plus } from 'lucide-react-native';
+import { Activity, Ban } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
@@ -7,8 +7,8 @@ import { BluetoothNotice } from '@/components/devices/BluetoothNotice';
 import { DeviceRow } from '@/components/devices/DeviceRow';
 import { SetupMessage } from '@/components/devices/SetupMessage';
 import { MasterLayout } from '@/components/MasterLayout';
-import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SectionLabel } from '@/components/theme/SectionLabel';
@@ -71,13 +71,7 @@ export default function DevicesScreen() {
             />
           ))}
         </ListGroup>
-        <Button
-          label={t('devices.add')}
-          icon={Plus}
-          variant="secondary"
-          width="full"
-          onPress={addDevice}
-        />
+        <ListAddButton label={t('devices.add')} onPress={addDevice} />
         <View>
           <SectionLabel className="mb-2 px-1">{t('devices.inWorkouts.title')}</SectionLabel>
           <ToggleInput

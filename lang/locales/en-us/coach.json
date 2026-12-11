@@ -95,6 +95,7 @@
     },
     "quickSettings": {
       "title": "Quick settings",
+      "save": "Save settings",
       "subtitle": "Adjust how Loggy thinks and what context it receives."
     },
     "confirmClear": {
@@ -154,6 +155,7 @@
       "onDeviceNote": "On-device AI always uses Loggy. Switch to a cloud or local AI to pick a different coach.",
       "custom": {
         "title": "Custom coach",
+        "save": "Save persona",
         "nameLabel": "Name",
         "namePlaceholder": "e.g. Coach Atlas",
         "voiceLabel": "How it talks",

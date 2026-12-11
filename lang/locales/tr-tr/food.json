@@ -296,7 +296,7 @@
     "addFoodModal": {
       "title": "Ne yedin?",
       "subtitle": "Öğününü kaydetmek için bir yöntem seç",
-      "trackByMealType": "Öğün türüne göre kaydet",
+      "trackByMealType": "Öğün",
       "trackingMethod": "Kayıt yöntemi",
       "aiCamera": {
         "title": "Yapay zekâ kamerası",
@@ -312,7 +312,9 @@
         "description": "Besin veritabanlarında ve kendi besinlerinde ara"
       },
       "createCustomFood": "Özel besin oluştur",
+      "createCustomFoodDescription": "Kendi besinini ekle",
       "trackCustomMeal": "Öğünü kaydet",
+      "trackCustomMealDescription": "Kaydedilmiş bir öğün seç",
       "quickTrackMeal": "Hızlı öğün kaydı",
       "quickTrackMealDescription": "Bir öğün oluştur ve hemen kaydet. İstersen Öğünlerim'e de kaydedebilirsin.",
       "trackFromSaved": "Sonra için kaydedilenlerden kaydet",
@@ -566,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Özel besin oluştur",
+      "save": "Besin kaydet",
       "oneServing": "1 porsiyon",
       "foodName": "Besin adı",
       "foodNamePlaceholder": "ör. Ev yapımı tavuklu salata",
@@ -614,6 +617,7 @@
       "saveForLaterSuccess": "Öğün sonra için kaydedildi",
       "saveForLaterError": "Öğün sonra için kaydedilemedi",
       "saveForLaterPercentageLabel": "Kaydedilecek yüzde",
+      "saveForLaterPortionSave": "Porsiyonu kaydet",
       "saveForLaterNoteLabel": "Not",
       "saveForLaterNotePlaceholder": "Sonra için bir hatırlatma ekle",
       "saveForLaterPortionHint": "Kalan %{{remaining}} {{mealType}} öğünde kalacak",

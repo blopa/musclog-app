@@ -8,11 +8,15 @@ import { Accordion } from '@/components/theme/Accordion';
 import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
+import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
+import type Exercise from '@/database/models/Exercise';
 import type { MuscleGroup } from '@/database/models/Exercise';
 import { useExercises } from '@/hooks/useExercises';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
 
+import CreateExerciseModal from './CreateExerciseModal';
 import { FullScreenModal } from './FullScreenModal';
 import ViewExerciseModal from './ViewExerciseModal';
 
@@ -35,6 +39,17 @@ const mapEquipmentTypeToType = (equipmentType: string): string => {
       return 'equipment';
   }
 };
+
+function toExerciseData(exercise: Exercise): ExerciseData {
+  return {
+    id: exercise.id,
+    name: exercise.name ?? '',
+    type: mapEquipmentTypeToType(exercise.equipmentType ?? ''),
+    muscleGroup: exercise.muscleGroup ?? '',
+    imageUrl: exercise.imageUrl || undefined,
+    loadMultiplier: exercise.loadMultiplier,
+  };
+}
 
 function ExerciseListItem({
   name,
@@ -147,16 +162,10 @@ export default function ExercisesModal({
     visible,
   });
 
+  const [newExerciseName, setNewExerciseName] = useSubModalState<string | null>(visible, null);
+
   const exercises = useMemo<ExerciseData[]>(
-    () =>
-      exerciseRecords.map((exercise) => ({
-        id: exercise.id,
-        name: exercise.name ?? '',
-        type: mapEquipmentTypeToType(exercise.equipmentType ?? ''),
-        muscleGroup: exercise.muscleGroup ?? '',
-        imageUrl: exercise.imageUrl || undefined,
-        loadMultiplier: exercise.loadMultiplier,
-      })),
+    () => exerciseRecords.map(toExerciseData),
     [exerciseRecords]
   );
 
@@ -306,6 +315,20 @@ export default function ExercisesModal({
               })
           )}
 
+          {!isLoading && exercises.length === 0 && searchQuery.trim() ? (
+            <View className="items-center justify-center py-12">
+              <Text
+                className="text-center"
+                style={{
+                  fontSize: theme.typography.fontSize.base,
+                  color: theme.colors.text.secondary,
+                }}
+              >
+                {t('workouts.addExercise.noExercisesFound', { query: searchQuery.trim() })}
+              </Text>
+            </View>
+          ) : null}
+
           {hasMore && !isLoading ? (
             <View className="py-4">
               <Button
@@ -319,6 +342,13 @@ export default function ExercisesModal({
               />
             </View>
           ) : null}
+          {isLoading ? null : (
+            <CreateExerciseButton
+              query={searchQuery}
+              exercises={exerciseRecords}
+              onPress={setNewExerciseName}
+            />
+          )}
         </View>
       </KeyboardAwareScrollView>
 
@@ -330,6 +360,18 @@ export default function ExercisesModal({
         onExerciseUpdated={handleExerciseDeletedOrUpdated}
         onExerciseDuplicated={handleExerciseDeletedOrUpdated}
       />
+
+      {newExerciseName === null ? null : (
+        <CreateExerciseModal
+          visible
+          initialName={newExerciseName}
+          onClose={() => setNewExerciseName(null)}
+          onCreated={(exercise) => {
+            void refresh();
+            handleExercisePress(toExerciseData(exercise));
+          }}
+        />
+      )}
     </FullScreenModal>
   );
 }

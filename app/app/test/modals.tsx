@@ -2128,9 +2128,6 @@ export default function ModalsTestScreen() {
         visible={isAddFoodVisible}
         onClose={() => setIsAddFoodVisible(false)}
         onTrackWithExternalAiPress={() => setIsExternalFoodLogVisible(true)}
-        onMealTypeSelect={(mealType) => {
-          console.log('Meal type selected:', mealType);
-        }}
         onAiCameraPress={
           hasCamera
             ? () => {

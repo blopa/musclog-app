@@ -54,6 +54,7 @@ import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { TextButton } from '@/components/theme/TextButton';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
@@ -1212,11 +1213,7 @@ export function FoodSearchModal({
         );
       case 'create':
         return (
-          <Button
-            variant="dashed"
-            size="sm"
-            width="full"
-            icon={Plus}
+          <ListAddButton
             label={t('foodSearch.createNamed', { name: row.name })}
             onPress={() => onCreatePress?.(row.name)}
           />

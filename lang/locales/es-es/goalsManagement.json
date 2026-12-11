@@ -11,6 +11,7 @@
     "createCheckin": "Crear Revisión",
     "createCheckinDesc": "Añadir una nueva entrada de revisión de nutrición",
     "emptyStateMessage": "Crea un nuevo objetivo para empezar",
+    "emptyStateDescription": "Los objetivos de nutrición fijan tus calorías y macros diarios.",
     "editGoal": "Editar",
     "deleteGoalAction": "Eliminar",
     "deleteGoal": "Eliminar Objetivo",

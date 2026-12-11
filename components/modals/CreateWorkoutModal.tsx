@@ -1,11 +1,12 @@
-import { ChevronRight, Plus, PlusSquare, Sparkles } from 'lucide-react-native';
+import { ChevronRight, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { LoadableContent } from '@/components/LoadableContent';
-import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
@@ -141,11 +142,8 @@ export default function CreateWorkoutModal({
       scrollable={false}
       showConfetti={showConfetti}
       footer={
-        <Button
+        <FormFooter
           label={t('createWorkout.save')}
-          variant="gradientCta"
-          size="md"
-          width="full"
           onPress={handleSave}
           disabled={isSaving}
           loading={isSaving}
@@ -260,12 +258,8 @@ export default function CreateWorkoutModal({
                   <Text className="mb-4 text-center text-text-secondary">
                     {t('createWorkout.noExercisesPlaceholder')}
                   </Text>
-                  <Button
+                  <ListAddButton
                     label={t('workouts.addExercise.title')}
-                    variant="secondary"
-                    size="sm"
-                    width="full"
-                    icon={PlusSquare}
                     onPress={() => setAddExerciseVisible(true)}
                   />
                 </View>
@@ -294,11 +288,7 @@ export default function CreateWorkoutModal({
                     {t('createWorkout.ruleTapHint')}
                   </Text>
                   <View style={{ marginTop: theme.spacing.margin.md }}>
-                    <Button
-                      variant="dashed"
-                      size="sm"
-                      width="full"
-                      icon={Plus}
+                    <ListAddButton
                       label={t('workouts.addExercise.title')}
                       onPress={() => setAddExerciseVisible(true)}
                     />

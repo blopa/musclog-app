@@ -14,6 +14,7 @@ jest.mock('@/database/services/SavedForLaterService', () => ({
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const hasAnyGroups = SavedForLaterService.hasAnyGroups as jest.Mock;
+const onMealSelected = jest.fn();
 
 describe('useAddFoodSheet', () => {
   beforeEach(() => {
@@ -22,7 +23,7 @@ describe('useAddFoodSheet', () => {
   });
 
   it('hands every screen the same four rows', () => {
-    const { result } = renderHook(() => useAddFoodSheet(false));
+    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
 
     expect(Object.keys(result.current.rows).sort()).toEqual([
       'hasSavedMeals',
@@ -33,26 +34,28 @@ describe('useAddFoodSheet', () => {
   });
 
   it('opens and closes each follow-up modal from its row', () => {
-    const { result } = renderHook(() => useAddFoodSheet(false));
+    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
 
-    act(() => result.current.rows.onQuickTrackMealPress());
+    act(() => result.current.rows.onQuickTrackMealPress('lunch'));
     expect(result.current.quickTrack.visible).toBe(true);
     act(() => result.current.quickTrack.close());
     expect(result.current.quickTrack.visible).toBe(false);
 
-    act(() => result.current.rows.onTrackWithExternalAiPress());
+    act(() => result.current.rows.onTrackWithExternalAiPress('lunch'));
     expect(result.current.externalLog.visible).toBe(true);
     act(() => result.current.externalLog.close());
     expect(result.current.externalLog.visible).toBe(false);
 
-    act(() => result.current.rows.onTrackFromSavedPress());
+    act(() => result.current.rows.onTrackFromSavedPress('lunch'));
     expect(result.current.savedForLater.visible).toBe(true);
+    expect(onMealSelected).toHaveBeenCalledTimes(3);
+    expect(onMealSelected).toHaveBeenCalledWith('lunch');
     act(() => result.current.savedForLater.close());
     expect(result.current.savedForLater.visible).toBe(false);
   });
 
   it('offers saved meals only once some exist, and follows a refresh', async () => {
-    const { result } = renderHook(() => useAddFoodSheet(false));
+    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
 
     expect(result.current.rows.hasSavedMeals).toBe(false);
 
@@ -67,7 +70,7 @@ describe('useAddFoodSheet', () => {
   it('reads the saved meals when it mounts', async () => {
     hasAnyGroups.mockResolvedValue(true);
 
-    const { result } = renderHook(() => useAddFoodSheet(false));
+    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
 
     await waitFor(() => expect(result.current.rows.hasSavedMeals).toBe(true));
   });
@@ -75,7 +78,7 @@ describe('useAddFoodSheet', () => {
   it('keeps the row hidden and reports a failed read without a snackbar', async () => {
     hasAnyGroups.mockRejectedValue(new Error('db'));
 
-    const { result } = renderHook(() => useAddFoodSheet(false));
+    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
 
     await waitFor(() => expect(handleError).toHaveBeenCalledTimes(1));
     expect(handleError).toHaveBeenCalledWith(expect.any(Error), expect.any(String), {

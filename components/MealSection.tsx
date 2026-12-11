@@ -1,4 +1,3 @@
-import { Plus } from 'lucide-react-native';
 import { memo, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -8,7 +7,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 
-import DashedButton from './theme/DashedButton';
+import { ListAddButton } from './theme/ListAddButton';
 
 type MealSectionProps = {
   title: string;
@@ -30,19 +29,11 @@ type AddFoodButtonProps = {
 
 function AddFoodButton({ mealType, onPress }: AddFoodButtonProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const buttonText = mealType
     ? t('food.meals.addFoodTo', { meal: mealType })
     : t('food.meals.addFood');
 
-  return (
-    <DashedButton
-      label={buttonText}
-      onPress={onPress}
-      size="sm"
-      icon={<Plus size={theme.iconSize.md} color={theme.colors.text.secondary} />}
-    />
-  );
+  return <ListAddButton label={buttonText} onPress={onPress} />;
 }
 
 export type MealSectionHeaderProps = {

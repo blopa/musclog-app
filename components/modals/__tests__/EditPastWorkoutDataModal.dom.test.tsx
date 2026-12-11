@@ -23,7 +23,6 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('@/components/cards/GenericCard', () => ({
   GenericCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/DashedButton', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/theme/NewNumericalInput', () => ({
   __esModule: true,
   default: () => null,

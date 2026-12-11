@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Plus, Trash2 } from 'lucide-react-native';
+import { Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -11,8 +11,8 @@ import { MasterLayout } from '@/components/MasterLayout';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
-import DashedButton from '@/components/theme/DashedButton';
 import { IconButton } from '@/components/theme/IconButton';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useTheme } from '@/hooks/useTheme';
@@ -201,9 +201,8 @@ export default function CycleSetup() {
               ))}
 
               {pastPeriods.length < 6 ? (
-                <DashedButton
+                <ListAddButton
                   label={t('onboarding.cycleSetup.pastPeriods.addPastPeriod')}
-                  icon={<Plus size={theme.iconSize.md} color={theme.colors.accent.primary} />}
                   onPress={handleAddPastPeriod}
                 />
               ) : null}

@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import type { TFunction } from 'i18next';
+import { Inbox } from 'lucide-react-native';
 import { type ComponentProps, type ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -10,7 +11,8 @@ import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPo
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
 import { Button } from '@/components/theme/Button';
-import { MenuButton } from '@/components/theme/MenuButton';
+import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
@@ -570,7 +572,6 @@ const FavoriteStarIcon: ComponentType<ItemIconProps> = (props) => (
 const FavoriteStarBorderIcon: ComponentType<ItemIconProps> = (props) => (
   <MaterialIcons name="star-border" {...props} />
 );
-const CreateIcon: ComponentType<ItemIconProps> = (props) => <MaterialIcons name="add" {...props} />;
 
 type DataLogModalProps = {
   visible: boolean;
@@ -601,7 +602,6 @@ export function DataLogModal({
   const { formatMass } = useFoodMass();
   const [selectedItem, setSelectedItem] = useState<DataLogDisplayItem | null>(null);
   const [showMenu, setShowMenu] = useSubModalVisibility(visible);
-  const [showCreateMenu, setShowCreateMenu] = useSubModalVisibility(visible);
   const [deleteModalVisible, setDeleteModalVisible] = useSubModalVisibility(visible);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDuplicating, setIsDuplicating] = useState(false);
@@ -1224,141 +1224,61 @@ export function DataLogModal({
     </GenericCard>
   );
 
-  const renderHeaderRight = () => {
-    if (getCreateMenuItems().length === 0) {
-      return undefined;
-    }
-
-    return (
-      <MenuButton
-        accessibilityLabel={t('common.a11y.moreOptions')}
-        onPress={() => {
-          setShowCreateMenu(true);
-        }}
-      />
-    );
-  };
-
-  const getCreateMenuItems = (): BottomPopUpMenuItem[] => {
-    const menuItems: BottomPopUpMenuItem[] = [];
-
+  const getCreateAction = (): { title: string; onPress: () => void } | null => {
     switch (variant) {
       case 'meal':
-        menuItems.push({
-          icon: CreateIcon,
-          iconColor: theme.colors.text.primary,
+        return {
           title: t('food.createMeal.title'),
-          description: t('food.createMeal.description'),
-          onPress: () => {
-            setShowCreateMenu(false);
-            setCreateMealModalVisible(true);
-          },
-        });
-        break;
+          onPress: () => setCreateMealModalVisible(true),
+        };
       case 'food':
-        menuItems.push({
-          icon: CreateIcon,
-          iconColor: theme.colors.text.primary,
+        return {
           title: t('food.createFood.title'),
-          description: t('food.createFood.description'),
-          onPress: () => {
-            setShowCreateMenu(false);
-            setCreateFoodModalVisible(true);
-          },
-        });
-        break;
+          onPress: () => setCreateFoodModalVisible(true),
+        };
       case 'foodPortion':
-        menuItems.push({
-          icon: CreateIcon,
-          iconColor: theme.colors.text.primary,
+        return {
           title: t('food.createPortion.title'),
-          description: t('food.createPortion.description'),
-          onPress: () => {
-            setShowCreateMenu(false);
-            setCreateFoodPortionModalVisible(true);
-          },
-        });
-        break;
+          onPress: () => setCreateFoodPortionModalVisible(true),
+        };
       case 'exercise':
-        menuItems.push({
-          icon: CreateIcon,
-          iconColor: theme.colors.text.primary,
+        return {
           title: t('exercises.createExercise.title'),
-          description: t('exercises.createExercise.description'),
-          onPress: () => {
-            setShowCreateMenu(false);
-            setCreateExerciseModalVisible(true);
-          },
-        });
-        break;
+          onPress: () => setCreateExerciseModalVisible(true),
+        };
       case 'workoutTemplate':
-        menuItems.push({
-          icon: CreateIcon,
-          iconColor: theme.colors.text.primary,
+        return {
           title: t('workouts.createTemplate.title'),
-          description: t('workouts.createTemplate.description'),
-          onPress: () => {
-            setShowCreateMenu(false);
-            setCreateWorkoutModalVisible(true);
-          },
-        });
-        break;
+          onPress: () => setCreateWorkoutModalVisible(true),
+        };
       case 'userMetric':
-        menuItems.push({
-          icon: CreateIcon,
-          iconColor: theme.colors.text.primary,
+        return {
           title: t('bodyMetrics.addEntry.title'),
-          description: t('bodyMetrics.addEntry.description'),
-          onPress: () => {
-            setShowCreateMenu(false);
-            setCreateGenericModalVisible(true);
-          },
-        });
-        break;
-      case 'nutrition_log':
-        break;
+          onPress: () => setCreateGenericModalVisible(true),
+        };
       case 'nutritionGoal':
-        menuItems.push({
-          icon: CreateIcon,
-          iconColor: theme.colors.text.primary,
+        return {
           title: t('goalsManagement.newGoal'),
-          description: t('goalsManagement.createGoalDesc'),
-          onPress: () => {
-            setShowCreateMenu(false);
-            setCreateGenericModalVisible(true);
-          },
-        });
-        break;
+          onPress: () => setCreateGenericModalVisible(true),
+        };
       case 'nutritionCheckin':
-        menuItems.push({
-          icon: CreateIcon,
-          iconColor: theme.colors.text.primary,
+        return {
           title: t('goalsManagement.createCheckin'),
-          description: t('goalsManagement.createCheckinDesc'),
-          onPress: () => {
-            setShowCreateMenu(false);
-            setCreateGenericModalVisible(true);
-          },
-        });
-        break;
-      case 'workoutLog':
-        break;
+          onPress: () => setCreateGenericModalVisible(true),
+        };
       case 'chatMessage':
-        menuItems.push({
-          icon: CreateIcon,
-          iconColor: theme.colors.text.primary,
+        return {
           title: t('coach.chatMessages.createMessage'),
-          description: t('coach.chatMessages.createMessageDesc'),
-          onPress: () => {
-            setShowCreateMenu(false);
-            setCreateGenericModalVisible(true);
-          },
-        });
-        break;
+          onPress: () => setCreateGenericModalVisible(true),
+        };
+      case 'nutrition_log':
+      case 'workoutLog':
+      default:
+        return null;
     }
-
-    return menuItems;
   };
+
+  const createAction = getCreateAction();
 
   const loadingLabel = isLoadingMore ? t('common.loading') : t('bodyMetrics.history.loadMore');
 
@@ -1367,7 +1287,11 @@ export function DataLogModal({
       visible={visible}
       onClose={onClose}
       title={translations.title}
-      headerRight={renderHeaderRight()}
+      headerRight={
+        createAction ? (
+          <HeaderCreateButton label={createAction.title} onPress={createAction.onPress} />
+        ) : undefined
+      }
       scrollable={false}
     >
       <KeyboardAwareScrollView className="flex-1" bottomOffset={16}>
@@ -1410,28 +1334,38 @@ export function DataLogModal({
               }
               content={typedDayGroups.length > 0 ? typedDayGroups : null}
               empty={
-                <View
-                  className="items-center justify-center py-12"
-                  style={{ backgroundColor: theme.colors.background.card }}
-                >
-                  <MaterialIcons
-                    name={getEmptyStateIconName(variant)}
-                    size={48}
-                    color={theme.colors.text.tertiary}
+                createAction ? (
+                  <EmptyStateCard
+                    icon={Inbox}
+                    title={translations.noItemsText}
+                    description={translations.noItemsDesc}
+                    buttonLabel={createAction.title}
+                    onButtonPress={createAction.onPress}
                   />
-                  <Text
-                    className="mt-3 text-center text-base font-medium"
-                    style={{ color: theme.colors.text.secondary }}
+                ) : (
+                  <View
+                    className="items-center justify-center py-12"
+                    style={{ backgroundColor: theme.colors.background.card }}
                   >
-                    {translations.noItemsText}
-                  </Text>
-                  <Text
-                    className="mt-1 text-center text-sm"
-                    style={{ color: theme.colors.text.tertiary }}
-                  >
-                    {translations.noItemsDesc}
-                  </Text>
-                </View>
+                    <MaterialIcons
+                      name={getEmptyStateIconName(variant)}
+                      size={48}
+                      color={theme.colors.text.tertiary}
+                    />
+                    <Text
+                      className="mt-3 text-center text-base font-medium"
+                      style={{ color: theme.colors.text.secondary }}
+                    >
+                      {translations.noItemsText}
+                    </Text>
+                    <Text
+                      className="mt-1 text-center text-sm"
+                      style={{ color: theme.colors.text.tertiary }}
+                    >
+                      {translations.noItemsDesc}
+                    </Text>
+                  </View>
+                )
               }
             >
               {(dayGroups) =>
@@ -1519,14 +1453,6 @@ export function DataLogModal({
             inBackground(refresh(), 'DataLogModal.refresh');
           }}
           workoutId={pastWorkoutDetailId}
-        />
-      ) : null}
-      {showCreateMenu ? (
-        <BottomPopUpMenu
-          visible={showCreateMenu}
-          onClose={() => setShowCreateMenu(false)}
-          title={t('common.createNew')}
-          items={getCreateMenuItems()}
         />
       ) : null}
       {createMealModalVisible ? (

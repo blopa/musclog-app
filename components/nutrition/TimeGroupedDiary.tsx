@@ -5,9 +5,8 @@ import { View } from 'react-native';
 
 import { MealSectionHeader } from '@/components/MealSection';
 import { Chip } from '@/components/theme/Chip';
-import DashedButton from '@/components/theme/DashedButton';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import type { MealType } from '@/database/models/NutritionLog';
-import { useTheme } from '@/hooks/useTheme';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 
 import { type DiaryCardsProps, DiaryFoodCard, DiaryGroupCard } from './DiaryCards';
@@ -26,7 +25,6 @@ export function TimeGroupedDiary({
   localeTag,
   ...cards
 }: TimeGroupedDiaryProps) {
-  const theme = useTheme();
   const { t } = useTranslation();
   const { compact, intuitiveMode, callbacks } = cards;
 
@@ -88,12 +86,7 @@ export function TimeGroupedDiary({
             onPress={addFood}
           />
         ) : (
-          <DashedButton
-            label={t('food.meals.addFood')}
-            onPress={addFood}
-            size="sm"
-            icon={<Plus size={theme.iconSize.md} color={theme.colors.text.secondary} />}
-          />
+          <ListAddButton label={t('food.meals.addFood')} onPress={addFood} />
         )}
       </View>
     </>

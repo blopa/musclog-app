@@ -77,6 +77,7 @@
       "startDateLabel": "Adet başladı",
       "endDateLabel": "Adet bitti",
       "startedOn": "Adet başladı",
+      "save": "Adeti kaydet",
       "useToday": "Bugünü kullan"
     },
     "confidence": {
@@ -171,6 +172,7 @@
     },
     "context": {
       "title": "Yaşam evresi ve doğum kontrolü",
+      "save": "Bağlamı kaydet",
       "description": "Bir tarihten itibaren yapılan değişikliği kaydet. Önceki geçmişin korunur.",
       "effectiveFrom": "Şu tarihten itibaren geçerli",
       "chooseSpecific": "Daha iyi bir rehberlik için belirli bir tür seç.",
@@ -185,6 +187,7 @@
     },
     "daySheet": {
       "title": "Bu günü kaydet",
+      "save": "Günü kaydet",
       "noSymptoms": "Bugün belirti yok",
       "noSymptomsLogged": "Belirti yok",
       "moreSymptoms": "Daha fazla belirti",
@@ -248,6 +251,7 @@
       "tabCalendar": "Takvim",
       "tabHistory": "Adetler",
       "empty": "Henüz kaydedilmiş bir adet yok.",
+      "emptyDescription": "Geçmişteki bir adeti kaydederek geçmişini oluşturmaya başla.",
       "estimatedEnd": "Tahmini bitiş",
       "unknownEnd": "Bitiş bilinmiyor",
       "ongoing": "Devam ediyor",

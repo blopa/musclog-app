@@ -1,4 +1,4 @@
-import { CheckCircle, Flag, Plus } from 'lucide-react-native';
+import { CheckCircle, Flag } from 'lucide-react-native';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -8,6 +8,7 @@ import {
 } from 'react-native-keyboard-controller';
 
 import { Button } from '@/components/theme/Button';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Exercise from '@/database/models/Exercise';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
@@ -323,25 +324,14 @@ export function WorkoutTrainingView({
         </View>
       ) : null}
       {showsGuidedSummary && lastBlock && lastExercise ? (
-        <Button
-          variant="dashed"
-          size="sm"
-          width="full"
-          icon={Plus}
+        <ListAddButton
           label={t('trainingFlow.addSetTo', { name: lastExercise.name })}
           disabled={controller.busy}
           onPress={() => onAddSet(lastBlock.logExerciseId)}
         />
       ) : null}
       {controller.view === 'inline' || allResolved ? (
-        <Button
-          variant="dashed"
-          size="sm"
-          width="full"
-          icon={Plus}
-          label={t('trainingFlow.addExercise')}
-          onPress={onAddExercise}
-        />
+        <ListAddButton label={t('trainingFlow.addExercise')} onPress={onAddExercise} />
       ) : null}
       {allResolved ? null : finish}
     </View>

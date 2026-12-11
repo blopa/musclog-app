@@ -14,6 +14,7 @@ import { ImageBackground, Text, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { ListRow } from '@/components/theme/ListRow';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { TextButton } from '@/components/theme/TextButton';
@@ -342,15 +343,7 @@ export function GuidedExerciseView({
 
         {set.setNote ? <Text className="text-sm text-text-secondary">{set.setNote}</Text> : null}
 
-        <Button
-          variant="dashed"
-          size="sm"
-          width="full"
-          icon={Plus}
-          label={t('trainingFlow.addSet')}
-          disabled={busy}
-          onPress={onAddSet}
-        />
+        <ListAddButton label={t('trainingFlow.addSet')} disabled={busy} onPress={onAddSet} />
 
         {nextLabel ? (
           <Text className="text-center text-sm text-text-tertiary">

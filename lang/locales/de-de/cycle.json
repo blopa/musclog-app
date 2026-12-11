@@ -77,6 +77,7 @@
       "startDateLabel": "Periode begann am",
       "endDateLabel": "Periode endete am",
       "startedOn": "Periode begann am",
+      "save": "Periode speichern",
       "useToday": "Heute verwenden"
     },
     "confidence": {
@@ -171,6 +172,7 @@
     },
     "context": {
       "title": "Lebensphase & Verhütung",
+      "save": "Kontext speichern",
       "description": "Halte eine Änderung ab einem Datum fest. Dein früherer Verlauf bleibt erhalten.",
       "effectiveFrom": "Gilt ab",
       "chooseSpecific": "Wähle einen bestimmten Typ für bessere Hinweise.",
@@ -185,6 +187,7 @@
     },
     "daySheet": {
       "title": "Diesen Tag erfassen",
+      "save": "Tag speichern",
       "noSymptoms": "Heute keine Symptome",
       "noSymptomsLogged": "Keine Symptome",
       "moreSymptoms": "Mehr Symptome",
@@ -248,6 +251,7 @@
       "tabCalendar": "Kalender",
       "tabHistory": "Perioden",
       "empty": "Noch keine Perioden erfasst.",
+      "emptyDescription": "Erfasse eine vergangene Periode, um deinen Verlauf aufzubauen.",
       "estimatedEnd": "Geschätztes Ende",
       "unknownEnd": "Ende unbekannt",
       "ongoing": "Läuft noch",

@@ -75,7 +75,7 @@ export function SaveForLaterPortionModal({
             disabled={isBusy}
           />
           <Button
-            label={t('common.save')}
+            label={t('food.mealGroup.saveForLaterPortionSave')}
             variant="gradientCta"
             size="sm"
             width="flex-1"

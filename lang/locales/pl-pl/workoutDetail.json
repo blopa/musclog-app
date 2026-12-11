@@ -9,6 +9,7 @@
     "exercisesCount": "Ćwiczenia ({{count}})",
     "minsSpent": "Spędzono {{minutes}} min",
     "saveError": "Nie udało się zapisać zmian. Spróbuj ponownie.",
+    "saveDetails": "Zapisz szczegóły",
     "set": "SERIA",
     "weight": "Ciężar",
     "reps": "Powt.",

@@ -296,7 +296,7 @@
     "addFoodModal": {
       "title": "Wat heb je gegeten?",
       "subtitle": "Kies een methode om je maaltijd bij te houden",
-      "trackByMealType": "Bijhouden per maaltijdtype",
+      "trackByMealType": "Maaltijd",
       "trackingMethod": "Methode",
       "aiCamera": {
         "title": "AI-camera",
@@ -312,7 +312,9 @@
         "description": "Zoek in voedingsdatabases en je eigen items"
       },
       "createCustomFood": "Aangepast voedingsmiddel maken",
+      "createCustomFoodDescription": "Voeg je eigen voedingsmiddel toe",
       "trackCustomMeal": "Maaltijd bijhouden",
+      "trackCustomMealDescription": "Kies een opgeslagen maaltijd",
       "quickTrackMeal": "Snel maaltijd bijhouden",
       "quickTrackMealDescription": "Stel een maaltijd samen, houd het nu bij. Optioneel opslaan in Mijn Maaltijden.",
       "trackFromSaved": "Bijhouden van 'Bewaard voor later'",
@@ -566,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Aangepast voedingsmiddel maken",
+      "save": "Voedingsmiddel opslaan",
       "oneServing": "1 portie",
       "foodName": "Naam",
       "foodNamePlaceholder": "bijv. Zelfgemaakte kipsalade",
@@ -614,6 +617,7 @@
       "saveForLaterSuccess": "Maaltijd bewaard voor later",
       "saveForLaterError": "Bewaren van maaltijd voor later mislukt",
       "saveForLaterPercentageLabel": "Percentage om te bewaren",
+      "saveForLaterPortionSave": "Portie opslaan",
       "saveForLaterNoteLabel": "Notitie",
       "saveForLaterNotePlaceholder": "Voeg een herinnering toe voor later",
       "saveForLaterPortionHint": "De resterende {{remaining}}% blijft in je {{mealType}}",

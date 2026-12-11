@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { IconButton } from '@/components/theme/IconButton';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { EQUIPMENT_LABEL_KEYS } from '@/components/workout/restrictionLabelKeys';
@@ -335,14 +336,9 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
             onDecrement={() => setNewPlateKg((kg) => nudged(kg, -PLATE_NUDGE, PLATE_NUDGE))}
           />
           <View className="flex-row gap-3">
-            <Button
-              label={t('workoutSettings.editGym.addPlate')}
-              icon={Plus}
-              variant="secondary"
-              size="sm"
-              width="flex-1"
-              onPress={addPlate}
-            />
+            <View className="flex-1">
+              <ListAddButton label={t('workoutSettings.editGym.addPlate')} onPress={addPlate} />
+            </View>
             <Button
               label={t('workoutSettings.editGym.resetPlates')}
               variant="outline"

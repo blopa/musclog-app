@@ -1,130 +1,41 @@
-import {
-  ChevronDown,
-  Dumbbell,
-  Flame,
-  PlusCircle,
-  Repeat2,
-  Search,
-  User,
-} from 'lucide-react-native';
+import { ChevronDown, Dumbbell, Flame, PlusCircle, Repeat2 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { SelectedExerciseCard } from '@/components/cards/SelectedExerciseCard';
-import { FilterTabs } from '@/components/FilterTabs';
-import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { TextInput } from '@/components/theme/TextInput';
-import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
-import { describeExerciseRow } from '@/components/workout/describeExerciseRow';
 import {
   ProgressionRuleRow,
   ProgressionRuleSheet,
 } from '@/components/workout/ProgressionRuleEditor';
-import { type EquipmentType, type MechanicType, type MuscleGroup } from '@/database/models';
-import { useCreatableExercises } from '@/hooks/useCreatableExercises';
-import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
-import { useExercises } from '@/hooks/useExercises';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type AddExerciseData } from '@/hooks/useWorkoutForm';
-import {
-  getExerciseTypeTranslationKey,
-  getMuscleGroupTranslationKey,
-} from '@/utils/exerciseTranslation';
 import { getDecimalSeparator, parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
 import { displayToKg } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
-import CreateExerciseModal from './CreateExerciseModal';
+import { ExercisePickerBrowse } from './exercisePicker/ExercisePickerBrowse';
+import { ExercisePickerCreate } from './exercisePicker/ExercisePickerCreate';
+import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
-
-type MuscleGroupFilter = 'all' | 'chest' | 'back' | 'legs' | 'arms';
 
 type ExerciseId = string;
 type SetType = 'normal' | 'warmup' | 'failure' | 'drop_set' | 'myo_rep';
 
 const SET_TYPE_VALUES: SetType[] = ['normal', 'warmup', 'failure', 'drop_set', 'myo_rep'];
 
-type ExerciseOption = SelectorOption<ExerciseId> & {
-  category: string;
-  type: MechanicType | EquipmentType;
-  imageUrl?: string;
-};
-
 type AddExerciseModalProps = {
   visible: boolean;
   onClose: () => void;
   onAddExercise?: (data: AddExerciseData) => void;
-};
-
-const normalizeMuscleGroup = (muscleGroup: MuscleGroup | string): MuscleGroupFilter | null => {
-  const normalized = muscleGroup.toLowerCase();
-  if (normalized.includes('chest')) {
-    return 'chest';
-  }
-
-  if (normalized.includes('back') || normalized.includes('lat')) {
-    return 'back';
-  }
-
-  if (
-    normalized.includes('leg') ||
-    normalized.includes('quad') ||
-    normalized.includes('hamstring') ||
-    normalized.includes('calf') ||
-    normalized.includes('glute')
-  ) {
-    return 'legs';
-  }
-
-  if (
-    normalized.includes('arm') ||
-    normalized.includes('bicep') ||
-    normalized.includes('tricep') ||
-    normalized.includes('shoulder') ||
-    normalized.includes('deltoid')
-  ) {
-    return 'arms';
-  }
-
-  return null;
-};
-
-const getExerciseType = (
-  mechanicType: string,
-  equipmentType: string
-): MechanicType | EquipmentType => {
-  const mechanic = mechanicType?.toLowerCase() || '';
-  const equipment = equipmentType?.toLowerCase() || '';
-
-  if (equipment.includes('bodyweight') || equipment.includes('body weight')) {
-    return 'bodyweight' as EquipmentType;
-  }
-
-  if (mechanic.includes('compound')) {
-    return 'compound' as MechanicType;
-  }
-
-  if (equipment.includes('machine')) {
-    return 'machine' as EquipmentType;
-  }
-
-  return 'isolation' as MechanicType;
-};
-
-const getExerciseIcon = (type: string) => {
-  if (type === 'bodyweight') {
-    return User;
-  }
-
-  return Dumbbell;
 };
 
 export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExerciseModalProps) {
@@ -141,8 +52,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     [decimalSeparator]
   );
   const weightUnitKey = getWeightUnitI18nKey(units);
-  const [activeMuscle, setActiveMuscle] = useState<MuscleGroupFilter>('all');
-  const [searchQuery, setSearchQuery] = useState('');
   const [isBodyweight, setIsBodyweight] = useState(false);
   const [sets, setSets] = useState('3');
   const [reps, setReps] = useState('10');
@@ -166,101 +75,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
   );
   const [isRuleSheetVisible, setIsRuleSheetVisible] = useState(false);
 
-  const {
-    exercises: listedExercises,
-    isLoading,
-    isLoadingMore,
-    hasMore,
-    loadMore,
-  } = useExercises({
-    visible,
-    enableReactivity: true,
-    searchTerm: searchQuery.trim() || undefined,
-    initialLimit: 20,
-    batchSize: 20,
-  });
-
-  const {
-    exercises: allExercises,
-    newName,
-    setNewName,
-    setCreated,
-  } = useCreatableExercises(listedExercises, visible, searchQuery);
-
-  const { active: restrictions } = useExerciseRestrictions();
-  const restrictionKindById = useMemo(
-    () => new Map(restrictions.map((restriction) => [restriction.exerciseId, restriction.kind])),
-    [restrictions]
-  );
-
-  const exercises = useMemo(() => {
-    const groupedExercises: Record<MuscleGroupFilter, ExerciseOption[]> = {
-      all: [],
-      chest: [],
-      back: [],
-      legs: [],
-      arms: [],
-    };
-
-    allExercises.forEach((exercise) => {
-      const muscleGroup = normalizeMuscleGroup(exercise.muscleGroup ?? '');
-      const exerciseType = getExerciseType(
-        exercise.mechanicType ?? '',
-        exercise.equipmentType ?? ''
-      );
-      const Icon = getExerciseIcon(exerciseType);
-
-      const muscleGroupI18nKey = getMuscleGroupTranslationKey(exercise.muscleGroup ?? '');
-      const exerciseTypeI18nKey = getExerciseTypeTranslationKey(exerciseType);
-
-      const exerciseOption: ExerciseOption = {
-        id: exercise.id,
-        label: exercise.name ?? '',
-        description: describeExerciseRow(
-          `${t(muscleGroupI18nKey)} • ${t(exerciseTypeI18nKey)}`,
-          restrictionKindById.get(exercise.id),
-          t
-        ),
-        icon: Icon,
-        iconBgColor:
-          exerciseType === 'bodyweight'
-            ? theme.colors.background.ink5
-            : theme.colors.accent.primary10,
-        iconColor:
-          exerciseType === 'bodyweight' ? theme.colors.text.secondary : theme.colors.accent.primary,
-        imageUrl: exercise.imageUrl,
-        category: exercise.muscleGroup ?? '',
-        type: exerciseType,
-      };
-
-      if (muscleGroup) {
-        groupedExercises[muscleGroup].push(exerciseOption);
-      }
-
-      groupedExercises.all.push(exerciseOption);
-    });
-
-    return groupedExercises;
-  }, [
-    allExercises,
-    theme.colors.accent.primary,
-    theme.colors.accent.primary10,
-    theme.colors.background.ink5,
-    theme.colors.text.secondary,
-    restrictionKindById,
-    t,
-  ]);
-
-  const muscleTabs = useMemo(
-    () => [
-      { id: 'all', label: t('workouts.addExercise.muscleGroups.all') },
-      { id: 'chest', label: t('workouts.addExercise.muscleGroups.chest') },
-      { id: 'back', label: t('workouts.addExercise.muscleGroups.back') },
-      { id: 'legs', label: t('workouts.addExercise.muscleGroups.legs') },
-      { id: 'arms', label: t('workouts.addExercise.muscleGroups.arms') },
-    ],
-    [t]
-  );
+  const picker = useExercisePicker({ visible });
 
   const [selectedExerciseId, setSelectedExerciseId] = useKeyedState<ExerciseId | null>(
     (previous) => {
@@ -272,7 +87,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
         return null;
       }
 
-      const currentGroupExercises = exercises[activeMuscle];
+      const currentGroupExercises = picker.grouped[picker.activeMuscle];
       const current = previous.value;
       if (currentGroupExercises.length > 0 && current) {
         return currentGroupExercises.some((ex) => ex.id === current) ? current : null;
@@ -284,29 +99,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
 
       return current;
     },
-    [visible, activeMuscle, exercises]
-  );
-
-  const filteredExercises = useMemo(() => exercises[activeMuscle], [exercises, activeMuscle]);
-
-  const placeholderText = useMemo(
-    () =>
-      activeMuscle === 'all'
-        ? t('workouts.addExercise.searchPlaceholderAll')
-        : t('workouts.addExercise.searchPlaceholder', {
-            muscle: muscleTabs.find((tab) => tab.id === activeMuscle)?.label || activeMuscle,
-          }),
-    [activeMuscle, muscleTabs, t]
-  );
-
-  const emptyStateMessage = useMemo(
-    () =>
-      searchQuery
-        ? t('workouts.addExercise.noExercisesFound', { query: searchQuery })
-        : t('workouts.addExercise.noExercisesAvailable', {
-            muscle: muscleTabs.find((tab) => tab.id === activeMuscle)?.label || activeMuscle,
-          }),
-    [searchQuery, activeMuscle, muscleTabs, t]
+    [visible, picker.activeMuscle, picker.grouped]
   );
 
   const handleSelectExercise = useCallback(
@@ -325,72 +118,9 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
       return null;
     }
 
-    const allExercises = Object.values(exercises).flat();
+    const allExercises = Object.values(picker.grouped).flat();
     return allExercises.find((ex) => ex.id === selectedExerciseId) || null;
-  }, [selectedExerciseId, exercises]);
-
-  const exerciseListContent = useMemo(() => {
-    if (isLoading && filteredExercises.length === 0) {
-      return (
-        <View className="items-center justify-center py-12">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
-        </View>
-      );
-    }
-
-    if (filteredExercises.length > 0) {
-      return (
-        <>
-          <OptionsSelector
-            title=""
-            options={filteredExercises}
-            selectedId={selectedExerciseId || undefined}
-            onSelect={handleSelectExercise as any}
-          />
-          {hasMore ? (
-            <View className="py-4">
-              <Button
-                label={isLoadingMore ? t('common.loading') : t('common.loadMore')}
-                variant="outline"
-                size="md"
-                width="full"
-                onPress={loadMore}
-                disabled={isLoadingMore}
-                loading={isLoadingMore}
-              />
-            </View>
-          ) : null}
-        </>
-      );
-    }
-
-    return (
-      <View className="items-center justify-center py-12">
-        <Text
-          style={{
-            fontSize: theme.typography.fontSize.base,
-            color: theme.colors.text.secondary,
-            textAlign: 'center',
-          }}
-        >
-          {emptyStateMessage}
-        </Text>
-      </View>
-    );
-  }, [
-    emptyStateMessage,
-    filteredExercises,
-    hasMore,
-    handleSelectExercise,
-    isLoading,
-    isLoadingMore,
-    loadMore,
-    selectedExerciseId,
-    t,
-    theme.colors.accent.primary,
-    theme.colors.text.secondary,
-    theme.typography.fontSize.base,
-  ]);
+  }, [selectedExerciseId, picker.grouped]);
 
   const setTypeOptions = useMemo(
     () =>
@@ -497,7 +227,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           width="full"
           icon={PlusCircle}
           onPress={handleAdd}
-          disabled={!selectedExerciseId || isLoading}
+          disabled={!selectedExerciseId || picker.isLoading}
         />
       }
     >
@@ -514,48 +244,12 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
             />
           </View>
         ) : (
-          <>
-            <View className="mb-6">
-              <View className="mb-4 flex-row items-center justify-between">
-                <Text
-                  style={{
-                    fontSize: theme.typography.fontSize.xs,
-                    fontWeight: theme.typography.fontWeight.bold,
-                    color: theme.colors.text.secondary,
-                  }}
-                >
-                  {t('workouts.addExercise.targetMuscle')}
-                </Text>
-              </View>
-              <FilterTabs
-                tabs={muscleTabs}
-                activeTab={activeMuscle}
-                onTabChange={(id) => setActiveMuscle(id as MuscleGroupFilter)}
-                showContainer={false}
-                withCheckmark={true}
-                scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
-              />
-            </View>
-
-            <View className="mb-6">
-              <TextInput
-                label=""
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder={placeholderText}
-                icon={<Search size={theme.iconSize.lg} color={theme.colors.text.tertiary} />}
-              />
-            </View>
-
-            <View className="mb-8 gap-3">
-              {exerciseListContent}
-              <CreateExerciseButton
-                query={searchQuery}
-                exercises={allExercises}
-                onPress={setNewName}
-              />
-            </View>
-          </>
+          <ExercisePickerBrowse
+            picker={picker}
+            selectedId={selectedExerciseId ?? undefined}
+            onSelect={handleSelectExercise}
+            tabsHeading={t('workouts.addExercise.targetMuscle')}
+          />
         )}
 
         <View
@@ -729,18 +423,10 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
         </View>
       </View>
 
-      {newName === null ? null : (
-        <CreateExerciseModal
-          visible
-          initialName={newName}
-          onClose={() => setNewName(null)}
-          onCreated={(exercise) => {
-            setCreated(exercise);
-            setActiveMuscle('all');
-            setSelectedExerciseId(exercise.id);
-          }}
-        />
-      )}
+      <ExercisePickerCreate
+        picker={picker}
+        onCreated={(exercise) => setSelectedExerciseId(exercise.id)}
+      />
     </FullScreenModal>
   );
 }
