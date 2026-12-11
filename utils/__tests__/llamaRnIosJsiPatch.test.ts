@@ -10,11 +10,11 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 describe('llama.rn iOS JSI patch', () => {
   const mm = read('node_modules/llama.rn/ios/RNLlama.mm');
 
-  it('guards every RCTCxxBridge use behind the header check', () => {
+  it('guards the bridge runtime access behind the header check', () => {
     expect(mm).toContain('#if __has_include(<React/RCTCxxBridge.h>)');
 
     const guarded = mm.indexOf('#if RNLLAMA_HAS_CXX_BRIDGE');
-    const firstUse = mm.indexOf('RCTCxxBridge *cxxBridge');
+    const firstUse = mm.indexOf('id<RNLlamaBridgeRuntimeAccess> cxxBridge');
 
     expect(guarded).toBeGreaterThan(-1);
     expect(firstUse).toBeGreaterThan(guarded);
@@ -40,7 +40,7 @@ describe('llama.rn iOS JSI patch', () => {
     const installed = JSON.parse(read('node_modules/llama.rn/package.json')).version;
     const patchFile = `patches/llama.rn+${installed}.patch`;
 
-    expect(installed).toBe('0.12.9');
+    expect(installed).toBe('0.13.0');
 
     const patch = read(patchFile);
     const files = [...patch.matchAll(/^diff --git a\/(\S+)/gm)].map((m) => m[1]);

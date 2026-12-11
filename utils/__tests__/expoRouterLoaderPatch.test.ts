@@ -1,5 +1,5 @@
 // Pin platform-extension behavior fixed upstream in 57.0.26 and the grouped development
-// loader-path fix still required by patches/expo-router+58.0.23.patch.
+// loader-path fix still required by patches/expo-router+58.0.35.patch.
 const { getLoaderModulePath } = require('expo-router/build/loaders/utils') as {
   getLoaderModulePath: (routePath: string) => string;
 };
