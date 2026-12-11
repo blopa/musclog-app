@@ -1,0 +1,262 @@
+# Musclog UX audit: creating, adding and logging
+
+Dec 11, 2026 · @Jubinganga
+
+## Summary
+
+Musclog's creation patterns are mostly reasonable. The real problems are a handful of broken or misleading flows, and no rule for where "add" lives on list screens. **Do not add a floating action button**: the bottom bar already has a large centre button, and a second floating circle would compete with it.
+
+Fix these first, in this order:
+
+1. Food can be logged to the wrong meal. Searching from the diary at 15:12 opened "Add food to Breakfast".
+2. "Quick track meal" does nothing on Home and on the camera screen.
+3. In imperial units, a weigh-in such as 173.1 lb cannot be entered.
+4. A live workout has no way to add a set.
+5. A new exercise can only be created from Settings, not from the picker where it is missed.
+
+## Defects found
+
+"Seen" means reproduced in the web build with demo data. "Code" means read in source and not run.
+
+| # | Defect | Effect | Evidence |
+| --- | --- | --- | --- |
+| D1 | Search from the diary defaults to Breakfast and then keeps your last choice (`hooks/useMealUi.ts:23`). Home's search forces Snacks. The meal picker sits below the fold, under the pinned "Track food" button. | Food silently lands in the wrong meal. `utils/mealTypeForHour.ts` exists and the track step already infers from the clock, but the passed default overrides it. | Seen (title at 15:12), code (`FoodMealTrackingDetailsModal.tsx:252`) |
+| D2 | The Add food sheet always draws "Quick track meal", but Home (`index.tsx:569`) and the camera (`SmartCameraModal.tsx:581`) pass no handler. | The sheet closes and nothing happens. | Seen on Home, code for camera |
+| D3 | Weigh-in has no typing. It starts at 70 kg (154 lb) instead of your last weight. Imperial steps are whole pounds, with only +1, +2, +10 shortcuts (`AddUserMetricEntryModal.tsx`). | 173.1 lb cannot be entered. The saved value carries a hidden .32 from 70 kg. | Seen (starts at 154 beside a current 173.1), code |
+| D4 | The weigh-in form has a Time field, but save writes midnight (`localDayStartMs`) and never reads the time. | A control that does nothing. History shows "12:00 AM". | Code, seen in history |
+| D5 | A live session can add exercises and warm-ups but not one more set. No service method exists for it. | A 4th set cannot be logged. The past-workout editor does have "Add new set". | Seen (Inline and Guided), code |
+| D6 | The "More" chip on an exercise card opens the workout-wide menu (Add exercise, Preview, Settings, End workout). | The label promises options for that exercise. | Seen |
+| D7 | "Create exercise" opens only from Settings → Data → Exercise data → ⋮ (`DataLogModal.tsx:1553`). The picker's "No exercises found" offers nothing. | Dead end exactly when a custom exercise is needed. | Seen (no results), code |
+| D8 | No discard check on the workout, meal, custom food, exercise and note forms. Only the meal-photo sheet has one. | Back or swipe loses typed work. | Code, not run |
+
+D1: the second and third screens are titled "Add food to Breakfast" in mid-afternoon.
+
+&#91;image: Active workout, then Add food to Breakfast, its empty search, and My meals\]
+
+D2: tapping "Quick track meal" on the third screen returns to Home, shown fourth.
+
+&#91;image: Home, Home lower down, the Add food sheet, and Home again\]
+
+D7 and D5: the empty picker offers no way to create the exercise, and the session has no "Add set".
+
+&#91;image: Add exercise list, its empty search, and two views of a live workout\]
+
+## What works and should stay
+
+- **Centre camera / hold-to-talk button.** One thumb-reach capture action from every main screen. Apple says tab bars are for navigation, not actions, so this is a deliberate deviation worth keeping.
+- **Dashed "Add food to {meal}"** under each diary section. It sits where the item will appear and carries the meal with it.
+- **"Complete set" pinned above the rest bar** in Guided view. The best-placed action in the app.
+- **Cycle logging.** A full-width "My period started today" and one-tap quick-log chips. Use it as the model for fast logging.
+- **Inline mood, water and supplement prompts** on Home: one tap, no screen change.
+- **Weekly Review's "Log food for {date}" / "Log weight for {date}"**, which open on the right day.
+- **Today card "Preview and start"**, with plain "Start" buttons in the library.
+- **Sticky footer save** on most forms.
+- **"How do you want to build your routine?"** is a clear chooser with one line per method.
+- **Context-aware cards** (Same as yesterday, Copy day, Fasting day) and hiding camera or AI options that cannot work.
+
+## Inventory and ratings
+
+Ratings: **Good** (keep), **OK** (acceptable), **Fix** (needs improvement), **Poor**. Paths are under `components/` unless they start with `app/`.
+
+### Food and nutrition
+
+| Action | Pattern and place | Source | Rating | Why |
+| --- | --- | --- | --- | --- |
+| Add food to a meal | Dashed button under the section | `MealSection.tsx` | Good | Contextual, pre-filled |
+| Add food (time view, compact view) | Dashed button or chips at the end | `nutrition/TimeGroupedDiary.tsx`, `CategoryGroupedDiary.tsx` | Good | Time view picks meal by hour |
+| Diary quick actions | 2×2 buttons under the summary card | `nutrition/FoodQuickActions.tsx` | OK | Scrolls away; Search has D1 |
+| Add food sheet | 5 meal tiles, up to 6 methods, 2 buttons | `modals/AddFoodModal.tsx` | Fix | Many choices; D2; rows differ by entry point |
+| Home "Track food" tile | Action tile | `home/HomeActionsRow.tsx` | OK | Opens the sheet above |
+| Home recent foods "Add food" | Dashed button | `home/HomeRecentFoods.tsx` | OK | Second route on the same screen |
+| Scan / AI photo | Centre button, tiles, quick action | `navigation/CenterNavControl.tsx` | Good | Reachable, hidden when unusable |
+| Pick a search result | 32px round "+" | `modals/FoodSearchModal.tsx:340` | Fix | Small target; opens a detail screen |
+| Create custom food from search | Text link, top right | `modals/FoodSearchModal.tsx:1261` | Fix | No button role; query is dropped |
+| Confirm a food | Sticky "Track food" | `modals/FoodMealTrackingDetailsModal.tsx` | Fix | Meal and date hidden below the fold |
+| Create a saved meal | Header ⋮, then a sheet | `modals/MyMealsModal.tsx:537` | Poor | Empty state says create one, offers no button |
+| Build a meal's ingredients | Dashed button, sticky save | `modals/CreateMealModal.tsx` | Good |  |
+| New nutrition goal | Header "+ New goal" | `modals/GoalsManagementModal.tsx` | OK |  |
+
+### Training
+
+| Action | Pattern and place | Source | Rating | Why |
+| --- | --- | --- | --- | --- |
+| Start a planned workout | Primary button on Today card | `workout/WorkoutTodayCard.tsx` | Good |  |
+| Start an empty workout | ⋮ → Create workout template → Start free training | `modals/CreateWorkoutOptionsModal.tsx` | Poor | Starting is filed under creating |
+| Create a workout | Dashed button at list end, and ⋮ | `workout/WorkoutLibraryContent.tsx` | OK |  |
+| Create a plan | ⋮ only (also from the plan picker) | `app/app/(tabs)/workout/workouts.tsx` | OK | Rare action |
+| Add exercise to a template | Button below all settings | `modals/CreateWorkoutModal.tsx` | Fix | About two screens down |
+| Add exercise in a session | Dashed button, ⋮ menu | `workout/WorkoutTrainingView.tsx` | OK | Guided hides the button until all sets are done |
+| Add a set in a session | None |  | Poor | D5 |
+| Add warm-up sets | Chip on the exercise | `workout/session/ExerciseHeader.tsx` | Good |  |
+| Add a set to a past workout | Dashed button; text "Save" in header | `modals/EditPastWorkoutDataModal.tsx` | Fix | Different save placement, small target |
+| Create a custom exercise | Settings → Data → ⋮ | `modals/DataLogModal.tsx` | Poor | D7 |
+| Log a walk or run | ⋮ menu, optional Home tile | `modals/LogCardioModal.tsx` | OK |  |
+| New exercise goal | Header "+ New goal" | `modals/GoalsManagementModal.tsx` | OK |  |
+| Add a gym / a plate | Button at list end | `modals/WorkoutSettingsModal.tsx`, `EditGymModal.tsx` | Good |  |
+
+### Body, notes, cycle and settings
+
+| Action | Pattern and place | Source | Rating | Why |
+| --- | --- | --- | --- | --- |
+| Open a new weigh-in | Profile → History → "+ New metric" | `modals/BodyMetricsHistoryModal.tsx` | Fix | Nothing on the Weight card itself |
+| Enter the weigh-in | Steppers, sticky save | `modals/AddUserMetricEntryModal.tsx` | Poor | D3, D4 |
+| Mood, water, supplement | Inline Home cards | `cards/Home*Prompt.tsx` | Good |  |
+| New note | Header ⋮ with one item; button when empty | `app/app/(tabs)/notes.tsx` | Poor | Once a note exists, create is hidden |
+| Home "Add note" tile | Opens the notes list | `app/app/(tabs)/index.tsx` | Fix | Three taps to start typing |
+| Period start/end, quick log | Primary button, chips | `app/app/(tabs)/cycle.tsx` | Good |  |
+| Past period | "+" icon on History heading | same | OK |  |
+| AI custom prompt | "+" icon in header; button when empty | `modals/AiCustomPromptsModal.tsx` | OK |  |
+| Supplement | Header ⋮ with one item; button when empty | `modals/ManageSupplementsModal.tsx` | Fix | One-item menu |
+| Pair a sensor | Button at list end and empty state | `app/app/devices/index.tsx` | Good |  |
+| Data-log entries | Header ⋮ with one item | `modals/DataLogModal.tsx` | OK | Maintenance screen |
+| Home "Start workout" under recent workouts | Text button with "+" | `home/HomeRecentWorkouts.tsx` | Fix | "+" only navigates; duplicates the tile |
+
+## Inconsistencies
+
+| Same job | What differs today |
+| --- | --- |
+| Create an item on a list screen | Filled "+ New X" in header (Body metrics, Goals) · bare "+" (AI prompts) · ⋮ with one item (Notes, Supplements, data logs) · ⋮ with several (My meals) · button at list end (Gyms, Devices) · dashed at list end (Workouts) · text link (food search) |
+| Add an exercise | Dashed button · bordered button with a different plus icon (empty template) · filled button (empty session) · "Add next exercise" (free training) · menu row |
+| Choose an exercise | Separate pickers in `AddExerciseModal`, `AddExerciseToSessionModal`, `ExerciseGoalCreationModal` and `ExercisesModal` |
+| Default meal | Diary search: Breakfast or last chosen · Home search: Snacks · meal button: that meal · time view: by hour |
+| Add food sheet contents | Diary offers ChatGPT/Claude, Quick track and Saved for later · Home and camera omit them or show a dead row |
+| Save a form | Sticky footer · header text link (past workout) · sheet footer with Cancel |
+| Save label and icon | "Save", "Save entry", "Save note", "Save meal", "Track food" · check on the left, check-circle on the right, plus-circle, or none |
+| The "+" glyph | Create, add to a list, pick a result, or just navigate; also appears as PlusCircle, PlusSquare, ListPlus, CalendarPlus |
+| Empty state | Shared `EmptyStateCard` · hand-built variants (My meals without a button, Supplements, AI prompts, Cycle) |
+
+## Recommendations by screen
+
+### Food tracking
+
+- **Default meal (D1).** Use the meal you launched from; otherwise `mealTypeForHour`. Never remember the last choice across entries.
+- **Show the destination at the commit button**: "Add to Dinner · Today", tappable to change. This makes a wrong default visible before it is saved.
+- **Add food sheet (D2).** Build it from one hook so every entry point offers the same rows. Replace the five tiles with one row of preselected meal chips, and move the two bottom buttons into the method list.
+- **Search with no result:** add "Create '{query}'" as a button under the message and pass the query on. Make the header link a real button and the row "+" 44px.
+
+### My meals, Notes, Supplements
+
+- Replace the ⋮ that only creates with a visible "+ New meal" / "+ New note" / "+ Add supplement". NN/g: users are less likely to find actions in contextual menus, which suit secondary ones.
+- Give My meals' empty state its button. Its copy already asks the user to create one.
+- Home "Add note" should open the editor, not the list.
+
+### Weigh-in (D3, D4)
+
+- Use `StepperInput`, which already accepts typing, prefilled with the last weigh-in, with decimals in both unit systems.
+- NN/g and Apple both say steppers fit small adjustments; large or exact values need typing.
+- Save the chosen time, or remove the field.
+- Let the Weight card on Profile open the weigh-in directly.
+
+### Workouts
+
+- **Add set (D5):** a dashed "Add set" under each exercise's sets, in both views. Hevy places "+ Add Set" there.
+- **"More" chip (D6):** open actions for that exercise, or remove the chip; the header ⋮ already holds the workout menu.
+- **Empty workout:** a secondary "Start empty workout" on the Today card, especially on rest days. Hevy puts it at the top of its Workout tab.
+- **Template editor:** move Exercises directly under the name. Type, icon, insights and schedule can follow.
+- **Custom exercise (D7):** offer "Create '{query}'" in every picker and return with it selected.
+- **Past workout editor:** move Save to the sticky footer.
+
+### All forms
+
+- Ask before discarding a changed form (D8). Reuse the meal-photo sheet's behaviour.
+- Check on devices that the pinned Save stays reachable with the keyboard open. The full-screen footer does not use a keyboard-sticky view, and the web build cannot show this.
+
+## Priority plan
+
+Impact and effort are my judgment from the code; no usage data was used. Effort: S under a day, M one to three days, L more.
+
+| Order | Change | Impact | Effort |
+| --- | --- | --- | --- |
+| 1 | Meal default and visible destination (D1) | High | S |
+| 2 | Wire or hide "Quick track meal" (D2) | High | S |
+| 3 | Typed weigh-in, prefilled, time honoured (D3, D4) | High | S |
+| 4 | Visible create on My meals, Notes, Supplements; My meals empty button | High | S |
+| 5 | "Create '{query}'" in food search and exercise pickers (D7) | High | M |
+| 6 | Add set during a workout; fix "More" (D5, D6) | High | M |
+| 7 | Start empty workout on the Today card | Medium | S |
+| 8 | Discard confirmation on forms (D8) | Medium | M |
+| 9 | Exercises first in the template editor | Medium | S |
+| 10 | Touch targets, button roles, labels on 29 `MenuButton` uses | Medium | S |
+| 11 | One save footer, save wording and icons | Low | M |
+| 12 | Rework the Add food sheet | Medium | M |
+| 13 | One exercise picker for all four places | Low | L |
+
+Ship 1–4 together: all small, all user-visible. 5–9 form a second pass; 10–13 are consistency work.
+
+## Proposed guideline
+
+Choose by what is being created, not by which screen you are on. Take the first row that fits.
+
+| Situation | Use | Not |
+| --- | --- | --- |
+| A few fixed values logged often (mood, bleeding, effort) | Inline chips, saved on tap | A form |
+| The one next step in a state (complete set, period started) | Full-width primary button, near the bottom | An icon or menu |
+| Adding into a visible container (meal, exercise, short list) | Dashed "Add {thing}" at its end, context prefilled | A header button |
+| New item on a long or paged list screen | Header "+ New {thing}" | A dashed button at the end, or ⋮ |
+| Several ways to create | One visible button opening a chooser | A menu with one item |
+| Capture from anywhere | Centre button, Home tile | A new floating button |
+
+**Rules that apply to all of them**
+
+1. ⋮ holds edit, duplicate, share and delete. It is never the only way to create.
+2. Every empty state has a button that creates the first item. NN/g: give a direct pathway to populate the area.
+3. A search with no result offers to create what was typed.
+4. Defaults come from context, then history, then the clock. Show the destination beside the commit button.
+5. Forms save from a sticky footer, with a verb and a noun ("Save note"), and confirm before discarding changes.
+6. "+" means create or add. Never use it for navigation.
+7. Targets are at least 44pt (Apple) and every icon-only control has a label.
+8. No floating action button. Revisit only if the centre button goes away.
+
+## Shared components and guards
+
+| Consolidate into | Replaces | Prevents |
+| --- | --- | --- |
+| `HeaderCreateButton` (plus icon and label) | Gradient buttons, bare "+", create-only ⋮ | New header variants |
+| `ListAddButton` | Both `DashedButton` and `Button variant="dashed"` | Two dashed styles |
+| `EmptyStateCard` everywhere, action required | Hand-built empty states | Dead-end empty screens |
+| `FormFooter` with discard guard | Footer, header and sheet saves | Lost input, mixed labels |
+| `useAddFoodSheet` | Three hand-wired `AddFoodModal` call sites | Dead or missing rows |
+| `mealTypeForHour` as the only default | `inferMealTypeFromTime` and the `'breakfast'` initial state | Wrong-meal logging |
+| One `ExercisePicker` | Four pickers | Missing create path |
+
+**Guards worth adding**
+
+- Make `accessibilityLabel` required on `MenuButton`; 29 uses lack it today.
+- In `AddFoodModal`, draw a row only when its handler is passed, as the scan and AI rows already do.
+- A source test that fails on a bottom-sheet menu whose only item creates something.
+- Add this decision table to `docs/DESIGN.md` once you agree it.
+
+## Research and sources
+
+### Platform guidance (pages read)
+
+- Apple [tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars.md): use them for navigation, not actions. On iOS 26 they float and may minimise on scroll.
+- Apple [toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars.md): one primary action, on the trailing side. [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md): one or two prominent buttons per view, 44×44pt hit region.
+- Apple [steppers](https://developer.apple.com/design/human-interface-guidelines/steppers.md): "Consider pairing a stepper with a text field when large value changes are likely."
+- Material [FAB](https://developer.android.com/develop/ui/compose/components/fab): a single, focused, most common action. [FAB menu](https://developer.android.com/develop/ui/compose/components/fab-menu): two to six actions. [App bars](https://developer.android.com/develop/ui/compose/components/app-bars): Expressive favours the docked toolbar over the bottom app bar.
+- The m3.material.io guideline pages did not load, so Material claims come from Google's developer docs.
+
+Liquid Glass and M3 Expressive are visual systems. Imitating either would break Musclog's flat, shadow-free language; the placement and sizing advice still applies.
+
+### Usability research (pages read)
+
+- NN/g [contextual menus](https://www.nngroup.com/articles/contextual-menus-guidelines/): not for actions people rely on often; hidden actions are found and used less.
+- NN/g [input steppers](https://www.nngroup.com/articles/input-steppers/): "Steppers are not suitable for a large number adjustments."
+- NN/g [empty states](https://www.nngroup.com/articles/empty-state-interface-design/): provide direct pathways to populate the area.
+- NN/g [icon usability](https://www.nngroup.com/articles/icon-usability/): most icons are ambiguous without a visible label. It does not name "+" as universal.
+- Hoober, [Design for Fingers, Touch, and People](https://www.uxmatters.com/mt/archives/2017/07/design-for-fingers-touch-and-people-part-3.php): people prefer the screen centre; accuracy needs about 7mm there and 12mm in corners.
+
+A top-right create button is therefore a reach compromise. It is acceptable for occasional creation, and wrong for frequent logging.
+
+### Other apps
+
+- Hevy: [Add Set](https://www.hevyapp.com/features/workout-set-types/) under each exercise; [Start Empty Workout](https://www.hevyapp.com/features/start-empty-workout/) at the top of the Workout tab (pages read).
+- From search summaries only, not opened: [MacroFactor](https://help.macrofactorapp.com/en/articles/215-how-to-log-food-in-macrofactor) and [MyFitnessPal](https://support.myfitnesspal.com/hc/en-us/articles/45246617814669) log through a central "+"; [Cronometer](https://cronometer.com/blog/log-food-fast) adds a "+" per diary group.
+
+## Method and limits
+
+- Source reading plus a web build in headless Chrome at 390×844, light theme, English, imperial demo data. The build was from 10 December, a few commits behind; the later changes were mostly camera and portion flows.
+- **Not checked:** iOS or Android devices (keyboard, safe areas, back and swipe gestures, screen readers), large text, other languages, dark themes, widgets, camera and voice screens, onboarding, and sharing or import flows.
+- The inventory was done by hand after parallel research agents hit a usage limit. Rarely used creation points may be missing.
+- No user testing or analytics informed this. Frequency and priority are judgment calls.
+- No product code or repository file was changed. Feature Map: not needed, audit only.
