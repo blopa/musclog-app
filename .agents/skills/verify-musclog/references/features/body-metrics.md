@@ -108,7 +108,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 ## Gotchas
 
 - Intended: weight and body fat are encrypted, so a raw-SQL check sees ciphertext. `UserMetricService` decrypts through the model.
-- Intended: the add sheet has no time field, because `user_metrics.date` is a calendar day (local midnight). History shows a time only for an entry that has one (`hasTimeOfDay`).
+- Intended: the add sheet has no time field, because `user_metrics.date` is a calendar day (local midnight). History treats midnight in the recorded timezone as date-only and shows a time for other entries (`hasTimeOfDay`); if the recorded timezone is unavailable, it uses the device timezone. A device-midnight entry whose stamp is at most an hour off the device's offset on that day also counts as date-only, because the add sheet stamps the offset of the moment it saves, not of the chosen day, so a date picked across a DST change reads as 23:00 or 01:00 otherwise.
 - Intended: of two entries on one day, the one saved or edited last is listed first (`getMetricsHistory` breaks date ties by `updated_at`).
 - Intended: the add sheet offers only Weight, Body fat and Height; circumferences and other types are recorded through the data-log path.
 - Observed: the chart metric selector in `BodyMetricsHistoryModal` offers BMI and FFMI, which are derived values with no add path; no manual entry for them was found in the add sheet.

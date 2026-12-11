@@ -323,8 +323,20 @@ export function timeOfDayMsInTimezone(ms: number, timezone?: string | null): num
   return (((ms + offsetMs) % MS_PER_SOLAR_DAY) + MS_PER_SOLAR_DAY) % MS_PER_SOLAR_DAY;
 }
 
+const MAX_DST_SHIFT_MINUTES = 60;
+
 export function hasTimeOfDay(ms: number, timezone?: string | null): boolean {
-  return ms !== localDayStartMs(new Date(ms)) && timeOfDayMsInTimezone(ms, timezone) !== 0;
+  if (timeOfDayMsInTimezone(ms, timezone) === 0) {
+    return false;
+  }
+
+  const stampedOffset = timezone ? parseTimezoneOffsetMinutes(timezone) : null;
+  const isStaleDstStamp =
+    stampedOffset !== null &&
+    ms === localDayStartFromUtcMs(ms) &&
+    Math.abs(stampedOffset + new Date(ms).getTimezoneOffset()) <= MAX_DST_SHIFT_MINUTES;
+
+  return !isStaleDstStamp;
 }
 
 export function wallClockDateInTimezone(ms: number, timezone?: string | null): Date {
@@ -344,6 +356,7 @@ export function formatTimeInTimezone(
 ): string {
   const offsetMinutes = timezone ? parseTimezoneOffsetMinutes(timezone) : null;
   const displayDate = offsetMinutes !== null ? new Date(ms + offsetMinutes * 60000) : new Date(ms);
+
   return new Intl.DateTimeFormat(localeTag, {
     hour: 'numeric',
     minute: '2-digit',
