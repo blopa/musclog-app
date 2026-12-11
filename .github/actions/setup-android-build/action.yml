@@ -31,6 +31,68 @@ runs:
         java-version: '21'
         cache: gradle
 
+    # Maven Central sometimes returns missing-artifact responses on hosted runners.
+    # Check the artifacts needed by React Native's included Gradle build before EAS
+    # starts. If necessary, switch only Maven Central to another official endpoint.
+    # A user-home init script also applies to EAS's temporary checkout and included builds.
+    - name: Check Maven Central connectivity
+      shell: bash
+      run: |
+        set -euo pipefail
+        primary=https://repo.maven.apache.org/maven2
+        alternate=https://repo1.maven.org/maven2
+        artifacts=(
+          org/jetbrains/kotlin/kotlin-stdlib/2.3.0/kotlin-stdlib-2.3.0.pom
+          org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.0/kotlin-gradle-plugins-bom-2.2.0.pom
+          io/github/java-diff-utils/java-diff-utils/4.15/java-diff-utils-4.15.pom
+        )
+        check_repository() {
+          local base="$1" artifact
+          for artifact in "${artifacts[@]}"; do
+            curl --fail --silent --show-error --location --connect-timeout 10 \
+              --max-time 20 --retry 2 --retry-all-errors \
+              --output /dev/null "$base/$artifact" || return 1
+          done
+        }
+
+        if check_repository "$primary"; then
+          echo "Maven Central is reachable."
+        elif check_repository "$alternate"; then
+          echo "::warning::Using the alternate official Maven Central endpoint."
+          init_dir="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+          mkdir -p "$init_dir"
+          cat > "$init_dir/musclog-maven-central.gradle" <<'GRADLE'
+        import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+        def useAlternateCentral = { repositories ->
+          repositories.withType(MavenArtifactRepository).all { repository ->
+            if (repository.url?.host == 'repo.maven.apache.org' &&
+                repository.url.path.replaceAll('/+      shell: bash
+      run: npm ci --no-audit --no-fund
+
+    - name: Check release versions are in sync
+      shell: bash
+      run: npm run check-version-sync
+, '') == '/maven2') {
+              repository.url = uri('https://repo1.maven.org/maven2/')
+            }
+          }
+        }
+
+        gradle.beforeSettings { settings ->
+          useAlternateCentral(settings.pluginManagement.repositories)
+          useAlternateCentral(settings.dependencyResolutionManagement.repositories)
+        }
+        gradle.beforeProject { project ->
+          useAlternateCentral(project.buildscript.repositories)
+          useAlternateCentral(project.repositories)
+        }
+        GRADLE
+        else
+          echo "::error::Neither official Maven Central endpoint could serve the required dependencies. Retry the workflow when Maven Central is reachable."
+          exit 1
+        fi
+
     - name: Install dependencies
       shell: bash
       run: npm ci --no-audit --no-fund
