@@ -117,7 +117,24 @@
       "zinc": "Zinc",
       "fiberLegend": "Fibers"
     },
+    "increasePortion": {
+      "title": "Increase portion",
+      "subtitle": "{{name}} · {{amount}} logged",
+      "amountLabel": "Amount to add",
+      "halfAgain": "Half again (+{{amount}})",
+      "sameAgain": "Same again (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Adding {{amount}}",
+      "nowRow": "Now",
+      "newTotalRow": "New total",
+      "confirm": "Add {{amount}}",
+      "confirmEmpty": "Add",
+      "error": "Couldn't add to {{name}}. Try again.",
+      "rowA11y": "Increase portion of {{name}}"
+    },
     "actions": {
+      "increasePortion": "Increase portion",
+      "increasePortionDesc": "Add more to the amount you logged",
       "mealMenuSubtitle": "What would you like to do with this meal?",
       "deleteAll": "Delete all",
       "deleteAllDesc": "Delete all food entries from this meal",

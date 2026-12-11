@@ -117,7 +117,24 @@
       "zinc": "Zink",
       "fiberLegend": "Vezels"
     },
+    "increasePortion": {
+      "title": "Portie verhogen",
+      "subtitle": "{{name}} · {{amount}} gelogd",
+      "amountLabel": "Hoeveelheid toevoegen",
+      "halfAgain": "Nog de helft (+{{amount}})",
+      "sameAgain": "Nog eens hetzelfde (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Erbij: {{amount}}",
+      "nowRow": "Nu",
+      "newTotalRow": "Nieuw totaal",
+      "confirm": "{{amount}} toevoegen",
+      "confirmEmpty": "Toevoegen",
+      "error": "Kon niet aan {{name}} toevoegen. Probeer het opnieuw.",
+      "rowA11y": "Portie van {{name}} verhogen"
+    },
     "actions": {
+      "increasePortion": "Portie verhogen",
+      "increasePortionDesc": "Meer toevoegen aan de gelogde hoeveelheid",
       "mealMenuSubtitle": "Wat wilt u met deze maaltijd doen?",
       "deleteAll": "Alles verwijderen",
       "deleteAllDesc": "Verwijder alle items uit deze maaltijd",

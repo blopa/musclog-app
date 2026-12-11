@@ -2,6 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import { useTranslation } from 'react-i18next';
 
 import { CombineIntoMealModal } from '@/components/modals/CombineIntoMealModal';
+import { IncreasePortionSheet } from '@/components/modals/IncreasePortionSheet';
 import { MoveCopyMealModal } from '@/components/modals/MoveCopyMealModal';
 import { ScaleMealPortionModal } from '@/components/modals/ScaleMealPortionModal';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -113,6 +114,21 @@ export function DiaryActionPanels({
     await finish();
   };
 
+  const confirmIncrease = async (added: number) => {
+    const entry = selection.entries[0];
+    if (!entry) {
+      onClose();
+      return;
+    }
+
+    await attempt(
+      'food.diary.increase',
+      t('food.increasePortion.error', { name: entry.displayName }),
+      () => NutritionService.increaseNutritionLogAmount(entry.log.id, added)
+    );
+    await finish();
+  };
+
   const confirmCombine = async (mealName: string, mealType: MealType) => {
     await attempt('food.diary.combine', t('food.selection.combineError'), () =>
       NutritionService.groupNutritionLogs(logs, { groupId: randomUUID(), mealName, mealType })
@@ -148,6 +164,16 @@ export function DiaryActionPanels({
           onConfirm={confirmScale}
           initialTotalGrams={totalGrams}
           mealNutrients={totalNutrients}
+        />
+      );
+
+    case 'increase':
+      return (
+        <IncreasePortionSheet
+          visible
+          entry={selection.entries[0] ?? null}
+          onClose={onClose}
+          onConfirm={confirmIncrease}
         />
       );
 

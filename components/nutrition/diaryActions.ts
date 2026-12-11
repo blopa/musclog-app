@@ -4,7 +4,7 @@ export type DiaryActionScope = 'selection' | 'food' | 'meal' | 'group';
 
 export type DiaryTransferMode = 'copy' | 'move' | 'split';
 
-export type DiaryPanelKind = DiaryTransferMode | 'scale' | 'combine';
+export type DiaryPanelKind = DiaryTransferMode | 'scale' | 'combine' | 'increase';
 
 export type DiaryActionKind = DiaryPanelKind | 'delete';
 

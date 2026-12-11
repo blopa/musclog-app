@@ -5,6 +5,7 @@ import {
   Edit,
   GitMerge,
   Link2,
+  Plus,
   QrCode,
   Save,
   Scale,
@@ -132,6 +133,7 @@ import { getSimpleServingDisplay } from '@/utils/foodDisplay';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
+import { portionIncreaseSubject } from '@/utils/portionIncrease';
 
 function mealHasUngroupedDuplicateFoods(mealFoods: { log: NutritionLog }[]): boolean {
   const ungroupedFoods = mealFoods.filter((entry) => !entry.log.groupId);
@@ -497,6 +499,21 @@ export default function FoodScreen() {
     return groups;
   }, [resolvedLogs]);
 
+  const mealGroupForDetails = useMemo(() => {
+    if (!selectedMealGroupForDetails) {
+      return null;
+    }
+
+    const mealType = selectedMealGroupForDetails.entries[0]?.log.type;
+    const live = mealType
+      ? mealGroupsByType[mealType]?.find(
+          (group) => group.groupId === selectedMealGroupForDetails.groupId
+        )
+      : undefined;
+
+    return live ?? selectedMealGroupForDetails;
+  }, [selectedMealGroupForDetails, mealGroupsByType]);
+
   const diarySelection = useFoodDiarySelection({
     dayKey: selectedDate.getTime(),
     ungroupedByType,
@@ -816,6 +833,18 @@ export default function FoodScreen() {
       description: t('food.actions.editDesc'),
       onPress: openEdit,
     },
+    ...(selectedFoodItem &&
+    portionIncreaseSubject(selectedFoodItem.log, selectedFoodItem.gramWeight)
+      ? [
+          {
+            icon: Plus,
+            iconColor: theme.colors.accent.primary,
+            title: t('food.actions.increasePortion'),
+            description: t('food.actions.increasePortionDesc'),
+            onPress: () => requestFoodAction('increase'),
+          },
+        ]
+      : []),
     {
       icon: Copy,
       iconColor: theme.colors.status.purple,
@@ -1856,10 +1885,10 @@ export default function FoodScreen() {
           visible={isMealGroupDetailsVisible}
           onClose={closeMealGroupDetails}
           onSaved={refresh}
-          mealName={selectedMealGroupForDetails?.mealName ?? ''}
-          entries={selectedMealGroupForDetails?.entries ?? []}
+          mealName={mealGroupForDetails?.mealName ?? ''}
+          entries={mealGroupForDetails?.entries ?? []}
           totalNutrients={
-            selectedMealGroupForDetails?.totalNutrients ?? {
+            mealGroupForDetails?.totalNutrients ?? {
               calories: 0,
               protein: 0,
               carbs: 0,

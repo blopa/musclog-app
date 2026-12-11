@@ -117,7 +117,24 @@
       "zinc": "Zinco",
       "fiberLegend": "Fibre"
     },
+    "increasePortion": {
+      "title": "Aumenta porzione",
+      "subtitle": "{{name}} · {{amount}} registrati",
+      "amountLabel": "Quantità da aggiungere",
+      "halfAgain": "Ancora metà (+{{amount}})",
+      "sameAgain": "Altrettanto (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "In più: {{amount}}",
+      "nowRow": "Ora",
+      "newTotalRow": "Nuovo totale",
+      "confirm": "Aggiungi {{amount}}",
+      "confirmEmpty": "Aggiungi",
+      "error": "Impossibile aggiungere a {{name}}. Riprova.",
+      "rowA11y": "Aumenta la porzione di {{name}}"
+    },
     "actions": {
+      "increasePortion": "Aumenta porzione",
+      "increasePortionDesc": "Aggiungi altro alla quantità registrata",
       "mealMenuSubtitle": "Cosa vuoi fare con questo pasto?",
       "deleteAll": "Elimina tutto",
       "deleteAllDesc": "Elimina tutti gli alimenti di questo pasto",

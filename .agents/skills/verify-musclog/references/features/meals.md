@@ -65,7 +65,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - `saved-meals`: "My meals" lists saved meals with All / High protein / Breakfast / Lunch filters and a search box. Tags are derived from macros and meal type.
 - `create-meal`: a recipe built from foods, with a name, an optional description and a total. Opened as "Create new meal" (`food.createMeal.title`) or "Create meal" (`addMeal.createMeal`).
 - `log-meal`: logging a saved meal writes its foods to the diary, sharing one group id so the diary shows one card.
-- `meal-group`: a logged meal in the diary. Its details sheet edits the whole group, can scale its total grams ("Adjust meal serving size") and can unpack it into separate foods.
+- `meal-group`: a logged meal in the diary. Its details sheet edits the whole group, can scale its total grams ("Adjust meal serving size") and can unpack it into separate foods. Each ingredient row has a + that adds to just that food (Increase portion, see [food-diary](food-diary.md)); the details stay open and their totals update.
 - `combine`: select several diary items and combine them into one meal ("Combine into meal").
 - `save-for-later`: move a meal or a percentage of it out of the diary into "Saved for later", with an optional note. Track it again from the same sheet.
 - `ai-meal`: an AI-generated meal (`Generate meals with AI`) and the AI estimate review (`LogMealModal`, shown with "From your food database", "Saved estimate" or "New food").
@@ -86,13 +86,14 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 1. Build a meal. Food tab → add menu → "Create meal" → pick foods and amounts → fill "Meal name" → "Save meal". The meal appears in My meals.
 2. Log a saved meal. My meals → the meal's options menu → "Track" (described as "Log meal") → choose the meal type and date. The diary shows one group card for it.
 3. Adjust a logged meal. Tap the meal group card → "Adjust meal serving size" → enter total grams → save. Each food scales in proportion.
-4. Unpack. Group options → "Unpack meal" → the foods become separate diary items; a snackbar offers Undo. Unpack is offered only for a group of two or more items.
-5. Save for later. Group options → "Save for later" → choose the percentage, add an optional note → save. The meal leaves the diary and appears in "Saved for later". Empty state: "No saved meals yet".
-6. Track a saved meal. Saved for later → "Track this meal" → the meal returns to the diary and a "Meal tracked successfully" snackbar shows.
-7. Combine. Select diary items → "Combine into meal" → name it → confirm. Cancel leaves the items untouched.
-8. AI estimate (AI configured). Type a meal or use the AI camera → review the foods in the estimate sheet → change any food with "Change food" → "Log food". Nothing is logged until you confirm.
-9. Empty state. My meals with no items shows "No meals yet" and "Create your first meal to get started". A filter with no match shows "No meals found".
-10. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open.
+4. Top up one food. Tap the meal group card → + on an ingredient → type an amount or pick a chip → "Add …". That ingredient and the meal's totals grow; the details stay open, so the next ingredient can be topped up too.
+5. Unpack. Group options → "Unpack meal" → the foods become separate diary items; a snackbar offers Undo. Unpack is offered only for a group of two or more items.
+6. Save for later. Group options → "Save for later" → choose the percentage, add an optional note → save. The meal leaves the diary and appears in "Saved for later". Empty state: "No saved meals yet".
+7. Track a saved meal. Saved for later → "Track this meal" → the meal returns to the diary and a "Meal tracked successfully" snackbar shows.
+8. Combine. Select diary items → "Combine into meal" → name it → confirm. Cancel leaves the items untouched.
+9. AI estimate (AI configured). Type a meal or use the AI camera → review the foods in the estimate sheet → change any food with "Change food" → "Log food". Nothing is logged until you confirm.
+10. Empty state. My meals with no items shows "No meals yet" and "Create your first meal to get started". A filter with no match shows "No meals found".
+11. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open.
 
 ## Programmatic interaction
 

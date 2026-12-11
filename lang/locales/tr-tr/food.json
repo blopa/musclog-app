@@ -117,7 +117,24 @@
       "zinc": "Çinko",
       "fiberLegend": "Lifler"
     },
+    "increasePortion": {
+      "title": "Porsiyonu artır",
+      "subtitle": "{{name}} · {{amount}} kaydedildi",
+      "amountLabel": "Eklenecek miktar",
+      "halfAgain": "Yarısı kadar daha (+{{amount}})",
+      "sameAgain": "Bir o kadar daha (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Eklenen: {{amount}}",
+      "nowRow": "Şu an",
+      "newTotalRow": "Yeni toplam",
+      "confirm": "{{amount}} ekle",
+      "confirmEmpty": "Ekle",
+      "error": "{{name}} için eklenemedi. Tekrar deneyin.",
+      "rowA11y": "{{name}} porsiyonunu artır"
+    },
     "actions": {
+      "increasePortion": "Porsiyonu artır",
+      "increasePortionDesc": "Kaydedilen miktara daha fazla ekle",
       "mealMenuSubtitle": "Bu öğünle ne yapmak istersin?",
       "deleteAll": "Tümünü sil",
       "deleteAllDesc": "Bu öğündeki tüm besin kayıtlarını sil",

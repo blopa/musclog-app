@@ -117,7 +117,24 @@
       "magnesium": "Magnésio",
       "zinc": "Zinco"
     },
+    "increasePortion": {
+      "title": "Aumentar porção",
+      "subtitle": "{{name}} · {{amount}} registrados",
+      "amountLabel": "Quantidade a adicionar",
+      "halfAgain": "Mais metade (+{{amount}})",
+      "sameAgain": "Mais a mesma quantidade (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "A mais: {{amount}}",
+      "nowRow": "Agora",
+      "newTotalRow": "Novo total",
+      "confirm": "Adicionar {{amount}}",
+      "confirmEmpty": "Adicionar",
+      "error": "Não foi possível adicionar a {{name}}. Tente novamente.",
+      "rowA11y": "Aumentar porção de {{name}}"
+    },
     "actions": {
+      "increasePortion": "Aumentar porção",
+      "increasePortionDesc": "Adicionar mais à quantidade registrada",
       "mealMenuSubtitle": "O que você gostaria de fazer com esta refeição?",
       "deleteAll": "Excluir Tudo",
       "deleteAllDesc": "Excluir todas as entradas de alimento desta refeição",

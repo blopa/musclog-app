@@ -24,7 +24,10 @@ export type MealNutritionHighlightCardProps = {
   intuitiveMode?: boolean;
   showIngredientsInfo?: boolean;
   ingredients?: MealIngredient[];
+  signed?: boolean;
 };
+
+const SIGNED_NUMBERS: Intl.NumberFormatOptions = { signDisplay: 'exceptZero' };
 
 export function MealNutritionHighlightCard({
   header,
@@ -37,6 +40,7 @@ export function MealNutritionHighlightCard({
   intuitiveMode = false,
   showIngredientsInfo = false,
   ingredients,
+  signed = false,
 }: MealNutritionHighlightCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -46,6 +50,7 @@ export function MealNutritionHighlightCard({
   const [ingredientsModalVisible, setIngredientsModalVisible] = useState(false);
 
   const narrow = windowWidth < 380;
+  const numberOptions = signed ? SIGNED_NUMBERS : undefined;
 
   const showInfoButton = showIngredientsInfo && ingredients && ingredients.length > 0;
 
@@ -105,7 +110,9 @@ export function MealNutritionHighlightCard({
                     intuitiveMode ? blurFilter(4) : undefined,
                   ]}
                 >
-                  {intuitiveMode ? '0' : formatRoundedDecimal(toDisplay(calories), 2)}
+                  {intuitiveMode
+                    ? '0'
+                    : formatRoundedDecimal(toDisplay(calories), 0, numberOptions)}
                 </Text>
                 <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
                   {unitLabel}
@@ -132,10 +139,10 @@ export function MealNutritionHighlightCard({
                     intuitiveMode ? blurFilter(4) : undefined,
                   ]}
                 >
-                  {intuitiveMode ? '0' : formatRoundedDecimal(protein, 2)}
+                  {intuitiveMode ? '0' : formatRoundedDecimal(protein, 1, numberOptions)}
                 </Text>
                 <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
-                  g
+                  {t('common.units.g')}
                 </Text>
               </View>
 
@@ -159,10 +166,10 @@ export function MealNutritionHighlightCard({
                     intuitiveMode ? blurFilter(4) : undefined,
                   ]}
                 >
-                  {intuitiveMode ? '0' : formatRoundedDecimal(carbs, 2)}
+                  {intuitiveMode ? '0' : formatRoundedDecimal(carbs, 1, numberOptions)}
                 </Text>
                 <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
-                  g
+                  {t('common.units.g')}
                 </Text>
               </View>
 
@@ -186,10 +193,10 @@ export function MealNutritionHighlightCard({
                     intuitiveMode ? blurFilter(4) : undefined,
                   ]}
                 >
-                  {intuitiveMode ? '0' : formatRoundedDecimal(fat, 2)}
+                  {intuitiveMode ? '0' : formatRoundedDecimal(fat, 1, numberOptions)}
                 </Text>
                 <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
-                  g
+                  {t('common.units.g')}
                 </Text>
               </View>
             </View>
@@ -203,7 +210,7 @@ export function MealNutritionHighlightCard({
                 ]}
               >
                 {t('food.macroValueFormat', {
-                  value: intuitiveMode ? '0' : formatRoundedDecimal(fiber, 1),
+                  value: intuitiveMode ? '0' : formatRoundedDecimal(fiber, 1, numberOptions),
                   unit: t('common.units.g'),
                   label: t('food.macros.fiber'),
                 })}

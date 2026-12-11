@@ -22,7 +22,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 ### Food and nutrition
 
 - [food-database](food-database.md): Where foods come from (Open Food Facts, USDA, Musclog, your own) and how each is described: portions, quality badges, fiber-aware carbs, translated built-ins. Also: food search, food library, custom food, portion, serving, barcode, nutri-score, nova, eco-score, usda, open food facts, canadian nutrient file, cnf, health canada.
-- [food-diary](food-diary.md): The daily list of everything eaten, grouped by meal or by time, with bulk select, copy and move, and fasting days. Also: calories, macros, log, meals, diary, fasting, copy day.
+- [food-diary](food-diary.md): The daily list of everything eaten, grouped by meal or by time, with bulk select, copy and move, and fasting days. Also: calories, macros, log, meals, diary, fasting, copy day, increase portion, add more.
 - [food-logging](food-logging.md): Every way to put a food or meal into the diary, from search, barcode, AI photo, a custom food or a ChatGPT/Claude hand-off. Also: track food, add food, log meal, search food, barcode, ai photo, chatgpt food.
 - [meals](meals.md): Saved meals and recipes you build from foods, logged to the diary in one tap, plus meal groups, save-for-later and AI-estimated meals. Also: meal, recipe, saved meal, my meals, combine, save for later, meal group, ai meal.
 - [nutrition-goals](nutrition-goals.md): Set daily calorie and macro targets (manual, daily or dynamic from your weight trend), with safety warnings, check-ins and optional intuitive tracking. Also: calorie goal, macros, tdee, targets, deficit, surplus, maintenance, check-in, minimum calories, dynamic goal.

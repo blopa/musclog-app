@@ -4,17 +4,22 @@ import {
   Flame,
   type LucideIcon,
   Pencil,
+  Plus,
   Scale,
   Wheat,
   Zap,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/foodTypes';
 import { Button } from '@/components/theme/Button';
-import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
+import { IconButton } from '@/components/theme/IconButton';
+import {
+  NutritionService,
+  scaleMealNutritionLogsToTotalGrams,
+} from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -26,10 +31,12 @@ import i18n from '@/lang/lang';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { portionIncreaseSubject } from '@/utils/portionIncrease';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
+import { IncreasePortionSheet } from './IncreasePortionSheet';
 import { ScaleMealPortionModal } from './ScaleMealPortionModal';
 
 type MealGroupDetailsModalProps = {
@@ -83,6 +90,10 @@ export function MealGroupDetailsModal({
   const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
   const isCramped = useIsCramped();
   const [editingEntry, setEditingEntry] = useSubModalState<ResolvedLogEntry | null>(visible, null);
+  const [increasingEntry, setIncreasingEntry] = useSubModalState<ResolvedLogEntry | null>(
+    visible,
+    null
+  );
   const [isScaling, setIsScaling] = useSubModalVisibility(visible);
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -107,6 +118,25 @@ export function MealGroupDetailsModal({
 
     confirmHaptic();
     handleSaved();
+  };
+
+  const handleIncrease = async (added: number) => {
+    if (!increasingEntry) {
+      return;
+    }
+
+    try {
+      await NutritionService.increaseNutritionLogAmount(increasingEntry.log.id, added);
+    } catch (error) {
+      handleError(error, 'MealGroupDetailsModal.increase', {
+        snackbarMessage: t('food.increasePortion.error', { name: increasingEntry.displayName }),
+      });
+      throw error;
+    }
+
+    confirmHaptic();
+    setIncreasingEntry(null);
+    onSaved();
   };
 
   return (
@@ -173,45 +203,61 @@ export function MealGroupDetailsModal({
           {entries.map((entry) => {
             const formattedGrams = formatDisplayGrams(locale, units, entry.gramWeight);
 
+            const canIncrease = portionIncreaseSubject(entry.log, entry.gramWeight) !== null;
+
             return (
-              <GenericCard
-                key={entry.log.id}
-                variant="flat"
-                isPressable
-                onPress={() => setEditingEntry(entry)}
-              >
-                <View className="flex-row items-center gap-3 p-4">
-                  {isCramped ? null : (
-                    <View
-                      className="h-9 w-9 items-center justify-center rounded-control"
-                      style={{ backgroundColor: theme.colors.accent.primary10 }}
-                    >
-                      <EggFried size={18} color={theme.colors.accent.primary} />
+              <GenericCard key={entry.log.id} variant="flat">
+                <View className="flex-row items-center">
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setEditingEntry(entry)}
+                    className={`min-w-0 flex-1 flex-row items-center gap-3 py-4 pl-4 ${canIncrease ? 'pr-2' : 'pr-4'}`}
+                    style={({ pressed }) => (pressed ? { opacity: 0.85 } : null)}
+                  >
+                    {isCramped ? null : (
+                      <View
+                        className="h-9 w-9 items-center justify-center rounded-control"
+                        style={{ backgroundColor: theme.colors.accent.primary10 }}
+                      >
+                        <EggFried size={18} color={theme.colors.accent.primary} />
+                      </View>
+                    )}
+
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-sm font-semibold text-text-primary" numberOfLines={1}>
+                        {entry.displayName}
+                      </Text>
+                      <Text className="text-xs text-text-secondary">
+                        {intuitiveEatingMode ? `— ${massUnit}` : `${formattedGrams} ${massUnit}`}
+                      </Text>
                     </View>
-                  )}
 
-                  <View className="min-w-0 flex-1">
-                    <Text className="text-sm font-semibold text-text-primary" numberOfLines={1}>
-                      {entry.displayName}
-                    </Text>
-                    <Text className="text-xs text-text-secondary">
-                      {intuitiveEatingMode ? `— ${massUnit}` : `${formattedGrams} ${massUnit}`}
-                    </Text>
-                  </View>
+                    <View className="items-end">
+                      <Text className="text-sm font-semibold text-text-primary">
+                        {intuitiveEatingMode ? '—' : formatEnergy(entry.nutrients.calories)}{' '}
+                        {unitLabel}
+                      </Text>
+                      <Text className="text-xs text-text-secondary">
+                        {intuitiveEatingMode
+                          ? '—'
+                          : `${formatRoundedDecimal(entry.nutrients.protein, 1)}g ${t('food.macros.proteinShort')}`}
+                      </Text>
+                    </View>
 
-                  <View className="items-end">
-                    <Text className="text-sm font-semibold text-text-primary">
-                      {intuitiveEatingMode ? '—' : formatEnergy(entry.nutrients.calories)}{' '}
-                      {unitLabel}
-                    </Text>
-                    <Text className="text-xs text-text-secondary">
-                      {intuitiveEatingMode
-                        ? '—'
-                        : `${formatRoundedDecimal(entry.nutrients.protein, 1)}g ${t('food.macros.proteinShort')}`}
-                    </Text>
-                  </View>
-
-                  <Pencil size={theme.iconSize.sm} color={theme.colors.text.secondary} />
+                    <Pencil size={theme.iconSize.sm} color={theme.colors.text.secondary} />
+                  </Pressable>
+                  {canIncrease ? (
+                    <View className="pr-3">
+                      <IconButton
+                        icon={Plus}
+                        size="sm"
+                        accessibilityLabel={t('food.increasePortion.rowA11y', {
+                          name: entry.displayName,
+                        })}
+                        onPress={() => setIncreasingEntry(entry)}
+                      />
+                    </View>
+                  ) : null}
                 </View>
               </GenericCard>
             );
@@ -227,6 +273,15 @@ export function MealGroupDetailsModal({
             onConfirm={handleScale}
             initialTotalGrams={totalGrams}
             mealNutrients={sumNutrients(entries)}
+          />
+        ) : null}
+
+        {increasingEntry ? (
+          <IncreasePortionSheet
+            visible
+            entry={increasingEntry}
+            onClose={() => setIncreasingEntry(null)}
+            onConfirm={handleIncrease}
           />
         ) : null}
 

@@ -95,6 +95,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Sharing a recipe (text, link or QR) includes its nested recipes and volume amounts; a recipe with no nested recipe still opens on older versions of the app
 - Meal suggestions surface your non-favourite saved meals ordered by how often you have logged them in the last 60 days, newest-first for meals you have not logged yet
 - Scale meal portions up or down while maintaining macro ratios
+- Increase a portion you already logged without doing the maths: a food's ⋮ menu → Increase portion (or the + beside a food inside a logged meal) adds an amount in the entry's own unit (grams or ounces, servings, or the volume you typed), with chips for half again, the same again and the food's own portions. A card shows what the addition brings and a small table shows the entry now and the new total. The entry keeps its time and meal
 - Change a tracked quantity from its details screen (food diary and Home): a tracked food has an Edit button; a tracked meal has a button that adjusts its total serving size, and tapping one of its foods changes just that one. Saving returns to where you were
 - Log meals retroactively for past dates
 - Move, copy, combine, or group meal entries

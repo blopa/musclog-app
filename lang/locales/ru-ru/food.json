@@ -117,7 +117,24 @@
       "magnesium": "Магний",
       "zinc": "Цинк"
     },
+    "increasePortion": {
+      "title": "Увеличить порцию",
+      "subtitle": "{{name}} · записано: {{amount}}",
+      "amountLabel": "Сколько добавить",
+      "halfAgain": "Ещё половину (+{{amount}})",
+      "sameAgain": "Ещё столько же (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Прибавится {{amount}}",
+      "nowRow": "Сейчас",
+      "newTotalRow": "Новый итог",
+      "confirm": "Добавить {{amount}}",
+      "confirmEmpty": "Добавить",
+      "error": "Не удалось добавить в «{{name}}». Попробуйте ещё раз.",
+      "rowA11y": "Увеличить порцию: {{name}}"
+    },
     "actions": {
+      "increasePortion": "Увеличить порцию",
+      "increasePortionDesc": "Добавить к записанному количеству",
       "mealMenuSubtitle": "Что вы хотите сделать с этим приёмом пищи?",
       "deleteAll": "Удалить все",
       "deleteAllDesc": "Удалить все записи о продуктах из этого приёма пищи",

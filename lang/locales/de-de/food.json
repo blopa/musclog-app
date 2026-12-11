@@ -117,7 +117,24 @@
       "zinc": "Zink",
       "fiberLegend": "Ballaststoffe"
     },
+    "increasePortion": {
+      "title": "Portion erhöhen",
+      "subtitle": "{{name}} · {{amount}} eingetragen",
+      "amountLabel": "Hinzuzufügende Menge",
+      "halfAgain": "Noch die Hälfte (+{{amount}})",
+      "sameAgain": "Nochmal dieselbe Menge (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Dazu: {{amount}}",
+      "nowRow": "Jetzt",
+      "newTotalRow": "Neue Summe",
+      "confirm": "{{amount}} hinzufügen",
+      "confirmEmpty": "Hinzufügen",
+      "error": "Konnte nicht zu {{name}} hinzufügen. Versuch es erneut.",
+      "rowA11y": "Portion von {{name}} erhöhen"
+    },
     "actions": {
+      "increasePortion": "Portion erhöhen",
+      "increasePortionDesc": "Mehr zur eingetragenen Menge hinzufügen",
       "mealMenuSubtitle": "Was möchtest du mit dieser Mahlzeit machen?",
       "deleteAll": "Alle löschen",
       "deleteAllDesc": "Alle Lebensmittel dieser Mahlzeit löschen",

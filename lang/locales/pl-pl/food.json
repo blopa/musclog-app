@@ -117,7 +117,24 @@
       "zinc": "Cynk",
       "fiberLegend": "Błonnik"
     },
+    "increasePortion": {
+      "title": "Zwiększ porcję",
+      "subtitle": "{{name}} · zapisano {{amount}}",
+      "amountLabel": "Ilość do dodania",
+      "halfAgain": "Jeszcze połowa (+{{amount}})",
+      "sameAgain": "Jeszcze tyle samo (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Dodajesz {{amount}}",
+      "nowRow": "Teraz",
+      "newTotalRow": "Nowa suma",
+      "confirm": "Dodaj {{amount}}",
+      "confirmEmpty": "Dodaj",
+      "error": "Nie udało się dodać do {{name}}. Spróbuj ponownie.",
+      "rowA11y": "Zwiększ porcję: {{name}}"
+    },
     "actions": {
+      "increasePortion": "Zwiększ porcję",
+      "increasePortionDesc": "Dodaj więcej do zapisanej ilości",
       "mealMenuSubtitle": "Co chcesz zrobić z tym posiłkiem?",
       "deleteAll": "Usuń wszystko",
       "deleteAllDesc": "Usuń wszystkie produkty z tego posiłku",
