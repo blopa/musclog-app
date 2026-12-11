@@ -9,7 +9,6 @@ import { TextInput } from '@/components/theme/TextInput';
 import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import { useTheme } from '@/hooks/useTheme';
 
-import type { MuscleGroupFilter } from './exercisePickerModel';
 import type { ExercisePicker } from './useExercisePicker';
 
 type ExercisePickerBrowseProps = {
@@ -96,7 +95,7 @@ export function ExercisePickerBrowse({
         <FilterTabs
           tabs={picker.muscleTabs}
           activeTab={picker.activeMuscle}
-          onTabChange={(id) => picker.setActiveMuscle(id as MuscleGroupFilter)}
+          onTabChange={picker.setActiveMuscle}
           showContainer={false}
           withCheckmark={true}
           scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}

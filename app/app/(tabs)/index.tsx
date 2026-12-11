@@ -183,7 +183,7 @@ export default function HomeScreen() {
   const [isGoalsManagementModalVisible, setIsGoalsManagementModalVisible] = useState(false);
   const [goalsManagementTab, setGoalsManagementTab] = useState<GoalsManagementTab>('nutrition');
   const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
-  const addFoodSheet = useAddFoodSheet(isAddFoodVisible, setSelectedMealType);
+  const addFoodSheet = useAddFoodSheet(isAddFoodVisible);
   const [isMoodPromptVisible, setIsMoodPromptVisible] = useState(false);
   const [isWaterPromptVisible, setIsWaterPromptVisible] = useState(false);
   const [selectedLogEntry, setSelectedLogEntry] = useState<{
@@ -255,7 +255,6 @@ export default function HomeScreen() {
 
   const handleAiCameraPress = useCallback(
     (mealType: MealType) => {
-      setIsAddFoodVisible(false);
       openCamera({ mode: 'ai-meal-photo', mealType });
     },
     [openCamera]
@@ -263,14 +262,12 @@ export default function HomeScreen() {
 
   const handleScanBarcodePress = useCallback(
     (mealType: MealType) => {
-      setIsAddFoodVisible(false);
       openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true, mealType });
     },
     [openCamera]
   );
 
   const handleSearchFoodPress = useCallback((mealType: MealType) => {
-    setIsAddFoodVisible(false);
     setSelectedMealType(mealType);
     setFoodSearchInitialTab('all');
     setIsFoodSearchVisible(true);
@@ -279,12 +276,10 @@ export default function HomeScreen() {
   const handleCreateCustomFoodPress = useCallback((mealType: MealType) => {
     setSelectedMealType(mealType);
     setCreateFoodName(undefined);
-    setIsAddFoodVisible(false);
     setIsCreateCustomFoodVisible(true);
   }, []);
 
   const handleTrackCustomMealPress = useCallback((mealType: MealType) => {
-    setIsAddFoodVisible(false);
     setSelectedMealType(mealType);
     setFoodSearchInitialTab('meals');
     setIsFoodSearchVisible(true);
@@ -594,7 +589,6 @@ export default function HomeScreen() {
 
       <AddFoodSheetModals
         sheet={addFoodSheet}
-        mealType={selectedMealType}
         onLogged={() => {
           inBackground(refreshRecentNutritionLogs(), 'HomeScreen.refreshRecentNutritionLogs');
           inBackground(dailySummary.refresh(), 'HomeScreen.refreshDailySummary');

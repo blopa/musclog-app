@@ -14,10 +14,12 @@ export type PortionIncreaseSubject =
   | { kind: 'volume'; unit: VolumeUnit; volume: number; grams: number }
   | { kind: 'servings'; servings: number };
 
-export type PortionIncreasePatch =
-  | { kind: 'mass'; amount: number }
-  | { kind: 'volume'; amount: number; enteredAmount: number }
-  | { kind: 'servings'; amount: number };
+export type PortionIncreaseColumns = {
+  amount: number;
+  portionId: string | undefined;
+  enteredUnit: string | undefined;
+  enteredAmount: number | undefined;
+};
 
 export type QuickAdditionId = 'half' | 'same';
 
@@ -95,24 +97,41 @@ export function scaleTotals<T extends Record<string, number>>(totals: T, ratio: 
 }
 
 export function planPortionIncrease(
-  subject: PortionIncreaseSubject,
+  fields: LoggedPortionFields,
+  gramWeight: number,
   added: number
-): PortionIncreasePatch {
+): PortionIncreaseColumns {
   if (!isValidAddition(added)) {
     throw new RangeError(`Cannot increase a portion by ${added}`);
   }
 
+  const subject = portionIncreaseSubject(fields, gramWeight);
+  if (!subject) {
+    throw new Error('Cannot increase the portion of this nutrition log');
+  }
+
   switch (subject.kind) {
     case 'mass':
-      return { kind: 'mass', amount: subject.grams + added };
+      return {
+        amount: subject.grams + added,
+        portionId: undefined,
+        enteredUnit: undefined,
+        enteredAmount: undefined,
+      };
     case 'volume':
       return {
-        kind: 'volume',
         amount: subject.grams * portionIncreaseRatio(subject, added),
+        portionId: undefined,
+        enteredUnit: subject.unit,
         enteredAmount: subject.volume + added,
       };
     case 'servings':
-      return { kind: 'servings', amount: subject.servings + added };
+      return {
+        amount: subject.servings + added,
+        portionId: fields.portionId,
+        enteredUnit: fields.enteredUnit,
+        enteredAmount: fields.enteredAmount,
+      };
   }
 }
 

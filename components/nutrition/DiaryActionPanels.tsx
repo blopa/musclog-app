@@ -59,13 +59,7 @@ export function DiaryActionPanels({
     }
   };
 
-  const finish = async (message?: string) => {
-    if (message) {
-      showSnackbar('success', message);
-    } else {
-      confirmHaptic();
-    }
-
+  const settle = async () => {
     onDone();
     try {
       await refresh();
@@ -74,6 +68,16 @@ export function DiaryActionPanels({
         snackbarMessage: t('food.errors.refreshFailed'),
       });
     }
+  };
+
+  const finish = async (message?: string) => {
+    if (message) {
+      showSnackbar('success', message);
+    } else {
+      confirmHaptic();
+    }
+
+    await settle();
   };
 
   const confirmTransfer =
@@ -114,21 +118,6 @@ export function DiaryActionPanels({
     await finish();
   };
 
-  const confirmIncrease = async (added: number) => {
-    const entry = selection.entries[0];
-    if (!entry) {
-      onClose();
-      return;
-    }
-
-    await attempt(
-      'food.diary.increase',
-      t('food.increasePortion.error', { name: entry.displayName }),
-      () => NutritionService.increaseNutritionLogAmount(entry.log.id, added)
-    );
-    await finish();
-  };
-
   const confirmCombine = async (mealName: string, mealType: MealType) => {
     await attempt('food.diary.combine', t('food.selection.combineError'), () =>
       NutritionService.groupNutritionLogs(logs, { groupId: randomUUID(), mealName, mealType })
@@ -140,7 +129,7 @@ export function DiaryActionPanels({
     case 'copy':
     case 'move':
     case 'split': {
-      const { titleKey } = scopeCopy.transfer[panel] as { titleKey?: string };
+      const { titleKey } = scopeCopy.transfer[panel];
 
       return (
         <MoveCopyMealModal
@@ -173,7 +162,7 @@ export function DiaryActionPanels({
           visible
           entry={selection.entries[0] ?? null}
           onClose={onClose}
-          onConfirm={confirmIncrease}
+          onIncreased={() => void settle()}
         />
       );
 

@@ -12,7 +12,6 @@ import { ListAddButton } from '@/components/theme/ListAddButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Exercise from '@/database/models/Exercise';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
-import { WorkoutSessionService } from '@/database/services/WorkoutSessionService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -28,6 +27,7 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 import { warmupOfferFor, type WarmupSetPrescription } from '@/utils/warmupSets';
 import {
   isPerformedWorkoutSet,
+  isRemovableExtraSet,
   isResolvedWorkoutSet,
   isWorkingSet,
 } from '@/utils/workoutSetCompletion';
@@ -79,6 +79,7 @@ export function WorkoutTrainingView({
   onWarmups,
   onAddSet,
   onRemoveSet,
+  onSaveSetNote,
   onAddExercise,
   onFinish,
   controls,
@@ -93,6 +94,7 @@ export function WorkoutTrainingView({
   onWarmups: (logExerciseId: string, warmups: readonly WarmupSetPrescription[] | 'remove') => void;
   onAddSet: (logExerciseId: string) => void;
   onRemoveSet: (setId: string) => void;
+  onSaveSetNote: (setId: string, note: string) => Promise<void>;
   onAddExercise: () => void;
   onFinish: () => void;
   controls?: ReactNode;
@@ -522,7 +524,7 @@ export function WorkoutTrainingView({
         <SetDetailsSheet
           key={detailsSet.id}
           initialSetNote={detailsSet.setNote ?? ''}
-          onSaveNote={(note) => WorkoutSessionService.saveSetNote(detailsSet.id, note)}
+          onSaveNote={(note) => onSaveSetNote(detailsSet.id, note)}
           title={
             detailsRow.workingNumber == null
               ? t('workoutSession.warmup.badge')
@@ -539,7 +541,7 @@ export function WorkoutTrainingView({
             skip(detailsSet.id);
           }}
           onRemove={
-            detailsRow.prescription?.extra && detailsSet.completionStatus === 'planned'
+            isRemovableExtraSet(detailsSet, detailsRow.prescription)
               ? () => {
                   setDetailsSetId(null);
                   onRemoveSet(detailsSet.id);

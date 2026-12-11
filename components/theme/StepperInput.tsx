@@ -5,6 +5,7 @@ import type { TextInputInstance } from 'react-native';
 import { Keyboard, Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { fitLineFontSize } from '@/utils/fitText';
@@ -70,7 +71,25 @@ export const StepperInput: FC<StepperInputProps> = ({
   const { width: slotWidth, fontScale, onLayout: onSlotLayout } = useMeasuredWidth();
   const [editing, setEditing] = useState(autoFocus);
   const editText = (v: number) => (v === emptyValue ? '' : formatValue(v));
-  const [inputValue, setInputValue] = useState(() => editText(value));
+  const parseText = (text: string) =>
+    maxFractionDigits === 0
+      ? parseInt(text, 10) || 0
+      : parseLocalizedDecimalString(text, decimalSeparator, maxFractionDigits);
+  const [inputValue, setInputValue] = useKeyedState<string>(
+    (previous) => {
+      const typed = previous?.value;
+      if (typed === undefined) {
+        return editText(value);
+      }
+
+      const isEmptyEcho = value === emptyValue && (typed === '' || typed === '-');
+      const shownPrecision = 0.5 * 10 ** -maxFractionDigits;
+      const isEcho = isEmptyEcho || Math.abs(parseText(typed) - value) < shownPrecision;
+
+      return isEcho ? typed : editText(value);
+    },
+    [value]
+  );
   const inputRef = useRef<TextInputInstance>(null);
 
   const nominalValueSize = isPortion

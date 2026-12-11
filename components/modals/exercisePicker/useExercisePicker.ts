@@ -15,12 +15,11 @@ import {
 } from '@/utils/exerciseTranslation';
 
 import {
-  emptyGroups,
   exerciseTypeOf,
   MUSCLE_GROUP_FILTERS,
   MUSCLE_TAB_KEYS,
   type MuscleGroupFilter,
-  normalizeMuscleGroup,
+  PICKER_MUSCLE_GROUPS,
   type PickerExerciseType,
 } from './exercisePickerModel';
 
@@ -51,6 +50,7 @@ export function useExercisePicker({ visible, listEnabled = visible }: UseExercis
     visible: listEnabled,
     enableReactivity: true,
     searchTerm: searchQuery.trim() || undefined,
+    muscleGroups: activeMuscle === 'all' ? undefined : PICKER_MUSCLE_GROUPS[activeMuscle],
     initialLimit: 20,
     batchSize: 20,
   });
@@ -63,38 +63,30 @@ export function useExercisePicker({ visible, listEnabled = visible }: UseExercis
     [restrictions]
   );
 
-  const grouped = useMemo(() => {
-    const groups = emptyGroups<ExercisePickerOption>();
-    creatable.exercises.forEach((exercise) => {
-      const type = exerciseTypeOf(exercise.mechanicType ?? '', exercise.equipmentType ?? '');
-      const isBodyweight = type === 'bodyweight';
-      const option: ExercisePickerOption = {
-        id: exercise.id,
-        label: exercise.name ?? '',
-        description: describeExerciseRow(
-          // TODO: use i18n here
-          `${t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? ''))} • ${t(getExerciseTypeTranslationKey(type))}`,
-          restrictionKindById.get(exercise.id),
-          t
-        ),
-        icon: isBodyweight ? User : Dumbbell,
-        iconBgColor: isBodyweight ? theme.colors.background.ink5 : theme.colors.accent.primary10,
-        iconColor: isBodyweight ? theme.colors.text.secondary : theme.colors.accent.primary,
-        imageUrl: exercise.imageUrl,
-        category: exercise.muscleGroup ?? '',
-        type,
-      };
-
-      const group = normalizeMuscleGroup(exercise.muscleGroup ?? '');
-      if (group) {
-        groups[group].push(option);
-      }
-
-      groups.all.push(option);
-    });
-
-    return groups;
-  }, [creatable.exercises, restrictionKindById, theme, t]);
+  const options = useMemo(
+    () =>
+      creatable.exercises.map((exercise): ExercisePickerOption => {
+        const type = exerciseTypeOf(exercise.mechanicType ?? '', exercise.equipmentType ?? '');
+        const isBodyweight = type === 'bodyweight';
+        return {
+          id: exercise.id,
+          label: exercise.name ?? '',
+          description: describeExerciseRow(
+            // TODO: use i18n here
+            `${t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? ''))} • ${t(getExerciseTypeTranslationKey(type))}`,
+            restrictionKindById.get(exercise.id),
+            t
+          ),
+          icon: isBodyweight ? User : Dumbbell,
+          iconBgColor: isBodyweight ? theme.colors.background.ink5 : theme.colors.accent.primary10,
+          iconColor: isBodyweight ? theme.colors.text.secondary : theme.colors.accent.primary,
+          imageUrl: exercise.imageUrl,
+          category: exercise.muscleGroup ?? '',
+          type,
+        };
+      }),
+    [creatable.exercises, restrictionKindById, theme, t]
+  );
 
   const muscleTabs = useMemo(
     () =>
@@ -112,8 +104,7 @@ export function useExercisePicker({ visible, listEnabled = visible }: UseExercis
     activeMuscle,
     setActiveMuscle,
     muscleTabs,
-    grouped,
-    options: grouped[activeMuscle],
+    options,
     exercises: creatable.exercises,
     placeholderText:
       activeMuscle === 'all'

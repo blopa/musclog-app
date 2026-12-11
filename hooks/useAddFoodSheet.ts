@@ -1,38 +1,48 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { MealType } from '@/database/models/NutritionLog';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
 import { handleError } from '@/utils/handleError';
 
-export function useAddFoodSheet(
-  sheetVisible: boolean,
-  onMealSelected: (mealType: MealType) => void
-) {
-  const [isQuickTrackVisible, setIsQuickTrackVisible] = useState(false);
-  const [isExternalLogVisible, setIsExternalLogVisible] = useState(false);
-  const [isSavedForLaterVisible, setIsSavedForLaterVisible] = useState(false);
+export type AddFoodFollowUp = {
+  kind: 'quickTrack' | 'externalLog' | 'savedForLater';
+  mealType?: MealType;
+};
+
+async function readHasSavedMeals(): Promise<boolean | null> {
+  try {
+    return await SavedForLaterService.hasAnyGroups();
+  } catch (error) {
+    handleError(error, 'useAddFoodSheet.readHasSavedMeals', { showSnackbar: false });
+
+    return null;
+  }
+}
+
+export function useAddFoodSheet(sheetVisible: boolean) {
+  const [panel, setPanel] = useState<AddFoodFollowUp | null>(null);
   const [hasSavedMeals, setHasSavedMeals] = useState(false);
+  const loadedRef = useRef(false);
 
   const refreshSavedMeals = useCallback(async () => {
-    try {
-      setHasSavedMeals(await SavedForLaterService.hasAnyGroups());
-    } catch (error) {
-      handleError(error, 'useAddFoodSheet.refreshSavedMeals', { showSnackbar: false });
+    const hasGroups = await readHasSavedMeals();
+    if (hasGroups !== null) {
+      setHasSavedMeals(hasGroups);
     }
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    if (loadedRef.current && !sheetVisible) {
+      return;
+    }
 
-    SavedForLaterService.hasAnyGroups()
-      .then((hasGroups) => {
-        if (!cancelled) {
-          setHasSavedMeals(hasGroups);
-        }
-      })
-      .catch((error: unknown) =>
-        handleError(error, 'useAddFoodSheet.initialSavedMeals', { showSnackbar: false })
-      );
+    loadedRef.current = true;
+    let cancelled = false;
+    void readHasSavedMeals().then((hasGroups) => {
+      if (!cancelled && hasGroups !== null) {
+        setHasSavedMeals(hasGroups);
+      }
+    });
 
     return () => {
       cancelled = true;
@@ -40,30 +50,19 @@ export function useAddFoodSheet(
   }, [sheetVisible]);
 
   const openQuickTrack = useCallback(
-    (mealType: MealType) => {
-      onMealSelected(mealType);
-      setIsQuickTrackVisible(true);
-    },
-    [onMealSelected]
+    (mealType: MealType) => setPanel({ kind: 'quickTrack', mealType }),
+    []
   );
-  const closeQuickTrack = useCallback(() => setIsQuickTrackVisible(false), []);
-  const openExternalLog = useCallback(() => setIsExternalLogVisible(true), []);
-  const closeExternalLog = useCallback(() => setIsExternalLogVisible(false), []);
   const openExternalLogForMeal = useCallback(
-    (mealType: MealType) => {
-      onMealSelected(mealType);
-      setIsExternalLogVisible(true);
-    },
-    [onMealSelected]
+    (mealType: MealType) => setPanel({ kind: 'externalLog', mealType }),
+    []
   );
   const openSavedForLater = useCallback(
-    (mealType: MealType) => {
-      onMealSelected(mealType);
-      setIsSavedForLaterVisible(true);
-    },
-    [onMealSelected]
+    (mealType: MealType) => setPanel({ kind: 'savedForLater', mealType }),
+    []
   );
-  const closeSavedForLater = useCallback(() => setIsSavedForLaterVisible(false), []);
+  const openExternalLog = useCallback(() => setPanel({ kind: 'externalLog' }), []);
+  const closePanel = useCallback(() => setPanel(null), []);
 
   return {
     rows: {
@@ -72,9 +71,9 @@ export function useAddFoodSheet(
       onQuickTrackMealPress: openQuickTrack,
       onTrackWithExternalAiPress: openExternalLogForMeal,
     },
-    quickTrack: { visible: isQuickTrackVisible, close: closeQuickTrack },
-    externalLog: { visible: isExternalLogVisible, open: openExternalLog, close: closeExternalLog },
-    savedForLater: { visible: isSavedForLaterVisible, close: closeSavedForLater },
+    panel,
+    openExternalLog,
+    closePanel,
     refreshSavedMeals,
   };
 }

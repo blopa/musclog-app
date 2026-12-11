@@ -439,20 +439,24 @@ Choose by what is being created, not by which screen you are on. Take the first 
   Cancel and Save row in the sheet's `footer`. It asks before
   discarding changes: take `useDiscardGuard({ visible, isDirty, onDiscard })` (`hooks/useDiscardGuard.ts`),
   send every way out (the X, back, Cancel) through its `requestClose`, and render
-  `<DiscardChangesModal {...guard.confirmationProps} />` inside the form. `isDirty` is
-  `isFormDirty(current, seed)` (`utils/formDirty.ts`), where the seed is what the form held when it
-  opened, so a name carried over from "Create '{query}'" is not a change. A form owned by a screen
+  `<DiscardChangesModal {...guard.confirmationProps} />` inside the form. `isDirty` comes from
+  `useFormBaseline(snapshot, { ready, resetKeys })` (`hooks/useFormBaseline.ts`), which records the
+  form's own values once it is ready and compares later values with `isFormDirty`
+  (`utils/formDirty.ts`), so a name carried over from "Create '{query}'" is not a change and the
+  starting values are never written out twice. A form owned by a screen
   that unmounts it (it uses `useCloseAfterNestedModals`) passes `nested.closeAfterNested` as
   `onDiscard` and puts the dialog inside its `NestedModalScope`. Saving never asks.
 - A control that can open the Add food sheet gets its rows from `useAddFoodSheet`
-  (`hooks/useAddFoodSheet.ts`, which takes the visibility and an `onMealSelected` callback) and
-  renders `AddFoodSheetModals`, so Home and the diary offer the same follow-up rows; a row is drawn
+  (`hooks/useAddFoodSheet.ts`, which takes the visibility and holds one `panel` with the chosen
+  meal) and renders `AddFoodSheetModals`, which draws only that panel's modal, so Home and the diary
+  offer the same follow-up rows; a row is drawn
   only when its handler exists. The sheet is one row of meal chips over one list of methods (`AddFoodModal`). The chip is preselected from the meal
   the person started from (`preselectedMealType`), otherwise from the clock (`mealTypeForHour`),
   never from the last choice, and every method handler receives the chosen meal.
 - Picking an exercise is one search, one set of muscle tabs, one paged list and one "Create '{query}'"
   row: `components/modals/exercisePicker/` (`useExercisePicker`, `ExercisePickerBrowse`,
-  `ExercisePickerCreate`). Add exercise, Add exercise to a session and the goal wizard's exercise
+  `ExercisePickerCreate`). A muscle tab filters in the database through `PICKER_MUSCLE_GROUPS`
+  (`exercisePickerModel.ts`), so every page of a tab holds that tab's exercises. Add exercise, Add exercise to a session and the goal wizard's exercise
   step use it; each keeps its own confirmation (sets and reps, a set count, the next wizard step).
   The library (`ExercisesModal`) browses by accordion and opens the exercise's details, so it shares
   only the create row and the empty state. All lists the groups that have no tab (core, abdomen,

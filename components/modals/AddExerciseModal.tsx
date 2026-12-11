@@ -87,7 +87,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
         return null;
       }
 
-      const currentGroupExercises = picker.grouped[picker.activeMuscle];
+      const currentGroupExercises = picker.options;
       const current = previous.value;
       if (currentGroupExercises.length > 0 && current) {
         return currentGroupExercises.some((ex) => ex.id === current) ? current : null;
@@ -99,7 +99,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
 
       return current;
     },
-    [visible, picker.activeMuscle, picker.grouped]
+    [visible, picker.activeMuscle, picker.options]
   );
 
   const handleSelectExercise = useCallback(
@@ -118,9 +118,8 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
       return null;
     }
 
-    const allExercises = Object.values(picker.grouped).flat();
-    return allExercises.find((ex) => ex.id === selectedExerciseId) || null;
-  }, [selectedExerciseId, picker.grouped]);
+    return picker.options.find((ex) => ex.id === selectedExerciseId) || null;
+  }, [selectedExerciseId, picker.options]);
 
   const setTypeOptions = useMemo(
     () =>

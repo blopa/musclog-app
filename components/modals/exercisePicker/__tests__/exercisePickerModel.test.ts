@@ -1,23 +1,25 @@
 import {
-  emptyGroups,
   exerciseTypeOf,
-  normalizeMuscleGroup,
+  MUSCLE_GROUP_FILTERS,
+  PICKER_MUSCLE_GROUPS,
 } from '@/components/modals/exercisePicker/exercisePickerModel';
+import type { MuscleGroup } from '@/database/models/Exercise';
+import { MUSCLE_GROUP_FAMILY } from '@/database/models/muscleGroupFamily';
 
-describe('normalizeMuscleGroup', () => {
-  it.each([
-    ['chest', 'chest'],
-    ['Lats', 'back'],
-    ['quadriceps', 'legs'],
-    ['glutes', 'legs'],
-    ['biceps', 'arms'],
-    ['shoulders', 'arms'],
-  ])('maps %s to the %s tab', (group, tab) => {
-    expect(normalizeMuscleGroup(group)).toBe(tab);
+describe('PICKER_MUSCLE_GROUPS', () => {
+  it('gives every tab but All at least one group', () => {
+    MUSCLE_GROUP_FILTERS.filter((tab) => tab !== 'all').forEach((tab) => {
+      expect(PICKER_MUSCLE_GROUPS[tab as keyof typeof PICKER_MUSCLE_GROUPS].length).toBeGreaterThan(
+        0
+      );
+    });
   });
 
-  it.each(['core', 'abdomen', 'full_body', ''])('leaves %s to the All tab only', (group) => {
-    expect(normalizeMuscleGroup(group)).toBeNull();
+  it('names only real muscle groups, each on one tab', () => {
+    const groups = Object.values(PICKER_MUSCLE_GROUPS).flat() as MuscleGroup[];
+
+    groups.forEach((group) => expect(MUSCLE_GROUP_FAMILY[group]).toBeDefined());
+    expect(new Set(groups).size).toBe(groups.length);
   });
 });
 
@@ -30,16 +32,5 @@ describe('exerciseTypeOf', () => {
     expect(exerciseTypeOf('compound', 'barbell')).toBe('compound');
     expect(exerciseTypeOf('isolation', 'machine')).toBe('machine');
     expect(exerciseTypeOf('', '')).toBe('isolation');
-  });
-});
-
-describe('emptyGroups', () => {
-  it('gives every tab its own empty list', () => {
-    const groups = emptyGroups<string>();
-
-    groups.all.push('x');
-
-    expect(Object.keys(groups)).toEqual(['all', 'chest', 'back', 'legs', 'arms']);
-    expect(groups.chest).toEqual([]);
   });
 });

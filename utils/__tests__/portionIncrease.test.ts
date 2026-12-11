@@ -5,7 +5,6 @@ import {
   portionIncreaseSubject,
   quickAdditions,
   scaleTotals,
-  type PortionIncreaseSubject,
 } from '@/utils/portionIncrease';
 
 describe('portionIncreaseSubject', () => {
@@ -85,31 +84,54 @@ describe('scaleTotals', () => {
 });
 
 describe('planPortionIncrease', () => {
-  it('adds grams to a mass', () => {
-    expect(planPortionIncrease({ kind: 'mass', grams: 60 }, 17)).toEqual({
-      kind: 'mass',
+  it('adds grams to a mass and clears the portion and the entered unit', () => {
+    expect(planPortionIncrease({ amount: 2, portionId: 'p1' }, 60, 17)).toStrictEqual({
       amount: 77,
+      portionId: undefined,
+      enteredUnit: undefined,
+      enteredAmount: undefined,
     });
   });
 
-  it('adds volume and scales the grams by the same ratio', () => {
-    const milk: PortionIncreaseSubject = { kind: 'volume', unit: 'ml', volume: 250, grams: 258 };
-    const patch = planPortionIncrease(milk, 100);
+  it('adds volume, scales the grams by the same ratio and keeps the unit', () => {
+    const columns = planPortionIncrease(
+      { amount: 258, enteredUnit: 'ml', enteredAmount: 250 },
+      258,
+      100
+    );
 
-    expect(patch.kind).toBe('volume');
-    expect(patch).toMatchObject({ enteredAmount: 350 });
-    expect((patch as { amount: number }).amount).toBeCloseTo(361.2);
+    expect(columns).toMatchObject({
+      portionId: undefined,
+      enteredUnit: 'ml',
+      enteredAmount: 350,
+    });
+    expect(columns.amount).toBeCloseTo(361.2);
   });
 
-  it('adds servings', () => {
-    expect(planPortionIncrease({ kind: 'servings', servings: 1 }, 0.5)).toEqual({
-      kind: 'servings',
-      amount: 1.5,
-    });
+  it('adds servings and leaves the other columns as they were', () => {
+    expect(
+      planPortionIncrease(
+        {
+          amount: 1,
+          snapshotBasis: 'per_serving',
+          portionId: 'p1',
+          enteredUnit: 'slice',
+          enteredAmount: 1,
+        },
+        0,
+        0.5
+      )
+    ).toStrictEqual({ amount: 1.5, portionId: 'p1', enteredUnit: 'slice', enteredAmount: 1 });
   });
 
   it.each([0, -5, NaN, Infinity])('throws a RangeError for %p', (added) => {
-    expect(() => planPortionIncrease({ kind: 'mass', grams: 60 }, added)).toThrow(RangeError);
+    expect(() => planPortionIncrease({ amount: 60 }, 60, added)).toThrow(RangeError);
+  });
+
+  it('throws when the log has no weight to add to', () => {
+    expect(() => planPortionIncrease({ amount: 60 }, 0, 10)).toThrow(
+      'Cannot increase the portion of this nutrition log'
+    );
   });
 });
 

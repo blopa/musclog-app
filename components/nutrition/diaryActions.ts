@@ -44,7 +44,7 @@ const SINGLE_SUBJECT_TRANSFER = {
   split: { successKey: 'food.actions.splitSuccess' },
 } as const satisfies Record<DiaryTransferMode, TransferCopy>;
 
-export const DIARY_SCOPE_COPY = {
+export const DIARY_SCOPE_COPY: Record<DiaryActionScope, ScopeCopy> = {
   selection: {
     transfer: {
       copy: {
@@ -93,4 +93,4 @@ export const DIARY_SCOPE_COPY = {
       params: () => ({}),
     },
   },
-} as const satisfies Record<DiaryActionScope, ScopeCopy>;
+};

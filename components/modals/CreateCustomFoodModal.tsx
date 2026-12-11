@@ -49,6 +49,7 @@ import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
@@ -57,7 +58,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { manualEntryCarbsConvention, totalCarbsFromSource } from '@/utils/carbsConvention';
 import { deleteFoodImage, saveFoodImage } from '@/utils/file';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
-import { isFormDirty } from '@/utils/formDirty';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import {
@@ -166,43 +166,29 @@ function CreateCustomFoodForm({
   const [nutritionBasis, setNutritionBasis] = useState<'per_100g' | 'per_serving'>('per_100g');
   const [servingName, setServingName] = useState('');
 
-  const formValues = {
-    foodName,
-    brand,
-    description,
-    barcode,
-    imageUrl,
-    isFavorite,
-    calories,
-    protein,
-    carbs,
-    fat,
-    fiber,
-    micronutrients,
-    selectedPortionIds,
-    nutritionBasis,
-    servingName,
-  };
-  const seedValues = {
-    foodName: initialName ?? '',
-    brand: '',
-    description: '',
-    barcode: '',
-    imageUrl: '',
-    isFavorite: false,
-    calories: '',
-    protein: '',
-    carbs: '',
-    fat: '',
-    fiber: '',
-    micronutrients: BLANK_MICRONUTRIENTS,
-    selectedPortionIds: [] as string[],
-    nutritionBasis: 'per_100g' as const,
-    servingName: '',
-  };
+  const isDirty = useFormBaseline(
+    {
+      foodName,
+      brand,
+      description,
+      barcode,
+      imageUrl,
+      isFavorite,
+      calories,
+      protein,
+      carbs,
+      fat,
+      fiber,
+      micronutrients,
+      selectedPortionIds,
+      nutritionBasis,
+      servingName,
+    },
+    { resetKeys: [] }
+  );
   const discardGuard = useDiscardGuard({
     visible,
-    isDirty: isFormDirty(formValues, seedValues),
+    isDirty,
     onDiscard: nested.closeAfterNested,
   });
 

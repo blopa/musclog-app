@@ -32,6 +32,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
@@ -42,7 +43,6 @@ import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
-import { isFormDirty } from '@/utils/formDirty';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -188,10 +188,6 @@ export function CreateMealModal({
   const ingredientsKey = useMemo(() => ingredientsContentKey(ingredients), [ingredients]);
   const [prefillSettled, setPrefillSettled] = useKeyedState<boolean>(() => false, [visible, meal]);
   const ingredientsSeeded = ingredientsLoaded && (meal !== undefined || prefillSettled);
-  const [ingredientsBaseline] = useKeyedState<string | null>(
-    () => (ingredientsSeeded ? ingredientsKey : null),
-    [visible, meal, ingredientsSeeded]
-  );
 
   useEffect(() => {
     if (!visible || meal) {
@@ -284,55 +280,30 @@ export function CreateMealModal({
     servingGrams,
   ]);
 
-  const [seedDateMs] = useKeyedState<number>(
-    () => localCalendarDayDate(quickLogDate ?? logDate ?? new Date()).getTime(),
-    [visible, quickLogDate]
-  );
-  const [seedMealType] = useKeyedState<MealType>(
-    () => initialMealType ?? mealTypeForHour(new Date().getHours()),
-    [visible, initialMealType]
-  );
-  const seedMealAmountGrams = (() => {
-    if (!isQuickTrack) {
-      return 0;
+  const isDirty = useFormBaseline(
+    {
+      mealName,
+      mealDescription,
+      imageUrl,
+      preparedWeightGrams,
+      nutritionBasis,
+      recipeServingsCount,
+      defaultPortionName,
+      servingGrams,
+      saveToMyMeals,
+      selectedMealType,
+      selectedDate: selectedDate.getTime(),
+      mealAmountGrams: isQuickTrack ? mealAmountGrams : 0,
+      ingredientsKey,
+    },
+    {
+      ready: ingredientsSeeded,
+      resetKeys: [visible, meal, initialName, initialMealType, quickLogDate],
     }
-
-    return nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
-  })();
+  );
   const discardGuard = useDiscardGuard({
     visible,
-    isDirty: isFormDirty(
-      {
-        mealName,
-        mealDescription,
-        imageUrl,
-        preparedWeightGrams,
-        nutritionBasis,
-        recipeServingsCount,
-        defaultPortionName,
-        servingGrams,
-        saveToMyMeals,
-        selectedMealType,
-        selectedDate: selectedDate.getTime(),
-        mealAmountGrams: isQuickTrack ? mealAmountGrams : 0,
-        ingredientsChanged: ingredientsBaseline !== null && ingredientsKey !== ingredientsBaseline,
-      },
-      {
-        mealName: meal?.name ?? initialName ?? '',
-        mealDescription: meal?.description ?? '',
-        imageUrl: meal?.imageUrl ?? undefined,
-        preparedWeightGrams: meal?.preparedWeightGrams ?? undefined,
-        nutritionBasis: meal?.nutritionBasis ?? 'per_recipe',
-        recipeServingsCount: meal?.recipeServingsCount ?? 1,
-        defaultPortionName: meal?.defaultPortionName ?? '',
-        servingGrams: meal?.servingGrams ?? 100,
-        saveToMyMeals: false,
-        selectedMealType: seedMealType,
-        selectedDate: seedDateMs,
-        mealAmountGrams: seedMealAmountGrams,
-        ingredientsChanged: false,
-      }
-    ),
+    isDirty,
     onDiscard: nested.closeAfterNested,
   });
 

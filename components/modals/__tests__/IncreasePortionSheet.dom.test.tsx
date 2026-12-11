@@ -2,6 +2,9 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 
 import { IncreasePortionSheet } from '@/components/modals/IncreasePortionSheet';
 import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
+import { NutritionService } from '@/database/services/NutritionService';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
+import { handleError } from '@/utils/handleError';
 
 const mockSettings = { units: 'metric', intuitiveEatingMode: false, energyUnit: 'kcal' };
 
@@ -57,6 +60,11 @@ jest.mock('react-i18next', () => {
   return { useTranslation: () => value };
 });
 const mockTranslate = translate;
+jest.mock('@/database/services/NutritionService', () => ({
+  NutritionService: { increaseNutritionLogAmount: jest.fn() },
+}));
+jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => mockSettings }));
 jest.mock('@/utils/flushLoadingPaint', () => ({ flushLoadingPaint: () => Promise.resolve() }));
@@ -156,11 +164,18 @@ function makeEntry(options: EntryOptions = {}): ResolvedLogEntry {
   } as unknown as ResolvedLogEntry;
 }
 
-function renderSheet(entry: ResolvedLogEntry, onConfirm = jest.fn().mockResolvedValue(undefined)) {
+function renderSheet(entry: ResolvedLogEntry) {
   const onClose = jest.fn();
-  render(<IncreasePortionSheet visible entry={entry} onClose={onClose} onConfirm={onConfirm} />);
+  const onIncreased = jest.fn();
+  render(
+    <IncreasePortionSheet visible entry={entry} onClose={onClose} onIncreased={onIncreased} />
+  );
 
-  return { onClose, onConfirm };
+  return {
+    onClose,
+    onIncreased,
+    onConfirm: NutritionService.increaseNutritionLogAmount as jest.Mock,
+  };
 }
 
 function typeAmount(value: string) {
@@ -172,6 +187,8 @@ function confirmButton() {
 }
 
 beforeEach(() => {
+  jest.clearAllMocks();
+  (NutritionService.increaseNutritionLogAmount as jest.Mock).mockResolvedValue(undefined);
   mockSettings.units = 'metric';
   mockSettings.intuitiveEatingMode = false;
 });
@@ -197,7 +214,7 @@ describe('IncreasePortionSheet', () => {
     expect(totals.getByText('293')).toBeTruthy();
 
     fireEvent.click(confirmButton());
-    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith(17));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('log-1', 17));
   });
 
   it('converts ounces typed in imperial mode to grams', async () => {
@@ -209,7 +226,7 @@ describe('IncreasePortionSheet', () => {
     expect(confirmButton().textContent).toContain('oz');
     fireEvent.click(confirmButton());
     await waitFor(() => expect(onConfirm).toHaveBeenCalled());
-    expect(onConfirm.mock.calls[0][0]).toBeCloseTo(28.35, 1);
+    expect(onConfirm.mock.calls[0][1]).toBeCloseTo(28.35, 1);
   });
 
   it('adds the same amount again from a quick chip', async () => {
@@ -219,7 +236,7 @@ describe('IncreasePortionSheet', () => {
 
     expect(confirmButton().textContent).toContain('Add 60 g');
     fireEvent.click(confirmButton());
-    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith(60));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('log-1', 60));
   });
 
   it('keeps confirm disabled at zero and adds nothing to the total', () => {
@@ -247,7 +264,7 @@ describe('IncreasePortionSheet', () => {
 
     expect(confirmButton().textContent).toContain('0.5 slice');
     fireEvent.click(confirmButton());
-    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith(0.5));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('log-1', 0.5));
   });
 
   it('adds in the unit the volume was entered in', async () => {
@@ -262,19 +279,57 @@ describe('IncreasePortionSheet', () => {
 
     expect(confirmButton().textContent).toContain('Add 100 ml');
     fireEvent.click(confirmButton());
-    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith(100));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('log-1', 100));
   });
 
-  it('stays open and re-enables confirm when saving fails', async () => {
-    const onConfirm = jest.fn().mockRejectedValue(new Error('nope'));
-    const { onClose } = renderSheet(makeEntry(), onConfirm);
+  it('reports the save, buzzes and tells the owner once it went through', async () => {
+    const { onConfirm, onIncreased, onClose } = renderSheet(makeEntry());
 
     typeAmount('10');
     fireEvent.click(confirmButton());
 
-    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith(10));
-    await waitFor(() => expect((confirmButton() as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() => expect(onIncreased).toHaveBeenCalledTimes(1));
+    expect(onConfirm).toHaveBeenCalledWith('log-1', 10);
+    expect(confirmHaptic).toHaveBeenCalledTimes(1);
+    expect(handleError).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('stays open, reports the error and re-enables confirm when saving fails', async () => {
+    const failure = new Error('nope');
+    const { onConfirm, onIncreased, onClose } = renderSheet(makeEntry());
+    onConfirm.mockRejectedValue(failure);
+
+    typeAmount('10');
+    fireEvent.click(confirmButton());
+
+    await waitFor(() => expect(handleError).toHaveBeenCalledTimes(1));
+    expect(handleError).toHaveBeenCalledWith(failure, 'IncreasePortionSheet.increase', {
+      snackbarMessage: 'food.increasePortion.error',
+    });
+    await waitFor(() => expect((confirmButton() as HTMLButtonElement).disabled).toBe(false));
+    expect(onIncreased).not.toHaveBeenCalled();
+    expect(confirmHaptic).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('keeps a half-typed decimal while the amount follows it', () => {
+    mockSettings.units = 'imperial';
+    renderSheet(makeEntry());
+
+    typeAmount('1.');
+
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('1.');
+    expect(screen.getByTestId('caption').textContent).toContain('1 oz');
+  });
+
+  it('shows a chosen chip amount in the field being edited', () => {
+    renderSheet(makeEntry());
+
+    typeAmount('3');
+    fireEvent.click(screen.getByText('Same again (+60 g)'));
+
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('60');
   });
 
   it('hides the energy and macro figures in intuitive eating mode', () => {

@@ -13,7 +13,7 @@ describe('Add food sheet wiring', () => {
   it.each(SCREENS)('%s builds the sheet from one hook and renders its modals', (path) => {
     const text = source(path);
 
-    expect(text).toMatch(/useAddFoodSheet\(\w+, \w+\)/);
+    expect(text).toMatch(/useAddFoodSheet\(\w+\)/);
     expect(text).toContain('{...addFoodSheet.rows}');
     expect(text).toContain('<AddFoodSheetModals');
   });

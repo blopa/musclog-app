@@ -13,11 +13,11 @@ import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { saveExerciseImage } from '@/utils/file';
-import { isFormDirty } from '@/utils/formDirty';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 
@@ -70,17 +70,9 @@ export default function CreateExerciseModal({
   const [videoUrl, setVideoUrl] = useSubModalState(visible, '');
   const [showVideoInput, setShowVideoInput] = useSubModalVisibility(visible);
 
-  const seedName = visible ? (initialNameProp ?? '') : '';
-  const isDirty = isFormDirty(
+  const isDirty = useFormBaseline(
     { name: exerciseName, primaryMuscle, secondaryMuscles, isBodyweightOnly, imageUri, videoUrl },
-    {
-      name: seedName,
-      primaryMuscle: null,
-      secondaryMuscles: [],
-      isBodyweightOnly: false,
-      imageUri: undefined,
-      videoUrl: '',
-    }
+    { resetKeys: [visible] }
   );
   const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
 

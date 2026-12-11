@@ -149,14 +149,23 @@ describe('shared exercise picker', () => {
     expect(screen.getByText('Bench Press')).toBeTruthy();
   });
 
-  it('narrows to a tab without hiding the unmatched groups from All', () => {
+  it("asks the list for the tab's muscle groups and shows what it returns", () => {
+    mockUseExercises.mockImplementation(({ muscleGroups }: { muscleGroups?: string[] }) =>
+      listing([plank, bench].filter((ex) => !muscleGroups || muscleGroups.includes(ex.muscleGroup)))
+    );
     render(<Harness onSelect={jest.fn()} />);
 
     fireEvent.click(screen.getByText('workouts.addExercise.muscleGroups.chest'));
+    expect(mockUseExercises).toHaveBeenLastCalledWith(
+      expect.objectContaining({ muscleGroups: ['chest'] })
+    );
     expect(screen.queryByText('Plank')).toBeNull();
     expect(screen.getByText('Bench Press')).toBeTruthy();
 
     fireEvent.click(screen.getByText('workouts.addExercise.muscleGroups.all'));
+    expect(mockUseExercises).toHaveBeenLastCalledWith(
+      expect.objectContaining({ muscleGroups: undefined })
+    );
     expect(screen.getByText('Plank')).toBeTruthy();
   });
 

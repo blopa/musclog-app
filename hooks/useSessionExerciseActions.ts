@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ReplaceExerciseData } from '@/components/modals/ReplaceExerciseModal';
@@ -11,8 +12,8 @@ import {
 import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { GymService } from '@/database/services/GymService';
 import { WorkoutLogExerciseService } from '@/database/services/WorkoutLogExerciseService';
-import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
+import { WorkoutSessionService } from '@/database/services/WorkoutSessionService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import type { SubstitutionOutcome } from '@/utils/exerciseSubstitution';
 import type { GymSnapshot } from '@/utils/gym';
@@ -41,17 +42,17 @@ export function useSessionExerciseActions({
   const { showSnackbar } = useSnackbar();
   const logExerciseId = target?.set.logExerciseId;
 
-  const runSaving = async (
-    label: string,
-    work: (logExerciseId: string) => Promise<unknown>
-  ): Promise<boolean> => {
-    if (!logExerciseId) {
+  const savingRef = useRef(false);
+
+  const runSaving = async (label: string, work: () => Promise<unknown>): Promise<boolean> => {
+    if (savingRef.current) {
       return false;
     }
 
+    savingRef.current = true;
     try {
       setIsSaving(true);
-      await work(logExerciseId);
+      await work();
       await refresh();
       return true;
     } catch (err) {
@@ -60,6 +61,7 @@ export function useSessionExerciseActions({
       });
       return false;
     } finally {
+      savingRef.current = false;
       setIsSaving(false);
     }
   };
@@ -73,8 +75,9 @@ export function useSessionExerciseActions({
     }
 
     const replaced = target.exercise;
+    const id = target.set.logExerciseId;
 
-    return runSaving('handleReplaceExercise', async (id) => {
+    return runSaving('handleReplaceExercise', async () => {
       const { weightKg } = await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise(
         exercise.id
       );
@@ -110,22 +113,25 @@ export function useSessionExerciseActions({
     });
   };
 
-  const addWarmups = (warmups: readonly WarmupSetPrescription[]) =>
-    warmups.length === 0
-      ? Promise.resolve()
-      : runSaving('handleAddWarmups', (id) =>
-          WorkoutLogExerciseService.addWarmupSets(id, warmups, {
+  const warmups = (logExerciseId: string, next: readonly WarmupSetPrescription[] | 'remove') =>
+    runSaving('warmups', () =>
+      next === 'remove'
+        ? WorkoutLogExerciseService.removePlannedWarmupSets(logExerciseId)
+        : WorkoutLogExerciseService.addWarmupSets(logExerciseId, next, {
             restTimeAfter: WARMUP_REST_SECONDS,
           })
-        );
-
-  const removeWarmups = () =>
-    runSaving('handleRemoveWarmups', (id) => WorkoutLogExerciseService.removePlannedWarmupSets(id));
-
-  const revertStartAdjustment = () =>
-    runSaving('handleRevertStartAdjustment', (id) =>
-      WorkoutProgressionService.revertStartAdjustment(id)
     );
+
+  const addSet = (logExerciseId: string) =>
+    runSaving('addSet', () => WorkoutLogExerciseService.addSet(logExerciseId));
+
+  const removeSet = (setId: string) =>
+    runSaving('removeSet', () => WorkoutLogExerciseService.removeExtraSet(setId));
+
+  const saveSetNote = async (setId: string, note: string) => {
+    await WorkoutSessionService.saveSetNote(setId, note);
+    await refresh();
+  };
 
   const saveNotes = async ({
     sessionNote,
@@ -150,5 +156,5 @@ export function useSessionExerciseActions({
     await refresh();
   };
 
-  return { replaceExercise, addWarmups, removeWarmups, revertStartAdjustment, saveNotes };
+  return { replaceExercise, warmups, addSet, removeSet, saveSetNote, saveNotes };
 }

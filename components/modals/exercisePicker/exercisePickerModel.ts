@@ -1,3 +1,5 @@
+import type { MuscleGroup } from '@/database/models/Exercise';
+
 export const MUSCLE_GROUP_FILTERS = ['all', 'chest', 'back', 'legs', 'arms'] as const;
 
 export type MuscleGroupFilter = (typeof MUSCLE_GROUP_FILTERS)[number];
@@ -12,31 +14,15 @@ export const MUSCLE_TAB_KEYS = {
 
 export type PickerExerciseType = 'bodyweight' | 'compound' | 'machine' | 'isolation';
 
-const LEG_WORDS = ['leg', 'quad', 'hamstring', 'calf', 'glute'];
-const ARM_WORDS = ['arm', 'bicep', 'tricep', 'shoulder', 'deltoid'];
-
-export function normalizeMuscleGroup(
-  muscleGroup: string
-): Exclude<MuscleGroupFilter, 'all'> | null {
-  const normalized = muscleGroup.toLowerCase();
-  if (normalized.includes('chest')) {
-    return 'chest';
-  }
-
-  if (normalized.includes('back') || normalized.includes('lat')) {
-    return 'back';
-  }
-
-  if (LEG_WORDS.some((word) => normalized.includes(word))) {
-    return 'legs';
-  }
-
-  if (ARM_WORDS.some((word) => normalized.includes(word))) {
-    return 'arms';
-  }
-
-  return null;
-}
+export const PICKER_MUSCLE_GROUPS: Record<
+  Exclude<MuscleGroupFilter, 'all'>,
+  readonly MuscleGroup[]
+> = {
+  chest: ['chest'],
+  back: ['back'],
+  legs: ['legs', 'quads', 'hamstrings', 'calves', 'glutes'],
+  arms: ['arms', 'biceps', 'triceps', 'forearms', 'shoulders'],
+};
 
 export function exerciseTypeOf(mechanicType: string, equipmentType: string): PickerExerciseType {
   const mechanic = mechanicType.toLowerCase();
@@ -55,8 +41,4 @@ export function exerciseTypeOf(mechanicType: string, equipmentType: string): Pic
   }
 
   return 'isolation';
-}
-
-export function emptyGroups<T>(): Record<MuscleGroupFilter, T[]> {
-  return { all: [], chest: [], back: [], legs: [], arms: [] };
 }

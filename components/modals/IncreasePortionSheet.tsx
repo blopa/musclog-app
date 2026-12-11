@@ -10,6 +10,7 @@ import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { StepperInput } from '@/components/theme/StepperInput';
 import type FoodPortion from '@/database/models/FoodPortion';
+import { NutritionService } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { FoodPortionUtils } from '@/hooks/useFoodPortions';
@@ -18,12 +19,14 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
 import {
   isValidAddition,
   portionIncreaseRatio,
+  type PortionIncreaseSubject,
   portionIncreaseSubject,
   portionQuantity,
   quickAdditions,
@@ -36,12 +39,54 @@ export type IncreasePortionSheetProps = {
   visible: boolean;
   entry: ResolvedLogEntry | null;
   onClose: () => void;
-  onConfirm: (added: number) => Promise<void>;
+  onIncreased: () => void;
 };
 
 const SERVING_STEP = 0.5;
 const MAX_PORTION_CHIPS = 3;
 const AMOUNT_EPSILON = 1e-6;
+
+type UnitAdapter = {
+  label: string;
+  step: number;
+  toDisplay: (native: number) => number;
+  fromDisplay: (shown: number) => number;
+  fractionDigits: number;
+  format: (native: number) => string;
+};
+
+function unitAdapterFor(
+  subject: PortionIncreaseSubject,
+  context: {
+    mass: ReturnType<typeof useFoodMass>;
+    servingLabel: string;
+    volumeLabel: string;
+    formatDecimal: (value: number) => string;
+  }
+): UnitAdapter {
+  const { mass, servingLabel, volumeLabel, formatDecimal } = context;
+  if (subject.kind === 'mass') {
+    return {
+      label: mass.unitLabel,
+      step: mass.stepGrams(5),
+      toDisplay: mass.toDisplay,
+      fromDisplay: mass.fromDisplay,
+      fractionDigits: mass.fractionDigits,
+      format: mass.formatMass,
+    };
+  }
+
+  const label = subject.kind === 'volume' ? volumeLabel : servingLabel;
+
+  return {
+    label,
+    step: subject.kind === 'volume' ? VOLUME_ADD_STEP[subject.unit] : SERVING_STEP,
+    toDisplay: (native) => native,
+    fromDisplay: (shown) => shown,
+    fractionDigits: 2,
+    format: (native) => `${formatDecimal(native)} ${label}`,
+  };
+}
 
 type EntryExtras = { servingUnit: string | null; portions: FoodPortion[] };
 
@@ -51,7 +96,7 @@ export function IncreasePortionSheet({
   visible,
   entry,
   onClose,
-  onConfirm,
+  onIncreased,
 }: IncreasePortionSheetProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -68,7 +113,6 @@ export function IncreasePortionSheet({
   const kind = subject?.kind ?? null;
 
   const [added, setAdded] = useKeyedState<number>(() => 0, [entryKey]);
-  const [stepperVersion, setStepperVersion] = useKeyedState<number>(() => 0, [entryKey]);
   const [isSubmitting, setIsSubmitting] = useSubModalVisibility(visible);
   const [extras, setExtras] = useKeyedState<EntryExtras>(() => NO_EXTRAS, [entryKey, kind]);
 
@@ -110,30 +154,16 @@ export function IncreasePortionSheet({
 
   const servingLabel = extras.servingUnit || t('food.foodDetails.serving');
   const volumeLabel = subject.kind === 'volume' ? t(VOLUME_UNIT_LABEL_KEYS[subject.unit]) : '';
-  const unitLabels = { mass: mass.unitLabel, volume: volumeLabel, servings: servingLabel };
-  const unitLabel = unitLabels[subject.kind];
+  const unit = unitAdapterFor(subject, {
+    mass,
+    servingLabel,
+    volumeLabel,
+    formatDecimal: (value) => formatRoundedDecimal(value, 2),
+  });
 
-  const formatQuantity = (native: number) =>
-    subject.kind === 'mass'
-      ? mass.formatMass(native)
-      : `${formatRoundedDecimal(native, 2)} ${unitLabel}`;
+  const canConfirm = isValidAddition(added) && !isSubmitting;
 
-  const steps = {
-    mass: mass.stepGrams(5),
-    volume: subject.kind === 'volume' ? VOLUME_ADD_STEP[subject.unit] : 0,
-    servings: SERVING_STEP,
-  };
-  const step = steps[subject.kind];
-  const stepperValue = subject.kind === 'mass' ? mass.toDisplay(added) : added;
-  const fractionDigits = subject.kind === 'mass' ? mass.fractionDigits : 2;
-
-  const isBusy = isSubmitting;
-  const canConfirm = isValidAddition(added) && !isBusy;
-
-  const setAmount = (native: number) => {
-    setAdded(Math.max(0, native));
-    setStepperVersion((version) => version + 1);
-  };
+  const setAmount = (native: number) => setAdded(Math.max(0, native));
 
   const quick = quickAdditions(subject);
   const quickChips = quick.map((item) => ({
@@ -142,7 +172,7 @@ export function IncreasePortionSheet({
     label: t(
       item.id === 'half' ? 'food.increasePortion.halfAgain' : 'food.increasePortion.sameAgain',
       {
-        amount: formatQuantity(item.amount),
+        amount: unit.format(item.amount),
       }
     ),
   }));
@@ -210,14 +240,14 @@ export function IncreasePortionSheet({
     {
       key: 'now',
       label: t('food.increasePortion.nowRow'),
-      amount: formatQuantity(current),
+      amount: unit.format(current),
       figures: figuresOf(entry.nutrients),
       emphasis: false,
     },
     {
       key: 'after',
       label: t('food.increasePortion.newTotalRow'),
-      amount: formatQuantity(current + added),
+      amount: unit.format(current + added),
       figures: figuresOf(totals),
       emphasis: true,
     },
@@ -231,21 +261,28 @@ export function IncreasePortionSheet({
     setIsSubmitting(true);
     await flushLoadingPaint();
     try {
-      await onConfirm(added);
-    } catch {
-    } finally {
+      await NutritionService.increaseNutritionLogAmount(entry.log.id, added);
+    } catch (error) {
+      handleError(error, 'IncreasePortionSheet.increase', {
+        snackbarMessage: t('food.increasePortion.error', { name: entry.displayName }),
+      });
       setIsSubmitting(false);
+      return;
     }
+
+    confirmHaptic();
+    setIsSubmitting(false);
+    onIncreased();
   };
 
   return (
     <BottomPopUp
       visible={visible}
-      onClose={isBusy ? undefined : onClose}
+      onClose={isSubmitting ? undefined : onClose}
       title={t('food.increasePortion.title')}
       subtitle={t('food.increasePortion.subtitle', {
         name: entry.displayName,
-        amount: formatQuantity(current),
+        amount: unit.format(current),
       })}
       footer={
         <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.md }}>
@@ -256,14 +293,14 @@ export function IncreasePortionSheet({
               size="sm"
               width="full"
               onPress={onClose}
-              disabled={isBusy}
+              disabled={isSubmitting}
             />
           </View>
           <View className="grow basis-[140px]">
             <Button
               label={
                 hasAddition
-                  ? t('food.increasePortion.confirm', { amount: formatQuantity(added) })
+                  ? t('food.increasePortion.confirm', { amount: unit.format(added) })
                   : t('food.increasePortion.confirmEmpty')
               }
               variant="gradientCta"
@@ -271,7 +308,7 @@ export function IncreasePortionSheet({
               width="full"
               onPress={handleConfirm}
               disabled={!canConfirm}
-              loading={isBusy}
+              loading={isSubmitting}
             />
           </View>
         </View>
@@ -279,11 +316,11 @@ export function IncreasePortionSheet({
     >
       <View
         className="gap-4"
-        pointerEvents={isBusy ? 'none' : 'auto'}
-        style={{ opacity: isBusy ? 0.65 : 1 }}
+        pointerEvents={isSubmitting ? 'none' : 'auto'}
+        style={{ opacity: isSubmitting ? 0.65 : 1 }}
       >
         <MealNutritionHighlightCard
-          caption={t('food.increasePortion.addingCaption', { amount: formatQuantity(added) })}
+          caption={t('food.increasePortion.addingCaption', { amount: unit.format(added) })}
           signed
           calories={fromEnergyDisplay(gain.energy)}
           protein={gain.protein}
@@ -292,20 +329,17 @@ export function IncreasePortionSheet({
           intuitiveMode={intuitiveEatingMode}
         />
         <StepperInput
-          key={stepperVersion}
           label={t('food.increasePortion.amountLabel')}
           variant="portion"
-          autoFocus={stepperVersion === 0}
+          autoFocus
           emptyValue={0}
-          value={stepperValue}
-          unit={unitLabel}
-          step={subject.kind === 'mass' ? mass.toDisplay(step) : step}
-          maxFractionDigits={fractionDigits}
-          onIncrement={() => setAmount(added + step)}
-          onDecrement={() => setAmount(added - step)}
-          onChangeValue={(typed) =>
-            setAdded(Math.max(0, subject.kind === 'mass' ? mass.fromDisplay(typed) : typed))
-          }
+          value={unit.toDisplay(added)}
+          unit={unit.label}
+          step={unit.toDisplay(unit.step)}
+          maxFractionDigits={unit.fractionDigits}
+          onIncrement={() => setAmount(added + unit.step)}
+          onDecrement={() => setAmount(added - unit.step)}
+          onChangeValue={(typed) => setAmount(unit.fromDisplay(typed))}
         />
         <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.sm }}>
           {[...quickChips, ...portionChips].map((chip) => (

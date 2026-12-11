@@ -14,7 +14,6 @@ jest.mock('@/database/services/SavedForLaterService', () => ({
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const hasAnyGroups = SavedForLaterService.hasAnyGroups as jest.Mock;
-const onMealSelected = jest.fn();
 
 describe('useAddFoodSheet', () => {
   beforeEach(() => {
@@ -23,7 +22,7 @@ describe('useAddFoodSheet', () => {
   });
 
   it('hands every screen the same four rows', () => {
-    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
+    const { result } = renderHook(() => useAddFoodSheet(false));
 
     expect(Object.keys(result.current.rows).sort()).toEqual([
       'hasSavedMeals',
@@ -33,29 +32,34 @@ describe('useAddFoodSheet', () => {
     ]);
   });
 
-  it('opens and closes each follow-up modal from its row', () => {
-    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
+  it('holds one follow-up panel with its meal type', () => {
+    const { result } = renderHook(() => useAddFoodSheet(false));
+
+    expect(result.current.panel).toBeNull();
 
     act(() => result.current.rows.onQuickTrackMealPress('lunch'));
-    expect(result.current.quickTrack.visible).toBe(true);
-    act(() => result.current.quickTrack.close());
-    expect(result.current.quickTrack.visible).toBe(false);
+    expect(result.current.panel).toEqual({ kind: 'quickTrack', mealType: 'lunch' });
 
-    act(() => result.current.rows.onTrackWithExternalAiPress('lunch'));
-    expect(result.current.externalLog.visible).toBe(true);
-    act(() => result.current.externalLog.close());
-    expect(result.current.externalLog.visible).toBe(false);
+    act(() => result.current.rows.onTrackWithExternalAiPress('dinner'));
+    expect(result.current.panel).toEqual({ kind: 'externalLog', mealType: 'dinner' });
 
-    act(() => result.current.rows.onTrackFromSavedPress('lunch'));
-    expect(result.current.savedForLater.visible).toBe(true);
-    expect(onMealSelected).toHaveBeenCalledTimes(3);
-    expect(onMealSelected).toHaveBeenCalledWith('lunch');
-    act(() => result.current.savedForLater.close());
-    expect(result.current.savedForLater.visible).toBe(false);
+    act(() => result.current.rows.onTrackFromSavedPress('snack'));
+    expect(result.current.panel).toEqual({ kind: 'savedForLater', mealType: 'snack' });
+
+    act(() => result.current.closePanel());
+    expect(result.current.panel).toBeNull();
+  });
+
+  it('opens the external log without a meal type for an incoming link', () => {
+    const { result } = renderHook(() => useAddFoodSheet(false));
+
+    act(() => result.current.openExternalLog());
+
+    expect(result.current.panel).toEqual({ kind: 'externalLog' });
   });
 
   it('offers saved meals only once some exist, and follows a refresh', async () => {
-    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
+    const { result } = renderHook(() => useAddFoodSheet(false));
 
     expect(result.current.rows.hasSavedMeals).toBe(false);
 
@@ -70,7 +74,7 @@ describe('useAddFoodSheet', () => {
   it('reads the saved meals when it mounts', async () => {
     hasAnyGroups.mockResolvedValue(true);
 
-    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
+    const { result } = renderHook(() => useAddFoodSheet(false));
 
     await waitFor(() => expect(result.current.rows.hasSavedMeals).toBe(true));
   });
@@ -78,7 +82,7 @@ describe('useAddFoodSheet', () => {
   it('keeps the row hidden and reports a failed read without a snackbar', async () => {
     hasAnyGroups.mockRejectedValue(new Error('db'));
 
-    const { result } = renderHook(() => useAddFoodSheet(false, onMealSelected));
+    const { result } = renderHook(() => useAddFoodSheet(false));
 
     await waitFor(() => expect(handleError).toHaveBeenCalledTimes(1));
     expect(handleError).toHaveBeenCalledWith(expect.any(Error), expect.any(String), {
@@ -99,5 +103,9 @@ describe('useAddFoodSheet', () => {
     rerender({ open: true });
 
     await waitFor(() => expect(result.current.rows.hasSavedMeals).toBe(true));
+    expect(hasAnyGroups).toHaveBeenCalledTimes(2);
+
+    rerender({ open: false });
+    expect(hasAnyGroups).toHaveBeenCalledTimes(2);
   });
 });

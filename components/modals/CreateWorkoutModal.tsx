@@ -21,12 +21,11 @@ import { WORKOUT_TYPES } from '@/constants/workoutTypes';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useKeyedState } from '@/hooks/useKeyedState';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutForm } from '@/hooks/useWorkoutForm';
-import { isFormDirty } from '@/utils/formDirty';
 import { getWeekdayLabels } from '@/utils/workout';
 import { getWorkoutIcon, WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
@@ -100,11 +99,10 @@ export default function CreateWorkoutModal({
     exerciseIds: exercises.map((exercise) => exercise.id),
     exerciseMetadata: [...exerciseMetadata.entries()],
   };
-  const [loadedSnapshot] = useKeyedState<typeof formSnapshot | null>(
-    () => (isLoading ? null : formSnapshot),
-    [isLoading, templateId, visible]
-  );
-  const isDirty = loadedSnapshot !== null && isFormDirty(formSnapshot, loadedSnapshot);
+  const isDirty = useFormBaseline(formSnapshot, {
+    ready: !isLoading,
+    resetKeys: [templateId, visible],
+  });
   const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
   const ruleExercise = ruleExerciseId
     ? exercises.find((exercise) => exercise.id === ruleExerciseId)

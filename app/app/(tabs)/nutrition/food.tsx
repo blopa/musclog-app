@@ -236,10 +236,10 @@ export default function FoodScreen() {
   } = useMealGroupUi();
 
   const screenModals = useFoodScreenModals();
-  const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible, selectMealType);
+  const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible);
   const { incoming: incomingFoodLog, clearIncoming: clearIncomingFoodLog } = useIncomingOpenLink(
     'food',
-    addFoodSheet.externalLog.open
+    addFoodSheet.openExternalLog
   );
   const { incoming: incomingShareLink, clearIncoming: clearIncomingShareLink } =
     useIncomingOpenLink('share', screenModals.shareLink.open);
@@ -1293,7 +1293,6 @@ export default function FoodScreen() {
     hasCamera && isAiMealPhotoEnabled
       ? (mealType: MealType) => {
           selectMealType(mealType);
-          closeAddFoodModal();
           openDiaryCamera('ai-meal-photo', { mealType });
         }
       : undefined;
@@ -1301,7 +1300,6 @@ export default function FoodScreen() {
   const handleAddFoodBarcode = hasCamera
     ? (mealType: MealType) => {
         selectMealType(mealType);
-        closeAddFoodModal();
         openDiaryCamera('barcode-scan', { mealType });
       }
     : undefined;
@@ -1555,17 +1553,14 @@ export default function FoodScreen() {
           onScanBarcodePress={handleAddFoodBarcode}
           onSearchFoodPress={(mealType) => {
             selectMealType(mealType);
-            closeAddFoodModal();
             screenModals.foodSearch.open('all');
           }}
           onCreateCustomFoodPress={(mealType) => {
             selectMealType(mealType);
-            closeAddFoodModal();
             screenModals.createCustomFood.open();
           }}
           onTrackCustomMealPress={(mealType) => {
             selectMealType(mealType);
-            closeAddFoodModal();
             screenModals.foodSearch.open('meals');
           }}
         />
@@ -1573,7 +1568,6 @@ export default function FoodScreen() {
         <AddFoodSheetModals
           sheet={addFoodSheet}
           logDate={selectedDate}
-          mealType={selectedMealType}
           incomingFoodLog={incomingFoodLog}
           onExternalLogClosed={clearIncomingFoodLog}
           onLogged={() => inBackground(refresh(), 'FoodScreen.refresh')}

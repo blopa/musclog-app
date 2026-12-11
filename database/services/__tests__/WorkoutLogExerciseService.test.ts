@@ -528,6 +528,42 @@ describe('WorkoutLogExerciseService', () => {
       return created;
     }
 
+    it('leaves every set where it was when the commit fails', async () => {
+      const orders: Record<string, number> = { a: 1, b: 2, c: 3 };
+      const row = (id: string, logExerciseId: string) => {
+        const record: any = {
+          id,
+          logExerciseId,
+          weight: 100,
+          reps: 5,
+          restTimeAfter: 60,
+          deletedAt: null,
+          completionStatus: 'planned',
+          setType: 'normal',
+          _raw: { set_order: orders[id] },
+          _preparedState: null,
+        };
+        Object.defineProperty(record, 'setOrder', {
+          get: () => record._raw.set_order,
+          set: (value: number) => {
+            record._raw.set_order = value;
+          },
+        });
+        record.prepareUpdate = jest.fn((updater: (draft: any) => void) => {
+          updater(record);
+          return record;
+        });
+        return record;
+      };
+      const sets = [row('a', 'le-bench'), row('b', 'le-bench'), row('c', 'le-squat')];
+      installWorkout(sets);
+      mockDatabase.batch.mockRejectedValueOnce(new Error('disk full'));
+
+      await expect(WorkoutLogExerciseService.addSet('le-bench')).rejects.toThrow('disk full');
+
+      expect(sets.map((set) => set.setOrder)).toEqual([1, 2, 3]);
+    });
+
     it('adds a planned set after the last one, copying the last working set and marking it extra', async () => {
       const first = setRecord({
         id: 'bench-1',

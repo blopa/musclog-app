@@ -113,7 +113,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 
 ## Implementation references
 
-- Screens and sheets: `components/modals/ExercisesModal.tsx`, `ViewExerciseModal.tsx`, `AddExerciseModal.tsx`, `CreateExerciseModal.tsx`. Add exercise, Add exercise to a session and the goal wizard share one search, muscle tabs and create row (`components/modals/exercisePicker/`: `useExercisePicker`, `ExercisePickerBrowse`, `ExercisePickerCreate`).
+- Screens and sheets: `components/modals/ExercisesModal.tsx`, `ViewExerciseModal.tsx`, `AddExerciseModal.tsx`, `CreateExerciseModal.tsx`. Add exercise, Add exercise to a session and the goal wizard share one search, muscle tabs and create row (`components/modals/exercisePicker/`: `useExercisePicker`, `ExercisePickerBrowse`, `ExercisePickerCreate`). A muscle tab filters in the database through `PICKER_MUSCLE_GROUPS` (`exercisePickerModel.ts`), so each page of a tab holds only that tab's exercises; core and abdomen exercises appear only under All.
 - Per-exercise settings: `components/workout/ExerciseUserSettingsSection.tsx`, `ExerciseRestrictionSection.tsx`, `BodyweightRepCeilingPicker.tsx`.
 - Data: `database/services/ExerciseService.ts`, `ExerciseUserSettingsService.ts`, `ExerciseRestrictionService.ts`, `ExerciseAliasService.ts`, `AppExerciseCatalogueService.ts`.
 - Search and images: `utils/exerciseSearch.ts`, `utils/exerciseImage.ts` (`appExerciseId` builds `fx-<slug>`).

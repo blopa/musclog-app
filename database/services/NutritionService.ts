@@ -45,11 +45,7 @@ import { collapseDensities } from '@/utils/foodDensity';
 import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
-import {
-  isValidAddition,
-  planPortionIncrease,
-  portionIncreaseSubject,
-} from '@/utils/portionIncrease';
+import { planPortionIncrease } from '@/utils/portionIncrease';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { widgetEvents } from '@/utils/widgetEvents';
 
@@ -605,10 +601,6 @@ export class NutritionService {
   }
 
   static async increaseNutritionLogAmount(id: string, added: number): Promise<NutritionLog> {
-    if (!isValidAddition(added)) {
-      throw new RangeError(`Cannot increase a portion by ${added}`);
-    }
-
     const updatedLog = await database.write(async () => {
       const log = await database.get<NutritionLog>('nutrition_logs').find(id);
 
@@ -616,30 +608,15 @@ export class NutritionService {
         throw new Error('Cannot update deleted nutrition log');
       }
 
-      const subject = portionIncreaseSubject(log, await log.getGramWeight());
-      if (!subject) {
-        throw new Error('Cannot increase the portion of this nutrition log');
-      }
-
-      const patch = planPortionIncrease(subject, added);
+      const columns = planPortionIncrease(log, await log.getGramWeight(), added);
       const now = Date.now();
 
       await commitPrepared(database, [log], () => [
         log.prepareUpdate((record) => {
-          record.amount = patch.amount;
-          switch (patch.kind) {
-            case 'volume':
-              record.enteredAmount = patch.enteredAmount;
-              break;
-            case 'mass':
-              record.portionId = undefined;
-              record.enteredUnit = undefined;
-              record.enteredAmount = undefined;
-              break;
-            case 'servings':
-              break;
-          }
-
+          record.amount = columns.amount;
+          record.portionId = columns.portionId;
+          record.enteredUnit = columns.enteredUnit;
+          record.enteredAmount = columns.enteredAmount;
           record.updatedAt = now;
         }),
       ]);

@@ -29,15 +29,15 @@ const EDGE_FADE_STOPS = [
 // iOS: RNGH ScrollView fights SwipeToReturnWrapper's pan gesture; RN's native UIScrollView is covered by Gesture.Native() and wins correctly.
 const ScrollView = Platform.OS === 'ios' ? RNScrollView : GHScrollView;
 
-type FilterTab = {
-  id: string;
+type FilterTab<Id extends string> = {
+  id: Id;
   label: string;
 };
 
-type FilterTabsProps = {
-  tabs: FilterTab[];
-  activeTab: string;
-  onTabChange: (tabId: string) => void;
+type FilterTabsProps<Id extends string> = {
+  tabs: FilterTab<Id>[];
+  activeTab: Id;
+  onTabChange: (tabId: Id) => void;
   containerClassName?: string;
   scrollViewContentContainerStyle?: ViewStyle;
   showContainer?: boolean;
@@ -47,7 +47,7 @@ type FilterTabsProps = {
   inactiveBackgroundColor?: string;
 };
 
-export function FilterTabs({
+export function FilterTabs<Id extends string = string>({
   tabs,
   activeTab,
   onTabChange,
@@ -58,7 +58,7 @@ export function FilterTabs({
   revealActiveTab = false,
   inactiveTextColor,
   inactiveBackgroundColor,
-}: FilterTabsProps) {
+}: FilterTabsProps<Id>) {
   const theme = useTheme();
   const surface = useSurfaceColor();
   const [viewportWidth, setViewportWidth] = useState(0);

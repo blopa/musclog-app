@@ -1,6 +1,7 @@
 import {
   Clock,
   Edit,
+  type LucideIcon,
   MessageSquareText,
   PlusCircle,
   ScanLine,
@@ -12,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { Chip } from '@/components/theme/Chip';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SectionLabel } from '@/components/theme/SectionLabel';
@@ -59,12 +61,71 @@ export function AddFoodModal({
     () => preselectedMealType ?? mealTypeForHour(new Date().getHours()),
     [visible, preselectedMealType]
   );
-  const mealTypes: { label: string; mealType: MealType }[] = [
-    { label: t('food.meals.breakfast'), mealType: 'breakfast' },
-    { label: t('food.meals.lunch'), mealType: 'lunch' },
-    { label: t('food.meals.dinner'), mealType: 'dinner' },
-    { label: t('food.meals.snacks'), mealType: 'snack' },
-    { label: t('food.meals.other'), mealType: 'other' },
+  const mealTypes = getMealTypeOptions(theme, t);
+
+  const rows: {
+    key: string;
+    icon: LucideIcon;
+    titleKey: string;
+    descriptionKey: string;
+    onPress?: (mealType: MealType) => void;
+  }[] = [
+    {
+      key: 'search',
+      icon: Search,
+      titleKey: 'food.addFoodModal.searchFood.title',
+      descriptionKey: 'food.addFoodModal.searchFood.description',
+      onPress: onSearchFoodPress,
+    },
+    {
+      key: 'scan',
+      icon: ScanLine,
+      titleKey: 'food.addFoodModal.scanBarcode.title',
+      descriptionKey: 'food.addFoodModal.scanBarcode.description',
+      onPress: onScanBarcodePress,
+    },
+    {
+      key: 'ai',
+      icon: Sparkles,
+      titleKey: 'food.addFoodModal.aiCamera.title',
+      descriptionKey: 'food.addFoodModal.aiCamera.description',
+      onPress: isAiEnabled ? onAiCameraPress : undefined,
+    },
+    {
+      key: 'external',
+      icon: MessageSquareText,
+      titleKey: 'food.addFoodModal.externalLog.title',
+      descriptionKey: 'food.addFoodModal.externalLog.description',
+      onPress: onTrackWithExternalAiPress,
+    },
+    {
+      key: 'custom',
+      icon: Edit,
+      titleKey: 'food.addFoodModal.createCustomFood',
+      descriptionKey: 'food.addFoodModal.createCustomFoodDescription',
+      onPress: onCreateCustomFoodPress,
+    },
+    {
+      key: 'customMeal',
+      icon: UtensilsCrossed,
+      titleKey: 'food.addFoodModal.trackCustomMeal',
+      descriptionKey: 'food.addFoodModal.trackCustomMealDescription',
+      onPress: onTrackCustomMealPress,
+    },
+    {
+      key: 'quick',
+      icon: PlusCircle,
+      titleKey: 'food.addFoodModal.quickTrackMeal',
+      descriptionKey: 'food.addFoodModal.quickTrackMealDescription',
+      onPress: onQuickTrackMealPress,
+    },
+    {
+      key: 'saved',
+      icon: Clock,
+      titleKey: 'food.addFoodModal.trackFromSaved',
+      descriptionKey: 'food.addFoodModal.trackFromSavedDescription',
+      onPress: hasSavedMeals ? onTrackFromSavedPress : undefined,
+    },
   ];
 
   return (
@@ -85,10 +146,10 @@ export function AddFoodModal({
             <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.md }}>
               {mealTypes.map((meal) => (
                 <Chip
-                  key={meal.mealType}
+                  key={meal.id}
                   label={meal.label}
-                  selected={selectedMeal === meal.mealType}
-                  onPress={() => setSelectedMeal(meal.mealType)}
+                  selected={selectedMeal === meal.id}
+                  onPress={() => setSelectedMeal(meal.id)}
                 />
               ))}
             </View>
@@ -98,94 +159,20 @@ export function AddFoodModal({
             <SectionLabel className="mb-3">{t('food.addFoodModal.trackingMethod')}</SectionLabel>
             <View className="gap-3">
               <ListGroup>
-                {onSearchFoodPress ? (
-                  <TrackingMethodButton
-                    icon={Search}
-                    title={t('food.addFoodModal.searchFood.title')}
-                    description={t('food.addFoodModal.searchFood.description')}
-                    onPress={() => {
-                      onSearchFoodPress(selectedMeal);
-                      onClose();
-                    }}
-                  />
-                ) : null}
-                {onScanBarcodePress ? (
-                  <TrackingMethodButton
-                    icon={ScanLine}
-                    title={t('food.addFoodModal.scanBarcode.title')}
-                    description={t('food.addFoodModal.scanBarcode.description')}
-                    onPress={() => {
-                      onScanBarcodePress(selectedMeal);
-                      onClose();
-                    }}
-                  />
-                ) : null}
-                {isAiEnabled && onAiCameraPress ? (
-                  <TrackingMethodButton
-                    icon={Sparkles}
-                    title={t('food.addFoodModal.aiCamera.title')}
-                    description={t('food.addFoodModal.aiCamera.description')}
-                    onPress={() => {
-                      onAiCameraPress(selectedMeal);
-                      onClose();
-                    }}
-                  />
-                ) : null}
-                {onTrackWithExternalAiPress ? (
-                  <TrackingMethodButton
-                    icon={MessageSquareText}
-                    title={t('food.addFoodModal.externalLog.title')}
-                    description={t('food.addFoodModal.externalLog.description')}
-                    onPress={() => {
-                      onTrackWithExternalAiPress(selectedMeal);
-                      onClose();
-                    }}
-                  />
-                ) : null}
-                {onCreateCustomFoodPress ? (
-                  <TrackingMethodButton
-                    icon={Edit}
-                    title={t('food.addFoodModal.createCustomFood')}
-                    description={t('food.addFoodModal.createCustomFoodDescription')}
-                    onPress={() => {
-                      onCreateCustomFoodPress(selectedMeal);
-                      onClose();
-                    }}
-                  />
-                ) : null}
-                {onTrackCustomMealPress ? (
-                  <TrackingMethodButton
-                    icon={UtensilsCrossed}
-                    title={t('food.addFoodModal.trackCustomMeal')}
-                    description={t('food.addFoodModal.trackCustomMealDescription')}
-                    onPress={() => {
-                      onTrackCustomMealPress(selectedMeal);
-                      onClose();
-                    }}
-                  />
-                ) : null}
-                {onQuickTrackMealPress ? (
-                  <TrackingMethodButton
-                    icon={PlusCircle}
-                    title={t('food.addFoodModal.quickTrackMeal')}
-                    description={t('food.addFoodModal.quickTrackMealDescription')}
-                    onPress={() => {
-                      onQuickTrackMealPress(selectedMeal);
-                      onClose();
-                    }}
-                  />
-                ) : null}
-                {hasSavedMeals && onTrackFromSavedPress ? (
-                  <TrackingMethodButton
-                    icon={Clock}
-                    title={t('food.addFoodModal.trackFromSaved')}
-                    description={t('food.addFoodModal.trackFromSavedDescription')}
-                    onPress={() => {
-                      onTrackFromSavedPress(selectedMeal);
-                      onClose();
-                    }}
-                  />
-                ) : null}
+                {rows.map(({ key, icon, titleKey, descriptionKey, onPress }) =>
+                  onPress ? (
+                    <TrackingMethodButton
+                      key={key}
+                      icon={icon}
+                      title={t(titleKey)}
+                      description={t(descriptionKey)}
+                      onPress={() => {
+                        onPress(selectedMeal);
+                        onClose();
+                      }}
+                    />
+                  ) : null
+                )}
               </ListGroup>
             </View>
           </View>

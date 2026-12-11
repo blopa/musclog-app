@@ -16,10 +16,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/foodTypes';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
-import {
-  NutritionService,
-  scaleMealNutritionLogsToTotalGrams,
-} from '@/database/services/NutritionService';
+import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -120,21 +117,7 @@ export function MealGroupDetailsModal({
     handleSaved();
   };
 
-  const handleIncrease = async (added: number) => {
-    if (!increasingEntry) {
-      return;
-    }
-
-    try {
-      await NutritionService.increaseNutritionLogAmount(increasingEntry.log.id, added);
-    } catch (error) {
-      handleError(error, 'MealGroupDetailsModal.increase', {
-        snackbarMessage: t('food.increasePortion.error', { name: increasingEntry.displayName }),
-      });
-      throw error;
-    }
-
-    confirmHaptic();
+  const handleIncreased = () => {
     setIncreasingEntry(null);
     onSaved();
   };
@@ -281,7 +264,7 @@ export function MealGroupDetailsModal({
             visible
             entry={increasingEntry}
             onClose={() => setIncreasingEntry(null)}
-            onConfirm={handleIncrease}
+            onIncreased={handleIncreased}
           />
         ) : null}
 
