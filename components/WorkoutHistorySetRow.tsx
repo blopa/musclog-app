@@ -6,6 +6,7 @@ import { useTheme } from '@/hooks/useTheme';
 
 export type SetData = Pick<WorkoutLogSet, 'weight' | 'reps' | 'partials'> & {
   setNumber: number;
+  setNote?: string;
   isCurrent?: boolean;
   isSkipped?: boolean;
   isWarmup?: boolean;
@@ -45,73 +46,78 @@ export function SetRow({ set, isPreview = false, weightUnitSuffix }: SetRowProps
   }
 
   return (
-    <View
-      className="flex-row items-center rounded-tag py-1.5"
-      style={{
-        paddingVertical: theme.spacing.padding['1half'],
-        borderRadius: theme.borderRadius.sm,
-        backgroundColor: isHighlighted ? theme.colors.accent.primary10 : 'transparent',
-        borderWidth: isHighlighted ? theme.borderWidth.thin : 0,
-        borderColor: isHighlighted ? theme.colors.accent.primary20 : 'transparent',
-        opacity: isSkipped ? 0.7 : 1,
-      }}
-    >
-      <View className="w-6 items-center">
-        <View
-          className="h-5 w-5 items-center justify-center rounded-full"
-          style={{
-            backgroundColor: isHighlighted
-              ? theme.colors.accent.primary
-              : theme.colors.background.tint,
-          }}
-        >
-          <Text
-            className="text-xs font-semibold"
+    <View>
+      <View
+        className="flex-row items-center rounded-tag py-1.5"
+        style={{
+          paddingVertical: theme.spacing.padding['1half'],
+          borderRadius: theme.borderRadius.sm,
+          backgroundColor: isHighlighted ? theme.colors.accent.primary10 : 'transparent',
+          borderWidth: isHighlighted ? theme.borderWidth.thin : 0,
+          borderColor: isHighlighted ? theme.colors.accent.primary20 : 'transparent',
+          opacity: isSkipped ? 0.7 : 1,
+        }}
+      >
+        <View className="w-6 items-center">
+          <View
+            className="h-5 w-5 items-center justify-center rounded-full"
             style={{
-              color: setNumberColor,
-              textDecorationLine: textDecoration,
+              backgroundColor: isHighlighted
+                ? theme.colors.accent.primary
+                : theme.colors.background.tint,
             }}
           >
-            {set.isWarmup ? 'W' : set.setNumber}
-          </Text>
+            <Text
+              className="text-xs font-semibold"
+              style={{
+                color: setNumberColor,
+                textDecorationLine: textDecoration,
+              }}
+            >
+              {set.isWarmup ? 'W' : set.setNumber}
+            </Text>
+          </View>
         </View>
-      </View>
 
-      <View className="min-w-0 items-center px-0.5" style={{ flex: WEIGHT_COLUMN_FLEX }}>
-        <Text
-          className={`${isCramped ? 'text-sm' : 'text-base'} font-semibold tabular-nums`}
-          style={{ color: valueColor, textDecorationLine: textDecoration }}
-        >
-          {set.weight}
-          {weightUnitSuffix ?? ''}
-        </Text>
-      </View>
-
-      <View className="min-w-0 flex-1 items-center px-0.5">
-        <Text
-          className="text-base font-semibold tabular-nums"
-          style={{ color: valueColor, textDecorationLine: textDecoration }}
-        >
-          {set.reps}
-        </Text>
-      </View>
-
-      {!isPreview ? (
-        <View className="min-w-0 items-center px-0.5" style={{ flex: PARTIALS_COLUMN_FLEX }}>
+        <View className="min-w-0 items-center px-0.5" style={{ flex: WEIGHT_COLUMN_FLEX }}>
           <Text
-            className="text-sm tabular-nums"
-            style={{
-              color: partialColor,
-              fontWeight:
-                !isSkipped && (set.partials ?? 0) > 0
-                  ? theme.typography.fontWeight.bold
-                  : theme.typography.fontWeight.normal,
-              textDecorationLine: textDecoration,
-            }}
+            className={`${isCramped ? 'text-sm' : 'text-base'} font-semibold tabular-nums`}
+            style={{ color: valueColor, textDecorationLine: textDecoration }}
           >
-            {(set.partials ?? 0) > 0 ? `+${set.partials}` : '-'}
+            {set.weight}
+            {weightUnitSuffix ?? ''}
           </Text>
         </View>
+
+        <View className="min-w-0 flex-1 items-center px-0.5">
+          <Text
+            className="text-base font-semibold tabular-nums"
+            style={{ color: valueColor, textDecorationLine: textDecoration }}
+          >
+            {set.reps}
+          </Text>
+        </View>
+
+        {!isPreview ? (
+          <View className="min-w-0 items-center px-0.5" style={{ flex: PARTIALS_COLUMN_FLEX }}>
+            <Text
+              className="text-sm tabular-nums"
+              style={{
+                color: partialColor,
+                fontWeight:
+                  !isSkipped && (set.partials ?? 0) > 0
+                    ? theme.typography.fontWeight.bold
+                    : theme.typography.fontWeight.normal,
+                textDecorationLine: textDecoration,
+              }}
+            >
+              {(set.partials ?? 0) > 0 ? `+${set.partials}` : '-'}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {set.setNote ? (
+        <Text className="px-2 py-1 text-sm text-text-secondary">{set.setNote}</Text>
       ) : null}
     </View>
   );

@@ -179,6 +179,8 @@
     "rirLabel": "RIR (opcional)",
     "rpe": "RPE (opcional)",
     "partials": "Repeticiones parciales",
+    "setNoteLabel": "Nota de esta serie",
+    "setNoteFailed": "No se pudo guardar la nota. Inténtalo de nuevo.",
     "actions": {
       "guidance": "¿Por qué?",
       "warmup": "Calentamiento",

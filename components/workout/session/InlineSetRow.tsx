@@ -214,6 +214,11 @@ export function InlineSetRow({
           ))}
       </View>
       {compact ? <View className="flex-row items-center gap-2">{previousCell}</View> : null}
+      {set.setNote ? (
+        <Pressable accessibilityRole="button" onPress={onDetails} className="px-2 py-2">
+          <Text className="text-sm text-text-secondary">{set.setNote}</Text>
+        </Pressable>
+      ) : null}
       {isCurrent && editable ? (
         <View className="gap-1 px-1 pb-2 pt-1">
           <RirQuickPick

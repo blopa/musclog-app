@@ -179,6 +179,8 @@
     "rirLabel": "RIR (isteğe bağlı)",
     "rpe": "RPE (isteğe bağlı)",
     "partials": "Kısmi tekrar",
+    "setNoteLabel": "Bu set için not",
+    "setNoteFailed": "Not kaydedilemedi. Lütfen tekrar dene.",
     "actions": {
       "guidance": "Neden?",
       "warmup": "Isınma",

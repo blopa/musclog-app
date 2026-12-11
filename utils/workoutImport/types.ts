@@ -5,6 +5,7 @@ export type ImportWeightUnit = 'kg' | 'lbs';
 export type ImportedSetType = 'normal' | 'warmup' | 'failure' | 'drop_set';
 
 export interface ImportedSet {
+  setNote?: string;
   setType: ImportedSetType;
   reps: number;
   weightKg: number;

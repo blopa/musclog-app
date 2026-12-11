@@ -179,6 +179,8 @@
     "rirLabel": "RIR (facoltativo)",
     "rpe": "RPE (facoltativo)",
     "partials": "Ripetizioni parziali",
+    "setNoteLabel": "Nota per questa serie",
+    "setNoteFailed": "Impossibile salvare la nota. Riprova.",
     "actions": {
       "guidance": "Perché?",
       "warmup": "Riscaldamento",

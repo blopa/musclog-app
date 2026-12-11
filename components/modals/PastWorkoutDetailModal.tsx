@@ -289,7 +289,12 @@ function SetsTable({ sets }: SetsTableProps) {
 
       <View>
         {sets.map((set, index) => (
-          <SetRow key={index} set={set} columns={bases} />
+          <View key={index}>
+            <SetRow set={set} columns={bases} />
+            {set.setNote ? (
+              <Text className="px-3 py-2 text-sm text-text-secondary">{set.setNote}</Text>
+            ) : null}
+          </View>
         ))}
       </View>
     </View>

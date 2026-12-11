@@ -88,7 +88,6 @@ interface BlockDraft {
   category: string | null;
   supersetKey: string | null;
   exerciseNotes: Set<string>;
-  setNotes: Set<string>;
   sets: ImportedSet[];
 }
 
@@ -167,11 +166,8 @@ function collectRow(collector: Collector, draft: RowDraft): void {
 
   const block = blockFor(session, draft);
   addExerciseNote(block, draft.exerciseNote);
-  if (draft.setNote !== null) {
-    block.setNotes.add(draft.setNote);
-  }
-
   block.sets.push({
+    ...(draft.setNote !== null ? { setNote: draft.setNote } : {}),
     setType: draft.setType,
     reps,
     weightKg: weight,
@@ -248,7 +244,6 @@ function blockFor(session: SessionDraft, draft: RowDraft): BlockDraft {
     category: draft.category,
     supersetKey: draft.supersetKey,
     exerciseNotes: new Set(),
-    setNotes: new Set(),
     sets: [],
   };
   session.blocks.set(draft.exerciseName, created);
@@ -299,7 +294,7 @@ function toImportedSession(
   const exercises: ImportedExerciseBlock[] = [...session.blocks.values()].map((block) => ({
     name: block.name,
     category: block.category,
-    notes: joinNotes([...block.exerciseNotes, ...block.setNotes]),
+    notes: joinNotes(block.exerciseNotes),
     supersetKey: block.supersetKey,
     sets: block.sets,
   }));

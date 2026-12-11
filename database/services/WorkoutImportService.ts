@@ -225,6 +225,7 @@ function prepareStrengthLog(
           record.logExerciseId = logExercise.id;
           record.reps = set.reps;
           record.weight = set.weightKg;
+          record.setNote = normalizeNote(set.setNote);
           record.partials = 0;
           record.restTimeAfter = 0;
           writeSetEffort(record, repsInReserveFromRpe(set.rpe));

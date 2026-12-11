@@ -179,6 +179,8 @@
     "rirLabel": "RIR (facultatif)",
     "rpe": "RPE (facultatif)",
     "partials": "Rép. partielles",
+    "setNoteLabel": "Note pour cette série",
+    "setNoteFailed": "Impossible d’enregistrer la note. Réessaie.",
     "actions": {
       "guidance": "Pourquoi ?",
       "warmup": "Échauffement",

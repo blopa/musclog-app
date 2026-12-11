@@ -179,6 +179,8 @@
     "rirLabel": "RIR (opcional)",
     "rpe": "RPE (opcional)",
     "partials": "Repetições parciais",
+    "setNoteLabel": "Anotação desta série",
+    "setNoteFailed": "Não foi possível salvar a anotação. Tente novamente.",
     "actions": {
       "guidance": "Por quê?",
       "warmup": "Aquecimento",

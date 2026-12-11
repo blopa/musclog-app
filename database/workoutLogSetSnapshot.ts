@@ -11,6 +11,7 @@ export type WorkoutLogSetSnapshot = {
   reps: number;
   weight: number;
   partials?: number;
+  setNote?: string;
   restTimeAfter: number;
   repsInReserve: number;
   completionStatus?: WorkoutSetCompletionStatus;
@@ -62,6 +63,11 @@ export function toWorkoutLogSetSnapshot(set: WorkoutLogSet): WorkoutLogSetSnapsh
     reps: numberValue(raw.reps, set.reps, 0),
     weight: numberValue(raw.weight, set.weight, 0),
     partials: optionalNumberValue(raw, 'partials', set.partials),
+    setNote: Object.prototype.hasOwnProperty.call(raw, 'notes')
+      ? typeof raw.notes === 'string'
+        ? raw.notes
+        : undefined
+      : (set.setNote ?? undefined),
     restTimeAfter: numberValue(raw.rest_time_after, set.restTimeAfter, 0),
     repsInReserve: numberValue(raw.reps_in_reserve, set.repsInReserve, 0),
     completionStatus: isWorkoutSetCompletionStatus(rawStatus) ? rawStatus : undefined,

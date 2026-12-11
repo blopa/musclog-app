@@ -198,6 +198,7 @@ export const schema = appSchema({
         { name: 'reps', type: 'number' },
         { name: 'weight', type: 'number' },
         { name: 'partials', type: 'number', isOptional: true },
+        { name: 'notes', type: 'string', isOptional: true },
         { name: 'rest_time_after', type: 'number' },
         { name: 'reps_in_reserve', type: 'number' },
         { name: 'completion_status', type: 'string', isOptional: true, isIndexed: true },

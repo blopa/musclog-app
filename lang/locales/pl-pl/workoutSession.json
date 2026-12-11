@@ -179,6 +179,8 @@
     "rirLabel": "RIR (opcjonalnie)",
     "rpe": "RPE (opcjonalnie)",
     "partials": "Częściowe powt.",
+    "setNoteLabel": "Notatka do tej serii",
+    "setNoteFailed": "Nie udało się zapisać notatki. Spróbuj ponownie.",
     "actions": {
       "guidance": "Dlaczego?",
       "warmup": "Rozgrzewka",

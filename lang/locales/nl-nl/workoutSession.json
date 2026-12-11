@@ -179,6 +179,8 @@
     "rirLabel": "RIR (optioneel)",
     "rpe": "RPE (optioneel)",
     "partials": "Gedeeltelijke herhalingen",
+    "setNoteLabel": "Notitie bij deze set",
+    "setNoteFailed": "Notitie opslaan is mislukt. Probeer het opnieuw.",
     "actions": {
       "guidance": "Waarom?",
       "warmup": "Warming-up",

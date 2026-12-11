@@ -542,6 +542,45 @@ describe('WorkoutImportService.commit', () => {
   });
 });
 
+describe('WorkoutImportService set notes', () => {
+  it('stores a trimmed set note on its set, no note on a set without one, and keeps the block note on the exercise', async () => {
+    await commit(
+      [
+        session('notes', [
+          block('Barbell Squat', [set({ setNote: '  Felt good  ' }), set()], {
+            notes: 'Block note',
+          }),
+        ]),
+      ],
+      [['Barbell Squat', existing(squatId)]]
+    );
+
+    const [log] = await liveLogs();
+    const [exercise] = await logExercisesOf(log.id);
+    const sets = await setsOf(exercise.id);
+    expect(sets.map((imported) => imported.setNote ?? null)).toEqual(
+      expect.arrayContaining(['Felt good', null])
+    );
+    expect(sets.filter((imported) => imported.setNote)).toHaveLength(1);
+    expect(exercise.notes).toBe('Block note');
+  });
+
+  it('keeps a stored set note through a dump and restore', async () => {
+    await commit(
+      [session('kept', [block('Barbell Squat', [set({ setNote: 'Pause reps' })])])],
+      [['Barbell Squat', existing(squatId)]]
+    );
+    const dump = await dumpDatabase();
+
+    await restoreDatabase(dump);
+
+    const [log] = await liveLogs();
+    const [exercise] = await logExercisesOf(log.id);
+    const [only] = await setsOf(exercise.id);
+    expect(only.setNote).toBe('Pause reps');
+  });
+});
+
 describe('WorkoutImportService undo and listing', () => {
   it('undoes an import larger than one batch', async () => {
     const sets = Array.from({ length: 10 }, () => set());
