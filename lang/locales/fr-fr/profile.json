@@ -47,6 +47,7 @@
     "restGame": {
       "title": "Record du jeu de repos",
       "description": "Plus longue série dans un jeu de repos"
-    }
+    },
+    "logWeight": "Noter le poids"
   }
 }

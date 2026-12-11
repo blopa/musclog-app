@@ -240,7 +240,7 @@ export default function HomeScreen() {
       scan_barcode: () => openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true }),
       ai_photo: () => openCamera({ mode: 'ai-meal-photo' }),
       my_meals: () => setIsMyMealsVisible(true),
-      add_note: () => router.navigate('/app/notes'),
+      add_note: () => router.navigate({ pathname: '/app/notes', params: { create: '1' } }),
       log_cardio: () => setIsLogCardioVisible(true),
     }),
     [router, openCamera]

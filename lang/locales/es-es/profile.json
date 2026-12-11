@@ -47,6 +47,7 @@
     "restGame": {
       "title": "Récord del juego de descanso",
       "description": "Racha más larga en un juego de descanso"
-    }
+    },
+    "logWeight": "Registrar peso"
   }
 }

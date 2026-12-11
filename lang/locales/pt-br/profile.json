@@ -47,6 +47,7 @@
     "restGame": {
       "title": "Recorde do jogo de descanso",
       "description": "Maior sequência em um jogo de descanso"
-    }
+    },
+    "logWeight": "Registrar peso"
   }
 }

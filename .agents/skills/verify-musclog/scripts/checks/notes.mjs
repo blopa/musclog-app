@@ -43,7 +43,7 @@ export default async (app) => {
   const edited = await live();
   expect(edited.length === 1 && edited[0].id === createdId && edited[0].body === EDITED, 'tapping a note edits it in place (same row, new body)');
 
-  const openNoteMenu = () => page.locator('[role="button"]:not([aria-label])').first().click();
+  const openNoteMenu = () => page.locator('[role="button"][aria-label="More options"]').first().click();
   await openNoteMenu();
   await page.getByText('Duplicate', { exact: true }).last().click();
   await page.waitForTimeout(800);

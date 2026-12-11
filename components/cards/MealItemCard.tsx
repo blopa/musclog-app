@@ -143,6 +143,7 @@ export function MealItemCard({
               </Text>
             </View>
             <MenuButton
+              accessibilityLabel={t('common.a11y.moreOptions')}
               size="sm"
               onPress={onMenuPress}
               color={theme.colors.text.secondary}

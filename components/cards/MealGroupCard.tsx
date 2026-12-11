@@ -104,7 +104,14 @@ export const MealGroupCard = memo(function MealGroupCard({
   if (selectionMode) {
     trailingControl = <CardSelectionCheck selected={selected} />;
   } else if (onMorePress) {
-    trailingControl = <MenuButton size="md" onPress={onMorePress} className="flex-shrink-0" />;
+    trailingControl = (
+      <MenuButton
+        accessibilityLabel={t('common.a11y.moreOptions')}
+        size="md"
+        onPress={onMorePress}
+        className="flex-shrink-0"
+      />
+    );
   }
 
   return (

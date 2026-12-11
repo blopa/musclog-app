@@ -47,6 +47,7 @@
     "restGame": {
       "title": "Highscore rustspel",
       "description": "Langste reeks in één rustspel"
-    }
+    },
+    "logWeight": "Gewicht noteren"
   }
 }

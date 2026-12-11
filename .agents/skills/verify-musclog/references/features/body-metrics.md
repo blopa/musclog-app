@@ -60,7 +60,8 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 ## User navigation
 
-- Profile tab → "Current stats" → "History" button → Body metrics history sheet (`bodyMetrics.header.title`, "Body metrics"). The Profile stat cards themselves are not tappable.
+- Profile tab → "Current stats" → "History" button → Body metrics history sheet (`bodyMetrics.header.title`, "Body metrics").
+- Profile tab → Weight card ("Log weight") → the add-entry sheet directly.
 - In that sheet the header button "New metric" opens the add-entry sheet.
 - Home → mood prompt ("How do you feel today?") when enabled.
 - Home → steps stat (`home.dailyStats.*`) → metric history for `daily_steps`.
@@ -108,7 +109,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 - Intended: weight and body fat are encrypted, so a raw-SQL check sees ciphertext. `UserMetricService` decrypts through the model.
 - Intended: the add sheet has no time field, because `user_metrics.date` is a calendar day (local midnight). History shows a time only for an entry that has one (`hasTimeOfDay`).
-- Observed: two weigh-ins on the same day tie, and history can show the earlier one as the latest.
+- Intended: of two entries on one day, the one saved or edited last is listed first (`getMetricsHistory` breaks date ties by `updated_at`).
 - Intended: the add sheet offers only Weight, Body fat and Height; circumferences and other types are recorded through the data-log path.
 - Observed: the chart metric selector in `BodyMetricsHistoryModal` offers BMI and FFMI, which are derived values with no add path; no manual entry for them was found in the add sheet.
 - Observed: steps are read-only in the history; no manual entry path was found in the add sheet.

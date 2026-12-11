@@ -2,7 +2,7 @@
 title: 'I checked every "add" button in Musclog and fixed what got in the way'
 date: '2026-12-11'
 category: 'product-updates'
-description: 'I am a web developer figuring out app design as I go, so I researched how adding and logging things should work on a phone. Then I fixed food landing in the wrong meal, a button that did nothing, a weight you could not type, dead ends in workouts and food search, and create buttons hidden in menus.'
+description: 'I am a web developer figuring out app design as I go, so I researched how adding and logging things should work on a phone. Then I fixed food landing in the wrong meal, a button that did nothing, a weight you could not type, dead ends in workouts and food search, create buttons hidden in menus, and a handful of smaller detours.'
 tags: ['Musclog', 'UX', 'Design', 'Food Tracking', 'Open Source']
 ---
 
@@ -53,6 +53,9 @@ Now the form starts at your last weigh-in, you can tap the number and type it, a
 
 The form also had a **Time** field that was never saved. You could set it to anything, the app kept midnight, and your history said 12:00 AM. A control that does nothing is worse than no control, so it is gone, and an entry with no time now shows just the day. Entries that come with a real time, for example from your health app, still show it.
 
+Getting to that form was a detour too: Profile, then **History**, then **New metric**. The Weight card on Profile now says **Log weight** and opens it directly. And if you weigh in twice on the same day, the history lists the later one first, where before it could show the earlier one as your current weight.
+
+![The Profile screen in Musclog with a Log weight button on the Weight card](/images/blog/2026/12/ux-fixes-weight-card.webp 'The card that shows your weight also logs it.')
 ![The weigh-in form showing 172.6 lbs, with minus and plus buttons around the number and the Save entry button enabled](/images/blog/2026/12/ux-fixes-weigh-typed.webp 'Typed, to the decimal.')
 
 ## 5. A workout had no way to add a set
@@ -86,6 +89,8 @@ The workout editor had a similar problem. The exercises, which are the whole poi
 
 I also noticed that the selected type and icon in that editor were white on light green, which is hard to read. They use dark text now.
 
+Editing a workout you had already finished had its own habit: **Save** was a small piece of text in the top corner, while most other forms save from a big button at the bottom. It is now a **Save changes** button at the bottom too.
+
 ![The Today card in Musclog with a Preview and start button and a Start free training button under it](/images/blog/2026/12/ux-fixes-today-card.webp 'Start now, plan later.')
 ![The workout editor with the list of exercises directly below the title and description](/images/blog/2026/12/ux-fixes-editor.webp 'Exercises first.')
 
@@ -98,14 +103,26 @@ All three now have a visible button with a "+" and a word that says what you are
 ![The My meals screen with a New meal button at the top](/images/blog/2026/12/ux-fixes-new-meal.webp 'One tap to the ways of creating a meal.')
 ![The Notes screen with a New note button at the top and three notes below it](/images/blog/2026/12/ux-fixes-new-note.webp 'No menu to open first.')
 
+The **Add note** button you can put on Home had the opposite problem: it said "add" and then showed you the list. It now opens a new note straight away.
+
+![The Musclog Home screen with Start workout, Track food and Add note buttons](/images/blog/2026/12/ux-fixes-home-add-note.webp 'One tap on Home...')
+![The New note form with fields for a title and a note and a Save note button](/images/blog/2026/12/ux-fixes-note-editor.webp '...and you are already writing.')
+
+In the same spirit, the "+" in front of **Start workout** under your recent workouts is gone. It only took you to the Workouts tab, and a plus should mean that something gets created.
+
+I wrote these rules down in the design document, so that the next screen I build does not invent its own.
+
+## 9. Buttons a screen reader could not name
+
+Musclog draws its three-dot menus, and a few other small icon buttons, with one shared piece of code. 27 of the 31 places using it gave the button no name, so a screen reader had nothing useful to read out. They all have one now, and the code no longer builds if a new one is added without it.
+
 ## What is still on the list
 
 The research turned up more than this, and these are not done yet:
 
 - Several forms close without asking, even if you have already typed something.
 - The Add food sheet has too many choices, and it does not offer the same ones everywhere.
-- Forms do not save in the same way or with the same words.
+- Forms still do not all save with the same words and icons.
 - Choosing an exercise is done by four different screens that should be one.
-- If you weigh in twice on the same day, the body metrics history can show the earlier one as your current weight.
 
 To be clear about what this research was: guidelines, articles, my own code and my own taps. There was no user testing and no analytics behind it, so the order is my own judgment. If something in Musclog takes you three taps and should take one, or if a button does not do what it says, please [tell me on GitHub](https://github.com/blopa/musclog-app/issues). I would like to know.

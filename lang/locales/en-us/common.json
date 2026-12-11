@@ -183,7 +183,9 @@
       "showValue": "Show value",
       "hideValue": "Hide value",
       "scrollDown": "Scroll down",
-      "holdToSpeak": "Hold to speak"
+      "holdToSpeak": "Hold to speak",
+      "shareImage": "Share image",
+      "downloadImage": "Download image"
     },
     "externalAssistant": {
       "copied": "Instructions copied",

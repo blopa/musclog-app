@@ -1,11 +1,11 @@
 import { ChevronDown, ChevronUp, Plus as PlusIcon, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { Button } from '@/components/theme/Button';
 import DashedButton from '@/components/theme/DashedButton';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import type { Units } from '@/constants/settings';
@@ -293,37 +293,25 @@ export default function EditPastWorkoutDataModal({
     }
   };
 
-  const headerRight = (
-    <Pressable
-      onPress={handleSave}
-      className="flex-row items-center gap-2 px-3 py-1"
-      disabled={isSaving}
-    >
-      {isSaving ? <ActivityIndicator size="small" color={theme.colors.accent.primary} /> : null}
-      <Text
-        style={{ color: isSaving ? theme.colors.text.tertiary : theme.colors.accent.primary }}
-        className="font-bold"
-      >
-        {isSaving ? t('common.saving') : t('common.save')}
-      </Text>
-    </Pressable>
-  );
-
   return (
     <FullScreenModal
       visible={visible}
       onClose={onClose}
       title={t('workoutDetail.editSetsTitle')}
       subtitle={''}
-      scrollable={false}
-      headerRight={headerRight}
+      footer={
+        <Button
+          label={t('common.saveChanges')}
+          onPress={handleSave}
+          variant="accent"
+          size="md"
+          width="full"
+          loading={isSaving}
+          disabled={isSaving}
+        />
+      }
     >
-      <KeyboardAwareScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: theme.spacing.padding.base }}
-        showsVerticalScrollIndicator={false}
-        bottomOffset={16}
-      >
+      <View style={{ padding: theme.spacing.padding.base }}>
         {sets.map((item, index) => (
           <Animated.View
             key={item.id}
@@ -350,7 +338,7 @@ export default function EditPastWorkoutDataModal({
             icon={<PlusIcon size={theme.iconSize.sm} color={theme.colors.text.secondary} />}
           />
         </View>
-      </KeyboardAwareScrollView>
+      </View>
     </FullScreenModal>
   );
 }

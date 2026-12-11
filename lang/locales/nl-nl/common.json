@@ -183,7 +183,9 @@
       "showValue": "Waarde tonen",
       "hideValue": "Waarde verbergen",
       "scrollDown": "Naar beneden scrollen",
-      "holdToSpeak": "Houd ingedrukt om te spreken"
+      "holdToSpeak": "Houd ingedrukt om te spreken",
+      "shareImage": "Afbeelding delen",
+      "downloadImage": "Afbeelding downloaden"
     },
     "externalAssistant": {
       "copied": "Instructies gekopieerd",

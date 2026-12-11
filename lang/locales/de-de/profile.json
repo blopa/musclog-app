@@ -47,6 +47,7 @@
     "restGame": {
       "title": "Highscore Pausenspiel",
       "description": "Längste Serie in einem Pausenspiel"
-    }
+    },
+    "logWeight": "Gewicht eintragen"
   }
 }

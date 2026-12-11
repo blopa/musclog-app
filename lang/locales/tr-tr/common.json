@@ -183,7 +183,9 @@
       "showValue": "Değeri göster",
       "hideValue": "Değeri gizle",
       "scrollDown": "Aşağı kaydır",
-      "holdToSpeak": "Konuşmak için basılı tut"
+      "holdToSpeak": "Konuşmak için basılı tut",
+      "shareImage": "Görseli paylaş",
+      "downloadImage": "Görseli indir"
     },
     "externalAssistant": {
       "copied": "Talimatlar kopyalandı",

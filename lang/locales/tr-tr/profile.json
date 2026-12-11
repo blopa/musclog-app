@@ -47,6 +47,7 @@
     "restGame": {
       "title": "Dinlenme oyunu en yüksek skoru",
       "description": "Tek bir dinlenme oyununda en uzun seri"
-    }
+    },
+    "logWeight": "Kilo kaydet"
   }
 }

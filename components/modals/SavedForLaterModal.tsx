@@ -184,6 +184,7 @@ export function SavedForLaterModal({
                 </View>
               </View>
               <MenuButton
+                accessibilityLabel={t('common.a11y.moreOptions')}
                 onPress={() => {
                   setSelectedGroup(item);
                   setIsMenuVisible(true);

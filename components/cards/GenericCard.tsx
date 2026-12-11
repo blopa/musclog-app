@@ -17,6 +17,7 @@ type GenericCardProps = {
   selected?: boolean;
   variant?: CardVariant;
   isPressable?: boolean;
+  accessibilityRole?: 'button';
   fill?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
 };
@@ -28,6 +29,7 @@ export function GenericCard({
   selected = false,
   variant = 'flat',
   isPressable = false,
+  accessibilityRole,
   fill = false,
   containerStyle,
 }: GenericCardProps) {
@@ -53,6 +55,7 @@ export function GenericCard({
         onPress={onPress}
         onLongPress={onLongPress}
         delayLongPress={LONG_PRESS_DELAY_MS}
+        accessibilityRole={accessibilityRole}
         accessibilityState={onLongPress ? { selected } : undefined}
         style={({ pressed }) => [cardStyle, containerStyle, pressed ? { opacity: 0.85 } : null]}
       >

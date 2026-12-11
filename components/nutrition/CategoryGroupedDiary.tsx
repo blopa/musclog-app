@@ -53,6 +53,7 @@ export function CategoryGroupedDiary({
             menuButton={
               hasItems && !selection.isSelecting ? (
                 <MenuButton
+                  accessibilityLabel={t('common.a11y.moreOptions')}
                   onPress={() => callbacks.onMealMenuPress(type)}
                   size="sm"
                   color={theme.colors.text.primary}

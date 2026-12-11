@@ -1,5 +1,6 @@
 import { Download, Share2 } from 'lucide-react-native';
 import React, { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
@@ -20,6 +21,7 @@ export function ProgressChartSection({
   children,
   rightElement,
 }: ProgressChartSectionProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { captureRef, isCapturing, captureAndShare } = useChartCapture();
 
@@ -35,6 +37,11 @@ export function ProgressChartSection({
               </View>
               {!isCapturing ? (
                 <MenuButton
+                  accessibilityLabel={
+                    Platform.OS === 'web'
+                      ? t('common.a11y.downloadImage')
+                      : t('common.a11y.shareImage')
+                  }
                   icon={Platform.OS === 'web' ? Download : Share2}
                   size="sm"
                   color={theme.colors.text.tertiary}
