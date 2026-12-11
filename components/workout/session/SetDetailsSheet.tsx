@@ -78,6 +78,7 @@ export function SetDetailsSheet({
       setSaving(false);
     }
   };
+
   const dismiss = () => {
     if (error) {
       onClose();
@@ -86,6 +87,7 @@ export function SetDetailsSheet({
 
     void finish(onClose);
   };
+
   const field = (key: EffortDraftField, label: string, hint?: string) => (
     <View className="min-w-24 flex-1 gap-1">
       <Text className="text-xs font-semibold text-text-secondary">{label}</Text>

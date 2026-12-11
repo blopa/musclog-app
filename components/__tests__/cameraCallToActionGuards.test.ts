@@ -10,8 +10,6 @@ function source(relativePath: string): string {
 const LEAF_PROPS: Array<[string, string]> = [
   ['components/BarcodeInput.tsx', 'onScanPress'],
   ['components/nutrition/FoodQuickActions.tsx', 'onScanBarcode'],
-  ['components/modals/AddFoodModal.tsx', 'onScanBarcodePress'],
-  ['components/modals/AddFoodModal.tsx', 'onAiCameraPress'],
   ['components/modals/FoodSearchModal.tsx', 'onBarcodeScanPress'],
 ];
 
@@ -61,6 +59,20 @@ describe('camera call to action guards: leaves', () => {
 
     expect(text).toMatch(new RegExp(`${p}\\?: \\([^)]*\\) => void`));
     expect(text).toMatch(new RegExp(`(\\{\\s*${p} \\?|&& ${p} \\?)`));
+  });
+});
+
+describe('camera call to action guards: add food rows', () => {
+  it('only renders camera rows when their handlers are available', () => {
+    const text = source('components/modals/AddFoodModal.tsx');
+
+    expect(text).toMatch(/onScanBarcodePress\?: \([^)]*\) => void/);
+    expect(text).toMatch(/onAiCameraPress\?: \([^)]*\) => void/);
+    expect(text).toMatch(/key: 'scan', [^}]*onPress: onScanBarcodePress,/);
+    expect(text).toMatch(/key: 'ai', [^}]*onPress: isAiEnabled \? onAiCameraPress : undefined,/);
+    expect(text).toMatch(
+      /rows\.map\(\(\{ key, icon, titleKey, descriptionKey, onPress \}\) => onPress \? \( <TrackingMethodButton[^>]*onPress=\{\(\) => \{ onPress\(selectedMeal\); onClose\(\); \}\} \/> \) : null/
+    );
   });
 });
 
