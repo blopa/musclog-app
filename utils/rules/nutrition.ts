@@ -72,6 +72,9 @@ const nutritionRulesSchema = z.strictObject({
     .refine((rules) => rules.minDaysWithNutrition <= rules.lookbackDays, {
       message: 'minDaysWithNutrition cannot exceed lookbackDays',
     }),
+  frequentFoods: z.strictObject({
+    lookbackDays: z.number().int().min(7).max(365),
+  }),
   scale: z.strictObject({
     weightKg: range(10, 50, 150, 500),
     impedanceOhm: range(50, 300, 800, 3000),

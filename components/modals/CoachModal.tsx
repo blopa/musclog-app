@@ -245,7 +245,6 @@ const renderCustomView = (
           image={FALLBACK_EXERCISE_IMAGE}
           onStartWorkout={() => {
             // TODO: Implement workout start functionality from coach modal
-            console.log('Start workout');
           }}
         />
       </View>

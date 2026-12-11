@@ -48,6 +48,19 @@ describe('nutrition rules', () => {
     expect(nutritionRules.protein.minFatCalorieShare).toBe(0.15);
   });
 
+  it('pins the frequent foods window', () => {
+    expect(nutritionRules.frequentFoods).toEqual({ lookbackDays: 90 });
+  });
+
+  it('refuses a frequent foods window outside its bounds', () => {
+    expect(() =>
+      parseNutritionRules(mutate((raw) => (raw.frequentFoods.lookbackDays = 3)))
+    ).toThrow();
+    expect(() =>
+      parseNutritionRules(mutate((raw) => (raw.frequentFoods.lookbackDays = 400)))
+    ).toThrow();
+  });
+
   it('pins the smart scale rules', () => {
     expect(nutritionRules.scale).toEqual({
       weightKg: { min: 20, max: 300 },

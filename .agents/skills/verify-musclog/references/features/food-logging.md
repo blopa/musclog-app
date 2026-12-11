@@ -74,7 +74,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 ## Sub-features
 
-- `search-food`: typed search over the local database and online sources, with "Common foods" and "Recent history" when the query is empty.
+- `search-food`: typed search over the local database and online sources, with "Common foods" and "Recent history" when the query is empty. The common foods are the five most logged for the chosen meal type (all meals when that type has none), counted over the 90 days ending at the newest matching log (`frequentFoods.lookbackDays` in `data/rules/nutrition.json`), so a long break does not empty the list.
 - `scan-barcode`: camera barcode scan; a text barcode search sheet is the fallback for a code typed by hand.
 - `ai-photo`: meal photo or label scan through the AI camera (see [smart-camera](smart-camera.md)).
 - `create-custom-food`: a food the person defines (name, portion, macros); saved as a food for later use.
