@@ -169,7 +169,11 @@ export class UserMetricService {
     return withRepair(REPAIR_DESCRIPTORS.userMetrics, async () => {
       let query = database
         .get<UserMetric>('user_metrics')
-        .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('date', Q.desc));
+        .query(
+          Q.where('deleted_at', Q.eq(null)),
+          Q.sortBy('date', Q.desc),
+          Q.sortBy('updated_at', Q.desc)
+        );
 
       if (type) {
         query = query.extend(Q.where('type', type));

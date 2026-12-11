@@ -208,6 +208,7 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
                         </View>
                       </View>
                       <MenuButton
+                        accessibilityLabel={t('common.a11y.moreOptions')}
                         size="md"
                         color={theme.colors.text.primary}
                         onPress={() => setActiveMenuSupplement(supplement)}

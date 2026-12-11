@@ -183,7 +183,9 @@
       "showValue": "Mostrar valor",
       "hideValue": "Ocultar valor",
       "scrollDown": "Rolar para baixo",
-      "holdToSpeak": "Segure para falar"
+      "holdToSpeak": "Segure para falar",
+      "shareImage": "Compartilhar imagem",
+      "downloadImage": "Baixar imagem"
     },
     "externalAssistant": {
       "copied": "Instruções copiadas",

@@ -1,4 +1,4 @@
-import { TrendingUp } from 'lucide-react-native';
+import { Plus, TrendingUp } from 'lucide-react-native';
 import { ComponentType, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
@@ -20,6 +20,7 @@ type StatCardProps = {
   changeType?: 'positive' | 'warning' | 'negative';
   icon: ComponentType<{ size: number; color: string }>;
   iconColor: string;
+  action?: { label: string; onPress: () => void };
 };
 
 export function StatCard({
@@ -30,6 +31,7 @@ export function StatCard({
   changeType,
   icon: Icon,
   iconColor,
+  action,
 }: StatCardProps) {
   const theme = useTheme();
   const cardPadding = theme.spacing.padding.base;
@@ -57,7 +59,13 @@ export function StatCard({
   const changeColor = getChangeColor();
 
   return (
-    <GenericCard variant="flat" fill>
+    <GenericCard
+      variant="flat"
+      fill
+      isPressable={action !== undefined}
+      onPress={action?.onPress}
+      accessibilityRole={action ? 'button' : undefined}
+    >
       <View style={{ padding: cardPadding }} onLayout={onLayout}>
         <View className="mb-2 flex-row items-start justify-between">
           <Text className="text-sm text-text-secondary">{title}</Text>
@@ -78,6 +86,17 @@ export function StatCard({
             <TrendingUp size={theme.iconSize.xs} color={changeColor} />
             <Text className="text-xs font-medium" style={{ color: changeColor }}>
               {change}
+            </Text>
+          </View>
+        ) : null}
+        {action ? (
+          <View className="mt-1 flex-row items-center gap-1">
+            <Plus size={theme.iconSize.sm} color={theme.colors.accent.primary} />
+            <Text
+              className="shrink text-sm font-semibold"
+              style={{ color: theme.colors.accent.primary }}
+            >
+              {action.label}
             </Text>
           </View>
         ) : null}

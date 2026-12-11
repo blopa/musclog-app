@@ -411,6 +411,31 @@ accessibility state; React Native Web does not translate `accessibilityState.che
 Switches need an accessible label. The shared `WeekdayChoiceChips` uses abbreviated day labels
 visually and full weekday names for assistive technology.
 
+### Adding and creating
+
+Choose by what is being created, not by which screen you are on. Take the first row that fits.
+
+| Situation                                                    | Use                                                | Not                              |
+| ------------------------------------------------------------ | -------------------------------------------------- | -------------------------------- |
+| A few fixed values logged often (mood, bleeding, effort)     | Inline chips, saved on tap                         | A form                           |
+| The one next step in a state (complete set, period started)  | Full-width primary button, near the bottom         | An icon or menu                  |
+| Adding into a visible container (meal, exercise, short list) | Dashed "Add {thing}" at its end, context prefilled | A header button                  |
+| New item on a long or paged list screen                      | Header "+ New {thing}"                             | A dashed button at the end, or ⋮ |
+| Several ways to create                                       | One visible button opening a chooser               | A menu with one item             |
+| Capture from anywhere                                        | Centre button, Home tile                           | A new floating button            |
+
+- ⋮ holds edit, duplicate, share and delete. It is never the only way to create.
+- Every empty state has a button that creates the first item.
+- A search with no result offers to create what was typed.
+- Defaults come from context, then history, then the clock. Show the destination beside the commit
+  button.
+- A form saves from a sticky footer, with a verb and a noun ("Save changes"), and asks before
+  discarding changes. Some older forms do not yet.
+- "+" means create or add. Never use it for navigation.
+- Targets are at least 44pt and every icon-only control has a label (`MenuButton` and `IconButton`
+  require one in their types).
+- No floating action button: the bottom bar's centre button already holds the capture action.
+
 ### Screen headers
 
 Every screen header is `components/theme/ScreenHeader.tsx`, rendered inside `MasterLayout` (which
@@ -425,7 +450,8 @@ two forms:
 A screen that shows the bottom bar passes its `destination` and the header picks the form from the
 user's slots (`resolveScreenHeaderForm`), since the same screen can be a tab for one person and a
 pushed screen for another. A screen that hides the bar (Progress, Settings) passes none and is
-always pushed. Trailing actions are ghost `IconButton`s or `MenuButton`s with an accessible label.
+always pushed. Trailing actions are ghost `IconButton`s or `MenuButton`s with an accessible label;
+a list screen's create button is the exception, a labelled small `accent` button.
 `subtitle` is one line on where in the screen's content you are (Cycle's phase, the reviewed
 week); `center` replaces the title with a control that already says that (Food's day navigator),
 while the title stays the screen-reader heading. The header sits outside `AreaLockGate`, so back

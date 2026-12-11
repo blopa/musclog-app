@@ -301,7 +301,13 @@ export function CurrentGoalsCard({
 
         <View className="absolute right-0 top-0 flex-row items-center gap-1 p-3">
           <EatingPhaseBadge phase={goal.phase} variant="default" showBorder={false} />
-          {hasMenu ? <MenuButton size="sm" onPress={() => setMenuVisible(true)} /> : null}
+          {hasMenu ? (
+            <MenuButton
+              accessibilityLabel={t('common.a11y.moreOptions')}
+              size="sm"
+              onPress={() => setMenuVisible(true)}
+            />
+          ) : null}
         </View>
 
         {hasMenu ? (

@@ -134,7 +134,13 @@ export function GoalHistoryCard({
           <Text className="text-xs font-semibold text-text-secondary">{goal.dateRange}</Text>
           <View className="flex-row items-center gap-1">
             <EatingPhaseBadge phase={goal.phase} variant="compact" showBorder={true} />
-            {hasMenu ? <MenuButton size="sm" onPress={() => setMenuVisible(true)} /> : null}
+            {hasMenu ? (
+              <MenuButton
+                accessibilityLabel={t('common.a11y.moreOptions')}
+                size="sm"
+                onPress={() => setMenuVisible(true)}
+              />
+            ) : null}
           </View>
         </View>
 

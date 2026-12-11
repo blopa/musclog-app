@@ -480,6 +480,7 @@ export default function ViewExerciseModal({
       title={displayName}
       headerRight={
         <MenuButton
+          accessibilityLabel={t('common.a11y.moreOptions')}
           size="lg"
           color={theme.colors.text.primary}
           onPress={() => setIsMenuVisible(true)}

@@ -112,7 +112,12 @@ export function WorkoutCard({
         {variant === 'featured' ? (
           <View className="flex-row gap-2">
             <StartWorkoutButton variant="primary" onPress={onStart} />
-            <MenuButton size="sm" onPress={onMore} className="w-14" />
+            <MenuButton
+              accessibilityLabel={t('common.a11y.moreOptions')}
+              size="sm"
+              onPress={onMore}
+              className="w-14"
+            />
           </View>
         ) : (
           <View className="flex-row flex-wrap gap-2">
@@ -127,7 +132,12 @@ export function WorkoutCard({
               />
             ) : null}
             <StartWorkoutButton variant="secondary" onPress={onStart} />
-            <MenuButton size="sm" onPress={onMore} className="ml-auto w-14" />
+            <MenuButton
+              accessibilityLabel={t('common.a11y.moreOptions')}
+              size="sm"
+              onPress={onMore}
+              className="ml-auto w-14"
+            />
           </View>
         )}
       </View>

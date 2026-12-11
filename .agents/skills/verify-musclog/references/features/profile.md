@@ -10,6 +10,7 @@ routes:
   - /app/profile
 sources:
   - app/app/(tabs)/profile.tsx
+  - components/cards/StatCard.tsx
   - components/profile/RestGameHighscoreCard.tsx
   - components/modals/EditPersonalInfoModal.tsx
   - components/modals/EditFitnessDetailsModal.tsx
@@ -22,6 +23,7 @@ sources:
   - database/models/User.ts
 tests:
   - components/__tests__/editPersonalInfoHandedness.dom.test.tsx
+  - components/cards/__tests__/StatCard.dom.test.tsx
   - components/profile/__tests__/RestGameHighscoreCard.dom.test.tsx
   - utils/__tests__/fitnessProfilePersistence.test.ts
 tables: [users]
@@ -34,7 +36,7 @@ runtime: []
 
 ## Overview
 
-The Profile tab shows who the person is in the app and their current body figures. It has the name, the goal and the avatar at the top, a "Current stats" grid (weight, height, body fat, BMI, and age and gender when known), an optional weight prediction card, and a Management list that opens the editors for personal info and fitness details. Measurements are not edited on this screen directly: the stat cards show the latest values, and new values are logged through body metrics.
+The Profile tab shows who the person is in the app and their current body figures. It has the name, the goal and the avatar at the top, a "Current stats" grid (weight, height, body fat, BMI, and age and gender when known), an optional weight prediction card, and a Management list that opens the editors for personal info and fitness details. The Weight card also opens a new weigh-in ("Log weight"); the other stat cards only show the latest values.
 
 ## Availability
 
@@ -49,6 +51,7 @@ The Profile tab shows who the person is in the app and their current body figure
 
 - `header-and-avatar`: the name (or "Loading..."), the goal line ("Goal:" with the goal label), and the avatar with an edit control (accessibility label "Edit profile").
 - `current-stats`: six stat cards, each titled by `profile.stats.*`: Weight, Height, Body fat, BMI, Age, Gender. BMI shows a status word (for example "Normal weight").
+- `log-weight`: the Weight card shows "Log weight" and opens the add-entry sheet on Weight, prefilled with the latest weigh-in.
 - `history`: "History" button opens the body metrics history sheet ([body-metrics](body-metrics.md)).
 - `weight-prediction`: card titled "Weight prediction" with the predicted weight and its unit.
 - `edit-personal-info`: "Edit personal info" (name, email, birthday, gender, handedness, avatar, colour, cycle tracking question).
@@ -63,6 +66,7 @@ The Profile tab shows who the person is in the app and their current body figure
 - Edit icon on the avatar card (accessibility label "Edit profile") → "Edit personal info" sheet.
 - Management rows: "Edit personal info" → personal sheet; "Edit fitness details" → fitness sheet; "Update with AI" → AI setup; "App preferences" → Settings.
 - History button next to "Current stats" → body metrics history.
+- Weight card ("Log weight") → add-entry sheet. The card is shown once there is a weight.
 - Leave a sheet with its close control; leave the tab with the bottom bar.
 
 ## User journeys
@@ -105,7 +109,7 @@ The Profile tab shows who the person is in the app and their current body figure
 
 - Intended: the birthday is optional and never invented. Age is computed only from a real answer; the calorie maths assumes a default age when none is stored, which is why the Age card is hidden without one.
 - Intended: a birthday implying an age under 16 is stated with notes and can be saved; it is not blocked.
-- Intended: body measurements are logged through body metrics, not typed on this screen; the stat cards only show the latest values.
+- Intended: only the Weight card is tappable; other measurements are logged through body metrics.
 - Observed: the Profile screen runs a background health sync on every mount (`syncInBackground`); on native this can show the HealthKit message briefly.
 - Observed: whether the avatar and colour choice apply on web was not confirmed.
 

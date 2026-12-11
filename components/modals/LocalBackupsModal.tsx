@@ -282,7 +282,10 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
                         })}
                       </Text>
                     </View>
-                    <MenuButton onPress={() => handleItemPress(backup)} />
+                    <MenuButton
+                      accessibilityLabel={t('common.a11y.moreOptions')}
+                      onPress={() => handleItemPress(backup)}
+                    />
                   </View>
                 </GenericCard>
               ))}

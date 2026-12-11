@@ -1231,6 +1231,7 @@ export function DataLogModal({
 
     return (
       <MenuButton
+        accessibilityLabel={t('common.a11y.moreOptions')}
         onPress={() => {
           setShowCreateMenu(true);
         }}

@@ -59,7 +59,11 @@ export function WorkoutPlanSection({
                 : ''}
             </Text>
           </View>
-          <MenuButton onPress={onPlanMenu} size="sm" />
+          <MenuButton
+            accessibilityLabel={t('common.a11y.moreOptions')}
+            onPress={onPlanMenu}
+            size="sm"
+          />
         </View>
       }
     >

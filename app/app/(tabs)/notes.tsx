@@ -1,3 +1,4 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Clock,
   Copy,
@@ -61,6 +62,8 @@ const NOTE_FIELDS: EditFieldConfig[] = [
 export default function NotesScreen() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const { create } = useLocalSearchParams<{ create?: string }>();
   const { openCoach } = useCoach();
   const { isAiConfigured } = useSettings();
   const dateFnsLocale = useDateFnsLocale();
@@ -70,7 +73,7 @@ export default function NotesScreen() {
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [isCreateVisible, setIsCreateVisible] = useState(false);
   const [voiceDraft, setVoiceDraft] = useState('');
-  const isEditorOpen = isCreateVisible || editingNote != null;
+  const isEditorOpen = isCreateVisible || create !== undefined || editingNote != null;
   const voiceTask = useVoiceTask(isEditorOpen);
   useVoiceActions(NOTE_VOICE_KINDS, ({ body }) => {
     voiceTask.begin();
@@ -129,6 +132,15 @@ export default function NotesScreen() {
     [t]
   );
 
+  const closeEditModal = useCallback(() => {
+    setEditingNote(null);
+    setIsCreateVisible(false);
+    setVoiceDraft('');
+    if (create !== undefined) {
+      router.setParams({ create: undefined });
+    }
+  }, [create, router]);
+
   const handleSaveNote = useCallback(
     async (values: EditFormValues) => {
       const title = typeof values.title === 'string' ? values.title : '';
@@ -143,23 +155,15 @@ export default function NotesScreen() {
 
         confirmHaptic();
 
-        setEditingNote(null);
-        setIsCreateVisible(false);
-        setVoiceDraft('');
+        closeEditModal();
       } catch (error) {
         handleError(error, 'NotesScreen.handleSaveNote', {
           snackbarMessage: editingNote ? t('notes.updateError') : t('notes.createError'),
         });
       }
     },
-    [editingNote, t]
+    [closeEditModal, editingNote, t]
   );
-
-  const closeEditModal = useCallback(() => {
-    setEditingNote(null);
-    setIsCreateVisible(false);
-    setVoiceDraft('');
-  }, []);
 
   const editInitialValues = useMemo<EditFormValues>(
     () => ({ title: editingNote?.title ?? '', body: editingNote?.body ?? voiceDraft }),

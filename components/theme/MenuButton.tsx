@@ -14,7 +14,7 @@ type MenuButtonProps = {
   color?: string;
   className?: string;
   style?: ViewStyle;
-  accessibilityLabel?: string;
+  accessibilityLabel: string;
   testID?: string;
 };
 

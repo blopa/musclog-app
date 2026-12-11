@@ -189,6 +189,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Adding a body-metrics entry saves only the metrics you changed (weight, body fat, height, mood) instead of all four; Health Connect and Apple Health imports no longer bring back a weight you deleted or replace one you edited.
 - Weight projection from your logged trend and calorie target (optional; a calculation, not an AI request)
 - The weigh-in field starts at your latest reading, and the number can be typed (one decimal in kg or lb) as well as stepped by 0.1
+- Log a weigh-in straight from the Weight card on Profile ("Log weight")
 - A weigh-in is recorded for a day; history shows a time only for entries that have one, such as those from a health app or a scale
 
 ---
@@ -280,6 +281,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Free-form scratchpad for jotting things down ("70g of broccoli") without committing to a nutrition log
 - Optional title plus a required note body
 - A visible "New note" button at the top of the list ("Write your first note" while it is empty)
+- Home's "Add note" quick action opens the new-note form directly
 - The two newest notes are highlighted as cards at the top; older notes appear beneath in a paged "Earlier" list with a "Load more" button
 - Per-note menu: edit, duplicate, delete (with Undo), and — when an AI provider is configured — **Track this**
 - **Track this** hands the note's text to the AI Coach with meal tracking pre-armed — the user reviews the text, sends it, then confirms the parsed meal before anything is logged. The option is hidden entirely when no AI provider is set up, since it would otherwise dead-end

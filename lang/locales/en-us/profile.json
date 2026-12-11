@@ -47,6 +47,7 @@
     "restGame": {
       "title": "Rest game high score",
       "description": "Longest streak in one rest game"
-    }
+    },
+    "logWeight": "Log weight"
   }
 }

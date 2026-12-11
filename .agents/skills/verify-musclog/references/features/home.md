@@ -57,7 +57,7 @@ Home shows what matters today in one screen: how much has been eaten against the
 
 - Home is the first bottom-bar item and the target of back from any tab (see [navigation](navigation.md)).
 - Account button (test id `home-account-menu`) opens the user menu; the bell button (accessibility label "Notifications") opens the notification list.
-- Tapping a quick action opens its screen: `/app/workout/workouts` for "Start workout", `/app/notes` for "Add note". "Track food" opens the Add food sheet over Home (see [food-logging](food-logging.md)).
+- Tapping a quick action opens its screen: `/app/workout/workouts` for "Start workout", `/app/notes?create=1` for "Add note", which opens the new-note form (see [notes](notes.md)). "Track food" opens the Add food sheet over Home (see [food-logging](food-logging.md)).
 - Recent sections: "See all" opens the matching list (Food diary for foods; the workouts area for workouts).
 - Heatmaps: the hint "Tap a day for details" (`home.heatmaps.tapHint`) marks days as tappable.
 

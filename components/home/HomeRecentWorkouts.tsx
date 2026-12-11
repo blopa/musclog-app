@@ -1,4 +1,4 @@
-import { Clock, Flame, Plus, Trophy } from 'lucide-react-native';
+import { Clock, Flame, Trophy } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -85,7 +85,7 @@ export function HomeRecentWorkouts({
           />
         ))}
 
-        <TextButton label={t('startWorkout.label')} icon={Plus} onPress={onStartWorkout} />
+        <TextButton label={t('startWorkout.label')} onPress={onStartWorkout} />
       </View>
     </AnimatedContent>
   );

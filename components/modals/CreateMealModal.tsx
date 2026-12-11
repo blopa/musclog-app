@@ -596,7 +596,12 @@ export function CreateMealModal({
       title={getTitle()}
       headerRight={
         !isQuickTrack && meal ? (
-          <MenuButton size="md" className="p-2" onPress={() => setMealOptionsMenuVisible(true)} />
+          <MenuButton
+            accessibilityLabel={t('common.a11y.moreOptions')}
+            size="md"
+            className="p-2"
+            onPress={() => setMealOptionsMenuVisible(true)}
+          />
         ) : undefined
       }
       footer={

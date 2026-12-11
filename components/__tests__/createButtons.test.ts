@@ -31,4 +31,20 @@ describe('visible create buttons', () => {
     expect(source).toContain('supplements.length > 0 ? (');
     expect(source).not.toContain('isMenuVisible');
   });
+
+  it('Home does not put a plus on the link that only opens the workouts screen', () => {
+    const source = read('components/home/HomeRecentWorkouts.tsx');
+    expect(source).toContain(
+      "<TextButton label={t('startWorkout.label')} onPress={onStartWorkout} />"
+    );
+    expect(source).not.toMatch(/\bPlus\b/);
+  });
+
+  it('the weight card on Profile opens a new weigh-in', () => {
+    const source = read('app/app/(tabs)/profile.tsx');
+    expect(source).toContain(
+      "action: { label: t('profile.logWeight'), onPress: () => setMetricsSheet('weighIn') }"
+    );
+    expect(source).toContain('weighIn: AddUserMetricEntryModal');
+  });
 });
