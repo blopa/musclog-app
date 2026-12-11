@@ -776,15 +776,6 @@ export default function FoodScreen() {
     }
   };
 
-  const handleFoodCreateMeal = () => {
-    closeFoodMenu();
-    if (!selectedFoodItem || !selectedFoodItem.food) {
-      return;
-    }
-
-    openCreateMeal(mealFoodsFromEntries([selectedFoodItem]));
-  };
-
   const handleSendFoodToPhone = () => {
     const food = selectedFoodItem?.food;
     closeFoodMenu(true);
@@ -845,13 +836,6 @@ export default function FoodScreen() {
       title: t('food.actions.split'),
       description: t('food.actions.splitDesc'),
       onPress: () => requestFoodAction('split'),
-    },
-    {
-      icon: UtensilsCrossed,
-      iconColor: theme.colors.accent.primary,
-      title: t('food.actions.createMeal'),
-      description: t('food.actions.createMealDesc'),
-      onPress: handleFoodCreateMeal,
     },
     ...(selectedFoodItem?.food
       ? [
