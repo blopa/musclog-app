@@ -34,13 +34,17 @@ const ICON = 'event-note';
 function checkinToDisplayItem(
   checkin: NutritionCheckin,
   iconColors: { color: string; bg: string },
-  locale: Locale
+  locale: Locale,
+  t: TFunction
 ): NutritionCheckinDisplayItem {
   const dateLabel = format(new Date(checkin.checkinDate), 'PP', { locale });
 
   return {
     id: checkin.id,
-    name: `Check-in • ${dateLabel}`,
+    name: t('common.joinBullet', {
+      first: t('settings.visualSettings.navItems.checkin'),
+      second: dateLabel,
+    }),
     icon: ICON,
     iconColor: iconColors.color,
     iconBgColor: iconColors.bg,
@@ -173,7 +177,7 @@ export function useNutritionCheckinDataLogs({
     try {
       const checkins = await NutritionCheckinService.getHistory(batchSize, 0);
       const results = checkins.map((checkin) => ({
-        item: checkinToDisplayItem(checkin, iconColors, dateFnsLocale),
+        item: checkinToDisplayItem(checkin, iconColors, dateFnsLocale, t),
         dateTimestamp: checkin.checkinDate,
       }));
       const groups = groupCheckinsByDate(results, t, dateFnsLocale);
@@ -205,7 +209,7 @@ export function useNutritionCheckinDataLogs({
       }
 
       const results = checkins.map((checkin) => ({
-        item: checkinToDisplayItem(checkin, iconColors, dateFnsLocale),
+        item: checkinToDisplayItem(checkin, iconColors, dateFnsLocale, t),
         dateTimestamp: checkin.checkinDate,
       }));
 

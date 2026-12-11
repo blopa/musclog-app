@@ -166,7 +166,7 @@ export function LogSetPerformanceModal({
       visible={visible}
       onClose={onClose}
       title={t('logSetPerformance.title')}
-      subtitle={`${setLabel} • ${exerciseName}`}
+      subtitle={t('common.joinBullet', { first: setLabel, second: exerciseName })}
       footer={footer}
     >
       <ScrollView

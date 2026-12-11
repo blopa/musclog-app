@@ -17,6 +17,7 @@ jest.mock('@/database/services/ExerciseService', () => ({
   ExerciseService: {
     getAllExercises: jest.fn(),
     getExercisesPaginatedFiltered: jest.fn(),
+    getFrequentlyUsedExercises: jest.fn(),
   },
 }));
 
@@ -24,6 +25,7 @@ jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const getAllExercises = ExerciseService.getAllExercises as jest.Mock;
 const getExercisesPaginatedFiltered = ExerciseService.getExercisesPaginatedFiltered as jest.Mock;
+const getFrequentlyUsedExercises = ExerciseService.getFrequentlyUsedExercises as jest.Mock;
 
 const exercises = (prefix: string, count: number) =>
   Array.from({ length: count }, (_, index) => ({ id: `${prefix}-${index}` }));
@@ -66,5 +68,32 @@ describe('useExercises list pagination', () => {
       searchTerm: undefined,
     });
     expect(getAllExercises).not.toHaveBeenCalled();
+  });
+});
+
+describe('useExercises frequent mode', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('keeps the usage ranking instead of re-sorting it for display', async () => {
+    getFrequentlyUsedExercises.mockResolvedValueOnce([
+      { id: 'user-1', source: 'user', name: 'Zercher' },
+      { id: 'app-1', source: 'app', orderIndex: 1, name: 'Bench' },
+    ]);
+
+    const { result } = renderHook(() =>
+      useExercises({
+        initialLimit: 3,
+        enableReactivity: false,
+        mode: 'frequent',
+      })
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(getFrequentlyUsedExercises).toHaveBeenCalledWith(3);
+    expect(result.current.exercises.map((e) => e.id)).toEqual(['user-1', 'app-1']);
+    expect(result.current.hasMore).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import { database } from '@/database/database-instance';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
 import { getProductName } from '@/utils/openFoodFactsMapper';
+import i18n from '@/lang/lang';
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -739,6 +740,17 @@ describe('FoodService', () => {
   });
 
   describe('duplicateFood', () => {
+    it('uses the active language for the copied name', async () => {
+      wire({ foods: { find: stubFood() } });
+      const previousLanguage = i18n.language;
+      try {
+        await i18n.changeLanguage('fr-FR');
+        expect((await FoodService.duplicateFood('food-1')).name).toBe('Greek yogurt (Copie)');
+      } finally {
+        await i18n.changeLanguage(previousLanguage);
+      }
+    });
+
     it('copies the macros and every portion link, unfavourited and suffixed', async () => {
       const original = stubFood();
       const map = wire({

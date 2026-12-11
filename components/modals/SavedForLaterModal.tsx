@@ -167,7 +167,7 @@ export function SavedForLaterModal({
                   {item.group.name}
                 </Text>
                 <Text className="text-xs text-text-secondary">
-                  {originalDate} • {mealTypeLabel}
+                  {t('common.joinBullet', { first: originalDate, second: mealTypeLabel })}
                 </Text>
                 {item.note ? (
                   <Text className="mt-2 text-sm text-text-secondary" numberOfLines={3}>

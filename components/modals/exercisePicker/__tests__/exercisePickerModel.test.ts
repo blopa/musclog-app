@@ -1,18 +1,23 @@
 import {
   exerciseTypeOf,
-  MUSCLE_GROUP_FILTERS,
+  isMuscleTab,
   PICKER_MUSCLE_GROUPS,
+  PICKER_TABS,
 } from '@/components/modals/exercisePicker/exercisePickerModel';
 import type { MuscleGroup } from '@/database/models/Exercise';
 import { MUSCLE_GROUP_FAMILY } from '@/database/models/muscleGroupFamily';
 
 describe('PICKER_MUSCLE_GROUPS', () => {
-  it('gives every tab but All at least one group', () => {
-    MUSCLE_GROUP_FILTERS.filter((tab) => tab !== 'all').forEach((tab) => {
-      expect(PICKER_MUSCLE_GROUPS[tab as keyof typeof PICKER_MUSCLE_GROUPS].length).toBeGreaterThan(
-        0
-      );
+  it('gives every muscle tab at least one group', () => {
+    PICKER_TABS.filter(isMuscleTab).forEach((tab) => {
+      expect(PICKER_MUSCLE_GROUPS[tab].length).toBeGreaterThan(0);
     });
+  });
+
+  it('treats only the muscle tabs as muscle filters', () => {
+    expect(PICKER_TABS.filter(isMuscleTab)).toEqual(['chest', 'back', 'legs', 'arms']);
+    expect(isMuscleTab('all')).toBe(false);
+    expect(isMuscleTab('frequent')).toBe(false);
   });
 
   it('names only real muscle groups, each on one tab', () => {

@@ -105,15 +105,22 @@ export function CycleComparison({ onSelectDay }: { onSelectDay: (date: number) =
             {rows.map((row) => (
               <View key={row.start} className="gap-2">
                 <Text className="text-sm font-semibold text-text-primary">
-                  {date(row.start)}
-                  {row.complete ? '' : ` · ${t('cycle.comparison.inProgress')}`}
+                  {row.complete
+                    ? date(row.start)
+                    : t('common.joinDot', {
+                        first: date(row.start),
+                        second: t('cycle.comparison.inProgress'),
+                      })}
                 </Text>
                 <View className="flex-row gap-1">
                   {row.cells.map((cell) => (
                     <Pressable
                       key={cell.date}
                       accessibilityRole="button"
-                      accessibilityLabel={`${date(cell.date)} · ${label(metric)}: ${spokenCell(cell.value)}`}
+                      accessibilityLabel={t('common.joinDot', {
+                        first: date(cell.date),
+                        second: `${label(metric)}: ${spokenCell(cell.value)}`,
+                      })}
                       onPress={() => onSelectDay(cell.date)}
                       className="min-h-12 min-w-12 items-center justify-center rounded-control border border-border-default p-2"
                       style={{

@@ -94,8 +94,12 @@ function RestrictionRow({ row }: { row: ExerciseRestriction }) {
           {name || t('exercises.manageExerciseData.unknownExercise')}
         </Text>
         <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
-          {t(RESTRICTION_KIND_LABEL_KEYS[row.kind])}
-          {detail ? ` · ${detail}` : ''}
+          {detail
+            ? t('common.joinDot', {
+                first: t(RESTRICTION_KIND_LABEL_KEYS[row.kind]),
+                second: detail,
+              })
+            : t(RESTRICTION_KIND_LABEL_KEYS[row.kind])}
         </Text>
       </View>
       <Button

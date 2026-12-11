@@ -61,7 +61,7 @@ export function SessionSensorBar({
   const kind: DeviceStatusKind = isRecording ? 'recording' : status;
   const title = sensorTitle(device, t);
 
-  let label = `${title} · ${t(DEVICE_STATUS_KEYS[status])}`;
+  let label = t('common.joinDot', { first: title, second: t(DEVICE_STATUS_KEYS[status]) });
   let hint: string | null = null;
   if (isRecording) {
     label = t('devices.session.recording', {

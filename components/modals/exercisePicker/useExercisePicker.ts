@@ -16,11 +16,12 @@ import {
 
 import {
   exerciseTypeOf,
-  MUSCLE_GROUP_FILTERS,
-  MUSCLE_TAB_KEYS,
-  type MuscleGroupFilter,
+  isMuscleTab,
   PICKER_MUSCLE_GROUPS,
+  PICKER_TAB_KEYS,
+  PICKER_TABS,
   type PickerExerciseType,
+  type PickerTab,
 } from './exercisePickerModel';
 
 export type ExercisePickerOption = SelectorOption<string> & {
@@ -41,16 +42,19 @@ export function useExercisePicker({ visible, listEnabled = visible }: UseExercis
     [visible]
   );
 
-  const [activeMuscle, setActiveMuscle] = useKeyedState<MuscleGroupFilter>(
+  const [activeTab, setActiveTab] = useKeyedState<PickerTab>(
     (previous) => (previous === undefined || !visible ? 'all' : previous.value),
     [visible]
   );
 
+  const searchTerm = searchQuery.trim() || undefined;
+  const showingFrequent = activeTab === 'frequent' && searchTerm === undefined;
   const list = useExercises({
     visible: listEnabled,
     enableReactivity: true,
-    searchTerm: searchQuery.trim() || undefined,
-    muscleGroups: activeMuscle === 'all' ? undefined : PICKER_MUSCLE_GROUPS[activeMuscle],
+    mode: showingFrequent ? 'frequent' : 'list',
+    searchTerm,
+    muscleGroups: isMuscleTab(activeTab) ? PICKER_MUSCLE_GROUPS[activeTab] : undefined,
     initialLimit: 20,
     batchSize: 20,
   });
@@ -72,8 +76,10 @@ export function useExercisePicker({ visible, listEnabled = visible }: UseExercis
           id: exercise.id,
           label: exercise.name ?? '',
           description: describeExerciseRow(
-            // TODO: use i18n here
-            `${t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? ''))} • ${t(getExerciseTypeTranslationKey(type))}`,
+            t('common.joinBullet', {
+              first: t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? '')),
+              second: t(getExerciseTypeTranslationKey(type)),
+            }),
             restrictionKindById.get(exercise.id),
             t
           ),
@@ -88,31 +94,36 @@ export function useExercisePicker({ visible, listEnabled = visible }: UseExercis
     [creatable.exercises, restrictionKindById, theme, t]
   );
 
-  const muscleTabs = useMemo(
+  const tabs = useMemo(
     () =>
-      MUSCLE_GROUP_FILTERS.map((id) => ({
+      PICKER_TABS.map((id) => ({
         id,
-        label: t(MUSCLE_TAB_KEYS[id]),
+        label: t(PICKER_TAB_KEYS[id]),
       })),
     [t]
   );
-  const activeLabel = muscleTabs.find((tab) => tab.id === activeMuscle)?.label ?? activeMuscle;
+  const activeLabel = tabs.find((tab) => tab.id === activeTab)?.label ?? activeTab;
+  const searchesEverything = !isMuscleTab(activeTab);
+
+  let emptyMessage = t('workouts.addExercise.noExercisesAvailable', { muscle: activeLabel });
+  if (searchQuery) {
+    emptyMessage = t('workouts.addExercise.noExercisesFound', { query: searchQuery });
+  } else if (showingFrequent) {
+    emptyMessage = t('workouts.addExercise.noFrequentExercises');
+  }
 
   return {
     searchQuery,
     setSearchQuery,
-    activeMuscle,
-    setActiveMuscle,
-    muscleTabs,
+    activeTab,
+    setActiveTab,
+    tabs,
     options,
     exercises: creatable.exercises,
-    placeholderText:
-      activeMuscle === 'all'
-        ? t('workouts.addExercise.searchPlaceholderAll')
-        : t('workouts.addExercise.searchPlaceholder', { muscle: activeLabel }),
-    emptyMessage: searchQuery
-      ? t('workouts.addExercise.noExercisesFound', { query: searchQuery })
-      : t('workouts.addExercise.noExercisesAvailable', { muscle: activeLabel }),
+    placeholderText: searchesEverything
+      ? t('workouts.addExercise.searchPlaceholderAll')
+      : t('workouts.addExercise.searchPlaceholder', { muscle: activeLabel }),
+    emptyMessage,
     isLoading: list.isLoading,
     isLoadingMore: list.isLoadingMore,
     hasMore: list.hasMore,

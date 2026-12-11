@@ -224,6 +224,11 @@
       "minimumApp": "Musclog is bedoeld voor mensen van {{age}} jaar en ouder.",
       "cloudAi": "Musclog Iron en de gratis AI-optie zijn bedoeld voor mensen van {{age}} jaar en ouder."
     },
-    "healthDisclaimer": "Caloriedoelen, gewichten en plannen zijn schattingen, geen medisch advies. Als je zwanger bent of borstvoeding geeft, een eetstoornis hebt of hebt gehad, of een blessure of medische aandoening hebt, praat dan met een arts of een andere professional voordat je ze volgt."
+    "healthDisclaimer": "Caloriedoelen, gewichten en plannen zijn schattingen, geen medisch advies. Als je zwanger bent of borstvoeding geeft, een eetstoornis hebt of hebt gehad, of een blessure of medische aandoening hebt, praat dan met een arts of een andere professional voordat je ze volgt.",
+    "joinBullet": "{{first}} • {{second}}",
+    "joinDot": "{{first}} · {{second}}",
+    "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
+    "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
+    "copyName": "{{name}} (Kopie)"
   }
 }

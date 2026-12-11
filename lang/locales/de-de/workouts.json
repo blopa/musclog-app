@@ -100,6 +100,7 @@
       "notesPlaceholder": "Geräteeinstellungen, Griffvarianten usw.",
       "muscleGroups": {
         "all": "Alle",
+        "frequent": "Häufig",
         "chest": "Brust",
         "back": "Rücken",
         "legs": "Beine",
@@ -108,6 +109,7 @@
       "searchPlaceholderAll": "Übungen durchsuchen …",
       "noExercisesFound": "Keine Übungen gefunden, die zu „{{query}}“ passen",
       "noExercisesAvailable": "Keine Übungen für {{muscle}} verfügbar",
+      "noFrequentExercises": "Die Übungen, die du am häufigsten machst, erscheinen hier, sobald du ein Training abgeschlossen hast.",
       "exerciseDescription": "{{sets}} Sätze × {{reps}} Wdh.",
       "exerciseDescriptionWithWeight": "{{sets}} Sätze × {{reps}} Wdh. @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} Sätze × {{reps}} Wdh. @"

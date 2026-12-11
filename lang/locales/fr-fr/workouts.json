@@ -100,6 +100,7 @@
       "notesPlaceholder": "Réglages de la machine, variantes de prise, etc.",
       "muscleGroups": {
         "all": "Tous",
+        "frequent": "Fréquents",
         "chest": "Pectoraux",
         "back": "Dos",
         "legs": "Jambes",
@@ -108,6 +109,7 @@
       "searchPlaceholderAll": "Rechercher des exercices...",
       "noExercisesFound": "Aucun exercice trouvé pour « {{query}} »",
       "noExercisesAvailable": "Aucun exercice disponible pour {{muscle}}",
+      "noFrequentExercises": "Les exercices que tu fais le plus souvent apparaîtront ici une fois que tu auras terminé une séance.",
       "exerciseDescription": "{{sets}} séries × {{reps}} rép.",
       "exerciseDescriptionWithWeight": "{{sets}} séries × {{reps}} rép. à {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} séries × {{reps}} rép. à"

@@ -96,8 +96,12 @@ export function WorkoutCard({
             </Text>
             <View className="mt-0.5 flex-row flex-wrap items-center gap-x-1.5">
               <Text className="text-sm tabular-nums text-text-secondary">
-                {exerciseCount} {t('workouts.exercises')}
-                {duration ? ` · ${duration}` : null}
+                {duration
+                  ? t('common.joinDot', {
+                      first: `${exerciseCount} ${t('workouts.exercises')}`,
+                      second: duration,
+                    })
+                  : `${exerciseCount} ${t('workouts.exercises')}`}
               </Text>
               {formattedLastCompleted ? (
                 <View className="flex-row items-center gap-1">

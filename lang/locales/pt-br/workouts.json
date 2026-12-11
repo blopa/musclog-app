@@ -100,6 +100,7 @@
       "notesPlaceholder": "Configurações da máquina, variações de pegada, etc.",
       "muscleGroups": {
         "all": "Todos",
+        "frequent": "Frequentes",
         "chest": "Peito",
         "back": "Costas",
         "legs": "Pernas",
@@ -108,6 +109,7 @@
       "searchPlaceholderAll": "Pesquisar exercícios...",
       "noExercisesFound": "Nenhum exercício encontrado correspondente a \"{{query}}\"",
       "noExercisesAvailable": "Nenhum exercício disponível para {{muscle}}",
+      "noFrequentExercises": "Os exercícios que você mais usa vão aparecer aqui depois que você terminar um treino.",
       "exerciseDescription": "{{sets}} séries × {{reps}} repetições",
       "exerciseDescriptionWithWeight": "{{sets}} séries × {{reps}} repetições @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} séries × {{reps}} repetições @"

@@ -30,7 +30,9 @@ export function SelectedExerciseCard({
     ? t(getMuscleGroupTranslationKey(exerciseCategory))
     : '';
   const translatedType = exerciseType ? t(getExerciseTypeTranslationKey(exerciseType)) : '';
-  const detailsText = [translatedCategory, translatedType].filter(Boolean).join(' • ');
+  const detailsText = [translatedCategory, translatedType]
+    .filter(Boolean)
+    .reduce((first, second) => (first ? t('common.joinBullet', { first, second }) : second), '');
 
   return (
     <GenericCard variant="flat">

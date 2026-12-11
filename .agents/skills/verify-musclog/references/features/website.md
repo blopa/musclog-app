@@ -38,6 +38,7 @@ sources:
   - app/(website)/_layout.web.tsx
   - app/(website)/[locale]/index.web.tsx
   - app/(website)/[locale]/tools/index.web.tsx
+  - app/(website)/[locale]/programs/index.web.tsx
   - app/(website)/[locale]/programs/[slug].web.tsx
   - app/(website)/[locale]/exercises.web.tsx
   - app/(website)/[locale]/premium.web.tsx

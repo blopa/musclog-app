@@ -87,7 +87,9 @@ export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
                 </WhatsNewText>
                 {headline.detailKeys.length > 0 ? (
                   <WhatsNewText size={14} minSize={12} className="text-sm text-text-secondary">
-                    {headline.detailKeys.map((key) => t(key)).join(' · ')}
+                    {headline.detailKeys
+                      .map((key) => t(key))
+                      .reduce((first, second) => t('common.joinDot', { first, second }))}
                   </WhatsNewText>
                 ) : null}
               </View>

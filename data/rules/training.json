@@ -78,6 +78,10 @@
     "recentlyUsed": 5,
     "disliked": -60
   },
+  "frequentExercises": {
+    "lookbackDays": 90,
+    "halfLifeDays": 28
+  },
   "restGame": {
     "qteMinMs": 2500,
     "qteMaxMs": 4500,

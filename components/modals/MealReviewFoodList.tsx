@@ -57,7 +57,12 @@ export function MealReviewFoodList({
               <View className="flex-row flex-wrap items-center gap-x-3">
                 <View className="min-w-0 grow basis-[160px]">
                   <Text className="text-sm font-semibold text-text-primary">{food.name}</Text>
-                  <Text className="text-xs text-text-secondary">{details.join(' · ')}</Text>
+                  <Text className="text-xs text-text-secondary">
+                    {details.reduce(
+                      (first, second) => (first ? t('common.joinDot', { first, second }) : second),
+                      ''
+                    )}
+                  </Text>
                 </View>
                 <View className="ml-auto shrink-0">
                   <TextButton

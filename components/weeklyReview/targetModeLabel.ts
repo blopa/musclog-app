@@ -23,5 +23,5 @@ export function targetModeSummary(
     date: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(effectiveFrom),
   });
 
-  return `${label} · ${since}`;
+  return t('common.joinDot', { first: label, second: since });
 }

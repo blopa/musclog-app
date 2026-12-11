@@ -35,7 +35,9 @@ export function useExerciseCategory(exercise: Exercise | undefined) {
     parts.push(t(getExerciseTypeTranslationKey(exercise.equipmentType)));
   }
 
-  return parts.join(' • ');
+  return parts.length
+    ? parts.reduce((first, second) => t('common.joinBullet', { first, second }))
+    : '';
 }
 
 export function ExerciseThumbnail({ exercise, size = 52 }: { exercise: Exercise; size?: number }) {

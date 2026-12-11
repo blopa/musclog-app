@@ -111,8 +111,14 @@ export function FoodResultCard({
           marginTop: theme.size.xs,
         }}
       >
-        {food.brand ? `${food.brand} • ` : ''}
-        {isPerServing ? t('food.foodDetails.perServing') : t('food.portions.100g')}
+        {food.brand
+          ? t('common.joinBullet', {
+              first: food.brand,
+              second: isPerServing ? t('food.foodDetails.perServing') : t('food.portions.100g'),
+            })
+          : isPerServing
+            ? t('food.foodDetails.perServing')
+            : t('food.portions.100g')}
       </Text>
 
       <View

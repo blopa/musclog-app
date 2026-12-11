@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react-native';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { TextButton } from '@/components/theme/TextButton';
@@ -43,8 +43,18 @@ export function GuidanceBadgeLine({
         </Text>
       </View>
       <Text className="shrink text-sm font-semibold text-text-primary">
-        {t(PROGRESSION_METHOD_KEYS[rule?.type ?? 'automatic'])}
-        {range ? <Text className="font-normal text-text-secondary">{` · ${range}`}</Text> : null}
+        {range ? (
+          <Trans
+            i18nKey="common.styledJoinDot"
+            values={{ first: t(PROGRESSION_METHOD_KEYS[rule?.type ?? 'automatic']), second: range }}
+            components={{
+              first: <Text />,
+              second: <Text className="font-normal text-text-secondary" />,
+            }}
+          />
+        ) : (
+          t(PROGRESSION_METHOD_KEYS[rule?.type ?? 'automatic'])
+        )}
       </Text>
     </View>
   );

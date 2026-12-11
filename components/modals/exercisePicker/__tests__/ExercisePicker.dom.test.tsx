@@ -225,4 +225,83 @@ describe('shared exercise picker', () => {
     expect(screen.getByText('workouts.addExercise.noExercisesFound|xyz')).toBeTruthy();
     expect(screen.getByRole('button', { name: /createNamed\|xyz/ })).toBeTruthy();
   });
+
+  describe('frequent tab', () => {
+    beforeEach(() => {
+      mockUseExercises.mockReset();
+      mockUseExercises.mockReturnValue(listing([plank, bench]));
+    });
+
+    it('asks the list for the all-exercises mode by default', () => {
+      render(<Harness onSelect={jest.fn()} />);
+
+      expect(mockUseExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ mode: 'list', muscleGroups: undefined })
+      );
+    });
+
+    it('asks for the frequent exercises and keeps the order the list returned', () => {
+      mockUseExercises.mockReturnValue(listing([bench, plank]));
+      render(<Harness onSelect={jest.fn()} />);
+
+      fireEvent.click(screen.getByText('workouts.addExercise.muscleGroups.frequent'));
+
+      expect(mockUseExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ mode: 'frequent', muscleGroups: undefined })
+      );
+      const benchButton = screen.getByRole('button', { name: 'Bench Press' });
+      const plankButton = screen.getByRole('button', { name: 'Plank' });
+      expect(
+        benchButton.compareDocumentPosition(plankButton) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it('switches to a list search with the trimmed text and back to frequent when cleared', () => {
+      render(<Harness onSelect={jest.fn()} />);
+
+      fireEvent.click(screen.getByText('workouts.addExercise.muscleGroups.frequent'));
+      fireEvent.change(screen.getByLabelText('search'), { target: { value: '  plank ' } });
+
+      expect(mockUseExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ mode: 'list', searchTerm: 'plank', muscleGroups: undefined })
+      );
+
+      fireEvent.change(screen.getByLabelText('search'), { target: { value: '   ' } });
+
+      expect(mockUseExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ mode: 'frequent', searchTerm: undefined })
+      );
+    });
+
+    it('says no frequent exercises exist when the frequent list is empty', () => {
+      mockUseExercises.mockReturnValue(listing([]));
+      render(<Harness onSelect={jest.fn()} />);
+
+      fireEvent.click(screen.getByText('workouts.addExercise.muscleGroups.frequent'));
+
+      expect(screen.getByText('workouts.addExercise.noFrequentExercises')).toBeTruthy();
+    });
+
+    it('says nothing was found, not that no frequent exercises exist, for an empty search', () => {
+      mockUseExercises.mockReturnValue(listing([]));
+      render(<Harness onSelect={jest.fn()} />);
+
+      fireEvent.click(screen.getByText('workouts.addExercise.muscleGroups.frequent'));
+      fireEvent.change(screen.getByLabelText('search'), { target: { value: 'xyz' } });
+
+      expect(screen.getByText(/^workouts\.addExercise\.noExercisesFound/)).toBeTruthy();
+      expect(screen.queryByText('workouts.addExercise.noFrequentExercises')).toBeNull();
+    });
+
+    it('moves from Frequent to a muscle tab as a list filtered by its groups', () => {
+      render(<Harness onSelect={jest.fn()} />);
+
+      fireEvent.click(screen.getByText('workouts.addExercise.muscleGroups.frequent'));
+      fireEvent.click(screen.getByText('workouts.addExercise.muscleGroups.chest'));
+
+      expect(mockUseExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ mode: 'list', muscleGroups: ['chest'] })
+      );
+    });
+  });
 });

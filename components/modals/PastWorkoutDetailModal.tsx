@@ -642,7 +642,7 @@ export default function PastWorkoutDetailModal({
   };
 
   const formatDate = (date: Date) => {
-    return format(date, 'EEEE, MMM d • hh:mm a', { locale: dateFnsLocale });
+    return format(date, 'PPPPp', { locale: dateFnsLocale });
   };
 
   const headerRight = (

@@ -9,10 +9,6 @@ import { useTheme } from '@/hooks/useTheme';
 
 type ThirdPartyNotice = (typeof notices)[number];
 
-const packageLines = openSourceNotices.packages
-  .map((pkg) => [pkg.name, pkg.version, pkg.license, pkg.copyright].filter(Boolean).join(' · '))
-  .join('\n');
-
 // Apache-2.0 packages that ship a NOTICE file must reproduce it.
 const packageNotices = openSourceNotices.packages
   .filter((pkg) => pkg.notice)
@@ -27,6 +23,13 @@ type ThirdPartyNoticesModalProps = {
 export function ThirdPartyNoticesModal({ visible, onClose }: ThirdPartyNoticesModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const packageLines = openSourceNotices.packages
+    .map((pkg) =>
+      [pkg.name, pkg.version, pkg.license, pkg.copyright]
+        .filter(Boolean)
+        .reduce((first, second) => (first ? t('common.joinDot', { first, second }) : second), '')
+    )
+    .join('\n');
 
   const openLicense = (url: string) => {
     Linking.openURL(url).catch(() => {});

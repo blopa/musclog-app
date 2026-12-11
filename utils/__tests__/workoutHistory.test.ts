@@ -2,6 +2,7 @@ import type { Translate } from '@/utils/translate';
 import { Activity, Dumbbell, Square } from 'lucide-react-native';
 
 import { database } from '@/database';
+import i18n from '@/lang/lang';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { darkTheme as theme } from '@/theme';
 import { localDayKeyPlusCalendarDaysFromNow } from '@/utils/calendarDate';
@@ -31,11 +32,11 @@ jest.mock('@/database/services/WorkoutAnalytics', () => ({
 }));
 
 jest.mock('@/lang/lang', () => {
-  const { enUS } = require('date-fns/locale');
+  const { enUS, de } = require('date-fns/locale');
   return {
     __esModule: true,
     default: { language: 'en-US', resolvedLanguage: 'en-US' },
-    LOCALE_MAP: { 'en-US': enUS },
+    LOCALE_MAP: { 'en-US': enUS, 'de-DE': de },
   };
 });
 
@@ -316,7 +317,7 @@ describe('processWorkouts', () => {
     expect(item).toMatchObject({
       id: 'wl-1',
       name: 'Push Day',
-      date: 'Jan 15 • 02:30 PM',
+      date: 'Jan 15, 2026, 2:30 PM',
       dateTimestamp: STARTED_AT,
       icon: Dumbbell,
       prCount: null,
@@ -324,6 +325,17 @@ describe('processWorkouts', () => {
     expect(item.stats).toEqual([
       { label: 'pastWorkoutHistory.stats.duration', value: '45 common.min' },
     ]);
+  });
+
+  it('uses the app language for the date and time', async () => {
+    const previousLanguage = i18n.language;
+    i18n.language = 'de-DE';
+    try {
+      const [item] = await processWorkouts([workoutLog()], ALL_WORKOUTS, t, 'metric', theme);
+      expect(item.date).toBe('15. Jan. 2026 14:30');
+    } finally {
+      i18n.language = previousLanguage;
+    }
   });
 
   it('shows the calories stat in kilojoules when asked', async () => {
@@ -436,7 +448,7 @@ describe('processWorkouts', () => {
     );
 
     expect(item.dateTimestamp).toBe(completedAt);
-    expect(item.date).toBe('Mar 3 • 09:05 AM');
+    expect(item.date).toBe('Mar 3, 2026, 9:05 AM');
   });
 
   it('drops workouts shorter than the minimum duration filter', async () => {

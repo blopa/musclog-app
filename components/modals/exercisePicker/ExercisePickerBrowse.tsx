@@ -93,9 +93,9 @@ export function ExercisePickerBrowse({
           </Text>
         ) : null}
         <FilterTabs
-          tabs={picker.muscleTabs}
-          activeTab={picker.activeMuscle}
-          onTabChange={picker.setActiveMuscle}
+          tabs={picker.tabs}
+          activeTab={picker.activeTab}
+          onTabChange={picker.setActiveTab}
           showContainer={false}
           withCheckmark={true}
           scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}

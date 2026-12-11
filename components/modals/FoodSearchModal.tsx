@@ -331,8 +331,10 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
           className="mt-0.5 text-sm text-text-secondary"
           style={intuitiveMode ? blurFilter(4) : undefined}
         >
-          {intuitiveMode ? '0' : formatRoundedDecimal(toDisplay(mealData.calories), 2)} {unitLabel}{' '}
-          • {macroSummary}
+          {t('common.joinBullet', {
+            first: `${intuitiveMode ? '0' : formatRoundedDecimal(toDisplay(mealData.calories), 2)} ${unitLabel}`,
+            second: macroSummary,
+          })}
         </Text>
       </View>
 

@@ -24,8 +24,8 @@ export function DeviceRow({ device, status, showAdvertisedName, onPress }: Devic
     showAdvertisedName ? device.name : null,
     lastUsed,
   ]
-    .filter(Boolean)
-    .join(' · ');
+    .filter((value): value is string => Boolean(value))
+    .reduce((first, second) => (first ? t('common.joinDot', { first, second }) : second), '');
 
   return (
     <ListRow

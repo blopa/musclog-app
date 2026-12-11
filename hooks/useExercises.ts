@@ -142,7 +142,7 @@ export function useExercises({
         }
       }
 
-      if (mode !== 'list' || getAll) {
+      if (mode !== 'frequent' && (mode !== 'list' || getAll)) {
         exercisesList = exercisesList.sort(compareForDisplay);
       }
 

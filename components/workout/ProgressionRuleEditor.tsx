@@ -72,11 +72,17 @@ export function progressionRuleSummary(
 ): string {
   const method = t(PROGRESSION_METHOD_KEYS[rule?.type ?? 'automatic']);
   if (rule && 'repMin' in rule) {
-    return `${method} · ${formatInteger(rule.repMin)}\u2060–\u2060${formatInteger(rule.repMax)}`;
+    return t('common.joinDot', {
+      first: method,
+      second: `${formatInteger(rule.repMin)}\u2060–\u2060${formatInteger(rule.repMax)}`,
+    });
   }
 
   if (rule?.type === 'linear' || rule?.type === 'percentage') {
-    return `${method} · ${t('progression.repsShort', { reps: formatInteger(rule.reps) })}`;
+    return t('common.joinDot', {
+      first: method,
+      second: t('progression.repsShort', { reps: formatInteger(rule.reps) }),
+    });
   }
 
   return method;

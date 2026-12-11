@@ -10,6 +10,7 @@ import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { planFoodDensityUpdates } from '@/database/services/foodDensityUpdate';
 import { type ResolvedMeal, resolveMeals } from '@/database/services/mealResolution';
+import i18n from '@/lang/lang';
 import { type FoodDensityUpdate } from '@/utils/foodDensity';
 import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
@@ -306,7 +307,7 @@ export class MealService {
       applyMealFields(
         meal,
         {
-          name: newName || `${originalMeal.name} (Copy)`,
+          name: newName || i18n.t('common.copyName', { name: originalMeal.name }),
           description: originalMeal.description ?? '',
           isAiGenerated: false,
           preparedWeightGrams: originalMeal.preparedWeightGrams,

@@ -109,6 +109,10 @@ const trainingRulesSchema = z.strictObject({
     recentlyUsed: z.number().int(),
     disliked: z.number().int().max(0),
   }),
+  frequentExercises: z.strictObject({
+    lookbackDays: z.number().int().min(7).max(365),
+    halfLifeDays: z.number().int().min(1).max(365),
+  }),
 });
 
 export type TrainingRules = z.infer<typeof trainingRulesSchema>;

@@ -38,6 +38,7 @@ export interface SummaryCopy {
   observationLines?: string[];
   formatDate: (ms: number) => string;
   formatInteger: (n: number) => string;
+  joinDetails?: (first: string, second: string) => string;
 }
 
 export interface SummaryInput {
@@ -190,7 +191,11 @@ export function buildAppointmentSummaryHtml(input: SummaryInput, copy: SummaryCo
       ].filter(Boolean);
 
       return `<tr><td>${e(copy.symptomLabel(s.key))}</td><td>${e(copy.formatInteger(s.days))}</td><td>${e(
-        parts.join(' · ')
+        parts.reduce(
+          (first, second) =>
+            first ? (copy.joinDetails?.(first, second) ?? `${first} · ${second}`) : second,
+          ''
+        )
       )}</td></tr>`;
     })
     .join('');

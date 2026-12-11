@@ -1,28 +1,32 @@
 import type { MuscleGroup } from '@/database/models/Exercise';
 
-export const MUSCLE_GROUP_FILTERS = ['all', 'chest', 'back', 'legs', 'arms'] as const;
+export const PICKER_TABS = ['all', 'frequent', 'chest', 'back', 'legs', 'arms'] as const;
 
-export type MuscleGroupFilter = (typeof MUSCLE_GROUP_FILTERS)[number];
+export type PickerTab = (typeof PICKER_TABS)[number];
 
-export const MUSCLE_TAB_KEYS = {
+export type MuscleTab = Exclude<PickerTab, 'all' | 'frequent'>;
+
+export const PICKER_TAB_KEYS = {
   all: 'workouts.addExercise.muscleGroups.all',
+  frequent: 'workouts.addExercise.muscleGroups.frequent',
   chest: 'workouts.addExercise.muscleGroups.chest',
   back: 'workouts.addExercise.muscleGroups.back',
   legs: 'workouts.addExercise.muscleGroups.legs',
   arms: 'workouts.addExercise.muscleGroups.arms',
-} as const satisfies Record<MuscleGroupFilter, string>;
+} as const satisfies Record<PickerTab, string>;
 
 export type PickerExerciseType = 'bodyweight' | 'compound' | 'machine' | 'isolation';
 
-export const PICKER_MUSCLE_GROUPS: Record<
-  Exclude<MuscleGroupFilter, 'all'>,
-  readonly MuscleGroup[]
-> = {
+export const PICKER_MUSCLE_GROUPS: Record<MuscleTab, readonly MuscleGroup[]> = {
   chest: ['chest'],
   back: ['back'],
   legs: ['legs', 'quads', 'hamstrings', 'calves', 'glutes'],
   arms: ['arms', 'biceps', 'triceps', 'forearms', 'shoulders'],
 };
+
+export function isMuscleTab(tab: PickerTab): tab is MuscleTab {
+  return tab !== 'all' && tab !== 'frequent';
+}
 
 export function exerciseTypeOf(mechanicType: string, equipmentType: string): PickerExerciseType {
   const mechanic = mechanicType.toLowerCase();

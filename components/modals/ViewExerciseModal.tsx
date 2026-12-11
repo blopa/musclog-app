@@ -345,7 +345,10 @@ export default function ViewExerciseModal({
     const name = exercise?.name ?? '';
     const muscleGroup = exercise?.muscleGroup ?? '';
     const equipment = exercise?.equipmentType ?? '';
-    const message = [name, muscleGroup, equipment].filter(Boolean).join(' · ');
+    const parts = [name, muscleGroup, equipment].filter(Boolean);
+    const message = parts.length
+      ? parts.reduce((first, second) => t('common.joinDot', { first, second }))
+      : '';
     shareText(message, { title: name }).catch(() => {});
   };
 

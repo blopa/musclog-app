@@ -70,9 +70,7 @@ function IngredientRow({
             fontSize: theme.typography.fontSize.xs,
           }}
         >
-          {amountLabel}
-          {' · '}
-          {caloriesLabel} {kcalLabel}
+          {t('common.joinDot', { first: amountLabel, second: `${caloriesLabel} ${kcalLabel}` })}
         </Text>
       </View>
       {onRemove ? (

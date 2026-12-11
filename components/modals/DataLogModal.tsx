@@ -363,9 +363,13 @@ export function getDataLogModalTranslations(
         }
 
         if (item.isDynamic) {
+          const base = t('common.joinBullet', {
+            first: t('nutritionGoals.dynamicBadge'),
+            second: item.goalEatingPhase ?? '',
+          });
           return targetWeight != null
-            ? `${t('nutritionGoals.dynamicBadge')} • ${item.goalEatingPhase ?? ''} • ${targetWeight} ${unitLabel}`
-            : `${t('nutritionGoals.dynamicBadge')} • ${item.goalEatingPhase ?? ''}`;
+            ? t('common.joinBullet', { first: base, second: `${targetWeight} ${unitLabel}` })
+            : base;
         }
 
         return t('goalsManagement.manageGoalData.subtitleFormat', {
@@ -407,7 +411,7 @@ export function getDataLogModalTranslations(
           unit: unitLabel,
         });
         const statusLabel = t(`nutrition.checkin.status.${item.status ?? 'pending'}`);
-        return `${base} • ${statusLabel}`;
+        return t('common.joinBullet', { first: base, second: statusLabel });
       },
     };
   }

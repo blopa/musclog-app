@@ -99,7 +99,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
 
       return current;
     },
-    [visible, picker.activeMuscle, picker.options]
+    [visible, picker.activeTab, picker.options]
   );
 
   const handleSelectExercise = useCallback(
