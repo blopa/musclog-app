@@ -88,7 +88,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 ## User navigation
 
 - Food tab (`/app/nutrition/food`) → the food search via the add-food action. The search sheet title is "What did you eat?" (`food.addFoodModal.title`).
-- Create a food: from the search sheet, "Create custom food".
+- Create a food: from the search sheet, "Create custom food"; from food search, "Create food" or `Create "{name}"`. Opened with a searched name the form starts blank with that name.
 - Food library and portions: Settings → Data → Advanced → "Manage portions data" (`settings.advancedSettings.managePortionsData`). The food library list is titled "Food library" (`food.manageFoodLibrary.title`).
 - Food search sources: Settings → Basic settings → "Food search sources".
 - Leave a sheet with its Close button or the header back action.

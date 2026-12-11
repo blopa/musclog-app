@@ -102,8 +102,6 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
-jest.mock('@/components/modals/TimePickerInput', () => ({ TimePickerInput: () => null }));
-jest.mock('@/components/modals/TimePickerModal', () => ({ TimePickerModal: () => null }));
 
 const SAVE = 'bodyMetrics.addEntry.saveEntry';
 
@@ -143,6 +141,12 @@ describe('AddUserMetricEntryModal', () => {
 
     expect((screen.getByText(SAVE) as HTMLButtonElement).disabled).toBe(true);
     expect(mockCreateMetrics).not.toHaveBeenCalled();
+  });
+
+  it('renders no time field, because the entry is saved on the day only', () => {
+    renderModal();
+
+    expect(screen.queryByText('bodyMetrics.addEntry.time')).toBeNull();
   });
 
   it('saves only the metric that was changed', async () => {

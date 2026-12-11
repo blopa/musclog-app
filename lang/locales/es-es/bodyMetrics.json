@@ -118,7 +118,6 @@
       "enterBodyFat": "Introducir Grasa Corporal",
       "enterHeight": "Introducir Altura",
       "date": "Fecha",
-      "time": "Hora",
       "moodQuestion": "¿Cómo te sientes hoy?",
       "supplementQuestion": "¿Tomaste tu suplemento hoy?",
       "supplementQuestionWithName": "¿Tomaste {{name}} hoy?",

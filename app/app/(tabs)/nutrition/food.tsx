@@ -1654,6 +1654,7 @@ export default function FoodScreen() {
           onClose={screenModals.createCustomFood.close}
           isAiEnabled={isAiConfigured}
           initialMealType={selectedMealType}
+          initialName={screenModals.createCustomFood.initialName}
         />
 
         <FoodSearchModal
@@ -1665,9 +1666,9 @@ export default function FoodScreen() {
           initialQuery={screenModals.foodSearch.initialQuery}
           onFoodTracked={refresh}
           onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
-          onCreatePress={() => {
+          onCreatePress={(name) => {
             screenModals.foodSearch.close();
-            screenModals.createCustomFood.open();
+            screenModals.createCustomFood.open(name);
           }}
           onBarcodeScanPress={handleSearchBarcode}
           isAiEnabled={isAiConfigured}

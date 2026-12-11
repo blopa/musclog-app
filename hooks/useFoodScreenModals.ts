@@ -16,6 +16,7 @@ export function useFoodScreenModals() {
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
   const [isShareLinkVisible, setIsShareLinkVisible] = useState(false);
   const [isCreateCustomFoodVisible, setIsCreateCustomFoodVisible] = useState(false);
+  const [createCustomFoodName, setCreateCustomFoodName] = useState<string>();
   const [hasSavedForLaterItems, setHasSavedForLaterItems] = useState(false);
   const [isSavedForLaterModalVisible, setIsSavedForLaterModalVisible] = useState(false);
   const [isSaveForLaterLoading, setIsSaveForLaterLoading] = useState(false);
@@ -42,7 +43,10 @@ export function useFoodScreenModals() {
     setIsFoodSearchModalVisible(false);
     setFoodSearchInitialQuery(undefined);
   }, []);
-  const openCreateCustomFood = useCallback(() => setIsCreateCustomFoodVisible(true), []);
+  const openCreateCustomFood = useCallback((name?: string) => {
+    setCreateCustomFoodName(typeof name === 'string' ? name : undefined);
+    setIsCreateCustomFoodVisible(true);
+  }, []);
   const closeCreateCustomFood = useCallback(() => setIsCreateCustomFoodVisible(false), []);
   const openMyMeals = useCallback(() => setIsMyMealsModalVisible(true), []);
   const closeMyMeals = useCallback(() => setIsMyMealsModalVisible(false), []);
@@ -87,6 +91,7 @@ export function useFoodScreenModals() {
     },
     createCustomFood: {
       visible: isCreateCustomFoodVisible,
+      initialName: createCustomFoodName,
       open: openCreateCustomFood,
       close: closeCreateCustomFood,
     },

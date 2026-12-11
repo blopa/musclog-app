@@ -169,6 +169,7 @@ export default function HomeScreen() {
     'all' | 'myFoods' | 'openfood' | 'usda' | 'meals'
   >('all');
   const [isCreateCustomFoodVisible, setIsCreateCustomFoodVisible] = useState(false);
+  const [createFoodName, setCreateFoodName] = useState<string>();
   const [isMyMealsVisible, setIsMyMealsVisible] = useState(false);
   const [isQuickTrackVisible, setIsQuickTrackVisible] = useState(false);
   const [isLogCardioVisible, setIsLogCardioVisible] = useState(false);
@@ -270,6 +271,7 @@ export default function HomeScreen() {
   }, []);
 
   const handleCreateCustomFoodPress = useCallback(() => {
+    setCreateFoodName(undefined);
     setIsAddFoodVisible(false);
     setIsCreateCustomFoodVisible(true);
   }, []);
@@ -321,7 +323,8 @@ export default function HomeScreen() {
     [currentNutritionGoal, t]
   );
 
-  const handleFoodSearchCreatePress = useCallback(() => {
+  const handleFoodSearchCreatePress = useCallback((name?: string) => {
+    setCreateFoodName(name);
     setIsFoodSearchVisible(false);
     setIsCreateCustomFoodVisible(true);
   }, []);
@@ -651,6 +654,7 @@ export default function HomeScreen() {
         trackFoodAfterSave={true}
         onClose={handleCloseCreateCustomFood}
         isAiEnabled={isAiConfigured}
+        initialName={createFoodName}
       />
 
       <FoodMealDetailsModal

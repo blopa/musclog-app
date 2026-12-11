@@ -24,6 +24,7 @@ export type FoodSearchRow<TFood extends FoodLike, TMeal extends MealLike> =
   | { kind: 'sourceError'; key: string; source: 'openfood' | 'usda' }
   | { kind: 'loading'; key: string; size: 'large' | 'small'; label?: string; cancellable: boolean }
   | { kind: 'message'; key: string; text: string; hint?: string }
+  | { kind: 'create'; key: string; name: string }
   | { kind: 'showMore'; key: string; source: ResultSource; label: string; loading: boolean }
   | { kind: 'cnfNotice'; key: string; status: CnfNoticeStatus }
   | { kind: 'loadingMore'; key: string }
@@ -59,6 +60,7 @@ export type FoodSearchRowsInput<TFood extends FoodLike, TMeal extends MealLike> 
   meals: { all: TMeal[]; filtered: TMeal[]; isLoading: boolean; paging: SourcePaging };
   recent: TFood[];
   showYesterday: boolean;
+  canCreate: boolean;
   suggested: { title: string; foods: TFood[] | null; isLoading: boolean };
 };
 
@@ -164,7 +166,7 @@ function cnfResultSection<TFood extends FoodLike, TMeal extends MealLike>(
 function searchSections<TFood extends FoodLike, TMeal extends MealLike>(
   input: FoodSearchRowsInput<TFood, TMeal>
 ): Section<TFood, TMeal>[] {
-  const { t, searchQuery, activeFilter, search, meals } = input;
+  const { t, searchQuery, activeFilter, search, meals, canCreate } = input;
 
   if (activeFilter === 'meals') {
     const header: FoodSearchRow<TFood, TMeal> = {
@@ -326,6 +328,11 @@ function searchSections<TFood extends FoodLike, TMeal extends MealLike>(
         },
       ],
     });
+  }
+
+  const name = searchQuery.trim();
+  if (canCreate && name && !search.isLoadingAPI && search.filteredCount === 0) {
+    sections[sections.length - 1].rows.push({ kind: 'create', key: 'create-food', name });
   }
 
   return sections;

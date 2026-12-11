@@ -39,6 +39,7 @@
     "trySomethingElse": "Try searching for something else or create a custom food",
     "noRecentFoods": "No recent foods yet. Search for a food or create your own.",
     "createFood": "Create food",
+    "createNamed": "Create \"{{name}}\"",
     "noFavoriteFoods": "No favorite foods",
     "loadFavoritesError": "Failed to load favorites",
     "yourFavoriteFoods": "Your favorite foods",

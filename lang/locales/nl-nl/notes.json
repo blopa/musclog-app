@@ -5,12 +5,6 @@
       "latest": "Nieuwste",
       "earlier": "Eerder"
     },
-    "screenMenu": {
-      "title": "Notities",
-      "subtitle": "Schrijf het nu op, log het later",
-      "create": "Nieuwe notitie",
-      "createDescription": "Noteer wat je hebt gemaakt of gegeten"
-    },
     "noteMenu": {
       "title": "Notitieopties",
       "edit": "Bewerken",

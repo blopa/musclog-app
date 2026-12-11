@@ -62,7 +62,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - `/app/settings` accepts an `openAi` parameter that opens AI providers straight away (used by links into AI setup).
 - Each modal closes back to the list with its own close control; the list has no search.
 
-- Advanced settings also holds Anonymous bug report (`anonymous_bug_report`, on by default; crash logs are sent only while it is on), Manage supplements (`ManageSupplementsModal`, which adds supplements and chooses which ones trigger the home reminder), and the licence list (`ThirdPartyNoticesModal`, from the legal links).
+- Advanced settings also holds Anonymous bug report (`anonymous_bug_report`, on by default; crash logs are sent only while it is on), Manage supplements (`ManageSupplementsModal`, which adds supplements with its "Add supplement" button, on the empty state and then in the header, and chooses which ones trigger the home reminder), and the licence list (`ThirdPartyNoticesModal`, from the legal links).
 
 ## User journeys
 

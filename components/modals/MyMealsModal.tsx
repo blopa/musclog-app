@@ -1,4 +1,4 @@
-import { Pencil, QrCode, Search, Share2, Trash2, Utensils } from 'lucide-react-native';
+import { Pencil, Plus, QrCode, Search, Share2, Trash2, Utensils } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
@@ -7,7 +7,7 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
 import { MealItemCard } from '@/components/cards/MealItemCard';
 import { FilterTabs } from '@/components/FilterTabs';
-import { MenuButton } from '@/components/theme/MenuButton';
+import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -535,11 +535,13 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       showConfetti={showConfetti}
       closable={!isGeneratingMealAI}
       headerRight={
-        <MenuButton
-          size="md"
-          color={theme.colors.text.primary}
+        <Button
+          label={t('meals.newMeal')}
+          icon={Plus}
+          iconPosition="left"
+          variant="accent"
+          size="sm"
           onPress={() => setAddMealModalVisible(true)}
-          className="h-10 w-10"
         />
       }
     >
@@ -607,6 +609,18 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                 >
                   {getEmptyStateMessage()}
                 </Text>
+                {!searchQuery.trim() && activeFilter === 'all' ? (
+                  <View className="mt-6">
+                    <Button
+                      label={t('meals.newMeal')}
+                      icon={Plus}
+                      iconPosition="left"
+                      variant="secondary"
+                      size="sm"
+                      onPress={() => setAddMealModalVisible(true)}
+                    />
+                  </View>
+                ) : null}
               </View>
             )
           }

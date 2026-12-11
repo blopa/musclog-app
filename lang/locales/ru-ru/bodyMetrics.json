@@ -118,7 +118,6 @@
       "enterBodyFat": "Введите жировую массу",
       "enterHeight": "Введите рост",
       "date": "Дата",
-      "time": "Время",
       "moodQuestion": "Как вы себя чувствуете сегодня?",
       "supplementQuestion": "Вы приняли сегодня свою добавку?",
       "supplementQuestionWithName": "Вы приняли сегодня {{name}}?",

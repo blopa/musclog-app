@@ -238,6 +238,23 @@ export default function WorkoutsScreen() {
     [handleActiveWorkoutExists, router, t, triggerConfetti]
   );
 
+  const handleStartFreeTraining = async () => {
+    try {
+      const workoutLog = await WorkoutService.startFreeWorkout(t('freeTraining.workoutName'));
+      setIsCreateOptionsVisible(false);
+      router.navigate(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`);
+    } catch (err) {
+      if (err instanceof ActiveWorkoutExistsError) {
+        setIsCreateOptionsVisible(false);
+        handleActiveWorkoutExists();
+        return;
+      }
+
+      console.error('Error starting free workout:', err);
+      showSnackbar('error', err instanceof Error ? err.message : t('common.error'));
+    }
+  };
+
   const [menuPlanId, setMenuPlanId] = useState<string | undefined>();
   const openWorkoutMenu = useCallback(
     (templateId: string, workoutName: string, planId?: string) => {
@@ -324,6 +341,7 @@ export default function WorkoutsScreen() {
                 <WorkoutTodayCard
                   onDiscard={() => setIsDiscardInterruptedConfirmVisible(true)}
                   refreshKey={todayCardRefreshKey}
+                  onStartEmpty={handleStartFreeTraining}
                   onPreview={(templateId, planId) => setPreviewTarget({ templateId, planId })}
                 />
                 <WeeklyReviewCard compact />
@@ -447,24 +465,7 @@ export default function WorkoutsScreen() {
           visible={isCreateOptionsVisible}
           onClose={() => setIsCreateOptionsVisible(false)}
           isAiEnabled={canGenerateWithAi}
-          onStartFreeTraining={async () => {
-            try {
-              const workoutLog = await WorkoutService.startFreeWorkout(
-                t('freeTraining.workoutName')
-              );
-              setIsCreateOptionsVisible(false);
-              router.navigate(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`);
-            } catch (err) {
-              if (err instanceof ActiveWorkoutExistsError) {
-                setIsCreateOptionsVisible(false);
-                handleActiveWorkoutExists();
-                return;
-              }
-
-              console.error('Error starting free workout:', err);
-              showSnackbar('error', err instanceof Error ? err.message : t('common.error'));
-            }
-          }}
+          onStartFreeTraining={handleStartFreeTraining}
           onGenerateWithAi={() => {
             setIsCreateOptionsVisible(false);
             setIsGenerateWithAiModalVisible(true);

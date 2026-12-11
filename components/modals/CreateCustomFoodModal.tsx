@@ -49,6 +49,7 @@ import { FoodService } from '@/database/services/FoodService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -77,15 +78,26 @@ type NewCustomFoodModalProps = {
   trackFoodAfterSave?: boolean;
   isAiEnabled?: boolean;
   initialMealType?: MealType;
+  initialName?: string;
 };
 
-export default function CreateCustomFoodModal({
+export default function CreateCustomFoodModal(props: NewCustomFoodModalProps) {
+  const [formSession] = useKeyedState<number>(
+    (previous) => (previous?.value ?? 0) + (props.visible && props.initialName ? 1 : 0),
+    [props.visible, props.initialName]
+  );
+
+  return <CreateCustomFoodForm key={formSession} {...props} />;
+}
+
+function CreateCustomFoodForm({
   visible,
   onClose,
   onSave,
   trackFoodAfterSave = false,
   isAiEnabled = true,
   initialMealType,
+  initialName,
 }: NewCustomFoodModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
@@ -93,7 +105,7 @@ export default function CreateCustomFoodModal({
   const [isSaving, setIsSaving] = useState(false);
   const [createdFood, setCreatedFood] = useState<Food | null>(null);
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useSubModalVisibility(visible);
-  const [foodName, setFoodName] = useState('');
+  const [foodName, setFoodName] = useState(initialName ?? '');
   const [brand, setBrand] = useState('');
   const [description, setDescription] = useState('');
   const [barcode, setBarcode] = useState('');

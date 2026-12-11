@@ -59,3 +59,22 @@ describe('useFoodScreenModals food search query', () => {
     expect(result.current.foodSearch.initialQuery).toBeUndefined();
   });
 });
+
+describe('useFoodScreenModals new custom food', () => {
+  it('hands the searched name to the form and drops it on the next plain open', () => {
+    const { result } = renderHook(() => useFoodScreenModals());
+
+    act(() => {
+      result.current.createCustomFood.open('Zorb bar');
+    });
+    expect(result.current.createCustomFood.initialName).toBe('Zorb bar');
+
+    act(() => {
+      result.current.createCustomFood.close();
+    });
+    act(() => {
+      result.current.createCustomFood.open();
+    });
+    expect(result.current.createCustomFood.initialName).toBeUndefined();
+  });
+});

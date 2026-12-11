@@ -29,6 +29,7 @@ import {
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
   followTodayAfterRollover,
+  hasTimeOfDay,
 } from '@/utils/calendarDate';
 
 describe('calendarDate', () => {
@@ -233,5 +234,20 @@ describe('followTodayAfterRollover', () => {
 
   it('does nothing while the day has not changed', () => {
     expect(followTodayAfterRollover(today, today, today)).toBeNull();
+  });
+});
+
+describe('hasTimeOfDay', () => {
+  it('is false for a day saved at device-local midnight', () => {
+    expect(hasTimeOfDay(new Date(2026, 7, 12).getTime())).toBe(false);
+  });
+
+  it('is false when the record timezone reads midnight', () => {
+    expect(hasTimeOfDay(Date.UTC(2026, 7, 11, 22, 0), '+02:00')).toBe(false);
+  });
+
+  it('is true for a reading with a real time', () => {
+    expect(hasTimeOfDay(new Date(2026, 7, 12, 9, 5).getTime())).toBe(true);
+    expect(hasTimeOfDay(Date.UTC(2026, 7, 12, 10, 3), '+02:00')).toBe(true);
   });
 });

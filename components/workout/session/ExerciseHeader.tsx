@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Flame, MoreHorizontal, NotebookPen, Repeat } from 'lucide-react-native';
+import { Flame, NotebookPen, Repeat } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, View } from 'react-native';
@@ -18,7 +18,7 @@ import { hidesContentToTheRight } from './scrollOverflow';
 
 const EDGE_FADE_WIDTH = 32;
 
-export type SessionExerciseAction = 'warmup' | 'swap' | 'notes' | 'more';
+export type SessionExerciseAction = 'warmup' | 'swap' | 'notes';
 
 export function useExerciseCategory(exercise: Exercise | undefined) {
   const { t } = useTranslation();
@@ -86,7 +86,6 @@ export function ExerciseActionChips({
     },
     { action: 'swap', label: t('trainingFlow.actions.swap'), icon: Repeat, enabled: canSwap },
     { action: 'notes', label: t('trainingFlow.actions.notes'), icon: NotebookPen, enabled: true },
-    { action: 'more', label: t('trainingFlow.actions.more'), icon: MoreHorizontal, enabled: true },
   ];
   return (
     <View>

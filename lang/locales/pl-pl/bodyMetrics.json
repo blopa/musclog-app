@@ -118,7 +118,6 @@
       "enterBodyFat": "Wpisz tkankę tłuszczową",
       "enterHeight": "Wpisz wzrost",
       "date": "Data",
-      "time": "Godzina",
       "moodQuestion": "Jak się dzisiaj czujesz?",
       "supplementQuestion": "Czy dzisiaj wziąłeś suplement?",
       "supplementQuestionWithName": "Czy dzisiaj wziąłeś: {{name}}?",

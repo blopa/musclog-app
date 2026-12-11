@@ -31,7 +31,6 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
 
   const [supplements, setSupplements] = useState<Supplement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const [activeMenuSupplement, setActiveMenuSupplement] = useState<Supplement | null>(null);
   const [isEditorVisible, setIsEditorVisible] = useState(false);
   const [editingSupplement, setEditingSupplement] = useSubModalState<Supplement | null>(
@@ -87,7 +86,6 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
   }, [visible, loadSupplements]);
 
   const openCreateModal = () => {
-    setIsMenuVisible(false);
     setEditingSupplement(null);
     setIsEditorVisible(true);
   };
@@ -155,12 +153,16 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
         title={t('settings.advancedSettings.manageSupplements')}
         subtitle={t('settings.advancedSettings.manageSupplementsSubtitle')}
         headerRight={
-          <MenuButton
-            size="md"
-            color={theme.colors.text.primary}
-            onPress={() => setIsMenuVisible(true)}
-            className="h-10 w-10"
-          />
+          supplements.length > 0 ? (
+            <Button
+              label={t('settings.advancedSettings.addSupplement')}
+              icon={Plus}
+              iconPosition="left"
+              variant="accent"
+              size="sm"
+              onPress={openCreateModal}
+            />
+          ) : undefined
         }
       >
         <View className="px-4 py-6">
@@ -306,21 +308,6 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
           message={t('common.deleteConfirmMessage', { name: supplementToDelete?.name ?? '' })}
           confirmLabel={t('common.delete')}
           variant="destructive"
-        />
-
-        <BottomPopUpMenu
-          visible={isMenuVisible}
-          onClose={() => setIsMenuVisible(false)}
-          title={t('settings.advancedSettings.manageSupplements')}
-          items={[
-            {
-              icon: Plus,
-              iconColor: theme.colors.text.onAccent,
-              title: t('settings.advancedSettings.addSupplement'),
-              description: t('settings.advancedSettings.addSupplementDescription'),
-              onPress: openCreateModal,
-            },
-          ]}
         />
 
         <BottomPopUpMenu

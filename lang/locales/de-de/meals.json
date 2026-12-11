@@ -32,6 +32,7 @@
     "noMealsFound": "Keine Mahlzeiten gefunden",
     "noMealsYet": "Noch keine Mahlzeiten",
     "noMealsMatch": "Keine Mahlzeiten passen zu \"{{query}}\"",
+    "newMeal": "Neue Mahlzeit",
     "createFirstMeal": "Erstelle deine erste Mahlzeit, um loszulegen",
     "tryDifferentFilter": "Probiere einen anderen Filter",
     "loadingMore": "Weitere werden geladen …",

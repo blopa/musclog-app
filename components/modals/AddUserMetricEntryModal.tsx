@@ -29,8 +29,6 @@ import { buildMetricEntryRows, markTouched, type MetricEntryField } from '@/util
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { FullScreenModal } from './FullScreenModal';
-import { TimePickerInput } from './TimePickerInput';
-import { TimePickerModal } from './TimePickerModal';
 
 type MetricType = Extract<UserMetricType, 'weight' | 'body_fat' | 'height'>;
 
@@ -103,7 +101,6 @@ export default function AddUserMetricEntryModal({
   const [selectedDate, setSelectedDate] = useState(() =>
     localCalendarDayDate(initialDate ?? new Date())
   );
-  const [selectedTime, setSelectedTime] = useState(new Date());
   const [note, setNote] = useKeyedState<string>(
     (previous) => (previous === undefined || visible ? '' : previous.value),
     [visible ? units : null]
@@ -113,7 +110,6 @@ export default function AddUserMetricEntryModal({
     [visible ? units : null]
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
-  const [isTimePickerVisible, setIsTimePickerVisible] = useSubModalVisibility(visible);
   const [pagerHeight, setPagerHeight] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -204,16 +200,8 @@ export default function AddUserMetricEntryModal({
     setIsDatePickerVisible(true);
   };
 
-  const handleTimeEdit = () => {
-    setIsTimePickerVisible(true);
-  };
-
   const handleDateSelect = (date: Date) => {
     setSelectedDate(localCalendarDayDate(date));
-  };
-
-  const handleTimeSelect = (time: Date) => {
-    setSelectedTime(time);
   };
 
   const handleSave = async () => {
@@ -282,11 +270,6 @@ export default function AddUserMetricEntryModal({
               selectedDate={selectedDate}
               onPress={handleDateEdit}
               label={t('bodyMetrics.addEntry.date')}
-            />
-            <TimePickerInput
-              selectedTime={selectedTime}
-              onPress={handleTimeEdit}
-              label={t('bodyMetrics.addEntry.time')}
             />
           </View>
 
@@ -394,14 +377,6 @@ export default function AddUserMetricEntryModal({
         onClose={() => setIsDatePickerVisible(false)}
         selectedDate={selectedDate}
         onDateSelect={handleDateSelect}
-      />
-
-      <TimePickerModal
-        visible={isTimePickerVisible}
-        onClose={() => setIsTimePickerVisible(false)}
-        selectedTime={selectedTime}
-        title={t('timePicker.selectTime')}
-        onTimeSelect={handleTimeSelect}
       />
     </FullScreenModal>
   );

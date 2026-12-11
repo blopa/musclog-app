@@ -166,7 +166,6 @@
       "supplementNameLabel": "Nombre del Suplemento",
       "supplementNamePlaceholder": "p. ej. Creatina",
       "addSupplement": "Añadir Suplemento",
-      "addSupplementDescription": "Crear un nuevo suplemento para rastrear",
       "editSupplement": "Editar Suplemento",
       "editSupplementDescription": "Cambiar el nombre o la configuración de recordatorio",
       "deleteSupplementDescription": "Eliminar este suplemento permanentemente",

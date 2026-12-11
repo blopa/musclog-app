@@ -118,7 +118,6 @@
       "enterBodyFat": "Digite a Gordura Corporal",
       "enterHeight": "Digite a Altura",
       "date": "Data",
-      "time": "Hora",
       "moodQuestion": "Como você se sente hoje?",
       "supplementQuestion": "Você tomou seu suplemento hoje?",
       "supplementQuestionWithName": "Você tomou {{name}} hoje?",

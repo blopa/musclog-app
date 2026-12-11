@@ -323,6 +323,10 @@ export function timeOfDayMsInTimezone(ms: number, timezone?: string | null): num
   return (((ms + offsetMs) % MS_PER_SOLAR_DAY) + MS_PER_SOLAR_DAY) % MS_PER_SOLAR_DAY;
 }
 
+export function hasTimeOfDay(ms: number, timezone?: string | null): boolean {
+  return ms !== localDayStartMs(new Date(ms)) && timeOfDayMsInTimezone(ms, timezone) !== 0;
+}
+
 export function wallClockDateInTimezone(ms: number, timezone?: string | null): Date {
   const recordingOffset = timezone ? parseTimezoneOffsetMinutes(timezone) : null;
   if (recordingOffset === null) {

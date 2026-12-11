@@ -32,6 +32,7 @@
     "noMealsFound": "Nessun pasto trovato",
     "noMealsYet": "Nessun pasto ancora",
     "noMealsMatch": "Nessun pasto corrisponde a \"{{query}}\"",
+    "newMeal": "Nuovo pasto",
     "createFirstMeal": "Crea il tuo primo pasto per iniziare",
     "tryDifferentFilter": "Prova un filtro diverso",
     "loadingMore": "Caricamento di altri...",

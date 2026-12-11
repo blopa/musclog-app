@@ -31,6 +31,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Browse 873 built-in exercises with localized names and instructions, muscle-group filters, and two-frame technique photos
 - Forgiving exercise search: find an exercise by abbreviation (DB, RDL, OHP), plural or misspelled plural ("flys"), accent-less spelling, compound spelling ("pullups"), its name in any of the app's languages, or your own "Also known as" names added on the exercise screen
 - Create a missing exercise from where it is missed: the add-exercise, swap and exercise-goal pickers offer to create the name you searched for, then pick it
+- Start an empty workout straight from the Today card on the Workouts tab, and build a template with its exercises directly under the name
 - Per-exercise estimated-1RM trend chart with a plain-language read of the change across logged sessions
 - Built-in programs and AI-generated routines create complete named workout plans based on your equipment and goals
 - "Build with ChatGPT or Claude" on the Create workout screen (no AI provider needed): Musclog copies short instructions, and ChatGPT or Claude either designs a new plan with you or converts a routine you already have (notes, a spreadsheet, a photo, another app) without interviewing you first. The instructions link to the public exercise list, plan format and example on musclog.app; for an assistant that can't open links, "Assistant can't open web links?" shares those as files or copies the format. It ends with an "Open in Musclog" link that opens the plan straight on the review screen (when the phone opens the link in a browser instead of the app, the page counts down 5 seconds and then forwards to Musclog by itself, with a button as fallback; the same plan also comes back as pasted JSON, a pasted link or the `musclog-workout-plan.json` file). A review screen shows the workouts, sets and reps, recognises the exercises you created by their name, and lists any exercise Musclog doesn't have before anything is saved; creating it makes a normal plan (pinned to weekdays when the file names them, otherwise rotating) with suggested starting weights from your profile
@@ -90,8 +91,10 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Tap any meal photo (diary, meal groups, coach chat and attachments) to open it full screen: pinch to zoom up to 5×, drag to pan, double-tap to zoom, swipe down to close, and save or share it from the viewer
 - OCR label scanning to extract nutrition info from packaging (optional local pre-processing)
 - Create custom foods manually with full nutrition values
+- A food search with no result offers to create what you typed, with the name already filled in
 - Flexible serving sizes (grams, ounces, standard portions)
 - Save meal templates for quick reuse
+- A visible "New meal" button in My meals (also on its empty screen) opens the ways to create one
 - Edit a saved meal's ingredient amounts: open My meals → Edit meal and tap an ingredient to change its amount; the meal is saved in one step and an ingredient keeps its place and photo
 - Enter amounts by volume (ml, l, tsp, tbsp, cup, fl oz) wherever you enter a food amount (saved meals and single foods in the diary): the first time you use a volume for a food the app asks once what 1 cup (or the unit you chose) weighs, offering a "Like…" list of everyday ingredients (flour, milk, olive oil and more); foundation foods already know theirs from USDA reference data. The weight is stored in grams, so your history never changes when a density is corrected
 - Recipes inside recipes: add one of your saved meals to another (the "My meals" tab of Add food to a meal), by weight or servings; the link is live, so editing a sauce updates every dish that uses it. A recipe cannot contain itself, even through another recipe, and a recipe deleted from My meals keeps counting in the dishes that use it. To account for water taken up in cooking (pasta, rice), save the cooked food as its own recipe with a prepared weight and use that recipe in the dish
@@ -186,6 +189,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Adding a body-metrics entry saves only the metrics you changed (weight, body fat, height, mood) instead of all four; Health Connect and Apple Health imports no longer bring back a weight you deleted or replace one you edited.
 - Weight projection from your logged trend and calorie target (optional; a calculation, not an AI request)
 - The weigh-in field starts at your latest reading, and the number can be typed (one decimal in kg or lb) as well as stepped by 0.1
+- A weigh-in is recorded for a day; history shows a time only for entries that have one, such as those from a health app or a scale
 
 ---
 
@@ -266,6 +270,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Daily mood check-in (correlates with workout and nutrition data in progress charts)
 - Daily water intake prompt based on TDEE estimate
 - Daily supplement reminder for pending doses
+- Supplements are added from a visible "Add supplement" button in Settings
 - All prompts are individually dismissible
 
 ---
@@ -274,6 +279,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 - Free-form scratchpad for jotting things down ("70g of broccoli") without committing to a nutrition log
 - Optional title plus a required note body
+- A visible "New note" button at the top of the list ("Write your first note" while it is empty)
 - The two newest notes are highlighted as cards at the top; older notes appear beneath in a paged "Earlier" list with a "Load more" button
 - Per-note menu: edit, duplicate, delete (with Undo), and — when an AI provider is configured — **Track this**
 - **Track this** hands the note's text to the AI Coach with meal tracking pre-armed — the user reviews the text, sends it, then confirms the parsed meal before anything is logged. The option is hidden entirely when no AI provider is set up, since it would otherwise dead-end

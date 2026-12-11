@@ -37,6 +37,7 @@ function input(
     meals: { all: [], filtered: [], isLoading: false, paging: done },
     recent: [],
     showYesterday: false,
+    canCreate: true,
     suggested: { title: 'Suggested', foods: null, isLoading: false },
     ...rest,
     search: {
@@ -165,7 +166,7 @@ describe('buildFoodSearchRows: search results', () => {
     const { rows } = buildFoodSearchRows(
       input({ search: { results: { local: [], api: [], usda: [] }, filteredCount: 0 } })
     );
-    expect(rows.at(-1)).toMatchObject({
+    expect(rows.at(-2)).toMatchObject({
       kind: 'message',
       text: 'foodSearch.noResultsFor',
       hint: 'foodSearch.trySomethingElse',
@@ -328,5 +329,36 @@ describe('buildFoodSearchRows: Canadian Nutrient File', () => {
       label: 'foodSearch.loadMoreCnf',
       loading: false,
     });
+  });
+});
+
+describe('buildFoodSearchRows: create from an empty search', () => {
+  const nothing = {
+    results: { local: [], api: [], usda: [], cnf: [] },
+    filteredCount: 0,
+  };
+  const createRows = (overrides: Parameters<typeof input>[0]) =>
+    buildFoodSearchRows(input(overrides)).rows.filter((row) => row.kind === 'create');
+
+  it('offers to create what was typed, trimmed, under the no-results message', () => {
+    const { rows } = buildFoodSearchRows(
+      input({ searchQuery: '  zorb bar ', search: { ...nothing } })
+    );
+
+    expect(kinds(rows)).toEqual(['header', 'message', 'create']);
+    expect(rows[2]).toMatchObject({ name: 'zorb bar' });
+  });
+
+  it('still offers it when a source failed and nothing else matched', () => {
+    expect(createRows({ search: { ...nothing, apiError: true } })).toHaveLength(1);
+  });
+
+  it('stays away while searching, with results, without a create handler or on the meals tab', () => {
+    expect(createRows({ search: { ...nothing, isLoadingAPI: true } })).toHaveLength(0);
+    expect(createRows({ search: { ...nothing, isInitialLoad: true } })).toHaveLength(0);
+    expect(createRows({})).toHaveLength(0);
+    expect(createRows({ canCreate: false, search: { ...nothing } })).toHaveLength(0);
+    expect(createRows({ activeFilter: 'meals', search: { ...nothing } })).toHaveLength(0);
+    expect(createRows({ searchQuery: '   ', search: { ...nothing } })).toHaveLength(0);
   });
 });

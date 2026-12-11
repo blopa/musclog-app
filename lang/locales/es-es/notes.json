@@ -5,12 +5,6 @@
       "latest": "Recientes",
       "earlier": "Anteriores"
     },
-    "screenMenu": {
-      "title": "Notas",
-      "subtitle": "Apúntalo ahora, regístralo después",
-      "create": "Crear nueva nota",
-      "createDescription": "Anota lo que preparaste o comiste"
-    },
     "noteMenu": {
       "title": "Opciones de la nota",
       "edit": "Editar",

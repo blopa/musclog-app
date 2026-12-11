@@ -45,6 +45,7 @@ tests:
   - utils/aiWorkoutPlan/__tests__/publicResources.test.ts
   - utils/aiWorkoutPlan/__tests__/templateShare.test.ts
   - database/services/__tests__/WorkoutExportService.test.ts
+  - components/workout/__tests__/WorkoutTodayCard.dom.test.tsx
   - components/modals/__tests__/GenerateWorkoutWithAiModal.dom.test.tsx
   - data/__tests__/workoutTemplatesData.test.ts
 testIds: [workout-today]
@@ -65,14 +66,14 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - No permission is needed. No subscription is needed.
 - "Generate with AI" is offered only while `isAiConfigured` is true and the chosen provider can write a plan (`intentionNeedsCloudAi` in `components/coach/coachIntentions.ts`). With on-device AI alone the entry is hidden.
 - "Build with ChatGPT or Claude" needs no AI provider in the app; it works with the external assistant only. Its instructions link to files on musclog.app, so the assistant needs web access or the attached files.
-- The Today card appears only when there is something to show (a workout scheduled today, a rotation next, an active session, or a finished workout today).
+- On the Workouts tab the Today card is always there; on Home it appears only while a session is active.
 
 ## Sub-features
 
 - `filter-tabs`: All, Strength, Cardio, Flexibility, Archived (`workouts.filters.*`).
 - `search`: free-text search of workout names ("Search workouts...").
 - `plans`: plan sections above the library, "Workout plans", with "Unplanned" and "Unscheduled" groups; a flat layout is used when plans are not shown.
-- `create-from-scratch`: "Create from empty template" opens the workout form.
+- `create-from-scratch`: "Create from empty template" opens the workout form, with Exercises directly under the name and description.
 - `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only).
 - `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; "Create workouts" turns a program into one workout per day.
 - `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back.
@@ -80,7 +81,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `share-export`: "Share" on a workout and "Share plan" on a plan open a sheet with "Send as message", "Copy as JSON" and "Share JSON file"; its footer says what the JSON leaves out.
 - `plan-editor`: "New workout plan" / "Edit workout plan": name, description, icon, "Schedule type" (Weekly or Rotating) and the member list.
 - `plan-assignment`: "Add to plan" on a workout picks which plans include it.
-- `today-card`: the one primary action on the screen, `testID` `workout-today`.
+- `today-card`: the one primary action on the screen, `testID` `workout-today`. Unless a session is active it also offers "Start free training" (an empty workout), as a button when nothing is left to start today.
 - `weekday-schedule`: a workout that belongs to no plan can carry its own weekdays and reminder time, stored in `schedules` (day of week, reminder time). A workout in a plan takes its days from the plan instead, so a standalone schedule is ignored while the workout is in one.
 - `preview`: tapping a workout's heading opens its preview; the Start button on the card starts the session directly.
 - `archive`: "Archive" moves a workout out of the default list.
@@ -89,6 +90,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 
 - Bottom bar → Workouts (`navDestinations.ts`, route `/app/workout/workouts`). The account menu also lists "Workouts".
 - Deep link: `/app/workout/workouts?previewTemplateId=<id>` opens that workout's preview; `reminderTemplateId` opens the reminder explainer.
+- The Today card's "Start free training" starts an empty session without opening a sheet.
 - Home's start-workout action (`start_workout` in `app/app/(tabs)/index.tsx`) navigates to the same screen.
 - Back leaves to Home (tab behavior). The screen header menu holds "Create workout" (opens `CreateWorkoutOptionsModal`), "Workout plans" items (create and edit or delete a plan), "Cardio", "Workout history" and goals.
 - `CreateWorkoutOptionsModal` offers "Start free training", "Generate with AI" (cloud AI only), "Create from empty template", "Browse templates" and "Build with ChatGPT or Claude".

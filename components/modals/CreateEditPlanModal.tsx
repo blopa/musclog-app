@@ -306,7 +306,9 @@ export function CreateEditPlanModal({
                       >
                         <Icon
                           size={theme.iconSize.md}
-                          color={selected ? theme.colors.text.primary : theme.colors.text.secondary}
+                          color={
+                            selected ? theme.colors.text.onAccent : theme.colors.text.secondary
+                          }
                         />
                       </Pressable>
                     );

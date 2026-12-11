@@ -39,6 +39,7 @@
     "trySomethingElse": "Probeer een andere zoekterm of maak een aangepast item",
     "noRecentFoods": "Nog geen recente items. Zoek een item of maak je eigen.",
     "createFood": "Item maken",
+    "createNamed": "\"{{name}}\" aanmaken",
     "noFavoriteFoods": "Geen favoriete items",
     "loadFavoritesError": "Laden van favorieten mislukt",
     "yourFavoriteFoods": "Jouw favoriete items",

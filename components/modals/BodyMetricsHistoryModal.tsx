@@ -20,7 +20,11 @@ import { useTheme } from '@/hooks/useTheme';
 import type { UserMetricWithDecrypted } from '@/hooks/useUserMetrics';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
 import { MetricType as AppMetricType } from '@/services/healthDataTransform';
-import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
+import {
+  hasTimeOfDay,
+  localDayKeyPlusCalendarDaysFromNow,
+  localDayStartMs,
+} from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 import { formatMetricEntryDate } from '@/utils/formatDateLabels';
 import { inBackground } from '@/utils/inBackground';
@@ -279,7 +283,12 @@ export default function BodyMetricsHistoryModal({
 
         entries.push({
           id: metric.id,
-          date: formatMetricEntryDate(d.date, t, dateFnsLocale),
+          date: formatMetricEntryDate(
+            d.date,
+            t,
+            dateFnsLocale,
+            hasTimeOfDay(d.date, metric.timezone)
+          ),
           value: valueStr,
           change,
           changeType,

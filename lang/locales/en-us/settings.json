@@ -166,7 +166,6 @@
       "supplementNameLabel": "Supplement name",
       "supplementNamePlaceholder": "e.g. Creatine",
       "addSupplement": "Add supplement",
-      "addSupplementDescription": "Create a new supplement to track",
       "editSupplement": "Edit supplement",
       "editSupplementDescription": "Change the name or reminder settings",
       "deleteSupplementDescription": "Remove this supplement permanently",

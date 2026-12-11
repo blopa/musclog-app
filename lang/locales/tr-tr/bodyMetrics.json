@@ -118,7 +118,6 @@
       "enterBodyFat": "Vücut yağı gir",
       "enterHeight": "Boy gir",
       "date": "Tarih",
-      "time": "Saat",
       "moodQuestion": "Bugün kendini nasıl hissediyorsun?",
       "supplementQuestion": "Bugün takviyeni aldın mı?",
       "supplementQuestionWithName": "Bugün {{name}} aldın mı?",

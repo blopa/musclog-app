@@ -37,7 +37,7 @@ runtime: []
 
 ## Overview
 
-Where a person records how their body changes: weigh-ins, body fat, height, tape measurements and a few derived or device-fed figures, each with a date and time. The history screen shows the entries as a list with trend notes and charts; the Profile screen shows the latest weight, height and body fat. Weight and body fat are encrypted at rest; the metric type, date and timezone are plaintext so history can be queried.
+Where a person records how their body changes: weigh-ins, body fat, height, tape measurements and a few derived or device-fed figures, each with a calendar day (entries from a health sync or a scale also carry a time). The history screen shows the entries as a list with trend notes and charts; the Profile screen shows the latest weight, height and body fat. Weight and body fat are encrypted at rest; the metric type, date and timezone are plaintext so history can be queried.
 
 ## Availability
 
@@ -107,7 +107,8 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 ## Gotchas
 
 - Intended: weight and body fat are encrypted, so a raw-SQL check sees ciphertext. `UserMetricService` decrypts through the model.
-- Bug: the add sheet has a Time field that is not saved; `user_metrics.date` is a calendar day (local midnight).
+- Intended: the add sheet has no time field, because `user_metrics.date` is a calendar day (local midnight). History shows a time only for an entry that has one (`hasTimeOfDay`).
+- Observed: two weigh-ins on the same day tie, and history can show the earlier one as the latest.
 - Intended: the add sheet offers only Weight, Body fat and Height; circumferences and other types are recorded through the data-log path.
 - Observed: the chart metric selector in `BodyMetricsHistoryModal` offers BMI and FFMI, which are derived values with no add path; no manual entry for them was found in the add sheet.
 - Observed: steps are read-only in the history; no manual entry path was found in the add sheet.

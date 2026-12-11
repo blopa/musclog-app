@@ -13,6 +13,7 @@ sources:
   - components/aiOnboarding/PasteJsonSheet.tsx
   - components/modals/AddFoodModal.tsx
   - components/modals/FoodSearchModal.tsx
+  - components/modals/foodSearchRows.ts
   - components/modals/BarcodeTextSearchSheet.tsx
   - components/BarcodeInput.tsx
   - components/nutrition/FoodQuickActions.tsx
@@ -35,6 +36,9 @@ tests:
   - database/services/__tests__/FoodAliasService.integration.test.ts
   - database/services/__tests__/NutritionService.test.ts
   - components/modals/__tests__/FoodSearchModalPickMode.dom.test.tsx
+  - components/modals/__tests__/FoodSearchModalCreate.dom.test.tsx
+  - components/modals/__tests__/CreateCustomFoodModal.dom.test.tsx
+  - components/modals/__tests__/foodSearchRows.test.ts
   - components/modals/__tests__/FoodMealTrackingDetailsModal.dom.test.tsx
   - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
@@ -80,7 +84,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 - From the Food diary, tap "Add food to <meal>" (the chip row in compact mode, or a meal section). This opens `AddFoodModal`, titled "What did you eat?", subtitle "Choose a method to track your meal".
 - Options in that sheet, in order: "Search for food" (Search food databases and your own foods), "Scan barcode" (Quickly add packaged foods), "AI camera" (Instant recognition & macro estimation), "Track with ChatGPT or Claude" (Describe or photograph your food in your own AI app), "Quick track meal", "Track from saved for later", "Create custom food", "Track meal".
-- Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). Picking a row opens the amount step; "Add to <meal> · <day>" saves.
+- Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). Picking a row opens the amount step; "Add to <meal> · <day>" saves. A search with no result offers `Create "{name}"`, which opens "Create custom food" with the name filled in; the header's "Create food" does the same with whatever is typed.
 - The meal sheet's "Other" button is the entry for meals outside the four main types.
 - Home's "Track food" action opens the same sheet.
 - Meal: an add started on a meal goes to that meal. One started without a meal (search, Home, camera, quick track) takes the meal of the time of day. A food's detail screen shows the meal tabs above its button, "Add to <meal> · <day>" ("Update food" when editing).
@@ -93,7 +97,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 1. Search and track. Diary → Add food to Lunch → Search for food → type "chicken" → pick a row → set grams → "Add to Lunch · Today". Expected: the entry appears under Lunch with the amount.
 2. Barcode. Add food → Scan barcode → align the code in the frame. A match opens the product details; "Add to <meal> · <day>" logs it. A code with no match is handled by the not-found sheet (see [food-database](food-database.md)).
-3. Custom food. Add food → Create custom food → fill name and macros → save; the new food is then searchable.
+3. Custom food. Add food → Create custom food, or search a name that finds nothing and tap `Create "{name}"` → fill name and macros → save; the new food is then searchable.
 4. Quick track meal. Add food → Quick track meal → "Add ingredient" for each item → name it (required only when "Save to my meals" is on) → "Track meal". Expected: the ingredients appear as separate diary rows in the chosen meal (quick track writes loose rows, not a group).
 5. Track from saved. Add food → Track from saved for later → pick a saved meal and track it (the screen's own confirm button). Expected: entries appear in the diary and the saved item is removed from "Saved for later" (the group and its items are soft-deleted in the same batch).
 6. ChatGPT or Claude hand-off. Add food → Track with ChatGPT or Claude → copy the instructions, paste them into the AI app, then paste its JSON or the "Open in Musclog" link into "Paste food JSON" (or import the file). The review ("What you ate", "Total") lists the foods; nothing is saved until the "Log food" button. Leaving the step saves nothing.

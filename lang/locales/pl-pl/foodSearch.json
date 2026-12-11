@@ -39,6 +39,7 @@
     "trySomethingElse": "Spróbuj wyszukać coś innego albo utwórz własny produkt",
     "noRecentFoods": "Brak ostatnich produktów. Wyszukaj produkt albo utwórz własny.",
     "createFood": "Utwórz produkt",
+    "createNamed": "Utwórz „{{name}}”",
     "noFavoriteFoods": "Brak ulubionych produktów",
     "loadFavoritesError": "Nie udało się wczytać ulubionych",
     "yourFavoriteFoods": "Twoje ulubione produkty",

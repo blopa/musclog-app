@@ -54,6 +54,7 @@ import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
+import { TextButton } from '@/components/theme/TextButton';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
@@ -157,7 +158,7 @@ type FoodSearchModalProps = {
   logDate?: Date;
   initialTab?: 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals';
   initialQuery?: string;
-  onCreatePress?: () => void;
+  onCreatePress?: (name?: string) => void;
   onBarcodeScanPress?: () => void;
   onFoodSelect?: (food: FoodItem) => void;
   onFoodPicked?: (food: FoodItem) => void;
@@ -337,7 +338,8 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.a11y.add')}
-        className="h-8 w-8 items-center justify-center rounded-full bg-bg-tint active:bg-accent-primary"
+        className="h-11 w-11 items-center justify-center rounded-full bg-bg-tint active:bg-accent-primary"
+        hitSlop={4}
         onPress={onAddPress}
         style={{
           backgroundColor: theme.colors.background.card,
@@ -996,6 +998,7 @@ export function FoodSearchModal({
       paging: { hasMore: hasMoreMeals, isLoadingMore: isLoadingMoreMeals },
     },
     recent: recentFoods,
+    canCreate: !!onCreatePress,
     showYesterday:
       !searchMode.isPick &&
       !isLoadingYesterday &&
@@ -1207,6 +1210,17 @@ export function FoodSearchModal({
             ) : null}
           </View>
         );
+      case 'create':
+        return (
+          <Button
+            variant="dashed"
+            size="sm"
+            width="full"
+            icon={Plus}
+            label={t('foodSearch.createNamed', { name: row.name })}
+            onPress={() => onCreatePress?.(row.name)}
+          />
+        );
       case 'showMore':
         return (
           <View className="pb-4 pt-1.5">
@@ -1238,14 +1252,12 @@ export function FoodSearchModal({
     }
   };
 
-  const headerRight =
-    searchMode.isPick && !onCreatePress ? undefined : (
-      <Pressable onPress={onCreatePress}>
-        <Text className="text-sm font-semibold text-accent-primary">
-          {t('foodSearch.createFood')}
-        </Text>
-      </Pressable>
-    );
+  const headerRight = onCreatePress ? (
+    <TextButton
+      label={t('foodSearch.createFood')}
+      onPress={() => onCreatePress(searchQuery.trim() || undefined)}
+    />
+  ) : undefined;
 
   return (
     <>

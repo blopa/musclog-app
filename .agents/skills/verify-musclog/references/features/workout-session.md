@@ -91,6 +91,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - Start: Workouts tab → card's Start button, or Home's start action (see [workout-library](workout-library.md)). A started workout opens `/app/workout/workout-session`.
 - Resume: Home or the Workouts tab shows "Resume workout" while a session is active (`trainingFlow.resumeWorkout`).
 - Header: the session top bar has "Pause" and a "More" control (`trainingFlow.actions.more`), and the Inline and Guided view switch.
+- Exercise actions: each exercise has the "Warm-up", "Swap" and "Notes" chips; actions for the whole workout are behind the top bar's "More".
 - Set row: tap "Last time" to repeat it; tap the set number for effort and partial reps ("Effort and details").
 - Settings for the session: "Workout settings" modal (`WorkoutSettingsModal`), with "When a workout starts" → "Suggest weights and reps", "Rest timer" → "Start automatically", "Haptic countdown", "Alert sound", "Heads-up before rest ends", "Rest game".
 - Leave: finish or discard from the End workout sheet, or leave with the back button. Leaving does not end the session; it is resumed from Home.

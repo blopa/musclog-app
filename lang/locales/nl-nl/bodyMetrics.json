@@ -118,7 +118,6 @@
       "enterBodyFat": "Vetpercentage invoeren",
       "enterHeight": "Lengte invoeren",
       "date": "Datum",
-      "time": "Tijd",
       "moodQuestion": "Hoe voel je je vandaag?",
       "supplementQuestion": "Heb je vandaag je supplement genomen?",
       "supplementQuestionWithName": "Heb je vandaag {{name}} genomen?",

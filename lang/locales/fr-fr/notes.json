@@ -5,12 +5,6 @@
       "latest": "Récentes",
       "earlier": "Plus anciennes"
     },
-    "screenMenu": {
-      "title": "Notes",
-      "subtitle": "Note-le maintenant, saisis-le plus tard",
-      "create": "Créer une note",
-      "createDescription": "Note ce que tu as cuisiné ou mangé"
-    },
     "noteMenu": {
       "title": "Options de la note",
       "edit": "Modifier",

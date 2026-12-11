@@ -39,6 +39,7 @@
     "trySomethingElse": "Başka bir şey aramayı dene ya da özel bir besin oluştur",
     "noRecentFoods": "Henüz son besin yok. Bir besin ara ya da kendin oluştur.",
     "createFood": "Besin oluştur",
+    "createNamed": "\"{{name}}\" oluştur",
     "noFavoriteFoods": "Favori besin yok",
     "loadFavoritesError": "Favoriler yüklenemedi",
     "yourFavoriteFoods": "Favori besinlerin",

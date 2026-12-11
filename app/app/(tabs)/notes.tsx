@@ -3,6 +3,7 @@ import {
   Copy,
   History,
   Pencil,
+  Plus,
   StickyNote,
   Trash2,
   UtensilsCrossed,
@@ -22,7 +23,6 @@ import type { EditFieldConfig, EditFormValues } from '@/components/modals/Generi
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TRACK_MEAL } from '@/constants/chat';
 import type Note from '@/database/models/Note';
@@ -66,7 +66,6 @@ export default function NotesScreen() {
   const dateFnsLocale = useDateFnsLocale();
   const { notes, isLoading, hasMore, loadMore } = useNotes();
 
-  const [isScreenMenuVisible, setIsScreenMenuVisible] = useState(false);
   const [activeMenuNote, setActiveMenuNote] = useState<Note | null>(null);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [isCreateVisible, setIsCreateVisible] = useState(false);
@@ -227,10 +226,16 @@ export default function NotesScreen() {
         title={t('notes.title')}
         destination="notes"
         actions={
-          <MenuButton
-            onPress={() => setIsScreenMenuVisible(true)}
-            accessibilityLabel={t('notes.screenMenu.title')}
-          />
+          notes.length > 0 ? (
+            <Button
+              label={t('notes.form.createTitle')}
+              icon={Plus}
+              iconPosition="left"
+              variant="accent"
+              size="sm"
+              onPress={() => setIsCreateVisible(true)}
+            />
+          ) : null
         }
       />
       <KeyboardAwareScrollView
@@ -313,22 +318,6 @@ export default function NotesScreen() {
           <View className="h-20" />
         </AnimatedContent>
       </KeyboardAwareScrollView>
-
-      <BottomPopUpMenu
-        visible={isScreenMenuVisible}
-        onClose={() => setIsScreenMenuVisible(false)}
-        title={t('notes.screenMenu.title')}
-        subtitle={t('notes.screenMenu.subtitle')}
-        items={[
-          {
-            icon: StickyNote,
-            iconColor: theme.colors.accent.primary,
-            title: t('notes.screenMenu.create'),
-            description: t('notes.screenMenu.createDescription'),
-            onPress: () => setIsCreateVisible(true),
-          },
-        ]}
-      />
 
       <BottomPopUpMenu
         visible={activeMenuNote != null}

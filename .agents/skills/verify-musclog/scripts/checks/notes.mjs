@@ -18,8 +18,7 @@ export default async (app) => {
   await app.goto('/app/notes');
   expect((await live()).length === 0, 'starts with none of this run\'s notes');
 
-  await page.getByRole('button', { name: 'Notes', exact: true }).first().click();
-  await page.getByText('Create new note').first().click();
+  await page.getByRole('button', { name: /^(New note|Write your first note)$/ }).first().click();
   await page.getByText('Save note').last().click();
   await page.waitForTimeout(500);
   expect(await page.getByText('Write something before saving').first().isVisible(), 'an empty body is refused with its message');

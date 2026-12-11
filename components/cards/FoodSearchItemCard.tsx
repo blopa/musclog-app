@@ -144,7 +144,8 @@ export function FoodSearchItemCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.a11y.add')}
-        className="h-8 w-8 items-center justify-center rounded-full bg-bg-tint active:bg-accent-primary"
+        className="h-11 w-11 items-center justify-center rounded-full bg-bg-tint active:bg-accent-primary"
+        hitSlop={4}
         onPress={onAddPress}
         style={{
           backgroundColor: theme.colors.background.card,

@@ -202,7 +202,93 @@ export default function CreateWorkoutModal({
               numberOfLines={3}
             />
           </View>
+        </View>
 
+        <View style={{ marginBottom: theme.spacing.gap.xl }}>
+          <Text
+            style={{
+              fontSize: theme.typography.fontSize.sm,
+              fontWeight: theme.typography.fontWeight.bold,
+              color: theme.colors.text.secondary,
+              marginBottom: theme.spacing.padding.md,
+              marginLeft: theme.spacing.margin.xs,
+            }}
+          >
+            {t('createWorkout.exercises')}
+          </Text>
+
+          <View
+            style={{
+              backgroundColor: theme.colors.background.card,
+              borderRadius: theme.borderRadius.lg,
+              padding: theme.spacing.padding.base,
+              borderWidth: theme.borderWidth.thin,
+              borderColor: theme.colors.border.light,
+            }}
+          >
+            <LoadableContent
+              isLoading={isLoading}
+              loading={
+                <View className="items-center justify-center py-8">
+                  <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+                </View>
+              }
+              content={exercises.length > 0 ? exercises : null}
+              empty={
+                <View className="items-center justify-center py-8">
+                  <Text className="mb-4 text-center text-text-secondary">
+                    {t('createWorkout.noExercisesPlaceholder')}
+                  </Text>
+                  <Button
+                    label={t('workouts.addExercise.title')}
+                    variant="secondary"
+                    size="sm"
+                    width="full"
+                    icon={PlusSquare}
+                    onPress={() => setAddExerciseVisible(true)}
+                  />
+                </View>
+              }
+            >
+              {(list) => (
+                <>
+                  <OptionsMultiSelector
+                    title={t('createWorkout.exercisesInWorkout')}
+                    options={list.map((exercise) => ({
+                      ...exercise,
+                      description: `${exercise.description.replace(/\s*@\s*$/, '')} · ${progressionRuleSummary(
+                        t,
+                        exerciseMetadata.get(exercise.id)?.progression,
+                        (n) => formatInteger(n, { useGrouping: false })
+                      )}`,
+                    }))}
+                    selectedIds={selectedExercises}
+                    onChange={((ids: any) => setSelectedExercises(ids)) as any}
+                    onOrderChange={handleExerciseOrderChange as any}
+                    onDelete={handleDeleteExercises as any}
+                    onOptionPress={(id) => setRuleExerciseId(String(id))}
+                    isEditable={true}
+                  />
+                  <Text className="mt-2 text-xs text-text-tertiary">
+                    {t('createWorkout.ruleTapHint')}
+                  </Text>
+                  <View style={{ marginTop: theme.spacing.margin.md }}>
+                    <Button
+                      variant="dashed"
+                      size="sm"
+                      width="full"
+                      icon={Plus}
+                      label={t('workouts.addExercise.title')}
+                      onPress={() => setAddExerciseVisible(true)}
+                    />
+                  </View>
+                </>
+              )}
+            </LoadableContent>
+          </View>
+        </View>
+
+        <View style={{ marginBottom: theme.spacing.gap.xl }}>
           <View
             style={{
               marginTop: theme.spacing.gap.base,
@@ -246,7 +332,9 @@ export default function CreateWorkoutModal({
                       style={{
                         fontSize: theme.typography.fontSize.sm,
                         fontWeight: theme.typography.fontWeight.medium,
-                        color: isSelected ? theme.colors.text.primary : theme.colors.text.secondary,
+                        color: isSelected
+                          ? theme.colors.text.onAccent
+                          : theme.colors.text.secondary,
                       }}
                     >
                       {t(`createWorkout.types.${type}`)}
@@ -299,7 +387,7 @@ export default function CreateWorkoutModal({
                     fontSize: theme.typography.fontSize.xs,
                     fontWeight: theme.typography.fontWeight.medium,
                     color:
-                      icon === undefined ? theme.colors.text.primary : theme.colors.text.tertiary,
+                      icon === undefined ? theme.colors.text.onAccent : theme.colors.text.tertiary,
                   }}
                 >
                   {t('common.none')}
@@ -325,7 +413,7 @@ export default function CreateWorkoutModal({
                   >
                     <IconComponent
                       size={theme.iconSize.md}
-                      color={isSelected ? theme.colors.text.primary : theme.colors.text.secondary}
+                      color={isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary}
                     />
                   </Pressable>
                 );
@@ -386,7 +474,7 @@ export default function CreateWorkoutModal({
           </View>
         </View>
 
-        <View style={{ marginBottom: theme.spacing.gap.xl }}>
+        <View>
           <Text
             style={{
               fontSize: theme.typography.fontSize.sm,
@@ -472,90 +560,6 @@ export default function CreateWorkoutModal({
                 {t('createWorkout.plan.scheduleHint')}
               </Text>
             )}
-          </View>
-        </View>
-
-        <View style={{ marginBottom: theme.spacing.gap.xl }}>
-          <Text
-            style={{
-              fontSize: theme.typography.fontSize.sm,
-              fontWeight: theme.typography.fontWeight.bold,
-              color: theme.colors.text.secondary,
-              marginBottom: theme.spacing.padding.md,
-              marginLeft: theme.spacing.margin.xs,
-            }}
-          >
-            {t('createWorkout.exercises')}
-          </Text>
-
-          <View
-            style={{
-              backgroundColor: theme.colors.background.card,
-              borderRadius: theme.borderRadius.lg,
-              padding: theme.spacing.padding.base,
-              borderWidth: theme.borderWidth.thin,
-              borderColor: theme.colors.border.light,
-            }}
-          >
-            <LoadableContent
-              isLoading={isLoading}
-              loading={
-                <View className="items-center justify-center py-8">
-                  <ActivityIndicator size="large" color={theme.colors.accent.primary} />
-                </View>
-              }
-              content={exercises.length > 0 ? exercises : null}
-              empty={
-                <View className="items-center justify-center py-8">
-                  <Text className="mb-4 text-center text-text-secondary">
-                    {t('createWorkout.noExercisesPlaceholder')}
-                  </Text>
-                  <Button
-                    label={t('workouts.addExercise.title')}
-                    variant="secondary"
-                    size="sm"
-                    width="full"
-                    icon={PlusSquare}
-                    onPress={() => setAddExerciseVisible(true)}
-                  />
-                </View>
-              }
-            >
-              {(list) => (
-                <>
-                  <OptionsMultiSelector
-                    title={t('createWorkout.exercisesInWorkout')}
-                    options={list.map((exercise) => ({
-                      ...exercise,
-                      description: `${exercise.description.replace(/\s*@\s*$/, '')} · ${progressionRuleSummary(
-                        t,
-                        exerciseMetadata.get(exercise.id)?.progression,
-                        (n) => formatInteger(n, { useGrouping: false })
-                      )}`,
-                    }))}
-                    selectedIds={selectedExercises}
-                    onChange={((ids: any) => setSelectedExercises(ids)) as any}
-                    onOrderChange={handleExerciseOrderChange as any}
-                    onDelete={handleDeleteExercises as any}
-                    onOptionPress={(id) => setRuleExerciseId(String(id))}
-                    isEditable={true}
-                  />
-                  <Text className="mt-2 text-xs text-text-tertiary">
-                    {t('createWorkout.ruleTapHint')}
-                  </Text>
-                  <View style={{ marginTop: theme.spacing.margin.md }}>
-                    <Button
-                      variant="dashed"
-                      size="sm"
-                      width="full"
-                      icon={Plus}
-                      label={t('workouts.addExercise.title')}
-                      onPress={() => setAddExerciseVisible(true)}
-                    />
-                  </View>
-                </>
-              )}
-            </LoadableContent>
           </View>
         </View>
       </KeyboardAwareScrollView>

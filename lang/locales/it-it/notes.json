@@ -5,12 +5,6 @@
       "latest": "Ultime",
       "earlier": "Precedenti"
     },
-    "screenMenu": {
-      "title": "Note",
-      "subtitle": "Annotalo ora, registralo dopo",
-      "create": "Crea nuova nota",
-      "createDescription": "Scrivi cosa hai preparato o mangiato"
-    },
     "noteMenu": {
       "title": "Opzioni nota",
       "edit": "Modifica",
