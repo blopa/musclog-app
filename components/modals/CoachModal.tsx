@@ -244,7 +244,7 @@ const renderCustomView = (
           calories={currentMessage.workout.calories}
           image={FALLBACK_EXERCISE_IMAGE}
           onStartWorkout={() => {
-            // TODO: Implement workout start functionality from coach modal
+            // TODO: Implement workout start functionality from coach modal (one day, maybe)
           }}
         />
       </View>
