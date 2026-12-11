@@ -46,6 +46,7 @@ function mockStub(props: SheetProps) {
 jest.mock('@/components/modals/MoveCopyMealModal', () => ({ MoveCopyMealModal: mockStub }));
 jest.mock('@/components/modals/ScaleMealPortionModal', () => ({ ScaleMealPortionModal: mockStub }));
 jest.mock('@/components/modals/CombineIntoMealModal', () => ({ CombineIntoMealModal: mockStub }));
+jest.mock('@/components/modals/IncreasePortionSheet', () => ({ IncreasePortionSheet: mockStub }));
 
 const logs = [{ id: 'a' }, { id: 'b' }];
 const selection = {

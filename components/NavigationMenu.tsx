@@ -213,7 +213,7 @@ export const NavigationMenu = memo(function NavigationMenu({
 
   return (
     <View
-      className="absolute bottom-0 left-0 right-0 border-t border-border-dark"
+      className="border-t border-border-dark"
       onLayout={handleBarLayout}
       style={{
         backgroundColor: theme.colors.background.card,

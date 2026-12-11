@@ -2467,3 +2467,13 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 **Fix:** `inBackground(task, context)` (`utils/inBackground.ts`) reports the failure through `handleError` without a snackbar, and every hand-written background handler calls it. Satisfy a floating-promise lint with it, never with a handler that only logs.
 
 **Guard:** `utils/__tests__/inBackground.test.ts`.
+
+## The bottom bar covered the food diary's selection bar (2026-12-11)
+
+**Symptom:** on a phone, selecting a diary entry showed a selection bar cut in half by the bottom navigation bar: the calories line was hidden and Actions was barely tappable.
+
+**Root cause:** `NavigationMenu` was positioned `absolute` over the bottom of `MasterLayout`, which kept the screen clear of it with a fixed 120pt spacer. The bar is about 96pt **plus the bottom safe area**, so any phone with an inset over about 24pt (Android with three-button navigation, 48pt) had the bottom of every screen underneath it. The web build and the layout audit have a zero inset, where the spacer was more than enough, so neither could see it.
+
+**Fix:** the bar is laid out in flow under the screen and the spacer is gone. The screen's height is whatever the bar leaves, at any inset, text size or button size. Never float a bar over content and reserve a constant for it.
+
+**Guard:** `components/__tests__/bottomBarLayout.test.ts`.

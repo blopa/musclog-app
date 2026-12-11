@@ -3,7 +3,6 @@ import { type LayoutChangeEvent, View } from 'react-native';
 
 import { useSmartCamera } from '@/context/SmartCameraContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
-import { useTheme } from '@/hooks/useTheme';
 
 import { useCoach } from './CoachContext';
 import { NavigationMenu } from './NavigationMenu';
@@ -14,7 +13,6 @@ type MasterLayoutProps = {
 };
 
 export function MasterLayout({ children, showNavigationMenu = true }: MasterLayoutProps) {
-  const theme = useTheme();
   const { openCamera } = useSmartCamera();
   const { openCoach } = useCoach();
   const insets = useAppSafeAreaInsets();
@@ -44,14 +42,11 @@ export function MasterLayout({ children, showNavigationMenu = true }: MasterLayo
     >
       <View className="relative flex-1 overflow-hidden">{children}</View>
       {showNavigationMenu ? (
-        <>
-          <NavigationMenu
-            onCoachPress={handleCoachPress}
-            onCameraPress={handleCameraPress}
-            frameHeight={frameHeight}
-          />
-          <View pointerEvents="none" style={{ height: theme.spacing.padding['4xl'] }} />
-        </>
+        <NavigationMenu
+          onCoachPress={handleCoachPress}
+          onCameraPress={handleCameraPress}
+          frameHeight={frameHeight}
+        />
       ) : null}
     </View>
   );
