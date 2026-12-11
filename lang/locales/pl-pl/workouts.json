@@ -100,6 +100,7 @@
       "notesPlaceholder": "Ustawienia maszyny, wariant chwytu itd.",
       "muscleGroups": {
         "all": "Wszystkie",
+        "frequent": "Częste",
         "chest": "Klatka",
         "back": "Plecy",
         "legs": "Nogi",
@@ -108,6 +109,7 @@
       "searchPlaceholderAll": "Szukaj ćwiczeń...",
       "noExercisesFound": "Nie znaleziono ćwiczeń pasujących do „{{query}}”",
       "noExercisesAvailable": "Brak ćwiczeń dla: {{muscle}}",
+      "noFrequentExercises": "Ćwiczenia, które wykonujesz najczęściej, pojawią się tutaj po ukończeniu treningu.",
       "exerciseDescription": "Serie: {{sets}} × {{reps}} powt.",
       "exerciseDescriptionWithWeight": "Serie: {{sets}} × {{reps}} powt. @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "Serie: {{sets}} × {{reps}} powt. @"

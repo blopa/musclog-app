@@ -100,6 +100,7 @@
       "notesPlaceholder": "Makine ayarları, tutuş varyasyonları vb.",
       "muscleGroups": {
         "all": "Tümü",
+        "frequent": "Sık kullanılan",
         "chest": "Göğüs",
         "back": "Sırt",
         "legs": "Bacak",
@@ -108,6 +109,7 @@
       "searchPlaceholderAll": "Egzersizlerde ara...",
       "noExercisesFound": "\"{{query}}\" ile eşleşen egzersiz bulunamadı",
       "noExercisesAvailable": "{{muscle}} için egzersiz yok",
+      "noFrequentExercises": "En sık yaptığın egzersizler, bir antrenmanı bitirdikten sonra burada görünecek.",
       "exerciseDescription": "{{sets}} set × {{reps}} tekrar",
       "exerciseDescriptionWithWeight": "{{sets}} set × {{reps}} tekrar @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} set × {{reps}} tekrar @"

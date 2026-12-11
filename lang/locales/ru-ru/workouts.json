@@ -100,6 +100,7 @@
       "notesPlaceholder": "Настройки тренажёра, варианты хвата и т.д.",
       "muscleGroups": {
         "all": "Все",
+        "frequent": "Частые",
         "chest": "Грудь",
         "back": "Спина",
         "legs": "Ноги",
@@ -108,6 +109,7 @@
       "searchPlaceholderAll": "Поиск упражнений...",
       "noExercisesFound": "Упражнений по запросу «{{query}}» не найдено",
       "noExercisesAvailable": "Нет доступных упражнений для {{muscle}}",
+      "noFrequentExercises": "Упражнения, которые вы делаете чаще всего, появятся здесь после завершения тренировки.",
       "exerciseDescription": "{{sets}} подх. × {{reps}} повт.",
       "exerciseDescriptionWithWeight": "{{sets}} подх. × {{reps}} повт. @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} подх. × {{reps}} повт. @"

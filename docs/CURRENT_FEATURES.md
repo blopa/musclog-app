@@ -29,6 +29,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Organize workouts into named plans with weekly weekday assignments or ordered rotating cycles; workouts can belong to multiple plans, while standalone routines remain in an Unplanned section
 - Browse a built-in template library, including a five-session cable superset program
 - Browse 873 built-in exercises with localized names and instructions, muscle-group filters, and two-frame technique photos
+- Frequent tab in the exercise pickers (Add exercise, add to a session, exercise goals): the exercises you did most in the last 90 days, with recent sessions counting more, so the lifts you repeat are one tap away; with no finished workout yet the tab says when it will fill
 - Forgiving exercise search: find an exercise by abbreviation (DB, RDL, OHP), plural or misspelled plural ("flys"), accent-less spelling, compound spelling ("pullups"), its name in any of the app's languages, or your own "Also known as" names added on the exercise screen
 - Create a missing exercise from where it is missed: the add-exercise, swap and exercise-goal pickers offer to create the name you searched for, then pick it
 - Start an empty workout straight from the Today card on the Workouts tab, and build a template with its exercises directly under the name
