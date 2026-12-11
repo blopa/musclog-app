@@ -67,13 +67,7 @@ runs:
         def useAlternateCentral = { repositories ->
           repositories.withType(MavenArtifactRepository).all { repository ->
             if (repository.url?.host == 'repo.maven.apache.org' &&
-                repository.url.path.replaceAll('/+      shell: bash
-      run: npm ci --no-audit --no-fund
-
-    - name: Check release versions are in sync
-      shell: bash
-      run: npm run check-version-sync
-, '') == '/maven2') {
+                repository.url.path in ['/maven2', '/maven2/']) {
               repository.url = uri('https://repo1.maven.org/maven2/')
             }
           }
