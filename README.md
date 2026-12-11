@@ -310,7 +310,7 @@ MUSCLOG_SCREENSHOT_THEME=kinetic-shock npm run playwright-runner -- tests/screen
 ```
 
 Valid themes are `kinetic-depth`, `kinetic-light`, `kinetic-shock`, `kinetic-volt`,
-`kinetic-blush`, `kinetic-varia`, and `kinetic-scope`. Images are saved under
+`kinetic-blush`, `kinetic-varia`, `kinetic-scope`, and `kinetic-retro`. Images are saved under
 `screenshots/app-store/<theme>/<device>/` (the Wrapped story goes in its `wrapped/`
 subfolder, the recipe screens in `recipes/`; `npm run screenshots:all` runs both suites and the website images). The screenshot suite enables reduced
 motion, which disables web confetti for every screen and modal. Screenshot commands

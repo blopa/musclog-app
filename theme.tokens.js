@@ -2,82 +2,15 @@
 
 const { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS, THEME_IDS } = require('./theme.registry');
 
-function addOpacityToHex(hexColor, opacity) {
-  // Remove # if present
-  const hex = hexColor.replace('#', '');
-
-  // Parse RGB values
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
-}
-
-/**
- * Blend two palette colours into an opaque hex value.
- *
- * Tinted surfaces (a decorative blob, a notification card) need to stay opaque —
- * they sit over arbitrary content, so an rgba wash would pick up whatever is
- * behind it. `mixHex` derives them from two primaries instead of introducing a
- * new one, which is how the palette stays at 23 colours.
- *
- * @param {string} baseHex surface to start from
- * @param {string} tintHex colour to pull towards
- * @param {number} ratio 0 = base, 1 = tint
- */
-function mixHex(baseHex, tintHex, ratio) {
-  const parse = (hex) => {
-    const h = hex.replace('#', '');
-    return [
-      parseInt(h.substring(0, 2), 16),
-      parseInt(h.substring(2, 4), 16),
-      parseInt(h.substring(4, 6), 16),
-    ];
-  };
-
-  const [r1, g1, b1] = parse(baseHex);
-  const [r2, g2, b2] = parse(tintHex);
-  const channel = (a, b) =>
-    Math.round(a + (b - a) * ratio)
-      .toString(16)
-      .padStart(2, '0');
-
-  return `#${channel(r1, r2)}${channel(g1, g2)}${channel(b1, b2)}`;
-}
+const {
+  addOpacityToHex,
+  contrastRatio,
+  legibleOn,
+  mixHex,
+} = require('./theme.color');
 
 /** Pure white, for the handful of surfaces that are white in every theme. */
 const ALWAYS_WHITE = '#ffffff';
-
-/** WCAG relative luminance of an opaque hex colour. */
-function relativeLuminance(hexColor) {
-  const hex = hexColor.replace('#', '');
-  const channel = (offset) => {
-    const value = parseInt(hex.substring(offset, offset + 2), 16) / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  };
-
-  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
-}
-
-/** WCAG contrast ratio between two opaque hex colours. */
-function contrastRatio(hexA, hexB) {
-  const a = relativeLuminance(hexA);
-  const b = relativeLuminance(hexB);
-
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
-
-function legibleOn(accentHex, groundHex, inkHex) {
-  for (let step = 0; step <= 20; step += 1) {
-    const candidate = mixHex(accentHex, inkHex, step / 20);
-    if (contrastRatio(candidate, groundHex) >= 4.5) {
-      return candidate;
-    }
-  }
-
-  return inkHex;
-}
 
 /**
  * Expand a palette into the full flat colour set: the primaries plus every
@@ -127,13 +60,17 @@ function createColors(palette) {
     surfaceNotification: mixHex(palette.surfaceBase, palette.brandPrimary, 0.15), // was #132a1e
     // The Daily Summary card: the card surface with a faint wash of the brand.
     colorfulCardFill: mixHex(palette.surfaceCard, palette.brandPrimary, palette.cardWash),
-    colorfulCardTrack: addOpacityToHex(palette.textPrimary, 0.25),
+    // The ink printed on that card: the ordinary text ink unless the palette makes the card a
+    // bright fill, which needs a dark one.
+    colorfulCardInk: palette.cardInk ?? palette.textPrimary,
+    colorfulCardInkSecondary: palette.cardInkSecondary ?? palette.textSecondary,
+    colorfulCardTrack: addOpacityToHex(palette.cardInk ?? palette.textPrimary, 0.25),
     // The inset panel behind the card's weekly-average stat strip. It washes AWAY
     // from the ink (towards the scrim under light ink, towards white under dark
     // ink), so it can only raise the contrast the card already offers.
     colorfulCardPanel:
-      contrastRatio(palette.textPrimary, ALWAYS_WHITE) >=
-      contrastRatio(palette.textPrimary, palette.scrimBase)
+      contrastRatio(palette.cardInk ?? palette.textPrimary, ALWAYS_WHITE) >=
+      contrastRatio(palette.cardInk ?? palette.textPrimary, palette.scrimBase)
         ? addOpacityToHex(ALWAYS_WHITE, 0.45)
         : addOpacityToHex(palette.scrimBase, 0.4),
     // Darker shades of an accent, for the outline on a solid accent-filled button.
@@ -264,11 +201,14 @@ function createThemeColors(colors) {
       primary30: colors.textPrimaryAlpha30, // Primary with 30% opacity
     },
 
-    // The Daily Summary card. Its ink is the ordinary text ink.
+    // The Daily Summary card. Its ink is the ordinary text ink unless the palette makes the card
+    // a bright fill.
     colorfulCard: {
       background: colors.colorfulCardFill,
       panel: colors.colorfulCardPanel,
       track: colors.colorfulCardTrack,
+      ink: colors.colorfulCardInk,
+      inkSecondary: colors.colorfulCardInkSecondary,
     },
 
     snackbar: {

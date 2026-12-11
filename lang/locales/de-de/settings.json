@@ -739,6 +739,10 @@
         "kinetic-scope": {
           "label": "Scope",
           "description": "Nahezu schwarze Flächen mit zurückhaltendem Limettenakzent"
+        },
+        "kinetic-retro": {
+          "label": "Retro",
+          "description": "Nahezu schwarze Flächen mit leuchtenden Karten, dicken Konturen und harten versetzten Schatten"
         }
       },
       "iconAppliesLater": "Das App-Symbol ändert sich, wenn du die App verlässt."
