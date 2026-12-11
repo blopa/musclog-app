@@ -25,6 +25,7 @@ const setRecord = (completionStatus: unknown) =>
       reps_in_reserve: 1,
       completion_status: completionStatus,
       difficulty_level: null,
+      notes: 'Grip adjustment',
       set_type: 'normal',
       set_order: 2,
       created_at: 11,
@@ -42,6 +43,7 @@ describe('workoutLogSetSnapshot', () => {
       weight: 9,
       completionStatus: 'performed',
       difficultyLevel: undefined,
+      setNote: 'Grip adjustment',
       setOrder: 2,
     });
   });

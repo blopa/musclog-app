@@ -11,6 +11,7 @@ import { Button } from '@/components/theme/Button';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Exercise from '@/database/models/Exercise';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
+import { WorkoutSessionService } from '@/database/services/WorkoutSessionService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -529,6 +530,9 @@ export function WorkoutTrainingView({
       />
       {detailsSet && detailsRow ? (
         <SetDetailsSheet
+          key={detailsSet.id}
+          initialSetNote={detailsSet.setNote ?? ''}
+          onSaveNote={(note) => WorkoutSessionService.saveSetNote(detailsSet.id, note)}
           title={
             detailsRow.workingNumber == null
               ? t('workoutSession.warmup.badge')

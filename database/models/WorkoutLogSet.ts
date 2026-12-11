@@ -32,6 +32,7 @@ export default class WorkoutLogSet extends Model {
   @field('reps') declare reps: number;
   @field('weight') declare weight: number;
   @field('partials') partials?: number;
+  @field('notes') setNote?: string;
   @field('rest_time_after') declare restTimeAfter: number;
   @field('reps_in_reserve') declare repsInReserve: number;
   @field('completion_status') completionStatus?: WorkoutSetCompletionStatus;

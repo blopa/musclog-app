@@ -52,10 +52,10 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 - `history-list`: "Workout history" with search ("Search sessions..."), load-more paging and an end state.
 - `filters`: "Filter workouts" with workout type (All types, Strength, Cardio, HIIT, Yoga), minimum duration, date range (Last 30 days, Last 90 days, All time) and muscle group (multi-select). "Reset" and "Apply filters".
-- `session-detail`: `PastWorkoutDetailModal` shows total time, volume, calories, and per-exercise sets with weight, reps, partials and RIR ("Unrated" when the set has no rating). Share is inside this view.
+- `session-detail`: `PastWorkoutDetailModal` shows total time, volume, calories, and per-exercise sets with weight, reps, partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Share is inside this view.
 - `edit-finished`: "Edit" on a session opens `EditPastWorkoutDataModal` to change sets and exercises after the fact.
 - `delete`: the session menu (`PastWorkoutBottomMenu`) deletes a finished workout after confirmation.
-- `import-csv`: `WorkoutImportModal` reads a Strong, Hevy or FitNotes CSV file or pasted text, asks for kg or lb when the file does not say, matches exercise names, and imports sessions.
+- `import-csv`: `WorkoutImportModal` reads a Strong, Hevy or FitNotes CSV file or pasted text, asks for kg or lb when the file does not say, matches exercise names, and imports sessions. Set comments stay on the original sets rather than being merged into exercise notes.
 - `import-undo`: "Undo import" on an earlier import removes its sessions. Custom exercises created during the import stay.
 
 ## User navigation

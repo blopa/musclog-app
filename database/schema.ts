@@ -194,6 +194,7 @@ export const schema = appSchema({
     tableSchema({
       name: 'workout_log_sets',
       columns: [
+        { name: 'notes', type: 'string', isOptional: true },
         { name: 'log_exercise_id', type: 'string', isIndexed: true },
         { name: 'reps', type: 'number' },
         { name: 'weight', type: 'number' },

@@ -340,6 +340,10 @@ export function GuidedExerciseView({
           }
         />
 
+        {set.setNote ? (
+          <Text className="text-sm text-text-secondary">{set.setNote}</Text>
+        ) : null}
+
         <Button
           variant="dashed"
           size="sm"

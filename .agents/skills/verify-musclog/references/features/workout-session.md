@@ -69,7 +69,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `rest-timer`: starts after each completed set when `auto_start_rest_timer` is on, otherwise "Start rest" is offered. Shows "Skip rest" and a heads-up before it ends.
 - `work-timer`: counts a timed set separately from rest (`session-work-timer`).
 - `rest-game`: an optional game shown while resting (`RestGame`).
-- `effort-details`: optional RIR or RPE and partial reps for a set, in "Effort and details". Empty means unrated.
+- `effort-details`: optional RIR or RPE and partial reps for a set, in "Effort and details". Empty means unrated. The same sheet accepts optional notes specific to that set, including already completed sets; tap Done to save them. Notes are shown beneath the set in Inline and Guided views.
 - `progression-why`: "Why?" explains a target; "Why these targets?" sheet.
 - `warm-ups`: "Add warm-up sets" / "Remove warm-ups". Warm-up sets are marked W and do not count as working sets.
 - `replace-exercise`: "Replace" swaps an exercise for a substitute; the change stays in this session.
