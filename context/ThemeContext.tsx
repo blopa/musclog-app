@@ -47,6 +47,8 @@ const THEME_VARIABLES = Object.fromEntries(
   ])
 ) as Record<ThemeId, ReturnType<typeof vars>>;
 
+const SERVER_COLOR_SCHEME = 'light';
+
 const subscribeToNothing = () => () => {};
 
 function useIsHydrated(): boolean {
@@ -80,7 +82,10 @@ export function ThemeProvider({
 
   const themePreference =
     mirror && (isLoading || preferMirror) ? mirror.preference : storedPreference;
-  const themeId = resolveThemeId(themePreference, systemColorScheme);
+  const themeId = resolveThemeId(
+    themePreference,
+    hydrated ? systemColorScheme : SERVER_COLOR_SCHEME
+  );
   const value = useMemo(() => valueForTheme(themeId, themePreference), [themeId, themePreference]);
 
   useEffect(() => {
@@ -96,11 +101,15 @@ export function ThemeProvider({
   }, [themeId]);
 
   useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+
     colorScheme.set(
       Platform.OS === 'web' || themePreference !== 'system' ? value.themeMode : 'system'
     );
     return () => colorScheme.set('system');
-  }, [themePreference, value.themeMode]);
+  }, [hydrated, themePreference, value.themeMode]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined' || !hydrated) {

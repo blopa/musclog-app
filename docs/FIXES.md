@@ -3,6 +3,16 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Dark-mode visitors saw the light app screenshot on the home page (2026-12-12)
+
+The static export renders with the light scheme, since a server has no system setting.
+`react-native-web`'s `useColorScheme` already answers `dark` on the browser's first render, so for a
+`system` visitor in dark mode the hydration render computed Depth while the DOM held the light
+capture. React does not patch a mismatched attribute, and later renders computed the same value, so
+`src` stayed light until the theme changed. `ThemeProvider` now resolves the hydration render with
+the server's scheme and switches to the system's right after, which React patches. It also leaves
+NativeWind alone until then. Pinned by `hooks/__tests__/useTheme.test.ts`.
+
 ## Retro squashed card contents and let sheets outgrow the screen (2026-12-12)
 
 Retro wraps a surface in extra views (plate, moving layer, face), and two things that worked on the
