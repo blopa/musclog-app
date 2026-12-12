@@ -3,7 +3,9 @@ import { ComponentType, ReactNode, useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 type AccordionProps = {
   title: string;
@@ -56,10 +58,8 @@ export function Accordion({
     onToggle();
   };
 
-  return (
-    <View
-      className={`mb-4 overflow-hidden rounded-control border border-border-dark bg-bg-card ${className}`}
-    >
+  const content = (
+    <>
       <Pressable onPress={handlePress} className="overflow-hidden">
         <View className="flex-row items-center justify-between px-4 py-4">
           <View className="min-w-0 flex-1 flex-row items-center gap-3">
@@ -97,6 +97,30 @@ export function Accordion({
       <Animated.View style={animatedContentStyle} pointerEvents={isOpen ? 'auto' : 'none'}>
         <View className="border-t border-border-dark">{children}</View>
       </Animated.View>
+    </>
+  );
+
+  if (isPlated(theme.skin)) {
+    return (
+      <SkinSurface
+        tone="dark"
+        plate="none"
+        outline="regular"
+        tier="rect"
+        radius={theme.borderRadius.control}
+        className={`mb-4 ${className}`}
+        faceClassName="overflow-hidden"
+      >
+        {content}
+      </SkinSurface>
+    );
+  }
+
+  return (
+    <View
+      className={`mb-4 overflow-hidden rounded-control border border-border-dark bg-bg-card ${className}`}
+    >
+      {content}
     </View>
   );
 }

@@ -7,6 +7,8 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
+import { chartSkinStyle } from './chartConstants';
+
 export type BarChartDataPoint = {
   x: number;
   y: number;
@@ -59,6 +61,7 @@ export function BarChart({
   onInteractionEnd,
 }: BarChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const chartId = useId();
   const { registerChart, unregisterChart, notifyChartActive, tooltipPosition } = useChartTooltip();
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
@@ -95,7 +98,9 @@ export function BarChart({
     setActiveLabel(label);
   };
 
-  const barColorResolved = barColor ?? theme.colors.accent.primary;
+  const barColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(barColor ?? '') ?? chartSkin.palette[0])
+    : (barColor ?? theme.colors.accent.primary);
   const chartData = data as { x: number; y: number }[];
 
   return (

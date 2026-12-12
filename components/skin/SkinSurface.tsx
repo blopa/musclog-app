@@ -27,6 +27,7 @@ export type SkinSurfaceProps = {
   plateTone?: ToneName;
   plate?: PlateSize | 'none';
   outline?: 'regular' | 'strong' | 'none';
+  outlineColor?: string;
   tier?: 'rect' | 'slab';
   cutScale?: number;
   radius?: number;
@@ -54,6 +55,7 @@ function PlatedSurface({
   plateTone,
   plate = 'md',
   outline = 'regular',
+  outlineColor,
   tier = 'rect',
   cutScale = 1,
   radius = DEFAULT_RADIUS,
@@ -104,7 +106,7 @@ function PlatedSurface({
   );
 
   const rectStyle: ViewStyle = {
-    borderColor: tone.outline,
+    borderColor: outlineColor ?? tone.outline,
     borderRadius: radius,
     borderWidth: outlineWidth,
   };
@@ -173,7 +175,7 @@ function PlatedSurface({
               <Path
                 d={slab.path}
                 fill={tone.fill}
-                stroke={tone.outline}
+                stroke={outlineColor ?? tone.outline}
                 strokeWidth={outlineWidth}
                 strokeLinejoin="round"
               />

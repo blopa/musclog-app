@@ -4,6 +4,8 @@ import { Line, Polygon, Svg, Text as SvgText } from 'react-native-svg';
 
 import { useTheme } from '@/hooks/useTheme';
 
+import { chartSkinStyle } from './chartConstants';
+
 export type SpiderChartProps = {
   title?: string;
   subtitle?: string;
@@ -63,6 +65,7 @@ export function SpiderChart({
 }: SpiderChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
 
   const DEFAULT_DATA_COLOR = theme.colors.status.brandBright;
   const DEFAULT_GRID_COLOR = theme.colors.border.dark;
@@ -78,7 +81,9 @@ export function SpiderChart({
   const gridColor = theme.colors?.border?.light ?? DEFAULT_GRID_COLOR;
   const mutedColor = theme.colors.text.tertiary;
   const textPrimary = theme.colors.text.primary;
-  const dataColorResolved = dataColor ?? theme.colors?.accent?.primary ?? DEFAULT_DATA_COLOR;
+  const dataColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(dataColor ?? '') ?? chartSkin.palette[0])
+    : (dataColor ?? theme.colors?.accent?.primary ?? DEFAULT_DATA_COLOR);
 
   const gridPolygons = Array.from({ length: gridLevels }, (_, level) => {
     const r = maxRadius * (1 - (level / gridLevels) * (1 - 0.05));
@@ -174,8 +179,8 @@ export function SpiderChart({
             points={dataPointsStr}
             fill={dataColorResolved}
             fillOpacity={dataFillOpacity}
-            stroke={dataColorResolved}
-            strokeWidth={theme.borderWidth.medium}
+            stroke={chartSkin?.outlineColor ?? dataColorResolved}
+            strokeWidth={chartSkin?.outlineWidth ?? theme.borderWidth.medium}
             strokeLinejoin="round"
           />
           {labelPositions.map((pos, idx) => (

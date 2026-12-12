@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Check } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
+  LayoutChangeEvent,
   Platform,
   Pressable,
   ScrollView as RNScrollView,
@@ -12,10 +13,13 @@ import {
 } from 'react-native';
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { usePressTravel } from '@/components/skin/usePressTravel';
 import { hidesContentToTheRight } from '@/components/workout/session/scrollOverflow';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
+import { isPlated } from '@/utils/skin';
 
 const EDGE_FADE_WIDTH = 40;
 
@@ -90,6 +94,25 @@ export function FilterTabs<Id extends string = string>({
     >
       {tabs.map((tab, index) => {
         const isActive = activeTab === tab.id;
+
+        if (isPlated(theme.skin)) {
+          return (
+            <PlatedFilterTab
+              key={tab.id}
+              label={tab.label}
+              isActive={isActive}
+              withCheckmark={withCheckmark}
+              inactiveTextColor={inactiveTextColor}
+              marginRight={index < tabs.length - 1 ? theme.spacing.gap.sm : 0}
+              onPress={() => onTabChange(tab.id)}
+              onLayout={
+                revealActiveTab && isActive
+                  ? ({ nativeEvent: { layout } }) => setActiveTabEnd(layout.x + layout.width)
+                  : undefined
+              }
+            />
+          );
+        }
 
         return (
           <Pressable
@@ -168,4 +191,81 @@ export function FilterTabs<Id extends string = string>({
   }
 
   return <View className={containerClassName || 'mb-4'}>{content}</View>;
+}
+
+type PlatedFilterTabProps = {
+  label: string;
+  isActive: boolean;
+  withCheckmark: boolean;
+  inactiveTextColor?: string;
+  marginRight: number;
+  onPress: () => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
+};
+
+function PlatedFilterTab({
+  label,
+  isActive,
+  withCheckmark,
+  inactiveTextColor,
+  marginRight,
+  onPress,
+  onLayout,
+}: PlatedFilterTabProps) {
+  const theme = useTheme();
+  const press = usePressTravel();
+  const plateOffset = theme.skin.plateOffset.sm;
+  const ink = theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent;
+
+  if (!isActive) {
+    return (
+      <Pressable
+        hitSlop={4}
+        className="min-h-9 flex-row items-center px-4"
+        style={{ marginRight, paddingRight: plateOffset + 16, paddingBottom: plateOffset }}
+        onPress={onPress}
+        onLayout={onLayout}
+        {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+      >
+        <Text
+          className="text-sm font-medium"
+          style={{ color: inactiveTextColor ?? theme.colors.text.secondary }}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    );
+  }
+
+  return (
+    <Pressable
+      hitSlop={4}
+      style={{ marginRight }}
+      onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      onLayout={onLayout}
+      {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+    >
+      <SkinSurface
+        tone="primary"
+        plate="sm"
+        tier="rect"
+        radius={theme.borderRadius.control}
+        press={press.progress}
+        faceClassName="min-h-9 flex-row items-center px-4"
+      >
+        <Text className="text-sm font-medium" style={{ color: ink }}>
+          {label}
+        </Text>
+        {withCheckmark ? (
+          <Check
+            size={theme.iconSize.sm}
+            color={ink}
+            style={{ marginLeft: theme.spacing.margin['1half'] }}
+          />
+        ) : null}
+      </SkinSurface>
+    </Pressable>
+  );
 }

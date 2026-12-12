@@ -143,10 +143,10 @@ describe('theme controls', () => {
 
   it('announces every segment as a radio, whatever the variant', () => {
     const source = code('components/theme/SegmentedControl.tsx');
-    expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(2);
-    expect(source.match(/accessibilityRole="radio"/g)).toHaveLength(2);
+    expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(3);
+    expect(source.match(/accessibilityRole="radio"/g)).toHaveLength(3);
     expect(source).not.toContain('accessibilityRole="button"');
-    expect(source.match(/checked: isSelected/g)).toHaveLength(2);
+    expect(source.match(/checked: isSelected/g)).toHaveLength(3);
   });
 
   it('uses the full-width pill for every setting value in the notification settings', () => {

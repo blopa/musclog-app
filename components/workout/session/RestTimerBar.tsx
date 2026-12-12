@@ -3,13 +3,16 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Chip } from '@/components/theme/Chip';
 import { RestGame, useRestGameAvailable } from '@/components/workout/session/RestGame';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { hapticBeat, restPhase } from '@/utils/restTimer';
 import { playRestBeat } from '@/utils/restTimerHaptics';
+import { isPlated } from '@/utils/skin';
 
 export function useClockFormat() {
   const { formatInteger } = useFormatAppNumber();
@@ -46,6 +49,8 @@ export function RestTimerBar({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const plated = isPlated(theme.skin);
   const { restTimerHaptics, restHapticStrength, restHeadsUpSeconds } = useSettings();
   const clock = useClockFormat();
   const resting = remaining > 0;
@@ -74,12 +79,24 @@ export function RestTimerBar({
 
   return (
     <View className="border-t border-border-light bg-bg-card" testID="session-rest-timer">
-      <View className="h-1 w-full bg-bg-tint">
-        <View
-          className={phase === 'getReady' ? 'bg-status-warning' : 'bg-accent-primary'}
-          style={{ height: '100%', width: `${fraction * 100}%` }}
-        />
-      </View>
+      {plated ? (
+        <SkinSurface tone="dark" plate="none" outline="regular" tier="rect" radius={0}>
+          <View
+            style={{
+              height: 4,
+              width: `${fraction * 100}%`,
+              backgroundColor: theme.skin.tones!.primary.fill,
+            }}
+          />
+        </SkinSurface>
+      ) : (
+        <View className="h-1 w-full bg-bg-tint">
+          <View
+            className={phase === 'getReady' ? 'bg-status-warning' : 'bg-accent-primary'}
+            style={{ height: '100%', width: `${fraction * 100}%` }}
+          />
+        </View>
+      )}
       <View className="flex-row flex-wrap items-center gap-3 px-4 py-2">
         <Pressable
           accessibilityRole="button"
@@ -103,6 +120,7 @@ export function RestTimerBar({
                 ? `shrink-0 text-xl font-bold tabular-nums ${tone}`
                 : 'shrink-0 text-base font-medium tabular-nums text-text-tertiary'
             }
+            style={plated ? [displayFont, { paddingRight: 4 }] : undefined}
           >
             {resting ? clock(remaining) : clock(defaultRest)}
           </Text>
@@ -136,7 +154,10 @@ export function RestTimerBar({
           ) : (
             <Text
               className={`font-bold tabular-nums ${tone}`}
-              style={{ fontSize: theme.typography.fontSize['7xl'], lineHeight: 88 }}
+              style={[
+                { fontSize: theme.typography.fontSize['7xl'], lineHeight: 88 },
+                plated ? [displayFont, { paddingRight: 4 }] : null,
+              ]}
             >
               {clock(resting ? remaining : defaultRest)}
             </Text>

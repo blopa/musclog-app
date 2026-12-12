@@ -66,7 +66,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 ### Settings, data and system
 
 - [app-lock](app-lock.md): Asks for fingerprint, face or device PIN before showing the whole app or chosen areas (cycle, workouts, nutrition, progress); native only. (android + ios only) Also: passcode, biometrics, fingerprint, face id, pin, privacy, lock, cycle privacy.
-- [appearance](appearance.md): Colour themes (seven palettes plus System), Loggy's visibility, the app language and the units; a theme change can also switch the launcher icon. Also: theme, dark mode, light mode, colours, palette, icon, Loggy, language, units.
+- [appearance](appearance.md): Eight colour themes plus System (Retro also reshapes controls), Loggy's visibility, the app language and units; a theme change can switch the launcher icon. Also: theme, dark mode, light mode, colours, palette, icon, Loggy, language, units.
 - [data-management](data-management.md): Export and restore a full backup, manage local safety backups, import workout history, check storage and clear app data. Also: backup, export, restore, import, csv, strong, hevy, fitnotes, clear data, storage, encryption.
 - [notifications](notifications.md): Local reminders for workouts, rest alerts, nutrition, weekly review, cycle and comeback, with quiet hours and a pause. (android + ios only) Also: reminder, alert, rest timer, quiet hours, pause, weekly review reminder.
 - [settings](settings.md): The Settings tab: one list that opens profile and units, appearance, notifications, app lock, workouts, tracking, AI, data and help. Also: settings, preferences, options, configuration, units, language, theme.

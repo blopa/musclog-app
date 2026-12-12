@@ -4,6 +4,8 @@ import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
+import { chartSkinStyle } from './chartConstants';
+
 export type CycleSegmentConfig = {
   width: number;
   color: string;
@@ -33,6 +35,7 @@ export function CycleTrackingChart({
   className,
 }: CycleTrackingChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { t } = useTranslation();
   const defaultSegments = useMemo<CycleSegmentConfig[]>(
     () => [
@@ -63,7 +66,16 @@ export function CycleTrackingChart({
     ],
     [theme, t]
   );
-  const resolvedSegments = segments ?? defaultSegments;
+  const flatSegments = segments ?? defaultSegments;
+  const resolvedSegments = chartSkin
+    ? flatSegments.map((segment, index) => ({
+        ...segment,
+        color:
+          chartSkin.semanticColors.get(segment.color) ??
+          chartSkin.palette[index % chartSkin.palette.length],
+        opacity: 1,
+      }))
+    : flatSegments;
 
   return (
     <View className={className}>
@@ -139,6 +151,9 @@ export function CycleTrackingChart({
                 width: `${seg.width * 100}%`,
                 height: '100%',
                 backgroundColor: seg.color,
+                ...(chartSkin
+                  ? { borderWidth: chartSkin.outlineWidth, borderColor: chartSkin.outlineColor }
+                  : {}),
                 opacity: seg.opacity ?? 1,
                 borderTopLeftRadius: i === 0 ? barHeight / 2 : 0,
                 borderBottomLeftRadius: i === 0 ? barHeight / 2 : 0,

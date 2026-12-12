@@ -27,6 +27,7 @@ import {
   View,
 } from 'react-native';
 
+import { chartSkinStyle } from '@/components/charts/chartConstants';
 import {
   CALORIES_FOR_CARBS,
   CALORIES_FOR_FAT,
@@ -228,6 +229,7 @@ function MacrosDistributionChart({
   fiber?: number;
 }) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
 
@@ -263,7 +265,7 @@ function MacrosDistributionChart({
         <View className="flex-row items-center gap-2">
           <View
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: theme.colors.macros.protein.bg }}
+            style={{ backgroundColor: chartSkin?.palette[5] ?? theme.colors.macros.protein.bg }}
           />
           <Text className="text-xs text-text-secondary">
             {formatInteger(Math.round(proteinPercentage))}% {t('food.macros.proteinLegend')}
@@ -272,7 +274,7 @@ function MacrosDistributionChart({
         <View className="flex-row items-center gap-2">
           <View
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: theme.colors.macros.carbs.bg }}
+            style={{ backgroundColor: chartSkin?.palette[0] ?? theme.colors.macros.carbs.bg }}
           />
           <Text className="text-xs text-text-secondary">
             {formatInteger(Math.round(carbsPercentage))}% {t('food.macros.carbsLegend')}
@@ -281,7 +283,7 @@ function MacrosDistributionChart({
         <View className="flex-row items-center gap-2">
           <View
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: theme.colors.macros.fat.bg }}
+            style={{ backgroundColor: chartSkin?.palette[4] ?? theme.colors.macros.fat.bg }}
           />
           <Text className="text-xs text-text-secondary">
             {formatInteger(Math.round(fatsPercentage))}% {t('food.macros.fatLegend')}
@@ -291,7 +293,7 @@ function MacrosDistributionChart({
           <View className="flex-row items-center gap-2">
             <View
               className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: theme.colors.macros.fiber.bg }}
+              style={{ backgroundColor: chartSkin?.palette[1] ?? theme.colors.macros.fiber.bg }}
             />
             <Text className="text-xs text-text-secondary">
               {formatInteger(Math.round(fiberPercentage))}% {t('food.macros.fiberLegend')}

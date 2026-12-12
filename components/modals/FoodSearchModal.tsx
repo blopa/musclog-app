@@ -53,6 +53,7 @@ import {
 import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
+import { FieldSurface } from '@/components/skin/FieldSurface';
 import { Button } from '@/components/theme/Button';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { TextButton } from '@/components/theme/TextButton';
@@ -87,6 +88,7 @@ import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
+import { isPlated } from '@/utils/skin';
 import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
@@ -1284,22 +1286,37 @@ export function FoodSearchModal({
                   color={searchQuery ? theme.colors.accent.primary : theme.colors.text.secondary}
                 />
               </View>
-              <TextInput
-                placeholder={t('food.addFoodModal.searchFood.title')}
-                placeholderTextColor={theme.colors.text.secondary}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                onSubmitEditing={triggerNow}
-                returnKeyType="search"
-                className={`w-full rounded-card border border-border-light bg-bg-tint py-3.5 pl-11 text-base text-text-primary ${onBarcodeScanPress ? 'pr-10' : ''}`}
-                style={{
-                  backgroundColor: theme.colors.background.card,
-                  borderColor: searchQuery
-                    ? theme.colors.accent.primary30
-                    : theme.colors.border.light,
-                }}
-                autoFocus
-              />
+              {isPlated(theme.skin) ? (
+                <FieldSurface focused={searchQuery.length > 0} className="w-full">
+                  <TextInput
+                    placeholder={t('food.addFoodModal.searchFood.title')}
+                    placeholderTextColor={theme.colors.text.secondary}
+                    value={searchQuery}
+                    onChangeText={setSearchQuery}
+                    onSubmitEditing={triggerNow}
+                    returnKeyType="search"
+                    className={`w-full bg-transparent py-3.5 pl-11 text-base text-text-primary ${onBarcodeScanPress ? 'pr-10' : ''}`}
+                    autoFocus
+                  />
+                </FieldSurface>
+              ) : (
+                <TextInput
+                  placeholder={t('food.addFoodModal.searchFood.title')}
+                  placeholderTextColor={theme.colors.text.secondary}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  onSubmitEditing={triggerNow}
+                  returnKeyType="search"
+                  className={`w-full rounded-card border border-border-light bg-bg-tint py-3.5 pl-11 text-base text-text-primary ${onBarcodeScanPress ? 'pr-10' : ''}`}
+                  style={{
+                    backgroundColor: theme.colors.background.card,
+                    borderColor: searchQuery
+                      ? theme.colors.accent.primary30
+                      : theme.colors.border.light,
+                  }}
+                  autoFocus
+                />
+              )}
               {onBarcodeScanPress ? (
                 <Pressable
                   accessibilityRole="button"

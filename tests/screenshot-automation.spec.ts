@@ -10,7 +10,6 @@ import { MODAL_BUTTON_TEXTS } from './helpers/modalFixture';
 import {
   APP_URL,
   appStoreScreenshotDir,
-  BASE_URL,
   capture,
   navigateTo,
   resolveScreenshotTheme,
@@ -62,24 +61,7 @@ test.describe('App Store Screenshots', () => {
     await page.waitForTimeout(2000);
 
     console.log(`[${projectName}] Selecting theme: ${SCREENSHOT_THEME}`);
-    await navigateTo(page, `${BASE_URL}/`);
-    await page.getByRole('button', { name: 'Preferences', exact: true }).click();
-    await page.getByRole('tab', { name: 'Theme', exact: true }).click();
-    const themeLabel =
-      settingsCopy.settings.theme.options[
-        SCREENSHOT_THEME as keyof typeof settingsCopy.settings.theme.options
-      ].label;
-    await page.getByRole('radiogroup').getByText(themeLabel, { exact: true }).click();
-    await expect(page.getByRole('radio', { name: themeLabel, exact: true })).toBeChecked();
-    // The website radio reflects the synchronous theme mirror, not a durable DB save.
-    // LokiJS autosaves every 500ms; unloading immediately discards the pending write.
-    await page.waitForTimeout(1500);
-    await navigateTo(page, APP_URL);
-    await expect
-      .poll(() =>
-        page.evaluate(() => JSON.parse(localStorage.getItem('musclog_theme') ?? '{}').themeId)
-      )
-      .toBe(SCREENSHOT_THEME);
+    await selectTheme(page, SCREENSHOT_THEME);
 
     await takeScreenshot('01-home', 3000);
     await navigateTo(page, `${APP_URL}/nutrition/food`);

@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
 import { Keyboard, Platform, Pressable, Text, TextInput, View } from 'react-native';
 
+import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import {
@@ -12,6 +14,7 @@ import {
   sanitizeLocalizedIntegerInput,
   sanitizeLocalizedSignedDecimalInput,
 } from '@/utils/localizedDecimalInput';
+import { isPlated } from '@/utils/skin';
 
 type StepperInlineInputProps = {
   label: string;
@@ -61,6 +64,8 @@ export function StepperInlineInput({
     [formatDecimal, formatInteger, maxFractionDigits]
   );
 
+  const plated = isPlated(theme.skin);
+  const primaryInk = theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent;
   const [editing, setEditing] = useState(false);
   const [inputValue, setInputValue] = useState(() => formatValue(value));
   const inputRef = useRef<TextInputInstance>(null);
@@ -152,8 +157,10 @@ export function StepperInlineInput({
     [decimalSeparator, maxFractionDigits]
   );
 
-  return (
-    <View className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-3 overflow-hidden rounded-control border border-border-accent bg-bg-card p-5">
+  const cardClassName =
+    'flex-row flex-wrap items-center justify-between gap-x-2 gap-y-3 overflow-hidden p-5';
+  const body = (
+    <>
       <View className="min-w-0 shrink grow basis-[96px] flex-row items-center gap-3">
         {Icon ? (
           <View
@@ -181,11 +188,19 @@ export function StepperInlineInput({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.a11y.decrease')}
-          className="h-10 min-w-[40px] items-center justify-center rounded-full border"
-          style={{
-            backgroundColor: theme.colors.accent.primary10,
-            borderColor: theme.colors.accent.primary20,
-          }}
+          className={
+            plated
+              ? 'min-w-[40px]'
+              : 'h-10 min-w-[40px] items-center justify-center rounded-full border'
+          }
+          style={
+            plated
+              ? undefined
+              : {
+                  backgroundColor: theme.colors.accent.primary10,
+                  borderColor: theme.colors.accent.primary20,
+                }
+          }
           onPress={() => {
             if (editing) {
               setInputValue((prev) => formatValue(parseCurrent(prev) - step));
@@ -194,7 +209,19 @@ export function StepperInlineInput({
             onDecrement();
           }}
         >
-          <Minus size={theme.iconSize.lg} color={theme.colors.status.brandBright} />
+          {plated ? (
+            <SkinSurface
+              tone="primary"
+              plate="none"
+              outline="regular"
+              tier="rect"
+              faceClassName="h-10 items-center justify-center"
+            >
+              <Minus size={theme.iconSize.lg} color={primaryInk} />
+            </SkinSurface>
+          ) : (
+            <Minus size={theme.iconSize.lg} color={theme.colors.status.brandBright} />
+          )}
         </Pressable>
         {editing ? (
           <View className="w-16 items-center">
@@ -246,11 +273,19 @@ export function StepperInlineInput({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.a11y.increase')}
-          className="h-10 min-w-[40px] items-center justify-center rounded-full border"
-          style={{
-            backgroundColor: theme.colors.accent.primary10,
-            borderColor: theme.colors.accent.primary20,
-          }}
+          className={
+            plated
+              ? 'min-w-[40px]'
+              : 'h-10 min-w-[40px] items-center justify-center rounded-full border'
+          }
+          style={
+            plated
+              ? undefined
+              : {
+                  backgroundColor: theme.colors.accent.primary10,
+                  borderColor: theme.colors.accent.primary20,
+                }
+          }
           onPress={() => {
             if (editing) {
               setInputValue((prev) => formatValue(parseCurrent(prev) + step));
@@ -259,9 +294,31 @@ export function StepperInlineInput({
             onIncrement();
           }}
         >
-          <Plus size={theme.iconSize.lg} color={theme.colors.status.brandBright} />
+          {plated ? (
+            <SkinSurface
+              tone="primary"
+              plate="none"
+              outline="regular"
+              tier="rect"
+              faceClassName="h-10 items-center justify-center"
+            >
+              <Plus size={theme.iconSize.lg} color={primaryInk} />
+            </SkinSurface>
+          ) : (
+            <Plus size={theme.iconSize.lg} color={theme.colors.status.brandBright} />
+          )}
         </Pressable>
       </View>
+    </>
+  );
+
+  if (plated) {
+    return <FieldSurface faceClassName={cardClassName}>{body}</FieldSurface>;
+  }
+
+  return (
+    <View className={`${cardClassName} rounded-control border border-border-accent bg-bg-card`}>
+      {body}
     </View>
   );
 }

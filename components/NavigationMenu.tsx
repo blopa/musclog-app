@@ -9,6 +9,7 @@ import { useHasCamera } from '@/components/CameraView';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { CenterNavControl } from '@/components/navigation/CenterNavControl';
 import { HOME_ROUTE, isHomePath, NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { NavItemKey } from '@/constants/settings';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
@@ -19,8 +20,11 @@ import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
 import { newBottomBarId, showBottomBar } from '@/utils/bottomBarInset';
+import { isPlated } from '@/utils/skin';
 import { isSpeechReady } from '@/utils/speechAvailability';
 import { canSwitchCenterAction, resolveNavCenterAction } from '@/utils/voiceInput';
+
+const ACTIVE_CHIP_MIN_WIDTH = 56;
 
 type NavigationMenuProps = {
   onCoachPress: () => void;
@@ -38,7 +42,7 @@ type NavSlotButtonProps = {
   accessibilityLabel?: string;
 };
 
-function NavSlotButton({
+function FlatNavSlotButton({
   icon,
   label,
   active,
@@ -77,6 +81,80 @@ function NavSlotButton({
   );
 }
 
+function NavSlotButton(props: NavSlotButtonProps) {
+  const { skin, colors } = useTheme();
+
+  if (!isPlated(skin) || !skin.tones) {
+    return <FlatNavSlotButton {...props} />;
+  }
+
+  const content = (
+    <>
+      <View className="relative items-center justify-center">
+        {props.icon}
+        {props.badge ? (
+          <View
+            className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-accent-primary"
+            style={{ borderWidth: skin.outline.regular, borderColor: skin.outlineColor }}
+            accessible={false}
+          />
+        ) : null}
+      </View>
+      <Text
+        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+        numberOfLines={1}
+        className="max-w-full text-center text-xs font-medium"
+        style={{ color: props.active ? skin.tones.primary.ink : colors.text.secondary }}
+      >
+        {props.label}
+      </Text>
+    </>
+  );
+  const faceStyle = {
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    paddingHorizontal: 8,
+    paddingVertical: 7,
+  };
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.accessibilityLabel ?? props.label}
+      accessibilityState={{ selected: props.active }}
+      className="min-w-0 flex-1 items-center justify-center"
+      style={{ minHeight: 44 }}
+      onPress={props.onPress}
+      onPressIn={props.onPressIn}
+    >
+      {props.active ? (
+        <SkinSurface
+          tone="primary"
+          plate="sm"
+          outline="regular"
+          style={{ maxWidth: '100%' }}
+          faceStyle={[faceStyle, { minWidth: ACTIVE_CHIP_MIN_WIDTH }]}
+        >
+          {content}
+        </SkinSurface>
+      ) : (
+        <View
+          style={{
+            paddingRight: skin.plateOffset.sm,
+            paddingBottom: skin.plateOffset.sm,
+            maxWidth: '100%',
+            borderWidth: skin.outline.regular,
+            borderColor: colors.background.card,
+            ...faceStyle,
+          }}
+        >
+          {content}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
 type NavSlotConfig = {
   activePath?: string;
   alsoActiveFor?: string;
@@ -101,6 +179,10 @@ export const NavigationMenu = memo(function NavigationMenu({
   frameHeight,
 }: NavigationMenuProps) {
   const theme = useTheme();
+  const plated = isPlated(theme.skin) && theme.skin.tones !== null;
+  const activeColor =
+    plated && theme.skin.tones ? theme.skin.tones.primary.ink : theme.colors.accent.primary;
+  const inactiveColor = plated ? theme.colors.text.secondary : theme.colors.text.tertiary;
   const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
@@ -153,7 +235,7 @@ export const NavigationMenu = memo(function NavigationMenu({
             onPress={onCoachPress}
             icon={
               <CoachUnreadBadgeIcon
-                color={theme.colors.text.tertiary}
+                color={plated ? theme.colors.text.secondary : theme.colors.text.tertiary}
                 size={theme.iconSize.md}
                 strokeWidth={theme.borderWidth.medium}
               />
@@ -205,14 +287,25 @@ export const NavigationMenu = memo(function NavigationMenu({
           icon={
             <Icon
               size={theme.iconSize.md}
-              color={active ? theme.colors.accent.primary : theme.colors.text.tertiary}
+              color={active ? activeColor : inactiveColor}
               strokeWidth={active ? theme.strokeWidth.medium : theme.borderWidth.medium}
             />
           }
         />
       );
     },
-    [isPathActive, isCycleActive, onCoachPress, router, t, theme, weeklyReview?.ready]
+    [
+      activeColor,
+      inactiveColor,
+      isPathActive,
+      isCycleActive,
+      onCoachPress,
+      plated,
+      router,
+      t,
+      theme,
+      weeklyReview?.ready,
+    ]
   );
 
   const homeActive = isPathActive('/');
@@ -225,6 +318,12 @@ export const NavigationMenu = memo(function NavigationMenu({
       style={{
         backgroundColor: theme.colors.background.card,
         paddingBottom: insets.bottom,
+        ...(plated && theme.skin.tones
+          ? {
+              borderTopWidth: theme.skin.outline.strong,
+              borderTopColor: theme.skin.tones.dark.outline,
+            }
+          : {}),
       }}
     >
       <View className="relative flex-row items-stretch px-4 py-2">
@@ -239,7 +338,7 @@ export const NavigationMenu = memo(function NavigationMenu({
           icon={
             <Home
               size={theme.iconSize.md}
-              color={homeActive ? theme.colors.accent.primary : theme.colors.text.tertiary}
+              color={homeActive ? activeColor : inactiveColor}
               strokeWidth={homeActive ? theme.strokeWidth.medium : theme.borderWidth.medium}
             />
           }

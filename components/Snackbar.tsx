@@ -10,7 +10,9 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import type { SnackbarOptions } from '@/utils/snackbarService';
 import type { SnackbarKind } from '@/utils/snackbarTiming';
 
@@ -34,9 +36,22 @@ const SWIPE_FADE_DISTANCE = 200;
 const SWIPE_EXIT_OFFSET = 400;
 const SWIPE_BACK_SPRING = { damping: 22, mass: 1, stiffness: 230 };
 
-export function Snackbar({ snackbar, onDismiss }: SnackbarProps) {
+export function Snackbar(props: SnackbarProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <SnackbarContent {...props} plated /> : <SnackbarContent {...props} />;
+}
+
+function SnackbarContent({
+  snackbar,
+  onDismiss,
+  plated = false,
+}: SnackbarProps & { plated?: boolean }) {
   const theme = useTheme();
-  const colors = theme.colors.snackbar;
+  const tone = plated ? theme.skin.tones?.yellow : null;
+  const colors = tone
+    ? { surface: tone.fill, text: tone.ink, textSecondary: tone.ink, action: tone.ink }
+    : theme.colors.snackbar;
   const offsetX = useSharedValue(0);
   const swipeStyle = useAnimatedStyle(() => ({
     opacity: 1 - Math.min(1, Math.abs(offsetX.get()) / SWIPE_FADE_DISTANCE),
@@ -71,52 +86,72 @@ export function Snackbar({ snackbar, onDismiss }: SnackbarProps) {
     onDismiss(snackbar.id);
   };
 
+  const content = (
+    <View
+      role={isError ? 'alert' : 'status'}
+      className={
+        plated
+          ? 'min-h-12 flex-row items-center gap-3 py-1.5 pl-4 pr-2'
+          : 'mx-4 mb-3 min-h-12 flex-row items-center gap-3 rounded-card py-1.5 pl-4 pr-2'
+      }
+      style={plated ? undefined : { backgroundColor: colors.surface }}
+    >
+      {isError ? (
+        <AlertCircle size={theme.iconSize.md} color={colors.text} {...DECORATIVE_SVG_PROPS} />
+      ) : null}
+
+      <Pressable
+        className="min-w-0 flex-1 py-2"
+        accessibilityRole={snackbar.onPress ? 'button' : undefined}
+        disabled={!snackbar.onPress}
+        onPress={() => handleActionPress(snackbar.onPress)}
+      >
+        <Text className="text-sm font-medium" style={{ color: colors.text }}>
+          {snackbar.message}
+        </Text>
+        {snackbar.subtitle ? (
+          <Text className="mt-0.5 text-sm" style={{ color: colors.textSecondary }}>
+            {snackbar.subtitle}
+          </Text>
+        ) : null}
+      </Pressable>
+
+      {snackbar.secondaryAction || snackbar.action ? (
+        <View className="flex-shrink-0 flex-row flex-wrap items-center justify-end">
+          {snackbar.secondaryAction ? (
+            <SnackbarAction
+              label={snackbar.secondaryAction}
+              color={colors.textSecondary}
+              onPress={() => handleActionPress(snackbar.onSecondaryAction)}
+            />
+          ) : null}
+          {snackbar.action ? (
+            <SnackbarAction
+              label={snackbar.action}
+              color={colors.action}
+              underlined={plated}
+              onPress={() => handleActionPress(snackbar.onAction)}
+            />
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+
   return (
     <Animated.View {...panResponder.panHandlers} style={swipeStyle}>
-      <View
-        role={isError ? 'alert' : 'status'}
-        className="mx-4 mb-3 min-h-12 flex-row items-center gap-3 rounded-card py-1.5 pl-4 pr-2"
-        style={{ backgroundColor: colors.surface }}
-      >
-        {isError ? (
-          <AlertCircle size={theme.iconSize.md} color={colors.text} {...DECORATIVE_SVG_PROPS} />
-        ) : null}
-
-        <Pressable
-          className="min-w-0 flex-1 py-2"
-          accessibilityRole={snackbar.onPress ? 'button' : undefined}
-          disabled={!snackbar.onPress}
-          onPress={() => handleActionPress(snackbar.onPress)}
+      {plated ? (
+        <SkinSurface
+          tone="yellow"
+          plate="sm"
+          outline="regular"
+          style={{ marginHorizontal: 16, marginBottom: 12 }}
         >
-          <Text className="text-sm font-medium" style={{ color: colors.text }}>
-            {snackbar.message}
-          </Text>
-          {snackbar.subtitle ? (
-            <Text className="mt-0.5 text-sm" style={{ color: colors.textSecondary }}>
-              {snackbar.subtitle}
-            </Text>
-          ) : null}
-        </Pressable>
-
-        {snackbar.secondaryAction || snackbar.action ? (
-          <View className="flex-shrink-0 flex-row flex-wrap items-center justify-end">
-            {snackbar.secondaryAction ? (
-              <SnackbarAction
-                label={snackbar.secondaryAction}
-                color={colors.textSecondary}
-                onPress={() => handleActionPress(snackbar.onSecondaryAction)}
-              />
-            ) : null}
-            {snackbar.action ? (
-              <SnackbarAction
-                label={snackbar.action}
-                color={colors.action}
-                onPress={() => handleActionPress(snackbar.onAction)}
-              />
-            ) : null}
-          </View>
-        ) : null}
-      </View>
+          {content}
+        </SkinSurface>
+      ) : (
+        content
+      )}
     </Animated.View>
   );
 }
@@ -125,9 +160,11 @@ function SnackbarAction({
   label,
   color,
   onPress,
+  underlined = false,
 }: {
   label: string;
   color: string;
+  underlined?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -136,7 +173,10 @@ function SnackbarAction({
       onPress={onPress}
       className="min-h-11 justify-center rounded-control px-3"
     >
-      <Text className="text-sm font-semibold" style={{ color }}>
+      <Text
+        className="text-sm font-semibold"
+        style={{ color, textDecorationLine: underlined ? 'underline' : undefined }}
+      >
         {label}
       </Text>
     </Pressable>

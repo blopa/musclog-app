@@ -29,6 +29,8 @@ import {
   buildActivityHeatmap,
 } from '@/utils/activityHeatmap';
 
+import { chartSkinStyle } from './chartConstants';
+
 const SIZING = {
   regular: { gap: 3, minCell: 12, maxCell: 18 },
   compact: { gap: 2, minCell: 8, maxCell: 14 },
@@ -133,6 +135,7 @@ export function ActivityHeatmap({
   className,
 }: ActivityHeatmapProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const surface = useSurfaceColor();
   const { i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
@@ -200,7 +203,9 @@ export function ActivityHeatmap({
   const gridTop = MONTH_ROW_HEIGHT + MONTH_ROW_GAP;
   const hiddenLeft = hidesContentToTheLeft(offsetX);
   const hiddenRight = hidesContentToTheRight(viewportWidth, gridWidth, offsetX);
-  const accent = accentColor ?? theme.colors.accent.primary;
+  const accent = chartSkin
+    ? (chartSkin.semanticColors.get(accentColor ?? '') ?? chartSkin.palette[0])
+    : (accentColor ?? theme.colors.accent.primary);
 
   const colorFor = (level: ActivityHeatmapLevel) =>
     level === 0 ? theme.colors.background.ink10 : accent;
@@ -344,8 +349,8 @@ export function ActivityHeatmap({
                               borderRadius: theme.borderRadius.tag,
                               backgroundColor: colorFor(day.level),
                               opacity: ACTIVITY_LEVEL_OPACITY[day.level],
-                              borderWidth: isSelected ? 2 : 0,
-                              borderColor: theme.colors.text.primary,
+                              borderWidth: isSelected ? 2 : (chartSkin?.outlineWidth ?? 0),
+                              borderColor: chartSkin?.outlineColor ?? theme.colors.text.primary,
                             }}
                           />
                         );

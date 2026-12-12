@@ -7,6 +7,8 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
+import { chartSkinStyle } from './chartConstants';
+
 export type BarLineChartDatum = {
   x: number;
   steps: number;
@@ -58,6 +60,7 @@ export function BarLineChart({
   className,
 }: BarLineChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { formatInteger } = useFormatAppNumber();
   const stepsFormatter = stepsFormatterProp ?? ((v: number) => formatInteger(Math.round(v)));
   const heartRateFormatter =
@@ -77,8 +80,15 @@ export function BarLineChart({
     return () => unregisterChart(chartId);
   }, [chartId, registerChart, unregisterChart]);
 
-  const barColorResolved = barColor ?? theme.colors.accent.primary;
-  const lineColorResolved = lineColor ?? theme.colors.text.primary;
+  const barColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(barColor ?? '') ?? chartSkin.palette[0])
+    : (barColor ?? theme.colors.accent.primary);
+  const lineColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(lineColor ?? '') ?? chartSkin.palette[4])
+    : (lineColor ?? theme.colors.text.primary);
+  const lineInk = chartSkin
+    ? Object.values(theme.skin.tones!).find((tone) => tone.fill === lineColorResolved)!.ink
+    : theme.colors.background.card;
 
   if (data.length === 0) {
     return null;
@@ -255,6 +265,14 @@ export function BarLineChart({
                   strokeWidth={2.5}
                   strokeCap="round"
                 />
+                {chartSkin ? (
+                  <Scatter
+                    points={points.heartRate}
+                    radius={4 + chartSkin.outlineWidth}
+                    color={chartSkin.outlineColor}
+                    style="fill"
+                  />
+                ) : null}
                 <Scatter
                   points={points.heartRate}
                   radius={4}
@@ -291,7 +309,7 @@ export function BarLineChart({
                 <View style={[tooltipPillStyle, { backgroundColor: lineColorResolved }]}>
                   <Text
                     style={{
-                      color: theme.colors.background.card,
+                      color: lineInk,
                       fontSize: theme.typography.fontSize.xs,
                       fontWeight: '700',
                     }}

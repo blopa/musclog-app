@@ -13,8 +13,10 @@ import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { footerClearance, scrollCueBottom } from '@/components/modals/footerClearance';
 import { SwipeToReturnWrapper } from '@/components/SwipeToReturnWrapper';
 import { Modal } from '@/components/theme/Modal';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 const HEADER_TITLE_BASIS = 140;
@@ -38,7 +40,7 @@ type FullScreenModalProps = {
   overlay?: ReactNode;
 };
 
-export function FullScreenModal({
+function ModalContent({
   visible,
   onClose,
   onShow,
@@ -55,9 +57,15 @@ export function FullScreenModal({
   confettiWithLoggy = true,
   scrollCue = 'subtle',
   overlay,
-}: FullScreenModalProps) {
+  plated = false,
+}: FullScreenModalProps & { plated?: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const rule =
+    plated && theme.skin.tones
+      ? { borderColor: theme.skin.tones.dark.outline, borderWidth: theme.skin.outline.strong }
+      : undefined;
   const ownScrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const bodyRef = scrollViewRef ?? ownScrollRef;
   const { scrollProps, FadeIndicator } = useScrollFade(
@@ -113,7 +121,14 @@ export function FullScreenModal({
           pointerEvents="auto"
         >
           {showHeader ? (
-            <View className="border-b border-border-light bg-bg-primary">
+            <View
+              className="border-b border-border-light bg-bg-primary"
+              style={
+                rule
+                  ? { borderBottomWidth: rule.borderWidth, borderColor: rule.borderColor }
+                  : undefined
+              }
+            >
               <View
                 style={{
                   flexDirection: 'row',
@@ -141,7 +156,12 @@ export function FullScreenModal({
                   </Pressable>
                 ) : null}
                 <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: HEADER_TITLE_BASIS }}>
-                  <Text className="text-lg font-semibold text-text-primary">{title}</Text>
+                  <Text
+                    className="text-lg font-semibold text-text-primary"
+                    {...(plated ? { style: displayFont } : {})}
+                  >
+                    {title}
+                  </Text>
                   {subtitle ? (
                     <Text className="mt-0.5 text-sm font-normal text-text-secondary">
                       {subtitle}
@@ -196,8 +216,17 @@ export function FullScreenModal({
 
             {footer ? (
               <BottomButtonWrapper onHeightChange={setFooterHeight}>
-                {footer}
-                <View style={{ height: theme.spacing.margin.base }} />
+                {plated && rule ? (
+                  <View style={{ borderTopWidth: rule.borderWidth, borderColor: rule.borderColor }}>
+                    {footer}
+                    <View style={{ height: theme.spacing.margin.base }} />
+                  </View>
+                ) : (
+                  <>
+                    {footer}
+                    <View style={{ height: theme.spacing.margin.base }} />
+                  </>
+                )}
               </BottomButtonWrapper>
             ) : null}
 
@@ -239,4 +268,10 @@ export function FullScreenModal({
       {showConfetti ? <ConfettiOverlay withLoggy={confettiWithLoggy} /> : null}
     </Modal>
   );
+}
+
+export function FullScreenModal(props: FullScreenModalProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <ModalContent {...props} plated /> : <ModalContent {...props} />;
 }

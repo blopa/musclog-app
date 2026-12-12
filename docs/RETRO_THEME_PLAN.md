@@ -1,6 +1,6 @@
 # Retro theme plan: a Memphis skin for Musclog
 
-Status: P0 shipped, P1 in progress (written 2026-12-11). An active plan (see "Keep documentation in sync" in `AGENTS.md`):
+Status: P0 to P5 shipped, P6 and P7 in progress (written 2026-12-11, updated 2026-12-12). An active plan (see "Keep documentation in sync" in `AGENTS.md`):
 update the status table as phases ship, fold the lasting rules into `AGENTS.md` (Theme) and `docs/DESIGN.md` (Skins),
 move the library review into `docs/RESEARCH.md`, and delete this file when it is done.
 
@@ -259,13 +259,13 @@ with one line per subtask (`delegated` or `kept`) and a `Feature Map:` line.
 
 ## Status
 
-| Phase | What                            | Status                                                         |
-| ----- | ------------------------------- | -------------------------------------------------------------- |
-| P0    | Spikes                          | Done 2026-12-11                                                |
-| P1    | Tokens, palette, rules          | In progress: tokens, palette, tests done; docs and guards next |
-| P2    | Skin primitives and gallery     | In progress: decoration primitives delegated                   |
-| P3    | Controls and bottom bar         | Not started                                                    |
-| P4    | Cards, sheets, dialogs          | Not started                                                    |
-| P5    | Hero screens and charts         | Not started                                                    |
-| P6    | Sweep, audit, performance       | Not started                                                    |
-| P7    | Icons, native, docs, validation | Not started                                                    |
+| Phase | What                            | Status                                                                                                     |
+| ----- | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| P0    | Spikes                          | Done 2026-12-11                                                                                            |
+| P1    | Tokens, palette, rules          | Done 2026-12-11                                                                                            |
+| P2    | Skin primitives and gallery     | Done 2026-12-11                                                                                            |
+| P3    | Controls and bottom bar         | Done 2026-12-12: buttons, chips, tabs, segments, every field (`FieldSurface`), toggles, rows, headers, bar |
+| P4    | Cards, sheets, dialogs          | Done 2026-12-12                                                                                            |
+| P5    | Hero screens and charts         | Done 2026-12-12; native Skia bars and pie slices get tone fills without outlines (Victory Native)          |
+| P6    | Sweep, audit, performance       | In progress: Home, Settings and field screens looked at in a browser; layout audit and device run open     |
+| P7    | Icons, native, docs, validation | Docs and feature map done; website showcase image `public/images/themes/kinetic-retro.webp` still missing  |

@@ -13,6 +13,9 @@ export default defineConfig({
   timeout: 600000,
   use: {
     headless: true,
+    launchOptions: process.env.MUSCLOG_CHROMIUM_PATH
+      ? { executablePath: process.env.MUSCLOG_CHROMIUM_PATH }
+      : {},
   },
   projects: [
     {

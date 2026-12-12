@@ -1,6 +1,29 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
+
+type Tones = NonNullable<ReturnType<typeof useTheme>['skin']['tones']> | null;
+
+function tonedFill(tones: Tones, selected: boolean, idle: string, accent: string) {
+  if (tones) {
+    return selected ? tones.primary.fill : tones.dark.fill;
+  }
+
+  return selected ? accent : idle;
+}
+
+function tonedBorder(selected: boolean, accent: string, idle: string) {
+  return selected ? accent : idle;
+}
+
+function tonedInk(tones: Tones, selected: boolean, selectedInk: string, idleInk: string) {
+  if (tones) {
+    return selected ? tones.primary.ink : tones.dark.ink;
+  }
+
+  return selected ? selectedInk : idleInk;
+}
 
 type WeekdayPickerProps = {
   days: string[];
@@ -10,6 +33,8 @@ type WeekdayPickerProps = {
 
 export function WeekdayPicker({ days, selectedDays, onToggleDay }: WeekdayPickerProps) {
   const theme = useTheme();
+  const tones = isPlated(theme.skin) ? theme.skin.tones : null;
+  const flatAccent = theme.colors.accent.primary;
   return (
     <View
       style={{
@@ -32,11 +57,16 @@ export function WeekdayPicker({ days, selectedDays, onToggleDay }: WeekdayPicker
                   borderRadius: theme.borderRadius.full,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: isSelected
-                    ? theme.colors.accent.primary
-                    : theme.colors.background.primary,
-                  borderWidth: theme.borderWidth.thin,
-                  borderColor: isSelected ? theme.colors.accent.primary : theme.colors.border.light,
+                  backgroundColor: tonedFill(
+                    tones,
+                    isSelected,
+                    theme.colors.background.primary,
+                    flatAccent
+                  ),
+                  borderWidth: tones ? theme.skin.outline.regular : theme.borderWidth.thin,
+                  borderColor: tones
+                    ? theme.skin.outlineColor
+                    : tonedBorder(isSelected, flatAccent, theme.colors.border.light),
                   transform: [{ scale: pressed ? 0.95 : 1 }],
                 }}
               >
@@ -44,9 +74,12 @@ export function WeekdayPicker({ days, selectedDays, onToggleDay }: WeekdayPicker
                   style={{
                     fontSize: theme.typography.fontSize.xs,
                     fontWeight: theme.typography.fontWeight.bold,
-                    color: isSelected
-                      ? theme.colors.background.primary
-                      : theme.colors.text.secondary,
+                    color: tonedInk(
+                      tones,
+                      isSelected,
+                      theme.colors.background.primary,
+                      theme.colors.text.secondary
+                    ),
                   }}
                 >
                   {day}

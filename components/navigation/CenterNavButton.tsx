@@ -10,8 +10,11 @@ import {
   View,
 } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
+import { isPlated } from '@/utils/skin';
 
 const KEEP_TOUCH = { top: 4000, bottom: 4000, left: 4000, right: 4000 };
 
@@ -49,7 +52,7 @@ type CenterNavButtonProps = {
   onLayout?: (event: LayoutChangeEvent) => void;
 };
 
-export function CenterNavButton({
+function FlatCenterNavButton({
   icon: Icon,
   accessibilityLabel,
   accessibilityHint,
@@ -118,6 +121,93 @@ export function CenterNavButton({
           color={theme.colors.background.card}
           strokeWidth={theme.strokeWidth.medium}
         />
+      </View>
+    </Pressable>
+  );
+}
+
+export function CenterNavButton(props: CenterNavButtonProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <SkinCenterNavButton {...props} /> : <FlatCenterNavButton {...props} />;
+}
+
+function SkinCenterNavButton({
+  icon: Icon,
+  accessibilityLabel,
+  accessibilityHint,
+  unavailable = false,
+  active,
+  onPress,
+  onPressIn,
+  onPressOut,
+  onPressMove,
+  offsetX = 0,
+  offsetY = 0,
+  accessibilityActions,
+  onAccessibilityAction,
+  onLongPress,
+  onLayout,
+}: CenterNavButtonProps) {
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const diameter = centerButtonDiameter(width);
+  const followsFinger = onPressMove !== undefined;
+  const travel = usePressTravel();
+  const tone = active ? 'pink' : 'yellow';
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={unavailable ? { disabled: true } : undefined}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
+      className="z-10 select-none items-center justify-center gap-1"
+      style={[
+        width < 350 ? { width: '20%' } : { flex: 1 },
+        followsFinger && Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null,
+      ]}
+      pressRetentionOffset={followsFinger ? KEEP_TOUCH : undefined}
+      cancelable={!followsFinger}
+      onPressMove={onPressMove}
+      {...(followsFinger ? WEB_PRESS_AT_ONCE : null)}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      onPressIn={(event) => {
+        travel.onPressIn();
+        onPressIn?.(event);
+      }}
+      onPressOut={(event) => {
+        travel.onPressOut();
+        onPressOut?.(event);
+      }}
+      onLayout={onLayout}
+    >
+      <View
+        pointerEvents="box-only"
+        style={{ transform: [{ translateX: offsetX }, { translateY: offsetY }] }}
+      >
+        <SkinSurface
+          tone={tone}
+          plate="md"
+          outline="strong"
+          radius={diameter / 2}
+          press={travel.progress}
+          style={{ width: diameter, height: diameter }}
+          faceStyle={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: unavailable ? 0.6 : 1,
+          }}
+        >
+          <Icon
+            size={width < 350 ? theme.iconSize.md : theme.iconSize.xl}
+            color={theme.skin.tones![tone].ink}
+            strokeWidth={theme.strokeWidth.medium}
+          />
+        </SkinSurface>
       </View>
     </Pressable>
   );

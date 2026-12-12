@@ -1,6 +1,6 @@
 import { LucideIcon } from 'lucide-react-native';
 import { isValidElement, ReactNode } from 'react';
-import { Text } from 'react-native';
+import { Text, type ViewStyle } from 'react-native';
 
 import {
   type ButtonSize,
@@ -11,7 +11,9 @@ import {
   getButtonInk,
   getButtonMetrics,
 } from '@/components/theme/buttonMetrics';
+import { SkinButton } from '@/components/theme/SkinButton';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 type ThemeButtonWidth = 'full' | 'flex-1' | 'flex-2' | 'auto';
 
@@ -108,7 +110,7 @@ function renderIcon(
   );
 }
 
-export function Button({
+function FlatButton({
   label,
   onPress,
   icon: Icon,
@@ -191,4 +193,16 @@ export function Button({
       {iconPosition === 'right' ? iconEl : null}
     </button>
   );
+}
+
+export function Button(props: ThemeButtonProps) {
+  const { skin } = useTheme();
+
+  if (isPlated(skin)) {
+    const { style, ...rest } = props;
+
+    return <SkinButton {...rest} style={style as ViewStyle | undefined} />;
+  }
+
+  return <FlatButton {...props} />;
 }

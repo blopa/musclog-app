@@ -1,0 +1,183 @@
+import { type ReactNode } from 'react';
+import { Pressable, Text, type TextStyle, View, type ViewStyle } from 'react-native';
+
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { usePressTravel } from '@/components/skin/usePressTravel';
+import { type ButtonIcon, renderButtonIcon } from '@/components/theme/buttonIcon';
+import {
+  BUTTON_WIDTH_CLASSES,
+  type ButtonSize,
+  type ButtonVariant,
+  getButtonMetrics,
+  getButtonSkinLook,
+} from '@/components/theme/buttonMetrics';
+import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
+import { useTheme } from '@/hooks/useTheme';
+
+export type SkinButtonProps = {
+  label: string;
+  labelAccessory?: string;
+  onPress?: () => void;
+  iconBgColor?: string;
+  iconColor?: string;
+  icon?: ButtonIcon;
+  iconPosition?: 'left' | 'right';
+  size?: ButtonSize;
+  width?: keyof typeof BUTTON_WIDTH_CLASSES;
+  variant?: ButtonVariant;
+  disabled?: boolean;
+  loading?: boolean;
+  style?: ViewStyle;
+  testID?: string;
+  accessibilityLabel?: string;
+};
+
+export function SkinButton({
+  label,
+  labelAccessory,
+  onPress,
+  icon,
+  iconBgColor,
+  iconColor: customIconColor,
+  iconPosition = 'left',
+  size = 'md',
+  width = 'auto',
+  variant = 'accent',
+  disabled = false,
+  loading = false,
+  style,
+  testID,
+  accessibilityLabel,
+}: SkinButtonProps) {
+  const theme = useTheme();
+  const metrics = getButtonMetrics(theme)[size];
+  const press = usePressTravel();
+  const isDisabled = disabled || loading;
+  const look = getButtonSkinLook(variant, size, isDisabled);
+  const palette = theme.skin.tones?.[look.tone];
+
+  let ink = palette?.ink ?? theme.colors.text.primary;
+  if (isDisabled) {
+    ink = theme.colors.text.primary30;
+  } else if (variant === 'roseOutline') {
+    ink = theme.colors.rose.brand;
+  }
+
+  const iconSize = iconBgColor ? theme.iconSize.sm : metrics.iconSize;
+  const iconElement: ReactNode = renderButtonIcon(
+    icon,
+    iconSize,
+    customIconColor ?? ink,
+    iconBgColor,
+    loading
+  );
+  const hasIcon = iconElement != null;
+  const showBalanceSpacer = hasIcon && width !== 'auto';
+
+  const accessoryTextStyle: TextStyle = {
+    color: ink,
+    fontSize: Math.max(theme.typography.fontSize.sm, metrics.fontSize - 2),
+    fontWeight: theme.typography.fontWeight.medium,
+    opacity: theme.colors.opacity.strong,
+  };
+
+  const iconChild = hasIcon ? (
+    <View className="shrink-0 items-center justify-center">{iconElement}</View>
+  ) : null;
+
+  const face = (
+    <SkinSurface
+      tone={look.tone}
+      plate={look.plate}
+      tier={look.tier}
+      seed={label}
+      cutScale={0.5}
+      radius={metrics.borderRadius}
+      press={press.progress}
+      style={isDisabled ? { opacity: theme.colors.opacity.strong } : undefined}
+      faceStyle={{
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: hasIcon ? metrics.gap : 0,
+        justifyContent: 'center',
+        minHeight: metrics.minHeight,
+        paddingHorizontal: metrics.paddingHorizontal,
+        paddingVertical: metrics.paddingVertical,
+        ...(width === 'auto' ? null : { width: '100%' }),
+      }}
+    >
+      {iconPosition === 'left' ? iconChild : null}
+      {showBalanceSpacer && iconPosition === 'right' ? (
+        <View style={{ width: iconSize, flexShrink: 0 }} />
+      ) : null}
+      <View
+        style={{
+          ...(showBalanceSpacer ? { flex: 1 } : null),
+          alignItems: 'center',
+          flexShrink: 1,
+          maxWidth: '100%',
+          minWidth: 0,
+        }}
+      >
+        <Text
+          style={{
+            color: ink,
+            flexShrink: 1,
+            fontSize: metrics.fontSize,
+            fontWeight: theme.typography.fontWeight.bold,
+            textAlign: 'center',
+          }}
+          maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+          numberOfLines={2}
+          ellipsizeMode="tail"
+        >
+          {label}
+          {labelAccessory ? <Text style={accessoryTextStyle}>{`  ${labelAccessory}`}</Text> : null}
+        </Text>
+      </View>
+      {showBalanceSpacer && iconPosition === 'left' ? (
+        <View style={{ width: iconSize, flexShrink: 0 }} />
+      ) : null}
+      {iconPosition === 'right' ? iconChild : null}
+    </SkinSurface>
+  );
+
+  const containerStyle: ViewStyle = {
+    alignSelf: 'flex-start',
+    ...(width === 'auto' ? { flexShrink: 0 } : null),
+    ...style,
+  };
+
+  if (isDisabled) {
+    return (
+      <View
+        className={BUTTON_WIDTH_CLASSES[width]}
+        style={containerStyle}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ disabled: true, busy: loading }}
+        testID={testID}
+      >
+        {face}
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+      className={BUTTON_WIDTH_CLASSES[width]}
+      style={({ pressed }) => [
+        containerStyle,
+        pressed && look.plate === 'none' ? { opacity: theme.colors.opacity.strong } : null,
+      ]}
+      onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+    >
+      {face}
+    </Pressable>
+  );
+}

@@ -11,6 +11,7 @@ import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 import {
   AREA_TOOLTIP_HEIGHT as TOOLTIP_HEIGHT,
   AREA_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
+  chartSkinStyle,
 } from './chartConstants';
 
 function toPointsArray(
@@ -57,20 +58,17 @@ function PeakMarker({
   seriesPoints,
   pointIndex,
   color,
+  radius = PEAK_MARKER_R,
 }: {
   seriesPoints: { x: number; y: number }[] | undefined;
   pointIndex: number;
   color: string;
+  radius?: number;
 }) {
   const peakPixel = seriesPoints?.[pointIndex];
 
   return peakPixel ? (
-    <Scatter
-      points={toPointsArray([peakPixel])}
-      radius={PEAK_MARKER_R}
-      color={color}
-      style="fill"
-    />
+    <Scatter points={toPointsArray([peakPixel])} radius={radius} color={color} style="fill" />
   ) : null;
 }
 
@@ -78,7 +76,7 @@ export function AreaChart({
   title,
   subtitle,
   data,
-  series,
+  series: inputSeries,
   height = 256,
   xDomain,
   yDomain = [0, 100],
@@ -96,6 +94,15 @@ export function AreaChart({
 }: AreaChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
+  const series = chartSkin
+    ? inputSeries.map((item, index) => ({
+        ...item,
+        color:
+          chartSkin.semanticColors.get(item.color) ??
+          chartSkin.palette[index % chartSkin.palette.length],
+      }))
+    : inputSeries;
   const chartId = useId();
   const { registerChart, unregisterChart, notifyChartActive, tooltipPosition } = useChartTooltip();
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
@@ -259,13 +266,25 @@ export function AreaChart({
                   );
                 })}
                 {peak != null && peakSeries != null ? (
-                  <PeakMarker
-                    seriesPoints={
-                      (points as Record<string, { x: number; y: number }[]>)[peak.seriesKey]
-                    }
-                    pointIndex={peak.pointIndex}
-                    color={theme.colors.text.primary}
-                  />
+                  <>
+                    {chartSkin ? (
+                      <PeakMarker
+                        seriesPoints={
+                          (points as Record<string, { x: number; y: number }[]>)[peak.seriesKey]
+                        }
+                        pointIndex={peak.pointIndex}
+                        color={chartSkin.outlineColor}
+                        radius={PEAK_MARKER_R + chartSkin.outlineWidth}
+                      />
+                    ) : null}
+                    <PeakMarker
+                      seriesPoints={
+                        (points as Record<string, { x: number; y: number }[]>)[peak.seriesKey]
+                      }
+                      pointIndex={peak.pointIndex}
+                      color={chartSkin ? peakSeries.color : theme.colors.text.primary}
+                    />
+                  </>
                 ) : null}
               </>
             )}

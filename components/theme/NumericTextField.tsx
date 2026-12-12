@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
-import type { TextInputInstance } from 'react-native';
+import type { TextInputInstance, ViewStyle } from 'react-native';
 import { Platform, Text, TextInput, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export type NumericTextFieldSize = 'hero' | 'field' | 'cell';
 
@@ -32,7 +34,7 @@ type NumericTextFieldProps = {
  * on first focus, and only moved it to the middle once a digit was typed. It is also hidden while
  * the field is focused, so an empty focused field shows only the caret.
  */
-export function NumericTextField({
+function FlatNumericTextField({
   value,
   onChangeText,
   accessibilityLabel,
@@ -136,5 +138,116 @@ export function NumericTextField({
         </View>
       ) : null}
     </View>
+  );
+}
+
+function PlatedNumericTextField({
+  value,
+  onChangeText,
+  accessibilityLabel,
+  accessibilityHint,
+  size = 'field',
+  width,
+  integer = false,
+  placeholder,
+  marked = false,
+  invalid = false,
+  surface = size !== 'hero',
+  editable = true,
+  testID,
+}: NumericTextFieldProps) {
+  const theme = useTheme();
+  const inputRef = useRef<TextInputInstance>(null);
+  const [focused, setFocused] = useState(false);
+
+  const metrics = {
+    hero: { fontSize: theme.typography.fontSize['5xl'], minHeight: 64 },
+    field: { fontSize: theme.typography.fontSize.xl, minHeight: 48 },
+    cell: { fontSize: theme.typography.fontSize.lg, minHeight: 44 },
+  }[size];
+  const weight =
+    size === 'hero' ? theme.typography.fontWeight.bold : theme.typography.fontWeight.semibold;
+  const showPlaceholder = placeholder != null && value === '' && !focused;
+  const primaryFill = theme.skin.tones?.primary.fill ?? theme.colors.accent.primary;
+
+  let faceStyle: ViewStyle = {};
+  if (!surface) {
+    faceStyle = { backgroundColor: 'transparent', borderWidth: 0 };
+  } else if (invalid) {
+    faceStyle = { borderColor: theme.colors.status.error, borderWidth: theme.skin.outline.strong };
+  } else if (focused) {
+    faceStyle = { borderColor: primaryFill, borderWidth: theme.skin.outline.strong };
+  }
+
+  return (
+    <SkinSurface
+      tone="dark"
+      plate="none"
+      outline={surface ? 'regular' : 'none'}
+      tier="rect"
+      radius={theme.borderRadius.control}
+      style={{ width: width ?? '100%' }}
+      faceStyle={[{ minHeight: metrics.minHeight, justifyContent: 'center' }, faceStyle]}
+    >
+      <TextInput
+        ref={inputRef}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        testID={testID}
+        value={value}
+        editable={editable}
+        onChangeText={onChangeText}
+        keyboardType={integer ? 'number-pad' : 'decimal-pad'}
+        inputMode={integer ? 'numeric' : 'decimal'}
+        selectTextOnFocus={Platform.OS === 'ios'}
+        onFocus={() => {
+          setFocused(true);
+          if (Platform.OS === 'android' && value) {
+            inputRef.current?.setSelection(0, value.length);
+          }
+        }}
+        onBlur={() => setFocused(false)}
+        style={{
+          minHeight: metrics.minHeight,
+          padding: 0,
+          color: marked
+            ? (theme.skin.tones?.primary.fill ?? theme.colors.accent.primary)
+            : theme.colors.text.primary,
+          fontSize: metrics.fontSize,
+          fontWeight: weight,
+          fontVariant: ['tabular-nums'],
+          textAlign: 'center',
+        }}
+      />
+      {showPlaceholder ? (
+        <View
+          pointerEvents="none"
+          className="absolute inset-0 items-center justify-center"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Text
+            style={{
+              color: theme.colors.text.tertiary,
+              fontSize: metrics.fontSize,
+              fontWeight: weight,
+              fontVariant: ['tabular-nums'],
+            }}
+          >
+            {placeholder}
+          </Text>
+        </View>
+      ) : null}
+    </SkinSurface>
+  );
+}
+
+export function NumericTextField(props: NumericTextFieldProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? (
+    <PlatedNumericTextField {...props} />
+  ) : (
+    <FlatNumericTextField {...props} />
   );
 }

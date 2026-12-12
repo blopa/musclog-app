@@ -1,9 +1,10 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { CheckCircle2, Dumbbell, Play, Plus, TrendingUp, Warehouse } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { TextButton } from '@/components/theme/TextButton';
@@ -18,7 +19,39 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
+
+function TodaySurface({ children, active }: { children: ReactNode; active?: boolean }) {
+  const { skin } = useTheme();
+  const className = active
+    ? 'gap-3 rounded-card border border-accent-primary bg-accent-primary/10 p-4'
+    : 'gap-3 rounded-card border border-border-light bg-bg-card p-4';
+
+  if (!isPlated(skin)) {
+    return (
+      <View className={className} testID="workout-today">
+        {children}
+      </View>
+    );
+  }
+
+  return (
+    <SkinSurface
+      tone="dark"
+      plate="lg"
+      outline="strong"
+      testID="workout-today"
+      decor={[
+        { shape: 'triangle', tone: 'orange', anchor: 'topRight', size: 22 },
+        { shape: 'stairs', tone: 'lilac', anchor: 'bottomLeft', size: 24 },
+      ]}
+      faceStyle={{ padding: 16, paddingTop: 30, paddingBottom: 30, gap: 12 }}
+    >
+      {children}
+    </SkinSurface>
+  );
+}
 
 type ActiveSession = { log: WorkoutLog; done: number; total: number };
 
@@ -119,10 +152,7 @@ export function WorkoutTodayCard({
   if (active) {
     const fraction = active.total ? active.done / active.total : 0;
     return (
-      <View
-        className="gap-3 rounded-card border border-accent-primary bg-accent-primary/10 p-4"
-        testID="workout-today"
-      >
+      <TodaySurface active>
         <View className="flex-row items-center gap-2">
           <View className="h-2.5 w-2.5 rounded-full bg-accent-primary" />
           <Text className="text-xs font-semibold text-accent-primary">
@@ -161,7 +191,7 @@ export function WorkoutTodayCard({
             onPress={onDiscard}
           />
         ) : null}
-      </View>
+      </TodaySurface>
     );
   }
 
@@ -189,10 +219,7 @@ export function WorkoutTodayCard({
   const finished = upcoming.filter((row) => row.completedToday);
 
   return (
-    <View
-      className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
-      testID="workout-today"
-    >
+    <TodaySurface>
       <Text className="text-xs font-semibold text-text-secondary">{t('trainingFlow.today')}</Text>
       {error ? (
         <Text accessibilityRole="alert" className="text-sm text-status-error">
@@ -264,6 +291,6 @@ export function WorkoutTodayCard({
         />
       ) : null}
       {context}
-    </View>
+    </TodaySurface>
   );
 }

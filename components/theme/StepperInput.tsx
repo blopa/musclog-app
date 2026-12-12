@@ -1,9 +1,12 @@
 import { Minus, Plus } from 'lucide-react-native';
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
 import { Keyboard, Platform, Pressable, Text, TextInput, View } from 'react-native';
 
+import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
@@ -15,6 +18,7 @@ import {
   sanitizeLocalizedIntegerInput,
   sanitizeLocalizedSignedDecimalInput,
 } from '@/utils/localizedDecimalInput';
+import { isPlated } from '@/utils/skin';
 
 const STEPPER_SLOT_INSET = 12;
 const AUTO_FOCUS_DELAY_MS = 450;
@@ -32,6 +36,40 @@ interface StepperInputProps {
   maxFractionDigits?: number;
   autoFocus?: boolean;
   emptyValue?: number;
+}
+
+function PlatedStepKey({
+  accessibilityLabel,
+  icon,
+  onPress,
+}: {
+  accessibilityLabel: string;
+  icon: ReactNode;
+  onPress: () => void;
+}) {
+  const press = usePressTravel();
+
+  return (
+    <Pressable
+      className="h-14 min-w-[56px] flex-shrink-0"
+      onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      accessibilityLabel={accessibilityLabel}
+    >
+      <SkinSurface
+        tone="primary"
+        plate="sm"
+        outline="regular"
+        tier="rect"
+        press={press.progress}
+        className="h-14 min-w-[56px]"
+        faceClassName="flex-1 items-center justify-center"
+      >
+        {icon}
+      </SkinSurface>
+    </Pressable>
+  );
 }
 
 export const StepperInput: FC<StepperInputProps> = ({
@@ -67,6 +105,8 @@ export const StepperInput: FC<StepperInputProps> = ({
   );
 
   const isPortion = variant === 'portion';
+  const plated = isPlated(theme.skin);
+  const primaryInk = theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent;
 
   const { width: slotWidth, fontScale, onLayout: onSlotLayout } = useMeasuredWidth();
   const [editing, setEditing] = useState(autoFocus);
@@ -200,40 +240,135 @@ export const StepperInput: FC<StepperInputProps> = ({
     inputRef.current?.blur();
   };
 
+  const editingInput = (
+    <>
+      <TextInput
+        ref={inputRef}
+        value={inputValue}
+        onChangeText={handleInputChange}
+        onBlur={handleInputBlur}
+        onSubmitEditing={handleInputSubmit}
+        keyboardType={maxFractionDigits === 0 ? 'numeric' : 'decimal-pad'}
+        className="min-w-0 flex-1 p-0 text-center font-bold text-text-primary"
+        style={{
+          padding: theme.spacing.padding.zero,
+          margin: theme.spacing.margin.zero,
+          color: theme.colors.text.primary,
+          fontSize: valueFontSize,
+        }}
+        returnKeyType="done"
+        selectTextOnFocus={Platform.OS === 'ios'}
+        onFocus={() => {
+          onFocus?.();
+          if (Platform.OS === 'android') {
+            inputRef.current?.setSelection(0, inputValue?.length ?? 0);
+          }
+        }}
+      />
+      {unit ? (
+        <Text
+          className="ml-1 mr-2 flex-shrink-0 font-normal text-text-tertiary"
+          style={{ fontSize: unitFontSize }}
+        >
+          {unit}
+        </Text>
+      ) : null}
+    </>
+  );
+
+  const displayText = (
+    <Text
+      className="text-center font-bold text-text-primary"
+      style={{ fontSize: valueFontSize }}
+      numberOfLines={1}
+      ellipsizeMode="tail"
+    >
+      {formatValue(value)}{' '}
+      {unit ? (
+        <Text className="font-normal text-text-tertiary" style={{ fontSize: unitFontSize }}>
+          {unit}
+        </Text>
+      ) : null}
+    </Text>
+  );
+
   return (
     <View className="flex flex-col gap-2">
       <Text className="text-xs font-semibold" style={{ color: theme.colors.accent.primary }}>
         {label}
       </Text>
       <View className="flex flex-row items-center gap-2 overflow-hidden">
-        <Pressable
-          className="h-14 min-w-[56px] flex-shrink-0 items-center justify-center rounded-control active:scale-95"
-          style={{
-            backgroundColor: isPortion
-              ? theme.colors.background.brandBlob
-              : theme.colors.background.card,
-          }}
-          onPress={() => {
-            if (editing) {
-              setInputValue((prev) => {
-                const num =
-                  maxFractionDigits === 0
-                    ? parseInt(prev, 10) || 0
-                    : parseLocalizedDecimalString(prev, decimalSeparator, maxFractionDigits);
-                return formatValue(num - step);
-              });
-            }
+        {plated ? (
+          <PlatedStepKey
+            accessibilityLabel={t('common.decreaseValue')}
+            icon={<Minus size={theme.iconSize.lg} color={primaryInk} />}
+            onPress={() => {
+              if (editing) {
+                setInputValue((prev) => {
+                  const num =
+                    maxFractionDigits === 0
+                      ? parseInt(prev, 10) || 0
+                      : parseLocalizedDecimalString(prev, decimalSeparator, maxFractionDigits);
+                  return formatValue(num - step);
+                });
+              }
 
-            onDecrement();
-          }}
-          accessibilityLabel={t('common.decreaseValue')}
-        >
-          <Minus
-            size={theme.iconSize.lg}
-            color={isPortion ? theme.colors.text.alwaysWhite : theme.colors.accent.primary}
+              onDecrement();
+            }}
           />
-        </Pressable>
-        {editing ? (
+        ) : (
+          <Pressable
+            className="h-14 min-w-[56px] flex-shrink-0 items-center justify-center rounded-control active:scale-95"
+            style={{
+              backgroundColor: isPortion
+                ? theme.colors.background.brandBlob
+                : theme.colors.background.card,
+            }}
+            onPress={() => {
+              if (editing) {
+                setInputValue((prev) => {
+                  const num =
+                    maxFractionDigits === 0
+                      ? parseInt(prev, 10) || 0
+                      : parseLocalizedDecimalString(prev, decimalSeparator, maxFractionDigits);
+                  return formatValue(num - step);
+                });
+              }
+
+              onDecrement();
+            }}
+            accessibilityLabel={t('common.decreaseValue')}
+          >
+            <Minus
+              size={theme.iconSize.lg}
+              color={isPortion ? theme.colors.text.alwaysWhite : theme.colors.accent.primary}
+            />
+          </Pressable>
+        )}
+        {plated ? (
+          <FieldSurface
+            focused={editing}
+            className="h-14 min-w-0 flex-1"
+            faceClassName="min-w-0 flex-1 flex-row items-center justify-center"
+          >
+            {editing ? (
+              <View
+                className="min-w-0 flex-1 flex-row items-center justify-center"
+                onLayout={onSlotLayout}
+              >
+                {editingInput}
+              </View>
+            ) : (
+              <Pressable
+                className="min-w-0 flex-1 items-center justify-center"
+                onPress={handleValuePress}
+                onLayout={onSlotLayout}
+              >
+                {displayText}
+              </Pressable>
+            )}
+          </FieldSurface>
+        ) : editing ? (
           <View
             className="h-14 min-w-0 flex-1 flex-row items-center justify-center rounded-control"
             style={{
@@ -241,37 +376,7 @@ export const StepperInput: FC<StepperInputProps> = ({
             }}
             onLayout={onSlotLayout}
           >
-            <TextInput
-              ref={inputRef}
-              value={inputValue}
-              onChangeText={handleInputChange}
-              onBlur={handleInputBlur}
-              onSubmitEditing={handleInputSubmit}
-              keyboardType={maxFractionDigits === 0 ? 'numeric' : 'decimal-pad'}
-              className="min-w-0 flex-1 p-0 text-center font-bold text-text-primary"
-              style={{
-                padding: theme.spacing.padding.zero,
-                margin: theme.spacing.margin.zero,
-                color: theme.colors.text.primary,
-                fontSize: valueFontSize,
-              }}
-              returnKeyType="done"
-              selectTextOnFocus={Platform.OS === 'ios'}
-              onFocus={() => {
-                onFocus?.();
-                if (Platform.OS === 'android') {
-                  inputRef.current?.setSelection(0, inputValue?.length ?? 0);
-                }
-              }}
-            />
-            {unit ? (
-              <Text
-                className="ml-1 mr-2 flex-shrink-0 font-normal text-text-tertiary"
-                style={{ fontSize: unitFontSize }}
-              >
-                {unit}
-              </Text>
-            ) : null}
+            {editingInput}
           </View>
         ) : (
           <Pressable
@@ -282,46 +387,56 @@ export const StepperInput: FC<StepperInputProps> = ({
             onPress={handleValuePress}
             onLayout={onSlotLayout}
           >
-            <Text
-              className="text-center font-bold text-text-primary"
-              style={{ fontSize: valueFontSize }}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {formatValue(value)}{' '}
-              {unit ? (
-                <Text className="font-normal text-text-tertiary" style={{ fontSize: unitFontSize }}>
-                  {unit}
-                </Text>
-              ) : null}
-            </Text>
+            {displayText}
           </Pressable>
         )}
-        <Pressable
-          className="h-14 min-w-[56px] flex-shrink-0 items-center justify-center rounded-control active:scale-95"
-          style={{
-            backgroundColor: isPortion ? theme.colors.accent.primary : theme.colors.background.card,
-          }}
-          onPress={() => {
-            if (editing) {
-              setInputValue((prev) => {
-                const num =
-                  maxFractionDigits === 0
-                    ? parseInt(prev, 10) || 0
-                    : parseLocalizedDecimalString(prev, decimalSeparator, maxFractionDigits);
-                return formatValue(num + step);
-              });
-            }
+        {plated ? (
+          <PlatedStepKey
+            accessibilityLabel={t('common.increaseValue')}
+            icon={<Plus size={theme.iconSize.lg} color={primaryInk} />}
+            onPress={() => {
+              if (editing) {
+                setInputValue((prev) => {
+                  const num =
+                    maxFractionDigits === 0
+                      ? parseInt(prev, 10) || 0
+                      : parseLocalizedDecimalString(prev, decimalSeparator, maxFractionDigits);
+                  return formatValue(num + step);
+                });
+              }
 
-            onIncrement();
-          }}
-          accessibilityLabel={t('common.increaseValue')}
-        >
-          <Plus
-            size={theme.iconSize.lg}
-            color={isPortion ? theme.colors.text.onAccent : theme.colors.accent.primary}
+              onIncrement();
+            }}
           />
-        </Pressable>
+        ) : (
+          <Pressable
+            className="h-14 min-w-[56px] flex-shrink-0 items-center justify-center rounded-control active:scale-95"
+            style={{
+              backgroundColor: isPortion
+                ? theme.colors.accent.primary
+                : theme.colors.background.card,
+            }}
+            onPress={() => {
+              if (editing) {
+                setInputValue((prev) => {
+                  const num =
+                    maxFractionDigits === 0
+                      ? parseInt(prev, 10) || 0
+                      : parseLocalizedDecimalString(prev, decimalSeparator, maxFractionDigits);
+                  return formatValue(num + step);
+                });
+              }
+
+              onIncrement();
+            }}
+            accessibilityLabel={t('common.increaseValue')}
+          >
+            <Plus
+              size={theme.iconSize.lg}
+              color={isPortion ? theme.colors.text.onAccent : theme.colors.accent.primary}
+            />
+          </Pressable>
+        )}
       </View>
     </View>
   );

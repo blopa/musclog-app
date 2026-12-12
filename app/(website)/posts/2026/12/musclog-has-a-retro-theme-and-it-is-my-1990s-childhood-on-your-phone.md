@@ -1,0 +1,69 @@
+---
+title: 'Musclog has a Retro theme, and it is my 90s childhood on your phone'
+date: '2026-12-12'
+category: 'product-updates'
+description: 'Musclog gets a new theme called Retro: bright blocks, thick outlines, hard shadows, a yellow camera button and chunky italic numbers. Here is where it comes from, what it looks like on every screen, and how to turn it on.'
+tags: ['Musclog', 'Themes', 'Retro', 'Design', 'Nostalgia', 'Open Source']
+---
+
+I grew up in the 90s, and I loved it.
+
+Saturday morning cartoons. A school folder covered in squiggles and triangles. Sneaker boxes, bowling alley carpets, a Game Boy Color in my pocket and a pile of cartridges that I was always sure I would finish. Everything was loud, bright and a little bit crooked, and nobody was apologising for it.
+
+Somewhere along the way, apps got quiet. Rounded corners, soft shadows, one tasteful accent colour. They are pleasant. They are also all the same.
+
+So Musclog has a new theme, and it is the opposite of tasteful. It is called **Retro**.
+
+![The Musclog home screen in the default Kinetic Depth theme: a calm dark card with soft edges, a flat green button and a round green camera button](/images/blog/2026/12/retro-home-depth.webp 'Home in the default theme.')
+![The same Home screen in Retro: a big lime card with a pink shadow and chunky italic numbers, lime and pale blue buttons with hard shadows, and a yellow camera button in the middle of the bottom bar](/images/blog/2026/12/retro-home.webp 'Home in Retro.')
+
+## What changes
+
+Retro is not only a new set of colours. The other themes change the colours of the same app. Retro changes how things are drawn.
+
+- **Thick outlines.** Cards, buttons and fields have a heavy outline, like they were cut out of coloured paper.
+- **Hard shadows.** Behind each block there is a solid shadow, shifted down and to the right: purple behind most things, pink behind the big summary card. No blur, no glow, just a flat colour.
+- **A little crooked.** Fields and cards have slightly cut and tilted corners, the way a sticker never quite lines up.
+- **Chunky italic numbers.** Titles and the big figures, like your calories, use a heavy italic face that would not look out of place on a cartoon title screen. The small text stays plain, so it is still easy to read.
+- **Confetti.** The big summary cards carry a few squiggles and sparks in the corners. They are decoration only and never get in the way of a number.
+- **A yellow camera button.** The camera in the middle of the bottom bar becomes a big yellow coin. It is the thing I wanted to press most.
+
+And when you tap a button, it presses down into its own shadow. Tap, and the block sinks until it sits on the shadow. If you have reduce motion switched on in your phone, it stays still.
+
+## A tour
+
+The food diary is where I spend most of my day, and it looks great as a stack of little outlined cards.
+
+![The Musclog food diary in Retro, with a lime calorie card, a lime Weekly Review row, four outlined shortcut buttons and breakfast entries as outlined cards](/images/blog/2026/12/retro-food.webp 'The food diary.')
+![The Settings list in Retro, with a heading in italic type and each row in a thick outlined box](/images/blog/2026/12/retro-settings.webp 'Settings.')
+
+Charts get the treatment too. Bars are bright blocks with an outline, and the dots on a line are outlined as well.
+
+![The Progress screen in Retro: a strength level card showing Intermediate with three lime bars, and a chart of volume and calories with lime bars and a yellow line with outlined dots](/images/blog/2026/12/retro-progress.webp 'Strength levels and charts.')
+
+The small things you use every day matter more than the home screen, because a theme that only works on one screen is not a theme. Text fields, drop-down menus, steppers, switches and search boxes all share the same look: an outlined box with a tilted corner that lights up in lime when you are typing in it.
+
+![The Create custom food form in Retro, where every field is an outlined box with slightly tilted corners](/images/blog/2026/12/retro-fields.webp 'Forms.')
+![The nutrition goals screen in Retro, with a three-way switch for the goal mode, outlined stepper cards for protein and carbohydrates, and a yellow Save goals button](/images/blog/2026/12/retro-goals.webp 'Goals.')
+
+## Readable on purpose
+
+Bright colours on a dark screen can easily turn into a headache. Every combination of text and background in Retro is checked for contrast: black text on the bright colours, white text on the purple, and light text on the dark surfaces. The playful part is the shapes and the colours around the numbers, not the numbers themselves.
+
+## How to turn it on
+
+1. Open **Settings**.
+2. Tap **Appearance and home**.
+3. Tap the **Appearance** row and pick **Retro**.
+
+![The Appearance and home settings screen in Retro, with each drop-down menu drawn as an outlined box with tilted corners and the Appearance row showing Retro](/images/blog/2026/12/retro-appearance.webp 'Settings → Appearance and home.')
+
+The app icon changes to match (on Android after you leave the app, on iOS after a confirmation from the system), and so does Loggy, who turns a lime green. If you play Musclog on the Game Boy cartridge, Retro is there too, which feels right.
+
+Retro is a dark theme only, and every other theme is exactly as it was. You can switch back any time.
+
+## It is still a work in progress
+
+This is a theme I have wanted for a long time, and I would rather say it plainly: with so many screens, some will have a corner that is still flat or a label that is a bit tight, especially in long languages or with a large text size. If you find one, tell me on [GitHub](https://github.com/blopa/musclog-app/issues) and I will fix it.
+
+Until then, I hope it brings a little of that Saturday morning feeling to your next set of squats.

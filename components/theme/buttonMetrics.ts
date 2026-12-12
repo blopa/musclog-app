@@ -1,4 +1,5 @@
 import type { Theme } from '@/theme';
+import type { PlateSize, ToneName } from '@/utils/skin';
 
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -172,5 +173,47 @@ export function getButtonBorder(
       };
     default:
       return { borderWidth: 0, borderStyle: 'solid', borderColor: 'transparent' };
+  }
+}
+
+export type ButtonSkinLook = {
+  tone: ToneName;
+  plate: PlateSize | 'none';
+  tier: 'rect' | 'slab';
+};
+
+export const BUTTON_WIDTH_CLASSES = {
+  full: 'w-full',
+  'flex-1': 'flex-1',
+  'flex-2': 'flex-[2]',
+  auto: '',
+} as const;
+
+export function getButtonSkinLook(
+  variant: ButtonVariant,
+  size: ButtonSize,
+  isDisabled: boolean
+): ButtonSkinLook {
+  if (isDisabled) {
+    return { tone: 'dark', plate: 'none', tier: 'rect' };
+  }
+
+  const isLarge = size === 'lg' || size === 'xl';
+
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
+  switch (variant) {
+    case 'outline':
+    case 'roseOutline':
+      return { tone: 'dark', plate: 'none', tier: 'rect' };
+    case 'secondary':
+    case 'secondaryGradient':
+      return { tone: 'dark', plate: 'sm', tier: 'rect' };
+    case 'discard':
+    case 'rose':
+      return { tone: 'pink', plate: isLarge ? 'md' : 'sm', tier: isLarge ? 'slab' : 'rect' };
+    case 'gradientCta':
+      return { tone: 'yellow', plate: isLarge ? 'md' : 'sm', tier: isLarge ? 'slab' : 'rect' };
+    default:
+      return { tone: 'primary', plate: isLarge ? 'md' : 'sm', tier: isLarge ? 'slab' : 'rect' };
   }
 }

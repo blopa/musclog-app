@@ -6,10 +6,12 @@ import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { StatStrip } from '@/components/StatStrip';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
+import { isPlated } from '@/utils/skin';
 
 import {
   calculateDailySummaryMetrics,
@@ -66,6 +68,8 @@ export function DailySummaryCard({
   const showAlcohol = nutritionDisplay[4] !== '0';
   const { width: windowWidth } = useWindowDimensions();
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const plated = isPlated(theme.skin);
   const { t } = useTranslation();
   const { formatInteger, formatDecimal } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -215,8 +219,21 @@ export function DailySummaryCard({
         ]
       : [];
 
+  const remainingLabel = t(
+    calories.remaining >= 0 ? 'dailySummaryCard.remaining' : 'dailySummaryCard.over'
+  );
+  const remainingValue =
+    calories.remaining >= 0 ? calories.remaining : Math.abs(calories.remaining);
+  const remainingText = `${formatEnergy(remainingValue)} ${remainingLabel}`;
+
   return (
-    <GenericCard variant="hero">
+    <GenericCard
+      variant="hero"
+      decor={[
+        { shape: 'sparks', tone: 'pink', anchor: 'topRight', size: 20 },
+        { shape: 'squiggle', tone: 'yellow', anchor: 'bottomLeft', size: 30 },
+      ]}
+    >
       <View
         onLayout={(e) => {
           const w = e.nativeEvent.layout.width;
@@ -243,14 +260,18 @@ export function DailySummaryCard({
             }
           }}
         >
-          <View style={{ width: pageWidth }} className="gap-3 p-4">
+          <View
+            style={{ width: pageWidth, ...(plated ? { paddingTop: 28, paddingBottom: 28 } : {}) }}
+            className="gap-3 p-4"
+          >
             <View className="gap-2">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-start gap-1">
                   <Text
                     className="text-4xl font-bold tabular-nums"
                     style={{
-                      color: theme.colors.text.primary,
+                      color: theme.colors.colorfulCard.ink,
+                      ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
                       ...(intuitiveMode ? blurFilter(8) : {}),
                     }}
                   >
@@ -262,7 +283,7 @@ export function DailySummaryCard({
                       className="font-semibold tabular-nums"
                       style={{
                         fontSize: theme.typography.fontSize.sm,
-                        color: theme.colors.text.secondary,
+                        color: theme.colors.colorfulCard.inkSecondary,
                         marginTop: theme.spacing.margin.md,
                       }}
                     >
@@ -272,7 +293,7 @@ export function DailySummaryCard({
                       className="font-semibold tabular-nums"
                       style={{
                         fontSize: theme.typography.fontSize.xs,
-                        color: theme.colors.text.secondary,
+                        color: theme.colors.colorfulCard.inkSecondary,
                       }}
                     >
                       {unitLabel}
@@ -295,13 +316,17 @@ export function DailySummaryCard({
                     <View className="flex-row items-center gap-1">
                       <Text
                         className="text-xs font-semibold tabular-nums"
-                        style={{ color: theme.colors.text.primary, ...blurFilter(5) }}
+                        style={{
+                          color: theme.colors.colorfulCard.ink,
+                          ...blurFilter(5),
+                          ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
+                        }}
                       >
                         {'00'}
                       </Text>
                       <Text
                         className="text-xs font-semibold tabular-nums"
-                        style={{ color: theme.colors.text.primary }}
+                        style={{ color: theme.colors.colorfulCard.ink }}
                       >
                         {t('dailySummaryCard.remaining')}
                       </Text>
@@ -309,11 +334,18 @@ export function DailySummaryCard({
                   ) : (
                     <Text
                       className="text-xs font-semibold tabular-nums"
-                      style={{ color: theme.colors.text.primary }}
+                      style={{ color: theme.colors.colorfulCard.ink }}
                     >
-                      {calories.remaining >= 0
-                        ? `${formatEnergy(calories.remaining)} ${t('dailySummaryCard.remaining')}`
-                        : `${formatEnergy(Math.abs(calories.remaining))} ${t('dailySummaryCard.over')}`}
+                      {plated ? (
+                        <>
+                          <Text style={{ ...displayFont, paddingRight: 4 }}>
+                            {formatEnergy(remainingValue)}
+                          </Text>{' '}
+                          {remainingLabel}
+                        </>
+                      ) : (
+                        remainingText
+                      )}
                     </Text>
                   )}
                   <View className="flex-row items-center gap-2">
@@ -339,7 +371,7 @@ export function DailySummaryCard({
                       width: intuitiveMode ? '0%' : `${Math.min(calorieProgress, 100)}%`,
                       backgroundColor: showColoredIndicators
                         ? getProgressBarColor(calorieStatus, theme)
-                        : theme.colors.text.primary,
+                        : theme.colors.colorfulCard.ink,
                     }}
                   />
                 </View>
@@ -356,7 +388,7 @@ export function DailySummaryCard({
                         numberOfLines={1}
                         style={{
                           fontSize: theme.typography.fontSize.xxs,
-                          color: theme.colors.text.secondary,
+                          color: theme.colors.colorfulCard.inkSecondary,
                         }}
                       >
                         {macro.label}
@@ -382,7 +414,7 @@ export function DailySummaryCard({
                             style={{
                               color: showColoredIndicators
                                 ? getProgressBarColor(macro.status, theme)
-                                : theme.colors.text.primary,
+                                : theme.colors.colorfulCard.ink,
                               ...(intuitiveMode ? blurFilter(4) : {}),
                             }}
                           >
@@ -393,7 +425,7 @@ export function DailySummaryCard({
                             style={{
                               color: showColoredIndicators
                                 ? getProgressBarColor(macro.status, theme)
-                                : theme.colors.text.primary,
+                                : theme.colors.colorfulCard.ink,
                             }}
                           >
                             {`/${t('common.weightFormatG', { value: formatInteger(Math.round(macro.goal)) })}`}
@@ -411,7 +443,7 @@ export function DailySummaryCard({
                           width: intuitiveMode ? '0%' : `${Math.min(macro.progress, 100)}%`,
                           backgroundColor: showColoredIndicators
                             ? getProgressBarColor(macro.status, theme)
-                            : theme.colors.text.primary,
+                            : theme.colors.colorfulCard.ink,
                         }}
                       />
                     </View>
@@ -433,7 +465,7 @@ export function DailySummaryCard({
                   className="font-medium"
                   style={{
                     fontSize: theme.typography.fontSize.xxs,
-                    color: theme.colors.text.secondary,
+                    color: theme.colors.colorfulCard.inkSecondary,
                   }}
                 >
                   {t('dailySummaryCard.alcoholLabel')}
@@ -442,7 +474,7 @@ export function DailySummaryCard({
                   className="ml-1.5 font-semibold"
                   style={{
                     fontSize: theme.typography.fontSize.xxs,
-                    color: theme.colors.text.primary,
+                    color: theme.colors.colorfulCard.ink,
                     ...(intuitiveMode ? blurFilter(4) : {}),
                   }}
                 >
@@ -456,13 +488,17 @@ export function DailySummaryCard({
           </View>
 
           {hasWeeklyData ? (
-            <View style={{ width: pageWidth }} className="gap-3 p-4">
+            <View
+              style={{ width: pageWidth, ...(plated ? { paddingTop: 28, paddingBottom: 28 } : {}) }}
+              className="gap-3 p-4"
+            >
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-start gap-1">
                   <Text
                     className="text-4xl font-bold tabular-nums"
                     style={{
-                      color: theme.colors.text.primary,
+                      color: theme.colors.colorfulCard.ink,
+                      ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
                       ...(intuitiveMode ? blurFilter(8) : {}),
                     }}
                   >
@@ -473,7 +509,7 @@ export function DailySummaryCard({
                       className="font-semibold tabular-nums"
                       style={{
                         fontSize: theme.typography.fontSize.sm,
-                        color: theme.colors.text.secondary,
+                        color: theme.colors.colorfulCard.inkSecondary,
                         marginTop: theme.spacing.margin.md,
                       }}
                     >
@@ -483,7 +519,7 @@ export function DailySummaryCard({
                       className="font-semibold tabular-nums"
                       style={{
                         fontSize: theme.typography.fontSize.xs,
-                        color: theme.colors.text.secondary,
+                        color: theme.colors.colorfulCard.inkSecondary,
                       }}
                     >
                       {t('dailySummaryCard.weeklyAvg')}
@@ -499,14 +535,14 @@ export function DailySummaryCard({
                   value: intuitiveMode ? '0' : formatDecimal(macro.value, 1),
                   unit: 'g',
                   label: macro.label,
-                  valueColor: theme.colors.text.primary,
+                  valueColor: theme.colors.colorfulCard.ink,
                   valueStyle: intuitiveMode ? blurFilter(4) : undefined,
                 }))}
                 palette={{
                   background: theme.colors.colorfulCard.panel,
                   border: theme.colors.text.primary30,
-                  label: theme.colors.text.secondary,
-                  unit: theme.colors.text.secondary,
+                  label: theme.colors.colorfulCard.inkSecondary,
+                  unit: theme.colors.colorfulCard.inkSecondary,
                 }}
               />
             </View>
@@ -522,7 +558,7 @@ export function DailySummaryCard({
                   width: currentPage === i ? 16 : 6,
                   height: 5,
                   borderRadius: 3,
-                  backgroundColor: theme.colors.text.primary,
+                  backgroundColor: theme.colors.colorfulCard.ink,
                   opacity: currentPage === i ? 1 : 0.4,
                 }}
               />

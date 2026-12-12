@@ -2,8 +2,11 @@ import { Check, CheckCircle2, ChevronRight, Circle } from 'lucide-react-native';
 import { type ComponentType, type ReactNode, useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Sticker } from '@/components/skin/Sticker';
 import { ListGroupContext } from '@/components/theme/ListGroup';
+import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export type ListRowVariant = 'card' | 'filled' | 'grouped';
 
@@ -25,7 +28,40 @@ type ListRowProps = {
   testID?: string;
 };
 
-export function ListRow({
+type ListRowBodyProps = ListRowProps & {
+  decorateIcon?: (renderIcon: (color: string) => ReactNode, color: string) => ReactNode;
+};
+
+function renderLeadingIcon(
+  Icon: ComponentType<{ size: number; color: string }>,
+  size: number,
+  decorateIcon: ListRowBodyProps['decorateIcon'],
+  color: string
+): ReactNode {
+  const renderIcon = (ink: string) => <Icon size={size} color={ink} />;
+
+  return decorateIcon ? decorateIcon(renderIcon, color) : renderIcon(color);
+}
+
+export function ListRow(props: ListRowProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <PlatedListRow {...props} /> : <FlatListRow {...props} />;
+}
+
+function FlatListRow(props: ListRowProps) {
+  return <ListRowBody {...props} />;
+}
+
+function PlatedListRow(props: ListRowProps) {
+  const cramped = useIsCramped();
+  const decorate = (renderIcon: (color: string) => ReactNode, color: string) =>
+    cramped ? renderIcon(color) : <Sticker>{renderIcon}</Sticker>;
+
+  return <ListRowBody {...props} decorateIcon={decorate} />;
+}
+
+function ListRowBody({
   title,
   onPress,
   subtitle,
@@ -41,7 +77,8 @@ export function ListRow({
   disabled = false,
   accessibilityLabel,
   testID,
-}: ListRowProps) {
+  decorateIcon,
+}: ListRowBodyProps) {
   const theme = useTheme();
   const isChoice = selected !== undefined;
   const isGrouped = variant === 'grouped';
@@ -88,14 +125,14 @@ export function ListRow({
       } ${isGrouped && !flush ? 'min-h-[52px]' : 'min-h-14'} ${surface} ${choiceBorder}`}
     >
       {leading ??
-        (Icon ? (
-          <Icon
-            size={theme.iconSize.md}
-            color={
+        (Icon
+          ? renderLeadingIcon(
+              Icon,
+              theme.iconSize.md,
+              decorateIcon,
               iconColor ?? (isGrouped ? theme.colors.text.secondary : theme.colors.accent.primary)
-            }
-          />
-        ) : null)}
+            )
+          : null)}
       <View className="min-w-0 flex-1">
         {overline ? (
           <Text className="text-xs font-medium text-text-secondary">{overline}</Text>

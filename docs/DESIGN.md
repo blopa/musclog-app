@@ -67,6 +67,11 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
   motion makes the press instant and nothing loops.
 - **Two tiers.** `rect` is Views only and is the form for anything repeated in a list; `slab` is one SVG path and is for
   hero cards, sheets, dialogs and buttons, about a dozen on a screen at most. The flat skin renders today's plain `View`.
+- **Every field shares one face: `FieldSurface`** (`components/skin/FieldSurface.tsx`): the dark tone, no plate, the
+  regular outline (strong and primary-coloured while focused, error-coloured while invalid) and, by default, the slab
+  tier with a small cut (`cutScale` 0.4) so a text input, a drop-down selector, a stepper value and a search field
+  all lean the same way. A field is a slab because forms hold a handful, never a list; a row repeated in a list keeps
+  `tier="rect"`. A new field-like control wraps its box in `FieldSurface` instead of styling a border.
 - **Decoration is furniture.** Static, hidden from assistive technology (`DECORATIVE_SVG_PROPS`), `pointerEvents="none"`,
   behind the content, and nothing at all when `decorDensity` is 0. A guard checks every file under `components/skin/decor/`.
 - **One display face, for headings and hero numerals.** Rubik ExtraBold Italic, loaded only while the memphis skin is
