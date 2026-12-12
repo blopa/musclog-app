@@ -58,8 +58,8 @@ import {
 import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { parseTrainingSetup } from '@/utils/onboardingTraining';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
-import { showSnackbar } from '@/utils/snackbarService';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
+import { showSnackbar } from '@/utils/snackbarService';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
