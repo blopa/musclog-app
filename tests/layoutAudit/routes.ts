@@ -599,6 +599,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/workout/session/ProgressionWhySheet.tsx': { flow: 'workout-session (why)' },
   'components/workout/session/SetDetailsSheet.tsx': { flow: 'workout-session (set details)' },
+  'components/workout/session/VoiceLogSetSheet.tsx': {
+    unaudited:
+      'not scripted yet: it opens only from a spoken command with a trained workout voice head',
+  },
   'components/yearInReview/YearShareSheet.tsx': {
     unaudited: 'not scripted yet: Your year in Musclog → share (captured by screenshots:wrapped)',
   },

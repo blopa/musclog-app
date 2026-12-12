@@ -36,6 +36,7 @@ export type VoiceLogSetSheetProps = {
   initialDraft: SessionDraft;
   locale: string;
   busy: boolean;
+  manual: boolean;
   onSave: (values: SessionSetValues) => Promise<boolean>;
   onClose: () => void;
 };
@@ -48,6 +49,7 @@ function VoiceLogSetSheetBody({
   initialDraft,
   locale,
   busy,
+  manual,
   onSave,
   onClose,
 }: VoiceLogSetSheetProps) {
@@ -73,7 +75,8 @@ function VoiceLogSetSheetBody({
     savingRef.current = true;
     setSaving(true);
     try {
-      const saved = await onSave(valuesFromDraft(draft, units, locale, true));
+      const retyped = draft.weight !== initialDraft.weight || draft.reps !== initialDraft.reps;
+      const saved = await onSave(valuesFromDraft(draft, units, locale, manual || retyped));
       if (saved) {
         onClose();
       }

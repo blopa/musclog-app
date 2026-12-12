@@ -106,6 +106,7 @@ function renderSheet(overrides: Partial<VoiceLogSetSheetProps> = {}) {
       exerciseName="Bench Press"
       setLabel="Set 2"
       units="metric"
+      manual={false}
       initialDraft={{ weight: '100', reps: '8', rir: '2', rpe: '8', partials: '0' }}
       locale="en-US"
       busy={false}
@@ -223,6 +224,7 @@ describe('VoiceLogSetSheet', () => {
     renderSheet({
       units: 'imperial',
       initialDraft: { weight: '225', reps: '5', rir: '1' },
+      manual: true,
       onSave,
       onClose,
     });
@@ -238,6 +240,17 @@ describe('VoiceLogSetSheet', () => {
     expect(savedValues.difficultyLevel).toBeUndefined();
     expect(savedValues.partials).toBe(0);
     expect(savedValues.manual).toBe(true);
+  });
+
+  it('does not mark the set as typed over when only the effort changes', async () => {
+    const onSave = jest.fn(() => Promise.resolve(true));
+    renderSheet({ initialDraft: { weight: '100', reps: '8', rir: '' }, onSave });
+
+    fireEvent.change(rirField(), { target: { value: '2' } });
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].manual).toBe(false);
   });
 
   it('keeps the sheet open when onSave resolves to false', async () => {

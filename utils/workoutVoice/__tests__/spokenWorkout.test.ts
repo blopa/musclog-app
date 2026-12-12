@@ -496,3 +496,34 @@ describe('resolveWorkoutVoiceCommand', () => {
     });
   });
 });
+
+describe('parseLogSet phrasing that once read a wrong number', () => {
+  const read = (text: string) => {
+    const slots = parseLogSet(text);
+
+    return slots && [slots.weight?.value ?? null, slots.reps, slots.rir];
+  };
+
+  it.each([
+    ['eighty kilos for 4 rpe 9', [80, 4, 1]],
+    ['105 kg for 6 rpe 8', [105, 6, 2]],
+    ['two hundred for four rpe nine', [200, 4, 1]],
+    ['100 kg for 5 rir 2', [100, 5, 2]],
+    ['2 rir 75 kilos 10 reps', [75, 10, 2]],
+    ['felt like an 8 rpe', [null, null, 2]],
+    ['actually 65 kilos not 60', [65, null, null]],
+    ['no wait 10 reps not 9', [null, 10, null]],
+    ['wait no 12 reps not 10', [null, 12, null]],
+    ['squeezed out one extra so 9 reps', [null, 9, null]],
+    ['that last one makes nine reps', [null, 9, null]],
+    ['yeah ten reps and i had two more', [null, 10, null]],
+    ['update reps to 7', [null, 7, null]],
+    ['12 reps at 86', [86, 12, null]],
+  ])('reads "%s"', (text, expected) => {
+    expect(read(text)).toEqual(expected);
+  });
+
+  it('refuses a rewrite it cannot read instead of taking the new number as a weight', () => {
+    expect(parseLogSet('change those 12 reps to 10')).toBeNull();
+  });
+});

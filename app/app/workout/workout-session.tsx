@@ -49,6 +49,7 @@ import {
   type SessionExerciseTarget,
   useSessionExerciseActions,
 } from '@/hooks/useSessionExerciseActions';
+import { useLocalModel } from '@/hooks/useLocalModel';
 import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -56,6 +57,7 @@ import {
   type SessionDraft,
   useWorkoutSessionController,
 } from '@/hooks/useWorkoutSessionController';
+import { localRouterStore } from '@/services/localModels/modelStore';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
 import { hasWorkoutVoiceHead, routeWorkoutVoiceSentence } from '@/services/workoutVoiceRouter';
@@ -106,6 +108,7 @@ type VoiceLogSetState = {
   setLabel: string;
   units: Units;
   draft: SessionDraft;
+  manual: boolean;
 };
 
 type VoiceSkipSetState = {
@@ -147,6 +150,8 @@ export default function WorkoutSessionScreen() {
   const { locale, formatInteger } = useFormatAppNumber();
   const clock = useClockFormat();
   const voiceCommands = useVoiceCommands();
+  const voiceRouter = useLocalModel(localRouterStore);
+  const workoutVoiceAvailable = voiceRouter.state.kind === 'ready' && hasWorkoutVoiceHead();
   const [selectedLogExerciseId, setSelectedLogExerciseId] = useState<string | undefined>(
     params.logExerciseId
   );
@@ -392,6 +397,11 @@ export default function WorkoutSessionScreen() {
           setLabel: formatSetLabel(row.workingNumber),
           units,
           draft,
+          manual:
+            action.slots.weight !== null ||
+            action.slots.reps !== null ||
+            controller.drafts[row.set.id]?.weight !== undefined ||
+            controller.drafts[row.set.id]?.reps !== undefined,
         });
         setPanel('voiceLogSet');
 
@@ -503,16 +513,6 @@ export default function WorkoutSessionScreen() {
   };
 
   const handleVoiceTranscript = (transcript: string): boolean | Promise<boolean> => {
-    if (!hasWorkoutVoiceHead()) {
-      if (!voiceCommands.ready) {
-        return false;
-      }
-
-      voiceCommands.submit(transcript, { excludeTools: WORKOUT_SESSION_EXCLUDED_TOOLS });
-
-      return true;
-    }
-
     const runId = ++voiceRunRef.current;
 
     return (async () => {
@@ -648,6 +648,7 @@ export default function WorkoutSessionScreen() {
           initialDraft={voiceLogSetState.draft}
           locale={locale}
           busy={viewController.busy}
+          manual={voiceLogSetState.manual}
           onSave={(values) => viewController.complete(voiceLogSetState.setId, values)}
           onClose={close}
         />
@@ -832,7 +833,7 @@ export default function WorkoutSessionScreen() {
         onSaveSetNote={actions.saveSetNote}
         onAddExercise={() => setPanel('add')}
         onFinish={() => setPanel('end')}
-        onVoiceTranscript={handleVoiceTranscript}
+        onVoiceTranscript={workoutVoiceAvailable ? handleVoiceTranscript : undefined}
         sessionFrameHeight={sessionFrameHeight}
         controls={
           ble.device ? (

@@ -41,6 +41,11 @@ const CENT_WORDS = spokenWords('cent cents');
 
 const NEGATIVE_WORDS = spokenWords('minus negative');
 
+const NOT_THIS_WORDS = spokenWords('not no nicht niet pas non nao não nie не');
+const NOT_THIS_AFTER_WORDS = spokenWords('degil değil');
+
+const SMALLEST_UNLABELLED_WEIGHT = 5;
+
 const REPS_WORDS = spokenWords(
   'rep reps repetition repetitions wdh wiederholung wiederholungen repe repes repeticion repeticiones fois ripetizione ripetizioni volte volta herhaling herhalingen keer powt powtorzen powtorzenia powtorzenie razy raz repeticao repeticoes vezes vez повт повтор повторения повторений повтора повторение раз раза tekrar kez defa kere'
 );
@@ -124,7 +129,7 @@ const FAILURE_SINGLE_WORDS = spokenWords(
   'failure muskelversagen echec cedimento zalamania załamania отказ отказа tukenise tükenişe'
 );
 
-const JOIN_PREP_WORDS = spokenWords('at of in de von du di van z na на a');
+const JOIN_PREP_WORDS = spokenWords('at of in to de von du di van z na на a');
 
 const REPS_FIRST_JOINERS = spokenWords('at with con mit avec met z ze com с ile bei a');
 const WEIGHT_FIRST_JOINERS = spokenWords(
@@ -403,13 +408,34 @@ function detectFailureCues(tokens: SpokenLexeme[], used: Set<number>): boolean {
   return found;
 }
 
+function effortWordClaimsNext(tokens: SpokenLexeme[], wordIndex: number): boolean {
+  const word = tokens[wordIndex].word;
+  if (!RIR_WORDS.has(word) && !RPE_WORDS.has(word)) {
+    return false;
+  }
+
+  const read = readWorkoutFigure(tokens, wordIndex + 1);
+  if (!read) {
+    return false;
+  }
+
+  const tail = tokens[wordIndex + 1 + read.length]?.word ?? '';
+
+  return !weightUnitOfWord(tail) && !WEIGHT_WORDS.has(tail) && !REPS_WORDS.has(tail);
+}
+
 function tryClassifyRirOrRpe(
   tokens: SpokenLexeme[],
   figure: Figure,
   used: Set<number>
 ): LabelledSlot | null {
   const after = figure.end;
-  if (after < tokens.length && !used.has(after) && tokens[after].kind === 'word') {
+  if (
+    after < tokens.length &&
+    !used.has(after) &&
+    tokens[after].kind === 'word' &&
+    !effortWordClaimsNext(tokens, after)
+  ) {
     if (REPS_WORDS.has(tokens[after].word)) {
       const rirAfterReps = matchPhraseAt(tokens, after + 1, RIR_PHRASES, used);
       if (rirAfterReps > 0) {
@@ -696,8 +722,22 @@ export function parseLogSet(transcript: string): ParsedLogSet | null {
     rir = slot.value;
   }
 
-  if (unlabelled.length === 1) {
-    const sole = unlabelled[0];
+  const spoken = unlabelled.filter(
+    (figure) =>
+      !NOT_THIS_WORDS.has(tokens[figure.start - 1]?.word ?? '') &&
+      !NOT_THIS_AFTER_WORDS.has(tokens[figure.end]?.word ?? '')
+  );
+  const rewrites = spoken.some(
+    (figure) =>
+      tokens[figure.start - 1]?.word === 'to' &&
+      REPS_WORDS.has(tokens[figure.start - 2]?.word ?? '')
+  );
+  if (rewrites) {
+    return null;
+  }
+
+  if (spoken.length === 1) {
+    const sole = spoken[0];
     if (weight !== null && reps === null) {
       if (!isValidReps(sole.value)) {
         return null;
@@ -709,16 +749,18 @@ export function parseLogSet(transcript: string): ParsedLogSet | null {
         return null;
       }
 
-      weight = { value: sole.value, unit: null };
+      if (sole.value >= SMALLEST_UNLABELLED_WEIGHT) {
+        weight = { value: sole.value, unit: null };
+      }
     } else {
       return null;
     }
-  } else if (unlabelled.length === 2) {
+  } else if (spoken.length === 2) {
     if (reps !== null || weight !== null) {
       return null;
     }
 
-    const [first, second] = unlabelled;
+    const [first, second] = spoken;
     const order = resolvePairOrder(tokens, norm, first, second);
     if (!order) {
       return null;
@@ -732,7 +774,7 @@ export function parseLogSet(transcript: string): ParsedLogSet | null {
 
     reps = repsVal;
     weight = { value: weightVal, unit: null };
-  } else if (unlabelled.length > 2) {
+  } else if (spoken.length > 2) {
     return null;
   }
 
