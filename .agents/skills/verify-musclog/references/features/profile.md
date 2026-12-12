@@ -74,7 +74,7 @@ The Profile tab shows who the person is in the app and their current body figure
 
 1. Change name and avatar. Profile → edit icon → Edit personal info → change "Full name" or tap "Choose avatar" / "Choose color" → "Save changes". The name and avatar update on the card.
 2. Add or clear a birthday. In the personal sheet tap "Date of birth" (placeholder "MM/DD/YYYY") and pick a date; "Clear" or leaving it unset keeps it empty. Age appears in Current stats only when a birthday is stored. A birthday that implies an age under 16 shows the birthday notes and can still be saved.
-3. Change handedness. "Handedness" offers "Right", "Left" and "Both"; "Save changes" stores it.
+3. Change handedness. "Handedness" offers "Right", "Left" and "Both"; "Save changes" stores it. "Left" moves the voice button of a live workout to the left side and mirrors the rest game.
 4. Track the menstrual cycle. The personal sheet asks "Track menstrual cycle?" with the description "Sync your performance and nutrition with your hormonal phases." Turning it on with no cycle set up opens cycle setup; turning it off pauses tracking; turning it back on resumes it.
 5. Edit body stats. Profile → Management → "Edit fitness details" → Units ("Imperial" or "Metric") → Body stats: "Current weight", "Height", "Body fat percentage" ("Not set, tap to enter") → "Save changes". Values are stored in metric and shown in the chosen units. Profile stat cards update.
 6. Edit goals and strategy in the same sheet. "Fitness goal" (Hypertrophy, Strength, Endurance, Weight loss, General fitness), "Eating phase" (Cut, Maintain, Bulk), "Activity level" (Sedentary to Super active) and "Lifting experience" are saved with the same button.

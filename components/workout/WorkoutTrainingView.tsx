@@ -18,6 +18,7 @@ import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { useUser } from '@/hooks/useUser';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { useWorkoutSessionController } from '@/hooks/useWorkoutSessionController';
 import { useWorkTimer } from '@/hooks/useWorkTimer';
@@ -45,6 +46,7 @@ import { InlineExerciseCard } from './session/InlineExerciseCard';
 import { RestTimerBar } from './session/RestTimerBar';
 import { buildSessionBlocks, guidanceStateFor, type SessionBlock } from './session/sessionModel';
 import { SetDetailsSheet } from './session/SetDetailsSheet';
+import { SessionVoiceRow } from './session/SessionVoiceRow';
 import {
   draftFromSet,
   linkEffortPatch,
@@ -118,6 +120,7 @@ export function WorkoutTrainingView({
     restHapticStrength,
   } = useSettings();
   const { gym } = useActiveGym();
+  const { user } = useUser();
   const { unitsFor, get } = useExerciseUserSettings();
   const [timerChoice, setTimerChoice] = useState<{ restId: number; expanded: boolean } | null>(
     null
@@ -482,38 +485,27 @@ export function WorkoutTrainingView({
     setBottomBarsHeight((current) => (current === nextHeight ? current : nextHeight));
   };
 
+  const voiceControl = onVoiceTranscript ? (
+    <WorkoutVoiceControl
+      compact={Boolean(pinnedAction) || allResolved}
+      onTranscript={onVoiceTranscript}
+      frameHeight={overlayFrameHeight}
+      belowHeight={bottomBarsHeight}
+      onListeningChange={setVoiceListening}
+      disabled={controller.busy}
+    />
+  ) : null;
+
   let pinnedFooter: ReactNode = null;
   if (pinnedAction || allResolved) {
     pinnedFooter = (
-      <View className="flex-row items-center gap-2">
-        <View className="min-w-0 flex-1 gap-2">
-          {pinnedAction}
-          {allResolved ? finish : null}
-        </View>
-        {onVoiceTranscript ? (
-          <WorkoutVoiceControl
-            compact
-            onTranscript={onVoiceTranscript}
-            frameHeight={overlayFrameHeight}
-            belowHeight={bottomBarsHeight}
-            onListeningChange={setVoiceListening}
-            disabled={controller.busy}
-          />
-        ) : null}
-      </View>
+      <SessionVoiceRow handedness={user?.handedness} voice={voiceControl}>
+        {pinnedAction}
+        {allResolved ? finish : null}
+      </SessionVoiceRow>
     );
-  } else if (onVoiceTranscript) {
-    pinnedFooter = (
-      <View className="flex-row justify-end">
-        <WorkoutVoiceControl
-          onTranscript={onVoiceTranscript}
-          frameHeight={overlayFrameHeight}
-          belowHeight={bottomBarsHeight}
-          onListeningChange={setVoiceListening}
-          disabled={controller.busy}
-        />
-      </View>
-    );
+  } else if (voiceControl) {
+    pinnedFooter = <SessionVoiceRow handedness={user?.handedness} voice={voiceControl} />;
   }
 
   return (

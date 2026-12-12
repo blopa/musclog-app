@@ -38,6 +38,7 @@ tests:
   - database/services/__tests__/WorkoutSessionService.test.ts
   - database/services/__tests__/WorkoutProgressionService.test.ts
   - database/services/__tests__/WorkoutLogExerciseService.test.ts
+  - components/workout/session/__tests__/SessionVoiceRow.dom.test.tsx
   - components/workout/session/__tests__/sessionModel.test.ts
   - components/workout/session/__tests__/setDraft.test.ts
   - components/workout/session/__tests__/RestGame.dom.test.tsx
@@ -84,7 +85,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `first-session-tip`: a one-time "How a session works" card with a "Got it" button (`FirstSessionTip`).
 - `overview`: the "View overview" recovery action opens `WorkoutSessionOverviewModal`, titled "Workout in progress".
 - `finish`: "Finish workout" → End workout sheet → "Finish and save" or "Finish and discard"; then the summary.
-- `voice-commands`: hold-to-talk control (`WorkoutVoiceControl`, `session-voice-button`) beside "Complete set" in Guided view and above the rest bar in Inline view, shown only when the Smart routing model is installed and `data/workoutVoiceHead.json` holds a trained head, supporting in-session commands (`log_set` via `VoiceLogSetSheet`, `skip_set`, `next_exercise`, `rest_timer`, `session_note`) with fallback to general voice commands (see [voice-commands](voice-commands.md)).
+- `voice-commands`: hold-to-talk control (`WorkoutVoiceControl`, `session-voice-button`) beside "Complete set" in Guided view and above the rest bar in Inline view (on the right, or on the left when the profile's handedness is "Left"), shown only when the Smart routing model is installed and `data/workoutVoiceHead.json` holds a trained head, supporting in-session commands (`log_set` via `VoiceLogSetSheet`, `skip_set`, `next_exercise`, `rest_timer`, `session_note`) with fallback to general voice commands (see [voice-commands](voice-commands.md)).
 - `summary`: `workout-summary` shows the result, the progression changes for next time, and a feedback sheet (`SessionFeedbackModal`: "Session feedback", "Submit feedback").
 
 ## User navigation
