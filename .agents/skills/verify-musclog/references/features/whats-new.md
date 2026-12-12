@@ -48,7 +48,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - `auto-tour`: the tour after an upgrade, shown on Home.
 - `replay`: Settings → "What's new" card (subtitle "Revisit the latest features and preferences") shows the newest release again without changing the stored record.
 - `intro-page`: a release's first page, with the title "What's new in Musclog" when the tour has several releases.
-- `feature-pages`: one page per feature with an icon, Loggy pose, phrases, steps or a hero banner.
+- `feature-pages`: one page per feature with an icon, Loggy pose, phrases, steps or a hero banner. The Retro page describes its appearance and where to choose it.
 - `actions`: a page button can open a screen or a sheet (for example a Supporter or workout import sheet).
 - `debug`: Debug page → "What's new" section to show the record, clear it, set it, or preview a release.
 
@@ -88,7 +88,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Modal and pages: `components/whatsNew/WhatsNewModal.tsx`, `components/whatsNew/WhatsNewIntro.tsx`, `components/whatsNew/WhatsNewBlockView.tsx`, `components/whatsNew/WhatsNewHero.tsx`, `components/whatsNew/WhatsNewPhrases.tsx`, `components/whatsNew/WhatsNewSteps.tsx`.
 - Auto prompt: `components/whatsNew/WhatsNewAutoPrompt.tsx`, `hooks/useWhatsNewAutoFlow.ts`.
 - Settings replay: `components/cards/WhatsNewCard.tsx` (rendered in `app/app/(tabs)/settings.tsx`).
-- Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release (`2.15.2.json` to `2.19.0.json`).
+- Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release.
 - Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/catalog.ts`, `utils/whatsNew/context.ts`.
 - Debug: `app/app/test/debug.tsx`, `components/whatsNew/WhatsNewDebugSection.tsx`.
 

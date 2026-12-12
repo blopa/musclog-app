@@ -495,6 +495,12 @@
             "description": "Later vind je dit in Instellingen, onder Hulp en feedback."
           }
         }
+      },
+      "v2_20_1": {
+        "retro": {
+          "title": "Ontdek Retro",
+          "description": "Geef Musclog een opvallende nieuwe look met heldere kleuren, dikke contouren en speelse vormen. Kies Retro via Instellingen → Uiterlijk en start → Weergave."
+        }
       }
     }
   }

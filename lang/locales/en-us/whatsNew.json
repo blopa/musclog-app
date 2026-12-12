@@ -495,6 +495,12 @@
             "description": "Later, you'll find it in Settings, under Help & feedback."
           }
         }
+      },
+      "v2_20_1": {
+        "retro": {
+          "title": "Meet Retro",
+          "description": "Give Musclog a bold new look with bright colours, chunky outlines and playful shapes. Choose Retro in Settings → Appearance and home → Appearance."
+        }
       }
     }
   }

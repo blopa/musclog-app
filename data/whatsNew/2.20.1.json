@@ -1,0 +1,18 @@
+{
+  "version": "2.20.1",
+  "pages": [
+    {
+      "id": "retro",
+      "blocks": [
+        {
+          "id": "retro",
+          "type": "info",
+          "pose": "celebrating",
+          "icon": "layout",
+          "titleKey": "whatsNew.releases.v2_20_1.retro.title",
+          "descriptionKey": "whatsNew.releases.v2_20_1.retro.description"
+        }
+      ]
+    }
+  ]
+}
