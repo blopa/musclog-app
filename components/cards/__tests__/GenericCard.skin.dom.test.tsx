@@ -65,6 +65,41 @@ describe('GenericCard skin', () => {
     );
   });
 
+  it.each([false, true])(
+    'places the card from containerStyle and lays its content out inside the face (pressable: %s)',
+    (isPressable) => {
+      mockedTheme.mockReturnValue(retro);
+      const { container } = render(
+        <GenericCard
+          isPressable={isPressable}
+          accessibilityRole={isPressable ? 'button' : undefined}
+          containerStyle={{
+            flex: 1,
+            marginBottom: 8,
+            alignItems: 'center',
+            padding: 12,
+            borderWidth: 1,
+            borderColor: '#ff0000',
+          }}
+        >
+          <Probe />
+        </GenericCard>
+      );
+      const placed = container.firstElementChild as HTMLElement;
+      const surface = isPressable ? (placed.firstElementChild as HTMLElement) : placed;
+      const face = screen.getByText(retro.skin.tones!.dark.fill).parentElement as HTMLElement;
+
+      expect(getComputedStyle(placed).marginBottom).toBe('8px');
+      expect(getComputedStyle(placed).alignItems).not.toBe('center');
+      expect(getComputedStyle(placed).paddingTop).not.toBe('12px');
+      expect(getComputedStyle(surface).alignItems).not.toBe('center');
+      expect(getComputedStyle(placed).borderTopWidth).not.toBe('1px');
+      expect(getComputedStyle(face).alignItems).toBe('center');
+      expect(getComputedStyle(face).paddingTop).toBe('12px');
+      expect(getComputedStyle(face).borderTopWidth).toBe(`${retro.skin.outline.regular}px`);
+    }
+  );
+
   it('preserves selection, press handling and fill sizing', () => {
     mockedTheme.mockReturnValue(retro);
     const onPress = jest.fn();

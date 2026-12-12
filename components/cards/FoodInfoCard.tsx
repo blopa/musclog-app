@@ -5,15 +5,13 @@ import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { PlatedMacroTile } from '@/components/skin/PlatedMacroTile';
 import { MacrosPizzaChart } from '@/components/theme/MacrosPizzaChart';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
-import { fitFontSize } from '@/utils/fitText';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
@@ -55,8 +53,6 @@ const getSourceText = (
 
 type Macro = keyof typeof MACRO_TONES;
 
-const DISPLAY_GLYPH_RATIO = 0.66;
-
 const MACRO_ACCENT_CLASSES: Record<Macro, string> = {
   protein: 'bg-indigo-500',
   carbs: 'bg-emerald-500',
@@ -72,45 +68,10 @@ type MacroTileProps = {
 
 function MacroTile({ macro, label, value, blurred }: MacroTileProps) {
   const theme = useTheme();
-  const displayFont = useDisplayFont();
-  const { width, fontScale, onLayout } = useMeasuredWidth();
-  const tone = theme.skin.tones?.[MACRO_TONES[macro]];
   const blur = blurred ? blurFilter(4) : undefined;
 
-  if (isPlated(theme.skin) && tone) {
-    const maxSize = theme.typography.fontSize.xl;
-    const fontSize =
-      width === null
-        ? maxSize
-        : fitFontSize(value, width / fontScale, maxSize, DISPLAY_GLYPH_RATIO);
-
-    return (
-      <SkinSurface
-        tone={MACRO_TONES[macro]}
-        plate="sm"
-        outline="regular"
-        tier="rect"
-        radius={theme.borderRadius.control}
-        style={{ flex: 1 }}
-        faceStyle={{
-          paddingHorizontal: theme.spacing.padding.sm,
-          paddingVertical: theme.spacing.padding.md,
-        }}
-      >
-        <View onLayout={onLayout}>
-          <Text className="mb-1 text-xs font-semibold" style={{ color: tone.ink }}>
-            {label}
-          </Text>
-          <Text
-            className="tabular-nums"
-            numberOfLines={1}
-            style={[{ color: tone.ink, fontSize }, displayFont, blur]}
-          >
-            {value}
-          </Text>
-        </View>
-      </SkinSurface>
-    );
+  if (isPlated(theme.skin)) {
+    return <PlatedMacroTile macro={macro} label={label} value={value} blurred={blurred} />;
   }
 
   return (

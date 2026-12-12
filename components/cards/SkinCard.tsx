@@ -1,10 +1,11 @@
-import { Pressable, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
 
 import type { GenericCardProps } from '@/components/cards/GenericCard';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
+import { splitSkinStyle } from '@/utils/skinBox';
 
 const LONG_PRESS_DELAY_MS = 350;
 
@@ -29,6 +30,7 @@ export function SkinCard({
   const plate = variant === 'raised' ? 'md' : 'sm';
   const plateTone = hero ? 'pink' : undefined;
   const size: ViewStyle = fill ? { flex: 1 } : { width: '100%' };
+  const styles = splitSkinStyle(StyleSheet.flatten(containerStyle) as ViewStyle | undefined);
   const surface = (
     <SkinSurface
       tone="dark"
@@ -39,8 +41,8 @@ export function SkinCard({
       radius={theme.borderRadius.card}
       press={isPressable ? press.progress : undefined}
       decor={hero ? decor : undefined}
-      style={isPressable ? size : [size, containerStyle]}
-      faceStyle={{ backgroundColor, overflow: 'hidden' }}
+      style={isPressable ? size : [size, styles.outer]}
+      faceStyle={[{ backgroundColor, overflow: 'hidden' }, styles.inner]}
     >
       <SurfaceColorProvider color={backgroundColor}>{children}</SurfaceColorProvider>
     </SkinSurface>
@@ -56,7 +58,7 @@ export function SkinCard({
         onPressOut={press.onPressOut}
         accessibilityRole={accessibilityRole}
         accessibilityState={onLongPress ? { selected } : undefined}
-        style={[size, containerStyle]}
+        style={[size, styles.outer]}
       >
         {surface}
       </Pressable>

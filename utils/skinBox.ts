@@ -41,6 +41,7 @@ export function splitSkinClasses(className = ''): { outer: string; inner: string
 }
 
 const SURFACE_STYLE = /^(background|border|shadow|elevation|boxShadow|overflow)/;
+const SIDE_ACCENT_STYLE = /^border(Top|Right|Bottom|Left)(Width|Color)$/;
 const OUTER_STYLE =
   /^(margin|position$|top$|bottom$|left$|right$|zIndex$|flex$|flexGrow$|flexShrink$|flexBasis$|alignSelf$|opacity$|transform$|maxWidth$|minWidth$)/;
 
@@ -52,7 +53,7 @@ export function splitSkinStyle(style: ViewStyle | undefined): {
   const inner: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(style ?? {})) {
-    if (value === undefined || SURFACE_STYLE.test(key)) {
+    if (value === undefined || (SURFACE_STYLE.test(key) && !SIDE_ACCENT_STYLE.test(key))) {
       continue;
     }
 

@@ -39,6 +39,7 @@ export type SkinSurfaceProps = {
   faceClassName?: string;
   style?: StyleProp<ViewStyle>;
   faceStyle?: StyleProp<ViewStyle>;
+  constrainContent?: boolean;
   testID?: string;
   children?: ReactNode;
 };
@@ -70,6 +71,7 @@ function PlatedSurface({
   faceClassName,
   style,
   faceStyle,
+  constrainContent = false,
   testID,
   children,
 }: PlatedSurfaceProps) {
@@ -159,12 +161,15 @@ function PlatedSurface({
           />
         </Svg>
       ) : null}
-      <Animated.View style={[{ flexGrow: 1 }, motion]}>
+      <Animated.View
+        style={[{ flexGrow: 1 }, constrainContent && { flexShrink: 1, minHeight: 0 }, motion]}
+      >
         <View
           className={faceClassName}
           onLayout={tier === 'slab' ? onLayout : undefined}
           style={[
             { flexGrow: 1 },
+            constrainContent && { flexShrink: 1, minHeight: 0 },
             drawn ? null : { backgroundColor: tone.fill, ...rectStyle },
             faceStyle,
             restoredInk,

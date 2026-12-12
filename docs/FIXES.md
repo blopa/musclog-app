@@ -3,6 +3,22 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Retro squashed card contents and let sheets outgrow the screen (2026-12-12)
+
+Retro wraps a surface in extra views (plate, moving layer, face), and two things that worked on the
+single view of the flat skin broke there.
+
+- **Bottom sheets did not scroll.** The extra views do not shrink by default, so a long sheet grew
+  past its bounded height instead of scrolling. `SkinSurface` takes `constrainContent` for a surface
+  whose height is bounded by its parent.
+- **`GenericCard`'s `containerStyle` landed on the outer wrapper.** `alignItems` shrank the face to
+  its text inside a wide plate, `padding` never reached the content and a border outlined the plate.
+  `SkinCard` now splits the style with `splitSkinStyle`: placement stays outside, layout goes to the
+  face, a one-sided accent border stays and full borders and fills give way to the skin.
+
+`tests/centered-scroll.spec.ts` covers the scrolling, `GenericCard.skin.dom.test.tsx` the card. The
+layout audit does not see either: it runs the default theme and treats a scroller as never clipped.
+
 ## A menu row lit up when tapped and did nothing (2026-12-07)
 
 **Symptom**: in a bottom sheet (the food diary's ⋮ menu, the day summary menu) a row showed its press

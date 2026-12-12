@@ -62,6 +62,13 @@ describe('splitSkinStyle', () => {
     expect(result.outer).toEqual({});
   });
 
+  it('keeps a one-sided accent border on the face', () => {
+    const result = splitSkinStyle({ borderLeftWidth: 6, borderLeftColor: '#f00' });
+
+    expect(result.inner).toEqual({ borderLeftWidth: 6, borderLeftColor: '#f00' });
+    expect(result.outer).toEqual({});
+  });
+
   it('drops background, border, shadow, elevation and overflow keys', () => {
     const result = splitSkinStyle({
       backgroundColor: '#fff',

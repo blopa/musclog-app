@@ -9,6 +9,7 @@ export default defineConfig({
     '**/tests/screenshot-recipes.spec.ts',
     '**/tests/screenshot-devices.spec.ts',
     '**/tests/upgrade-compatibility.spec.ts',
+    '**/tests/centered-scroll.spec.ts',
   ],
   timeout: 600000,
   use: {
