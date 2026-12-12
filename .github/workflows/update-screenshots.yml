@@ -1,0 +1,75 @@
+name: Update screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: musclog-app
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: musclog-app
+
+      # A fine-grained token with Contents: read on blopa/musclog-promotions is
+      # needed: the default GITHUB_TOKEN cannot read a different private repo.
+      - name: Checkout promotions
+        uses: actions/checkout@v7
+        with:
+          repository: blopa/musclog-promotions
+          token: ${{ secrets.PROMOTIONS_READ_TOKEN }}
+          path: musclog-promotions
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: |
+            musclog-app/package-lock.json
+            musclog-promotions/package-lock.json
+
+      - name: Install app dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install promotions dependencies
+        working-directory: musclog-promotions
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium and its dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Regenerate screenshots
+        run: npm run screenshots:all
+
+      - name: Create pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A -- screenshots/ public/images/themes/ 'public/images/blog/2026/09/musclog-theme-*.webp'
+          if git diff --cached --quiet; then
+            echo 'Screenshots are unchanged; no pull request needed.'
+            exit 0
+          fi
+
+          HASH=$(printf '%s-%s-%s' "$(git rev-parse HEAD)" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | sha256sum | cut -c1-12)
+          BRANCH="feature/updated-screenshots-$HASH"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git commit -m 'Update screenshots'
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title 'Update screenshots' --body 'Regenerates app and website screenshots with `npm run screenshots:all`.
+
+          Feature Map: not needed — generated screenshots only.'
