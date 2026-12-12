@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import { TextInput } from '@/components/theme/TextInput';
@@ -29,6 +30,7 @@ export function SaveForLaterPortionModal({
   mealType,
 }: Props) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
   const [percentage, setPercentage] = useKeyedState<number>(
     (previous) => (previous === undefined || visible ? 100 : previous.value),
@@ -108,7 +110,8 @@ export function SaveForLaterPortionModal({
 
         <View className="flex-row gap-2">
           {SAVE_PRESETS.map((preset) => (
-            <Pressable
+            <SkinPressable
+              tone={percentage === preset ? 'primary' : 'neutral'}
               key={preset}
               className="flex-1 items-center justify-center rounded-control border py-2"
               style={{
@@ -128,14 +131,14 @@ export function SaveForLaterPortionModal({
                 style={{
                   color:
                     percentage === preset
-                      ? theme.colors.accent.primary
+                      ? (primaryInk ?? theme.colors.accent.primary)
                       : theme.colors.text.secondary,
                   fontSize: theme.typography.fontSize.sm,
                 }}
               >
                 {preset}%
               </Text>
-            </Pressable>
+            </SkinPressable>
           ))}
         </View>
 

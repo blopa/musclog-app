@@ -8,6 +8,7 @@ import {
   sensorTitle,
 } from '@/components/devices/deviceCopy';
 import { ANNOUNCED_STATUSES, DeviceStatusIcon } from '@/components/devices/DeviceStatusLabel';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import type BleDevice from '@/database/models/BleDevice';
 import { useClock } from '@/hooks/useClock';
@@ -147,7 +148,7 @@ export function SessionSensorBar({
   })();
 
   return (
-    <View
+    <SkinBox
       className="mb-3 flex-row flex-wrap items-center gap-3 rounded-card border border-border-light bg-bg-tint px-3 py-2"
       testID="session-sensor-bar"
     >
@@ -180,6 +181,6 @@ export function SessionSensorBar({
           testID={action.testID}
         />
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

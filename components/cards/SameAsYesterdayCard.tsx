@@ -1,7 +1,8 @@
 import { History, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -187,7 +188,8 @@ export function SameAsYesterdayCard({
               paddingLeft: theme.spacing.padding.sm,
             }}
           >
-            <Pressable
+            <SkinPressable
+              tone="primary"
               accessibilityRole="button"
               accessibilityLabel={t('foodSearch.addAll')}
               onPress={(e) => {
@@ -202,7 +204,7 @@ export function SameAsYesterdayCard({
               }}
             >
               <Plus size={theme.iconSize.xl} color={theme.colors.background.primary} />
-            </Pressable>
+            </SkinPressable>
             <Text className="text-xs font-semibold" style={{ color: theme.colors.accent.primary }}>
               {t('foodSearch.addAll')}
             </Text>

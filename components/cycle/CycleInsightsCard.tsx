@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { type InsightSessions, useCycleInsights } from '@/hooks/useCycleInsights';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -31,7 +32,7 @@ export function CycleInsightsCard() {
   const sentence = (insight: Insight) => insightSentence(t, insight, formatInteger);
 
   return (
-    <View className="mb-6 rounded-card border-2 border-ink/5 bg-bg-tint p-5">
+    <SkinBox className="mb-6 rounded-card border-2 border-ink/5 bg-bg-tint p-5">
       <View className="mb-3 flex-row items-center gap-2">
         <Lightbulb size={18} color={theme.colors.accent.primary} />
         <Text className="text-base font-semibold text-text-primary">
@@ -64,7 +65,7 @@ export function CycleInsightsCard() {
           <EvidenceList insight={open} sessions={sessions} date={date} sentence={sentence(open)} />
         ) : null}
       </BottomPopUp>
-    </View>
+    </SkinBox>
   );
 }
 
@@ -86,20 +87,20 @@ function EvidenceList({
     <View className="gap-3 pb-4">
       <Text className="text-sm text-text-secondary">{sentence}</Text>
       {insight.evidence.workoutIds.map((id) => (
-        <View key={id} className="rounded-control bg-bg-card p-3">
+        <SkinBox nested key={id} className="rounded-control bg-bg-card p-3">
           <Text className="text-sm font-semibold text-text-primary">
             {sessions[id]?.name ?? id}
           </Text>
           {sessions[id] ? (
             <Text className="text-xs text-text-tertiary">{date(sessions[id].date)}</Text>
           ) : null}
-        </View>
+        </SkinBox>
       ))}
       {insight.evidence.workoutIds.length === 0
         ? days.map((day) => (
-            <View key={day} className="rounded-control bg-bg-card p-3">
+            <SkinBox nested key={day} className="rounded-control bg-bg-card p-3">
               <Text className="text-sm font-semibold text-text-primary">{date(day)}</Text>
-            </View>
+            </SkinBox>
           ))
         : null}
       <Text className="text-xs text-text-tertiary">{t('cycle.insights.basedOnRecords')}</Text>

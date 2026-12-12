@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import type { StoredBleWorkoutFile } from '@/utils/bleWorkoutDataStorage';
 import {
@@ -203,14 +204,14 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="gap-3 p-4">
           {files.length === 0 && !isLoading ? (
-            <View className="items-center rounded-control border border-border-light bg-bg-primary py-12">
+            <SkinBox className="items-center rounded-control border border-border-light bg-bg-primary py-12">
               <Text className="text-sm font-medium text-text-secondary">
                 {t('bleWorkoutData.noFiles')}
               </Text>
               <Text className="mt-1 text-xs text-text-tertiary">
                 {t('bleWorkoutData.noFilesHint')}
               </Text>
-            </View>
+            </SkinBox>
           ) : (
             files.map((file) => (
               <GenericCard key={file.uri} variant="flat">

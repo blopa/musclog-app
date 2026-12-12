@@ -15,6 +15,7 @@ import {
   PremiumPaywallHero,
 } from '@/components/premium/PremiumPaywall';
 import { formatRenewalDate, PremiumUsageBar } from '@/components/premium/PremiumUsageBar';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -163,7 +164,8 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     const text = params ? t(key, params) : t(key);
 
     return (
-      <View
+      <SkinBox
+        nested
         className="rounded-control border-l-4 p-3"
         style={{
           borderColor: noticeColor,
@@ -172,7 +174,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
         }}
       >
         <Text style={{ color: noticeColor, fontSize: theme.typography.fontSize.sm }}>{text}</Text>
-      </View>
+      </SkinBox>
     );
   };
 
@@ -205,7 +207,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     }
 
     return (
-      <View
+      <SkinBox
         className="items-center gap-3 rounded-card px-6 py-5"
         role="status"
         accessibilityRole="alert"
@@ -219,7 +221,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
         >
           {t(PREMIUM_BUSY_KEYS[busyLine])}
         </Text>
-      </View>
+      </SkinBox>
     );
   };
 

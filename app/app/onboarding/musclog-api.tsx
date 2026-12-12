@@ -14,6 +14,7 @@ import { PremiumModal } from '@/components/modals/PremiumModal';
 import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { AiChoiceFixtureContext } from '@/components/onboarding/aiChoiceFixture';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -48,6 +49,7 @@ const CTA_KEYS: Record<AiChoice, string> = {
 
 export default function MusclogApiScreen() {
   const theme = useTheme();
+  const infoInk = useSkinInk('info');
   const { t, i18n } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const router = useRouter();
@@ -239,7 +241,8 @@ export default function MusclogApiScreen() {
             </View>
 
             {selected === 'free' ? (
-              <View
+              <SkinBox
+                tone="info"
                 className="rounded-card p-4"
                 style={{
                   backgroundColor: theme.colors.status.amber10,
@@ -248,11 +251,11 @@ export default function MusclogApiScreen() {
                 }}
               >
                 <View className="mb-2 flex-row items-center gap-2">
-                  <AlertTriangle size={16} color={theme.colors.status.amber} />
+                  <AlertTriangle size={16} color={infoInk ?? theme.colors.status.amber} />
                   <Text
                     className="font-semibold"
                     style={{
-                      color: theme.colors.status.amber,
+                      color: infoInk ?? theme.colors.status.amber,
                       fontSize: theme.typography.fontSize.sm,
                     }}
                   >
@@ -261,7 +264,7 @@ export default function MusclogApiScreen() {
                 </View>
                 <Text
                   style={{
-                    color: theme.colors.text.secondary,
+                    color: infoInk ?? theme.colors.text.secondary,
                     fontSize: theme.typography.fontSize.xs,
                     lineHeight: 18,
                   }}
@@ -271,7 +274,7 @@ export default function MusclogApiScreen() {
                 <Text
                   className="mt-2"
                   style={{
-                    color: theme.colors.text.secondary,
+                    color: infoInk ?? theme.colors.text.secondary,
                     fontSize: theme.typography.fontSize.xs,
                     lineHeight: 18,
                   }}
@@ -282,14 +285,14 @@ export default function MusclogApiScreen() {
                   accessibilityRole="link"
                   className="mt-2 font-semibold"
                   style={{
-                    color: theme.colors.status.amber,
+                    color: infoInk ?? theme.colors.status.amber,
                     fontSize: theme.typography.fontSize.xs,
                   }}
                   onPress={() => Linking.openURL(websitePageUrl('/privacy', i18n.language))}
                 >
                   {t('onboarding.musclogApi.readPrivacyPolicy')}
                 </Text>
-              </View>
+              </SkinBox>
             ) : null}
           </View>
         </ScrollView>

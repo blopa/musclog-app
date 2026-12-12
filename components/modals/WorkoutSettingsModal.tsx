@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
@@ -81,7 +82,8 @@ function RestrictionRow({ row }: { row: ExerciseRestriction }) {
   }
 
   return (
-    <View
+    <SkinBox
+      nested
       className="flex-row items-center justify-between gap-3 rounded-control px-4 py-3"
       style={{ backgroundColor: theme.colors.background.card, opacity: active ? 1 : 0.6 }}
     >
@@ -109,7 +111,7 @@ function RestrictionRow({ row }: { row: ExerciseRestriction }) {
         width="auto"
         onPress={() => void ExerciseRestrictionService.clear(row.exerciseId)}
       />
-    </View>
+    </SkinBox>
   );
 }
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { CartesianChart, Line } from 'victory-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
@@ -180,7 +181,10 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
         <View style={{ height: 240 }}>{renderLiveData()}</View>
 
         {last ? (
-          <View className="flex-row justify-around rounded-control border border-border-light bg-bg-primary py-4">
+          <SkinBox
+            nested
+            className="flex-row justify-around rounded-control border border-border-light bg-bg-primary py-4"
+          >
             {[
               { label: 'X', value: last.a, color: theme.colors.accent.primary },
               { label: 'Y', value: last.b, color: theme.colors.status.success },
@@ -195,7 +199,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
                 </Text>
               </View>
             ))}
-          </View>
+          </SkinBox>
         ) : null}
       </View>
     </FullScreenModal>

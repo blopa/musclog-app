@@ -4,6 +4,7 @@ import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
 import { DEVICE_ERROR_COPY } from '@/components/devices/deviceCopy';
 import { SetupMessage } from '@/components/devices/SetupMessage';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
@@ -98,7 +99,7 @@ export function SetupResults({
         </View>
       )}
       {available.map((device) => (
-        <View
+        <SkinBox
           key={device.id}
           className={`flex-row flex-wrap items-center gap-3 rounded-card border bg-bg-tint p-4 ${
             device.id === nearestId || available.length === 1
@@ -126,7 +127,7 @@ export function SetupResults({
             accessibilityLabel={`${t('devices.setup.connect')} ${device.advertisedName}`}
             testID={`device-setup-connect-${device.advertisedName}`}
           />
-        </View>
+        </SkinBox>
       ))}
       {alreadyAdded}
       {showTips && available.length === 0 ? <TroubleshootingTips /> : null}

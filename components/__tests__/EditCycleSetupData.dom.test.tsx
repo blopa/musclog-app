@@ -10,6 +10,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
     colors: { border: { default: '' }, text: { secondary: '' }, accent: { primary: '' } },
+    skin: require('@/theme').darkTheme.skin,
   }),
 }));
 jest.mock('@/components/cycle/ContextFields', () => ({ ContextFields: () => null }));

@@ -7,21 +7,36 @@ import { Pressable, Text, View } from 'react-native';
 import { FITNESS_OPTIONS, WEIGHT_OPTIONS } from '@/components/onboarding/onboardingOptions';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
 import { type FitnessGoal, type WeightGoal } from '@/database/models/User';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
+import { isPlated } from '@/utils/skin';
+
+const PLATED_OPTION_CHROME = 136;
 
 export default function PersonalizedGoalsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
+  const plated = isPlated(theme.skin);
+  const displayFont = useDisplayFont();
   const { columns, onGridLayout } = useOptionColumns(
     FITNESS_OPTIONS.map((opt) => t(opt.labelKey)),
-    { fontSize: theme.typography.fontSize.sm, chrome: 81, gap: 16 }
+    {
+      fontSize: plated ? theme.typography.fontSize.base : theme.typography.fontSize.sm,
+      chrome: plated ? PLATED_OPTION_CHROME : 81,
+      gap: 16,
+    }
   );
   const router = useRouter();
 
@@ -109,11 +124,40 @@ export default function PersonalizedGoalsScreen() {
           </Text>
 
           <View className="flex-row flex-wrap gap-3" onLayout={onGridLayout}>
-            {FITNESS_OPTIONS.map((opt) => {
+            {FITNESS_OPTIONS.map((opt, index) => {
               const isSelected = fitnessGoal === opt.value;
               const iconColor = isSelected
                 ? theme.colors.accent.primary
                 : theme.colors.text.secondary;
+              if (plated) {
+                return (
+                  <View key={opt.value} style={{ width: columns === 2 ? '47%' : '100%' }}>
+                    <PlatedOptionCard
+                      index={index}
+                      selected={isSelected}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: isSelected }}
+                      onPress={() => setFitnessGoal(opt.value)}
+                    >
+                      {({ ink }) => (
+                        <>
+                          <View className="min-w-0 flex-1 flex-row items-center gap-2">
+                            <PlatedOptionTile index={index} icon={opt.icon} />
+                            <Text
+                              className="min-w-0 shrink text-base font-semibold"
+                              style={[displayFont, { color: ink }]}
+                            >
+                              {t(opt.labelKey)}
+                            </Text>
+                          </View>
+                          <PlatedOptionIndicator selected={isSelected} round />
+                        </>
+                      )}
+                    </PlatedOptionCard>
+                  </View>
+                );
+              }
+
               return (
                 <Pressable
                   key={opt.value}
@@ -177,12 +221,41 @@ export default function PersonalizedGoalsScreen() {
             <Text style={{ color: theme.colors.status.error, fontSize: 12 }}>*</Text>
           </View>
 
-          <View className="flex-row gap-3">
-            {WEIGHT_OPTIONS.map((opt) => {
+          <View className={plated ? 'gap-3' : 'flex-row gap-3'}>
+            {WEIGHT_OPTIONS.map((opt, index) => {
               const isSelected = weightGoal === opt.value;
               const iconColor = isSelected
                 ? theme.colors.accent.primary
                 : theme.colors.text.secondary;
+              if (plated) {
+                return (
+                  <View key={opt.value}>
+                    <PlatedOptionCard
+                      index={index}
+                      selected={isSelected}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: isSelected }}
+                      onPress={() => setWeightGoal(opt.value)}
+                    >
+                      {({ ink }) => (
+                        <>
+                          <View className="min-w-0 flex-1 flex-row items-center gap-2">
+                            <PlatedOptionTile index={index} icon={opt.icon} />
+                            <Text
+                              className="min-w-0 shrink text-base font-semibold"
+                              style={[displayFont, { color: ink }]}
+                            >
+                              {t(opt.labelKey)}
+                            </Text>
+                          </View>
+                          <PlatedOptionIndicator selected={isSelected} round />
+                        </>
+                      )}
+                    </PlatedOptionCard>
+                  </View>
+                );
+              }
+
               return (
                 <Pressable
                   key={opt.value}

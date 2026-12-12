@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 import { PeriodEndChoice } from '@/components/cycle/PeriodEndChoice';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { type PeriodLogMode } from '@/constants/cycle';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
@@ -137,7 +138,7 @@ export function PeriodLogModal({
         <Text className="text-sm text-text-secondary">{t(descriptionKey)}</Text>
 
         {mode === 'end' && activePeriod ? (
-          <View
+          <SkinBox
             className="rounded-control px-4 py-3"
             style={{ backgroundColor: theme.colors.background.card }}
           >
@@ -150,7 +151,7 @@ export function PeriodLogModal({
                 { weekday: 'long', month: 'long', day: 'numeric' }
               )}
             </Text>
-          </View>
+          </SkinBox>
         ) : null}
 
         <DatePickerInput

@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 export const PREMIUM_BENEFITS: readonly {
@@ -138,6 +139,7 @@ export function PremiumBenefitList() {
 
 export function PremiumComparison({ priceString }: { priceString: string | null }) {
   const theme = useTheme();
+  const successInk = useSkinInk('success');
   const { t } = useTranslation();
   const rows = [
     ...PREMIUM_COMPARISON_ROWS.map(({ id, labelKey, freeKey, premiumKey }) => ({
@@ -157,7 +159,9 @@ export function PremiumComparison({ priceString }: { priceString: string | null 
   ];
 
   const cell = (tier: string, text: string, highlighted: boolean) => (
-    <View
+    <SkinBox
+      tone={highlighted ? 'success' : 'neutral'}
+      nested
       className="grow basis-[130px] gap-1 rounded-control p-3"
       style={{
         backgroundColor: highlighted ? theme.colors.accent.primary10 : theme.colors.background.ink5,
@@ -168,7 +172,9 @@ export function PremiumComparison({ priceString }: { priceString: string | null 
       <Text
         className="font-semibold"
         style={{
-          color: highlighted ? theme.colors.accent.primary : theme.colors.text.tertiary,
+          color: highlighted
+            ? (successInk ?? theme.colors.accent.primary)
+            : theme.colors.text.tertiary,
           fontSize: theme.typography.fontSize.xs,
         }}
       >
@@ -177,18 +183,20 @@ export function PremiumComparison({ priceString }: { priceString: string | null 
       <Text
         className={highlighted ? 'font-semibold' : undefined}
         style={{
-          color: highlighted ? theme.colors.text.primary : theme.colors.text.secondary,
+          color: highlighted
+            ? (successInk ?? theme.colors.text.primary)
+            : theme.colors.text.secondary,
           fontSize: theme.typography.fontSize.sm,
           lineHeight: theme.typography.fontSize.sm * 1.4,
         }}
       >
         {text}
       </Text>
-    </View>
+    </SkinBox>
   );
 
   return (
-    <View
+    <SkinBox
       className="gap-4 rounded-card p-4"
       style={{
         backgroundColor: theme.colors.background.card,
@@ -217,6 +225,6 @@ export function PremiumComparison({ priceString }: { priceString: string | null 
           </View>
         </View>
       ))}
-    </View>
+    </SkinBox>
   );
 }

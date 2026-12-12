@@ -29,10 +29,32 @@ const PILL_OPTION_GAP = 4;
 const PILL_OPTION_PADDING = 24;
 const PILL_ICON_ROOM = 22;
 
+function usePillFit(options: Option[], fullWidth: boolean, plateRoom: number) {
+  const theme = useTheme();
+  const { width: trackWidth, fontScale, onLayout } = useMeasuredWidth();
+  const iconRoom = options.some((option) => Boolean(option.icon)) ? PILL_ICON_ROOM : 0;
+  const sharesEvenly = labelsFitEvenly(
+    options.map((option) => option.label),
+    trackWidth === null ? null : trackWidth - PILL_TRACK_PADDING,
+    {
+      fontSize: theme.typography.fontSize.sm,
+      chrome: PILL_OPTION_PADDING + plateRoom + iconRoom,
+      gap: PILL_OPTION_GAP,
+      fontScale,
+    }
+  );
+  let fitClass = '';
+  if (fullWidth) {
+    fitClass = sharesEvenly ? 'flex-1 justify-center' : 'flex-auto justify-center';
+  }
+
+  return { fitClass, onLayout };
+}
+
 export function SegmentedControl(props: TestSegmentedControlProps) {
   const theme = useTheme();
 
-  if (props.variant !== 'pill' && isPlated(theme.skin)) {
+  if (isPlated(theme.skin)) {
     return <PlatedSegmentedControl {...props} />;
   }
 
@@ -47,22 +69,7 @@ function FlatSegmentedControl({
   fullWidth = false,
 }: TestSegmentedControlProps) {
   const theme = useTheme();
-  const { width: trackWidth, fontScale, onLayout: onTrackLayout } = useMeasuredWidth();
-  const sharesEvenly = labelsFitEvenly(
-    options.map((option) => option.label),
-    trackWidth === null ? null : trackWidth - PILL_TRACK_PADDING,
-    {
-      fontSize: theme.typography.fontSize.sm,
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
-      chrome: PILL_OPTION_PADDING + (options.some((option) => option.icon) ? PILL_ICON_ROOM : 0),
-      gap: PILL_OPTION_GAP,
-      fontScale,
-    }
-  );
-  let fitClass = '';
-  if (fullWidth) {
-    fitClass = sharesEvenly ? 'flex-1 justify-center' : 'flex-auto justify-center';
-  }
+  const { fitClass, onLayout: onTrackLayout } = usePillFit(options, fullWidth, 0);
 
   const containerBase = 'flex-row rounded-control';
   const segmentBorderRadius = theme.borderRadius.xs;
@@ -194,13 +201,29 @@ function FlatSegmentedControl({
   );
 }
 
-function PlatedSegmentedControl({ options, value, onValueChange }: TestSegmentedControlProps) {
+function PlatedSegmentedControl({
+  options,
+  value,
+  onValueChange,
+  variant,
+  fullWidth = false,
+}: TestSegmentedControlProps) {
   const theme = useTheme();
   const plateOffset = theme.skin.plateOffset.sm;
+  const isPill = variant === 'pill';
+  const { fitClass, onLayout } = usePillFit(options, fullWidth, plateOffset);
+  const optionClass = isPill
+    ? `min-w-0 justify-center ${fitClass}`
+    : 'min-w-0 flex-auto justify-center self-stretch';
+  let alignSelf: 'stretch' | 'flex-start' | undefined;
+  if (isPill) {
+    alignSelf = fullWidth ? 'stretch' : 'flex-start';
+  }
+
   const selectedInk = theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent;
 
   return (
-    <View accessibilityRole="radiogroup">
+    <View accessibilityRole="radiogroup" onLayout={onLayout} style={{ alignSelf }}>
       <SkinSurface
         tone="dark"
         plate="none"
@@ -210,7 +233,7 @@ function PlatedSegmentedControl({ options, value, onValueChange }: TestSegmented
         faceStyle={{
           flexDirection: 'row',
           flexWrap: 'wrap',
-          minHeight: theme.size['12'],
+          minHeight: isPill ? undefined : theme.size['12'],
           padding: theme.spacing.padding.xs,
           gap: theme.spacing.gap.xs,
         }}
@@ -224,11 +247,11 @@ function PlatedSegmentedControl({ options, value, onValueChange }: TestSegmented
               accessibilityRole="radio"
               accessibilityLabel={option.label}
               accessibilityState={{ selected: isSelected, checked: isSelected }}
-              className="min-w-0 flex-auto justify-center self-stretch"
+              className={optionClass}
               hitSlop={{ top: 4, bottom: 4 }}
               style={{
                 borderRadius: theme.borderRadius.inner,
-                minHeight: theme.size['10'],
+                minHeight: theme.size[isPill ? '8' : '10'],
                 ...(isSelected ? null : { paddingRight: plateOffset, paddingBottom: plateOffset }),
               }}
               onPress={() => onValueChange(option.value)}

@@ -13,6 +13,7 @@ import { Text, useWindowDimensions, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { EatingPhaseBadge } from '@/components/EatingPhaseBadge';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -216,7 +217,8 @@ export function CurrentGoalsCard({
         goal.bodyFat != null ||
         goal.ffmi != null ||
         goal.bmi != null ? (
-          <View
+          <SkinBox
+            nested
             className="mt-4 flex-row flex-wrap gap-4 rounded-control p-3"
             style={{ backgroundColor: theme.colors.background.brandWash }}
           >
@@ -296,7 +298,7 @@ export function CurrentGoalsCard({
                 </View>
               </View>
             ) : null}
-          </View>
+          </SkinBox>
         ) : null}
 
         <View className="absolute right-0 top-0 flex-row items-center gap-1 p-3">

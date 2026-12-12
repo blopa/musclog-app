@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { IconButton } from '@/components/theme/IconButton';
 import { TextButton } from '@/components/theme/TextButton';
 import { checkAppUpdate, dismissAppUpdate } from '@/services/appUpdate';
@@ -40,7 +41,8 @@ export function AppUpdateBanner() {
   };
 
   return (
-    <View
+    <SkinBox
+      tone="info"
       className="flex-row items-center gap-2 rounded-card border border-border-light bg-bg-card px-4 py-2"
       testID="app-update-banner"
     >
@@ -61,6 +63,6 @@ export function AppUpdateBanner() {
         onPress={dismiss}
         testID="app-update-dismiss"
       />
-    </View>
+    </SkinBox>
   );
 }

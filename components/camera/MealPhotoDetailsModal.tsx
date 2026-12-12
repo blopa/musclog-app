@@ -1,10 +1,11 @@
 import { Plus, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, ScrollView, Text, View } from 'react-native';
 
 import { MealContextFields } from '@/components/camera/MealContextFields';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { IconButton } from '@/components/theme/IconButton';
@@ -104,12 +105,13 @@ export function MealPhotoDetailsModal({
     >
       <View style={{ gap: theme.spacing.gap.lg, paddingTop: theme.spacing.padding.base }}>
         {errorMessage ? (
-          <View
+          <SkinBox
+            tone="error"
             accessibilityRole="alert"
             className="mx-4 rounded-card border border-status-error bg-bg-card p-3"
           >
             <Text className="text-sm font-medium text-status-error">{errorMessage}</Text>
-          </View>
+          </SkinBox>
         ) : null}
 
         <View style={{ gap: theme.spacing.gap.sm }}>
@@ -146,7 +148,7 @@ export function MealPhotoDetailsModal({
               </View>
             ))}
             {canAdd ? (
-              <Pressable
+              <SkinPressable
                 accessibilityRole="button"
                 accessibilityLabel={t('food.mealPhotos.addPhoto')}
                 onPress={onAddPhoto}
@@ -154,7 +156,7 @@ export function MealPhotoDetailsModal({
                 style={{ width: TILE_SIZE, height: TILE_SIZE }}
               >
                 <Plus size={theme.iconSize.xl} color={theme.colors.text.secondary} />
-              </Pressable>
+              </SkinPressable>
             ) : null}
           </ScrollView>
           <Text className="px-4 text-sm tabular-nums text-text-secondary">

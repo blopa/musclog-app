@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Switch } from '@/components/theme/Switch';
 import { TextButton } from '@/components/theme/TextButton';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -86,7 +87,8 @@ export function PredictionDetailsSheet({ visible, onClose }: PredictionDetailsSh
           const canToggle = period != null && (row.status === 'used' || userExcluded);
 
           return (
-            <View
+            <SkinBox
+              nested
               key={row.start}
               className="flex-row items-center justify-between gap-3 rounded-control bg-bg-card p-3"
             >
@@ -143,7 +145,7 @@ export function PredictionDetailsSheet({ visible, onClose }: PredictionDetailsSh
                   accessibilityLabel={t('cycle.prediction.useForPredictions')}
                 />
               ) : null}
-            </View>
+            </SkinBox>
           );
         })}
         <Text className="text-xs text-text-tertiary">{t('cycle.prediction.evidenceNote')}</Text>

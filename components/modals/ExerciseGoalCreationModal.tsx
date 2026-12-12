@@ -3,9 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Dumbbell, Lightbulb, Minus, Plus, TrendingUp } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Text, View } from 'react-native';
 
 import { SelectedExerciseCard } from '@/components/cards/SelectedExerciseCard';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import type Exercise from '@/database/models/Exercise';
@@ -375,6 +376,7 @@ export default function ExerciseGoalCreationModal({
           handleNext();
         }}
         isSelected={goalType === 'consistency'}
+        index={1}
       />
     </View>
   );
@@ -398,7 +400,7 @@ export default function ExerciseGoalCreationModal({
             <ActivityIndicator size="small" color={theme.colors.accent.primary} />
           ) : null}
           {!isLoadingHistory ? (
-            <View className="rounded-card bg-bg-tint p-4">
+            <SkinBox className="rounded-card bg-bg-tint p-4">
               {current1RM !== null ? (
                 <Text className="text-sm text-text-primary">
                   {t('exerciseGoals.creation.currentEstimated1RM', {
@@ -411,7 +413,7 @@ export default function ExerciseGoalCreationModal({
                   {t('exerciseGoals.creation.noHistoryForExercise')}
                 </Text>
               )}
-            </View>
+            </SkinBox>
           ) : null}
         </View>
       );
@@ -439,7 +441,7 @@ export default function ExerciseGoalCreationModal({
           />
 
           {projection?.projectedWeeks ? (
-            <View className="mt-4 rounded-card bg-accent-primary/10 p-4">
+            <SkinBox tone="info" className="mt-4 rounded-card bg-accent-primary/10 p-4">
               <Text className="text-sm font-semibold text-accent-primary">
                 {t('exerciseGoals.creation.projectionPreview', {
                   weeks: Math.ceil(projection.projectedWeeks),
@@ -449,17 +451,17 @@ export default function ExerciseGoalCreationModal({
                   }),
                 })}
               </Text>
-            </View>
+            </SkinBox>
           ) : null}
 
-          <View className="mt-4 flex-row items-start gap-3 rounded-card bg-bg-tint p-4">
+          <SkinBox className="mt-4 flex-row items-start gap-3 rounded-card bg-bg-tint p-4">
             <Lightbulb size={20} color={theme.colors.accent.primary} />
             <Text className="flex-1 text-sm text-text-secondary">
               {isRealistic
                 ? t('exerciseGoals.creation.realisticNudge')
                 : t('exerciseGoals.creation.ambitiousNudge')}
             </Text>
-          </View>
+          </SkinBox>
         </View>
       ) : (
         <StepperInlineInput
@@ -659,7 +661,7 @@ export default function ExerciseGoalCreationModal({
               gap: 8,
             }}
           >
-            <Pressable
+            <SkinPressable
               accessibilityRole="button"
               accessibilityLabel={t('common.a11y.decrease')}
               onPress={() => {
@@ -679,7 +681,7 @@ export default function ExerciseGoalCreationModal({
               }}
             >
               <Minus size={16} color={theme.colors.accent.primary} />
-            </Pressable>
+            </SkinPressable>
             <View style={{ flex: 1, alignItems: 'center' }}>
               <Text
                 style={{
@@ -700,7 +702,7 @@ export default function ExerciseGoalCreationModal({
                 {goalType === '1rm' ? t(weightUnitKey) : t('exerciseGoals.creation.perWeek')}
               </Text>
             </View>
-            <Pressable
+            <SkinPressable
               accessibilityRole="button"
               accessibilityLabel={t('common.a11y.increase')}
               onPress={() => {
@@ -720,7 +722,7 @@ export default function ExerciseGoalCreationModal({
               }}
             >
               <Plus size={16} color={theme.colors.accent.primary} />
-            </Pressable>
+            </SkinPressable>
           </View>
         </View>
       </View>

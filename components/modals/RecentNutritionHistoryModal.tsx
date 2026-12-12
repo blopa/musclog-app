@@ -114,9 +114,10 @@ export function RecentNutritionHistoryModal({
     if (foods.length > 0) {
       return (
         <>
-          {foods.map((food) => (
+          {foods.map((food, index) => (
             <FoodSearchItemCard
               key={food.id}
+              index={index}
               food={food}
               onAddPress={() => onFoodClick(food)}
               intuitiveMode={intuitiveMode}

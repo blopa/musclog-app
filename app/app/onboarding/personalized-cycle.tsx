@@ -6,7 +6,13 @@ import { Pressable, Text, View } from 'react-native';
 
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { CYCLE_TRACKING_CHOICES, type CycleTrackingMode } from '@/utils/cycle/trackingMode';
 import { readPersonalizedSetup } from '@/utils/onboardingDraft';
@@ -17,11 +23,14 @@ import {
   personalizedCycleSetupRoute,
 } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
+import { isPlated } from '@/utils/skin';
 
 export default function PersonalizedCycleScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const plated = isPlated(theme.skin);
+  const displayFont = useDisplayFont();
 
   const [menstruates, setMenstruates] = useState<CycleTrackingMode | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -101,8 +110,38 @@ export default function PersonalizedCycleScreen() {
         </Text>
 
         <View className="gap-3">
-          {options.map((opt) => {
+          {options.map((opt, index) => {
             const isSelected = menstruates === opt.value;
+            if (plated) {
+              return (
+                <PlatedOptionCard
+                  key={String(opt.value)}
+                  index={index}
+                  selected={isSelected}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: isSelected }}
+                  onPress={() => setMenstruates(opt.value)}
+                >
+                  {({ ink, inkSoft }) => (
+                    <>
+                      <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                        <PlatedOptionTile index={index} icon={opt.icon} />
+                        <View className="min-w-0 flex-1">
+                          <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
+                            {opt.label}
+                          </Text>
+                          <Text className="text-xs" style={{ color: inkSoft }}>
+                            {opt.desc}
+                          </Text>
+                        </View>
+                      </View>
+                      <PlatedOptionIndicator selected={isSelected} round />
+                    </>
+                  )}
+                </PlatedOptionCard>
+              );
+            }
+
             return (
               <Pressable
                 key={String(opt.value)}

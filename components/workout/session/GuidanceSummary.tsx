@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Trans, useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
@@ -90,7 +91,8 @@ export function GuidanceSummary({
   }
 
   return (
-    <View
+    <SkinBox
+      nested
       className={
         flat ? 'gap-1' : 'gap-2 rounded-control border border-border-light bg-bg-primary p-3'
       }
@@ -122,6 +124,6 @@ export function GuidanceSummary({
           testID="set-adjustment-revert"
         />
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

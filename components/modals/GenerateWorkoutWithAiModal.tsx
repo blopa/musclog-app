@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { FieldError } from '@/components/theme/FieldError';
 import { TextInput } from '@/components/theme/TextInput';
@@ -183,7 +184,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
       </Text>
       <AiOutputNotice kind="plan" />
       {plan.templates.map(({ template }, templateIndex) => (
-        <View
+        <SkinBox
           key={`${template.name}-${templateIndex}`}
           className="gap-2 rounded-card p-4"
           style={{ backgroundColor: theme.colors.background.card }}
@@ -222,7 +223,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
               </Text>
             </View>
           ))}
-        </View>
+        </SkinBox>
       ))}
     </View>
   );

@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
@@ -70,6 +71,7 @@ export function WorkoutTodayCard({
 }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const successInk = useSkinInk('success');
   const router = useRouter();
   const { formatInteger } = useFormatAppNumber();
   const { gym } = useActiveGym();
@@ -259,15 +261,20 @@ export function WorkoutTodayCard({
         />
       ))}
       {finished.map((row) => (
-        <View
+        <SkinBox
+          tone="success"
+          nested
           key={`done-${row.template.id}`}
           className="min-h-12 flex-row items-center gap-2 rounded-control bg-accent-primary/10 px-4"
         >
-          <CheckCircle2 size={theme.iconSize.md} color={theme.colors.accent.primary} />
+          <CheckCircle2
+            size={theme.iconSize.md}
+            color={successInk ?? theme.colors.accent.primary}
+          />
           <Text className="flex-1 text-base font-medium text-text-primary" numberOfLines={1}>
             {t('trainingFlow.doneToday', { name: row.template.name })}
           </Text>
-        </View>
+        </SkinBox>
       ))}
       {!primary && !finished.length ? (
         <Text className="text-sm text-text-secondary">{t('trainingFlow.restDay')}</Text>

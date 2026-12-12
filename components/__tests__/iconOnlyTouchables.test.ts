@@ -3,7 +3,12 @@ import { join, relative } from 'path';
 import * as ts from 'typescript';
 
 const root = join(__dirname, '..', '..');
-const TOUCHABLES = new Set(['Pressable', 'TouchableOpacity', 'TouchableHighlight']);
+const TOUCHABLES = new Set([
+  'Pressable',
+  'TouchableOpacity',
+  'TouchableHighlight',
+  'SkinPressable',
+]);
 const LABEL_PROPS = ['accessibilityLabel', 'aria-label', 'accessibilityLabelledBy'];
 const TEXT_COMPONENTS = new Set(['Button', 'TextButton', 'ListRow', 'Chip']);
 

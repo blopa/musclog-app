@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { FilterTabs } from '@/components/FilterTabs';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { QuoteCallout } from '@/components/theme/QuoteCallout';
 import { Slider } from '@/components/theme/Slider';
@@ -57,6 +58,7 @@ export function TrackSavedForLaterFoodMealModal({
   fat = 0,
 }: TrackSavedForLaterFoodMealModalProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
   const resetKey = [visible ? sourceDate : null, visible ? sourceMealType : null];
   const [targetDate, setTargetDate] = useKeyedState<Date>(
@@ -209,7 +211,8 @@ export function TrackSavedForLaterFoodMealModal({
             </View>
             <View className="flex-row gap-2">
               {SPLIT_PRESETS.map((preset) => (
-                <Pressable
+                <SkinPressable
+                  tone={splitPercentage === preset ? 'primary' : 'neutral'}
                   key={preset}
                   className="flex-1 items-center justify-center rounded-control border py-2"
                   style={{
@@ -229,14 +232,14 @@ export function TrackSavedForLaterFoodMealModal({
                     style={{
                       color:
                         splitPercentage === preset
-                          ? theme.colors.accent.primary
+                          ? (primaryInk ?? theme.colors.accent.primary)
                           : theme.colors.text.secondary,
                       fontSize: theme.typography.fontSize.sm,
                     }}
                   >
                     {preset}%
                   </Text>
-                </Pressable>
+                </SkinPressable>
               ))}
             </View>
             <Slider

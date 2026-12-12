@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
@@ -57,6 +58,7 @@ export function TimePickerModal({
   title,
 }: TimePickerModalProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
   const hoursScrollRef = useRef<ScrollViewInstance>(null);
@@ -394,7 +396,8 @@ export function TimePickerModal({
             className="mt-5 flex-row overflow-hidden rounded-full p-1"
             style={{ backgroundColor: theme.colors.background.ink10 }}
           >
-            <Pressable
+            <SkinPressable
+              tone={!isPm ? 'primary' : 'neutral'}
               onPress={() => handleAmPmToggle(false)}
               className="flex-1 items-center justify-center rounded-full py-3"
               style={!isPm ? { backgroundColor: theme.colors.accent.primary } : undefined}
@@ -402,7 +405,7 @@ export function TimePickerModal({
               <Text
                 style={{
                   color: !isPm
-                    ? theme.colors.background.primary
+                    ? (primaryInk ?? theme.colors.background.primary)
                     : addOpacityToHex(theme.colors.text.primary, 0.5),
                   fontSize: theme.typography.fontSize.sm,
                   fontWeight: '700',
@@ -410,8 +413,9 @@ export function TimePickerModal({
               >
                 AM
               </Text>
-            </Pressable>
-            <Pressable
+            </SkinPressable>
+            <SkinPressable
+              tone={isPm ? 'primary' : 'neutral'}
               onPress={() => handleAmPmToggle(true)}
               className="flex-1 items-center justify-center rounded-full py-3"
               style={isPm ? { backgroundColor: theme.colors.accent.primary } : undefined}
@@ -419,7 +423,7 @@ export function TimePickerModal({
               <Text
                 style={{
                   color: isPm
-                    ? theme.colors.background.primary
+                    ? (primaryInk ?? theme.colors.background.primary)
                     : addOpacityToHex(theme.colors.text.primary, 0.5),
                   fontSize: theme.typography.fontSize.sm,
                   fontWeight: '700',
@@ -427,7 +431,7 @@ export function TimePickerModal({
               >
                 PM
               </Text>
-            </Pressable>
+            </SkinPressable>
           </View>
         </View>
       </View>

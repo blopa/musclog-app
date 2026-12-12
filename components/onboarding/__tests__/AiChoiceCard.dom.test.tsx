@@ -6,6 +6,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 
 const POINTS = [
   { kind: 'plus', text: 'Works at once' },

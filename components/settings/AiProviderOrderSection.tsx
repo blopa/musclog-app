@@ -2,6 +2,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -43,7 +44,7 @@ export function AiProviderOrderSection() {
           const name = t(`settings.aiSettings.order.providers.${provider}`);
 
           return (
-            <View
+            <SkinBox
               key={provider}
               className="flex-row items-center gap-3 rounded-card bg-bg-card px-4 py-2"
             >
@@ -75,7 +76,7 @@ export function AiProviderOrderSection() {
                 accessibilityLabel={t('settings.aiSettings.order.moveDown', { provider: name })}
                 onPress={() => move(provider, 1)}
               />
-            </View>
+            </SkinBox>
           );
         })}
       </View>

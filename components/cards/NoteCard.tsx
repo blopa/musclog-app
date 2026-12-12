@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -11,7 +12,7 @@ export function NoteCard({ note, relativeTime, onPress, onMenuPress }: NoteListI
   const theme = useTheme();
 
   return (
-    <Pressable
+    <SkinPressable
       onPress={onPress}
       className="flex-1 overflow-hidden active:opacity-80"
       style={{
@@ -44,6 +45,6 @@ export function NoteCard({ note, relativeTime, onPress, onMenuPress }: NoteListI
 
         <Text className="text-xs text-text-tertiary">{relativeTime}</Text>
       </View>
-    </Pressable>
+    </SkinPressable>
   );
 }

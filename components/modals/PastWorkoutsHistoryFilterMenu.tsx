@@ -1,10 +1,11 @@
 import { Calendar } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FilterTabs } from '@/components/FilterTabs';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { Slider } from '@/components/theme/Slider';
@@ -289,7 +290,8 @@ export function PastWorkoutsHistoryFilterMenu({
             {muscleGroups.map((muscle) => {
               const isSelected = selectedMuscleGroups.includes(muscle.id as FilterMuscleGroup);
               return (
-                <Pressable
+                <SkinPressable
+                  tone={isSelected ? 'primary' : 'neutral'}
                   key={muscle.id}
                   onPress={() => toggleMuscleGroup(muscle.id as FilterMuscleGroup)}
                   {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
@@ -311,7 +313,7 @@ export function PastWorkoutsHistoryFilterMenu({
                   >
                     {muscle.label}
                   </Text>
-                </Pressable>
+                </SkinPressable>
               );
             })}
           </View>

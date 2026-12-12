@@ -14,15 +14,18 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { InfoCard } from '@/components/cards/InfoCard';
 import { type NutritionGoals } from '@/components/NutritionGoalsBody';
+import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { type EatingPhase } from '@/database/models';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 
 import { DatePickerInput } from './DatePickerInput';
@@ -60,10 +63,44 @@ type GoalOptionCardProps = {
   description: string;
   selected: boolean;
   onPress: () => void;
+  index: number;
 };
 
-function GoalOptionCard({ icon, title, description, selected, onPress }: GoalOptionCardProps) {
+function GoalOptionCard({
+  icon,
+  title,
+  description,
+  selected,
+  onPress,
+  index,
+}: GoalOptionCardProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedOptionCard
+        index={index}
+        selected={selected}
+        accessibilityRole="button"
+        onPress={onPress}
+      >
+        {({ ink, inkSoft }) => (
+          <>
+            <PlatedOptionTile index={index} art={icon} />
+            <View className="min-w-0 flex-1">
+              <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
+                {title}
+              </Text>
+              <Text className="text-xs" style={{ color: inkSoft }}>
+                {description}
+              </Text>
+            </View>
+          </>
+        )}
+      </PlatedOptionCard>
+    );
+  }
 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
@@ -337,6 +374,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
   const renderGoalTypeStep = () => (
     <View style={{ gap: 12 }}>
       <GoalOptionCard
+        index={0}
         selected={goalType === 'lose'}
         onPress={() => setGoalType('lose')}
         icon={
@@ -349,6 +387,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
         description={t('goalsManagement.goalWizard.goalType.loseDescription')}
       />
       <GoalOptionCard
+        index={1}
         selected={goalType === 'maintain'}
         onPress={() => setGoalType('maintain')}
         icon={
@@ -363,6 +402,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
         description={t('goalsManagement.goalWizard.goalType.maintainDescription')}
       />
       <GoalOptionCard
+        index={2}
         selected={goalType === 'gain'}
         onPress={() => setGoalType('gain')}
         icon={

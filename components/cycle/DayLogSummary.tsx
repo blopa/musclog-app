@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import {
   BLEEDING_LABEL_KEYS,
@@ -92,7 +93,7 @@ export function DayLogSummary({ log, onEdit, mood }: DayLogSummaryProps) {
   }
 
   return (
-    <View className="rounded-card border-2 border-ink/5 bg-bg-card p-4">
+    <SkinBox className="rounded-card border-2 border-ink/5 bg-bg-card p-4">
       {lines.length === 0 ? (
         <Text className="text-sm text-text-secondary">{t('cycle.daySheet.nothingLogged')}</Text>
       ) : (
@@ -108,6 +109,6 @@ export function DayLogSummary({ log, onEdit, mood }: DayLogSummaryProps) {
         label={lines.length === 0 ? t('cycle.daySheet.addDetails') : t('cycle.daySheet.edit')}
         onPress={onEdit}
       />
-    </View>
+    </SkinBox>
   );
 }

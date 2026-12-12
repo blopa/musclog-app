@@ -8,6 +8,7 @@ import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { FilterTabs } from '@/components/FilterTabs';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { SectionLabel } from '@/components/theme/SectionLabel';
@@ -249,7 +250,8 @@ export function ExternalFoodLogModal({
         <View className="gap-2">
           <SectionLabel>{t('food.externalLog.review.foodsLabel')}</SectionLabel>
           {ingredients.map((ingredient, index) => (
-            <View
+            <SkinBox
+              nested
               key={`${ingredient.name}-${index}`}
               className="flex-row items-center gap-2 rounded-control py-1 pl-3 pr-1"
               style={{ backgroundColor: theme.colors.background.ink5 }}
@@ -288,7 +290,7 @@ export function ExternalFoodLogModal({
                   disabled={isLogging}
                 />
               </View>
-            </View>
+            </SkinBox>
           ))}
         </View>
 

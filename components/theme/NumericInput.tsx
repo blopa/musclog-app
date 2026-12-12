@@ -5,6 +5,7 @@ import type { TextInputInstance } from 'react-native';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -43,14 +44,15 @@ export function NumericInput({
   ) => {
     if (!plated) {
       return (
-        <Pressable
+        <SkinPressable
+          tone="primary"
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
           className="w-full items-center justify-center rounded-control bg-accent-primary py-1.5 active:opacity-80"
           onPress={onPress}
         >
           <Chevron size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
-        </Pressable>
+        </SkinPressable>
       );
     }
 

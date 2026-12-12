@@ -1,9 +1,10 @@
 import { ScanBarcode, Search } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, TextInput as RNTextInput, View } from 'react-native';
+import { Text, TextInput as RNTextInput, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -81,7 +82,8 @@ export function BarcodeTextSearchSheet({
           </View>
         )}
 
-        <Pressable
+        <SkinPressable
+          tone="primary"
           onPress={onSubmit}
           className="rounded-control px-6 py-4 active:scale-[0.98]"
           style={{ backgroundColor: theme.colors.accent.primary }}
@@ -92,7 +94,7 @@ export function BarcodeTextSearchSheet({
             </Text>
             <Search size={theme.iconSize.md} color={theme.colors.text.onAccent} />
           </View>
-        </Pressable>
+        </SkinPressable>
       </View>
     </BottomPopUp>
   );

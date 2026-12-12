@@ -6,6 +6,7 @@ import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
@@ -78,7 +79,7 @@ function WorkoutSummaryCard({
 
   return (
     <View className="overflow-hidden rounded-control">
-      <View
+      <SkinBox
         style={{
           backgroundColor: theme.colors.background.card,
           padding: theme.spacing.padding.lg,
@@ -87,7 +88,7 @@ function WorkoutSummaryCard({
       >
         {onEdit ? (
           <View className="mb-1 items-end">
-            <Pressable
+            <SkinPressable
               accessibilityRole="button"
               accessibilityLabel={t('common.edit')}
               onPress={onEdit}
@@ -95,7 +96,7 @@ function WorkoutSummaryCard({
               style={{ backgroundColor: theme.colors.background.ink10 }}
             >
               <Edit size={14} color={theme.colors.text.secondary} />
-            </Pressable>
+            </SkinPressable>
           </View>
         ) : null}
         <View className="flex-row gap-2">
@@ -149,7 +150,7 @@ function WorkoutSummaryCard({
             </View>
           </View>
         </View>
-      </View>
+      </SkinBox>
     </View>
   );
 }
@@ -422,6 +423,7 @@ export default function PastWorkoutDetailModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
+  const errorInk = useSkinInk('error');
   const { units } = useSettings();
   const { unitsFor } = useExerciseUserSettings();
   const { locale } = useFormatAppNumber();
@@ -680,14 +682,18 @@ export default function PastWorkoutDetailModal({
     >
       <View className="flex-1 gap-5 p-4">
         {saveError ? (
-          <View
+          <SkinBox
+            tone="error"
             className="rounded-control px-4 py-3"
             style={{ backgroundColor: theme.colors.status.error + '20' }}
           >
-            <Text className="text-sm font-medium" style={{ color: theme.colors.status.error }}>
+            <Text
+              className="text-sm font-medium"
+              style={{ color: errorInk ?? theme.colors.status.error }}
+            >
               {t('workoutDetail.saveError')}
             </Text>
-          </View>
+          </SkinBox>
         ) : null}
 
         <WorkoutSummaryCard
@@ -709,7 +715,7 @@ export default function PastWorkoutDetailModal({
         ) : null}
 
         {workout.notes ? (
-          <View
+          <SkinBox
             className="gap-1 rounded-card p-4"
             style={{ backgroundColor: theme.colors.background.ink5 }}
             testID="workout-notes"
@@ -718,7 +724,7 @@ export default function PastWorkoutDetailModal({
               {t('workoutDetail.notes')}
             </Text>
             <Text className="text-base text-text-primary">{workout.notes}</Text>
-          </View>
+          </SkinBox>
         ) : null}
 
         {Platform.OS === 'android' && !externalId ? (

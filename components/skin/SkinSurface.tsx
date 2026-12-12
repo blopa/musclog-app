@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 import {
   type LayoutChangeEvent,
   type StyleProp,
@@ -16,6 +16,7 @@ import Svg, { Path } from 'react-native-svg';
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { DecorLayer } from '@/components/skin/DecorLayer';
 import type { DecorPlacement } from '@/components/skin/decorTypes';
+import { RestoredInkContext } from '@/context/RestoredInkContext';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type PlateSize, type Skin, type SkinTone, type ToneName } from '@/utils/skin';
 import { buildSlab } from '@/utils/slabPath';
@@ -77,6 +78,8 @@ function PlatedSurface({
   const outlineWidth = outline === 'none' ? 0 : skin.outline[outline];
   const plateFill = plateTone ? tones[plateTone].fill : tone.plate;
   const travel = offset * skin.pressTravel;
+  const inheritedInk = useContext(RestoredInkContext);
+  const restoredInk = toneName === 'dark' ? inheritedInk : null;
   const [size, setSize] = useState<SurfaceSize | null>(null);
 
   const idle = useSharedValue(0);
@@ -164,6 +167,7 @@ function PlatedSurface({
             { flexGrow: 1 },
             drawn ? null : { backgroundColor: tone.fill, ...rectStyle },
             faceStyle,
+            restoredInk,
           ]}
         >
           {drawn ? (
@@ -185,7 +189,11 @@ function PlatedSurface({
             </Svg>
           ) : null}
           {decor ? <DecorLayer placements={decor} /> : null}
-          {children}
+          {restoredInk ? (
+            <RestoredInkContext.Provider value={null}>{children}</RestoredInkContext.Provider>
+          ) : (
+            children
+          )}
         </View>
       </Animated.View>
     </View>

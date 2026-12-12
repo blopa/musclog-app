@@ -6,6 +6,7 @@ import { Linking, Text, View } from 'react-native';
 
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { ListRow } from '@/components/theme/ListRow';
@@ -500,7 +501,8 @@ function ComebackSetupBody({
               {t('comeback.plan.programTitle')}
             </Text>
             {rows.map((row) => (
-              <View
+              <SkinBox
+                nested
                 key={row.week}
                 className="rounded-control border border-border-light bg-bg-card p-3"
               >
@@ -522,7 +524,7 @@ function ComebackSetupBody({
                     ? ` ${t('comeback.plan.sessions', { count: row.sessions })}`
                     : ''}
                 </Text>
-              </View>
+              </SkinBox>
             ))}
           </View>
         ) : null}

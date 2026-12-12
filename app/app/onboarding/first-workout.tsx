@@ -11,6 +11,7 @@ import { MasterLayout } from '@/components/MasterLayout';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import {
   HEALTH_CONNECT_PROMPT_PENDING,
@@ -288,7 +289,7 @@ export default function FirstWorkoutScreen() {
         <HealthDisclaimer className="mb-4" />
 
         {template ? (
-          <View
+          <SkinBox
             className="gap-4 p-5"
             style={{
               backgroundColor: theme.colors.background.cardElevated,
@@ -370,9 +371,9 @@ export default function FirstWorkoutScreen() {
             >
               {t('onboarding.firstWorkout.editHint')}
             </Text>
-          </View>
+          </SkinBox>
         ) : (
-          <View
+          <SkinBox
             className="gap-2 p-5"
             style={{
               backgroundColor: theme.colors.background.cardElevated,
@@ -396,7 +397,7 @@ export default function FirstWorkoutScreen() {
             >
               {t('onboarding.firstWorkout.emptyDescription')}
             </Text>
-          </View>
+          </SkinBox>
         )}
         {template ? (
           <Text
@@ -425,7 +426,7 @@ export default function FirstWorkoutScreen() {
               {t('onboarding.firstWorkout.howTitle')}
             </Text>
             {HOW_IT_WORKS_STEPS.map(({ Icon, titleKey, bodyKey }) => (
-              <View
+              <SkinBox
                 key={titleKey}
                 className="flex-row items-center gap-4 p-4"
                 style={{
@@ -458,7 +459,7 @@ export default function FirstWorkoutScreen() {
                     {t(bodyKey)}
                   </Text>
                 </View>
-              </View>
+              </SkinBox>
             ))}
           </View>
         ) : null}

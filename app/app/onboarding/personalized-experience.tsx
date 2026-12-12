@@ -16,8 +16,14 @@ import { Pressable, Text, View } from 'react-native';
 
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
 import { type LiftingExperience } from '@/database/models/User';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { type ActivityLevel } from '@/utils/aiOnboarding/contract';
@@ -25,6 +31,7 @@ import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
+import { isPlated } from '@/utils/skin';
 
 type ChoiceOption = { labelKey: string; descKey: string; icon: LucideIcon };
 
@@ -90,15 +97,47 @@ function ChoiceRow({
   option,
   isSelected,
   onPress,
+  index,
 }: {
   option: ChoiceOption;
   isSelected: boolean;
   onPress: () => void;
+  index: number;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const isCramped = useIsCramped();
+  const displayFont = useDisplayFont();
   const Icon = option.icon;
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedOptionCard
+        index={index}
+        selected={isSelected}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: isSelected }}
+        onPress={onPress}
+      >
+        {({ ink, inkSoft }) => (
+          <>
+            <View className="min-w-0 flex-1 flex-row items-center gap-3">
+              {isCramped ? null : <PlatedOptionTile index={index} icon={Icon} />}
+              <View className="min-w-0 flex-1">
+                <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
+                  {t(option.labelKey)}
+                </Text>
+                <Text className="text-xs" style={{ color: inkSoft }}>
+                  {t(option.descKey)}
+                </Text>
+              </View>
+            </View>
+            <PlatedOptionIndicator selected={isSelected} round />
+          </>
+        )}
+      </PlatedOptionCard>
+    );
+  }
 
   return (
     <Pressable
@@ -254,9 +293,10 @@ export default function PersonalizedExperienceScreen() {
             {t('onboarding.personalizedExperience.experienceLabel')}
           </Text>
 
-          {EXPERIENCE_OPTIONS.map((option) => (
+          {EXPERIENCE_OPTIONS.map((option, index) => (
             <ChoiceRow
               key={option.value}
+              index={index}
               option={option}
               isSelected={experience === option.value}
               onPress={() => setExperience(option.value)}
@@ -269,9 +309,10 @@ export default function PersonalizedExperienceScreen() {
             {t('onboarding.personalizedExperience.activityLevelLabel')}
           </Text>
 
-          {ACTIVITY_OPTIONS.map((option) => (
+          {ACTIVITY_OPTIONS.map((option, index) => (
             <ChoiceRow
               key={option.value}
+              index={index}
               option={option}
               isSelected={activityLevel === option.value}
               onPress={() => setActivityLevel(option.value)}

@@ -15,6 +15,11 @@ import { Pressable, Text, View } from 'react-native';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
@@ -22,6 +27,7 @@ import { ToggleInput } from '@/components/theme/ToggleInput';
 import { TRAINING_SETUP_DATA } from '@/constants/misc';
 import type { WorkoutAutonomy } from '@/constants/settings';
 import type { LiftingExperience } from '@/database/models/User';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { BREAK_LENGTH_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
 import { BREAK_LENGTHS, type BreakLength } from '@/utils/comeback/comebackState';
@@ -34,6 +40,7 @@ import {
   type TrainingLocation,
   type TrainingSetupData,
 } from '@/utils/onboardingTraining';
+import { isPlated } from '@/utils/skin';
 
 type Mode = 'quick' | 'personalized';
 
@@ -84,6 +91,8 @@ const EXPERIENCE_VALUES: LiftingExperience[] = ['beginner', 'intermediate', 'adv
 
 export default function TrainingSetupScreen() {
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{
@@ -173,9 +182,39 @@ export default function TrainingSetupScreen() {
     onSelect: (value: T) => void
   ) => (
     <View className="gap-3">
-      {options.map((opt) => {
+      {options.map((opt, index) => {
         const isSelected = selected === opt.value;
         const Icon = opt.icon;
+        if (plated) {
+          return (
+            <PlatedOptionCard
+              key={opt.value}
+              index={index}
+              selected={isSelected}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: isSelected }}
+              onPress={() => onSelect(opt.value)}
+            >
+              {({ ink, inkSoft }) => (
+                <>
+                  <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                    <PlatedOptionTile index={index} icon={Icon} />
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
+                        {t(opt.labelKey)}
+                      </Text>
+                      <Text className="text-xs" style={{ color: inkSoft }}>
+                        {t(opt.descKey)}
+                      </Text>
+                    </View>
+                  </View>
+                  <PlatedOptionIndicator selected={isSelected} round />
+                </>
+              )}
+            </PlatedOptionCard>
+          );
+        }
+
         return (
           <Pressable
             key={opt.value}

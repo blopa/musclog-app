@@ -16,6 +16,7 @@ import { CheckinDetailsModal } from '@/components/modals/CheckinDetailsModal';
 import CreateWorkoutModal from '@/components/modals/CreateWorkoutModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { ListRow } from '@/components/theme/ListRow';
@@ -391,12 +392,15 @@ export default function WeeklyReviewScreen() {
             )}
             {!data && !loadError ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
             {error || loadError ? (
-              <View className="gap-3 rounded-card border border-status-error bg-bg-card p-4">
+              <SkinBox
+                tone="error"
+                className="gap-3 rounded-card border border-status-error bg-bg-card p-4"
+              >
                 <Text accessibilityRole="alert" className="text-sm text-status-error">
                   {t(error ? 'weeklyReview.error' : 'errors.somethingWentWrong')}
                 </Text>
                 <Button label={t('common.tryAgain')} variant="outline" onPress={reload} />
-              </View>
+              </SkinBox>
             ) : null}
             {data ? (
               <>
@@ -481,7 +485,7 @@ export default function WeeklyReviewScreen() {
                   onLogFirstMeal={() => router.push('/app/nutrition/food')}
                 />
 
-                <View className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
+                <SkinBox className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
                   <Text className="text-base font-semibold text-text-primary">
                     {t('weeklyReview.settings')}
                   </Text>
@@ -498,7 +502,7 @@ export default function WeeklyReviewScreen() {
                       },
                     ]}
                   />
-                </View>
+                </SkinBox>
 
                 {data.reviews.length || legacy.length ? (
                   <View className="gap-2">

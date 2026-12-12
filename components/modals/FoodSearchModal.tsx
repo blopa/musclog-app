@@ -52,8 +52,12 @@ import {
 
 import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
+import { FilterTabs } from '@/components/FilterTabs';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { FieldSurface } from '@/components/skin/FieldSurface';
+import { PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
+import { PlatedResultRow } from '@/components/skin/PlatedResultRow';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { TextButton } from '@/components/theme/TextButton';
@@ -198,6 +202,20 @@ function getMealsTabLabel(options: {
 
 function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
   const theme = useTheme();
+
+  if (isPlated(theme.skin)) {
+    return (
+      <FilterTabs
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabChange={onTabChange}
+        containerClassName="py-2"
+        scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.base }}
+        revealActiveTab
+      />
+    );
+  }
+
   return (
     <ScrollView
       horizontal
@@ -280,9 +298,15 @@ type MealSearchCardProps = {
   mealData: MealCardData;
   onAddPress: () => void;
   intuitiveMode?: boolean;
+  index: number;
 };
 
-function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSearchCardProps) {
+function MealSearchCard({
+  mealData,
+  onAddPress,
+  intuitiveMode = false,
+  index,
+}: MealSearchCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
@@ -295,6 +319,49 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
     fat: intuitiveMode ? '0' : formatRoundedDecimal(mealData.fat, 2),
   });
 
+  const photoUrl = mealData.imageUrl && !imageFailed ? mealData.imageUrl : undefined;
+  const macros = { protein: mealData.protein, carbs: mealData.carbs, fat: mealData.fat };
+  const details = (
+    <>
+      <Text className="flex-1 truncate pr-2 font-semibold text-text-primary" numberOfLines={1}>
+        {mealData.name}
+      </Text>
+      {mealData.description ? (
+        <Text className="truncate text-sm text-text-secondary" numberOfLines={1}>
+          {mealData.description}
+        </Text>
+      ) : null}
+      <Text
+        className="mt-0.5 text-sm text-text-secondary"
+        style={intuitiveMode ? blurFilter(4) : undefined}
+      >
+        {t('common.joinBullet', {
+          first: `${intuitiveMode ? '0' : formatRoundedDecimal(toDisplay(mealData.calories), 2)} ${unitLabel}`,
+          second: macroSummary,
+        })}
+      </Text>
+    </>
+  );
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedResultRow
+        index={index}
+        onAddPress={onAddPress}
+        tile={
+          <PlatedOptionTile
+            index={index}
+            imageUrl={photoUrl}
+            onImageError={handleImageError}
+            art={photoUrl ? undefined : <MealMacroIcon macros={macros} size={theme.size['10']} />}
+          />
+        }
+      >
+        {details}
+      </PlatedResultRow>
+    );
+  }
+
   return (
     <Pressable className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-tint p-3 active:scale-[0.98]">
       <View
@@ -304,41 +371,20 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
           borderColor: 'transparent',
         }}
       >
-        {mealData.imageUrl && !imageFailed ? (
+        {photoUrl ? (
           <Image
-            source={{ uri: mealData.imageUrl }}
+            source={{ uri: photoUrl }}
             className="h-full w-full"
             resizeMode="cover"
             style={{ borderRadius: theme.borderRadius.xl }}
             onError={handleImageError}
           />
         ) : (
-          <MealMacroIcon
-            macros={{ protein: mealData.protein, carbs: mealData.carbs, fat: mealData.fat }}
-            size={theme.size[12]}
-          />
+          <MealMacroIcon macros={macros} size={theme.size[12]} />
         )}
       </View>
 
-      <View className="min-w-0 flex-1">
-        <Text className="flex-1 truncate pr-2 font-semibold text-text-primary" numberOfLines={1}>
-          {mealData.name}
-        </Text>
-        {mealData.description ? (
-          <Text className="truncate text-sm text-text-secondary" numberOfLines={1}>
-            {mealData.description}
-          </Text>
-        ) : null}
-        <Text
-          className="mt-0.5 text-sm text-text-secondary"
-          style={intuitiveMode ? blurFilter(4) : undefined}
-        >
-          {t('common.joinBullet', {
-            first: `${intuitiveMode ? '0' : formatRoundedDecimal(toDisplay(mealData.calories), 2)} ${unitLabel}`,
-            second: macroSummary,
-          })}
-        </Text>
-      </View>
+      <View className="min-w-0 flex-1">{details}</View>
 
       <Pressable
         accessibilityRole="button"
@@ -1099,6 +1145,7 @@ export function FoodSearchModal({
         return (
           <View className="pb-1.5">
             <FoodSearchItemCard
+              index={index}
               food={food}
               onAddPress={() => handleFoodClick(row.food)}
               intuitiveMode={intuitiveEatingMode}
@@ -1111,6 +1158,7 @@ export function FoodSearchModal({
         return (
           <View className="pb-1.5">
             <MealSearchCard
+              index={index}
               mealData={row.mealData}
               onAddPress={() => handleMealSelect(row.mealData.meal)}
               intuitiveMode={intuitiveEatingMode}
@@ -1152,7 +1200,7 @@ export function FoodSearchModal({
         );
       case 'cnfNotice':
         return (
-          <View
+          <SkinBox
             className="mb-4 flex-row items-center gap-3 rounded-control border p-3"
             style={{
               backgroundColor: theme.colors.background.card,
@@ -1183,7 +1231,7 @@ export function FoodSearchModal({
                 />
               </View>
             )}
-          </View>
+          </SkinBox>
         );
       case 'loading':
         return (

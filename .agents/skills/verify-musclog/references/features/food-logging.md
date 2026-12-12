@@ -9,6 +9,9 @@ keywords: [track food, add food, log meal, search food, barcode, ai photo, chatg
 gates: [isAiConfigured, hasCamera]
 sources:
   - components/modals/RecentNutritionHistoryModal.tsx
+  - components/cards/FoodInfoCard.tsx
+  - components/cards/FoodNutritionSectionCard.tsx
+  - components/cards/AdditionalNutritionCard.tsx
   - components/modals/FoodNotFoundModal.tsx
   - components/aiOnboarding/PasteJsonSheet.tsx
   - components/modals/AddFoodModal.tsx

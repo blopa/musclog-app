@@ -16,7 +16,7 @@ import {
 } from 'lucide-react-native';
 import { createElement, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { StatCard } from '@/components/cards/StatCard';
@@ -32,6 +32,7 @@ import {
 import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
 import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
 import ShowMoreButton from '@/components/ShowMoreButton';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { IconButton } from '@/components/theme/IconButton';
@@ -394,7 +395,8 @@ export default function ProfileScreen() {
                       </View>
                     ) : null}
                   </View>
-                  <Pressable
+                  <SkinPressable
+                    tone="primary"
                     accessibilityRole="button"
                     accessibilityLabel={t('common.a11y.editProfile')}
                     className="absolute -bottom-1 -right-1 h-9 w-9 items-center justify-center rounded-full border-2 border-bg-primary"
@@ -402,7 +404,7 @@ export default function ProfileScreen() {
                     onPress={() => setIsEditPersonalVisible(true)}
                   >
                     <Edit size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
-                  </Pressable>
+                  </SkinPressable>
                 </View>
                 <View className="mb-1 flex-row flex-wrap items-center justify-center gap-2 px-4">
                   <Text className="shrink text-center text-xl font-semibold text-text-primary">

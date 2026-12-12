@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import type { NutritionTargets } from '@/database/services/NutritionTargetService';
@@ -79,7 +80,8 @@ export function TargetsEditorSheet({
           </View>
         ))}
         {reading.macroCalories != null ? (
-          <View
+          <SkinBox
+            tone={reading.mismatch ? 'warning' : 'neutral'}
             className={`gap-2 rounded-control p-3 ${reading.mismatch ? 'bg-status-warning/10' : 'bg-bg-tint'}`}
           >
             <Text
@@ -109,7 +111,7 @@ export function TargetsEditorSheet({
                 }
               />
             ) : null}
-          </View>
+          </SkinBox>
         ) : null}
         {saveFailed ? (
           <Text accessibilityRole="alert" className="text-status-error">

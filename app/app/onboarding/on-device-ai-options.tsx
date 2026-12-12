@@ -134,6 +134,7 @@ export default function OnDeviceAiOptionsScreen() {
         <View className="gap-2">
           <AiChoiceCard
             testID="on-device-ai-model"
+            index={1}
             title={t('onDeviceAi.onboarding.options.model.title')}
             selected={selected === 'model'}
             onPress={() => setChoice('model')}
@@ -166,6 +167,7 @@ export default function OnDeviceAiOptionsScreen() {
 
       <AiChoiceCard
         testID="on-device-ai-later"
+        index={2}
         title={t('onDeviceAi.onboarding.options.later.title')}
         selected={selected === 'later'}
         onPress={() => setChoice('later')}

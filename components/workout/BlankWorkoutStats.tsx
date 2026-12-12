@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
@@ -42,7 +43,7 @@ export function BlankWorkoutStats({
   }, [durationStr, t, workoutLogId]);
 
   return (
-    <View
+    <SkinBox
       className="mt-10 flex-row justify-around rounded-control border border-border-default bg-bg-card py-4"
       style={{ borderColor: theme.colors.background.ink5 }}
     >
@@ -80,6 +81,6 @@ export function BlankWorkoutStats({
           {formatInteger(0, { useGrouping: false })} {t(weightUnitKey)}
         </Text>
       </View>
-    </View>
+    </SkinBox>
   );
 }

@@ -1,6 +1,6 @@
 import { Check, type LucideIcon } from 'lucide-react-native';
 import { type ComponentType, type ReactNode } from 'react';
-import { Image, Pressable, type PressableProps, View } from 'react-native';
+import { Image, Pressable, type PressableProps, Text, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
@@ -28,6 +28,7 @@ type PlatedOptionCardProps = Pick<
   index: number;
   selected: boolean;
   still?: boolean;
+  dimmed?: boolean;
   children: (colors: OptionInk) => ReactNode;
 };
 
@@ -35,6 +36,7 @@ export function PlatedOptionCard({
   index,
   selected,
   still = false,
+  dimmed = false,
   children,
   ...pressableProps
 }: PlatedOptionCardProps) {
@@ -52,6 +54,7 @@ export function PlatedOptionCard({
       {...pressableProps}
       onPressIn={still ? undefined : press.onPressIn}
       onPressOut={still ? undefined : press.onPressOut}
+      style={dimmed ? { opacity: theme.colors.opacity.medium } : undefined}
     >
       <SkinSurface
         tone={tone}
@@ -78,20 +81,49 @@ export function PlatedOptionCard({
 
 type PlatedOptionTileProps = {
   index: number;
-  icon: LucideIcon | ComponentType<{ size: number; color: string }>;
+  icon?:
+    | LucideIcon
+    | ComponentType<{ size: number; color: string }>
+    | ComponentType<{ size?: number; color?: string }>;
   imageUrl?: string;
+  onImageError?: () => void;
+  art?: ReactNode;
 };
 
-export function PlatedOptionTile({ index, icon, imageUrl }: PlatedOptionTileProps) {
+export function PlatedOptionTile({
+  index,
+  icon: Icon,
+  imageUrl,
+  onImageError,
+  art,
+}: PlatedOptionTileProps) {
   const theme = useTheme();
-  const Icon = icon;
   const tone = ROW_TONES[index % ROW_TONES.length];
   const tilt = TILE_TILTS[index % TILE_TILTS.length];
   const photo = imageUrl?.trim();
+  let content = art;
+
+  if (photo) {
+    content = (
+      <Image
+        source={{ uri: imageUrl }}
+        style={{ height: '100%', width: '100%' }}
+        resizeMode="cover"
+        onError={onImageError}
+      />
+    );
+  } else if (!content && Icon) {
+    content = (
+      <Icon
+        size={theme.iconSize.lg}
+        color={theme.skin.tones?.[tone].ink ?? theme.colors.text.primary}
+      />
+    );
+  }
 
   return (
     <SkinSurface
-      tone={photo ? 'dark' : tone}
+      tone={photo || art ? 'dark' : tone}
       plate="sm"
       plateTone={tone}
       outline="regular"
@@ -106,25 +138,27 @@ export function PlatedOptionTile({ index, icon, imageUrl }: PlatedOptionTileProp
         width: TILE_SIZE,
       }}
     >
-      {photo ? (
-        <Image
-          source={{ uri: imageUrl }}
-          style={{ height: '100%', width: '100%' }}
-          resizeMode="cover"
-        />
-      ) : (
-        <Icon
-          size={theme.iconSize.lg}
-          color={theme.skin.tones?.[tone].ink ?? theme.colors.text.primary}
-        />
-      )}
+      {content}
     </SkinSurface>
   );
 }
 
-export function PlatedOptionIndicator({ selected, round }: { selected: boolean; round: boolean }) {
+type PlatedOptionIndicatorProps = { selected: boolean; round: boolean; order?: number };
+
+export function PlatedOptionIndicator({ selected, round, order }: PlatedOptionIndicatorProps) {
   const theme = useTheme();
-  const tones = theme.skin.tones;
+  const ink = theme.skin.tones?.yellow.ink ?? theme.colors.text.primary;
+  let mark = <View />;
+  if (selected) {
+    mark =
+      order === undefined ? (
+        <Check size={theme.iconSize.sm} color={ink} strokeWidth={4} />
+      ) : (
+        <Text className="text-xs font-semibold tabular-nums" style={{ color: ink }}>
+          {order}
+        </Text>
+      );
+  }
 
   return (
     <SkinSurface
@@ -140,15 +174,7 @@ export function PlatedOptionIndicator({ selected, round }: { selected: boolean; 
         width: INDICATOR_SIZE,
       }}
     >
-      {selected ? (
-        <Check
-          size={theme.iconSize.sm}
-          color={tones?.yellow.ink ?? theme.colors.text.primary}
-          strokeWidth={4}
-        />
-      ) : (
-        <View />
-      )}
+      {mark}
     </SkinSurface>
   );
 }

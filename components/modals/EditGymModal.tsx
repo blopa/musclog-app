@@ -2,6 +2,7 @@ import { Minus, Plus, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { IconButton } from '@/components/theme/IconButton';
@@ -270,7 +271,7 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
             {t('workoutSettings.editGym.platesHint')}
           </Text>
           {plates.map((plate) => (
-            <View
+            <SkinBox
               key={plate.weightKg}
               className="flex-row items-center justify-between gap-3 rounded-control px-4 py-3"
               style={{ backgroundColor: theme.colors.background.card }}
@@ -321,7 +322,7 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
                   })}
                 />
               </View>
-            </View>
+            </SkinBox>
           ))}
 
           <StepperInput

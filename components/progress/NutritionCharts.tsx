@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BarChart } from '@/components/charts/BarChart';
 import { BarLineChart } from '@/components/charts/BarLineChart';
 import { StackedBarChart } from '@/components/charts/StackedBarChart';
 import { StackedBarLineChart } from '@/components/charts/StackedBarLineChart';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import {
   CALORIES_FOR_CARBS,
   CALORIES_FOR_FAT,
@@ -146,7 +147,9 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
   const renderViewSelector = () => (
     <View className="flex-row flex-wrap items-center gap-1">
       {(['calories', 'macros', 'combined', 'macrosCombined'] as NutritionView[]).map((v) => (
-        <TouchableOpacity
+        <SkinPressable
+          as="touchable"
+          tone={view === v ? 'primary' : 'neutral'}
           key={v}
           onPress={() => handleViewChange(v)}
           disabled={isTransitioning}
@@ -159,7 +162,7 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
           >
             {t(`progress.nutritionView.${v}`)}
           </Text>
-        </TouchableOpacity>
+        </SkinPressable>
       ))}
     </View>
   );

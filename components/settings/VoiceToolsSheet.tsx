@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { useHasCamera } from '@/components/CameraView';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -130,7 +131,7 @@ export function VoiceToolsSheet({ visible, onClose }: VoiceToolsSheetProps) {
                   </Text>
                 </View>
               ) : null}
-              <Pressable
+              <SkinPressable
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: isChosen }}
                 onPress={() => handleToggle(tool)}
@@ -185,7 +186,7 @@ export function VoiceToolsSheet({ visible, onClose }: VoiceToolsSheetProps) {
                     {position + 1}
                   </Text>
                 ) : null}
-              </Pressable>
+              </SkinPressable>
             </View>
           );
         })}

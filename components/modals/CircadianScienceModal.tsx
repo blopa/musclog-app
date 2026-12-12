@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { BLOCK_FRACTIONS, type BlockKey } from '@/constants/circadian';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -30,7 +31,7 @@ function LiveDot() {
 function RateStat({ label, value }: { label: string; value: string }) {
   const theme = useTheme();
   return (
-    <View
+    <SkinBox
       className="flex-1 items-center rounded-card py-3"
       style={{
         backgroundColor: theme.colors.background.card,
@@ -42,7 +43,7 @@ function RateStat({ label, value }: { label: string; value: string }) {
       <Text className="mt-0.5 text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
         {label}
       </Text>
-    </View>
+    </SkinBox>
   );
 }
 
@@ -129,6 +130,7 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
   const theme = useTheme();
   const { formatInteger, formatDecimal } = useFormatAppNumber();
   const { toDisplay, unitLabel } = useEnergyUnit();
+  const infoInk = useSkinInk('info');
 
   const { blockKey: currentBlockKey, burned } = useCircadianBurn(tdee, {
     enabled: visible,
@@ -196,7 +198,8 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
             <PhaseCard key={key} blockKey={key} isActive={key === currentBlockKey} tdee={tdee} />
           ))}
 
-          <View
+          <SkinBox
+            tone="info"
             className="mt-2 rounded-card p-4"
             style={{
               backgroundColor: theme.colors.background.card,
@@ -206,11 +209,11 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
           >
             <Text
               className="text-[11px] leading-relaxed"
-              style={{ color: theme.colors.text.secondary }}
+              style={{ color: infoInk ?? theme.colors.text.secondary }}
             >
               {t('progress.circadianModal.scienceNote')}
             </Text>
-          </View>
+          </SkinBox>
         </View>
       </ScrollView>
     </FullScreenModal>

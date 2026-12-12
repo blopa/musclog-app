@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import type { Units } from '@/constants/settings';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
@@ -75,7 +76,7 @@ export function InlineExerciseCard({
   const allDone = block.doneCount === block.rows.length;
   return (
     <SurfaceColorProvider color={theme.colors.background.card}>
-      <View
+      <SkinBox
         className={`gap-3 rounded-card border bg-bg-card p-4 ${isCurrent ? 'border-accent-primary' : 'border-border-light'}`}
         testID={`exercise-card-${block.logExerciseId}`}
       >
@@ -151,7 +152,7 @@ export function InlineExerciseCard({
         </View>
 
         <ListAddButton label={t('trainingFlow.addSet')} disabled={busy} onPress={onAddSet} />
-      </View>
+      </SkinBox>
     </SurfaceColorProvider>
   );
 }

@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
@@ -130,12 +131,12 @@ export function ImportWorkoutsModal({
             />
           )}
 
-          <View className="mb-6 rounded-card bg-status-warning/10 p-4">
+          <SkinBox tone="warning" className="mb-6 rounded-card bg-status-warning/10 p-4">
             <Text className="mb-2 text-xs font-semibold text-status-warning">
               {t('workout.import.supportedFormats')}
             </Text>
             <Text className="text-xs text-text-secondary">{t('workout.import.formatInfo')}</Text>
-          </View>
+          </SkinBox>
 
           <AiOutputNotice kind="import" />
 
@@ -149,7 +150,8 @@ export function ImportWorkoutsModal({
       </KeyboardAwareScrollView>
 
       <View className="border-t px-4 py-4" style={{ borderColor: theme.colors.border.light }}>
-        <Pressable
+        <SkinPressable
+          tone="primary"
           onPress={handleProcessText}
           disabled={!rawText.trim() || isProcessing}
           className="mb-2 rounded-control px-4 py-3"
@@ -173,9 +175,9 @@ export function ImportWorkoutsModal({
               {t('workout.import.import')}
             </Text>
           )}
-        </Pressable>
+        </SkinPressable>
 
-        <Pressable
+        <SkinPressable
           onPress={handleClose}
           disabled={isProcessing}
           className="rounded-control border px-4 py-3"
@@ -185,7 +187,7 @@ export function ImportWorkoutsModal({
           }}
         >
           <Text className="text-center font-semibold text-text-primary">{t('common.cancel')}</Text>
-        </Pressable>
+        </SkinPressable>
       </View>
     </FullScreenModal>
   );

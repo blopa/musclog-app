@@ -55,6 +55,7 @@ export function GoalCreationMethodModal({
           title={t('goalsManagement.goalCreationMethod.autoCalculateTitle')}
           description={t('goalsManagement.goalCreationMethod.autoCalculateDescription')}
           onPress={onSelectAutoCalculate}
+          index={1}
         />
 
         <GoalOptionItem
@@ -62,6 +63,7 @@ export function GoalCreationMethodModal({
           title={t('goalsManagement.goalCreationMethod.manualTitle')}
           description={t('goalsManagement.goalCreationMethod.manualDescription')}
           onPress={onSelectManual}
+          index={2}
         />
       </View>
     </FullScreenModal>

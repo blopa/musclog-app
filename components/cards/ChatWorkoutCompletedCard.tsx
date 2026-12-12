@@ -1,7 +1,8 @@
 import { ExternalLink, PersonStanding, ScrollText, Trophy } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -23,6 +24,7 @@ export function ChatWorkoutCompletedCard({
   onViewMuscles,
 }: ChatWorkoutCompletedCardProps) {
   const theme = useTheme();
+  const infoInk = useSkinInk('info');
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
 
@@ -99,7 +101,7 @@ export function ChatWorkoutCompletedCard({
       {onViewDetails || onViewMuscles ? (
         <View className="gap-2 px-4 pb-4">
           {onViewDetails ? (
-            <Pressable
+            <SkinPressable
               onPress={onViewDetails}
               className="w-full flex-row items-center justify-center gap-2 rounded-control py-2.5 active:scale-95"
               style={{
@@ -112,10 +114,11 @@ export function ChatWorkoutCompletedCard({
                 {t('workoutSummary.viewDetails')}
               </Text>
               <ExternalLink size={14} color={theme.colors.text.primary} />
-            </Pressable>
+            </SkinPressable>
           ) : null}
           {onViewMuscles ? (
-            <Pressable
+            <SkinPressable
+              tone="info"
               onPress={onViewMuscles}
               className="w-full flex-row items-center justify-center gap-2 rounded-control py-2.5 active:scale-95"
               style={{
@@ -126,12 +129,12 @@ export function ChatWorkoutCompletedCard({
             >
               <Text
                 className="text-sm font-semibold"
-                style={{ color: theme.colors.accent.primary }}
+                style={{ color: infoInk ?? theme.colors.accent.primary }}
               >
                 {t('workoutSummary.viewMuscles')}
               </Text>
-              <PersonStanding size={14} color={theme.colors.accent.primary} />
-            </Pressable>
+              <PersonStanding size={14} color={infoInk ?? theme.colors.accent.primary} />
+            </SkinPressable>
           ) : null}
         </View>
       ) : null}

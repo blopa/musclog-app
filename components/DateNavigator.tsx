@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
+import { IconButton } from '@/components/theme/IconButton';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate, localCalendarDayPlusDays } from '@/utils/calendarDate';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated } from '@/utils/skin';
 
 import { DatePickerInput } from './modals/DatePickerInput';
 import { type DatePickerDayStatus, DatePickerModal } from './modals/DatePickerModal';
@@ -28,6 +30,7 @@ export function DateNavigator({
   const { t } = useTranslation();
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
 
   const goToPreviousDay = () => {
     inBackground(
@@ -46,15 +49,23 @@ export function DateNavigator({
   return (
     <>
       <View className={`flex-row items-center justify-between ${compact ? '' : 'px-4 py-4'}`}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.previousDay')}
-          onPress={goToPreviousDay}
-          className="rounded-control p-3 active:bg-bg-primary"
-          style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-        >
-          <ChevronLeft size={theme.iconSize.md} color={theme.colors.text.primary} />
-        </Pressable>
+        {plated ? (
+          <IconButton
+            icon={ChevronLeft}
+            accessibilityLabel={t('common.a11y.previousDay')}
+            onPress={goToPreviousDay}
+          />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('common.a11y.previousDay')}
+            onPress={goToPreviousDay}
+            className="rounded-control p-3 active:bg-bg-primary"
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+          >
+            <ChevronLeft size={theme.iconSize.md} color={theme.colors.text.primary} />
+          </Pressable>
+        )}
 
         <DatePickerInput
           variant="inlineNav"
@@ -62,15 +73,23 @@ export function DateNavigator({
           onPress={() => setIsDatePickerVisible(true)}
         />
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.nextDay')}
-          onPress={goToNextDay}
-          className="rounded-control p-3 active:bg-bg-primary"
-          style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-        >
-          <ChevronRight size={theme.iconSize.md} color={theme.colors.text.primary} />
-        </Pressable>
+        {plated ? (
+          <IconButton
+            icon={ChevronRight}
+            accessibilityLabel={t('common.a11y.nextDay')}
+            onPress={goToNextDay}
+          />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('common.a11y.nextDay')}
+            onPress={goToNextDay}
+            className="rounded-control p-3 active:bg-bg-primary"
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+          >
+            <ChevronRight size={theme.iconSize.md} color={theme.colors.text.primary} />
+          </Pressable>
+        )}
       </View>
 
       <DatePickerModal

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -69,7 +70,7 @@ export function PinSuggestionCard() {
   };
 
   return (
-    <View className="mb-6 gap-3 rounded-card border-2 border-ink/5 bg-bg-tint p-4">
+    <SkinBox className="mb-6 gap-3 rounded-card border-2 border-ink/5 bg-bg-tint p-4">
       <Text className="text-sm text-text-primary">
         {t('cycle.quickLog.pinPrompt', { symptom: name })}
       </Text>
@@ -87,6 +88,6 @@ export function PinSuggestionCard() {
           onPress={() => void answer(true)}
         />
       </View>
-    </View>
+    </SkinBox>
   );
 }

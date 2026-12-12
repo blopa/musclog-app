@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { OpticalCameraHintCard } from '@/components/optical/OpticalCameraHintCard';
 import { OpticalScannerCamera } from '@/components/optical/OpticalScannerCamera';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { SmartCameraTopActions } from '@/components/SmartCameraActions';
 import { Button } from '@/components/theme/Button';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
@@ -368,7 +369,7 @@ export function OpticalReceiveModal({
       case 'database':
         return (
           <View className="gap-4 px-4 py-6">
-            <View
+            <SkinBox
               className="gap-2 rounded-card p-4"
               style={{ backgroundColor: theme.colors.background.card }}
             >
@@ -384,7 +385,7 @@ export function OpticalReceiveModal({
                   size: formatKb(screen.meta.plainLen),
                 })}
               </Text>
-            </View>
+            </SkinBox>
 
             {restored ? (
               <>

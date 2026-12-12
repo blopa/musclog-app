@@ -92,6 +92,7 @@ export default function OnDeviceAiScreen() {
       />
       <AiChoiceCard
         testID="on-device-ai-no"
+        index={1}
         title={t('onDeviceAi.onboarding.ask.no.title')}
         selected={answer === 'no'}
         onPress={() => setAnswer('no')}

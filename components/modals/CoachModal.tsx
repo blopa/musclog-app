@@ -53,6 +53,7 @@ import { ChatMealPlanCarousel } from '@/components/chat/ChatMealPlanCarousel';
 import { CoachContextSheet } from '@/components/coach/CoachContextSheet';
 import { COACH_INTENTIONS, intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
@@ -329,7 +330,8 @@ const renderBubble = (
           </View>
         ) : null}
         {currentMessage?.showSettingsButton && onGoToSettings ? (
-          <Pressable
+          <SkinPressable
+            tone="primary"
             onPress={onGoToSettings}
             className="mt-2 rounded-full px-4 py-2 active:opacity-70"
             style={{ backgroundColor: theme.colors.accent.primary, alignSelf: 'flex-start' }}
@@ -343,7 +345,7 @@ const renderBubble = (
             >
               {goToSettingsLabel}
             </Text>
-          </Pressable>
+          </SkinPressable>
         ) : null}
         {currentMessage?.workoutCompleted ||
         currentMessage?.workout ||
@@ -1245,7 +1247,8 @@ export function CoachModal({
           const isArmed = pendingIntention === intention;
 
           return (
-            <Pressable
+            <SkinPressable
+              tone={isArmed ? 'primary' : 'neutral'}
               key={intention}
               disabled={photoSendInProgress}
               onPress={() => void toggleIntention(intention)}
@@ -1260,7 +1263,7 @@ export function CoachModal({
             >
               <Icon size={theme.iconSize.md} color={iconColor(theme)} />
               <Text className="text-sm font-medium text-text-primary">{t(labelKey)}</Text>
-            </Pressable>
+            </SkinPressable>
           );
         })}
       </ScrollView>

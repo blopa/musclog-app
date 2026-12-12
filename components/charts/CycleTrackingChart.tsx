@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 import { chartSkinStyle } from './chartConstants';
@@ -115,7 +116,7 @@ export function CycleTrackingChart({
           ) : null}
         </View>
         {badge != null ? (
-          <View
+          <SkinBox
             className="mt-4 rounded-card border border-border-default px-5 py-2 md:mt-0"
             style={{
               backgroundColor: theme.colors.background.primary,
@@ -131,7 +132,7 @@ export function CycleTrackingChart({
             >
               {badge.value}
             </Text>
-          </View>
+          </SkinBox>
         ) : null}
       </View>
 

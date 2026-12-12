@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-nat
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
@@ -272,7 +273,8 @@ function WorkoutCard({ workout, opacity, onPress }: WorkoutCardPropsWithHandler)
 
           <View className="flex-row flex-wrap gap-2">
             {workout.stats.map((stat, statIndex) => (
-              <View
+              <SkinBox
+                nested
                 key={statIndex}
                 className="grow rounded-control p-2"
                 style={{
@@ -297,7 +299,7 @@ function WorkoutCard({ workout, opacity, onPress }: WorkoutCardPropsWithHandler)
                 >
                   {stat.value}
                 </Text>
-              </View>
+              </SkinBox>
             ))}
           </View>
         </View>

@@ -4,6 +4,7 @@ import { Text, useWindowDimensions, View } from 'react-native';
 
 import { OpticalQrCanvas } from '@/components/optical/OpticalQrCanvas';
 import { OpticalQualityControls } from '@/components/optical/OpticalQualityControls';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -166,7 +167,7 @@ export function OpticalSendModal({
 
       {showReadyCard && summary ? (
         <View className="gap-4 px-4 py-6">
-          <View
+          <SkinBox
             className="gap-2 rounded-card p-4"
             style={{ backgroundColor: theme.colors.background.card }}
           >
@@ -187,7 +188,7 @@ export function OpticalSendModal({
                 {t('opticalTransfer.send.readyEncrypted')}
               </Text>
             ) : null}
-          </View>
+          </SkinBox>
 
           {hasPhoto ? (
             <View>

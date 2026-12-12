@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Dimensions, Platform, Text, View } from 'react-native';
 
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
 import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
@@ -124,7 +125,7 @@ export function WorkoutMusclesModal({
           const maxTime = points[points.length - 1]?.x ?? 1;
           const maxY = Math.max(...points.map((p) => p.y));
           return (
-            <View
+            <SkinBox
               key={set.id}
               style={{
                 backgroundColor: theme.colors.background.card,
@@ -156,7 +157,7 @@ export function WorkoutMusclesModal({
                 marginBottom={4}
                 interactive={false}
               />
-            </View>
+            </SkinBox>
           );
         })}
       </>

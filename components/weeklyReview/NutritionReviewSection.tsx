@@ -10,6 +10,7 @@ import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { StatStrip } from '@/components/StatStrip';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
@@ -79,20 +80,21 @@ export function NutritionReviewSection({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const infoInk = useSkinInk('info');
   const { units } = useSettings();
   const { locale, formatInteger, formatNumber } = useFormatAppNumber();
   const { formatEnergy, formatEnergyWithUnit, toDisplay, unitLabel } = useEnergyUnit();
   if (data.intuitive) {
     return (
-      <View className="rounded-card border border-border-light bg-bg-card p-4">
+      <SkinBox className="rounded-card border border-border-light bg-bg-card p-4">
         <Text className="text-sm text-text-secondary">{t('weeklyReview.intuitive')}</Text>
-      </View>
+      </SkinBox>
     );
   }
 
   if (!data.goal || !data.current) {
     return (
-      <View
+      <SkinBox
         className="gap-2 rounded-card border border-border-light bg-bg-card p-4"
         testID="review-nutrition"
       >
@@ -102,7 +104,7 @@ export function NutritionReviewSection({
           done={hasWeeklyActivity(data.activity) ? false : null}
         />
         <Text className="text-sm text-text-secondary">{t('weeklyReview.noGoal')}</Text>
-      </View>
+      </SkinBox>
     );
   }
 
@@ -157,8 +159,12 @@ export function NutritionReviewSection({
 
   const applied = data.review?.nutritionDecision === 'apply';
   const decidedBlock = (
-    <View className="flex-row items-start gap-3 rounded-control bg-accent-primary/10 p-3">
-      <CalendarCheck size={theme.iconSize.md} color={theme.colors.accent.primary} />
+    <SkinBox
+      tone="info"
+      nested
+      className="flex-row items-start gap-3 rounded-control bg-accent-primary/10 p-3"
+    >
+      <CalendarCheck size={theme.iconSize.md} color={infoInk ?? theme.colors.accent.primary} />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text className="text-base font-semibold text-text-primary">
           {t(applied ? 'weeklyReview.applied' : 'weeklyReview.kept')}
@@ -176,7 +182,7 @@ export function NutritionReviewSection({
           </Text>
         ) : null}
       </View>
-    </View>
+    </SkinBox>
   );
 
   const state = nutritionHalfState(data.activity);
@@ -305,7 +311,7 @@ export function NutritionReviewSection({
 
   const shownRecommendation = decided && data.accepted ? data.accepted : recommendation?.targets;
   return (
-    <View
+    <SkinBox
       className="gap-4 rounded-card border border-border-light bg-bg-card p-4"
       testID="review-nutrition"
     >
@@ -396,7 +402,12 @@ export function NutritionReviewSection({
       </View>
 
       {belowFloor && recommendation?.minimumCalories != null ? (
-        <View className="gap-1 rounded-control bg-status-error/10 p-3" testID="review-below-floor">
+        <SkinBox
+          tone="error"
+          nested
+          className="gap-1 rounded-control bg-status-error/10 p-3"
+          testID="review-below-floor"
+        >
           <Text className="text-sm font-semibold text-text-primary">
             {t('weeklyReview.belowFloorTitle')}
           </Text>
@@ -405,11 +416,13 @@ export function NutritionReviewSection({
               minimum: formatEnergyWithUnit(recommendation.minimumCalories),
             })}
           </Text>
-        </View>
+        </SkinBox>
       ) : null}
 
       {largeChange && recommendation ? (
-        <View
+        <SkinBox
+          tone="warning"
+          nested
           className="gap-1 rounded-control bg-status-warning/10 p-3"
           testID="review-large-change"
         >
@@ -432,13 +445,13 @@ export function NutritionReviewSection({
             onPress={() => onLogFood(data.period.start)}
             label={t('weeklyReview.reviewFoodLog')}
           />
-        </View>
+        </SkinBox>
       ) : null}
 
       {decision}
 
       <TextButton label={t('weeklyReview.editGoal')} onPress={onEditGoal} align="center" />
-    </View>
+    </SkinBox>
   );
 }
 
@@ -489,7 +502,7 @@ function NutritionEmptyState({
   }
 
   return (
-    <View
+    <SkinBox
       className="gap-4 rounded-card border border-border-light bg-bg-card p-4"
       testID="review-nutrition"
     >
@@ -532,6 +545,6 @@ function NutritionEmptyState({
       />
       {footer}
       <TextButton label={t('weeklyReview.editGoal')} onPress={onEditGoal} align="center" />
-    </View>
+    </SkinBox>
   );
 }

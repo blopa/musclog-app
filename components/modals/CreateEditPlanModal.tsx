@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
@@ -45,6 +46,7 @@ export function CreateEditPlanModal({
   const { closeAfterNested } = nested;
   const { t } = useTranslation();
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
   const { templates } = useWorkoutTemplates();
   const {
     name,
@@ -295,7 +297,8 @@ export function CreateEditPlanModal({
                     const Icon = getWorkoutIcon(option.value);
                     const selected = icon === option.value;
                     return (
-                      <Pressable
+                      <SkinPressable
+                        tone={selected ? 'primary' : 'neutral'}
                         accessibilityRole="button"
                         accessibilityLabel={t('common.a11y.chooseIcon')}
                         key={option.value}
@@ -305,10 +308,12 @@ export function CreateEditPlanModal({
                         <Icon
                           size={theme.iconSize.md}
                           color={
-                            selected ? theme.colors.text.onAccent : theme.colors.text.secondary
+                            selected
+                              ? (primaryInk ?? theme.colors.text.onAccent)
+                              : theme.colors.text.secondary
                           }
                         />
-                      </Pressable>
+                      </SkinPressable>
                     );
                   })}
                 </View>
@@ -344,7 +349,7 @@ export function CreateEditPlanModal({
                 </Text>
               ) : null}
               {visibleMembers.map((member, index) => (
-                <View key={member.templateId} className="gap-3 rounded-card bg-bg-card p-4">
+                <SkinBox key={member.templateId} className="gap-3 rounded-card bg-bg-card p-4">
                   <View className="flex-row items-center gap-2">
                     <Text className="min-w-0 flex-1 font-semibold text-text-primary">
                       {member.template.name}
@@ -402,7 +407,7 @@ export function CreateEditPlanModal({
                       ) : null}
                     </>
                   ) : null}
-                </View>
+                </SkinBox>
               ))}
             </View>
           </View>

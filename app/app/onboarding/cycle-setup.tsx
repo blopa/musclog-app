@@ -8,6 +8,7 @@ import { type CycleSetupData, EditCycleSetupData } from '@/components/EditCycleS
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -201,7 +202,7 @@ export default function CycleSetup() {
             </Text>
 
             {pastPeriods.map((period, index) => (
-              <View
+              <SkinBox
                 key={period.startDate.getTime()}
                 className="flex-row items-center justify-between rounded-control px-4 py-3"
                 style={{ backgroundColor: theme.colors.background.card }}
@@ -217,7 +218,7 @@ export default function CycleSetup() {
                   accessibilityLabel={t('onboarding.cycleSetup.pastPeriods.remove')}
                   onPress={() => handleRemovePastPeriod(index)}
                 />
-              </View>
+              </SkinBox>
             ))}
 
             {pastPeriods.length < 6 ? (

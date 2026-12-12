@@ -4,7 +4,6 @@ import type { ViewInstance } from 'react-native';
 import {
   Keyboard,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   TextInput as RNTextInput,
@@ -20,6 +19,7 @@ import Animated, {
 
 import { computeKeyboardSheetLift } from '@/components/keyboardSheetLift';
 import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
@@ -211,7 +211,7 @@ function Sheet({
             </View>
           </View>
           {onClose ? (
-            <Pressable
+            <SkinPressable
               accessibilityRole="button"
               hitSlop={4}
               className="h-9 w-9 shrink-0 items-center justify-center rounded-control bg-bg-tint active:opacity-70"
@@ -219,7 +219,7 @@ function Sheet({
               {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
             >
               <X size={theme.iconSize.md} color={theme.colors.text.secondary} />
-            </Pressable>
+            </SkinPressable>
           ) : null}
         </View>
       </View>

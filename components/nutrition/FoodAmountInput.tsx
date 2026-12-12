@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { StepperInput } from '@/components/theme/StepperInput';
@@ -56,6 +57,7 @@ export function FoodAmountInput({
   testID,
 }: FoodAmountInputProps) {
   const theme = useTheme();
+  const infoInk = useSkinInk('info');
   const { t, i18n } = useTranslation();
   const { units } = useSettings();
   const mass = useFoodMass();
@@ -195,6 +197,7 @@ export function FoodAmountInput({
     fontSize: theme.typography.fontSize.sm,
     color: theme.colors.text.secondary,
   };
+  const boxTextStyle = { ...textStyle, color: infoInk ?? textStyle.color };
 
   const showRow = volumeUnit !== undefined && (!densityKnown || showDensityRow);
 
@@ -236,7 +239,8 @@ export function FoodAmountInput({
           </View>
 
           {showRow ? (
-            <View
+            <SkinBox
+              tone="info"
               style={{
                 gap: theme.spacing.gap.sm,
                 padding: theme.spacing.padding.md,
@@ -244,7 +248,7 @@ export function FoodAmountInput({
                 backgroundColor: theme.colors.background.ink5,
               }}
             >
-              <Text style={{ ...textStyle, color: theme.colors.text.primary }}>
+              <Text style={{ ...boxTextStyle, color: infoInk ?? theme.colors.text.primary }}>
                 {t('food.density.question', {
                   unit: t(VOLUME_UNIT_LABEL_KEYS[volumeUnit]),
                   food: foodName,
@@ -265,7 +269,7 @@ export function FoodAmountInput({
                     testID="density-input"
                   />
                 </View>
-                <Text style={textStyle}>{mass.unitLabel}</Text>
+                <Text style={boxTextStyle}>{mass.unitLabel}</Text>
                 <Chip
                   label={t('food.density.like')}
                   role="button"
@@ -275,14 +279,16 @@ export function FoodAmountInput({
                 />
               </View>
               {densityInvalid ? (
-                <Text style={{ ...textStyle, color: theme.colors.status.error }}>
+                <Text style={{ ...boxTextStyle, color: infoInk ?? theme.colors.status.error }}>
                   {t('food.density.invalid')}
                 </Text>
               ) : null}
-              {!densityKnown ? <Text style={textStyle}>{t('food.density.estimated')}</Text> : null}
+              {!densityKnown ? (
+                <Text style={boxTextStyle}>{t('food.density.estimated')}</Text>
+              ) : null}
               {showReferences ? (
                 <View accessibilityLabel={t('food.density.likeTitle')} className="gap-2">
-                  <Text style={textStyle}>{t('food.density.likeTitle')}</Text>
+                  <Text style={boxTextStyle}>{t('food.density.likeTitle')}</Text>
                   <View className="flex-row flex-wrap gap-2">
                     {DENSITY_REFERENCES.map((reference) => (
                       <Chip
@@ -296,7 +302,7 @@ export function FoodAmountInput({
                   </View>
                 </View>
               ) : null}
-            </View>
+            </SkinBox>
           ) : null}
         </View>
       ) : null}

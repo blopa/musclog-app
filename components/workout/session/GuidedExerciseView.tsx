@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { ImageBackground, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -94,7 +95,7 @@ function StepperField({
     />
   );
   return (
-    <View className="flex-1 items-center gap-2 rounded-card border border-border-light bg-bg-card p-3">
+    <SkinBox className="flex-1 items-center gap-2 rounded-card border border-border-light bg-bg-card p-3">
       <View className="flex-row items-center gap-1">
         <Text className="text-xs font-semibold text-text-secondary">
           {label}
@@ -120,7 +121,7 @@ function StepperField({
         {button(-1)}
         {button(1)}
       </View>
-    </View>
+    </SkinBox>
   );
 }
 

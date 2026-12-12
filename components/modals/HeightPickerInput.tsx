@@ -1,7 +1,8 @@
 import { Edit, Ruler } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 export type HeightPickerInputProps = {
@@ -45,7 +46,7 @@ export function HeightPickerInput({
           {label ?? t('editFitnessDetails.height')}
         </Text>
       ) : null}
-      <Pressable
+      <SkinPressable
         accessibilityRole="button"
         className="rounded-control border border-ink/10 bg-bg-card"
         onPress={onPress}
@@ -74,7 +75,7 @@ export function HeightPickerInput({
             <Edit size={theme.iconSize.xs} color={theme.colors.text.secondary} />
           </View>
         </View>
-      </Pressable>
+      </SkinPressable>
     </View>
   );
 }

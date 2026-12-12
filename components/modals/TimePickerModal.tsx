@@ -11,8 +11,10 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
+import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -324,46 +326,61 @@ export function TimePickerModal({
             />
           </View>
 
-          <View
-            className="mx-4 mb-5 flex-row overflow-hidden"
-            style={{ backgroundColor: toggleBg, borderRadius: 9999 }}
-          >
-            {(['AM', 'PM'] as const).map((period) => {
-              const isActive = amPm === period;
-              const periodLabel = period === 'AM' ? t('timePicker.am') : t('timePicker.pm');
-              return (
-                <Pressable key={period} onPress={() => setAmPm(period)} style={{ flex: 1 }}>
-                  {isActive ? (
-                    <View
-                      style={{
-                        alignItems: 'center',
-                        backgroundColor: theme.colors.accent.primary,
-                        borderRadius: 9999,
-                        height: 44,
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Text
+          {isPlated(theme.skin) ? (
+            <View className="mx-4 mb-5">
+              <SegmentedControl
+                variant="pill"
+                fullWidth
+                options={[
+                  { value: 'AM', label: t('timePicker.am') },
+                  { value: 'PM', label: t('timePicker.pm') },
+                ]}
+                value={amPm}
+                onValueChange={(period) => setAmPm(period === 'PM' ? 'PM' : 'AM')}
+              />
+            </View>
+          ) : (
+            <View
+              className="mx-4 mb-5 flex-row overflow-hidden"
+              style={{ backgroundColor: toggleBg, borderRadius: 9999 }}
+            >
+              {(['AM', 'PM'] as const).map((period) => {
+                const isActive = amPm === period;
+                const periodLabel = period === 'AM' ? t('timePicker.am') : t('timePicker.pm');
+                return (
+                  <Pressable key={period} onPress={() => setAmPm(period)} style={{ flex: 1 }}>
+                    {isActive ? (
+                      <View
                         style={{
-                          color: theme.colors.text.alwaysWhite,
-                          fontSize: 15,
-                          fontWeight: '700',
+                          alignItems: 'center',
+                          backgroundColor: theme.colors.accent.primary,
+                          borderRadius: 9999,
+                          height: 44,
+                          justifyContent: 'center',
                         }}
                       >
-                        {periodLabel}
-                      </Text>
-                    </View>
-                  ) : (
-                    <View style={{ alignItems: 'center', height: 44, justifyContent: 'center' }}>
-                      <Text style={{ color: textMuted, fontSize: 15, fontWeight: '600' }}>
-                        {periodLabel}
-                      </Text>
-                    </View>
-                  )}
-                </Pressable>
-              );
-            })}
-          </View>
+                        <Text
+                          style={{
+                            color: theme.colors.text.alwaysWhite,
+                            fontSize: 15,
+                            fontWeight: '700',
+                          }}
+                        >
+                          {periodLabel}
+                        </Text>
+                      </View>
+                    ) : (
+                      <View style={{ alignItems: 'center', height: 44, justifyContent: 'center' }}>
+                        <Text style={{ color: textMuted, fontSize: 15, fontWeight: '600' }}>
+                          {periodLabel}
+                        </Text>
+                      </View>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
         </View>
       </View>
     </FullScreenModal>

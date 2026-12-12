@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { type PersonalRecord, WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import {
@@ -28,6 +29,7 @@ const PR_TYPE_KEYS = {
 export function WorkoutSummaryProgression({ logId }: { logId: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const successInk = useSkinInk('success');
   const { locale, formatInteger } = useFormatAppNumber();
   const { unitsFor } = useExerciseUserSettings();
   const [error, setError] = useState(false);
@@ -62,11 +64,15 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
           {records.map((record, index) => {
             const units = unitsFor(record.exerciseId);
             return (
-              <View
+              <SkinBox
+                tone="success"
                 key={`${record.exerciseId}-${index}`}
                 className="flex-row items-center gap-3 rounded-card border border-accent-primary bg-accent-primary/10 p-3"
               >
-                <Trophy size={theme.iconSize.lg} color={theme.colors.accent.primary} />
+                <Trophy
+                  size={theme.iconSize.lg}
+                  color={successInk ?? theme.colors.accent.primary}
+                />
                 <View className="min-w-0 flex-1">
                   <Text className="text-xs font-semibold text-accent-primary">
                     {t('trainingFlow.newRecord', { type: t(PR_TYPE_KEYS[record.type]) })}
@@ -78,7 +84,7 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
                     {`${formatDisplayWeightKg(locale, units, record.newRecord.weight)} ${t(getWeightUnitI18nKey(units))} × ${formatInteger(record.newRecord.reps)}`}
                   </Text>
                 </View>
-              </View>
+              </SkinBox>
             );
           })}
         </View>

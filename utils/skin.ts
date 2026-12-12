@@ -14,6 +14,12 @@ export type SkinTone = {
 
 export type ToneName = keyof typeof MEMPHIS_TONES | 'dark';
 
+export const MACRO_TONES = {
+  protein: 'lilac',
+  carbs: 'primary',
+  fat: 'yellow',
+} as const satisfies Record<string, ToneName>;
+
 export type Skin = {
   id: SkinId;
   outline: { regular: number; strong: number };

@@ -7,6 +7,7 @@ import {
   type KeyboardAwareScrollViewRef,
 } from 'react-native-keyboard-controller';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -102,6 +103,7 @@ export function WorkoutTrainingView({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const successInk = useSkinInk('success');
   const { locale, formatInteger } = useFormatAppNumber();
   const { showSnackbar } = useSnackbar();
   const {
@@ -310,8 +312,11 @@ export function WorkoutTrainingView({
   const finishButton = (
     <View className="gap-3 pt-2">
       {allResolved ? (
-        <View className="items-center gap-1 rounded-card bg-accent-primary/10 p-4">
-          <Flag size={theme.iconSize.lg} color={theme.colors.accent.primary} />
+        <SkinBox
+          tone="success"
+          className="items-center gap-1 rounded-card bg-accent-primary/10 p-4"
+        >
+          <Flag size={theme.iconSize.lg} color={successInk ?? theme.colors.accent.primary} />
           <Text className="text-lg font-semibold text-text-primary">
             {t('trainingFlow.allDone')}
           </Text>
@@ -323,7 +328,7 @@ export function WorkoutTrainingView({
           <Text className="text-center text-sm text-text-secondary">
             {t('trainingFlow.allDoneHint')}
           </Text>
-        </View>
+        </SkinBox>
       ) : null}
       {showsGuidedSummary && lastBlock && lastExercise ? (
         <ListAddButton

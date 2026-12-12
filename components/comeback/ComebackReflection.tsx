@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { ComebackService } from '@/database/services/ComebackService';
@@ -59,7 +60,7 @@ export function ComebackReflection({
     });
 
   return (
-    <View
+    <SkinBox
       className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
       testID={`comeback-reflection-${week}`}
     >
@@ -94,6 +95,6 @@ export function ComebackReflection({
           </View>
         </View>
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

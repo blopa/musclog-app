@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import { useHasCamera } from '@/components/CameraView';
 import { useCoach } from '@/components/CoachContext';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { ListRow } from '@/components/theme/ListRow';
 import { TRACK_MEAL } from '@/constants/chat';
 import { useSmartCamera } from '@/context/SmartCameraContext';
@@ -65,7 +66,7 @@ export function ComebackTips({ answers }: { answers: ComebackAnswers }) {
   return (
     <View className="gap-2" testID="comeback-tips">
       {tips.map((tip: ComebackTip) => (
-        <View
+        <SkinBox
           key={tip.id}
           className="gap-1 rounded-control border border-border-light bg-bg-card p-3"
         >
@@ -78,7 +79,7 @@ export function ComebackTips({ answers }: { answers: ComebackAnswers }) {
               testID={`comeback-tip-${tip.id}`}
             />
           ) : null}
-        </View>
+        </SkinBox>
       ))}
     </View>
   );

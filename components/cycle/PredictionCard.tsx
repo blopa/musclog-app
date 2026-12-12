@@ -2,6 +2,7 @@ import { Calendar } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
@@ -112,7 +113,7 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
     !guidance.variabilityIsExpected;
 
   return (
-    <View className="mb-4 rounded-card border-2 border-ink/5 bg-bg-tint p-5">
+    <SkinBox className="mb-4 rounded-card border-2 border-ink/5 bg-bg-tint p-5">
       <View className="mb-3 flex-row items-center gap-4">
         <View className="h-10 w-10 items-center justify-center rounded-control bg-bg-card">
           <Calendar size={20} color={theme.colors.accent.primary} />
@@ -137,7 +138,9 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
       ) : null}
 
       {showVariabilityHint ? (
-        <View
+        <SkinBox
+          tone="warning"
+          nested
           className="my-3 gap-2 rounded-control p-3"
           style={{ backgroundColor: theme.colors.status.warning10 }}
         >
@@ -161,7 +164,7 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
               onPress={() => void dismissHint(false)}
             />
           </View>
-        </View>
+        </SkinBox>
       ) : null}
 
       {fertileWindow ? (
@@ -192,6 +195,6 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
         ) : null}
       </View>
       <Text className="mt-2 text-xs text-text-tertiary">{t('cycle.predictionDisclaimer')}</Text>
-    </View>
+    </SkinBox>
   );
 }

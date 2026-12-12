@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { pageHeadlineDetailKeys, pageHeadlineKey, type WhatsNewFlow } from '@/utils/whatsNew/flow';
@@ -63,7 +64,7 @@ export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
       ) : null}
 
       {headlines.length > 0 ? (
-        <View className="gap-3 rounded-card bg-bg-tint p-4">
+        <SkinBox className="gap-3 rounded-card bg-bg-tint p-4">
           <Text className="text-xs font-semibold text-text-secondary">
             {t('whatsNew.intro.inside')}
           </Text>
@@ -95,7 +96,7 @@ export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
               </View>
             </View>
           ))}
-        </View>
+        </SkinBox>
       ) : null}
     </View>
   );

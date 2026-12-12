@@ -13,6 +13,7 @@ import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { CameraView, type CameraViewRef } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
+import { SkinBox } from '@/components/skin/SkinBox';
 import {
   SmartCameraPlaceholder,
   SmartCameraRoundButton,
@@ -117,11 +118,10 @@ function BottomRightControl({
         size="md"
         onPress={photoContext.onPress}
         opacity={isContextButtonHidden ? 0 : 1}
+        tone="orange"
+        tilt={3}
       >
-        <MessageSquareText
-          size={theme.iconSize.lg}
-          color={photoContext.isSet ? theme.colors.text.onAccent : theme.colors.text.alwaysWhite}
-        />
+        {(ink) => <MessageSquareText size={theme.iconSize.lg} color={ink} />}
       </SmartCameraRoundButton>
     </View>
   );
@@ -499,7 +499,7 @@ export default function SmartCameraModal({
         bottomRightControl={bottomRightControl}
         noticeSlot={
           cameraMode === 'ai-meal-photo' && meal.error ? (
-            <View className="rounded-control bg-status-error/10 p-3">
+            <SkinBox tone="error" nested className="rounded-control bg-status-error/10 p-3">
               <Text
                 accessibilityRole="alert"
                 accessibilityLiveRegion="polite"
@@ -507,7 +507,7 @@ export default function SmartCameraModal({
               >
                 {meal.error}
               </Text>
-            </View>
+            </SkinBox>
           ) : (
             barcodeNotice
           )

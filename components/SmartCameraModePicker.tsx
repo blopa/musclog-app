@@ -2,8 +2,10 @@ import { FileText, type LucideIcon, ScanBarcode, Sparkles } from 'lucide-react-n
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import type { CameraMode } from '@/constants/camera';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 type ModePickerTabProps = {
   mode: CameraMode;
@@ -14,6 +16,79 @@ type ModePickerTabProps = {
   isSmallScreen: boolean;
   onSelect: (mode: CameraMode) => void;
 };
+
+function PlatedModePickerTab({
+  mode,
+  activeMode,
+  icon: Icon,
+  label,
+  disabled,
+  isSmallScreen,
+  onSelect,
+}: ModePickerTabProps) {
+  const theme = useTheme();
+  const { skin } = theme;
+  const isActive = mode === activeMode;
+  const tone = isActive ? skin.tones?.primary : skin.tones?.paper;
+  const color = tone?.ink ?? theme.colors.text.alwaysWhite;
+  const content = (
+    <>
+      <Icon size={theme.iconSize.md} color={color} />
+      {!isSmallScreen ? (
+        <Text
+          className="shrink text-center font-bold"
+          style={{ fontSize: theme.typography.fontSize.xs, color }}
+        >
+          {label}
+        </Text>
+      ) : null}
+    </>
+  );
+  const faceStyle = {
+    alignItems: 'center' as const,
+    flexDirection: 'row' as const,
+    gap: theme.spacing.gap.xs,
+    justifyContent: 'center' as const,
+    paddingHorizontal: 4,
+    paddingVertical: isSmallScreen ? 6 : 8,
+  };
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled, selected: isActive }}
+      accessibilityLabel={label}
+      onPress={() => onSelect(mode)}
+      disabled={disabled}
+      className="min-w-0 flex-1"
+      style={{ opacity: disabled ? theme.colors.opacity.medium : 1 }}
+    >
+      {isActive ? (
+        <SkinSurface
+          tone="primary"
+          plate="sm"
+          outline="regular"
+          radius={theme.borderRadius.control}
+          faceStyle={faceStyle}
+        >
+          {content}
+        </SkinSurface>
+      ) : (
+        <View
+          style={{
+            borderColor: 'transparent',
+            borderWidth: skin.outline.regular,
+            marginBottom: skin.plateOffset.sm,
+            marginRight: skin.plateOffset.sm,
+            ...faceStyle,
+          }}
+        >
+          {content}
+        </View>
+      )}
+    </Pressable>
+  );
+}
 
 function ModePickerTab({
   mode,
@@ -27,6 +102,20 @@ function ModePickerTab({
   const theme = useTheme();
   const isActive = mode === activeMode;
   const color = isActive ? theme.colors.text.onAccent : theme.colors.overlay.alwaysWhite70;
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedModePickerTab
+        mode={mode}
+        activeMode={activeMode}
+        icon={Icon}
+        label={label}
+        disabled={disabled}
+        isSmallScreen={isSmallScreen}
+        onSelect={onSelect}
+      />
+    );
+  }
 
   return (
     <Pressable
@@ -99,29 +188,44 @@ export function SmartCameraModePicker({
       : []),
   ];
 
+  const tabButtons = tabs.map((tab) => (
+    <ModePickerTab
+      activeMode={cameraMode}
+      disabled={disabled}
+      icon={tab.icon}
+      isSmallScreen={isSmallScreen}
+      key={tab.mode}
+      label={tab.label}
+      mode={tab.mode}
+      onSelect={onModeChange}
+    />
+  ));
+
   return (
     <View className={isSmallScreen ? 'mb-3 w-full items-center' : 'mb-6 w-full items-center'}>
-      <View
-        className="w-full max-w-sm flex-row items-stretch justify-between rounded-card p-1.5"
-        style={{
-          backgroundColor: theme.colors.background.scrim80,
-          borderWidth: theme.borderWidth.thin,
-          borderColor: theme.colors.overlay.alwaysWhite20,
-        }}
-      >
-        {tabs.map((tab) => (
-          <ModePickerTab
-            activeMode={cameraMode}
-            disabled={disabled}
-            icon={tab.icon}
-            isSmallScreen={isSmallScreen}
-            key={tab.mode}
-            label={tab.label}
-            mode={tab.mode}
-            onSelect={onModeChange}
-          />
-        ))}
-      </View>
+      {isPlated(theme.skin) ? (
+        <SkinSurface
+          tone="paper"
+          plate="md"
+          outline="strong"
+          radius={theme.borderRadius.card}
+          className="w-full max-w-sm"
+          faceStyle={{ alignItems: 'stretch', flexDirection: 'row', padding: 6 }}
+        >
+          {tabButtons}
+        </SkinSurface>
+      ) : (
+        <View
+          className="w-full max-w-sm flex-row items-stretch justify-between rounded-card p-1.5"
+          style={{
+            backgroundColor: theme.colors.background.scrim80,
+            borderWidth: theme.borderWidth.thin,
+            borderColor: theme.colors.overlay.alwaysWhite20,
+          }}
+        >
+          {tabButtons}
+        </View>
+      )}
     </View>
   );
 }

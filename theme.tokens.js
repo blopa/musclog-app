@@ -2,12 +2,7 @@
 
 const { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS, THEME_IDS } = require('./theme.registry');
 
-const {
-  addOpacityToHex,
-  contrastRatio,
-  legibleOn,
-  mixHex,
-} = require('./theme.color');
+const { addOpacityToHex, contrastRatio, legibleOn, mixHex } = require('./theme.color');
 
 /** Pure white, for the handful of surfaces that are white in every theme. */
 const ALWAYS_WHITE = '#ffffff';
@@ -555,6 +550,7 @@ function createRuntimeCssVariables(themeColors, { web = false } = {}) {
   return result;
 }
 
+module.exports.createRuntimeCssVariables = createRuntimeCssVariables;
 module.exports.themeNativeCssVariables = Object.fromEntries(
   THEME_IDS.map((themeId) => [themeId, createRuntimeCssVariables(themeColorsById[themeId])])
 );

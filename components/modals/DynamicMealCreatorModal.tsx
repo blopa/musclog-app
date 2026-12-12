@@ -6,6 +6,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
 import { FilterTabs } from '@/components/FilterTabs';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
@@ -49,7 +50,7 @@ function IngredientRow({
   const { t } = useTranslation();
   const theme = useTheme();
   return (
-    <View
+    <SkinBox
       className="flex-row items-center justify-between rounded-control p-3"
       style={{ backgroundColor: theme.colors.background.cardElevated }}
     >
@@ -84,7 +85,7 @@ function IngredientRow({
           <Trash2 size={theme.iconSize.md} color={theme.colors.status.error} />
         </Pressable>
       ) : null}
-    </View>
+    </SkinBox>
   );
 }
 

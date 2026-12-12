@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { WORKOUT_FIRST_TIP_SEEN } from '@/constants/misc';
 import { WorkoutService } from '@/database/services/WorkoutService';
@@ -13,6 +14,7 @@ export function FirstSessionTip({ view }: { view: 'inline' | 'guided' }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
+  const infoInk = useSkinInk('info');
 
   useEffect(() => {
     let cancelled = false;
@@ -50,7 +52,8 @@ export function FirstSessionTip({ view }: { view: 'inline' | 'guided' }) {
   };
 
   return (
-    <View
+    <SkinBox
+      tone="info"
       className="mb-3 gap-2 p-4"
       style={{
         backgroundColor: theme.colors.background.cardElevated,
@@ -60,23 +63,36 @@ export function FirstSessionTip({ view }: { view: 'inline' | 'guided' }) {
       }}
     >
       <View className="flex-row items-center gap-2">
-        <Lightbulb size={16} color={theme.colors.accent.primary} />
+        <Lightbulb size={16} color={infoInk ?? theme.colors.accent.primary} />
         <Text
           className="font-semibold"
-          style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.sm }}
+          style={{
+            color: infoInk ?? theme.colors.text.primary,
+            fontSize: theme.typography.fontSize.sm,
+          }}
         >
           {t('workoutSession.firstTip.title')}
         </Text>
       </View>
-      <Text style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}>
+      <Text
+        style={{
+          color: infoInk ?? theme.colors.text.secondary,
+          fontSize: theme.typography.fontSize.sm,
+        }}
+      >
         {t(view === 'inline' ? 'workoutSession.firstTip.inline' : 'workoutSession.firstTip.guided')}
       </Text>
-      <Text style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}>
+      <Text
+        style={{
+          color: infoInk ?? theme.colors.text.secondary,
+          fontSize: theme.typography.fontSize.sm,
+        }}
+      >
         {t('workoutSession.firstTip.common')}
       </Text>
       <View className="items-end">
         <TextButton label={t('workoutSession.firstTip.dismiss')} onPress={dismiss} tone="accent" />
       </View>
-    </View>
+    </SkinBox>
   );
 }

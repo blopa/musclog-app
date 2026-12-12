@@ -8,6 +8,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { LoadableContent } from '@/components/LoadableContent';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -626,7 +627,9 @@ export default function BodyMetricsHistoryModal({
                           className="shrink-0 flex-row rounded-control p-1"
                           style={{ backgroundColor: theme.colors.background.raised50 }}
                         >
-                          <Pressable
+                          <SkinPressable
+                            tone={selectedPeriod === '30D' ? 'primary' : 'neutral'}
+                            nested
                             onPress={() => setSelectedPeriod('30D')}
                             className="rounded-inner px-3 py-1"
                             style={
@@ -646,8 +649,10 @@ export default function BodyMetricsHistoryModal({
                             >
                               30D
                             </Text>
-                          </Pressable>
-                          <Pressable
+                          </SkinPressable>
+                          <SkinPressable
+                            tone={selectedPeriod === '3M' ? 'primary' : 'neutral'}
+                            nested
                             onPress={() => setSelectedPeriod('3M')}
                             className="rounded-inner px-3 py-1"
                             style={
@@ -667,8 +672,10 @@ export default function BodyMetricsHistoryModal({
                             >
                               3M
                             </Text>
-                          </Pressable>
-                          <Pressable
+                          </SkinPressable>
+                          <SkinPressable
+                            tone={selectedPeriod === '6M' ? 'primary' : 'neutral'}
+                            nested
                             onPress={() => setSelectedPeriod('6M')}
                             className="rounded-inner px-3 py-1"
                             style={
@@ -688,8 +695,10 @@ export default function BodyMetricsHistoryModal({
                             >
                               6M
                             </Text>
-                          </Pressable>
-                          <Pressable
+                          </SkinPressable>
+                          <SkinPressable
+                            tone={selectedPeriod === '1Y' ? 'primary' : 'neutral'}
+                            nested
                             onPress={() => setSelectedPeriod('1Y')}
                             className="rounded-inner px-3 py-1"
                             style={
@@ -709,7 +718,7 @@ export default function BodyMetricsHistoryModal({
                             >
                               1Y
                             </Text>
-                          </Pressable>
+                          </SkinPressable>
                         </View>
                       </View>
 

@@ -5,6 +5,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 
 import { ContextFields } from '@/components/cycle/ContextFields';
 import { CycleGoals } from '@/components/cycle/CycleGoals';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import { getLocalCalendarYear, localCalendarDayDate } from '@/utils/calendarDate';
 import {
@@ -99,7 +100,8 @@ export function EditCycleSetupData({
                 <Text className="text-base font-semibold text-text-secondary">
                   {t('onboarding.cycleSetup.anchor.title')}
                 </Text>
-                <TouchableOpacity
+                <SkinPressable
+                  as="touchable"
                   onPress={() => setIsDatePickerVisible(true)}
                   className="rounded-control border border-border-default px-4 py-4"
                   style={{ borderColor: theme.colors.border.default }}
@@ -107,7 +109,7 @@ export function EditCycleSetupData({
                   <Text style={{ color: theme.colors.text.secondary }}>
                     {t('onboarding.cycleSetup.anchor.tapToSelect')}
                   </Text>
-                </TouchableOpacity>
+                </SkinPressable>
               </View>
             )}
             {selectedDate != null ? (

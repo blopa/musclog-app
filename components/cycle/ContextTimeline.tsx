@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import type { CycleContextDto } from '@/utils/cycle/types';
 
 import { contraceptionTitleKey, lifeStageTitleKey } from './ContextFields';
@@ -28,7 +29,7 @@ export function ContextTimeline({ contexts, onEdit }: ContextTimelineProps) {
       {[...contexts]
         .sort((a, b) => b.effectiveFrom - a.effectiveFrom)
         .map((context) => (
-          <Pressable
+          <SkinPressable
             key={context.id}
             onPress={() => onEdit(context)}
             accessibilityRole="button"
@@ -43,7 +44,7 @@ export function ContextTimeline({ contexts, onEdit }: ContextTimelineProps) {
             <Text className="text-sm text-text-secondary">
               {t(contraceptionTitleKey(context.contraception))}
             </Text>
-          </Pressable>
+          </SkinPressable>
         ))}
     </View>
   );

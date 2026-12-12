@@ -18,6 +18,7 @@ import type { TextInputInstance } from 'react-native';
 import { Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { chartSkinStyle } from '@/components/charts/chartConstants';
+import { SkinBox } from '@/components/skin/SkinBox';
 import {
   CALORIES_FOR_CARBS,
   CALORIES_FOR_FAT,
@@ -936,7 +937,7 @@ export function NutritionGoalsBody({
         ) : null}
 
         {showGoalStartDate ? (
-          <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 overflow-hidden rounded-card border border-border-accent bg-bg-card p-4">
+          <SkinBox className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 overflow-hidden rounded-card border border-border-accent bg-bg-card p-4">
             <View className="min-w-0 shrink grow basis-[150px] flex-row items-center gap-3 pr-2">
               {showIcons ? (
                 <View
@@ -975,7 +976,7 @@ export function NutritionGoalsBody({
                 />
               </View>
             </View>
-          </View>
+          </SkinBox>
         ) : null}
 
         {isGoalStartDatePickerVisible ? (
@@ -1194,7 +1195,7 @@ export function NutritionGoalsBody({
             ) : null}
           </View>
 
-          <View
+          <SkinBox
             className="flex-row flex-wrap items-center justify-between gap-3 overflow-hidden rounded-card border bg-bg-card p-4"
             style={{
               borderColor:
@@ -1242,7 +1243,7 @@ export function NutritionGoalsBody({
                 />
               </View>
             </View>
-          </View>
+          </SkinBox>
         </View>
 
         {isTargetDatePickerVisible ? (

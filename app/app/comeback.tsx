@@ -13,6 +13,7 @@ import { ComebackSetupModal } from '@/components/comeback/ComebackSetupModal';
 import { ComebackTips } from '@/components/comeback/ComebackTips';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { MasterLayout } from '@/components/MasterLayout';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
@@ -148,7 +149,7 @@ export default function ComebackScreen() {
     );
   } else if (confirmEnd) {
     endControl = (
-      <View className="gap-2 rounded-control border border-border-light bg-bg-card p-3">
+      <SkinBox className="gap-2 rounded-control border border-border-light bg-bg-card p-3">
         <Text className="text-sm text-text-primary">{t('comeback.screen.endConfirm')}</Text>
         <View className="flex-row gap-3">
           <Button
@@ -173,7 +174,7 @@ export default function ComebackScreen() {
             onPress={() => setConfirmEnd(false)}
           />
         </View>
-      </View>
+      </SkinBox>
     );
   } else {
     endControl = (
@@ -272,7 +273,9 @@ export default function ComebackScreen() {
                       const current = phase === 'ramp' && row.week === week;
 
                       return (
-                        <View
+                        <SkinBox
+                          tone={current ? 'success' : 'neutral'}
+                          nested
                           key={row.week}
                           className={`rounded-control border p-3 ${current ? 'border-accent-primary bg-accent-primary/10' : 'border-border-light bg-bg-card'}`}
                         >
@@ -291,7 +294,7 @@ export default function ComebackScreen() {
                                   percent: row.percent,
                                 })}
                           </Text>
-                        </View>
+                        </SkinBox>
                       );
                     })}
                     <Text className="text-xs text-text-tertiary">
@@ -302,7 +305,7 @@ export default function ComebackScreen() {
 
                 <View className="gap-2">
                   <SectionLabel>{t('comeback.screen.sinceTitle')}</SectionLabel>
-                  <View className="gap-1 rounded-control border border-border-light bg-bg-card p-3">
+                  <SkinBox className="gap-1 rounded-control border border-border-light bg-bg-card p-3">
                     {tracksWorkouts(state.track) ? (
                       <Text className="text-sm tabular-nums text-text-primary">
                         {t('comeback.screen.sinceWorkouts', { count: progress?.workouts ?? 0 })}
@@ -319,7 +322,7 @@ export default function ComebackScreen() {
                     {weightLine ? (
                       <Text className="text-sm tabular-nums text-text-primary">{weightLine}</Text>
                     ) : null}
-                  </View>
+                  </SkinBox>
                   <Text className="text-xs text-text-tertiary">
                     {t('comeback.screen.sinceFootnote')}
                   </Text>

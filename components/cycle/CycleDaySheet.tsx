@@ -6,6 +6,7 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
 import { CycleObservationInputs } from '@/components/cycle/CycleObservationInputs';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { TextButton } from '@/components/theme/TextButton';
@@ -252,7 +253,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
             onPress={() => update({ showAllSymptoms: !draft.showAllSymptoms })}
           />
           {ratedSymptoms.length > 0 ? (
-            <View className="gap-3 rounded-control bg-bg-tint p-3">
+            <SkinBox className="gap-3 rounded-control bg-bg-tint p-3">
               <Text className="text-xs text-text-secondary">
                 {t('cycle.daySheet.severityOptional')}
               </Text>
@@ -280,7 +281,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
                   </View>
                 );
               })}
-            </View>
+            </SkinBox>
           ) : null}
         </View>
 

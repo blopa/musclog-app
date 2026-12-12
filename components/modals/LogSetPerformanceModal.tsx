@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { Slider } from '@/components/theme/Slider';
@@ -50,7 +51,7 @@ type StatCardProps = {
 function StatCard({ label, value, suffix, muted }: StatCardProps) {
   const theme = useTheme();
   return (
-    <View className="flex-1 rounded-card border border-border-accent bg-bg-tint p-4">
+    <SkinBox className="flex-1 rounded-card border border-border-accent bg-bg-tint p-4">
       <Text className="mb-1 text-xs font-semibold text-text-secondary">{label}</Text>
       <View className="flex-row items-baseline gap-1">
         <Text
@@ -61,7 +62,7 @@ function StatCard({ label, value, suffix, muted }: StatCardProps) {
         </Text>
         {suffix ? <Text className="text-sm font-medium text-text-secondary">{suffix}</Text> : null}
       </View>
-    </View>
+    </SkinBox>
   );
 }
 
@@ -218,7 +219,7 @@ export function LogSetPerformanceModal({
             </View>
           </View>
 
-          <View className="rounded-card border border-border-accent bg-bg-tint p-5">
+          <SkinBox className="rounded-card border border-border-accent bg-bg-tint p-5">
             <View className="mb-4 flex-row items-center justify-between">
               <Text className="text-sm font-semibold text-text-secondary">
                 {t('logSetPerformance.difficulty')}
@@ -262,7 +263,7 @@ export function LogSetPerformanceModal({
                 {t('logSetPerformance.failure')}
               </Text>
             </View>
-          </View>
+          </SkinBox>
         </View>
       </ScrollView>
     </BottomPopUpMenu>

@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { FilterTabs } from '@/components/FilterTabs';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import NutritionGoal from '@/database/models/NutritionGoal';
@@ -14,6 +15,7 @@ import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useTheme } from '@/hooks/useTheme';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
   resolveDynamicGoalPreview,
@@ -27,6 +29,7 @@ import {
   fiberFromCalories,
 } from '@/utils/nutritionCalculator';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
+import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 
 import { ConfirmationModal } from './ConfirmationModal';
@@ -52,6 +55,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
   const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { disableMinimumCalories, useBfForCalculations } = useSettings();
+  const theme = useTheme();
   const [activeTab, setActiveTab] = useKeyedState<'nutrition' | 'fitness'>(
     (previous) => {
       if (previous === undefined) {
@@ -339,28 +343,42 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       scrollable={false}
       showConfetti={showConfetti}
     >
-      <View className="flex-row flex-wrap gap-x-6 border-b border-border-light px-4">
-        <Pressable
-          onPress={() => setActiveTab('nutrition')}
-          className={`py-4 ${activeTab === 'nutrition' ? 'border-b-2 border-accent-primary' : ''}`}
-        >
-          <Text
-            className={`text-sm font-semibold ${activeTab === 'nutrition' ? 'text-accent-primary' : 'text-text-tertiary'}`}
+      {isPlated(theme.skin) ? (
+        <FilterTabs
+          tabs={[
+            { id: 'nutrition', label: t('goalsManagement.nutritionAndBodyTab') },
+            { id: 'fitness', label: t('goalsManagement.fitnessAndExerciseTab') },
+          ]}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          containerClassName="py-2"
+          scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.base }}
+          revealActiveTab
+        />
+      ) : (
+        <View className="flex-row flex-wrap gap-x-6 border-b border-border-light px-4">
+          <Pressable
+            onPress={() => setActiveTab('nutrition')}
+            className={`py-4 ${activeTab === 'nutrition' ? 'border-b-2 border-accent-primary' : ''}`}
           >
-            {t('goalsManagement.nutritionAndBodyTab')}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setActiveTab('fitness')}
-          className={`py-4 ${activeTab === 'fitness' ? 'border-b-2 border-accent-primary' : ''}`}
-        >
-          <Text
-            className={`text-sm font-semibold ${activeTab === 'fitness' ? 'text-accent-primary' : 'text-text-tertiary'}`}
+            <Text
+              className={`text-sm font-semibold ${activeTab === 'nutrition' ? 'text-accent-primary' : 'text-text-tertiary'}`}
+            >
+              {t('goalsManagement.nutritionAndBodyTab')}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setActiveTab('fitness')}
+            className={`py-4 ${activeTab === 'fitness' ? 'border-b-2 border-accent-primary' : ''}`}
           >
-            {t('goalsManagement.fitnessAndExerciseTab')}
-          </Text>
-        </Pressable>
-      </View>
+            <Text
+              className={`text-sm font-semibold ${activeTab === 'fitness' ? 'text-accent-primary' : 'text-text-tertiary'}`}
+            >
+              {t('goalsManagement.fitnessAndExerciseTab')}
+            </Text>
+          </Pressable>
+        </View>
+      )}
 
       {activeTab === 'nutrition' ? (
         <NutritionGoalsTabContent

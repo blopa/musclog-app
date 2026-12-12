@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import { Modal } from '@/components/theme/Modal';
@@ -201,14 +202,14 @@ export function UserMenuModal({
                     <Text className="text-xl font-bold text-text-primary">{user.name}</Text>
                   </View>
                 </View>
-                <Pressable
+                <SkinPressable
                   accessibilityRole="button"
                   accessibilityLabel={t('common.close')}
                   className="h-10 w-10 items-center justify-center rounded-full bg-bg-tint active:bg-bg-cardElevated"
                   onPress={onClose}
                 >
                   <X size={theme.iconSize.md} color={theme.colors.text.secondary} />
-                </Pressable>
+                </SkinPressable>
               </View>
             </View>
 

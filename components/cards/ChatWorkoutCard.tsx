@@ -1,8 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight, Dumbbell, Flame } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
+import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -70,7 +71,8 @@ export function ChatWorkoutCard({
           </View>
         </View>
 
-        <Pressable
+        <SkinPressable
+          tone="primary"
           className="w-full flex-row items-center justify-center gap-2 rounded-control py-2.5 active:scale-95"
           style={{ backgroundColor: theme.colors.accent.primary }}
           onPress={onStartWorkout}
@@ -79,7 +81,7 @@ export function ChatWorkoutCard({
             {t('startWorkout.label')}
           </Text>
           <ArrowRight size={theme.iconSize.md} color={theme.colors.text.onAccent} />
-        </Pressable>
+        </SkinPressable>
       </View>
     </GenericCard>
   );

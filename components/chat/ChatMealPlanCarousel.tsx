@@ -1,7 +1,8 @@
 import { ArrowRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Image, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { useCoachPersona } from '@/context/CoachPersonaContext';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -74,7 +75,8 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
         }}
       >
         {visibleMeals.map((meal) => (
-          <View
+          <SkinBox
+            nested
             key={meal.id}
             className="rounded-control border px-2 py-2"
             style={{
@@ -157,11 +159,11 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
                 </View>
               </View>
             </View>
-          </View>
+          </SkinBox>
         ))}
 
         {onSeeAll && hasMoreMeals ? (
-          <Pressable
+          <SkinPressable
             onPress={onSeeAll}
             className="items-center justify-center rounded-control border px-1.5 py-2 active:opacity-70"
             style={{
@@ -182,7 +184,7 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
             >
               {t('common.seeAll')}
             </Text>
-          </Pressable>
+          </SkinPressable>
         ) : null}
       </ScrollView>
     </View>

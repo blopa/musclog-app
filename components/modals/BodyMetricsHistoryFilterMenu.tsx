@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -37,6 +38,7 @@ export function BodyMetricsHistoryFilterMenu({
   initialFilters,
 }: BodyMetricsHistoryFilterMenuProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
 
   const [sortOrder, setSortOrder] = useKeyedState<SortOrder>(
@@ -187,7 +189,8 @@ export function BodyMetricsHistoryFilterMenu({
             {trendOptions.map((option) => {
               const isSelected = trend === option.id;
               return (
-                <Pressable
+                <SkinPressable
+                  tone={isSelected ? 'primary' : 'neutral'}
                   key={option.id}
                   onPress={() => setTrend(option.id)}
                   className="flex-row items-center gap-2 rounded-full border px-4 py-2 active:scale-95"
@@ -207,12 +210,14 @@ export function BodyMetricsHistoryFilterMenu({
                       fontWeight: isSelected
                         ? theme.typography.fontWeight.semibold
                         : theme.typography.fontWeight.medium,
-                      color: isSelected ? theme.colors.accent.primary : theme.colors.text.secondary,
+                      color: isSelected
+                        ? (primaryInk ?? theme.colors.accent.primary)
+                        : theme.colors.text.secondary,
                     }}
                   >
                     {option.label}
                   </Text>
-                </Pressable>
+                </SkinPressable>
               );
             })}
           </View>

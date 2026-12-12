@@ -2,6 +2,7 @@ import { type ReactNode, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
@@ -66,6 +67,7 @@ function ConfirmationModalContent({
   plated,
 }: ConfirmationModalProps & { plated: boolean }) {
   const theme = useTheme();
+  const warningInk = useSkinInk('warning');
   const { height: windowHeight } = useWindowDimensions();
   const { t } = useTranslation();
   const defaultCancelLabel = cancelLabel || t('common.cancel');
@@ -101,7 +103,9 @@ function ConfirmationModalContent({
       </Text>
 
       {warning ? (
-        <View
+        <SkinBox
+          tone="warning"
+          nested
           className="rounded-control border-l-4 p-3"
           style={{
             backgroundColor: `${theme.colors.status.warning}10`,
@@ -112,12 +116,12 @@ function ConfirmationModalContent({
           <Text
             className="text-sm font-medium leading-relaxed"
             style={{
-              color: theme.colors.status.warning,
+              color: warningInk ?? theme.colors.status.warning,
             }}
           >
             {warning}
           </Text>
-        </View>
+        </SkinBox>
       ) : null}
     </>
   );

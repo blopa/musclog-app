@@ -36,6 +36,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BarcodeInput } from '@/components/BarcodeInput';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MacroInput } from '@/components/MacroInput';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -719,7 +720,7 @@ function CreateCustomFoodForm({
                 <View className="relative h-48 w-full overflow-hidden rounded-card">
                   <Image source={{ uri: imageUrl }} className="h-full w-full" resizeMode="cover" />
                   <View className="absolute bottom-2 right-2 flex-row gap-2">
-                    <Pressable
+                    <SkinPressable
                       accessibilityRole="button"
                       accessibilityLabel={t('food.newCustomFood.addPhoto')}
                       onPress={handlePickImage}
@@ -735,8 +736,8 @@ function CreateCustomFoodForm({
                       }}
                     >
                       <Camera size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-                    </Pressable>
-                    <Pressable
+                    </SkinPressable>
+                    <SkinPressable
                       accessibilityRole="button"
                       accessibilityLabel={t('common.delete')}
                       onPress={handleRemoveImage}
@@ -752,11 +753,11 @@ function CreateCustomFoodForm({
                       }}
                     >
                       <Trash2 size={theme.iconSize.sm} color={theme.colors.status.error} />
-                    </Pressable>
+                    </SkinPressable>
                   </View>
                 </View>
               ) : (
-                <Pressable
+                <SkinPressable
                   accessibilityRole="button"
                   accessibilityLabel={t('food.newCustomFood.addPhoto')}
                   onPress={handlePickImage}
@@ -766,7 +767,7 @@ function CreateCustomFoodForm({
                   <Text className="mt-2 text-sm text-text-tertiary">
                     {t('food.newCustomFood.addPhoto')}
                   </Text>
-                </Pressable>
+                </SkinPressable>
               )}
             </View>
 
