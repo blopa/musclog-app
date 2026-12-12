@@ -1,11 +1,14 @@
-import { ArrowLeft, Dumbbell, Settings, UtensilsCrossed, WifiOff } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Dumbbell, Settings, UtensilsCrossed, WifiOff } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/theme/BackButton';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
+import { navigateBack } from '@/components/theme/screenHeaderForm';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -13,19 +16,15 @@ import { TestSection } from './components/TestSection';
 
 export default function EmptyStatesTestScreen() {
   const theme = useTheme();
+  const router = useRouter();
   return (
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
       <View className="flex-row items-center justify-between bg-bg-primary/90 px-4 pb-2 pt-4">
-        <Pressable
-          className="h-10 w-10 shrink-0 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.colors.background.ink10 }}
-        >
-          <ArrowLeft size={theme.iconSize.xl} color={theme.colors.text.primary} />
-        </Pressable>
+        <BackButton onPress={() => navigateBack(router)} />
         <Text className="flex-1 text-center text-lg font-semibold leading-tight text-text-primary">
           System Specs
         </Text>
-        <Pressable className="h-10 w-10 items-center justify-center rounded-full active:bg-ink/10">
+        <Pressable className="h-11 w-11 items-center justify-center rounded-full active:bg-ink/10">
           <Settings size={theme.iconSize.lg} color={theme.colors.accent.primary} />
         </Pressable>
       </View>
