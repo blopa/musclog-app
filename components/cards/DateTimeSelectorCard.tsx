@@ -47,5 +47,9 @@ export function DateTimeSelectorCard({
     return content;
   }
 
-  return <GenericCard variant="flat">{content}</GenericCard>;
+  return (
+    <GenericCard variant="flat">
+      <View className="p-4">{content}</View>
+    </GenericCard>
+  );
 }
