@@ -74,6 +74,7 @@ import {
 } from '@/components/nutrition/foodTypes';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { MenuButton } from '@/components/theme/MenuButton';
@@ -1347,7 +1348,7 @@ export default function FoodScreen() {
             <View className="gap-6 px-4 pt-6">
               {isScreenLoading ? (
                 <>
-                  <View
+                  <SkinBox
                     className="rounded-card border bg-bg-card p-5"
                     style={{ borderColor: theme.colors.background.ink5 }}
                   >
@@ -1380,10 +1381,10 @@ export default function FoodScreen() {
                         borderRadius={theme.borderRadius.sm}
                       />
                     </View>
-                  </View>
+                  </SkinBox>
 
                   {[1, 2, 3].map((i) => (
-                    <View
+                    <SkinBox
                       key={i}
                       className="flex-row items-center justify-between rounded-card border bg-bg-card p-4"
                       style={{ borderColor: theme.colors.background.ink5 }}
@@ -1400,7 +1401,7 @@ export default function FoodScreen() {
                         </View>
                       </View>
                       <SkeletonLoader width={theme.size['12']} height={theme.size['4']} />
-                    </View>
+                    </SkinBox>
                   ))}
                 </>
               ) : null}

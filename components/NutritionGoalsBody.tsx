@@ -891,7 +891,7 @@ export function NutritionGoalsBody({
         </View>
 
         {isDynamic ? (
-          <View
+          <SkinBox
             className="rounded-card border p-4"
             style={{
               borderColor: theme.colors.border.brand,
@@ -899,7 +899,7 @@ export function NutritionGoalsBody({
             }}
           >
             {renderDynamicPreview()}
-          </View>
+          </SkinBox>
         ) : null}
 
         {!isDynamic ? (

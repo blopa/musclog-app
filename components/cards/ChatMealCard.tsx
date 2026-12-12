@@ -54,7 +54,7 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
   );
 
   return (
-    <View
+    <SkinBox
       className="overflow-hidden rounded-card rounded-bl-tag"
       style={{
         backgroundColor: theme.colors.background.card,
@@ -210,6 +210,6 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
           </View>
         </View>
       ))}
-    </View>
+    </SkinBox>
   );
 }

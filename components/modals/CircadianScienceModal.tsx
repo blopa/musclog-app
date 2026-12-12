@@ -74,7 +74,8 @@ function PhaseCard({
   const kcalForBlock = Math.round(BLOCK_FRACTIONS[blockKey] * tdee);
 
   return (
-    <View
+    <SkinBox
+      nested={!isActive}
       className="mb-3 overflow-hidden rounded-card"
       style={{
         backgroundColor: isActive ? bg : theme.colors.background.card,
@@ -115,7 +116,7 @@ function PhaseCard({
           </Text>
         </View>
       </View>
-    </View>
+    </SkinBox>
   );
 }
 

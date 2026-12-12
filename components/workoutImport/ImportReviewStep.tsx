@@ -101,6 +101,7 @@ export function ImportReviewStep(props: ImportReviewStepProps) {
         <Text className="text-base text-text-secondary">{t('workoutImport.review.matching')}</Text>
       ) : (
         <StatStrip
+          boxed
           size="lg"
           items={stats}
           palette={{

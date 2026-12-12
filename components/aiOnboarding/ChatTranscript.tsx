@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import type { ChatMessage } from '@/utils/aiOnboarding/chatState';
 
@@ -57,10 +58,12 @@ function Bubble({
   const theme = useTheme();
   const { t } = useTranslation();
   const isUser = role === 'user';
+  const ink = useSkinInk('success');
 
   return (
     <View style={{ alignItems: isUser ? 'flex-end' : 'flex-start' }}>
-      <View
+      <SkinBox
+        tone={isUser ? 'success' : 'neutral'}
         className="rounded-card px-4 py-3"
         style={{
           maxWidth: '88%',
@@ -72,13 +75,13 @@ function Bubble({
         <Text
           selectable
           style={{
-            color: isUser ? theme.colors.text.onAccent : theme.colors.text.primary,
+            color: isUser ? (ink ?? theme.colors.text.onAccent) : theme.colors.text.primary,
             fontSize: theme.typography.fontSize.base,
           }}
         >
           {text}
         </Text>
-      </View>
+      </SkinBox>
       {notSent ? (
         <Text
           className="mt-1"

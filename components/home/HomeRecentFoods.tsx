@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { FoodItemCard } from '@/components/cards/FoodItemCard';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -33,7 +34,7 @@ export function HomeRecentFoods({
     return (
       <View className="gap-3">
         {[1, 2].map((i) => (
-          <View key={i} className="flex-row items-center gap-4 rounded-card bg-bg-tint p-5">
+          <SkinBox key={i} className="flex-row items-center gap-4 rounded-card bg-bg-tint p-5">
             <View className="flex-row items-center gap-3">
               <SkeletonLoader
                 width={theme.size['10']}
@@ -62,7 +63,7 @@ export function HomeRecentFoods({
               </View>
             </View>
             <SkeletonLoader width={theme.size['12']} height={theme.size['4']} />
-          </View>
+          </SkinBox>
         ))}
       </View>
     );

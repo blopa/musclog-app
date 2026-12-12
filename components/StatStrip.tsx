@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 
 export type StatStripItem = {
@@ -27,6 +28,7 @@ type StatStripProps = {
   palette: StatStripPalette;
   className?: string;
   size?: 'md' | 'lg';
+  boxed?: boolean;
 };
 
 const SIZE = {
@@ -34,7 +36,13 @@ const SIZE = {
   lg: { value: 'text-2xl', unit: 'text-sm', label: 'text-sm', cell: 'py-3' },
 } as const;
 
-export function StatStrip({ className, items, palette, size = 'md' }: StatStripProps) {
+export function StatStrip({
+  boxed = false,
+  className,
+  items,
+  palette,
+  size = 'md',
+}: StatStripProps) {
   if (items.length === 0) {
     return null;
   }
@@ -91,8 +99,10 @@ export function StatStrip({ className, items, palette, size = 'md' }: StatStripP
     );
   };
 
+  const Container = boxed ? SkinBox : View;
+
   return (
-    <View
+    <Container
       className={`flex-row items-stretch overflow-hidden rounded-card ${className ?? ''}`}
       style={{
         backgroundColor: palette.background,
@@ -108,6 +118,6 @@ export function StatStrip({ className, items, palette, size = 'md' }: StatStripP
           {renderCell(item)}
         </View>
       ))}
-    </View>
+    </Container>
   );
 }

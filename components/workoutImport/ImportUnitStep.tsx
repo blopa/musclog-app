@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LoggyPose } from '@/components/LoggyPose';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -42,7 +43,10 @@ export function ImportUnitStep({ unit, onUnitChange, firstSet, units }: ImportUn
       />
 
       {firstSet !== null ? (
-        <View className="flex-row items-end overflow-hidden rounded-card border border-border-light bg-bg-card">
+        <SkinBox
+          nested
+          className="flex-row items-end overflow-hidden rounded-card border border-border-light bg-bg-card"
+        >
           <View className="min-w-0 flex-1 gap-1 p-4">
             <Text className="text-base font-medium text-text-secondary">
               {t('workoutImport.unit.previewTitle')}
@@ -63,7 +67,7 @@ export function ImportUnitStep({ unit, onUnitChange, firstSet, units }: ImportUn
             ) : null}
           </View>
           <LoggyPose pose="thinking" height={POSE_HEIGHT} />
-        </View>
+        </SkinBox>
       ) : null}
     </View>
   );

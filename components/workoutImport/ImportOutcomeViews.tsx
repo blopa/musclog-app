@@ -106,6 +106,7 @@ export function ImportSummaryView({ summary, skipped }: ImportSummaryViewProps) 
         </Text>
       </View>
       <StatStrip
+        boxed
         size="lg"
         items={stats}
         palette={{

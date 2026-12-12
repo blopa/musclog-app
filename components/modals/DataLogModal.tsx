@@ -10,6 +10,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
@@ -1317,7 +1318,7 @@ export function DataLogModal({
                 <View className="flex flex-col gap-4">
                   <SkeletonLoader width={80} height={16} className="mb-2" />
                   {[1, 2, 3].map((i) => (
-                    <View
+                    <SkinBox
                       key={i}
                       className="rounded-card border p-4"
                       style={{
@@ -1332,7 +1333,7 @@ export function DataLogModal({
                           <SkeletonLoader width="50%" height={14} />
                         </View>
                       </View>
-                    </View>
+                    </SkinBox>
                   ))}
                 </View>
               }

@@ -80,6 +80,7 @@ export function DailyHomeFooter({
   return (
     <>
       <StatStrip
+        boxed
         className="mt-3"
         items={items}
         palette={{

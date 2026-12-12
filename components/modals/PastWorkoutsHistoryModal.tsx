@@ -92,7 +92,7 @@ function WorkoutHistorySkeleton() {
         />
         <View className="flex-col gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <View
+            <SkinBox
               key={i}
               className="rounded-card border p-4"
               style={{
@@ -142,7 +142,7 @@ function WorkoutHistorySkeleton() {
                   ))}
                 </View>
               </View>
-            </View>
+            </SkinBox>
           ))}
         </View>
       </View>

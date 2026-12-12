@@ -2,7 +2,7 @@ import { ExternalLink, PersonStanding, ScrollText, Trophy } from 'lucide-react-n
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -29,7 +29,7 @@ export function ChatWorkoutCompletedCard({
   const { formatInteger } = useFormatAppNumber();
 
   return (
-    <View
+    <SkinBox
       className="overflow-hidden rounded-card rounded-bl-tag"
       style={{
         backgroundColor: theme.colors.background.card,
@@ -138,6 +138,6 @@ export function ChatWorkoutCompletedCard({
           ) : null}
         </View>
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

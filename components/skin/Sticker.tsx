@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
@@ -10,6 +10,8 @@ type StickerProps = {
   size?: number;
   tilt?: number;
   tone?: ToneName;
+  flatStyle?: StyleProp<ViewStyle>;
+  flatInk?: string;
 };
 
 const DEFAULT_SIZE = 40;
@@ -19,6 +21,8 @@ export function Sticker({
   size = DEFAULT_SIZE,
   tilt = 0,
   tone = 'primary',
+  flatStyle,
+  flatInk,
 }: StickerProps) {
   const theme = useTheme();
   const tones = theme.skin.tones;
@@ -30,8 +34,12 @@ export function Sticker({
   } as const;
 
   if (!tones) {
-    return <View style={centered}>{children(theme.colors.text.primary)}</View>;
+    return (
+      <View style={[centered, flatStyle]}>{children(flatInk ?? theme.colors.text.primary)}</View>
+    );
   }
+
+  const footprint = size + theme.skin.plateOffset.sm;
 
   return (
     <SkinSurface
@@ -39,7 +47,10 @@ export function Sticker({
       plate="sm"
       radius={theme.borderRadius.inner}
       faceStyle={centered}
-      style={tilt ? { transform: [{ rotate: `${tilt}deg` }] } : undefined}
+      style={[
+        { height: footprint, width: footprint },
+        tilt ? { transform: [{ rotate: `${tilt}deg` }] } : undefined,
+      ]}
     >
       {children(tones[tone].ink)}
     </SkinSurface>

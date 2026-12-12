@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
@@ -46,7 +47,8 @@ export function TiltCheck({ advertisedName, saving, onConfirm, onReject }: TiltC
         <Text className="text-base text-text-secondary">{t('devices.setup.tiltBody')}</Text>
         <Text className="text-sm text-text-secondary">{advertisedName}</Text>
       </View>
-      <View
+      <SkinBox
+        nested
         accessibilityLabel={t('devices.setup.tiltPadLabel')}
         className="aspect-square w-full max-w-[220px] self-center rounded-card border border-border-light bg-bg-tint"
       >
@@ -63,7 +65,7 @@ export function TiltCheck({ advertisedName, saving, onConfirm, onReject }: TiltC
             backgroundColor: moved ? theme.colors.status.success : theme.colors.accent.primary,
           }}
         />
-      </View>
+      </SkinBox>
       <Text
         accessibilityLiveRegion="polite"
         className="text-center text-base font-semibold text-text-primary"

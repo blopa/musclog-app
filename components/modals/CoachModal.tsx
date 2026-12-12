@@ -53,7 +53,7 @@ import { ChatMealPlanCarousel } from '@/components/chat/ChatMealPlanCarousel';
 import { CoachContextSheet } from '@/components/coach/CoachContextSheet';
 import { COACH_INTENTIONS, intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
@@ -153,7 +153,7 @@ const renderMessageText = (props: any, theme: Theme) => {
         lineHeight: theme.typography.lineHeight.normal * theme.typography.fontSize.sm,
         color:
           props.currentMessage?.user._id === 1
-            ? theme.colors.text.onAccent
+            ? (theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent)
             : theme.colors.text.primary,
       }}
     >
@@ -298,9 +298,12 @@ const renderBubble = (
       >
         {!!currentMessage?.image ? <MessageImage props={props} theme={theme} /> : null}
         {!!currentMessage?.text ? (
-          <View className="rounded-card rounded-br-tag bg-accent-primary px-[16px] py-[12px]">
+          <SkinBox
+            tone="success"
+            className="rounded-card rounded-br-tag bg-accent-primary px-[16px] py-[12px]"
+          >
             {renderMessageText(props, theme)}
-          </View>
+          </SkinBox>
         ) : null}
         {!!currentMessage?.workout ? renderCustomView(props) : null}
         {!!currentMessage?.createdAt ? (
@@ -325,9 +328,9 @@ const renderBubble = (
         </Text>
         {!!currentMessage?.image ? <MessageImage props={props} theme={theme} /> : null}
         {!!currentMessage?.text && !currentMessage?.workoutCompleted ? (
-          <View className="max-w-[85%] rounded-card rounded-bl-tag bg-bg-cardElevated px-[16px] py-[12px]">
+          <SkinBox className="max-w-[85%] rounded-card rounded-bl-tag bg-bg-cardElevated px-[16px] py-[12px]">
             {renderMessageText(props, theme)}
-          </View>
+          </SkinBox>
         ) : null}
         {currentMessage?.showSettingsButton && onGoToSettings ? (
           <SkinPressable
@@ -513,7 +516,10 @@ function SeededComposer({
   };
 
   return (
-    <View className="flex-1 flex-row items-center rounded-card border border-border-light bg-bg-card pl-[4px]">
+    <SkinBox
+      nested
+      className="flex-1 flex-row items-center rounded-card border border-border-light bg-bg-card pl-[4px]"
+    >
       {isImageAttachmentEnabled ? (
         <Pressable
           accessibilityRole="button"
@@ -539,7 +545,7 @@ function SeededComposer({
           multiline: true,
         }}
       />
-    </View>
+    </SkinBox>
   );
 }
 

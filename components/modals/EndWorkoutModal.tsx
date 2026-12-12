@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -49,7 +49,7 @@ export function EndWorkoutModal({
           onPress={(e) => e.stopPropagation()}
           style={{ width: '100%', maxWidth: theme.size['384'] }}
         >
-          <View
+          <SkinBox
             style={{
               backgroundColor: theme.colors.background.cardElevated,
               borderRadius: theme.borderRadius['3xl'],
@@ -146,7 +146,7 @@ export function EndWorkoutModal({
                 disabled={isSaving || isDiscarding}
               />
             </View>
-          </View>
+          </SkinBox>
         </Pressable>
       </Pressable>
     </Modal>

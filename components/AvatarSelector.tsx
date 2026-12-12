@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import { AvatarColor } from '@/types/AvatarColor';
 import { AvatarIcon } from '@/types/AvatarIcon';
@@ -46,7 +47,7 @@ export function AvatarSelector({
     <View className="flex-col gap-2">
       <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text>
 
-      <View className="flex-row items-center gap-4 rounded-card border border-ink/10 bg-bg-card p-4">
+      <SkinBox className="flex-row items-center gap-4 rounded-card border border-ink/10 bg-bg-card p-4">
         <View className="flex-shrink-0">
           <View
             className="h-20 w-20 items-center justify-center rounded-full border-4"
@@ -89,14 +90,14 @@ export function AvatarSelector({
             </Pressable>
           ))}
         </ScrollView>
-      </View>
+      </SkinBox>
 
       {showColorPicker ? (
         <View className="flex-col gap-2">
           <Text className="ml-1 text-sm font-medium text-text-secondary">
             {t('editPersonalInfo.chooseColor')}
           </Text>
-          <View
+          <SkinBox
             className="rounded-card border border-ink/10 bg-bg-card"
             style={{
               paddingHorizontal: theme.spacing.padding['3half'],
@@ -125,7 +126,7 @@ export function AvatarSelector({
                 </Pressable>
               ))}
             </ScrollView>
-          </View>
+          </SkinBox>
         </View>
       ) : null}
     </View>

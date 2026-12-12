@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { DetailedItemCard } from '@/components/cards/DetailedItemCard';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextButton } from '@/components/theme/TextButton';
@@ -36,7 +37,7 @@ export function HomeRecentWorkouts({
     return (
       <View className="gap-3">
         {[1, 2].map((i) => (
-          <View
+          <SkinBox
             key={i}
             className="rounded-card border bg-bg-card p-4"
             style={{ borderColor: theme.colors.background.ink5 }}
@@ -52,7 +53,7 @@ export function HomeRecentWorkouts({
                 <SkeletonLoader width="50%" height={theme.size['3']} />
               </View>
             </View>
-          </View>
+          </SkinBox>
         ))}
       </View>
     );
