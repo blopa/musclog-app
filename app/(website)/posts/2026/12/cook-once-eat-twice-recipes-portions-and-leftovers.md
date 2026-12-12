@@ -8,23 +8,29 @@ tags: ['Musclog', 'Food Tracking', 'Calorie Counting', 'Nutrition', 'Recipes', '
 
 _Tracking food with Musclog · Part 3 of 5_
 
-You make a big chicken and rice bowl, log it, and then realize you are full before the plate is empty. The diary should reflect what you ate today. The rest should still be easy to find when you eat it tomorrow.
-
-That distinction matters to me because I have tracked everything I eat for the past three years. A meal can be a one-off, a recipe I repeat, or actual leftovers. I want a way to handle each without rebuilding the same list of foods or pretending I ate more than I did.
+You make a big chicken and rice bowl, log it, and then realize you are full before the plate is empty. I want the diary to reflect what I ate today and keep the rest handy for tomorrow. That small change of plans is why I built **Saved for later**.
 
 ## Save the share you did not eat
 
-After logging the chicken rice bowl, open the meal in the diary and choose **Save for later**. Set the portion to 25% and add the note “Tomorrow’s lunch.” Save it, and that share leaves today’s diary. The remainder stays logged for today.
+In this example, the **Chicken & Rice Bowl** starts at 552 kcal. Open the grouped meal’s **⋮** menu in the diary, choose **Save for later**, and tap **25%**. Add the note “Tomorrow’s lunch,” then tap **Save portion**. Musclog sets aside 25% of each ingredient, so the bowl in today’s diary drops to 414 kcal.
 
-The saved portion appears in **Saved for later** with its note. When you are ready to eat it, open the saved item and choose **Track this meal**. You can also copy or move it from there. Saving a portion for later does not add it to another day automatically. You decide when to track it.
+![A grouped Chicken & Rice Bowl at 552 kcal in the Lunch section](/images/blog/2026/12/recipe-leftovers-before.png 'The whole bowl is in the diary before saving a portion.')
+![Save for later sheet with 25% selected and Tomorrow’s lunch in the note field](/images/blog/2026/12/recipe-leftovers-percentage.png 'The note stays with the portion you set aside.')
+![The same bowl in Lunch with its total reduced to 414 kcal](/images/blog/2026/12/recipe-leftovers-after.png 'The diary keeps the 75% you ate.')
+
+When you eat the rest, open **More options** in the diary’s add-food shortcuts and choose **Track from saved for later**. The saved 138 kcal portion appears with its note. Open its **⋮** menu and choose **Track this meal**, then confirm the date and meal. The portion leaves the saved list when you track it.
+
+![Saved for later list with a 138 kcal portion and the note Tomorrow’s lunch](/images/blog/2026/12/recipe-leftovers-saved.png 'Saved for later holds the portion until you track it.')
 
 This is for food that is already made and waiting to be eaten. It is separate from **My meals**, where I keep combinations I may want to prepare again.
 
 ## Keep repeat recipes in My meals
 
-When you make the same chicken rice bowl again next week, save its ingredients as a meal. Start from **Create meal**, search for or scan each food, set its amount, give the recipe a name, and save it. You can also start a meal from the foods you have already logged.
+When you make the same chicken rice bowl again next week, save its ingredients as a meal. Open **My meals** and tap **New meal** to start with a blank recipe or build one step by step. Search for or scan the ingredients, set their amounts, give the recipe a name, and save it. You can also select foods you have already logged and create a recipe from them.
 
 Later, open **My meals**, find the recipe, and choose **Track**. Pick the meal and date. Musclog adds the ingredients to the diary together as one meal group, while the individual foods remain available to inspect and adjust.
+
+![My meals list with saved recipes, search, filters and a New meal button](/images/blog/2026/12/recipe-my-meals.png 'The full bowl is still available as a reusable recipe.')
 
 If the next version has extra vegetables or a different sauce, duplicate the recipe and edit the copy. You can mark meals as favourites and browse them with filters such as **High protein**, **Breakfast** or **Lunch**, or search by name. When an existing recipe is close but needs a change, edit it instead.
 
@@ -32,20 +38,20 @@ If an AI provider is configured, My meals also offers **Generate meals with AI**
 
 ## Set a portion that makes sense
 
-A food can be entered in grams or ounces, or as servings when the food has serving information. Some foods also support a named portion or a volume amount. For example, a food with a saved “1 slice” portion can be logged by slice, and a liquid can be entered in millilitres when its density is known. Musclog uses the food’s portion and density information to relate those amounts to grams.
+A scale reading goes in as grams or ounces. If the label gives nutrition per serving, you can log one serving or a fraction of it. I use a named portion when I know the weight of an amount I tend to repeat, like a 40 g bowl of cereal or a slice of bread. For a food with density information, such as milk, you can also enter a supported volume like 100 mL and let Musclog convert that to weight.
 
 You can add named portions to foods and duplicate a food or portion when you need a similar entry with a different name or amount. These options help when the label says “one scoop” or a household measure instead of a weight. The available choices depend on the food’s data, so check the details when a portion does not match the package or what you served.
 
-For a recipe you already logged, its meal details can scale the whole meal to a different total amount. Musclog adjusts the ingredients in proportion. If only one ingredient needs a top-up, its own **+** control changes that ingredient; the previous post walks through [adding more to a food you already logged](/en/blog/2026/12/add-more-to-a-food-you-already-logged-without-doing-the-math).
+For a recipe you already logged, its meal details can scale the whole meal to a different total amount. Musclog adjusts the ingredients in proportion. If only one ingredient needs a top-up, its own **+** control changes that ingredient.
 
 ## Share a recipe or food
 
-You can share a saved meal as a link or send it to another phone. A food can be shared the same way. The other person sees a preview and chooses whether to save the item in their own Musclog library. A share link carries the recipe data, but not its photos.
+From a food or meal in the diary, choose **Share link** to send its food or recipe details in a Musclog link. From **My meals**, choose **Share as recipe** to share a saved recipe. The recipient opens the link in Musclog, reviews it in **Shared with you**, then chooses whether to save it to their own foods or meals. The link carries the food or recipe data and its nutrition details.
 
-For a meal that is already in your diary, you can share the grouped meal as a link too. To send a whole day of food to another phone, use **Send day to phone** from the diary’s selection menu. The receiving person can add those entries to a day or replace what is there. A day share uses the phone-to-phone transfer flow, rather than a meal link.
+You can also choose **Send to another phone** on a food or meal to show a QR transfer for the other phone to scan. The receiver previews the item and confirms before saving it. To send a whole day of food, select **Send day to phone** from the diary menu. The receiver can add the entries to that day or replace its existing entries.
 
 ## More ways to make the diary fit your day
 
-You do not need a saved recipe to log a combination once. The first post covers [quick tracking a meal from its ingredients](/en/blog/2026/12/the-many-ways-i-log-food-in-musclog). The next post covers the other side of a meal already in your diary, including moving, splitting and copying entries: [fixing a food diary without starting over](/en/blog/2026/12/fixing-a-food-diary-without-starting-over).
+You do not need a saved recipe to log a combination once. The first post covers [quick tracking a meal from its ingredients](/en/blog/2026/12/the-many-ways-i-log-food-in-musclog). For a meal already in your diary, the previous post covers adding, splitting, moving and copying entries: [fixing a food diary without starting over](/en/blog/2026/12/fixing-a-food-diary-without-starting-over).
 
-Saved for later gives unfinished food a place to wait. My meals gives repeat combinations a place to live. Portions and sharing help those records fit what you served and the people you want to send them to.
+Saved for later gives unfinished food a place to wait. My meals gives repeat combinations a place to live. Portions and sharing help those records fit what you served and the people you want to send them to. The next post looks at [fixing a food diary after you have started eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), including adding, splitting, moving and copying entries.
