@@ -9,12 +9,12 @@ const MEMPHIS_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memp
 const FLAT_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');
 
 describe('theme skins', () => {
-  it('gives every theme a known skin and opts only Retro into memphis', () => {
+  it('gives every theme a known skin and opts both Retro themes into memphis', () => {
     for (const themeId of THEME_IDS) {
       expect(SKIN_IDS).toContain(skinIdOf(themeId));
     }
 
-    expect(MEMPHIS_THEMES).toEqual(['kinetic-retro']);
+    expect(MEMPHIS_THEMES).toEqual(['kinetic-retro', 'kinetic-retro-light']);
   });
 
   it.each(FLAT_THEMES)('%s draws nothing extra: every skin number is zero', (themeId) => {

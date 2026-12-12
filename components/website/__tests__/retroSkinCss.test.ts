@@ -3,6 +3,7 @@ import path from 'path';
 
 import { retroSkinCss } from '@/components/website/retroSkinCss';
 import { MEMPHIS_SWATCHES, MEMPHIS_TONES } from '@/theme.skin';
+import { darkCssVariables, lightCssVariables } from '@/theme.tokens';
 
 const css = retroSkinCss();
 
@@ -56,6 +57,7 @@ describe('retroSkinCss', () => {
         (s) =>
           s !== 'html[data-skin="memphis"].hide-desktop-wrapper' &&
           !s.startsWith('html[data-skin="memphis"].hide-desktop-wrapper ') &&
+          !s.startsWith('html[data-skin="memphis"].hide-desktop-wrapper[data-theme-id=') &&
           !s.startsWith('html[data-skin="memphis"] .expo-web-landing-')
       )
     ).toEqual([]);
@@ -89,5 +91,21 @@ describe('retroSkinCss', () => {
         `background-color:${tone.fill} !important;color:${tone.ink} !important`
       );
     }
+  });
+
+  it('uses the same tone variable formats in both colour modes', () => {
+    expect(Object.keys(lightCssVariables).sort()).toEqual(Object.keys(darkCssVariables).sort());
+    for (const key of Object.keys(darkCssVariables) as (keyof typeof darkCssVariables)[]) {
+      expect(/^\d+ \d+ \d+$/.test(lightCssVariables[key])).toBe(
+        /^\d+ \d+ \d+$/.test(darkCssVariables[key])
+      );
+    }
+  });
+
+  it('uses a visible purple focus outline on light Memphis themes', () => {
+    expect(css).toContain(
+      `html[data-skin="memphis"].hide-desktop-wrapper[data-theme-id="kinetic-retro-light"] :focus-visible`
+    );
+    expect(css).toContain(`outline:3px solid ${MEMPHIS_SWATCHES.purple} !important`);
   });
 });

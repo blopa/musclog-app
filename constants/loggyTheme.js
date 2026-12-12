@@ -17,6 +17,7 @@ const LOGGY_COLORS_BY_THEME = Object.freeze({
   'kinetic-varia': Object.freeze({ body: '#e2773b', deep: '#a75443', shade: '#bd6445' }),
   'kinetic-scope': Object.freeze({ body: '#a8cd3f', deep: '#629c4d', shade: '#81b150' }),
   'kinetic-retro': Object.freeze({ body: '#7ccf6e', deep: '#3a8350', shade: '#5aaa5b' }),
+  'kinetic-retro-light': LOGGY_CLASSIC,
 });
 
 const THEMED_LOGGY_CLASSES = Object.freeze({

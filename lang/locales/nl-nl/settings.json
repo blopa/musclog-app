@@ -743,6 +743,10 @@
         "kinetic-retro": {
           "label": "Retro Dark",
           "description": "Bijna zwarte oppervlakken met felle kaarten, dikke contouren en harde verschoven schaduwen"
+        },
+        "kinetic-retro-light": {
+          "label": "Retro Light",
+          "description": "Heldere kleurvlakken en opvallende contouren op een lichte achtergrond"
         }
       },
       "iconAppliesLater": "Het app-icoon verandert zodra je de app verlaat."

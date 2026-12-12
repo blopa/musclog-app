@@ -1,9 +1,13 @@
+import { skinIdOf, THEME_DEFINITIONS, THEME_IDS } from '@/theme.registry';
 import { MEMPHIS_SKIN, MEMPHIS_SWATCHES, MEMPHIS_TONES } from '@/theme.skin';
 import { darkCssVariables } from '@/theme.tokens';
 import { skinBoxVariables } from '@/utils/skinBox';
 
 const SKIN = 'html[data-skin="memphis"]';
 const SITE = `${SKIN}.hide-desktop-wrapper`;
+const LIGHT_SITES = (THEME_IDS as readonly (keyof typeof THEME_DEFINITIONS)[])
+  .filter((id) => THEME_DEFINITIONS[id].mode === 'light' && skinIdOf(id) === 'memphis')
+  .map((id) => `${SITE}[data-theme-id="${id}"]`);
 
 const INK = 'rgb(var(--c-text-primary))';
 const FACE = 'rgb(var(--c-bg-card))';
@@ -250,6 +254,13 @@ function stateRules(): string[] {
     site(
       FIELDS.map((field) => `${field}[aria-invalid="true"]`),
       [`border-color:${red} !important`]
+    ),
+    ...LIGHT_SITES.map((scope) =>
+      scoped(
+        scope,
+        [':focus-visible', ...FIELDS.map((field) => `${field}:focus`)],
+        [`outline:${outline.strong}px solid ${purple} !important`, 'outline-offset:2px']
+      )
     ),
     site(['.site-link:hover'], [`background-color:${lightGreen}`, `color:${black} !important`]),
     site(['.site-plate-pink'], [`--site-plate:${pink}`]),

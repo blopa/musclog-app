@@ -7,10 +7,11 @@ describes how to use them.
 
 ## Theme status
 
-Eight named palettes ship. Six are dark: Kinetic Depth (emerald, the default), Kinetic Shock
+Nine named palettes ship. Six are dark: Kinetic Depth (emerald, the default), Kinetic Shock
 (pink), Kinetic Volt (electric yellow), Kinetic Varia (orange), Scope (`kinetic-scope`, lime) and
-Retro (`kinetic-retro`, light green with a dark purple accent surface, drawn with the Memphis skin
-described under Skins). Two are light: Kinetic Light (emerald) and Kinetic Blush (raspberry).
+Retro Dark (`kinetic-retro`, light green with a dark purple accent surface, drawn with the Memphis skin
+described under Skins). Three are light: Kinetic Light (emerald), Kinetic Blush (raspberry) and
+Retro Light (`kinetic-retro-light`, deep green with a lilac accent surface and the Memphis skin).
 
 **A theme's identity lives in its brand and status colours, not in its surfaces.** Every theme starts
 from the neutral base of its mode (`DARK_BASE` or `LIGHT_BASE` in `theme.registry.js`): grey
@@ -40,7 +41,7 @@ preferred access pattern.
 A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
 type and press motion. `theme.skin.js` defines them (plain JavaScript, like `theme.shape.js`), `theme.registry.js`
 names each theme's skin and `utils/skin.ts` resolves it into `useTheme().skin`. Seven themes use `flat`, which is the
-app as it has always looked and has every number at zero. `kinetic-retro` uses `memphis`: thick black outlines, hard
+app as it has always looked and has every number at zero. Both Retro themes use `memphis`: thick black outlines, hard
 coloured offset plates instead of soft shadows, chamfered and slanted slabs, squiggles, triangles, halftone dots, spark
 dashes and stairs, sticker icons and a heavy italic display face. The plan and its status are in
 `docs/RETRO_THEME_PLAN.md`.
@@ -190,10 +191,10 @@ lighter on dark and darker on light.
 | Hairline       | `border.dashed` / `borderHairline`          | `#2a2a2a`   | `#cacaca`    |
 | Primary text   | `text.primary` / `textPrimary`              | `#efefef`   | `#0a0a0a`    |
 
-| Role           | Token                             | Depth     | Light     | Shock     | Volt      | Blush     | Varia     | Scope     | Retro     |
-| -------------- | --------------------------------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
-| Primary action | `accent.primary` / `brandPrimary` | `#34d399` | `#047857` | `#f472b6` | `#facc15` | `#c2185b` | `#fb923c` | `#c8f736` | `#99e885` |
-| Accent surface | `border.accent` / `surfaceAccent` | `#10261d` | `#d1eee0` | `#2b1220` | `#292208` | `#f6d5e3` | `#2b1a0c` | `#1f260f` | `#21143f` |
+| Role           | Token                             | Depth     | Light     | Shock     | Volt      | Blush     | Varia     | Scope     | Retro Dark | Retro Light |
+| -------------- | --------------------------------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | ---------- | ----------- |
+| Primary action | `accent.primary` / `brandPrimary` | `#34d399` | `#047857` | `#f472b6` | `#facc15` | `#c2185b` | `#fb923c` | `#c8f736` | `#99e885`  | `#086747`   |
+| Accent surface | `border.accent` / `surfaceAccent` | `#10261d` | `#d1eee0` | `#2b1220` | `#292208` | `#f6d5e3` | `#2b1a0c` | `#1f260f` | `#21143f`  | `#e9dffb`   |
 
 The tinted surface is a grey close to the card, so a control that must show against a card, such as a
 switch's off track, uses the hairline instead.

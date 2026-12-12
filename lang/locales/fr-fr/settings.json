@@ -743,6 +743,10 @@
         "kinetic-retro": {
           "label": "Retro Dark",
           "description": "Surfaces presque noires avec cartes vives, contours épais et ombres dures décalées"
+        },
+        "kinetic-retro-light": {
+          "label": "Retro Light",
+          "description": "Blocs de couleur vifs et contours marqués sur un fond clair"
         }
       },
       "iconAppliesLater": "L'icône de l'application changera quand tu quitteras l'application."

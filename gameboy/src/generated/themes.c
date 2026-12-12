@@ -187,8 +187,31 @@ const palette_color_t gb_theme_palettes[GB_THEME_COUNT][GB_THEME_COLORS] = {
         RGB8(0xaa, 0xa6, 0xb4),
         RGB8(0xef, 0xef, 0xef),
     },
+    {
+        /* kinetic-retro-light (light) */
+        /* NORMAL: #fcfcfc screen background. */
+        RGB8(0xfc, 0xfc, 0xfc),
+        RGB8(0xab, 0xab, 0xab),
+        RGB8(0x5b, 0x5b, 0x5b),
+        RGB8(0x0a, 0x0a, 0x0a),
+        /* HEADER: #07452f title strip. */
+        RGB8(0x07, 0x45, 0x2f),
+        RGB8(0x5a, 0x83, 0x74),
+        RGB8(0xac, 0xc1, 0xba),
+        RGB8(0xff, 0xff, 0xff),
+        /* SELECTED: #137b55 focused row. */
+        RGB8(0x13, 0x7b, 0x55),
+        RGB8(0x62, 0xa7, 0x8e),
+        RGB8(0xb0, 0xd3, 0xc6),
+        RGB8(0xff, 0xff, 0xff),
+        /* PANEL: #e9dffb cards, bars, value chips. */
+        RGB8(0xe9, 0xdf, 0xfb),
+        RGB8(0x9f, 0x98, 0xab),
+        RGB8(0x54, 0x51, 0x5a),
+        RGB8(0x0a, 0x0a, 0x0a),
+    },
 };
 
 const char *const gb_theme_names[GB_THEME_COUNT] = {
-    "DEPTH", "LIGHT", "SHOCK", "VOLT", "BLUSH", "VARIA", "SCOPE", "RETRO DK",
+    "DEPTH", "LIGHT", "SHOCK", "VOLT", "BLUSH", "VARIA", "SCOPE", "RETRO DK", "RETRO LT",
 };

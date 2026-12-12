@@ -169,6 +169,7 @@ const THEME_ICON: Record<ThemeOption, typeof Monitor> = {
   'kinetic-varia': Rocket,
   'kinetic-scope': Crosshair,
   'kinetic-retro': Gamepad2,
+  'kinetic-retro-light': Gamepad2,
 };
 
 export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalProps) {

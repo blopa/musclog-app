@@ -743,6 +743,10 @@
         "kinetic-retro": {
           "label": "Retro Dark",
           "description": "Parlak kartlar, kalın kenarlıklar ve sert, kaydırılmış gölgelerle neredeyse siyah yüzeyler"
+        },
+        "kinetic-retro-light": {
+          "label": "Retro Light",
+          "description": "Açık renkli bir arka planda canlı renk blokları ve belirgin kenarlıklar"
         }
       },
       "iconAppliesLater": "Uygulama simgesi, uygulamadan çıktığında değişecek."

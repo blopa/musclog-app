@@ -216,6 +216,19 @@ const THEME_DEFINITIONS = /** @type {const} */ ({
       cardInkSecondary: '#1f1f1f',
     },
   },
+  'kinetic-retro-light': {
+    mode: 'light',
+    skin: 'memphis',
+    palette: {
+      ...LIGHT_BASE,
+      surfaceAccent: '#e9dffb',
+      brandPrimary: '#086747',
+      brandBright: '#137b55',
+      brandPale: '#0a7051',
+      brandDeep: '#07553d',
+      brandSurface: '#07452f',
+    },
+  },
 });
 
 const THEME_IDS = Object.freeze(Object.keys(THEME_DEFINITIONS));

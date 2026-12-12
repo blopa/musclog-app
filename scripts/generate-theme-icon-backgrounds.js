@@ -241,6 +241,7 @@ async function generateThemeIconBackgrounds(options = {}) {
           badge: badged ? BADGE_PLACEMENT[surface] : null,
           badgePath,
           badgeArtRadius: BADGE_ART_RADIUS,
+          light: THEME_DEFINITIONS[themeId].mode === 'light',
         });
 
       return { adaptive: await draw('adaptive'), opaque: await draw('opaque') };

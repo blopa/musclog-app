@@ -140,16 +140,16 @@ function taglineChip(lift) {
   return `<g transform="rotate(${TAGLINE.tilt} ${TAGLINE.centre} ${middle})">${polygon(corners, tone.plate, { dx: 14, dy: 14 })}${polygon(corners, tone.fill)}<path d="${d}" fill="${tone.ink}"/></g>`;
 }
 
-function drawing(lift) {
+function drawing(lift, light) {
   const { primary, pink } = MEMPHIS_TONES;
   const wordmark = textPath({ ...WORDMARK, baseline: WORDMARK.baseline - lift });
 
   return [
     polygon(SLAB, pink.fill, { dx: PLATE_OFFSET, dy: PLATE_OFFSET }),
-    polygon(SLAB, primary.fill),
+    polygon(SLAB, light ? MEMPHIS_TONES.paper.fill : primary.fill),
     halftone({ x: 288, y: 660, columns: 5, rows: 3, gap: 25 }),
     stickerText(wordmark.d, {
-      fill: MEMPHIS_TONES.paper.fill,
+      fill: light ? primary.fill : MEMPHIS_TONES.paper.fill,
       plate: primary.plate,
       stroke: 9,
       depth: 12,
@@ -182,11 +182,19 @@ function badgeBase({ cx, cy, radius }) {
  * The Retro icon: the skin's cut slab on a hard plate, with its sticker lettering and decoration,
  * drawn from shapes so it shares no art with the glossy tile. `badge` is a `BADGE_PLACEMENT` entry.
  */
-async function renderMemphisIcon({ width, height, surface, badge, badgePath, badgeArtRadius }) {
+async function renderMemphisIcon({
+  width,
+  height,
+  surface,
+  badge,
+  badgePath,
+  badgeArtRadius,
+  light = false,
+}) {
   const { scale, drop } = SURFACE_LAYOUT[surface];
   const lift = badge?.textLift ?? 0;
   const offset = CENTRE * (1 - scale);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${CANVAS} ${CANVAS}"><g transform="translate(${offset} ${offset + drop}) scale(${scale})">${drawing(lift)}</g>${badge ? badgeBase(badge) : ''}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${CANVAS} ${CANVAS}"><g transform="translate(${offset} ${offset + drop}) scale(${scale})">${drawing(lift, light)}</g>${badge ? badgeBase(badge) : ''}</svg>`;
   const art = sharp(Buffer.from(svg));
 
   if (!badge) {
