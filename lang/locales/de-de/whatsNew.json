@@ -498,9 +498,9 @@
       },
       "v2_20_2": {
         "retro": {
-          "title": "Entdecke Retro",
+          "title": "Entdecke Retro Dark",
           "description": "Leuchtende Farben, kräftige Umrisse und verspielte Formen. Leg den Schalter um und probiere es sofort aus. Du kannst jederzeit zurückwechseln.",
-          "toggle": "Retro-Design ausprobieren"
+          "toggle": "Retro-Dark-Design ausprobieren"
         }
       }
     }

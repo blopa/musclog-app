@@ -498,9 +498,9 @@
       },
       "v2_20_2": {
         "retro": {
-          "title": "Scopri Retro",
+          "title": "Scopri Retro Dark",
           "description": "Colori vivaci, contorni marcati e forme giocose. Attiva l’interruttore per provarlo subito e disattivalo quando vuoi tornare indietro.",
-          "toggle": "Prova il tema Retro"
+          "toggle": "Prova il tema Retro Dark"
         }
       }
     }

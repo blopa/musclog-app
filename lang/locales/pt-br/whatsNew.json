@@ -498,9 +498,9 @@
       },
       "v2_20_2": {
         "retro": {
-          "title": "Conheça o Retro",
+          "title": "Conheça o Retro Dark",
           "description": "Cores vivas, contornos grossos e formas divertidas. Ative o botão para experimentar agora e desative quando quiser voltar.",
-          "toggle": "Experimentar o tema Retro"
+          "toggle": "Experimentar o tema Retro Dark"
         }
       }
     }

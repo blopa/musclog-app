@@ -76,6 +76,8 @@ function mix(from, to, ratio) {
 
 /** `kinetic-depth` -> `DEPTH`: the family prefix is the same for every theme. */
 function themeName(id) {
+  // The legacy ID stays stable, while the display distinguishes a future light palette.
+  if (id === 'kinetic-retro') return 'RETRO DK';
   const name = id
     .replace(/^kinetic-/, '')
     .replace(/-/g, ' ')

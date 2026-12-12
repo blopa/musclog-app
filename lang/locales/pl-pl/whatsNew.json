@@ -498,9 +498,9 @@
       },
       "v2_20_2": {
         "retro": {
-          "title": "Poznaj Retro",
+          "title": "Poznaj Retro Dark",
           "description": "Żywe kolory, grube kontury i zabawne kształty. Włącz przełącznik, aby od razu wypróbować motyw, i wyłącz go, kiedy zechcesz wrócić.",
-          "toggle": "Wypróbuj motyw Retro"
+          "toggle": "Wypróbuj motyw Retro Dark"
         }
       }
     }

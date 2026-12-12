@@ -105,7 +105,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 8. Switch language: open the language picker and choose another language. The page reloads in that language at its own URL. On the blog, the switch changes only the chrome and shows a short English-only notice.
 9. Open a shared plan: a link such as `https://musclog.app/open#workout=…` is handed to the bridge page, which counts down and then opens the app (or shows a button when the browser refuses the launch).
 10. Accept or reject cookies: the banner appears once; Reject keeps analytics off.
-11. Turn the site Retro: press Preferences in the header (inside the menu on a narrow screen), open the Theme tab and pick "Retro". Outlines, hard shadows, cut corners and the italic headings appear at once, and `<html>` carries `data-skin="memphis"`; any other theme sets `flat` and draws the plain site.
+11. Turn the site Retro Dark: press Preferences in the header (inside the menu on a narrow screen), open the Theme tab and pick "Retro Dark". Outlines, hard shadows, cut corners and the italic headings appear at once, and `<html>` carries `data-skin="memphis"`; any other theme sets `flat` and draws the plain site.
 
 ## Programmatic interaction
 
@@ -135,7 +135,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Metadata: `components/website/websiteMetadata.ts` (`metadataForPage`, canonical and `hreflang`).
 - Exercise search: `components/website/exerciseSearchParam.ts`.
 - Layout shell: `app/(website)/_layout.web.tsx` (language read from the address, forwarding of old addresses in development).
-- Retro on the website: `components/website/retroSkinCss.ts` (inlined by `app/+html.tsx`) styles the `site-*` classes; `data-skin` is set before paint by `utils/themePrepaint.ts` and then by `context/ThemeContext.tsx`.
+- Retro Dark on the website: `components/website/retroSkinCss.ts` (inlined by `app/+html.tsx`) styles the `site-*` classes; `data-skin` is set before paint by `utils/themePrepaint.ts` and then by `context/ThemeContext.tsx`.
 - Open bridge: `app/(website)/open.web.tsx`.
 
 ## Gotchas
@@ -144,7 +144,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Intended: internal links must go through `useWebsiteHref()`. A hard-coded `href` fails `websiteHrefs.test.ts`.
 - Intended: a stored language preference never redirects a prefixed address. Only an unprefixed address reads it.
 - Intended: `/premium` is noindex until launch and is not linked from the navigation.
-- Intended: the website has no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero. Retro's hard shadows come from its stylesheet, and its static squiggles sit only on the home hero and closing block.
+- Intended: the website has no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero. Retro Dark's hard shadows come from its stylesheet, and its static squiggles sit only on the home hero and closing block.
 - Intended: the homepage carries no invented statistics or testimonials.
 - Intended: a link to another website page is a plain anchor, not expo-router's `Link`, so the page paints at once.
 - Observed: the Home hero's "Open web demo" link goes to `/app`, but no app route file for the bare `/app` address was found; I could not confirm where it resolves. Check in a browser before relying on it.

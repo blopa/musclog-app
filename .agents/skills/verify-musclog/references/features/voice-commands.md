@@ -61,7 +61,7 @@ Voice input turns speech into text while the person holds the big centre button 
 ## Sub-features
 
 - `hold-to-talk`: press and hold the centre button, speak, let go. Lets you record only when the button is set to voice.
-- `recording-display`: Retro frames the live caption and square level bars in a dark slab and gives the swipe targets coloured plates.
+- `recording-display`: Retro Dark frames the live caption and square level bars in a dark slab and gives the swipe targets coloured plates.
 - `camera-or-voice`: the centre button is either the camera or the microphone (setting `nav_center_action`). Holding the camera button shows a small menu: "Record what you say" and a switch to the microphone.
 - `gestures`: swipe up to lock a recording so you can keep talking (in camera mode you swipe up to speak), swipe down to cancel, swipe sideways to switch the button between camera and voice.
 - `auto-send`: a locked recording can send itself after a pause; the wait is `voice_auto_send_seconds` (off, 2, 3, 5, 10 or 15 seconds, default 2).

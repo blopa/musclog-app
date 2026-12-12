@@ -498,9 +498,9 @@
       },
       "v2_20_2": {
         "retro": {
-          "title": "Retro ile tanış",
+          "title": "Retro Dark ile tanış",
           "description": "Canlı renkler, kalın çizgiler ve eğlenceli şekiller. Hemen denemek için anahtarı aç, istediğinde geri dönmek için kapat.",
-          "toggle": "Retro temasını dene"
+          "toggle": "Retro Dark temasını dene"
         }
       }
     }

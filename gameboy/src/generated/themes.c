@@ -190,5 +190,5 @@ const palette_color_t gb_theme_palettes[GB_THEME_COUNT][GB_THEME_COLORS] = {
 };
 
 const char *const gb_theme_names[GB_THEME_COUNT] = {
-    "DEPTH", "LIGHT", "SHOCK", "VOLT", "BLUSH", "VARIA", "SCOPE", "RETRO",
+    "DEPTH", "LIGHT", "SHOCK", "VOLT", "BLUSH", "VARIA", "SCOPE", "RETRO DK",
 };
