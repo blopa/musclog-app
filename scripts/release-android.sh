@@ -81,10 +81,16 @@ PREFLIGHT_KNOWN_FALSE_POSITIVES=("secrets/credential_file:base/assets/expo-root.
 # Offline preflight over the bundle. It fails only on ERROR findings that are not a known false positive:
 # `--fail-on warning` could never pass for this app (a permission that needs a Play justification, the
 # size budget, a leftover build-metadata file), so warnings are printed, not fatal.
+# gplay's size/bundle_size check measures the entire compressed AAB, including every ABI.
+# Google Play instead limits the compressed per-device download (500 MB for the base
+# module; above 200 MB is a non-blocking mobile-data warning).
+# https://support.google.com/googleplay/android-developer/answer/9859372
+# Downgrade only this specific finding; keep every other preflight check unchanged.
 run_preflight() {
   local aab="$1" json known remaining
   json="$(gplay preflight --file "$aab" --fail-on error --output json)" || true
   jq -e '.findings' >/dev/null 2>&1 <<<"$json" || die "gplay preflight gave no readable report for $aab: $json"
+  json="$(jq '.findings |= map(if .scanner == "size" and .check == "bundle_size" and .severity == "error" then .severity = "warning" else . end)' <<<"$json")"
   known="$(printf '%s\n' "${PREFLIGHT_KNOWN_FALSE_POSITIVES[@]}" | jq -R . | jq -s .)"
   jq -r --argjson known "$known" '
     .findings[] | select(.severity == "warning" or .severity == "error")
