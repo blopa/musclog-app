@@ -666,7 +666,7 @@ subtitle.
     the longest run is `running`, the busiest month is `panic`, the personal records get the
     `trophy`, the macro split the `nutrition` board, the favourite meal `eating`, total volume
     `lifting`).
-  - **Beginnings.** The onboarding landing (`default`, in place of the app mark the splash already
+  - **Beginnings.** The onboarding landing (`default`, in place of the flexing Loggy the splash already
     showed), the last setup step (`lifting`), the first page of What's new (a random `pointing`,
     `wave`, `flex` or `default`, or, when a release brings its own intro, its `pose`: `celebrating` over 2.18.15's voice headline, drawn larger as a banner when the intro makes its own promises, as 2.17.5's `iron` Musclog Iron page does; a later page keeps its icon unless it names a
     `pose` — the 2.16.0 pages do, each the page's own subject: `running`, `writing`, `trophy`, `flex`, `magnify`, sized
@@ -722,8 +722,7 @@ subtitle.
   halo (`shadowColor` only takes the neutral shadow tokens; `deslopGuards.test.ts` enforces it).
 - No decoration that conveys nothing: no background blobs or blurred glows, no floating icon
   clusters around an illustration, no gradient icon tiles. The onboarding landing shows
-  Loggy in his default pose, pencil and clipboard in hand (the splash screen carries the app
-  mark), not a placeholder glyph.
+  Loggy in his default pose, pencil and clipboard in hand (the splash screen shows him flexing above the Musclog wordmark), not a placeholder glyph.
 - App-owned visuals are Lucide icons, never emoji: moods, equipment, source headings and the notes
   marker are icons sized and tinted from theme tokens, and data strings (such as an exercise row's
   description) stay plain text, with a flag like `hasNotes` telling the UI which icon to draw.
