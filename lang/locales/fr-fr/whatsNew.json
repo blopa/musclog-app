@@ -496,10 +496,11 @@
           }
         }
       },
-      "v2_20_1": {
+      "v2_20_2": {
         "retro": {
           "title": "Découvrez Retro",
-          "description": "Donnez à Musclog un nouveau look audacieux avec des couleurs vives, des contours épais et des formes ludiques. Choisissez Retro dans Réglages → Apparence et accueil → Apparence."
+          "description": "Des couleurs vives, des contours épais et des formes ludiques. Activez le bouton pour l’essayer tout de suite et désactivez-le quand vous voulez revenir en arrière.",
+          "toggle": "Essayer le thème Retro"
         }
       }
     }

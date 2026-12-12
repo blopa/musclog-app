@@ -496,10 +496,11 @@
           }
         }
       },
-      "v2_20_1": {
+      "v2_20_2": {
         "retro": {
           "title": "Conheça o Retro",
-          "description": "Dê ao Musclog um novo visual marcante com cores vivas, contornos grossos e formas divertidas. Escolha Retro em Configurações → Aparência e início → Aparência."
+          "description": "Cores vivas, contornos grossos e formas divertidas. Ative o botão para experimentar agora e desative quando quiser voltar.",
+          "toggle": "Experimentar o tema Retro"
         }
       }
     }

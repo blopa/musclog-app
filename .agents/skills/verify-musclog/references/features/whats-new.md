@@ -14,6 +14,7 @@ sources:
   - utils/whatsNew/
   - components/cards/WhatsNewCard.tsx
   - hooks/useWhatsNewAutoFlow.ts
+  - hooks/useThemePreview.ts
   - app/app/test/debug.tsx
 tests:
   - utils/__tests__/whatsNewFlow.test.ts
@@ -25,7 +26,9 @@ tests:
   - hooks/__tests__/useWhatsNewAutoFlow.test.ts
   - hooks/__tests__/whatsNewModal.test.ts
   - components/whatsNew/__tests__/WhatsNewPhrases.dom.test.tsx
-related: [home, settings, onboarding, premium]
+  - components/whatsNew/__tests__/WhatsNewThemePreview.dom.test.tsx
+  - hooks/__tests__/useThemePreview.dom.test.ts
+related: [home, settings, onboarding, premium, appearance]
 runtime: []
 ---
 
@@ -48,7 +51,8 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - `auto-tour`: the tour after an upgrade, shown on Home.
 - `replay`: Settings → "What's new" card (subtitle "Revisit the latest features and preferences") shows the newest release again without changing the stored record.
 - `intro-page`: a release's first page, with the title "What's new in Musclog" when the tour has several releases.
-- `feature-pages`: one page per feature with an icon, Loggy pose, phrases, steps or a hero banner. The Retro page describes its appearance and where to choose it.
+- `feature-pages`: one page per feature with an icon, Loggy pose, phrases, steps or a hero banner.
+- `theme-preview`: the Retro page (2.20.2) shows a poster drawn in Retro whatever theme is active, with a "Try the Retro theme" switch. On changes the app's theme at once; off restores the theme used before, remembered across tour replays and restarts, or System when none was remembered. The launcher icon changes once, when the tour is closed with a different theme than it opened with.
 - `actions`: a page button can open a screen or a sheet (for example a Supporter or workout import sheet).
 - `debug`: Debug page → "What's new" section to show the record, clear it, set it, or preview a release.
 
@@ -65,8 +69,9 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 2. Skip. On any page tap "Skip for now": the tour closes and the record is saved, so the tour does not return.
 3. Replay. Settings → "What's new": the newest release tour opens. Closing it leaves the stored record unchanged.
 4. Page action. On a feature page with an action button (for example opening a sheet), the sheet opens inside the tour; closing it returns to the page.
-5. Failure. If saving the choice fails, the tour shows "Couldn't save this choice. Please try again." with a retry.
-6. Debug reset. Debug page → "Clear record (simulate upgrade)", then reopen Home: the tour opens again.
+5. Theme preview. On the Retro page turn "Try the Retro theme" on: the whole app switches to Retro. Turn it off: the previous theme returns. Closing with it on keeps Retro.
+6. Failure. If saving the choice fails, the tour shows "Couldn't save this choice. Please try again." with a retry.
+7. Debug reset. Debug page → "Clear record (simulate upgrade)", then reopen Home: the tour opens again.
 
 ## Programmatic interaction
 
@@ -81,11 +86,12 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - After finishing or skipping, the stored `whatsNewSeenThroughVersion` equals the newest shown release version, and the tour does not reopen on the next launch.
 - Settings replay does not change the stored record.
 - A release with a gated page (premium, cycle tracking) hides that page when the condition is false.
-- Tests cover the flow, schema, storage, version rules and modal behavior (see the frontmatter list).
+- On the Retro page, the switch state matches the theme in Settings → Appearance and home → Appearance.
+- Tests cover the flow, schema, storage, version rules, the theme switch and modal behavior (see the frontmatter list).
 
 ## Implementation references
 
-- Modal and pages: `components/whatsNew/WhatsNewModal.tsx`, `components/whatsNew/WhatsNewIntro.tsx`, `components/whatsNew/WhatsNewBlockView.tsx`, `components/whatsNew/WhatsNewHero.tsx`, `components/whatsNew/WhatsNewPhrases.tsx`, `components/whatsNew/WhatsNewSteps.tsx`.
+- Modal and pages: `components/whatsNew/WhatsNewModal.tsx`, `components/whatsNew/WhatsNewIntro.tsx`, `components/whatsNew/WhatsNewBlockView.tsx`, `components/whatsNew/WhatsNewHero.tsx`, `components/whatsNew/WhatsNewPhrases.tsx`, `components/whatsNew/WhatsNewSteps.tsx`, `components/whatsNew/WhatsNewThemePreview.tsx` with `hooks/useThemePreview.ts`.
 - Auto prompt: `components/whatsNew/WhatsNewAutoPrompt.tsx`, `hooks/useWhatsNewAutoFlow.ts`.
 - Settings replay: `components/cards/WhatsNewCard.tsx` (rendered in `app/app/(tabs)/settings.tsx`).
 - Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release.

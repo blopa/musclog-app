@@ -11,6 +11,7 @@ import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
+import type { useThemePreview } from '@/hooks/useThemePreview';
 import type { useWhatsNewChoiceValues } from '@/hooks/useWhatsNewChoiceValues';
 import { speechCanBeSetUp } from '@/utils/speechAvailability';
 import type { WhatsNewAction } from '@/utils/whatsNew/catalog';
@@ -22,15 +23,17 @@ import { WhatsNewPhrases } from './WhatsNewPhrases';
 import { WhatsNewPicture } from './WhatsNewPicture';
 import { WhatsNewSteps } from './WhatsNewSteps';
 import { WhatsNewText } from './WhatsNewText';
+import { WhatsNewThemePreview } from './WhatsNewThemePreview';
 
 type Props = {
   block: WhatsNewBlock;
   choices: ReturnType<typeof useWhatsNewChoiceValues>;
   onAction: (action: WhatsNewAction) => void;
+  themePreview: ReturnType<typeof useThemePreview>;
   disabled?: boolean;
 };
 
-export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props) {
+export function WhatsNewBlockView({ block, choices, onAction, themePreview, disabled }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const cramped = useIsCramped();
@@ -60,6 +63,8 @@ export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props)
       );
     }
 
+    case 'theme':
+      return <WhatsNewThemePreview block={block} themePreview={themePreview} disabled={disabled} />;
     case 'hero':
       return <WhatsNewHero copy={block} />;
     case 'choice':

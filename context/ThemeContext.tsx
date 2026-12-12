@@ -165,11 +165,19 @@ export function ThemeProvider({
   );
 }
 
-export function ThemeScope({ children, themeId }: { children: ReactNode; themeId: ThemeId }) {
+export function ThemeScope({
+  children,
+  themeId,
+  fill = true,
+}: {
+  children: ReactNode;
+  themeId: ThemeId;
+  fill?: boolean;
+}) {
   const value = useMemo(() => valueForTheme(themeId, themeId), [themeId]);
   return (
     <ThemeContext.Provider value={value}>
-      <View style={[{ flex: 1 }, THEME_VARIABLES[themeId]]}>{children}</View>
+      <View style={[fill && { flex: 1 }, THEME_VARIABLES[themeId]]}>{children}</View>
     </ThemeContext.Provider>
   );
 }

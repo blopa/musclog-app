@@ -53,6 +53,9 @@ export const WHATS_NEW_POSES = [
 ] as const satisfies readonly LoggyPoseName[];
 export type WhatsNewPoseName = (typeof WHATS_NEW_POSES)[number];
 
+export const WHATS_NEW_THEMES = ['kinetic-retro'] as const;
+export type WhatsNewTheme = (typeof WHATS_NEW_THEMES)[number];
+
 export const WHATS_NEW_CONDITIONS = [
   'cycleTracking',
   'premium',

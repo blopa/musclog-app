@@ -299,3 +299,38 @@ describe('a hero block', () => {
     expect(kept && 'items' in kept ? kept.items.map((item) => item.id) : []).toEqual(['good']);
   });
 });
+
+describe('a theme block', () => {
+  const theme = {
+    id: 'retro',
+    type: 'theme',
+    themeId: 'kinetic-retro',
+    titleKey: 'whatsNew.title',
+    descriptionKey: 'whatsNew.description',
+    toggleLabelKey: 'whatsNew.toggle',
+    pose: 'celebrating',
+    supersededIn: '2.14.0',
+  };
+
+  it('keeps a valid theme block', () => {
+    const result = parse([theme]);
+    expect(result.issues).toEqual([]);
+    expect(result.release?.pages[0].blocks).toEqual([theme]);
+  });
+
+  test.each([
+    { themeId: 'unknown' },
+    { titleKey: undefined },
+    { descriptionKey: undefined },
+    { toggleLabelKey: 'other.toggle' },
+    { toggleLabelKey: undefined },
+    { pose: 'unknown' },
+  ])('drops a malformed theme block: %j', (broken) => {
+    const result = parse([
+      { ...theme, ...broken },
+      { ...info, id: 'valid' },
+    ]);
+    expect(result.issues.length).toBeGreaterThan(0);
+    expect(result.release?.pages[0].blocks.map((block) => block.id)).toEqual(['valid']);
+  });
+});

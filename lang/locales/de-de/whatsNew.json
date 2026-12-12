@@ -496,10 +496,11 @@
           }
         }
       },
-      "v2_20_1": {
+      "v2_20_2": {
         "retro": {
           "title": "Entdecke Retro",
-          "description": "Verpasse Musclog einen auffälligen neuen Look mit leuchtenden Farben, kräftigen Umrissen und verspielten Formen. Wähle Retro unter Einstellungen → Darstellung und Startseite → Erscheinungsbild."
+          "description": "Leuchtende Farben, kräftige Umrisse und verspielte Formen. Leg den Schalter um und probiere es sofort aus. Du kannst jederzeit zurückwechseln.",
+          "toggle": "Retro-Design ausprobieren"
         }
       }
     }

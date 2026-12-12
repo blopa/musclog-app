@@ -496,10 +496,11 @@
           }
         }
       },
-      "v2_20_1": {
+      "v2_20_2": {
         "retro": {
           "title": "Poznaj Retro",
-          "description": "Nadaj Musclog wyrazisty wygląd dzięki żywym kolorom, grubym konturom i zabawnym kształtom. Wybierz Retro w Ustawienia → Wygląd i ekran główny → Wygląd."
+          "description": "Żywe kolory, grube kontury i zabawne kształty. Włącz przełącznik, aby od razu wypróbować motyw, i wyłącz go, kiedy zechcesz wrócić.",
+          "toggle": "Wypróbuj motyw Retro"
         }
       }
     }

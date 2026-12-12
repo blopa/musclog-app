@@ -496,10 +496,11 @@
           }
         }
       },
-      "v2_20_1": {
+      "v2_20_2": {
         "retro": {
           "title": "Retro ile tanış",
-          "description": "Canlı renkler, kalın çizgiler ve eğlenceli şekillerle Musclog’a yeni ve çarpıcı bir görünüm kazandır. Ayarlar → Görünüm ve ana ekran → Görünüm bölümünden Retro’yu seç."
+          "description": "Canlı renkler, kalın çizgiler ve eğlenceli şekiller. Hemen denemek için anahtarı aç, istediğinde geri dönmek için kapat.",
+          "toggle": "Retro temasını dene"
         }
       }
     }

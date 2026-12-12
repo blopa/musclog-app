@@ -496,10 +496,11 @@
           }
         }
       },
-      "v2_20_1": {
+      "v2_20_2": {
         "retro": {
           "title": "Ontdek Retro",
-          "description": "Geef Musclog een opvallende nieuwe look met heldere kleuren, dikke contouren en speelse vormen. Kies Retro via Instellingen → Uiterlijk en start → Weergave."
+          "description": "Heldere kleuren, dikke contouren en speelse vormen. Zet de schakelaar om en probeer het meteen. Je kunt altijd weer terugschakelen.",
+          "toggle": "Probeer het Retro-thema"
         }
       }
     }

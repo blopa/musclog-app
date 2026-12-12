@@ -496,10 +496,11 @@
           }
         }
       },
-      "v2_20_1": {
+      "v2_20_2": {
         "retro": {
           "title": "Scopri Retro",
-          "description": "Dai a Musclog un nuovo look audace con colori vivaci, contorni marcati e forme giocose. Scegli Retro in Impostazioni → Aspetto e home → Aspetto."
+          "description": "Colori vivaci, contorni marcati e forme giocose. Attiva l’interruttore per provarlo subito e disattivalo quando vuoi tornare indietro.",
+          "toggle": "Prova il tema Retro"
         }
       }
     }

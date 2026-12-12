@@ -6,11 +6,13 @@ import {
   WHATS_NEW_POSES,
   WHATS_NEW_SETTING_CATALOG,
   WHATS_NEW_SETTINGS,
+  WHATS_NEW_THEMES,
   type WhatsNewAction,
   type WhatsNewCondition,
   type WhatsNewIconName,
   type WhatsNewPoseName,
   type WhatsNewSetting,
+  type WhatsNewTheme,
 } from './catalog';
 import { compareVersions, parseVersion } from './version';
 
@@ -51,6 +53,14 @@ export type WhatsNewHeroCopy = {
 export type WhatsNewBlock = BlockBase &
   (
     | (Copy & { type: 'info'; titleKey: WhatsNewKey; pose?: WhatsNewPoseName })
+    | {
+        type: 'theme';
+        themeId: WhatsNewTheme;
+        titleKey: WhatsNewKey;
+        descriptionKey: WhatsNewKey;
+        toggleLabelKey: WhatsNewKey;
+        pose?: WhatsNewPoseName;
+      }
     | (WhatsNewHeroCopy & {
         type: 'hero';
         descriptionKey: WhatsNewKey;
@@ -213,6 +223,32 @@ export function parseWhatsNewRelease(
         }
 
         if (!copy(value, ['titleKey'], path)) {
+          return null;
+        }
+
+        break;
+      case 'theme':
+        properties(
+          value,
+          [...common, 'themeId', 'titleKey', 'descriptionKey', 'toggleLabelKey', 'pose'],
+          path
+        );
+        if (!contains(WHATS_NEW_THEMES, value.themeId)) {
+          issue(path, 'unknown theme');
+          return null;
+        }
+
+        if (value.pose !== undefined && !contains(WHATS_NEW_POSES, value.pose)) {
+          issue(path, 'unknown pose');
+          return null;
+        }
+
+        if (!copy(value, ['titleKey', 'descriptionKey'], path)) {
+          return null;
+        }
+
+        if (!isKey(value.toggleLabelKey)) {
+          issue(path, 'invalid toggleLabelKey');
           return null;
         }
 

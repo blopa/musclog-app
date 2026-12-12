@@ -12,6 +12,15 @@ jest.mock('@/components/LoggyPose', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+let mockPreference = 'system';
+jest.mock('@/context/ThemeContext', () => ({
+  useThemeContext: () => ({ themePreference: mockPreference }),
+}));
+jest.mock('@/services/themeAppIcon', () => ({ syncAppIconWithTheme: jest.fn(async () => false) }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/components/whatsNew/WhatsNewThemePreview', () => ({
+  WhatsNewThemePreview: () => null,
+}));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String }),
 }));
@@ -124,6 +133,37 @@ function setup(onDismiss = jest.fn(async () => undefined)) {
   return { ...render(createElement(WhatsNewModal, props)), props, onDismiss, onNavigate };
 }
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name, exact: true }));
+
+beforeEach(() => {
+  mockPreference = 'system';
+  jest.clearAllMocks();
+});
+
+test('syncs the icon once after a successful close only when the preference changed', async () => {
+  const { syncAppIconWithTheme } = require('@/services/themeAppIcon');
+  const onDismiss = jest.fn(async () => undefined).mockRejectedValueOnce(new Error('disk'));
+  const { rerender, props } = setup(onDismiss);
+  mockPreference = 'kinetic-retro';
+  rerender(createElement(WhatsNewModal, props));
+  click('System back');
+  await screen.findByRole('alert');
+  expect(syncAppIconWithTheme).not.toHaveBeenCalled();
+  click('System back');
+  await waitFor(() => expect(syncAppIconWithTheme).toHaveBeenCalledTimes(1));
+  expect(syncAppIconWithTheme).toHaveBeenCalledWith('kinetic-retro');
+});
+
+test('does not sync the icon if the original preference is restored', async () => {
+  const { syncAppIconWithTheme } = require('@/services/themeAppIcon');
+  const { rerender, props, onDismiss } = setup();
+  mockPreference = 'kinetic-retro';
+  rerender(createElement(WhatsNewModal, props));
+  mockPreference = 'system';
+  rerender(createElement(WhatsNewModal, props));
+  click('System back');
+  await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
+  expect(syncAppIconWithTheme).not.toHaveBeenCalled();
+});
 
 test('child modals return to the same page without dismissing and clear when the parent closes', () => {
   const { onDismiss, rerender, props } = setup();
