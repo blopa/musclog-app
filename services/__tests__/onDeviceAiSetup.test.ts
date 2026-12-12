@@ -2,6 +2,7 @@ const mockSetUse = jest.fn();
 const mockSet = jest.fn();
 const mockEnable = jest.fn();
 const mockStart = jest.fn();
+const mockStartRouter = jest.fn();
 const mockRefresh = jest.fn();
 const mockHandleError = jest.fn();
 
@@ -14,6 +15,7 @@ jest.mock('@/database/services/SettingsService', () => ({
 }));
 jest.mock('@/services/localModels/modelStore', () => ({
   localModelStore: { start: (...a: unknown[]) => mockStart(...a) },
+  localRouterStore: { start: (...a: unknown[]) => mockStartRouter(...a) },
 }));
 jest.mock('@/services/localModels/onDeviceStatusStore', () => ({
   refreshOnDeviceStatus: (...a: unknown[]) => mockRefresh(...a),
@@ -46,6 +48,19 @@ describe('enableOnDeviceAi', () => {
     expect(mockSetUse).not.toHaveBeenCalled();
     expect(mockSet).not.toHaveBeenCalled();
     expect(mockStart).not.toHaveBeenCalled();
+  });
+
+  it('starts Smart routing with either engine, only when it was asked for', async () => {
+    await enableOnDeviceAi('apple');
+    expect(mockStartRouter).not.toHaveBeenCalled();
+
+    await enableOnDeviceAi('apple', { smartRouting: true });
+    await enableOnDeviceAi('gguf', { download: { withProjector: true }, smartRouting: true });
+
+    expect(mockStartRouter.mock.calls).toEqual([
+      [{ withProjector: false }],
+      [{ withProjector: false }],
+    ]);
   });
 
   it('does not wait for the download to finish', async () => {

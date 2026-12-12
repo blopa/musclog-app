@@ -7,12 +7,19 @@ import { isPlated } from '@/utils/skin';
 
 type TestToggleProps = {
   label: string;
+  description?: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
   type?: 'checkbox' | 'radio';
 };
 
-export function CheckRadioBox({ label, value, onValueChange, type = 'checkbox' }: TestToggleProps) {
+export function CheckRadioBox({
+  label,
+  description,
+  value,
+  onValueChange,
+  type = 'checkbox',
+}: TestToggleProps) {
   const theme = useTheme();
   const plated = isPlated(theme.skin);
   const indicatorColor =
@@ -53,11 +60,16 @@ export function CheckRadioBox({ label, value, onValueChange, type = 'checkbox' }
 
   return (
     <Pressable
-      className="flex-row items-center gap-3 active:opacity-90"
+      accessibilityRole={type}
+      aria-checked={value}
+      className={`flex-row gap-3 active:opacity-90 ${description ? 'items-start' : 'items-center'}`}
       onPress={() => onValueChange(!value)}
     >
       {box}
-      <Text className="text-sm font-medium text-text-primary">{label}</Text>
+      <View className="shrink gap-1">
+        <Text className="text-sm font-medium text-text-primary">{label}</Text>
+        {description ? <Text className="text-xs text-text-secondary">{description}</Text> : null}
+      </View>
     </Pressable>
   );
 }

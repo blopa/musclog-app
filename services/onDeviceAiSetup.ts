@@ -1,6 +1,7 @@
+import { VOICE_ROUTER_SELECTION } from '@/constants/localModels';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
-import { localModelStore } from '@/services/localModels/modelStore';
+import { localModelStore, localRouterStore } from '@/services/localModels/modelStore';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
 import { handleError } from '@/utils/handleError';
 import type { LocalModelSelection } from '@/utils/localModels/install';
@@ -20,12 +21,16 @@ async function saved(context: string, change: () => Promise<void>): Promise<bool
 
 export function enableOnDeviceAi(
   engine: Exclude<OnDeviceEngineChoice, 'auto'>,
-  options: { download?: LocalModelSelection } = {}
+  options: { download?: LocalModelSelection; smartRouting?: boolean } = {}
 ): Promise<boolean> {
   return saved('onDeviceAi.enable', async () => {
     await SettingsService.enableOnDeviceAi(engine);
     if (options.download) {
       void localModelStore.start(options.download);
+    }
+
+    if (options.smartRouting) {
+      void localRouterStore.start(VOICE_ROUTER_SELECTION);
     }
 
     await refreshOnDeviceStatus();

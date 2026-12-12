@@ -6,6 +6,7 @@ import { Platform, Text, View } from 'react-native';
 
 import { AppleIntelligenceStatus } from '@/components/localModels/AppleIntelligenceStatus';
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
+import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -38,6 +39,7 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
   const [selection, setSelection] = useState<LocalModelSelection>(DEFAULT_LOCAL_MODEL_SELECTION);
   const mainModel = useLocalModel();
   const textModel = useLocalModel(localTextModelStore);
+  const smartRouting = useSmartRoutingAddOn();
   const enabled =
     optimistic && optimistic.base === useOnDeviceAi ? optimistic.value : useOnDeviceAi;
 
@@ -120,7 +122,12 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
       {usesApple ? (
         <AppleIntelligenceStatus appleState={status.appleState} tone="note" className="px-1" />
       ) : (
-        <LocalModelCard selection={selection} onSelectionChange={setSelection} allowDelete />
+        <LocalModelCard
+          selection={selection}
+          onSelectionChange={setSelection}
+          smartRouting={smartRouting}
+          allowDelete
+        />
       )}
 
       {showTextModel ? (

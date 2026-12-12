@@ -78,6 +78,10 @@
       "delete": {
         "title": "¿Eliminar el enrutamiento inteligente?",
         "message": "Los comandos de voz funcionan como antes. Tus datos no se ven afectados."
+      },
+      "addOn": {
+        "label": "Descargar también el enrutamiento inteligente",
+        "hint": "{{size}}. Recomendado para la IA en este teléfono: interpreta la intención de cada petición, así que los comandos de voz y las preguntas sobre datos funcionan mejor."
       }
     },
     "textModel": {

@@ -78,6 +78,10 @@
       "delete": {
         "title": "Delete Smart routing?",
         "message": "Voice commands work as they did before. Your data is not affected."
+      },
+      "addOn": {
+        "label": "Also download Smart routing",
+        "hint": "{{size}}. Recommended for AI on this phone: it works out what you mean, so voice commands and questions about your data work better."
       }
     },
     "textModel": {

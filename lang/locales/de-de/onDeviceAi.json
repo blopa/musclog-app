@@ -78,6 +78,10 @@
       "delete": {
         "title": "Intelligentes Routing löschen?",
         "message": "Sprachbefehle funktionieren wie bisher. Deine Daten bleiben unverändert."
+      },
+      "addOn": {
+        "label": "Intelligentes Routing auch herunterladen",
+        "hint": "{{size}}. Für KI auf diesem Gerät empfohlen: Es erkennt die Absicht hinter einer Anfrage, damit Sprachbefehle und Fragen zu Daten besser funktionieren."
       }
     },
     "textModel": {

@@ -78,6 +78,10 @@
       "delete": {
         "title": "Akıllı yönlendirme silinsin mi?",
         "message": "Sesli komutlar öncekiyle aynı çalışır. Verileriniz etkilenmez."
+      },
+      "addOn": {
+        "label": "Akıllı yönlendirmeyi de indir",
+        "hint": "{{size}}. Bu telefondaki yapay zekâ için önerilir: istemin ne anlama geldiğini anlar, böylece sesli komutlar ve veriler hakkındaki sorular daha iyi çalışır."
       }
     },
     "textModel": {

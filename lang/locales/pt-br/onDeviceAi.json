@@ -78,6 +78,10 @@
       "delete": {
         "title": "Excluir o roteamento inteligente?",
         "message": "Os comandos de voz funcionam como antes. Seus dados não são afetados."
+      },
+      "addOn": {
+        "label": "Baixar também o roteamento inteligente",
+        "hint": "{{size}}. Recomendado para a IA neste celular: entende a intenção de cada pedido, para que comandos de voz e perguntas sobre dados funcionem melhor."
       }
     },
     "textModel": {

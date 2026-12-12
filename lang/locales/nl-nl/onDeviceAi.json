@@ -78,6 +78,10 @@
       "delete": {
         "title": "Slimme routering verwijderen?",
         "message": "Spraakopdrachten werken zoals voorheen. Je gegevens blijven ongewijzigd."
+      },
+      "addOn": {
+        "label": "Slimme routering ook downloaden",
+        "hint": "{{size}}. Aanbevolen voor AI op deze telefoon: het begrijpt wat er bedoeld wordt, zodat spraakopdrachten en vragen over gegevens beter werken."
       }
     },
     "textModel": {

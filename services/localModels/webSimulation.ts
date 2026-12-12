@@ -5,7 +5,10 @@ import type { LocalModelStore } from './modelStore';
 
 export const isLocalModelSimulated = (): boolean => false;
 
-export function createSimulatedModelStore(_manifest: LocalModelManifest): LocalModelStore | null {
+export function createSimulatedModelStore(
+  _manifest: LocalModelManifest,
+  _options?: { persists?: boolean }
+): LocalModelStore | null {
   return null;
 }
 

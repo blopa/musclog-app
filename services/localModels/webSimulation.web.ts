@@ -61,7 +61,10 @@ const emptySnapshot = (selection: LocalModelSelection): LocalModelSnapshot => ({
   projectorInstalled: false,
 });
 
-export function createSimulatedModelStore(manifest: LocalModelManifest): LocalModelStore | null {
+export function createSimulatedModelStore(
+  manifest: LocalModelManifest,
+  { persists = true }: { persists?: boolean } = {}
+): LocalModelStore | null {
   const stored = readLocalModelSimulation();
   if (!stored) {
     return null;
@@ -104,7 +107,10 @@ export function createSimulatedModelStore(manifest: LocalModelManifest): LocalMo
       publish({ ...emptySnapshot(selection), state: { kind: 'verifying' } });
       timer = setTimeout(() => {
         timer = null;
-        remember(selection.withProjector ? 'installed' : 'installedText');
+        if (persists) {
+          remember(selection.withProjector ? 'installed' : 'installedText');
+        }
+
         publish(readySnapshot(selection));
       }, SIMULATED_VERIFY_MS);
     }, TICK_MS);
@@ -112,7 +118,10 @@ export function createSimulatedModelStore(manifest: LocalModelManifest): LocalMo
 
   const reset = async () => {
     stop();
-    remember('empty');
+    if (persists) {
+      remember('empty');
+    }
+
     publish(emptySnapshot(snapshot.selection));
   };
 

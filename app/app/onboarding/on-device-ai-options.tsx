@@ -5,7 +5,9 @@ import { Text, View } from 'react-native';
 
 import { AppleIntelligenceStatus } from '@/components/localModels/AppleIntelligenceStatus';
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
+import { SmartRoutingCheckbox } from '@/components/localModels/SmartRoutingCheckbox';
 import { useLocalModelSpace } from '@/components/localModels/useLocalModelSpace';
+import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
 import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { OnboardingChoiceScaffold } from '@/components/onboarding/OnboardingChoiceScaffold';
 import { Button } from '@/components/theme/Button';
@@ -44,6 +46,7 @@ export default function OnDeviceAiOptionsScreen() {
   const [isSaving, setIsSaving] = useState(false);
   const [selection, setSelection] = useState<LocalModelSelection>(DEFAULT_LOCAL_MODEL_SELECTION);
   const [choice, setChoice] = useState<Option | null>(null);
+  const smartRouting = useSmartRoutingAddOn();
 
   const { nextRoute, quickStep, quickTotal } = useLocalSearchParams<{
     nextRoute?: string;
@@ -65,9 +68,10 @@ export default function OnDeviceAiOptionsScreen() {
     setIsSaving(true);
     const saved =
       selected === 'later' ||
-      (selected === 'apple'
-        ? await enableOnDeviceAi('apple')
-        : await enableOnDeviceAi('gguf', { download: selection }));
+      (await enableOnDeviceAi(selected === 'apple' ? 'apple' : 'gguf', {
+        download: selected === 'model' ? selection : undefined,
+        smartRouting: smartRouting.included,
+      }));
     setIsSaving(false);
     if (!saved) {
       showSnackbar('error', t('common.saveError'));
@@ -125,7 +129,10 @@ export default function OnDeviceAiOptionsScreen() {
             ]}
           />
           {selected === 'apple' ? (
-            <AppleIntelligenceStatus appleState={status.appleState} tone="body" />
+            <>
+              <AppleIntelligenceStatus appleState={status.appleState} tone="body" />
+              <SmartRoutingCheckbox addOn={smartRouting} />
+            </>
           ) : null}
         </View>
       ) : null}
@@ -155,6 +162,7 @@ export default function OnDeviceAiOptionsScreen() {
               <LocalModelCard
                 selection={selection}
                 onSelectionChange={setSelection}
+                smartRouting={smartRouting}
                 hideDownloadButton
               />
               <Text style={downloadNoteStyle}>

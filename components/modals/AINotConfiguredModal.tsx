@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
+import { SmartRoutingCheckbox } from '@/components/localModels/SmartRoutingCheckbox';
+import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
 import { PremiumModal } from '@/components/modals/PremiumModal';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
@@ -45,6 +47,7 @@ export function AINotConfiguredModal({
   const { t } = useTranslation();
   const premium = usePremium();
   const status = useOnDeviceStatus();
+  const smartRouting = useSmartRoutingAddOn();
   const notReady = variant === 'localNotReady';
   const [premiumVisible, setPremiumVisible] = useSubModalVisibility(visible);
 
@@ -84,16 +87,20 @@ export function AINotConfiguredModal({
   const notReadyFooter = (
     <View className="gap-3">
       {status.state === 'needsDownload' || status.state === 'downloadFailed' ? (
-        <Button
-          label={t('onDeviceAi.notReady.download')}
-          variant="accent"
-          width="full"
-          icon={Download}
-          onPress={() => {
-            void localModelStore.start(DEFAULT_LOCAL_MODEL_SELECTION);
-            onClose();
-          }}
-        />
+        <>
+          <SmartRoutingCheckbox addOn={smartRouting} />
+          <Button
+            label={t('onDeviceAi.notReady.download')}
+            variant="accent"
+            width="full"
+            icon={Download}
+            onPress={() => {
+              void localModelStore.start(DEFAULT_LOCAL_MODEL_SELECTION);
+              smartRouting.download();
+              onClose();
+            }}
+          />
+        </>
       ) : null}
       {status.state === 'appleOff' ? (
         <Button
