@@ -33,6 +33,7 @@ import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal
 import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
 import ShowMoreButton from '@/components/ShowMoreButton';
 import { SkinPressable } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { IconButton } from '@/components/theme/IconButton';
@@ -51,6 +52,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
 import { useWeightPrediction } from '@/hooks/useWeightPrediction';
+import { type AvatarColor } from '@/types/AvatarColor';
 import { asBirthday } from '@/utils/ageGate';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { calculateBMIWithStatus } from '@/utils/bmiHelper';
@@ -59,7 +61,19 @@ import { resolveTrackingToggle } from '@/utils/cycle/trackingToggle';
 import { persistFitnessDetails } from '@/utils/fitnessProfilePersistence';
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
+import { isPlated, type ToneName } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
+
+const AVATAR_STICKER_TONES: Record<AvatarColor, ToneName> = {
+  emerald: 'primary',
+  blue: 'cyan',
+  purple: 'lilac',
+  pink: 'pink',
+  orange: 'orange',
+  teal: 'cyan',
+  yellow: 'yellow',
+  indigo: 'lilac',
+};
 
 const getGenderKey = (gender: string): string => {
   switch (gender) {
@@ -366,35 +380,57 @@ export default function ProfileScreen() {
             <AnimatedContent style={{ alignItems: 'center' }}>
               <>
                 <View className="relative mb-3">
-                  <View
-                    className="h-24 w-24 overflow-hidden rounded-full border-2"
-                    style={{
-                      borderColor: dbUser
-                        ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor).color
-                        : theme.colors.accent.primary,
-                      backgroundColor: dbUser
-                        ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
-                            .backgroundColor
-                        : theme.colors.accent.primary20,
-                    }}
-                  >
-                    {dbUser?.avatarIcon ? (
-                      <View className="h-full w-full items-center justify-center rounded-full">
-                        {createElement(
-                          getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
-                            .IconComponent,
-                          {
-                            size: 32,
-                            color: getAvatarDisplayProps(
-                              theme,
-                              dbUser.avatarIcon,
-                              dbUser.avatarColor
-                            ).color,
-                          }
-                        )}
-                      </View>
-                    ) : null}
-                  </View>
+                  {isPlated(theme.skin) ? (
+                    <Sticker
+                      size={96}
+                      tone={
+                        (dbUser?.avatarColor && AVATAR_STICKER_TONES[dbUser.avatarColor]) ||
+                        'primary'
+                      }
+                      tilt={-4}
+                    >
+                      {(ink) =>
+                        dbUser?.avatarIcon
+                          ? createElement(
+                              getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
+                                .IconComponent,
+                              { size: 40, color: ink }
+                            )
+                          : null
+                      }
+                    </Sticker>
+                  ) : (
+                    <View
+                      className="h-24 w-24 overflow-hidden rounded-full border-2"
+                      style={{
+                        borderColor: dbUser
+                          ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
+                              .color
+                          : theme.colors.accent.primary,
+                        backgroundColor: dbUser
+                          ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
+                              .backgroundColor
+                          : theme.colors.accent.primary20,
+                      }}
+                    >
+                      {dbUser?.avatarIcon ? (
+                        <View className="h-full w-full items-center justify-center rounded-full">
+                          {createElement(
+                            getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
+                              .IconComponent,
+                            {
+                              size: 32,
+                              color: getAvatarDisplayProps(
+                                theme,
+                                dbUser.avatarIcon,
+                                dbUser.avatarColor
+                              ).color,
+                            }
+                          )}
+                        </View>
+                      ) : null}
+                    </View>
+                  )}
                   <SkinPressable
                     tone="primary"
                     accessibilityRole="button"
