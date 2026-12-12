@@ -278,6 +278,8 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open AI Label Context Modal',
   'Open Assistant Files Sheet',
   'Open Workout Share Sheet',
+  'Open Long Confirmation',
+  'Open Long Centered Modal',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [...MODAL_BUTTON_TEXTS, ...AUDIT_ONLY_MODAL_BUTTONS];
