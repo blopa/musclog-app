@@ -64,6 +64,7 @@ import {
   resolveDiarySelection,
 } from '@/components/nutrition/foodDiarySelection';
 import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
+import { foodReviewCardSlot } from '@/components/nutrition/foodReviewCardSlot';
 import {
   mealFoodsFromEntries,
   type MealGroup,
@@ -639,8 +640,13 @@ export default function FoodScreen() {
   });
   const showTrackedDayContent = !hasNoFood;
   const reviewStatus = useWeeklyReviewStatus();
-  const showReviewCard =
-    !!reviewStatus?.ready || !resolvedMacros || !showTrackedDayContent || isFastedDayView;
+  const reviewCardSlot = foodReviewCardSlot({
+    isScreenLoading,
+    isReviewDue: !!reviewStatus?.ready,
+    nutritionGoal,
+    hasNoFood,
+    isFastedDay: isFastedDayView,
+  });
   const showCopyDayPrompt = !isScreenLoading && showTrackedDayContent && logs.length === 0;
 
   const handleSendMealGroupToPhone = () => {
@@ -1399,9 +1405,7 @@ export default function FoodScreen() {
                 </>
               ) : null}
 
-              {showReviewCard && (isScreenLoading || !showTrackedDayContent || isFastedDayView) ? (
-                <WeeklyReviewCard compact />
-              ) : null}
+              {reviewCardSlot === 'top' ? <WeeklyReviewCard compact /> : null}
 
               {!isScreenLoading && hasNoFood ? (
                 <EmptyStateCard
@@ -1466,7 +1470,7 @@ export default function FoodScreen() {
                       }
                     />
 
-                    {showReviewCard ? <WeeklyReviewCard compact /> : null}
+                    {reviewCardSlot === 'belowSummary' ? <WeeklyReviewCard compact /> : null}
 
                     {showCopyDayPrompt ? <CopyDayPromptCard onPress={openWholeCopyDay} /> : null}
 

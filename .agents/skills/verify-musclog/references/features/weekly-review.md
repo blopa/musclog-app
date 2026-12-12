@@ -14,6 +14,7 @@ sources:
   - app/app/(tabs)/weekly-review.tsx
   - components/weeklyReview/
   - components/WeeklyReviewCard.tsx
+  - components/nutrition/foodReviewCardSlot.ts
   - constants/weeklyReviewRoute.ts
   - database/services/WeeklyReviewService.ts
   - database/weeklyReviewSchema.ts
@@ -36,6 +37,8 @@ tests:
   - utils/__tests__/weeklyReviewPeriod.test.ts
   - utils/__tests__/weeklyReviewNotifications.test.ts
   - utils/__tests__/weeklyRecords.test.ts
+  - components/__tests__/WeeklyReviewCard.dom.test.tsx
+  - components/nutrition/__tests__/foodReviewCardSlot.test.ts
   - hooks/__tests__/useWeeklyReviewOverview.test.ts
 testIds: [weekly-review, review-training, review-training-decision, review-training-comeback, review-nutrition, review-large-change, review-below-floor, weekly-review-welcome, weekly-review-entry]
 settings: [notifications_weekly_review, weekly_review_welcome_seen, review_weekday]
@@ -74,7 +77,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 
 - Home: `WeeklyReviewCard` in compact form while a review is due, otherwise a one-line entry.
 - Workouts: a compact `WeeklyReviewCard`.
-- Food: shown while a review is due or the day is empty or fasting; otherwise reach it from the daily summary card menu item "Weekly Review" (test id `weekly-review-entry`).
+- Food: once the day has loaded, shown while a review is due, when there is no nutrition goal, on a fasted day, or before any food has ever been logged; otherwise reach it from the daily summary card menu item "Weekly Review" (test id `weekly-review-entry`).
 - Account menu → "Weekly Review" (the destination's label is `userMenu.checkin`). Route constant: `WEEKLY_REVIEW_ROUTE` = `/app/weekly-review`.
 - Notification: when the reminder is on, a tap opens the review.
 - Back leaves to Home (tab back behavior); on web use the browser back button.

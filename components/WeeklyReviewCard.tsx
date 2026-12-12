@@ -28,24 +28,22 @@ export function WeeklyReviewCard({
   const ready = !!status?.ready;
 
   let detail = '';
-  if (status) {
-    detail = ready
-      ? t('weeklyReview.cardWeek', { start: day(status.start), end: day(status.end - 1) })
-      : t('weeklyReview.next', {
-          date: new Intl.DateTimeFormat(locale, {
-            weekday: 'short',
-            month: 'short',
-            day: 'numeric',
-          }).format(status.next),
-        });
+  let statusLabel = '';
+  if (status?.ready) {
+    detail = t('weeklyReview.cardWeek', { start: day(status.start), end: day(status.end - 1) });
+    statusLabel = t('weeklyReview.ready');
+  } else if (status) {
+    detail = t('weeklyReview.next', {
+      date: new Intl.DateTimeFormat(locale, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      }).format(status.next),
+    });
+    statusLabel = status.reviewed ? t('weeklyReview.reviewed') : t('weeklyReview.upcoming');
   }
 
-  let statusLabel = t('weeklyReview.upcoming');
-  if (ready) {
-    statusLabel = t('weeklyReview.ready');
-  } else if (status?.reviewed) {
-    statusLabel = t('weeklyReview.reviewed');
-  }
+  const accessibilityLabel = [t('weeklyReview.title'), statusLabel].filter(Boolean).join(', ');
 
   const Icon = ready ? CalendarCheck : CalendarClock;
   const plated = isPlated(theme.skin);
@@ -60,7 +58,7 @@ export function WeeklyReviewCard({
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${t('weeklyReview.title')}, ${statusLabel}`}
+        accessibilityLabel={accessibilityLabel}
         onPress={() => router.push(WEEKLY_REVIEW_ROUTE)}
         className="min-h-11 flex-row items-center gap-3 active:opacity-70"
         testID="weekly-review-entry"
@@ -82,7 +80,7 @@ export function WeeklyReviewCard({
   const card = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${t('weeklyReview.title')}, ${statusLabel}`}
+      accessibilityLabel={accessibilityLabel}
       onPress={() => router.push(WEEKLY_REVIEW_ROUTE)}
       className={`flex-row items-center gap-3 rounded-card ${surfaceClass} ${compact ? 'min-h-14 px-3 py-2' : 'p-4'}`}
       testID="weekly-review-entry"
@@ -99,17 +97,19 @@ export function WeeklyReviewCard({
         <Text className={`font-semibold text-text-primary ${compact ? 'text-sm' : 'text-base'}`}>
           {t('weeklyReview.title')}
         </Text>
-        <View className="flex-row flex-wrap items-center" style={{ gap: 6 }}>
-          <View
-            className={`flex-row items-center rounded-tag px-2 py-0.5 ${ready ? 'bg-accent-primary' : 'bg-bg-tint'}`}
-            style={{ gap: 4 }}
-          >
-            <Text
-              className={`text-xs font-semibold ${ready ? 'text-text-on-accent' : 'text-text-secondary'}`}
+        <View className="min-h-5 flex-row flex-wrap items-center" style={{ gap: 6 }}>
+          {statusLabel ? (
+            <View
+              className={`flex-row items-center rounded-tag px-2 py-0.5 ${ready ? 'bg-accent-primary' : 'bg-bg-tint'}`}
+              style={{ gap: 4 }}
             >
-              {statusLabel}
-            </Text>
-          </View>
+              <Text
+                className={`text-xs font-semibold ${ready ? 'text-text-on-accent' : 'text-text-secondary'}`}
+              >
+                {statusLabel}
+              </Text>
+            </View>
+          ) : null}
           {detail ? (
             <Text className="text-xs text-text-secondary" numberOfLines={1}>
               {detail}
