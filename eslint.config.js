@@ -72,6 +72,17 @@ const BANNED_MEMBERS = [
     allow: ['components/theme/Switch.tsx'],
   },
   {
+    module: 'lucide-react-native',
+    names: ['ArrowLeft'],
+    message: 'A back button is components/theme/BackButton.tsx, so every one follows the theme.',
+    allow: [
+      'components/theme/BackButton.tsx',
+      'components/website/**',
+      'app/(website)/**',
+      'app/app/test/**',
+    ],
+  },
+  {
     module: '@sentry/react-native',
     namespace: 'Sentry',
     names: ['ErrorBoundary', 'withErrorBoundary'],

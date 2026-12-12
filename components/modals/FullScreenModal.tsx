@@ -1,7 +1,5 @@
-import { ArrowLeft } from 'lucide-react-native';
 import { ReactNode, RefObject, useLayoutEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, type ScrollViewInstance, Text, View } from 'react-native';
+import { Platform, type ScrollViewInstance, Text, View } from 'react-native';
 import {
   KeyboardAwareScrollView,
   KeyboardAwareScrollViewRef,
@@ -12,6 +10,7 @@ import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { footerClearance, scrollCueBottom } from '@/components/modals/footerClearance';
 import { SwipeToReturnWrapper } from '@/components/SwipeToReturnWrapper';
+import { BackButton } from '@/components/theme/BackButton';
 import { Modal } from '@/components/theme/Modal';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
@@ -59,7 +58,6 @@ function ModalContent({
   overlay,
   plated = false,
 }: FullScreenModalProps & { plated?: boolean }) {
-  const { t } = useTranslation();
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const rule =
@@ -141,20 +139,7 @@ function ModalContent({
                   paddingVertical: theme.spacing.padding.sm,
                 }}
               >
-                {closable ? (
-                  <Pressable
-                    accessibilityLabel={t('common.back')}
-                    accessibilityRole="button"
-                    style={{
-                      padding: theme.spacing.padding.md,
-                      borderRadius: theme.borderRadius.full,
-                    }}
-                    onPress={onClose}
-                    hitSlop={4}
-                  >
-                    <ArrowLeft size={theme.iconSize.md} color={theme.colors.text.primary} />
-                  </Pressable>
-                ) : null}
+                {closable ? <BackButton onPress={onClose} /> : null}
                 <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: HEADER_TITLE_BASIS }}>
                   <Text
                     className="text-lg font-semibold text-text-primary"

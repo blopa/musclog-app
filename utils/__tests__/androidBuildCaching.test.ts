@@ -24,13 +24,20 @@ describe('Android build speed settings', () => {
         'CMAKE_CXX_COMPILER_LAUNCHER',
         'CCACHE_BASEDIR',
         'CCACHE_NOHASHDIR',
+        // Without it ccache refuses every compile that uses a precompiled header.
+        'pch_defines,time_macros',
       ]) {
         expect(source).toContain(variable);
       }
     }
   );
 
-  it('keeps the compiler cache between CI runs', () => {
-    expect(read(CI_SETUP)).toContain('path: ~/.cache/ccache');
+  // actions/cache saves only under a key it has not seen, so a fixed key would freeze the first run.
+  it('saves the compiler cache again on every CI run, starting from the last one', () => {
+    const setup = read(CI_SETUP);
+
+    expect(setup).toContain('path: ~/.cache/ccache');
+    expect(setup).toMatch(/key: android-ccache-.*\$\{\{ github\.run_id \}\}/);
+    expect(setup).toContain('restore-keys: |');
   });
 });

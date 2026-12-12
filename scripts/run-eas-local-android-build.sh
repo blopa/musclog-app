@@ -118,6 +118,7 @@ if command -v ccache >/dev/null 2>&1; then
   export CMAKE_CXX_COMPILER_LAUNCHER=ccache
   export CCACHE_BASEDIR="$working_dir"
   export CCACHE_NOHASHDIR=true
+  export CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime
   echo "Using ccache for native code"
 else
   echo "warning: ccache is not installed, so all native code compiles from scratch." >&2

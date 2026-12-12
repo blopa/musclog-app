@@ -590,7 +590,9 @@ Because a missing prebuilt is otherwise skipped silently (the app would build wi
 Two other things made local and GitHub builds slow. The limits chosen for the free EAS worker
 (`org.gradle.workers.max=2`, 2 compiles per module) applied on every machine, and no compiler cache
 kept the C++ between builds: a local EAS build runs in a new directory each time, so `ccache` also needs
-`CCACHE_BASEDIR` and `CCACHE_NOHASHDIR` to hit.
+`CCACHE_BASEDIR` and `CCACHE_NOHASHDIR` to hit. Reanimated, Worklets and `expo-modules-core` compile
+with precompiled headers, which `ccache` refuses (534 compiles on a warm rebuild) without
+`CCACHE_SLOPPINESS=pch_defines,time_macros,…`.
 
 ## AI settings said "Checking Musclog Iron…" forever after a subscription lapsed (2026-11-22)
 
