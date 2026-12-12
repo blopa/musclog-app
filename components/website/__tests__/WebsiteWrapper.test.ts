@@ -33,7 +33,7 @@ describe('website header navigation', () => {
   it('keeps the brand and desktop download action from wrapping', () => {
     expect(source).toContain('className="flex shrink-0 items-center gap-2"');
     expect(source).toContain(
-      'className="shrink-0 whitespace-nowrap px-5 py-2.5 text-sm font-bold"'
+      'className="site-key site-tone-yellow shrink-0 whitespace-nowrap px-5 py-2.5 text-sm font-bold"'
     );
   });
 
@@ -44,7 +44,7 @@ describe('website header navigation', () => {
     );
 
     expect(mobileCluster).not.toMatch(/className="(?:[^"]* )?hidden [^"]*min-h-11/);
-    expect(mobileCluster).toContain('className="min-h-11 shrink-0');
+    expect(mobileCluster).toContain('className="site-key site-tone-yellow min-h-11 shrink-0');
     expect(source).toContain(
       'className="hidden flex-col leading-tight [@media(min-width:360px)]:flex"'
     );
@@ -105,7 +105,7 @@ describe('website mobile menu', () => {
 
   it('hides the trigger and the portalled panel above the desktop breakpoint', () => {
     expect(mobileMenu).toContain(
-      'className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border transition-colors hover:border-ink/20 hover:bg-ink/10 lg:hidden"'
+      'className="site-key inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border transition-colors hover:border-ink/20 hover:bg-ink/10 lg:hidden"'
     );
     expect(mobileMenu).toContain('<div className="fixed inset-0 top-16 z-[140] lg:hidden">');
   });

@@ -339,7 +339,7 @@ function InverseCell({ status, t }: { status: Status; t: (k: string) => string }
 
   return (
     <span
-      className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+      className="site-chip rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
       style={{ color: map.color, backgroundColor: map.bg }}
     >
       {t(map.key)}
@@ -371,7 +371,7 @@ export default function Alternatives() {
         </div>
 
         <div
-          className="mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-card border px-5 py-3"
+          className="site-card mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-card border px-5 py-3"
           style={{
             backgroundColor: ink(0.02),
             borderColor: ink(0.08),
@@ -421,7 +421,7 @@ export default function Alternatives() {
               <section key={section.id}>
                 <div className="mb-5 flex items-center gap-3">
                   <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control border"
+                    className="site-tile site-tone-cyan flex h-11 w-11 shrink-0 items-center justify-center rounded-control border"
                     style={{
                       backgroundColor: `${section.accent}14`,
                       borderColor: `${section.accent}40`,
@@ -447,7 +447,7 @@ export default function Alternatives() {
         <section className="mt-20">
           <div className="mb-5 flex items-center gap-3">
             <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control border"
+              className="site-tile site-tone-yellow flex h-11 w-11 shrink-0 items-center justify-center rounded-control border"
               style={{
                 backgroundColor: hue('amber', 0.1),
                 borderColor: hue('amber', 0.35),
@@ -460,7 +460,10 @@ export default function Alternatives() {
             </h2>
           </div>
 
-          <div className="overflow-hidden rounded-card border" style={{ borderColor: ink(0.08) }}>
+          <div
+            className="site-card overflow-hidden rounded-card border"
+            style={{ borderColor: ink(0.08) }}
+          >
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ backgroundColor: ink(0.03) }}>
@@ -509,7 +512,7 @@ export default function Alternatives() {
 
         <section className="mt-16">
           <div
-            className="rounded-card border p-6 md:p-8"
+            className="site-card rounded-card border p-6 md:p-8"
             style={{ backgroundColor: brandBright(0.04), borderColor: brandBright(0.2) }}
           >
             <h2 className="mb-4 text-lg font-bold text-text-primary md:text-xl">
@@ -525,7 +528,7 @@ export default function Alternatives() {
               {t('conclusion.body')}
             </p>
             <div
-              className="mb-4 rounded-control border px-4 py-3 text-center text-sm font-semibold"
+              className="site-card site-tone-primary mb-4 rounded-control border px-4 py-3 text-center text-sm font-semibold"
               style={{
                 backgroundColor: ink(0.03),
                 borderColor: ink(0.1),
@@ -595,7 +598,10 @@ function SectionTable({
   const musclogTint = brandBright(0.05);
 
   return (
-    <div className="overflow-x-auto rounded-card border" style={{ borderColor: ink(0.08) }}>
+    <div
+      className="site-card overflow-x-auto rounded-card border"
+      style={{ borderColor: ink(0.08) }}
+    >
       <table
         className="w-full border-collapse text-left"
         style={{ minWidth: FEATURE_COL_WIDTH + APPS.length * APP_COL_WIDTH }}

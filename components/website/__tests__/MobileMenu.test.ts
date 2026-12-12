@@ -28,6 +28,7 @@ jest.mock('@/components/website/useWebsiteHref', () => ({
 }));
 jest.mock('@/utils/websiteAnalytics', () => ({ resetAnalyticsConsent: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useThemePreference: () => 'system' }));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { setTheme: jest.fn().mockResolvedValue(undefined) },
 }));

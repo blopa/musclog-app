@@ -100,7 +100,7 @@ function ExerciseCard({
 
   return (
     <div
-      className="group flex flex-col overflow-hidden rounded-card border transition-colors hover:border-ink/30"
+      className="site-card group flex flex-col overflow-hidden rounded-card border transition-colors hover:border-ink/30"
       style={{
         borderColor: ink(0.08),
         backgroundColor: ink(0.03),
@@ -178,11 +178,11 @@ function ExerciseCard({
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="text-sm font-bold leading-snug text-text-primary">{localizedName}</h3>
 
-        <div className="flex flex-wrap gap-1">
+        <div className="site-chips flex flex-wrap gap-1">
           {targetMuscleLabels.slice(0, 3).map((label, i) => (
             <span
               key={i}
-              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+              className="site-chip rounded-full px-2 py-0.5 text-[10px] font-medium"
               style={{
                 backgroundColor: ink(0.05),
                 color: BODY_TEXT_SOFT,
@@ -193,7 +193,7 @@ function ExerciseCard({
           ))}
           {targetMuscleLabels.length > 3 ? (
             <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+              className="site-chip rounded-full px-2 py-0.5 text-[10px] font-medium"
               style={{
                 backgroundColor: ink(0.05),
                 color: BODY_TEXT_SOFT,
@@ -206,7 +206,7 @@ function ExerciseCard({
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+            className="site-chip rounded-full px-2 py-0.5 text-[10px] font-semibold"
             style={{
               backgroundColor: ink(0.05),
               color: MUTED,
@@ -216,7 +216,7 @@ function ExerciseCard({
             {equipmentLabel}
           </span>
           <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+            className="site-chip rounded-full px-2 py-0.5 text-[10px] font-semibold"
             style={{ backgroundColor: mechColor.bg, color: mechColor.text }}
           >
             {mechanicLabel}
@@ -374,8 +374,9 @@ export default function ExercisesPage() {
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                aria-pressed={!muscleGroup}
                 onClick={() => setMuscleGroup('')}
-                className="rounded-full px-3 py-1 text-xs font-semibold transition-all"
+                className="site-key rounded-full px-3 py-1 text-xs font-semibold transition-all"
                 style={
                   !muscleGroup
                     ? { backgroundColor: BRAND_GREEN, color: ON_BRAND }
@@ -396,8 +397,9 @@ export default function ExercisesPage() {
                   <button
                     key={mg}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setMuscleGroup(isActive ? '' : mg)}
-                    className="rounded-full px-3 py-1 text-xs font-semibold transition-all"
+                    className="site-key rounded-full px-3 py-1 text-xs font-semibold transition-all"
                     style={
                       isActive
                         ? {
@@ -429,8 +431,9 @@ export default function ExercisesPage() {
                   <button
                     key={m}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setMechanic(isActive ? '' : m)}
-                    className="rounded-full px-3 py-1 text-xs font-semibold transition-all"
+                    className="site-key rounded-full px-3 py-1 text-xs font-semibold transition-all"
                     style={
                       isActive
                         ? {
@@ -453,7 +456,7 @@ export default function ExercisesPage() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="ml-1 rounded-full px-3 py-1 text-xs font-semibold transition-all"
+                  className="site-key ml-1 rounded-full px-3 py-1 text-xs font-semibold transition-all"
                   style={{
                     color: hue('error'),
                     backgroundColor: hue('error', 0.08),
@@ -489,7 +492,7 @@ export default function ExercisesPage() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-4 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
+                  className="site-key site-tone-primary mt-4 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
                   style={{ backgroundColor: BRAND_GREEN, color: ON_BRAND }}
                 >
                   {t('clearFilters')}

@@ -20,7 +20,7 @@ export function GymFields({
   const { form, gym, setBarWeight, setPairs, reset } = gymState;
 
   return (
-    <details className="rounded-control border p-3" style={{ borderColor: INPUT_BORDER }}>
+    <details className="site-card rounded-control border p-3" style={{ borderColor: INPUT_BORDER }}>
       <summary className="cursor-pointer text-sm font-semibold" style={{ color: BODY_TEXT }}>
         {t('summary')}
       </summary>
@@ -60,7 +60,7 @@ export function GymFields({
           <button
             type="button"
             onClick={reset}
-            className="min-h-11 rounded-control border px-4 py-2 text-sm font-semibold"
+            className="site-key min-h-11 rounded-control border px-4 py-2 text-sm font-semibold"
             style={{ borderColor: INPUT_BORDER, color: BODY_TEXT }}
           >
             {t('reset')}

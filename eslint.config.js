@@ -279,7 +279,17 @@ module.exports = defineConfig([
       'react-hooks/purity': 'error',
       'react-hooks/refs': 'error',
       'react-hooks/static-components': 'error',
-      'tailwindcss/no-custom-classname': ['error', { whitelist: ['expo-web-landing-logo'] }],
+      'tailwindcss/no-custom-classname': [
+        'error',
+        {
+          whitelist: [
+            'expo-web-landing-logo',
+            'site-(bar|bare|card|chip|chips|display|field|footer|header|key|link|list|mosaic|option)',
+            'site-(outline-black|plate-pink|popover|section|slab|sticker|tile)',
+            'site-tone-(primary|cyan|pink|orange|yellow|lilac|paper)',
+          ],
+        },
+      ],
       'tailwindcss/no-contradicting-classname': 'error',
       'react/jsx-no-target-blank': 'error',
       'react/jsx-no-script-url': 'error',

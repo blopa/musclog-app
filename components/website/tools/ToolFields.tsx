@@ -23,7 +23,7 @@ const inputClass =
 export function ToolPanel({ children, title }: { children: ReactNode; title?: string }) {
   return (
     <section
-      className="rounded-card border p-5 md:p-6"
+      className="site-card rounded-card border p-5 md:p-6"
       style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
     >
       {title ? <h2 className="mb-4 text-lg font-bold text-text-primary">{title}</h2> : null}
@@ -118,7 +118,7 @@ export function ChoiceField<T extends string | number>({
               role="radio"
               aria-checked={active}
               onClick={() => onChange(option.value)}
-              className="min-h-11 grow basis-[96px] rounded-control border px-3 py-2 text-sm font-semibold transition-colors"
+              className="site-key min-h-11 grow basis-[96px] rounded-control border px-3 py-2 text-sm font-semibold transition-colors"
               style={
                 active
                   ? { backgroundColor: BRAND_GREEN, borderColor: BRAND_GREEN, color: ON_BRAND }
@@ -168,7 +168,7 @@ export function ResultStat({
 }) {
   return (
     <div
-      className="rounded-card border p-4"
+      className={`site-card ${emphasis ? 'site-tone-primary' : ''} rounded-card border p-4`}
       style={{
         backgroundColor: emphasis ? brandBright(0.08) : CARD_BG,
         borderColor: emphasis ? brandBright(0.4) : CARD_BORDER,
@@ -177,7 +177,7 @@ export function ResultStat({
       <p className="text-sm font-semibold" style={{ color: BODY_TEXT_SOFT }}>
         {label}
       </p>
-      <p className="mt-1 text-3xl font-bold tabular-nums text-text-primary">{value}</p>
+      <p className="site-display mt-1 text-3xl font-bold tabular-nums text-text-primary">{value}</p>
       {note ? (
         <p className="mt-2 text-xs leading-relaxed" style={{ color: MUTED }}>
           {note}
@@ -197,7 +197,7 @@ export function ToolNotice({
   return (
     <p
       role={tone === 'warning' ? 'alert' : undefined}
-      className="rounded-control border px-3 py-2.5 text-sm leading-relaxed"
+      className={`site-card ${tone === 'warning' ? 'site-tone-orange' : 'site-tone-cyan'} rounded-control border px-3 py-2.5 text-sm leading-relaxed`}
       style={
         tone === 'warning'
           ? {

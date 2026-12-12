@@ -76,13 +76,20 @@ function channelsOf(hex: string): number[] {
 // `text-*` child take the box's ink instead of a colour picked for a dark surface.
 export function skinBoxVariables(
   template: Record<string, string>,
-  { ink, fill, web }: { ink: string; fill: string; web: boolean }
+  {
+    ink,
+    fill,
+    web,
+    isAccentSurface = false,
+  }: { ink: string; fill: string; web: boolean; isAccentSurface?: boolean }
 ): Record<`--${string}`, string | number[]> {
   const variables: Record<`--${string}`, string | number[]> = {};
 
   for (const [name, value] of Object.entries(template)) {
     let color: string | null = null;
-    if (FILL_TOKENS.test(name)) {
+    if (isAccentSurface && name === '--c-text-on-accent') {
+      color = ink;
+    } else if (FILL_TOKENS.test(name)) {
       color = fill;
     } else if (INK_TOKENS.test(name)) {
       color = ink;

@@ -104,8 +104,10 @@ layer.**
    cover every glyph. It is loaded lazily with `expo-font` only while the memphis skin is active (no prebuild), falls back
    to the system bold italic until it arrives, and the flat skin returns no font style at all. The licence text goes
    next to the font like `assets/fonts/manrope`. Body text, inputs and numbers in tables keep the system font.
-9. **The website takes the palette only.** It forbids decorative layers; the skin applies inside `/app`. Widgets read
-   palette snapshots and need nothing.
+9. **The website draws the skin too.** It is plain HTML, so it does not use `components/skin/` (only `DecorLayer` on
+   the home hero and closing block): one generated stylesheet (`components/website/retroSkinCss.ts`), scoped to
+   `<html data-skin="memphis">`, styles the `site-*` role classes the pages carry. Widgets read palette snapshots and
+   need nothing.
 10. **Motion is tactile but never looping.** A press moves the face by the plate offset (Reanimated, instant under
     reduced motion); decoration is static; no `withRepeat`.
 
@@ -223,7 +225,7 @@ Screens do not change; only the shared components do, plus decoration presets on
 
 - [ ] Regenerate theme icon backgrounds, Loggy artwork and the Game Boy palette; run `npm run prebuild` once, revert the
       unrelated iOS churn, restore `android/play` and `ios/appstore`, patch the alternate-icon names in the project file.
-- [ ] Website showcase takes the palette only; `docs/CURRENT_FEATURES.md`, the feature map page for appearance settings.
+- [x] Website draws the skin; `docs/CURRENT_FEATURES.md`, the feature map pages for appearance settings and the website.
 - [ ] `npm run check-translations`, `check-locale-consistency`, `typecheck`, `lint:eslint`, `prettier --check`.
 
 ## Safeguards

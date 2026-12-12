@@ -21,7 +21,7 @@ export function EnglishOnlyNotice({ onDismiss }: { onDismiss: () => void }) {
     <div
       role="status"
       lang={localeForLanguage(i18n.resolvedLanguage ?? i18n.language).hreflang}
-      className="fixed left-1/2 top-20 z-[190] flex w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 rounded-card border py-3 pl-4 pr-2 text-sm font-medium text-text-primary"
+      className="site-card site-tone-yellow fixed left-1/2 top-20 z-[190] flex w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 rounded-card border py-3 pl-4 pr-2 text-sm font-medium text-text-primary"
       style={{ backgroundColor: surface(), borderColor: hue('amber', 0.45) }}
     >
       <Languages size={18} color={hue('amber')} aria-hidden={true} />
@@ -29,7 +29,7 @@ export function EnglishOnlyNotice({ onDismiss }: { onDismiss: () => void }) {
       <button
         type="button"
         aria-label={t('website.cta.close')}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-ink/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-primary"
+        className="site-link inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-ink/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-primary"
         onClick={onDismiss}
       >
         <X size={18} aria-hidden={true} />

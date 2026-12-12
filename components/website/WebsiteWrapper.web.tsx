@@ -19,6 +19,7 @@ import {
 } from '@/components/website/websiteColors';
 import { languageName, WebsitePreferences } from '@/components/website/WebsitePreferences';
 import { GITHUB_LICENSE_URL, GITHUB_REPO_URL } from '@/constants/misc';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import packageJson from '@/package.json';
 import { copyrightYears } from '@/utils/copyrightYears';
 import { resetAnalyticsConsent } from '@/utils/websiteAnalytics';
@@ -151,7 +152,7 @@ export function DownloadModal({
         ? createPortal(
             <div
               ref={popoverContentRef}
-              className={`fixed z-[160] mt-3 w-[min(calc(100vw-2rem),24rem)] rounded-card border p-4 ${popoverClasses[variant]}`}
+              className={`site-card site-popover fixed z-[160] mt-3 w-[min(calc(100vw-2rem),24rem)] rounded-card border p-4 ${popoverClasses[variant]}`}
               style={{
                 backgroundColor: surface(),
                 borderColor: CARD_BORDER,
@@ -173,7 +174,7 @@ export function DownloadModal({
                 <button
                   type="button"
                   aria-label={t('close')}
-                  className="text-xl leading-none text-text-tertiary hover:text-text-primary"
+                  className="site-link text-xl leading-none text-text-tertiary hover:text-text-primary"
                   onClick={() => setIsOpen(false)}
                 >
                   ×
@@ -245,7 +246,7 @@ export function MobileMenu() {
     { text: t('github'), href: GITHUB_REPO_URL },
   ];
   const linkClasses =
-    'rounded-control px-4 py-3 text-base font-semibold transition-colors hover:bg-ink/10';
+    'site-link rounded-control px-4 py-3 text-base font-semibold transition-colors hover:bg-ink/10';
 
   return (
     <>
@@ -259,7 +260,7 @@ export function MobileMenu() {
           setIsPreferencesOpen(false);
           setIsOpen((current) => !current);
         }}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border transition-colors hover:border-ink/20 hover:bg-ink/10 lg:hidden"
+        className="site-key inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border transition-colors hover:border-ink/20 hover:bg-ink/10 lg:hidden"
         style={{
           borderColor: isOpen ? brand(0.4) : ink(0.08),
           backgroundColor: isOpen ? ink(0.08) : ink(0.04),
@@ -294,7 +295,7 @@ export function MobileMenu() {
                 ref={panelRef}
                 id={MOBILE_MENU_ID}
                 tabIndex={-1}
-                className="absolute inset-x-0 top-0 max-h-full overflow-y-auto border-b"
+                className="site-header absolute inset-x-0 top-0 max-h-full overflow-y-auto border-b"
                 style={{
                   borderColor: ink(0.08),
                   backgroundColor: surface(),
@@ -374,19 +375,19 @@ export function Header() {
 
   return (
     <header
-      className="fixed left-0 right-0 top-0 z-50 border-b"
+      className="site-header fixed left-0 right-0 top-0 z-50 border-b"
       style={{ backgroundColor: surface(), borderColor: ink(0.08) }}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <a href={href('/')} aria-label={t('appName')} className="flex shrink-0 items-center gap-2">
           <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-inner"
+            className="site-tile flex h-8 w-8 shrink-0 items-center justify-center rounded-inner"
             style={{ backgroundColor: BRAND_GREEN }}
           >
             <Dumbbell className="h-5 w-5 text-text-on-accent" />
           </div>
           <div className="hidden flex-col leading-tight [@media(min-width:360px)]:flex">
-            <span className="whitespace-nowrap text-base font-bold text-text-primary">
+            <span className="site-display whitespace-nowrap text-base font-bold text-text-primary">
               {t('appName')}
             </span>
             <span
@@ -401,31 +402,31 @@ export function Header() {
         <nav className="hidden items-center gap-6 lg:flex">
           <a
             href={href('/blog')}
-            className="text-sm text-text-primary transition-colors hover:text-accent-primary"
+            className="site-link text-sm text-text-primary transition-colors hover:text-accent-primary"
           >
             {t('blog')}
           </a>
           <a
             href={href('/tools')}
-            className="text-sm text-text-primary transition-colors hover:text-accent-primary"
+            className="site-link text-sm text-text-primary transition-colors hover:text-accent-primary"
           >
             {t('tools')}
           </a>
           <a
             href={href('/exercises')}
-            className="text-sm text-text-primary transition-colors hover:text-accent-primary"
+            className="site-link text-sm text-text-primary transition-colors hover:text-accent-primary"
           >
             {t('exercises')}
           </a>
           <a
             href={href('/progress')}
-            className="text-sm text-text-primary transition-colors hover:text-accent-primary"
+            className="site-link text-sm text-text-primary transition-colors hover:text-accent-primary"
           >
             {t('progress')}
           </a>
           <DownloadModal
             variant="default"
-            className="shrink-0 whitespace-nowrap px-5 py-2.5 text-sm font-bold"
+            className="site-key site-tone-yellow shrink-0 whitespace-nowrap px-5 py-2.5 text-sm font-bold"
             style={{ backgroundColor: BRAND_GREEN, color: ON_BRAND }}
           >
             {t('download')}
@@ -436,7 +437,7 @@ export function Header() {
         <div className="flex items-center gap-2 lg:hidden">
           <DownloadModal
             variant="default"
-            className="min-h-11 shrink-0 whitespace-nowrap py-2 text-sm font-bold [@media(max-width:549px)]:px-3"
+            className="site-key site-tone-yellow min-h-11 shrink-0 whitespace-nowrap py-2 text-sm font-bold [@media(max-width:549px)]:px-3"
           >
             <span className="hidden [@media(min-width:550px)]:inline-flex">
               <Download className="h-4 w-4" />
@@ -471,18 +472,18 @@ export function Footer() {
   ];
 
   return (
-    <footer className="border-t py-8" style={{ borderColor: ink(0.08) }}>
+    <footer className="site-footer border-t py-8" style={{ borderColor: ink(0.08) }}>
       <div className="container mx-auto px-4">
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
           <a href={href('/')} className="flex items-center gap-3">
             <div
-              className="flex h-8 w-8 items-center justify-center rounded-inner"
+              className="site-tile flex h-8 w-8 items-center justify-center rounded-inner"
               style={{ backgroundColor: BRAND_GREEN }}
             >
               <Dumbbell className="h-5 w-5 text-text-on-accent" />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-bold text-text-primary">{navT('appName')}</span>
+              <span className="site-display font-bold text-text-primary">{navT('appName')}</span>
               <span className="text-xs" style={{ color: BODY_TEXT_SOFT }}>
                 {navT('appTagline')}
               </span>
@@ -497,7 +498,7 @@ export function Footer() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-text-tertiary transition-colors hover:text-accent-primary"
+                  className="site-link text-sm text-text-tertiary transition-colors hover:text-accent-primary"
                 >
                   {link.text}
                 </a>
@@ -505,7 +506,7 @@ export function Footer() {
                 <a
                   key={link.text}
                   href={href(link.href)}
-                  className="text-sm text-text-tertiary transition-colors hover:text-accent-primary"
+                  className="site-link text-sm text-text-tertiary transition-colors hover:text-accent-primary"
                 >
                   {link.text}
                 </a>
@@ -513,7 +514,7 @@ export function Footer() {
             )}
             <button
               onClick={resetAnalyticsConsent}
-              className="col-span-2 cursor-pointer text-sm transition-colors hover:text-accent-primary sm:col-span-1"
+              className="site-link col-span-2 cursor-pointer text-sm transition-colors hover:text-accent-primary sm:col-span-1"
               style={{ color: BODY_TEXT_SOFT }}
             >
               {consentT('cookieSettings')}
@@ -525,7 +526,7 @@ export function Footer() {
               href="https://youtube.com/@musclog"
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-accent-primary"
+              className="site-link transition-colors hover:text-accent-primary"
               style={{ color: BODY_TEXT_SOFT }}
               aria-label="YouTube"
             >
@@ -537,7 +538,7 @@ export function Footer() {
               href="https://instagram.com/musclog.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-accent-primary"
+              className="site-link transition-colors hover:text-accent-primary"
               style={{ color: BODY_TEXT_SOFT }}
               aria-label="Instagram"
             >
@@ -559,6 +560,8 @@ export function Footer() {
 }
 
 export function WebsiteWrapper({ children }: { children: ReactNode }) {
+  useDisplayFont();
+
   return (
     <div className="min-h-screen bg-bg-primary text-text-secondary">
       <Header />

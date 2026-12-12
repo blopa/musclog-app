@@ -89,7 +89,7 @@ function PreferenceOption({
         className="peer sr-only"
       />
       <span
-        className="flex min-h-12 items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary transition-colors hover:bg-ink/[0.06] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent-primary"
+        className="site-option flex min-h-12 items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary transition-colors hover:bg-ink/[0.06] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent-primary"
         style={selected ? { backgroundColor: brand(0.12), color: HEADING_TEXT } : undefined}
       >
         {children}
@@ -199,7 +199,7 @@ export function WebsitePreferences({ externalTrigger }: { externalTrigger?: Exte
           aria-controls={isOpen ? id : undefined}
           aria-haspopup="dialog"
           onClick={() => setOwnIsOpen((current) => !current)}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors hover:bg-ink/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          className="site-key inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors hover:bg-ink/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
           style={{
             color: HEADING_TEXT,
             borderColor: isOpen ? brand(0.4) : ink(0.12),
@@ -216,7 +216,7 @@ export function WebsitePreferences({ externalTrigger }: { externalTrigger?: Exte
               id={id}
               role="dialog"
               aria-labelledby={`${id}-title`}
-              className="fixed z-[170] max-h-[calc(100dvh-2rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-card border p-3 text-text-primary"
+              className="site-card site-popover fixed z-[170] max-h-[calc(100dvh-2rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-card border p-3 text-text-primary"
               style={{
                 ...position,
                 backgroundColor: surface(),
@@ -240,7 +240,7 @@ export function WebsitePreferences({ externalTrigger }: { externalTrigger?: Exte
                 <button
                   type="button"
                   aria-label={t('website.cta.close')}
-                  className="-m-2 inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-ink/10"
+                  className="site-link -m-2 inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-ink/10"
                   onClick={() => {
                     setIsOpen(false);
                     triggerRef.current?.focus();
@@ -278,7 +278,7 @@ export function WebsitePreferences({ externalTrigger }: { externalTrigger?: Exte
                     aria-controls={`${id}-${tab}-panel`}
                     tabIndex={activeTab === tab ? 0 : -1}
                     onClick={() => setActiveTab(tab)}
-                    className="flex min-h-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold transition-colors hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-primary"
+                    className="site-option flex min-h-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold transition-colors hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-primary"
                     style={{
                       backgroundColor: activeTab === tab ? surfaceCard() : 'transparent',
                       color: activeTab === tab ? HEADING_TEXT : undefined,
@@ -334,7 +334,7 @@ export function WebsitePreferences({ externalTrigger }: { externalTrigger?: Exte
                                   );
                                 }
                               }}
-                              className="flex min-h-12 items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary transition-colors hover:bg-ink/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-primary"
+                              className="site-option flex min-h-12 items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary transition-colors hover:bg-ink/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-primary"
                               style={
                                 selected
                                   ? { backgroundColor: brand(0.12), color: HEADING_TEXT }

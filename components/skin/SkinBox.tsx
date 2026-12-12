@@ -59,10 +59,17 @@ function PlatedFace({ tone, className, style, children }: PlatedFaceProps) {
     const toStyle = (map: object): ViewStyle => vars(map as Record<`--${string}`, string>);
 
     return {
-      box: toStyle(skinBoxVariables(darkCssVariables, { ink, fill, web })),
+      box: toStyle(
+        skinBoxVariables(darkCssVariables, {
+          ink,
+          fill,
+          web,
+          isAccentSurface: tone === 'primary',
+        })
+      ),
       restored: toStyle(createRuntimeCssVariables(colors, { web })),
     };
-  }, [colors, fill, ink]);
+  }, [colors, fill, ink, tone]);
 
   return (
     <SurfaceColorProvider color={fill ?? theme.colors.background.card}>

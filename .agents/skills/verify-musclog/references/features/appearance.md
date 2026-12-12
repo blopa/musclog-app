@@ -94,7 +94,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Picker and Loggy controls: `components/modals/VisualSettingsModal.tsx`.
 - Language and units: `components/modals/BasicSettingsModal.tsx`; languages come from `lang/lang.ts` (`AVAILABLE_LANGUAGES`, `languageLabels`).
 - Palette catalogue: `theme.registry.js` (`THEME_DEFINITIONS`, `THEME_IDS`).
-- Skin (shape, outlines, plates, decoration): `theme.skin.js`, `utils/skin.ts`, `components/skin/`; `useTheme().skin` is flat on every theme except Retro, and the website forces it flat (`ThemeProvider flatSkin`).
+- Skin (shape, outlines, plates, decoration): `theme.skin.js`, `utils/skin.ts`, `components/skin/`; `useTheme().skin` is flat on every theme except Retro, and the website draws its own version of it from a stylesheet (see [website](website.md)).
 - Launcher icon: `services/themeAppIcon.ts`, `constants/themeAppIcons.js`, `plugins/withThemeAppIcons.js`, `modules/theme-app-icon/`.
 - First paint on web: `utils/themeMirror.ts`, `utils/themePrepaint.ts`.
 

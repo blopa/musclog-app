@@ -33,7 +33,7 @@ export default function ProgramsIndexPage() {
           {t('index.intro')}
         </p>
 
-        <ul className="border-t" style={{ borderColor: ink(0.08) }}>
+        <ul className="site-list border-t" style={{ borderColor: ink(0.08) }}>
           {programs.map((program) => (
             <li key={program.slug} className="border-b py-5" style={{ borderColor: ink(0.08) }}>
               <a href={href(programPath(program.slug))} className="group block">
@@ -70,7 +70,10 @@ export default function ProgramsIndexPage() {
           </a>
         </p>
 
-        <section className="mt-12 max-w-3xl border-t pt-8" style={{ borderColor: ink(0.08) }}>
+        <section
+          className="site-section mt-12 max-w-3xl border-t pt-8"
+          style={{ borderColor: ink(0.08) }}
+        >
           <h2 className="mb-2 text-2xl font-bold text-text-primary">{layoutT('ctaTitle')}</h2>
           <p className="mb-5 text-base leading-relaxed" style={{ color: BODY_TEXT }}>
             {layoutT('ctaBody')}

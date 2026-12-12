@@ -246,14 +246,14 @@ export default function Terms() {
             {highlights.map(({ icon: Icon, title, description }) => (
               <div
                 key={title}
-                className="flex flex-col items-center gap-3 rounded-control border p-5 text-center"
+                className="site-card flex flex-col items-center gap-3 rounded-control border p-5 text-center"
                 style={{
                   borderColor: ink(0.1),
                   backgroundColor: ink(0.03),
                 }}
               >
                 <div
-                  className="flex h-10 w-10 items-center justify-center rounded-full border"
+                  className="site-tile site-tone-cyan flex h-10 w-10 items-center justify-center rounded-full border"
                   style={{
                     backgroundColor: brand(0.1),
                     borderColor: brand(0.2),
@@ -287,7 +287,7 @@ export default function Terms() {
           </div>
 
           <div
-            className="mt-14 rounded-control border p-6"
+            className="site-card site-tone-cyan mt-14 rounded-control border p-6"
             style={{
               borderColor: ink(0.1),
               backgroundColor: ink(0.03),

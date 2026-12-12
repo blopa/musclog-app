@@ -35,10 +35,10 @@ function formatPostDate(date: string, locale: string): string {
 }
 
 const paginationLinkClass =
-  'inline-flex min-w-32 items-center justify-center gap-2 rounded-full border border-accent-bright/25 bg-accent-bright/[0.08] px-5 py-3 text-sm font-bold transition hover:border-accent-bright/50 hover:bg-accent-bright/[0.14] hover:text-accent-pale';
+  'site-key inline-flex min-w-32 items-center justify-center gap-2 rounded-full border border-accent-bright/25 bg-accent-bright/[0.08] px-5 py-3 text-sm font-bold transition hover:border-accent-bright/50 hover:bg-accent-bright/[0.14] hover:text-accent-pale';
 
 const disabledPaginationClass =
-  'inline-flex min-w-32 items-center justify-center gap-2 rounded-full border border-ink/10 px-5 py-3 text-sm font-bold opacity-40';
+  'site-key inline-flex min-w-32 items-center justify-center gap-2 rounded-full border border-ink/10 px-5 py-3 text-sm font-bold opacity-40';
 
 function PaginationStep({
   href,
@@ -168,7 +168,7 @@ export function BlogPostListing({
 
         {posts.length === 0 ? (
           <p
-            className="rounded-sheet border border-dashed border-ink/10 px-6 py-16 text-center"
+            className="site-card rounded-sheet border border-dashed border-ink/10 px-6 py-16 text-center"
             style={{ color: BODY_TEXT_SOFT }}
           >
             {copy.empty}
@@ -178,7 +178,7 @@ export function BlogPostListing({
             {posts.map((post) => (
               <article
                 key={post.slug}
-                className="group relative rounded-card border border-ink/10 p-6 transition-colors hover:border-accent-bright/40 md:p-8"
+                className="site-card group relative rounded-card border border-ink/10 p-6 transition-colors hover:border-accent-bright/40 md:p-8"
               >
                 <div
                   className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold"
@@ -217,7 +217,10 @@ export function BlogPostListing({
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
                   {post.tags.length > 0 ? (
-                    <div className="flex flex-wrap items-center gap-2" aria-label={t('tagsLabel')}>
+                    <div
+                      className="site-chips flex flex-wrap items-center gap-2"
+                      aria-label={t('tagsLabel')}
+                    >
                       {post.tags.map((postTag) => (
                         <BlogTagChip key={postTag} tag={postTag} className="relative z-10 px-2.5" />
                       ))}
@@ -274,7 +277,7 @@ export function BlogPostListing({
                     key={item}
                     aria-current="page"
                     aria-label={t('pageLabel', { page: item })}
-                    className="inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-bold text-text-on-accent"
+                    className="site-key inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-bold text-text-on-accent"
                     style={{ backgroundColor: BRAND_GREEN_BRIGHT }}
                   >
                     {item}
@@ -284,7 +287,7 @@ export function BlogPostListing({
                     key={item}
                     href={pagePath(item)}
                     aria-label={t('pageLabel', { page: item })}
-                    className="inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-ink/10 px-3 text-sm font-bold transition hover:border-accent-bright/50 hover:bg-accent-bright/[0.12] hover:text-accent-pale"
+                    className="site-key inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-ink/10 px-3 text-sm font-bold transition hover:border-accent-bright/50 hover:bg-accent-bright/[0.12] hover:text-accent-pale"
                     style={{ color: BODY_TEXT }}
                   >
                     {item}

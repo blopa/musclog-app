@@ -9,7 +9,7 @@ export function BlogTagChip({ className = '', tag }: { className?: string; tag: 
   return (
     <a
       href={href(blogTagPath(blogTagSlug(tag)))}
-      className={`rounded-full border py-1 text-xs font-semibold transition-colors hover:border-accent-bright/60 hover:text-accent-pale ${className}`}
+      className={`site-chip rounded-full border py-1 text-xs font-semibold transition-colors hover:border-accent-bright/60 hover:text-accent-pale ${className}`}
       style={{
         backgroundColor: brand(0.09),
         borderColor: brand(0.24),

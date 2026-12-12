@@ -281,7 +281,7 @@ export default function GameBoy() {
     <button
       type="button"
       onClick={start}
-      className="rounded-full bg-accent-bright px-8 py-3 text-base font-bold text-text-on-accent transition-transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-accent-bright focus:ring-offset-2 focus:ring-offset-bg-primary"
+      className="site-key site-tone-primary rounded-full bg-accent-bright px-8 py-3 text-base font-bold text-text-on-accent transition-transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-accent-bright focus:ring-offset-2 focus:ring-offset-bg-primary"
     >
       {t('playButton')}
     </button>
@@ -296,7 +296,7 @@ export default function GameBoy() {
         <button
           type="button"
           onClick={start}
-          className="rounded-full bg-accent-bright px-6 py-2 text-sm font-bold text-text-on-accent transition-transform hover:-translate-y-0.5"
+          className="site-key site-tone-primary rounded-full bg-accent-bright px-6 py-2 text-sm font-bold text-text-on-accent transition-transform hover:-translate-y-0.5"
         >
           {t('playButton')}
         </button>
@@ -315,7 +315,7 @@ export default function GameBoy() {
             {t('subtitle')}
           </p>
 
-          <div className="relative mt-10 w-full max-w-sm rounded-sheet border border-ink/10 bg-scrim-base/70 p-4">
+          <div className="site-card relative mt-10 w-full max-w-sm rounded-sheet border border-ink/10 bg-scrim-base/70 p-4">
             <div className="relative aspect-[160/144] w-full overflow-hidden rounded-control bg-scrim-base">
               <canvas
                 ref={canvasRef}
@@ -341,14 +341,14 @@ export default function GameBoy() {
             <a
               href={ROM_URL}
               download="musclog.gbc"
-              className="inline-flex items-center gap-2 rounded-full border border-accent-bright/40 bg-accent-bright/10 px-6 py-2 text-sm font-bold text-accent-bright transition-transform hover:-translate-y-0.5"
+              className="site-key site-tone-primary inline-flex items-center gap-2 rounded-full border border-accent-bright/40 bg-accent-bright/10 px-6 py-2 text-sm font-bold text-accent-bright transition-transform hover:-translate-y-0.5"
             >
               {t('downloadRom')}
             </a>
             <a
               href={MANUAL_URL}
               download="musclog-manual.pdf"
-              className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-ink/5 px-6 py-2 text-sm font-bold text-text-primary transition-transform hover:-translate-y-0.5"
+              className="site-key inline-flex items-center gap-2 rounded-full border border-ink/20 bg-ink/5 px-6 py-2 text-sm font-bold text-text-primary transition-transform hover:-translate-y-0.5"
             >
               {t('downloadManual')}
             </a>
@@ -530,7 +530,7 @@ function RoundButton({ button, label, onPress, disabled, children }: ButtonProps
       aria-label={label}
       disabled={disabled}
       {...handlers}
-      className="flex h-14 w-14 items-center justify-center rounded-full border border-ink/15 bg-accent-bright/20 text-lg font-bold text-text-primary transition-colors active:bg-accent-bright/50"
+      className="site-key flex h-14 w-14 items-center justify-center rounded-full border border-ink/15 bg-accent-bright/20 text-lg font-bold text-text-primary transition-colors active:bg-accent-bright/50"
     >
       {children}
     </button>
@@ -545,7 +545,7 @@ function PillButton({ button, label, onPress, disabled, children }: ButtonProps)
       aria-label={label}
       disabled={disabled}
       {...handlers}
-      className="rounded-full border border-ink/15 bg-ink/10 px-4 py-1.5 text-[10px] font-bold tracking-wider text-text-primary transition-colors active:bg-accent-bright/40"
+      className="site-key rounded-full border border-ink/15 bg-ink/10 px-4 py-1.5 text-[10px] font-bold tracking-wider text-text-primary transition-colors active:bg-accent-bright/40"
     >
       {children}
     </button>

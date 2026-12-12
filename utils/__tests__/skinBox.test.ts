@@ -127,6 +127,15 @@ describe('skinBoxVariables', () => {
     expect(result).toEqual({ '--c-bg-card': fill, '--c-text-on-accent': fill });
   });
 
+  it('inks on-accent text on a box that is itself the accent surface', () => {
+    const result = skinBoxVariables(
+      { '--c-bg-card': '#101010', '--c-text-on-accent': '#ffffff' },
+      { ink, fill, web: true, isAccentSurface: true }
+    );
+
+    expect(result).toEqual({ '--c-bg-card': fill, '--c-text-on-accent': ink });
+  });
+
   it('leaves variables outside the ink and fill families out', () => {
     const result = skinBoxVariables(
       { '--radius-card': '12px', '--shadow-soft': 'none' },

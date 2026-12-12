@@ -19,7 +19,7 @@ interface PremiumFaqItem {
   a: string;
 }
 
-const SECTION_CLASS = 'border-t py-10';
+const SECTION_CLASS = 'site-section border-t py-10';
 
 export default function Premium() {
   const { t } = useTranslation(undefined, { keyPrefix: 'websitePremium' });
@@ -49,7 +49,7 @@ export default function Premium() {
             </p>
             <a
               href={href('/download')}
-              className="inline-flex items-center rounded-control px-6 py-3 text-sm font-bold"
+              className="site-key site-tone-primary inline-flex items-center rounded-control px-6 py-3 text-sm font-bold"
               style={{ backgroundColor: BRAND_GREEN_BRIGHT, color: ON_BRAND }}
             >
               {t('hero.cta')}

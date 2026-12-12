@@ -75,7 +75,7 @@ export default function Open() {
           </p>
           <a
             href={schemeUrl}
-            className="mt-4 inline-flex w-fit items-center justify-center rounded-control bg-accent-bright px-6 py-3 text-base font-bold text-text-on-accent focus:outline-none focus:ring-2 focus:ring-accent-bright focus:ring-offset-2 focus:ring-offset-bg-primary"
+            className="site-key site-tone-primary mt-4 inline-flex w-fit items-center justify-center rounded-control bg-accent-bright px-6 py-3 text-base font-bold text-text-on-accent focus:outline-none focus:ring-2 focus:ring-accent-bright focus:ring-offset-2 focus:ring-offset-bg-primary"
           >
             {t('openButton')}
           </a>

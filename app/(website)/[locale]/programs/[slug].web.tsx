@@ -125,7 +125,7 @@ export default function ProgramPage() {
           </p>
           <a
             href={programOpenUrl(program, dayLabel)}
-            className="inline-flex min-h-11 items-center rounded-control px-5 py-2.5 text-sm font-bold"
+            className="site-key site-tone-primary inline-flex min-h-11 items-center rounded-control px-5 py-2.5 text-sm font-bold"
             style={{ backgroundColor: BRAND_GREEN, color: ON_BRAND }}
           >
             {t('detail.openButton')}
@@ -137,7 +137,7 @@ export default function ProgramPage() {
             <h2 className="mb-3 text-2xl font-bold text-text-primary">
               {day.name ?? dayLabel(day.position)}
             </h2>
-            <div className="overflow-x-auto">
+            <div className="site-card overflow-x-auto">
               <table className="w-full min-w-[420px] text-left text-sm">
                 <thead>
                   <tr style={{ color: BODY_TEXT_SOFT }}>
@@ -195,7 +195,10 @@ export default function ProgramPage() {
           </section>
         ))}
 
-        <section className="mt-10 max-w-3xl border-t pt-8" style={{ borderColor: ink(0.08) }}>
+        <section
+          className="site-section mt-10 max-w-3xl border-t pt-8"
+          style={{ borderColor: ink(0.08) }}
+        >
           <h2 className="mb-3 text-2xl font-bold text-text-primary">{t('detail.howTitle')}</h2>
           {how.map((paragraph) => (
             <p
@@ -208,7 +211,10 @@ export default function ProgramPage() {
           ))}
         </section>
 
-        <section className="mt-10 max-w-3xl border-t pt-8" style={{ borderColor: ink(0.08) }}>
+        <section
+          className="site-section mt-10 max-w-3xl border-t pt-8"
+          style={{ borderColor: ink(0.08) }}
+        >
           <h2 className="mb-2 text-2xl font-bold text-text-primary">{layoutT('ctaTitle')}</h2>
           <p className="mb-5 text-base leading-relaxed" style={{ color: BODY_TEXT }}>
             {layoutT('ctaBody')}

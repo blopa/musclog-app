@@ -2,7 +2,7 @@
 title: 'Musclog has a Retro theme, and it is my 90s childhood on your phone'
 date: '2026-12-12'
 category: 'product-updates'
-description: 'Musclog gets a new theme called Retro: bright blocks, thick outlines, hard shadows, a yellow camera button, chunky italic numbers and an app icon to match. Here is where it comes from, what it looks like on every screen, and how to turn it on.'
+description: 'Musclog gets a new theme called Retro: bright blocks, thick outlines, hard shadows, a yellow camera button, chunky italic numbers and an app icon to match. Here is where it comes from, what it looks like in the app and on the website, and how to turn it on.'
 tags: ['Musclog', 'Themes', 'Retro', 'Design', 'Nostalgia', 'Open Source']
 ---
 
@@ -40,23 +40,23 @@ With every other theme, the app icon is the same glossy square in different colo
 
 The food diary is where I spend most of my day, and it looks great as a stack of little outlined cards.
 
-![The Musclog food diary in Retro, with a lime calorie card, a lime Weekly Review row, four outlined shortcut buttons and breakfast entries as outlined cards](/images/blog/2026/12/retro-food.webp 'The food diary.')
-![The Settings list in Retro, with a heading in italic type and each row in a thick outlined box](/images/blog/2026/12/retro-settings.webp 'Settings.')
+![The Musclog food diary in Retro: square day arrows, a lime calorie card on a pink shadow, a Weekly Review row outlined in lime, four outlined shortcut buttons and breakfast entries as outlined cards](/images/blog/2026/12/retro-food.webp 'The food diary.')
+![The Settings list in Retro: each row has a tilted coloured sticker for its icon and a yellow arrow button, and the rows of a group share one outlined card on a purple shadow](/images/blog/2026/12/retro-settings.webp 'Settings.')
 
 Charts get the treatment too. Bars are bright blocks with an outline, and the dots on a line are outlined as well.
 
-![The Progress screen in Retro: a strength level card showing Intermediate with three lime bars, and a chart of volume and calories with lime bars and a yellow line with outlined dots](/images/blog/2026/12/retro-progress.webp 'Strength levels and charts.')
+![The Progress screen in Retro: the 30 day period picked out in a lime block, a weekly averages switch, a strength level card showing Intermediate with three lime bars, and a volume and calories chart with a lime bar and a yellow line with outlined dots](/images/blog/2026/12/retro-progress.webp 'Strength levels and charts.')
 
 The small things you use every day matter more than the home screen, because a theme that only works on one screen is not a theme. Text fields, drop-down menus, steppers, switches and search boxes all share the same look: an outlined box with a tilted corner that lights up in lime when you are typing in it.
 
-![The Create custom food form in Retro, where every field is an outlined box with slightly tilted corners](/images/blog/2026/12/retro-fields.webp 'Forms.')
-![The nutrition goals screen in Retro, with a three-way switch for the goal mode, outlined stepper cards for protein and carbohydrates, and a yellow Save goals button](/images/blog/2026/12/retro-goals.webp 'Goals.')
+![The Create custom food form in Retro, where every text field is an outlined box with slanted sides and the photo box is outlined on a purple shadow](/images/blog/2026/12/retro-fields.webp 'Forms.')
+![The nutrition goals screen in Retro: a three-way switch for the goal mode, a lime slab on a pink shadow showing 2000 kcal between two cream minus and plus keys, an eating phase switch and a yellow Save goals button](/images/blog/2026/12/retro-goals.webp 'Goals.')
 
 ## Readable on purpose
 
 Bright colours on a dark screen can easily turn into a headache. Every combination of text and background in Retro is checked for contrast: black text on the bright colours, white text on the purple, and light text on the dark surfaces. The playful part is the shapes and the colours around the numbers, not the numbers themselves.
 
-## How to turn it on
+## How to turn it on in the app
 
 1. Open **Settings**.
 2. Tap **Appearance and home**.
@@ -68,8 +68,17 @@ Picking it also switches your home screen to the Retro icon (on Android after yo
 
 Retro is a dark theme only, and every other theme is exactly as it was. You can switch back any time.
 
+## The website dressed up too
+
+An app that looks like a cereal box next to a website that looks like a bank statement would have been strange. So when you pick Retro on [musclog.app](https://musclog.app), the whole site changes with it: thick outlines, hard shadows, cut corners, chunky italic headings, a yellow Download button and a few squiggles around the screenshots. The home page, the free tools, the exercise library, the FAQ and this blog all wear it.
+
+The website has its own theme picker, so you do not need the app to see it. On a computer, press **Preferences** at the top of the page. On a phone, open the menu and tap **Preferences**. Then open the **Theme** tab and pick **Retro**. Your browser remembers it.
+
+![The Musclog home page on a phone in Retro: a yellow Download button and a cut-corner menu button in the header, a large italic headline on a purple shadow, outlined store buttons and the app screenshots on a lime panel with squiggles](/images/blog/2026/12/retro-website-home.webp 'The home page in Retro.')
+![The Preferences panel of the website on a phone, open on the Theme tab, with Retro selected at the bottom of the list of themes](/images/blog/2026/12/retro-website-themes.webp 'Picking Retro on the website.')
+
 ## It is still a work in progress
 
-This is a theme I have wanted for a long time, and I would rather say it plainly: with so many screens, some will have a corner that is still flat or a label that is a bit tight, especially in long languages or with a large text size. If you find one, tell me on [GitHub](https://github.com/blopa/musclog-app/issues) and I will fix it.
+This is a theme I have wanted for a long time, and I would rather say it plainly: with so many screens and pages, some will have a corner that is still flat or a label that is a bit tight, especially in long languages or with a large text size. If you find one, tell me on [GitHub](https://github.com/blopa/musclog-app/issues) and I will fix it.
 
 Until then, I hope it brings a little of that Saturday morning feeling to your next set of squats.

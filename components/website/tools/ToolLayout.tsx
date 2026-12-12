@@ -76,7 +76,10 @@ export function ToolLayout({
         {children}
 
         {sections.length > 0 ? (
-          <section className="mt-12 max-w-3xl border-t pt-8" style={{ borderColor: ink(0.08) }}>
+          <section
+            className="site-section mt-12 max-w-3xl border-t pt-8"
+            style={{ borderColor: ink(0.08) }}
+          >
             <h2 className="mb-4 text-2xl font-bold text-text-primary">{t('howItWorks')}</h2>
             {sections.map((section) => (
               <div key={section.title} className="mb-6">
@@ -139,7 +142,10 @@ export function ToolLayout({
         ) : null}
 
         {related.length > 0 ? (
-          <section className="mt-8 max-w-3xl border-t pt-8" style={{ borderColor: ink(0.08) }}>
+          <section
+            className="site-section mt-8 max-w-3xl border-t pt-8"
+            style={{ borderColor: ink(0.08) }}
+          >
             <h2 className="mb-3 text-lg font-bold text-text-primary">{t('related')}</h2>
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
               {related.map((key) => {
@@ -160,7 +166,10 @@ export function ToolLayout({
           </section>
         ) : null}
 
-        <section className="mt-12 max-w-3xl border-t pt-8" style={{ borderColor: ink(0.08) }}>
+        <section
+          className="site-section mt-12 max-w-3xl border-t pt-8"
+          style={{ borderColor: ink(0.08) }}
+        >
           <h2 className="mb-2 text-2xl font-bold text-text-primary">{t('ctaTitle')}</h2>
           <p className="mb-5 text-base leading-relaxed" style={{ color: BODY_TEXT }}>
             {t('ctaBody')}

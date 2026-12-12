@@ -13,8 +13,8 @@ import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { useSettings } from '@/hooks/useSettings';
 import { type Theme, THEMES } from '@/theme';
+import { skinIdOf } from '@/theme.registry';
 import { themeCssVariables, themeNativeCssVariables } from '@/theme.tokens';
-import { resolveSkin } from '@/utils/skin';
 import {
   getServerThemeMirror,
   getThemeMirror,
@@ -57,35 +57,9 @@ function useIsHydrated(): boolean {
   );
 }
 
-const flatSkinThemes = new Map<ThemeId, Theme>();
-
-function withFlatSkin(themeId: ThemeId): Theme {
-  const cached = flatSkinThemes.get(themeId);
-  if (cached) {
-    return cached;
-  }
-
-  const theme = THEMES[themeId];
-  const flat = {
-    ...theme,
-    skin: resolveSkin('flat', {
-      card: theme.colors.background.card,
-      ink: theme.colors.text.primary,
-      inkSecondary: theme.colors.text.secondary,
-    }),
-  };
-  flatSkinThemes.set(themeId, flat);
-
-  return flat;
-}
-
-function valueForTheme(
-  themeId: ThemeId,
-  themePreference: ThemeOption,
-  flatSkin = false
-): ThemeContextValue {
+function valueForTheme(themeId: ThemeId, themePreference: ThemeOption): ThemeContextValue {
   return {
-    theme: flatSkin ? withFlatSkin(themeId) : THEMES[themeId],
+    theme: THEMES[themeId],
     themeId,
     themeMode: getThemeMode(themeId),
     themePreference,
@@ -95,11 +69,9 @@ function valueForTheme(
 export function ThemeProvider({
   children,
   preferMirror = false,
-  flatSkin = false,
 }: {
   children: ReactNode;
   preferMirror?: boolean;
-  flatSkin?: boolean;
 }) {
   const { isLoading, theme: storedPreference } = useSettings();
   const mirror = useSyncExternalStore(subscribeToThemeMirror, getThemeMirror, getServerThemeMirror);
@@ -109,10 +81,7 @@ export function ThemeProvider({
   const themePreference =
     mirror && (isLoading || preferMirror) ? mirror.preference : storedPreference;
   const themeId = resolveThemeId(themePreference, systemColorScheme);
-  const value = useMemo(
-    () => valueForTheme(themeId, themePreference, flatSkin),
-    [flatSkin, themeId, themePreference]
-  );
+  const value = useMemo(() => valueForTheme(themeId, themePreference), [themeId, themePreference]);
 
   useEffect(() => {
     if (isLoading && !mirror) {
@@ -144,6 +113,7 @@ export function ThemeProvider({
     }
 
     document.documentElement.setAttribute('data-theme-id', themeId);
+    document.documentElement.setAttribute('data-skin', skinIdOf(themeId));
   }, [hydrated, themeId]);
 
   return (

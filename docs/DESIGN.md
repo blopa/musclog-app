@@ -85,7 +85,7 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
 - **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
   warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
   `Sticker` for the icon, which gives way when the layout is cramped. A callout that can expand presses into its plate.
-- **A hand-built box or button uses `SkinBox` / `SkinPressable`** (`components/skin/SkinBox.tsx`), never its own border and fill alone. Flat, both render the `View` or `Pressable` they replaced, class for class. Plated, the box becomes an `sm` plate: placement classes stay outside, padding and layout stay on the face, and its own background, border and radius are dropped (`utils/skinBox.ts`). `tone` says what it means: `info` cyan, `success` and `primary` green, `warning` orange, `error` pink, `highlight` yellow, `feature` lilac, none the dark tone. Inside a bright tone every `text-*` class is re-pointed to the box’s ink, and a dark plated surface nested in it gets the theme’s colours back (`RestoredInkContext`). A colour picked in JavaScript (an icon, a `style` colour) is not re-pointed: take `useSkinInk(tone) ?? <the flat colour>`.
+- **A hand-built box or button uses `SkinBox` / `SkinPressable`** (`components/skin/SkinBox.tsx`), never its own border and fill alone. Flat, both render the `View` or `Pressable` they replaced, class for class. Plated, the box becomes an `sm` plate: placement classes stay outside, padding and layout stay on the face, and its own background, border and radius are dropped (`utils/skinBox.ts`). `tone` says what it means: `info` cyan, `success` and `primary` green, `warning` orange, `error` pink, `highlight` yellow, `feature` lilac, none the dark tone. Inside a bright tone every `text-*` class is re-pointed to the box’s ink, and a dark plated surface nested in it gets the theme’s colours back (`RestoredInkContext`). A colour picked in JavaScript (an icon, a `style` colour) is not re-pointed: take `useSkinInk(tone) ?? <the flat colour>`. The on-accent ink (`text-text-on-accent`) in a box that is itself the accent surface (`primary`) resolves to the box’s ink, so a selected label never vanishes into its own fill.
 - **The smaller controls have plated forms of their own.** A filled or elevated `IconButton` is a square dark key and a media one a paper key, both in the same footprint; a ghost one stays bare, like a text link. `SegmentedControl` plates its pill form too, `ListAddButton` is a plated row with a plus sticker, `QuoteCallout` is an info box, and underline tabs become `FilterTabs` chips. Hand-built choice cards draw through `PlatedOptionCard`.
 - **Decoration is furniture.** Static, hidden from assistive technology (`DECORATIVE_SVG_PROPS`), `pointerEvents="none"`,
   behind the content, and nothing at all when `decorDensity` is 0. A guard checks every file under `components/skin/decor/`.
@@ -93,8 +93,10 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
   active, with the system bold italic until it arrives; body text, inputs and tabular numbers keep the system font.
 - **The launcher icon follows the skin.** A flat theme recolours the glossy tile; the memphis icon is drawn from the
   skin's own tones (`scripts/theme-icon-memphis.js`): the cut slab on its plate, sticker lettering and a little decoration.
-- Radii and border widths stay the global ones, and the public website takes the palette only: it keeps its no-decoration
-  rule.
+- Radii and border widths stay the global ones. The public website draws the same skin when Retro is picked, from one
+  stylesheet (`components/website/retroSkinCss.ts`) keyed on `<html data-skin="memphis">`: pages name their blocks with
+  inert `site-*` classes and carry no Retro styles of their own. Static decoration is limited to the home page's hero
+  and closing block, and every other theme keeps the plain website.
 
 ### Surfaces that do not follow the theme
 
@@ -815,7 +817,7 @@ which the focused `NavigationMenu` registers its height in).
 The public website is a normal React web UI using HTML elements and Tailwind classes. It shares the
 brand palette but not the mobile component primitives. Use semantic elements, visible keyboard focus,
 responsive content width, and plain `<a href>` links for website navigation unless a documented
-router exception applies.
+router exception applies. Under Retro it also shares the skin (see Skins above).
 
 **The homepage hero fills its space with the product, not with decoration.** The claim sits on the
 left; the right column is a flat block of the visitor's brand colour (`BRAND_GREEN`, no gradient,
@@ -823,7 +825,8 @@ no pattern) with three real screens standing on it, cropped by its bottom edge, 
 next section's hairline. The front screen is the active theme's home capture; the two side screens
 are carousel captures taken in the default dark palette only, so in any other theme they are drawn
 in greys (`grayscale`) rather than in a green that contradicts the stage. Dot or grid backgrounds
-stay out (`deslopGuards.test.ts`); if the stage needs more, capture more real screens per theme.
+stay out (`deslopGuards.test.ts`); if the stage needs more, capture more real screens per theme. Retro alone adds the
+skin's static squiggles to this stage and to the closing block.
 
 **Loggy on the website** is a short list, held by `components/__tests__/loggyPlacement.test.ts`
 like the app's: the homepage's "Meet Loggy" introduction (`wave`, the only place the homepage
