@@ -13,6 +13,11 @@ import {
   type WorkoutVoiceClass,
 } from '@/utils/workoutVoice/types';
 
+jest.mock('@/data/workoutVoiceHead.json', () => ({
+  format: 'musclog-workout-voice',
+  version: 1,
+  untrained: true,
+}));
 jest.mock('@/services/localModels/llamaRuntime', () => ({
   embedWithVoiceRouter: jest.fn(),
 }));
@@ -136,7 +141,7 @@ beforeEach(() => {
 });
 
 describe('hasWorkoutVoiceHead', () => {
-  it('returns false for the shipped untrained placeholder', () => {
+  it('returns false for an untrained placeholder', () => {
     expect(hasWorkoutVoiceHead()).toBe(false);
   });
 

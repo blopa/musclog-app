@@ -38,7 +38,6 @@
 {"text":"set a rest for one oh five","label":"rest_timer"}
 {"text":"uh yeah start the break countdown","label":"rest_timer"}
 {"text":"give me 2 and a half minutes to rest","label":"rest_timer"}
-{"text":"skip this break","label":"rest_timer"}
 {"text":"i'm good end the countdown","label":"rest_timer"}
 {"text":"cancel the recovery timer","label":"rest_timer"}
 {"text":"no more rest let's go","label":"rest_timer"}

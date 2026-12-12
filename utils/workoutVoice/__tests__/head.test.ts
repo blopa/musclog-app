@@ -1,3 +1,4 @@
+import encoderRecord from '@/data/voiceRouterModel.json';
 import shippedHead from '@/data/workoutVoiceHead.json';
 import { trainingRules } from '@/utils/rules/training';
 import {
@@ -42,9 +43,11 @@ function headFrom(overrides: Record<string, unknown> = {}): WorkoutVoiceHead {
 }
 
 describe('parseWorkoutVoiceHead', () => {
-  it('returns null for the shipped untrained placeholder', () => {
-    expect(shippedHead).toMatchObject({ untrained: true });
-    expect(parseWorkoutVoiceHead(shippedHead, SHA)).toBeNull();
+  it('ships either the placeholder or a full head trained on the published encoder', () => {
+    const file: object = shippedHead;
+    const usable = parseWorkoutVoiceHead(file, encoderRecord.sha256) !== null;
+
+    expect(usable).toBe(!('untrained' in file));
   });
 
   it('returns null for non-object input', () => {

@@ -1,600 +1,599 @@
-{"text": "next lift", "label": "next_exercise"}
-{"text": "move on", "label": "next_exercise"}
-{"text": "advance to next", "label": "next_exercise"}
-{"text": "onto the next movement", "label": "next_exercise"}
-{"text": "next station please", "label": "next_exercise"}
-{"text": "alright uh let's move on to the next exercise", "label": "next_exercise"}
-{"text": "ok so next lift in the program", "label": "next_exercise"}
-{"text": "yeah go ahead and bring up the next one", "label": "next_exercise"}
-{"text": "um alright moving on to the next movement", "label": "next_exercise"}
-{"text": "so yeah take me to the next thing", "label": "next_exercise"}
-{"text": "go 2 next exercise", "label": "next_exercise"}
-{"text": "next one 4 me", "label": "next_exercise"}
-{"text": "exercise three now", "label": "next_exercise"}
-{"text": "move 2 exercise four", "label": "next_exercise"}
-{"text": "jump to number five", "label": "next_exercise"}
-{"text": "i am toasted onto the next", "label": "next_exercise"}
-{"text": "ready for whatever is up next", "label": "next_exercise"}
-{"text": "time to hit the next thing", "label": "next_exercise"}
-{"text": "alright enough of this lets keep moving", "label": "next_exercise"}
-{"text": "moving right along to the next one", "label": "next_exercise"}
-{"text": "done with bench move on", "label": "next_exercise"}
-{"text": "finished rows next lift", "label": "next_exercise"}
-{"text": "all done with deadlifts next", "label": "next_exercise"}
-{"text": "wrapped up pull ups next", "label": "next_exercise"}
-{"text": "through with lunges move on", "label": "next_exercise"}
-{"text": "ok i am totally done with squats so next exercise", "label": "next_exercise"}
-{"text": "uh yeah finished incline press let's go to the next one", "label": "next_exercise"}
-{"text": "alright finished with lateral raises move me forward", "label": "next_exercise"}
-{"text": "so that wraps up leg press let us move on", "label": "next_exercise"}
-{"text": "yeah i am done with hip thrusts take me to the next lift", "label": "next_exercise"}
-{"text": "done with overhead press go 2 next", "label": "next_exercise"}
-{"text": "finished exercise two onto three", "label": "next_exercise"}
-{"text": "all done with number one next", "label": "next_exercise"}
-{"text": "wrapped up rdl move 2 next", "label": "next_exercise"}
-{"text": "finished triceps 4 today next", "label": "next_exercise"}
-{"text": "my quads are fried from hack squats lets move on", "label": "next_exercise"}
-{"text": "that was brutal on the hamstrings onto the next lift", "label": "next_exercise"}
-{"text": "glad calves are over with bring up the next one", "label": "next_exercise"}
-{"text": "finally finished bulgarian split squats move me along", "label": "next_exercise"}
-{"text": "chest is completely cooked from dips onto the next", "label": "next_exercise"}
-{"text": "skip this movement", "label": "next_exercise"}
-{"text": "drop lunges today", "label": "next_exercise"}
-{"text": "skip bench press", "label": "next_exercise"}
-{"text": "ditch overhead press", "label": "next_exercise"}
-{"text": "bypass this exercise", "label": "next_exercise"}
-{"text": "uh yeah let's just skip this whole exercise today", "label": "next_exercise"}
-{"text": "alright so i am going to drop barbell rows", "label": "next_exercise"}
-{"text": "ok skip front squats i am not doing them", "label": "next_exercise"}
-{"text": "um yeah cancel calf raises for this session", "label": "next_exercise"}
-{"text": "so let's scrap face pulls and move on", "label": "next_exercise"}
-{"text": "skip exercise four", "label": "next_exercise"}
-{"text": "drop number three 4 today", "label": "next_exercise"}
-{"text": "skip this one go 2 next", "label": "next_exercise"}
-{"text": "bypass exercise two", "label": "next_exercise"}
-{"text": "forget exercise five today", "label": "next_exercise"}
-{"text": "no way i am doing burpees today skip it", "label": "next_exercise"}
-{"text": "my shoulder hates upright rows just skip the whole thing", "label": "next_exercise"}
-{"text": "not feeling good mornings today take them out", "label": "next_exercise"}
-{"text": "honestly too tired for walking lunges skip this exercise", "label": "next_exercise"}
-{"text": "lower back is tight so drop conventional deadlifts", "label": "next_exercise"}
-{"text": "switch to leg press", "label": "next_exercise"}
-{"text": "go to lat pulldown", "label": "next_exercise"}
-{"text": "jump to cable flyes", "label": "next_exercise"}
-{"text": "load hammer curls", "label": "next_exercise"}
-{"text": "open seated row", "label": "next_exercise"}
-{"text": "uh ok let's switch over to incline dumbbells", "label": "next_exercise"}
-{"text": "alright so let us do triceps pushdowns next", "label": "next_exercise"}
-{"text": "yeah i wanna jump ahead to leg extensions", "label": "next_exercise"}
-{"text": "um can we go to preacher curls instead", "label": "next_exercise"}
-{"text": "ok let's hit chest supported rows right now", "label": "next_exercise"}
-{"text": "switch 2 goblet squats", "label": "next_exercise"}
-{"text": "go 2 ez bar curls", "label": "next_exercise"}
-{"text": "jump 2 seated calf raise", "label": "next_exercise"}
-{"text": "change 2 skull crushers", "label": "next_exercise"}
-{"text": "move 2 pec deck", "label": "next_exercise"}
-{"text": "i feel like doing pull ups right now switch to that", "label": "next_exercise"}
-{"text": "let's knock out hanging leg raises while the bar is free", "label": "next_exercise"}
-{"text": "grabbing the dumbbells for arnold press instead", "label": "next_exercise"}
-{"text": "gonna hop on the hack squat machine next", "label": "next_exercise"}
-{"text": "walking over to the cable tower for face pulls", "label": "next_exercise"}
-{"text": "rack is taken next", "label": "next_exercise"}
-{"text": "bench occupied move on", "label": "next_exercise"}
-{"text": "machine broken next lift", "label": "next_exercise"}
-{"text": "cables busy switch exercise", "label": "next_exercise"}
-{"text": "no plates left next", "label": "next_exercise"}
-{"text": "uh someone is camping on the squat rack so move to next", "label": "next_exercise"}
-{"text": "alright the leg curl machine is taken let's go to the next one", "label": "next_exercise"}
-{"text": "yeah there is a line for the cables so skip to the next lift", "label": "next_exercise"}
-{"text": "ok all the flat benches are full move me to the next exercise", "label": "next_exercise"}
-{"text": "um the smith machine is out of order so next exercise", "label": "next_exercise"}
-{"text": "two guys on the bench go 2 next", "label": "next_exercise"}
-{"text": "three people waiting 4 the rack next", "label": "next_exercise"}
-{"text": "machine is broken jump 2 exercise four", "label": "next_exercise"}
-{"text": "no twenty kilo plates move 2 next", "label": "next_exercise"}
-{"text": "cable stack stuck skip 2 next", "label": "next_exercise"}
-{"text": "dude is doing curls in the squat rack lets move on", "label": "next_exercise"}
-{"text": "cannot get a bench right now so let us do the next thing", "label": "next_exercise"}
-{"text": "gym is packed and the pulldown is taken onto the next", "label": "next_exercise"}
-{"text": "out of time for this one let's jump ahead", "label": "next_exercise"}
-{"text": "someone just stole my dumbbells moving to the next lift", "label": "next_exercise"}
-{"text": "next movement", "label": "next_exercise"}
-{"text": "step forward", "label": "next_exercise"}
-{"text": "bring up next", "label": "next_exercise"}
-{"text": "pull up next lift", "label": "next_exercise"}
-{"text": "head to next exercise", "label": "next_exercise"}
-{"text": "alright let's keep it rolling next exercise", "label": "next_exercise"}
-{"text": "ok yeah ready for the next movement", "label": "next_exercise"}
-{"text": "so uh what is next let's go there", "label": "next_exercise"}
-{"text": "yeah let's advance to the next lift", "label": "next_exercise"}
-{"text": "um alright bring on the next exercise", "label": "next_exercise"}
-{"text": "go 2 the next one", "label": "next_exercise"}
-{"text": "onto exercise six", "label": "next_exercise"}
-{"text": "load exercise two", "label": "next_exercise"}
-{"text": "next lift 4 today", "label": "next_exercise"}
-{"text": "advance 2 next", "label": "next_exercise"}
-{"text": "sweating buckets here let's hit the next one", "label": "next_exercise"}
-{"text": "catching my breath and moving to the next station", "label": "next_exercise"}
-{"text": "putting these weights back and going to the next lift", "label": "next_exercise"}
-{"text": "racking the bar now onto the next exercise", "label": "next_exercise"}
-{"text": "wiping down the bench and heading to the next one", "label": "next_exercise"}
-{"text": "done with curls move on", "label": "next_exercise"}
-{"text": "finished press next", "label": "next_exercise"}
-{"text": "squats done next lift", "label": "next_exercise"}
-{"text": "dips finished move on", "label": "next_exercise"}
-{"text": "rows are done next", "label": "next_exercise"}
-{"text": "ok finished all my sets on bench press next exercise", "label": "next_exercise"}
-{"text": "uh yeah done with romanian deadlifts let's move on", "label": "next_exercise"}
-{"text": "alright that is it for shoulder press next lift", "label": "next_exercise"}
-{"text": "so i am finished with cable crossovers onto the next", "label": "next_exercise"}
-{"text": "yeah all done with chin ups bring up the next one", "label": "next_exercise"}
-{"text": "done with exercise one go 2 two", "label": "next_exercise"}
-{"text": "finished number four onto five", "label": "next_exercise"}
-{"text": "all done with shrugs move 2 next", "label": "next_exercise"}
-{"text": "finished abs 4 now next", "label": "next_exercise"}
-{"text": "through with leg curls go 2 next", "label": "next_exercise"}
-{"text": "arms are like noodles after those curls onto the next", "label": "next_exercise"}
-{"text": "barely survived those split squats move me to the next lift", "label": "next_exercise"}
-{"text": "thank god deadlifts are over let's do the next exercise", "label": "next_exercise"}
-{"text": "shoulders are burning from those raises moving on", "label": "next_exercise"}
-{"text": "glutes are fried from hip thrusts onto the next one", "label": "next_exercise"}
-{"text": "skip this one", "label": "next_exercise"}
-{"text": "drop squats today", "label": "next_exercise"}
-{"text": "cut this exercise", "label": "next_exercise"}
-{"text": "pass on deadlifts", "label": "next_exercise"}
-{"text": "omit leg press", "label": "next_exercise"}
-{"text": "uh let's just skip dips today", "label": "next_exercise"}
-{"text": "alright i am going to pass on upright rows", "label": "next_exercise"}
-{"text": "ok yeah drop the abdominal crunches for today", "label": "next_exercise"}
-{"text": "so let's skip barbell lunges and go to the next", "label": "next_exercise"}
-{"text": "um cancel the entire bench press today", "label": "next_exercise"}
-{"text": "skip exercise three 4 today", "label": "next_exercise"}
-{"text": "drop number two go 2 three", "label": "next_exercise"}
-{"text": "skip this lift go 2 next", "label": "next_exercise"}
-{"text": "pass on exercise five", "label": "next_exercise"}
-{"text": "cut exercise six today", "label": "next_exercise"}
-{"text": "my knee is clicking so skip lunges completely", "label": "next_exercise"}
-{"text": "elbow feels weird on skull crushers let's ditch them", "label": "next_exercise"}
-{"text": "really do not have the energy for barbell squats today skip it", "label": "next_exercise"}
-{"text": "wrist is bothering me so drop front squats", "label": "next_exercise"}
-{"text": "running late for work gotta skip calves today", "label": "next_exercise"}
-{"text": "switch to deadlifts", "label": "next_exercise"}
-{"text": "go to shoulder press", "label": "next_exercise"}
-{"text": "jump to triceps extensions", "label": "next_exercise"}
-{"text": "change to barbell rows", "label": "next_exercise"}
-{"text": "swap to dumbbell bench", "label": "next_exercise"}
-{"text": "ok let's jump over to the leg extension machine", "label": "next_exercise"}
-{"text": "uh yeah switch me to standing calf raises", "label": "next_exercise"}
-{"text": "alright let us do incline bench press next", "label": "next_exercise"}
-{"text": "so i want to go to cable lateral raises now", "label": "next_exercise"}
-{"text": "um pull up t bar rows instead", "label": "next_exercise"}
-{"text": "switch 2 romanian deadlifts", "label": "next_exercise"}
-{"text": "go 2 seated dumbbell press", "label": "next_exercise"}
-{"text": "jump 2 cable rows", "label": "next_exercise"}
-{"text": "swap 2 machine chest press", "label": "next_exercise"}
-{"text": "move 2 rear delt flyes", "label": "next_exercise"}
-{"text": "the dip bars are finally open let's do dips now", "label": "next_exercise"}
-{"text": "heading over to the smith machine for hip thrusts", "label": "next_exercise"}
-{"text": "gonna do barbell curls while the bar is loaded", "label": "next_exercise"}
-{"text": "let's knock out lat pulldowns before someone grabs it", "label": "next_exercise"}
-{"text": "switching gears to weighted pull ups right now", "label": "next_exercise"}
-{"text": "platform taken next", "label": "next_exercise"}
-{"text": "barbell gone move on", "label": "next_exercise"}
-{"text": "station busy next lift", "label": "next_exercise"}
-{"text": "weights missing skip this", "label": "next_exercise"}
-{"text": "spot taken next exercise", "label": "next_exercise"}
-{"text": "uh the incline bench is taken so let's move on", "label": "next_exercise"}
-{"text": "alright someone is using the leg press go to the next one", "label": "next_exercise"}
-{"text": "ok the pull up bar is crowded move me to the next lift", "label": "next_exercise"}
-{"text": "yeah cannot find the forty pound dumbbells so next exercise", "label": "next_exercise"}
-{"text": "so the cable attachment is missing let's skip to the next", "label": "next_exercise"}
-{"text": "four people on the cables go 2 next", "label": "next_exercise"}
-{"text": "no forty five pound plates move 2 next", "label": "next_exercise"}
-{"text": "bench is wet skip 2 exercise three", "label": "next_exercise"}
-{"text": "rack busy jump 2 number four", "label": "next_exercise"}
-{"text": "machine taken go 2 next lift", "label": "next_exercise"}
-{"text": "they are cleaning around the squat racks so onto the next", "label": "next_exercise"}
-{"text": "too many people hovering around the deadlift platform move on", "label": "next_exercise"}
-{"text": "not waiting ten minutes for a bench let's do the next thing", "label": "next_exercise"}
-{"text": "gym closes in fifteen minutes let's jump to the next lift", "label": "next_exercise"}
-{"text": "somebody is filming on the leg curl machine moving on", "label": "next_exercise"}
-{"text": "roll to the next", "label": "next_exercise"}
-{"text": "hit the next one", "label": "next_exercise"}
-{"text": "queue up the next", "label": "next_exercise"}
-{"text": "push to next lift", "label": "next_exercise"}
-{"text": "take me forward", "label": "next_exercise"}
-{"text": "keep moving next exercise", "label": "next_exercise"}
-{"text": "slide to the next", "label": "next_exercise"}
-{"text": "bump to next movement", "label": "next_exercise"}
-{"text": "shift to next station", "label": "next_exercise"}
-{"text": "flip to the next", "label": "next_exercise"}
-{"text": "well alright let's get into the next exercise then", "label": "next_exercise"}
-{"text": "like ok bring up whatever lift is next", "label": "next_exercise"}
-{"text": "man alright let us keep it moving to the next one", "label": "next_exercise"}
-{"text": "uh right so take me on to the next movement", "label": "next_exercise"}
-{"text": "yeah ok let's uh head over to the next exercise", "label": "next_exercise"}
-{"text": "so anyway let's roll on to the next lift", "label": "next_exercise"}
-{"text": "hmm alright pull up the next thing on the list", "label": "next_exercise"}
-{"text": "right uh go ahead and advance to the next one", "label": "next_exercise"}
-{"text": "yo ok let's get to the next station", "label": "next_exercise"}
-{"text": "well yeah let's move right along to the next exercise", "label": "next_exercise"}
-{"text": "bump 2 next lift", "label": "next_exercise"}
-{"text": "roll 2 exercise seven", "label": "next_exercise"}
-{"text": "hit number six now", "label": "next_exercise"}
-{"text": "step 2 the next one", "label": "next_exercise"}
-{"text": "queue exercise eight 4 me", "label": "next_exercise"}
-{"text": "head 2 next station", "label": "next_exercise"}
-{"text": "flip 2 exercise five", "label": "next_exercise"}
-{"text": "take me 2 number three", "label": "next_exercise"}
-{"text": "bring up number four now", "label": "next_exercise"}
-{"text": "slide 2 next exercise", "label": "next_exercise"}
-{"text": "chalking up my hands for the next lift", "label": "next_exercise"}
-{"text": "grabbing my water bottle and heading to the next one", "label": "next_exercise"}
-{"text": "tightening my belt let's get into the next movement", "label": "next_exercise"}
-{"text": "feeling pumped let's crush the next exercise", "label": "next_exercise"}
-{"text": "heart rate is finally down let's move on", "label": "next_exercise"}
-{"text": "unloading the plates now take me to the next lift", "label": "next_exercise"}
-{"text": "towel off and onto the next station", "label": "next_exercise"}
-{"text": "putting my straps away ready for the next thing", "label": "next_exercise"}
-{"text": "taking a quick sip then onto the next exercise", "label": "next_exercise"}
-{"text": "legs are shaking let's just move forward", "label": "next_exercise"}
-{"text": "bench over next lift", "label": "next_exercise"}
-{"text": "pulldowns complete move on", "label": "next_exercise"}
-{"text": "flyes finished next", "label": "next_exercise"}
-{"text": "crunches done next exercise", "label": "next_exercise"}
-{"text": "shrugs over move forward", "label": "next_exercise"}
-{"text": "extensions complete next", "label": "next_exercise"}
-{"text": "presses wrapped next lift", "label": "next_exercise"}
-{"text": "curls over move on", "label": "next_exercise"}
-{"text": "calves complete next", "label": "next_exercise"}
-{"text": "glutes done next movement", "label": "next_exercise"}
-{"text": "phew alright i am completely done with deadlifts next", "label": "next_exercise"}
-{"text": "like yeah that finishes up my incline press move on", "label": "next_exercise"}
-{"text": "ok so we are all wrapped up on leg press next lift", "label": "next_exercise"}
-{"text": "uh right finished the last of those pull ups next one", "label": "next_exercise"}
-{"text": "well that is a wrap on face pulls take me forward", "label": "next_exercise"}
-{"text": "yeah so barbell rows are completely finished onto the next", "label": "next_exercise"}
-{"text": "man ok done with dumbbell lunges bring up the next", "label": "next_exercise"}
-{"text": "alright uh finished all sets of pec deck move me on", "label": "next_exercise"}
-{"text": "so yeah triceps dips are in the books next exercise", "label": "next_exercise"}
-{"text": "right ok finished with seated curls let's go forward", "label": "next_exercise"}
-{"text": "bench done go 2 next", "label": "next_exercise"}
-{"text": "finished number six onto seven", "label": "next_exercise"}
-{"text": "done with exercise five go 2 six", "label": "next_exercise"}
-{"text": "pulldowns finished 4 today next", "label": "next_exercise"}
-{"text": "wrapped up number two move 2 three", "label": "next_exercise"}
-{"text": "all through with squats go 2 next", "label": "next_exercise"}
-{"text": "rdls complete 4 now next", "label": "next_exercise"}
-{"text": "finished exercise seven onto eight", "label": "next_exercise"}
-{"text": "done with ohp move 2 next", "label": "next_exercise"}
-{"text": "curls wrapped 4 today next lift", "label": "next_exercise"}
-{"text": "my lats are smoked from those rows onto the next", "label": "next_exercise"}
-{"text": "never want to see a leg press again move me on", "label": "next_exercise"}
-{"text": "forearms are pumped to the max from farmer carries next", "label": "next_exercise"}
-{"text": "survived those heavy squats bring up the next lift", "label": "next_exercise"}
-{"text": "triceps are totally dead from pushdowns moving forward", "label": "next_exercise"}
-{"text": "glad to put those heavy dumbbells down onto the next", "label": "next_exercise"}
-{"text": "abs are cramping after hanging leg raises next exercise", "label": "next_exercise"}
-{"text": "delts are on fire from lateral raises let's move on", "label": "next_exercise"}
-{"text": "chest feels huge after those flyes onto the next one", "label": "next_exercise"}
-{"text": "hamstrings are screaming after nordic curls next lift", "label": "next_exercise"}
-{"text": "nix this exercise", "label": "next_exercise"}
-{"text": "scratch this lift", "label": "next_exercise"}
-{"text": "bin calf raises", "label": "next_exercise"}
-{"text": "axe barbell rows", "label": "next_exercise"}
-{"text": "kill this movement", "label": "next_exercise"}
-{"text": "remove leg curls", "label": "next_exercise"}
-{"text": "delete front squats", "label": "next_exercise"}
-{"text": "toss out shrugs", "label": "next_exercise"}
-{"text": "leave out dips", "label": "next_exercise"}
-{"text": "bag this exercise", "label": "next_exercise"}
-{"text": "nah uh let's just scratch overhead press today", "label": "next_exercise"}
-{"text": "like honestly let's skip the whole hip thrust thing", "label": "next_exercise"}
-{"text": "yeah no i am gonna bag bulgarian split squats", "label": "next_exercise"}
-{"text": "well ok let's just axe pull ups for this workout", "label": "next_exercise"}
-{"text": "uh yeah remove cable crunches from today", "label": "next_exercise"}
-{"text": "so uh let's toss out reverse lunges and move on", "label": "next_exercise"}
-{"text": "right i am going to skip seated rows completely", "label": "next_exercise"}
-{"text": "man yeah let's nix preacher curls today", "label": "next_exercise"}
-{"text": "ok so let us delete hack squats from the session", "label": "next_exercise"}
-{"text": "um nah skip the entire chest flye exercise", "label": "next_exercise"}
-{"text": "nix exercise six", "label": "next_exercise"}
-{"text": "scratch number five 4 today", "label": "next_exercise"}
-{"text": "bin exercise two go 2 three", "label": "next_exercise"}
-{"text": "axe number four today", "label": "next_exercise"}
-{"text": "drop exercise seven 4 now", "label": "next_exercise"}
-{"text": "skip number one go 2 two", "label": "next_exercise"}
-{"text": "kill exercise eight today", "label": "next_exercise"}
-{"text": "toss out number three", "label": "next_exercise"}
-{"text": "bag this one go 2 next", "label": "next_exercise"}
-{"text": "remove exercise four 4 today", "label": "next_exercise"}
-{"text": "left shoulder is pinching so no bench press today", "label": "next_exercise"}
-{"text": "grip is completely gone let's drop deadlifts", "label": "next_exercise"}
-{"text": "lower back is barking at me skip barbell rows", "label": "next_exercise"}
-{"text": "too dizzy for walking lunges today just skip them", "label": "next_exercise"}
-{"text": "hips feel super tight let's pass on deep squats", "label": "next_exercise"}
-{"text": "got a cramp in my calf so scratch calf raises", "label": "next_exercise"}
-{"text": "forearm tendon is acting up ditch hammer curls", "label": "next_exercise"}
-{"text": "zero motivation for ab wheel today take it out", "label": "next_exercise"}
-{"text": "neck is stiff so let's skip shrugs completely", "label": "next_exercise"}
-{"text": "short on time today gotta cut out rear delts", "label": "next_exercise"}
-{"text": "hop to leg curls", "label": "next_exercise"}
-{"text": "pivot to incline press", "label": "next_exercise"}
-{"text": "shift to face pulls", "label": "next_exercise"}
-{"text": "do lateral raises next", "label": "next_exercise"}
-{"text": "hit cable crunches", "label": "next_exercise"}
-{"text": "start bench press", "label": "next_exercise"}
-{"text": "bring up hip thrusts", "label": "next_exercise"}
-{"text": "select calf raises", "label": "next_exercise"}
-{"text": "pick pull ups next", "label": "next_exercise"}
-{"text": "run triceps pushdowns", "label": "next_exercise"}
-{"text": "uh ok let's pivot over to barbell shrugs now", "label": "next_exercise"}
-{"text": "yeah so i wanna hop on the chest press machine", "label": "next_exercise"}
-{"text": "alright uh let's hit reverse flyes right here", "label": "next_exercise"}
-{"text": "so like can we jump to weighted dips instead", "label": "next_exercise"}
-{"text": "ok yeah let us start dumbbell rows next", "label": "next_exercise"}
-{"text": "man alright let's do concentration curls right now", "label": "next_exercise"}
-{"text": "well uh bring up the leg press machine next", "label": "next_exercise"}
-{"text": "right so switch me over to overhead triceps extensions", "label": "next_exercise"}
-{"text": "yo let's hit hanging knee raises next", "label": "next_exercise"}
-{"text": "um ok let's go ahead and do smith machine squats", "label": "next_exercise"}
-{"text": "hop 2 seated row", "label": "next_exercise"}
-{"text": "pivot 2 incline bench", "label": "next_exercise"}
-{"text": "shift 2 leg extensions", "label": "next_exercise"}
-{"text": "go 2 dumbbell flyes", "label": "next_exercise"}
-{"text": "jump 2 arnold press", "label": "next_exercise"}
-{"text": "switch 2 chin ups", "label": "next_exercise"}
-{"text": "move 2 cable curls", "label": "next_exercise"}
-{"text": "change 2 hack squats", "label": "next_exercise"}
-{"text": "swap 2 front raises", "label": "next_exercise"}
-{"text": "head 2 deadlifts", "label": "next_exercise"}
-{"text": "the squat rack just opened up let's do squats now", "label": "next_exercise"}
-{"text": "grabbing the ez bar for skull crushers right now", "label": "next_exercise"}
-{"text": "walking over to the pec deck while nobody is on it", "label": "next_exercise"}
-{"text": "gonna knock out my calf raises real quick", "label": "next_exercise"}
-{"text": "setting up the bench for dumbbell pullovers instead", "label": "next_exercise"}
-{"text": "let's jump on the assisted dip machine while it is free", "label": "next_exercise"}
-{"text": "heading to the turf for sled pushes next", "label": "next_exercise"}
-{"text": "gonna hit some cable woodchoppers right now", "label": "next_exercise"}
-{"text": "loading up the leg press let's switch to that", "label": "next_exercise"}
-{"text": "moving over to the preacher bench for curls", "label": "next_exercise"}
-{"text": "bench busy next", "label": "next_exercise"}
-{"text": "cable snapped move on", "label": "next_exercise"}
-{"text": "dumbbells gone next lift", "label": "next_exercise"}
-{"text": "pad ripped skip this", "label": "next_exercise"}
-{"text": "crowd here next exercise", "label": "next_exercise"}
-{"text": "bar bent move on", "label": "next_exercise"}
-{"text": "pin missing next lift", "label": "next_exercise"}
-{"text": "area closed next", "label": "next_exercise"}
-{"text": "trainer using it next", "label": "next_exercise"}
-{"text": "no room here move on", "label": "next_exercise"}
-{"text": "uh yeah a whole group is on the bench press move on", "label": "next_exercise"}
-{"text": "alright so the rope attachment is nowhere to be found next", "label": "next_exercise"}
-{"text": "man ok someone left sweat all over the seat next exercise", "label": "next_exercise"}
-{"text": "like uh the cable machine is out of order so next lift", "label": "next_exercise"}
-{"text": "so yeah all the adjustable benches are taken move me on", "label": "next_exercise"}
-{"text": "well ok the weight stack pin is missing let's go to next", "label": "next_exercise"}
-{"text": "uh right a personal trainer took the turf so next exercise", "label": "next_exercise"}
-{"text": "yeah the thirty kilo dumbbells are missing move to the next", "label": "next_exercise"}
-{"text": "ok uh someone is supersetting on the lat pulldown next", "label": "next_exercise"}
-{"text": "um so the gym is way too packed for lunges move on", "label": "next_exercise"}
-{"text": "five guys on the rack go 2 next", "label": "next_exercise"}
-{"text": "no twenty five pound plates move 2 next", "label": "next_exercise"}
-{"text": "cable broken jump 2 exercise five", "label": "next_exercise"}
-{"text": "bench taken skip 2 number six", "label": "next_exercise"}
-{"text": "two people waiting 4 pulldown next", "label": "next_exercise"}
-{"text": "missing the ten kilo plates go 2 next", "label": "next_exercise"}
-{"text": "machine jammed move 2 exercise three", "label": "next_exercise"}
-{"text": "no sixty pound dumbbells skip 2 next", "label": "next_exercise"}
-{"text": "rack full jump 2 number two", "label": "next_exercise"}
-{"text": "cables packed go 2 next lift", "label": "next_exercise"}
-{"text": "guy has been texting on the leg extension for ten minutes move on", "label": "next_exercise"}
-{"text": "cannot squeeze into the dumbbell area right now onto the next", "label": "next_exercise"}
-{"text": "someone hogged all the forty five pound plates let's move on", "label": "next_exercise"}
-{"text": "maintenance guy is fixing the cable tower so next exercise", "label": "next_exercise"}
-{"text": "class just started in the functional area moving to the next lift", "label": "next_exercise"}
-{"text": "not gonna wait for these teenagers to finish benching move on", "label": "next_exercise"}
-{"text": "only one squat rack and there is a line onto the next", "label": "next_exercise"}
-{"text": "someone left a towel on the incline bench let's skip ahead", "label": "next_exercise"}
-{"text": "my parking meter is almost up let's jump to the next exercise", "label": "next_exercise"}
-{"text": "too crowded over by the cables let's just move to the next one", "label": "next_exercise"}
-{"text": "proceed to next", "label": "next_exercise"}
-{"text": "onward to next lift", "label": "next_exercise"}
-{"text": "go forward", "label": "next_exercise"}
-{"text": "continue to next", "label": "next_exercise"}
-{"text": "load up next", "label": "next_exercise"}
-{"text": "pull next exercise", "label": "next_exercise"}
-{"text": "display next lift", "label": "next_exercise"}
-{"text": "show next movement", "label": "next_exercise"}
-{"text": "trigger next station", "label": "next_exercise"}
-{"text": "open next exercise", "label": "next_exercise"}
-{"text": "eh alright let's uh keep going to the next one", "label": "next_exercise"}
-{"text": "okay so like what's after this let's go there", "label": "next_exercise"}
-{"text": "uh yeah just push me forward to the next lift", "label": "next_exercise"}
-{"text": "alrighty then let's uh move along to the next movement", "label": "next_exercise"}
-{"text": "so uh yeah go ahead and load the next station", "label": "next_exercise"}
-{"text": "like alright let us advance to the next thing", "label": "next_exercise"}
-{"text": "hmm yeah okay bring up the next exercise now", "label": "next_exercise"}
-{"text": "well so let's keep the pace up next lift", "label": "next_exercise"}
-{"text": "uh right okay let's step into the next one", "label": "next_exercise"}
-{"text": "yeah uh take me straight to the next exercise", "label": "next_exercise"}
-{"text": "proceed 2 next lift", "label": "next_exercise"}
-{"text": "open exercise nine", "label": "next_exercise"}
-{"text": "load number ten now", "label": "next_exercise"}
-{"text": "go forward 2 next", "label": "next_exercise"}
-{"text": "pull up number seven 4 me", "label": "next_exercise"}
-{"text": "continue 2 next station", "label": "next_exercise"}
-{"text": "show exercise eight", "label": "next_exercise"}
-{"text": "move forward 2 number six", "label": "next_exercise"}
-{"text": "next movement 4 me", "label": "next_exercise"}
-{"text": "jump ahead 2 next", "label": "next_exercise"}
-{"text": "catching my wind then hitting the next station", "label": "next_exercise"}
-{"text": "re-racking these dumbbells and moving along", "label": "next_exercise"}
-{"text": "unstrapping my wrist wraps ready for the next lift", "label": "next_exercise"}
-{"text": "wiping my face off let's get to the next one", "label": "next_exercise"}
-{"text": "walking across the gym to the next movement", "label": "next_exercise"}
-{"text": "changing my music track and heading to the next exercise", "label": "next_exercise"}
-{"text": "shaking out my arms let's move forward", "label": "next_exercise"}
-{"text": "stripping the bar down now onto the next", "label": "next_exercise"}
-{"text": "breathing heavy here let's just keep moving", "label": "next_exercise"}
-{"text": "feeling locked in today bring on the next lift", "label": "next_exercise"}
-{"text": "deadlifts over next", "label": "next_exercise"}
-{"text": "lunges complete move on", "label": "next_exercise"}
-{"text": "raises finished next lift", "label": "next_exercise"}
-{"text": "pushdowns done next", "label": "next_exercise"}
-{"text": "squats wrapped move forward", "label": "next_exercise"}
-{"text": "planks complete next exercise", "label": "next_exercise"}
-{"text": "pullovers finished next", "label": "next_exercise"}
-{"text": "kickbacks over move on", "label": "next_exercise"}
-{"text": "step ups done next lift", "label": "next_exercise"}
-{"text": "thrusts complete next", "label": "next_exercise"}
-{"text": "whoa okay finished all my sets on squats next", "label": "next_exercise"}
-{"text": "uh yeah that is the end of lat pulldowns move on", "label": "next_exercise"}
-{"text": "alright so i am totally through with bench press next lift", "label": "next_exercise"}
-{"text": "like ok wrapped up cable rows let's go to the next", "label": "next_exercise"}
-{"text": "yeah uh finished my last set of curls next exercise", "label": "next_exercise"}
-{"text": "so right that finishes off calf raises move forward", "label": "next_exercise"}
-{"text": "man uh all done with skull crushers bring up the next", "label": "next_exercise"}
-{"text": "well alright leg extensions are done let's move on", "label": "next_exercise"}
-{"text": "ok yeah we are finished with shoulder press next one", "label": "next_exercise"}
-{"text": "um so that's a wrap on barbell shrugs onto the next", "label": "next_exercise"}
-{"text": "deadlifts done go 2 next", "label": "next_exercise"}
-{"text": "finished number eight onto nine", "label": "next_exercise"}
-{"text": "all done with exercise three go 2 four", "label": "next_exercise"}
-{"text": "rows complete 4 today next", "label": "next_exercise"}
-{"text": "wrapped up number five move 2 six", "label": "next_exercise"}
-{"text": "through with lunges go 2 next", "label": "next_exercise"}
-{"text": "dips finished 4 now next lift", "label": "next_exercise"}
-{"text": "done with exercise nine onto ten", "label": "next_exercise"}
-{"text": "flyes over move 2 next", "label": "next_exercise"}
-{"text": "finished biceps 4 today next", "label": "next_exercise"}
-{"text": "my lower back is pumped from those deadlifts onto the next", "label": "next_exercise"}
-{"text": "thank goodness bulgarian split squats are finished move on", "label": "next_exercise"}
-{"text": "biceps feel like they are gonna explode next exercise", "label": "next_exercise"}
-{"text": "finally got through those heavy leg presses moving forward", "label": "next_exercise"}
-{"text": "upper back is toast after t bar rows onto the next lift", "label": "next_exercise"}
-{"text": "glad to be done with ab rollouts bring up the next", "label": "next_exercise"}
-{"text": "calves are burning like crazy after those raises next", "label": "next_exercise"}
-{"text": "shoulders are completely cooked from arnold press move on", "label": "next_exercise"}
-{"text": "quads are shaking after leg extensions onto the next one", "label": "next_exercise"}
-{"text": "chest is fully pumped from incline dumbbells next lift", "label": "next_exercise"}
-{"text": "abort this exercise", "label": "next_exercise"}
-{"text": "ditch this movement", "label": "next_exercise"}
-{"text": "scrap lunges today", "label": "next_exercise"}
-{"text": "ignore face pulls", "label": "next_exercise"}
-{"text": "exclude calf raises", "label": "next_exercise"}
-{"text": "drop cable flyes", "label": "next_exercise"}
-{"text": "clear this lift", "label": "next_exercise"}
-{"text": "dump overhead press", "label": "next_exercise"}
-{"text": "void this exercise", "label": "next_exercise"}
-{"text": "bypass leg press", "label": "next_exercise"}
-{"text": "nah ok let's just dump barbell squats today", "label": "next_exercise"}
-{"text": "uh yeah i am gonna scrap hanging leg raises", "label": "next_exercise"}
-{"text": "like no way let's skip the whole deadlift block", "label": "next_exercise"}
-{"text": "so uh let's just leave out triceps kickbacks today", "label": "next_exercise"}
-{"text": "alright yeah abort this exercise and move on", "label": "next_exercise"}
-{"text": "um no let's ditch dumbbell lunges for this session", "label": "next_exercise"}
-{"text": "well ok scratch cable crossovers from today's workout", "label": "next_exercise"}
-{"text": "right so let us ignore upright rows today", "label": "next_exercise"}
-{"text": "yeah nah take out seated calf raises completely", "label": "next_exercise"}
-{"text": "man uh let's bypass front squats and go forward", "label": "next_exercise"}
-{"text": "abort exercise seven", "label": "next_exercise"}
-{"text": "scrap number six 4 today", "label": "next_exercise"}
-{"text": "ditch exercise three go 2 four", "label": "next_exercise"}
-{"text": "dump number five today", "label": "next_exercise"}
-{"text": "ignore exercise eight 4 now", "label": "next_exercise"}
-{"text": "clear number two go 2 three", "label": "next_exercise"}
-{"text": "void exercise nine today", "label": "next_exercise"}
-{"text": "exclude number four", "label": "next_exercise"}
-{"text": "dump this lift go 2 next", "label": "next_exercise"}
-{"text": "bypass exercise five 4 today", "label": "next_exercise"}
-{"text": "right knee feels tweaky so no hack squats today", "label": "next_exercise"}
-{"text": "bicep tendon is sore let's drop preacher curls", "label": "next_exercise"}
-{"text": "my lower back is too fatigued for good mornings skip it", "label": "next_exercise"}
-{"text": "feeling nauseous after squats gotta skip walking lunges", "label": "next_exercise"}
-{"text": "left wrist hurts on straight bar curls ditch them", "label": "next_exercise"}
-{"text": "rotator cuff is clicking so scratch behind the neck press", "label": "next_exercise"}
-{"text": "no gas left in the tank for burpees take them out", "label": "next_exercise"}
-{"text": "hamstring feels tight let's pass on romanian deadlifts", "label": "next_exercise"}
-{"text": "gotta pick up the kids soon so cut out abs today", "label": "next_exercise"}
-{"text": "ankle mobility is terrible today skip pistol squats", "label": "next_exercise"}
-{"text": "flip to hammer curls", "label": "next_exercise"}
-{"text": "jump over to dips", "label": "next_exercise"}
-{"text": "pull up leg press", "label": "next_exercise"}
-{"text": "do face pulls next", "label": "next_exercise"}
-{"text": "hit barbell rows", "label": "next_exercise"}
-{"text": "open cable flyes", "label": "next_exercise"}
-{"text": "load incline bench", "label": "next_exercise"}
-{"text": "switch over to squats", "label": "next_exercise"}
-{"text": "run seated calf raise", "label": "next_exercise"}
-{"text": "pick overhead press", "label": "next_exercise"}
-{"text": "uh yeah let's flip over to dumbbell lateral raises", "label": "next_exercise"}
-{"text": "ok so i want to jump straight to lat pulldowns", "label": "next_exercise"}
-{"text": "alright uh let us hit chest supported rows next", "label": "next_exercise"}
-{"text": "so like let's switch to ez bar curls right now", "label": "next_exercise"}
-{"text": "yeah ok pull up hanging leg raises instead", "label": "next_exercise"}
-{"text": "man alright let's do goblet squats right here", "label": "next_exercise"}
-{"text": "well uh bring up the seated leg curl machine", "label": "next_exercise"}
-{"text": "right so take me over to cable triceps pushdowns", "label": "next_exercise"}
-{"text": "yo let's start hip thrusts while the bench is open", "label": "next_exercise"}
-{"text": "um ok let's go ahead and hit pec deck flyes", "label": "next_exercise"}
-{"text": "flip 2 barbell curls", "label": "next_exercise"}
-{"text": "jump 2 leg press", "label": "next_exercise"}
-{"text": "switch 2 cable rows", "label": "next_exercise"}
-{"text": "go 2 incline dumbbells", "label": "next_exercise"}
-{"text": "hop 2 lateral raises", "label": "next_exercise"}
-{"text": "move 2 skull crushers", "label": "next_exercise"}
-{"text": "pivot 2 pull ups", "label": "next_exercise"}
-{"text": "change 2 calf raises", "label": "next_exercise"}
-{"text": "swap 2 shoulder press", "label": "next_exercise"}
-{"text": "head 2 chest press", "label": "next_exercise"}
-{"text": "the flat bench is finally empty let's do bench press now", "label": "next_exercise"}
-{"text": "grabbing the rope attachment for face pulls right now", "label": "next_exercise"}
-{"text": "walking over to the calf machine while nobody is there", "label": "next_exercise"}
-{"text": "gonna knock out my shrugs real quick before leaving", "label": "next_exercise"}
-{"text": "setting up the incline bench for dumbbell curls instead", "label": "next_exercise"}
-{"text": "let's hop on the assisted pull up machine while it's free", "label": "next_exercise"}
-{"text": "heading over to the mat for planks next", "label": "next_exercise"}
-{"text": "gonna hit some dumbbell pullovers right now", "label": "next_exercise"}
-{"text": "loading up the hack squat let's switch to that", "label": "next_exercise"}
-{"text": "moving over to the cable crossover for chest flyes", "label": "next_exercise"}
-{"text": "rack occupied next", "label": "next_exercise"}
-{"text": "handle missing move on", "label": "next_exercise"}
-{"text": "seat broken next lift", "label": "next_exercise"}
-{"text": "floor wet skip this", "label": "next_exercise"}
-{"text": "line too long next", "label": "next_exercise"}
-{"text": "collar missing move on", "label": "next_exercise"}
-{"text": "belt gone next lift", "label": "next_exercise"}
-{"text": "mirror blocked next", "label": "next_exercise"}
-{"text": "group there move on", "label": "next_exercise"}
-{"text": "no clips left next", "label": "next_exercise"}
-{"text": "uh yeah three guys are working in on the bench move on", "label": "next_exercise"}
-{"text": "alright so the v bar attachment is missing next exercise", "label": "next_exercise"}
-{"text": "man ok someone left five plates on the leg press next", "label": "next_exercise"}
-{"text": "like uh the lat pulldown cable is frayed so next lift", "label": "next_exercise"}
-{"text": "so yeah every single squat rack is full move me on", "label": "next_exercise"}
-{"text": "well ok the seat adjustment pin is stuck let's go to next", "label": "next_exercise"}
-{"text": "uh right a bootcamp class took over the turf so next", "label": "next_exercise"}
-{"text": "yeah the fifty pound dumbbells are nowhere to be seen next", "label": "next_exercise"}
-{"text": "ok uh someone is doing a giant circuit on the cables next", "label": "next_exercise"}
-{"text": "um so there is zero floor space for lunges move on", "label": "next_exercise"}
-{"text": "six people on the bench go 2 next", "label": "next_exercise"}
-{"text": "no fifteen kilo plates move 2 next", "label": "next_exercise"}
-{"text": "pulley stuck jump 2 exercise six", "label": "next_exercise"}
-{"text": "rack taken skip 2 number seven", "label": "next_exercise"}
-{"text": "three guys waiting 4 leg press next", "label": "next_exercise"}
-{"text": "missing the thirty five pound dumbbells go 2 next", "label": "next_exercise"}
-{"text": "seat wobbling move 2 exercise four", "label": "next_exercise"}
-{"text": "no twenty kilo bars left skip 2 next", "label": "next_exercise"}
-{"text": "platform full jump 2 number three", "label": "next_exercise"}
-{"text": "benches packed go 2 next lift", "label": "next_exercise"}
-{"text": "dude has been sitting on the pec deck scrolling his phone move on", "label": "next_exercise"}
-{"text": "cannot even walk past the dumbbell rack right now onto the next", "label": "next_exercise"}
-{"text": "someone took all the two and a half kilo plates let's move on", "label": "next_exercise"}
-{"text": "janitor is mopping around the deadlift platform so next exercise", "label": "next_exercise"}
-{"text": "camera tripod is right in front of the cables moving to the next", "label": "next_exercise"}
-{"text": "not gonna wait twenty minutes for the smith machine move on", "label": "next_exercise"}
-{"text": "only one leg curl machine and it is broken onto the next", "label": "next_exercise"}
-{"text": "somebody left their gym bag on the flat bench let's skip ahead", "label": "next_exercise"}
-{"text": "lunch break is almost over let's jump to the next exercise", "label": "next_exercise"}
-{"text": "way too many people by the pull up bars let's move to the next one", "label": "next_exercise"}
+{"text":"next lift","label":"next_exercise"}
+{"text":"move on","label":"next_exercise"}
+{"text":"advance to next","label":"next_exercise"}
+{"text":"onto the next movement","label":"next_exercise"}
+{"text":"next station please","label":"next_exercise"}
+{"text":"alright uh let's move on to the next exercise","label":"next_exercise"}
+{"text":"ok so next lift in the program","label":"next_exercise"}
+{"text":"yeah go ahead and bring up the next one","label":"next_exercise"}
+{"text":"um alright moving on to the next movement","label":"next_exercise"}
+{"text":"so yeah take me to the next thing","label":"next_exercise"}
+{"text":"go 2 next exercise","label":"next_exercise"}
+{"text":"next one 4 me","label":"next_exercise"}
+{"text":"exercise three now","label":"next_exercise"}
+{"text":"move 2 exercise four","label":"next_exercise"}
+{"text":"jump to number five","label":"next_exercise"}
+{"text":"i am toasted onto the next","label":"next_exercise"}
+{"text":"ready for whatever is up next","label":"next_exercise"}
+{"text":"time to hit the next thing","label":"next_exercise"}
+{"text":"alright enough of this lets keep moving","label":"next_exercise"}
+{"text":"moving right along to the next one","label":"next_exercise"}
+{"text":"done with bench move on","label":"next_exercise"}
+{"text":"finished rows next lift","label":"next_exercise"}
+{"text":"all done with deadlifts next","label":"next_exercise"}
+{"text":"wrapped up pull ups next","label":"next_exercise"}
+{"text":"through with lunges move on","label":"next_exercise"}
+{"text":"ok i am totally done with squats so next exercise","label":"next_exercise"}
+{"text":"uh yeah finished incline press let's go to the next one","label":"next_exercise"}
+{"text":"alright finished with lateral raises move me forward","label":"next_exercise"}
+{"text":"so that wraps up leg press let us move on","label":"next_exercise"}
+{"text":"yeah i am done with hip thrusts take me to the next lift","label":"next_exercise"}
+{"text":"done with overhead press go 2 next","label":"next_exercise"}
+{"text":"finished exercise two onto three","label":"next_exercise"}
+{"text":"all done with number one next","label":"next_exercise"}
+{"text":"wrapped up rdl move 2 next","label":"next_exercise"}
+{"text":"finished triceps 4 today next","label":"next_exercise"}
+{"text":"my quads are fried from hack squats lets move on","label":"next_exercise"}
+{"text":"that was brutal on the hamstrings onto the next lift","label":"next_exercise"}
+{"text":"glad calves are over with bring up the next one","label":"next_exercise"}
+{"text":"finally finished bulgarian split squats move me along","label":"next_exercise"}
+{"text":"chest is completely cooked from dips onto the next","label":"next_exercise"}
+{"text":"skip this movement","label":"next_exercise"}
+{"text":"drop lunges today","label":"next_exercise"}
+{"text":"skip bench press","label":"next_exercise"}
+{"text":"ditch overhead press","label":"next_exercise"}
+{"text":"bypass this exercise","label":"next_exercise"}
+{"text":"uh yeah let's just skip this whole exercise today","label":"next_exercise"}
+{"text":"alright so i am going to drop barbell rows","label":"next_exercise"}
+{"text":"ok skip front squats i am not doing them","label":"next_exercise"}
+{"text":"um yeah cancel calf raises for this session","label":"next_exercise"}
+{"text":"so let's scrap face pulls and move on","label":"next_exercise"}
+{"text":"skip exercise four","label":"next_exercise"}
+{"text":"drop number three 4 today","label":"next_exercise"}
+{"text":"skip this one go 2 next","label":"next_exercise"}
+{"text":"bypass exercise two","label":"next_exercise"}
+{"text":"forget exercise five today","label":"next_exercise"}
+{"text":"no way i am doing burpees today skip it","label":"next_exercise"}
+{"text":"my shoulder hates upright rows just skip the whole thing","label":"next_exercise"}
+{"text":"not feeling good mornings today take them out","label":"next_exercise"}
+{"text":"honestly too tired for walking lunges skip this exercise","label":"next_exercise"}
+{"text":"lower back is tight so drop conventional deadlifts","label":"next_exercise"}
+{"text":"switch to leg press","label":"next_exercise"}
+{"text":"go to lat pulldown","label":"next_exercise"}
+{"text":"jump to cable flyes","label":"next_exercise"}
+{"text":"load hammer curls","label":"next_exercise"}
+{"text":"open seated row","label":"next_exercise"}
+{"text":"uh ok let's switch over to incline dumbbells","label":"next_exercise"}
+{"text":"alright so let us do triceps pushdowns next","label":"next_exercise"}
+{"text":"yeah i wanna jump ahead to leg extensions","label":"next_exercise"}
+{"text":"um can we go to preacher curls instead","label":"next_exercise"}
+{"text":"ok let's hit chest supported rows right now","label":"next_exercise"}
+{"text":"switch 2 goblet squats","label":"next_exercise"}
+{"text":"go 2 ez bar curls","label":"next_exercise"}
+{"text":"jump 2 seated calf raise","label":"next_exercise"}
+{"text":"change 2 skull crushers","label":"next_exercise"}
+{"text":"move 2 pec deck","label":"next_exercise"}
+{"text":"i feel like doing pull ups right now switch to that","label":"next_exercise"}
+{"text":"let's knock out hanging leg raises while the bar is free","label":"next_exercise"}
+{"text":"grabbing the dumbbells for arnold press instead","label":"next_exercise"}
+{"text":"gonna hop on the hack squat machine next","label":"next_exercise"}
+{"text":"walking over to the cable tower for face pulls","label":"next_exercise"}
+{"text":"rack is taken next","label":"next_exercise"}
+{"text":"bench occupied move on","label":"next_exercise"}
+{"text":"machine broken next lift","label":"next_exercise"}
+{"text":"cables busy switch exercise","label":"next_exercise"}
+{"text":"no plates left next","label":"next_exercise"}
+{"text":"uh someone is camping on the squat rack so move to next","label":"next_exercise"}
+{"text":"alright the leg curl machine is taken let's go to the next one","label":"next_exercise"}
+{"text":"yeah there is a line for the cables so skip to the next lift","label":"next_exercise"}
+{"text":"ok all the flat benches are full move me to the next exercise","label":"next_exercise"}
+{"text":"um the smith machine is out of order so next exercise","label":"next_exercise"}
+{"text":"two guys on the bench go 2 next","label":"next_exercise"}
+{"text":"three people waiting 4 the rack next","label":"next_exercise"}
+{"text":"machine is broken jump 2 exercise four","label":"next_exercise"}
+{"text":"no twenty kilo plates move 2 next","label":"next_exercise"}
+{"text":"cable stack stuck skip 2 next","label":"next_exercise"}
+{"text":"dude is doing curls in the squat rack lets move on","label":"next_exercise"}
+{"text":"cannot get a bench right now so let us do the next thing","label":"next_exercise"}
+{"text":"gym is packed and the pulldown is taken onto the next","label":"next_exercise"}
+{"text":"out of time for this one let's jump ahead","label":"next_exercise"}
+{"text":"someone just stole my dumbbells moving to the next lift","label":"next_exercise"}
+{"text":"next movement","label":"next_exercise"}
+{"text":"step forward","label":"next_exercise"}
+{"text":"bring up next","label":"next_exercise"}
+{"text":"pull up next lift","label":"next_exercise"}
+{"text":"head to next exercise","label":"next_exercise"}
+{"text":"alright let's keep it rolling next exercise","label":"next_exercise"}
+{"text":"ok yeah ready for the next movement","label":"next_exercise"}
+{"text":"so uh what is next let's go there","label":"next_exercise"}
+{"text":"yeah let's advance to the next lift","label":"next_exercise"}
+{"text":"um alright bring on the next exercise","label":"next_exercise"}
+{"text":"go 2 the next one","label":"next_exercise"}
+{"text":"onto exercise six","label":"next_exercise"}
+{"text":"load exercise two","label":"next_exercise"}
+{"text":"next lift 4 today","label":"next_exercise"}
+{"text":"advance 2 next","label":"next_exercise"}
+{"text":"sweating buckets here let's hit the next one","label":"next_exercise"}
+{"text":"catching my breath and moving to the next station","label":"next_exercise"}
+{"text":"putting these weights back and going to the next lift","label":"next_exercise"}
+{"text":"racking the bar now onto the next exercise","label":"next_exercise"}
+{"text":"wiping down the bench and heading to the next one","label":"next_exercise"}
+{"text":"done with curls move on","label":"next_exercise"}
+{"text":"finished press next","label":"next_exercise"}
+{"text":"squats done next lift","label":"next_exercise"}
+{"text":"dips finished move on","label":"next_exercise"}
+{"text":"rows are done next","label":"next_exercise"}
+{"text":"ok finished all my sets on bench press next exercise","label":"next_exercise"}
+{"text":"uh yeah done with romanian deadlifts let's move on","label":"next_exercise"}
+{"text":"alright that is it for shoulder press next lift","label":"next_exercise"}
+{"text":"so i am finished with cable crossovers onto the next","label":"next_exercise"}
+{"text":"yeah all done with chin ups bring up the next one","label":"next_exercise"}
+{"text":"done with exercise one go 2 two","label":"next_exercise"}
+{"text":"finished number four onto five","label":"next_exercise"}
+{"text":"all done with shrugs move 2 next","label":"next_exercise"}
+{"text":"finished abs 4 now next","label":"next_exercise"}
+{"text":"through with leg curls go 2 next","label":"next_exercise"}
+{"text":"arms are like noodles after those curls onto the next","label":"next_exercise"}
+{"text":"barely survived those split squats move me to the next lift","label":"next_exercise"}
+{"text":"thank god deadlifts are over let's do the next exercise","label":"next_exercise"}
+{"text":"shoulders are burning from those raises moving on","label":"next_exercise"}
+{"text":"glutes are fried from hip thrusts onto the next one","label":"next_exercise"}
+{"text":"drop squats today","label":"next_exercise"}
+{"text":"cut this exercise","label":"next_exercise"}
+{"text":"pass on deadlifts","label":"next_exercise"}
+{"text":"omit leg press","label":"next_exercise"}
+{"text":"uh let's just skip dips today","label":"next_exercise"}
+{"text":"alright i am going to pass on upright rows","label":"next_exercise"}
+{"text":"ok yeah drop the abdominal crunches for today","label":"next_exercise"}
+{"text":"so let's skip barbell lunges and go to the next","label":"next_exercise"}
+{"text":"um cancel the entire bench press today","label":"next_exercise"}
+{"text":"skip exercise three 4 today","label":"next_exercise"}
+{"text":"drop number two go 2 three","label":"next_exercise"}
+{"text":"skip this lift go 2 next","label":"next_exercise"}
+{"text":"pass on exercise five","label":"next_exercise"}
+{"text":"cut exercise six today","label":"next_exercise"}
+{"text":"my knee is clicking so skip lunges completely","label":"next_exercise"}
+{"text":"elbow feels weird on skull crushers let's ditch them","label":"next_exercise"}
+{"text":"really do not have the energy for barbell squats today skip it","label":"next_exercise"}
+{"text":"wrist is bothering me so drop front squats","label":"next_exercise"}
+{"text":"running late for work gotta skip calves today","label":"next_exercise"}
+{"text":"switch to deadlifts","label":"next_exercise"}
+{"text":"go to shoulder press","label":"next_exercise"}
+{"text":"jump to triceps extensions","label":"next_exercise"}
+{"text":"change to barbell rows","label":"next_exercise"}
+{"text":"swap to dumbbell bench","label":"next_exercise"}
+{"text":"ok let's jump over to the leg extension machine","label":"next_exercise"}
+{"text":"uh yeah switch me to standing calf raises","label":"next_exercise"}
+{"text":"alright let us do incline bench press next","label":"next_exercise"}
+{"text":"so i want to go to cable lateral raises now","label":"next_exercise"}
+{"text":"um pull up t bar rows instead","label":"next_exercise"}
+{"text":"switch 2 romanian deadlifts","label":"next_exercise"}
+{"text":"go 2 seated dumbbell press","label":"next_exercise"}
+{"text":"jump 2 cable rows","label":"next_exercise"}
+{"text":"swap 2 machine chest press","label":"next_exercise"}
+{"text":"move 2 rear delt flyes","label":"next_exercise"}
+{"text":"the dip bars are finally open let's do dips now","label":"next_exercise"}
+{"text":"heading over to the smith machine for hip thrusts","label":"next_exercise"}
+{"text":"gonna do barbell curls while the bar is loaded","label":"next_exercise"}
+{"text":"let's knock out lat pulldowns before someone grabs it","label":"next_exercise"}
+{"text":"switching gears to weighted pull ups right now","label":"next_exercise"}
+{"text":"platform taken next","label":"next_exercise"}
+{"text":"barbell gone move on","label":"next_exercise"}
+{"text":"station busy next lift","label":"next_exercise"}
+{"text":"weights missing skip this","label":"next_exercise"}
+{"text":"spot taken next exercise","label":"next_exercise"}
+{"text":"uh the incline bench is taken so let's move on","label":"next_exercise"}
+{"text":"alright someone is using the leg press go to the next one","label":"next_exercise"}
+{"text":"ok the pull up bar is crowded move me to the next lift","label":"next_exercise"}
+{"text":"yeah cannot find the forty pound dumbbells so next exercise","label":"next_exercise"}
+{"text":"so the cable attachment is missing let's skip to the next","label":"next_exercise"}
+{"text":"four people on the cables go 2 next","label":"next_exercise"}
+{"text":"no forty five pound plates move 2 next","label":"next_exercise"}
+{"text":"bench is wet skip 2 exercise three","label":"next_exercise"}
+{"text":"rack busy jump 2 number four","label":"next_exercise"}
+{"text":"machine taken go 2 next lift","label":"next_exercise"}
+{"text":"they are cleaning around the squat racks so onto the next","label":"next_exercise"}
+{"text":"too many people hovering around the deadlift platform move on","label":"next_exercise"}
+{"text":"not waiting ten minutes for a bench let's do the next thing","label":"next_exercise"}
+{"text":"gym closes in fifteen minutes let's jump to the next lift","label":"next_exercise"}
+{"text":"somebody is filming on the leg curl machine moving on","label":"next_exercise"}
+{"text":"roll to the next","label":"next_exercise"}
+{"text":"hit the next one","label":"next_exercise"}
+{"text":"queue up the next","label":"next_exercise"}
+{"text":"push to next lift","label":"next_exercise"}
+{"text":"take me forward","label":"next_exercise"}
+{"text":"keep moving next exercise","label":"next_exercise"}
+{"text":"slide to the next","label":"next_exercise"}
+{"text":"bump to next movement","label":"next_exercise"}
+{"text":"shift to next station","label":"next_exercise"}
+{"text":"flip to the next","label":"next_exercise"}
+{"text":"well alright let's get into the next exercise then","label":"next_exercise"}
+{"text":"like ok bring up whatever lift is next","label":"next_exercise"}
+{"text":"man alright let us keep it moving to the next one","label":"next_exercise"}
+{"text":"uh right so take me on to the next movement","label":"next_exercise"}
+{"text":"yeah ok let's uh head over to the next exercise","label":"next_exercise"}
+{"text":"so anyway let's roll on to the next lift","label":"next_exercise"}
+{"text":"hmm alright pull up the next thing on the list","label":"next_exercise"}
+{"text":"right uh go ahead and advance to the next one","label":"next_exercise"}
+{"text":"yo ok let's get to the next station","label":"next_exercise"}
+{"text":"well yeah let's move right along to the next exercise","label":"next_exercise"}
+{"text":"bump 2 next lift","label":"next_exercise"}
+{"text":"roll 2 exercise seven","label":"next_exercise"}
+{"text":"hit number six now","label":"next_exercise"}
+{"text":"step 2 the next one","label":"next_exercise"}
+{"text":"queue exercise eight 4 me","label":"next_exercise"}
+{"text":"head 2 next station","label":"next_exercise"}
+{"text":"flip 2 exercise five","label":"next_exercise"}
+{"text":"take me 2 number three","label":"next_exercise"}
+{"text":"bring up number four now","label":"next_exercise"}
+{"text":"slide 2 next exercise","label":"next_exercise"}
+{"text":"chalking up my hands for the next lift","label":"next_exercise"}
+{"text":"grabbing my water bottle and heading to the next one","label":"next_exercise"}
+{"text":"tightening my belt let's get into the next movement","label":"next_exercise"}
+{"text":"feeling pumped let's crush the next exercise","label":"next_exercise"}
+{"text":"heart rate is finally down let's move on","label":"next_exercise"}
+{"text":"unloading the plates now take me to the next lift","label":"next_exercise"}
+{"text":"towel off and onto the next station","label":"next_exercise"}
+{"text":"putting my straps away ready for the next thing","label":"next_exercise"}
+{"text":"taking a quick sip then onto the next exercise","label":"next_exercise"}
+{"text":"legs are shaking let's just move forward","label":"next_exercise"}
+{"text":"bench over next lift","label":"next_exercise"}
+{"text":"pulldowns complete move on","label":"next_exercise"}
+{"text":"flyes finished next","label":"next_exercise"}
+{"text":"crunches done next exercise","label":"next_exercise"}
+{"text":"shrugs over move forward","label":"next_exercise"}
+{"text":"extensions complete next","label":"next_exercise"}
+{"text":"presses wrapped next lift","label":"next_exercise"}
+{"text":"curls over move on","label":"next_exercise"}
+{"text":"calves complete next","label":"next_exercise"}
+{"text":"glutes done next movement","label":"next_exercise"}
+{"text":"phew alright i am completely done with deadlifts next","label":"next_exercise"}
+{"text":"like yeah that finishes up my incline press move on","label":"next_exercise"}
+{"text":"ok so we are all wrapped up on leg press next lift","label":"next_exercise"}
+{"text":"uh right finished the last of those pull ups next one","label":"next_exercise"}
+{"text":"well that is a wrap on face pulls take me forward","label":"next_exercise"}
+{"text":"yeah so barbell rows are completely finished onto the next","label":"next_exercise"}
+{"text":"man ok done with dumbbell lunges bring up the next","label":"next_exercise"}
+{"text":"alright uh finished all sets of pec deck move me on","label":"next_exercise"}
+{"text":"so yeah triceps dips are in the books next exercise","label":"next_exercise"}
+{"text":"right ok finished with seated curls let's go forward","label":"next_exercise"}
+{"text":"bench done go 2 next","label":"next_exercise"}
+{"text":"finished number six onto seven","label":"next_exercise"}
+{"text":"done with exercise five go 2 six","label":"next_exercise"}
+{"text":"pulldowns finished 4 today next","label":"next_exercise"}
+{"text":"wrapped up number two move 2 three","label":"next_exercise"}
+{"text":"all through with squats go 2 next","label":"next_exercise"}
+{"text":"rdls complete 4 now next","label":"next_exercise"}
+{"text":"finished exercise seven onto eight","label":"next_exercise"}
+{"text":"done with ohp move 2 next","label":"next_exercise"}
+{"text":"curls wrapped 4 today next lift","label":"next_exercise"}
+{"text":"my lats are smoked from those rows onto the next","label":"next_exercise"}
+{"text":"never want to see a leg press again move me on","label":"next_exercise"}
+{"text":"forearms are pumped to the max from farmer carries next","label":"next_exercise"}
+{"text":"survived those heavy squats bring up the next lift","label":"next_exercise"}
+{"text":"triceps are totally dead from pushdowns moving forward","label":"next_exercise"}
+{"text":"glad to put those heavy dumbbells down onto the next","label":"next_exercise"}
+{"text":"abs are cramping after hanging leg raises next exercise","label":"next_exercise"}
+{"text":"delts are on fire from lateral raises let's move on","label":"next_exercise"}
+{"text":"chest feels huge after those flyes onto the next one","label":"next_exercise"}
+{"text":"hamstrings are screaming after nordic curls next lift","label":"next_exercise"}
+{"text":"nix this exercise","label":"next_exercise"}
+{"text":"scratch this lift","label":"next_exercise"}
+{"text":"bin calf raises","label":"next_exercise"}
+{"text":"axe barbell rows","label":"next_exercise"}
+{"text":"kill this movement","label":"next_exercise"}
+{"text":"remove leg curls","label":"next_exercise"}
+{"text":"delete front squats","label":"next_exercise"}
+{"text":"toss out shrugs","label":"next_exercise"}
+{"text":"leave out dips","label":"next_exercise"}
+{"text":"bag this exercise","label":"next_exercise"}
+{"text":"nah uh let's just scratch overhead press today","label":"next_exercise"}
+{"text":"like honestly let's skip the whole hip thrust thing","label":"next_exercise"}
+{"text":"yeah no i am gonna bag bulgarian split squats","label":"next_exercise"}
+{"text":"well ok let's just axe pull ups for this workout","label":"next_exercise"}
+{"text":"uh yeah remove cable crunches from today","label":"next_exercise"}
+{"text":"so uh let's toss out reverse lunges and move on","label":"next_exercise"}
+{"text":"right i am going to skip seated rows completely","label":"next_exercise"}
+{"text":"man yeah let's nix preacher curls today","label":"next_exercise"}
+{"text":"ok so let us delete hack squats from the session","label":"next_exercise"}
+{"text":"um nah skip the entire chest flye exercise","label":"next_exercise"}
+{"text":"nix exercise six","label":"next_exercise"}
+{"text":"scratch number five 4 today","label":"next_exercise"}
+{"text":"bin exercise two go 2 three","label":"next_exercise"}
+{"text":"axe number four today","label":"next_exercise"}
+{"text":"drop exercise seven 4 now","label":"next_exercise"}
+{"text":"skip number one go 2 two","label":"next_exercise"}
+{"text":"kill exercise eight today","label":"next_exercise"}
+{"text":"toss out number three","label":"next_exercise"}
+{"text":"bag this one go 2 next","label":"next_exercise"}
+{"text":"remove exercise four 4 today","label":"next_exercise"}
+{"text":"left shoulder is pinching so no bench press today","label":"next_exercise"}
+{"text":"grip is completely gone let's drop deadlifts","label":"next_exercise"}
+{"text":"lower back is barking at me skip barbell rows","label":"next_exercise"}
+{"text":"too dizzy for walking lunges today just skip them","label":"next_exercise"}
+{"text":"hips feel super tight let's pass on deep squats","label":"next_exercise"}
+{"text":"got a cramp in my calf so scratch calf raises","label":"next_exercise"}
+{"text":"forearm tendon is acting up ditch hammer curls","label":"next_exercise"}
+{"text":"zero motivation for ab wheel today take it out","label":"next_exercise"}
+{"text":"neck is stiff so let's skip shrugs completely","label":"next_exercise"}
+{"text":"short on time today gotta cut out rear delts","label":"next_exercise"}
+{"text":"hop to leg curls","label":"next_exercise"}
+{"text":"pivot to incline press","label":"next_exercise"}
+{"text":"shift to face pulls","label":"next_exercise"}
+{"text":"do lateral raises next","label":"next_exercise"}
+{"text":"hit cable crunches","label":"next_exercise"}
+{"text":"start bench press","label":"next_exercise"}
+{"text":"bring up hip thrusts","label":"next_exercise"}
+{"text":"select calf raises","label":"next_exercise"}
+{"text":"pick pull ups next","label":"next_exercise"}
+{"text":"run triceps pushdowns","label":"next_exercise"}
+{"text":"uh ok let's pivot over to barbell shrugs now","label":"next_exercise"}
+{"text":"yeah so i wanna hop on the chest press machine","label":"next_exercise"}
+{"text":"alright uh let's hit reverse flyes right here","label":"next_exercise"}
+{"text":"so like can we jump to weighted dips instead","label":"next_exercise"}
+{"text":"ok yeah let us start dumbbell rows next","label":"next_exercise"}
+{"text":"man alright let's do concentration curls right now","label":"next_exercise"}
+{"text":"well uh bring up the leg press machine next","label":"next_exercise"}
+{"text":"right so switch me over to overhead triceps extensions","label":"next_exercise"}
+{"text":"yo let's hit hanging knee raises next","label":"next_exercise"}
+{"text":"um ok let's go ahead and do smith machine squats","label":"next_exercise"}
+{"text":"hop 2 seated row","label":"next_exercise"}
+{"text":"pivot 2 incline bench","label":"next_exercise"}
+{"text":"shift 2 leg extensions","label":"next_exercise"}
+{"text":"go 2 dumbbell flyes","label":"next_exercise"}
+{"text":"jump 2 arnold press","label":"next_exercise"}
+{"text":"switch 2 chin ups","label":"next_exercise"}
+{"text":"move 2 cable curls","label":"next_exercise"}
+{"text":"change 2 hack squats","label":"next_exercise"}
+{"text":"swap 2 front raises","label":"next_exercise"}
+{"text":"head 2 deadlifts","label":"next_exercise"}
+{"text":"the squat rack just opened up let's do squats now","label":"next_exercise"}
+{"text":"grabbing the ez bar for skull crushers right now","label":"next_exercise"}
+{"text":"walking over to the pec deck while nobody is on it","label":"next_exercise"}
+{"text":"gonna knock out my calf raises real quick","label":"next_exercise"}
+{"text":"setting up the bench for dumbbell pullovers instead","label":"next_exercise"}
+{"text":"let's jump on the assisted dip machine while it is free","label":"next_exercise"}
+{"text":"heading to the turf for sled pushes next","label":"next_exercise"}
+{"text":"gonna hit some cable woodchoppers right now","label":"next_exercise"}
+{"text":"loading up the leg press let's switch to that","label":"next_exercise"}
+{"text":"moving over to the preacher bench for curls","label":"next_exercise"}
+{"text":"bench busy next","label":"next_exercise"}
+{"text":"cable snapped move on","label":"next_exercise"}
+{"text":"dumbbells gone next lift","label":"next_exercise"}
+{"text":"pad ripped skip this","label":"next_exercise"}
+{"text":"crowd here next exercise","label":"next_exercise"}
+{"text":"bar bent move on","label":"next_exercise"}
+{"text":"pin missing next lift","label":"next_exercise"}
+{"text":"area closed next","label":"next_exercise"}
+{"text":"trainer using it next","label":"next_exercise"}
+{"text":"no room here move on","label":"next_exercise"}
+{"text":"uh yeah a whole group is on the bench press move on","label":"next_exercise"}
+{"text":"alright so the rope attachment is nowhere to be found next","label":"next_exercise"}
+{"text":"man ok someone left sweat all over the seat next exercise","label":"next_exercise"}
+{"text":"like uh the cable machine is out of order so next lift","label":"next_exercise"}
+{"text":"so yeah all the adjustable benches are taken move me on","label":"next_exercise"}
+{"text":"well ok the weight stack pin is missing let's go to next","label":"next_exercise"}
+{"text":"uh right a personal trainer took the turf so next exercise","label":"next_exercise"}
+{"text":"yeah the thirty kilo dumbbells are missing move to the next","label":"next_exercise"}
+{"text":"ok uh someone is supersetting on the lat pulldown next","label":"next_exercise"}
+{"text":"um so the gym is way too packed for lunges move on","label":"next_exercise"}
+{"text":"five guys on the rack go 2 next","label":"next_exercise"}
+{"text":"no twenty five pound plates move 2 next","label":"next_exercise"}
+{"text":"cable broken jump 2 exercise five","label":"next_exercise"}
+{"text":"bench taken skip 2 number six","label":"next_exercise"}
+{"text":"two people waiting 4 pulldown next","label":"next_exercise"}
+{"text":"missing the ten kilo plates go 2 next","label":"next_exercise"}
+{"text":"machine jammed move 2 exercise three","label":"next_exercise"}
+{"text":"no sixty pound dumbbells skip 2 next","label":"next_exercise"}
+{"text":"rack full jump 2 number two","label":"next_exercise"}
+{"text":"cables packed go 2 next lift","label":"next_exercise"}
+{"text":"guy has been texting on the leg extension for ten minutes move on","label":"next_exercise"}
+{"text":"cannot squeeze into the dumbbell area right now onto the next","label":"next_exercise"}
+{"text":"someone hogged all the forty five pound plates let's move on","label":"next_exercise"}
+{"text":"maintenance guy is fixing the cable tower so next exercise","label":"next_exercise"}
+{"text":"class just started in the functional area moving to the next lift","label":"next_exercise"}
+{"text":"not gonna wait for these teenagers to finish benching move on","label":"next_exercise"}
+{"text":"only one squat rack and there is a line onto the next","label":"next_exercise"}
+{"text":"someone left a towel on the incline bench let's skip ahead","label":"next_exercise"}
+{"text":"my parking meter is almost up let's jump to the next exercise","label":"next_exercise"}
+{"text":"too crowded over by the cables let's just move to the next one","label":"next_exercise"}
+{"text":"proceed to next","label":"next_exercise"}
+{"text":"onward to next lift","label":"next_exercise"}
+{"text":"go forward","label":"next_exercise"}
+{"text":"continue to next","label":"next_exercise"}
+{"text":"load up next","label":"next_exercise"}
+{"text":"pull next exercise","label":"next_exercise"}
+{"text":"display next lift","label":"next_exercise"}
+{"text":"show next movement","label":"next_exercise"}
+{"text":"trigger next station","label":"next_exercise"}
+{"text":"open next exercise","label":"next_exercise"}
+{"text":"eh alright let's uh keep going to the next one","label":"next_exercise"}
+{"text":"okay so like what's after this let's go there","label":"next_exercise"}
+{"text":"uh yeah just push me forward to the next lift","label":"next_exercise"}
+{"text":"alrighty then let's uh move along to the next movement","label":"next_exercise"}
+{"text":"so uh yeah go ahead and load the next station","label":"next_exercise"}
+{"text":"like alright let us advance to the next thing","label":"next_exercise"}
+{"text":"hmm yeah okay bring up the next exercise now","label":"next_exercise"}
+{"text":"well so let's keep the pace up next lift","label":"next_exercise"}
+{"text":"uh right okay let's step into the next one","label":"next_exercise"}
+{"text":"yeah uh take me straight to the next exercise","label":"next_exercise"}
+{"text":"proceed 2 next lift","label":"next_exercise"}
+{"text":"open exercise nine","label":"next_exercise"}
+{"text":"load number ten now","label":"next_exercise"}
+{"text":"go forward 2 next","label":"next_exercise"}
+{"text":"pull up number seven 4 me","label":"next_exercise"}
+{"text":"continue 2 next station","label":"next_exercise"}
+{"text":"show exercise eight","label":"next_exercise"}
+{"text":"move forward 2 number six","label":"next_exercise"}
+{"text":"next movement 4 me","label":"next_exercise"}
+{"text":"jump ahead 2 next","label":"next_exercise"}
+{"text":"catching my wind then hitting the next station","label":"next_exercise"}
+{"text":"re-racking these dumbbells and moving along","label":"next_exercise"}
+{"text":"unstrapping my wrist wraps ready for the next lift","label":"next_exercise"}
+{"text":"wiping my face off let's get to the next one","label":"next_exercise"}
+{"text":"walking across the gym to the next movement","label":"next_exercise"}
+{"text":"changing my music track and heading to the next exercise","label":"next_exercise"}
+{"text":"shaking out my arms let's move forward","label":"next_exercise"}
+{"text":"stripping the bar down now onto the next","label":"next_exercise"}
+{"text":"breathing heavy here let's just keep moving","label":"next_exercise"}
+{"text":"feeling locked in today bring on the next lift","label":"next_exercise"}
+{"text":"deadlifts over next","label":"next_exercise"}
+{"text":"lunges complete move on","label":"next_exercise"}
+{"text":"raises finished next lift","label":"next_exercise"}
+{"text":"pushdowns done next","label":"next_exercise"}
+{"text":"squats wrapped move forward","label":"next_exercise"}
+{"text":"planks complete next exercise","label":"next_exercise"}
+{"text":"pullovers finished next","label":"next_exercise"}
+{"text":"kickbacks over move on","label":"next_exercise"}
+{"text":"step ups done next lift","label":"next_exercise"}
+{"text":"thrusts complete next","label":"next_exercise"}
+{"text":"whoa okay finished all my sets on squats next","label":"next_exercise"}
+{"text":"uh yeah that is the end of lat pulldowns move on","label":"next_exercise"}
+{"text":"alright so i am totally through with bench press next lift","label":"next_exercise"}
+{"text":"like ok wrapped up cable rows let's go to the next","label":"next_exercise"}
+{"text":"yeah uh finished my last set of curls next exercise","label":"next_exercise"}
+{"text":"so right that finishes off calf raises move forward","label":"next_exercise"}
+{"text":"man uh all done with skull crushers bring up the next","label":"next_exercise"}
+{"text":"well alright leg extensions are done let's move on","label":"next_exercise"}
+{"text":"ok yeah we are finished with shoulder press next one","label":"next_exercise"}
+{"text":"um so that's a wrap on barbell shrugs onto the next","label":"next_exercise"}
+{"text":"deadlifts done go 2 next","label":"next_exercise"}
+{"text":"finished number eight onto nine","label":"next_exercise"}
+{"text":"all done with exercise three go 2 four","label":"next_exercise"}
+{"text":"rows complete 4 today next","label":"next_exercise"}
+{"text":"wrapped up number five move 2 six","label":"next_exercise"}
+{"text":"through with lunges go 2 next","label":"next_exercise"}
+{"text":"dips finished 4 now next lift","label":"next_exercise"}
+{"text":"done with exercise nine onto ten","label":"next_exercise"}
+{"text":"flyes over move 2 next","label":"next_exercise"}
+{"text":"finished biceps 4 today next","label":"next_exercise"}
+{"text":"my lower back is pumped from those deadlifts onto the next","label":"next_exercise"}
+{"text":"thank goodness bulgarian split squats are finished move on","label":"next_exercise"}
+{"text":"biceps feel like they are gonna explode next exercise","label":"next_exercise"}
+{"text":"finally got through those heavy leg presses moving forward","label":"next_exercise"}
+{"text":"upper back is toast after t bar rows onto the next lift","label":"next_exercise"}
+{"text":"glad to be done with ab rollouts bring up the next","label":"next_exercise"}
+{"text":"calves are burning like crazy after those raises next","label":"next_exercise"}
+{"text":"shoulders are completely cooked from arnold press move on","label":"next_exercise"}
+{"text":"quads are shaking after leg extensions onto the next one","label":"next_exercise"}
+{"text":"chest is fully pumped from incline dumbbells next lift","label":"next_exercise"}
+{"text":"abort this exercise","label":"next_exercise"}
+{"text":"ditch this movement","label":"next_exercise"}
+{"text":"scrap lunges today","label":"next_exercise"}
+{"text":"ignore face pulls","label":"next_exercise"}
+{"text":"exclude calf raises","label":"next_exercise"}
+{"text":"drop cable flyes","label":"next_exercise"}
+{"text":"clear this lift","label":"next_exercise"}
+{"text":"dump overhead press","label":"next_exercise"}
+{"text":"void this exercise","label":"next_exercise"}
+{"text":"bypass leg press","label":"next_exercise"}
+{"text":"nah ok let's just dump barbell squats today","label":"next_exercise"}
+{"text":"uh yeah i am gonna scrap hanging leg raises","label":"next_exercise"}
+{"text":"like no way let's skip the whole deadlift block","label":"next_exercise"}
+{"text":"so uh let's just leave out triceps kickbacks today","label":"next_exercise"}
+{"text":"alright yeah abort this exercise and move on","label":"next_exercise"}
+{"text":"um no let's ditch dumbbell lunges for this session","label":"next_exercise"}
+{"text":"well ok scratch cable crossovers from today's workout","label":"next_exercise"}
+{"text":"right so let us ignore upright rows today","label":"next_exercise"}
+{"text":"yeah nah take out seated calf raises completely","label":"next_exercise"}
+{"text":"man uh let's bypass front squats and go forward","label":"next_exercise"}
+{"text":"abort exercise seven","label":"next_exercise"}
+{"text":"scrap number six 4 today","label":"next_exercise"}
+{"text":"ditch exercise three go 2 four","label":"next_exercise"}
+{"text":"dump number five today","label":"next_exercise"}
+{"text":"ignore exercise eight 4 now","label":"next_exercise"}
+{"text":"clear number two go 2 three","label":"next_exercise"}
+{"text":"void exercise nine today","label":"next_exercise"}
+{"text":"exclude number four","label":"next_exercise"}
+{"text":"dump this lift go 2 next","label":"next_exercise"}
+{"text":"bypass exercise five 4 today","label":"next_exercise"}
+{"text":"right knee feels tweaky so no hack squats today","label":"next_exercise"}
+{"text":"bicep tendon is sore let's drop preacher curls","label":"next_exercise"}
+{"text":"my lower back is too fatigued for good mornings skip it","label":"next_exercise"}
+{"text":"feeling nauseous after squats gotta skip walking lunges","label":"next_exercise"}
+{"text":"left wrist hurts on straight bar curls ditch them","label":"next_exercise"}
+{"text":"rotator cuff is clicking so scratch behind the neck press","label":"next_exercise"}
+{"text":"no gas left in the tank for burpees take them out","label":"next_exercise"}
+{"text":"hamstring feels tight let's pass on romanian deadlifts","label":"next_exercise"}
+{"text":"gotta pick up the kids soon so cut out abs today","label":"next_exercise"}
+{"text":"ankle mobility is terrible today skip pistol squats","label":"next_exercise"}
+{"text":"flip to hammer curls","label":"next_exercise"}
+{"text":"jump over to dips","label":"next_exercise"}
+{"text":"pull up leg press","label":"next_exercise"}
+{"text":"do face pulls next","label":"next_exercise"}
+{"text":"hit barbell rows","label":"next_exercise"}
+{"text":"open cable flyes","label":"next_exercise"}
+{"text":"load incline bench","label":"next_exercise"}
+{"text":"switch over to squats","label":"next_exercise"}
+{"text":"run seated calf raise","label":"next_exercise"}
+{"text":"pick overhead press","label":"next_exercise"}
+{"text":"uh yeah let's flip over to dumbbell lateral raises","label":"next_exercise"}
+{"text":"ok so i want to jump straight to lat pulldowns","label":"next_exercise"}
+{"text":"alright uh let us hit chest supported rows next","label":"next_exercise"}
+{"text":"so like let's switch to ez bar curls right now","label":"next_exercise"}
+{"text":"yeah ok pull up hanging leg raises instead","label":"next_exercise"}
+{"text":"man alright let's do goblet squats right here","label":"next_exercise"}
+{"text":"well uh bring up the seated leg curl machine","label":"next_exercise"}
+{"text":"right so take me over to cable triceps pushdowns","label":"next_exercise"}
+{"text":"yo let's start hip thrusts while the bench is open","label":"next_exercise"}
+{"text":"um ok let's go ahead and hit pec deck flyes","label":"next_exercise"}
+{"text":"flip 2 barbell curls","label":"next_exercise"}
+{"text":"jump 2 leg press","label":"next_exercise"}
+{"text":"switch 2 cable rows","label":"next_exercise"}
+{"text":"go 2 incline dumbbells","label":"next_exercise"}
+{"text":"hop 2 lateral raises","label":"next_exercise"}
+{"text":"move 2 skull crushers","label":"next_exercise"}
+{"text":"pivot 2 pull ups","label":"next_exercise"}
+{"text":"change 2 calf raises","label":"next_exercise"}
+{"text":"swap 2 shoulder press","label":"next_exercise"}
+{"text":"head 2 chest press","label":"next_exercise"}
+{"text":"the flat bench is finally empty let's do bench press now","label":"next_exercise"}
+{"text":"grabbing the rope attachment for face pulls right now","label":"next_exercise"}
+{"text":"walking over to the calf machine while nobody is there","label":"next_exercise"}
+{"text":"gonna knock out my shrugs real quick before leaving","label":"next_exercise"}
+{"text":"setting up the incline bench for dumbbell curls instead","label":"next_exercise"}
+{"text":"let's hop on the assisted pull up machine while it's free","label":"next_exercise"}
+{"text":"heading over to the mat for planks next","label":"next_exercise"}
+{"text":"gonna hit some dumbbell pullovers right now","label":"next_exercise"}
+{"text":"loading up the hack squat let's switch to that","label":"next_exercise"}
+{"text":"moving over to the cable crossover for chest flyes","label":"next_exercise"}
+{"text":"rack occupied next","label":"next_exercise"}
+{"text":"handle missing move on","label":"next_exercise"}
+{"text":"seat broken next lift","label":"next_exercise"}
+{"text":"floor wet skip this","label":"next_exercise"}
+{"text":"line too long next","label":"next_exercise"}
+{"text":"collar missing move on","label":"next_exercise"}
+{"text":"belt gone next lift","label":"next_exercise"}
+{"text":"mirror blocked next","label":"next_exercise"}
+{"text":"group there move on","label":"next_exercise"}
+{"text":"no clips left next","label":"next_exercise"}
+{"text":"uh yeah three guys are working in on the bench move on","label":"next_exercise"}
+{"text":"alright so the v bar attachment is missing next exercise","label":"next_exercise"}
+{"text":"man ok someone left five plates on the leg press next","label":"next_exercise"}
+{"text":"like uh the lat pulldown cable is frayed so next lift","label":"next_exercise"}
+{"text":"so yeah every single squat rack is full move me on","label":"next_exercise"}
+{"text":"well ok the seat adjustment pin is stuck let's go to next","label":"next_exercise"}
+{"text":"uh right a bootcamp class took over the turf so next","label":"next_exercise"}
+{"text":"yeah the fifty pound dumbbells are nowhere to be seen next","label":"next_exercise"}
+{"text":"ok uh someone is doing a giant circuit on the cables next","label":"next_exercise"}
+{"text":"um so there is zero floor space for lunges move on","label":"next_exercise"}
+{"text":"six people on the bench go 2 next","label":"next_exercise"}
+{"text":"no fifteen kilo plates move 2 next","label":"next_exercise"}
+{"text":"pulley stuck jump 2 exercise six","label":"next_exercise"}
+{"text":"rack taken skip 2 number seven","label":"next_exercise"}
+{"text":"three guys waiting 4 leg press next","label":"next_exercise"}
+{"text":"missing the thirty five pound dumbbells go 2 next","label":"next_exercise"}
+{"text":"seat wobbling move 2 exercise four","label":"next_exercise"}
+{"text":"no twenty kilo bars left skip 2 next","label":"next_exercise"}
+{"text":"platform full jump 2 number three","label":"next_exercise"}
+{"text":"benches packed go 2 next lift","label":"next_exercise"}
+{"text":"dude has been sitting on the pec deck scrolling his phone move on","label":"next_exercise"}
+{"text":"cannot even walk past the dumbbell rack right now onto the next","label":"next_exercise"}
+{"text":"someone took all the two and a half kilo plates let's move on","label":"next_exercise"}
+{"text":"janitor is mopping around the deadlift platform so next exercise","label":"next_exercise"}
+{"text":"camera tripod is right in front of the cables moving to the next","label":"next_exercise"}
+{"text":"not gonna wait twenty minutes for the smith machine move on","label":"next_exercise"}
+{"text":"only one leg curl machine and it is broken onto the next","label":"next_exercise"}
+{"text":"somebody left their gym bag on the flat bench let's skip ahead","label":"next_exercise"}
+{"text":"lunch break is almost over let's jump to the next exercise","label":"next_exercise"}
+{"text":"way too many people by the pull up bars let's move to the next one","label":"next_exercise"}

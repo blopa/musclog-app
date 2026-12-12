@@ -1,10 +1,7 @@
-{"text":"ditch this set","label":"skip_set"}
 {"text":"leave that set out","label":"skip_set"}
-{"text":"scratch the current set","label":"skip_set"}
 {"text":"drop this round","label":"skip_set"}
 {"text":"omit the next set","label":"skip_set"}
 {"text":"cancel that set","label":"skip_set"}
-{"text":"take this set off","label":"skip_set"}
 {"text":"remove this set","label":"skip_set"}
 {"text":"let this set go","label":"skip_set"}
 {"text":"cut this one set","label":"skip_set"}
@@ -16,7 +13,6 @@
 {"text":"no set this round","label":"skip_set"}
 {"text":"take out this round","label":"skip_set"}
 {"text":"strike that set","label":"skip_set"}
-{"text":"mark this set skipped","label":"skip_set"}
 {"text":"drop the next round","label":"skip_set"}
 {"text":"skip the final round of sets","label":"skip_set"}
 {"text":"cut the remaining sets here","label":"skip_set"}
