@@ -147,6 +147,36 @@
       "notUsed": "Bu yapay zekâyla kullanılmaz",
       "useRecommended": "Önerilen sırayı kullan"
     },
+    "workout": {
+      "holdToSpeak": "Bir antrenman komutu söylemek için basılı tut",
+      "buttonLabel": "Konuşmak için basılı tut",
+      "couldNotParse": "Bu komut anlaşılamadı. Hiçbir şey değiştirilmedi.",
+      "noUnresolvedSet": "Bu egzersizdeki tüm setler zaten tamamlandı.",
+      "lastExercise": "Zaten son egzersizdesin.",
+      "noActiveRest": "Çalışan bir dinlenme zamanlayıcısı yok.",
+      "restStarted": "Dinlenme zamanlayıcısı {{duration}} olarak ayarlandı.",
+      "restAdjusted": "Dinlenme zamanlayıcısı {{duration}} olarak güncellendi.",
+      "restSkipped": "Dinlenme zamanlayıcısı atlandı.",
+      "logSet": {
+        "title": "Set kaydet",
+        "save": "Seti kaydet",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "Bu set atlansın mı?",
+        "message": "{{exercise}} egzersizindeki {{set}} atlansın mı?",
+        "confirm": "Seti atla"
+      },
+      "nextExercise": {
+        "title": "Sonraki egzersize geçilsin mi?",
+        "message_one": "{{exercise}} egzersizinde hâlâ {{count}} set kaldı. Yine de {{nextExercise}} egzersizine geçilsin mi?",
+        "message_few": "{{exercise}} egzersizinde hâlâ {{count}} set kaldı. Yine de {{nextExercise}} egzersizine geçilsin mi?",
+        "message_many": "{{exercise}} egzersizinde hâlâ {{count}} set kaldı. Yine de {{nextExercise}} egzersizine geçilsin mi?",
+        "message_other": "{{exercise}} egzersizinde hâlâ {{count}} set kaldı. Yine de {{nextExercise}} egzersizine geçilsin mi?",
+        "confirm": "Sonraki egzersiz",
+        "moved": "{{exercise}} egzersizine geçildi."
+      }
+    },
     "allow": "İzin ver",
     "notNow": "Şimdi değil"
   }

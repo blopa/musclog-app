@@ -113,6 +113,9 @@ const trainingRulesSchema = z.strictObject({
     lookbackDays: z.number().int().min(7).max(365),
     halfLifeDays: z.number().int().min(1).max(365),
   }),
+  workoutVoice: z.strictObject({
+    confidenceThreshold: z.number().gt(0).lt(1),
+  }),
 });
 
 export type TrainingRules = z.infer<typeof trainingRulesSchema>;

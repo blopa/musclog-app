@@ -23,6 +23,7 @@ import {
 } from '@/utils/voiceCommand/nativeTools';
 import { parseChosenCommand, parseVoiceCommands } from '@/utils/voiceCommand/parse';
 import { getVoiceCommandSystemPrompt } from '@/utils/voiceCommand/prompt';
+import { routeFromEmbedding, type VoiceRoute } from '@/utils/voiceCommand/router';
 import { buildVoiceCommandSchema } from '@/utils/voiceCommand/schema';
 import { hasVoiceToolSlots, resolveVoiceCommand } from '@/utils/voiceCommand/tools';
 import {
@@ -93,7 +94,16 @@ export async function interpretVoiceCommand(
     now = new Date(),
     tool,
     hasCamera = true,
-  }: { signal?: AbortSignal; now?: Date; tool?: VoiceActionTool; hasCamera?: boolean } = {}
+    excludeTools,
+    embedding,
+  }: {
+    signal?: AbortSignal;
+    now?: Date;
+    tool?: VoiceActionTool;
+    hasCamera?: boolean;
+    excludeTools?: readonly VoiceActionTool[];
+    embedding?: readonly number[] | null;
+  } = {}
 ): Promise<VoiceCommandOutcome> {
   const config = await AiService.getAiConfig();
   if (!config) {
@@ -106,11 +116,20 @@ export async function interpretVoiceCommand(
       SettingsService.getUnits(),
     ]);
     const { maxVoiceTools, nativeToolCalls, routesVoiceWithRouter } = providerPolicyFor(config);
+    const excluded = excludeTools?.length ? new Set<VoiceActionTool>(excludeTools) : null;
     const available = (name: VoiceActionTool) =>
-      canOfferVoiceTool(name, { hasCamera, nativeModel: Boolean(nativeToolCalls) });
+      canOfferVoiceTool(name, { hasCamera, nativeModel: Boolean(nativeToolCalls) }) &&
+      !excluded?.has(name);
     const selection = parseVoiceToolSelection(stored);
     const userOffered = activeVoiceTools(selection, undefined, available);
-    const route = routesVoiceWithRouter && !tool ? await routeVoiceSentence(transcript) : null;
+    let route: VoiceRoute | null = null;
+    if (routesVoiceWithRouter && !tool) {
+      if (embedding !== undefined) {
+        route = embedding ? routeFromEmbedding(embedding) : null;
+      } else {
+        route = await routeVoiceSentence(transcript);
+      }
+    }
     if (signal?.aborted) {
       throw new AiCancelledError();
     }

@@ -147,6 +147,36 @@
       "notUsed": "Não usada com esta IA",
       "useRecommended": "Usar a ordem recomendada"
     },
+    "workout": {
+      "holdToSpeak": "Segure para falar um comando de treino",
+      "buttonLabel": "Segure para falar",
+      "couldNotParse": "Não foi possível entender esse comando. Nada foi alterado.",
+      "noUnresolvedSet": "Todas as séries deste exercício já foram concluídas.",
+      "lastExercise": "Você já está no último exercício.",
+      "noActiveRest": "Nenhum cronômetro de descanso está em andamento.",
+      "restStarted": "Cronômetro de descanso definido para {{duration}}.",
+      "restAdjusted": "Cronômetro de descanso atualizado para {{duration}}.",
+      "restSkipped": "Cronômetro de descanso pulado.",
+      "logSet": {
+        "title": "Registrar série",
+        "save": "Salvar série",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "Pular esta série?",
+        "message": "Pular {{set}} de {{exercise}}?",
+        "confirm": "Pular série"
+      },
+      "nextExercise": {
+        "title": "Ir para o próximo exercício?",
+        "message_one": "{{exercise}} ainda tem {{count}} série restante. Ir para {{nextExercise}} mesmo assim?",
+        "message_few": "{{exercise}} ainda tem {{count}} séries restantes. Ir para {{nextExercise}} mesmo assim?",
+        "message_many": "{{exercise}} ainda tem {{count}} séries restantes. Ir para {{nextExercise}} mesmo assim?",
+        "message_other": "{{exercise}} ainda tem {{count}} séries restantes. Ir para {{nextExercise}} mesmo assim?",
+        "confirm": "Próximo exercício",
+        "moved": "Avançou para {{exercise}}."
+      }
+    },
     "allow": "Permitir",
     "notNow": "Agora não"
   }

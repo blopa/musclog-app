@@ -145,6 +145,7 @@ gameboy
 # Training sentences for the voice command router. The app never reads them.
 tiny-decision-model
 coach-context-model
+workout-voice-model
 
 # Standalone feasibility spikes (docs/plans/musclog-premium.md), never part of the app.
 spikes

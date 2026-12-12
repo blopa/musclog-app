@@ -41,7 +41,7 @@ tests:
   - components/workout/session/__tests__/sessionModel.test.ts
   - components/workout/session/__tests__/setDraft.test.ts
   - components/workout/session/__tests__/RestGame.dom.test.tsx
-testIds: [session-rest-timer, session-work-timer, set-adjustment-notice, set-adjustment-revert, replace-now, replace-reason-step, progression-why, guidance-why, rest-timer-settings, exercise-actions-more]
+testIds: [session-rest-timer, session-work-timer, session-voice-button, voice-log-set-sheet, voice-log-set-save, set-adjustment-notice, set-adjustment-revert, replace-now, replace-reason-step, progression-why, guidance-why, rest-timer-settings, exercise-actions-more]
 settings: [workout_autonomy, auto_start_rest_timer, rest_timer_haptics, rest_game, workout_view, default_rest_seconds]
 tables: [workout_logs, workout_log_exercises, workout_log_sets]
 related: [workout-library, workout-history, exercise-library, notifications, weekly-review, devices-bluetooth]
@@ -84,6 +84,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `first-session-tip`: a one-time "How a session works" card with a "Got it" button (`FirstSessionTip`).
 - `overview`: the "View overview" recovery action opens `WorkoutSessionOverviewModal`, titled "Workout in progress".
 - `finish`: "Finish workout" → End workout sheet → "Finish and save" or "Finish and discard"; then the summary.
+- `voice-commands`: hold-to-talk control (`WorkoutVoiceControl`, `session-voice-button`) beside "Complete set" in Guided view and above the rest bar in Inline view, supporting in-session commands (`log_set` via `VoiceLogSetSheet`, `skip_set`, `next_exercise`, `rest_timer`, `session_note`) with fallback to general voice commands (see [voice-commands](voice-commands.md)).
 - `summary`: `workout-summary` shows the result, the progression changes for next time, and a feedback sheet (`SessionFeedbackModal`: "Session feedback", "Submit feedback").
 
 ## User navigation
@@ -121,7 +122,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 ## Programmatic interaction
 
 - Routes: `/app/workout/workout-session` and `/app/workout/workout-summary`. A session needs an active workout log in the database. The seeded progression fixture `/app/test/progression-flow` drives a real session (`playwright.progression.config.ts`).
-- `testID`s present in the session files: `session-rest-timer`, `session-work-timer`, `set-adjustment-notice`, `set-adjustment-revert` ("Use the plan's"), `replace-now`, `replace-reason-step`, `progression-why`, `guidance-why`, `rest-timer-settings`, `exercise-actions-more`. The `workout-notes` id belongs to the past-workout detail modal, not the live session (see [workout-history](workout-history.md)).
+- `testID`s present in the session files: `session-rest-timer`, `session-work-timer`, `session-voice-button`, `voice-log-set-sheet`, `voice-log-set-save`, `set-adjustment-notice`, `set-adjustment-revert` ("Use the plan's"), `replace-now`, `replace-reason-step`, `progression-why`, `guidance-why`, `rest-timer-settings`, `exercise-actions-more`. The `workout-notes` id belongs to the past-workout detail modal, not the live session (see [workout-history](workout-history.md)).
 - Accessible names: "Complete set", "Start rest", "Skip rest", "Finish workout", "Pause", "Last time".
 - Existing automation: `playwright.progression.config.ts` (see above); `hooks/__tests__/useWorkoutSessionController.test.ts`.
 

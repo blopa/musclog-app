@@ -44,9 +44,14 @@ import type { VoiceAction, VoiceActionTool, VoiceScreen } from '@/utils/voiceCom
 import { setPendingVoiceAction } from '@/utils/voiceCommand/voiceActionInbox';
 import type { WorkoutChoice } from '@/utils/voiceCommand/workoutMatch';
 
+export type VoiceCommandSubmitOptions = {
+  excludeTools?: readonly VoiceActionTool[];
+  embedding?: readonly number[] | null;
+};
+
 type VoiceCommandContextType = {
   ready: boolean;
-  submit: (transcript: string) => void;
+  submit: (transcript: string, options?: VoiceCommandSubmitOptions) => void;
 };
 
 const VoiceCommandContext = createContext<VoiceCommandContextType>({
@@ -83,6 +88,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
   );
 
   const savedRef = useRef(false);
+  const submitOptionsRef = useRef<VoiceCommandSubmitOptions | undefined>(undefined);
   const { abandon, capture, start } = useVoiceRequest(ai.abandon);
 
   const close = useCallback(() => {
@@ -296,8 +302,8 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
     ]
   );
 
-  const submit = useCallback(
-    (transcript: string, tool?: VoiceActionTool) => {
+  const runSubmit = useCallback(
+    (transcript: string, tool?: VoiceActionTool, options?: VoiceCommandSubmitOptions) => {
       const { signal, isCurrent } = start();
       savedRef.current = false;
       setPendingVoiceAction(null);
@@ -309,6 +315,8 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
             signal,
             tool,
             hasCamera,
+            excludeTools: options?.excludeTools,
+            embedding: tool ? undefined : options?.embedding,
           });
           if (!isCurrent()) {
             return;
@@ -348,6 +356,21 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
       void run();
     },
     [hasCamera, locale, perform, showError, start, t]
+  );
+
+  const submit = useCallback(
+    (transcript: string, options?: VoiceCommandSubmitOptions) => {
+      submitOptionsRef.current = options;
+      runSubmit(transcript, undefined, options);
+    },
+    [runSubmit]
+  );
+
+  const pickTool = useCallback(
+    (transcript: string, tool: VoiceActionTool) => {
+      runSubmit(transcript, tool, submitOptionsRef.current);
+    },
+    [runSubmit]
   );
 
   const askCoach = useCallback(
@@ -411,7 +434,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         progress={ai.progress}
         onCancel={cancel}
         onAskCoach={askCoach}
-        onPickTool={submit}
+        onPickTool={pickTool}
         onLogMeal={logMeal}
         onPickWorkout={openWorkoutPreview}
         onSaved={markSaved}

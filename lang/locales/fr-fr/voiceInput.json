@@ -147,6 +147,36 @@
       "notUsed": "Non utilisé avec cette IA",
       "useRecommended": "Utiliser l'ordre recommandé"
     },
+    "workout": {
+      "holdToSpeak": "Maintiens pour dicter une commande d’entraînement",
+      "buttonLabel": "Maintiens pour parler",
+      "couldNotParse": "Commande non comprise. Rien n’a été modifié.",
+      "noUnresolvedSet": "Toutes les séries de cet exercice sont déjà faites.",
+      "lastExercise": "Tu es déjà au dernier exercice.",
+      "noActiveRest": "Aucun minuteur de repos n’est en cours.",
+      "restStarted": "Minuteur de repos réglé sur {{duration}}.",
+      "restAdjusted": "Minuteur de repos mis à jour à {{duration}}.",
+      "restSkipped": "Minuteur de repos passé.",
+      "logSet": {
+        "title": "Noter la série",
+        "save": "Enregistrer la série",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "Passer cette série ?",
+        "message": "Passer {{set}} de {{exercise}} ?",
+        "confirm": "Passer la série"
+      },
+      "nextExercise": {
+        "title": "Passer à l’exercice suivant ?",
+        "message_one": "Il reste encore {{count}} série pour {{exercise}}. Passer quand même à {{nextExercise}} ?",
+        "message_few": "Il reste encore {{count}} séries pour {{exercise}}. Passer quand même à {{nextExercise}} ?",
+        "message_many": "Il reste encore {{count}} séries pour {{exercise}}. Passer quand même à {{nextExercise}} ?",
+        "message_other": "Il reste encore {{count}} séries pour {{exercise}}. Passer quand même à {{nextExercise}} ?",
+        "confirm": "Exercice suivant",
+        "moved": "Passé à {{exercise}}."
+      }
+    },
     "allow": "Autoriser",
     "notNow": "Pas maintenant"
   }

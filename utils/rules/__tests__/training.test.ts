@@ -239,3 +239,21 @@ test('pins rest game timing and rejects invalid windows', () => {
   leadRange.restGame.ringLeadMinMs = leadRange.restGame.ringLeadMaxMs + 1;
   expect(() => parseTrainingRules(leadRange)).toThrow();
 });
+
+describe('workoutVoice rules', () => {
+  it('pins the workout voice confidence threshold', () => {
+    expect(trainingRules.workoutVoice).toEqual({ confidenceThreshold: 0.65 });
+  });
+
+  it.each([0, -0.1, 1, 1.2])('rejects confidenceThreshold %s', (value) => {
+    const raw = clone();
+    raw.workoutVoice.confidenceThreshold = value;
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+
+  it('rejects an unknown key inside workoutVoice', () => {
+    const extra = clone();
+    (extra.workoutVoice as Record<string, unknown>).extra = true;
+    expect(() => parseTrainingRules(extra)).toThrow();
+  });
+});

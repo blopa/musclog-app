@@ -1,7 +1,7 @@
 import { CheckCircle, Flag } from 'lucide-react-native';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { type LayoutChangeEvent, Text, View } from 'react-native';
 import {
   KeyboardAwareScrollView,
   type KeyboardAwareScrollViewRef,
@@ -55,6 +55,7 @@ import {
   valuesFromDraft,
 } from './session/setDraft';
 import { WorkTimerBar } from './session/WorkTimerBar';
+import { WorkoutVoiceControl } from './session/WorkoutVoiceControl';
 
 const INVALID_FIELD_KEYS = {
   weight: 'trainingFlow.invalidWeight',
@@ -83,6 +84,8 @@ export function WorkoutTrainingView({
   onSaveSetNote,
   onAddExercise,
   onFinish,
+  onVoiceTranscript,
+  sessionFrameHeight = 0,
   controls,
   children,
 }: {
@@ -98,6 +101,8 @@ export function WorkoutTrainingView({
   onSaveSetNote: (setId: string, note: string) => Promise<void>;
   onAddExercise: () => void;
   onFinish: () => void;
+  onVoiceTranscript?: (text: string) => boolean | Promise<boolean>;
+  sessionFrameHeight?: number;
   controls?: ReactNode;
   children?: ReactNode;
 }) {
@@ -119,6 +124,9 @@ export function WorkoutTrainingView({
   );
   const [detailsSetId, setDetailsSetId] = useState<string | null>(null);
   const [problem, setProblem] = useState<{ setId: string; field: SetDraftField } | null>(null);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [viewHeight, setViewHeight] = useState(0);
+  const [bottomBarsHeight, setBottomBarsHeight] = useState(0);
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const cardPositions = useRef(new Map<string, number>());
   const insightsHeight = useRef(0);
@@ -262,7 +270,7 @@ export function WorkoutTrainingView({
   const currentBlockId = currentBlock?.logExerciseId;
   const nextSetId = next?.id;
   useEffect(() => {
-    if (controller.view !== 'inline' || !currentBlockId || !nextSetId) {
+    if (controller.view !== 'inline' || !currentBlockId || (!nextSetId && !selectedLogExerciseId)) {
       return;
     }
 
@@ -270,7 +278,7 @@ export function WorkoutTrainingView({
     if (y != null) {
       scroll.current?.scrollTo({ y: Math.max(0, insightsHeight.current + y - 8), animated: true });
     }
-  }, [nextSetId, controller.view, currentBlockId]);
+  }, [nextSetId, controller.view, currentBlockId, selectedLogExerciseId]);
 
   const resting = controller.restSeconds > 0;
   const timerExpanded =
@@ -463,8 +471,56 @@ export function WorkoutTrainingView({
         ?.rows.find((row) => row.set.id === detailsSet.id)
     : undefined;
 
+  const overlayFrameHeight = sessionFrameHeight > 0 ? sessionFrameHeight : viewHeight;
+  const handleContainerLayout = (event: LayoutChangeEvent) => {
+    const nextHeight = Math.round(event.nativeEvent.layout.height);
+    setViewHeight((current) => (current === nextHeight ? current : nextHeight));
+  };
+  const handleBottomBarsLayout = (event: LayoutChangeEvent) => {
+    const nextHeight = Math.round(event.nativeEvent.layout.height);
+    setBottomBarsHeight((current) => (current === nextHeight ? current : nextHeight));
+  };
+
+  let pinnedFooter: ReactNode = null;
+  if (pinnedAction || allResolved) {
+    pinnedFooter = (
+      <View className="flex-row items-center gap-2">
+        <View className="min-w-0 flex-1 gap-2">
+          {pinnedAction}
+          {allResolved ? finish : null}
+        </View>
+        {onVoiceTranscript ? (
+          <WorkoutVoiceControl
+            compact
+            onTranscript={onVoiceTranscript}
+            frameHeight={overlayFrameHeight}
+            belowHeight={bottomBarsHeight}
+            onListeningChange={setVoiceListening}
+            disabled={controller.busy}
+          />
+        ) : null}
+      </View>
+    );
+  } else if (onVoiceTranscript) {
+    pinnedFooter = (
+      <View className="flex-row justify-end">
+        <WorkoutVoiceControl
+          onTranscript={onVoiceTranscript}
+          frameHeight={overlayFrameHeight}
+          belowHeight={bottomBarsHeight}
+          onListeningChange={setVoiceListening}
+          disabled={controller.busy}
+        />
+      </View>
+    );
+  }
+
   return (
-    <View className="flex-1">
+    <View
+      className="flex-1"
+      onLayout={handleContainerLayout}
+      style={voiceListening ? { zIndex: 20, elevation: 20 } : undefined}
+    >
       <KeyboardAwareScrollView
         ref={scroll}
         bottomOffset={16}
@@ -492,41 +548,45 @@ export function WorkoutTrainingView({
         {body}
         {finishButton}
       </KeyboardAwareScrollView>
-      {pinnedAction || allResolved ? (
-        <View className="gap-2 bg-bg-primary px-4 pb-2 pt-2">
-          {pinnedAction}
-          {allResolved ? finish : null}
+      {pinnedFooter ? (
+        <View
+          className="gap-2 bg-bg-primary px-4 pb-2 pt-2"
+          style={voiceListening ? { zIndex: 20, elevation: 20 } : undefined}
+        >
+          {pinnedFooter}
         </View>
       ) : null}
-      {workTimer.mode === 'closed' ? null : (
-        <WorkTimerBar
-          mode={workTimer.mode}
-          seconds={workTimer.seconds}
-          remaining={workTimer.remaining}
-          onAdjust={workTimer.adjust}
-          onStart={workTimer.start}
-          onStop={workTimer.stop}
-          onClose={workTimer.close}
+      <View onLayout={handleBottomBarsLayout}>
+        {workTimer.mode === 'closed' ? null : (
+          <WorkTimerBar
+            mode={workTimer.mode}
+            seconds={workTimer.seconds}
+            remaining={workTimer.remaining}
+            onAdjust={workTimer.adjust}
+            onStart={workTimer.start}
+            onStop={workTimer.stop}
+            onClose={workTimer.close}
+          />
+        )}
+        <RestTimerBar
+          restId={controller.restId}
+          onOpenWorkTimer={workTimer.mode === 'closed' ? workTimer.open : undefined}
+          remaining={controller.restSeconds}
+          total={controller.restTotal}
+          defaultRest={controller.defaultRest}
+          expanded={timerExpanded}
+          onToggleExpanded={() =>
+            setTimerChoice({ restId: controller.restId, expanded: !timerExpanded })
+          }
+          onStart={() =>
+            void controller.startRest(
+              resolveRestSeconds(currentBlock?.focus.restTimeAfter, controller.defaultRest)
+            )
+          }
+          onStop={() => void controller.stopRest()}
+          onAdjust={(delta) => void controller.adjustRest(delta)}
         />
-      )}
-      <RestTimerBar
-        restId={controller.restId}
-        onOpenWorkTimer={workTimer.mode === 'closed' ? workTimer.open : undefined}
-        remaining={controller.restSeconds}
-        total={controller.restTotal}
-        defaultRest={controller.defaultRest}
-        expanded={timerExpanded}
-        onToggleExpanded={() =>
-          setTimerChoice({ restId: controller.restId, expanded: !timerExpanded })
-        }
-        onStart={() =>
-          void controller.startRest(
-            resolveRestSeconds(currentBlock?.focus.restTimeAfter, controller.defaultRest)
-          )
-        }
-        onStop={() => void controller.stopRest()}
-        onAdjust={(delta) => void controller.adjustRest(delta)}
-      />
+      </View>
       {detailsSet && detailsRow ? (
         <SetDetailsSheet
           key={detailsSet.id}

@@ -8,6 +8,7 @@
     "playwright-runner": "node tests/run-tests.js",
     "generate-workout-log": "node scripts/generate-workout-log.js",
     "coach:sentences": "node scripts/coach-sentences.js",
+    "workout-voice:sentences": "node scripts/workout-voice-sentences.js",
     "generate-nutrition-log": "node scripts/generate-nutrition-log.js",
     "generate-open-source-notices": "node scripts/generate-open-source-notices.js",
     "screenshots:build": "node scripts/web-build.js ensure",

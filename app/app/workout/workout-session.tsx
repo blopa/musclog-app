@@ -1,13 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, type LayoutChangeEvent, Text, View } from 'react-native';
 
 import { SessionSensorBar } from '@/components/devices/SessionSensorBar';
 import { SessionSensorPanel } from '@/components/devices/SessionSensorPanel';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { MasterLayout } from '@/components/MasterLayout';
 import { AddExerciseToSessionModal } from '@/components/modals/AddExerciseToSessionModal';
+import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import CreateWorkoutModal from '@/components/modals/CreateWorkoutModal';
 import { EndWorkoutModal } from '@/components/modals/EndWorkoutModal';
 import { ReplaceExerciseModal } from '@/components/modals/ReplaceExerciseModal';
@@ -19,6 +20,7 @@ import { ExerciseNotesSheet } from '@/components/workout/ExerciseNotesSheet';
 import { PlateCalculatorSheet } from '@/components/workout/PlateCalculatorSheet';
 import { RestAlertsPrompt } from '@/components/workout/RestAlertsPrompt';
 import { ProgressionWhySheet } from '@/components/workout/session/ProgressionWhySheet';
+import { useClockFormat } from '@/components/workout/session/RestTimerBar';
 import {
   buildSessionBlocks,
   canRevertStartAdjustment,
@@ -26,13 +28,16 @@ import {
 } from '@/components/workout/session/sessionModel';
 import { SessionTopBar } from '@/components/workout/session/SessionTopBar';
 import { liveWeightKg } from '@/components/workout/session/setDraft';
+import { VoiceLogSetSheet } from '@/components/workout/session/VoiceLogSetSheet';
 import { WorkoutSessionInsights } from '@/components/workout/WorkoutSessionInsights';
 import {
   type TrainingViewAction,
   WorkoutTrainingView,
 } from '@/components/workout/WorkoutTrainingView';
 import { DEVICES_ROUTE } from '@/constants/devicesRoute';
+import type { Units } from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { useVoiceCommands } from '@/context/VoiceCommandContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
@@ -47,9 +52,13 @@ import {
 import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { useWorkoutSessionController } from '@/hooks/useWorkoutSessionController';
+import {
+  type SessionDraft,
+  useWorkoutSessionController,
+} from '@/hooks/useWorkoutSessionController';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
+import { hasWorkoutVoiceHead, routeWorkoutVoiceSentence } from '@/services/workoutVoiceRouter';
 import { isBarLoadedEquipment } from '@/utils/gym';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -60,6 +69,19 @@ import {
 } from '@/utils/notificationPolicy';
 import { formatDuration } from '@/utils/workout';
 import { isPerformedWorkoutSet, isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
+import { getFirstUnloggedInEffectiveOrder } from '@/utils/workoutSupersetOrder';
+import {
+  buildVoiceLogSetDraft,
+  findNextUnresolvedRow,
+  mergeVoiceSessionNote,
+  planNextExercise,
+  planRestTimerAction,
+} from '@/utils/workoutVoice/sessionAction';
+import { resolveWorkoutVoiceCommand } from '@/utils/workoutVoice/spokenWorkout';
+import {
+  WORKOUT_SESSION_EXCLUDED_TOOLS,
+  type WorkoutVoiceAction,
+} from '@/utils/workoutVoice/types';
 
 type SessionPanel =
   | 'add'
@@ -73,7 +95,31 @@ type SessionPanel =
   | 'editor'
   | 'plates'
   | 'sensor'
+  | 'voiceLogSet'
+  | 'voiceSkipSet'
+  | 'voiceNextExercise'
   | null;
+
+type VoiceLogSetState = {
+  setId: string;
+  exerciseName: string;
+  setLabel: string;
+  units: Units;
+  draft: SessionDraft;
+};
+
+type VoiceSkipSetState = {
+  setId: string;
+  exerciseName: string;
+  setLabel: string;
+};
+
+type VoiceNextExerciseState = {
+  nextLogExerciseId: string;
+  exerciseName: string;
+  nextExerciseName: string;
+  unresolvedCount: number;
+};
 
 export default function WorkoutSessionScreen() {
   const { t } = useTranslation();
@@ -98,11 +144,26 @@ export default function WorkoutSessionScreen() {
   } = useSettings();
   const { gym } = useActiveGym();
   const { unitsFor, get } = useExerciseUserSettings();
-  const { locale } = useFormatAppNumber();
+  const { locale, formatInteger } = useFormatAppNumber();
+  const clock = useClockFormat();
+  const voiceCommands = useVoiceCommands();
   const [selectedLogExerciseId, setSelectedLogExerciseId] = useState<string | undefined>(
     params.logExerciseId
   );
   const [actionLogExerciseId, setActionLogExerciseId] = useState<string | undefined>();
+  const [sessionFrameHeight, setSessionFrameHeight] = useState(0);
+  const [voiceSessionNote, setVoiceSessionNote] = useState<string | null>(null);
+  const [voiceLogSetState, setVoiceLogSetState] = useState<VoiceLogSetState | null>(null);
+  const [voiceSkipSetState, setVoiceSkipSetState] = useState<VoiceSkipSetState | null>(null);
+  const [voiceNextExerciseState, setVoiceNextExerciseState] =
+    useState<VoiceNextExerciseState | null>(null);
+  const voiceRunRef = useRef(0);
+  useEffect(
+    () => () => {
+      voiceRunRef.current += 1;
+    },
+    []
+  );
   const initialSelectionApplied = useRef(false);
   useEffect(() => {
     if (initialSelectionApplied.current || !sets.length) {
@@ -238,7 +299,13 @@ export default function WorkoutSessionScreen() {
     );
   }, [workoutLog?.completedAt, workoutLog?.id, params.showFeedback, router]);
 
-  const close = () => setPanel(null);
+  const close = () => {
+    setPanel(null);
+    setVoiceSessionNote(null);
+    setVoiceLogSetState(null);
+    setVoiceSkipSetState(null);
+    setVoiceNextExerciseState(null);
+  };
   const finish = async () => {
     if (finishingRef.current) {
       return;
@@ -284,6 +351,204 @@ export default function WorkoutSessionScreen() {
     if ((await actions.addSet(logExerciseId)) && controller.view === 'guided') {
       selectExercise(logExerciseId);
     }
+  };
+
+  const formatSetLabel = (workingNumber: number | null) =>
+    workingNumber == null
+      ? t('workoutSession.warmup.badge')
+      : t('trainingFlow.setLabel', { number: formatInteger(workingNumber) });
+
+  const executeWorkoutVoiceAction = (action: WorkoutVoiceAction) => {
+    const blocks = buildSessionBlocks(sets);
+    const nextUnlogged = getFirstUnloggedInEffectiveOrder(sets);
+    const currentBlock =
+      blocks.find((block) => block.logExerciseId === selectedLogExerciseId) ??
+      blocks.find((block) => block.logExerciseId === nextUnlogged?.logExerciseId) ??
+      blocks[0];
+    const currentExercise = currentBlock
+      ? exercises.find((exercise) => exercise.id === currentBlock.exerciseId)
+      : undefined;
+
+    switch (action.kind) {
+      case 'logSet': {
+        const row = findNextUnresolvedRow(currentBlock);
+        if (!row || !currentExercise) {
+          showSnackbar('error', t('voiceInput.workout.noUnresolvedSet'));
+
+          return;
+        }
+
+        const { units, draft } = buildVoiceLogSetDraft({
+          set: row.set,
+          existingDraft: controller.drafts[row.set.id],
+          slots: action.slots,
+          exerciseUnits: unitsFor(currentExercise.id),
+          locale,
+        });
+        setVoiceLogSetState({
+          setId: row.set.id,
+          exerciseName: currentExercise.name,
+          setLabel: formatSetLabel(row.workingNumber),
+          units,
+          draft,
+        });
+        setPanel('voiceLogSet');
+
+        return;
+      }
+
+      case 'skipSet': {
+        const row = findNextUnresolvedRow(currentBlock);
+        if (!row || !currentExercise) {
+          showSnackbar('error', t('voiceInput.workout.noUnresolvedSet'));
+
+          return;
+        }
+
+        setVoiceSkipSetState({
+          setId: row.set.id,
+          exerciseName: currentExercise.name,
+          setLabel: formatSetLabel(row.workingNumber),
+        });
+        setPanel('voiceSkipSet');
+
+        return;
+      }
+
+      case 'nextExercise': {
+        const plan = planNextExercise(blocks, currentBlock);
+        if (plan.kind === 'alreadyLast') {
+          showSnackbar('error', t('voiceInput.workout.lastExercise'));
+
+          return;
+        }
+
+        const nextExerciseName =
+          exercises.find((exercise) => exercise.id === plan.nextBlock.exerciseId)?.name ?? '';
+        if (plan.unresolvedCount === 0) {
+          selectExercise(plan.nextBlock.logExerciseId);
+          showSnackbar(
+            'success',
+            t('voiceInput.workout.nextExercise.moved', { exercise: nextExerciseName })
+          );
+
+          return;
+        }
+
+        setVoiceNextExerciseState({
+          nextLogExerciseId: plan.nextBlock.logExerciseId,
+          exerciseName: currentExercise?.name ?? '',
+          nextExerciseName,
+          unresolvedCount: plan.unresolvedCount,
+        });
+        setPanel('voiceNextExercise');
+
+        return;
+      }
+
+      case 'restTimer': {
+        const plan = planRestTimerAction(action.command, {
+          resting: controller.restSeconds > 0,
+          restSeconds: controller.restSeconds,
+          setRestSeconds: currentBlock?.focus.restTimeAfter,
+          defaultRest: controller.defaultRest,
+        });
+        if (plan.kind === 'noActiveRest') {
+          showSnackbar('error', t('voiceInput.workout.noActiveRest'));
+
+          return;
+        }
+
+        if (plan.kind === 'skip') {
+          void controller.stopRest();
+          showSnackbar('success', t('voiceInput.workout.restSkipped'));
+
+          return;
+        }
+
+        if (plan.kind === 'start') {
+          void controller.startRest(plan.seconds);
+          showSnackbar(
+            'success',
+            t('voiceInput.workout.restStarted', { duration: clock(plan.seconds) })
+          );
+
+          return;
+        }
+
+        void controller.adjustRest(plan.deltaSeconds);
+        showSnackbar(
+          'success',
+          t('voiceInput.workout.restAdjusted', { duration: clock(plan.nextSeconds) })
+        );
+
+        return;
+      }
+
+      case 'sessionNote': {
+        if (!currentBlock || !currentExercise) {
+          showSnackbar('error', t('voiceInput.workout.couldNotParse'));
+
+          return;
+        }
+
+        setActionLogExerciseId(currentBlock.logExerciseId);
+        setVoiceSessionNote(mergeVoiceSessionNote(currentBlock.focus.notes, action.text));
+        setPanel('notes');
+
+        return;
+      }
+    }
+  };
+
+  const handleVoiceTranscript = (transcript: string): boolean | Promise<boolean> => {
+    if (!hasWorkoutVoiceHead()) {
+      if (!voiceCommands.ready) {
+        return false;
+      }
+
+      voiceCommands.submit(transcript, { excludeTools: WORKOUT_SESSION_EXCLUDED_TOOLS });
+
+      return true;
+    }
+
+    const runId = ++voiceRunRef.current;
+
+    return (async () => {
+      const routing = await routeWorkoutVoiceSentence(transcript);
+      if (voiceRunRef.current !== runId) {
+        return true;
+      }
+
+      if (routing.kind === 'workout') {
+        const resolution = resolveWorkoutVoiceCommand(routing.label, transcript);
+        if (!resolution.ok) {
+          showSnackbar('error', t('voiceInput.workout.couldNotParse'));
+
+          return true;
+        }
+
+        executeWorkoutVoiceAction(resolution.action);
+
+        return true;
+      }
+
+      if (!voiceCommands.ready) {
+        return false;
+      }
+
+      voiceCommands.submit(transcript, {
+        excludeTools: WORKOUT_SESSION_EXCLUDED_TOOLS,
+        embedding: routing.embedding,
+      });
+
+      return true;
+    })();
+  };
+
+  const handleSessionFrameLayout = (event: LayoutChangeEvent) => {
+    const height = Math.round(event.nativeEvent.layout.height);
+    setSessionFrameHeight((currentHeight) => (currentHeight === height ? currentHeight : height));
   };
 
   const viewController = {
@@ -359,16 +624,64 @@ export default function WorkoutSessionScreen() {
     } else if (panel === 'notes' && target) {
       modal = (
         <ExerciseNotesSheet
-          key={target.set.logExerciseId}
+          key={`${target.set.logExerciseId}:${voiceSessionNote ?? ''}`}
           visible
           onClose={close}
           exerciseName={target.exercise.name}
-          initialSessionNote={target.set.notes ?? ''}
+          initialSessionNote={voiceSessionNote ?? target.set.notes ?? ''}
           initialExerciseNote={get(target.exercise.id).note ?? ''}
           canSaveToTemplate={
             !!logExercises.find((row) => row.id === target.set.logExerciseId)?.templateExerciseId
           }
           onSave={actions.saveNotes}
+        />
+      );
+    } else if (panel === 'voiceLogSet' && voiceLogSetState) {
+      modal = (
+        <VoiceLogSetSheet
+          key={voiceLogSetState.setId}
+          visible
+          exerciseName={voiceLogSetState.exerciseName}
+          setLabel={voiceLogSetState.setLabel}
+          units={voiceLogSetState.units}
+          initialDraft={voiceLogSetState.draft}
+          locale={locale}
+          busy={viewController.busy}
+          onSave={(values) => viewController.complete(voiceLogSetState.setId, values)}
+          onClose={close}
+        />
+      );
+    } else if (panel === 'voiceSkipSet' && voiceSkipSetState) {
+      modal = (
+        <ConfirmationModal
+          visible
+          onClose={close}
+          onConfirm={async () => {
+            await viewController.skip(voiceSkipSetState.setId);
+          }}
+          title={t('voiceInput.workout.skipSet.title')}
+          message={t('voiceInput.workout.skipSet.message', {
+            set: voiceSkipSetState.setLabel,
+            exercise: voiceSkipSetState.exerciseName,
+          })}
+          confirmLabel={t('voiceInput.workout.skipSet.confirm')}
+        />
+      );
+    } else if (panel === 'voiceNextExercise' && voiceNextExerciseState) {
+      modal = (
+        <ConfirmationModal
+          visible
+          onClose={close}
+          onConfirm={() => {
+            selectExercise(voiceNextExerciseState.nextLogExerciseId);
+          }}
+          title={t('voiceInput.workout.nextExercise.title')}
+          message={t('voiceInput.workout.nextExercise.message', {
+            count: voiceNextExerciseState.unresolvedCount,
+            exercise: voiceNextExerciseState.exerciseName,
+            nextExercise: voiceNextExerciseState.nextExerciseName,
+          })}
+          confirmLabel={t('voiceInput.workout.nextExercise.confirm')}
         />
       );
     } else if (panel === 'settings') {
@@ -518,6 +831,8 @@ export default function WorkoutSessionScreen() {
         onSaveSetNote={actions.saveSetNote}
         onAddExercise={() => setPanel('add')}
         onFinish={() => setPanel('end')}
+        onVoiceTranscript={handleVoiceTranscript}
+        sessionFrameHeight={sessionFrameHeight}
         controls={
           ble.device ? (
             <SessionSensorBar
@@ -541,17 +856,19 @@ export default function WorkoutSessionScreen() {
   return (
     <MasterLayout showNavigationMenu={false}>
       <AreaLockGate area="workout">
-        <SessionTopBar
-          title={workoutLog?.workoutName || t('freeTraining.title')}
-          duration={duration}
-          done={done}
-          total={sets.length}
-          view={controller.view}
-          onViewChange={(value) => void controller.changeView(value)}
-          onPause={() => router.push('/app/workout/workouts')}
-          onMore={() => setPanel('more')}
-        />
-        {content}
+        <View className="flex-1" onLayout={handleSessionFrameLayout}>
+          <SessionTopBar
+            title={workoutLog?.workoutName || t('freeTraining.title')}
+            duration={duration}
+            done={done}
+            total={sets.length}
+            view={controller.view}
+            onViewChange={(value) => void controller.changeView(value)}
+            onPause={() => router.push('/app/workout/workouts')}
+            onMore={() => setPanel('more')}
+          />
+          {content}
+        </View>
         {modal}
         <RestAlertsPrompt hasCompletedSet={done > 0} />
       </AreaLockGate>

@@ -147,6 +147,36 @@
       "notUsed": "Niet gebruikt met deze AI",
       "useRecommended": "Gebruik de aanbevolen volgorde"
     },
+    "workout": {
+      "holdToSpeak": "Houd ingedrukt om een trainingsopdracht te zeggen",
+      "buttonLabel": "Houd in om te spreken",
+      "couldNotParse": "Die opdracht werd niet begrepen. Er is niets gewijzigd.",
+      "noUnresolvedSet": "Alle sets voor deze oefening zijn al gedaan.",
+      "lastExercise": "Je bent al bij de laatste oefening.",
+      "noActiveRest": "Er loopt geen rusttimer.",
+      "restStarted": "Rusttimer ingesteld op {{duration}}.",
+      "restAdjusted": "Rusttimer bijgewerkt naar {{duration}}.",
+      "restSkipped": "Rusttimer overgeslagen.",
+      "logSet": {
+        "title": "Set noteren",
+        "save": "Set opslaan",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "Deze set overslaan?",
+        "message": "{{set}} van {{exercise}} overslaan?",
+        "confirm": "Set overslaan"
+      },
+      "nextExercise": {
+        "title": "Naar de volgende oefening gaan?",
+        "message_one": "{{exercise}} heeft nog {{count}} set over. Toch naar {{nextExercise}} gaan?",
+        "message_few": "{{exercise}} heeft nog {{count}} sets over. Toch naar {{nextExercise}} gaan?",
+        "message_many": "{{exercise}} heeft nog {{count}} sets over. Toch naar {{nextExercise}} gaan?",
+        "message_other": "{{exercise}} heeft nog {{count}} sets over. Toch naar {{nextExercise}} gaan?",
+        "confirm": "Volgende oefening",
+        "moved": "Naar {{exercise}} gegaan."
+      }
+    },
     "allow": "Toestaan",
     "notNow": "Niet nu"
   }

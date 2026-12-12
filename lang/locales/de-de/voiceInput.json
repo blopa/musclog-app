@@ -147,6 +147,36 @@
       "notUsed": "Mit dieser KI nicht genutzt",
       "useRecommended": "Die empfohlene Reihenfolge verwenden"
     },
+    "workout": {
+      "holdToSpeak": "Gedrückt halten, um einen Trainingsbefehl zu sprechen",
+      "buttonLabel": "Zum Sprechen halten",
+      "couldNotParse": "Befehl nicht verstanden. Es wurde nichts geändert.",
+      "noUnresolvedSet": "Alle Sätze für diese Übung sind bereits erledigt.",
+      "lastExercise": "Du bist bereits bei der letzten Übung.",
+      "noActiveRest": "Es läuft kein Pausentimer.",
+      "restStarted": "Pausentimer auf {{duration}} gestellt.",
+      "restAdjusted": "Pausentimer auf {{duration}} aktualisiert.",
+      "restSkipped": "Pausentimer übersprungen.",
+      "logSet": {
+        "title": "Satz eintragen",
+        "save": "Satz speichern",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "Diesen Satz überspringen?",
+        "message": "{{set}} von {{exercise}} überspringen?",
+        "confirm": "Satz überspringen"
+      },
+      "nextExercise": {
+        "title": "Zur nächsten Übung wechseln?",
+        "message_one": "Bei {{exercise}} ist noch {{count}} Satz offen. Trotzdem zu {{nextExercise}} wechseln?",
+        "message_few": "Bei {{exercise}} sind noch {{count}} Sätze offen. Trotzdem zu {{nextExercise}} wechseln?",
+        "message_many": "Bei {{exercise}} sind noch {{count}} Sätze offen. Trotzdem zu {{nextExercise}} wechseln?",
+        "message_other": "Bei {{exercise}} sind noch {{count}} Sätze offen. Trotzdem zu {{nextExercise}} wechseln?",
+        "confirm": "Nächste Übung",
+        "moved": "Zu {{exercise}} gewechselt."
+      }
+    },
     "allow": "Erlauben",
     "notNow": "Nicht jetzt"
   }

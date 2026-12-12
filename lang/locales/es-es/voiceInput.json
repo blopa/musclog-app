@@ -147,6 +147,36 @@
       "notUsed": "No se usa con esta IA",
       "useRecommended": "Usar el orden recomendado"
     },
+    "workout": {
+      "holdToSpeak": "Mantén pulsado para decir un comando de entrenamiento",
+      "buttonLabel": "Mantén para hablar",
+      "couldNotParse": "No se entendió el comando. No se cambió nada.",
+      "noUnresolvedSet": "Todas las series de este ejercicio ya están hechas.",
+      "lastExercise": "Ya estás en el último ejercicio.",
+      "noActiveRest": "No hay ningún temporizador de descanso en marcha.",
+      "restStarted": "Temporizador de descanso fijado en {{duration}}.",
+      "restAdjusted": "Temporizador de descanso actualizado a {{duration}}.",
+      "restSkipped": "Temporizador de descanso omitido.",
+      "logSet": {
+        "title": "Registrar serie",
+        "save": "Guardar serie",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "¿Saltar esta serie?",
+        "message": "¿Saltar {{set}} de {{exercise}}?",
+        "confirm": "Saltar serie"
+      },
+      "nextExercise": {
+        "title": "¿Pasar al siguiente ejercicio?",
+        "message_one": "Aún queda {{count}} serie de {{exercise}}. ¿Pasar a {{nextExercise}} de todos modos?",
+        "message_few": "Aún quedan {{count}} series de {{exercise}}. ¿Pasar a {{nextExercise}} de todos modos?",
+        "message_many": "Aún quedan {{count}} series de {{exercise}}. ¿Pasar a {{nextExercise}} de todos modos?",
+        "message_other": "Aún quedan {{count}} series de {{exercise}}. ¿Pasar a {{nextExercise}} de todos modos?",
+        "confirm": "Siguiente ejercicio",
+        "moved": "Has pasado a {{exercise}}."
+      }
+    },
     "allow": "Permitir",
     "notNow": "Ahora no"
   }

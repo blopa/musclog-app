@@ -1,0 +1,4 @@
+# The encoder is the published, already trimmed GGUF, so no torch or converter is needed here.
+numpy>=1.26,<3
+tokenizers==0.22.1
+scikit-learn==1.7.2
