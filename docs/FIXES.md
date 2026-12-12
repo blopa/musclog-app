@@ -3,6 +3,22 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The keyboard preload hung iOS just after launch (2026-12-12)
+
+An iPhone reported a 5 to 6 second app hang a few seconds after launch (`WORKOUT-NE`, 2.19.7). The
+main thread was inside `preloadKeyboardIfNeeded`, which `react-native-keyboard-controller`'s
+`KeyboardProvider` runs by default: it adds a hidden `UITextField`, focuses it and blurs it to warm
+up the keyboard. That is synchronous UIKit work on the main thread while the app is still starting,
+and upstream reports the same hang
+([#1202](https://github.com/kirillzyusko/react-native-keyboard-controller/issues/1202)).
+
+The provider is now mounted with `preload={false}`, so iOS builds the keyboard when a field is first
+focused; that first focus can be slower, above all soon after a restart. Android and web never
+preloaded. Upstream [#1754](https://github.com/kirillzyusko/react-native-keyboard-controller/pull/1754)
+moves the wait for the keyboard service off the main thread and was still open; turning the preload
+back on needs a release that has it and a device run. Not reproduced here (it needs an iPhone).
+Pinned by `components/__tests__/keyboardPreloadGuard.test.ts`.
+
 ## Dark-mode visitors saw the light app screenshot on the home page (2026-12-12)
 
 The static export renders with the light scheme, since a server has no system setting.
