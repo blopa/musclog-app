@@ -1,12 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View } from 'react-native';
 
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
-import { MasterLayout } from '@/components/MasterLayout';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
@@ -29,51 +27,45 @@ export default function CoachPersonaScreen() {
     router.navigate(personalizedResultsRoute(quickTotalNum) as never);
   };
 
+  const footer = (
+    <>
+      <Button
+        label={t('onboarding.coachPersona.continue')}
+        onPress={handleContinue}
+        variant="gradientCta"
+        size="md"
+        width="full"
+      />
+      <MaybeLaterButton onPress={handleContinue} text={t('onboarding.coachPersona.keepLoggy')} />
+    </>
+  );
+
   return (
-    <MasterLayout showNavigationMenu={false}>
-      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-        {quickStepNum != null ? (
+    <OnboardingScrollScaffold
+      header={
+        quickStepNum != null ? (
           <QuickSetupProgressBar current={quickStepNum} total={quickTotalNum} />
-        ) : null}
+        ) : null
+      }
+      footer={footer}
+    >
+      <View className="gap-6 px-6 pt-6">
+        <View className="gap-2">
+          <Text className="text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
+            {t('onboarding.coachPersona.title')}
+          </Text>
+          <Text
+            style={{
+              color: theme.colors.text.secondary,
+              fontSize: theme.typography.fontSize.sm,
+            }}
+          >
+            {t('onboarding.coachPersona.subtitle')}
+          </Text>
+        </View>
 
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ paddingBottom: 160 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="gap-6 px-6 pt-6">
-            <View className="gap-2">
-              <Text className="text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
-                {t('onboarding.coachPersona.title')}
-              </Text>
-              <Text
-                style={{
-                  color: theme.colors.text.secondary,
-                  fontSize: theme.typography.fontSize.sm,
-                }}
-              >
-                {t('onboarding.coachPersona.subtitle')}
-              </Text>
-            </View>
-
-            <CoachPersonaPicker />
-          </View>
-        </ScrollView>
-
-        <BottomButtonWrapper>
-          <Button
-            label={t('onboarding.coachPersona.continue')}
-            onPress={handleContinue}
-            variant="gradientCta"
-            size="md"
-            width="full"
-          />
-          <MaybeLaterButton
-            onPress={handleContinue}
-            text={t('onboarding.coachPersona.keepLoggy')}
-          />
-        </BottomButtonWrapper>
-      </SafeAreaView>
-    </MasterLayout>
+        <CoachPersonaPicker />
+      </View>
+    </OnboardingScrollScaffold>
   );
 }

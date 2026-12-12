@@ -12,7 +12,17 @@ jest.mock('@/hooks/useDateFnsLocale', () => ({
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({ colors: { status: { info: 'blue', info10: 'lightblue' } } }),
 }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, values?: { first: string; second: string }) => {
+      if (key === 'common.joinBullet' && values) {
+        return `${values.first} • ${values.second}`;
+      }
+
+      return key === 'settings.visualSettings.navItems.checkin' ? 'Check-in' : key;
+    },
+  }),
+}));
 
 it('writes an old check-in date and its name day-first in French', async () => {
   jest.mocked(NutritionCheckinService.getHistory).mockResolvedValue([

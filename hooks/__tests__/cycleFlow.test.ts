@@ -63,6 +63,9 @@ jest.mock('@/components/QuickSetupProgressBar', () => ({ QuickSetupProgressBar: 
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: any) => children,
 }));
+jest.mock('react-native-keyboard-controller', () => ({
+  KeyboardAwareScrollView: ({ children }: any) => children,
+}));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({ label, onPress, disabled, loading }: any) =>
     require('react').createElement(

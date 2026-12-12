@@ -243,12 +243,14 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
             />
           </View>
         ) : (
-          <ExercisePickerBrowse
-            picker={picker}
-            selectedId={selectedExerciseId ?? undefined}
-            onSelect={handleSelectExercise}
-            tabsHeading={t('workouts.addExercise.targetMuscle')}
-          />
+          <View className="mb-6">
+            <ExercisePickerBrowse
+              picker={picker}
+              selectedId={selectedExerciseId ?? undefined}
+              onSelect={handleSelectExercise}
+              tabsHeading={t('workouts.addExercise.targetMuscle')}
+            />
+          </View>
         )}
 
         <View

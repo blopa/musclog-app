@@ -12,11 +12,9 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, Text, View } from 'react-native';
 
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
-import { MasterLayout } from '@/components/MasterLayout';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import { type LiftingExperience } from '@/database/models/User';
@@ -212,78 +210,75 @@ export default function PersonalizedExperienceScreen() {
     }
   };
 
+  const footer = (
+    <>
+      <Button
+        label={t('onboarding.personalizedExperience.continue')}
+        onPress={handleContinue}
+        variant="gradientCta"
+        size="md"
+        width="full"
+        disabled={isSaving}
+        loading={isSaving}
+      />
+      <View style={{ height: theme.spacing.margin.md }} />
+    </>
+  );
+
   return (
-    <MasterLayout showNavigationMenu={false}>
-      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+    <OnboardingScrollScaffold
+      header={
         <QuickSetupProgressBar
           current={PERSONALIZED_STEP.experience}
           total={PERSONALIZED_SETUP_STEPS}
         />
-
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ paddingBottom: 120 }}
-          showsVerticalScrollIndicator={false}
+      }
+      footer={footer}
+    >
+      <View className="px-6 pt-6">
+        <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
+          {t('onboarding.personalizedExperience.title')}
+        </Text>
+        <Text
+          className="mb-8"
+          style={{
+            color: theme.colors.text.secondary,
+            fontSize: theme.typography.fontSize.sm,
+          }}
         >
-          <View className="px-6 pt-6">
-            <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
-              {t('onboarding.personalizedExperience.title')}
-            </Text>
-            <Text
-              className="mb-8"
-              style={{
-                color: theme.colors.text.secondary,
-                fontSize: theme.typography.fontSize.sm,
-              }}
-            >
-              {t('onboarding.personalizedExperience.subtitle')}
-            </Text>
+          {t('onboarding.personalizedExperience.subtitle')}
+        </Text>
 
-            <View className="mb-8 gap-3">
-              <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-                {t('onboarding.personalizedExperience.experienceLabel')}
-              </Text>
+        <View className="mb-8 gap-3">
+          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
+            {t('onboarding.personalizedExperience.experienceLabel')}
+          </Text>
 
-              {EXPERIENCE_OPTIONS.map((option) => (
-                <ChoiceRow
-                  key={option.value}
-                  option={option}
-                  isSelected={experience === option.value}
-                  onPress={() => setExperience(option.value)}
-                />
-              ))}
-            </View>
+          {EXPERIENCE_OPTIONS.map((option) => (
+            <ChoiceRow
+              key={option.value}
+              option={option}
+              isSelected={experience === option.value}
+              onPress={() => setExperience(option.value)}
+            />
+          ))}
+        </View>
 
-            <View className="gap-3">
-              <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-                {t('onboarding.personalizedExperience.activityLevelLabel')}
-              </Text>
+        <View className="gap-3">
+          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
+            {t('onboarding.personalizedExperience.activityLevelLabel')}
+          </Text>
 
-              {ACTIVITY_OPTIONS.map((option) => (
-                <ChoiceRow
-                  key={option.value}
-                  option={option}
-                  isSelected={activityLevel === option.value}
-                  onPress={() => setActivityLevel(option.value)}
-                />
-              ))}
-            </View>
-          </View>
-        </ScrollView>
-
-        <BottomButtonWrapper>
-          <Button
-            label={t('onboarding.personalizedExperience.continue')}
-            onPress={handleContinue}
-            variant="gradientCta"
-            size="md"
-            width="full"
-            disabled={isSaving}
-            loading={isSaving}
-          />
-          <View style={{ height: theme.spacing.margin.md }} />
-        </BottomButtonWrapper>
-      </SafeAreaView>
-    </MasterLayout>
+          {ACTIVITY_OPTIONS.map((option) => (
+            <ChoiceRow
+              key={option.value}
+              option={option}
+              isSelected={activityLevel === option.value}
+              onPress={() => setActivityLevel(option.value)}
+            />
+          ))}
+        </View>
+      </View>
+    </OnboardingScrollScaffold>
   );
 }

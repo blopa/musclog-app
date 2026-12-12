@@ -3,14 +3,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Clock, Dumbbell, Layers, ListPlus, PenLine, TrendingUp } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { LoggyPose } from '@/components/LoggyPose';
 import { MasterLayout } from '@/components/MasterLayout';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import {
@@ -227,248 +226,243 @@ export default function FirstWorkoutScreen() {
     </View>
   );
 
+  const footer = (
+    <>
+      {template ? (
+        <Button
+          label={t('onboarding.firstWorkout.addPlan')}
+          onPress={handleAddPlan}
+          variant="gradientCta"
+          size="md"
+          width="full"
+          disabled={isBusy}
+          loading={isBusy}
+        />
+      ) : (
+        <Button
+          label={t('onboarding.firstWorkout.startEmpty')}
+          onPress={handleStartEmpty}
+          variant="gradientCta"
+          size="md"
+          width="full"
+          disabled={isBusy}
+          loading={isBusy}
+        />
+      )}
+      <MaybeLaterButton
+        onPress={() => finish('/app', true)}
+        text={t('onboarding.firstWorkout.notNow')}
+      />
+    </>
+  );
+
   return (
-    <MasterLayout showNavigationMenu={false}>
-      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-        {totalSteps !== null ? (
+    <OnboardingScrollScaffold
+      header={
+        totalSteps !== null ? (
           <QuickSetupProgressBar current={totalSteps} total={totalSteps} />
-        ) : null}
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ paddingBottom: 160 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="px-6 pt-10">
-            <View className="mb-8 flex-row items-center gap-3">
-              <View className="min-w-0 flex-1">
-                <Text
-                  className="mb-1 text-2xl font-bold"
-                  style={{ color: theme.colors.text.primary }}
-                >
-                  {t('onboarding.firstWorkout.title')}
-                </Text>
-                <Text
-                  style={{
-                    color: theme.colors.text.secondary,
-                    fontSize: theme.typography.fontSize.sm,
-                  }}
-                >
-                  {template
-                    ? t('onboarding.firstWorkout.subtitlePlan')
-                    : t('onboarding.firstWorkout.subtitleEmpty')}
-                </Text>
-              </View>
-              <LoggyPose pose="lifting" height={FIRST_WORKOUT_POSE_HEIGHT} />
-            </View>
+        ) : null
+      }
+      footer={footer}
+    >
+      <View className="px-6 pt-10">
+        <View className="mb-8 flex-row items-center gap-3">
+          <View className="min-w-0 flex-1">
+            <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
+              {t('onboarding.firstWorkout.title')}
+            </Text>
+            <Text
+              style={{
+                color: theme.colors.text.secondary,
+                fontSize: theme.typography.fontSize.sm,
+              }}
+            >
+              {template
+                ? t('onboarding.firstWorkout.subtitlePlan')
+                : t('onboarding.firstWorkout.subtitleEmpty')}
+            </Text>
+          </View>
+          <LoggyPose pose="lifting" height={FIRST_WORKOUT_POSE_HEIGHT} />
+        </View>
 
-            <HealthDisclaimer />
+        <HealthDisclaimer className="mb-4" />
 
-            {template ? (
-              <View
-                className="gap-4 p-5"
+        {template ? (
+          <View
+            className="gap-4 p-5"
+            style={{
+              backgroundColor: theme.colors.background.cardElevated,
+              borderRadius: theme.borderRadius.xl,
+              borderWidth: 1.5,
+              borderColor: theme.colors.accent.primary,
+            }}
+          >
+            <Text
+              className="font-bold"
+              style={{
+                color: theme.colors.text.primary,
+                fontSize: theme.typography.fontSize.xl,
+              }}
+            >
+              {template.title}
+            </Text>
+            {template.description ? (
+              <Text
                 style={{
-                  backgroundColor: theme.colors.background.cardElevated,
-                  borderRadius: theme.borderRadius.xl,
-                  borderWidth: 1.5,
-                  borderColor: theme.colors.accent.primary,
+                  color: theme.colors.text.secondary,
+                  fontSize: theme.typography.fontSize.sm,
                 }}
               >
-                <Text
-                  className="font-bold"
+                {template.description}
+              </Text>
+            ) : null}
+            <View className="flex-row flex-wrap gap-2">
+              {chip(
+                <Layers size={14} color={theme.colors.text.secondary} />,
+                t('onboarding.firstWorkout.days', { count: stats.dayCount })
+              )}
+              {chip(
+                <Dumbbell size={14} color={theme.colors.text.secondary} />,
+                t('onboarding.firstWorkout.exercises', { count: stats.exerciseCount })
+              )}
+              {template.duration
+                ? chip(
+                    <Clock size={14} color={theme.colors.text.secondary} />,
+                    t('onboarding.firstWorkout.minutes', { count: Number(template.duration) })
+                  )
+                : null}
+            </View>
+            <View className="gap-2">
+              {stats.days.map(([day, count]) => (
+                <View
+                  key={day}
+                  className="flex-row items-center justify-between px-4 py-3"
                   style={{
-                    color: theme.colors.text.primary,
-                    fontSize: theme.typography.fontSize.xl,
+                    backgroundColor: theme.colors.background.card,
+                    borderRadius: theme.borderRadius.lg,
                   }}
                 >
-                  {template.title}
-                </Text>
-                {template.description ? (
+                  <Text
+                    className="font-semibold"
+                    style={{
+                      color: theme.colors.text.primary,
+                      fontSize: theme.typography.fontSize.base,
+                    }}
+                  >
+                    {t('onboarding.firstWorkout.dayLabel', { day: formatInteger(day) })}
+                  </Text>
                   <Text
                     style={{
                       color: theme.colors.text.secondary,
                       fontSize: theme.typography.fontSize.sm,
                     }}
                   >
-                    {template.description}
+                    {t('onboarding.firstWorkout.dayExercises', { count })}
                   </Text>
-                ) : null}
-                <View className="flex-row flex-wrap gap-2">
-                  {chip(
-                    <Layers size={14} color={theme.colors.text.secondary} />,
-                    t('onboarding.firstWorkout.days', { count: stats.dayCount })
-                  )}
-                  {chip(
-                    <Dumbbell size={14} color={theme.colors.text.secondary} />,
-                    t('onboarding.firstWorkout.exercises', { count: stats.exerciseCount })
-                  )}
-                  {template.duration
-                    ? chip(
-                        <Clock size={14} color={theme.colors.text.secondary} />,
-                        t('onboarding.firstWorkout.minutes', { count: Number(template.duration) })
-                      )
-                    : null}
                 </View>
-                <View className="gap-2">
-                  {stats.days.map(([day, count]) => (
-                    <View
-                      key={day}
-                      className="flex-row items-center justify-between px-4 py-3"
-                      style={{
-                        backgroundColor: theme.colors.background.card,
-                        borderRadius: theme.borderRadius.lg,
-                      }}
-                    >
-                      <Text
-                        className="font-semibold"
-                        style={{
-                          color: theme.colors.text.primary,
-                          fontSize: theme.typography.fontSize.base,
-                        }}
-                      >
-                        {t('onboarding.firstWorkout.dayLabel', { day: formatInteger(day) })}
-                      </Text>
-                      <Text
-                        style={{
-                          color: theme.colors.text.secondary,
-                          fontSize: theme.typography.fontSize.sm,
-                        }}
-                      >
-                        {t('onboarding.firstWorkout.dayExercises', { count })}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-                <Text
-                  style={{
-                    color: theme.colors.text.tertiary,
-                    fontSize: theme.typography.fontSize.xs,
-                  }}
-                >
-                  {t('onboarding.firstWorkout.editHint')}
-                </Text>
-              </View>
-            ) : (
+              ))}
+            </View>
+            <Text
+              style={{
+                color: theme.colors.text.tertiary,
+                fontSize: theme.typography.fontSize.xs,
+              }}
+            >
+              {t('onboarding.firstWorkout.editHint')}
+            </Text>
+          </View>
+        ) : (
+          <View
+            className="gap-2 p-5"
+            style={{
+              backgroundColor: theme.colors.background.cardElevated,
+              borderRadius: theme.borderRadius.xl,
+            }}
+          >
+            <Text
+              className="font-bold"
+              style={{
+                color: theme.colors.text.primary,
+                fontSize: theme.typography.fontSize.lg,
+              }}
+            >
+              {t('onboarding.firstWorkout.emptyTitle')}
+            </Text>
+            <Text
+              style={{
+                color: theme.colors.text.secondary,
+                fontSize: theme.typography.fontSize.sm,
+              }}
+            >
+              {t('onboarding.firstWorkout.emptyDescription')}
+            </Text>
+          </View>
+        )}
+        {template ? (
+          <Text
+            className="mt-6"
+            style={{
+              color: theme.colors.text.secondary,
+              fontSize: theme.typography.fontSize.sm,
+              lineHeight: theme.typography.fontSize.sm * 1.5,
+            }}
+          >
+            {t('onboarding.firstWorkout.planHint', {
+              action: t('onboarding.firstWorkout.addPlan'),
+              later: t('onboarding.firstWorkout.notNow'),
+            })}
+          </Text>
+        ) : null}
+        {!template ? (
+          <View className="mt-8 gap-3">
+            <Text
+              className="font-bold"
+              style={{
+                color: theme.colors.text.tertiary,
+                fontSize: theme.typography.fontSize.xs,
+              }}
+            >
+              {t('onboarding.firstWorkout.howTitle')}
+            </Text>
+            {HOW_IT_WORKS_STEPS.map(({ Icon, titleKey, bodyKey }) => (
               <View
-                className="gap-2 p-5"
+                key={titleKey}
+                className="flex-row items-center gap-4 p-4"
                 style={{
-                  backgroundColor: theme.colors.background.cardElevated,
+                  backgroundColor: theme.colors.background.card,
                   borderRadius: theme.borderRadius.xl,
                 }}
               >
-                <Text
-                  className="font-bold"
-                  style={{
-                    color: theme.colors.text.primary,
-                    fontSize: theme.typography.fontSize.lg,
-                  }}
+                <View
+                  className="h-12 w-12 items-center justify-center rounded-full"
+                  style={{ backgroundColor: theme.colors.background.cardElevated }}
                 >
-                  {t('onboarding.firstWorkout.emptyTitle')}
-                </Text>
-                <Text
-                  style={{
-                    color: theme.colors.text.secondary,
-                    fontSize: theme.typography.fontSize.sm,
-                  }}
-                >
-                  {t('onboarding.firstWorkout.emptyDescription')}
-                </Text>
-              </View>
-            )}
-            {template ? (
-              <Text
-                className="mt-6"
-                style={{
-                  color: theme.colors.text.secondary,
-                  fontSize: theme.typography.fontSize.sm,
-                  lineHeight: theme.typography.fontSize.sm * 1.5,
-                }}
-              >
-                {t('onboarding.firstWorkout.planHint', {
-                  action: t('onboarding.firstWorkout.addPlan'),
-                  later: t('onboarding.firstWorkout.notNow'),
-                })}
-              </Text>
-            ) : null}
-            {!template ? (
-              <View className="mt-8 gap-3">
-                <Text
-                  className="font-bold"
-                  style={{
-                    color: theme.colors.text.tertiary,
-                    fontSize: theme.typography.fontSize.xs,
-                  }}
-                >
-                  {t('onboarding.firstWorkout.howTitle')}
-                </Text>
-                {HOW_IT_WORKS_STEPS.map(({ Icon, titleKey, bodyKey }) => (
-                  <View
-                    key={titleKey}
-                    className="flex-row items-center gap-4 p-4"
+                  <Icon size={22} color={theme.colors.accent.primary} />
+                </View>
+                <View className="flex-1 gap-0.5">
+                  <Text
+                    className="font-bold"
                     style={{
-                      backgroundColor: theme.colors.background.card,
-                      borderRadius: theme.borderRadius.xl,
+                      color: theme.colors.text.primary,
+                      fontSize: theme.typography.fontSize.base,
                     }}
                   >
-                    <View
-                      className="h-12 w-12 items-center justify-center rounded-full"
-                      style={{ backgroundColor: theme.colors.background.cardElevated }}
-                    >
-                      <Icon size={22} color={theme.colors.accent.primary} />
-                    </View>
-                    <View className="flex-1 gap-0.5">
-                      <Text
-                        className="font-bold"
-                        style={{
-                          color: theme.colors.text.primary,
-                          fontSize: theme.typography.fontSize.base,
-                        }}
-                      >
-                        {t(titleKey)}
-                      </Text>
-                      <Text
-                        style={{
-                          color: theme.colors.text.secondary,
-                          fontSize: theme.typography.fontSize.sm,
-                        }}
-                      >
-                        {t(bodyKey)}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
+                    {t(titleKey)}
+                  </Text>
+                  <Text
+                    style={{
+                      color: theme.colors.text.secondary,
+                      fontSize: theme.typography.fontSize.sm,
+                    }}
+                  >
+                    {t(bodyKey)}
+                  </Text>
+                </View>
               </View>
-            ) : null}
+            ))}
           </View>
-        </ScrollView>
-
-        <BottomButtonWrapper>
-          {template ? (
-            <Button
-              label={t('onboarding.firstWorkout.addPlan')}
-              onPress={handleAddPlan}
-              variant="gradientCta"
-              size="md"
-              width="full"
-              disabled={isBusy}
-              loading={isBusy}
-            />
-          ) : (
-            <Button
-              label={t('onboarding.firstWorkout.startEmpty')}
-              onPress={handleStartEmpty}
-              variant="gradientCta"
-              size="md"
-              width="full"
-              disabled={isBusy}
-              loading={isBusy}
-            />
-          )}
-          <MaybeLaterButton
-            onPress={() => finish('/app', true)}
-            text={t('onboarding.firstWorkout.notNow')}
-          />
-        </BottomButtonWrapper>
-      </SafeAreaView>
-    </MasterLayout>
+        ) : null}
+      </View>
+    </OnboardingScrollScaffold>
   );
 }

@@ -92,7 +92,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). Picking a row opens the amount step; "Add to <meal> · <day>" saves. A search with no result offers `Create "{name}"`, which opens "Create custom food" with the name filled in; the header's "Create food" does the same with whatever is typed.
 - The meal sheet's "Other" button is the entry for meals outside the four main types.
 - Home's "Track food" action opens the same sheet.
-- Meal: an add started on a meal goes to that meal. One started without a meal (search, Home, camera, quick track) takes the meal of the time of day. A food's detail screen shows the meal tabs above its button, "Add to <meal> · <day>" ("Update food" when editing).
+- Meal: an add started on a meal goes to that meal. One started without a meal (search, Home, camera, quick track) takes the meal of the time of day. A food's detail screen shows the "Meal type" chips above the date and time, in the scrolling body, and its pinned button reads "Add to <meal> · <day>" ("Update food" when editing).
 - Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
 - Leave: close the sheet or back; nothing is saved until the final button.
 

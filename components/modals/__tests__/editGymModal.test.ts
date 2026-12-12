@@ -27,7 +27,6 @@ jest.mock('@/components/theme/StepperInput', () => ({
   },
 }));
 jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
-jest.mock('@/components/theme/ListAddButton', () => ({ ListAddButton: () => null }));
 jest.mock('@/components/theme/IconButton', () => ({ IconButton: () => null }));
 jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
 jest.mock('@/components/theme/Button', () => ({
