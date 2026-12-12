@@ -45,8 +45,8 @@ import { GuidedCompleteButton, GuidedExerciseView } from './session/GuidedExerci
 import { InlineExerciseCard } from './session/InlineExerciseCard';
 import { RestTimerBar } from './session/RestTimerBar';
 import { buildSessionBlocks, guidanceStateFor, type SessionBlock } from './session/sessionModel';
-import { SetDetailsSheet } from './session/SetDetailsSheet';
 import { SessionVoiceRow } from './session/SessionVoiceRow';
+import { SetDetailsSheet } from './session/SetDetailsSheet';
 import {
   draftFromSet,
   linkEffortPatch,

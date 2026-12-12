@@ -44,12 +44,12 @@ import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useLocalModel } from '@/hooks/useLocalModel';
 import { useSessionBleTracking } from '@/hooks/useSessionBleTracking';
 import {
   type SessionExerciseTarget,
   useSessionExerciseActions,
 } from '@/hooks/useSessionExerciseActions';
-import { useLocalModel } from '@/hooks/useLocalModel';
 import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
