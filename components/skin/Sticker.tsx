@@ -11,6 +11,7 @@ type StickerProps = {
   tilt?: number;
   tone?: ToneName;
   flatStyle?: StyleProp<ViewStyle>;
+  flatClassName?: string;
   flatInk?: string;
 };
 
@@ -22,6 +23,7 @@ export function Sticker({
   tilt = 0,
   tone = 'primary',
   flatStyle,
+  flatClassName,
   flatInk,
 }: StickerProps) {
   const theme = useTheme();
@@ -35,7 +37,9 @@ export function Sticker({
 
   if (!tones) {
     return (
-      <View style={[centered, flatStyle]}>{children(flatInk ?? theme.colors.text.primary)}</View>
+      <View className={flatClassName} style={flatClassName ? flatStyle : [centered, flatStyle]}>
+        {children(flatInk ?? theme.colors.text.primary)}
+      </View>
     );
   }
 

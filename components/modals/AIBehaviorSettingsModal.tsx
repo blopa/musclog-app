@@ -13,6 +13,7 @@ import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
 import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { IconBadge } from '@/components/theme/IconBadge';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
@@ -108,18 +109,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       value: debouncedDailyNutritionInsights,
       onValueChange: handleChange.bind(null, 'dailyNutritionInsights'),
       icon: (
-        <View
-          style={{
-            width: theme.size['8'],
-            height: theme.size['8'],
-            borderRadius: theme.borderRadius.full / 2,
-            backgroundColor: theme.colors.accent.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Apple size={theme.iconSize.md} color={theme.colors.accent.primary} />
-        </View>
+        <IconBadge
+          icon={Apple}
+          color={theme.colors.accent.primary}
+          backgroundColor={theme.colors.accent.primary20}
+        />
       ),
     },
     {
@@ -129,18 +123,12 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       value: debouncedWorkoutInsights,
       onValueChange: handleChange.bind(null, 'workoutInsights'),
       icon: (
-        <View
-          style={{
-            width: theme.size['8'],
-            height: theme.size['8'],
-            borderRadius: theme.borderRadius.full / 2,
-            backgroundColor: theme.colors.status.warning10,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Dumbbell size={theme.iconSize.md} color={theme.colors.status.warning} />
-        </View>
+        <IconBadge
+          icon={Dumbbell}
+          color={theme.colors.status.warning}
+          backgroundColor={theme.colors.status.warning10}
+          tone="orange"
+        />
       ),
     },
   ];
@@ -279,19 +267,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             >
               <View className="flex-row items-center justify-between p-4">
                 <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                  <View
-                    style={{
-                      width: theme.size['8'],
-                      height: theme.size['8'],
-                      borderRadius: theme.borderRadius.full / 2,
-                      backgroundColor: theme.colors.accent.primary20,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Mic size={theme.iconSize.md} color={theme.colors.accent.primary} />
-                  </View>
+                  <IconBadge
+                    icon={Mic}
+                    color={theme.colors.accent.primary}
+                    backgroundColor={theme.colors.accent.primary20}
+                  />
                   <View className="min-w-0 flex-1">
                     <Text className="text-sm font-medium text-text-primary">
                       {t('speechRecognition.row.setupTitle')}
@@ -325,19 +305,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                 >
                   <View className="flex-row items-center justify-between p-4">
                     <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                      <View
-                        style={{
-                          width: theme.size['8'],
-                          height: theme.size['8'],
-                          borderRadius: theme.borderRadius.full / 2,
-                          backgroundColor: theme.colors.accent.primary20,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Mic size={theme.iconSize.md} color={theme.colors.accent.primary} />
-                      </View>
+                      <IconBadge
+                        icon={Mic}
+                        color={theme.colors.accent.primary}
+                        backgroundColor={theme.colors.accent.primary20}
+                      />
                       <View className="min-w-0 flex-1">
                         <Text className="text-sm font-medium text-text-primary">
                           {t('voiceInput.tools.rowTitle')}
@@ -372,19 +344,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           >
             <View className="flex-row items-center justify-between p-4">
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                <View
-                  style={{
-                    width: theme.size['8'],
-                    height: theme.size['8'],
-                    borderRadius: theme.borderRadius.full / 2,
-                    backgroundColor: theme.colors.accent.primary20,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Settings2 size={theme.iconSize.md} color={theme.colors.accent.primary} />
-                </View>
+                <IconBadge
+                  icon={Settings2}
+                  color={theme.colors.accent.primary}
+                  backgroundColor={theme.colors.accent.primary20}
+                />
                 <View className="min-w-0 flex-1">
                   <Text className="text-sm font-medium text-text-primary">
                     {t('settings.aiSettings.manageCustomPrompts')}

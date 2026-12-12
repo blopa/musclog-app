@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -266,7 +267,7 @@ export function TimePickerModal({
           </Text>
         </View>
 
-        <View
+        <SkinBox
           className="w-full"
           style={{ backgroundColor: cardBg, borderRadius: 24, overflow: 'hidden' }}
         >
@@ -381,7 +382,7 @@ export function TimePickerModal({
               })}
             </View>
           )}
-        </View>
+        </SkinBox>
       </View>
     </FullScreenModal>
   );

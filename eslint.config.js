@@ -111,6 +111,13 @@ const RESTRICTED_SYNTAX = [
       'An isMounted ref guards against work that should have been cancelled. Cancel it in the effect cleanup instead (a cancelled flag, an AbortController or an unsubscribe).',
     allow: [],
   },
+  {
+    selector:
+      "CallExpression[callee.property.name=/^(fetchCount|observeCount)$/] CallExpression[callee.object.name='Q'][callee.property.name=/^(take|skip)$/]",
+    message:
+      'The phone database refuses to count a query with Q.take or Q.skip (the test one accepts it). Count without them.',
+    allow: [],
+  },
 ];
 
 const RESTRICTED_PROPERTIES = [

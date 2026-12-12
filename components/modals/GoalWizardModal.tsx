@@ -15,6 +15,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { InfoCard } from '@/components/cards/InfoCard';
 import { type NutritionGoals } from '@/components/NutritionGoalsBody';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { type EatingPhase } from '@/database/models';
@@ -426,7 +427,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
     return (
       <View style={{ gap: 16 }}>
         {currentWeightDisplay !== null ? (
-          <View
+          <SkinBox
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -465,17 +466,21 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
                 {weightUnit}
               </Text>
             </Text>
-          </View>
+          </SkinBox>
         ) : null}
 
         <View
-          style={{
-            borderRadius: 16,
-            backgroundColor: theme.colors.background.card,
-            borderWidth: 1,
-            borderColor: theme.colors.border.light,
-            overflow: 'hidden',
-          }}
+          style={
+            isPlated(theme.skin)
+              ? undefined
+              : {
+                  borderRadius: 16,
+                  backgroundColor: theme.colors.background.card,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border.light,
+                  overflow: 'hidden',
+                }
+          }
         >
           <StepperInlineInput
             label={t('goalsManagement.goalWizard.goalWeight.label')}
@@ -493,7 +498,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
           />
         </View>
 
-        <View
+        <SkinBox
           style={{
             flexDirection: 'row',
             alignItems: 'flex-start',
@@ -527,7 +532,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
           >
             {t(tipKey)}
           </Text>
-        </View>
+        </SkinBox>
       </View>
     );
   };

@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useWeeklyReviewOverview } from '@/hooks/useWeeklyReviewOverview';
 import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
+import { handleError } from '@/utils/handleError';
 
 let mockFocus: () => void | (() => void);
 jest.mock('expo-router', () => ({
@@ -15,6 +16,7 @@ jest.mock('@/database/services/WeeklyReviewService', () => ({
 jest.mock('@/database/services/NutritionCheckinService', () => ({
   NutritionCheckinService: { getPastHistory: jest.fn(async () => []) },
 }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 const overview = jest.mocked(WeeklyReviewService.overview);
 beforeEach(() => jest.clearAllMocks());
 it('refreshes evidence after returning from logging without a review status change', async () => {
@@ -81,5 +83,32 @@ it('an error belongs to the selection that failed', async () => {
   hook.rerender({ id: undefined });
   expect(hook.result.current.loadError).toBe(false);
   await waitFor(() => expect(hook.result.current.data).not.toBeNull());
+  hook.unmount();
+});
+it('reports a failed load and shows the retry running until it settles', async () => {
+  const failure = new Error('broken row');
+  let rejectRetry!: (reason: unknown) => void;
+  overview.mockRejectedValueOnce(failure).mockImplementationOnce(
+    () =>
+      new Promise((_resolve, reject) => {
+        rejectRetry = reject;
+      })
+  );
+  const hook = renderHook(() => useWeeklyReviewOverview());
+  await waitFor(() => expect(hook.result.current.loadError).toBe(true));
+  expect(handleError).toHaveBeenCalledWith(failure, 'useWeeklyReviewOverview.load', {
+    showSnackbar: false,
+  });
+  let retried!: Promise<void>;
+  act(() => {
+    retried = hook.result.current.retry();
+  });
+  expect(hook.result.current.isRetrying).toBe(true);
+  await act(async () => {
+    rejectRetry(failure);
+    await retried;
+  });
+  expect(hook.result.current.isRetrying).toBe(false);
+  expect(hook.result.current.loadError).toBe(true);
   hook.unmount();
 });

@@ -2551,3 +2551,13 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 **Fix:** the bar is laid out in flow under the screen and the spacer is gone. The screen's height is whatever the bar leaves, at any inset, text size or button size. Never float a bar over content and reserve a constant for it.
 
 **Guard:** `components/__tests__/bottomBarLayout.test.ts`.
+
+## Weekly Review showed "Something went wrong" on development builds (2026-12-12)
+
+**Symptom:** on a phone running a development build, the Weekly Review screen showed "Something went wrong" and Try again changed nothing. Release builds and the web were fine, and the tests passed.
+
+**Root cause:** `WeeklyReviewService.weekActivity` called `fetchCount()` on queries holding `Q.take(1)`. WatermelonDB's SQLite adapter refuses that with an invariant that runs only outside production, and the LokiJS adapter the tests and the web use accepts it. `useWeeklyReviewOverview` then caught the error without reporting it, and a retry that failed again left the same card on screen.
+
+**Fix:** count without a limit. The hook reports the error and exposes `retry`/`isRetrying`. The same "retry that looks dead" shape was fixed in the workout session, whose Try again now subscribes again and clears the error, and the app-wide error screen's Reload now restarts the app instead of drawing the same tree again.
+
+**Guard:** the `no-restricted-syntax` entry for `fetchCount`/`observeCount` with `Q.take`/`Q.skip` in `eslint.config.js`, the encoder case in `database/services/__tests__/weeklyReview.integration.test.ts`, `hooks/__tests__/useWeeklyReviewOverview.test.ts`, `hooks/__tests__/useWorkoutSessionState.test.ts`.

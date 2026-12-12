@@ -335,7 +335,8 @@ export default function FirstWorkoutScreen() {
             </View>
             <View className="gap-2">
               {stats.days.map(([day, count]) => (
-                <View
+                <SkinBox
+                  nested
                   key={day}
                   className="flex-row items-center justify-between px-4 py-3"
                   style={{
@@ -360,7 +361,7 @@ export default function FirstWorkoutScreen() {
                   >
                     {t('onboarding.firstWorkout.dayExercises', { count })}
                   </Text>
-                </View>
+                </SkinBox>
               ))}
             </View>
             <Text

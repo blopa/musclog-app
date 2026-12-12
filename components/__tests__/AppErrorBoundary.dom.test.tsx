@@ -85,7 +85,20 @@ describe('AppErrorBoundary', () => {
     expect(screen.getByText('fallback: device/invalid-device')).toBeTruthy();
   });
 
-  it('renders the app again after a reset', () => {
+  it('restarts the app from the fallback, so a broken tree is not just drawn again', () => {
+    render(
+      <AppErrorBoundary>
+        <Screen />
+      </AppErrorBoundary>
+    );
+
+    fireEvent.click(screen.getByText('reset'));
+
+    expect(reloadApp).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws the app again when the restart itself fails', async () => {
+    jest.mocked(reloadApp).mockRejectedValueOnce(new Error('no reload'));
     render(
       <AppErrorBoundary>
         <Screen />
@@ -93,7 +106,9 @@ describe('AppErrorBoundary', () => {
     );
     shouldThrow = false;
 
-    fireEvent.click(screen.getByText('reset'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('reset'));
+    });
 
     expect(screen.getByText('app content')).toBeTruthy();
   });

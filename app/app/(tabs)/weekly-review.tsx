@@ -45,6 +45,7 @@ import { NutritionNotificationService } from '@/services/NutritionNotificationSe
 import { recordPositiveMoment } from '@/services/reviewPrompt';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import type { ComebackFeel } from '@/utils/comeback/comebackState';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 import type { TrainingDecision } from '@/utils/trainingWeekDecision';
@@ -82,7 +83,10 @@ export default function WeeklyReviewScreen() {
     paramsDeps
   );
   const [requestedDay, setRequestedDay] = useKeyedState(() => params.reviewDay, paramsDeps);
-  const { data, legacy, loadError, reload } = useWeeklyReviewOverview(selectedReview, requestedDay);
+  const { data, legacy, loadError, isRetrying, reload, retry } = useWeeklyReviewOverview(
+    selectedReview,
+    requestedDay
+  );
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const reviewMomentCountedRef = useRef(false);
@@ -127,7 +131,8 @@ export default function WeeklyReviewScreen() {
       await work();
       afterSuccess?.();
       await reload();
-    } catch {
+    } catch (failure) {
+      handleError(failure, 'WeeklyReviewScreen.save', { showSnackbar: false });
       setError(true);
     } finally {
       setBusy(false);
@@ -221,7 +226,8 @@ export default function WeeklyReviewScreen() {
       await SettingsService.set(SETTINGS.reviewWeekday, day);
       await NutritionNotificationService.scheduleWeeklyReviewNotification();
       await reload();
-    } catch {
+    } catch (failure) {
+      handleError(failure, 'WeeklyReviewScreen.changeWeekday', { showSnackbar: false });
       setError(true);
     }
   };
@@ -231,7 +237,8 @@ export default function WeeklyReviewScreen() {
     try {
       await SettingsService.set(SETTINGS.notificationsWeeklyReview, value);
       await NutritionNotificationService.scheduleWeeklyReviewNotification();
-    } catch {
+    } catch (failure) {
+      handleError(failure, 'WeeklyReviewScreen.toggleReminder', { showSnackbar: false });
       setReminder(!value);
       setError(true);
     }
@@ -399,7 +406,15 @@ export default function WeeklyReviewScreen() {
                 <Text accessibilityRole="alert" className="text-sm text-status-error">
                   {t(error ? 'weeklyReview.error' : 'errors.somethingWentWrong')}
                 </Text>
-                <Button label={t('common.tryAgain')} variant="outline" onPress={reload} />
+                <Button
+                  label={t('common.tryAgain')}
+                  variant="outline"
+                  loading={isRetrying}
+                  onPress={() => {
+                    setError(false);
+                    inBackground(retry(), 'WeeklyReviewScreen.retry');
+                  }}
+                />
               </SkinBox>
             ) : null}
             {data ? (

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Accordion } from '@/components/theme/Accordion';
 import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -249,7 +250,7 @@ export default function ExercisesModal({
           {isLoading ? (
             <>
               {[1, 2, 3, 4].map((i) => (
-                <View
+                <SkinBox
                   key={i}
                   className="mb-4 overflow-hidden rounded-control border border-border-dark bg-bg-card"
                 >
@@ -268,7 +269,7 @@ export default function ExercisesModal({
                       borderRadius={theme.borderRadius.full}
                     />
                   </View>
-                </View>
+                </SkinBox>
               ))}
             </>
           ) : (

@@ -4,7 +4,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
@@ -212,7 +212,7 @@ export default function CreateExerciseModal({
                   <Text className="ml-1 text-sm font-medium text-text-secondary">
                     {t('exercises.createExercise.primaryMuscleGroup')}
                   </Text>
-                  <View
+                  <SkinBox
                     className="h-14 w-full flex-row items-center justify-between rounded-control border bg-bg-card px-4"
                     style={{ borderColor: theme.colors.background.ink10 }}
                   >
@@ -227,7 +227,7 @@ export default function CreateExerciseModal({
                       {primaryMuscleLabel}
                     </Text>
                     <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                  </View>
+                  </SkinBox>
                 </View>
               </Pressable>
               <FieldError message={errors.primaryMuscle} />

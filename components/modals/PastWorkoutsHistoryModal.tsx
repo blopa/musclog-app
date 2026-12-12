@@ -1,11 +1,11 @@
 import { Search, SlidersHorizontal, Trophy } from 'lucide-react-native';
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
+import { ActivityIndicator, SectionList, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
-import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
@@ -61,7 +61,7 @@ function SearchAndFilterHeader({
             icon={<Search size={theme.iconSize.lg} color={theme.colors.text.tertiary} />}
           />
         </View>
-        <Pressable
+        <SkinPressable
           accessibilityRole="button"
           accessibilityLabel={t('common.a11y.filter')}
           className="h-12 w-12 items-center justify-center border"
@@ -73,7 +73,7 @@ function SearchAndFilterHeader({
           onPress={onFilterPress}
         >
           <SlidersHorizontal size={theme.iconSize.sm} color={theme.colors.text.primary} />
-        </Pressable>
+        </SkinPressable>
       </View>
     </View>
   );

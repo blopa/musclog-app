@@ -40,6 +40,7 @@ import {
   resolveDynamicGoalPreview,
   resolveGoalTrajectoryCalories,
 } from '@/utils/dynamicNutritionTarget';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import {
   bmiFromWeightAndHeightM,
@@ -662,7 +663,8 @@ export function NutritionGoalsBody({
           setPreviewState(preview ? { status: 'ready', preview } : { status: 'error' });
         }
       })
-      .catch(() => {
+      .catch((error) => {
+        handleError(error, 'NutritionGoalsBody.dynamicPreview', { showSnackbar: false });
         if (!cancelled) {
           setPreviewState({ status: 'error' });
         }

@@ -6,6 +6,7 @@ import type { ScrollViewInstance } from 'react-native';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { PlatedMacroTile } from '@/components/skin/PlatedMacroTile';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { MacrosPizzaChart } from '@/components/theme/MacrosPizzaChart';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -232,7 +233,8 @@ export function FoodInfoCard({
           </View>
 
           <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
-            <View
+            <SkinBox
+              nested
               className="flex-row items-center gap-4 rounded-control border border-ink/5 bg-ink/5 p-3"
               style={{ marginLeft: 2 }}
             >
@@ -307,7 +309,7 @@ export function FoodInfoCard({
                   </Text>
                 </View>
               </View>
-            </View>
+            </SkinBox>
           </View>
         </ScrollView>
 

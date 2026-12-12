@@ -2,8 +2,10 @@ import { Hourglass } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Chip } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 import { useClockFormat } from './RestTimerBar';
 
@@ -32,12 +34,24 @@ export function WorkTimerBar({
 
   return (
     <View className="border-t border-border-light bg-bg-card" testID="session-work-timer">
-      <View className="h-1 w-full bg-bg-tint">
-        <View
-          className="bg-accent-primary"
-          style={{ height: '100%', width: `${fraction * 100}%` }}
-        />
-      </View>
+      {isPlated(theme.skin) ? (
+        <SkinSurface tone="dark" plate="none" outline="regular" tier="rect" radius={0}>
+          <View
+            style={{
+              height: 4,
+              width: `${fraction * 100}%`,
+              backgroundColor: theme.skin.tones!.primary.fill,
+            }}
+          />
+        </SkinSurface>
+      ) : (
+        <View className="h-1 w-full bg-bg-tint">
+          <View
+            className="bg-accent-primary"
+            style={{ height: '100%', width: `${fraction * 100}%` }}
+          />
+        </View>
+      )}
       <View className="flex-row flex-wrap items-center gap-3 px-4 py-2">
         <View
           className="min-h-12 min-w-0 shrink grow flex-row items-center gap-2"

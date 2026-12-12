@@ -10,7 +10,9 @@ import { AiProviderOrderSection } from '@/components/settings/AiProviderOrderSec
 import { OnDeviceAiSection } from '@/components/settings/OnDeviceAiSection';
 import { PremiumCard } from '@/components/settings/PremiumCard';
 import { SmartRoutingSection } from '@/components/settings/SmartRoutingSection';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { IconBadge } from '@/components/theme/IconBadge';
 import { ListRow } from '@/components/theme/ListRow';
 import { SecretInput } from '@/components/theme/SecretInput';
 import { TextInput } from '@/components/theme/TextInput';
@@ -51,31 +53,6 @@ const AI_KEY_TEST_MESSAGE_KEYS = {
   rejected: 'errors.aiKeyTestRejected',
   network: 'errors.aiKeyTestNetwork',
 } as const satisfies Record<AiKeyTestResult, string>;
-
-function ProviderIconBadge({
-  backgroundColor,
-  children,
-}: {
-  backgroundColor: string;
-  children: ReactNode;
-}) {
-  const theme = useTheme();
-
-  return (
-    <View
-      style={{
-        width: theme.size['8'],
-        height: theme.size['8'],
-        borderRadius: theme.borderRadius.full / 2,
-        backgroundColor,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {children}
-    </View>
-  );
-}
 
 function ModelSelectorRow({
   label,
@@ -190,7 +167,7 @@ function AIIntegrationCard({
       <ToggleInput items={toggleItems} />
 
       {enabled ? (
-        <View
+        <SkinBox
           style={{
             backgroundColor: theme.colors.background.card,
             borderRadius: theme.borderRadius.lg,
@@ -290,7 +267,7 @@ function AIIntegrationCard({
             fallbackText={modelFallbackText}
             onPress={onModelPress}
           />
-        </View>
+        </SkinBox>
       ) : null}
     </View>
   );
@@ -532,12 +509,13 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         }
       },
       icon: (
-        <ProviderIconBadge backgroundColor={tint.background}>
-          <Bot
-            size={config.iconSize === 'lg' ? theme.iconSize.lg : theme.iconSize.md}
-            color={tint.foreground}
-          />
-        </ProviderIconBadge>
+        <IconBadge
+          icon={Bot}
+          color={tint.foreground}
+          backgroundColor={tint.background}
+          iconSize={config.iconSize === 'lg' ? theme.iconSize.lg : theme.iconSize.md}
+          tone={config.iconTint === 'info' ? 'cyan' : 'lilac'}
+        />
       ),
     };
   };
@@ -558,9 +536,11 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         }
       },
       icon: (
-        <ProviderIconBadge backgroundColor={theme.colors.status.success20}>
-          <Bot size={theme.iconSize.md} color={theme.colors.status.success} />
-        </ProviderIconBadge>
+        <IconBadge
+          icon={Bot}
+          color={theme.colors.status.success}
+          backgroundColor={theme.colors.status.success20}
+        />
       ),
     },
   ];
@@ -729,9 +709,11 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
           subtitle={t('settings.aiBehavior.subtitle')}
           onPress={() => setBehaviorVisible(true)}
           leading={
-            <ProviderIconBadge backgroundColor={theme.colors.accent.primary20}>
-              <Settings2 size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </ProviderIconBadge>
+            <IconBadge
+              icon={Settings2}
+              color={theme.colors.accent.primary}
+              backgroundColor={theme.colors.accent.primary20}
+            />
           }
         />
 

@@ -11,6 +11,7 @@ import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { handleError } from '@/utils/handleError';
 import { isPerformedWorkoutSet, isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
 import {
   getEffectiveOrder,
@@ -71,6 +72,8 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
     (previous) => (previous === undefined || workoutLogId ? null : previous.value),
     [workoutLogId]
   );
+
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!workoutLogId) {
@@ -235,14 +238,20 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
           setIsLoading(false);
         },
         error: (err) => {
-          console.error('Error in workout session pipeline:', err);
+          handleError(err, 'useWorkoutSessionState.observe', { showSnackbar: false });
           setError(err instanceof Error ? err.message : 'Failed to load workout data');
           setIsLoading(false);
         },
       });
 
     return () => subscription.unsubscribe();
-  }, [workoutLogId, setError, setIsLoading]);
+  }, [workoutLogId, attempt, setError, setIsLoading]);
+
+  const retry = useCallback(() => {
+    setError(null);
+    setIsLoading(true);
+    setAttempt((previous) => previous + 1);
+  }, [setError, setIsLoading]);
 
   const refresh = useCallback(async () => {
     if (!workoutLogId) {
@@ -251,6 +260,7 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
 
     await WorkoutService.getWorkoutWithDetails(workoutLogId).then(
       ({ workoutLog: log, sets: s, exercises: ex, logExercises: le }) => {
+        setError(null);
         setWorkoutLog(log);
         setLogExercises(le);
         setSets(s);
@@ -290,10 +300,10 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
         });
       },
       (err) => {
-        console.error('Error refreshing workout:', err);
+        handleError(err, 'useWorkoutSessionState.refresh', { showSnackbar: false });
       }
     );
-  }, [workoutLogId]);
+  }, [workoutLogId, setError]);
 
   const active = !!workoutLogId;
   return {
@@ -310,5 +320,6 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
     isLoading: active ? isLoading : false,
     error: active ? error : null,
     refresh,
+    retry,
   };
 }

@@ -351,7 +351,7 @@ export function NutritionReviewSection({
         }}
       />
 
-      <View className="overflow-hidden rounded-control border border-border-light">
+      <SkinBox nested className="overflow-hidden rounded-control border border-border-light">
         <View className="flex-row bg-bg-tint px-3 py-2">
           <Text className="flex-1 text-xs font-semibold text-text-tertiary">
             {t('weeklyReview.target')}
@@ -394,7 +394,7 @@ export function NutritionReviewSection({
             </View>
           );
         })}
-      </View>
+      </SkinBox>
 
       <View className="flex-row items-start gap-2">
         <Info size={theme.iconSize.sm} color={theme.colors.text.tertiary} />

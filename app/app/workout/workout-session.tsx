@@ -488,7 +488,7 @@ export default function WorkoutSessionScreen() {
     content = (
       <View className="gap-4 p-6">
         <Text className="text-text-primary">{t('workoutSession.notFoundDescription')}</Text>
-        <Button label={t('common.tryAgain')} onPress={refresh} />
+        <Button label={t('common.tryAgain')} onPress={session.retry} />
       </View>
     );
   } else if (!sets.length) {

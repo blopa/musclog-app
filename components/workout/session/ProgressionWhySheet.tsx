@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { ListRow } from '@/components/theme/ListRow';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
@@ -145,7 +146,7 @@ export function ProgressionWhySheet({
         </View>
 
         {inputs.length ? (
-          <View className="overflow-hidden rounded-control border border-border-light">
+          <SkinBox className="overflow-hidden rounded-control border border-border-light">
             {inputs.map((row, index) => (
               <View
                 key={row.label}
@@ -157,7 +158,7 @@ export function ProgressionWhySheet({
                 </Text>
               </View>
             ))}
-          </View>
+          </SkinBox>
         ) : null}
 
         <View className="gap-2">

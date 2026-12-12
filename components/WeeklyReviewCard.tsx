@@ -3,6 +3,8 @@ import { CalendarCheck, CalendarClock, ChevronRight } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useTheme } from '@/hooks/useTheme';
@@ -56,11 +58,12 @@ export function WeeklyReviewCard({
 
   if (quietUntilReady && !ready) {
     return (
-      <Pressable
+      <SkinPressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         onPress={() => router.push(WEEKLY_REVIEW_ROUTE)}
         className="min-h-11 flex-row items-center gap-3 active:opacity-70"
+        platedClassName="min-h-12 flex-row items-center gap-3 px-3 py-2"
         testID="weekly-review-entry"
       >
         <Icon size={theme.iconSize.md} color={theme.colors.text.secondary} />
@@ -73,7 +76,7 @@ export function WeeklyReviewCard({
           <View className="flex-1" />
         )}
         <ChevronRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
-      </Pressable>
+      </SkinPressable>
     );
   }
 
@@ -85,14 +88,14 @@ export function WeeklyReviewCard({
       className={`flex-row items-center gap-3 rounded-card ${surfaceClass} ${compact ? 'min-h-14 px-3 py-2' : 'p-4'}`}
       testID="weekly-review-entry"
     >
-      <View
-        className={`items-center justify-center rounded-control ${ready ? 'bg-accent-primary' : 'bg-bg-tint'} ${compact ? 'h-9 w-9' : 'h-11 w-11'}`}
+      <Sticker
+        size={compact ? theme.size['8'] : theme.size['10']}
+        tone={ready ? 'primary' : 'lilac'}
+        flatClassName={`items-center justify-center rounded-control ${ready ? 'bg-accent-primary' : 'bg-bg-tint'} ${compact ? 'h-9 w-9' : 'h-11 w-11'}`}
+        flatInk={ready ? theme.colors.text.onAccent : theme.colors.text.secondary}
       >
-        <Icon
-          size={compact ? theme.iconSize.sm : theme.iconSize.md}
-          color={ready ? theme.colors.text.onAccent : theme.colors.text.secondary}
-        />
-      </View>
+        {(ink) => <Icon size={compact ? theme.iconSize.sm : theme.iconSize.md} color={ink} />}
+      </Sticker>
       <View className="min-w-0 flex-1 gap-1">
         <Text className={`font-semibold text-text-primary ${compact ? 'text-sm' : 'text-base'}`}>
           {t('weeklyReview.title')}

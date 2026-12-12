@@ -10,6 +10,7 @@ import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -873,24 +874,29 @@ export function CreateMealModal({
                     borderColor: theme.colors.border.light,
                   }}
                 >
-                  <View
-                    style={{
-                      width: theme.iconSize['5xl'],
-                      height: theme.iconSize['5xl'],
-                      borderRadius: theme.spacing.padding['2half'],
-                      backgroundColor: theme.colors.background.card,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderWidth: theme.borderWidth.thin,
-                      borderColor: theme.colors.border.light,
-                      marginRight: theme.spacing.padding.md,
-                    }}
-                  >
-                    {item.kind === 'subrecipe' ? (
-                      <BookOpen size={theme.iconSize.lg} color={theme.colors.accent.primary} />
-                    ) : (
-                      <Apple size={theme.iconSize.lg} color={theme.colors.text.secondary} />
-                    )}
+                  <View style={{ marginRight: theme.spacing.padding.md }}>
+                    <Sticker
+                      size={theme.iconSize['5xl']}
+                      flatInk={
+                        item.kind === 'subrecipe'
+                          ? theme.colors.accent.primary
+                          : theme.colors.text.secondary
+                      }
+                      flatStyle={{
+                        borderRadius: theme.spacing.padding['2half'],
+                        backgroundColor: theme.colors.background.card,
+                        borderWidth: theme.borderWidth.thin,
+                        borderColor: theme.colors.border.light,
+                      }}
+                    >
+                      {(tint) =>
+                        item.kind === 'subrecipe' ? (
+                          <BookOpen size={theme.iconSize.lg} color={tint} />
+                        ) : (
+                          <Apple size={theme.iconSize.lg} color={tint} />
+                        )
+                      }
+                    </Sticker>
                   </View>
                   <Pressable
                     accessibilityRole="button"

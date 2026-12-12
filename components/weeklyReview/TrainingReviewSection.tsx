@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { StatStrip } from '@/components/StatStrip';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
@@ -68,9 +69,13 @@ export function ReviewSectionHeader({
   const theme = useTheme();
   return (
     <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
-      <View className="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10">
-        <Icon size={theme.iconSize.md} color={theme.colors.accent.primary} />
-      </View>
+      <Sticker
+        size={theme.size['10']}
+        flatClassName="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10"
+        flatInk={theme.colors.accent.primary}
+      >
+        {(ink) => <Icon size={theme.iconSize.md} color={ink} />}
+      </Sticker>
       <Text className="shrink grow text-xl font-bold text-text-primary">{title}</Text>
       {done == null ? null : (
         <View

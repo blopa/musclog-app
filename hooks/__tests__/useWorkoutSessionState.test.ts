@@ -2,12 +2,15 @@
  * @jest-environment jsdom
  */
 
-import { renderHook, waitFor } from '@testing-library/react';
-import { of } from 'rxjs';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { of, throwError } from 'rxjs';
 
 import { database } from '@/database';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useWorkoutSessionState } from '@/hooks/useWorkoutSessionState';
+import { handleError } from '@/utils/handleError';
+
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 jest.mock('@/database', () => ({
   database: {
@@ -88,5 +91,31 @@ describe('useWorkoutSessionState', () => {
     expect(result.current.currentSet?.reps).toBe(14);
     expect(result.current.currentSet?.adjustment).toMatchObject({ cause: 'target_rir' });
     expect(result.current.previousSet).toMatchObject({ weight: 12, reps: 11 });
+  });
+
+  it('reports a failed load, and a retry subscribes again and clears the error', async () => {
+    (WorkoutService.buildEnrichedSetsFromRecords as jest.Mock).mockReturnValue([]);
+    const failure = new Error('broken row');
+    let broken = true;
+    const observable = (data: any) => (broken ? throwError(() => failure) : of(data));
+    (database.get as jest.Mock).mockImplementation((table) => ({
+      query: () => ({
+        observe: () => observable(table === 'workout_logs' ? [{ id: 'log-1' }] : []),
+        observeWithColumns: () => observable([]),
+      }),
+    }));
+
+    const { result } = renderHook(() => useWorkoutSessionState('log-1'));
+    await waitFor(() => expect(result.current.error).toBe('broken row'));
+    expect(handleError).toHaveBeenCalledWith(failure, 'useWorkoutSessionState.observe', {
+      showSnackbar: false,
+    });
+
+    broken = false;
+    act(() => result.current.retry());
+
+    await waitFor(() => expect(result.current.workoutLog).toEqual({ id: 'log-1' }));
+    expect(result.current.error).toBeNull();
+    expect(result.current.isLoading).toBe(false);
   });
 });

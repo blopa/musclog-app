@@ -8,6 +8,7 @@ import { ActivityIndicator, Image, Text, View } from 'react-native';
 import { SelectedExerciseCard } from '@/components/cards/SelectedExerciseCard';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { IconBadge } from '@/components/theme/IconBadge';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import type Exercise from '@/database/models/Exercise';
 import type { MuscleGroup } from '@/database/models/Exercise';
@@ -556,7 +557,7 @@ export default function ExerciseGoalCreationModal({
         </View>
       </View>
 
-      <View
+      <SkinBox
         style={{
           borderRadius: 20,
           backgroundColor: theme.colors.background.card,
@@ -592,23 +593,19 @@ export default function ExerciseGoalCreationModal({
               {selectedExercise?.name || '-'}
             </Text>
           </View>
-          <View
-            style={{
-              height: 48,
-              width: 48,
-              borderRadius: 12,
-              backgroundColor: theme.colors.background.card,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Dumbbell size={24} color={theme.colors.accent.primary} />
-          </View>
+          <IconBadge
+            icon={Dumbbell}
+            size={48}
+            iconSize={24}
+            radius={12}
+            color={theme.colors.accent.primary}
+            backgroundColor={theme.colors.background.card}
+          />
         </View>
-      </View>
+      </SkinBox>
 
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View
+        <SkinBox
           style={{
             flex: 1,
             borderRadius: 20,
@@ -635,8 +632,8 @@ export default function ExerciseGoalCreationModal({
           >
             {t(`exerciseGoals.goalTypes.${goalType}`)}
           </Text>
-        </View>
-        <View
+        </SkinBox>
+        <SkinBox
           style={{
             flex: 1,
             borderRadius: 20,
@@ -724,7 +721,7 @@ export default function ExerciseGoalCreationModal({
               <Plus size={16} color={theme.colors.accent.primary} />
             </SkinPressable>
           </View>
-        </View>
+        </SkinBox>
       </View>
 
       <DatePickerInput

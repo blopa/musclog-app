@@ -2,6 +2,7 @@ import { Check } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { type AccessibilityRole, Pressable, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 type SelectableResultCardProps = {
@@ -26,7 +27,7 @@ export function SelectableResultCard({
   const theme = useTheme();
 
   return (
-    <View
+    <SkinBox
       style={{
         backgroundColor: theme.colors.background.cardElevated,
         borderRadius: theme.borderRadius.md,
@@ -80,6 +81,6 @@ export function SelectableResultCard({
           {expanded}
         </View>
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

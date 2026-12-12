@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import { type MuscleGroup } from '@/database/models';
@@ -324,7 +324,7 @@ export function FilterWorkoutsModal({
               {t('workouts.filterWorkouts.upTo', { duration: formatDurationLabel(duration) })}
             </Text>
           </View>
-          <View
+          <SkinBox
             style={{
               backgroundColor: theme.colors.background.card,
               padding: theme.spacing.padding['6'],
@@ -365,7 +365,7 @@ export function FilterWorkoutsModal({
                 </Text>
               ))}
             </View>
-          </View>
+          </SkinBox>
         </View>
       </View>
     </FullScreenModal>

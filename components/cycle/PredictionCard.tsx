@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
@@ -115,9 +116,14 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
   return (
     <SkinBox className="mb-4 rounded-card border-2 border-ink/5 bg-bg-tint p-5">
       <View className="mb-3 flex-row items-center gap-4">
-        <View className="h-10 w-10 items-center justify-center rounded-control bg-bg-card">
-          <Calendar size={20} color={theme.colors.accent.primary} />
-        </View>
+        <Sticker
+          size={theme.size['10']}
+          tone="lilac"
+          flatClassName="h-10 w-10 items-center justify-center rounded-control bg-bg-card"
+          flatInk={theme.colors.accent.primary}
+        >
+          {(ink) => <Calendar size={20} color={ink} />}
+        </Sticker>
         <View className="flex-1">
           <Text className="text-xs font-semibold text-text-tertiary">{t('cycle.nextPeriod')}</Text>
           <Text className="text-lg font-semibold text-text-primary">{headline}</Text>

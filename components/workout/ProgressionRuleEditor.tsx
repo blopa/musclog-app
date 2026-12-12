@@ -192,7 +192,7 @@ export function ProgressionRuleFields({
       {(['automatic', ...PROGRESSION_RULE_TYPES] as const).map((type) => {
         const isSelected = type === selected;
         return (
-          <View
+          <SkinBox
             key={type}
             className={`overflow-hidden rounded-control border ${isSelected ? 'border-accent-primary bg-accent-primary/10' : 'border-border-light bg-bg-card'}`}
           >
@@ -219,7 +219,7 @@ export function ProgressionRuleFields({
               </View>
             </Pressable>
             {isSelected && fields ? <View className="gap-3 px-3 pb-3">{fields}</View> : null}
-          </View>
+          </SkinBox>
         );
       })}
       {value?.type === 'percentage' && value.trainingMaxKg != null ? (

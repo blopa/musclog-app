@@ -9,7 +9,8 @@ import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('lucide-react-native', () => {
-  const icon = () => require('react').createElement('svg', { 'data-icon': 'true' });
+  const icon = ({ color }: { color?: string }) =>
+    require('react').createElement('svg', { 'data-icon': 'true', 'data-color': color });
 
   return new Proxy(
     { __esModule: true },
@@ -84,4 +85,50 @@ describe('ListRow on the memphis skin', () => {
     expect(getByRole('button').textContent).toContain('Units');
     expect(cramped).toBe(2);
   });
+});
+
+const plates = (root: Element) =>
+  Array.from(root.querySelectorAll('div')).filter((d) => d.style.paddingBottom === '4px').length;
+
+describe.each(['card', 'filled'] as const)('a %s ListRow on the memphis skin', (variant) => {
+  beforeEach(() => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+    mockedCramped.mockReturnValue(false);
+  });
+
+  it('stands on a plate like every other box, and keeps its role and test id', () => {
+    const onPress = jest.fn();
+    const { getByRole } = render(
+      <ListRow variant={variant} title="AI behavior" onPress={onPress} testID="row" />
+    );
+
+    const row = getByRole('button');
+    expect(row.getAttribute('data-testid')).toBe('row');
+    expect(plates(row)).toBeGreaterThan(0);
+    fireEvent.click(row);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the chosen row with the accent fill and an ink that reads on it', () => {
+    const { getAllByRole } = render(
+      <>
+        <ListRow variant={variant} title="Chosen" selected onPress={jest.fn()} />
+        <ListRow variant={variant} title="Other" selected={false} onPress={jest.fn()} />
+      </>
+    );
+
+    const [chosen, other] = getAllByRole('radio');
+    const { tones } = THEMES['kinetic-retro'].skin;
+    const colorOf = (row: Element) => row.querySelector('[data-icon]')?.getAttribute('data-color');
+    expect(colorOf(chosen)).toBe(tones?.primary.ink);
+    expect(colorOf(other)).toBe(THEMES['kinetic-retro'].colors.text.tertiary);
+  });
+});
+
+it('a grouped row is left to the list around it, which already draws the plate', () => {
+  mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+  mockedCramped.mockReturnValue(false);
+  const { getByRole } = render(<ListRow variant="grouped" title="Units" onPress={jest.fn()} />);
+
+  expect(plates(getByRole('button'))).toBe(0);
 });
