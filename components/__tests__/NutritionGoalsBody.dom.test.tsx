@@ -20,6 +20,7 @@ jest.mock('react-i18next', () => {
   return { useTranslation: () => value };
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useSettings', () => {
   const value = { units: 'metric', disableMinimumCalories: false, useBfForCalculations: false };
   return { useSettings: () => value };

@@ -10,6 +10,7 @@ routes: [/app/nutrition/food]
 sources:
   - components/modals/NutritionGoalsModal.tsx
   - components/NutritionGoalsBody.tsx
+  - components/nutrition/CalorieTargetCard.tsx
   - components/nutritionGoalsMacroDraft.ts
   - components/modals/GoalsManagementModal.tsx
   - components/modals/CheckinDetailsModal.tsx
