@@ -226,31 +226,39 @@ describe('sendStructuredChatTurn: errors', () => {
     mockCreate.mockRejectedValue(dropped);
 
     jest.useFakeTimers();
+    // At the high end of jitter, the three backoffs can exceed 10 seconds.
+    const jitter = jest.spyOn(Math, 'random').mockReturnValue(0.999);
     try {
       const settled = sendStructuredChatTurn(openai, request()).catch((e) => e);
-      await jest.advanceTimersByTimeAsync(10_000);
+      await jest.runAllTimersAsync();
 
-      expect(await settled).toBe(dropped);
       expect(mockCreate).toHaveBeenCalledTimes(4);
+      expect(await settled).toBe(dropped);
     } finally {
+      jitter.mockRestore();
       jest.useRealTimers();
     }
   });
 
   it('turns an abort into a cancel', async () => {
     const controller = new AbortController();
-    mockCreate.mockImplementation(
-      (_payload: unknown, options: { signal: AbortSignal }) =>
-        new Promise((_, reject) =>
-          options.signal.addEventListener('abort', () => reject(new Error('aborted')))
-        )
-    );
+    const requestStarted = new Promise<void>((ready) => {
+      mockCreate.mockImplementation(
+        (_payload: unknown, options: { signal: AbortSignal }) =>
+          new Promise((_, reject) => {
+            options.signal.addEventListener('abort', () => reject(new Error('aborted')), {
+              once: true,
+            });
+            ready();
+          })
+      );
+    });
 
     const pending = sendStructuredChatTurn({ ...openai, signal: controller.signal }, request());
-    await new Promise((resolve) => setImmediate(resolve));
-    controller.abort();
-
-    await expect(pending).rejects.toBeInstanceOf(AiCancelledError);
+    await Promise.all([
+      expect(pending).rejects.toBeInstanceOf(AiCancelledError),
+      requestStarted.then(() => controller.abort()),
+    ]);
   });
 });
 
