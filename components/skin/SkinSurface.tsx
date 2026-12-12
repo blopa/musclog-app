@@ -47,6 +47,9 @@ type PlatedSurfaceProps = SkinSurfaceProps & { skin: Skin; tones: Record<ToneNam
 const DEFAULT_RADIUS = 12;
 const DEFAULT_SEED = 'slab';
 const fillParent = StyleSheet.absoluteFill;
+// react-native-web leaves <input> and <svg> content unpositioned, which CSS paints under any
+// absolute sibling unless that sibling is pushed below them.
+const behindContent = StyleSheet.flatten([fillParent, { zIndex: -1 }]);
 
 function PlatedSurface({
   skin,
@@ -170,7 +173,7 @@ function PlatedSurface({
               width="100%"
               height="100%"
               viewBox={`0 0 ${size.width} ${size.height}`}
-              style={fillParent}
+              style={behindContent}
             >
               <Path
                 d={slab.path}

@@ -119,6 +119,8 @@ describe('SkinSurface', () => {
     expect(paths[1].getAttribute('fill')).toBe(retro.skin.tones?.cyan.fill);
     expect(paths[1].getAttribute('stroke')).toBe(retro.skin.tones?.cyan.outline);
     expect(paths[0].getAttribute('d')).toBe(paths[1].getAttribute('d'));
+    const faceFill = paths[1].closest('svg') as SVGSVGElement;
+    expect(faceFill.style.zIndex).toBe('-1');
     container.querySelectorAll('svg').forEach((svg) => {
       expect(svg.getAttribute('aria-hidden')).toBe('true');
     });
