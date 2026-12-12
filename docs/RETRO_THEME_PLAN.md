@@ -259,13 +259,13 @@ with one line per subtask (`delegated` or `kept`) and a `Feature Map:` line.
 
 ## Status
 
-| Phase | What                            | Status                                                                                                     |
-| ----- | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| P0    | Spikes                          | Done 2026-12-11                                                                                            |
-| P1    | Tokens, palette, rules          | Done 2026-12-11                                                                                            |
-| P2    | Skin primitives and gallery     | Done 2026-12-11                                                                                            |
-| P3    | Controls and bottom bar         | Done 2026-12-12: buttons, chips, tabs, segments, every field (`FieldSurface`), toggles, rows, headers, bar |
-| P4    | Cards, sheets, dialogs          | Done 2026-12-12                                                                                            |
-| P5    | Hero screens and charts         | Done 2026-12-12; native Skia bars and pie slices get tone fills without outlines (Victory Native)          |
-| P6    | Sweep, audit, performance       | In progress: Home, Settings and field screens looked at in a browser; layout audit and device run open     |
-| P7    | Icons, native, docs, validation | Docs and feature map done; website showcase image `public/images/themes/kinetic-retro.webp` still missing  |
+| Phase | What                            | Status                                                                                                                           |
+| ----- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| P0    | Spikes                          | Done 2026-12-11                                                                                                                  |
+| P1    | Tokens, palette, rules          | Done 2026-12-11                                                                                                                  |
+| P2    | Skin primitives and gallery     | Done 2026-12-11                                                                                                                  |
+| P3    | Controls and bottom bar         | Done 2026-12-12: buttons, chips, tabs, segments, every field (`FieldSurface`), toggles, rows, headers, bar                       |
+| P4    | Cards, sheets, dialogs          | Done 2026-12-12                                                                                                                  |
+| P5    | Hero screens and charts         | Done 2026-12-12; native Skia bars and pie slices get tone fills without outlines (Victory Native)                                |
+| P6    | Sweep, audit, performance       | In progress: Home, Settings and field screens looked at in a browser; layout audit and device run open                           |
+| P7    | Icons, native, docs, validation | Docs, feature map and memphis launcher icon done; website showcase image `public/images/themes/kinetic-retro.webp` still missing |

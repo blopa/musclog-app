@@ -4,10 +4,13 @@ import path from 'node:path';
 
 import sharp from 'sharp';
 
-const { THEME_DEFINITIONS, THEME_IDS } = require('../../theme.registry') as {
+const { skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../../theme.registry') as {
+  skinIdOf: (themeId: string) => string;
   THEME_DEFINITIONS: Record<string, { palette: Record<string, string> }>;
   THEME_IDS: string[];
 };
+const FLAT_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');
+const MEMPHIS_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memphis');
 type Placement = { cx: number; cy: number; radius: number; textLift: number };
 const { BADGE_PLACEMENT, generateThemeIconBackgrounds, iosBackdropColors, recolorPixels } =
   require('../generate-theme-icon-backgrounds') as {
@@ -28,6 +31,17 @@ const { BADGE_PLACEMENT, generateThemeIconBackgrounds, iosBackdropColors, recolo
       palette: Record<string, string>
     ) => Buffer;
   };
+const { memphisLetteringBottom, renderMemphisIcon } = require('../theme-icon-memphis') as {
+  memphisLetteringBottom: (surface: 'adaptive' | 'opaque', lift?: number) => number;
+  renderMemphisIcon: (options: {
+    badge: Placement | null;
+    badgeArtRadius: number;
+    badgePath: string;
+    height: number;
+    surface: 'adaptive' | 'opaque';
+    width: number;
+  }) => Promise<Buffer>;
+};
 
 describe('generate-theme-icon-backgrounds', () => {
   it('recolors the base silhouette without using its grayscale values', () => {
@@ -202,6 +216,13 @@ describe('generate-theme-icon-backgrounds', () => {
         const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
         expect(info).toMatchObject({ channels: 4, height, width });
         expect(data[3]).toBe(0);
+        const isFlat = FLAT_THEME_IDS.some((themeId) =>
+          path.basename(file).startsWith(`icon-bg-${themeId}`)
+        );
+        if (!isFlat) {
+          continue;
+        }
+
         expect(data[7]).toBe(128);
         if (file.endsWith('-supporter.png')) {
           continue;
@@ -213,7 +234,9 @@ describe('generate-theme-icon-backgrounds', () => {
         expect(top).not.toEqual(bottom);
       }
 
-      expect(new Set(sampleColors.map((color) => color.join(','))).size).toBe(THEME_IDS.length);
+      expect(new Set(sampleColors.map((color) => color.join(','))).size).toBe(
+        FLAT_THEME_IDS.length
+      );
     } finally {
       await rm(directory, { force: true, recursive: true });
     }
@@ -416,5 +439,77 @@ describe('generate-theme-icon-backgrounds', () => {
       313
     );
     expect(Math.max(opaque.cx, opaque.cy) + opaque.radius).toBeLessThan(879);
+  });
+
+  it('draws the memphis skin icons from shapes, not from the glossy source art', async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'musclog-memphis-theme-icons-'));
+    const blankPath = path.join(directory, 'blank.png');
+    const size = 256;
+    await sharp(Buffer.alloc(size * size * 4), {
+      raw: { channels: 4, height: size, width: size },
+    })
+      .png()
+      .toFile(blankPath);
+
+    try {
+      await generateThemeIconBackgrounds({
+        glassEffectPath: blankPath,
+        logger: { log: () => undefined },
+        outputDirectory: path.join(directory, 'output'),
+        sourcePath: blankPath,
+        textPath: blankPath,
+      });
+      const visiblePixels = async (themeId: string) => {
+        const data = await sharp(path.join(directory, 'output', `icon-bg-${themeId}.png`))
+          .raw()
+          .toBuffer();
+
+        return data.filter((channel, index) => index % 4 === 3 && channel > 0).length;
+      };
+
+      expect(MEMPHIS_THEME_IDS.length).toBeGreaterThan(0);
+      for (const themeId of MEMPHIS_THEME_IDS) {
+        expect(await visiblePixels(themeId)).toBeGreaterThan((size * size) / 4);
+      }
+
+      expect(await visiblePixels(FLAT_THEME_IDS[0])).toBe(0);
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  });
+
+  it('fits the memphis Android art inside a round launcher mask, badge included', async () => {
+    const maskRadius = ((72 / 108) * 1024) / 2;
+
+    for (const badge of [null, BADGE_PLACEMENT.adaptive]) {
+      const png = await renderMemphisIcon({
+        badge,
+        badgeArtRadius: 79 / 160,
+        badgePath: path.join(__dirname, '../../assets/icon-supporter-badge.svg'),
+        height: 1024,
+        surface: 'adaptive',
+        width: 1024,
+      });
+      const data = await sharp(png).raw().toBuffer();
+      let farthest = 0;
+      for (let y = 0; y < 1024; y += 1) {
+        for (let x = 0; x < 1024; x += 1) {
+          if (data[(y * 1024 + x) * 4 + 3] > 16) {
+            farthest = Math.max(farthest, Math.hypot(x - 512, y - 512));
+          }
+        }
+      }
+
+      expect(farthest).toBeGreaterThan(0);
+      expect(farthest).toBeLessThanOrEqual(maskRadius);
+    }
+  });
+
+  it('keeps the badge clear of the memphis lettering', () => {
+    for (const surface of ['adaptive', 'opaque'] as const) {
+      const { cy, radius, textLift } = BADGE_PLACEMENT[surface];
+
+      expect(cy - radius).toBeGreaterThan(memphisLetteringBottom(surface, textLift));
+    }
   });
 });

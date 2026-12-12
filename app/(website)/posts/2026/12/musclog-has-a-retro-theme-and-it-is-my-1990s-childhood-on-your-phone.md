@@ -2,7 +2,7 @@
 title: 'Musclog has a Retro theme, and it is my 90s childhood on your phone'
 date: '2026-12-12'
 category: 'product-updates'
-description: 'Musclog gets a new theme called Retro: bright blocks, thick outlines, hard shadows, a yellow camera button and chunky italic numbers. Here is where it comes from, what it looks like on every screen, and how to turn it on.'
+description: 'Musclog gets a new theme called Retro: bright blocks, thick outlines, hard shadows, a yellow camera button, chunky italic numbers and an app icon to match. Here is where it comes from, what it looks like on every screen, and how to turn it on.'
 tags: ['Musclog', 'Themes', 'Retro', 'Design', 'Nostalgia', 'Open Source']
 ---
 
@@ -29,6 +29,12 @@ Retro is not only a new set of colours. The other themes change the colours of t
 - **A yellow camera button.** The camera in the middle of the bottom bar becomes a big yellow coin. It is the thing I wanted to press most.
 
 And when you tap a button, it presses down into its own shadow. Tap, and the block sinks until it sits on the shadow. If you have reduce motion switched on in your phone, it stays still.
+
+## Even the icon
+
+With every other theme, the app icon is the same glossy square in different colours. Doing that for Retro would have missed the point, so Retro has an icon of its own, built from the same pieces as the screens: a crooked lime block sitting on a pink shadow, the name in the chunky italic, a yellow label, and a triangle and a squiggle because of course there is a triangle and a squiggle.
+
+![Two app icons side by side. The default one is a glossy rounded square, green fading into blue, with Musclog in plain white letters. The Retro one is a lime block with cut corners on a pink shadow, with Musclog in outlined italic letters, a yellow label reading Lift, log, repeat, a pink triangle, a pale blue squiggle and two yellow dashes](/images/blog/2026/12/retro-icon.webp 'The usual icon, and the Retro one.')
 
 ## A tour
 
@@ -58,7 +64,7 @@ Bright colours on a dark screen can easily turn into a headache. Every combinati
 
 ![The Appearance and home settings screen in Retro, with each drop-down menu drawn as an outlined box with tilted corners and the Appearance row showing Retro](/images/blog/2026/12/retro-appearance.webp 'Settings → Appearance and home.')
 
-The app icon changes to match (on Android after you leave the app, on iOS after a confirmation from the system), and so does Loggy, who turns a lime green. If you play Musclog on the Game Boy cartridge, Retro is there too, which feels right.
+Picking it also switches your home screen to the Retro icon (on Android after you leave the app, on iOS after a confirmation from the system), and Loggy turns a lime green to match. If you play Musclog on the Game Boy cartridge, Retro is there too, which feels right.
 
 Retro is a dark theme only, and every other theme is exactly as it was. You can switch back any time.
 

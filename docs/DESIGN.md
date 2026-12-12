@@ -91,6 +91,8 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
   behind the content, and nothing at all when `decorDensity` is 0. A guard checks every file under `components/skin/decor/`.
 - **One display face, for headings and hero numerals.** Rubik ExtraBold Italic, loaded only while the memphis skin is
   active, with the system bold italic until it arrives; body text, inputs and tabular numbers keep the system font.
+- **The launcher icon follows the skin.** A flat theme recolours the glossy tile; the memphis icon is drawn from the
+  skin's own tones (`scripts/theme-icon-memphis.js`): the cut slab on its plate, sticker lettering and a little decoration.
 - Radii and border widths stay the global ones, and the public website takes the palette only: it keeps its no-decoration
   rule.
 

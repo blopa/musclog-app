@@ -1,6 +1,6 @@
 'use strict';
 
-const { mkdir } = require('node:fs/promises');
+const { mkdir, writeFile } = require('node:fs/promises');
 const { Buffer } = require('node:buffer');
 const path = require('node:path');
 const sharp = require('sharp');
@@ -10,7 +10,8 @@ const {
   themeIconBackgroundColor,
   themeIconFileName,
 } = require('../constants/themeAppIcons');
-const { THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
+const { skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
+const { renderMemphisIcon } = require('./theme-icon-memphis');
 
 const RECOLOR_STOPS = [
   { at: 0, token: 'brandBright' },
@@ -201,42 +202,61 @@ async function generateThemeIconBackgrounds(options = {}) {
     width: info.width,
     height: info.height,
   });
-  const plainLayers = [
-    { input: glassEffectPath, blend: 'over' },
-    { input: textPath, blend: 'over' },
-  ];
+  const glassLayer = { input: glassEffectPath, blend: 'over' };
+
+  // Each skin draws its own artwork: `adaptive` is the transparent icon, `opaque` the one that goes
+  // on the iOS backdrop.
+  const drawBySkin = {
+    flat: async (themeId, badged) => {
+      const paletteThemeId = PALETTE_THEME_ID_OVERRIDES[themeId] ?? themeId;
+      const pixels = Buffer.from(data);
+      recolorPixels(pixels, info.width, info.height, THEME_DEFINITIONS[paletteThemeId].palette);
+      const compose = (layers) =>
+        sharp(pixels, { raw: { channels: 4, height: info.height, width: info.width } })
+          .composite(layers)
+          .png()
+          .toBuffer();
+
+      if (!badged) {
+        const artwork = await compose([glassLayer, { input: textPath, blend: 'over' }]);
+
+        return { adaptive: artwork, opaque: artwork };
+      }
+
+      return {
+        adaptive: await compose([glassLayer, ...adaptiveBadge]),
+        opaque: await compose([glassLayer, ...opaqueBadge]),
+      };
+    },
+    memphis: async (themeId, badged) => {
+      const draw = (surface) =>
+        renderMemphisIcon({
+          width: info.width,
+          height: info.height,
+          surface,
+          badge: badged ? BADGE_PLACEMENT[surface] : null,
+          badgePath,
+          badgeArtRadius: BADGE_ART_RADIUS,
+        });
+
+      return { adaptive: await draw('adaptive'), opaque: await draw('opaque') };
+    },
+  };
 
   const opaqueDirectory = path.join(outputDirectory, 'opaque');
   await mkdir(opaqueDirectory, { recursive: true });
   const generated = [];
   for (const themeId of THEME_IDS) {
-    const paletteThemeId = PALETTE_THEME_ID_OVERRIDES[themeId] ?? themeId;
-    const pixels = Buffer.from(data);
-    recolorPixels(pixels, info.width, info.height, THEME_DEFINITIONS[paletteThemeId].palette);
-    const compose = (layers) =>
-      sharp(pixels, { raw: { channels: 4, height: info.height, width: info.width } })
-        .composite(layers)
-        .png();
-
-    const flatten = (artwork, outputPath) =>
-      sharp(backdropSvg(iosBackdropColors(themeId), info.width, info.height))
-        .composite([{ input: artwork }])
-        .removeAlpha()
-        .png()
-        .toFile(outputPath);
-
     for (const badged of [false, true]) {
       const fileName = themeIconFileName(themeId, { badged });
       const outputPath = path.join(outputDirectory, fileName);
-      await compose(
-        badged ? [{ input: glassEffectPath, blend: 'over' }, ...adaptiveBadge] : plainLayers
-      ).toFile(outputPath);
-
-      const opaqueSource = badged
-        ? await compose([{ input: glassEffectPath, blend: 'over' }, ...opaqueBadge]).toBuffer()
-        : outputPath;
-
-      await flatten(opaqueSource, path.join(opaqueDirectory, fileName));
+      const { adaptive, opaque } = await drawBySkin[skinIdOf(themeId)](themeId, badged);
+      await writeFile(outputPath, adaptive);
+      await sharp(backdropSvg(iosBackdropColors(themeId), info.width, info.height))
+        .composite([{ input: opaque }])
+        .removeAlpha()
+        .png()
+        .toFile(path.join(opaqueDirectory, fileName));
       generated.push(outputPath);
     }
   }
