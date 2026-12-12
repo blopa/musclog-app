@@ -5,10 +5,19 @@ import { DailySummaryCard } from '@/components/cards/DailySummaryCard/DailySumma
 import { DailySummaryEmptyState } from '@/components/cards/DailySummaryCard/DailySummaryEmptyState';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { MenuButton } from '@/components/theme/MenuButton';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import type { DailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useTheme } from '@/hooks/useTheme';
+
+const PLACEHOLDER_MACRO = { value: 100, goal: 200 };
+const PLACEHOLDER_MACROS = {
+  protein: PLACEHOLDER_MACRO,
+  carbs: PLACEHOLDER_MACRO,
+  fats: PLACEHOLDER_MACRO,
+  fiber: PLACEHOLDER_MACRO,
+};
+const PLACEHOLDER_CALORIES = { consumed: 1000, remaining: 1000, goal: 2000 };
+const PLACEHOLDER_AVERAGES = { calories: 1000, protein: 100, carbs: 100, fats: 100, fiber: 10 };
 
 type DailyHomeSummaryProps = {
   date: Date;
@@ -53,7 +62,15 @@ export function DailyHomeSummary({
   });
 
   if (isLoadingNutritionSummary) {
-    return <SkeletonLoader width="100%" height={180} borderRadius={16} />;
+    return (
+      <DailySummaryCard
+        isLoading
+        calories={PLACEHOLDER_CALORIES}
+        macros={PLACEHOLDER_MACROS}
+        nutritionDisplay={nutritionDisplay}
+        weeklyAverages={PLACEHOLDER_AVERAGES}
+      />
+    );
   }
 
   if (!nutritionGoal) {

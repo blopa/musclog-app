@@ -6,6 +6,7 @@ import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { StatStrip } from '@/components/StatStrip';
+import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -49,6 +50,7 @@ type DailySummaryCardProps = {
   intuitiveMode?: boolean;
   nutritionDisplay?: string;
   weeklyAverages?: WeeklyAverages;
+  isLoading?: boolean;
 };
 
 export function DailySummaryCard({
@@ -60,6 +62,7 @@ export function DailySummaryCard({
   intuitiveMode = false,
   nutritionDisplay = '11111',
   weeklyAverages,
+  isLoading = false,
 }: DailySummaryCardProps) {
   const showCarbs = nutritionDisplay[0] !== '0';
   const showProtein = nutritionDisplay[1] !== '0';
@@ -73,6 +76,7 @@ export function DailySummaryCard({
   const { t } = useTranslation();
   const { formatInteger, formatDecimal } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
+  const mask = useSkeletonMask(isLoading, theme.colors.colorfulCard.track);
 
   const [pageWidth, setPageWidth] = useState(windowWidth);
   const [currentPage, setCurrentPage] = useState(0);
@@ -225,8 +229,7 @@ export function DailySummaryCard({
   const remainingValue =
     calories.remaining >= 0 ? calories.remaining : Math.abs(calories.remaining);
   const remainingText = `${formatEnergy(remainingValue)} ${remainingLabel}`;
-
-  return (
+  const card = (
     <GenericCard
       variant="hero"
       decor={[
@@ -267,37 +270,42 @@ export function DailySummaryCard({
             <View className="gap-2">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-start gap-1">
-                  <Text
-                    className="text-4xl font-bold tabular-nums"
-                    style={{
-                      color: theme.colors.colorfulCard.ink,
-                      ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
-                      ...(intuitiveMode ? blurFilter(8) : {}),
-                    }}
-                  >
-                    {intuitiveMode ? '00' : formatEnergy(calories.consumed)}
-                  </Text>
+                  {mask(
+                    <Text
+                      className="text-4xl font-bold tabular-nums"
+                      style={{
+                        color: theme.colors.colorfulCard.ink,
+                        ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
+                        ...(intuitiveMode ? blurFilter(8) : {}),
+                      }}
+                    >
+                      {intuitiveMode ? '00' : formatEnergy(calories.consumed)}
+                    </Text>
+                  )}
 
-                  <View className="flex-col">
-                    <Text
-                      className="font-semibold tabular-nums"
-                      style={{
-                        fontSize: theme.typography.fontSize.sm,
-                        color: theme.colors.colorfulCard.inkSecondary,
-                        marginTop: theme.spacing.margin.md,
-                      }}
-                    >
-                      {`/ ${formatEnergy(calories.goal)}`}
-                    </Text>
-                    <Text
-                      className="font-semibold tabular-nums"
-                      style={{
-                        fontSize: theme.typography.fontSize.xs,
-                        color: theme.colors.colorfulCard.inkSecondary,
-                      }}
-                    >
-                      {unitLabel}
-                    </Text>
+                  <View className="flex-col" style={{ marginTop: theme.spacing.margin.md }}>
+                    {mask(
+                      <Text
+                        className="font-semibold tabular-nums"
+                        style={{
+                          fontSize: theme.typography.fontSize.sm,
+                          color: theme.colors.colorfulCard.inkSecondary,
+                        }}
+                      >
+                        {`/ ${formatEnergy(calories.goal)}`}
+                      </Text>
+                    )}
+                    {mask(
+                      <Text
+                        className="font-semibold tabular-nums"
+                        style={{
+                          fontSize: theme.typography.fontSize.xs,
+                          color: theme.colors.colorfulCard.inkSecondary,
+                        }}
+                      >
+                        {unitLabel}
+                      </Text>
+                    )}
                   </View>
                 </View>
 
@@ -312,41 +320,43 @@ export function DailySummaryCard({
 
               <View className="gap-1.5">
                 <View className="flex-row items-center justify-between">
-                  {intuitiveMode ? (
-                    <View className="flex-row items-center gap-1">
-                      <Text
-                        className="text-xs font-semibold tabular-nums"
-                        style={{
-                          color: theme.colors.colorfulCard.ink,
-                          ...blurFilter(5),
-                          ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
-                        }}
-                      >
-                        {'00'}
-                      </Text>
+                  {mask(
+                    intuitiveMode ? (
+                      <View className="flex-row items-center gap-1">
+                        <Text
+                          className="text-xs font-semibold tabular-nums"
+                          style={{
+                            color: theme.colors.colorfulCard.ink,
+                            ...blurFilter(5),
+                            ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
+                          }}
+                        >
+                          {'00'}
+                        </Text>
+                        <Text
+                          className="text-xs font-semibold tabular-nums"
+                          style={{ color: theme.colors.colorfulCard.ink }}
+                        >
+                          {t('dailySummaryCard.remaining')}
+                        </Text>
+                      </View>
+                    ) : (
                       <Text
                         className="text-xs font-semibold tabular-nums"
                         style={{ color: theme.colors.colorfulCard.ink }}
                       >
-                        {t('dailySummaryCard.remaining')}
+                        {plated ? (
+                          <>
+                            <Text style={{ ...displayFont, paddingRight: 4 }}>
+                              {formatEnergy(remainingValue)}
+                            </Text>{' '}
+                            {remainingLabel}
+                          </>
+                        ) : (
+                          remainingText
+                        )}
                       </Text>
-                    </View>
-                  ) : (
-                    <Text
-                      className="text-xs font-semibold tabular-nums"
-                      style={{ color: theme.colors.colorfulCard.ink }}
-                    >
-                      {plated ? (
-                        <>
-                          <Text style={{ ...displayFont, paddingRight: 4 }}>
-                            {formatEnergy(remainingValue)}
-                          </Text>{' '}
-                          {remainingLabel}
-                        </>
-                      ) : (
-                        remainingText
-                      )}
-                    </Text>
+                    )
                   )}
                   <View className="flex-row items-center gap-2">
                     {highlightThresholds && calorieStatus !== 'not-reached' ? (
@@ -368,7 +378,8 @@ export function DailySummaryCard({
                   <View
                     className="h-full rounded-full"
                     style={{
-                      width: intuitiveMode ? '0%' : `${Math.min(calorieProgress, 100)}%`,
+                      width:
+                        intuitiveMode || isLoading ? '0%' : `${Math.min(calorieProgress, 100)}%`,
                       backgroundColor: showColoredIndicators
                         ? getProgressBarColor(calorieStatus, theme)
                         : theme.colors.colorfulCard.ink,
@@ -383,16 +394,19 @@ export function DailySummaryCard({
                 {dailyMacroItems.map((macro) => (
                   <View key={macro.label} className="min-w-0 flex-1 gap-1.5">
                     <View className="gap-0.5">
-                      <Text
-                        className="font-semibold tabular-nums"
-                        numberOfLines={1}
-                        style={{
-                          fontSize: theme.typography.fontSize.xxs,
-                          color: theme.colors.colorfulCard.inkSecondary,
-                        }}
-                      >
-                        {macro.label}
-                      </Text>
+                      {mask(
+                        <Text
+                          className="font-semibold tabular-nums"
+                          numberOfLines={1}
+                          style={{
+                            fontSize: theme.typography.fontSize.xxs,
+                            color: theme.colors.colorfulCard.inkSecondary,
+                          }}
+                        >
+                          {macro.label}
+                        </Text>,
+                        'w-3/5'
+                      )}
                       {highlightThresholds && macro.status === 'reached' ? (
                         <CheckCircle2
                           size={16}
@@ -407,31 +421,33 @@ export function DailySummaryCard({
                           strokeWidth={2.5}
                         />
                       ) : null}
-                      {!highlightThresholds || macro.status === 'not-reached' ? (
-                        <View className="flex-row flex-wrap items-baseline">
-                          <Text
-                            className="text-xs font-semibold tabular-nums"
-                            style={{
-                              color: showColoredIndicators
-                                ? getProgressBarColor(macro.status, theme)
-                                : theme.colors.colorfulCard.ink,
-                              ...(intuitiveMode ? blurFilter(4) : {}),
-                            }}
-                          >
-                            {intuitiveMode ? '0' : formatDecimal(macro.value, 1)}
-                          </Text>
-                          <Text
-                            className="text-xs font-normal"
-                            style={{
-                              color: showColoredIndicators
-                                ? getProgressBarColor(macro.status, theme)
-                                : theme.colors.colorfulCard.ink,
-                            }}
-                          >
-                            {`/${t('common.weightFormatG', { value: formatInteger(Math.round(macro.goal)) })}`}
-                          </Text>
-                        </View>
-                      ) : null}
+                      {!highlightThresholds || macro.status === 'not-reached'
+                        ? mask(
+                            <View className="flex-row flex-wrap items-baseline">
+                              <Text
+                                className="text-xs font-semibold tabular-nums"
+                                style={{
+                                  color: showColoredIndicators
+                                    ? getProgressBarColor(macro.status, theme)
+                                    : theme.colors.colorfulCard.ink,
+                                  ...(intuitiveMode ? blurFilter(4) : {}),
+                                }}
+                              >
+                                {intuitiveMode ? '0' : formatDecimal(macro.value, 1)}
+                              </Text>
+                              <Text
+                                className="text-xs font-normal"
+                                style={{
+                                  color: showColoredIndicators
+                                    ? getProgressBarColor(macro.status, theme)
+                                    : theme.colors.colorfulCard.ink,
+                                }}
+                              >
+                                {`/${t('common.weightFormatG', { value: formatInteger(Math.round(macro.goal)) })}`}
+                              </Text>
+                            </View>
+                          )
+                        : null}
                     </View>
                     <View
                       className="h-1 overflow-hidden rounded-full"
@@ -440,7 +456,8 @@ export function DailySummaryCard({
                       <View
                         className="h-full rounded-full"
                         style={{
-                          width: intuitiveMode ? '0%' : `${Math.min(macro.progress, 100)}%`,
+                          width:
+                            intuitiveMode || isLoading ? '0%' : `${Math.min(macro.progress, 100)}%`,
                           backgroundColor: showColoredIndicators
                             ? getProgressBarColor(macro.status, theme)
                             : theme.colors.colorfulCard.ink,
@@ -558,7 +575,9 @@ export function DailySummaryCard({
                   width: currentPage === i ? 16 : 6,
                   height: 5,
                   borderRadius: 3,
-                  backgroundColor: theme.colors.colorfulCard.ink,
+                  backgroundColor: isLoading
+                    ? theme.colors.colorfulCard.track
+                    : theme.colors.colorfulCard.ink,
                   opacity: currentPage === i ? 1 : 0.4,
                 }}
               />
@@ -568,4 +587,10 @@ export function DailySummaryCard({
       </View>
     </GenericCard>
   );
+
+  if (!isLoading) {
+    return card;
+  }
+
+  return <View {...SKELETON_HIDDEN_PROPS}>{card}</View>;
 }

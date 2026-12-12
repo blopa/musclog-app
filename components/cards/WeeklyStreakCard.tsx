@@ -4,8 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
+import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIsCramped } from '@/hooks/useIsCramped';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
+import { fitLabelFontSize, lineHeightFor } from '@/utils/fitText';
 
 import { GenericCard } from './GenericCard';
 
@@ -18,6 +22,7 @@ type WeeklyStreakCardProps = {
   streakLabel?: string;
   hideBestStreak?: boolean;
   onCreateWorkoutGoalPress?: () => void;
+  isLoading?: boolean;
 };
 
 export function WeeklyStreakCard({
@@ -29,6 +34,7 @@ export function WeeklyStreakCard({
   streakLabel,
   hideBestStreak = false,
   onCreateWorkoutGoalPress,
+  isLoading = false,
 }: WeeklyStreakCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -42,145 +48,173 @@ export function WeeklyStreakCard({
     value: formatInteger(bestStreakDays),
   });
   const dotSize = 16;
+  const mask = useSkeletonMask(isLoading, theme.colors.background.ink10);
+  const isCramped = useIsCramped();
+  const weekColumn = useMeasuredWidth();
+  const streakColumn = useMeasuredWidth();
+
+  const fitWords = (text: string, column: ReturnType<typeof useMeasuredWidth>) =>
+    fitLabelFontSize(text, column.width, {
+      maxSize: theme.typography.fontSize.xl,
+      minSize: theme.typography.fontSize.sm,
+      fontScale: column.fontScale,
+    });
+  const workoutsThisWeekLabel = t('weeklyStreakCard.workoutsThisWeek');
+  const workoutsSize = fitWords(workoutsThisWeekLabel, weekColumn);
+  const streakText = streakLabel ?? t('weeklyStreakCard.dayStreak');
+  const streakSize = fitWords(streakText, streakColumn);
 
   const workoutsThisWeekText = (
     <Text
       className="font-medium text-text-primary"
-      numberOfLines={2}
-      adjustsFontSizeToFit
-      minimumFontScale={0.78}
-      style={{
-        fontSize: theme.typography.fontSize.xl,
-        lineHeight: 26,
-      }}
+      style={{ fontSize: workoutsSize, lineHeight: lineHeightFor(workoutsSize, 1.3) }}
     >
       <Text className="font-bold">{formatInteger(workoutsThisWeek)}</Text>
-      {` ${t('weeklyStreakCard.workoutsThisWeek')}`}
+      {` ${workoutsThisWeekLabel}`}
     </Text>
   );
 
-  return (
-    <GenericCard variant="raised">
-      <View className="flex-row items-stretch" style={{ minHeight: 126 }}>
-        <View className="flex-1 justify-center px-5 py-4">
-          {!hasWorkoutGoal && onCreateWorkoutGoalPress ? (
-            <View className="mt-2 justify-center">
-              <Button
-                label={t('weeklyStreakCard.setWeeklyGoal')}
-                onPress={onCreateWorkoutGoalPress}
-                size="sm"
-                variant="accent"
-                width="full"
-              />
-            </View>
-          ) : (
-            <>
-              {workoutsThisWeekText}
+  const skeletonLine = (
+    <Text style={{ fontSize: theme.typography.fontSize.xl, lineHeight: 26 }}> </Text>
+  );
+  const workoutsThisWeekContent = isLoading ? (
+    <>
+      {mask(skeletonLine, 'w-full')}
+      {mask(skeletonLine, 'w-3/5')}
+    </>
+  ) : (
+    workoutsThisWeekText
+  );
 
-              {hasWorkoutGoal ? (
-                <View className="mt-4 h-6 flex-row items-center">
-                  {dots.map((filled, index) => (
-                    <Fragment key={index}>
-                      {index > 0 ? (
+  const card = (
+    <GenericCard variant="raised">
+      <View
+        className={isCramped ? 'flex-col' : 'flex-row items-stretch'}
+        style={{ minHeight: 126 }}
+      >
+        <View className={isCramped ? 'px-5 py-3' : 'flex-1 justify-center px-5 py-3'}>
+          <View onLayout={weekColumn.onLayout}>
+            {!hasWorkoutGoal && onCreateWorkoutGoalPress ? (
+              <View className="mt-2 justify-center">
+                <Button
+                  label={t('weeklyStreakCard.setWeeklyGoal')}
+                  onPress={onCreateWorkoutGoalPress}
+                  size="sm"
+                  variant="accent"
+                  width="full"
+                />
+              </View>
+            ) : (
+              <>
+                {workoutsThisWeekContent}
+
+                {hasWorkoutGoal ? (
+                  <View className="mt-4 h-6 flex-row items-center">
+                    {dots.map((filled, index) => (
+                      <Fragment key={index}>
+                        {index > 0 ? (
+                          <View
+                            className="flex-1"
+                            style={{
+                              backgroundColor: filled
+                                ? theme.colors.accent.primary30
+                                : theme.colors.background.ink10,
+                              height: theme.borderWidth.thin,
+                            }}
+                          />
+                        ) : null}
                         <View
-                          className="flex-1"
                           style={{
+                            width: dotSize,
+                            height: dotSize,
+                            borderRadius: dotSize / 2,
                             backgroundColor: filled
-                              ? theme.colors.accent.primary30
+                              ? theme.colors.accent.primary
                               : theme.colors.background.ink10,
-                            height: theme.borderWidth.thin,
                           }}
                         />
-                      ) : null}
-                      <View
-                        style={{
-                          width: dotSize,
-                          height: dotSize,
-                          borderRadius: dotSize / 2,
-                          backgroundColor: filled
-                            ? theme.colors.accent.primary
-                            : theme.colors.background.ink10,
-                        }}
-                      />
-                    </Fragment>
-                  ))}
-                </View>
-              ) : null}
-            </>
-          )}
+                      </Fragment>
+                    ))}
+                  </View>
+                ) : null}
+              </>
+            )}
+          </View>
         </View>
 
-        <View className="my-5 w-px" style={{ backgroundColor: theme.colors.border.default }} />
+        <View
+          className={isCramped ? 'mx-5 h-px' : 'my-5 w-px'}
+          style={{ backgroundColor: theme.colors.border.default }}
+        />
 
-        <View className="flex-1 justify-center px-4 py-4">
-          <View className="flex-row items-baseline gap-1.5">
-            <Text
-              className="font-bold text-text-primary"
-              numberOfLines={1}
-              style={{
-                flexShrink: 0,
-                fontSize: theme.typography.fontSize['4xl'],
-                lineHeight: 40,
-              }}
-            >
-              {formatInteger(streakDays)}
-            </Text>
-            <Text
-              className="min-w-0 flex-1 font-bold text-text-primary"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.7}
-              style={{
-                fontSize: theme.typography.fontSize.xl,
-                lineHeight: 25,
-              }}
-            >
-              {streakLabel ?? t('weeklyStreakCard.dayStreak')}
-            </Text>
-          </View>
-
-          {hideBestStreak ? null : (
-            <View className="mt-3 h-8 flex-row items-center gap-1.5">
-              <Trophy
-                size={theme.iconSize.lg}
-                color={theme.colors.accent.primary}
-                fill={theme.colors.accent.primary}
-                strokeWidth={theme.strokeWidth.medium}
-              />
-              <View
-                className="min-w-0 flex-1 flex-row items-center rounded-inner px-2.5"
-                style={{
-                  height: 30,
-                  backgroundColor: theme.colors.accent.primary20,
-                }}
-              >
+        <View className={isCramped ? 'px-5 py-3' : 'flex-1 justify-center px-4 py-3'}>
+          <View onLayout={streakColumn.onLayout}>
+            <View className="flex-row flex-wrap items-baseline gap-x-1.5">
+              {mask(
                 <Text
-                  className="min-w-0 flex-1 text-text-secondary"
+                  className="font-bold text-text-primary"
                   numberOfLines={1}
-                  style={{
-                    fontSize: theme.typography.fontSize.xs,
-                    fontWeight: theme.typography.fontWeight.semibold,
-                  }}
+                  style={{ fontSize: theme.typography.fontSize['4xl'], lineHeight: 40 }}
                 >
-                  {bestStreakLabel}:
+                  {formatInteger(streakDays)}
                 </Text>
+              )}
+              {mask(
                 <Text
-                  className="ml-1 font-bold text-text-primary"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.75}
-                  style={{
-                    flexShrink: 0,
-                    fontSize: theme.typography.fontSize.xs,
-                  }}
+                  className="shrink font-bold text-text-primary"
+                  style={{ fontSize: streakSize, lineHeight: lineHeightFor(streakSize, 1.25) }}
                 >
-                  {bestStreakDaysLabel}
-                </Text>
-              </View>
+                  {streakText}
+                </Text>,
+                'shrink'
+              )}
             </View>
-          )}
+
+            {hideBestStreak ? null : (
+              <View className="mt-2 flex-row items-center gap-1.5">
+                {mask(
+                  <Trophy
+                    size={theme.iconSize.lg}
+                    color={theme.colors.accent.primary}
+                    fill={theme.colors.accent.primary}
+                    strokeWidth={theme.strokeWidth.medium}
+                  />,
+                  'self-center'
+                )}
+                {mask(
+                  <View
+                    className="min-w-0 flex-1 flex-row flex-wrap content-center items-center gap-x-1 rounded-inner px-2.5 py-1"
+                    style={{ minHeight: 30, backgroundColor: theme.colors.accent.primary20 }}
+                  >
+                    <Text
+                      className="shrink text-text-secondary"
+                      style={{
+                        fontSize: theme.typography.fontSize.xs,
+                        fontWeight: theme.typography.fontWeight.semibold,
+                      }}
+                    >
+                      {bestStreakLabel}:
+                    </Text>
+                    <Text
+                      className="font-bold text-text-primary"
+                      style={{ fontSize: theme.typography.fontSize.xs }}
+                    >
+                      {bestStreakDaysLabel}
+                    </Text>
+                  </View>,
+                  'min-w-0 flex-1'
+                )}
+              </View>
+            )}
+          </View>
         </View>
       </View>
     </GenericCard>
   );
+
+  if (!isLoading) {
+    return card;
+  }
+
+  return <View {...SKELETON_HIDDEN_PROPS}>{card}</View>;
 }

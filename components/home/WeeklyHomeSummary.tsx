@@ -3,11 +3,17 @@ import { useTranslation } from 'react-i18next';
 
 import { WeeklyStreakCard } from '@/components/cards/WeeklyStreakCard';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useMacroStreak } from '@/hooks/useMacroStreak';
 import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
+
+const PLACEHOLDER_STREAK = {
+  workoutsThisWeek: 0,
+  weeklyGoal: 3,
+  streakDays: 10,
+  bestStreakDays: 10,
+};
 
 type WeeklyHomeSummaryProps = {
   date: Date;
@@ -53,7 +59,13 @@ export function WeeklyHomeSummary({ date, onCreateWorkoutGoalPress }: WeeklyHome
   });
 
   if (isLoadingStreak || isLoadingWeeklyWorkoutProgress) {
-    return <SkeletonLoader width="100%" height={180} borderRadius={16} />;
+    return (
+      <WeeklyStreakCard
+        isLoading
+        {...PLACEHOLDER_STREAK}
+        bestStreakLabel={t('weeklyStreakCard.bestStreak')}
+      />
+    );
   }
 
   return (

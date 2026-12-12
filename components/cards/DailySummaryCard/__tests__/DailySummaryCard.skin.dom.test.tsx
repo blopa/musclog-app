@@ -55,3 +55,21 @@ describe('DailySummaryCard skin', () => {
     }
   });
 });
+
+describe('DailySummaryCard loading', () => {
+  it('keeps the card layout, hidden from assistive tech, with a bar over each figure', () => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+    const { container, getByText } = render(
+      <DailySummaryCard isLoading calories={{ consumed: 500, remaining: 1500, goal: 2000 }} />
+    );
+    const card = container.firstChild as HTMLElement;
+
+    expect(card.getAttribute('aria-hidden')).toBe('true');
+
+    for (const figure of ['500', '/ 2000', 'kcal']) {
+      const bar = getByText(figure).closest('[aria-hidden="true"]');
+      expect(bar).not.toBeNull();
+      expect(bar).not.toBe(card);
+    }
+  });
+});
