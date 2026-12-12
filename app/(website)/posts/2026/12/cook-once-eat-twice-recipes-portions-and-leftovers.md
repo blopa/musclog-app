@@ -54,4 +54,4 @@ When both phones are together, choose **Send to another phone** on a food or mea
 
 ## More in the series
 
-Part 1 covers [quick tracking a meal from its ingredients](/en/blog/2026/12/the-many-ways-i-log-food-in-musclog). Part 2 covers [fixing a food diary after you have started eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), including how to split, move or copy a meal. In Part 4, I’ll look at how I review a food log made from photos or a nutrition label.
+Part 1 covers [quick tracking a meal from its ingredients](/en/blog/2026/12/the-many-ways-i-log-food-in-musclog). Part 2 covers [fixing a food diary after you have started eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), including how to split, move or copy a meal. In Part 4, I look at [how I review a food log made from photos or a nutrition label](/en/blog/2026/12/from-a-meal-photo-or-nutrition-label-to-a-food-log-i-can-check).

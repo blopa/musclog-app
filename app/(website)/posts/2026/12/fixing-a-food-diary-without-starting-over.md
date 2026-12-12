@@ -55,3 +55,5 @@ If the same food appears more than once in a meal, open that meal section’s me
 If breakfast and lunch repeat, open the **Day summary** menu and choose **Copy a previous day**. Pick a recent day, select the entries you want, and confirm. The copied foods are added alongside the entries already on the day you’re viewing.
 
 The diary is easier to keep useful when a correction takes a few taps and keeps the parts of the record that were already right. Next, I’ll look at recipes and what happens when you make more than you can eat at once in [Part 3, about meals and leftovers](/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers).
+
+If you’re starting with a meal photo or a package, [Part 4 covers checking a photo estimate or scanned label before logging](/en/blog/2026/12/from-a-meal-photo-or-nutrition-label-to-a-food-log-i-can-check).
