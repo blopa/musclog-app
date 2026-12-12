@@ -66,6 +66,12 @@ const BANNED_MEMBERS = [
     allow: [],
   },
   {
+    module: 'react-native',
+    names: ['Switch'],
+    message: 'Use Switch from components/theme/Switch.tsx, which follows the theme skin.',
+    allow: ['components/theme/Switch.tsx'],
+  },
+  {
     module: '@sentry/react-native',
     namespace: 'Sentry',
     names: ['ErrorBoundary', 'withErrorBoundary'],

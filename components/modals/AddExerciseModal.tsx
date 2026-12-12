@@ -1,12 +1,13 @@
 import { ChevronDown, Dumbbell, Flame, PlusCircle, Repeat2 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { SelectedExerciseCard } from '@/components/cards/SelectedExerciseCard';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
+import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
 import {
   ProgressionRuleRow,
@@ -279,13 +280,9 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
                 {t('workouts.addExercise.bodyweight')}
               </Text>
               <Switch
+                accessibilityLabel={t('workouts.addExercise.bodyweight')}
                 value={isBodyweight}
                 onValueChange={setIsBodyweight}
-                trackColor={{
-                  false: theme.colors.background.hairline,
-                  true: theme.colors.accent.primary,
-                }}
-                thumbColor={theme.colors.text.primary}
               />
             </View>
           </View>

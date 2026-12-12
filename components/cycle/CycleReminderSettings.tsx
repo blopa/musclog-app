@@ -1,7 +1,7 @@
 import { BellOff, BellRing } from 'lucide-react-native';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Switch, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
@@ -10,6 +10,7 @@ import { TimePickerModal } from '@/components/modals/TimePickerModal';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { StepperInput } from '@/components/theme/StepperInput';
+import { Switch } from '@/components/theme/Switch';
 import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { CYCLE_NOTIFICATION_STYLES, type CycleNotificationStyle } from '@/constants/settings';

@@ -2,7 +2,7 @@ import { subYears } from 'date-fns';
 import { Mail, User } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { type Gender } from '@/database/models';
 import { type Handedness } from '@/database/models/User';
@@ -25,6 +25,7 @@ import { DatePickerModal } from './modals/DatePickerModal';
 import { Button } from './theme/Button';
 import { SegmentedControl } from './theme/SegmentedControl';
 import { TextInput } from './theme/TextInput';
+import { ToggleInput } from './theme/ToggleInput';
 
 type EditPersonalInfoBodyProps = {
   initialData?: PersonalInfo;
@@ -208,29 +209,18 @@ export function EditPersonalInfoBody({
         </View>
 
         {hideGender || gender === 'female' || gender === 'other' ? (
-          <View className="mt-2 rounded-card border-2 border-ink/5 bg-bg-card p-4">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-1 pr-4">
-                <Text className="text-lg font-semibold text-text-primary">
-                  {t('onboarding.personalInfo.trackCycle')}
-                </Text>
-                <Text className="text-sm text-text-secondary">
-                  {t('onboarding.personalInfo.trackCycleDescription')}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setTrackCycle(!trackCycle)}
-                className={`h-8 w-14 rounded-full p-1 ${
-                  trackCycle ? 'bg-accent-primary' : 'bg-bg-card'
-                }`}
-              >
-                <View
-                  className={`h-6 w-6 rounded-full bg-white transition-all ${
-                    trackCycle ? 'ml-6' : 'ml-0'
-                  }`}
-                />
-              </Pressable>
-            </View>
+          <View className="mt-2">
+            <ToggleInput
+              items={[
+                {
+                  key: 'trackCycle',
+                  label: t('onboarding.personalInfo.trackCycle'),
+                  subtitle: t('onboarding.personalInfo.trackCycleDescription'),
+                  value: trackCycle,
+                  onValueChange: setTrackCycle,
+                },
+              ]}
+            />
           </View>
         ) : null}
       </View>

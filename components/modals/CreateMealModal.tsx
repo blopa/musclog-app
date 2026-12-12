@@ -1,7 +1,7 @@
 import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Pressable, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
@@ -14,6 +14,7 @@ import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { StepperInput } from '@/components/theme/StepperInput';
+import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';
@@ -1102,18 +1103,12 @@ export function CreateMealModal({
                 </Text>
               </View>
               <Switch
+                accessibilityLabel={t('food.quickTrackMeal.saveToMyMeals')}
                 value={saveToMyMeals}
                 onValueChange={(value) => {
                   setSaveToMyMeals(value);
                   clearError('name');
                 }}
-                trackColor={{
-                  false: theme.colors.background.ink10,
-                  true: theme.colors.accent.primary40,
-                }}
-                thumbColor={
-                  saveToMyMeals ? theme.colors.accent.primary : theme.colors.text.tertiary
-                }
               />
             </View>
 
