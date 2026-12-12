@@ -17,6 +17,16 @@
     "other": "Andere",
     "chooseAvatar": "Avatar wählen",
     "chooseColor": "Farbe wählen",
+    "colors": {
+      "emerald": "Smaragdgrün",
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Rosa",
+      "orange": "Orange",
+      "teal": "Türkis",
+      "yellow": "Gelb",
+      "indigo": "Indigo"
+    },
     "saveChanges": "Änderungen speichern"
   }
 }

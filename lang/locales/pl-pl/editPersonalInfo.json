@@ -17,6 +17,16 @@
     "other": "Inna",
     "chooseAvatar": "Wybierz awatar",
     "chooseColor": "Wybierz kolor",
+    "colors": {
+      "emerald": "Szmaragdowy",
+      "blue": "Niebieski",
+      "purple": "Fioletowy",
+      "pink": "Różowy",
+      "orange": "Pomarańczowy",
+      "teal": "Morski",
+      "yellow": "Żółty",
+      "indigo": "Indygo"
+    },
     "saveChanges": "Zapisz zmiany"
   }
 }

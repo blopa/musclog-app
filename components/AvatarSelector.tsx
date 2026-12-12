@@ -26,6 +26,17 @@ interface AvatarSelectorProps {
   label: string;
 }
 
+const colorLabels: Record<AvatarColor, string> = {
+  emerald: 'editPersonalInfo.colors.emerald',
+  blue: 'editPersonalInfo.colors.blue',
+  purple: 'editPersonalInfo.colors.purple',
+  pink: 'editPersonalInfo.colors.pink',
+  orange: 'editPersonalInfo.colors.orange',
+  teal: 'editPersonalInfo.colors.teal',
+  yellow: 'editPersonalInfo.colors.yellow',
+  indigo: 'editPersonalInfo.colors.indigo',
+};
+
 const colorOptions: AvatarColor[] = [
   'emerald',
   'blue',
@@ -134,6 +145,10 @@ export function AvatarSelector({
               {colorOptions.map((color) => (
                 <Pressable
                   key={color}
+                  accessibilityRole="radio"
+                  accessibilityLabel={t(colorLabels[color])}
+                  accessibilityState={{ checked: selectedColor === color }}
+                  aria-checked={selectedColor === color}
                   className={`h-12 w-12 items-center justify-center rounded-full border-2 ${
                     selectedColor === color ? 'border-ink/50' : 'border-transparent'
                   }`}
