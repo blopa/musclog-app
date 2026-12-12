@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Circle } from 'lucide-react-native';
+import { ChevronDown, Circle } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -7,19 +7,23 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { Button } from '@/components/theme/Button';
 import { FieldError } from '@/components/theme/FieldError';
+import { FormFooter } from '@/components/theme/FormFooter';
 import { IconPicker } from '@/components/theme/IconPicker';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { isFormDirty } from '@/utils/formDirty';
 import { handleError } from '@/utils/handleError';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 import type {
   BooleanFieldConfig,
@@ -51,6 +55,11 @@ export function GenericEditModal({
     (previous) => (previous === undefined || visible ? initialValues : previous.value),
     [visible ? initialValues : null]
   );
+  const guard = useDiscardGuard({
+    visible,
+    isDirty: isFormDirty(formValues, initialValues),
+    onDiscard: onClose,
+  });
   const [isSaving, setIsSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useSubModalState<Record<string, string>>(visible, {});
   const [datePickerVisible, setDatePickerVisible] = useSubModalVisibility(visible);
@@ -445,17 +454,18 @@ export function GenericEditModal({
 
   if (loadError) {
     return (
-      <FullScreenModal visible={visible} onClose={onClose} title={title}>
+      <FullScreenModal visible={visible} onClose={guard.requestClose} title={title}>
         <View className="flex-1 items-center justify-center p-6">
           <Text className="text-center text-base text-status-error/50">{loadError}</Text>
           <Button
             label={t('common.close')}
             variant="outline"
             size="sm"
-            onPress={onClose}
+            onPress={guard.requestClose}
             className="mt-4"
           />
         </View>
+        <DiscardChangesModal {...guard.confirmationProps} />
       </FullScreenModal>
     );
   }
@@ -463,16 +473,12 @@ export function GenericEditModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={guard.requestClose}
       scrollable={false}
       title={title}
       footer={
-        <Button
+        <FormFooter
           label={submitLabel ?? t('common.saveChanges')}
-          icon={Check}
-          variant="gradientCta"
-          size="md"
-          width="full"
           onPress={handleSave}
           loading={isSaving}
           disabled={isLoading || isSaving}
@@ -507,6 +513,7 @@ export function GenericEditModal({
           </View>
         </KeyboardAwareScrollView>
       )}
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

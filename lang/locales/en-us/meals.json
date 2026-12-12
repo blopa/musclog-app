@@ -32,6 +32,7 @@
     "noMealsFound": "No meals found",
     "noMealsYet": "No meals yet",
     "noMealsMatch": "No meals match \"{{query}}\"",
+    "newMeal": "New meal",
     "createFirstMeal": "Create your first meal to get started",
     "tryDifferentFilter": "Try a different filter",
     "loadingMore": "Loading more...",

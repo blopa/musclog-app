@@ -11,6 +11,7 @@
     "createCheckin": "Criar Check-in",
     "createCheckinDesc": "Adicione uma nova entrada de check-in de nutrição",
     "emptyStateMessage": "Crie uma nova meta para começar",
+    "emptyStateDescription": "Metas de nutrição definem suas calorias e macros diários.",
     "editGoal": "Editar",
     "deleteGoalAction": "Excluir",
     "deleteGoal": "Excluir Meta",

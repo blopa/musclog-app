@@ -1,9 +1,8 @@
-import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EditFitnessDetailsBody } from '@/components/EditFitnessDetailsBody';
-import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
 import type { FitnessDetails } from '@/types/fitnessDetails';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -55,14 +54,7 @@ export function EditFitnessDetailsModal({
       onClose={onClose}
       title={t('editFitnessDetails.title')}
       footer={
-        <Button
-          label={t('editFitnessDetails.saveChanges')}
-          icon={Check}
-          variant="gradientCta"
-          size="md"
-          width="full"
-          onPress={handleFloatingSave}
-        />
+        <FormFooter label={t('editFitnessDetails.saveChanges')} onPress={handleFloatingSave} />
       }
     >
       <EditFitnessDetailsBody

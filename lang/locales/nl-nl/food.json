@@ -117,7 +117,24 @@
       "zinc": "Zink",
       "fiberLegend": "Vezels"
     },
+    "increasePortion": {
+      "title": "Portie verhogen",
+      "subtitle": "{{name}} · {{amount}} gelogd",
+      "amountLabel": "Hoeveelheid toevoegen",
+      "halfAgain": "Nog de helft (+{{amount}})",
+      "sameAgain": "Nog eens hetzelfde (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Erbij: {{amount}}",
+      "nowRow": "Nu",
+      "newTotalRow": "Nieuw totaal",
+      "confirm": "{{amount}} toevoegen",
+      "confirmEmpty": "Toevoegen",
+      "error": "Kon niet aan {{name}} toevoegen. Probeer het opnieuw.",
+      "rowA11y": "Portie van {{name}} verhogen"
+    },
     "actions": {
+      "increasePortion": "Portie verhogen",
+      "increasePortionDesc": "Meer toevoegen aan de gelogde hoeveelheid",
       "mealMenuSubtitle": "Wat wilt u met deze maaltijd doen?",
       "deleteAll": "Alles verwijderen",
       "deleteAllDesc": "Verwijder alle items uit deze maaltijd",
@@ -279,7 +296,7 @@
     "addFoodModal": {
       "title": "Wat heb je gegeten?",
       "subtitle": "Kies een methode om je maaltijd bij te houden",
-      "trackByMealType": "Bijhouden per maaltijdtype",
+      "trackByMealType": "Maaltijd",
       "trackingMethod": "Methode",
       "aiCamera": {
         "title": "AI-camera",
@@ -295,7 +312,9 @@
         "description": "Zoek in voedingsdatabases en je eigen items"
       },
       "createCustomFood": "Aangepast voedingsmiddel maken",
+      "createCustomFoodDescription": "Voeg je eigen voedingsmiddel toe",
       "trackCustomMeal": "Maaltijd bijhouden",
+      "trackCustomMealDescription": "Kies een opgeslagen maaltijd",
       "quickTrackMeal": "Snel maaltijd bijhouden",
       "quickTrackMealDescription": "Stel een maaltijd samen, houd het nu bij. Optioneel opslaan in Mijn Maaltijden.",
       "trackFromSaved": "Bijhouden van 'Bewaard voor later'",
@@ -336,6 +355,7 @@
     },
     "common": {},
     "foodDetails": {
+      "addTo": "Toevoegen aan {{meal}} · {{day}}",
       "editFoodInfo": "Voedingsinfo bewerken",
       "editFoodInfoSubtitle": "Corrigeer naam, barcode of macro's als de AI ze verkeerd heeft.",
       "foodName": "Naam",
@@ -373,11 +393,9 @@
       "grams": "Gram",
       "unitGrams": "g",
       "unitOz": "oz",
-      "meal": "Maaltijd",
       "date": "Datum",
       "time": "Tijd",
       "today": "Vandaag",
-      "addFood": "Item bijhouden",
       "additionalNutrition": "Extra voedingswaarden",
       "sugars": "Suikers",
       "saturatedFat": "Verzadigd vet",
@@ -550,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Aangepast voedingsmiddel maken",
+      "save": "Voedingsmiddel opslaan",
       "oneServing": "1 portie",
       "foodName": "Naam",
       "foodNamePlaceholder": "bijv. Zelfgemaakte kipsalade",
@@ -598,6 +617,7 @@
       "saveForLaterSuccess": "Maaltijd bewaard voor later",
       "saveForLaterError": "Bewaren van maaltijd voor later mislukt",
       "saveForLaterPercentageLabel": "Percentage om te bewaren",
+      "saveForLaterPortionSave": "Portie opslaan",
       "saveForLaterNoteLabel": "Notitie",
       "saveForLaterNotePlaceholder": "Voeg een herinnering toe voor later",
       "saveForLaterPortionHint": "De resterende {{remaining}}% blijft in je {{mealType}}",
@@ -610,6 +630,7 @@
         "subtitle": "Je tijdelijke maaltijden",
         "noSavedMeals": "Nog geen bewaarde maaltijden",
         "noSavedMealsDesc": "Maaltijden die je bewaart voor later verschijnen hier",
+        "goToDiary": "Ga naar het voedingsdagboek",
         "trackThisMeal": "Deze maaltijd bijhouden",
         "trackThisMealDesc": "Voeg deze maaltijd weer toe aan je dagboek",
         "deleteMeal": "Verwijderen",

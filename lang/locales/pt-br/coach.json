@@ -61,7 +61,6 @@
     },
     "aiInstructions": {
       "parseWorkouts": "Analise os treinos e retorne a lista estruturada.",
-      "parseNutrition": "Analise os dados de nutrição e retorne a lista estruturada.",
       "parseRetrospectiveNutrition": "Analise as refeições e retorne a lista estruturada.",
       "generateWorkoutPlanWithHistory": "Gere um plano de treino baseado nesta conversa.",
       "generateWorkoutPlanDefault": "Gere um plano de treino semanal básico (ex: divisão de 3 dias)."
@@ -95,6 +94,7 @@
     },
     "quickSettings": {
       "title": "Configurações rápidas",
+      "save": "Salvar configurações",
       "subtitle": "Ajuste como o Loggy pensa e qual contexto ele recebe."
     },
     "confirmClear": {
@@ -154,6 +154,7 @@
       "onDeviceNote": "A IA no dispositivo sempre usa o Loggy. Troque para uma IA na nuvem ou local para escolher outro treinador.",
       "custom": {
         "title": "Treinador personalizado",
+        "save": "Salvar treinador",
         "nameLabel": "Nome",
         "namePlaceholder": "ex.: Coach Atlas",
         "voiceLabel": "Como ele fala",

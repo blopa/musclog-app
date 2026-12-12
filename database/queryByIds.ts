@@ -49,6 +49,26 @@ export async function fetchByIds<T extends Model>(
   return rows;
 }
 
+export async function fetchRawByIds<Row>(
+  table: string,
+  column: string,
+  ids: readonly string[],
+  ...extraClauses: Q.Clause[]
+): Promise<Row[]> {
+  const uniqueIds = [...new Set(ids)];
+  const rows: Row[] = [];
+  for (const chunk of chunked(uniqueIds, MAX_QUERY_IDS)) {
+    rows.push(
+      ...(await database
+        .get(table)
+        .query(Q.where(column, Q.oneOf(chunk)), ...extraClauses)
+        .unsafeFetchRaw())
+    );
+  }
+
+  return rows;
+}
+
 export async function fetchMapByIds<T extends Model>(
   table: string,
   column: string,

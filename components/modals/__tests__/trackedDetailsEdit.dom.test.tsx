@@ -123,6 +123,27 @@ function mockScaleStub({
   );
 }
 
+function mockIncreaseStub({
+  entry,
+  onClose,
+  onIncreased,
+}: {
+  entry: { log: { id: string } } | null;
+  onClose: () => void;
+  onIncreased: () => void;
+}) {
+  return (
+    <div>
+      <span>{`increase:${entry?.log.id}`}</span>
+      <button onClick={onClose}>close-increase</button>
+      <button onClick={onIncreased}>confirm-increase</button>
+    </div>
+  );
+}
+
+jest.mock('@/components/modals/IncreasePortionSheet', () => ({
+  IncreasePortionSheet: mockIncreaseStub,
+}));
 jest.mock('@/components/modals/FullScreenModal', () => ({ FullScreenModal: mockFullScreenModal }));
 jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
   FoodMealTrackingDetailsModal: mockTrackingStub,
@@ -336,5 +357,61 @@ describe('MealGroupDetailsModal edit and scale', () => {
     );
 
     expect(screen.queryByText('food.actions.scaleMealPortion')).toBeNull();
+  });
+
+  it('opens the increase sheet for the ingredient whose + was pressed', () => {
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName="Bowl"
+        entries={makeGroupEntries() as never}
+        totalNutrients={totalNutrients}
+      />
+    );
+
+    fireEvent.click(screen.getAllByLabelText('food.increasePortion.rowA11y')[1]);
+
+    expect(screen.getByText('increase:log-beans')).toBeTruthy();
+    expect(screen.queryByText('log:log-beans')).toBeNull();
+  });
+
+  it('adds to one ingredient and keeps the meal details open', async () => {
+    const onClose = jest.fn();
+    const onSaved = jest.fn();
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={onClose}
+        onSaved={onSaved}
+        mealName="Bowl"
+        entries={makeGroupEntries() as never}
+        totalNutrients={totalNutrients}
+      />
+    );
+
+    fireEvent.click(screen.getAllByLabelText('food.increasePortion.rowA11y')[0]);
+    fireEvent.click(screen.getByText('confirm-increase'));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByText('increase:log-rice')).toBeNull();
+    expect(screen.getByText('Bowl')).toBeTruthy();
+  });
+
+  it('offers no + for an ingredient with no weight to add to', () => {
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName="Bowl"
+        entries={makeGroupEntries(true) as never}
+        totalNutrients={totalNutrients}
+      />
+    );
+
+    expect(screen.queryAllByLabelText('food.increasePortion.rowA11y')).toHaveLength(0);
   });
 });

@@ -36,6 +36,9 @@
     "minDaysWithNutrition": 7,
     "minWeightEntries": 2
   },
+  "frequentFoods": {
+    "lookbackDays": 90
+  },
   "scale": {
     "weightKg": { "min": 20, "max": 300 },
     "impedanceOhm": { "min": 150, "max": 1200 },

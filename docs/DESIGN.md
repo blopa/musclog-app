@@ -331,8 +331,8 @@ or in Spanish):
   and their labels are never letter-spaced (tracking made "Scan Barcode" wrap).
 - Sizes are fixed heights from one table, `components/theme/buttonMetrics.ts`, which `Button.tsx`
   and `Button.web.tsx` both read (they used to carry two copies that had drifted): `xs` 36 (dense
-  rows only), `sm` 44, `md` 48, `lg` 52, `xl` 56, all semibold on the control radius. Outline,
-  dashed and secondary buttons draw a 1pt border. The web button's label is a react-native-web
+  rows only), `sm` 44, `md` 48, `lg` 52, `xl` 56, all semibold on the control radius. Outline
+  and secondary buttons draw a 1pt border. The web button's label is a react-native-web
   `Text`, because a `<button>` does not inherit the page font. Selected options in a list signal selection with the 2px accent border and a check, not a
   halo. Every segmented control variant marks its selected segment with a solid `accent.primary`
   fill and `text.onAccent`, and `text.secondary` for unselected options. A segment icon that changes colour uses the
@@ -411,6 +411,61 @@ accessibility state; React Native Web does not translate `accessibilityState.che
 Switches need an accessible label. The shared `WeekdayChoiceChips` uses abbreviated day labels
 visually and full weekday names for assistive technology.
 
+### Adding and creating
+
+Choose by what is being created, not by which screen you are on. Take the first row that fits.
+
+| Situation                                                    | Use                                                | Not                              |
+| ------------------------------------------------------------ | -------------------------------------------------- | -------------------------------- |
+| A few fixed values logged often (mood, bleeding, effort)     | Inline chips, saved on tap                         | A form                           |
+| The one next step in a state (complete set, period started)  | Full-width primary button, near the bottom         | An icon or menu                  |
+| Adding into a visible container (meal, exercise, short list) | Dashed "Add {thing}" at its end, context prefilled | A header button                  |
+| New item on a long or paged list screen                      | Header "+ New {thing}"                             | A dashed button at the end, or ⋮ |
+| Several ways to create                                       | One visible button opening a chooser               | A menu with one item             |
+| Capture from anywhere                                        | Centre button, Home tile                           | A new floating button            |
+
+- ⋮ holds edit, duplicate, share and delete. It is never the only way to create
+  (`createOnlyMenuGuard.test.ts` fails on a bottom-sheet menu whose items only create). A header
+  "+ New {thing}" is `HeaderCreateButton` (`components/theme/HeaderCreateButton.tsx`: plus icon and a
+  visible label, never an icon alone), passed as the screen's or modal's `headerRight`.
+- Every empty state has a button that creates the first item.
+- A search with no result offers to create what was typed.
+- Defaults come from context, then history, then the clock. Show the destination beside the commit
+  button.
+- A form saves from a sticky footer, with a verb and a noun ("Save note", "Save meal"); a label that
+  names a logging action ("Track food", "Track meal", "Save entry") keeps it, and the save button
+  carries no icon. A full-screen form passes `FormFooter` (`components/theme/FormFooter.tsx`: one
+  full-width `gradientCta` button with `loading` and `disabled`) as its `footer`; a sheet pins its
+  Cancel and Save row in the sheet's `footer`. It asks before
+  discarding changes: take `useDiscardGuard({ visible, isDirty, onDiscard })` (`hooks/useDiscardGuard.ts`),
+  send every way out (the X, back, Cancel) through its `requestClose`, and render
+  `<DiscardChangesModal {...guard.confirmationProps} />` inside the form. `isDirty` comes from
+  `useFormBaseline(snapshot, { ready, resetKeys })` (`hooks/useFormBaseline.ts`), which records the
+  form's own values once it is ready and compares later values with `isFormDirty`
+  (`utils/formDirty.ts`), so a name carried over from "Create '{query}'" is not a change and the
+  starting values are never written out twice. A form owned by a screen
+  that unmounts it (it uses `useCloseAfterNestedModals`) passes `nested.closeAfterNested` as
+  `onDiscard` and puts the dialog inside its `NestedModalScope`. Saving never asks.
+- A control that can open the Add food sheet gets its rows from `useAddFoodSheet`
+  (`hooks/useAddFoodSheet.ts`, which takes the visibility and holds one `panel` with the chosen
+  meal) and renders `AddFoodSheetModals`, which draws only that panel's modal, so Home and the diary
+  offer the same follow-up rows; a row is drawn
+  only when its handler exists. The sheet is one row of meal chips over one list of methods (`AddFoodModal`). The chip is preselected from the meal
+  the person started from (`preselectedMealType`), otherwise from the clock (`mealTypeForHour`),
+  never from the last choice, and every method handler receives the chosen meal.
+- Picking an exercise is one search, one set of muscle tabs, one paged list and one "Create '{query}'"
+  row: `components/modals/exercisePicker/` (`useExercisePicker`, `ExercisePickerBrowse`,
+  `ExercisePickerCreate`). A muscle tab filters in the database through `PICKER_MUSCLE_GROUPS`
+  (`exercisePickerModel.ts`), so every page of a tab holds that tab's exercises. Add exercise, Add exercise to a session and the goal wizard's exercise
+  step use it; each keeps its own confirmation (sets and reps, a set count, the next wizard step).
+  The library (`ExercisesModal`) browses by accordion and opens the exercise's details, so it shares
+  only the create row and the empty state. All lists the groups that have no tab (core, abdomen,
+  full body); the tabs narrow it.
+- "+" means create or add. Never use it for navigation.
+- Targets are at least 44pt and every icon-only control has a label (`MenuButton` and `IconButton`
+  require one in their types).
+- No floating action button: the bottom bar's centre button already holds the capture action.
+
 ### Screen headers
 
 Every screen header is `components/theme/ScreenHeader.tsx`, rendered inside `MasterLayout` (which
@@ -425,7 +480,8 @@ two forms:
 A screen that shows the bottom bar passes its `destination` and the header picks the form from the
 user's slots (`resolveScreenHeaderForm`), since the same screen can be a tab for one person and a
 pushed screen for another. A screen that hides the bar (Progress, Settings) passes none and is
-always pushed. Trailing actions are ghost `IconButton`s or `MenuButton`s with an accessible label.
+always pushed. Trailing actions are ghost `IconButton`s or `MenuButton`s with an accessible label;
+a list screen's create button is the exception, a labelled small `accent` button.
 `subtitle` is one line on where in the screen's content you are (Cycle's phase, the reviewed
 week); `center` replaces the title with a control that already says that (Food's day navigator),
 while the title stays the screen-reader heading. The header sits outside `AreaLockGate`, so back
@@ -492,7 +548,13 @@ draws its footer (`BottomButtonWrapper`) on top of the body, so the body pads it
 footer's measured height (`footerClearance`, never less than the one-row minimum). Buttons in a
 footer take `grow basis-[Npx]` inside a `flex-wrap` row, so at large text or in a long translation
 they stack instead of hanging out of the sheet, and the taller footer still clears the last row.
-A fixed padding sized for one row hid the end of the content once a footer wrapped. A
+A fixed padding sized for one row hid the end of the content once a footer wrapped. **Onboarding
+screens follow the same rule through `OnboardingScrollScaffold`** (`components/onboarding/`): it owns
+the header, the scroller (keyboard-aware on request), the measured footer, the "more below" cue
+(`useScrollFade`, drawn after the footer and ending where the footer's gradient starts,
+`scrollCueBottom`) and an `overlays` slot for modals, so a screen supplies content and a footer and
+never its own `ScrollView` or `paddingBottom`. `onboardingScrollCue.test.ts` fails on an onboarding
+screen that renders a scroller without the cue. A
 `CenteredModal` whose body can outgrow a short window (a form with several fields, a list of
 choices) passes `scrollable`: the sheet is bounded to the window, only the body scrolls, and the
 title row and the footer stay on screen.
@@ -521,8 +583,11 @@ subtitle.
 
 ### Empty states, decoration and motion
 
-- An empty state is a plain icon (40 to 48pt, `text.tertiary`, no tinted circle), one line on
-  what belongs here, one on how to add it, and a `secondary` button. `gradientCta` only when the
+- An empty state is `EmptyStateCard`: a plain icon (40 to 48pt, `text.tertiary`, no tinted circle),
+  one line on what belongs here, one on how to add it, and a `secondary` button. The button is
+  required and creates the first item (`onButtonPress` has no default), so no list draws its own
+  empty text; the exceptions are a search or filter with no result (it offers "Create '{query}'"
+  where a create path exists) and a screen that only lists things made elsewhere. `gradientCta` only when the
   empty state is the screen and its button is that screen's one primary action. When the empty
   state is the whole screen (Notes), pass `bare` so there is no card around the only thing on the
   page.
@@ -581,9 +646,12 @@ subtitle.
     reads `useLoggyVisible()`: the empty state draws its icon, the year story's text takes the
     full width. The coach avatar is the persona's picture, not a pose, and stays.
 - A dashed outline means "add another item to this list": the button at the end of any list the
-  user appends to (meals in the food diary, exercises, sets, ingredients, portions, past periods),
-  whether the list is empty or full. Use `Button variant="dashed"` (`DashedButton` where it already
-  stands); do not swap it for a `TextButton` once the list has entries.
+  user appends to (meals in the food diary, exercises, sets, ingredients, portions, gyms, plates,
+  past periods), whether the list is empty or full. Use `ListAddButton`
+  (`components/theme/ListAddButton.tsx`), the only dashed style: it draws its own plus, so pass a
+  label and a handler and no icon. There is no dashed `Button` variant and no `DashedButton`
+  (`themeControls.test.ts` fails on either); do not swap it for a `TextButton` once the list has
+  entries.
 - No colored shadow either: selection, focus and completion are a fill, a border or an icon, never a
   halo (`shadowColor` only takes the neutral shadow tokens; `deslopGuards.test.ts` enforces it).
 - No decoration that conveys nothing: no background blobs or blurred glows, no floating icon

@@ -152,15 +152,20 @@ export function buildSummaryCopy(
     symptomLabel: (key) => cycleSymptomLabel(key, t),
     severityLabel: (severity) => t(SEVERITY_LABEL_KEYS[severity]),
     contextLine: (context) =>
-      `${t(lifeStageTitleKey(context.lifeStage))} · ${t(contraceptionTitleKey(context.contraception))}`,
+      t('common.joinDot', {
+        first: t(lifeStageTitleKey(context.lifeStage)),
+        second: t(contraceptionTitleKey(context.contraception)),
+      }),
     painLine,
     observationsTitle: t('cycle.personalize.summaryObservations'),
     observationLines: [
       ...(input.moods ?? [])
         .filter((m) => m.date >= input.from && m.date <= nowMs)
-        .map(
-          (m) =>
-            `${date(m.date)} · ${t('cycle.personalize.goals.mood')}: ${t(`bodyMetrics.addEntry.moods.${m.value}`)}`
+        .map((m) =>
+          t('common.joinDot', {
+            first: date(m.date),
+            second: `${t('cycle.personalize.goals.mood')}: ${t(`bodyMetrics.addEntry.moods.${m.value}`)}`,
+          })
         ),
       ...input.dayLogs
         .filter((d) => d.date >= input.from && d.date <= nowMs)
@@ -171,27 +176,41 @@ export function buildSummaryCopy(
             }
 
             if (key === 'health') {
-              return (d.observations?.health ?? []).map(
-                (observation) =>
-                  `${date(d.date)} · ${t('cycle.complete.importedValue', { source: observation.source === 'healthkit' ? 'Apple Health' : 'Health Connect', value: observation.kind === 'temperatureC' ? formatAppDecimal(locale, Number(observation.value), 2) + ' °C' : t(`cycle.calendar.bleeding.${observation.value}`) })}`
+              return (d.observations?.health ?? []).map((observation) =>
+                t('common.joinDot', {
+                  first: date(d.date),
+                  second: t('cycle.complete.importedValue', {
+                    source: observation.source === 'healthkit' ? 'Apple Health' : 'Health Connect',
+                    value:
+                      observation.kind === 'temperatureC'
+                        ? formatAppDecimal(locale, Number(observation.value), 2) + ' °C'
+                        : t(`cycle.calendar.bleeding.${observation.value}`),
+                  }),
+                })
               );
             }
 
             if (key === 'custom') {
-              return Object.entries(value as Record<string, unknown>).map(
-                ([id, v]) =>
-                  `${date(d.date)} · ${d.observations?.customLabels?.[id] ?? id}: ${displayObservation(v)}`
+              return Object.entries(value as Record<string, unknown>).map(([id, v]) =>
+                t('common.joinDot', {
+                  first: date(d.date),
+                  second: `${d.observations?.customLabels?.[id] ?? id}: ${displayObservation(v)}`,
+                })
               );
             }
 
             return [
-              `${date(d.date)} · ${t(`cycle.personalize.fields.${key}`)}: ${displayObservation(value)}`,
+              t('common.joinDot', {
+                first: date(d.date),
+                second: `${t(`cycle.personalize.fields.${key}`)}: ${displayObservation(value)}`,
+              }),
             ];
           })
         ),
     ],
     formatDate: date,
     formatInteger: int,
+    joinDetails: (first, second) => t('common.joinDot', { first, second }),
   };
 }
 

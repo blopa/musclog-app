@@ -1,4 +1,4 @@
-import { Clock, Flame, Plus, Trophy } from 'lucide-react-native';
+import { Clock, Flame, Trophy } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -18,6 +18,7 @@ type HomeRecentWorkoutsProps = {
   isLoading: boolean;
   onStartWorkout: () => void;
   onSelectWorkout: (workoutId: string) => void;
+  showStartWorkoutLink: boolean;
 };
 
 export function HomeRecentWorkouts({
@@ -25,6 +26,7 @@ export function HomeRecentWorkouts({
   isLoading,
   onStartWorkout,
   onSelectWorkout,
+  showStartWorkoutLink,
 }: HomeRecentWorkoutsProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -80,12 +82,14 @@ export function HomeRecentWorkouts({
                 icon: Trophy,
               },
             }}
-            description={`${workout.date} • ${workout.duration}`}
+            description={t('common.joinBullet', { first: workout.date, second: workout.duration })}
             onPress={() => onSelectWorkout(workout.id)}
           />
         ))}
 
-        <TextButton label={t('startWorkout.label')} icon={Plus} onPress={onStartWorkout} />
+        {showStartWorkoutLink ? (
+          <TextButton label={t('startWorkout.label')} onPress={onStartWorkout} />
+        ) : null}
       </View>
     </AnimatedContent>
   );

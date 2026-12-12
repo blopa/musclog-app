@@ -4,6 +4,9 @@ import AddUserMetricEntryModal from '@/components/modals/AddUserMetricEntryModal
 
 let mockUnits: 'metric' | 'imperial' = 'metric';
 const mockCreateMetrics = jest.fn();
+const mockGetLatestWeightKg = jest.fn();
+const mockGetLatestHeightCm = jest.fn();
+const mockGetLatest = jest.fn();
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({
@@ -17,11 +20,19 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/database/services/UserMetricService', () => ({
-  UserMetricService: { createMetrics: (...args: unknown[]) => mockCreateMetrics(...args) },
+  UserMetricService: {
+    createMetrics: (...args: unknown[]) => mockCreateMetrics(...args),
+    getLatestWeightKg: () => mockGetLatestWeightKg(),
+    getLatestHeightCm: () => mockGetLatestHeightCm(),
+    getLatest: (type: string) => mockGetLatest(type),
+  },
 }));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: { language: 'en-US', resolvedLanguage: 'en-US' },
+  }),
 }));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -91,8 +102,6 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
-jest.mock('@/components/modals/TimePickerInput', () => ({ TimePickerInput: () => null }));
-jest.mock('@/components/modals/TimePickerModal', () => ({ TimePickerModal: () => null }));
 
 const SAVE = 'bodyMetrics.addEntry.saveEntry';
 
@@ -105,7 +114,7 @@ function renderModal() {
 }
 
 function pressWeightIncrease() {
-  fireEvent.click(screen.getAllByLabelText('common.a11y.increase')[0]);
+  fireEvent.click(screen.getAllByLabelText('common.increaseValue')[0]);
 }
 
 async function pressSave() {
@@ -118,6 +127,12 @@ beforeEach(() => {
   mockUnits = 'metric';
   mockCreateMetrics.mockReset();
   mockCreateMetrics.mockResolvedValue([]);
+  mockGetLatestWeightKg.mockReset();
+  mockGetLatestWeightKg.mockResolvedValue(null);
+  mockGetLatestHeightCm.mockReset();
+  mockGetLatestHeightCm.mockResolvedValue(null);
+  mockGetLatest.mockReset();
+  mockGetLatest.mockResolvedValue(null);
 });
 
 describe('AddUserMetricEntryModal', () => {
@@ -126,6 +141,12 @@ describe('AddUserMetricEntryModal', () => {
 
     expect((screen.getByText(SAVE) as HTMLButtonElement).disabled).toBe(true);
     expect(mockCreateMetrics).not.toHaveBeenCalled();
+  });
+
+  it('renders no time field, because the entry is saved on the day only', () => {
+    renderModal();
+
+    expect(screen.queryByText('bodyMetrics.addEntry.time')).toBeNull();
   });
 
   it('saves only the metric that was changed', async () => {
@@ -161,7 +182,33 @@ describe('AddUserMetricEntryModal', () => {
     const [rows] = mockCreateMetrics.mock.calls[0];
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ type: 'weight', unit: 'kg' });
-    expect(rows[0].value).toBeCloseTo((154.3 + 1) * 0.45359237, 1);
+    expect(rows[0].value).toBeCloseTo((154.3 + 0.1) * 0.45359237, 1);
+  });
+
+  it('prefills the weight from the latest reading and steps from it', async () => {
+    mockGetLatestWeightKg.mockResolvedValue(80);
+    renderModal();
+
+    await waitFor(() => expect(screen.getAllByText(/^80/).length).toBeGreaterThan(0));
+    pressWeightIncrease();
+    await pressSave();
+
+    const [rows] = mockCreateMetrics.mock.calls[0];
+    expect(rows[0].value).toBeCloseTo(80.1, 5);
+  });
+
+  it('stores a typed imperial weight in kilograms', async () => {
+    mockUnits = 'imperial';
+    renderModal();
+
+    fireEvent.click(screen.getAllByText(/^154\.3/)[0]);
+    const input = screen.getAllByDisplayValue('154.3')[0];
+    fireEvent.change(input, { target: { value: '173.1' } });
+    await pressSave();
+
+    const [rows] = mockCreateMetrics.mock.calls[0];
+    expect(rows).toHaveLength(1);
+    expect(rows[0].value).toBeCloseTo(173.1 * 0.45359237, 5);
   });
 
   it('passes the note on to the rows it saves', async () => {

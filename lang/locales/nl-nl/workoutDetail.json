@@ -9,6 +9,7 @@
     "exercisesCount": "Oefeningen ({{count}})",
     "minsSpent": "{{minutes}} min getraind",
     "saveError": "Wijzigingen opslaan mislukt. Probeer het opnieuw.",
+    "saveDetails": "Details opslaan",
     "set": "SET",
     "weight": "Gewicht",
     "reps": "Herh",

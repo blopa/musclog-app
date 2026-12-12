@@ -94,7 +94,10 @@ function PhaseCard({
             </View>
             <View className="rounded-tag px-2.5 py-0.5" style={{ backgroundColor: color + '22' }}>
               <Text className="text-[10px] font-bold" style={{ color }}>
-                {pct}% · ~{formatEnergy(kcalForBlock)} {unitLabel}
+                {t('common.joinDot', {
+                  first: `${pct}%`,
+                  second: `~${formatEnergy(kcalForBlock)} ${unitLabel}`,
+                })}
               </Text>
             </View>
           </View>

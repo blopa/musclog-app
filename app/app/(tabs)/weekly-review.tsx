@@ -515,7 +515,11 @@ export default function WeeklyReviewScreen() {
                         })}
                         subtitle={historyLabelKeys(review)
                           .map((key) => t(key))
-                          .join(' · ')}
+                          .reduce(
+                            (first, second) =>
+                              first ? t('common.joinDot', { first, second }) : second,
+                            ''
+                          )}
                         onPress={() => setSelectedReview(review.id)}
                       />
                     ))}
@@ -524,7 +528,10 @@ export default function WeeklyReviewScreen() {
                         <ListRow
                           key={review.id}
                           variant="card"
-                          title={`${t('weeklyReview.legacy')} · ${formatDate(review.checkinDate)}`}
+                          title={t('common.joinDot', {
+                            first: t('weeklyReview.legacy'),
+                            second: formatDate(review.checkinDate),
+                          })}
                           onPress={() => setPanel({ kind: 'legacyCheckin', id: review.id })}
                         />
                       )

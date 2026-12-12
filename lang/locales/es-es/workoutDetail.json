@@ -9,6 +9,7 @@
     "exercisesCount": "Ejercicios ({{count}})",
     "minsSpent": "{{minutes}} min dedicados",
     "saveError": "Error al guardar los cambios. Por favor, inténtalo de nuevo.",
+    "saveDetails": "Guardar detalles",
     "set": "Serie",
     "weight": "Peso",
     "reps": "Reps",

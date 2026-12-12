@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-nat
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
+import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import { type MuscleGroup } from '@/database/models';
@@ -14,6 +15,7 @@ import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { inBackground } from '@/utils/inBackground';
 import { type WorkoutHistoryItem } from '@/utils/workoutHistory';
 
+import CreateWorkoutModal from './CreateWorkoutModal';
 import { FullScreenModal } from './FullScreenModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { PastWorkoutsHistoryFilterMenu } from './PastWorkoutsHistoryFilterMenu';
@@ -150,9 +152,11 @@ function WorkoutHistorySkeleton() {
 type EmptyStateProps = {
   hasSearchQuery: boolean;
   isRangeLimited: boolean;
+  createLabel?: string;
+  onCreate?: () => void;
 };
 
-function EmptyState({ hasSearchQuery, isRangeLimited }: EmptyStateProps) {
+function EmptyState({ hasSearchQuery, isRangeLimited, createLabel, onCreate }: EmptyStateProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -166,7 +170,7 @@ function EmptyState({ hasSearchQuery, isRangeLimited }: EmptyStateProps) {
   }
 
   return (
-    <View className="flex-1 items-center justify-center px-4 py-20">
+    <View className="flex-1 items-center justify-center gap-4 px-4 py-20">
       <Text
         style={{
           fontSize: theme.typography.fontSize.base,
@@ -176,6 +180,9 @@ function EmptyState({ hasSearchQuery, isRangeLimited }: EmptyStateProps) {
       >
         {message}
       </Text>
+      {hasSearchQuery && createLabel && onCreate ? (
+        <Button label={createLabel} variant="secondary" width="auto" onPress={onCreate} />
+      ) : null}
     </View>
   );
 }
@@ -337,6 +344,7 @@ function PastWorkoutsHistoryModal({
   const { t } = useTranslation();
   const [isFilterMenuVisible, setIsFilterMenuVisible] = useSubModalVisibility(visible);
   const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
+  const [createWorkoutName, setCreateWorkoutName] = useSubModalState<string | null>(visible, null);
 
   const {
     sections: workoutHistoryData,
@@ -391,6 +399,9 @@ function PastWorkoutsHistoryModal({
     []
   );
 
+  const trimmedSearch = searchQuery.trim();
+  const canCreateFromSearch = !templateId && trimmedSearch.length > 0;
+
   const handleEndReached = useCallback(() => {
     if (hasMore && !searchQuery && !isLoadingMore) {
       inBackground(loadMoreWorkouts(), 'PastWorkoutsHistoryModal.loadMoreWorkouts');
@@ -419,6 +430,12 @@ function PastWorkoutsHistoryModal({
             <EmptyState
               hasSearchQuery={!!searchQuery}
               isRangeLimited={filters.dateRange !== 'all'}
+              createLabel={
+                canCreateFromSearch
+                  ? t('pastWorkoutHistory.createNamed', { name: trimmedSearch })
+                  : undefined
+              }
+              onCreate={canCreateFromSearch ? () => setCreateWorkoutName(trimmedSearch) : undefined}
             />
           }
         >
@@ -458,6 +475,14 @@ function PastWorkoutsHistoryModal({
         onClose={() => setSelectedWorkoutId(null)}
         workoutId={selectedWorkoutId || undefined}
       />
+
+      {createWorkoutName !== null ? (
+        <CreateWorkoutModal
+          visible={true}
+          initialTitle={createWorkoutName}
+          onClose={() => setCreateWorkoutName(null)}
+        />
+      ) : null}
     </FullScreenModal>
   );
 }

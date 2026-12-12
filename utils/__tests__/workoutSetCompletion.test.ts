@@ -3,6 +3,7 @@ import {
   inferLegacyWorkoutSetCompletionStatus,
   isPerformedWorkoutSet,
   isPlannedWorkoutSet,
+  isRemovableExtraSet,
   isResolvedWorkoutSet,
   isSkippedWorkoutSet,
   isValidWorkoutSetDifficultyLevel,
@@ -99,5 +100,17 @@ describe('warm-up sets', () => {
     expect(isWorkingSet({ completionStatus: 'planned', setType: 'normal' })).toBe(false);
     expect(isWorkingSet({ completionStatus: 'skipped', setType: 'normal' })).toBe(false);
     expect(isPerformedWorkoutSet({ completionStatus: 'performed', setType: 'warmup' })).toBe(true);
+  });
+});
+
+describe('isRemovableExtraSet', () => {
+  it('is true only for a planned set whose prescription is marked extra', () => {
+    expect(isRemovableExtraSet({ completionStatus: 'planned' }, { extra: true })).toBe(true);
+    expect(isRemovableExtraSet({ completionStatus: 'performed' }, { extra: true })).toBe(false);
+    expect(isRemovableExtraSet({ completionStatus: 'skipped' }, { extra: true })).toBe(false);
+    expect(isRemovableExtraSet({ completionStatus: 'planned' }, { extra: false })).toBe(false);
+    expect(isRemovableExtraSet({ completionStatus: 'planned' }, {})).toBe(false);
+    expect(isRemovableExtraSet({ completionStatus: 'planned' }, null)).toBe(false);
+    expect(isRemovableExtraSet({ completionStatus: 'planned' }, undefined)).toBe(false);
   });
 });

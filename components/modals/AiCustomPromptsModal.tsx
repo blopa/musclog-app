@@ -1,10 +1,11 @@
-import { Edit2, Plus, Trash2 } from 'lucide-react-native';
+import { Edit2, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { Button } from '@/components/theme/Button';
+import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { AiCustomPrompt } from '@/database/models';
 import { useAiCustomPrompts } from '@/hooks/useAiCustomPrompts';
@@ -55,14 +56,10 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
       onClose={onClose}
       title={t('settings.aiSettings.manageCustomPrompts')}
       headerRight={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.add')}
+        <HeaderCreateButton
+          label={t('settings.aiSettings.addPrompt')}
           onPress={() => setIsAddModalVisible(true)}
-          className="h-10 w-10 items-center justify-center rounded-full active:bg-bg-tint"
-        >
-          <Plus size={theme.iconSize.lg} color={theme.colors.accent.primary} />
-        </Pressable>
+        />
       }
     >
       <ScrollView
@@ -70,19 +67,13 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
         contentContainerStyle={{ padding: theme.spacing.padding.base }}
       >
         {prompts.length === 0 ? (
-          <View className="flex-1 items-center justify-center py-20">
-            <Text className="text-center text-text-secondary">
-              {t('settings.aiSettings.noPrompts')}
-            </Text>
-            <View className="mt-6">
-              <Button
-                label={t('settings.aiSettings.addPrompt')}
-                onPress={() => setIsAddModalVisible(true)}
-                icon={Plus}
-                variant="accent"
-              />
-            </View>
-          </View>
+          <EmptyStateCard
+            icon={Edit2}
+            title={t('settings.aiSettings.noPrompts')}
+            description={t('settings.aiSettings.noPromptsDescription')}
+            buttonLabel={t('settings.aiSettings.addPrompt')}
+            onButtonPress={() => setIsAddModalVisible(true)}
+          />
         ) : (
           <View className="gap-4">
             {prompts.map((prompt) => (

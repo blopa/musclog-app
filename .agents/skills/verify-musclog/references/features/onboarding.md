@@ -32,6 +32,7 @@ routes:
 sources:
   - app/app/onboarding/
   - components/onboarding/
+  - components/aiOnboarding/
   - utils/onboardingRoutes.ts
   - utils/aiOnboarding/
   - services/onboardingAnswersApply.ts
@@ -45,6 +46,9 @@ tests:
   - services/__tests__/onboardingAnswersApply.test.ts
   - services/__tests__/aiOnboardingTurn.test.ts
   - components/onboarding/__tests__/birthdayOptional.dom.test.tsx
+  - components/onboarding/__tests__/OnboardingScrollScaffold.dom.test.tsx
+  - components/onboarding/__tests__/onboardingScrollCue.test.ts
+  - utils/__tests__/onboardingCycleLayout.test.ts
 testIds: []
 gates: [isAiConfigured]
 related: [home, navigation, ai-providers, on-device-ai, premium, cycle-tracking, data-management, whats-new]
@@ -97,6 +101,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 - Step counts appear in the route query (`quickStep` / `quickTotal`).
 - Leaving mid-setup: the AI setup keeps its own saved draft (`AI_ONBOARDING_DRAFT`); the guided steps' resume behavior was not confirmed from source.
 - Terms and privacy: "View terms" and "View privacy" on the landing screen.
+- A screen taller than the phone shows a "more below" cue (a fade and a chevron above the Continue button, label `common.a11y.scrollDown`) until the person reaches the end; tapping the chevron scrolls to the end. A screen that fits shows none.
 
 ## User journeys
 
@@ -120,6 +125,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 - After restoring a backup, the data from the backup is visible and onboarding is marked complete.
 - Reloading mid-setup on web returns to the same step.
 - AI setup: the review shows what will be saved; cancelling leaves no answers applied.
+- On a short phone or at large text, each setup screen that overflows (for example `training-setup`) shows the "more below" cue until scrolled to the end, and the last card is never left under the Continue button.
 - Platform differences: optical import and the on-device AI step depend on the device; the web build does not offer the on-device model.
 
 ## Implementation references
@@ -128,13 +134,16 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 - Routes and step numbers: `utils/onboardingRoutes.ts` (`PERSONALIZED_SETUP_STEPS`, `PERSONALIZED_STEP`).
 - Apply: `services/onboardingAnswersApply.ts`, `utils/applyTrainingSetup.ts`, `utils/onboardingTraining.ts`.
 - AI setup: `utils/aiOnboarding/` (contract, prompts, draft storage), `services/aiOnboardingTurn.ts`.
-- Components: `components/onboarding/` (choice cards and scaffold).
+- Components: `components/onboarding/` (choice cards, `OnboardingChoiceScaffold`) and `components/aiOnboarding/` (AI setup review and chat pieces).
+- Scrolling and the "more below" cue: `components/onboarding/OnboardingScrollScaffold.tsx` is the one shell for every onboarding screen with a scroller and a pinned footer: header, scroller (keyboard-aware on request), footer measured through `onHeightChange`, the cue drawn over the scroller above the footer, and `overlays` for modals. `landing.tsx`, `health-connect.tsx` and `musclog-api.tsx` wire `useScrollFade` themselves.
 
 ## Gotchas
 
 - Intended: onboarding answers are applied only after the nutrition plan or the AI review is accepted.
 - Intended: the AI setup transcript is kept apart from the coach's chat history.
 - Intended: birthday is optional; a missing birthday is not treated as an age.
+- Intended: a new onboarding screen that scrolls goes through `OnboardingScrollScaffold`; `components/onboarding/__tests__/onboardingScrollCue.test.ts` fails on a screen that renders its own scroller without the cue. The bottom clearance is the measured footer height plus a gap, never a guessed `paddingBottom`.
+- Observed: `personalized-body-stats` and `quick-body-stats` render `HeightPickerModal` beside `DatePickerModal`; ESLint warns `local/no-sibling-modals` (present before the scaffold change).
 - Intended: the personalized progress bar shows 11 segments until the cycle question, then shrinks to the real path length; the landing label "11 steps" is the longest path.
 - Observed: the order of quick-setup steps and the personalized step numbering were read from the step routes and the routes tests and not run on a device.
 - The "Anonymous bug report" switch is in Settings → Tracking preferences → Privacy & diagnostics (`AdvancedSettingsModal`; the "Backups and data" row is a different screen). The landing notice names the screen from the live labels, and the privacy policy (`website.privacy.sections.crashReports.content`, every locale) names the same one; `utils/__tests__/landingCrashReportNotice.test.ts` pins both.

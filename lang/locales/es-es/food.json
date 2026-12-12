@@ -117,7 +117,24 @@
       "zinc": "Zinc",
       "fiberLegend": "Fibras"
     },
+    "increasePortion": {
+      "title": "Aumentar porción",
+      "subtitle": "{{name}} · {{amount}} registrados",
+      "amountLabel": "Cantidad a añadir",
+      "halfAgain": "Otra mitad (+{{amount}})",
+      "sameAgain": "Lo mismo otra vez (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Añades {{amount}}",
+      "nowRow": "Ahora",
+      "newTotalRow": "Nuevo total",
+      "confirm": "Añadir {{amount}}",
+      "confirmEmpty": "Añadir",
+      "error": "No se pudo añadir a {{name}}. Inténtalo de nuevo.",
+      "rowA11y": "Aumentar porción de {{name}}"
+    },
     "actions": {
+      "increasePortion": "Aumentar porción",
+      "increasePortionDesc": "Añadir más a la cantidad registrada",
       "mealMenuSubtitle": "¿Qué te gustaría hacer con esta comida?",
       "deleteAll": "Eliminar Todo",
       "deleteAllDesc": "Eliminar todas las entradas de comida de esta comida",
@@ -279,7 +296,7 @@
     "addFoodModal": {
       "title": "¿Qué has comido?",
       "subtitle": "Elige un método para registrar tu comida",
-      "trackByMealType": "Registrar por Tipo de Comida",
+      "trackByMealType": "Comida",
       "trackingMethod": "Método de Seguimiento",
       "aiCamera": {
         "title": "Cámara IA",
@@ -295,7 +312,9 @@
         "description": "Busca en bases de datos de alimentos y en tus propios alimentos"
       },
       "createCustomFood": "Crear Alimento Personalizado",
+      "createCustomFoodDescription": "Añade un alimento propio",
       "trackCustomMeal": "Registrar Comida",
+      "trackCustomMealDescription": "Elige una comida guardada",
       "quickTrackMeal": "Registro Rápido de Comida",
       "quickTrackMealDescription": "Construye una comida, regístrala ahora. Opcionalmente guárdala en Mis Comidas.",
       "trackFromSaved": "Registrar desde Guardados para Luego",
@@ -336,6 +355,7 @@
     },
     "common": {},
     "foodDetails": {
+      "addTo": "Añadir a {{meal}} · {{day}}",
       "editFoodInfo": "Editar info del alimento",
       "editFoodInfoSubtitle": "Corrige el nombre, código de barras o macros si la IA se equivocó.",
       "foodName": "Nombre del alimento",
@@ -373,11 +393,9 @@
       "grams": "Gramos",
       "unitGrams": "g",
       "unitOz": "oz",
-      "meal": "Comida",
       "date": "Fecha",
       "time": "Hora",
       "today": "Hoy",
-      "addFood": "Registrar Alimento",
       "additionalNutrition": "Nutrición Adicional",
       "sugars": "Azúcares",
       "saturatedFat": "Grasa Saturada",
@@ -550,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Crear Alimento Personalizado",
+      "save": "Guardar alimento",
       "oneServing": "1 porción",
       "foodName": "Nombre del Alimento",
       "foodNamePlaceholder": "ej., Ensalada de Pollo Casera",
@@ -598,6 +617,7 @@
       "saveForLaterSuccess": "Comida guardada para después",
       "saveForLaterError": "Error al guardar la comida para después",
       "saveForLaterPercentageLabel": "Porcentaje a guardar",
+      "saveForLaterPortionSave": "Guardar porción",
       "saveForLaterNoteLabel": "Nota",
       "saveForLaterNotePlaceholder": "Añade un recordatorio para después",
       "saveForLaterPortionHint": "El {{remaining}}% restante permanecerá en tu {{mealType}}",
@@ -610,6 +630,7 @@
         "subtitle": "Tus comidas temporales",
         "noSavedMeals": "Aún no hay comidas guardadas",
         "noSavedMealsDesc": "Las comidas que guardes para después aparecerán aquí",
+        "goToDiary": "Ir al diario de comidas",
         "trackThisMeal": "Registrar esta comida",
         "trackThisMealDesc": "Añadir esta comida de nuevo a tu registro diario",
         "deleteMeal": "Eliminar",

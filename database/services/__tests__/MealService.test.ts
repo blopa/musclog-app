@@ -3,6 +3,7 @@ import { Q } from '@nozbe/watermelondb';
 import { database } from '@/database/database-instance';
 import { MealService } from '@/database/services/MealService';
 import { handleError } from '@/utils/handleError';
+import i18n from '@/lang/lang';
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -394,6 +395,18 @@ describe('MealService', () => {
   });
 
   describe('duplicateMeal', () => {
+    it('uses the active language for the default name', async () => {
+      const { meals } = wire({ mealFind: stubMeal({}, []) });
+      const previousLanguage = i18n.language;
+      try {
+        await i18n.changeLanguage('fr-FR');
+        await MealService.duplicateMeal('meal-1');
+        expect(meals.created[0].name).toBe('Chicken bowl (Copie)');
+      } finally {
+        await i18n.changeLanguage(previousLanguage);
+      }
+    });
+
     it('copies live foods only and starts the copy unfavourited', async () => {
       const original = stubMeal({ isFavorite: true }, [
         stubMealFood({ id: 'live', amount: 120 }),

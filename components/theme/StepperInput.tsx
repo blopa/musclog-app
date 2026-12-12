@@ -5,6 +5,7 @@ import type { TextInputInstance } from 'react-native';
 import { Keyboard, Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { fitLineFontSize } from '@/utils/fitText';
@@ -16,6 +17,7 @@ import {
 } from '@/utils/localizedDecimalInput';
 
 const STEPPER_SLOT_INSET = 12;
+const AUTO_FOCUS_DELAY_MS = 450;
 
 interface StepperInputProps {
   label: string;
@@ -28,6 +30,8 @@ interface StepperInputProps {
   step?: number;
   variant?: 'default' | 'portion';
   maxFractionDigits?: number;
+  autoFocus?: boolean;
+  emptyValue?: number;
 }
 
 export const StepperInput: FC<StepperInputProps> = ({
@@ -41,6 +45,8 @@ export const StepperInput: FC<StepperInputProps> = ({
   step = 1,
   variant = 'default',
   maxFractionDigits = 1,
+  autoFocus = false,
+  emptyValue,
 }) => {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -63,8 +69,27 @@ export const StepperInput: FC<StepperInputProps> = ({
   const isPortion = variant === 'portion';
 
   const { width: slotWidth, fontScale, onLayout: onSlotLayout } = useMeasuredWidth();
-  const [editing, setEditing] = useState(false);
-  const [inputValue, setInputValue] = useState(() => formatValue(value));
+  const [editing, setEditing] = useState(autoFocus);
+  const editText = (v: number) => (v === emptyValue ? '' : formatValue(v));
+  const parseText = (text: string) =>
+    maxFractionDigits === 0
+      ? parseInt(text, 10) || 0
+      : parseLocalizedDecimalString(text, decimalSeparator, maxFractionDigits);
+  const [inputValue, setInputValue] = useKeyedState<string>(
+    (previous) => {
+      const typed = previous?.value;
+      if (typed === undefined) {
+        return editText(value);
+      }
+
+      const isEmptyEcho = value === emptyValue && (typed === '' || typed === '-');
+      const shownPrecision = 0.5 * 10 ** -maxFractionDigits;
+      const isEcho = isEmptyEcho || Math.abs(parseText(typed) - value) < shownPrecision;
+
+      return isEcho ? typed : editText(value);
+    },
+    [value]
+  );
   const inputRef = useRef<TextInputInstance>(null);
 
   const nominalValueSize = isPortion
@@ -76,6 +101,17 @@ export const StepperInput: FC<StepperInputProps> = ({
     { maxSize: nominalValueSize, minSize: theme.typography.fontSize.lg, fontScale }
   );
   const unitFontSize = Math.min(theme.typography.fontSize['2xl'], valueFontSize);
+
+  useEffect(() => {
+    if (!autoFocus) {
+      return;
+    }
+
+    // react-native-web gives focus back to the menu that opened this sheet once that menu has faded out (300 ms)
+    const timer = setTimeout(() => inputRef.current?.focus(), AUTO_FOCUS_DELAY_MS);
+
+    return () => clearTimeout(timer);
+  }, [autoFocus]);
 
   useEffect(() => {
     const subscription = Keyboard.addListener(
@@ -91,7 +127,7 @@ export const StepperInput: FC<StepperInputProps> = ({
   }, [editing]);
 
   const handleValuePress = () => {
-    setInputValue(formatValue(value));
+    setInputValue(editText(value));
     setEditing(true);
     onFocus?.();
     setTimeout(() => {
@@ -104,6 +140,10 @@ export const StepperInput: FC<StepperInputProps> = ({
       const sanitized = sanitizeLocalizedIntegerInput(text);
       setInputValue(sanitized);
       if (sanitized === '') {
+        if (emptyValue !== undefined) {
+          onChangeValue?.(emptyValue);
+        }
+
         return;
       }
 
@@ -122,6 +162,10 @@ export const StepperInput: FC<StepperInputProps> = ({
     );
     setInputValue(sanitized);
     if (sanitized === '' || sanitized === '-') {
+      if (emptyValue !== undefined) {
+        onChangeValue?.(emptyValue);
+      }
+
       return;
     }
 

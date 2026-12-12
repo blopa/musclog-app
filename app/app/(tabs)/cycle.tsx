@@ -347,6 +347,7 @@ export default function CycleScreen() {
                         periods={periods}
                         history={history}
                         onEdit={(period) => setPanel({ kind: 'editPeriod', period })}
+                        onLogPast={() => setPanel({ kind: 'period', mode: 'past' })}
                       />
                       <ContextTimeline
                         contexts={contexts}

@@ -32,6 +32,7 @@
     "noMealsFound": "Geen maaltijden gevonden",
     "noMealsYet": "Nog geen maaltijden",
     "noMealsMatch": "Geen maaltijden die overeenkomen met \"{{query}}\"",
+    "newMeal": "Nieuwe maaltijd",
     "createFirstMeal": "Maak je eerste maaltijd om aan de slag te gaan",
     "tryDifferentFilter": "Probeer een ander filter",
     "loadingMore": "Meer laden...",

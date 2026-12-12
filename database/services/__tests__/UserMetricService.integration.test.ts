@@ -61,3 +61,52 @@ describe('UserMetricService.createMetrics', () => {
     writeSpy.mockRestore();
   });
 });
+
+describe('UserMetricService.getMetricsHistory', () => {
+  it('lists the later-saved weigh-in first when two share a day', async () => {
+    const earlier = await UserMetricService.createMetric({
+      type: 'weight',
+      value: 80,
+      unit: 'kg',
+      date: DAY,
+      timezone: 'UTC',
+    });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const later = await UserMetricService.createMetric({
+      type: 'weight',
+      value: 81,
+      unit: 'kg',
+      date: DAY,
+      timezone: 'UTC',
+    });
+
+    expect(later.updatedAt).toBeGreaterThan(earlier.updatedAt);
+
+    const history = await UserMetricService.getMetricsHistory('weight');
+
+    expect(history.map((metric: UserMetric) => metric.id)).toEqual([later.id, earlier.id]);
+  });
+
+  it('keeps the later-saved weigh-in first when the history is limited to one', async () => {
+    const earlier = await UserMetricService.createMetric({
+      type: 'weight',
+      value: 80,
+      unit: 'kg',
+      date: DAY,
+      timezone: 'UTC',
+    });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const later = await UserMetricService.createMetric({
+      type: 'weight',
+      value: 81,
+      unit: 'kg',
+      date: DAY,
+      timezone: 'UTC',
+    });
+
+    const history = await UserMetricService.getMetricsHistory('weight', undefined, 1);
+
+    expect(history.map((metric: UserMetric) => metric.id)).toEqual([later.id]);
+    expect(history[0].id).not.toBe(earlier.id);
+  });
+});

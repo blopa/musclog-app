@@ -49,7 +49,7 @@ export function ChatWorkoutCard({
         <View className="absolute bottom-3 left-4">
           <Text className="mb-1 text-lg font-semibold text-text-primary">{title}</Text>
           <Text className="text-sm font-medium" style={{ color: theme.colors.accent.primary }}>
-            {duration} • {level}
+            {t('common.joinBullet', { first: duration, second: level })}
           </Text>
         </View>
       </View>

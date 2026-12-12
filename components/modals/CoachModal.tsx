@@ -244,8 +244,7 @@ const renderCustomView = (
           calories={currentMessage.workout.calories}
           image={FALLBACK_EXERCISE_IMAGE}
           onStartWorkout={() => {
-            // TODO: Implement workout start functionality from coach modal
-            console.log('Start workout');
+            // TODO: Implement workout start functionality from coach modal (one day, maybe)
           }}
         />
       </View>
@@ -1271,6 +1270,7 @@ export function CoachModal({
   const headerRight = useMemo(
     () => (
       <MenuButton
+        accessibilityLabel={t('common.a11y.moreOptions')}
         size="lg"
         onPress={() => {
           setIsMenuVisible(true);
@@ -1278,7 +1278,7 @@ export function CoachModal({
         className="h-10 w-10 active:bg-ink/5"
       />
     ),
-    [setIsMenuVisible]
+    [setIsMenuVisible, t]
   );
 
   const gcRenderBubble = useCallback(

@@ -1,5 +1,5 @@
 import { subYears } from 'date-fns';
-import { Check, Mail, User } from 'lucide-react-native';
+import { Mail, User } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -239,7 +239,6 @@ export function EditPersonalInfoBody({
         <View className="bg-transparent px-4 pb-6 pt-3">
           <Button
             label={t('editPersonalInfo.saveChanges')}
-            icon={Check}
             variant="accent"
             size="md"
             width="full"

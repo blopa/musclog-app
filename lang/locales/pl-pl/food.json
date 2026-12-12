@@ -117,7 +117,24 @@
       "zinc": "Cynk",
       "fiberLegend": "Błonnik"
     },
+    "increasePortion": {
+      "title": "Zwiększ porcję",
+      "subtitle": "{{name}} · zapisano {{amount}}",
+      "amountLabel": "Ilość do dodania",
+      "halfAgain": "Jeszcze połowa (+{{amount}})",
+      "sameAgain": "Jeszcze tyle samo (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Dodajesz {{amount}}",
+      "nowRow": "Teraz",
+      "newTotalRow": "Nowa suma",
+      "confirm": "Dodaj {{amount}}",
+      "confirmEmpty": "Dodaj",
+      "error": "Nie udało się dodać do {{name}}. Spróbuj ponownie.",
+      "rowA11y": "Zwiększ porcję: {{name}}"
+    },
     "actions": {
+      "increasePortion": "Zwiększ porcję",
+      "increasePortionDesc": "Dodaj więcej do zapisanej ilości",
       "mealMenuSubtitle": "Co chcesz zrobić z tym posiłkiem?",
       "deleteAll": "Usuń wszystko",
       "deleteAllDesc": "Usuń wszystkie produkty z tego posiłku",
@@ -279,7 +296,7 @@
     "addFoodModal": {
       "title": "Co jadłeś?",
       "subtitle": "Wybierz sposób zapisania posiłku",
-      "trackByMealType": "Zapisz według rodzaju posiłku",
+      "trackByMealType": "Posiłek",
       "trackingMethod": "Sposób zapisu",
       "aiCamera": {
         "title": "Kamera AI",
@@ -295,7 +312,9 @@
         "description": "Szukaj w bazach produktów i we własnych produktach"
       },
       "createCustomFood": "Utwórz własny produkt",
+      "createCustomFoodDescription": "Dodaj własny produkt",
       "trackCustomMeal": "Zapisz posiłek",
+      "trackCustomMealDescription": "Wybierz zapisany posiłek",
       "quickTrackMeal": "Szybko zapisz posiłek",
       "quickTrackMealDescription": "Zbuduj posiłek i zapisz go od razu. Opcjonalnie zapisz w Moich posiłkach.",
       "trackFromSaved": "Zapisz z odłożonych",
@@ -336,6 +355,7 @@
     },
     "common": {},
     "foodDetails": {
+      "addTo": "Dodaj do: {{meal}} · {{day}}",
       "editFoodInfo": "Edytuj dane produktu",
       "editFoodInfoSubtitle": "Popraw nazwę, kod kreskowy lub makroskładniki, jeśli AI się pomyliło.",
       "foodName": "Nazwa produktu",
@@ -373,11 +393,9 @@
       "grams": "Gramy",
       "unitGrams": "g",
       "unitOz": "oz",
-      "meal": "Posiłek",
       "date": "Data",
       "time": "Godzina",
       "today": "Dzisiaj",
-      "addFood": "Zapisz produkt",
       "additionalNutrition": "Dodatkowe wartości odżywcze",
       "sugars": "Cukry",
       "saturatedFat": "Tłuszcze nasycone",
@@ -550,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Utwórz własny produkt",
+      "save": "Zapisz produkt",
       "oneServing": "1 porcja",
       "foodName": "Nazwa produktu",
       "foodNamePlaceholder": "np. domowa sałatka z kurczakiem",
@@ -598,6 +617,7 @@
       "saveForLaterSuccess": "Posiłek odłożono na później",
       "saveForLaterError": "Nie udało się odłożyć posiłku na później",
       "saveForLaterPercentageLabel": "Procent do odłożenia",
+      "saveForLaterPortionSave": "Zapisz porcję",
       "saveForLaterNoteLabel": "Notatka",
       "saveForLaterNotePlaceholder": "Dodaj przypomnienie na później",
       "saveForLaterPortionHint": "Pozostałe {{remaining}}% zostanie w twoim posiłku: {{mealType}}",
@@ -610,6 +630,7 @@
         "subtitle": "Twoje tymczasowe posiłki",
         "noSavedMeals": "Brak odłożonych posiłków",
         "noSavedMealsDesc": "Posiłki odłożone na później pojawią się tutaj",
+        "goToDiary": "Przejdź do dziennika posiłków",
         "trackThisMeal": "Zapisz ten posiłek",
         "trackThisMealDesc": "Dodaj ten posiłek z powrotem do dziennego dziennika",
         "deleteMeal": "Usuń",

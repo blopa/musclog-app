@@ -195,6 +195,7 @@ export const AUDIT_FLOWS: AuditFlow[] = [
     steps: [
       'diary (food entry)',
       'diary (grouped meal)',
+      'diary (increase portion)',
       'diary (my meals)',
       'diary (meal options)',
       'diary (saved meal)',
@@ -334,6 +335,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited:
       'a ConfirmationModal with consent copy and no layout of its own; ConfirmationModal is audited by its fixture',
   },
+  'components/modals/DiscardChangesModal.tsx': {
+    unaudited:
+      'a ConfirmationModal with fixed copy and no layout of its own; ConfirmationModal is audited by its fixture',
+  },
   'components/modals/AddExerciseModal.tsx': { fixture: 'Open Add Exercise Modal' },
   'components/modals/AddExerciseToSessionModal.tsx': {
     fixture: 'Open Add Exercise To Session Modal',
@@ -458,18 +463,17 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited:
       'not scripted yet: My Meals → a saved meal → tap an ingredient row (the fixture meal has no ingredients)',
   },
-  'components/modals/ImportNutritionModal.tsx': { fixture: 'Open Import Nutrition Modal' },
   'components/modals/ImportWorkoutsModal.tsx': { fixture: 'Open Import Workouts Modal' },
   'components/modals/LocalBackupsModal.tsx': {
     unaudited: 'not scripted yet: Settings → Backups and data → recovery points',
   },
   'components/modals/LogCardioModal.tsx': { flow: 'whats-new (cardio log)' },
+  'components/modals/IncreasePortionSheet.tsx': { flow: 'diary (increase portion)' },
   'components/modals/LogMealModal.tsx': { fixture: 'Open Log Meal Modal' },
   'components/modals/LogSetPerformanceModal.tsx': { fixture: 'Open Log Set Performance Modal' },
   'components/modals/ManageSupplementsModal.tsx': {
     unaudited: 'not scripted yet: Advanced settings → supplements',
   },
-  'components/modals/MealEstimationModal.tsx': { fixture: 'Open Meal Estimation Modal' },
   'components/modals/MealGroupDetailsModal.tsx': { flow: 'diary (grouped meal)' },
   'components/modals/MealInsightsModal.tsx': {
     unaudited: 'not scripted yet: diary → a grouped meal’s menu → insights (AI)',
@@ -479,9 +483,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/NotificationsModal.tsx': { fixture: 'Open Notifications Modal' },
   'components/modals/NotificationsSettingsModal.tsx': {
     fixture: 'Open Notifications Settings Modal',
-  },
-  'components/modals/NutritionConfirmationModal.tsx': {
-    fixture: 'Open Nutrition Confirmation Modal',
   },
   'components/modals/NutritionGoalsModal.tsx': { fixture: 'Open Nutrition Goals Modal' },
   'components/modals/OpticalReceiveModal.tsx': {

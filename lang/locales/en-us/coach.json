@@ -61,7 +61,6 @@
     },
     "aiInstructions": {
       "parseWorkouts": "Parse the workouts and return the structured list.",
-      "parseNutrition": "Parse the nutrition data and return the structured list.",
       "parseRetrospectiveNutrition": "Parse the meals and return the structured list.",
       "generateWorkoutPlanWithHistory": "Generate a workout plan based on this conversation.",
       "generateWorkoutPlanDefault": "Generate a basic weekly workout plan (e.g. 3-day split)."
@@ -95,6 +94,7 @@
     },
     "quickSettings": {
       "title": "Quick settings",
+      "save": "Save settings",
       "subtitle": "Adjust how Loggy thinks and what context it receives."
     },
     "confirmClear": {
@@ -154,6 +154,7 @@
       "onDeviceNote": "On-device AI always uses Loggy. Switch to a cloud or local AI to pick a different coach.",
       "custom": {
         "title": "Custom coach",
+        "save": "Save persona",
         "nameLabel": "Name",
         "namePlaceholder": "e.g. Coach Atlas",
         "voiceLabel": "How it talks",

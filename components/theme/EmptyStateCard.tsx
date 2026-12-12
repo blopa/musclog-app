@@ -14,7 +14,7 @@ type EmptyStateCardBaseProps = {
   title: string;
   description: string;
   buttonLabel: string;
-  onButtonPress?: () => void;
+  onButtonPress: () => void;
   buttonVariant?: 'gradientCta' | 'secondary';
 };
 

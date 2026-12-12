@@ -303,7 +303,7 @@ have no `RCTCxxBridge.h`.
 
 ### Fix
 
-The class extension in `patches/llama.rn+0.12.9.patch` now adopts `RCTTurboModule` as well, and the
+The class extension in `patches/llama.rn+0.13.0.patch` now adopts `RCTTurboModule` as well, and the
 file stops compiling (`#error`) when `RCT_NEW_ARCH_ENABLED` is missing without `RCTCxxBridge`. After
 it, `global.llamaInitContext` is a function as soon as `llama.rn` is imported and `installJsi()`
 resolves. Pinned by `utils/__tests__/llamaRnIosJsiPatch.test.ts`. Not checked: a model load and a
@@ -326,7 +326,7 @@ was applied, its iOS hunks were not, and patch-package then refuses the package)
 
 `RNLlama.mm`'s `install:` cast `bridge.batchedBridge` to `RCTCxxBridge` to read the JS runtime, and
 React Native 0.88 (Expo SDK 58) ships no `<React/RCTCxxBridge.h>`, so the iOS build stopped there
-(the same missing header WatermelonDB hit). `patches/llama.rn+0.12.9.patch` (iOS file only; Android
+(the same missing header WatermelonDB hit). `patches/llama.rn+0.13.0.patch` (iOS file only; Android
 and `cpp/` untouched) makes the module adopt `RCTTurboModuleWithJSIBindings`: the TurboModule
 manager calls `installJSIBindingsWithRuntime:callInvoker:` on the JS thread when JS first requires
 `RNLlama`, which installs the bindings, and `install()` resolves whether that happened. The old
@@ -1480,7 +1480,7 @@ that queue, blocking unrelated native operations such as the image picker and cr
 
 ### Fix
 
-- `patches/expo-secure-store+58.0.2.patch` moves SecureStore operations to a dedicated serial
+- `patches/expo-secure-store+58.0.4.patch` moves SecureStore operations to a dedicated serial
   `Dispatchers.IO` lane.
 - `package.json` keeps `expo.autolinking.android.buildFromSource: ["expo-secure-store"]`; SDK 57
   otherwise uses the prebuilt AAR and ignores the Kotlin patch.
@@ -1690,7 +1690,7 @@ in the event) is unknown; the check does not depend on it.
 Expo Router 57.0.18 misparsed platform extensions on catch-all names such as
 `[...slug].web.tsx`, left the extension in loader context keys, and used the wrong development
 loader path for route groups. 57.0.26 fixed the first two upstream; only the development loader
-path remains patched, in `patches/expo-router+58.0.23.patch`. The old 57.0.18 patch failed
+path remains patched, in `patches/expo-router+58.0.35.patch`. The old 57.0.18 patch failed
 `patch-package` in CI (`npm ci` postinstall) once the dependency moved to 57.0.26.
 `utils/__tests__/expoRouterLoaderPatch.test.ts` pins all three behaviors.
 
@@ -2467,3 +2467,13 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 **Fix:** `inBackground(task, context)` (`utils/inBackground.ts`) reports the failure through `handleError` without a snackbar, and every hand-written background handler calls it. Satisfy a floating-promise lint with it, never with a handler that only logs.
 
 **Guard:** `utils/__tests__/inBackground.test.ts`.
+
+## The bottom bar covered the food diary's selection bar (2026-12-11)
+
+**Symptom:** on a phone, selecting a diary entry showed a selection bar cut in half by the bottom navigation bar: the calories line was hidden and Actions was barely tappable.
+
+**Root cause:** `NavigationMenu` was positioned `absolute` over the bottom of `MasterLayout`, which kept the screen clear of it with a fixed 120pt spacer. The bar is about 96pt **plus the bottom safe area**, so any phone with an inset over about 24pt (Android with three-button navigation, 48pt) had the bottom of every screen underneath it. The web build and the layout audit have a zero inset, where the spacer was more than enough, so neither could see it.
+
+**Fix:** the bar is laid out in flow under the screen and the spacer is gone. The screen's height is whatever the bar leaves, at any inset, text size or button size. Never float a bar over content and reserve a constant for it.
+
+**Guard:** `components/__tests__/bottomBarLayout.test.ts`.

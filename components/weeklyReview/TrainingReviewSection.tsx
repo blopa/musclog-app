@@ -225,7 +225,12 @@ export function TrainingReviewSection({
                   {record.exerciseName}
                 </Text>
                 <Text className="text-xs text-text-secondary">
-                  {record.types.map((type) => t(PR_TYPE_KEYS[type])).join(' · ')}
+                  {record.types
+                    .map((type) => t(PR_TYPE_KEYS[type]))
+                    .reduce(
+                      (first, second) => (first ? t('common.joinDot', { first, second }) : second),
+                      ''
+                    )}
                 </Text>
               </View>
               <Text className="text-sm font-semibold text-text-primary">

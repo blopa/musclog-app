@@ -5,12 +5,6 @@
       "latest": "Recentes",
       "earlier": "Anteriores"
     },
-    "screenMenu": {
-      "title": "Notas",
-      "subtitle": "Anote agora, registre depois",
-      "create": "Criar nova nota",
-      "createDescription": "Anote o que você fez ou comeu"
-    },
     "noteMenu": {
       "title": "Opções da nota",
       "edit": "Editar",

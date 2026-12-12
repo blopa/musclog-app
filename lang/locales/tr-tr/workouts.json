@@ -10,6 +10,7 @@
     },
     "plans": {
       "title": "Antrenman planları",
+      "savePlan": "Planı kaydet",
       "unplanned": "Plansız",
       "unscheduled": "Planlanmamış",
       "defaultDayName": "Gün {{day}}",
@@ -39,6 +40,7 @@
       },
       "picker": {
         "title": "Antrenman planlarını seç",
+        "save": "Planları kaydet",
         "description": "Planlar",
         "create": "Yeni plan oluştur",
         "exerciseCount": "{{count}} egzersiz"
@@ -74,6 +76,7 @@
     "noSearchResultsButtonLabel": "Aramayı temizle",
     "exercises": "Egzersizler",
     "addExercise": {
+      "createNamed": "\"{{name}}\" oluştur",
       "title": "Egzersiz ekle",
       "targetMuscle": "Hedef kas",
       "searchPlaceholder": "{{muscle}} egzersizlerinde ara...",
@@ -97,6 +100,7 @@
       "notesPlaceholder": "Makine ayarları, tutuş varyasyonları vb.",
       "muscleGroups": {
         "all": "Tümü",
+        "frequent": "Sık kullanılan",
         "chest": "Göğüs",
         "back": "Sırt",
         "legs": "Bacak",
@@ -105,6 +109,7 @@
       "searchPlaceholderAll": "Egzersizlerde ara...",
       "noExercisesFound": "\"{{query}}\" ile eşleşen egzersiz bulunamadı",
       "noExercisesAvailable": "{{muscle}} için egzersiz yok",
+      "noFrequentExercises": "En sık yaptığın egzersizler, bir antrenmanı bitirdikten sonra burada görünecek.",
       "exerciseDescription": "{{sets}} set × {{reps}} tekrar",
       "exerciseDescriptionWithWeight": "{{sets}} set × {{reps}} tekrar @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} set × {{reps}} tekrar @"

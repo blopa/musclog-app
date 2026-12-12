@@ -23,6 +23,7 @@ import { StatCard } from '@/components/cards/StatCard';
 import { type PersonalInfo } from '@/components/EditPersonalInfoBody';
 import { ManagementItem } from '@/components/ManagementItem';
 import { MasterLayout } from '@/components/MasterLayout';
+import AddUserMetricEntryModal from '@/components/modals/AddUserMetricEntryModal';
 import BodyMetricsHistoryModal from '@/components/modals/BodyMetricsHistoryModal';
 import {
   EditFitnessDetailsModal,
@@ -110,6 +111,11 @@ const getBodyFatTrendColor = (
   return theme.colors.status.warning;
 };
 
+const METRICS_MODALS = {
+  history: BodyMetricsHistoryModal,
+  weighIn: AddUserMetricEntryModal,
+};
+
 export default function ProfileScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -128,7 +134,8 @@ export default function ProfileScreen() {
   const { metrics, isLoading: isLoadingMetrics } = useUserMetrics();
   const { isSyncing, syncInBackground } = useSyncTracking();
   const weightPrediction = useWeightPrediction();
-  const [isBodyMetricsHistoryVisible, setIsBodyMetricsHistoryVisible] = useState(false);
+  const [metricsSheet, setMetricsSheet] = useState<keyof typeof METRICS_MODALS | null>(null);
+  const ActiveMetricsModal = metricsSheet ? METRICS_MODALS[metricsSheet] : null;
   const [isEditPersonalVisible, setIsEditPersonalVisible] = useState(false);
   const [isEditFitnessVisible, setIsEditFitnessVisible] = useState(false);
 
@@ -184,6 +191,7 @@ export default function ProfileScreen() {
       | typeof Heart
       | typeof Ruler;
     iconColor: string;
+    action?: { label: string; onPress: () => void };
   }[] = [];
 
   if (metrics?.weight !== undefined) {
@@ -198,6 +206,7 @@ export default function ProfileScreen() {
       unit: weightUnit,
       icon: getTrendIcon(isGainPhase, isLosePhase),
       iconColor: getWeightTrendColor(isGainPhase, isLosePhase, theme),
+      action: { label: t('profile.logWeight'), onPress: () => setMetricsSheet('weighIn') },
     });
   }
 
@@ -420,7 +429,7 @@ export default function ProfileScreen() {
               {t('profile.currentStats')}
             </Text>
             <ShowMoreButton
-              onPress={() => setIsBodyMetricsHistoryVisible(true)}
+              onPress={() => setMetricsSheet('history')}
               label={t('profile.history')}
             />
           </View>
@@ -449,6 +458,7 @@ export default function ProfileScreen() {
                       changeType={stat.changeType}
                       icon={stat.icon}
                       iconColor={stat.iconColor}
+                      action={stat.action}
                     />
                   </View>
                 ))}
@@ -520,11 +530,8 @@ export default function ProfileScreen() {
         <View className="h-24" />
       </ScrollView>
 
-      {isBodyMetricsHistoryVisible ? (
-        <BodyMetricsHistoryModal
-          visible={isBodyMetricsHistoryVisible}
-          onClose={() => setIsBodyMetricsHistoryVisible(false)}
-        />
+      {ActiveMetricsModal ? (
+        <ActiveMetricsModal visible={true} onClose={() => setMetricsSheet(null)} />
       ) : null}
 
       <EditPersonalInfoModal

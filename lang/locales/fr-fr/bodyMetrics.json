@@ -118,7 +118,6 @@
       "enterBodyFat": "Saisir la masse grasse",
       "enterHeight": "Saisir la taille",
       "date": "Date",
-      "time": "Heure",
       "moodQuestion": "Comment te sens-tu aujourd'hui ?",
       "supplementQuestion": "As-tu pris ton complément aujourd'hui ?",
       "supplementQuestionWithName": "As-tu pris {{name}} aujourd'hui ?",

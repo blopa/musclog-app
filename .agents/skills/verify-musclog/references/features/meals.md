@@ -16,6 +16,9 @@ sources:
   - components/ZoomableImageModal.tsx
   - components/modals/MyMealsModal.tsx
   - components/modals/CreateMealModal.tsx
+  - hooks/useEditMealIngredients.ts
+  - utils/mealIngredients.ts
+  - components/nutrition/AddFoodSheetModals.tsx
   - components/modals/AddMealModal.tsx
   - components/modals/AddFoodItemToMealModal.tsx
   - components/modals/MealGroupDetailsModal.tsx
@@ -23,7 +26,6 @@ sources:
   - components/modals/SavedForLaterModal.tsx
   - components/modals/DynamicMealCreatorModal.tsx
   - components/modals/LogMealModal.tsx
-  - components/modals/MealEstimationModal.tsx
   - components/modals/ScaleMealPortionModal.tsx
   - components/modals/MealReviewFoodList.tsx
   - database/services/MealService.ts
@@ -40,6 +42,8 @@ tests:
   - components/modals/__tests__/CreateMealModal.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
   - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
+  - hooks/__tests__/useAddFoodSheet.test.ts
+  - components/__tests__/addFoodSheetWiring.test.ts
 tables: [meals, meal_foods, meal_food_portions, meal_subrecipes, saved_for_later_groups, saved_for_later_items, nutrition_logs]
 settings: [ai_meal_camera_flow]
 related: [food-logging, food-database, food-diary, ai-coach, notes, nutrition-goals]
@@ -63,9 +67,10 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 ## Sub-features
 
 - `saved-meals`: "My meals" lists saved meals with All / High protein / Breakfast / Lunch filters and a search box. Tags are derived from macros and meal type.
+- Duplicated meals get a default name using the current app language, unless a name is supplied.
 - `create-meal`: a recipe built from foods, with a name, an optional description and a total. Opened as "Create new meal" (`food.createMeal.title`) or "Create meal" (`addMeal.createMeal`).
 - `log-meal`: logging a saved meal writes its foods to the diary, sharing one group id so the diary shows one card.
-- `meal-group`: a logged meal in the diary. Its details sheet edits the whole group, can scale its total grams ("Adjust meal serving size") and can unpack it into separate foods.
+- `meal-group`: a logged meal in the diary. Its details sheet edits the whole group, can scale its total grams ("Adjust meal serving size") and can unpack it into separate foods. Each ingredient row has a + that adds to just that food (Increase portion, see [food-diary](food-diary.md)); the details stay open and their totals update.
 - `combine`: select several diary items and combine them into one meal ("Combine into meal").
 - `save-for-later`: move a meal or a percentage of it out of the diary into "Saved for later", with an optional note. Track it again from the same sheet.
 - `ai-meal`: an AI-generated meal (`Generate meals with AI`) and the AI estimate review (`LogMealModal`, shown with "From your food database", "Saved estimate" or "New food").
@@ -73,7 +78,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 ## User navigation
 
-- Food tab (`/app/nutrition/food`): the meal add menu and the meal section menu. The add menu has "Create meal" and a group's options menu has "Save for later" (and "Get meal insights" when AI is configured). "Create new meal", "Dynamic meal creator" and "Generate meal with AI" (AI only) are the entries of `AddMealModal`, which is opened from My meals. A meal in My meals has a "Meal options" menu: "Track", "Edit meal", "Share meal as recipe" (the text ends with a link that opens the meal in Musclog, see [sharing-and-transfer](sharing-and-transfer.md)), "Send to another phone" and "Delete meal" (confirm: "Are you sure you want to delete this meal? This action cannot be undone."); a meal can be marked favourite (`MealService.toggleMealFavorite`).
+- Food tab (`/app/nutrition/food`): the meal add menu and the meal section menu. The add menu has "Create meal" and a group's options menu has "Save for later" (and "Get meal insights" when AI is configured). "Create new meal", "Dynamic meal creator" and "Generate meal with AI" (AI only) are the entries of `AddMealModal`, which My meals' "New meal" button opens (in the header, and under the empty list). A meal in My meals has a "Meal options" menu: "Track", "Edit meal", "Share meal as recipe" (the text ends with a link that opens the meal in Musclog, see [sharing-and-transfer](sharing-and-transfer.md)), "Send to another phone" and "Delete meal" (confirm: "Are you sure you want to delete this meal? This action cannot be undone."); a meal can be marked favourite (`MealService.toggleMealFavorite`).
 - My meals (`MyMealsModal`, title "My meals") opens from the food screen and from Home. Its "Generate meals with AI" entry is shown while AI is configured.
 - Saved for later (`SavedForLaterModal`, title "Saved for later", subtitle "Your temporary meals") opens from the food screen.
 - A logged meal's details open from its diary card: "Unpack meal" and "Save for later" are in the group's options menu.
@@ -86,13 +91,14 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 1. Build a meal. Food tab → add menu → "Create meal" → pick foods and amounts → fill "Meal name" → "Save meal". The meal appears in My meals.
 2. Log a saved meal. My meals → the meal's options menu → "Track" (described as "Log meal") → choose the meal type and date. The diary shows one group card for it.
 3. Adjust a logged meal. Tap the meal group card → "Adjust meal serving size" → enter total grams → save. Each food scales in proportion.
-4. Unpack. Group options → "Unpack meal" → the foods become separate diary items; a snackbar offers Undo. Unpack is offered only for a group of two or more items.
-5. Save for later. Group options → "Save for later" → choose the percentage, add an optional note → save. The meal leaves the diary and appears in "Saved for later". Empty state: "No saved meals yet".
-6. Track a saved meal. Saved for later → "Track this meal" → the meal returns to the diary and a "Meal tracked successfully" snackbar shows.
-7. Combine. Select diary items → "Combine into meal" → name it → confirm. Cancel leaves the items untouched.
-8. AI estimate (AI configured). Type a meal or use the AI camera → review the foods in the estimate sheet → change any food with "Change food" → "Log food". Nothing is logged until you confirm.
-9. Empty state. My meals with no items shows "No meals yet" and "Create your first meal to get started". A filter with no match shows "No meals found".
-10. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open.
+4. Top up one food. Tap the meal group card → + on an ingredient → type an amount or pick a chip → "Add …". That ingredient and the meal's totals grow; the details stay open, so the next ingredient can be topped up too.
+5. Unpack. Group options → "Unpack meal" → the foods become separate diary items; a snackbar offers Undo. Unpack is offered only for a group of two or more items.
+6. Save for later. Group options → "Save for later" → choose the percentage, add an optional note → save. The meal leaves the diary and appears in "Saved for later". Empty state: "No saved meals yet", with a "Go to the food diary" button that closes the list and opens the diary.
+7. Track a saved meal. Saved for later → "Track this meal" → the meal returns to the diary and a "Meal tracked successfully" snackbar shows.
+8. Combine. Select diary items → "Combine into meal" → name it → confirm. Cancel leaves the items untouched.
+9. AI estimate (AI configured). Type a meal or use the AI camera → review the foods in the estimate sheet → change any food with "Change food" → "Log food". Nothing is logged until you confirm.
+10. Empty state. My meals with no items shows "No meals yet", "Create your first meal to get started" and a "New meal" button. A search with no match shows "No meals found" and a `Create "{name}"` button that opens the new-meal form with the name filled in; a filter with no match only shows the message.
+11. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open.
 
 ## Programmatic interaction
 
@@ -125,6 +131,9 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Intended: a single food is never a group. An AI estimate with one food is logged as that food.
 - Intended: `MealService.getMealSuggestions` counts usage by `logged_meal_name`, not by distinct `group_id`, so repeat loggings are counted correctly.
 - Intended: the review sheet's totals and the diary's totals are computed from the same list (`trackedMealTotals`), so they match.
+- Intended: closing `CreateMealModal` (create meal, edit meal and Quick track meal) after a change opens "Discard your changes?" ("Keep editing" / "Discard"); saving never asks. The ingredient list is compared by content from the state it loaded in, so removing a food and adding it back is no change.
+- Observed: in `CreateMealModal` the ingredient list has no seed to compare against, so any ingredient edit, even add-then-remove, counts as a change, while pre-filled ingredients alone do not.
+- Intended: the Saved for later list and the Quick track meal form open from the Add food sheet through `AddFoodSheetModals` (`hooks/useAddFoodSheet.ts`) on Home and the Food diary; the "Track from saved for later" row is hidden while nothing is saved.
 - Intended: "Track this meal" restores a saved meal by its saved name; the name is the person's own text and is not translated.
 - Observed: the exact label of the entry that opens My meals from the food screen menu was not confirmed in source; the modal title is "My meals".
 

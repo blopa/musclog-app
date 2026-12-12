@@ -35,21 +35,27 @@ export function formatDateRangeLabel(start: Date, end: Date, locale: Locale): st
   return startLabel === endLabel ? startLabel : `${startLabel} - ${endLabel}`;
 }
 
-export function formatMetricEntryDate(timestamp: number, t: TFunction, locale: Locale): string {
+export function formatMetricEntryDate(
+  timestamp: number,
+  t: TFunction,
+  locale: Locale,
+  showTime = true
+): string {
   const date = new Date(timestamp);
   const time = format(date, 'p', { locale });
+  const withTime = (day: string) => (showTime ? `${day}, ${time}` : day);
 
   if (isToday(date)) {
-    return `${t('bodyMetrics.dateFormats.today')}, ${time}`;
+    return withTime(t('bodyMetrics.dateFormats.today'));
   }
 
   if (isYesterday(date)) {
-    return `${t('bodyMetrics.dateFormats.yesterday')}, ${time}`;
+    return withTime(t('bodyMetrics.dateFormats.yesterday'));
   }
 
   if (isThisWeek(date)) {
-    return `${format(date, 'EEE', { locale })}, ${time}`;
+    return withTime(format(date, 'EEE', { locale }));
   }
 
-  return `${formatMonthDay(date, locale)}, ${time}`;
+  return withTime(formatMonthDay(date, locale));
 }

@@ -27,6 +27,9 @@ sources:
   - services/storageUsage.ts
   - utils/storageUsage.ts
   - constants/exportImport.ts
+  - hooks/useDiscardGuard.ts
+  - components/modals/DiscardChangesModal.tsx
+  - utils/formDirty.ts
 tests:
   - database/__tests__/preMigrationBackup.test.ts
   - database/__tests__/preMigrationBackupWeb.test.ts
@@ -39,6 +42,9 @@ tests:
   - utils/workoutImport/__tests__/csv.test.ts
   - services/__tests__/storageUsage.test.ts
   - utils/__tests__/storageUsage.test.ts
+  - utils/__tests__/formDirty.test.ts
+  - hooks/__tests__/useDiscardGuard.test.ts
+  - components/modals/__tests__/GenericEditModal.dom.test.tsx
 settings: [require_export_encryption, advanced_data_management]
 tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings]
 related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets]
@@ -84,7 +90,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 2. Export with the setting on. Turn on "Require export encryption". Export asks for a passphrase and says "An encryption phrase is required." Leave it empty: the confirm button does not proceed.
 3. Restore a backup. "Import fitness data" → choose the file → if encrypted, enter the same passphrase → "Confirm". Result: a copy of the current data is saved first, then the data is replaced and the app reloads. Message on success: "Database restored successfully" (`localBackups.restoreSuccess`).
 4. Restore a safety copy. "Manage local backups" → pick a copy → "Restore database" → confirm "This will replace all current data with the data from this backup."
-5. Import workouts. "Import workouts" → "Choose a file" (or "Paste text instead") → if the file does not say kg or lb, pick one → review the names matched to exercises (unmatched names must be picked, created or skipped) → Import. Result: sessions appear in the workout history; a second import of the same file does not duplicate them.
+5. Import workouts. "Import workouts" → "Choose a file" (or "Paste text instead") → if the file does not say kg or lb, pick one → review the names matched to exercises (unmatched names must be picked, created or skipped) → Import. Result: sessions appear in the workout history, with supported per-set comments retained on their sets; a second import of the same file does not duplicate them.
 6. Undo an import. Past imports → "Undo" → "Undo this import?" → "Undo import". Result: the imported sessions are removed; custom exercises stay.
 7. Check storage. "Storage" lists the categories with their sizes. "Clear" on a rebuildable cache asks "Clear {{name}}?". Your photos and the database are shown but never offered for clearing.
 8. Clear all data. "Clear app data" → authenticate → "Delete everything". Result: the app returns to first-run state. This cannot be undone.
@@ -119,6 +125,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 ## Gotchas
 
+- Intended: the record editors in Settings → Data (`DataLogModal`) open `GenericEditModal`; closing one after a change asks "Discard your changes?" ("What you typed here has not been saved."), with "Keep editing" or "Discard". The check is `useDiscardGuard` over `isFormDirty` (undefined, null and "" are the same blank; 0 and false are real values) and the confirmation is `DiscardChangesModal`. Saving never asks.
 - Intended: a restore or clear always writes a safety copy first (`createPreRestoreBackup` throws if it cannot, and the restore stops).
 - Intended: safety copies are written to the documents directory, not the cache the system may empty.
 - Intended: a passphrase is optional unless the setting requires one; a backup without one is not private.

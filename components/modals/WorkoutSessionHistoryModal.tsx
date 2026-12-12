@@ -250,6 +250,7 @@ export function WorkoutSessionHistoryModal({
             weight: displayWeightKgNumeric(set.weight ?? 0, exerciseUnits),
             reps: set.reps ?? 0,
             partials: set.partials || 0,
+            setNote: set.setNote,
             isCurrent,
             isSkipped: isSkippedWorkoutSet(set),
           };

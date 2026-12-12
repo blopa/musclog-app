@@ -33,6 +33,7 @@ import { useTheme } from './useTheme';
 export interface UseWorkoutFormParams {
   templateId?: string;
   onSaveSuccess?: () => void;
+  initialTitle?: string;
 }
 
 export interface AddExerciseData {
@@ -47,14 +48,18 @@ export interface AddExerciseData {
   notes?: string;
 }
 
-export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormParams = {}) {
+export function useWorkoutForm({
+  templateId,
+  onSaveSuccess,
+  initialTitle,
+}: UseWorkoutFormParams = {}) {
   const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { units } = useSettings();
   const theme = useTheme();
   const isEditMode = !!templateId;
 
-  const [workoutTitle, setWorkoutTitle] = useState('');
+  const [workoutTitle, setWorkoutTitle] = useState(initialTitle ?? '');
   const [titleError, setTitleError] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [workoutInsights, setWorkoutInsights] = useState(DEFAULT_WORKOUT_INSIGHTS_TYPE);

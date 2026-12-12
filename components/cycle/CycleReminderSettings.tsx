@@ -421,7 +421,10 @@ export function CycleReminderSettings() {
                 t(row.oftenKey),
                 t(BASIS_KEYS[CYCLE_REMINDER_BASIS[row.kind]]),
                 ...(estimatesHidden ? [t('cycle.reminders.notWhileSuppressed')] : []),
-              ].join(' · ');
+              ].reduce(
+                (first, second) => (first ? t('common.joinDot', { first, second }) : second),
+                ''
+              );
 
           const isOn = prefs[row.pref] === true && !fertilityUnavailable;
 
@@ -453,7 +456,10 @@ export function CycleReminderSettings() {
             t('cycle.reminders.pill.when', { time: time(pill.hour, pill.minute) }),
             t('cycle.reminders.basis.routine'),
             t('cycle.reminders.pill.notPaused'),
-          ].join(' · ')}
+          ].reduce(
+            (first, second) => (first ? t('common.joinDot', { first, second }) : second),
+            ''
+          )}
         >
           <Switch
             accessibilityLabel={t('cycle.reminders.pill.label')}

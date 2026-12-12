@@ -10,6 +10,7 @@
     },
     "plans": {
       "title": "Workout plans",
+      "savePlan": "Save plan",
       "unplanned": "Unplanned",
       "unscheduled": "Unscheduled",
       "defaultDayName": "Day {{day}}",
@@ -39,6 +40,7 @@
       },
       "picker": {
         "title": "Choose workout plans",
+        "save": "Save plans",
         "description": "Plans",
         "create": "Create a new plan",
         "exerciseCount": "{{count}} exercises"
@@ -74,6 +76,7 @@
     "noSearchResultsButtonLabel": "Clear search",
     "exercises": "Exercises",
     "addExercise": {
+      "createNamed": "Create \"{{name}}\"",
       "title": "Add exercise",
       "targetMuscle": "Target muscle",
       "searchPlaceholder": "Search {{muscle}} exercises...",
@@ -97,6 +100,7 @@
       "notesPlaceholder": "Machine settings, grip variations, etc.",
       "muscleGroups": {
         "all": "All",
+        "frequent": "Frequent",
         "chest": "Chest",
         "back": "Back",
         "legs": "Legs",
@@ -105,6 +109,7 @@
       "searchPlaceholderAll": "Search exercises...",
       "noExercisesFound": "No exercises found matching \"{{query}}\"",
       "noExercisesAvailable": "No exercises available for {{muscle}}",
+      "noFrequentExercises": "The exercises you use most will show up here once you've finished a workout.",
       "exerciseDescription": "{{sets}} sets × {{reps}} reps",
       "exerciseDescriptionWithWeight": "{{sets}} sets × {{reps}} reps @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} sets × {{reps}} reps @"

@@ -1,18 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Plus, Trash2 } from 'lucide-react-native';
+import { Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import { type CycleSetupData, EditCycleSetupData } from '@/components/EditCycleSetupData';
-import { MasterLayout } from '@/components/MasterLayout';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
-import DashedButton from '@/components/theme/DashedButton';
 import { IconButton } from '@/components/theme/IconButton';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useTheme } from '@/hooks/useTheme';
@@ -143,99 +141,94 @@ export default function CycleSetup() {
     year: 'numeric',
   });
 
+  const footer = (
+    <Button
+      label={nextRoute ? t('onboarding.fitnessInfo.continue') : t('onboarding.personalInfo.finish')}
+      onPress={handleFinish}
+      variant="accent"
+      size="md"
+      width="full"
+      loading={isSaving}
+    />
+  );
+
   return (
-    <MasterLayout showNavigationMenu={false}>
-      {quickStep !== undefined && quickTotal !== undefined ? (
-        <QuickSetupProgressBar current={quickStep} total={quickTotal} />
-      ) : null}
-
-      <KeyboardAwareScrollView
-        bottomOffset={16}
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-      >
-        <View className="px-6 pt-8">
-          <Text className="mb-2 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
-            {t('onboarding.cycleSetup.title')}
-          </Text>
-          <Text className="mb-8 text-lg text-text-secondary">
-            {t(
-              isSymptomOnly
-                ? 'cycle.personalize.trackSymptomsHint'
-                : 'onboarding.cycleSetup.description'
-            )}
-          </Text>
-
-          <EditCycleSetupData
-            initialData={params.tracking === 'symptoms' ? { lifeStage: 'no_bleeding' } : undefined}
-            onFormChange={setCurrentFormData}
-          />
-
-          {!isSymptomOnly ? (
-            <View className="mt-8 gap-3">
-              <Text className="text-base font-semibold text-text-secondary">
-                {t('onboarding.cycleSetup.pastPeriods.title')}
-              </Text>
-              <Text className="text-sm text-text-secondary">
-                {t('onboarding.cycleSetup.pastPeriods.description')}
-              </Text>
-
-              {pastPeriods.map((period, index) => (
-                <View
-                  key={period.startDate.getTime()}
-                  className="flex-row items-center justify-between rounded-control px-4 py-3"
-                  style={{ backgroundColor: theme.colors.background.card }}
-                >
-                  <Text style={{ color: theme.colors.text.primary }}>
-                    {dateFormat.format(period.startDate)}
-                  </Text>
-                  <IconButton
-                    icon={Trash2}
-                    variant="ghost"
-                    size="sm"
-                    color={theme.colors.status.error}
-                    accessibilityLabel={t('onboarding.cycleSetup.pastPeriods.remove')}
-                    onPress={() => handleRemovePastPeriod(index)}
-                  />
-                </View>
-              ))}
-
-              {pastPeriods.length < 6 ? (
-                <DashedButton
-                  label={t('onboarding.cycleSetup.pastPeriods.addPastPeriod')}
-                  icon={<Plus size={theme.iconSize.md} color={theme.colors.accent.primary} />}
-                  onPress={handleAddPastPeriod}
-                />
-              ) : null}
-            </View>
-          ) : null}
-
-          <View pointerEvents="none" style={{ height: theme.spacing.margin['6xl'] }} />
-        </View>
-      </KeyboardAwareScrollView>
-
-      <BottomButtonWrapper>
-        <Button
-          label={
-            nextRoute ? t('onboarding.fitnessInfo.continue') : t('onboarding.personalInfo.finish')
-          }
-          onPress={handleFinish}
-          variant="accent"
-          size="md"
-          width="full"
-          loading={isSaving}
+    <OnboardingScrollScaffold
+      keyboardAware
+      safeArea={false}
+      header={
+        quickStep !== undefined && quickTotal !== undefined ? (
+          <QuickSetupProgressBar current={quickStep} total={quickTotal} />
+        ) : null
+      }
+      footer={footer}
+      overlays={
+        <DatePickerModal
+          visible={isPastPeriodPickerVisible}
+          onClose={() => setIsPastPeriodPickerVisible(false)}
+          selectedDate={new Date()}
+          onDateSelect={handlePastPeriodDateSelect}
+          maxDate={localCalendarDayDate(new Date())}
+          maxYear={getLocalCalendarYear(new Date())}
+          quickDates={getPastPeriodQuickDates(t)}
         />
-      </BottomButtonWrapper>
+      }
+    >
+      <View className="px-6 pt-8">
+        <Text className="mb-2 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
+          {t('onboarding.cycleSetup.title')}
+        </Text>
+        <Text className="mb-8 text-lg text-text-secondary">
+          {t(
+            isSymptomOnly
+              ? 'cycle.personalize.trackSymptomsHint'
+              : 'onboarding.cycleSetup.description'
+          )}
+        </Text>
 
-      <DatePickerModal
-        visible={isPastPeriodPickerVisible}
-        onClose={() => setIsPastPeriodPickerVisible(false)}
-        selectedDate={new Date()}
-        onDateSelect={handlePastPeriodDateSelect}
-        maxDate={localCalendarDayDate(new Date())}
-        maxYear={getLocalCalendarYear(new Date())}
-        quickDates={getPastPeriodQuickDates(t)}
-      />
-    </MasterLayout>
+        <EditCycleSetupData
+          initialData={params.tracking === 'symptoms' ? { lifeStage: 'no_bleeding' } : undefined}
+          onFormChange={setCurrentFormData}
+        />
+
+        {!isSymptomOnly ? (
+          <View className="mt-8 gap-3">
+            <Text className="text-base font-semibold text-text-secondary">
+              {t('onboarding.cycleSetup.pastPeriods.title')}
+            </Text>
+            <Text className="text-sm text-text-secondary">
+              {t('onboarding.cycleSetup.pastPeriods.description')}
+            </Text>
+
+            {pastPeriods.map((period, index) => (
+              <View
+                key={period.startDate.getTime()}
+                className="flex-row items-center justify-between rounded-control px-4 py-3"
+                style={{ backgroundColor: theme.colors.background.card }}
+              >
+                <Text style={{ color: theme.colors.text.primary }}>
+                  {dateFormat.format(period.startDate)}
+                </Text>
+                <IconButton
+                  icon={Trash2}
+                  variant="ghost"
+                  size="sm"
+                  color={theme.colors.status.error}
+                  accessibilityLabel={t('onboarding.cycleSetup.pastPeriods.remove')}
+                  onPress={() => handleRemovePastPeriod(index)}
+                />
+              </View>
+            ))}
+
+            {pastPeriods.length < 6 ? (
+              <ListAddButton
+                label={t('onboarding.cycleSetup.pastPeriods.addPastPeriod')}
+                onPress={handleAddPastPeriod}
+              />
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    </OnboardingScrollScaffold>
   );
 }

@@ -117,7 +117,24 @@
       "zinc": "Çinko",
       "fiberLegend": "Lifler"
     },
+    "increasePortion": {
+      "title": "Porsiyonu artır",
+      "subtitle": "{{name}} · {{amount}} kaydedildi",
+      "amountLabel": "Eklenecek miktar",
+      "halfAgain": "Yarısı kadar daha (+{{amount}})",
+      "sameAgain": "Bir o kadar daha (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Eklenen: {{amount}}",
+      "nowRow": "Şu an",
+      "newTotalRow": "Yeni toplam",
+      "confirm": "{{amount}} ekle",
+      "confirmEmpty": "Ekle",
+      "error": "{{name}} için eklenemedi. Tekrar deneyin.",
+      "rowA11y": "{{name}} porsiyonunu artır"
+    },
     "actions": {
+      "increasePortion": "Porsiyonu artır",
+      "increasePortionDesc": "Kaydedilen miktara daha fazla ekle",
       "mealMenuSubtitle": "Bu öğünle ne yapmak istersin?",
       "deleteAll": "Tümünü sil",
       "deleteAllDesc": "Bu öğündeki tüm besin kayıtlarını sil",
@@ -279,7 +296,7 @@
     "addFoodModal": {
       "title": "Ne yedin?",
       "subtitle": "Öğününü kaydetmek için bir yöntem seç",
-      "trackByMealType": "Öğün türüne göre kaydet",
+      "trackByMealType": "Öğün",
       "trackingMethod": "Kayıt yöntemi",
       "aiCamera": {
         "title": "Yapay zekâ kamerası",
@@ -295,7 +312,9 @@
         "description": "Besin veritabanlarında ve kendi besinlerinde ara"
       },
       "createCustomFood": "Özel besin oluştur",
+      "createCustomFoodDescription": "Kendi besinini ekle",
       "trackCustomMeal": "Öğünü kaydet",
+      "trackCustomMealDescription": "Kaydedilmiş bir öğün seç",
       "quickTrackMeal": "Hızlı öğün kaydı",
       "quickTrackMealDescription": "Bir öğün oluştur ve hemen kaydet. İstersen Öğünlerim'e de kaydedebilirsin.",
       "trackFromSaved": "Sonra için kaydedilenlerden kaydet",
@@ -336,6 +355,7 @@
     },
     "common": {},
     "foodDetails": {
+      "addTo": "{{meal}} öğününe ekle · {{day}}",
       "editFoodInfo": "Besin bilgisini düzenle",
       "editFoodInfoSubtitle": "Yapay zekâ yanlış aldıysa adı, barkodu ya da makroları düzelt.",
       "foodName": "Besin adı",
@@ -373,11 +393,9 @@
       "grams": "Gram",
       "unitGrams": "g",
       "unitOz": "oz",
-      "meal": "Öğün",
       "date": "Tarih",
       "time": "Saat",
       "today": "Bugün",
-      "addFood": "Besini kaydet",
       "additionalNutrition": "Ek besin değerleri",
       "sugars": "Şekerler",
       "saturatedFat": "Doymuş yağ",
@@ -550,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Özel besin oluştur",
+      "save": "Besin kaydet",
       "oneServing": "1 porsiyon",
       "foodName": "Besin adı",
       "foodNamePlaceholder": "ör. Ev yapımı tavuklu salata",
@@ -598,6 +617,7 @@
       "saveForLaterSuccess": "Öğün sonra için kaydedildi",
       "saveForLaterError": "Öğün sonra için kaydedilemedi",
       "saveForLaterPercentageLabel": "Kaydedilecek yüzde",
+      "saveForLaterPortionSave": "Porsiyonu kaydet",
       "saveForLaterNoteLabel": "Not",
       "saveForLaterNotePlaceholder": "Sonra için bir hatırlatma ekle",
       "saveForLaterPortionHint": "Kalan %{{remaining}} {{mealType}} öğünde kalacak",
@@ -610,6 +630,7 @@
         "subtitle": "Geçici öğünlerin",
         "noSavedMeals": "Henüz kaydedilmiş öğün yok",
         "noSavedMealsDesc": "Sonra için kaydettiğin öğünler burada görünecek",
+        "goToDiary": "Besin günlüğüne git",
         "trackThisMeal": "Bu öğünü kaydet",
         "trackThisMealDesc": "Bu öğünü günlük kaydına geri ekle",
         "deleteMeal": "Sil",

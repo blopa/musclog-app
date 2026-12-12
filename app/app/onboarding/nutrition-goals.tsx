@@ -3,11 +3,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import { MasterLayout } from '@/components/MasterLayout';
 import { NutritionGoals, NutritionGoalsBody } from '@/components/NutritionGoalsBody';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { Button } from '@/components/theme/Button';
 import { TEMP_NUTRITION_PLAN } from '@/constants/misc';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
@@ -236,41 +236,36 @@ export default function NutritionGoalsScreen() {
     );
   }
 
+  const footer = (
+    <>
+      <Button
+        label={t('nutritionGoals.saveGoals')}
+        icon={ChevronRight}
+        iconPosition="right"
+        variant="gradientCta"
+        size="md"
+        width="full"
+        onPress={() => currentGoals && handleSave(currentGoals)}
+        disabled={!currentGoals || !isDynamicNutritionGoalValid(currentGoals)}
+      />
+      <View style={{ height: theme.spacing.margin.md }} />
+    </>
+  );
+
   return (
-    <MasterLayout showNavigationMenu={false}>
-      <View className="flex-1">
-        <ScrollView
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: theme.spacing.padding['4xl'] }}
-        >
-          <View className="px-6 pb-2 pt-4">
-            <Text className="text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
-              {t('nutritionGoals.title')}
-            </Text>
-          </View>
-          <NutritionGoalsBody
-            key={nutritionGoalsBodyKey}
-            onSave={handleSave}
-            initialGoals={initialGoals}
-            showSaveButton={false}
-            onFormChange={setCurrentGoals}
-          />
-        </ScrollView>
-        <BottomButtonWrapper>
-          <Button
-            label={t('nutritionGoals.saveGoals')}
-            icon={ChevronRight}
-            iconPosition="right"
-            variant="gradientCta"
-            size="md"
-            width="full"
-            onPress={() => currentGoals && handleSave(currentGoals)}
-            disabled={!currentGoals || !isDynamicNutritionGoalValid(currentGoals)}
-          />
-          <View style={{ height: theme.spacing.margin.md }} />
-        </BottomButtonWrapper>
+    <OnboardingScrollScaffold safeArea={false} footer={footer}>
+      <View className="px-6 pb-2 pt-4">
+        <Text className="text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
+          {t('nutritionGoals.title')}
+        </Text>
       </View>
-    </MasterLayout>
+      <NutritionGoalsBody
+        key={nutritionGoalsBodyKey}
+        onSave={handleSave}
+        initialGoals={initialGoals}
+        showSaveButton={false}
+        onFormChange={setCurrentGoals}
+      />
+    </OnboardingScrollScaffold>
   );
 }

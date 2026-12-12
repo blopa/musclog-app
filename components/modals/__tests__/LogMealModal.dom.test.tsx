@@ -57,7 +57,10 @@ jest.mock('@/components/theme/TextButton', () => ({
 }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, values?: { first: string; second: string }) =>
+      key === 'common.joinDot' && values ? `${values.first} · ${values.second}` : key,
+  }),
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({

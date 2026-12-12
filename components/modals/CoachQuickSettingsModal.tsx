@@ -94,7 +94,7 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
           </View>
           <View className="flex-1">
             <Button
-              label={t('common.save')}
+              label={t('coach.quickSettings.save')}
               onPress={handleSave}
               variant="accent"
               width="full"

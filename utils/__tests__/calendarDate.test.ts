@@ -29,7 +29,9 @@ import {
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
   followTodayAfterRollover,
+  hasTimeOfDay,
 } from '@/utils/calendarDate';
+import { offsetMinutesToTimezone } from '@/utils/timezone';
 
 describe('calendarDate', () => {
   it('parseLocalCalendarDate: yyyy-MM-dd matches local start of that calendar day', () => {
@@ -233,5 +235,60 @@ describe('followTodayAfterRollover', () => {
 
   it('does nothing while the day has not changed', () => {
     expect(followTodayAfterRollover(today, today, today)).toBeNull();
+  });
+});
+
+describe('hasTimeOfDay', () => {
+  it('is false for a day saved at device-local midnight', () => {
+    expect(hasTimeOfDay(new Date(2026, 7, 12).getTime())).toBe(false);
+  });
+
+  it('is false when the record timezone reads midnight', () => {
+    expect(hasTimeOfDay(Date.UTC(2026, 7, 11, 22, 0), '+02:00')).toBe(false);
+  });
+
+  it('uses the record timezone when the timestamp is midnight on the device', () => {
+    const deviceMidnight = new Date(2026, 7, 12).getTime();
+    const offsetMinutes = -new Date(deviceMidnight).getTimezoneOffset();
+    const recordOffset = offsetMinutes >= 0 ? '-12:00' : '+14:00';
+
+    expect(hasTimeOfDay(deviceMidnight, recordOffset)).toBe(true);
+  });
+
+  it('keeps record-timezone midnight date-only when the device sees another time', () => {
+    const deviceMidnight = new Date(2026, 7, 12).getTime();
+    const localOffsetMinutes = -new Date(deviceMidnight).getTimezoneOffset();
+    const recordOffsetMinutes =
+      localOffsetMinutes >= 0 ? localOffsetMinutes - 60 : localOffsetMinutes + 60;
+    const sign = recordOffsetMinutes >= 0 ? '+' : '-';
+    const absOffset = Math.abs(recordOffsetMinutes);
+    const recordOffset = `${sign}${String(Math.floor(absOffset / 60)).padStart(2, '0')}:${String(absOffset % 60).padStart(2, '0')}`;
+    const timestamp = Date.UTC(2026, 7, 12) - recordOffsetMinutes * 60_000;
+
+    expect(hasTimeOfDay(timestamp, recordOffset)).toBe(false);
+  });
+
+  it.each([-60, 60])(
+    'is false for device midnight stamped %i minutes off, as a date saved across a DST change is',
+    (shiftMinutes) => {
+      const deviceMidnight = new Date(2026, 7, 12).getTime();
+      const deviceOffset = -new Date(deviceMidnight).getTimezoneOffset();
+
+      expect(
+        hasTimeOfDay(deviceMidnight, offsetMinutesToTimezone(deviceOffset + shiftMinutes))
+      ).toBe(false);
+    }
+  );
+
+  it('is true for device midnight stamped further off than a DST change', () => {
+    const deviceMidnight = new Date(2026, 7, 12).getTime();
+    const deviceOffset = -new Date(deviceMidnight).getTimezoneOffset();
+
+    expect(hasTimeOfDay(deviceMidnight, offsetMinutesToTimezone(deviceOffset + 90))).toBe(true);
+  });
+
+  it('is true for a reading with a real time', () => {
+    expect(hasTimeOfDay(new Date(2026, 7, 12, 9, 5).getTime())).toBe(true);
+    expect(hasTimeOfDay(Date.UTC(2026, 7, 12, 10, 3), '+02:00')).toBe(true);
   });
 });

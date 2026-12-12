@@ -3,6 +3,7 @@
     "title": "Antrenman geçmişi",
     "searchPlaceholder": "Seans ara...",
     "noWorkoutsFound": "Aramanla eşleşen antrenman bulunamadı.",
+    "createNamed": "\"{{name}}\" oluştur",
     "noWorkoutHistory": "Henüz antrenman geçmişi yok.",
     "noWorkoutsInRange": "Bu tarih aralığında antrenman yok. Filtre aralığını genişletmeyi dene.",
     "loadMore": "Daha fazla yükle",

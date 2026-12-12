@@ -2,6 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import { useTranslation } from 'react-i18next';
 
 import { CombineIntoMealModal } from '@/components/modals/CombineIntoMealModal';
+import { IncreasePortionSheet } from '@/components/modals/IncreasePortionSheet';
 import { MoveCopyMealModal } from '@/components/modals/MoveCopyMealModal';
 import { ScaleMealPortionModal } from '@/components/modals/ScaleMealPortionModal';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -58,13 +59,7 @@ export function DiaryActionPanels({
     }
   };
 
-  const finish = async (message?: string) => {
-    if (message) {
-      showSnackbar('success', message);
-    } else {
-      confirmHaptic();
-    }
-
+  const settle = async () => {
     onDone();
     try {
       await refresh();
@@ -73,6 +68,16 @@ export function DiaryActionPanels({
         snackbarMessage: t('food.errors.refreshFailed'),
       });
     }
+  };
+
+  const finish = async (message?: string) => {
+    if (message) {
+      showSnackbar('success', message);
+    } else {
+      confirmHaptic();
+    }
+
+    await settle();
   };
 
   const confirmTransfer =
@@ -124,7 +129,7 @@ export function DiaryActionPanels({
     case 'copy':
     case 'move':
     case 'split': {
-      const { titleKey } = scopeCopy.transfer[panel] as { titleKey?: string };
+      const { titleKey } = scopeCopy.transfer[panel];
 
       return (
         <MoveCopyMealModal
@@ -148,6 +153,16 @@ export function DiaryActionPanels({
           onConfirm={confirmScale}
           initialTotalGrams={totalGrams}
           mealNutrients={totalNutrients}
+        />
+      );
+
+    case 'increase':
+      return (
+        <IncreasePortionSheet
+          visible
+          entry={selection.entries[0] ?? null}
+          onClose={onClose}
+          onIncreased={() => void settle()}
         />
       );
 

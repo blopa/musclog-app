@@ -36,6 +36,13 @@ export function isPlannedWorkoutSet(set: WorkoutSetCompletionState): boolean {
   return set.completionStatus === 'planned';
 }
 
+export function isRemovableExtraSet(
+  set: WorkoutSetCompletionState,
+  prescription: { extra?: boolean } | null | undefined
+): boolean {
+  return isPlannedWorkoutSet(set) && prescription?.extra === true;
+}
+
 export function isWorkoutSetCompletionStatus(value: unknown): value is WorkoutSetCompletionStatus {
   return WORKOUT_SET_COMPLETION_STATUSES.includes(value as WorkoutSetCompletionStatus);
 }

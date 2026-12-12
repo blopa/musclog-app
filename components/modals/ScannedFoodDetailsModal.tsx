@@ -27,6 +27,7 @@ import {
 } from '@/components/MicronutrientsExpandableSection';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
 import type { MicrosData } from '@/database/models';
 import type Food from '@/database/models/Food';
@@ -305,7 +306,7 @@ export function ScannedFoodDetailsModal({
       const brand = product?.brandOwner || product?.brandName;
       const category = product?.foodCategory || product?.dataType;
       if (brand && category) {
-        return `${brand} • ${category}`;
+        return t('common.joinBullet', { first: brand, second: category });
       }
 
       return brand || category || t('food.generic');
@@ -316,7 +317,7 @@ export function ScannedFoodDetailsModal({
       const brand = product?.brands;
       const categories = product?.categories;
       if (brand && categories) {
-        return `${brand} • ${categories}`;
+        return t('common.joinBullet', { first: brand, second: categories });
       }
 
       return brand || categories || t('food.generic');
@@ -645,15 +646,7 @@ export function ScannedFoodDetailsModal({
               <Edit3 size={theme.iconSize.md} color={theme.colors.accent.primary} />
             </View>
           }
-          footer={
-            <Button
-              label={t('common.save')}
-              variant="gradientCta"
-              size="sm"
-              width="full"
-              onPress={handleSaveEditPopUp}
-            />
-          }
+          footer={<FormFooter label={t('common.saveChanges')} onPress={handleSaveEditPopUp} />}
         >
           {editForm ? (
             <View className="gap-5">

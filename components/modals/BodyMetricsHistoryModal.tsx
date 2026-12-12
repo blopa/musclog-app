@@ -1,5 +1,5 @@
 import { format, subMonths, subYears } from 'date-fns';
-import { Calendar, Clock, Plus, SlidersHorizontal } from 'lucide-react-native';
+import { Calendar, Clock, SlidersHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
@@ -8,7 +8,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { LoadableContent } from '@/components/LoadableContent';
-import { Button } from '@/components/theme/Button';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { UserMetricService } from '@/database/services/UserMetricService';
@@ -20,7 +20,11 @@ import { useTheme } from '@/hooks/useTheme';
 import type { UserMetricWithDecrypted } from '@/hooks/useUserMetrics';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
 import { MetricType as AppMetricType } from '@/services/healthDataTransform';
-import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
+import {
+  hasTimeOfDay,
+  localDayKeyPlusCalendarDaysFromNow,
+  localDayStartMs,
+} from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 import { formatMetricEntryDate } from '@/utils/formatDateLabels';
 import { inBackground } from '@/utils/inBackground';
@@ -279,7 +283,12 @@ export default function BodyMetricsHistoryModal({
 
         entries.push({
           id: metric.id,
-          date: formatMetricEntryDate(d.date, t, dateFnsLocale),
+          date: formatMetricEntryDate(
+            d.date,
+            t,
+            dateFnsLocale,
+            hasTimeOfDay(d.date, metric.timezone)
+          ),
           value: valueStr,
           change,
           changeType,
@@ -475,14 +484,7 @@ export default function BodyMetricsHistoryModal({
       onClose={onClose}
       title={t('bodyMetrics.header.title')}
       headerRight={
-        <Button
-          label={t('bodyMetrics.header.newMetric')}
-          icon={Plus}
-          iconPosition="left"
-          variant="gradientCta"
-          size="sm"
-          onPress={handleNewMetric}
-        />
+        <HeaderCreateButton label={t('bodyMetrics.header.newMetric')} onPress={handleNewMetric} />
       }
       scrollable={false}
     >

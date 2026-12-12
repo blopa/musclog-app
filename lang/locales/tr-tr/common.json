@@ -29,6 +29,12 @@
     "kcal": "kcal",
     "min": "dk",
     "cancel": "İptal",
+    "discardChanges": {
+      "title": "Değişiklikler silinsin mi?",
+      "message": "Burada yazdıkların henüz kaydedilmedi.",
+      "discard": "Değişiklikleri sil",
+      "keepEditing": "Düzenlemeye devam et"
+    },
     "tryAgain": "Tekrar dene",
     "photo": "Fotoğraf",
     "loading": "Yükleniyor...",
@@ -183,7 +189,9 @@
       "showValue": "Değeri göster",
       "hideValue": "Değeri gizle",
       "scrollDown": "Aşağı kaydır",
-      "holdToSpeak": "Konuşmak için basılı tut"
+      "holdToSpeak": "Konuşmak için basılı tut",
+      "shareImage": "Görseli paylaş",
+      "downloadImage": "Görseli indir"
     },
     "externalAssistant": {
       "copied": "Talimatlar kopyalandı",
@@ -216,6 +224,11 @@
       "minimumApp": "Musclog, {{age}} yaş ve üzeri insanlar içindir.",
       "cloudAi": "Musclog Iron ve ücretsiz yapay zekâ seçeneği {{age}} yaş ve üzeri insanlar içindir."
     },
-    "healthDisclaimer": "Kalori hedefleri, kilolar ve planlar tahmindir, tıbbi tavsiye değildir. Hamileysen veya emziriyorsan, yeme bozukluğun varsa veya geçmişte olduysa, bir yaralanman ya da tıbbi bir durumun varsa, bunları takip etmeden önce bir doktora veya başka bir uzmana danış."
+    "healthDisclaimer": "Kalori hedefleri, kilolar ve planlar tahmindir, tıbbi tavsiye değildir. Hamileysen veya emziriyorsan, yeme bozukluğun varsa veya geçmişte olduysa, bir yaralanman ya da tıbbi bir durumun varsa, bunları takip etmeden önce bir doktora veya başka bir uzmana danış.",
+    "joinBullet": "{{first}} • {{second}}",
+    "joinDot": "{{first}} · {{second}}",
+    "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
+    "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
+    "copyName": "{{name}} (Kopya)"
   }
 }

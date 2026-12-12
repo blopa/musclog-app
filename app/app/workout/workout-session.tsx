@@ -34,7 +34,6 @@ import {
 import { DEVICES_ROUTE } from '@/constants/devicesRoute';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
-import { WorkoutLogExerciseService } from '@/database/services/WorkoutLogExerciseService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
@@ -59,7 +58,6 @@ import {
   type ActiveWorkoutUpdateSeconds,
   DEFAULT_NOTIFICATION_PREFERENCES,
 } from '@/utils/notificationPolicy';
-import { WARMUP_REST_SECONDS, type WarmupSetPrescription } from '@/utils/warmupSets';
 import { formatDuration } from '@/utils/workout';
 import { isPerformedWorkoutSet, isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
 
@@ -282,32 +280,9 @@ export default function WorkoutSessionScreen() {
     setPanel(action === 'warmup' ? null : action);
   };
 
-  const onWarmups = async (
-    logExerciseId: string,
-    warmups: readonly WarmupSetPrescription[] | 'remove'
-  ) => {
-    const block = sets.find((set) => set.logExerciseId === logExerciseId);
-    if (!block || actionSaving) {
-      return;
-    }
-
-    setActionSaving(true);
-    try {
-      if (warmups === 'remove') {
-        await WorkoutLogExerciseService.removePlannedWarmupSets(block.logExerciseId);
-      } else {
-        await WorkoutLogExerciseService.addWarmupSets(block.logExerciseId, warmups, {
-          restTimeAfter: WARMUP_REST_SECONDS,
-        });
-      }
-
-      await refresh();
-    } catch (error) {
-      handleError(error, 'workout-session.warmups', {
-        snackbarMessage: t('errors.somethingWentWrong'),
-      });
-    } finally {
-      setActionSaving(false);
+  const onAddSet = async (logExerciseId: string) => {
+    if ((await actions.addSet(logExerciseId)) && controller.view === 'guided') {
+      selectExercise(logExerciseId);
     }
   };
 
@@ -537,7 +512,10 @@ export default function WorkoutSessionScreen() {
         selectedLogExerciseId={selectedLogExerciseId}
         onSelect={selectExercise}
         onAction={onAction}
-        onWarmups={onWarmups}
+        onWarmups={actions.warmups}
+        onAddSet={onAddSet}
+        onRemoveSet={actions.removeSet}
+        onSaveSetNote={actions.saveSetNote}
         onAddExercise={() => setPanel('add')}
         onFinish={() => setPanel('end')}
         controls={

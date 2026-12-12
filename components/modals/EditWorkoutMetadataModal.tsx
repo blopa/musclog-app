@@ -1,10 +1,9 @@
 import { differenceInMinutes } from 'date-fns';
-import { Check } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
 import Exercise from '@/database/models/Exercise';
@@ -167,13 +166,9 @@ export default function EditWorkoutMetadataModal({
   };
 
   const footer = (
-    <Button
-      label={t('common.save')}
+    <FormFooter
+      label={t('workoutDetail.saveDetails')}
       onPress={handleSave}
-      variant="gradientCta"
-      width="full"
-      size="md"
-      icon={Check}
       loading={isSaving}
       disabled={isSaving}
     />

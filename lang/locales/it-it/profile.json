@@ -47,6 +47,7 @@
     "restGame": {
       "title": "Record del gioco di recupero",
       "description": "Serie più lunga in un gioco di recupero"
-    }
+    },
+    "logWeight": "Registra peso"
   }
 }

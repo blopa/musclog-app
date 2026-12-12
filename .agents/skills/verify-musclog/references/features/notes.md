@@ -18,9 +18,11 @@ sources:
   - hooks/useNotes.ts
   - utils/noteText.ts
 tests:
+  - components/__tests__/notesScreenCreateParam.dom.test.tsx
   - database/services/__tests__/NoteService.test.ts
   - hooks/__tests__/useNotes.test.ts
   - utils/__tests__/noteText.test.ts
+  - components/modals/__tests__/GenericEditModal.dom.test.tsx
 tables: [notes]
 related: [ai-coach, voice-commands, navigation]
 runtime: [web]
@@ -41,7 +43,7 @@ A place to write something down now and decide what to do with it later: "70 g b
 
 ## Sub-features
 
-- `create`: new note from the screen menu.
+- `create`: new note from the header's "New note" button, or from "Write your first note" while the list is empty.
 - `edit`, `duplicate`, `delete`: per-note menu. Delete shows an Undo snackbar that restores the note.
 - `latest-and-earlier`: the two newest notes are shown as large cards under "Latest", the rest as rows under "Earlier", with a "Load more" window of 10.
 - `track-this`: opens the coach with the note text in the composer and the "track meal" intention armed. Nothing is logged until the person sends the message.
@@ -50,15 +52,16 @@ A place to write something down now and decide what to do with it later: "70 g b
 ## User navigation
 
 - Account menu (the user menu sheet opened from the navigation bar) → "Notes". `notes` is one of the destinations a person can also pin to the bottom bar in Settings → Basic settings.
-- Route: `/app/notes`. There is no deep link other than the route itself.
+- Home → "Add note" quick action opens the screen with the new-note form already open.
+- Route: `/app/notes`. `/app/notes?create=1` opens it with the new-note form; closing or saving the form removes the parameter.
 - Back leaves to Home (tab back behavior); on web use the browser back button or open another tab.
-- Screen header menu button (accessibility label "Notes") → "Create new note". Tapping a note opens its edit form. Each note also has a ⋮ menu button → Edit, Duplicate, Track this, Delete.
+- Screen header "New note" button (shown once there is a note) or the empty state's "Write your first note" opens the form. Tapping a note opens its edit form. Each note also has a ⋮ menu button → Edit, Duplicate, Track this, Delete.
 
 ## User journeys
 
-1. Create a note. Open Notes → header menu → Create new note → type a body (title optional) → "Save note". The note appears first under "Latest".
+1. Create a note. Open Notes → "Write your first note" (empty list) or "New note" → type a body (title optional) → "Save note". The note appears first under "Latest".
 2. Empty body. In the form leave the body blank and press "Save note": the form shows "Write something before saving" and nothing is saved.
-3. Edit. Note menu → Edit → change text → "Save note". The note keeps its position by creation time.
+3. Edit. Note menu → Edit → change text → "Save note". The note keeps its position by creation time. Closing the form (X, Android back, Cancel or Close) after something was changed opens "Discard your changes?" ("What you typed here has not been saved."): "Keep editing" stays, "Discard" closes. An untouched form, or one holding only what was prefilled, closes at once, and saving never asks.
 4. Duplicate. Note menu → Duplicate: a copy appears at the top of the list.
 5. Delete. Note menu → Delete: the note disappears and a "Note deleted" snackbar with an Undo action shows. Undo brings the note back in its old position. Saving, editing and duplicating show no success snackbar; only failures do.
 6. Track this (AI configured). Note menu → Track this: the coach opens with the text prefilled and the track-meal chip armed; the person reviews and sends.
@@ -68,7 +71,7 @@ A place to write something down now and decide what to do with it later: "70 g b
 ## Programmatic interaction
 
 - Route: `/app/notes`. On web the exported page is `dist/app/notes.html`; a fresh browser profile with no data redirects to onboarding, so seed first (see [test data](../verification/test-data.md)).
-- There are no `testID` attributes in this screen. Locate controls by accessible name or visible text from `lang/locales/en-us/notes.json`: the header menu button is named "Notes"; the menu items are "Create new note", "Save note", "Edit", "Duplicate", "Track this", "Delete". A note's own ⋮ button has no accessible name on the web (`[role="button"]:not([aria-label])`).
+- There are no `testID` attributes in this screen. Locate controls by accessible name or visible text from `lang/locales/en-us/notes.json`: the create button is named "New note" ("Write your first note" while the list is empty); the form's button is "Save note" and the note menu items are "Edit", "Duplicate", "Track this", "Delete". A note's own ⋮ button is named "More options".
 - Read the stored notes from the web database with the `notes` table rows (`readLokiChunks` in `tests/layoutAudit/flowKit.ts`, or `rows notes` in the verification helper).
 - Existing automation: `.agents/skills/verify-musclog/scripts/checks/notes.mjs` drives create, empty body, edit, duplicate, delete with Undo and reload against the seeded web build, reading the `notes` table after each step. `tests/layoutAudit/routes.ts` lists the route for the layout audit.
 
@@ -91,13 +94,13 @@ A place to write something down now and decide what to do with it later: "70 g b
 ## Gotchas
 
 - `useNotes` must keep `observeWithColumns`; with `observe` an edited note stays stale (pinned by `hooks/__tests__/useNotes.test.ts`).
+- Intended: the note form is `GenericEditModal`, so closing it after typing asks "Discard your changes?"; an untouched form closes at once.
 - Never pass `openCoach` directly as an `onPress`: React Native hands it the press event as options.
 - Web writes reach IndexedDB about 500 ms later (LokiJS autosave). Wait before reloading or reading the store.
 - Notes are not part of any widget and are not mirrored to Health Connect or HealthKit.
-- Observed: `NoteCard` renders its ⋮ `MenuButton` without an `accessibilityLabel`, so the button has no accessible name (seen in the web accessibility tree; `components/cards/NoteCard.tsx` passes none). The header menu button is labelled. Not changed here.
 
 ## Verification status
 
 - Source: inspected for the screen, service and hook.
-- Tests: `NoteService` and `useNotes` unit tests exist; no automated test drives the screen.
+- Tests: `NoteService` and `useNotes` unit tests exist; `components/__tests__/notesScreenCreateParam.dom.test.tsx` covers the `create` parameter.
 - Runtime: exercised 2026-12-07 on web (the screenshot-mode export with the demo seed): empty-body refusal, create, edit by tapping, Duplicate, Delete with the "Note deleted" snackbar and Undo, and persistence across a reload, each proved from the `notes` table by `.agents/skills/verify-musclog/scripts/checks/notes.mjs`. Not exercised: Track this (needs an AI provider), Load more past 12 notes, Android, iOS.

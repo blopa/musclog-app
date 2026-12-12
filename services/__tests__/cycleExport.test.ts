@@ -13,7 +13,8 @@ jest.mock('@/components/cycle/ContextFields', () => ({
   lifeStageTitleKey: (s: string) => s,
 }));
 const date = (d: number) => new Date(2024, 0, d).getTime();
-const t = ((key: string) => key) as TFunction;
+const t = ((key: string, values?: { first: string; second: string }) =>
+  key === 'common.joinDot' && values ? `${values.first} · ${values.second}` : key) as TFunction;
 
 it('includes shared mood and archived custom observations in the selected appointment range', () => {
   const input = {
@@ -49,4 +50,23 @@ it('includes shared mood and archived custom observations in the selected appoin
   const html = buildAppointmentSummaryHtml(input, copy);
   expect(html).toContain('&lt;Personal field&gt;');
   expect(html).not.toContain('<Personal field>');
+});
+
+it('uses the translated detail order in appointment summaries', () => {
+  const reversed = ((key: string, values?: { first: string; second: string }) =>
+    key === 'common.joinDot' && values ? `${values.second} / ${values.first}` : key) as TFunction;
+  const input = {
+    from: date(2),
+    periods: [],
+    history: [],
+    contexts: [],
+    stats: computePredictionStats([]),
+    dayLogs: [],
+    moods: [{ date: date(2), value: 0 }],
+  };
+  const copy = buildSummaryCopy(reversed, 'en-US', input, 3, date(10));
+  expect(copy.observationLines![0]).toMatch(
+    /^cycle\.personalize\.goals\.mood: bodyMetrics\.addEntry\.moods\.0 \/ /
+  );
+  expect(copy.joinDetails!('first', 'second')).toBe('second / first');
 });

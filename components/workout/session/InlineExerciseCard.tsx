@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import type { Units } from '@/constants/settings';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import type Exercise from '@/database/models/Exercise';
@@ -42,6 +43,7 @@ export function InlineExerciseCard({
   onComplete,
   onSkip,
   onDetails,
+  onAddSet,
   showHint = false,
 }: {
   block: SessionBlock;
@@ -63,6 +65,7 @@ export function InlineExerciseCard({
   onComplete: (setId: string) => void;
   onSkip: (setId: string) => void;
   onDetails: (setId: string) => void;
+  onAddSet: () => void;
   showHint?: boolean;
 }) {
   const { t } = useTranslation();
@@ -146,6 +149,8 @@ export function InlineExerciseCard({
             </Text>
           ) : null}
         </View>
+
+        <ListAddButton label={t('trainingFlow.addSet')} disabled={busy} onPress={onAddSet} />
       </View>
     </SurfaceColorProvider>
   );

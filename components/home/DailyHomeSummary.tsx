@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { DailySummaryCard } from '@/components/cards/DailySummaryCard/DailySummaryCard';
 import { DailySummaryEmptyState } from '@/components/cards/DailySummaryCard/DailySummaryEmptyState';
@@ -26,6 +27,7 @@ export function DailyHomeSummary({
   onOpenMenu,
   onSetGoals,
 }: DailyHomeSummaryProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const {
     calories: dailyCalories,
@@ -102,7 +104,14 @@ export function DailyHomeSummary({
               }
             : undefined
         }
-        menuButton={<MenuButton onPress={onOpenMenu} size="sm" color={theme.colors.text.primary} />}
+        menuButton={
+          <MenuButton
+            accessibilityLabel={t('common.a11y.moreOptions')}
+            onPress={onOpenMenu}
+            size="sm"
+            color={theme.colors.text.primary}
+          />
+        }
       />
     </AnimatedContent>
   );

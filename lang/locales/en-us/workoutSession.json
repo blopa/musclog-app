@@ -162,6 +162,9 @@
     "holdHintList": "Where nothing changed, the targets are last time’s. Beat them, or match them with reps to spare, and they go up next time."
   },
   "trainingFlow": {
+    "addSet": "Add set",
+    "removeSet": "Remove set",
+    "addSetTo": "Add set to {{name}}",
     "inline": "Inline",
     "guided": "Guided",
     "setLabel": "Set {{number}}",
@@ -176,6 +179,8 @@
     "rirLabel": "RIR (optional)",
     "rpe": "RPE (optional)",
     "partials": "Partial reps",
+    "setNoteLabel": "Note for this set",
+    "setNoteFailed": "Couldn't save the note. Please try again.",
     "actions": {
       "guidance": "Why?",
       "warmup": "Warm-up",

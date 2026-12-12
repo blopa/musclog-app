@@ -10,12 +10,10 @@ import {
 } from 'lucide-react-native';
 import { type ComponentType, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, Text, View } from 'react-native';
 
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
-import { MasterLayout } from '@/components/MasterLayout';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
@@ -244,124 +242,117 @@ export default function TrainingSetupScreen() {
     </Text>
   );
 
+  const footer = (
+    <>
+      <Button
+        label={t('onboarding.trainingSetup.continue')}
+        onPress={handleContinue}
+        variant="gradientCta"
+        size="md"
+        width="full"
+        disabled={isSaving}
+        loading={isSaving}
+      />
+      <MaybeLaterButton onPress={handleSkip} text={t('onboarding.trainingSetup.skip')} />
+    </>
+  );
+
   return (
-    <MasterLayout showNavigationMenu={false}>
-      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-        <QuickSetupProgressBar current={step} total={total} />
-
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ paddingBottom: 160 }}
-          showsVerticalScrollIndicator={false}
+    <OnboardingScrollScaffold
+      header={<QuickSetupProgressBar current={step} total={total} />}
+      footer={footer}
+    >
+      <View className="px-6 pt-6">
+        <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
+          {t('onboarding.trainingSetup.title')}
+        </Text>
+        <Text
+          className="mb-8"
+          style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
         >
-          <View className="px-6 pt-6">
-            <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
-              {t('onboarding.trainingSetup.title')}
-            </Text>
-            <Text
-              className="mb-8"
-              style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
-            >
-              {t('onboarding.trainingSetup.subtitle')}
-            </Text>
+          {t('onboarding.trainingSetup.subtitle')}
+        </Text>
 
-            <View className="mb-8 gap-3">
-              {sectionLabel('onboarding.trainingSetup.locationLabel')}
-              {renderCards(LOCATION_OPTIONS, location, setLocation)}
-            </View>
+        <View className="mb-8 gap-3">
+          {sectionLabel('onboarding.trainingSetup.locationLabel')}
+          {renderCards(LOCATION_OPTIONS, location, setLocation)}
+        </View>
 
-            {mode === 'quick' ? (
-              <View className="mb-8 gap-3">
-                {sectionLabel('onboarding.trainingSetup.experienceLabel')}
-                <SegmentedControl
-                  options={EXPERIENCE_VALUES.map((value) => ({
-                    value,
-                    label: t(`onboarding.trainingSetup.experience.${value}`),
-                  }))}
-                  value={experience}
-                  onValueChange={(v) => setExperience(v as LiftingExperience)}
-                  variant="gradient"
-                />
-              </View>
-            ) : null}
-
-            <View className="mb-8 gap-3">
-              {sectionLabel('onboarding.trainingSetup.daysLabel')}
-              <SegmentedControl
-                options={TRAINING_DAYS_OPTIONS.map((value) => ({
-                  value: String(value),
-                  label:
-                    value === TRAINING_DAYS_OPTIONS[TRAINING_DAYS_OPTIONS.length - 1]
-                      ? t('onboarding.trainingSetup.daysMax', { count: value })
-                      : String(value),
-                }))}
-                value={String(days)}
-                onValueChange={(v) => setDays(Number(v))}
-                variant="gradient"
-              />
-            </View>
-
-            <View className="mb-8 gap-3">
-              {sectionLabel('onboarding.trainingSetup.comingBackLabel')}
-              <ToggleInput
-                items={[
-                  {
-                    key: 'coming-back',
-                    label: t('onboarding.trainingSetup.comingBack'),
-                    subtitle: t('onboarding.trainingSetup.comingBackDesc'),
-                    value: comingBack,
-                    onValueChange: setComingBack,
-                  },
-                ]}
-              />
-              {comingBack ? (
-                <View className="gap-2">
-                  <Text
-                    style={{
-                      color: theme.colors.text.secondary,
-                      fontSize: theme.typography.fontSize.sm,
-                    }}
-                  >
-                    {t('onboarding.trainingSetup.breakLengthLabel')}
-                  </Text>
-                  {BREAK_LENGTHS.map((value) => (
-                    <ListRow
-                      key={value}
-                      title={t(BREAK_LENGTH_LABEL_KEYS[value])}
-                      selected={breakLength === value}
-                      onPress={() => setBreakLength(value)}
-                    />
-                  ))}
-                </View>
-              ) : null}
-            </View>
-
-            <View className="mb-4 gap-3">
-              {sectionLabel('onboarding.trainingSetup.helpLabel')}
-              {renderCards(AUTONOMY_OPTIONS, autonomy, setAutonomy)}
-            </View>
-
-            <Text
-              style={{ color: theme.colors.text.tertiary, fontSize: theme.typography.fontSize.xs }}
-            >
-              {t('onboarding.trainingSetup.changeLater')}
-            </Text>
+        {mode === 'quick' ? (
+          <View className="mb-8 gap-3">
+            {sectionLabel('onboarding.trainingSetup.experienceLabel')}
+            <SegmentedControl
+              options={EXPERIENCE_VALUES.map((value) => ({
+                value,
+                label: t(`onboarding.trainingSetup.experience.${value}`),
+              }))}
+              value={experience}
+              onValueChange={(v) => setExperience(v as LiftingExperience)}
+              variant="gradient"
+            />
           </View>
-        </ScrollView>
+        ) : null}
 
-        <BottomButtonWrapper>
-          <Button
-            label={t('onboarding.trainingSetup.continue')}
-            onPress={handleContinue}
-            variant="gradientCta"
-            size="md"
-            width="full"
-            disabled={isSaving}
-            loading={isSaving}
+        <View className="mb-8 gap-3">
+          {sectionLabel('onboarding.trainingSetup.daysLabel')}
+          <SegmentedControl
+            options={TRAINING_DAYS_OPTIONS.map((value) => ({
+              value: String(value),
+              label:
+                value === TRAINING_DAYS_OPTIONS[TRAINING_DAYS_OPTIONS.length - 1]
+                  ? t('onboarding.trainingSetup.daysMax', { count: value })
+                  : String(value),
+            }))}
+            value={String(days)}
+            onValueChange={(v) => setDays(Number(v))}
+            variant="gradient"
           />
-          <MaybeLaterButton onPress={handleSkip} text={t('onboarding.trainingSetup.skip')} />
-        </BottomButtonWrapper>
-      </SafeAreaView>
-    </MasterLayout>
+        </View>
+
+        <View className="mb-8 gap-3">
+          {sectionLabel('onboarding.trainingSetup.comingBackLabel')}
+          <ToggleInput
+            items={[
+              {
+                key: 'coming-back',
+                label: t('onboarding.trainingSetup.comingBack'),
+                subtitle: t('onboarding.trainingSetup.comingBackDesc'),
+                value: comingBack,
+                onValueChange: setComingBack,
+              },
+            ]}
+          />
+          {comingBack ? (
+            <View className="gap-2">
+              <Text
+                style={{
+                  color: theme.colors.text.secondary,
+                  fontSize: theme.typography.fontSize.sm,
+                }}
+              >
+                {t('onboarding.trainingSetup.breakLengthLabel')}
+              </Text>
+              {BREAK_LENGTHS.map((value) => (
+                <ListRow
+                  key={value}
+                  title={t(BREAK_LENGTH_LABEL_KEYS[value])}
+                  selected={breakLength === value}
+                  onPress={() => setBreakLength(value)}
+                />
+              ))}
+            </View>
+          ) : null}
+        </View>
+
+        <View className="mb-4 gap-3">
+          {sectionLabel('onboarding.trainingSetup.helpLabel')}
+          {renderCards(AUTONOMY_OPTIONS, autonomy, setAutonomy)}
+        </View>
+
+        <Text style={{ color: theme.colors.text.tertiary, fontSize: theme.typography.fontSize.xs }}>
+          {t('onboarding.trainingSetup.changeLater')}
+        </Text>
+      </View>
+    </OnboardingScrollScaffold>
   );
 }

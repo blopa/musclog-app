@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { CheckCircle2, Dumbbell, Play, TrendingUp, Warehouse } from 'lucide-react-native';
+import { CheckCircle2, Dumbbell, Play, Plus, TrendingUp, Warehouse } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -26,11 +26,13 @@ export function WorkoutTodayCard({
   activeOnly = false,
   onPreview,
   onDiscard,
+  onStartEmpty,
   refreshKey = 0,
 }: {
   activeOnly?: boolean;
   onPreview?: (templateId: string, planId?: string) => void;
   onDiscard?: () => void;
+  onStartEmpty?: () => void;
   refreshKey?: number;
 }) {
   const { t, i18n } = useTranslation();
@@ -242,6 +244,24 @@ export function WorkoutTodayCard({
       ))}
       {!primary && !finished.length ? (
         <Text className="text-sm text-text-secondary">{t('trainingFlow.restDay')}</Text>
+      ) : null}
+      {onStartEmpty && primary ? (
+        <TextButton
+          align="center"
+          icon={Plus}
+          label={t('freeTraining.startFreeTraining')}
+          onPress={onStartEmpty}
+        />
+      ) : null}
+      {onStartEmpty && !primary ? (
+        <Button
+          label={t('freeTraining.startFreeTraining')}
+          icon={Plus}
+          variant="secondary"
+          size="sm"
+          width="full"
+          onPress={onStartEmpty}
+        />
       ) : null}
       {context}
     </View>

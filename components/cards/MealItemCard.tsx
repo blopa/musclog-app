@@ -139,10 +139,14 @@ export function MealItemCard({
                   fontSize: theme.typography.fontSize.xs,
                 }}
               >
-                {tags.join(' • ')}
+                {tags.reduce(
+                  (first, second) => (first ? t('common.joinBullet', { first, second }) : second),
+                  ''
+                )}
               </Text>
             </View>
             <MenuButton
+              accessibilityLabel={t('common.a11y.moreOptions')}
               size="sm"
               onPress={onMenuPress}
               color={theme.colors.text.secondary}

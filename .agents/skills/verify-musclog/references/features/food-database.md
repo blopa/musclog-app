@@ -54,6 +54,7 @@ tests:
   - database/services/__tests__/FoodServiceCnf.integration.test.ts
   - constants/__tests__/foodSearchSources.test.ts
   - components/settings/__tests__/CnfDatasetControls.dom.test.tsx
+  - components/modals/__tests__/CreateCustomFoodModal.dom.test.tsx
 tables: [foods, food_portions, food_food_portions, food_aliases]
 settings: [food_search_source, include_fiber_in_carbs]
 related: [food-logging, meals, nutrition-goals, settings, data-management]
@@ -76,9 +77,11 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 ## Sub-features
 
+- Duplicated foods and portions get default names using the current app language.
+
 - `search`: searches enabled text-search sources and local foods in one list (`FoodSearchModal`). Canadian Nutrient File results form their own "Canadian Nutrient File (n)" section and filter tab, shown first on devices whose region is Canada.
 - `cnf-dataset`: the Canadian Nutrient File download, update and removal (`CnfDatasetControls`). Foods carry external id `cnf:<food code>`; a food's details show its household servings (for example "1 medium") and the credit line.
-- `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting.
+- `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting. Closing it after a change asks "Discard your changes?"; a name carried from `Create "{query}"` alone closes at once.
 - `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Data → Advanced "Manage portions data" and picked in `PortionSizesPickerModal`.
 - `serving-size`: `ServingSizeSelector` shows a food's amount in grams or ounces, or as a portion count.
 - `quality-badges`: Nutri-Score, NOVA group and Eco-Score when the source provides them. A food without them shows no badge.
@@ -88,7 +91,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 ## User navigation
 
 - Food tab (`/app/nutrition/food`) → the food search via the add-food action. The search sheet title is "What did you eat?" (`food.addFoodModal.title`).
-- Create a food: from the search sheet, "Create custom food".
+- Create a food: from the search sheet, "Create custom food"; from food search, "Create food" or `Create "{name}"`. Opened with a searched name the form starts blank with that name.
 - Food library and portions: Settings → Data → Advanced → "Manage portions data" (`settings.advancedSettings.managePortionsData`). The food library list is titled "Food library" (`food.manageFoodLibrary.title`).
 - Food search sources: Settings → Basic settings → "Food search sources".
 - Leave a sheet with its Close button or the header back action.

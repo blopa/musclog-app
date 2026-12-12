@@ -4,19 +4,24 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { Button } from '@/components/theme/Button';
 import { FieldError } from '@/components/theme/FieldError';
+import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { type MuscleGroup } from '@/database/models';
+import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { saveExerciseImage } from '@/utils/file';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 const PRIMARY_MUSCLES_KEYS: (MuscleGroup | 'legs' | 'arms' | 'core')[] = [
@@ -39,12 +44,22 @@ const SECONDARY_MUSCLES_KEYS: (MuscleGroup | 'abs' | 'forearms' | 'traps' | 'glu
 type CreateExerciseModalProps = {
   visible: boolean;
   onClose: () => void;
+  initialName?: string;
+  onCreated?: (exercise: Exercise) => void;
 };
 
-export default function CreateExerciseModal({ visible, onClose }: CreateExerciseModalProps) {
+export default function CreateExerciseModal({
+  visible,
+  onClose,
+  initialName: initialNameProp,
+  onCreated,
+}: CreateExerciseModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [exerciseName, setExerciseName] = useSubModalState(visible, '');
+  const [exerciseName, setExerciseName] = useKeyedState<string>(
+    () => (visible ? (initialNameProp ?? '') : ''),
+    [visible]
+  );
   const { errors, validate, clearError } = useFieldErrors<'name' | 'primaryMuscle'>(visible);
   const [primaryMuscle, setPrimaryMuscle] = useSubModalState<string | null>(visible, null);
   const [secondaryMuscles, setSecondaryMuscles] = useSubModalState<string[]>(visible, []);
@@ -54,6 +69,12 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
   const [imageUri, setImageUri] = useSubModalState<string | undefined>(visible, undefined);
   const [videoUrl, setVideoUrl] = useSubModalState(visible, '');
   const [showVideoInput, setShowVideoInput] = useSubModalVisibility(visible);
+
+  const isDirty = useFormBaseline(
+    { name: exerciseName, primaryMuscle, secondaryMuscles, isBodyweightOnly, imageUri, videoUrl },
+    { resetKeys: [visible] }
+  );
+  const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
 
   const PRIMARY_MUSCLES = PRIMARY_MUSCLES_KEYS.map((value) => ({
     value,
@@ -77,7 +98,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
     setIsCreating(true);
     try {
       const equipmentType = isBodyweightOnly ? 'bodyweight' : 'other';
-      await ExerciseService.createExercise(
+      const exercise = await ExerciseService.createExercise(
         exerciseName.trim(),
         '',
         primaryMuscle as MuscleGroup,
@@ -86,6 +107,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
         1.0,
         imageUri
       );
+      onCreated?.(exercise);
       onClose();
     } catch (error) {
       handleError(error, 'CreateExerciseModal.handleSave', {
@@ -143,16 +165,13 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={guard.requestClose}
       title={t('exercises.createExercise.title')}
       scrollable={false}
       footer={
-        <Button
+        <FormFooter
           label={t('exercises.createExercise.createButton')}
           onPress={handleCreateExercise}
-          variant="gradientCta"
-          size="md"
-          width="full"
           loading={isCreating}
           disabled={isCreating}
         />
@@ -348,6 +367,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
         title={t('exercises.createExercise.primaryMuscleGroup')}
         items={pickerMenuItems}
       />
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

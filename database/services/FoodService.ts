@@ -9,6 +9,7 @@ import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
 import MealFood from '@/database/models/MealFood';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import i18n from '@/lang/lang';
 import { ProductV3 } from '@/types/openFoodFacts';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
@@ -723,7 +724,7 @@ export class FoodService {
 
       const newFood = await database.get<Food>('foods').create((food) => {
         food.isAiGenerated = originalFood.isAiGenerated;
-        food.name = `${originalFood.name} (Copy)`;
+        food.name = i18n.t('common.copyName', { name: originalFood.name });
         food.brand = originalFood.brand;
         food.barcode = originalFood.barcode;
         food.description = originalFood.description;

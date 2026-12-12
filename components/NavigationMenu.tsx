@@ -180,7 +180,14 @@ export const NavigationMenu = memo(function NavigationMenu({
           key={slotKey}
           active={active}
           label={t(NAV_DESTINATIONS[slotKey].labelKey)}
-          accessibilityLabel={`${t(NAV_DESTINATIONS[slotKey].labelKey)}${slotKey === 'checkin' && weeklyReview?.ready ? ` · ${t('weeklyReview.ready')}` : ''}`}
+          accessibilityLabel={
+            slotKey === 'checkin' && weeklyReview?.ready
+              ? t('common.joinDot', {
+                  first: t(NAV_DESTINATIONS[slotKey].labelKey),
+                  second: t('weeklyReview.ready'),
+                })
+              : t(NAV_DESTINATIONS[slotKey].labelKey)
+          }
           badge={Boolean(slotKey === 'checkin' && weeklyReview?.ready)}
           onPress={() => {
             if (!active || slot.navigateWhenActive) {
@@ -213,7 +220,7 @@ export const NavigationMenu = memo(function NavigationMenu({
 
   return (
     <View
-      className="absolute bottom-0 left-0 right-0 border-t border-border-dark"
+      className="border-t border-border-dark"
       onLayout={handleBarLayout}
       style={{
         backgroundColor: theme.colors.background.card,

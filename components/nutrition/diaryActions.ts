@@ -4,7 +4,7 @@ export type DiaryActionScope = 'selection' | 'food' | 'meal' | 'group';
 
 export type DiaryTransferMode = 'copy' | 'move' | 'split';
 
-export type DiaryPanelKind = DiaryTransferMode | 'scale' | 'combine';
+export type DiaryPanelKind = DiaryTransferMode | 'scale' | 'combine' | 'increase';
 
 export type DiaryActionKind = DiaryPanelKind | 'delete';
 
@@ -44,7 +44,7 @@ const SINGLE_SUBJECT_TRANSFER = {
   split: { successKey: 'food.actions.splitSuccess' },
 } as const satisfies Record<DiaryTransferMode, TransferCopy>;
 
-export const DIARY_SCOPE_COPY = {
+export const DIARY_SCOPE_COPY: Record<DiaryActionScope, ScopeCopy> = {
   selection: {
     transfer: {
       copy: {
@@ -93,4 +93,4 @@ export const DIARY_SCOPE_COPY = {
       params: () => ({}),
     },
   },
-} as const satisfies Record<DiaryActionScope, ScopeCopy>;
+};

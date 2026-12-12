@@ -126,7 +126,6 @@ describe('which prompts carry a persona', () => {
     'createWorkoutPlanPrompt',
     'getCalculateNextWorkoutVolumePrompt',
     'getParsePastWorkoutsPrompt',
-    'getParsePastNutritionPrompt',
     'getRetrospectiveNutritionPrompt',
     'getGenerateMealPlanPrompt',
   ])('%s stays neutral: its output is structured data', (name) => {

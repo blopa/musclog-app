@@ -162,7 +162,11 @@ export function CycleTrends({ onSelectDay }: { onSelectDay: (day: number) => voi
       {found.slice(0, 50).map((log) => (
         <TextButton
           key={log.id}
-          label={`${date(log.date)}${log.note ? ` · ${log.note.slice(0, 80)}` : ''}`}
+          label={
+            log.note
+              ? t('common.joinDot', { first: date(log.date), second: log.note.slice(0, 80) })
+              : date(log.date)
+          }
           onPress={() => onSelectDay(log.date)}
         />
       ))}

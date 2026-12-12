@@ -134,7 +134,13 @@ export function GoalHistoryCard({
           <Text className="text-xs font-semibold text-text-secondary">{goal.dateRange}</Text>
           <View className="flex-row items-center gap-1">
             <EatingPhaseBadge phase={goal.phase} variant="compact" showBorder={true} />
-            {hasMenu ? <MenuButton size="sm" onPress={() => setMenuVisible(true)} /> : null}
+            {hasMenu ? (
+              <MenuButton
+                accessibilityLabel={t('common.a11y.moreOptions')}
+                size="sm"
+                onPress={() => setMenuVisible(true)}
+              />
+            ) : null}
           </View>
         </View>
 
@@ -172,12 +178,11 @@ export function GoalHistoryCard({
                       className="text-text-secondary"
                       style={{ fontSize: theme.typography.fontSize.xs }}
                     >
-                      {t('goalHistoryCard.proteinPrefix')}:{formatInteger(goal.protein)}
-                      {t('goalHistoryCard.g')} • {t('goalHistoryCard.carbsPrefix')}:
-                      {formatInteger(goal.carbs)}
-                      {t('goalHistoryCard.g')} • {t('goalHistoryCard.fatPrefix')}:
-                      {formatInteger(goal.fat)}
-                      {t('goalHistoryCard.g')}
+                      {[
+                        `${t('goalHistoryCard.proteinPrefix')}:${formatInteger(goal.protein)}${t('goalHistoryCard.g')}`,
+                        `${t('goalHistoryCard.carbsPrefix')}:${formatInteger(goal.carbs)}${t('goalHistoryCard.g')}`,
+                        `${t('goalHistoryCard.fatPrefix')}:${formatInteger(goal.fat)}${t('goalHistoryCard.g')}`,
+                      ].reduce((first, second) => t('common.joinBullet', { first, second }))}
                     </Text>
                   </>
                 )}

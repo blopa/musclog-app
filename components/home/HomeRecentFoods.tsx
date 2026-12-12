@@ -1,10 +1,9 @@
-import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { FoodItemCard } from '@/components/cards/FoodItemCard';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { Button } from '@/components/theme/Button';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { WorkoutFoodEmptyState } from '@/components/WorkoutFoodEmptyState';
 import type { UseNutritionLogsResultRecentLogs } from '@/hooks/useNutritionLogs';
@@ -97,14 +96,7 @@ export function HomeRecentFoods({
           />
         ))}
 
-        <Button
-          variant="dashed"
-          size="sm"
-          width="full"
-          icon={Plus}
-          label={t('food.meals.addFood')}
-          onPress={onAddFood}
-        />
+        <ListAddButton label={t('food.meals.addFood')} onPress={onAddFood} />
       </View>
     </AnimatedContent>
   );

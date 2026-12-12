@@ -28,7 +28,6 @@ import {
   type MacroEstimate,
   mealSchemaDialect,
   type NutritionEntry,
-  type ParsedNutrition,
   type ParsedWorkout,
   reportAiError,
   schemaOfFunction,
@@ -49,8 +48,6 @@ import {
   getGenerateWorkoutPlanFunctions,
   getMealCritiquePrompt,
   getNutritionInsightsPrompt,
-  getParsePastNutritionFunctions,
-  getParsePastNutritionPrompt,
   getParsePastWorkoutsFunctions,
   getParsePastWorkoutsPrompt,
   getParseRetrospectiveNutritionFunctions,
@@ -514,32 +511,6 @@ async function parsePastWorkoutsJob(
 }
 
 export const parsePastWorkouts = withFailover(parsePastWorkoutsJob);
-
-async function parsePastNutritionJob(
-  config: CoachAIConfig,
-  userMessage: string
-): Promise<ParsedNutrition[] | null> {
-  return userFacing('parsePastNutrition', async () => {
-    const lang = config.language ?? DEFAULT_LANG;
-    const systemPrompt = await getParsePastNutritionPrompt(userMessage, lang);
-    const schema = schemaOfFunction(getParsePastNutritionFunctions());
-    const parsed = await extractWithConsensus<{ pastNutrition: ParsedNutrition[] }>(
-      config,
-      (followUp) =>
-        generateStructured<{ pastNutrition: ParsedNutrition[] }>(config, {
-          systemPrompt,
-          userMessage: i18n.t('coach.aiInstructions.parseNutrition', { lng: lang }),
-          schema,
-          schemaName: 'parsePastNutrition',
-          followUp,
-        })
-    );
-
-    return parsed?.pastNutrition ?? null;
-  });
-}
-
-export const parsePastNutrition = withFailover(parsePastNutritionJob);
 
 async function parseRetrospectiveNutritionJob(
   config: CoachAIConfig,

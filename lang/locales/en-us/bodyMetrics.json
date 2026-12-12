@@ -118,7 +118,6 @@
       "enterBodyFat": "Enter body fat",
       "enterHeight": "Enter height",
       "date": "Date",
-      "time": "Time",
       "moodQuestion": "How do you feel today?",
       "supplementQuestion": "Did you take your supplement today?",
       "supplementQuestionWithName": "Did you take {{name}} today?",

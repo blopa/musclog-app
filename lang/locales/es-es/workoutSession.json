@@ -162,6 +162,9 @@
     "holdHintList": "Donde no cambió nada, los objetivos son los de la última vez. Supéralos, o iguálalos con repeticiones de sobra, y subirán la próxima vez."
   },
   "trainingFlow": {
+    "addSet": "Añadir serie",
+    "removeSet": "Quitar serie",
+    "addSetTo": "Añadir serie a {{name}}",
     "inline": "En línea",
     "guided": "Guiado",
     "setLabel": "Serie {{number}}",
@@ -176,6 +179,8 @@
     "rirLabel": "RIR (opcional)",
     "rpe": "RPE (opcional)",
     "partials": "Repeticiones parciales",
+    "setNoteLabel": "Nota de esta serie",
+    "setNoteFailed": "No se pudo guardar la nota. Inténtalo de nuevo.",
     "actions": {
       "guidance": "¿Por qué?",
       "warmup": "Calentamiento",

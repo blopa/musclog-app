@@ -61,7 +61,6 @@
     },
     "aiInstructions": {
       "parseWorkouts": "Parse de workouts en geef de gestructureerde lijst terug.",
-      "parseNutrition": "Parse de voedingsgegevens en geef de gestructureerde lijst terug.",
       "parseRetrospectiveNutrition": "Parse de maaltijden en geef de gestructureerde lijst terug.",
       "generateWorkoutPlanWithHistory": "Genereer een workoutplan op basis van dit gesprek.",
       "generateWorkoutPlanDefault": "Genereer een eenvoudig wekelijks workoutplan (bijv. 3-daagse split)."
@@ -95,6 +94,7 @@
     },
     "quickSettings": {
       "title": "Snelle instellingen",
+      "save": "Instellingen opslaan",
       "subtitle": "Pas aan hoe Loggy denkt en welke context het ontvangt."
     },
     "confirmClear": {
@@ -154,6 +154,7 @@
       "onDeviceNote": "AI op het apparaat gebruikt altijd Loggy. Schakel over op cloud-AI of lokale AI om een andere coach te kiezen.",
       "custom": {
         "title": "Eigen coach",
+        "save": "Coach opslaan",
         "nameLabel": "Naam",
         "namePlaceholder": "bijv. Coach Atlas",
         "voiceLabel": "Hoe hij praat",

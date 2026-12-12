@@ -39,6 +39,7 @@
     "trySomethingElse": "Essaie une autre recherche ou crée un aliment personnalisé",
     "noRecentFoods": "Aucun aliment récent pour l'instant. Recherche un aliment ou crée le tien.",
     "createFood": "Créer un aliment",
+    "createNamed": "Créer « {{name}} »",
     "noFavoriteFoods": "Aucun aliment favori",
     "loadFavoritesError": "Impossible de charger les favoris",
     "yourFavoriteFoods": "Tes aliments favoris",

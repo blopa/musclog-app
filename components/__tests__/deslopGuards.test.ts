@@ -163,7 +163,6 @@ describe('Phase 3: rows, menus and settings', () => {
     'components/ManagementItem.tsx',
     'components/TrackingMethodButton.tsx',
     'components/BottomPopUpMenu.tsx',
-    'components/MealTypeButton.tsx',
   ])('%s draws no tinted icon container', (path) => {
     const source = stripComments(readFileSync(join(root, path), 'utf8'));
     expect(source).not.toMatch(/iconDarker|iconDark\b|secondaryDark|LinearGradient/);

@@ -63,6 +63,9 @@ jest.mock('@/components/QuickSetupProgressBar', () => ({ QuickSetupProgressBar: 
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: any) => children,
 }));
+jest.mock('react-native-keyboard-controller', () => ({
+  KeyboardAwareScrollView: ({ children }: any) => children,
+}));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({ label, onPress, disabled, loading }: any) =>
     require('react').createElement(
@@ -153,7 +156,7 @@ it('still saves the day when mood cannot be loaded, leaving the mood untouched',
     dayLogs: [{ ...blankDayLog(day), id: 'd', timezone: '+00:00', pain: 4 }],
   });
   render(createElement(CycleDaySheet, { visible: true, day, onClose: jest.fn() }));
-  const save = screen.getByRole('button', { name: 'common.save' }) as HTMLButtonElement;
+  const save = screen.getByRole('button', { name: 'cycle.daySheet.save' }) as HTMLButtonElement;
   expect(save.disabled).toBe(false);
   fireEvent.click(save);
   await waitFor(() =>
@@ -171,10 +174,10 @@ it('does not display an unlogged mood as Okay and preserves archived observation
   await screen.findByText('mood:-1');
   await waitFor(() =>
     expect(
-      (screen.getByRole('button', { name: 'common.save' }) as HTMLButtonElement).disabled
+      (screen.getByRole('button', { name: 'cycle.daySheet.save' }) as HTMLButtonElement).disabled
     ).toBe(false)
   );
-  fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+  fireEvent.click(screen.getByRole('button', { name: 'cycle.daySheet.save' }));
   await waitFor(() =>
     expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ observations }), undefined)
   );

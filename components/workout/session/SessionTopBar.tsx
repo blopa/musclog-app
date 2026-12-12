@@ -1,5 +1,5 @@
 import { ChevronLeft, LayoutList, MoreVertical, Square } from 'lucide-react-native';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { IconButton } from '@/components/theme/IconButton';
@@ -77,8 +77,20 @@ export function SessionTopBar({
             {title}
           </Text>
           <Text className="text-xs text-text-secondary" numberOfLines={1}>
-            <Text className="font-semibold tabular-nums text-accent-primary">{duration}</Text>
-            {` · ${t('trainingFlow.progress', { done: formatInteger(done), total: formatInteger(total) })}`}
+            <Trans
+              i18nKey="common.styledJoinDot"
+              values={{
+                first: duration,
+                second: t('trainingFlow.progress', {
+                  done: formatInteger(done),
+                  total: formatInteger(total),
+                }),
+              }}
+              components={{
+                first: <Text className="font-semibold tabular-nums text-accent-primary" />,
+                second: <Text />,
+              }}
+            />
           </Text>
         </View>
         <IconButton

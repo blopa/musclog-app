@@ -3,6 +3,7 @@ import { database } from '@/database/database-instance';
 import { GymService } from '@/database/services/GymService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
+import { serializeSetPrescription } from '@/utils/setPrescription';
 import { kgToDisplay } from '@/utils/unitConversion';
 
 jest.mock('@nozbe/watermelondb', () => ({
@@ -361,6 +362,68 @@ describe('WorkoutProgressionService', () => {
 
       expect(sets[0].weight).toBe(80);
       expect(JSON.parse(sets[0].adjustmentJson)).toMatchObject({ cause: 'repeat', to: 80 });
+    });
+
+    it('does not count an added set that was never performed against the last session', async () => {
+      const extraPlanned = {
+        weight: 62,
+        reps: 8,
+        restTimeAfter: 60,
+        completionStatus: 'planned',
+        setType: 'normal',
+        setOrder: 3,
+        prescriptionJson: serializeSetPrescription({
+          plan: { weightKg: 62, reps: 8 },
+          recommendation: { weightKg: 62, reps: 8 },
+          extra: true,
+        }),
+      };
+
+      const withoutExtra = planned('s1');
+      installHistory({ sets: [withoutExtra], previousSets: lastSession(62, 4) });
+      await WorkoutProgressionService.applyStartProgression('wl-1');
+
+      const withExtra = planned('s1');
+      installHistory({
+        sets: [withExtra],
+        previousSets: [...lastSession(62, 4), extraPlanned],
+      });
+      await WorkoutProgressionService.applyStartProgression('wl-1');
+
+      expect(withoutExtra.weight).toBeGreaterThan(62);
+      expect(withExtra.weight).toBe(withoutExtra.weight);
+    });
+
+    it('counts an added set that was performed as part of the last session', async () => {
+      const extraPerformed = {
+        weight: 62,
+        reps: 5,
+        restTimeAfter: 60,
+        completionStatus: 'performed',
+        setType: 'normal',
+        repsInReserve: 0,
+        rirRecorded: true,
+        setOrder: 3,
+        prescriptionJson: serializeSetPrescription({
+          plan: { weightKg: 62, reps: 5 },
+          recommendation: { weightKg: 62, reps: 5 },
+          extra: true,
+        }),
+      };
+
+      const withoutExtra = planned('s1');
+      installHistory({ sets: [withoutExtra], previousSets: lastSession(62, 4) });
+      await WorkoutProgressionService.applyStartProgression('wl-1');
+
+      const withExtra = planned('s1');
+      installHistory({
+        sets: [withExtra],
+        previousSets: [...lastSession(62, 4), extraPerformed],
+      });
+      await WorkoutProgressionService.applyStartProgression('wl-1');
+
+      expect(withoutExtra.weight).toBeGreaterThan(62);
+      expect(withExtra.weight).not.toBe(withoutExtra.weight);
     });
 
     it('leaves a set alone when the target already equals the plan', async () => {

@@ -37,7 +37,7 @@ runtime: []
 
 ## Overview
 
-Where a person records how their body changes: weigh-ins, body fat, height, tape measurements and a few derived or device-fed figures, each with a date and time. The history screen shows the entries as a list with trend notes and charts; the Profile screen shows the latest weight, height and body fat. Weight and body fat are encrypted at rest; the metric type, date and timezone are plaintext so history can be queried.
+Where a person records how their body changes: weigh-ins, body fat, height, tape measurements and a few derived or device-fed figures, each with a calendar day (entries from a health sync or a scale also carry a time). The history screen shows the entries as a list with trend notes and charts; the Profile screen shows the latest weight, height and body fat. Weight and body fat are encrypted at rest; the metric type, date and timezone are plaintext so history can be queried.
 
 ## Availability
 
@@ -60,7 +60,8 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 ## User navigation
 
-- Profile tab → "Current stats" → "History" button → Body metrics history sheet (`bodyMetrics.header.title`, "Body metrics"). The Profile stat cards themselves are not tappable.
+- Profile tab → "Current stats" → "History" button → Body metrics history sheet (`bodyMetrics.header.title`, "Body metrics").
+- Profile tab → Weight card ("Log weight") → the add-entry sheet directly.
 - In that sheet the header button "New metric" opens the add-entry sheet.
 - Home → mood prompt ("How do you feel today?") when enabled.
 - Home → steps stat (`home.dailyStats.*`) → metric history for `daily_steps`.
@@ -69,7 +70,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 ## User journeys
 
-1. Log a weigh-in. Profile → History → New metric. Choose "Weight", set the value with the steppers or by typing, adjust date and time if needed, press "Save entry". The history shows the new entry at the top and the Profile weight stat updates.
+1. Log a weigh-in. Profile → History → New metric. Choose "Weight". The field starts at the latest weigh-in (70 kg, 15% or 170 cm with none); tap the number to type it, or step by 0.1 (1 for height). Adjust the date if needed and press "Save entry", which is disabled until a value is changed or typed. The history shows the new entry at the top and the Profile weight stat updates.
 2. Log body fat. Same sheet, choose "Body fat" from the selector, enter the percentage, save. The entry appears with the body fat label.
 3. Log height. Choose "Height" and save; Profile height updates.
 4. Filter history. Open the filter control in history, choose a trend or sort order, press "Apply". Press "Reset" to clear.
@@ -107,6 +108,8 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 ## Gotchas
 
 - Intended: weight and body fat are encrypted, so a raw-SQL check sees ciphertext. `UserMetricService` decrypts through the model.
+- Intended: the add sheet has no time field, because `user_metrics.date` is a calendar day (local midnight). History treats midnight in the recorded timezone as date-only and shows a time for other entries (`hasTimeOfDay`); if the recorded timezone is unavailable, it uses the device timezone. A device-midnight entry whose stamp is at most an hour off the device's offset on that day also counts as date-only, because the add sheet stamps the offset of the moment it saves, not of the chosen day, so a date picked across a DST change reads as 23:00 or 01:00 otherwise.
+- Intended: of two entries on one day, the one saved or edited last is listed first (`getMetricsHistory` breaks date ties by `updated_at`).
 - Intended: the add sheet offers only Weight, Body fat and Height; circumferences and other types are recorded through the data-log path.
 - Observed: the chart metric selector in `BodyMetricsHistoryModal` offers BMI and FFMI, which are derived values with no add path; no manual entry for them was found in the add sheet.
 - Observed: steps are read-only in the history; no manual entry path was found in the add sheet.

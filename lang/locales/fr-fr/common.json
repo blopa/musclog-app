@@ -29,6 +29,12 @@
     "kcal": "kcal",
     "min": "min",
     "cancel": "Annuler",
+    "discardChanges": {
+      "title": "Abandonner les modifications ?",
+      "message": "Ce que vous avez saisi ici n'a pas été enregistré.",
+      "discard": "Abandonner",
+      "keepEditing": "Continuer à modifier"
+    },
     "tryAgain": "Réessayer",
     "photo": "Photo",
     "loading": "Chargement...",
@@ -183,7 +189,9 @@
       "showValue": "Afficher la valeur",
       "hideValue": "Masquer la valeur",
       "scrollDown": "Faire défiler vers le bas",
-      "holdToSpeak": "Maintenir pour parler"
+      "holdToSpeak": "Maintenir pour parler",
+      "shareImage": "Partager l’image",
+      "downloadImage": "Télécharger l’image"
     },
     "externalAssistant": {
       "copied": "Instructions copiées",
@@ -216,6 +224,11 @@
       "minimumApp": "Musclog est réservé aux personnes âgées de {{age}} ans et plus.",
       "cloudAi": "Musclog Iron et l'option d'IA gratuite sont réservés aux personnes âgées de {{age}} ans et plus."
     },
-    "healthDisclaimer": "Les objectifs caloriques, les poids et les programmes sont des estimations, pas des avis médicaux. Si tu es enceinte ou allaites, si tu as ou as eu un trouble du comportement alimentaire, ou si tu as une blessure ou un problème de santé, parle à un médecin ou à un autre professionnel avant de les suivre."
+    "healthDisclaimer": "Les objectifs caloriques, les poids et les programmes sont des estimations, pas des avis médicaux. Si tu es enceinte ou allaites, si tu as ou as eu un trouble du comportement alimentaire, ou si tu as une blessure ou un problème de santé, parle à un médecin ou à un autre professionnel avant de les suivre.",
+    "joinBullet": "{{first}} • {{second}}",
+    "joinDot": "{{first}} · {{second}}",
+    "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
+    "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
+    "copyName": "{{name}} (Copie)"
   }
 }

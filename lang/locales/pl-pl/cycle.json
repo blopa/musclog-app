@@ -77,6 +77,7 @@
       "startDateLabel": "Okres zaczął się",
       "endDateLabel": "Okres skończył się",
       "startedOn": "Okres zaczął się",
+      "save": "Zapisz okres",
       "useToday": "Użyj dzisiaj"
     },
     "confidence": {
@@ -171,6 +172,7 @@
     },
     "context": {
       "title": "Etap życia i antykoncepcja",
+      "save": "Zapisz kontekst",
       "description": "Zapisz zmianę od wskazanej daty. Wcześniejsza historia zostaje.",
       "effectiveFrom": "Obowiązuje od",
       "chooseSpecific": "Wybierz konkretny typ, aby uzyskać lepsze wskazówki.",
@@ -185,6 +187,7 @@
     },
     "daySheet": {
       "title": "Zapisz ten dzień",
+      "save": "Zapisz dzień",
       "noSymptoms": "Dziś bez objawów",
       "noSymptomsLogged": "Bez objawów",
       "moreSymptoms": "Więcej objawów",
@@ -248,6 +251,7 @@
       "tabCalendar": "Kalendarz",
       "tabHistory": "Okresy",
       "empty": "Nie zapisano jeszcze żadnego okresu.",
+      "emptyDescription": "Zapisz wcześniejszy okres, aby zacząć historię.",
       "estimatedEnd": "Szacowany koniec",
       "unknownEnd": "Koniec nieznany",
       "ongoing": "Trwa",

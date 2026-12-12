@@ -32,6 +32,7 @@
     "noMealsFound": "Nie znaleziono posiłków",
     "noMealsYet": "Brak posiłków",
     "noMealsMatch": "Żaden posiłek nie pasuje do „{{query}}”",
+    "newMeal": "Nowy posiłek",
     "createFirstMeal": "Utwórz pierwszy posiłek, żeby zacząć",
     "tryDifferentFilter": "Spróbuj innego filtra",
     "loadingMore": "Wczytywanie kolejnych...",

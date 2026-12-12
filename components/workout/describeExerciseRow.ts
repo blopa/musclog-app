@@ -13,5 +13,7 @@ export function describeExerciseRow(
   restriction: RestrictionKind | undefined,
   t: TFunction
 ): string {
-  return restriction ? `${base} • ${t(RESTRICTION_BADGE_KEYS[restriction])}` : base;
+  return restriction
+    ? t('common.joinBullet', { first: base, second: t(RESTRICTION_BADGE_KEYS[restriction]) })
+    : base;
 }

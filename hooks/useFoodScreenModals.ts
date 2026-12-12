@@ -12,12 +12,9 @@ export function useFoodScreenModals() {
     undefined
   );
   const [isMyMealsModalVisible, setIsMyMealsModalVisible] = useState(false);
-  const [isQuickTrackMealModalVisible, setIsQuickTrackMealModalVisible] = useState(false);
-  const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
   const [isShareLinkVisible, setIsShareLinkVisible] = useState(false);
   const [isCreateCustomFoodVisible, setIsCreateCustomFoodVisible] = useState(false);
-  const [hasSavedForLaterItems, setHasSavedForLaterItems] = useState(false);
-  const [isSavedForLaterModalVisible, setIsSavedForLaterModalVisible] = useState(false);
+  const [createCustomFoodName, setCreateCustomFoodName] = useState<string>();
   const [isSaveForLaterLoading, setIsSaveForLaterLoading] = useState(false);
   const [isSaveForLaterPortionVisible, setIsSaveForLaterPortionVisible] = useState(false);
   const [saveForLaterPendingLogs, setSaveForLaterPendingLogs] = useState<NutritionLog[] | null>(
@@ -42,14 +39,13 @@ export function useFoodScreenModals() {
     setIsFoodSearchModalVisible(false);
     setFoodSearchInitialQuery(undefined);
   }, []);
-  const openCreateCustomFood = useCallback(() => setIsCreateCustomFoodVisible(true), []);
+  const openCreateCustomFood = useCallback((name?: string) => {
+    setCreateCustomFoodName(typeof name === 'string' ? name : undefined);
+    setIsCreateCustomFoodVisible(true);
+  }, []);
   const closeCreateCustomFood = useCallback(() => setIsCreateCustomFoodVisible(false), []);
   const openMyMeals = useCallback(() => setIsMyMealsModalVisible(true), []);
   const closeMyMeals = useCallback(() => setIsMyMealsModalVisible(false), []);
-  const openQuickTrackMeal = useCallback(() => setIsQuickTrackMealModalVisible(true), []);
-  const closeQuickTrackMeal = useCallback(() => setIsQuickTrackMealModalVisible(false), []);
-  const openExternalFoodLog = useCallback(() => setIsExternalFoodLogVisible(true), []);
-  const closeExternalFoodLog = useCallback(() => setIsExternalFoodLogVisible(false), []);
   const openShareLink = useCallback(() => setIsShareLinkVisible(true), []);
   const closeShareLink = useCallback(() => setIsShareLinkVisible(false), []);
   const openDailySummaryMenu = useCallback(() => setIsDailySummaryMenuVisible(true), []);
@@ -60,8 +56,6 @@ export function useFoodScreenModals() {
   const closeEditCurrentGoal = useCallback(() => setIsEditCurrentGoalVisible(false), []);
   const openCopyDay = useCallback(() => setIsCopyDayModalVisible(true), []);
   const closeCopyDay = useCallback(() => setIsCopyDayModalVisible(false), []);
-  const openSavedForLater = useCallback(() => setIsSavedForLaterModalVisible(true), []);
-  const closeSavedForLater = useCallback(() => setIsSavedForLaterModalVisible(false), []);
   const requestSaveForLater = useCallback((logs: NutritionLog[], mealType: MealType) => {
     setSaveForLaterPendingLogs(logs);
     setSaveForLaterPendingMealType(mealType);
@@ -87,6 +81,7 @@ export function useFoodScreenModals() {
     },
     createCustomFood: {
       visible: isCreateCustomFoodVisible,
+      initialName: createCustomFoodName,
       open: openCreateCustomFood,
       close: closeCreateCustomFood,
     },
@@ -94,16 +89,6 @@ export function useFoodScreenModals() {
       visible: isMyMealsModalVisible,
       open: openMyMeals,
       close: closeMyMeals,
-    },
-    quickTrackMeal: {
-      visible: isQuickTrackMealModalVisible,
-      open: openQuickTrackMeal,
-      close: closeQuickTrackMeal,
-    },
-    externalFoodLog: {
-      visible: isExternalFoodLogVisible,
-      open: openExternalFoodLog,
-      close: closeExternalFoodLog,
     },
     shareLink: {
       visible: isShareLinkVisible,
@@ -133,11 +118,6 @@ export function useFoodScreenModals() {
       setLoading: setIsCopyDayLoading,
     },
     savedForLater: {
-      hasItems: hasSavedForLaterItems,
-      setHasItems: setHasSavedForLaterItems,
-      visible: isSavedForLaterModalVisible,
-      open: openSavedForLater,
-      close: closeSavedForLater,
       isLoading: isSaveForLaterLoading,
       setLoading: setIsSaveForLaterLoading,
       portionSelectorVisible: isSaveForLaterPortionVisible,

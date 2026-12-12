@@ -1,4 +1,5 @@
 import { settingsGetMock } from './settingsGetMock';
+import i18n from '@/lang/lang';
 import { database } from '@/database/database-instance';
 import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTemplateRepository';
 import { GymService } from '@/database/services/GymService';
@@ -1642,6 +1643,36 @@ describe('WorkoutTemplateService', () => {
   describe('duplicateTemplate', () => {
     afterEach(() => {
       jest.restoreAllMocks();
+    });
+
+    it('uses the active language for the copied name', async () => {
+      const original = createMockWorkoutTemplate({ name: 'Training' });
+      jest.spyOn(WorkoutTemplateService, 'getTemplateWithDetails').mockResolvedValue({
+        template: original,
+        templateExercises: [],
+        sets: [],
+        schedule: [],
+      });
+      const copied = createMockWorkoutTemplate({ id: 'copy' });
+      mockDatabase.get.mockImplementation((table: string) =>
+        table === 'workout_templates'
+          ? ({
+              create: jest.fn(async (build: (record: any) => void) => {
+                build(copied);
+                return copied;
+              }),
+            } as any)
+          : ({ prepareCreate: jest.fn() } as any)
+      );
+      const previousLanguage = i18n.language;
+      try {
+        await i18n.changeLanguage('fr-FR');
+        expect((await WorkoutTemplateService.duplicateTemplate('original')).name).toBe(
+          'Training (Copie)'
+        );
+      } finally {
+        await i18n.changeLanguage(previousLanguage);
+      }
     });
 
     it('copies a legacy standalone schedule into schedule rows without copying memberships', async () => {

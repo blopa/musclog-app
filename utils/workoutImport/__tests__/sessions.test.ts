@@ -85,7 +85,7 @@ describe('Strong classic', () => {
     ]);
 
     const bench = session.exercises[0];
-    expect(bench.notes).toBe('Pause on chest\nFelt good');
+    expect(bench.notes).toBe('Pause on chest');
     expect(bench.sets.map((set) => set.setType)).toEqual([
       'normal',
       'warmup',
@@ -93,6 +93,7 @@ describe('Strong classic', () => {
       'drop_set',
     ]);
     expect(bench.sets[0]).toEqual({
+      setNote: 'Felt good',
       setType: 'normal',
       reps: 8,
       weightKg: 60,
@@ -115,14 +116,16 @@ describe('Strong classic', () => {
     ]);
   });
 
-  it('places the exercise Note before the per-set notes', () => {
+  it('keeps exercise notes separate from individual set notes', () => {
     const lines = [
       STRONG_HEADER,
       '2024-03-07 18:51:52,Push Day,,Row,1,50,8,,,Heavy set,,',
       '2024-03-07 18:51:52,Push Day,,Row,Note,,,,,Elbows in,,',
       '2024-03-07 18:51:52,Push Day,,Row,2,50,8,,,Heavy set,,',
     ].join('\n');
-    expect(okResult(lines).sessions[0].exercises[0].notes).toBe('Elbows in\nHeavy set');
+    const block = okResult(lines).sessions[0].exercises[0];
+    expect(block.notes).toBe('Elbows in');
+    expect(block.sets.map((set) => set.setNote)).toEqual(['Heavy set', 'Heavy set']);
   });
 
   it('takes Workout Notes as the session note', () => {
@@ -337,10 +340,11 @@ describe('FitNotes (Android)', () => {
     expect(first.startMinutes).toBeNull();
     expect(first.exercises.map((block) => block.name)).toEqual(['Bench Press', 'Plank']);
     expect(first.exercises[0].category).toBe('Chest');
-    expect(first.exercises[0].notes).toBe('Heavy');
+    expect(first.exercises[0].notes).toBeNull();
+    expect(first.exercises[0].sets[1].setNote).toBe('Heavy');
     expect(first.exercises[0].sets[1].weightKg).toBeCloseTo(135 * 0.45359237, 10);
     expect(first.exercises[1].sets[0]).toMatchObject({ reps: 0, durationSeconds: 60, weightKg: 0 });
-    expect(result.sessions[1].exercises[0].notes).toBe('Good depth');
+    expect(result.sessions[1].exercises[0].sets[0].setNote).toBe('Good depth');
   });
 
   it('treats an unknown Weight Unit as the assumed unit and a blank distance unit as metres', () => {
@@ -386,7 +390,15 @@ describe('FitNotes (Android)', () => {
     expect(session.exercises).toHaveLength(1);
     expect(session.exercises[0].name).toBe('Walk');
     expect(session.exercises[0].sets).toEqual([
-      { setType: 'normal', reps: 0, weightKg: 0, rpe: null, durationSeconds: 300, distanceM: null },
+      {
+        setNote: 'time only',
+        setType: 'normal',
+        reps: 0,
+        weightKg: 0,
+        rpe: null,
+        durationSeconds: 300,
+        distanceM: null,
+      },
     ]);
   });
 
@@ -433,7 +445,7 @@ describe('FitNotes 2 (iOS)', () => {
     const sets = result.sessions[0].exercises[0].sets;
     expect(sets.map((set) => set.setType)).toEqual(['normal', 'warmup', 'normal']);
     expect(sets[1].weightKg).toBeCloseTo(40 * 0.45359237, 10);
-    expect(result.sessions[0].exercises[0].notes).toBe('Easy');
+    expect(result.sessions[0].exercises[0].sets[1].setNote).toBe('Easy');
   });
 });
 

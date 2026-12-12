@@ -112,7 +112,10 @@ export function SetupResults({
             </Text>
             <Text className="text-sm text-text-secondary">
               {device.id === nearestId && available.length > 1
-                ? `${device.advertisedName} · ${t('devices.setup.nearest')}`
+                ? t('common.joinDot', {
+                    first: device.advertisedName,
+                    second: t('devices.setup.nearest'),
+                  })
                 : device.advertisedName}
             </Text>
           </View>

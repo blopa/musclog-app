@@ -162,6 +162,9 @@
     "holdHintList": "Hiçbir şeyin değişmediği yerlerde hedefler geçen seferkiler. Bunları geç ya da tekrarları rahat tutturarak eşleştir, sonraki sefer artarlar."
   },
   "trainingFlow": {
+    "addSet": "Set ekle",
+    "removeSet": "Seti kaldır",
+    "addSetTo": "{{name}} için set ekle",
     "inline": "Satır içi",
     "guided": "Yönlendirmeli",
     "setLabel": "Set {{number}}",
@@ -176,6 +179,8 @@
     "rirLabel": "RIR (isteğe bağlı)",
     "rpe": "RPE (isteğe bağlı)",
     "partials": "Kısmi tekrar",
+    "setNoteLabel": "Bu set için not",
+    "setNoteFailed": "Not kaydedilemedi. Lütfen tekrar dene.",
     "actions": {
       "guidance": "Neden?",
       "warmup": "Isınma",

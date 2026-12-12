@@ -1,4 +1,6 @@
 import { WorkoutSessionService } from '@/database/services/WorkoutSessionService';
+import { database } from '@/database/database-instance';
+import { MAX_NOTE_LENGTH } from '@/utils/noteText';
 import { kgToDisplay } from '@/utils/unitConversion';
 
 const mockRecords: Record<string, any> = {};
@@ -209,5 +211,84 @@ describe('WorkoutSessionService.saveSet re-targeting', () => {
     expect(JSON.parse(third.prescriptionJson)).toMatchObject({
       intraAdjustment: { cause: 'target_rir' },
     });
+  });
+});
+
+describe('WorkoutSessionService.saveSetNote', () => {
+  const liveLog = () => {
+    const log: any = {
+      id: 'log-1',
+      completedAt: null,
+      deletedAt: null,
+      updatedAt: 1,
+    };
+    log.prepareUpdate = jest.fn((updater: (draft: any) => void) => {
+      updater(log);
+      return log;
+    });
+    return log;
+  };
+
+  beforeEach(() => {
+    (database.batch as jest.Mock).mockClear();
+  });
+
+  it('stores a trimmed note and bumps updatedAt on the set and its log', async () => {
+    const set = row('s1', 1, 'performed', { setNote: undefined, updatedAt: 1 });
+    install([set]);
+    const log = liveLog();
+    mockRecords['workout_logs:log-1'] = log;
+
+    await WorkoutSessionService.saveSetNote('s1', '  Felt heavy  ');
+
+    expect(set.setNote).toBe('Felt heavy');
+    expect(set.updatedAt).toBeGreaterThan(1);
+    expect(log.updatedAt).toBe(set.updatedAt);
+    expect(database.batch).toHaveBeenCalledWith(set, log);
+  });
+
+  it('caps a note over the length limit', async () => {
+    const set = row('s1', 1, 'performed', { setNote: undefined });
+    install([set]);
+
+    await WorkoutSessionService.saveSetNote('s1', 'n'.repeat(MAX_NOTE_LENGTH + 50));
+
+    expect(set.setNote).toHaveLength(MAX_NOTE_LENGTH);
+  });
+
+  it('clears the note to undefined when it is only whitespace', async () => {
+    const set = row('s1', 1, 'performed', { setNote: 'Old note' });
+    install([set]);
+
+    await WorkoutSessionService.saveSetNote('s1', '   ');
+
+    expect(set.setNote).toBeUndefined();
+  });
+
+  it('makes no write when the normalized note is unchanged', async () => {
+    const set = row('s1', 1, 'performed', { setNote: 'Same' });
+    install([set]);
+
+    await WorkoutSessionService.saveSetNote('s1', '  Same  ');
+
+    expect(set.prepareUpdate).not.toHaveBeenCalled();
+    expect(database.batch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['set', (sets: any) => (sets.set.deletedAt = 5)],
+    ['exercise block', (sets: any) => (mockRecords['workout_log_exercises:le-1'].deletedAt = 5)],
+    ['workout log', () => (mockRecords['workout_logs:log-1'] = { ...liveLog(), deletedAt: 5 })],
+  ])('refuses to edit a note when the %s is soft-deleted and writes nothing', async (_, kill) => {
+    const set = row('s1', 1, 'performed', { setNote: 'Keep' });
+    install([set]);
+    kill({ set });
+
+    await expect(WorkoutSessionService.saveSetNote('s1', 'New')).rejects.toThrow(
+      'Workout set is no longer editable'
+    );
+
+    expect(set.setNote).toBe('Keep');
+    expect(database.batch).not.toHaveBeenCalled();
   });
 });

@@ -71,6 +71,16 @@ describe('formatMetricEntryDate', () => {
       'bodyMetrics.dateFormats.today, 9:05 AM'
     );
   });
+
+  it('shows only the day when the entry has no time of day', () => {
+    const label = (day: number, month = 7) =>
+      formatMetricEntryDate(new Date(2026, month, day).getTime(), t, de, false);
+
+    expect(label(12)).toBe('bodyMetrics.dateFormats.today');
+    expect(label(11)).toBe('bodyMetrics.dateFormats.yesterday');
+    expect(label(10)).toBe('Mo.');
+    expect(label(1, 6)).toBe('1. Juli');
+  });
 });
 
 describe('formatMonthDay', () => {

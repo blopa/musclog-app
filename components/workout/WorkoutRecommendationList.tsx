@@ -63,7 +63,9 @@ function RecommendationRow({ row }: { row: TemplateRecommendation }) {
       {previous.length ? (
         <Text className="text-xs text-text-secondary" numberOfLines={2}>
           {t('trainingFlow.lastTimeList', {
-            sets: previous.map((set) => load(set.weightKg, set.reps)).join(' · '),
+            sets: previous
+              .map((set) => load(set.weightKg, set.reps))
+              .reduce((first, second) => t('common.joinDot', { first, second })),
           })}
         </Text>
       ) : null}

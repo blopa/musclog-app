@@ -770,18 +770,6 @@ export type ParsedWorkout = {
   }[];
 };
 
-export type ParsedNutrition = {
-  date: string;
-  calories: number;
-  carbs: number;
-  fat: number;
-  protein: number;
-  fiber?: number;
-  sugar?: number;
-  sodium?: number;
-  cholesterol?: number;
-};
-
 export type TrackMealIngredient = {
   name: string;
   kcal: number;

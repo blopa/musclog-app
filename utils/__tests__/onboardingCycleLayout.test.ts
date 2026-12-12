@@ -15,16 +15,26 @@ describe('cycle setup onboarding spacing', () => {
       join(__dirname, '../../app/app/onboarding/cycle-setup.tsx'),
       'utf8'
     );
-    const scrollContent = source.match(
-      /<KeyboardAwareScrollView\b[^>]*>([\s\S]*?)<\/KeyboardAwareScrollView>/
-    )?.[1];
+    const scaffold = readFileSync(
+      join(__dirname, '../../components/onboarding/OnboardingScrollScaffold.tsx'),
+      'utf8'
+    );
+    const scrollContent = source.slice(
+      source.indexOf('<View className="px-6 pt-8">'),
+      source.indexOf('</OnboardingScrollScaffold>')
+    );
 
-    // KeyboardAwareScrollView does not apply NativeWind padding reliably.
-    // Keep every section, including the footer spacer, inside a padded RN View.
-    expect(scrollContent).toMatch(/^\s*<View className="px-6 pt-8">/);
+    // KeyboardAwareScrollView does not apply NativeWind padding reliably, so the scaffold pads
+    // it through a style object and every section stays inside a padded RN View.
+    expect(source).toMatch(/<OnboardingScrollScaffold\s+keyboardAware\b/);
+    expect(scaffold).toMatch(
+      /<KeyboardAwareScrollView[\s\S]*?contentContainerStyle=\{contentContainerStyle\}[\s\S]*?<\/KeyboardAwareScrollView>/
+    );
+    expect(scaffold).not.toContain('contentContainerClassName');
+    expect(scrollContent).toMatch(/^<View className="px-6 pt-8">/);
     expect(scrollContent).toContain("t('onboarding.cycleSetup.title')");
     expect(scrollContent).toContain('<EditCycleSetupData');
     expect(scrollContent).toContain("t('onboarding.cycleSetup.pastPeriods.title')");
-    expect(scrollContent).toMatch(/<View pointerEvents="none"[^>]*\/>\s*<\/View>\s*$/);
+    expect(scrollContent.trimEnd()).toMatch(/<\/View>$/);
   });
 });

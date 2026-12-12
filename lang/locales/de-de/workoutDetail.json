@@ -9,6 +9,7 @@
     "exercisesCount": "Übungen ({{count}})",
     "minsSpent": "{{minutes}} Min.",
     "saveError": "Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut.",
+    "saveDetails": "Details speichern",
     "set": "SATZ",
     "weight": "Gewicht",
     "reps": "Wdh.",

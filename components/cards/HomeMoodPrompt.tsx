@@ -1,4 +1,3 @@
-import { CheckCircle } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -131,8 +130,6 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
           <Button
             label={t('bodyMetrics.addEntry.saveEntry')}
             onPress={handleSave}
-            icon={CheckCircle}
-            iconPosition="right"
             variant="accent"
             size="sm"
             width="full"

@@ -131,7 +131,7 @@ type CameraOverlay =
   | { kind: 'context' }
   | { kind: 'barcodeTextSearch' }
   | { kind: 'addFood' }
-  | { kind: 'newCustomFood' }
+  | { kind: 'newCustomFood'; name?: string }
   | { kind: 'foodSearch'; initialTab: 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals' }
   | { kind: 'aiLabelDetails'; product: AiLabelProduct };
 
@@ -324,13 +324,16 @@ export default function SmartCameraModal({
     setActiveOverlay(null);
   }, [setActiveOverlay]);
 
-  const handleCreateCustomFood = useCallback(() => {
-    // Close any sibling sub-modal before presenting the new one.
-    // On iOS, presenting a modal while a sibling is still active causes the
-    // new presentation to be silently dropped (UIViewController hierarchy bug).
-    barcode.handleFoodNotFoundClose();
-    setActiveOverlay({ kind: 'newCustomFood' });
-  }, [barcode, setActiveOverlay]);
+  const handleCreateCustomFood = useCallback(
+    (name?: string) => {
+      // Close any sibling sub-modal before presenting the new one.
+      // On iOS, presenting a modal while a sibling is still active causes the
+      // new presentation to be silently dropped (UIViewController hierarchy bug).
+      barcode.handleFoodNotFoundClose();
+      setActiveOverlay({ kind: 'newCustomFood', name });
+    },
+    [barcode, setActiveOverlay]
+  );
 
   const handleNewCustomFoodClose = useCallback(() => {
     setActiveOverlay(null);
@@ -339,14 +342,6 @@ export default function SmartCameraModal({
   const handleTrackCustomMeal = useCallback(() => {
     setActiveOverlay({ kind: 'foodSearch', initialTab: 'meals' });
   }, [setActiveOverlay]);
-
-  const handleMealTypeSelect = useCallback(
-    (mealType: MealType) => {
-      setSelectedMealType(mealType);
-      setActiveOverlay(null);
-    },
-    [setActiveOverlay]
-  );
 
   const handleAiCameraPress = useCallback(() => {
     setCameraMode('ai-meal-photo');
@@ -572,7 +567,7 @@ export default function SmartCameraModal({
               onClose={barcode.handleFoodNotFoundClose}
               onTryAiScan={handleAiCameraPress}
               onSearchAgain={handleScanBarcodePress}
-              onCreateCustom={handleCreateCustomFood}
+              onCreateCustom={() => handleCreateCustomFood()}
               isAiEnabled={isAIVisionEnabled}
             />
           ) : null}
@@ -581,12 +576,31 @@ export default function SmartCameraModal({
             <AddFoodModal
               visible={true}
               onClose={handleAddFoodClose}
-              onMealTypeSelect={handleMealTypeSelect}
-              onAiCameraPress={isAIVisionEnabled ? handleAiCameraPress : undefined}
-              onScanBarcodePress={handleScanBarcodePress}
-              onSearchFoodPress={handleSearchFoodPress}
-              onCreateCustomFoodPress={handleCreateCustomFood}
-              onTrackCustomMealPress={handleTrackCustomMeal}
+              preselectedMealType={selectedMealType}
+              onAiCameraPress={
+                isAIVisionEnabled
+                  ? (mealType) => {
+                      setSelectedMealType(mealType);
+                      handleAiCameraPress();
+                    }
+                  : undefined
+              }
+              onScanBarcodePress={(mealType) => {
+                setSelectedMealType(mealType);
+                handleScanBarcodePress();
+              }}
+              onSearchFoodPress={(mealType) => {
+                setSelectedMealType(mealType);
+                handleSearchFoodPress();
+              }}
+              onCreateCustomFoodPress={(mealType) => {
+                setSelectedMealType(mealType);
+                handleCreateCustomFood();
+              }}
+              onTrackCustomMealPress={(mealType) => {
+                setSelectedMealType(mealType);
+                handleTrackCustomMeal();
+              }}
             />
           ) : null}
 
@@ -594,8 +608,10 @@ export default function SmartCameraModal({
             <CreateCustomFoodModal
               visible={true}
               trackFoodAfterSave={true}
+              initialName={activeOverlay.name}
               onClose={handleNewCustomFoodClose}
               isAiEnabled={isAiEnabled}
+              initialMealType={mealTypeForLog}
             />
           ) : null}
 
@@ -619,6 +635,7 @@ export default function SmartCameraModal({
               ingredients={meal.review.ingredients}
               onLogMeal={handleLogMeal}
               initialDate={logDate}
+              initialMealType={mealTypeForLog}
             />
           ) : null}
         </NestedModalScope>

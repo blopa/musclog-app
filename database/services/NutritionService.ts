@@ -45,7 +45,9 @@ import { collapseDensities } from '@/utils/foodDensity';
 import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
+import { planPortionIncrease } from '@/utils/portionIncrease';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+import { nutritionRules } from '@/utils/rules/nutrition';
 import { widgetEvents } from '@/utils/widgetEvents';
 
 import { withRepair } from './DatabaseRepairService';
@@ -599,6 +601,37 @@ export class NutritionService {
     return updatedLog;
   }
 
+  static async increaseNutritionLogAmount(id: string, added: number): Promise<NutritionLog> {
+    const updatedLog = await database.write(async () => {
+      const log = await database.get<NutritionLog>('nutrition_logs').find(id);
+
+      if (log.deletedAt) {
+        throw new Error('Cannot update deleted nutrition log');
+      }
+
+      const columns = planPortionIncrease(log, await log.getGramWeight(), added);
+      const now = Date.now();
+
+      await commitPrepared(database, [log], () => [
+        log.prepareUpdate((record) => {
+          record.amount = columns.amount;
+          record.portionId = columns.portionId;
+          record.enteredUnit = columns.enteredUnit;
+          record.enteredAmount = columns.enteredAmount;
+          record.updatedAt = now;
+        }),
+      ]);
+
+      return log;
+    });
+
+    publishNutritionChanges('NutritionService.increaseNutritionLogAmount', {
+      updated: [updatedLog],
+    });
+
+    return updatedLog;
+  }
+
   private static async planFoodEdits(
     log: NutritionLog,
     foodEdits: EditedFoodOverrides
@@ -1045,64 +1078,60 @@ export class NutritionService {
     return favoriteFoods.length;
   }
 
-  static async getMostEatenFoods(limit: number = 10): Promise<{ food: Food; count: number }[]> {
-    // TODO: This is a simplified version - consider adding a counter table for accurate counts
-    const logs = await database
-      .get<NutritionLog>('nutrition_logs')
-      .query(Q.where('deleted_at', Q.eq(null)))
-      .fetch();
-
-    const foodCounts = new Map<string, number>();
-
-    for (const log of logs) {
-      const count = foodCounts.get(log.foodId ?? '') || 0;
-      foodCounts.set(log.foodId ?? '', count + 1);
-    }
-
-    const sortedFoods = Array.from(foodCounts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, limit);
-
-    const foodsMap = await FoodService.getLiveFoodsByIds(sortedFoods.map(([foodId]) => foodId));
-
-    const results: { food: Food; count: number }[] = [];
-    for (const [foodId, count] of sortedFoods) {
-      const food = foodsMap.get(foodId);
-      if (food) {
-        results.push({ food, count });
-      }
-    }
-
-    return results;
+  static getMostEatenFoods(limit: number = 10): Promise<{ food: Food; count: number }[]> {
+    return NutritionService.topFoodsByLogCount(limit);
   }
 
-  static async getMostEatenFoodsByMealType(
+  static getMostEatenFoodsByMealType(
     mealType: MealType,
     limit: number = 10
   ): Promise<{ food: Food; count: number }[]> {
-    const logs = await database
-      .get<NutritionLog>('nutrition_logs')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.where('type', mealType))
-      .fetch();
+    return NutritionService.topFoodsByLogCount(limit, Q.where('type', mealType));
+  }
 
-    const foodCounts = new Map<string, number>();
-
-    for (const log of logs) {
-      const count = foodCounts.get(log.foodId ?? '') || 0;
-      foodCounts.set(log.foodId ?? '', count + 1);
+  private static async topFoodsByLogCount(
+    limit: number,
+    ...clauses: Q.Clause[]
+  ): Promise<{ food: Food; count: number }[]> {
+    if (limit <= 0) {
+      return [];
     }
 
-    const sortedFoods = Array.from(foodCounts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, limit);
+    const logs = database.get<NutritionLog>('nutrition_logs');
+    const [latest] = await logs
+      .query(Q.where('deleted_at', Q.eq(null)), ...clauses, Q.sortBy('date', Q.desc), Q.take(1))
+      .fetch();
 
-    const foodsMap = await FoodService.getLiveFoodsByIds(sortedFoods.map(([foodId]) => foodId));
+    if (!latest) {
+      return [];
+    }
 
+    const endKey = utcNormalizedDayKey(latest.date, latest.timezone);
+    const range = dayKeyRange(
+      endKey - (nutritionRules.frequentFoods.lookbackDays - 1) * MS_PER_SOLAR_DAY,
+      endKey
+    );
+    const rows: { food_id?: string; date: number; timezone?: string | null }[] = await logs
+      .query(Q.where('deleted_at', Q.eq(null)), ...clauses, ...dayRangeClauses(range))
+      .unsafeFetchRaw();
+
+    const counts = new Map<string, number>();
+    for (const row of range.filterRecords(rows)) {
+      if (row.food_id) {
+        counts.set(row.food_id, (counts.get(row.food_id) ?? 0) + 1);
+      }
+    }
+
+    const ranked = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
     const results: { food: Food; count: number }[] = [];
-    for (const [foodId, count] of sortedFoods) {
-      const food = foodsMap.get(foodId);
-      if (food) {
-        results.push({ food, count });
+    for (let i = 0; i < ranked.length && results.length < limit; i += limit) {
+      const batch = ranked.slice(i, i + limit);
+      const foods = await FoodService.getLiveFoodsByIds(batch.map(([foodId]) => foodId));
+      for (const [foodId, count] of batch) {
+        const food = foods.get(foodId);
+        if (food && results.length < limit) {
+          results.push({ food, count });
+        }
       }
     }
 

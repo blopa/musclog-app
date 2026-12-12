@@ -29,6 +29,12 @@
     "kcal": "kcal",
     "min": "min",
     "cancel": "Annuleren",
+    "discardChanges": {
+      "title": "Wijzigingen weggooien?",
+      "message": "Wat je hier hebt ingevoerd is nog niet opgeslagen.",
+      "discard": "Weggooien",
+      "keepEditing": "Verder bewerken"
+    },
     "tryAgain": "Opnieuw proberen",
     "photo": "Foto",
     "loading": "Laden...",
@@ -183,7 +189,9 @@
       "showValue": "Waarde tonen",
       "hideValue": "Waarde verbergen",
       "scrollDown": "Naar beneden scrollen",
-      "holdToSpeak": "Houd ingedrukt om te spreken"
+      "holdToSpeak": "Houd ingedrukt om te spreken",
+      "shareImage": "Afbeelding delen",
+      "downloadImage": "Afbeelding downloaden"
     },
     "externalAssistant": {
       "copied": "Instructies gekopieerd",
@@ -216,6 +224,11 @@
       "minimumApp": "Musclog is bedoeld voor mensen van {{age}} jaar en ouder.",
       "cloudAi": "Musclog Iron en de gratis AI-optie zijn bedoeld voor mensen van {{age}} jaar en ouder."
     },
-    "healthDisclaimer": "Caloriedoelen, gewichten en plannen zijn schattingen, geen medisch advies. Als je zwanger bent of borstvoeding geeft, een eetstoornis hebt of hebt gehad, of een blessure of medische aandoening hebt, praat dan met een arts of een andere professional voordat je ze volgt."
+    "healthDisclaimer": "Caloriedoelen, gewichten en plannen zijn schattingen, geen medisch advies. Als je zwanger bent of borstvoeding geeft, een eetstoornis hebt of hebt gehad, of een blessure of medische aandoening hebt, praat dan met een arts of een andere professional voordat je ze volgt.",
+    "joinBullet": "{{first}} • {{second}}",
+    "joinDot": "{{first}} · {{second}}",
+    "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
+    "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
+    "copyName": "{{name}} (Kopie)"
   }
 }

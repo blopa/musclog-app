@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { ScrollView } from 'react-native';
 
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
-import { MasterLayout } from '@/components/MasterLayout';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextButton } from '@/components/theme/TextButton';
 import { useAiSetupSession } from '@/hooks/useAiSetupSession';
@@ -72,15 +71,14 @@ export default function AiExternalScreen() {
   });
 
   return (
-    <MasterLayout showNavigationMenu={false}>
-      <ScreenHeader title={t('aiOnboarding.external.title')} />
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <ExternalAssistantHandoff copy={HANDOFF_COPY} handoff={handoff}>
-          <TextButton label={t(copy.exitKey)} tone="muted" align="center" onPress={goGuided} />
-        </ExternalAssistantHandoff>
-      </ScrollView>
-
-      <PasteJsonSheet {...handoff.pasteSheetProps} />
-    </MasterLayout>
+    <OnboardingScrollScaffold
+      safeArea={false}
+      header={<ScreenHeader title={t('aiOnboarding.external.title')} />}
+      overlays={<PasteJsonSheet {...handoff.pasteSheetProps} />}
+    >
+      <ExternalAssistantHandoff copy={HANDOFF_COPY} handoff={handoff}>
+        <TextButton label={t(copy.exitKey)} tone="muted" align="center" onPress={goGuided} />
+      </ExternalAssistantHandoff>
+    </OnboardingScrollScaffold>
   );
 }

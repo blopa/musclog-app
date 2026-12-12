@@ -5,6 +5,7 @@
     "active": "Aktiv",
     "currentGoals": "Aktuelle Ziele",
     "history": "Verlauf",
+    "noGoalsTitle": "Noch keine Übungsziele",
     "emptyState": "Setze dein erstes Übungsziel, um deinen Kraftfortschritt zu verfolgen.",
     "deleteGoal": "Ziel löschen",
     "deleteGoalMessage": "Dieses Ziel und sein Fortschrittsverlauf werden dauerhaft gelöscht.",

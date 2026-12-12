@@ -3,6 +3,7 @@
     "title": "Workout history",
     "searchPlaceholder": "Search sessions...",
     "noWorkoutsFound": "No workouts found matching your search.",
+    "createNamed": "Create \"{{name}}\"",
     "noWorkoutHistory": "No workout history yet.",
     "noWorkoutsInRange": "No workouts in this date range. Try increasing the filter range.",
     "loadMore": "Load more",

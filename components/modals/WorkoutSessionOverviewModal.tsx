@@ -418,6 +418,7 @@ export default function WorkoutSessionOverviewModal({
       scrollable={false}
       headerRight={
         <MenuButton
+          accessibilityLabel={t('common.a11y.moreOptions')}
           size="lg"
           color={theme.colors.text.primary}
           onPress={() => setIsMenuVisible(true)}

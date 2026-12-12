@@ -29,6 +29,12 @@
     "kcal": "kcal",
     "min": "Min.",
     "cancel": "Abbrechen",
+    "discardChanges": {
+      "title": "Änderungen verwerfen?",
+      "message": "Was du hier eingegeben hast, wurde noch nicht gespeichert.",
+      "discard": "Verwerfen",
+      "keepEditing": "Weiter bearbeiten"
+    },
     "tryAgain": "Erneut versuchen",
     "photo": "Foto",
     "loading": "Wird geladen...",
@@ -183,7 +189,9 @@
       "showValue": "Wert anzeigen",
       "hideValue": "Wert ausblenden",
       "scrollDown": "Nach unten scrollen",
-      "holdToSpeak": "Gedrückt halten zum Sprechen"
+      "holdToSpeak": "Gedrückt halten zum Sprechen",
+      "shareImage": "Bild teilen",
+      "downloadImage": "Bild herunterladen"
     },
     "externalAssistant": {
       "copied": "Anleitung kopiert",
@@ -216,6 +224,11 @@
       "minimumApp": "Musclog ist für Menschen ab {{age}} Jahren gedacht.",
       "cloudAi": "Musclog Iron und die kostenlose KI-Option sind für Menschen ab {{age}} Jahren gedacht."
     },
-    "healthDisclaimer": "Kalorienziele, Gewichte und Pläne sind Schätzungen, keine medizinische Beratung. Wenn du schwanger bist oder stillst, eine Essstörung hast oder hattest oder eine Verletzung oder eine medizinische Erkrankung hast, sprich vor dem Befolgen mit einem Arzt oder einer anderen Fachperson."
+    "healthDisclaimer": "Kalorienziele, Gewichte und Pläne sind Schätzungen, keine medizinische Beratung. Wenn du schwanger bist oder stillst, eine Essstörung hast oder hattest oder eine Verletzung oder eine medizinische Erkrankung hast, sprich vor dem Befolgen mit einem Arzt oder einer anderen Fachperson.",
+    "joinBullet": "{{first}} • {{second}}",
+    "joinDot": "{{first}} · {{second}}",
+    "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
+    "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
+    "copyName": "{{name}} (Kopie)"
   }
 }

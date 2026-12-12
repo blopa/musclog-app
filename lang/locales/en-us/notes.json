@@ -5,12 +5,6 @@
       "latest": "Latest",
       "earlier": "Earlier"
     },
-    "screenMenu": {
-      "title": "Notes",
-      "subtitle": "Jot it down now, track it later",
-      "create": "Create new note",
-      "createDescription": "Write down what you made or ate"
-    },
     "noteMenu": {
       "title": "Note options",
       "edit": "Edit",

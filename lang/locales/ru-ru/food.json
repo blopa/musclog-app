@@ -117,7 +117,24 @@
       "magnesium": "Магний",
       "zinc": "Цинк"
     },
+    "increasePortion": {
+      "title": "Увеличить порцию",
+      "subtitle": "{{name}} · записано: {{amount}}",
+      "amountLabel": "Сколько добавить",
+      "halfAgain": "Ещё половину (+{{amount}})",
+      "sameAgain": "Ещё столько же (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Прибавится {{amount}}",
+      "nowRow": "Сейчас",
+      "newTotalRow": "Новый итог",
+      "confirm": "Добавить {{amount}}",
+      "confirmEmpty": "Добавить",
+      "error": "Не удалось добавить в «{{name}}». Попробуйте ещё раз.",
+      "rowA11y": "Увеличить порцию: {{name}}"
+    },
     "actions": {
+      "increasePortion": "Увеличить порцию",
+      "increasePortionDesc": "Добавить к записанному количеству",
       "mealMenuSubtitle": "Что вы хотите сделать с этим приёмом пищи?",
       "deleteAll": "Удалить все",
       "deleteAllDesc": "Удалить все записи о продуктах из этого приёма пищи",
@@ -279,7 +296,7 @@
     "addFoodModal": {
       "title": "Что вы съели?",
       "subtitle": "Выберите способ записи приёма пищи",
-      "trackByMealType": "Записать по типу приёма пищи",
+      "trackByMealType": "Приём пищи",
       "trackingMethod": "Способ записи",
       "aiCamera": {
         "title": "ИИ-камера",
@@ -295,7 +312,9 @@
         "description": "Поиск по базам продуктов и вашим продуктам"
       },
       "createCustomFood": "Создать пользовательский продукт",
+      "createCustomFoodDescription": "Добавьте свой продукт",
       "trackCustomMeal": "Записать приём пищи",
+      "trackCustomMealDescription": "Выберите сохранённый приём пищи",
       "quickTrackMeal": "Быстрая запись приёма пищи",
       "quickTrackMealDescription": "Составьте приём пищи и запишите его сейчас. Можно сохранить в Мои приёмы пищи.",
       "trackFromSaved": "Записать из сохранённых на потом",
@@ -336,6 +355,7 @@
     },
     "common": {},
     "foodDetails": {
+      "addTo": "Добавить в {{meal}} · {{day}}",
       "editFoodInfo": "Редактировать информацию о продукте",
       "editFoodInfoSubtitle": "Исправьте название, штрих-код или макросы, если ИИ ошибся.",
       "foodName": "Название продукта",
@@ -373,11 +393,9 @@
       "grams": "Граммы",
       "unitGrams": "г",
       "unitOz": "унц",
-      "meal": "Приём пищи",
       "date": "Дата",
       "time": "Время",
       "today": "Сегодня",
-      "addFood": "Записать продукт",
       "additionalNutrition": "Дополнительные данные о питании",
       "sugars": "Сахара",
       "saturatedFat": "Насыщенные жиры",
@@ -550,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Создать пользовательский продукт",
+      "save": "Сохранить продукт",
       "oneServing": "1 порция",
       "foodName": "Название продукта",
       "foodNamePlaceholder": "например, Домашний куриный салат",
@@ -598,6 +617,7 @@
       "saveForLaterSuccess": "Блюдо сохранено на потом",
       "saveForLaterError": "Не удалось сохранить блюдо на потом",
       "saveForLaterPercentageLabel": "Процент для сохранения",
+      "saveForLaterPortionSave": "Сохранить порцию",
       "saveForLaterNoteLabel": "Заметка",
       "saveForLaterNotePlaceholder": "Добавьте напоминание на потом",
       "saveForLaterPortionHint": "Оставшиеся {{remaining}}% останутся в вашей {{mealType}}",
@@ -610,6 +630,7 @@
         "subtitle": "Ваши временные блюда",
         "noSavedMeals": "Нет сохранённых блюд",
         "noSavedMealsDesc": "Блюда, сохранённые на потом, появятся здесь",
+        "goToDiary": "Перейти к дневнику питания",
         "trackThisMeal": "Записать это блюдо",
         "trackThisMealDesc": "Добавить это блюдо обратно в дневной журнал",
         "deleteMeal": "Удалить",

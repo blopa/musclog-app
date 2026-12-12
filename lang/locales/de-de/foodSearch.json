@@ -39,6 +39,7 @@
     "trySomethingElse": "Suche nach etwas anderem oder erstelle ein eigenes Lebensmittel",
     "noRecentFoods": "Noch keine letzten Lebensmittel. Suche nach einem Lebensmittel oder erstelle dein eigenes.",
     "createFood": "Lebensmittel erstellen",
+    "createNamed": "„{{name}}“ anlegen",
     "noFavoriteFoods": "Keine Lieblingslebensmittel",
     "loadFavoritesError": "Favoriten konnten nicht geladen werden",
     "yourFavoriteFoods": "Deine Lieblingslebensmittel",

@@ -5,12 +5,6 @@
       "latest": "Son",
       "earlier": "Daha önce"
     },
-    "screenMenu": {
-      "title": "Notlar",
-      "subtitle": "Şimdi not al, sonra kaydet",
-      "create": "Yeni not oluştur",
-      "createDescription": "Yaptığın ya da yediğin şeyi yaz"
-    },
     "noteMenu": {
       "title": "Not seçenekleri",
       "edit": "Düzenle",

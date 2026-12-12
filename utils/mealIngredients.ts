@@ -69,6 +69,15 @@ export const NESTING_ERROR_KEYS = {
   missing: 'food.recipe.nestingErrors.missing',
 } as const satisfies Record<RecipeNestingError['reason'], string>;
 
+export function ingredientsContentKey(ingredients: readonly Ingredient[]): string {
+  return ingredients
+    .map((item) =>
+      JSON.stringify(item, (key, value: unknown) => (key === 'localId' ? undefined : value))
+    )
+    .sort()
+    .join('\n');
+}
+
 export function createIngredientLocalId(prefix: string): string {
   return `${prefix}-${randomUUID()}`;
 }

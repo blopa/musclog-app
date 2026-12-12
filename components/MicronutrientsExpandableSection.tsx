@@ -474,7 +474,10 @@ export function MicronutrientsExpandableSection({
       </Pressable>
 
       {microOpen ? (
-        <View className="flex-row flex-wrap gap-4">
+        <View
+          className="flex-row flex-wrap gap-4"
+          style={{ paddingBottom: theme.spacing.padding.xl }}
+        >
           {micronutrientsData.map((nutrient) => (
             <MacroInput
               key={nutrient.key}

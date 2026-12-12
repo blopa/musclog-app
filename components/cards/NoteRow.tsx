@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { MenuButton } from '@/components/theme/MenuButton';
@@ -6,6 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { NoteListItemProps } from './noteListItem';
 
 export function NoteRow({ note, relativeTime, onPress, onMenuPress }: NoteListItemProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
@@ -27,7 +29,12 @@ export function NoteRow({ note, relativeTime, onPress, onMenuPress }: NoteListIt
           </Text>
         </View>
         <View className="shrink-0 pl-2">
-          <MenuButton size="sm" onPress={onMenuPress} className="-mr-1 -mt-1" />
+          <MenuButton
+            accessibilityLabel={t('common.a11y.moreOptions')}
+            size="sm"
+            onPress={onMenuPress}
+            className="-mr-1 -mt-1"
+          />
         </View>
       </View>
     </Pressable>

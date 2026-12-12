@@ -5,12 +5,6 @@
       "latest": "Najnowsze",
       "earlier": "Wcześniejsze"
     },
-    "screenMenu": {
-      "title": "Notatki",
-      "subtitle": "Zapisz teraz, zapisz w dzienniku później",
-      "create": "Utwórz nową notatkę",
-      "createDescription": "Zapisz, co zrobiłeś albo co zjadłeś"
-    },
     "noteMenu": {
       "title": "Opcje notatki",
       "edit": "Edytuj",

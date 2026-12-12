@@ -12,10 +12,13 @@ sources:
   - components/modals/ExercisesModal.tsx
   - components/modals/ViewExerciseModal.tsx
   - components/modals/AddExerciseModal.tsx
+  - components/modals/exercisePicker/*.ts*
   - components/modals/CreateExerciseModal.tsx
   - components/workout/ExerciseRestrictionSection.tsx
   - components/workout/ExerciseUserSettingsSection.tsx
   - components/workout/BodyweightRepCeilingPicker.tsx
+  - components/workout/CreateExerciseButton.tsx
+  - hooks/useCreatableExercises.ts
   - database/services/ExerciseService.ts
   - database/services/ExerciseAliasService.ts
   - database/services/ExerciseRestrictionService.ts
@@ -27,7 +30,16 @@ sources:
   - utils/exerciseSubstitution.ts
   - data/exercisesData.json
   - data/exercisesEnUS.json
+  - database/repositories/ExerciseUsageRepository.ts
+  - utils/exerciseUsage.ts
+  - data/rules/training.json
+  - hooks/useExercises.ts
 tests:
+  - components/modals/exercisePicker/__tests__/ExercisePicker.dom.test.tsx
+  - components/modals/exercisePicker/__tests__/exercisePickerModel.test.ts
+  - utils/__tests__/exerciseUsage.test.ts
+  - database/services/__tests__/ExerciseServiceFrequent.integration.test.ts
+  - hooks/__tests__/useExercises.test.ts
   - database/services/__tests__/ExerciseService.search.test.ts
   - database/services/__tests__/ExerciseAliasService.test.ts
   - database/services/__tests__/ExerciseRestrictionService.test.ts
@@ -39,6 +51,7 @@ tests:
   - utils/__tests__/exerciseImage.test.ts
   - utils/__tests__/exerciseSubstitution.test.ts
   - data/__tests__/exerciseCatalogue.test.ts
+  - components/modals/__tests__/CreateExerciseModal.dom.test.tsx
 testIds: []
 settings: []
 tables: [exercises, exercise_aliases, exercise_restrictions, exercise_user_settings, muscles, exercise_muscles]
@@ -66,6 +79,9 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - `search`: matches names in every bundled language, with plural and abbreviation handling.
 - `view`: the exercise sheet with muscles, equipment, mechanic, personal best and the workouts using it.
 - `custom-exercise`: create, edit, duplicate or delete an exercise you own.
+- Duplicated exercises get a default name using the current app language.
+- `frequent`: a Frequent tab in the exercise pickers (Add exercise, Add exercise to a session, and the exercise goal wizard) lists the exercises you did most in the 90 days up to your newest finished workout, with recent sessions counting more. Typing in the search field searches all exercises, as All does.
+- `create-from-picker`: the exercise pickers (add to workout, add to session, swap, exercise goal, and the library's own search, which also says "No exercises found" when nothing matches) offer `Create "{name}"` under a search that has no exercise of exactly that name. It opens "Create exercise" with the name filled in and picks the result.
 - `weight-unit`: a per-exercise kg or lbs override (`Weight unit`, default `Account setting`).
 - `note`: one note per exercise, under "Your preferences".
 - `suggestions`: Suggest normally, Dislike, Injury (with an "Avoid for" expiry), Never suggest.
@@ -86,7 +102,9 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 4. Note: type in "Note" and press "Save" (the note label is `exercises.viewExercise.preferences.noteLabel`). Saving an empty note clears it.
 5. Restrict: under "Suggestions" choose "Injury", set "Avoid for", or "Never suggest". The exercise then stops appearing in swaps and generated workouts. "Dislike" only ranks it last.
 6. Custom exercise: create one with "Create exercise" (name and primary muscle are required). It appears in search like a built-in.
-7. Failure: a save that fails shows "Couldn't save that. Please try again." under the restriction or preference section.
+7. Create while picking: in a picker, search a name that is not listed → `Create "{name}"` → choose the primary muscle → save. The picker shows it selected (the goal picker moves on to the target).
+8. Pick a frequent exercise: in a picker, tap "Frequent". The list is the exercises you trained most. With no finished workout it shows "The exercises you use most will show up here once you've finished a workout."
+9. Failure: a save that fails shows "Couldn't save that. Please try again." under the restriction or preference section.
 
 ## Programmatic interaction
 
@@ -99,23 +117,29 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - Search: typing a word of a built-in name in any bundled language finds it (`exerciseSearch` tests).
 - A restriction saved as "Never suggest" is stored in `exercise_restrictions` (one live row per exercise) and the exercise disappears from swap lists.
 - A weight-unit change is stored in `exercise_user_settings` and the exercise's sessions show that unit.
+- Frequent tab: a finished workout with performed sets puts its exercises in the tab (not runtime-verified).
 - A custom exercise adds one row in `exercises` with its own id (not the `fx-` built-in form).
 - Renaming built-ins through "Translate exercises" changes names only; the rows keep their ids.
 - Platforms: the same behavior on all three; no platform-specific code was found.
 
 ## Implementation references
 
-- Screens and sheets: `components/modals/ExercisesModal.tsx`, `ViewExerciseModal.tsx`, `AddExerciseModal.tsx`, `CreateExerciseModal.tsx`.
+- Screens and sheets: `components/modals/ExercisesModal.tsx`, `ViewExerciseModal.tsx`, `AddExerciseModal.tsx`, `CreateExerciseModal.tsx`. Add exercise, Add exercise to a session and the goal wizard share one search, muscle tabs and create row (`components/modals/exercisePicker/`: `useExercisePicker`, `ExercisePickerBrowse`, `ExercisePickerCreate`). A muscle tab filters in the database through `PICKER_MUSCLE_GROUPS` (`exercisePickerModel.ts`), so each page of a tab holds only that tab's exercises; core and abdomen exercises appear only under All.
 - Per-exercise settings: `components/workout/ExerciseUserSettingsSection.tsx`, `ExerciseRestrictionSection.tsx`, `BodyweightRepCeilingPicker.tsx`.
 - Data: `database/services/ExerciseService.ts`, `ExerciseUserSettingsService.ts`, `ExerciseRestrictionService.ts`, `ExerciseAliasService.ts`, `AppExerciseCatalogueService.ts`.
 - Search and images: `utils/exerciseSearch.ts`, `utils/exerciseImage.ts` (`appExerciseId` builds `fx-<slug>`).
+- Frequent tab: `ExerciseService.getFrequentlyUsedExercises` (`database/services/ExerciseService.ts`) reads the counts from `database/repositories/ExerciseUsageRepository.ts`, ranks them with the pure function in `utils/exerciseUsage.ts`, and `hooks/useExercises.ts` (`mode: 'frequent'`) keeps that order. The 90-day window and 28-day half-life are `frequentExercises` in `data/rules/training.json`.
 - Suggestions: `database/services/ExerciseSuggestionService.ts`, `utils/exerciseSubstitution.ts` (`exerciseExclusionReason`).
 
 ## Gotchas
 
 - Intended: a built-in exercise's id is `fx-<slug>` and never changes; custom exercises have their own ids.
 - Intended: an injury restriction with an expiry stops counting once the expiry passes, without being deleted.
+- Intended: closing `CreateExerciseModal` after a change opens "Discard your changes?" ("Keep editing" / "Discard"); an untouched form closes at once and saving never asks. The exercise editor in `ViewExerciseModal` uses the same check through `GenericEditModal`.
 - Intended: "Dislike" ranks an exercise last but still allows it.
+- Intended: the pickers' tabs are All, Frequent, chest, back, legs and arms; an exercise of any other muscle group (core, abdomen, full body) is listed under All and in search only.
+- Intended: the Frequent tab counts an exercise once per finished workout, and only when at least one of its sets was performed (planned and skipped sets, unfinished and deleted workouts do not count). A swap that splits a block still counts once. It shows at most 20 exercises with no "Load more", and it ignores the muscle filters.
+- Intended: restricted exercises (injury, dislike, never) still appear in the Frequent tab, tagged like everywhere in the pickers; the pickers do not hide them.
 - Observed: the library has no testIDs, so scripted checks must match visible text in the locale in use.
 - Observed: the weight-unit precedence (exercise, then gym, then account) is implemented in `utils/unitConversion.ts` (`resolveWeightUnits`); this page did not trace every caller.
 

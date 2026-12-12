@@ -9,6 +9,7 @@ import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { selectRetargets } from '@/utils/intraSessionRetarget';
 import { loadStepFor } from '@/utils/loadIncrement';
+import { normalizeNote } from '@/utils/noteText';
 import { progressesLoad } from '@/utils/progressionProjection';
 import { parseProgressionRule } from '@/utils/progressionRuleSchema';
 import { computeIntraSessionAdjustment, parseStartAdjustment } from '@/utils/setAdjustment';
@@ -35,6 +36,35 @@ export type SessionSetValues = {
 };
 
 export class WorkoutSessionService {
+  static async saveSetNote(setId: string, note: string): Promise<void> {
+    await database.write(async () => {
+      const set = await database.get<WorkoutLogSet>('workout_log_sets').find(setId);
+      const block = await database
+        .get<WorkoutLogExercise>('workout_log_exercises')
+        .find(set.logExerciseId);
+      const log = await database.get<WorkoutLog>('workout_logs').find(block.workoutLogId);
+      if (set.deletedAt || block.deletedAt || log.deletedAt) {
+        throw new Error('Workout set is no longer editable');
+      }
+
+      const normalized = normalizeNote(note);
+      if (normalizeNote(set.setNote) === normalized) {
+        return;
+      }
+
+      const now = Date.now();
+      await commitPrepared(database, [log, set], () => [
+        set.prepareUpdate((record) => {
+          record.setNote = normalized;
+          record.updatedAt = now;
+        }),
+        log.prepareUpdate((record) => {
+          record.updatedAt = now;
+        }),
+      ]);
+    });
+  }
+
   static async saveSet(
     logId: string,
     setId: string,

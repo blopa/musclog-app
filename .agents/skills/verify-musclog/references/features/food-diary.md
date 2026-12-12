@@ -5,7 +5,7 @@ summary: The daily list of everything eaten, grouped by meal or by time, with bu
 area: food
 platforms: [android, ios, web]
 status: shipped
-keywords: [calories, macros, log, meals, diary, fasting, copy day]
+keywords: [calories, macros, log, meals, diary, fasting, copy day, increase portion, add more]
 gates: [enable_fasted_day]
 routes:
   - /app/nutrition/food
@@ -20,9 +20,14 @@ sources:
   - components/nutrition/foodDiaryLayout.ts
   - components/nutrition/foodDiarySelection.ts
   - components/nutrition/diaryActions.ts
+  - components/nutrition/DiaryActionPanels.tsx
+  - components/modals/IncreasePortionSheet.tsx
+  - utils/portionIncrease.ts
   - components/nutrition/BulkFoodActions.tsx
   - components/nutrition/FoodSelectionBar.tsx
   - components/nutrition/FastingDayCard.tsx
+  - components/nutrition/AddFoodSheetModals.tsx
+  - hooks/useAddFoodSheet.ts
   - components/nutrition/CopyDayPromptCard.tsx
   - components/DateNavigator.tsx
   - components/modals/CopyDayFromHistoryModal.tsx
@@ -37,11 +42,16 @@ tests:
   - components/nutrition/__tests__/foodDiaryLayout.test.ts
   - components/nutrition/__tests__/foodDiarySelection.test.ts
   - components/nutrition/__tests__/diaryActions.test.ts
+  - components/modals/__tests__/IncreasePortionSheet.dom.test.tsx
+  - utils/__tests__/portionIncrease.test.ts
+  - database/services/__tests__/NutritionServiceIncreasePortion.integration.test.ts
   - components/modals/__tests__/CopyDayFromHistoryModal.dom.test.tsx
   - constants/__tests__/foodDiarySettings.test.ts
   - database/__tests__/nutritionDayCoverage.test.ts
   - database/repositories/__tests__/FastedDayRepository.test.ts
   - hooks/__tests__/useFastingDay.test.ts
+  - hooks/__tests__/useAddFoodSheet.test.ts
+  - components/__tests__/addFoodSheetWiring.test.ts
 testIds: [food-selection-bar, food-selection-actions]
 settings: [food_diary_compact, food_diary_grouping, enable_fasted_day]
 tables: [nutrition_logs, fasted_days]
@@ -73,6 +83,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - `copy-previous-day`: copies everything logged on an earlier day into the selected day. A prompt card offers it on empty days.
 - `fasting-day`: on an empty, non-future day, a card offers "Mark as fasting day" (from 20:00 for today). Marked days count as 0 kcal in averages, TDEE and streaks.
 - `day-status-picker`: the date picker marks each day as tracked or fasted.
+- `increase-portion`: add more to a food already logged ("I finished the milk and added 17 g of cereal") without working out the new total. The amount is added in the entry's own unit: grams or ounces, servings for a per-serving food, or the volume it was typed in. The sheet shows what the addition brings (signed kcal and macros, captioned "Adding 17 g"), the amount field, chips ("Half again", "Same again", up to three of the food's own portions) and a small table of Now and New total. The entry keeps its id, time and meal.
 
 ## User navigation
 
@@ -80,6 +91,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Daily summary card menu (its menu button; testID `daily-summary-menu`) holds the day-level actions.
 - A meal section's menu → "Move to another day", "Copy to another day", "Copy a previous day" (the last opens `CopyDayFromHistoryModal`).
 - A food's, a meal section's and a grouped meal's menus also hold "Send to another phone" and "Share link" (see [sharing-and-transfer](sharing-and-transfer.md)). A link that someone shared with you opens "Shared with you" on this screen.
+- A food's ⋮ menu → "Increase portion" (right under Edit; shown when the entry has an amount to add to). Inside a grouped meal's details, each ingredient row has a + button (accessibility label "Increase portion of <name>") that opens the same sheet.
 - Long-press a diary card to start selection; the selection bar shows "Cancel selection" (accessibility label) and "Actions".
 - Bulk actions sheet titles: "Copy to another day", "Move to another day", "Change portion", "Combine into meal", "Create meal", "Delete selected".
 - Fasting card: "Mark as fasting day", confirmation title "Mark as fasting day?", button "Unmark fasting day" once marked.
@@ -98,6 +110,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 6. Mark a fasting day. With fasting enabled, open an empty past day, tap "Mark as fasting day", confirm. The card changes to "Fasting day" and the averages count it as 0 kcal. Unmark: "Unmark fasting day".
 7. Empty day. A day with nothing logged shows the add-food actions and, if the setting is on and the day is past or it is evening, the fasting card.
 8. Date picker status. Open the date picker: tracked and fasted days are marked; logged food wins when a day is both.
+9. Increase a portion. Food ⋮ → "Increase portion" → type 17 (or tap "Half again") → the card reads "Adding 17 g" with the added kcal and macros and the table shows Now and New total → "Add 17 g". The entry shows the new amount and the meal total grows. With nothing typed the button reads "Add" and does nothing; Cancel or the X closes without changes; a failed save keeps the sheet open with an error snackbar.
 
 ## Programmatic interaction
 
@@ -114,6 +127,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Grouping and compact settings change only the layout; the day total is the same in every combination.
 - After reload, the same entries and fasted days are shown.
 - Copy a previous day with zero recent days shows "No food was logged on that day." or "No recent days with logged food." instead of an empty sheet.
+- Increase portion: the same `nutrition_logs` row (same id, `date` and `type`) has the new `amount` and a later `updated_at`; a per-100 g entry logged in portions becomes grams (`portion_id` cleared); a volume entry keeps its unit and `entered_amount` grows by what was added; a per-serving entry gains servings.
 - Averages: with fasting on, a flagged fasted day is a real day in the average (0 kcal); with it off, an empty day is ignored.
 - Covered by tests: layout (`foodDiaryLayout.test.ts`), selection derivation (`foodDiarySelection.test.ts`), action rules (`diaryActions.test.ts`), copy sheet (`CopyDayFromHistoryModal.dom.test.tsx`), coverage denominator (`nutritionDayCoverage.test.ts`), fasted rows (`FastedDayRepository.test.ts`), fasting card state (`useFastingDay.test.ts`), settings defaults (`foodDiarySettings.test.ts`). No automated test drives the screen end to end.
 
@@ -124,7 +138,8 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Selection: `hooks/useFoodDiarySelection.ts` stores keys only; `foodDiarySelection.ts` derives the selection from the lists each render.
 - Bulk actions: `BulkFoodActions.tsx`, `FoodSelectionBar.tsx`, `diaryActions.ts`, `MoveCopyMealModal.tsx`.
 - Fasting: `hooks/useFastingDay.ts`, `FastingDayCard.tsx`, `database/repositories/FastedDayRepository.ts`, `database/models/FastedDay.ts`, `database/nutritionDayCoverage.ts`, `database/nutritionDayStatusRange.ts`.
-- Writes: `database/services/NutritionService.ts` (copy, move, regroup, delete).
+- Writes: `database/services/NutritionService.ts` (copy, move, regroup, delete, `increaseNutritionLogAmount`).
+- Increase portion: `components/modals/IncreasePortionSheet.tsx` (the sheet), `utils/portionIncrease.ts` (which unit an entry is added in and the arithmetic), `NutritionService.increaseNutritionLogAmount` (reads and writes inside one writer), opened as the `increase` panel of `components/nutrition/DiaryActionPanels.tsx` and from `MealGroupDetailsModal`.
 
 ## Gotchas
 
@@ -132,11 +147,15 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.
 - Intended: a copied day is added on top of the target's existing items, never replacing them.
 - Intended: long-pressing a grouped meal selects the whole group, never one member of it.
+- Intended: the Add food sheet's extra rows ("Quick track meal", "Track with ChatGPT or Claude", and "Track from saved for later" while something is saved) come from `useAddFoodSheet` and `AddFoodSheetModals`, the same pair Home uses; the diary does not hold that state itself.
+- Intended: Increase portion only adds. Lowering an amount is Edit.
+- Intended: the amount field takes focus 450 ms after the sheet opens, because react-native-web gives focus back to the ⋮ menu as that menu fades out.
+- Observed: Increase portion is not on the single food details screen (`FoodMealDetailsModal`), only in the ⋮ menu and inside a grouped meal.
 - Observed: the selection clears on day change, blur and Android back; I did not confirm it from a test.
 - Observed: `food.tsx` is over 1,800 lines and holds most of the screen's state; a change here should follow the owning hook or component.
 
 ## Verification status
 
 - Source: inspected the screen, diary components, selection and fasting hooks, and the coverage and repository files.
-- Tests: pure layout, selection, action and coverage rules and the copy sheet are unit-tested; no test drives the screen.
+- Tests: pure layout, selection, action and coverage rules, the copy sheet and the Increase portion sheet, rule and write are unit-tested; no test drives the screen.
 - Runtime: not exercised.

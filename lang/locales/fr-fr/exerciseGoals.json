@@ -5,6 +5,7 @@
     "active": "Actif",
     "currentGoals": "Objectifs en cours",
     "history": "Historique",
+    "noGoalsTitle": "Pas encore d'objectifs d'exercice",
     "emptyState": "Fixe ton premier objectif d'exercice pour commencer à suivre tes progrès en force.",
     "deleteGoal": "Supprimer l'objectif",
     "deleteGoalMessage": "Cet objectif et son historique de progression seront supprimés définitivement.",

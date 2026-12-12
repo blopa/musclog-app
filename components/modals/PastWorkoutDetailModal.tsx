@@ -289,7 +289,12 @@ function SetsTable({ sets }: SetsTableProps) {
 
       <View>
         {sets.map((set, index) => (
-          <SetRow key={index} set={set} columns={bases} />
+          <View key={index}>
+            <SetRow set={set} columns={bases} />
+            {set.setNote ? (
+              <Text className="px-3 py-2 text-sm text-text-secondary">{set.setNote}</Text>
+            ) : null}
+          </View>
         ))}
       </View>
     </View>
@@ -345,6 +350,7 @@ function ExerciseCard({ exercise, onEdit, onInfo, onClose }: ExerciseCardProps) 
         </View>
         <View className="shrink-0 flex-row items-center gap-1">
           <MenuButton
+            accessibilityLabel={t('common.a11y.moreInfo')}
             size="md"
             color={theme.colors.text.tertiary}
             onPress={() => onInfo?.(exercise.id)}
@@ -352,6 +358,7 @@ function ExerciseCard({ exercise, onEdit, onInfo, onClose }: ExerciseCardProps) 
             className="h-10 w-10"
           />
           <MenuButton
+            accessibilityLabel={t('common.edit')}
             size="md"
             color={theme.colors.text.primary}
             onPress={() => {
@@ -635,11 +642,12 @@ export default function PastWorkoutDetailModal({
   };
 
   const formatDate = (date: Date) => {
-    return format(date, 'EEEE, MMM d • hh:mm a', { locale: dateFnsLocale });
+    return format(date, 'PPPPp', { locale: dateFnsLocale });
   };
 
   const headerRight = (
     <MenuButton
+      accessibilityLabel={t('common.a11y.moreOptions')}
       size="md"
       color={theme.colors.text.primary}
       onPress={() => setIsMenuVisible(true)}
@@ -743,6 +751,11 @@ export default function PastWorkoutDetailModal({
               </Text>
               {!isMusclesCapturing ? (
                 <MenuButton
+                  accessibilityLabel={
+                    Platform.OS === 'web'
+                      ? t('common.a11y.downloadImage')
+                      : t('common.a11y.shareImage')
+                  }
                   icon={Platform.OS === 'web' ? Download : Share2}
                   size="sm"
                   color={theme.colors.text.tertiary}

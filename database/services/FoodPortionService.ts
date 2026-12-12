@@ -599,7 +599,7 @@ export class FoodPortionService {
     return await database.write(async () => {
       const now = Date.now();
       return await database.get<FoodPortion>('food_portions').create((portion) => {
-        portion.name = `${original.name} (Copy)`;
+        portion.name = i18n.t('common.copyName', { name: original.name });
         portion.gramWeight = original.gramWeight;
         portion.icon = original.icon;
         portion.source = original.source;

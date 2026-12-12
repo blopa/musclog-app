@@ -61,7 +61,6 @@
     },
     "aiInstructions": {
       "parseWorkouts": "Przeanalizuj treningi i zwróć uporządkowaną listę.",
-      "parseNutrition": "Przeanalizuj dane o odżywianiu i zwróć uporządkowaną listę.",
       "parseRetrospectiveNutrition": "Przeanalizuj posiłki i zwróć uporządkowaną listę.",
       "generateWorkoutPlanWithHistory": "Wygeneruj plan treningowy na podstawie tej rozmowy.",
       "generateWorkoutPlanDefault": "Wygeneruj podstawowy plan treningowy na tydzień (np. podział na 3 dni)."
@@ -95,6 +94,7 @@
     },
     "quickSettings": {
       "title": "Szybkie ustawienia",
+      "save": "Zapisz ustawienia",
       "subtitle": "Dostosuj, jak Loggy myśli i jaki kontekst otrzymuje."
     },
     "confirmClear": {
@@ -154,6 +154,7 @@
       "onDeviceNote": "AI na urządzeniu zawsze używa Loggy. Przełącz się na AI w chmurze lub lokalne, aby wybrać innego trenera.",
       "custom": {
         "title": "Własny trener",
+        "save": "Zapisz trenera",
         "nameLabel": "Imię",
         "namePlaceholder": "np. Trener Atlas",
         "voiceLabel": "Jak mówi",

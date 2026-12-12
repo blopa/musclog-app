@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
@@ -238,11 +239,8 @@ export function CreateEditPlanModal({
       title={planId ? t('workouts.plans.editTitle') : t('workouts.plans.createTitle')}
       scrollable={false}
       footer={
-        <Button
-          label={t('common.save')}
-          variant="gradientCta"
-          size="md"
-          width="full"
+        <FormFooter
+          label={t('workouts.plans.savePlan')}
           onPress={handleSave}
           loading={isSaving}
           disabled={isSaving || isLoading}
@@ -306,7 +304,9 @@ export function CreateEditPlanModal({
                       >
                         <Icon
                           size={theme.iconSize.md}
-                          color={selected ? theme.colors.text.primary : theme.colors.text.secondary}
+                          color={
+                            selected ? theme.colors.text.onAccent : theme.colors.text.secondary
+                          }
                         />
                       </Pressable>
                     );

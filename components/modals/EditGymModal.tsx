@@ -338,7 +338,7 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
             <Button
               label={t('workoutSettings.editGym.addPlate')}
               icon={Plus}
-              variant="secondary"
+              variant="outline"
               size="sm"
               width="flex-1"
               onPress={addPlate}

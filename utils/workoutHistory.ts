@@ -263,7 +263,7 @@ export async function processWorkouts(
 
       const dateTimestamp = workout.startedAt || workout.completedAt || Date.now();
       const workoutDate = new Date(dateTimestamp);
-      const dateStr = format(workoutDate, 'MMM d • hh:mm a', { locale });
+      const dateStr = format(workoutDate, 'PPp', { locale });
 
       const iconData = getWorkoutIcon(theme, workout.workoutName ?? '', workout.type);
 

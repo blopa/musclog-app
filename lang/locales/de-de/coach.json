@@ -61,7 +61,6 @@
     },
     "aiInstructions": {
       "parseWorkouts": "Analysiere die Trainings und gib die strukturierte Liste zurück.",
-      "parseNutrition": "Analysiere die Ernährungsdaten und gib die strukturierte Liste zurück.",
       "parseRetrospectiveNutrition": "Analysiere die Mahlzeiten und gib die strukturierte Liste zurück.",
       "generateWorkoutPlanWithHistory": "Erstelle einen Trainingsplan auf Basis dieses Gesprächs.",
       "generateWorkoutPlanDefault": "Erstelle einen einfachen Wochentrainingsplan (z. B. 3-Tage-Split)."
@@ -95,6 +94,7 @@
     },
     "quickSettings": {
       "title": "Schnelleinstellungen",
+      "save": "Einstellungen speichern",
       "subtitle": "Lege fest, wie Loggy denkt und welchen Kontext es erhält."
     },
     "confirmClear": {
@@ -154,6 +154,7 @@
       "onDeviceNote": "Die KI auf dem Gerät verwendet immer Loggy. Wechsle zu einer Cloud- oder lokalen KI, um einen anderen Coach zu wählen.",
       "custom": {
         "title": "Eigener Coach",
+        "save": "Coach speichern",
         "nameLabel": "Name",
         "namePlaceholder": "z. B. Coach Atlas",
         "voiceLabel": "Wie er spricht",

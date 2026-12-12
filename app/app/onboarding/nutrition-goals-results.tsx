@@ -5,13 +5,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
-import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { MasterLayout } from '@/components/MasterLayout';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import {
@@ -454,747 +454,749 @@ export default function NutritionGoalsResults() {
     ? `${formatEnergy(displayData!.minTargetCalories!)} – ${formatEnergy(displayData!.maxTargetCalories!)} ${unitLabel}`
     : null;
 
-  return (
-    <MasterLayout showNavigationMenu={false}>
-      {isQuickSetup ? <QuickSetupProgressBar current={6} total={7} /> : null}
-      {isPersonalizedSetup ? (
-        <QuickSetupProgressBar
-          current={personalizedClosingProgress('results', personalizedTotal).step}
-          total={personalizedTotal}
-        />
-      ) : null}
-      <ScrollView
-        ref={scrollViewRef}
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: theme.spacing.padding['xl'] }}
-      >
-        <View className="px-6 py-2" />
-        <View className="flex-col items-center px-6 pb-8">
-          <View className="mb-8 items-center text-center">
-            {aiGenerated ? (
-              <View className="mb-3 flex-row items-center gap-1.5">
-                <MaterialIcons name="auto-awesome" size={14} color={theme.colors.accent.primary} />
-                <Text
-                  className="text-xs font-semibold"
-                  style={{ color: theme.colors.accent.primary }}
-                >
-                  {t('nutritionGoals.results.aiCalculationComplete')}
-                </Text>
-              </View>
-            ) : (
-              <View className="mb-3 flex-row items-center gap-1.5">
-                <MaterialIcons name="tune" size={14} color={theme.colors.text.secondary} />
-                <Text
-                  className="text-xs font-semibold"
-                  style={{ color: theme.colors.text.secondary }}
-                >
-                  {t('nutritionGoals.results.manualPlanBadge')}
-                </Text>
-              </View>
-            )}
+  const footer = (
+    <>
+      <Button
+        label={aiGenerated ? t('nutritionGoals.acceptAndContinue') : t('nutritionGoals.continue')}
+        variant="gradientCta"
+        width="full"
+        size="md"
+        icon={() => (
+          <MaterialIcons name="arrow-forward" size={20} color={theme.colors.text.primary} />
+        )}
+        iconPosition="right"
+        onPress={handleAccept}
+        loading={isSaving}
+        disabled={isSaving}
+        style={{ marginBottom: theme.spacing.margin.sm }}
+      />
 
+      {aiGenerated && !isProfileContext ? (
+        <>
+          <View style={{ height: theme.spacing.margin.md }} />
+          <Button
+            label={t('nutritionGoals.adjustGoalsManually')}
+            variant="outline"
+            width="full"
+            size="sm"
+            onPress={() => {
+              router.navigate({
+                pathname: '/app/onboarding/nutrition-goals',
+                params: {
+                  isAdjusting: 'true',
+                  quickSetup: isQuickSetup ? 'true' : 'false',
+                  personalizedSetup: isPersonalizedSetup ? 'true' : 'false',
+                  ...(params.quickTotal ? { quickTotal: String(personalizedTotal) } : {}),
+                },
+              });
+            }}
+          />
+          <View style={{ height: theme.spacing.margin.md }} />
+        </>
+      ) : null}
+
+      {isProfileContext ? (
+        <>
+          <Button
+            label={t('nutritionGoals.keepCurrentTargets')}
+            variant="outline"
+            width="full"
+            size="sm"
+            disabled={isSaving}
+            onPress={async () => {
+              await AsyncStorage.removeItem(TEMP_NUTRITION_PLAN);
+              router.replace(PROFILE_ROUTE as never);
+            }}
+          />
+          <View style={{ height: theme.spacing.margin.md }} />
+        </>
+      ) : null}
+    </>
+  );
+
+  return (
+    <OnboardingScrollScaffold
+      safeArea={false}
+      scrollRef={scrollViewRef}
+      header={
+        <>
+          {isQuickSetup ? <QuickSetupProgressBar current={6} total={7} /> : null}
+          {isPersonalizedSetup ? (
+            <QuickSetupProgressBar
+              current={personalizedClosingProgress('results', personalizedTotal).step}
+              total={personalizedTotal}
+            />
+          ) : null}
+        </>
+      }
+      footer={footer}
+    >
+      <View className="px-6 py-2" />
+      <View className="flex-col items-center px-6 pb-8">
+        <View className="mb-8 items-center text-center">
+          {aiGenerated ? (
+            <View className="mb-3 flex-row items-center gap-1.5">
+              <MaterialIcons name="auto-awesome" size={14} color={theme.colors.accent.primary} />
+              <Text
+                className="text-xs font-semibold"
+                style={{ color: theme.colors.accent.primary }}
+              >
+                {t('nutritionGoals.results.aiCalculationComplete')}
+              </Text>
+            </View>
+          ) : (
+            <View className="mb-3 flex-row items-center gap-1.5">
+              <MaterialIcons name="tune" size={14} color={theme.colors.text.secondary} />
+              <Text
+                className="text-xs font-semibold"
+                style={{ color: theme.colors.text.secondary }}
+              >
+                {t('nutritionGoals.results.manualPlanBadge')}
+              </Text>
+            </View>
+          )}
+
+          <Text
+            className="mb-2 text-center text-[32px] font-bold leading-[1.1]"
+            style={{
+              color: theme.colors.text.primary,
+              fontSize: theme.typography.fontSize['3xl'],
+              fontWeight: theme.typography.fontWeight.bold,
+            }}
+          >
+            {t('nutritionGoals.results.your')} {t('nutritionGoals.results.nutritionPlan')}
+          </Text>
+
+          <Text
+            className="max-w-[300px] text-center text-[15px] font-normal leading-relaxed"
+            style={{
+              color: theme.colors.text.secondary,
+              fontSize: theme.typography.fontSize.sm,
+              fontWeight: theme.typography.fontWeight.normal,
+            }}
+          >
+            {aiGenerated
+              ? t('nutritionGoals.results.aiDescription')
+              : t('nutritionGoals.results.manualDescription')}
+          </Text>
+          <HealthDisclaimer className="mt-3 max-w-[300px] text-center" />
+        </View>
+
+        <View
+          className="relative mb-6 w-full overflow-hidden rounded-card p-8"
+          style={{
+            borderRadius: theme.borderRadius['3xl'],
+            padding: theme.spacing.padding['2xl'],
+            marginBottom: theme.spacing.margin.lg,
+          }}
+        >
+          <View
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: theme.colors.accent.primary,
+            }}
+          />
+
+          <View className="absolute right-0 top-0 p-4">
+            <MaterialIcons
+              name="bolt"
+              size={96}
+              color={theme.colors.text.onAccent}
+              style={{ opacity: 0.2 }}
+            />
+          </View>
+
+          <View className="relative z-10">
             <Text
-              className="mb-2 text-center text-[32px] font-bold leading-[1.1]"
+              className="mb-1 text-sm font-semibold"
+              style={{
+                color: addOpacityToHex(theme.colors.text.onAccent, 0.8),
+                fontSize: theme.typography.fontSize.sm,
+                fontWeight: theme.typography.fontWeight.semibold,
+              }}
+            >
+              {t('nutritionGoals.results.dailyCalorieTarget')}
+            </Text>
+
+            <View className="flex-row items-baseline gap-2">
+              <Text
+                className="text-5xl font-bold"
+                style={{
+                  color: theme.colors.text.onAccent,
+                  fontSize: theme.typography.fontSize['5xl'],
+                  fontWeight: theme.typography.fontWeight.bold,
+                }}
+              >
+                {formattedCalories}
+              </Text>
+              <Text
+                className="text-xl font-bold"
+                style={{
+                  color: addOpacityToHex(theme.colors.text.onAccent, 0.9),
+                  fontSize: theme.typography.fontSize.xl,
+                  fontWeight: theme.typography.fontWeight.bold,
+                }}
+              >
+                {unitLabel}
+              </Text>
+            </View>
+
+            {hasCalorieRange ? (
+              <View className="mt-2">
+                <Text
+                  className="text-sm font-medium"
+                  style={{
+                    color: addOpacityToHex(theme.colors.text.onAccent, 0.7),
+                    fontSize: theme.typography.fontSize.sm,
+                    fontWeight: theme.typography.fontWeight.medium,
+                  }}
+                >
+                  {t('nutritionGoals.results.calorieRange', {
+                    range: formattedCalorieRange,
+                  })}
+                </Text>
+                <Text
+                  className="mt-1 text-xs"
+                  style={{
+                    color: addOpacityToHex(theme.colors.text.onAccent, 0.5),
+                    fontSize: theme.typography.fontSize.xxs,
+                    fontWeight: theme.typography.fontWeight.normal,
+                  }}
+                >
+                  {t('nutritionGoals.results.bodyFatUncertaintyNote')}
+                </Text>
+              </View>
+            ) : null}
+
+            {displayData?.dailyCalorieDeficit != null ||
+            displayData?.dailyCalorieSurplus != null ? (
+              <View className="mt-3">
+                <Text
+                  className="text-sm font-medium"
+                  style={{
+                    color: addOpacityToHex(theme.colors.text.onAccent, 0.9),
+                    fontSize: theme.typography.fontSize.sm,
+                    fontWeight: theme.typography.fontWeight.medium,
+                  }}
+                >
+                  {displayData.dailyCalorieDeficit != null
+                    ? t('nutritionGoals.results.dailyDeficit', {
+                        kcal: formatEnergyWithUnit(displayData.dailyCalorieDeficit),
+                      })
+                    : t('nutritionGoals.results.dailySurplus', {
+                        kcal: formatEnergyWithUnit(displayData.dailyCalorieSurplus!),
+                      })}
+                </Text>
+              </View>
+            ) : null}
+
+            {displayData?.goalLabel ? (
+              <View
+                className="mt-4 flex-row items-center justify-between border-t pt-4"
+                style={{
+                  borderTopColor: addOpacityToHex(theme.colors.text.onAccent, 0.1),
+                  borderTopWidth: 1,
+                  marginTop: theme.spacing.margin.md,
+                  paddingTop: theme.spacing.padding.md,
+                }}
+              >
+                <Text
+                  className="text-xs font-medium"
+                  style={{
+                    color: addOpacityToHex(theme.colors.text.onAccent, 0.7),
+                    fontSize: theme.typography.fontSize.xxs,
+                    fontWeight: theme.typography.fontWeight.medium,
+                  }}
+                >
+                  {t(`nutritionGoals.results.goalLabels.${displayData.goalLabel}`)}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+
+        <View className="mb-8 w-full flex-row gap-3">
+          <GenericCard
+            variant="flat"
+            containerStyle={{
+              flex: 1,
+              alignItems: 'center',
+              paddingVertical: theme.spacing.padding.md,
+            }}
+          >
+            <Text
+              className="mb-1 text-center text-xs font-semibold text-indigo-400"
+              style={{
+                color: theme.colors.status.indigo,
+                fontSize: theme.typography.fontSize.xxs,
+                fontWeight: theme.typography.fontWeight.bold,
+                marginBottom: theme.spacing.margin.xs,
+              }}
+            >
+              {t('nutritionGoals.results.protein')}
+            </Text>
+            <Text
+              className="text-center text-lg font-semibold leading-tight text-text-primary"
               style={{
                 color: theme.colors.text.primary,
-                fontSize: theme.typography.fontSize['3xl'],
+                fontSize: theme.typography.fontSize.lg,
                 fontWeight: theme.typography.fontWeight.bold,
               }}
             >
-              {t('nutritionGoals.results.your')} {t('nutritionGoals.results.nutritionPlan')}
+              {t('common.weightFormatG', { value: formatInteger(displayData?.protein ?? 0) })}
             </Text>
-
             <Text
-              className="max-w-[300px] text-center text-[15px] font-normal leading-relaxed"
+              className="text-center text-[11px] font-medium text-text-tertiary"
               style={{
-                color: theme.colors.text.secondary,
-                fontSize: theme.typography.fontSize.sm,
-                fontWeight: theme.typography.fontWeight.normal,
+                color: theme.colors.text.tertiary,
+                fontSize: theme.typography.fontSize.xs,
+                fontWeight: theme.typography.fontWeight.medium,
               }}
             >
-              {aiGenerated
-                ? t('nutritionGoals.results.aiDescription')
-                : t('nutritionGoals.results.manualDescription')}
+              {formatInteger(displayData?.proteinPct ?? 0)}%
             </Text>
-            <HealthDisclaimer className="mt-3 max-w-[300px] text-center" />
-          </View>
+          </GenericCard>
 
-          <View
-            className="relative mb-6 w-full overflow-hidden rounded-card p-8"
-            style={{
-              borderRadius: theme.borderRadius['3xl'],
-              padding: theme.spacing.padding['2xl'],
-              marginBottom: theme.spacing.margin.lg,
+          <GenericCard
+            variant="flat"
+            containerStyle={{
+              flex: 1,
+              alignItems: 'center',
+              paddingVertical: theme.spacing.padding.md,
             }}
           >
-            <View
+            <Text
+              className="mb-1 text-center text-xs font-semibold"
               style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                backgroundColor: theme.colors.accent.primary,
+                color: theme.colors.accent.primary,
+                fontSize: theme.typography.fontSize.xxs,
+                fontWeight: theme.typography.fontWeight.bold,
+                marginBottom: theme.spacing.margin.xs,
               }}
-            />
+            >
+              {t('nutritionGoals.results.carbs')}
+            </Text>
+            <Text
+              className="text-center text-lg font-semibold leading-tight text-text-primary"
+              style={{
+                color: theme.colors.text.primary,
+                fontSize: theme.typography.fontSize.lg,
+                fontWeight: theme.typography.fontWeight.bold,
+              }}
+            >
+              {t('common.weightFormatG', { value: formatInteger(displayData?.carbs ?? 0) })}
+            </Text>
+            <Text
+              className="text-center text-[11px] font-medium text-text-tertiary"
+              style={{
+                color: theme.colors.text.tertiary,
+                fontSize: theme.typography.fontSize.xxs,
+                fontWeight: theme.typography.fontWeight.medium,
+              }}
+            >
+              {formatInteger(displayData?.carbsPct ?? 0)}%
+            </Text>
+          </GenericCard>
 
-            <View className="absolute right-0 top-0 p-4">
-              <MaterialIcons
-                name="bolt"
-                size={96}
-                color={theme.colors.text.onAccent}
-                style={{ opacity: 0.2 }}
-              />
-            </View>
+          <GenericCard
+            variant="flat"
+            containerStyle={{
+              flex: 1,
+              alignItems: 'center',
+              paddingVertical: theme.spacing.padding.md,
+            }}
+          >
+            <Text
+              className="mb-1 text-center text-xs font-semibold text-pink-400"
+              style={{
+                color: theme.colors.status.pink,
+                fontSize: theme.typography.fontSize.xxs,
+                fontWeight: theme.typography.fontWeight.bold,
+                marginBottom: theme.spacing.margin.xs,
+              }}
+            >
+              {t('nutritionGoals.results.fats')}
+            </Text>
+            <Text
+              className="text-center text-lg font-semibold leading-tight text-text-primary"
+              style={{
+                color: theme.colors.text.primary,
+                fontSize: theme.typography.fontSize.lg,
+                fontWeight: theme.typography.fontWeight.bold,
+              }}
+            >
+              {t('common.weightFormatG', { value: formatInteger(displayData?.fats ?? 0) })}
+            </Text>
+            <Text
+              className="text-center text-[11px] font-medium text-text-tertiary"
+              style={{
+                color: theme.colors.text.tertiary,
+                fontSize: theme.typography.fontSize.xs,
+                fontWeight: theme.typography.fontWeight.medium,
+              }}
+            >
+              {formatInteger(displayData?.fatsPct ?? 0)}%
+            </Text>
+          </GenericCard>
+        </View>
 
-            <View className="relative z-10">
+        {aiGenerated ? (
+          <View className="mb-6 w-full px-2">
+            <Text
+              className="text-center text-[10px] font-normal italic"
+              style={{
+                color: theme.colors.text.tertiary,
+                fontSize: theme.typography.fontSize.xxs,
+                fontWeight: theme.typography.fontWeight.normal,
+                lineHeight: 14,
+              }}
+            >
+              {t('nutritionGoals.results.macroSourcesNote')}
+            </Text>
+          </View>
+        ) : null}
+
+        {!aiGenerated && displayData ? (
+          <>
+            <View className="mb-6 w-full">
               <Text
-                className="mb-1 text-sm font-semibold"
+                className="mb-2 text-center text-xs font-semibold"
                 style={{
-                  color: addOpacityToHex(theme.colors.text.onAccent, 0.8),
-                  fontSize: theme.typography.fontSize.sm,
+                  color: theme.colors.text.tertiary,
+                  fontSize: theme.typography.fontSize.xxs,
                   fontWeight: theme.typography.fontWeight.semibold,
+                  marginBottom: theme.spacing.margin.sm,
                 }}
               >
-                {t('nutritionGoals.results.dailyCalorieTarget')}
+                {t('nutritionGoals.results.macroSplit')}
               </Text>
-
-              <View className="flex-row items-baseline gap-2">
-                <Text
-                  className="text-5xl font-bold"
-                  style={{
-                    color: theme.colors.text.onAccent,
-                    fontSize: theme.typography.fontSize['5xl'],
-                    fontWeight: theme.typography.fontWeight.bold,
-                  }}
-                >
-                  {formattedCalories}
-                </Text>
-                <Text
-                  className="text-xl font-bold"
-                  style={{
-                    color: addOpacityToHex(theme.colors.text.onAccent, 0.9),
-                    fontSize: theme.typography.fontSize.xl,
-                    fontWeight: theme.typography.fontWeight.bold,
-                  }}
-                >
-                  {unitLabel}
-                </Text>
-              </View>
-
-              {hasCalorieRange ? (
-                <View className="mt-2">
-                  <Text
-                    className="text-sm font-medium"
-                    style={{
-                      color: addOpacityToHex(theme.colors.text.onAccent, 0.7),
-                      fontSize: theme.typography.fontSize.sm,
-                      fontWeight: theme.typography.fontWeight.medium,
-                    }}
-                  >
-                    {t('nutritionGoals.results.calorieRange', {
-                      range: formattedCalorieRange,
-                    })}
-                  </Text>
-                  <Text
-                    className="mt-1 text-xs"
-                    style={{
-                      color: addOpacityToHex(theme.colors.text.onAccent, 0.5),
-                      fontSize: theme.typography.fontSize.xxs,
-                      fontWeight: theme.typography.fontWeight.normal,
-                    }}
-                  >
-                    {t('nutritionGoals.results.bodyFatUncertaintyNote')}
-                  </Text>
-                </View>
-              ) : null}
-
-              {displayData?.dailyCalorieDeficit != null ||
-              displayData?.dailyCalorieSurplus != null ? (
-                <View className="mt-3">
-                  <Text
-                    className="text-sm font-medium"
-                    style={{
-                      color: addOpacityToHex(theme.colors.text.onAccent, 0.9),
-                      fontSize: theme.typography.fontSize.sm,
-                      fontWeight: theme.typography.fontWeight.medium,
-                    }}
-                  >
-                    {displayData.dailyCalorieDeficit != null
-                      ? t('nutritionGoals.results.dailyDeficit', {
-                          kcal: formatEnergyWithUnit(displayData.dailyCalorieDeficit),
-                        })
-                      : t('nutritionGoals.results.dailySurplus', {
-                          kcal: formatEnergyWithUnit(displayData.dailyCalorieSurplus!),
-                        })}
-                  </Text>
-                </View>
-              ) : null}
-
-              {displayData?.goalLabel ? (
+              <View
+                className="h-3 w-full flex-row overflow-hidden rounded-full"
+                style={{
+                  borderRadius: theme.borderRadius.full,
+                  backgroundColor: theme.colors.background.card,
+                }}
+              >
                 <View
-                  className="mt-4 flex-row items-center justify-between border-t pt-4"
                   style={{
-                    borderTopColor: addOpacityToHex(theme.colors.text.onAccent, 0.1),
-                    borderTopWidth: 1,
-                    marginTop: theme.spacing.margin.md,
-                    paddingTop: theme.spacing.padding.md,
+                    width: `${displayData.proteinPct ?? 0}%`,
+                    backgroundColor: theme.colors.status.indigo,
+                    minWidth: displayData.proteinPct ? 4 : 0,
                   }}
-                >
-                  <Text
-                    className="text-xs font-medium"
-                    style={{
-                      color: addOpacityToHex(theme.colors.text.onAccent, 0.7),
-                      fontSize: theme.typography.fontSize.xxs,
-                      fontWeight: theme.typography.fontWeight.medium,
-                    }}
-                  >
-                    {t(`nutritionGoals.results.goalLabels.${displayData.goalLabel}`)}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-          </View>
-
-          <View className="mb-8 w-full flex-row gap-3">
-            <GenericCard
-              variant="flat"
-              containerStyle={{
-                flex: 1,
-                alignItems: 'center',
-                paddingVertical: theme.spacing.padding.md,
-              }}
-            >
-              <Text
-                className="mb-1 text-center text-xs font-semibold text-indigo-400"
-                style={{
-                  color: theme.colors.status.indigo,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.bold,
-                  marginBottom: theme.spacing.margin.xs,
-                }}
-              >
-                {t('nutritionGoals.results.protein')}
-              </Text>
-              <Text
-                className="text-center text-lg font-semibold leading-tight text-text-primary"
-                style={{
-                  color: theme.colors.text.primary,
-                  fontSize: theme.typography.fontSize.lg,
-                  fontWeight: theme.typography.fontWeight.bold,
-                }}
-              >
-                {t('common.weightFormatG', { value: formatInteger(displayData?.protein ?? 0) })}
-              </Text>
-              <Text
-                className="text-center text-[11px] font-medium text-text-tertiary"
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.xs,
-                  fontWeight: theme.typography.fontWeight.medium,
-                }}
-              >
-                {formatInteger(displayData?.proteinPct ?? 0)}%
-              </Text>
-            </GenericCard>
-
-            <GenericCard
-              variant="flat"
-              containerStyle={{
-                flex: 1,
-                alignItems: 'center',
-                paddingVertical: theme.spacing.padding.md,
-              }}
-            >
-              <Text
-                className="mb-1 text-center text-xs font-semibold"
-                style={{
-                  color: theme.colors.accent.primary,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.bold,
-                  marginBottom: theme.spacing.margin.xs,
-                }}
-              >
-                {t('nutritionGoals.results.carbs')}
-              </Text>
-              <Text
-                className="text-center text-lg font-semibold leading-tight text-text-primary"
-                style={{
-                  color: theme.colors.text.primary,
-                  fontSize: theme.typography.fontSize.lg,
-                  fontWeight: theme.typography.fontWeight.bold,
-                }}
-              >
-                {t('common.weightFormatG', { value: formatInteger(displayData?.carbs ?? 0) })}
-              </Text>
-              <Text
-                className="text-center text-[11px] font-medium text-text-tertiary"
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.medium,
-                }}
-              >
-                {formatInteger(displayData?.carbsPct ?? 0)}%
-              </Text>
-            </GenericCard>
-
-            <GenericCard
-              variant="flat"
-              containerStyle={{
-                flex: 1,
-                alignItems: 'center',
-                paddingVertical: theme.spacing.padding.md,
-              }}
-            >
-              <Text
-                className="mb-1 text-center text-xs font-semibold text-pink-400"
-                style={{
-                  color: theme.colors.status.pink,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.bold,
-                  marginBottom: theme.spacing.margin.xs,
-                }}
-              >
-                {t('nutritionGoals.results.fats')}
-              </Text>
-              <Text
-                className="text-center text-lg font-semibold leading-tight text-text-primary"
-                style={{
-                  color: theme.colors.text.primary,
-                  fontSize: theme.typography.fontSize.lg,
-                  fontWeight: theme.typography.fontWeight.bold,
-                }}
-              >
-                {t('common.weightFormatG', { value: formatInteger(displayData?.fats ?? 0) })}
-              </Text>
-              <Text
-                className="text-center text-[11px] font-medium text-text-tertiary"
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.xs,
-                  fontWeight: theme.typography.fontWeight.medium,
-                }}
-              >
-                {formatInteger(displayData?.fatsPct ?? 0)}%
-              </Text>
-            </GenericCard>
-          </View>
-
-          {aiGenerated ? (
-            <View className="mb-6 w-full px-2">
-              <Text
-                className="text-center text-[10px] font-normal italic"
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.normal,
-                  lineHeight: 14,
-                }}
-              >
-                {t('nutritionGoals.results.macroSourcesNote')}
-              </Text>
-            </View>
-          ) : null}
-
-          {!aiGenerated && displayData ? (
-            <>
-              <View className="mb-6 w-full">
-                <Text
-                  className="mb-2 text-center text-xs font-semibold"
+                />
+                <View
                   style={{
-                    color: theme.colors.text.tertiary,
+                    width: `${displayData.carbsPct ?? 0}%`,
+                    backgroundColor: theme.colors.accent.primary,
+                    minWidth: displayData.carbsPct ? 4 : 0,
+                  }}
+                />
+                <View
+                  style={{
+                    width: `${displayData.fatsPct ?? 0}%`,
+                    backgroundColor: theme.colors.status.pink,
+                    minWidth: displayData.fatsPct ? 4 : 0,
+                  }}
+                />
+              </View>
+              <View className="mt-2 flex-row justify-between px-0.5">
+                <Text
+                  className="text-[10px] font-medium"
+                  style={{
+                    color: theme.colors.status.indigo,
                     fontSize: theme.typography.fontSize.xxs,
-                    fontWeight: theme.typography.fontWeight.semibold,
-                    marginBottom: theme.spacing.margin.sm,
+                    fontWeight: theme.typography.fontWeight.medium,
                   }}
                 >
-                  {t('nutritionGoals.results.macroSplit')}
+                  P {displayData.proteinPct ?? 0}%
                 </Text>
-                <View
-                  className="h-3 w-full flex-row overflow-hidden rounded-full"
+                <Text
+                  className="text-[10px] font-medium"
                   style={{
-                    borderRadius: theme.borderRadius.full,
-                    backgroundColor: theme.colors.background.card,
+                    color: theme.colors.accent.primary,
+                    fontSize: theme.typography.fontSize.xxs,
+                    fontWeight: theme.typography.fontWeight.medium,
                   }}
                 >
-                  <View
-                    style={{
-                      width: `${displayData.proteinPct ?? 0}%`,
-                      backgroundColor: theme.colors.status.indigo,
-                      minWidth: displayData.proteinPct ? 4 : 0,
-                    }}
-                  />
-                  <View
-                    style={{
-                      width: `${displayData.carbsPct ?? 0}%`,
-                      backgroundColor: theme.colors.accent.primary,
-                      minWidth: displayData.carbsPct ? 4 : 0,
-                    }}
-                  />
-                  <View
-                    style={{
-                      width: `${displayData.fatsPct ?? 0}%`,
-                      backgroundColor: theme.colors.status.pink,
-                      minWidth: displayData.fatsPct ? 4 : 0,
-                    }}
-                  />
-                </View>
-                <View className="mt-2 flex-row justify-between px-0.5">
-                  <Text
-                    className="text-[10px] font-medium"
-                    style={{
-                      color: theme.colors.status.indigo,
-                      fontSize: theme.typography.fontSize.xxs,
-                      fontWeight: theme.typography.fontWeight.medium,
-                    }}
-                  >
-                    P {displayData.proteinPct ?? 0}%
-                  </Text>
-                  <Text
-                    className="text-[10px] font-medium"
-                    style={{
-                      color: theme.colors.accent.primary,
-                      fontSize: theme.typography.fontSize.xxs,
-                      fontWeight: theme.typography.fontWeight.medium,
-                    }}
-                  >
-                    C {displayData.carbsPct ?? 0}%
-                  </Text>
-                  <Text
-                    className="text-[10px] font-medium"
-                    style={{
-                      color: theme.colors.status.pink,
-                      fontSize: theme.typography.fontSize.xxs,
-                      fontWeight: theme.typography.fontWeight.medium,
-                    }}
-                  >
-                    F {displayData.fatsPct ?? 0}%
-                  </Text>
-                </View>
+                  C {displayData.carbsPct ?? 0}%
+                </Text>
+                <Text
+                  className="text-[10px] font-medium"
+                  style={{
+                    color: theme.colors.status.pink,
+                    fontSize: theme.typography.fontSize.xxs,
+                    fontWeight: theme.typography.fontWeight.medium,
+                  }}
+                >
+                  F {displayData.fatsPct ?? 0}%
+                </Text>
               </View>
+            </View>
 
-              <GenericCard
-                variant="flat"
-                containerStyle={{
-                  width: '100%',
-                  marginBottom: theme.spacing.margin.lg,
-                  borderWidth: 1,
-                  borderColor: theme.colors.accent.primary + '22',
-                  padding: theme.spacing.padding.md,
-                }}
-              >
-                <View className="flex-row items-start gap-3">
-                  <View
-                    className="mt-0.5 rounded-full p-1.5"
-                    style={{ backgroundColor: theme.colors.accent.primary10 }}
-                  >
-                    <MaterialIcons
-                      name="lightbulb-outline"
-                      size={18}
-                      color={theme.colors.accent.primary}
-                    />
-                  </View>
-                  <View className="flex-1">
-                    <Text
-                      className="mb-1 text-sm font-semibold"
-                      style={{
-                        color: theme.colors.text.primary,
-                        fontSize: theme.typography.fontSize.sm,
-                        fontWeight: theme.typography.fontWeight.bold,
-                      }}
-                    >
-                      {t('nutritionGoals.results.manualTipsTitle')}
-                    </Text>
-                    <Text
-                      className="text-xs leading-relaxed"
-                      style={{
-                        color: theme.colors.text.secondary,
-                        fontSize: theme.typography.fontSize.xs,
-                        fontWeight: theme.typography.fontWeight.normal,
-                        lineHeight: 18,
-                      }}
-                    >
-                      {t('nutritionGoals.results.manualTipsDescription')}
-                    </Text>
-                  </View>
-                </View>
-              </GenericCard>
-            </>
-          ) : null}
-
-          {displayData?.hasProjection ? (
             <GenericCard
               variant="flat"
               containerStyle={{
                 width: '100%',
+                marginBottom: theme.spacing.margin.lg,
                 borderWidth: 1,
-                borderColor: `${theme.colors.accent.primary}33`,
-                padding: theme.spacing.padding.sm,
+                borderColor: theme.colors.accent.primary + '22',
+                padding: theme.spacing.padding.md,
               }}
             >
-              <View className="mb-2 flex-row items-center gap-2">
-                <MaterialIcons
-                  name={
-                    isMaintenance
-                      ? 'fitness-center'
-                      : (trendingIcon as 'trending-down' | 'trending-up')
-                  }
-                  size={18}
-                  color={theme.colors.accent.primary}
-                />
+              <View className="flex-row items-start gap-3">
+                <View
+                  className="mt-0.5 rounded-full p-1.5"
+                  style={{ backgroundColor: theme.colors.accent.primary10 }}
+                >
+                  <MaterialIcons
+                    name="lightbulb-outline"
+                    size={18}
+                    color={theme.colors.accent.primary}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text
+                    className="mb-1 text-sm font-semibold"
+                    style={{
+                      color: theme.colors.text.primary,
+                      fontSize: theme.typography.fontSize.sm,
+                      fontWeight: theme.typography.fontWeight.bold,
+                    }}
+                  >
+                    {t('nutritionGoals.results.manualTipsTitle')}
+                  </Text>
+                  <Text
+                    className="text-xs leading-relaxed"
+                    style={{
+                      color: theme.colors.text.secondary,
+                      fontSize: theme.typography.fontSize.xs,
+                      fontWeight: theme.typography.fontWeight.normal,
+                      lineHeight: 18,
+                    }}
+                  >
+                    {t('nutritionGoals.results.manualTipsDescription')}
+                  </Text>
+                </View>
+              </View>
+            </GenericCard>
+          </>
+        ) : null}
+
+        {displayData?.hasProjection ? (
+          <GenericCard
+            variant="flat"
+            containerStyle={{
+              width: '100%',
+              borderWidth: 1,
+              borderColor: `${theme.colors.accent.primary}33`,
+              padding: theme.spacing.padding.sm,
+            }}
+          >
+            <View className="mb-2 flex-row items-center gap-2">
+              <MaterialIcons
+                name={
+                  isMaintenance
+                    ? 'fitness-center'
+                    : (trendingIcon as 'trending-down' | 'trending-up')
+                }
+                size={18}
+                color={theme.colors.accent.primary}
+              />
+              <Text
+                className="text-sm font-semibold text-text-primary"
+                style={{
+                  color: theme.colors.text.primary,
+                  fontSize: theme.typography.fontSize.sm,
+                  fontWeight: theme.typography.fontWeight.bold,
+                }}
+              >
+                {t('nutritionGoals.results.projectionTitle', {
+                  days: displayData.projectionDays,
+                })}
+              </Text>
+            </View>
+
+            {isMaintenance ? (
+              <View className="flex-col items-center justify-center py-2">
                 <Text
-                  className="text-sm font-semibold text-text-primary"
+                  className="mb-2 text-base font-semibold text-text-primary"
                   style={{
                     color: theme.colors.text.primary,
-                    fontSize: theme.typography.fontSize.sm,
-                    fontWeight: theme.typography.fontWeight.bold,
+                    fontSize: theme.typography.fontSize.base,
+                    fontWeight: theme.typography.fontWeight.semibold,
+                    marginBottom: theme.spacing.margin.sm,
                   }}
                 >
-                  {t('nutritionGoals.results.projectionTitle', {
+                  {t('nutritionGoals.results.projectionMaintenanceTitle')}
+                </Text>
+                <Text
+                  className="max-w-[280px] text-center text-sm leading-relaxed text-text-tertiary"
+                  style={{
+                    color: theme.colors.text.secondary,
+                    fontSize: theme.typography.fontSize.sm,
+                    fontWeight: theme.typography.fontWeight.normal,
+                    textAlign: 'center',
+                    lineHeight: 20,
+                  }}
+                >
+                  {t('nutritionGoals.results.projectionMaintenanceMuscleGain', {
                     days: displayData.projectionDays,
+                    range: maintenanceMuscleRangeDisplay,
+                    unit: t(weightUnitKey),
                   })}
                 </Text>
               </View>
-
-              {isMaintenance ? (
-                <View className="flex-col items-center justify-center py-2">
+            ) : (
+              <>
+                <View className="flex-col items-center justify-center py-1">
                   <Text
-                    className="mb-2 text-base font-semibold text-text-primary"
-                    style={{
-                      color: theme.colors.text.primary,
-                      fontSize: theme.typography.fontSize.base,
-                      fontWeight: theme.typography.fontWeight.semibold,
-                      marginBottom: theme.spacing.margin.sm,
-                    }}
-                  >
-                    {t('nutritionGoals.results.projectionMaintenanceTitle')}
-                  </Text>
-                  <Text
-                    className="max-w-[280px] text-center text-sm leading-relaxed text-text-tertiary"
+                    className="mb-1 text-xs font-medium text-text-tertiary"
                     style={{
                       color: theme.colors.text.secondary,
-                      fontSize: theme.typography.fontSize.sm,
-                      fontWeight: theme.typography.fontWeight.normal,
-                      textAlign: 'center',
-                      lineHeight: 20,
+                      fontSize: theme.typography.fontSize.xxs,
+                      fontWeight: theme.typography.fontWeight.medium,
+                      marginBottom: theme.spacing.margin.xs,
                     }}
                   >
-                    {t('nutritionGoals.results.projectionMaintenanceMuscleGain', {
-                      days: displayData.projectionDays,
-                      range: maintenanceMuscleRangeDisplay,
-                      unit: t(weightUnitKey),
-                    })}
+                    {weightChangeLabel}
                   </Text>
-                </View>
-              ) : (
-                <>
-                  <View className="flex-col items-center justify-center py-1">
+                  <View className="flex-row items-baseline">
                     <Text
-                      className="mb-1 text-xs font-medium text-text-tertiary"
+                      className="mr-2 text-4xl font-bold text-text-primary"
                       style={{
-                        color: theme.colors.text.secondary,
-                        fontSize: theme.typography.fontSize.xxs,
-                        fontWeight: theme.typography.fontWeight.medium,
-                        marginBottom: theme.spacing.margin.xs,
+                        color: theme.colors.text.primary,
+                        fontSize: theme.typography.fontSize['4xl'],
+                        fontWeight: theme.typography.fontWeight.bold,
                       }}
                     >
-                      {weightChangeLabel}
+                      {formattedWeightChange}
                     </Text>
-                    <View className="flex-row items-baseline">
-                      <Text
-                        className="mr-2 text-4xl font-bold text-text-primary"
-                        style={{
-                          color: theme.colors.text.primary,
-                          fontSize: theme.typography.fontSize['4xl'],
-                          fontWeight: theme.typography.fontWeight.bold,
-                        }}
-                      >
-                        {formattedWeightChange}
-                      </Text>
-                      <Text
-                        className="text-xl font-bold"
-                        style={{
-                          color: theme.colors.accent.primary,
-                          fontSize: theme.typography.fontSize.xl,
-                          fontWeight: theme.typography.fontWeight.bold,
-                        }}
-                      >
-                        {t(weightUnitKey)}
-                      </Text>
-                    </View>
                     <Text
-                      className="max-w-[200px] text-center text-[11px] text-text-tertiary"
+                      className="text-xl font-bold"
                       style={{
-                        color: theme.colors.text.tertiary,
-                        fontSize: theme.typography.fontSize.xxs,
-                        fontWeight: theme.typography.fontWeight.medium,
-                        textAlign: 'center',
-                        maxWidth: 200,
+                        color: theme.colors.accent.primary,
+                        fontSize: theme.typography.fontSize.xl,
+                        fontWeight: theme.typography.fontWeight.bold,
                       }}
                     >
-                      {t('nutritionGoals.results.projectionDescription', {
-                        value: formatProjectedWeight,
-                        unit: t(weightUnitKey),
-                        days: displayData.projectionDays,
-                      })}
+                      {t(weightUnitKey)}
                     </Text>
-
-                    {displayData.estimatedFatChangeKg != null ||
-                    displayData.estimatedLeanChangeKg != null ? (
-                      <View
-                        className="mt-3 items-center"
-                        style={{ marginTop: theme.spacing.margin.sm }}
-                      >
-                        <View className="flex-row justify-center gap-4">
-                          <Text
-                            className="text-xs font-medium"
-                            style={{
-                              color: theme.colors.text.secondary,
-                              fontSize: theme.typography.fontSize.xs,
-                              fontWeight: theme.typography.fontWeight.medium,
-                            }}
-                          >
-                            {t('nutritionGoals.results.projectionFat', {
-                              value: formatEstimatedFatChange,
-                              unit: t(weightUnitKey),
-                            })}
-                          </Text>
-                          <Text
-                            className="text-xs font-medium"
-                            style={{
-                              color: theme.colors.text.secondary,
-                              fontSize: theme.typography.fontSize.xs,
-                              fontWeight: theme.typography.fontWeight.medium,
-                            }}
-                          >
-                            {t('nutritionGoals.results.projectionLean', {
-                              value: formatEstimatedLeanChange,
-                              unit: t(weightUnitKey),
-                            })}
-                          </Text>
-                        </View>
-                        <Text
-                          className="mt-1.5 max-w-[260px] text-center text-[10px]"
-                          style={{
-                            color: theme.colors.text.tertiary,
-                            fontSize: theme.typography.fontSize.xxs,
-                            marginTop: theme.spacing.margin.xs,
-                            textAlign: 'center',
-                          }}
-                        >
-                          {t('nutritionGoals.results.leanMassClarification')}
-                        </Text>
-                      </View>
-                    ) : null}
                   </View>
-
-                  {projectionData.length > 0 ? (
-                    <View className="relative mt-0 w-full">
-                      <LineChart
-                        data={projectionData.map(({ x, y }) => ({ x, y }))}
-                        height={96}
-                        chartHeight={72}
-                        marginTop={-12}
-                        lineColor={theme.colors.accent.primary}
-                        areaColor={theme.colors.accent.primary30}
-                        lineWidth={3}
-                        showLastPoint={true}
-                        lastPointSize={6}
-                        lastPointStrokeColor={theme.colors.background.card}
-                        xDomain={[0, projectionLength - 1]}
-                        yDomain={[
-                          Math.floor(Math.min(...projectionData.map((d) => d.y)) * 0.95),
-                          Math.ceil(Math.max(...projectionData.map((d) => d.y)) * 1.05),
-                        ]}
-                        marginBottom={4}
-                        onInteractionStart={() =>
-                          scrollViewRef.current?.setNativeProps({ scrollEnabled: false })
-                        }
-                        onInteractionEnd={() =>
-                          scrollViewRef.current?.setNativeProps({ scrollEnabled: true })
-                        }
-                      />
-                    </View>
-                  ) : null}
-
                   <Text
-                    className="mt-3 text-center text-[10px]"
+                    className="max-w-[200px] text-center text-[11px] text-text-tertiary"
                     style={{
                       color: theme.colors.text.tertiary,
                       fontSize: theme.typography.fontSize.xxs,
-                      marginTop: theme.spacing.margin.sm,
+                      fontWeight: theme.typography.fontWeight.medium,
                       textAlign: 'center',
+                      maxWidth: 200,
                     }}
                   >
-                    {t('nutritionGoals.results.formulasBasedOn')}
+                    {t('nutritionGoals.results.projectionDescription', {
+                      value: formatProjectedWeight,
+                      unit: t(weightUnitKey),
+                      days: displayData.projectionDays,
+                    })}
                   </Text>
-                </>
-              )}
-            </GenericCard>
-          ) : null}
-        </View>
-        <View pointerEvents="none" style={{ height: theme.spacing.margin['7xl'] }} />
-      </ScrollView>
 
-      <BottomButtonWrapper>
-        <Button
-          label={aiGenerated ? t('nutritionGoals.acceptAndContinue') : t('nutritionGoals.continue')}
-          variant="gradientCta"
-          width="full"
-          size="md"
-          icon={() => (
-            <MaterialIcons name="arrow-forward" size={20} color={theme.colors.text.primary} />
-          )}
-          iconPosition="right"
-          onPress={handleAccept}
-          loading={isSaving}
-          disabled={isSaving}
-          style={{ marginBottom: theme.spacing.margin.sm }}
-        />
+                  {displayData.estimatedFatChangeKg != null ||
+                  displayData.estimatedLeanChangeKg != null ? (
+                    <View
+                      className="mt-3 items-center"
+                      style={{ marginTop: theme.spacing.margin.sm }}
+                    >
+                      <View className="flex-row justify-center gap-4">
+                        <Text
+                          className="text-xs font-medium"
+                          style={{
+                            color: theme.colors.text.secondary,
+                            fontSize: theme.typography.fontSize.xs,
+                            fontWeight: theme.typography.fontWeight.medium,
+                          }}
+                        >
+                          {t('nutritionGoals.results.projectionFat', {
+                            value: formatEstimatedFatChange,
+                            unit: t(weightUnitKey),
+                          })}
+                        </Text>
+                        <Text
+                          className="text-xs font-medium"
+                          style={{
+                            color: theme.colors.text.secondary,
+                            fontSize: theme.typography.fontSize.xs,
+                            fontWeight: theme.typography.fontWeight.medium,
+                          }}
+                        >
+                          {t('nutritionGoals.results.projectionLean', {
+                            value: formatEstimatedLeanChange,
+                            unit: t(weightUnitKey),
+                          })}
+                        </Text>
+                      </View>
+                      <Text
+                        className="mt-1.5 max-w-[260px] text-center text-[10px]"
+                        style={{
+                          color: theme.colors.text.tertiary,
+                          fontSize: theme.typography.fontSize.xxs,
+                          marginTop: theme.spacing.margin.xs,
+                          textAlign: 'center',
+                        }}
+                      >
+                        {t('nutritionGoals.results.leanMassClarification')}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
 
-        {aiGenerated && !isProfileContext ? (
-          <>
-            <View style={{ height: theme.spacing.margin.md }} />
-            <Button
-              label={t('nutritionGoals.adjustGoalsManually')}
-              variant="outline"
-              width="full"
-              size="sm"
-              onPress={() => {
-                router.navigate({
-                  pathname: '/app/onboarding/nutrition-goals',
-                  params: {
-                    isAdjusting: 'true',
-                    quickSetup: isQuickSetup ? 'true' : 'false',
-                    personalizedSetup: isPersonalizedSetup ? 'true' : 'false',
-                    ...(params.quickTotal ? { quickTotal: String(personalizedTotal) } : {}),
-                  },
-                });
-              }}
-            />
-            <View style={{ height: theme.spacing.margin.md }} />
-          </>
+                {projectionData.length > 0 ? (
+                  <View className="relative mt-0 w-full">
+                    <LineChart
+                      data={projectionData.map(({ x, y }) => ({ x, y }))}
+                      height={96}
+                      chartHeight={72}
+                      marginTop={-12}
+                      lineColor={theme.colors.accent.primary}
+                      areaColor={theme.colors.accent.primary30}
+                      lineWidth={3}
+                      showLastPoint={true}
+                      lastPointSize={6}
+                      lastPointStrokeColor={theme.colors.background.card}
+                      xDomain={[0, projectionLength - 1]}
+                      yDomain={[
+                        Math.floor(Math.min(...projectionData.map((d) => d.y)) * 0.95),
+                        Math.ceil(Math.max(...projectionData.map((d) => d.y)) * 1.05),
+                      ]}
+                      marginBottom={4}
+                      onInteractionStart={() =>
+                        scrollViewRef.current?.setNativeProps({ scrollEnabled: false })
+                      }
+                      onInteractionEnd={() =>
+                        scrollViewRef.current?.setNativeProps({ scrollEnabled: true })
+                      }
+                    />
+                  </View>
+                ) : null}
+
+                <Text
+                  className="mt-3 text-center text-[10px]"
+                  style={{
+                    color: theme.colors.text.tertiary,
+                    fontSize: theme.typography.fontSize.xxs,
+                    marginTop: theme.spacing.margin.sm,
+                    textAlign: 'center',
+                  }}
+                >
+                  {t('nutritionGoals.results.formulasBasedOn')}
+                </Text>
+              </>
+            )}
+          </GenericCard>
         ) : null}
-
-        {isProfileContext ? (
-          <>
-            <Button
-              label={t('nutritionGoals.keepCurrentTargets')}
-              variant="outline"
-              width="full"
-              size="sm"
-              disabled={isSaving}
-              onPress={async () => {
-                await AsyncStorage.removeItem(TEMP_NUTRITION_PLAN);
-                router.replace(PROFILE_ROUTE as never);
-              }}
-            />
-            <View style={{ height: theme.spacing.margin.md }} />
-          </>
-        ) : null}
-      </BottomButtonWrapper>
-    </MasterLayout>
+      </View>
+    </OnboardingScrollScaffold>
   );
 }

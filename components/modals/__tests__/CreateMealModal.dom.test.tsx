@@ -41,15 +41,36 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     children,
     footer,
+    onClose,
   }: {
     children?: React.ReactNode;
     footer?: React.ReactNode;
+    onClose: () => void;
   }) => (
     <div>
+      <button onClick={onClose}>screen-close</button>
       {children}
       {footer}
     </div>
   ),
+}));
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({
+    visible,
+    onClose,
+    onConfirm,
+  }: {
+    visible: boolean;
+    onClose: () => void;
+    onConfirm: () => void;
+  }) =>
+    visible ? (
+      <div>
+        <p>common.discardChanges.title</p>
+        <button onClick={onConfirm}>common.discardChanges.discard</button>
+        <button onClick={onClose}>common.discardChanges.keepEditing</button>
+      </div>
+    ) : null,
 }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: () => null,
@@ -168,5 +189,84 @@ describe('CreateMealModal validation', () => {
 
     expect(screen.queryByText(quickTrackNameRequired)).toBeNull();
     expect(screen.queryByLabelText(quickTrackNameLabel)).toBeNull();
+  });
+});
+
+const DISCARD_TITLE = 'common.discardChanges.title';
+
+describe('CreateMealModal discard guard', () => {
+  beforeEach(() => {
+    saveMeal.mockReset();
+    logFoods.mockReset();
+  });
+
+  it('closes at once when nothing was typed', () => {
+    const onClose = jest.fn();
+    render(<CreateMealModal visible onClose={onClose} />);
+
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
+  });
+
+  it('asks before closing after the name was typed', () => {
+    const onClose = jest.fn();
+    render(<CreateMealModal visible onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText(mealNameLabel), { target: { value: 'Porridge' } });
+
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText(DISCARD_TITLE)).toBeTruthy();
+  });
+
+  it('closes when the discard is confirmed', () => {
+    const onClose = jest.fn();
+    render(<CreateMealModal visible onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText(mealNameLabel), { target: { value: 'Porridge' } });
+    fireEvent.click(screen.getByText('screen-close'));
+
+    fireEvent.click(screen.getByText('common.discardChanges.discard'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays open when the person keeps editing', () => {
+    const onClose = jest.fn();
+    render(<CreateMealModal visible onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText(mealNameLabel), { target: { value: 'Porridge' } });
+    fireEvent.click(screen.getByText('screen-close'));
+
+    fireEvent.click(screen.getByText('common.discardChanges.keepEditing'));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
+    expect(screen.getByLabelText(mealNameLabel)).toBeTruthy();
+  });
+
+  it('fills in the name carried over from a search and does not count it as a change', () => {
+    const onClose = jest.fn();
+    render(<CreateMealModal visible onClose={onClose} initialName="Porridge" />);
+
+    expect((screen.getByLabelText(mealNameLabel) as HTMLInputElement).value).toBe('Porridge');
+
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
+  });
+
+  it('does not treat pre-filled ingredients as a change', async () => {
+    const onClose = jest.fn();
+    render(
+      <CreateMealModal visible onClose={onClose} initialFoods={[{ food: oatsFood, amount: 50 }]} />
+    );
+    await act(async () => {});
+
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
   });
 });

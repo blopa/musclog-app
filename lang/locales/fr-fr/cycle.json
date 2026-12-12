@@ -77,6 +77,7 @@
       "startDateLabel": "Les règles ont commencé le",
       "endDateLabel": "Les règles se sont terminées le",
       "startedOn": "Les règles ont commencé le",
+      "save": "Enregistrer les règles",
       "useToday": "Utiliser aujourd'hui"
     },
     "confidence": {
@@ -171,6 +172,7 @@
     },
     "context": {
       "title": "Situation et contraception",
+      "save": "Enregistrer le contexte",
       "description": "Note un changement à partir d'une date. Ton historique précédent est conservé.",
       "effectiveFrom": "S'applique à partir du",
       "chooseSpecific": "Choisis un type précis pour de meilleurs conseils.",
@@ -185,6 +187,7 @@
     },
     "daySheet": {
       "title": "Noter ce jour",
+      "save": "Enregistrer la journée",
       "noSymptoms": "Aucun symptôme aujourd'hui",
       "noSymptomsLogged": "Aucun symptôme",
       "moreSymptoms": "Plus de symptômes",
@@ -248,6 +251,7 @@
       "tabCalendar": "Calendrier",
       "tabHistory": "Règles",
       "empty": "Aucunes règles notées pour l'instant.",
+      "emptyDescription": "Note une période passée pour commencer ton historique.",
       "estimatedEnd": "Fin estimée",
       "unknownEnd": "Fin inconnue",
       "ongoing": "En cours",

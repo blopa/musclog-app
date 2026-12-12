@@ -9,6 +9,7 @@
     "exercisesCount": "Egzersizler ({{count}})",
     "minsSpent": "{{minutes}} dk harcandı",
     "saveError": "Değişiklikler kaydedilemedi. Lütfen tekrar dene.",
+    "saveDetails": "Ayrıntıları kaydet",
     "set": "SET",
     "weight": "Ağırlık",
     "reps": "Tekrar",

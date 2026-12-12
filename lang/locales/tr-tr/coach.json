@@ -61,7 +61,6 @@
     },
     "aiInstructions": {
       "parseWorkouts": "Antrenmanları ayrıştır ve yapılandırılmış listeyi döndür.",
-      "parseNutrition": "Beslenme verisini ayrıştır ve yapılandırılmış listeyi döndür.",
       "parseRetrospectiveNutrition": "Öğünleri ayrıştır ve yapılandırılmış listeyi döndür.",
       "generateWorkoutPlanWithHistory": "Bu sohbete dayanarak bir antrenman planı oluştur.",
       "generateWorkoutPlanDefault": "Basit bir haftalık antrenman planı oluştur (ör. 3 günlük bölünme)."
@@ -95,6 +94,7 @@
     },
     "quickSettings": {
       "title": "Hızlı ayarlar",
+      "save": "Ayarları kaydet",
       "subtitle": "Loggy'nin nasıl düşündüğünü ve hangi bağlamı aldığını ayarla."
     },
     "confirmClear": {
@@ -154,6 +154,7 @@
       "onDeviceNote": "Cihaz üzerindeki yapay zeka her zaman Loggy'yi kullanır. Farklı bir koç seçmek için bulut ya da yerel bir yapay zekaya geç.",
       "custom": {
         "title": "Özel koç",
+        "save": "Koçu kaydet",
         "nameLabel": "Ad",
         "namePlaceholder": "ör. Koç Atlas",
         "voiceLabel": "Konuşma biçimi",

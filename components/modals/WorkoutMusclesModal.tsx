@@ -172,6 +172,9 @@ export function WorkoutMusclesModal({
       headerRight={
         !isCapturing ? (
           <MenuButton
+            accessibilityLabel={
+              Platform.OS === 'web' ? t('common.a11y.downloadImage') : t('common.a11y.shareImage')
+            }
             icon={Platform.OS === 'web' ? Download : Share2}
             size="sm"
             color={theme.colors.text.tertiary}

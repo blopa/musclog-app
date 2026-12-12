@@ -1,10 +1,9 @@
 import { differenceInCalendarDays } from 'date-fns';
-import { Plus } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import NutritionGoal from '@/database/models/NutritionGoal';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
@@ -335,14 +334,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       onClose={onClose}
       title={t('goalsManagement.title')}
       headerRight={
-        <Button
-          label={t('goalsManagement.newGoal')}
-          icon={Plus}
-          iconPosition="left"
-          variant="gradientCta"
-          size="sm"
-          onPress={handleNewGoal}
-        />
+        <HeaderCreateButton label={t('goalsManagement.newGoal')} onPress={handleNewGoal} />
       }
       scrollable={false}
       showConfetti={showConfetti}
@@ -374,6 +366,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
         <NutritionGoalsTabContent
           visible={visible ? activeTab === 'nutrition' : false}
           onEditGoal={handleEditGoal}
+          onCreateGoal={handleNewGoal}
           onDeleteGoal={handleDeleteGoal}
           onRegenerateCheckins={handleRegenerateCheckins}
           isRegenerating={isRegenerating}
@@ -382,7 +375,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       ) : (
         <FitnessGoalsTabContent
           visible={visible ? activeTab === 'fitness' : false}
-          onNewGoal={() => setExerciseGoalCreationModalVisible(true)}
+          onNewGoal={handleNewGoal}
         />
       )}
 

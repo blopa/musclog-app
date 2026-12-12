@@ -11,6 +11,7 @@
     "createCheckin": "Utwórz kontrolę",
     "createCheckinDesc": "Dodaj nowy wpis kontroli żywieniowej",
     "emptyStateMessage": "Utwórz nowy cel, żeby zacząć",
+    "emptyStateDescription": "Cele żywieniowe wyznaczają dzienne kalorie i makroskładniki.",
     "editGoal": "Edytuj",
     "deleteGoalAction": "Usuń",
     "deleteGoal": "Usuń cel",

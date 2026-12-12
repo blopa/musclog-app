@@ -5,12 +5,6 @@
       "latest": "Neueste",
       "earlier": "Früher"
     },
-    "screenMenu": {
-      "title": "Notizen",
-      "subtitle": "Jetzt notieren, später erfassen",
-      "create": "Neue Notiz erstellen",
-      "createDescription": "Notiere, was du gekocht oder gegessen hast"
-    },
     "noteMenu": {
       "title": "Notizoptionen",
       "edit": "Bearbeiten",

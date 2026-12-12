@@ -22,6 +22,7 @@ const WORKOUT_LOG_SET_COLUMNS = [
   'reps',
   'weight',
   'partials',
+  'notes',
   'rest_time_after',
   'reps_in_reserve',
   'difficulty_level',

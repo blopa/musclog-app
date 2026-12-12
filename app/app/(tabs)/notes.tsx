@@ -1,3 +1,4 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Clock,
   Copy,
@@ -22,7 +23,7 @@ import type { EditFieldConfig, EditFormValues } from '@/components/modals/Generi
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { MenuButton } from '@/components/theme/MenuButton';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TRACK_MEAL } from '@/constants/chat';
 import type Note from '@/database/models/Note';
@@ -61,17 +62,18 @@ const NOTE_FIELDS: EditFieldConfig[] = [
 export default function NotesScreen() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const { create } = useLocalSearchParams<{ create?: string }>();
   const { openCoach } = useCoach();
   const { isAiConfigured } = useSettings();
   const dateFnsLocale = useDateFnsLocale();
   const { notes, isLoading, hasMore, loadMore } = useNotes();
 
-  const [isScreenMenuVisible, setIsScreenMenuVisible] = useState(false);
   const [activeMenuNote, setActiveMenuNote] = useState<Note | null>(null);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [isCreateVisible, setIsCreateVisible] = useState(false);
   const [voiceDraft, setVoiceDraft] = useState('');
-  const isEditorOpen = isCreateVisible || editingNote != null;
+  const isEditorOpen = isCreateVisible || create !== undefined || editingNote != null;
   const voiceTask = useVoiceTask(isEditorOpen);
   useVoiceActions(NOTE_VOICE_KINDS, ({ body }) => {
     voiceTask.begin();
@@ -130,6 +132,15 @@ export default function NotesScreen() {
     [t]
   );
 
+  const closeEditModal = useCallback(() => {
+    setEditingNote(null);
+    setIsCreateVisible(false);
+    setVoiceDraft('');
+    if (create !== undefined) {
+      router.setParams({ create: undefined });
+    }
+  }, [create, router]);
+
   const handleSaveNote = useCallback(
     async (values: EditFormValues) => {
       const title = typeof values.title === 'string' ? values.title : '';
@@ -144,23 +155,15 @@ export default function NotesScreen() {
 
         confirmHaptic();
 
-        setEditingNote(null);
-        setIsCreateVisible(false);
-        setVoiceDraft('');
+        closeEditModal();
       } catch (error) {
         handleError(error, 'NotesScreen.handleSaveNote', {
           snackbarMessage: editingNote ? t('notes.updateError') : t('notes.createError'),
         });
       }
     },
-    [editingNote, t]
+    [closeEditModal, editingNote, t]
   );
-
-  const closeEditModal = useCallback(() => {
-    setEditingNote(null);
-    setIsCreateVisible(false);
-    setVoiceDraft('');
-  }, []);
 
   const editInitialValues = useMemo<EditFormValues>(
     () => ({ title: editingNote?.title ?? '', body: editingNote?.body ?? voiceDraft }),
@@ -227,10 +230,12 @@ export default function NotesScreen() {
         title={t('notes.title')}
         destination="notes"
         actions={
-          <MenuButton
-            onPress={() => setIsScreenMenuVisible(true)}
-            accessibilityLabel={t('notes.screenMenu.title')}
-          />
+          notes.length > 0 ? (
+            <HeaderCreateButton
+              label={t('notes.form.createTitle')}
+              onPress={() => setIsCreateVisible(true)}
+            />
+          ) : null
         }
       />
       <KeyboardAwareScrollView
@@ -313,22 +318,6 @@ export default function NotesScreen() {
           <View className="h-20" />
         </AnimatedContent>
       </KeyboardAwareScrollView>
-
-      <BottomPopUpMenu
-        visible={isScreenMenuVisible}
-        onClose={() => setIsScreenMenuVisible(false)}
-        title={t('notes.screenMenu.title')}
-        subtitle={t('notes.screenMenu.subtitle')}
-        items={[
-          {
-            icon: StickyNote,
-            iconColor: theme.colors.accent.primary,
-            title: t('notes.screenMenu.create'),
-            description: t('notes.screenMenu.createDescription'),
-            onPress: () => setIsCreateVisible(true),
-          },
-        ]}
-      />
 
       <BottomPopUpMenu
         visible={activeMenuNote != null}

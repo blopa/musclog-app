@@ -162,6 +162,9 @@
     "holdHintList": "Tam, gdzie nic się nie zmieniło, cele są takie jak ostatnio. Pokonaj je albo zrównaj z zapasem powtórzeń, a w przyszłości wzrosną."
   },
   "trainingFlow": {
+    "addSet": "Dodaj serię",
+    "removeSet": "Usuń serię",
+    "addSetTo": "Dodaj serię do: {{name}}",
     "inline": "Wiersz",
     "guided": "Prowadzony",
     "setLabel": "Seria {{number}}",
@@ -176,6 +179,8 @@
     "rirLabel": "RIR (opcjonalnie)",
     "rpe": "RPE (opcjonalnie)",
     "partials": "Częściowe powt.",
+    "setNoteLabel": "Notatka do tej serii",
+    "setNoteFailed": "Nie udało się zapisać notatki. Spróbuj ponownie.",
     "actions": {
       "guidance": "Dlaczego?",
       "warmup": "Rozgrzewka",

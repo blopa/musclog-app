@@ -1,7 +1,7 @@
 {
   "createWorkout": {
     "title": "Yeni antrenman oluştur",
-    "save": "Kaydet",
+    "save": "Antrenmanı kaydet",
     "workoutIcon": "Antrenman simgesi",
     "essentials": "Temel bilgiler",
     "workoutTitle": "Antrenman başlığı",

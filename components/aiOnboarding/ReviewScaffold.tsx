@@ -1,12 +1,12 @@
 import { TriangleAlert } from 'lucide-react-native';
 import { type ComponentProps, type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { type AnswerFormatters, REVIEW_SECTIONS } from '@/components/aiOnboarding/fieldChoices';
 import { ReviewFieldRow } from '@/components/aiOnboarding/ReviewFieldRow';
-import { MasterLayout } from '@/components/MasterLayout';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { Button } from '@/components/theme/Button';
 import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
 import { ListGroup } from '@/components/theme/ListGroup';
@@ -124,94 +124,90 @@ export function ReviewScaffold({
   );
 
   return (
-    <MasterLayout showNavigationMenu={false}>
-      <ScreenHeader title={t('aiOnboarding.review.title')} />
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingBottom: 48 }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View className="gap-5 px-4 pt-4">
+    <OnboardingScrollScaffold
+      safeArea={false}
+      keyboardShouldPersistTaps="handled"
+      header={<ScreenHeader title={t('aiOnboarding.review.title')} />}
+    >
+      <View className="gap-5 px-4 pt-4">
+        <Text
+          style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.base }}
+        >
+          {t(introKey)}
+        </Text>
+
+        <AiOutputNotice kind="import" />
+
+        {loading ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
+
+        {REVIEW_SECTIONS.map((section) => {
+          const fields = section.fields.filter(isVisible);
+          if (fields.length === 0) {
+            return null;
+          }
+
+          return (
+            <ListGroup key={section.titleKey} title={t(section.titleKey)}>
+              {fields.map((field) => (
+                <ReviewFieldRow
+                  key={field}
+                  field={field}
+                  draft={answers}
+                  units={units}
+                  formatters={formatters}
+                  onChange={change}
+                  {...rowExtras?.(field, formatters)}
+                />
+              ))}
+            </ListGroup>
+          );
+        })}
+
+        {beforeWarnings}
+
+        {warnings.map((warning) => (
           <Text
-            style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.base }}
+            key={warning.code}
+            style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
           >
-            {t(introKey)}
+            {t(WARNING_KEYS[warning.code], { age: MINIMUM_APP_AGE })}
           </Text>
+        ))}
 
-          <AiOutputNotice kind="import" />
+        {ignoredKeys.length > 0 ? (
+          <Text
+            style={{ color: theme.colors.text.tertiary, fontSize: theme.typography.fontSize.sm }}
+          >
+            {t('aiOnboarding.review.ignored', { keys: ignoredKeys.join(', ') })}
+          </Text>
+        ) : null}
 
-          {loading ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
+        {afterWarnings}
 
-          {REVIEW_SECTIONS.map((section) => {
-            const fields = section.fields.filter(isVisible);
-            if (fields.length === 0) {
-              return null;
-            }
-
-            return (
-              <ListGroup key={section.titleKey} title={t(section.titleKey)}>
-                {fields.map((field) => (
-                  <ReviewFieldRow
-                    key={field}
-                    field={field}
-                    draft={answers}
-                    units={units}
-                    formatters={formatters}
-                    onChange={change}
-                    {...rowExtras?.(field, formatters)}
-                  />
-                ))}
-              </ListGroup>
-            );
-          })}
-
-          {beforeWarnings}
-
-          {warnings.map((warning) => (
-            <Text
-              key={warning.code}
-              style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
-            >
-              {t(WARNING_KEYS[warning.code], { age: MINIMUM_APP_AGE })}
-            </Text>
-          ))}
-
-          {ignoredKeys.length > 0 ? (
-            <Text
-              style={{ color: theme.colors.text.tertiary, fontSize: theme.typography.fontSize.sm }}
-            >
-              {t('aiOnboarding.review.ignored', { keys: ignoredKeys.join(', ') })}
-            </Text>
-          ) : null}
-
-          {afterWarnings}
-
-          {apply.failed ? (
-            <ErrorStateCard
-              icon={TriangleAlert}
-              title={t('aiOnboarding.review.applyFailedTitle')}
-              description={t('aiOnboarding.review.applyFailedBody')}
-              buttonLabel={t('common.tryAgain')}
-              onButtonPress={apply.apply}
-            />
-          ) : null}
-
-          <Button
-            label={t(applyKey)}
-            variant="accent"
-            width="full"
-            loading={apply.applying}
-            disabled={!canApply || apply.applying}
-            onPress={apply.apply}
+        {apply.failed ? (
+          <ErrorStateCard
+            icon={TriangleAlert}
+            title={t('aiOnboarding.review.applyFailedTitle')}
+            description={t('aiOnboarding.review.applyFailedBody')}
+            buttonLabel={t('common.tryAgain')}
+            onButtonPress={apply.apply}
           />
+        ) : null}
 
-          <View className="items-center">
-            <TextButton label={t('aiOnboarding.review.back')} tone="muted" onPress={onBack} />
-            <TextButton label={t(exitKey)} tone="muted" onPress={onExit} />
-          </View>
+        <Button
+          label={t(applyKey)}
+          variant="accent"
+          width="full"
+          loading={apply.applying}
+          disabled={!canApply || apply.applying}
+          onPress={apply.apply}
+        />
+
+        <View className="items-center">
+          <TextButton label={t('aiOnboarding.review.back')} tone="muted" onPress={onBack} />
+          <TextButton label={t(exitKey)} tone="muted" onPress={onExit} />
         </View>
-      </ScrollView>
-    </MasterLayout>
+      </View>
+    </OnboardingScrollScaffold>
   );
 }

@@ -2,6 +2,7 @@ import { APP_URL } from '@/tests/helpers/screenshotSession';
 import {
   clickTopmost,
   closeOverlay,
+  copyPattern,
   type FlowContext,
   type FlowRunner,
 } from '@/tests/layoutAudit/flowKit';
@@ -25,9 +26,22 @@ export const diaryFlow: FlowRunner = async (ctx) => {
     await clickTopmost(page.getByText(String(group.logged_meal_name), { exact: true }));
     await ctx.settle(1000);
     await ctx.overlay('diary (grouped meal)');
+    const increase = page.getByRole('button', {
+      name: copyPattern(ctx.copy('food', ['food', 'increasePortion', 'rowA11y'])),
+    });
+    if ((await increase.count()) > 0) {
+      await clickTopmost(increase);
+      await ctx.settle(800);
+      await ctx.overlay('diary (increase portion)');
+      await closeOverlay(ctx);
+    } else {
+      ctx.skip('diary (increase portion)', 'no food in the grouped meal can be increased');
+    }
+
     await closeOverlay(ctx);
   } else {
     ctx.skip('diary (grouped meal)', 'no grouped meal in the diary (the audit seed logs one)');
+    ctx.skip('diary (increase portion)', 'no grouped meal in the diary');
   }
 
   await clickTopmost(

@@ -231,7 +231,10 @@ export function CurrentExerciseGoalCard({
               </Text>
             </View>
           </View>
-          <MenuButton onPress={() => setMenuVisible(true)} />
+          <MenuButton
+            accessibilityLabel={t('common.a11y.moreOptions')}
+            onPress={() => setMenuVisible(true)}
+          />
         </View>
 
         {!projection ? (
@@ -318,7 +321,10 @@ export function CurrentExerciseGoalCard({
               </Text>
             </View>
           </View>
-          <MenuButton onPress={() => setMenuVisible(true)} />
+          <MenuButton
+            accessibilityLabel={t('common.a11y.moreOptions')}
+            onPress={() => setMenuVisible(true)}
+          />
         </View>
 
         <Text className="text-sm text-text-secondary">

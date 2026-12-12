@@ -1,10 +1,11 @@
-import { Dumbbell, Plus } from 'lucide-react-native';
+import { Dumbbell } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { Button } from '@/components/theme/Button';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextButton } from '@/components/theme/TextButton';
@@ -93,8 +94,12 @@ function RestrictionRow({ row }: { row: ExerciseRestriction }) {
           {name || t('exercises.manageExerciseData.unknownExercise')}
         </Text>
         <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
-          {t(RESTRICTION_KIND_LABEL_KEYS[row.kind])}
-          {detail ? ` · ${detail}` : ''}
+          {detail
+            ? t('common.joinDot', {
+                first: t(RESTRICTION_KIND_LABEL_KEYS[row.kind]),
+                second: detail,
+              })
+            : t(RESTRICTION_KIND_LABEL_KEYS[row.kind])}
         </Text>
       </View>
       <Button
@@ -342,14 +347,7 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
             })
           )}
 
-          <Button
-            label={t('workoutSettings.gyms.add')}
-            icon={Plus}
-            variant="secondary"
-            size="sm"
-            width="full"
-            onPress={() => openEditor(null)}
-          />
+          <ListAddButton label={t('workoutSettings.gyms.add')} onPress={() => openEditor(null)} />
           {activeGym ? (
             <TextButton
               tone="muted"

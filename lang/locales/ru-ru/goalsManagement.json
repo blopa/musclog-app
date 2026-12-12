@@ -11,6 +11,7 @@
     "createCheckin": "Создать отметку",
     "createCheckinDesc": "Добавить новую запись отметки питания",
     "emptyStateMessage": "Создайте новую цель для начала работы",
+    "emptyStateDescription": "Цели питания задают ваши дневные калории и макросы.",
     "editGoal": "Редактировать",
     "deleteGoalAction": "Удалить",
     "deleteGoal": "Удалить цель",

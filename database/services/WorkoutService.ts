@@ -15,6 +15,7 @@ import {
   toWorkoutLogSetSnapshot,
   type WorkoutLogSetSnapshot,
 } from '@/database/workoutLogSetSnapshot';
+import i18n from '@/lang/lang';
 import { writeWorkoutToHealthConnect } from '@/services/healthConnectWorkout';
 import {
   clearActiveWorkoutLogId,
@@ -1175,7 +1176,7 @@ export class WorkoutService {
 
       const newLog = database.get<WorkoutLog>('workout_logs').prepareCreate((log) => {
         log.templateId = originalLog.templateId;
-        log.workoutName = `${originalLog.workoutName} (Copy)`;
+        log.workoutName = i18n.t('common.copyName', { name: originalLog.workoutName });
         log.type = originalLog.type;
         log.icon = originalLog.icon ?? undefined;
         log.startedAt = now;

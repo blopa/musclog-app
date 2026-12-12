@@ -1,9 +1,9 @@
-import { Plus } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import type WorkoutPlan from '@/database/models/WorkoutPlan';
 import { useTheme } from '@/hooks/useTheme';
@@ -50,15 +50,7 @@ export function WorkoutPlanPickerModal({
       visible={visible}
       onClose={onClose}
       title={t('workouts.plans.picker.title')}
-      footer={
-        <Button
-          label={t('common.save')}
-          variant="gradientCta"
-          size="md"
-          width="full"
-          onPress={onSave}
-        />
-      }
+      footer={<FormFooter label={t('workouts.plans.picker.save')} onPress={onSave} />}
     >
       <View className="gap-4 px-4 py-6">
         <OptionsMultiSelector
@@ -69,14 +61,7 @@ export function WorkoutPlanPickerModal({
           hasGroups={false}
         />
         {onCreatePlan ? (
-          <Button
-            variant="dashed"
-            size="sm"
-            width="full"
-            icon={Plus}
-            label={t('workouts.plans.picker.create')}
-            onPress={onCreatePlan}
-          />
+          <ListAddButton label={t('workouts.plans.picker.create')} onPress={onCreatePlan} />
         ) : null}
       </View>
     </FullScreenModal>

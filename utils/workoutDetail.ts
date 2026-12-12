@@ -28,6 +28,7 @@ import {
 
 export type WorkoutSet = Pick<WorkoutLogSet, 'reps' | 'repsInReserve' | 'rirRecorded'> & {
   setNumber: number;
+  setNote?: string;
   weight: string;
   partial: string;
   isHighlighted: boolean;
@@ -230,6 +231,7 @@ export async function transformWorkoutToDetailData(
         partial: (set.partials ?? 0) > 0 ? (set.partials ?? 0).toString() : '-',
         repsInReserve: set.repsInReserve ?? 0,
         rirRecorded: set.rirRecorded,
+        setNote: set.setNote,
         isHighlighted,
         isSkipped,
       };

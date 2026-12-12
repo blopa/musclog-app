@@ -54,6 +54,8 @@ import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
+import { ListAddButton } from '@/components/theme/ListAddButton';
+import { TextButton } from '@/components/theme/TextButton';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
@@ -84,6 +86,7 @@ import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
+import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
@@ -156,7 +159,7 @@ type FoodSearchModalProps = {
   logDate?: Date;
   initialTab?: 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals';
   initialQuery?: string;
-  onCreatePress?: () => void;
+  onCreatePress?: (name?: string) => void;
   onBarcodeScanPress?: () => void;
   onFoodSelect?: (food: FoodItem) => void;
   onFoodPicked?: (food: FoodItem) => void;
@@ -328,15 +331,18 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
           className="mt-0.5 text-sm text-text-secondary"
           style={intuitiveMode ? blurFilter(4) : undefined}
         >
-          {intuitiveMode ? '0' : formatRoundedDecimal(toDisplay(mealData.calories), 2)} {unitLabel}{' '}
-          • {macroSummary}
+          {t('common.joinBullet', {
+            first: `${intuitiveMode ? '0' : formatRoundedDecimal(toDisplay(mealData.calories), 2)} ${unitLabel}`,
+            second: macroSummary,
+          })}
         </Text>
       </View>
 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.a11y.add')}
-        className="h-8 w-8 items-center justify-center rounded-full bg-bg-tint active:bg-accent-primary"
+        className="h-11 w-11 items-center justify-center rounded-full bg-bg-tint active:bg-accent-primary"
+        hitSlop={4}
         onPress={onAddPress}
         style={{
           backgroundColor: theme.colors.background.card,
@@ -351,7 +357,7 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
 export function FoodSearchModal({
   visible,
   onClose,
-  mealType,
+  mealType: launchMealType,
   logDate,
   initialTab = 'all',
   initialQuery,
@@ -371,6 +377,11 @@ export function FoodSearchModal({
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { foodSearchSource, intuitiveEatingMode, units } = useSettings();
   const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked };
+  const [clockMealType] = useKeyedState<MealType>(
+    () => mealTypeForHour(new Date().getHours()),
+    [visible]
+  );
+  const mealType = launchMealType ?? clockMealType;
   const seedDeps = [visible, initialTab, initialQuery, searchMode.isPick];
   const [searchQuery, setSearchQuery] = useKeyedState<string>((previous) => {
     if (visible && initialQuery) {
@@ -614,40 +625,19 @@ export function FoodSearchModal({
       setIsLoadingSuggested(true);
 
       try {
-        let mealKey: MealType;
         let titleKey = 'foodSearch.commonFoods';
 
-        if (mealType) {
-          mealKey = mealType;
-          if (mealType === 'breakfast') {
-            titleKey = 'foodSearch.commonBreakfastFoods';
-          } else if (mealType === 'lunch') {
-            titleKey = 'foodSearch.commonLunchFoods';
-          } else if (mealType === 'snack') {
-            titleKey = 'foodSearch.commonSnackFoods';
-          } else if (mealType === 'dinner') {
-            titleKey = 'foodSearch.commonDinnerFoods';
-          }
-        } else {
-          const hour = new Date().getHours();
-          if (hour < 10) {
-            mealKey = 'breakfast';
-            titleKey = 'foodSearch.commonBreakfastFoods';
-          } else if (hour < 14) {
-            mealKey = 'lunch';
-            titleKey = 'foodSearch.commonLunchFoods';
-          } else if (hour < 17) {
-            mealKey = 'snack';
-            titleKey = 'foodSearch.commonSnackFoods';
-          } else if (hour < 21) {
-            mealKey = 'dinner';
-            titleKey = 'foodSearch.commonDinnerFoods';
-          } else {
-            mealKey = 'other';
-          }
+        if (mealType === 'breakfast') {
+          titleKey = 'foodSearch.commonBreakfastFoods';
+        } else if (mealType === 'lunch') {
+          titleKey = 'foodSearch.commonLunchFoods';
+        } else if (mealType === 'snack') {
+          titleKey = 'foodSearch.commonSnackFoods';
+        } else if (mealType === 'dinner') {
+          titleKey = 'foodSearch.commonDinnerFoods';
         }
 
-        const byMeal = await NutritionService.getMostEatenFoodsByMealType(mealKey as any, 5);
+        const byMeal = await NutritionService.getMostEatenFoodsByMealType(mealType, 5);
         let foodsArr = byMeal.map((r) => r.food).filter(Boolean);
 
         if (!foodsArr || foodsArr.length === 0) {
@@ -920,16 +910,13 @@ export function FoodSearchModal({
     setIsFoodDetailsVisible(true);
   };
 
-  const mealLabel = mealType
-    ? t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`)
-    : t('food.meals.other');
+  const mealLabel = t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`);
 
   const handleConfirmSameAsYesterday = useCallback(async () => {
-    if (!yesterdayMealData || yesterdayMealData.logs.length === 0 || !mealType) {
+    if (!yesterdayMealData || yesterdayMealData.logs.length === 0) {
       return;
     }
 
-    const currentMealType: MealType = mealType;
     const targetDate = withCurrentTimeOnDay(localCalendarDayDate(logDate ?? new Date()));
     setIsAddingSameAsYesterday(true);
     try {
@@ -937,7 +924,7 @@ export function FoodSearchModal({
         yesterdayMealData.logs.map((log) => ({
           foodId: log.foodId,
           date: targetDate,
-          mealType: currentMealType,
+          mealType,
           amount: log.amount,
           portionId: log.portionId,
         }))
@@ -1014,6 +1001,7 @@ export function FoodSearchModal({
       paging: { hasMore: hasMoreMeals, isLoadingMore: isLoadingMoreMeals },
     },
     recent: recentFoods,
+    canCreate: !!onCreatePress,
     showYesterday:
       !searchMode.isPick &&
       !isLoadingYesterday &&
@@ -1225,6 +1213,13 @@ export function FoodSearchModal({
             ) : null}
           </View>
         );
+      case 'create':
+        return (
+          <ListAddButton
+            label={t('foodSearch.createNamed', { name: row.name })}
+            onPress={() => onCreatePress?.(row.name)}
+          />
+        );
       case 'showMore':
         return (
           <View className="pb-4 pt-1.5">
@@ -1256,14 +1251,12 @@ export function FoodSearchModal({
     }
   };
 
-  const headerRight =
-    searchMode.isPick && !onCreatePress ? undefined : (
-      <Pressable onPress={onCreatePress}>
-        <Text className="text-sm font-semibold text-accent-primary">
-          {t('foodSearch.createFood')}
-        </Text>
-      </Pressable>
-    );
+  const headerRight = onCreatePress ? (
+    <TextButton
+      label={t('foodSearch.createFood')}
+      onPress={() => onCreatePress(searchQuery.trim() || undefined)}
+    />
+  ) : undefined;
 
   return (
     <>
@@ -1273,11 +1266,7 @@ export function FoodSearchModal({
         title={
           searchMode.isPick
             ? t('food.estimateReview.chooseFood')
-            : t('food.meals.addFoodTo', {
-                meal: mealType
-                  ? t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`)
-                  : t('food.meals.other'),
-              })
+            : t('food.meals.addFoodTo', { meal: mealLabel })
         }
         headerRight={headerRight}
         scrollable={false}

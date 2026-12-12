@@ -32,6 +32,7 @@
     "noMealsFound": "Öğün bulunamadı",
     "noMealsYet": "Henüz öğün yok",
     "noMealsMatch": "\"{{query}}\" ile eşleşen öğün yok",
+    "newMeal": "Yeni öğün",
     "createFirstMeal": "Başlamak için ilk öğününü oluştur",
     "tryDifferentFilter": "Farklı bir filtre dene",
     "loadingMore": "Daha fazlası yükleniyor...",

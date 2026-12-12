@@ -16,6 +16,7 @@ import { DailySummaryBottomMenu } from '@/components/DailySummaryBottomMenu';
 import { AppUpdateBanner } from '@/components/home/AppUpdateBanner';
 import { DailyHomeFooter } from '@/components/home/DailyHomeFooter';
 import { DailyHomeSummary } from '@/components/home/DailyHomeSummary';
+import { reconcileHomeActions } from '@/components/home/homeActions';
 import { HomeActionsRow } from '@/components/home/HomeActionsRow';
 import { HomeHeatmaps } from '@/components/home/HomeHeatmaps';
 import { HomeRecentFoods } from '@/components/home/HomeRecentFoods';
@@ -35,6 +36,7 @@ import { type NutritionGoals, NutritionGoalsModal } from '@/components/modals/Nu
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { UserMenuModal } from '@/components/modals/UserMenuModal';
+import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
 import ShowMoreButton from '@/components/ShowMoreButton';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -47,6 +49,8 @@ import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type CameraMode, useSmartCamera } from '@/context/SmartCameraContext';
 import { type MealType } from '@/database/models';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
+import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
+import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
@@ -114,6 +118,10 @@ export default function HomeScreen() {
   } = useSettings();
   const { openCamera } = useSmartCamera();
   const hasCamera = useHasCamera();
+  const availableHomeActions = useAvailableHomeActions();
+  const showStartWorkoutLink = !reconcileHomeActions(homeActions, availableHomeActions).includes(
+    'start_workout'
+  );
   const { openCoach } = useCoach();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
 
@@ -168,12 +176,14 @@ export default function HomeScreen() {
     'all' | 'myFoods' | 'openfood' | 'usda' | 'meals'
   >('all');
   const [isCreateCustomFoodVisible, setIsCreateCustomFoodVisible] = useState(false);
+  const [createFoodName, setCreateFoodName] = useState<string>();
   const [isMyMealsVisible, setIsMyMealsVisible] = useState(false);
   const [isLogCardioVisible, setIsLogCardioVisible] = useState(false);
   const [isDailySummaryMenuVisible, setIsDailySummaryMenuVisible] = useState(false);
   const [isGoalsManagementModalVisible, setIsGoalsManagementModalVisible] = useState(false);
   const [goalsManagementTab, setGoalsManagementTab] = useState<GoalsManagementTab>('nutrition');
-  const [selectedMealType, setSelectedMealType] = useState<MealType>('breakfast');
+  const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
+  const addFoodSheet = useAddFoodSheet(isAddFoodVisible);
   const [isMoodPromptVisible, setIsMoodPromptVisible] = useState(false);
   const [isWaterPromptVisible, setIsWaterPromptVisible] = useState(false);
   const [selectedLogEntry, setSelectedLogEntry] = useState<{
@@ -237,43 +247,40 @@ export default function HomeScreen() {
       scan_barcode: () => openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true }),
       ai_photo: () => openCamera({ mode: 'ai-meal-photo' }),
       my_meals: () => setIsMyMealsVisible(true),
-      add_note: () => router.navigate('/app/notes'),
+      add_note: () => router.navigate({ pathname: '/app/notes', params: { create: '1' } }),
       log_cardio: () => setIsLogCardioVisible(true),
     }),
     [router, openCamera]
   );
 
-  const handleMealTypeSelect = useCallback((mealType: MealType) => {
+  const handleAiCameraPress = useCallback(
+    (mealType: MealType) => {
+      openCamera({ mode: 'ai-meal-photo', mealType });
+    },
+    [openCamera]
+  );
+
+  const handleScanBarcodePress = useCallback(
+    (mealType: MealType) => {
+      openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true, mealType });
+    },
+    [openCamera]
+  );
+
+  const handleSearchFoodPress = useCallback((mealType: MealType) => {
     setSelectedMealType(mealType);
-    setIsAddFoodVisible(false);
     setFoodSearchInitialTab('all');
     setIsFoodSearchVisible(true);
   }, []);
 
-  const handleAiCameraPress = useCallback(() => {
-    setIsAddFoodVisible(false);
-    openCamera({ mode: 'ai-meal-photo' });
-  }, [openCamera]);
-
-  const handleScanBarcodePress = useCallback(() => {
-    setIsAddFoodVisible(false);
-    openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true });
-  }, [openCamera]);
-
-  const handleSearchFoodPress = useCallback(() => {
-    setIsAddFoodVisible(false);
-    setSelectedMealType('snack');
-    setFoodSearchInitialTab('all');
-    setIsFoodSearchVisible(true);
-  }, []);
-
-  const handleCreateCustomFoodPress = useCallback(() => {
-    setIsAddFoodVisible(false);
+  const handleCreateCustomFoodPress = useCallback((mealType: MealType) => {
+    setSelectedMealType(mealType);
+    setCreateFoodName(undefined);
     setIsCreateCustomFoodVisible(true);
   }, []);
 
-  const handleTrackCustomMealPress = useCallback(() => {
-    setIsAddFoodVisible(false);
+  const handleTrackCustomMealPress = useCallback((mealType: MealType) => {
+    setSelectedMealType(mealType);
     setFoodSearchInitialTab('meals');
     setIsFoodSearchVisible(true);
   }, []);
@@ -318,7 +325,8 @@ export default function HomeScreen() {
     [currentNutritionGoal, t]
   );
 
-  const handleFoodSearchCreatePress = useCallback(() => {
+  const handleFoodSearchCreatePress = useCallback((name?: string) => {
+    setCreateFoodName(name);
     setIsFoodSearchVisible(false);
     setIsCreateCustomFoodVisible(true);
   }, []);
@@ -524,6 +532,7 @@ export default function HomeScreen() {
             isLoading={isLoadingRecent}
             onStartWorkout={() => router.navigate('/app/workout/workouts')}
             onSelectWorkout={setSelectedWorkoutId}
+            showStartWorkoutLink={showStartWorkoutLink}
           />
         </View>
 
@@ -569,13 +578,23 @@ export default function HomeScreen() {
       <AddFoodModal
         visible={isAddFoodVisible}
         onClose={handleCloseAddFood}
-        onMealTypeSelect={handleMealTypeSelect}
         onAiCameraPress={hasCamera && isAiMealPhotoEnabled ? handleAiCameraPress : undefined}
         onScanBarcodePress={hasCamera ? handleScanBarcodePress : undefined}
         onSearchFoodPress={handleSearchFoodPress}
         onCreateCustomFoodPress={handleCreateCustomFoodPress}
         onTrackCustomMealPress={handleTrackCustomMealPress}
+        {...addFoodSheet.rows}
         isAiEnabled={isAiConfigured}
+      />
+
+      <AddFoodSheetModals
+        sheet={addFoodSheet}
+        onLogged={() => {
+          inBackground(refreshRecentNutritionLogs(), 'HomeScreen.refreshRecentNutritionLogs');
+          inBackground(dailySummary.refresh(), 'HomeScreen.refreshDailySummary');
+        }}
+        onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
+        onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
       />
 
       <NutritionGoalsModal
@@ -633,6 +652,8 @@ export default function HomeScreen() {
         trackFoodAfterSave={true}
         onClose={handleCloseCreateCustomFood}
         isAiEnabled={isAiConfigured}
+        initialName={createFoodName}
+        initialMealType={selectedMealType}
       />
 
       <FoodMealDetailsModal

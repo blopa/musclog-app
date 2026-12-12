@@ -124,7 +124,7 @@ export function PeriodLogModal({
         <View className="flex-row gap-4">
           <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
           <Button
-            label={t('common.save')}
+            label={t('cycle.periodLog.save')}
             onPress={handleSave}
             variant="accent"
             width="flex-1"

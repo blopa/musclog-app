@@ -3,6 +3,7 @@
     "title": "Trainingsverlauf",
     "searchPlaceholder": "Einheiten suchen …",
     "noWorkoutsFound": "Keine Trainings gefunden, die zu deiner Suche passen.",
+    "createNamed": "„{{name}}“ erstellen",
     "noWorkoutHistory": "Noch kein Trainingsverlauf.",
     "noWorkoutsInRange": "Keine Trainings in diesem Zeitraum. Versuche, den Filterbereich zu erweitern.",
     "loadMore": "Mehr laden",

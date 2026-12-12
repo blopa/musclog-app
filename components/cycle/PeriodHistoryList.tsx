@@ -1,6 +1,8 @@
+import { CalendarHeart } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { CycleHistoryEntry, CyclePeriodDto } from '@/utils/cycle/types';
@@ -9,9 +11,10 @@ type PeriodHistoryListProps = {
   periods: CyclePeriodDto[];
   history: CycleHistoryEntry[];
   onEdit: (period: CyclePeriodDto) => void;
+  onLogPast: () => void;
 };
 
-export function PeriodHistoryList({ periods, history, onEdit }: PeriodHistoryListProps) {
+export function PeriodHistoryList({ periods, history, onEdit, onLogPast }: PeriodHistoryListProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
@@ -23,9 +26,13 @@ export function PeriodHistoryList({ periods, history, onEdit }: PeriodHistoryLis
 
   if (sorted.length === 0) {
     return (
-      <Text className="py-6 text-center text-sm text-text-secondary">
-        {t('cycle.history.empty')}
-      </Text>
+      <EmptyStateCard
+        icon={CalendarHeart}
+        title={t('cycle.history.empty')}
+        description={t('cycle.history.emptyDescription')}
+        buttonLabel={t('cycle.actions.logPastPeriod')}
+        onButtonPress={onLogPast}
+      />
     );
   }
 

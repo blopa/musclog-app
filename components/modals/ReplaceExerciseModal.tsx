@@ -17,12 +17,14 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FilterTabs } from '@/components/FilterTabs';
+import CreateExerciseModal from '@/components/modals/CreateExerciseModal';
 import { suggestionsBelongOnTab } from '@/components/modals/replaceSuggestionTab';
 import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import {
   EQUIPMENT_LABEL_KEYS,
   FAMILY_LABEL_KEYS,
@@ -39,6 +41,7 @@ import {
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { ExerciseSuggestionService } from '@/database/services/ExerciseSuggestionService';
 import { useActiveGym } from '@/hooks/useActiveGym';
+import { useCreatableExercises } from '@/hooks/useCreatableExercises';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -181,7 +184,7 @@ export function ReplaceExerciseModal({
   );
 
   const {
-    exercises: exercisesFromHook,
+    exercises: listedExercises,
     isLoading,
     isLoadingMore,
     hasMore,
@@ -197,6 +200,12 @@ export function ReplaceExerciseModal({
     batchSize: 5,
     enableReactivity: false,
   });
+  const {
+    exercises: exercisesFromHook,
+    newName,
+    setNewName,
+    setCreated,
+  } = useCreatableExercises(listedExercises, visible, searchQuery);
 
   useEffect(() => {
     if (!visible || !current) {
@@ -236,8 +245,11 @@ export function ReplaceExerciseModal({
     () =>
       exercisesFromHook
         .map(exerciseToReplaceData)
-        .filter((exercise) => !showSuggestions || !suggestedIds.has(exercise.id)),
-    [exercisesFromHook, showSuggestions, suggestedIds]
+        .filter((exercise) => !showSuggestions || !suggestedIds.has(exercise.id))
+        .filter(
+          (exercise) => family === 'all' || muscleGroupFamily(exercise.muscleGroup) === family
+        ),
+    [exercisesFromHook, showSuggestions, suggestedIds, family]
   );
 
   const everythingShown = useMemo(
@@ -265,9 +277,11 @@ export function ReplaceExerciseModal({
     return {
       id: exercise.id,
       label: exercise.name,
-      description: dislikedIds.has(exercise.id)
-        ? `${muscleGroupLabel} • ${mechanicLabel} • ${t('replaceExercise.disliked')}`
-        : `${muscleGroupLabel} • ${mechanicLabel}`,
+      description: [
+        muscleGroupLabel,
+        mechanicLabel,
+        ...(dislikedIds.has(exercise.id) ? [t('replaceExercise.disliked')] : []),
+      ].reduce((first, second) => t('common.joinBullet', { first, second })),
       icon: Dumbbell,
       iconBgColor: theme.colors.background.tint,
       iconColor: theme.colors.text.primary,
@@ -476,6 +490,15 @@ export function ReplaceExerciseModal({
                 ) : null}
               </>
             ) : null}
+            {searchQuery.trim() && !showSpinner ? (
+              <View className="pt-3">
+                <CreateExerciseButton
+                  query={searchQuery}
+                  exercises={everythingShown}
+                  onPress={setNewName}
+                />
+              </View>
+            ) : null}
           </KeyboardAwareScrollView>
         </View>
       ) : (
@@ -544,6 +567,19 @@ export function ReplaceExerciseModal({
             ) : null}
           </View>
         </KeyboardAwareScrollView>
+      )}
+
+      {newName === null ? null : (
+        <CreateExerciseModal
+          visible
+          initialName={newName}
+          onClose={() => setNewName(null)}
+          onCreated={(exercise) => {
+            setCreated(exercise);
+            setFamily('all');
+            setPickedExercise(exercise.id);
+          }}
+        />
       )}
     </BottomPopUpMenu>
   );

@@ -47,6 +47,7 @@
     "restGame": {
       "title": "Najlepszy wynik gry podczas przerwy",
       "description": "Najdłuższa seria w jednej grze podczas przerwy"
-    }
+    },
+    "logWeight": "Zapisz wagę"
   }
 }

@@ -117,7 +117,24 @@
       "zinc": "Zink",
       "fiberLegend": "Ballaststoffe"
     },
+    "increasePortion": {
+      "title": "Portion erhöhen",
+      "subtitle": "{{name}} · {{amount}} eingetragen",
+      "amountLabel": "Hinzuzufügende Menge",
+      "halfAgain": "Noch die Hälfte (+{{amount}})",
+      "sameAgain": "Nochmal dieselbe Menge (+{{amount}})",
+      "portionChip": "+{{portion}}",
+      "addingCaption": "Dazu: {{amount}}",
+      "nowRow": "Jetzt",
+      "newTotalRow": "Neue Summe",
+      "confirm": "{{amount}} hinzufügen",
+      "confirmEmpty": "Hinzufügen",
+      "error": "Konnte nicht zu {{name}} hinzufügen. Versuch es erneut.",
+      "rowA11y": "Portion von {{name}} erhöhen"
+    },
     "actions": {
+      "increasePortion": "Portion erhöhen",
+      "increasePortionDesc": "Mehr zur eingetragenen Menge hinzufügen",
       "mealMenuSubtitle": "Was möchtest du mit dieser Mahlzeit machen?",
       "deleteAll": "Alle löschen",
       "deleteAllDesc": "Alle Lebensmittel dieser Mahlzeit löschen",
@@ -279,7 +296,7 @@
     "addFoodModal": {
       "title": "Was hast du gegessen?",
       "subtitle": "Wähle eine Methode, um deine Mahlzeit zu erfassen",
-      "trackByMealType": "Nach Mahlzeit erfassen",
+      "trackByMealType": "Mahlzeit",
       "trackingMethod": "Erfassungsmethode",
       "aiCamera": {
         "title": "KI-Kamera",
@@ -295,7 +312,9 @@
         "description": "In Lebensmitteldatenbanken und deinen eigenen Lebensmitteln suchen"
       },
       "createCustomFood": "Eigenes Lebensmittel erstellen",
+      "createCustomFoodDescription": "Füge ein eigenes Lebensmittel hinzu",
       "trackCustomMeal": "Mahlzeit erfassen",
+      "trackCustomMealDescription": "Wähle eine gespeicherte Mahlzeit",
       "quickTrackMeal": "Mahlzeit schnell erfassen",
       "quickTrackMealDescription": "Stelle eine Mahlzeit zusammen und erfasse sie sofort. Optional in Meine Mahlzeiten speichern.",
       "trackFromSaved": "Aus Gespeichertem erfassen",
@@ -336,6 +355,7 @@
     },
     "common": {},
     "foodDetails": {
+      "addTo": "Zu {{meal}} · {{day}} hinzufügen",
       "editFoodInfo": "Lebensmittelinfos bearbeiten",
       "editFoodInfoSubtitle": "Korrigiere Name, Barcode oder Nährwerte, falls die KI sie falsch erkannt hat.",
       "foodName": "Name des Lebensmittels",
@@ -373,11 +393,9 @@
       "grams": "Gramm",
       "unitGrams": "g",
       "unitOz": "oz",
-      "meal": "Mahlzeit",
       "date": "Datum",
       "time": "Uhrzeit",
       "today": "Heute",
-      "addFood": "Lebensmittel erfassen",
       "additionalNutrition": "Weitere Nährwerte",
       "sugars": "Zucker",
       "saturatedFat": "Gesättigte Fettsäuren",
@@ -550,6 +568,7 @@
     },
     "newCustomFood": {
       "title": "Eigenes Lebensmittel erstellen",
+      "save": "Lebensmittel speichern",
       "oneServing": "1 Portion",
       "foodName": "Name des Lebensmittels",
       "foodNamePlaceholder": "z. B. Selbstgemachter Hähnchensalat",
@@ -598,6 +617,7 @@
       "saveForLaterSuccess": "Mahlzeit für später gespeichert",
       "saveForLaterError": "Mahlzeit konnte nicht für später gespeichert werden",
       "saveForLaterPercentageLabel": "Anteil zum Speichern",
+      "saveForLaterPortionSave": "Portion speichern",
       "saveForLaterNoteLabel": "Notiz",
       "saveForLaterNotePlaceholder": "Eine Erinnerung für später hinzufügen",
       "saveForLaterPortionHint": "Die restlichen {{remaining}}% bleiben in deinem {{mealType}}",
@@ -610,6 +630,7 @@
         "subtitle": "Deine Zwischenspeicher-Mahlzeiten",
         "noSavedMeals": "Noch keine gespeicherten Mahlzeiten",
         "noSavedMealsDesc": "Mahlzeiten, die du für später speicherst, erscheinen hier",
+        "goToDiary": "Zum Ernährungstagebuch",
         "trackThisMeal": "Diese Mahlzeit erfassen",
         "trackThisMealDesc": "Diese Mahlzeit wieder in dein Tagebuch aufnehmen",
         "deleteMeal": "Löschen",

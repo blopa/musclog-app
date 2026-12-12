@@ -6,6 +6,7 @@ export type SetPrescription = {
   plan: { weightKg: number; reps: number };
   planRepsInReserve?: number;
   droppedSetIds?: string[];
+  extra?: boolean;
   recommendation: { weightKg: number; reps: number };
   explanation?: StartSetAdjustment;
   intraAdjustment?: SetAdjustment;

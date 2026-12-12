@@ -5,6 +5,7 @@ import {
   Edit,
   GitMerge,
   Link2,
+  Plus,
   QrCode,
   Save,
   Scale,
@@ -32,7 +33,6 @@ import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { CopyDayFromHistoryModal } from '@/components/modals/CopyDayFromHistoryModal';
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
 import { CreateMealModal } from '@/components/modals/CreateMealModal';
-import { ExternalFoodLogModal } from '@/components/modals/ExternalFoodLogModal';
 import { FoodMealDetailsModal } from '@/components/modals/FoodMealDetailsModal';
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
@@ -41,13 +41,13 @@ import { MealGroupDetailsModal } from '@/components/modals/MealGroupDetailsModal
 import { MealInsightsModal } from '@/components/modals/MealInsightsModal';
 import MyMealsModal from '@/components/modals/MyMealsModal';
 import { type NutritionGoals, NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
-import { SavedForLaterModal } from '@/components/modals/SavedForLaterModal';
 import { SaveForLaterPortionModal } from '@/components/modals/SaveForLaterPortionModal';
 import { ShareLinkImportModal } from '@/components/modals/ShareLinkImportModal';
 import {
   ShareOpticalSendModal,
   type ShareSendTarget,
 } from '@/components/modals/ShareOpticalSendModal';
+import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
 import { BulkFoodActions } from '@/components/nutrition/BulkFoodActions';
 import { CopyDayPromptCard } from '@/components/nutrition/CopyDayPromptCard';
 import { DiaryActionPanels } from '@/components/nutrition/DiaryActionPanels';
@@ -95,6 +95,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { nutritionDayShareKey } from '@/database/share/buildNutritionDayShare';
+import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
@@ -132,6 +133,7 @@ import { getSimpleServingDisplay } from '@/utils/foodDisplay';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
+import { portionIncreaseSubject } from '@/utils/portionIncrease';
 
 function mealHasUngroupedDuplicateFoods(mealFoods: { log: NutritionLog }[]): boolean {
   const ungroupedFoods = mealFoods.filter((entry) => !entry.log.groupId);
@@ -189,6 +191,7 @@ export default function FoodScreen() {
   const {
     addFoodModalPreselectedMealType,
     clearMealSelection,
+    clearMealType,
     closeAddFoodModal,
     closeCreateMeal,
     closeMealInsights,
@@ -233,9 +236,10 @@ export default function FoodScreen() {
   } = useMealGroupUi();
 
   const screenModals = useFoodScreenModals();
+  const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible);
   const { incoming: incomingFoodLog, clearIncoming: clearIncomingFoodLog } = useIncomingOpenLink(
     'food',
-    screenModals.externalFoodLog.open
+    addFoodSheet.openExternalLog
   );
   const { incoming: incomingShareLink, clearIncoming: clearIncomingShareLink } =
     useIncomingOpenLink('share', screenModals.shareLink.open);
@@ -320,7 +324,6 @@ export default function FoodScreen() {
   const isScreenLoading = isLoading || isResolvingRelations;
 
   const closeEditCurrentGoal = screenModals.editCurrentGoal.close;
-  const setSavedForLaterHasItems = screenModals.savedForLater.setHasItems;
 
   const handleSaveCurrentNutritionGoal = useCallback(
     async (goals: NutritionGoals) => {
@@ -344,19 +347,6 @@ export default function FoodScreen() {
     },
     [currentNutritionGoal, closeEditCurrentGoal, t]
   );
-
-  const checkSavedMeals = useCallback(async () => {
-    try {
-      const hasGroups = await SavedForLaterService.hasAnyGroups();
-      setSavedForLaterHasItems(hasGroups);
-    } catch (error) {
-      console.error('Error checking saved meals:', error);
-    }
-  }, [setSavedForLaterHasItems]);
-
-  useEffect(() => {
-    void checkSavedMeals();
-  }, [checkSavedMeals]);
 
   useEffect(() => {
     let cancelled = false;
@@ -496,6 +486,21 @@ export default function FoodScreen() {
 
     return groups;
   }, [resolvedLogs]);
+
+  const mealGroupForDetails = useMemo(() => {
+    if (!selectedMealGroupForDetails) {
+      return null;
+    }
+
+    const mealType = selectedMealGroupForDetails.entries[0]?.log.type;
+    const live = mealType
+      ? mealGroupsByType[mealType]?.find(
+          (group) => group.groupId === selectedMealGroupForDetails.groupId
+        )
+      : undefined;
+
+    return live ?? selectedMealGroupForDetails;
+  }, [selectedMealGroupForDetails, mealGroupsByType]);
 
   const diarySelection = useFoodDiarySelection({
     dayKey: selectedDate.getTime(),
@@ -683,7 +688,7 @@ export default function FoodScreen() {
 
       showSnackbar('success', t('food.mealGroup.saveForLaterSuccess'));
       await refresh();
-      await checkSavedMeals();
+      await addFoodSheet.refreshSavedMeals();
     } catch (error) {
       handleError(error, 'food.handleSaveMealForLater', {
         snackbarMessage: t('food.mealGroup.saveForLaterError'),
@@ -776,15 +781,6 @@ export default function FoodScreen() {
     }
   };
 
-  const handleFoodCreateMeal = () => {
-    closeFoodMenu();
-    if (!selectedFoodItem || !selectedFoodItem.food) {
-      return;
-    }
-
-    openCreateMeal(mealFoodsFromEntries([selectedFoodItem]));
-  };
-
   const handleSendFoodToPhone = () => {
     const food = selectedFoodItem?.food;
     closeFoodMenu(true);
@@ -825,6 +821,18 @@ export default function FoodScreen() {
       description: t('food.actions.editDesc'),
       onPress: openEdit,
     },
+    ...(selectedFoodItem &&
+    portionIncreaseSubject(selectedFoodItem.log, selectedFoodItem.gramWeight)
+      ? [
+          {
+            icon: Plus,
+            iconColor: theme.colors.accent.primary,
+            title: t('food.actions.increasePortion'),
+            description: t('food.actions.increasePortionDesc'),
+            onPress: () => requestFoodAction('increase'),
+          },
+        ]
+      : []),
     {
       icon: Copy,
       iconColor: theme.colors.status.purple,
@@ -845,13 +853,6 @@ export default function FoodScreen() {
       title: t('food.actions.split'),
       description: t('food.actions.splitDesc'),
       onPress: () => requestFoodAction('split'),
-    },
-    {
-      icon: UtensilsCrossed,
-      iconColor: theme.colors.accent.primary,
-      title: t('food.actions.createMeal'),
-      description: t('food.actions.createMealDesc'),
-      onPress: handleFoodCreateMeal,
     },
     ...(selectedFoodItem?.food
       ? [
@@ -1270,14 +1271,18 @@ export default function FoodScreen() {
 
   const openDiaryCamera = (
     mode: CameraMode,
-    { hideCameraModePicker = false, withMealType = true } = {}
+    {
+      hideCameraModePicker = false,
+      withMealType = true,
+      mealType = selectedMealType,
+    }: { hideCameraModePicker?: boolean; withMealType?: boolean; mealType?: MealType } = {}
   ) =>
     openCamera({
       mode,
       hideCameraModePicker,
       showBarcodeTextSearch: mode === 'barcode-scan',
       logDate: selectedDate,
-      mealType: withMealType ? selectedMealType : undefined,
+      mealType: withMealType ? mealType : undefined,
     });
 
   const handleQuickScan = hasCamera
@@ -1286,16 +1291,16 @@ export default function FoodScreen() {
 
   const handleAddFoodAiCamera =
     hasCamera && isAiMealPhotoEnabled
-      ? () => {
-          closeAddFoodModal();
-          openDiaryCamera('ai-meal-photo');
+      ? (mealType: MealType) => {
+          selectMealType(mealType);
+          openDiaryCamera('ai-meal-photo', { mealType });
         }
       : undefined;
 
   const handleAddFoodBarcode = hasCamera
-    ? () => {
-        closeAddFoodModal();
-        openDiaryCamera('barcode-scan');
+    ? (mealType: MealType) => {
+        selectMealType(mealType);
+        openDiaryCamera('barcode-scan', { mealType });
       }
     : undefined;
 
@@ -1476,8 +1481,14 @@ export default function FoodScreen() {
 
                     <FoodQuickActions
                       onScanBarcode={handleQuickScan}
-                      onSearchFood={() => screenModals.foodSearch.open('all')}
-                      onMyMeals={screenModals.myMeals.open}
+                      onSearchFood={() => {
+                        clearMealType();
+                        screenModals.foodSearch.open('all');
+                      }}
+                      onMyMeals={() => {
+                        clearMealType();
+                        screenModals.myMeals.open();
+                      }}
                       onMoreOptions={() => {
                         openAddFoodModal();
                       }}
@@ -1535,52 +1546,33 @@ export default function FoodScreen() {
         <AddFoodModal
           isAiEnabled={isAiConfigured}
           visible={isAddFoodModalVisible}
-          showTrackByMealType={!addFoodModalPreselectedMealType}
-          hasSavedMeals={screenModals.savedForLater.hasItems}
-          onTrackFromSavedPress={screenModals.savedForLater.open}
+          preselectedMealType={addFoodModalPreselectedMealType}
+          {...addFoodSheet.rows}
           onClose={closeAddFoodModal}
-          onMealTypeSelect={(mealType) => {
-            selectMealType(mealType);
-            closeAddFoodModal();
-            screenModals.foodSearch.open('all');
-          }}
           onAiCameraPress={handleAddFoodAiCamera}
           onScanBarcodePress={handleAddFoodBarcode}
-          onSearchFoodPress={() => {
-            closeAddFoodModal();
+          onSearchFoodPress={(mealType) => {
+            selectMealType(mealType);
             screenModals.foodSearch.open('all');
           }}
-          onCreateCustomFoodPress={() => {
-            closeAddFoodModal();
+          onCreateCustomFoodPress={(mealType) => {
+            selectMealType(mealType);
             screenModals.createCustomFood.open();
           }}
-          onTrackCustomMealPress={() => {
-            closeAddFoodModal();
+          onTrackCustomMealPress={(mealType) => {
+            selectMealType(mealType);
             screenModals.foodSearch.open('meals');
-          }}
-          onQuickTrackMealPress={() => {
-            screenModals.quickTrackMeal.open();
-            closeAddFoodModal();
-          }}
-          onTrackWithExternalAiPress={() => {
-            closeAddFoodModal();
-            screenModals.externalFoodLog.open();
           }}
         />
 
-        <ExternalFoodLogModal
-          visible={screenModals.externalFoodLog.visible}
-          onClose={() => {
-            screenModals.externalFoodLog.close();
-            clearIncomingFoodLog();
-          }}
-          incoming={incomingFoodLog}
+        <AddFoodSheetModals
+          sheet={addFoodSheet}
           logDate={selectedDate}
-          initialMealType={addFoodModalPreselectedMealType ?? undefined}
-          onLogged={() => {
-            inBackground(refresh(), 'FoodScreen.refresh');
-            triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
-          }}
+          incomingFoodLog={incomingFoodLog}
+          onExternalLogClosed={clearIncomingFoodLog}
+          onLogged={() => inBackground(refresh(), 'FoodScreen.refresh')}
+          onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
+          onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
         />
 
         <ShareLinkImportModal
@@ -1592,19 +1584,6 @@ export default function FoodScreen() {
           incoming={incomingShareLink}
         />
 
-        <CreateMealModal
-          visible={screenModals.quickTrackMeal.visible}
-          onClose={screenModals.quickTrackMeal.close}
-          mode="quickTrack"
-          logDate={selectedDate}
-          initialMealType={selectedMealType}
-          onTracked={() => {
-            inBackground(refresh(), 'FoodScreen.refresh');
-            screenModals.quickTrackMeal.close();
-          }}
-          onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
-          onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
-        />
         <CreateMealModal
           visible={isCreateMealModalVisible}
           onClose={() => {
@@ -1634,6 +1613,7 @@ export default function FoodScreen() {
           onClose={screenModals.createCustomFood.close}
           isAiEnabled={isAiConfigured}
           initialMealType={selectedMealType}
+          initialName={screenModals.createCustomFood.initialName}
         />
 
         <FoodSearchModal
@@ -1645,9 +1625,9 @@ export default function FoodScreen() {
           initialQuery={screenModals.foodSearch.initialQuery}
           onFoodTracked={refresh}
           onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
-          onCreatePress={() => {
+          onCreatePress={(name) => {
             screenModals.foodSearch.close();
-            screenModals.createCustomFood.open();
+            screenModals.createCustomFood.open(name);
           }}
           onBarcodeScanPress={handleSearchBarcode}
           isAiEnabled={isAiConfigured}
@@ -1720,7 +1700,12 @@ export default function FoodScreen() {
           visible={isFoodMenuVisible}
           onClose={closeFoodMenu}
           title={selectedFoodItem?.displayName ?? t('food.generic')}
-          subtitle={`${getSimpleServingDisplay(selectedFoodItem?.gramWeight || 0, units, appLocale)} • ${t('common.amount_kcal', { amount: formatEnergyWithUnit(selectedFoodItem?.nutrients?.calories || 0) })}`}
+          subtitle={t('common.joinBullet', {
+            first: getSimpleServingDisplay(selectedFoodItem?.gramWeight || 0, units, appLocale),
+            second: t('common.amount_kcal', {
+              amount: formatEnergyWithUnit(selectedFoodItem?.nutrients?.calories || 0),
+            }),
+          })}
           items={foodMenuItems}
         />
 
@@ -1803,17 +1788,6 @@ export default function FoodScreen() {
           mealType={screenModals.savedForLater.pendingMealType || undefined}
         />
 
-        <SavedForLaterModal
-          visible={screenModals.savedForLater.visible}
-          onClose={screenModals.savedForLater.close}
-          onTracked={async () => {
-            await refresh();
-            await checkSavedMeals();
-          }}
-          initialMealType={selectedMealType}
-          initialDate={selectedDate}
-        />
-
         <FoodMealTrackingDetailsModal
           visible={isFoodDetailsModalVisible ? !!selectedFoodItem : false}
           onClose={closeFoodDetails}
@@ -1872,10 +1846,10 @@ export default function FoodScreen() {
           visible={isMealGroupDetailsVisible}
           onClose={closeMealGroupDetails}
           onSaved={refresh}
-          mealName={selectedMealGroupForDetails?.mealName ?? ''}
-          entries={selectedMealGroupForDetails?.entries ?? []}
+          mealName={mealGroupForDetails?.mealName ?? ''}
+          entries={mealGroupForDetails?.entries ?? []}
           totalNutrients={
-            selectedMealGroupForDetails?.totalNutrients ?? {
+            mealGroupForDetails?.totalNutrients ?? {
               calories: 0,
               protein: 0,
               carbs: 0,

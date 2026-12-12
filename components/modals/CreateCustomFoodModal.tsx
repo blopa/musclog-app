@@ -16,8 +16,6 @@ import {
   Leaf,
   Pencil,
   Pill,
-  Plus,
-  PlusCircle,
   Scale,
   Shield,
   Stethoscope,
@@ -38,7 +36,8 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BarcodeInput } from '@/components/BarcodeInput';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MacroInput } from '@/components/MacroInput';
-import { Button } from '@/components/theme/Button';
+import { FormFooter } from '@/components/theme/FormFooter';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -46,9 +45,12 @@ import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
 import { FoodService } from '@/database/services/FoodService';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -65,6 +67,7 @@ import {
 } from '@/utils/localizedDecimalInput';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { PortionSizesPickerModal } from './PortionSizesPickerModal';
@@ -77,15 +80,67 @@ type NewCustomFoodModalProps = {
   trackFoodAfterSave?: boolean;
   isAiEnabled?: boolean;
   initialMealType?: MealType;
+  initialName?: string;
 };
 
-export default function CreateCustomFoodModal({
+export default function CreateCustomFoodModal(props: NewCustomFoodModalProps) {
+  const [formSession] = useKeyedState<number>(
+    (previous) => (previous?.value ?? 0) + (props.visible && props.initialName ? 1 : 0),
+    [props.visible, props.initialName]
+  );
+
+  return <CreateCustomFoodForm key={formSession} {...props} />;
+}
+
+const BLANK_MICRONUTRIENTS = {
+  sugar: '',
+  alcohol: '',
+  monoFat: '',
+  polyFat: '',
+  monounsaturatedFat: '',
+  saturatedFat: '',
+  transFat: '',
+  unsaturatedFat: '',
+  zinc: '',
+  vitaminK: '',
+  vitaminC: '',
+  vitaminB12: '',
+  vitaminA: '',
+  vitaminE: '',
+  thiamin: '',
+  selenium: '',
+  vitaminB6: '',
+  pantothenicAcid: '',
+  niacin: '',
+  calcium: '',
+  iodine: '',
+  molybdenum: '',
+  vitaminD: '',
+  manganese: '',
+  magnesium: '',
+  folicAcid: '',
+  copper: '',
+  iron: '',
+  chromium: '',
+  caffeine: '',
+  cholesterol: '',
+  phosphorus: '',
+  chloride: '',
+  folate: '',
+  biotin: '',
+  sodium: '',
+  riboflavin: '',
+  potassium: '',
+};
+
+function CreateCustomFoodForm({
   visible,
   onClose,
   onSave,
   trackFoodAfterSave = false,
   isAiEnabled = true,
   initialMealType,
+  initialName,
 }: NewCustomFoodModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
@@ -93,7 +148,7 @@ export default function CreateCustomFoodModal({
   const [isSaving, setIsSaving] = useState(false);
   const [createdFood, setCreatedFood] = useState<Food | null>(null);
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useSubModalVisibility(visible);
-  const [foodName, setFoodName] = useState('');
+  const [foodName, setFoodName] = useState(initialName ?? '');
   const [brand, setBrand] = useState('');
   const [description, setDescription] = useState('');
   const [barcode, setBarcode] = useState('');
@@ -104,51 +159,38 @@ export default function CreateCustomFoodModal({
   const [carbs, setCarbs] = useState('');
   const [fat, setFat] = useState('');
   const [fiber, setFiber] = useState('');
-  const [micronutrients, setMicronutrients] = useState({
-    sugar: '',
-    alcohol: '',
-    monoFat: '',
-    polyFat: '',
-    monounsaturatedFat: '',
-    saturatedFat: '',
-    transFat: '',
-    unsaturatedFat: '',
-    zinc: '',
-    vitaminK: '',
-    vitaminC: '',
-    vitaminB12: '',
-    vitaminA: '',
-    vitaminE: '',
-    thiamin: '',
-    selenium: '',
-    vitaminB6: '',
-    pantothenicAcid: '',
-    niacin: '',
-    calcium: '',
-    iodine: '',
-    molybdenum: '',
-    vitaminD: '',
-    manganese: '',
-    magnesium: '',
-    folicAcid: '',
-    copper: '',
-    iron: '',
-    chromium: '',
-    caffeine: '',
-    cholesterol: '',
-    phosphorus: '',
-    chloride: '',
-    folate: '',
-    biotin: '',
-    sodium: '',
-    riboflavin: '',
-    potassium: '',
-  });
+  const [micronutrients, setMicronutrients] = useState(BLANK_MICRONUTRIENTS);
   const [microOpen, setMicroOpen] = useState(false);
   const [showPortionPicker, setShowPortionPicker] = useSubModalVisibility(visible);
   const [selectedPortionIds, setSelectedPortionIds] = useState<string[]>([]);
   const [nutritionBasis, setNutritionBasis] = useState<'per_100g' | 'per_serving'>('per_100g');
   const [servingName, setServingName] = useState('');
+
+  const isDirty = useFormBaseline(
+    {
+      foodName,
+      brand,
+      description,
+      barcode,
+      imageUrl,
+      isFavorite,
+      calories,
+      protein,
+      carbs,
+      fat,
+      fiber,
+      micronutrients,
+      selectedPortionIds,
+      nutritionBasis,
+      servingName,
+    },
+    { resetKeys: [] }
+  );
+  const discardGuard = useDiscardGuard({
+    visible,
+    isDirty,
+    onDiscard: nested.closeAfterNested,
+  });
 
   const { openScanner, scanner } = useBarcodeCameraModal(visible, setBarcode);
 
@@ -617,18 +659,14 @@ export default function CreateCustomFoodModal({
     <>
       <FullScreenModal
         visible={visible}
-        onClose={onClose}
+        onClose={discardGuard.requestClose}
         scrollable={false}
         title={t('food.newCustomFood.title')}
         footer={
-          <Button
-            label={t('common.save')}
-            variant="gradientCta"
-            size="md"
-            width="full"
+          <FormFooter
+            label={t('food.newCustomFood.save')}
             disabled={isSaveDisabled || isSaving}
             loading={isSaving}
-            icon={PlusCircle}
             onPress={handleSave}
           />
         }
@@ -873,11 +911,7 @@ export default function CreateCustomFoodModal({
                       </View>
                     );
                   })}
-                  <Button
-                    variant="dashed"
-                    width="full"
-                    size="sm"
-                    icon={Plus}
+                  <ListAddButton
                     disabled={isLoadingPortions}
                     onPress={() => setShowPortionPicker(true)}
                     label={
@@ -1029,6 +1063,7 @@ export default function CreateCustomFoodModal({
               initialMealType={initialMealType}
             />
           ) : null}
+          <DiscardChangesModal {...discardGuard.confirmationProps} />
         </NestedModalScope>
         <PortionSizesPickerModal
           visible={showPortionPicker}

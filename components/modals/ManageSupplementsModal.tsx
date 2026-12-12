@@ -1,4 +1,4 @@
-import { Check, Pencil, Pill, Plus, Trash2 } from 'lucide-react-native';
+import { Pencil, Pill, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -7,6 +7,8 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { Button } from '@/components/theme/Button';
+import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -31,7 +33,6 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
 
   const [supplements, setSupplements] = useState<Supplement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const [activeMenuSupplement, setActiveMenuSupplement] = useState<Supplement | null>(null);
   const [isEditorVisible, setIsEditorVisible] = useState(false);
   const [editingSupplement, setEditingSupplement] = useSubModalState<Supplement | null>(
@@ -87,7 +88,6 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
   }, [visible, loadSupplements]);
 
   const openCreateModal = () => {
-    setIsMenuVisible(false);
     setEditingSupplement(null);
     setIsEditorVisible(true);
   };
@@ -155,31 +155,23 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
         title={t('settings.advancedSettings.manageSupplements')}
         subtitle={t('settings.advancedSettings.manageSupplementsSubtitle')}
         headerRight={
-          <MenuButton
-            size="md"
-            color={theme.colors.text.primary}
-            onPress={() => setIsMenuVisible(true)}
-            className="h-10 w-10"
-          />
+          supplements.length > 0 ? (
+            <HeaderCreateButton
+              label={t('settings.advancedSettings.addSupplement')}
+              onPress={openCreateModal}
+            />
+          ) : undefined
         }
       >
         <View className="px-4 py-6">
           {supplements.length === 0 && !isLoading ? (
-            <View className="items-center rounded-card border border-border-light bg-bg-card px-6 py-10">
-              <Pill size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-              <Text className="mt-4 text-center text-base font-semibold text-text-primary">
-                {t('settings.advancedSettings.manageSupplementsEmpty')}
-              </Text>
-              <View className="mt-6 w-full">
-                <Button
-                  label={t('settings.advancedSettings.addSupplement')}
-                  onPress={openCreateModal}
-                  icon={Plus}
-                  variant="accent"
-                  width="full"
-                />
-              </View>
-            </View>
+            <EmptyStateCard
+              icon={Pill}
+              title={t('settings.advancedSettings.manageSupplementsEmpty')}
+              description={t('settings.advancedSettings.manageSupplementsEmptyDescription')}
+              buttonLabel={t('settings.advancedSettings.addSupplement')}
+              onButtonPress={openCreateModal}
+            />
           ) : (
             <View className="gap-3">
               {supplements.map((supplement) => (
@@ -206,6 +198,7 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
                         </View>
                       </View>
                       <MenuButton
+                        accessibilityLabel={t('common.a11y.moreOptions')}
                         size="md"
                         color={theme.colors.text.primary}
                         onPress={() => setActiveMenuSupplement(supplement)}
@@ -252,9 +245,8 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
                 disabled={isSaving}
               />
               <Button
-                label={t('common.save')}
+                label={t('settings.advancedSettings.saveSupplement')}
                 onPress={() => void handleSave()}
-                icon={Check}
                 variant="gradientCta"
                 size="sm"
                 width="flex-1"
@@ -306,21 +298,6 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
           message={t('common.deleteConfirmMessage', { name: supplementToDelete?.name ?? '' })}
           confirmLabel={t('common.delete')}
           variant="destructive"
-        />
-
-        <BottomPopUpMenu
-          visible={isMenuVisible}
-          onClose={() => setIsMenuVisible(false)}
-          title={t('settings.advancedSettings.manageSupplements')}
-          items={[
-            {
-              icon: Plus,
-              iconColor: theme.colors.text.onAccent,
-              title: t('settings.advancedSettings.addSupplement'),
-              description: t('settings.advancedSettings.addSupplementDescription'),
-              onPress: openCreateModal,
-            },
-          ]}
         />
 
         <BottomPopUpMenu

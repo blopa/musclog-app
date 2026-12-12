@@ -162,6 +162,9 @@
     "holdHintList": "Waar niets is veranderd, zijn de doelen die van vorige keer. Verbeter ze, of haal ze met herhalingen over, en ze gaan de volgende keer omhoog."
   },
   "trainingFlow": {
+    "addSet": "Set toevoegen",
+    "removeSet": "Set verwijderen",
+    "addSetTo": "Set toevoegen aan {{name}}",
     "inline": "Overzicht",
     "guided": "Begeleid",
     "setLabel": "Set {{number}}",
@@ -176,6 +179,8 @@
     "rirLabel": "RIR (optioneel)",
     "rpe": "RPE (optioneel)",
     "partials": "Gedeeltelijke herhalingen",
+    "setNoteLabel": "Notitie bij deze set",
+    "setNoteFailed": "Notitie opslaan is mislukt. Probeer het opnieuw.",
     "actions": {
       "guidance": "Waarom?",
       "warmup": "Warming-up",
