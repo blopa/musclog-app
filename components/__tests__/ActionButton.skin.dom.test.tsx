@@ -44,6 +44,11 @@ describe('ActionButton skin', () => {
       if (themeName === 'kinetic-retro') {
         expect(padded.length).toBeGreaterThan(0);
         expect((getByText('Log food') as HTMLElement).style.color).toBeTruthy();
+        const stickerFaces = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
+          (node) => node.style.width === `${theme.size['8']}px`
+        );
+        expect(stickerFaces.length).toBeGreaterThan(0);
+        expect(theme.size['8']).toBeGreaterThan(theme.iconSize.lg);
       } else {
         expect(container.querySelector('svg')).toBeNull();
         expect(padded).toHaveLength(0);

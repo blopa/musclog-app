@@ -39,9 +39,12 @@ function SkinActionButton({ label, icon: Icon, onPress, skinTone = 'primary' }: 
   const theme = useTheme();
   const press = usePressTravel();
   const { width, fontScale, onLayout } = useMeasuredWidth();
-  const tilePadding = theme.spacing.padding.base;
-  const { showIcon, fontSize } = layoutActionLabel(label, insetWidth(width, tilePadding), {
-    iconWidth: theme.iconSize.lg + theme.skin.plateOffset.sm,
+  const tilePadding = theme.spacing.padding.md;
+  const stickerSize = theme.size['8'];
+  const faceWidth = width === null ? null : width - theme.skin.plateOffset.sm;
+  const contentWidth = insetWidth(faceWidth, tilePadding + theme.skin.outline.regular);
+  const { showIcon, fontSize } = layoutActionLabel(label, contentWidth, {
+    iconWidth: stickerSize + theme.skin.plateOffset.sm,
     gap: TILE_GAP,
     comfortableSize: LABEL_COMFORTABLE_SIZE,
     maxSize: LABEL_MAX_SIZE,
@@ -76,7 +79,7 @@ function SkinActionButton({ label, icon: Icon, onPress, skinTone = 'primary' }: 
         }}
       >
         {showIcon ? (
-          <Sticker tone={skinTone} size={theme.iconSize.lg}>
+          <Sticker tone={skinTone} size={stickerSize}>
             {(ink) => (
               <Icon size={theme.iconSize.lg} color={ink} strokeWidth={theme.strokeWidth.medium} />
             )}
