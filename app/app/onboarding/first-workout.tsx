@@ -285,7 +285,7 @@ export default function FirstWorkoutScreen() {
           <LoggyPose pose="lifting" height={FIRST_WORKOUT_POSE_HEIGHT} />
         </View>
 
-        <HealthDisclaimer />
+        <HealthDisclaimer className="mb-4" />
 
         {template ? (
           <View
