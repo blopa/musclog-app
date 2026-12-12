@@ -24,6 +24,9 @@ sources:
   - hooks/useNavigationItems.ts
   - app/app/(tabs)/_layout.tsx
   - app/app/_layout.tsx
+  - app/_layout.tsx
+  - components/SplashLoading.native.tsx
+  - components/BootProgressBar.tsx
   - app/+native-intent.tsx
   - modules/modal-orphan/
 tests:
@@ -32,9 +35,10 @@ tests:
   - hooks/__tests__/useNavigationItems.test.ts
   - utils/__tests__/navigationReachability.test.ts
   - utils/__tests__/tabKeepAlive.test.ts
+  - components/__tests__/splashLoading.test.ts
 settings: [nav_slot_1, nav_slot_2, nav_slot_3, nav_center_action]
 related: [home, notes, settings, cycle-tracking, ai-coach, voice-commands, weekly-review, workout-library, food-diary]
-runtime: [web]
+runtime: [web, android]
 ---
 
 # Navigation
@@ -53,6 +57,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 ## Sub-features
 
+- `launch`: the native launch image hands off to an animated Loggy loading screen. The artwork stays still with system reduced motion enabled.
 - `bottom-bar`: Home, the center button and up to three configurable slots.
 - `center-button`: camera (default) or voice, set in Settings.
 - `account-menu`: the user menu sheet (`UserMenuModal`) with every destination.
@@ -87,6 +92,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 ## Verification
 
+- Cold start on Android and iOS: confirm the launch image fades into Loggy flexing in place above the fixed Musclog wordmark, with no position jump.
 - Tapping a bar destination shows that screen and no second copy of the tab stack (switching ten times does not grow the screen count).
 - Settings → Navigation bar: a changed slot appears in the bar after returning to Home.
 - The Cycle entry follows the tracking setting; with it off, the bar has no Cycle item.
@@ -118,5 +124,5 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 ## Verification status
 
 - Source: read for the bar, the destinations table, the tab layout and the account menu.
-- Tests: reducer and availability tests exist; no test drives the bar on a device.
-- Runtime: exercised 2026-12-07 on web (screenshot-mode export, demo seed) by `.agents/skills/verify-musclog/scripts/checks/navigation.mjs`: the Food, Workouts and Home slots land on `/app/nutrition/food`, `/app/workout/workouts` and `/app`; the account menu lists exactly the destinations not on the bar; its "Notes" item opens `/app/notes`; browser back returns to Home. Not exercised: shortcut customisation, the center button, the Coach sheet with no AI, notification taps, Android, iOS.
+- Tests: reducer and availability tests exist; no test drives the bar on a device. The splash test compares the native and app loading artwork settings.
+- Runtime: exercised 2026-12-07 on web (screenshot-mode export, demo seed) by `.agents/skills/verify-musclog/scripts/checks/navigation.mjs`: the Food, Workouts and Home slots land on `/app/nutrition/food`, `/app/workout/workouts` and `/app`; the account menu lists exactly the destinations not on the bar; its "Notes" item opens `/app/notes`; browser back returns to Home. On 2026-12-12, a separate Android development build on a phone showed matching artwork positions in the native and app loading frames. The release handoff and a full flex loop were not observed. Not exercised: shortcut customisation, the center button, the Coach sheet with no AI, notification taps, native navigation or iOS.
