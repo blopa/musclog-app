@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const { addLlamaRnSlimming, DROPPED_LIBRARIES } = require('../withLlamaRn');
+const { addLlamaRnSlimming, DROPPED_LIBRARIES, KEPT_CMAKE_VARIANTS } = require('../withLlamaRn');
 
 const ROOT = path.resolve(__dirname, '../..');
 const APP_BUILD_GRADLE = path.join(ROOT, 'android/app/build.gradle');
+const GRADLE_PROPERTIES = path.join(ROOT, 'android/gradle.properties');
 const LLAMA_RN = path.join(ROOT, 'node_modules/llama.rn/android');
 const PREBUILT_ARM64 = path.join(LLAMA_RN, 'src/main/jniLibs/arm64-v8a');
 const LOADER = path.join(LLAMA_RN, 'src/main/java/com/rnllama/RNLlama.java');
@@ -19,11 +20,8 @@ dependencies {
 }
 `;
 
-// The variants every phone still needs: the always-loaded core, its generic JNI fallback,
-// plain ARMv8 for every 64-bit ARM phone, and the two fast builds most phones pick.
+// Plain ARMv8 for every 64-bit ARM phone, the two fast builds most phones pick, and emulators.
 const KEPT_LIBRARIES = [
-  'librnllama.so',
-  'librnllama_jni.so',
   'librnllama_v8.so',
   'librnllama_jni_v8.so',
   'librnllama_v8_2_dotprod.so',
@@ -45,6 +43,8 @@ describe('withLlamaRn', () => {
       'librnllama_jni_v8_2_i8mm.so',
       'librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so',
       'librnllama_jni_v8_2_dotprod_i8mm_hexagon_opencl.so',
+      'librnllama.so',
+      'librnllama_jni.so',
     ]);
 
     for (const name of DROPPED_LIBRARIES) {
@@ -64,24 +64,46 @@ describe('withLlamaRn', () => {
     expect(result).toContain('delete(file("src/main/assets/ggml-hexagon"))');
   });
 
+  it('fails the build when the prebuilt libraries were never downloaded', () => {
+    expect(result).toContain('jniLibs/arm64-v8a/librnllama_v8.so');
+    expect(result).toContain('throw new GradleException(');
+  });
+
   it('is idempotent', () => {
     expect(addLlamaRnSlimming(result)).toBe(result);
   });
 
   it('is mirrored in the committed android/app/build.gradle', () => {
     const committed = fs.readFileSync(APP_BUILD_GRADLE, 'utf8');
+    const block = result.slice(TEMPLATE.trimEnd().length).trim();
 
-    expect(addLlamaRnSlimming(committed)).toBe(committed);
-    expect(committed).toContain('// @musclog llama-rn-slim');
+    expect(committed).toContain(block);
+  });
+
+  it('builds only the kept variants, as the committed gradle.properties says', () => {
+    expect(fs.readFileSync(GRADLE_PROPERTIES, 'utf8')).toContain(
+      `rnllamaVariants=${KEPT_CMAKE_VARIANTS.join(',')}`
+    );
   });
 
   // If llama.rn renames a file or task, an exclude would silently stop matching and the size
   // would come back without any build error.
   describe('still matches the installed llama.rn', () => {
+    // A renamed CMake target would be skipped without an error, leaving a phone with no library.
+    it('builds a JNI wrapper for every kept variant', () => {
+      const cmake = fs.readFileSync(CMAKE, 'utf8');
+
+      for (const variant of KEPT_CMAKE_VARIANTS) {
+        const wrapper = variant.replace(/^rnllama/, 'rnllama_jni');
+
+        expect(cmake).toContain(`build_rnllama_jni("${wrapper}" "${variant}"`);
+      }
+    });
+
     it('ships every dropped core under the name we exclude', () => {
       const prebuilt = fs.readdirSync(PREBUILT_ARM64);
 
-      for (const name of DROPPED_LIBRARIES.filter((lib: string) => !lib.includes('_jni_'))) {
+      for (const name of DROPPED_LIBRARIES.filter((lib: string) => !lib.includes('_jni'))) {
         expect(prebuilt).toContain(name);
       }
     });
@@ -89,7 +111,7 @@ describe('withLlamaRn', () => {
     it('builds every dropped JNI wrapper under the name we exclude', () => {
       const cmake = fs.readFileSync(CMAKE, 'utf8');
 
-      for (const name of DROPPED_LIBRARIES.filter((lib: string) => lib.includes('_jni_'))) {
+      for (const name of DROPPED_LIBRARIES.filter((lib: string) => lib.includes('_jni'))) {
         const target = name.replace(/^lib/, '').replace(/\.so$/, '');
 
         expect(cmake).toContain(`build_rnllama_jni("${target}"`);
@@ -131,6 +153,10 @@ describe('withLlamaRn', () => {
       fn({ modResults: { contents: TEMPLATE } });
       return config;
     });
+    const mockWithGradleProperties = jest.fn((config: unknown, fn: (c: any) => any) => {
+      fn({ modResults: [] });
+      return config;
+    });
     const prevWorkerId = process.env.JEST_WORKER_ID;
 
     try {
@@ -138,6 +164,7 @@ describe('withLlamaRn', () => {
       jest.isolateModules(() => {
         jest.doMock('expo/config-plugins', () => ({
           withAppBuildGradle: mockWithAppBuildGradle,
+          withGradleProperties: mockWithGradleProperties,
         }));
         jest.doMock('llama.rn/app.plugin.js', () => ({ default: mockPlugin }));
 

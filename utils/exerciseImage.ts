@@ -1,4 +1,4 @@
-export const FALLBACK_EXERCISE_IMAGE = require('../assets/exercise-fallback.png');
+export const FALLBACK_EXERCISE_IMAGE = require('../assets/exercise-fallback.webp');
 
 /**
  * Prefix for the primary key of every catalogue ("app") exercise. The rest of the id is

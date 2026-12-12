@@ -186,9 +186,9 @@ const SHARE_LINK_FIXTURE_ENVELOPE: MealShareEnvelope = {
 const SHARE_LINK_FIXTURE = { key: 1, text: JSON.stringify(SHARE_LINK_FIXTURE_ENVELOPE) };
 
 const MEAL_PHOTO_FIXTURE_URIS = [
-  require('@/assets/nutrition-tracking.png'),
-  require('@/assets/app-screenshot.png'),
   require('@/assets/camera-widget.png'),
+  require('@/assets/exercise-fallback.webp'),
+  require('@/assets/musclog-icon-fallback.webp'),
 ].flatMap((asset: unknown) => {
   // Web bundles an image as a URL (or {uri}); native needs resolveAssetSource.
   if (typeof asset === 'string') {

@@ -1,5 +1,29 @@
+diff --git a/node_modules/llama.rn/android/gradle.properties b/node_modules/llama.rn/android/gradle.properties
+index 8e9b4c4..b7d98a5 100644
+--- a/node_modules/llama.rn/android/gradle.properties
++++ b/node_modules/llama.rn/android/gradle.properties
+@@ -3,7 +3,3 @@ RNLlama_minSdkVersion=23
+ RNLlama_targetSdkVersion=31
+ RNLlama_compileSdkVersion=31
+ RNLlama_ndkversion=27.3.13750724
+-
+-# Barbet arch + completion-loop refactor need to be baked into the .so —
+-# force from-source build until we ship new prebuilts.
+-rnllamaBuildFromSource=true
+diff --git a/node_modules/llama.rn/android/src/main/java/com/rnllama/RNLlama.java b/node_modules/llama.rn/android/src/main/java/com/rnllama/RNLlama.java
+index 060305f..2a794cd 100644
+--- a/node_modules/llama.rn/android/src/main/java/com/rnllama/RNLlama.java
++++ b/node_modules/llama.rn/android/src/main/java/com/rnllama/RNLlama.java
+@@ -258,7 +258,6 @@ public class RNLlama {
+         loadedLib = "rnllama_jni";
+       }
+ 
+-      System.loadLibrary("rnllama");
+       nativeSetLoadedLibrary(loadedLib);
+       libsLoaded = true;
+       return true;
 diff --git a/node_modules/llama.rn/ios/RNLlama.mm b/node_modules/llama.rn/ios/RNLlama.mm
-index 823b15da2..f9916b467 100644
+index 823b15d..f9916b4 100644
 --- a/node_modules/llama.rn/ios/RNLlama.mm
 +++ b/node_modules/llama.rn/ios/RNLlama.mm
 @@ -18,6 +18,15 @@

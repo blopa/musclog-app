@@ -546,6 +546,27 @@ library and tries the next variant. Pinned by `plugins/__tests__/withLlamaRn.tes
 - **Dropping `v8_2_dotprod` too** would save about 4 MB more and make 2018-2022 phones run the slower
   plain `v8` build.
 
+### The generic library was dead weight (2026-12-12)
+
+`RNLlama.loadNative` called `System.loadLibrary("rnllama")` after whichever variant it had loaded. No
+ABI we ship uses that generic build: each JNI wrapper links its own core, and 32-bit phones return
+early. It cost about 4 MB of download and 10 MB installed. `patches/llama.rn+0.13.0.patch` removes the
+call and the plugin excludes `librnllama.so` and `librnllama_jni.so`.
+
+## Android builds took about 50 minutes (2026-12-12)
+
+`llama.rn` 0.13.0 published its `android/gradle.properties` with `rnllamaBuildFromSource=true`, meant
+to last until new prebuilts shipped. They had shipped with the release, so every build compiled
+llama.cpp once per CPU variant and ABI for nothing: one arm64 variant alone took 5 minutes at 2 compile
+jobs, while linking all seven against the prebuilts took 79 seconds. The patch removes the line.
+Because a missing prebuilt is otherwise skipped silently (the app would build without on-device AI),
+`preBuild` now fails when the downloaded libraries are absent.
+
+Two other things made local and GitHub builds slow. The limits chosen for the free EAS worker
+(`org.gradle.workers.max=2`, 2 compiles per module) applied on every machine, and no compiler cache
+kept the C++ between builds: a local EAS build runs in a new directory each time, so `ccache` also needs
+`CCACHE_BASEDIR` and `CCACHE_NOHASHDIR` to hit.
+
 ## AI settings said "Checking Musclog Iron…" forever after a subscription lapsed (2026-11-22)
 
 ### Symptom
@@ -2196,7 +2217,7 @@ After the SDK 58 migration (which also bumped `@shopify/react-native-skia` 2.6.2
 
 Measured locally: Skia's `RNSkManager.cpp` peaks at ~3.5 GB and ~75 s per ABI on a 16-core machine (`RNSkPictureView.cpp` and `ViewProperty.cpp` are next at ~30 s). With `-g0` it is ~2.9 GB, ~30% faster and 7x smaller. `plugins/withNativeBuildJobPools.js` now:
 
-- adds ninja job pools to every Android CMake module from the root `android/build.gradle`, with Skia at 1 compile at a time;
+- adds ninja job pools to every Android CMake module from the root `android/build.gradle`, with Skia at half the compile jobs of the others (1 by default; the Gradle property `musclogNativeCompileJobs` raises them);
 - builds release C/C++ without debug info (`CMAKE_{C,CXX}_FLAGS_RELWITHDEBINFO=-O2 -g0 -DNDEBUG`). The NDK puts its own `-g` earlier on the command line, so the flag must be in the per-config flags. Debug builds keep symbols. Native frames in crash reports lose line numbers.
 
 The block must sit above `apply plugin: "com.facebook.react.rootproject"`, which evaluates `:app` immediately.

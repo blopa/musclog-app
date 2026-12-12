@@ -27,7 +27,7 @@ export function SplashLoading() {
       }}
     >
       <Image
-        source={require('@/assets/theme-icons/icon-bg-kinetic-depth.png')}
+        source={require('@/assets/theme-icons/splash-loading.webp')}
         style={{ width: LOGO_SIZE, height: LOGO_SIZE }}
         resizeMode="contain"
       />

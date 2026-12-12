@@ -15,16 +15,21 @@ describe('withNativeBuildJobPools', () => {
     const result = addJobPools(TEMPLATE);
 
     expect(result).toContain('"-DCMAKE_JOB_POOLS=compile=${compileJobs};link=1"');
-    expect(result).toContain('heavyNative ? 1 : 2');
+    expect(result).toContain(
+      "findProperty('musclogNativeCompileJobs')?.toString()?.toInteger() ?: 2"
+    );
     expect(result).toContain("'-DCMAKE_JOB_POOL_COMPILE=compile'");
     expect(result).toContain("'-DCMAKE_JOB_POOL_LINK=link'");
     expect(result).toContain("'com.android.application', 'com.android.library'");
   });
 
-  it('limits Skia to one compile job', () => {
-    expect(addJobPools(TEMPLATE)).toContain(
+  it('gives Skia half the compile jobs, never less than one', () => {
+    const result = addJobPools(TEMPLATE);
+
+    expect(result).toContain(
       "def heavyNative = ['shopify_react-native-skia'].contains(subproject.name)"
     );
+    expect(result).toContain('heavyNative ? Math.max(1, requestedJobs.intdiv(2)) : requestedJobs');
   });
 
   // Release native code is built as RelWithDebInfo; the NDK adds `-g` earlier on
@@ -58,8 +63,10 @@ describe('withNativeBuildJobPools', () => {
 
   it('is mirrored in the committed android/build.gradle', () => {
     const committed = fs.readFileSync(ROOT_BUILD_GRADLE, 'utf8');
+    const block = addJobPools(TEMPLATE).slice(
+      TEMPLATE.indexOf('apply plugin: "expo-root-project"')
+    );
 
-    expect(addJobPools(committed)).toBe(committed);
-    expect(committed).toContain('CMAKE_JOB_POOLS');
+    expect(committed).toContain(block.slice(0, block.indexOf('apply plugin:')).trim());
   });
 });

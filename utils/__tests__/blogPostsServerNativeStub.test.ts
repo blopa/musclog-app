@@ -17,7 +17,7 @@ const metroConfig = require('../../metro.config.js') as {
 
 const STUB_PATH = path.resolve(__dirname, '../../blog-posts-server-stub.js');
 
-const PASSTHROUGH = Symbol('passthrough');
+const PASSTHROUGH = 'passthrough';
 
 function resolve(moduleName: string, platform: string | null) {
   const context = { resolveRequest: () => ({ filePath: PASSTHROUGH, type: 'sourceFile' }) };

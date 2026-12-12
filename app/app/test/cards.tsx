@@ -301,7 +301,7 @@ export default function CardsTestScreen() {
               itemOne: { value: 80, icon: Dumbbell },
               itemTwo: { value: 10, icon: Repeat },
               itemThree: { value: '3x8', icon: ChevronRight },
-              media: require('../../../assets/musclog-icon-fallback.png'),
+              media: require('../../../assets/musclog-icon-fallback.webp'),
             }}
             onPress={() => console.log('Exercise pressed')}
           />

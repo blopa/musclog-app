@@ -87,6 +87,36 @@ runs:
           exit 1
         fi
 
+    # Compiled C++ is kept between runs; without it every run compiles all native code again.
+    - name: Install ccache
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends ccache
+
+    - name: Restore the compiler cache
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ~/.cache/ccache
+        key: android-ccache-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+        restore-keys: android-ccache-${{ runner.os }}-
+
+    # `eas build --local` copies the project into EAS_LOCAL_BUILD_WORKINGDIR; a fixed one and a
+    # base directory let ccache match the same file across runs.
+    - name: Compile native code through ccache
+      shell: bash
+      run: |
+        {
+          echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+          echo "CCACHE_DIR=$HOME/.cache/ccache"
+          echo "CCACHE_MAXSIZE=2G"
+          echo "CCACHE_COMPILERCHECK=content"
+          echo "CCACHE_NOHASHDIR=true"
+          echo "CCACHE_BASEDIR=$RUNNER_TEMP/eas-build"
+          echo "EAS_LOCAL_BUILD_WORKINGDIR=$RUNNER_TEMP/eas-build"
+        } >> "$GITHUB_ENV"
+
     - name: Install dependencies
       shell: bash
       run: npm ci --no-audit --no-fund

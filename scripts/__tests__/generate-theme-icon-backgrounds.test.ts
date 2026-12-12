@@ -505,6 +505,34 @@ describe('generate-theme-icon-backgrounds', () => {
     }
   });
 
+  it('writes the loading screen logo as a 512px webp that the generated list leaves out', async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'musclog-splash-logo-'));
+    const blankPath = path.join(directory, 'blank.png');
+    const size = 64;
+    await sharp(Buffer.alloc(size * size * 4), {
+      raw: { channels: 4, height: size, width: size },
+    })
+      .png()
+      .toFile(blankPath);
+
+    try {
+      const generated = await generateThemeIconBackgrounds({
+        glassEffectPath: blankPath,
+        logger: { log: () => undefined },
+        outputDirectory: path.join(directory, 'output'),
+        sourcePath: blankPath,
+        textPath: blankPath,
+      });
+      const splashPath = path.join(directory, 'output', 'splash-loading.webp');
+      const metadata = await sharp(splashPath).metadata();
+
+      expect(metadata).toMatchObject({ format: 'webp', height: 512, width: 512 });
+      expect(generated.map((file) => path.basename(file))).not.toContain('splash-loading.webp');
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  });
+
   it('keeps the badge clear of the memphis lettering', () => {
     for (const surface of ['adaptive', 'opaque'] as const) {
       const { cy, radius, textLift } = BADGE_PLACEMENT[surface];

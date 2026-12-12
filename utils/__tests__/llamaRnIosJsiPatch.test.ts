@@ -6,7 +6,7 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 
 // React Native 0.88 ships no RCTCxxBridge, so llama.rn's iOS install: cannot read the bridge's
 // runtime. The patch installs the JSI bindings through RCTTurboModuleWithJSIBindings instead and
-// keeps the old path only where the header exists. Android sources are not touched.
+// keeps the old path only where the header exists.
 describe('llama.rn iOS JSI patch', () => {
   const mm = read('node_modules/llama.rn/ios/RNLlama.mm');
 
@@ -36,7 +36,7 @@ describe('llama.rn iOS JSI patch', () => {
     expect(mm).toContain('- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:');
   });
 
-  it('ships the patch for the pinned version and changes iOS only', () => {
+  it('ships the patch for the pinned version and changes no other iOS file', () => {
     const installed = JSON.parse(read('node_modules/llama.rn/package.json')).version;
     const patchFile = `patches/llama.rn+${installed}.patch`;
 
@@ -45,6 +45,8 @@ describe('llama.rn iOS JSI patch', () => {
     const patch = read(patchFile);
     const files = [...patch.matchAll(/^diff --git a\/(\S+)/gm)].map((m) => m[1]);
 
-    expect(files).toEqual(['node_modules/llama.rn/ios/RNLlama.mm']);
+    expect(files.filter((file) => file.startsWith('node_modules/llama.rn/ios/'))).toEqual([
+      'node_modules/llama.rn/ios/RNLlama.mm',
+    ]);
   });
 });
