@@ -14,13 +14,13 @@ You make a big chicken and rice bowl, log it, and then realize you are full befo
 
 In this example, the **Chicken & Rice Bowl** starts at 552 kcal. Open the grouped meal’s **⋮** menu in the diary, choose **Save for later**, and tap **25%**. Add the note “Tomorrow’s lunch,” then tap **Save portion**. Musclog sets aside 25% of each ingredient, so the bowl in today’s diary drops to 414 kcal.
 
-![A grouped Chicken & Rice Bowl at 552 kcal in the Lunch section](/images/blog/2026/12/recipe-leftovers-before.png 'The whole bowl is in the diary before saving a portion.')
-![Save for later sheet with 25% selected and Tomorrow’s lunch in the note field](/images/blog/2026/12/recipe-leftovers-percentage.png 'The note stays with the portion you set aside.')
-![The same bowl in Lunch with its total reduced to 414 kcal](/images/blog/2026/12/recipe-leftovers-after.png 'The diary keeps the 75% you ate.')
+![A grouped Chicken & Rice Bowl at 552 kcal in the Lunch section](/images/blog/2026/12/recipe-leftovers-before.webp 'The whole bowl is in the diary before saving a portion.')
+![Save for later sheet with 25% selected and Tomorrow’s lunch in the note field](/images/blog/2026/12/recipe-leftovers-percentage.webp 'The note stays with the portion you set aside.')
+![The same bowl in Lunch with its total reduced to 414 kcal](/images/blog/2026/12/recipe-leftovers-after.webp 'The diary keeps the 75% you ate.')
 
 When you eat the rest, open **More options** in the diary’s add-food shortcuts and choose **Track from saved for later**. The saved 138 kcal portion appears with its note. Open its **⋮** menu and choose **Track this meal**, then confirm the date and meal. The portion leaves the saved list when you track it.
 
-![Saved for later list with a 138 kcal portion and the note Tomorrow’s lunch](/images/blog/2026/12/recipe-leftovers-saved.png 'Saved for later holds the portion until you track it.')
+![Saved for later list with a 138 kcal portion and the note Tomorrow’s lunch](/images/blog/2026/12/recipe-leftovers-saved.webp 'Saved for later holds the portion until you track it.')
 
 This is for food that is already made and waiting to be eaten. It is separate from **My meals**, where I keep combinations I may want to prepare again.
 
@@ -30,7 +30,7 @@ When you make the same chicken rice bowl again next week, save its ingredients a
 
 Later, open **My meals**, find the recipe, and choose **Track**. Pick the meal and date. Musclog adds the ingredients to the diary together as one meal group, while the individual foods remain available to inspect and adjust.
 
-![My meals list with saved recipes, search, filters and a New meal button](/images/blog/2026/12/recipe-my-meals.png 'The full bowl is still available as a reusable recipe.')
+![My meals list with saved recipes, search, filters and a New meal button](/images/blog/2026/12/recipe-my-meals.webp 'The full bowl is still available as a reusable recipe.')
 
 If the next version has extra vegetables or a different sauce, duplicate the recipe and edit the copy. You can mark meals as favourites and browse them with filters such as **High protein**, **Breakfast** or **Lunch**, or search by name. When an existing recipe is close but needs a change, edit it instead.
 
@@ -39,6 +39,8 @@ If an AI provider is configured, My meals also offers **Generate meals with AI**
 ## Set a portion that makes sense
 
 A scale reading goes in as grams or ounces. If the label gives nutrition per serving, you can log one serving or a fraction of it. I use a named portion when I know the weight of an amount I tend to repeat, like a 40 g bowl of cereal or a slice of bread. For a food with density information, such as milk, you can also enter a supported volume like 100 mL and let Musclog convert that to weight.
+
+![Food details for wheat flakes with the Bowl portion selected and the serving size set to 40 g](/images/blog/2026/12/recipe-named-portion.webp 'Tap Bowl to start at 40 g, then adjust the amount if you need to.')
 
 You can add named portions to foods and duplicate a food or portion when you need a similar entry with a different name or amount. These options help when the label says “one scoop” or a household measure instead of a weight. The available choices depend on the food’s data, so check the details when a portion does not match the package or what you served.
 
