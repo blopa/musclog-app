@@ -46,12 +46,10 @@ For a recipe you already logged, its meal details can scale the whole meal to a 
 
 ## Share a recipe or food
 
-From a food or meal in the diary, choose **Share link** to send its food or recipe details in a Musclog link. From **My meals**, choose **Share as recipe** to share a saved recipe. The recipient opens the link in Musclog, reviews it in **Shared with you**, then chooses whether to save it to their own foods or meals. The link carries the food or recipe data and its nutrition details.
+From a food or meal in the diary, choose **Share link** to send its food or recipe details in a Musclog link. From **My meals**, choose **Share meal as recipe** to share a saved recipe. The recipient opens the link in Musclog, reviews it in **Shared with you**, then chooses whether to save it to their own foods or meals.
 
-You can also choose **Send to another phone** on a food or meal to show a QR transfer for the other phone to scan. The receiver previews the item and confirms before saving it. To send a whole day of food, select **Send day to phone** from the diary menu. The receiver can add the entries to that day or replace its existing entries.
+When both phones are together, choose **Send to another phone** on a food or meal to display a stream of QR codes. The other phone scans the codes and shows a preview before saving. To send a whole day of food, open the diary’s **Day summary** menu and choose **Send day to phone**. The receiver can add the entries to that day or replace its existing entries.
 
-## More ways to make the diary fit your day
+## More in the series
 
-You do not need a saved recipe to log a combination once. The first post covers [quick tracking a meal from its ingredients](/en/blog/2026/12/the-many-ways-i-log-food-in-musclog). For a meal already in your diary, the previous post covers adding, splitting, moving and copying entries: [fixing a food diary without starting over](/en/blog/2026/12/fixing-a-food-diary-without-starting-over).
-
-Saved for later gives unfinished food a place to wait. My meals gives repeat combinations a place to live. Portions and sharing help those records fit what you served and the people you want to send them to. The next post looks at [fixing a food diary after you have started eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), including adding, splitting, moving and copying entries.
+Part 1 covers [quick tracking a meal from its ingredients](/en/blog/2026/12/the-many-ways-i-log-food-in-musclog). Part 2 covers [fixing a food diary after you have started eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), including how to split, move or copy a meal. In Part 4, I’ll look at how I review a food log made from photos or a nutrition label.

@@ -94,4 +94,4 @@ Voice commands need speech recognition and an AI provider to choose the action. 
 
 Whether you scan a package, choose a photo you took earlier, search for your breakfast or write a note for later, the goal is the same: get back to a useful record without having to stop whatever you are doing at exactly the right moment.
 
-The next post is about what happens after an entry is already there: adding a second helping, splitting a portion, and moving or copying food when the day does not go as planned. After that I will cover recipes and leftovers, AI photos and labels, and checking the numbers and progress behind the diary.
+Part 2 covers [fixing an entry after you’ve started eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), from adding a second helping to splitting, moving or copying food. Part 3 covers [recipes, portions and leftovers](/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers). After that I will cover AI photos and labels, and checking the numbers and progress behind the diary.
