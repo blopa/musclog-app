@@ -1,9 +1,9 @@
 import * as Device from 'expo-device';
 import { useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { BackButton } from '@/components/theme/BackButton';
 import { SPEECH_MODEL_IDS, SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import { useLocalModel } from '@/hooks/useLocalModel';
 import { useTheme } from '@/hooks/useTheme';
@@ -203,9 +203,7 @@ export default function SttBenchScreen() {
           paddingBottom: 12,
         }}
       >
-        <Pressable hitSlop={12} onPress={() => router.back()}>
-          <ArrowLeft color={theme.colors.text.primary} size={24} />
-        </Pressable>
+        <BackButton onPress={() => router.back()} />
         <Text
           style={{
             color: theme.colors.text.primary,

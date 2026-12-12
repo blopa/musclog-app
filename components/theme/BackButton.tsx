@@ -6,9 +6,9 @@ import { isPlated } from '@/utils/skin';
 
 import { IconButton } from './IconButton';
 
-type BackButtonProps = { onPress: () => void; testID?: string };
+type BackButtonProps = { onPress: () => void; testID?: string; accessibilityLabel?: string };
 
-export function BackButton({ onPress, testID }: BackButtonProps) {
+export function BackButton({ onPress, testID, accessibilityLabel }: BackButtonProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -16,7 +16,7 @@ export function BackButton({ onPress, testID }: BackButtonProps) {
     <IconButton
       icon={ArrowLeft}
       variant={isPlated(theme.skin) ? 'filled' : 'ghost'}
-      accessibilityLabel={t('common.back')}
+      accessibilityLabel={accessibilityLabel ?? t('common.back')}
       onPress={onPress}
       testID={testID}
     />

@@ -12,6 +12,15 @@ const mockedTheme = jest.mocked(useTheme);
 describe('BackButton', () => {
   const retro = THEMES['kinetic-retro'];
 
+  it('uses a supplied label for actions that leave a screen without ending their work', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+    const onPress = jest.fn();
+    render(<BackButton onPress={onPress} accessibilityLabel="Pause workout" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause workout' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ['kinetic-depth', ''],
     ['kinetic-retro', `${retro.skin.plateOffset.sm}px`],

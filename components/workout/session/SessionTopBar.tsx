@@ -1,7 +1,8 @@
-import { ChevronLeft, LayoutList, MoreVertical, Square } from 'lucide-react-native';
+import { LayoutList, MoreVertical, Square } from 'lucide-react-native';
 import { Trans, useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { BackButton } from '@/components/theme/BackButton';
 import { IconButton } from '@/components/theme/IconButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -65,13 +66,7 @@ export function SessionTopBar({
   return (
     <View className="gap-1 border-b border-border-light bg-bg-primary px-2 pb-2 pt-1">
       <View className="flex-row items-center gap-1">
-        <IconButton
-          icon={ChevronLeft}
-          accessibilityLabel={t('trainingFlow.pause')}
-          onPress={onPause}
-          size="lg"
-          variant="ghost"
-        />
+        <BackButton accessibilityLabel={t('trainingFlow.pause')} onPress={onPause} />
         <View className="min-w-0 flex-1">
           <Text className="text-base font-semibold text-text-primary" numberOfLines={1}>
             {title}
