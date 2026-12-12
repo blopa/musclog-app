@@ -19,7 +19,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
-import { getXAxisLabels } from '@/utils/chartUtils';
+import { getPaddedAxisTicks, getXAxisLabels, getZeroBasedAxisTicks } from '@/utils/chartUtils';
 
 import { ProgressChartSection } from './ProgressChartSection';
 
@@ -37,31 +37,9 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
   const { formatDecimal, formatInteger } = useFormatAppNumber();
 
   const { toDisplay, unitLabel } = useEnergyUnit();
-  const computeLeftAxisLabels = useCallback(
-    (maxVal: number): string[] => {
-      if (maxVal <= 0) {
-        return [formatInteger(0)];
-      }
-
-      const magnitude = Math.pow(10, Math.floor(Math.log10(maxVal)));
-      const niceStep = Math.ceil(maxVal / 4 / magnitude) * magnitude;
-      const labels: string[] = [];
-      for (let i = 0; i <= 5; i++) {
-        const v = i * niceStep;
-        if (v > maxVal * 1.2) {
-          break;
-        }
-
-        if (v >= 1000) {
-          const kCompact = Math.round(v / 100) / 10;
-          labels.push(`${formatDecimal(kCompact, 1)}k`);
-        } else {
-          labels.push(formatInteger(Math.round(v)));
-        }
-      }
-
-      return labels;
-    },
+  const formatAxisTick = useCallback(
+    (value: number) =>
+      value >= 1000 ? `${formatDecimal(value / 1000, 2)}k` : formatInteger(value),
     [formatDecimal, formatInteger]
   );
   const [view, setView] = useState<NutritionView>('calories');
@@ -144,6 +122,25 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
 
   const weightLabel = units === 'imperial' ? 'lbs' : 'kg';
 
+  const getWeightAxis = () => {
+    const weights = combinedData.map((d) => d.weight);
+    const ticks = getPaddedAxisTicks(Math.min(...weights), Math.max(...weights));
+
+    return {
+      domain: [ticks[0], ticks[2]] as [number, number],
+      labels: ticks.map((tick) => formatInteger(tick)),
+    };
+  };
+
+  const getEnergyAxis = (maxValue: number) => {
+    const ticks = getZeroBasedAxisTicks(maxValue);
+
+    return {
+      domain: [0, ticks[ticks.length - 1]] as [number, number],
+      labels: ticks.map(formatAxisTick),
+    };
+  };
+
   const renderViewSelector = () => (
     <View className="flex-row flex-wrap items-center gap-1">
       {(['calories', 'macros', 'combined', 'macrosCombined'] as NutritionView[]).map((v) => (
@@ -201,8 +198,10 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
       }
 
       case 'combined': {
-        const maxCal = toDisplay(Math.max(...combinedData.map((d) => d.calories)));
-        const calDomain: [number, number] = [0, maxCal * 1.2];
+        const calorieAxis = getEnergyAxis(
+          toDisplay(Math.max(...combinedData.map((d) => d.calories)))
+        );
+        const weightAxis = getWeightAxis();
 
         return (
           <BarLineChart
@@ -214,16 +213,10 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
             height={200}
             barSeriesLabel={t('progress.nutritionView.calories')}
             lineSeriesLabel={`${t('progress.weight')} (${weightLabel})`}
-            stepsDomain={calDomain}
-            heartRateDomain={[
-              Math.min(...combinedData.map((d) => d.weight)) * 0.95,
-              Math.max(...combinedData.map((d) => d.weight)) * 1.05,
-            ]}
-            leftAxisLabels={computeLeftAxisLabels(maxCal)}
-            rightAxisLabels={[
-              formatDecimal(Math.min(...combinedData.map((d) => d.weight)), 0),
-              formatDecimal(Math.max(...combinedData.map((d) => d.weight)), 0),
-            ]}
+            stepsDomain={calorieAxis.domain}
+            heartRateDomain={weightAxis.domain}
+            leftAxisLabels={calorieAxis.labels}
+            rightAxisLabels={weightAxis.labels}
             stepsFormatter={(v) => `${formatDecimal(Math.round(v), 0)} ${unitLabel}`}
             heartRateFormatter={(v) => `${formatDecimal(v, 1)} ${weightLabel}`}
             xAxisLabels={xAxisLabels}
@@ -232,26 +225,32 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
       }
 
       case 'macrosCombined': {
+        const bars = combinedData.map((d, i) => ({
+          x: i,
+          segments: [
+            toDisplay(d.protein * CALORIES_FOR_PROTEIN),
+            toDisplay(digestibleCarbs(d.carbs, d.fiber) * CALORIES_FOR_CARBS),
+            toDisplay(d.fat * CALORIES_FOR_FAT),
+            toDisplay(d.fiber * CALORIES_FOR_FIBER),
+          ] as [number, number, number, number],
+          lineValue: d.weight,
+        }));
+        const energyAxis = getEnergyAxis(
+          Math.max(...bars.map((bar) => bar.segments.reduce((sum, value) => sum + value, 0)))
+        );
+        const weightAxis = getWeightAxis();
+
         return (
           <StackedBarLineChart
-            data={combinedData.map((d, i) => ({
-              x: i,
-              segments: [
-                toDisplay(d.protein * CALORIES_FOR_PROTEIN),
-                toDisplay(digestibleCarbs(d.carbs, d.fiber) * CALORIES_FOR_CARBS),
-                toDisplay(d.fat * CALORIES_FOR_FAT),
-                toDisplay(d.fiber * CALORIES_FOR_FIBER),
-              ],
-              lineValue: d.weight,
-            }))}
+            data={bars}
             height={200}
             barSeriesLabel={`${t('progress.nutritionView.macros')} (${unitLabel})`}
             lineSeriesLabel={`${t('progress.weight')} (${weightLabel})`}
             stackColors={macroColors}
-            lineDomain={[
-              Math.min(...combinedData.map((d) => d.weight)) * 0.95,
-              Math.max(...combinedData.map((d) => d.weight)) * 1.05,
-            ]}
+            stackedDomain={energyAxis.domain}
+            lineDomain={weightAxis.domain}
+            leftAxisLabels={energyAxis.labels}
+            rightAxisLabels={weightAxis.labels}
             lineFormatter={(v) => `${formatDecimal(v, 1)} ${weightLabel}`}
             xAxisLabels={xAxisLabels}
           />

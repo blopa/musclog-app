@@ -161,3 +161,24 @@ export function getYAxisLabels(
 
   return labels.reverse();
 }
+
+const NICE_STEPS = [1, 2, 2.5, 5, 10];
+const MIN_ZERO_BASED_AXIS_MAX = 100;
+
+export function getZeroBasedAxisTicks(maxValue: number): number[] {
+  const max = Math.max(maxValue, MIN_ZERO_BASED_AXIS_MAX);
+  const rough = max / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const step = NICE_STEPS.find((candidate) => candidate * magnitude >= rough)! * magnitude;
+
+  return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => i * step);
+}
+
+export function getPaddedAxisTicks(min: number, max: number): [number, number, number] {
+  const margin = Math.max((max - min) / 2, 1);
+  const low = Math.max(0, Math.floor(min - margin));
+  const rawHigh = Math.ceil(max + margin);
+  const high = rawHigh + ((rawHigh - low) % 2);
+
+  return [low, (low + high) / 2, high];
+}

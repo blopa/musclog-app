@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
+import { Platform } from 'react-native';
 
 import type { LocalModelManifest } from '@/constants/localModels';
 import {
@@ -225,6 +226,16 @@ export async function downloadFiles(options: DownloadFilesOptions): Promise<'don
   }
 }
 
+// expo-file-system on Android appends to the destination from whatever offset it is given, and
+// iOS resume data is an opaque blob whose bytes live outside the destination.
+function resumeDataFor(saved: SavedDownload, onDisk: number, fileBytes: number) {
+  if (Platform.OS !== 'android') {
+    return saved.resumeData;
+  }
+
+  return onDisk > 0 && onDisk < fileBytes ? String(onDisk) : undefined;
+}
+
 async function downloadUntilStopped({
   root,
   manifest,
@@ -281,7 +292,9 @@ async function downloadUntilStopped({
       saved.resumeData
         ? saved
         : null;
-    if (!resume && existing.exists) {
+    const onDisk = existing.exists && !existing.isDirectory ? existing.size : 0;
+    const resumeData = resume ? resumeDataFor(resume, onDisk, file.bytes) : undefined;
+    if (resumeData === undefined && existing.exists) {
       await removeQuietly(destination);
     }
 
@@ -298,7 +311,7 @@ async function downloadUntilStopped({
         await fetchFile({
           url,
           destination,
-          resumeData: index === 0 ? resume?.resumeData : undefined,
+          resumeData: index === 0 ? resumeData : undefined,
           task,
           onBytes: (written) => {
             const now = Date.now();
@@ -365,6 +378,10 @@ async function fetchFile({
   checkpoint(task, true);
 
   if (!result || result.status < 200 || result.status >= 300) {
+    if (result) {
+      await removeQuietly(destination);
+    }
+
     checkpoint(task);
     throw new DownloadHttpError(result?.status ?? 0);
   }

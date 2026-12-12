@@ -2561,3 +2561,11 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 **Fix:** count without a limit. The hook reports the error and exposes `retry`/`isRetrying`. The same "retry that looks dead" shape was fixed in the workout session, whose Try again now subscribes again and clears the error, and the app-wide error screen's Reload now restarts the app instead of drawing the same tree again.
 
 **Guard:** the `no-restricted-syntax` entry for `fetchCount`/`observeCount` with `Q.take`/`Q.skip` in `eslint.config.js`, the encoder case in `database/services/__tests__/weeklyReview.integration.test.ts`, `hooks/__tests__/useWeeklyReviewOverview.test.ts`, `hooks/__tests__/useWorkoutSessionState.test.ts`.
+
+## A resumed model download failed its checksum on Android (2.20.5)
+
+**Symptom:** Sentry WORKOUT-N9, `local-model-checksum-mismatch`, `origin: download`, for the voice router encoder on Android. Both published copies (Hugging Face and the R2 mirror) match the pinned hash, so the file was damaged on the phone. The event does not say whether that download had been paused; what follows is the way found in the code.
+
+**Root cause:** `expo-file-system`'s Android resumable download appends to the destination and asks for `Range: bytes=<resumeData>-`, never comparing that number with the file. We passed the offset saved at the last pause. That record stays until the file finishes, so a resumed download that died (app killed, both sources failing) left a longer file, and the next Resume wrote the overlap twice. `pauseAsync` also reads the length right after cancelling, while the writer may still be flushing its buffer. A saved record with no file left wrote only the tail, and the body of an HTTP error stayed on disk as if it were downloaded bytes.
+
+**Guard:** on Android the offset is the size of the file on disk at the moment of resuming (none when the file is missing, empty or already too long), and a response with an error status deletes the destination. iOS keeps its own resume data (`services/localModels/__tests__/modelStore.test.ts`).

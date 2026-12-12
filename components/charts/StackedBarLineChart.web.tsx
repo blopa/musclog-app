@@ -13,13 +13,13 @@ import {
 
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useTheme } from '@/hooks/useTheme';
+import { X_AXIS_LABEL_WIDTH, XAxisLabel } from '@/utils/chartUtils';
 import {
-  getXAxisLabelEdgeMargin,
-  X_AXIS_LABEL_EDGE_MARGIN_WEB,
-  X_AXIS_LABEL_OFFSET,
-  X_AXIS_LABEL_WIDTH,
-  XAxisLabel,
-} from '@/utils/chartUtils';
+  COMBO_CHART_DEFAULT_WIDTH,
+  COMBO_CHART_PADDING,
+  getAxisTickValues,
+  getComboChartGeometry,
+} from '@/utils/comboChartGeometry';
 
 import { chartSkinStyle } from './chartConstants';
 
@@ -94,6 +94,7 @@ export function StackedBarLineChart({
   const chartId = useId();
   const { registerChart, unregisterChart, notifyChartActive, tooltipPosition } = useChartTooltip();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [plotWidth, setPlotWidth] = useState(COMBO_CHART_DEFAULT_WIDTH);
 
   useEffect(() => {
     registerChart(chartId, () => setHoveredIndex(null));
@@ -143,7 +144,7 @@ export function StackedBarLineChart({
   const lineMax = lineDomain[1];
   const lineRange = lineMax - lineMin;
 
-  const xDomain: [number, number] = [0, data.length - 1];
+  const geometry = getComboChartGeometry(plotWidth, data.length, 1 - innerPadding);
 
   // Transform line values to stacked scale so line and bars share one y-axis in Victory
   const lineData = data.map((d) => ({
@@ -160,10 +161,10 @@ export function StackedBarLineChart({
   ];
 
   const activeDatum = hoveredIndex != null ? data[hoveredIndex] : null;
-  const chartHeight = height + 128;
-  const chartPaddingTop = 6;
-  const chartPaddingBottom = 4;
-  const padding = { left: 40, right: 0 };
+  const axisLabelInset = {
+    top: COMBO_CHART_PADDING.top - 7,
+    bottom: COMBO_CHART_PADDING.bottom - 7,
+  };
 
   return (
     <View className={className} style={{ paddingHorizontal: 4 }}>
@@ -193,8 +194,7 @@ export function StackedBarLineChart({
           style={{
             position: 'absolute',
             left: 0,
-            top: chartPaddingTop,
-            bottom: chartPaddingBottom,
+            ...axisLabelInset,
             width: 28,
             justifyContent: 'space-between',
             zIndex: 10,
@@ -218,8 +218,7 @@ export function StackedBarLineChart({
           style={{
             position: 'absolute',
             right: 0,
-            top: chartPaddingTop,
-            bottom: chartPaddingBottom,
+            ...axisLabelInset,
             width: 28,
             justifyContent: 'space-between',
             alignItems: 'flex-end',
@@ -249,6 +248,11 @@ export function StackedBarLineChart({
             bottom: 0,
             overflow: 'hidden',
           }}
+          onLayout={(e) => {
+            if (e.nativeEvent.layout.width > 0) {
+              setPlotWidth(e.nativeEvent.layout.width);
+            }
+          }}
         >
           {interactive ? (
             <View
@@ -266,32 +270,22 @@ export function StackedBarLineChart({
                 onClick: (e: MouseEvent<HTMLElement>) => {
                   e.stopPropagation();
                   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                  const chartWidth = rect.width;
-                  const x = e.clientX - rect.left;
-                  const t = Math.max(0, Math.min(1, x / chartWidth));
-                  const index = Math.round(t * (data.length - 1));
                   notifyChartActive(chartId);
-                  setHoveredIndex(Math.min(index, data.length - 1));
+                  setHoveredIndex(geometry.indexAt(e.clientX - rect.left));
                 },
               } as ViewWithMouseProps)}
             />
           ) : null}
           <VictoryChart
-            height={chartHeight}
-            padding={{
-              top: chartPaddingTop,
-              bottom: -chartPaddingBottom,
-              left: 40,
-              right: 0,
-            }}
-            domain={{ x: xDomain, y: [stackedMin, stackedMax] }}
-            minDomain={{ y: stackedMin }}
-            maxDomain={{ y: stackedMax }}
-            domainPadding={{ x: 40 }}
-            style={{ parent: { height: chartHeight, width: '100%', overflow: 'hidden' } }}
+            width={plotWidth}
+            height={height}
+            padding={COMBO_CHART_PADDING}
+            domain={{ x: geometry.xDomain, y: [stackedMin, stackedMax] }}
+            style={{ parent: { height, width: '100%' } }}
           >
             <VictoryAxis
               dependentAxis
+              tickValues={getAxisTickValues(leftAxisLabels.length, stackedMin, stackedMax)}
               style={{
                 axis: { stroke: 'transparent' },
                 grid: {
@@ -310,7 +304,7 @@ export function StackedBarLineChart({
                   data={segment}
                   x="x"
                   y="y"
-                  barRatio={1 - innerPadding}
+                  barWidth={geometry.barWidth}
                   cornerRadius={{ top: i === 3 ? 4 : 0 }}
                   style={{
                     data: {
@@ -340,7 +334,7 @@ export function StackedBarLineChart({
               data={lineData}
               x="x"
               y="y"
-              size={6}
+              size={geometry.dotRadius}
               style={{
                 data: {
                   fill: lineColorResolved,
@@ -374,9 +368,8 @@ export function StackedBarLineChart({
                   key={`${label.label}-${index}`}
                   style={{
                     position: 'absolute',
-                    left: `calc(${padding.left}px + ${label.positionPercent} * (100% - ${padding.left + padding.right}px) / 100)` as any,
+                    left: geometry.labelLeft(label.positionPercent),
                     width: X_AXIS_LABEL_WIDTH,
-                    transform: [{ translateX: -X_AXIS_LABEL_OFFSET }] as any,
                     alignItems: 'center',
                   }}
                 >
@@ -386,10 +379,6 @@ export function StackedBarLineChart({
                       fontWeight: '500',
                       color: theme.colors.text.tertiary,
                       textAlign: 'center',
-                      marginLeft: getXAxisLabelEdgeMargin(
-                        label.positionPercent,
-                        X_AXIS_LABEL_EDGE_MARGIN_WEB
-                      ),
                     }}
                     numberOfLines={1}
                   >

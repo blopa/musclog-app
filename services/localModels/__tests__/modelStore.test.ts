@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { LOCAL_MODEL_DOWNLOAD_STATE } from '@/constants/misc';
 import { reportAiEvent } from '@/utils/aiTelemetry';
 import { DEFAULT_LOCAL_MODEL } from '@/constants/localModels';
@@ -475,6 +477,97 @@ describe('the model mirror', () => {
     expect(fs.createDownloadResumable.mock.calls[0][0]).toBe(MIRROR_URL);
     expect(fs.createDownloadResumable.mock.calls[0][4]).toBe('mirror-resume');
     expect(localModelStore.getSnapshot().state.kind).toBe('ready');
+  });
+});
+
+describe('resuming on Android, where the download appends to the file on disk', () => {
+  const file = DEFAULT_LOCAL_MODEL.files.find((item) => item.role === 'model')!;
+  const dest = `${ROOT}/.partial/${DEFAULT_LOCAL_MODEL.id}@${DEFAULT_LOCAL_MODEL.revision}/${file.path}`;
+  const resumeData: (string | undefined)[] = [];
+  let os: ReturnType<typeof jest.replaceProperty>;
+
+  beforeEach(() => {
+    os = jest.replaceProperty(Platform, 'OS', 'android');
+    resumeData.length = 0;
+  });
+
+  afterEach(() => os.restore());
+
+  function savePause(offset: number) {
+    mockStorage.set(
+      LOCAL_MODEL_DOWNLOAD_STATE,
+      JSON.stringify({
+        revision: DEFAULT_LOCAL_MODEL.revision,
+        path: file.path,
+        selection: { withProjector: false },
+        resumeData: String(offset),
+      })
+    );
+  }
+
+  function appendLikeAndroid() {
+    const fs = jest.requireMock('expo-file-system/legacy');
+    fs.createDownloadResumable.mockImplementationOnce(
+      (_url: string, to: string, _options: object, _progress: unknown, offset?: string) => ({
+        downloadAsync: async () => {
+          resumeData.push(offset);
+          const kept = offset === undefined ? 0 : (mockFs.get(to)?.size ?? 0);
+          mockFs.set(to, { dir: false, size: kept + file.bytes - Number(offset ?? 0) });
+
+          return { status: offset === undefined ? 200 : 206, uri: to };
+        },
+      })
+    );
+  }
+
+  it('asks for what follows the bytes on disk, not the offset saved at the last pause', async () => {
+    mockFs.set(dest, { dir: false, size: 3000 });
+    savePause(1000);
+    appendLikeAndroid();
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(resumeData).toEqual(['3000']);
+    expect(mockFs.get(`${FOLDER}/${file.path}`)?.size).toBe(file.bytes);
+  });
+
+  it('starts over when the saved download has no file left', async () => {
+    savePause(1000);
+    appendLikeAndroid();
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(resumeData).toEqual([undefined]);
+    expect(mockFs.get(`${FOLDER}/${file.path}`)?.size).toBe(file.bytes);
+  });
+
+  it('starts over when the file on disk is already too long', async () => {
+    mockFs.set(dest, { dir: false, size: file.bytes + 1 });
+    savePause(1000);
+    appendLikeAndroid();
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(resumeData).toEqual([undefined]);
+    expect(mockFs.get(`${FOLDER}/${file.path}`)?.size).toBe(file.bytes);
+  });
+
+  it('does not keep the body of an HTTP error as downloaded bytes', async () => {
+    const fs = jest.requireMock('expo-file-system/legacy');
+    for (let source = 0; source < 2; source += 1) {
+      fs.createDownloadResumable.mockImplementationOnce((_url: string, to: string) => ({
+        downloadAsync: async () => {
+          mockFs.set(to, { dir: false, size: 500 });
+
+          return { status: 503, uri: to };
+        },
+      }));
+    }
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'http' });
+    expect(mockFs.has(dest)).toBe(false);
   });
 });
 
