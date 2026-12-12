@@ -5,7 +5,11 @@ import type BleDevice from '@/database/models/BleDevice';
 import type { DeviceStatus } from '@/utils/devices/linkMachine';
 
 jest.mock('react-i18next', () => {
-  const value = { t: (key: string) => key, i18n: { language: 'en-US' } };
+  const value = {
+    t: (key: string, values?: { first: string; second: string }) =>
+      key === 'common.joinDot' && values ? `${values.first} · ${values.second}` : key,
+    i18n: { language: 'en-US' },
+  };
   return { useTranslation: () => value };
 });
 jest.mock('@/hooks/useTheme', () => {
