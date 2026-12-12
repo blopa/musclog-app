@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 type TestNumericInputProps = {
   label: string;
   value: string;
@@ -30,25 +33,57 @@ export function NumericInput({
   const theme = useTheme();
   const unitColorFinal = unitColor || theme.colors.accent.primary;
   const inputRef = useRef<TextInputInstance | null>(null);
+  const plated = isPlated(theme.skin);
+  const primaryInk = theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent;
 
-  return (
-    <View className="flex-1 flex-col items-center gap-1 rounded-control border border-ink/10 bg-bg-card p-4">
+  const stepButton = (
+    accessibilityLabel: string,
+    onPress: () => void,
+    Chevron: typeof ChevronUp
+  ) => {
+    if (!plated) {
+      return (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          className="w-full items-center justify-center rounded-control bg-accent-primary py-1.5 active:opacity-80"
+          onPress={onPress}
+        >
+          <Chevron size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
+        </Pressable>
+      );
+    }
+
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        className="w-full active:opacity-80"
+        onPress={onPress}
+      >
+        <SkinSurface
+          tone="primary"
+          plate="none"
+          outline="regular"
+          tier="rect"
+          className="w-full"
+          faceClassName="items-center justify-center py-1.5"
+        >
+          <Chevron size={theme.iconSize.sm} color={primaryInk} />
+        </SkinSurface>
+      </Pressable>
+    );
+  };
+
+  const content = (
+    <>
       <Text
         className="font-bold text-text-tertiary"
         style={{ fontSize: theme.typography.fontSize.xs }}
       >
         {label}
       </Text>
-      {onIncrement ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.increase')}
-          className="w-full items-center justify-center rounded-control bg-accent-primary py-1.5 active:opacity-80"
-          onPress={onIncrement}
-        >
-          <ChevronUp size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
-        </Pressable>
-      ) : null}
+      {onIncrement ? stepButton(t('common.a11y.increase'), onIncrement, ChevronUp) : null}
       <TextInput
         ref={inputRef}
         accessibilityLabel={label}
@@ -63,16 +98,21 @@ export function NumericInput({
       <Text className="text-xs font-medium" style={{ color: unitColorFinal }}>
         {unit}
       </Text>
-      {onDecrement ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.decrease')}
-          className="w-full items-center justify-center rounded-control bg-accent-primary py-1.5 active:opacity-80"
-          onPress={onDecrement}
-        >
-          <ChevronDown size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
-        </Pressable>
-      ) : null}
+      {onDecrement ? stepButton(t('common.a11y.decrease'), onDecrement, ChevronDown) : null}
+    </>
+  );
+
+  if (plated) {
+    return (
+      <FieldSurface className="flex-1" faceClassName="flex-col items-center gap-1 p-4">
+        {content}
+      </FieldSurface>
+    );
+  }
+
+  return (
+    <View className="flex-1 flex-col items-center gap-1 rounded-control border border-ink/10 bg-bg-card p-4">
+      {content}
     </View>
   );
 }

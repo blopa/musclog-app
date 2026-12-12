@@ -9,6 +9,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 import {
+  chartSkinStyle,
   MULTIPLE_LINES_CALLOUT_HEIGHT as CALLOUT_HEIGHT,
   MULTIPLE_LINES_CALLOUT_WIDTH as CALLOUT_WIDTH,
   MULTIPLE_LINES_TOOLTIP_HEIGHT as TOOLTIP_HEIGHT,
@@ -62,7 +63,7 @@ export function MultipleLinesChart({
   title,
   subtitle,
   data,
-  series,
+  series: inputSeries,
   height = 256,
   xDomain,
   yDomain = [0, 100],
@@ -80,6 +81,15 @@ export function MultipleLinesChart({
 }: MultipleLinesChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
+  const series = chartSkin
+    ? inputSeries.map((item, index) => ({
+        ...item,
+        color:
+          chartSkin.semanticColors.get(item.color) ??
+          chartSkin.palette[index % chartSkin.palette.length],
+      }))
+    : inputSeries;
   const chartId = useId();
   const { registerChart, unregisterChart, notifyChartActive, tooltipPosition } = useChartTooltip();
   const [activeLabel, setActiveLabel] = useState<string | null>(null);

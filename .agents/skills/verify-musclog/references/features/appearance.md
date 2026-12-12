@@ -1,7 +1,7 @@
 ---
 id: appearance
 title: Appearance
-summary: "Colour themes (seven palettes plus System), Loggy's visibility, the app language and the units; a theme change can also switch the launcher icon."
+summary: "Eight colour themes plus System (Retro also reshapes controls), Loggy's visibility, the app language and units; a theme change can switch the launcher icon."
 area: system
 platforms: [android, ios, web]
 status: shipped
@@ -12,6 +12,10 @@ sources:
   - components/modals/VisualSettingsModal.tsx
   - components/modals/BasicSettingsModal.tsx
   - theme.registry.js
+  - theme.skin.js
+  - utils/skin.ts
+  - utils/slabPath.ts
+  - components/skin/
   - services/themeAppIcon.ts
   - constants/themeAppIcons.js
   - plugins/withThemeAppIcons.js
@@ -47,7 +51,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Sub-features
 
-- Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia and Scope (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
+- Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia, Scope and Retro (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
 - Loggy: "Show Loggy" (the mascot on welcome, empty and celebration screens) and "Animated Loggy" (he moves a little when he appears). The AI coach keeps its own picture when Loggy is hidden.
 - Launcher icon: follows the chosen theme when the theme is picked (native only).
 - Language: one of ten (`lang/locales/`): English (US), Spanish (Spain), Dutch, Portuguese (Brazil), Russian, German, French, Italian, Polish and Turkish. The picker lists each language by its name from `languageLabels`.
@@ -69,6 +73,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 5. Hide Loggy. Turn "Show Loggy" off. He disappears from the places above; the coach keeps its picture. Turn "Animated Loggy" off to keep him still.
 6. Change language. Settings → "Profile and units" → "Language" → pick one. Labels change at once; food and exercise names stay as they were until "Translate foods" or "Translate exercises" is run.
 7. Change units. "Profile and units" → "Units" → Imperial or Metric. Weights and heights show in the chosen unit; stored values are unchanged.
+8. Retro skin. Pick "Retro". Buttons, cards, chips, tabs, text inputs, drop-down selectors, sheets, dialogs, the bottom bar and the charts become outlined colour blocks with a hard offset plate, titles and big numbers use the italic display face, and the camera button is a yellow coin. Settings lists become one outlined card with a hard plate and thick dividers: each row's icon is a tilted coloured sticker and its arrow a yellow chip that presses into its plate, and a subtitle may wrap to two lines. Toggles are a square switch with a plate, a green track and a yellow knob carrying a check when on, and a grey knob when off. `/app/test/retro` draws every primitive whatever theme is picked. Pick another theme and the flat look returns.
 
 ## Programmatic interaction
 
@@ -89,12 +94,13 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Picker and Loggy controls: `components/modals/VisualSettingsModal.tsx`.
 - Language and units: `components/modals/BasicSettingsModal.tsx`; languages come from `lang/lang.ts` (`AVAILABLE_LANGUAGES`, `languageLabels`).
 - Palette catalogue: `theme.registry.js` (`THEME_DEFINITIONS`, `THEME_IDS`).
+- Skin (shape, outlines, plates, decoration): `theme.skin.js`, `utils/skin.ts`, `components/skin/`; `useTheme().skin` is flat on every theme except Retro, and the website forces it flat (`ThemeProvider flatSkin`).
 - Launcher icon: `services/themeAppIcon.ts`, `constants/themeAppIcons.js`, `plugins/withThemeAppIcons.js`, `modules/theme-app-icon/`.
 - First paint on web: `utils/themeMirror.ts`, `utils/themePrepaint.ts`.
 
 ## Gotchas
 
-- Intended: the seven palettes are the list in `theme.registry.js`. The product brief once named five; the code has seven.
+- Intended: the eight palettes are the list in `theme.registry.js`. The product brief once named five; the code has eight. Only Retro has a non-flat skin; components branch on `isPlated(skin)`, never on a theme id.
 - Intended: "Musclog Iron" and "Supporter" never appear as theme or icon names; the supporter badge is a separate icon variant.
 - Intended: on Android the icon switch waits until the app is backgrounded, because launchers close the task otherwise (`services/themeAppIcon.ts`).
 - Intended: on iOS each change shows a system alert, so the code never switches to the icon already shown.

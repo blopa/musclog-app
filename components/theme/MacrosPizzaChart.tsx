@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { Pie, PolarChart } from 'victory-native';
 
+import { chartSkinStyle } from '@/components/charts/chartConstants';
 import { useTheme } from '@/hooks/useTheme';
 import { Theme } from '@/theme';
 
@@ -36,20 +37,43 @@ export function MacrosPizzaChart({
   insightMessage,
 }: MacrosPizzaChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { t } = useTranslation();
   const sizeFinal = size || theme.size['48'];
 
   const data: MacroDatum[] = [
-    { value: protein, color: theme.colors.macros.protein.bg as MacroColor, label: 'protein' },
-    { value: carbs, color: theme.colors.macros.carbs.bg as MacroColor, label: 'carbs' },
-    { value: fats, color: theme.colors.macros.fat.bg as MacroColor, label: 'fats' },
+    {
+      value: protein,
+      color: (chartSkin?.palette[5] ?? theme.colors.macros.protein.bg) as MacroColor,
+      label: 'protein',
+    },
+    {
+      value: carbs,
+      color: (chartSkin?.palette[0] ?? theme.colors.macros.carbs.bg) as MacroColor,
+      label: 'carbs',
+    },
+    {
+      value: fats,
+      color: (chartSkin?.palette[4] ?? theme.colors.macros.fat.bg) as MacroColor,
+      label: 'fats',
+    },
     ...(fiber > 0
-      ? [{ value: fiber, color: theme.colors.macros.fiber.bg as MacroColor, label: 'fiber' }]
+      ? [
+          {
+            value: fiber,
+            color: (chartSkin?.palette[1] ?? theme.colors.macros.fiber.bg) as MacroColor,
+            label: 'fiber',
+          },
+        ]
       : []),
   ].filter((d) => d.value > 0);
 
   if (data.length === 0) {
-    data.push({ value: 1, color: theme.colors.macros.protein.bg as MacroColor, label: 'empty' });
+    data.push({
+      value: 1,
+      color: (chartSkin?.palette[5] ?? theme.colors.macros.protein.bg) as MacroColor,
+      label: 'empty',
+    });
   }
 
   return (

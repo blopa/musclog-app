@@ -1,0 +1,106 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { Text } from 'react-native';
+
+import { GenericCard, type CardVariant } from '@/components/cards/GenericCard';
+import { useSurfaceColor } from '@/context/SurfaceColorContext';
+import { useTheme } from '@/hooks/useTheme';
+import { THEMES } from '@/theme';
+
+jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+
+const mockedTheme = jest.mocked(useTheme);
+const depth = THEMES['kinetic-depth'];
+const retro = THEMES['kinetic-retro'];
+
+function Probe() {
+  return <Text>{useSurfaceColor()}</Text>;
+}
+
+describe('GenericCard skin', () => {
+  it.each(['flat', 'raised', 'hero'] as CardVariant[])(
+    'keeps the flat %s card as a single surface',
+    (variant) => {
+      mockedTheme.mockReturnValue(depth);
+      const { container } = render(
+        <GenericCard variant={variant} isPressable accessibilityRole="button">
+          <Text>Card</Text>
+        </GenericCard>
+      );
+
+      expect(screen.getByRole('button').textContent).toBe('Card');
+      expect(container.querySelector('svg')).toBeNull();
+      expect(screen.getByRole('button').children).toHaveLength(1);
+    }
+  );
+
+  it.each([
+    ['flat', 'sm'],
+    ['raised', 'md'],
+    ['hero', 'lg'],
+  ] as const)('draws the %s face and plate', (variant, plate) => {
+    mockedTheme.mockReturnValue(retro);
+    const color =
+      variant === 'hero' ? retro.colors.colorfulCard.background : retro.skin.tones!.dark.fill;
+    const { container } = render(
+      <GenericCard variant={variant}>
+        <Probe />
+      </GenericCard>
+    );
+    const outer = container.firstElementChild as HTMLElement;
+    const plateLayer = outer.firstElementChild as HTMLElement;
+    const face = screen.getByText(color).parentElement as HTMLElement;
+    const expectedFill = document.createElement('div');
+    expectedFill.style.backgroundColor = color;
+    const expectedPlate = document.createElement('div');
+    expectedPlate.style.backgroundColor =
+      variant === 'hero' ? retro.skin.tones!.pink.fill : retro.skin.tones!.dark.plate;
+
+    expect(container.querySelector('svg')).toBeNull();
+    expect(outer.style.paddingRight).toBe(`${retro.skin.plateOffset[plate]}px`);
+    expect(outer.style.paddingBottom).toBe(`${retro.skin.plateOffset[plate]}px`);
+    expect(plateLayer.style.backgroundColor).toBe(expectedPlate.style.backgroundColor);
+    expect(face.style.backgroundColor).toBe(expectedFill.style.backgroundColor);
+    expect(getComputedStyle(face).borderTopWidth).toBe(
+      `${retro.skin.outline[variant === 'hero' ? 'strong' : 'regular']}px`
+    );
+  });
+
+  it('preserves selection, press handling and fill sizing', () => {
+    mockedTheme.mockReturnValue(retro);
+    const onPress = jest.fn();
+    const onLongPress = jest.fn();
+    render(
+      <GenericCard
+        isPressable
+        accessibilityRole="button"
+        selected
+        fill
+        onPress={onPress}
+        onLongPress={onLongPress}
+      >
+        <Text>Choose</Text>
+      </GenericCard>
+    );
+    const button = screen.getByRole('button', { name: 'Choose' });
+    const outer = button.firstElementChild as HTMLElement;
+    const plate = outer.firstElementChild as HTMLElement;
+    const expected = document.createElement('div');
+    expected.style.backgroundColor = retro.skin.tones!.primary.fill;
+
+    expect(button.style.flex).toBe('1');
+    expect(plate.style.backgroundColor).toBe(expected.style.backgroundColor);
+    fireEvent.click(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    const selectedState = button.getAttribute('aria-selected');
+
+    mockedTheme.mockReturnValue(depth);
+    const flat = render(
+      <GenericCard isPressable accessibilityRole="button" selected onLongPress={onLongPress}>
+        <Text>Flat</Text>
+      </GenericCard>
+    );
+    expect(flat.getByRole('button', { name: 'Flat' }).getAttribute('aria-selected')).toBe(
+      selectedState
+    );
+  });
+});

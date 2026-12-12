@@ -6210,6 +6210,9 @@
     <loc>https://musclog.app/en/blog/category/product-updates/page/2</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/category/product-updates/page/3</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/category/retro</loc>
   </url>
   <url>
@@ -6480,6 +6483,9 @@
     <loc>https://musclog.app/en/blog/tag/net-carbs</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/nostalgia</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/notifications</loc>
   </url>
   <url>
@@ -6643,6 +6649,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/terraform</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/themes</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/theming</loc>
@@ -6909,6 +6918,12 @@
     <loc>https://musclog.app/en/blog/2026/12/loggy-got-a-backdrop-and-on-the-web-it-hid-him</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/12/musclog-has-a-retro-theme-and-it-is-my-1990s-childhood-on-your-phone</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/12/my-app-said-saved-successfully-after-every-tap-so-i-took-the-snackbars-out</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/write-a-note-on-a-single-set-in-the-middle-of-your-workout</loc>
   </url>
 </urlset>

@@ -1,9 +1,13 @@
 import { LucideIcon } from 'lucide-react-native';
 import { Pressable, Text } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
+import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { insetWidth, layoutActionLabel } from '@/utils/fitText';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 export type ActionButtonTone = 'accent' | 'muted';
 
@@ -23,9 +27,73 @@ type ActionButtonProps = {
   label: string;
   icon: LucideIcon;
   onPress?: () => void;
+  skinTone?: ToneName;
 };
 
-export function ActionButton({ tone, label, icon: Icon, onPress }: ActionButtonProps) {
+export function ActionButton(props: ActionButtonProps) {
+  const { skin } = useTheme();
+  return isPlated(skin) ? <SkinActionButton {...props} /> : <FlatActionButton {...props} />;
+}
+
+function SkinActionButton({ label, icon: Icon, onPress, skinTone = 'primary' }: ActionButtonProps) {
+  const theme = useTheme();
+  const press = usePressTravel();
+  const { width, fontScale, onLayout } = useMeasuredWidth();
+  const tilePadding = theme.spacing.padding.base;
+  const { showIcon, fontSize } = layoutActionLabel(label, insetWidth(width, tilePadding), {
+    iconWidth: theme.iconSize.lg + theme.skin.plateOffset.sm,
+    gap: TILE_GAP,
+    comfortableSize: LABEL_COMFORTABLE_SIZE,
+    maxSize: LABEL_MAX_SIZE,
+    minSize: LABEL_MIN_SIZE,
+    fontScale,
+  });
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label.replace(/\n/g, ' ')}
+      onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      onLayout={onLayout}
+      style={{ width: '100%' }}
+    >
+      <SkinSurface
+        tone={skinTone}
+        plate="sm"
+        outline="regular"
+        tier="rect"
+        press={press.progress}
+        radius={theme.borderRadius.control}
+        faceStyle={{
+          minHeight: theme.size['16'],
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingHorizontal: tilePadding,
+          paddingVertical: 12,
+          gap: TILE_GAP,
+        }}
+      >
+        {showIcon ? (
+          <Sticker tone={skinTone} size={theme.iconSize.lg}>
+            {(ink) => (
+              <Icon size={theme.iconSize.lg} color={ink} strokeWidth={theme.strokeWidth.medium} />
+            )}
+          </Sticker>
+        ) : null}
+        <Text
+          className={`min-w-0 flex-1 font-semibold leading-tight ${showIcon ? '' : 'text-center'}`}
+          style={{ fontSize, color: theme.skin.tones![skinTone].ink }}
+        >
+          {label}
+        </Text>
+      </SkinSurface>
+    </Pressable>
+  );
+}
+
+function FlatActionButton({ tone, label, icon: Icon, onPress }: ActionButtonProps) {
   const theme = useTheme();
   const tilePadding = theme.spacing.padding.base;
   const { width: tileWidth, fontScale, onLayout } = useMeasuredWidth();

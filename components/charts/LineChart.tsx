@@ -6,7 +6,10 @@ import { Area, CartesianChart, Line, Scatter } from 'victory-native';
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
+
+import { chartSkinStyle } from './chartConstants';
 
 export type LineChartDataPoint = {
   x: number;
@@ -95,6 +98,14 @@ export function LineChart({
   onInteractionEnd,
 }: LineChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
+  const lineTone = chartSkin
+    ? (chartSkin.semanticColors.get(lineColor ?? '') ?? chartSkin.palette[0])
+    : undefined;
+  const scatterTone = chartSkin
+    ? (chartSkin.semanticColors.get(scatterColor ?? '') ??
+      (lineTone === chartSkin.palette[0] ? chartSkin.palette[1] : chartSkin.palette[0]))
+    : undefined;
   const chartId = useId();
   const { registerChart, unregisterChart, notifyChartActive, tooltipPosition } = useChartTooltip();
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
@@ -127,8 +138,10 @@ export function LineChart({
   const edgePadding = showLastPoint ? lastPointSize / 2 + lastPointStrokeWidth : 0;
   const yDomainFinal = yDomain ?? [0, chartHeight];
   const curveType = INTERPOLATION_TO_CURVE[interpolation];
-  const lineColorResolved = lineColor ?? theme.colors.accent.primary;
-  const areaColorResolved = areaColor ?? theme.colors.accent.primary30;
+  const lineColorResolved = lineTone ?? lineColor ?? theme.colors.accent.primary;
+  const areaColorResolved = chartSkin
+    ? addOpacityToHex(lineTone!, 0.3)
+    : (areaColor ?? theme.colors.accent.primary30);
 
   const handleTouchAt = (touchX: number) => {
     const w = containerWidthRef.current;
@@ -212,11 +225,19 @@ export function LineChart({
                   strokeWidth={lineWidth}
                   strokeCap="round"
                 />
+                {chartSkin && scatterData.length > 0 ? (
+                  <Scatter
+                    points={points.scatterY.filter((point) => point.y !== null)}
+                    radius={scatterRadius + chartSkin.outlineWidth}
+                    color={chartSkin.outlineColor}
+                    style="fill"
+                  />
+                ) : null}
                 {scatterData.length > 0 ? (
                   <Scatter
                     points={points.scatterY.filter((point) => point.y !== null)}
                     radius={scatterRadius}
-                    color={scatterColor ?? theme.colors.text.tertiary}
+                    color={scatterTone ?? scatterColor ?? theme.colors.text.tertiary}
                     style="fill"
                   />
                 ) : null}
@@ -224,14 +245,18 @@ export function LineChart({
                   <>
                     <Scatter
                       points={points.y.slice(-1)}
-                      radius={lastPointSize / 2 + lastPointStrokeWidth}
-                      color={lastPointStrokeColor ?? theme.colors.background.card}
+                      radius={lastPointSize / 2 + (chartSkin?.outlineWidth ?? lastPointStrokeWidth)}
+                      color={
+                        chartSkin?.outlineColor ??
+                        lastPointStrokeColor ??
+                        theme.colors.background.card
+                      }
                       style="fill"
                     />
                     <Scatter
                       points={points.y.slice(-1)}
                       radius={lastPointSize / 2}
-                      color={lineColorResolved}
+                      color={lineTone ?? lineColorResolved}
                       style="fill"
                     />
                   </>
@@ -273,9 +298,9 @@ export function LineChart({
                   width: 12,
                   height: 12,
                   borderRadius: theme.borderRadius.full,
-                  backgroundColor: lineColorResolved,
-                  borderWidth: 2,
-                  borderColor: theme.colors.background.card,
+                  backgroundColor: lineTone ?? lineColorResolved,
+                  borderWidth: chartSkin?.outlineWidth ?? 2,
+                  borderColor: chartSkin?.outlineColor ?? theme.colors.background.card,
                 },
               ]}
             />

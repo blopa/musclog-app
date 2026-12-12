@@ -7,9 +7,10 @@ describes how to use them.
 
 ## Theme status
 
-Seven named palettes ship. Five are dark: Kinetic Depth (emerald, the default), Kinetic Shock
-(pink), Kinetic Volt (electric yellow), Kinetic Varia (orange) and Scope (`kinetic-scope`, lime).
-Two are light: Kinetic Light (emerald) and Kinetic Blush (raspberry).
+Eight named palettes ship. Six are dark: Kinetic Depth (emerald, the default), Kinetic Shock
+(pink), Kinetic Volt (electric yellow), Kinetic Varia (orange), Scope (`kinetic-scope`, lime) and
+Retro (`kinetic-retro`, light green with a dark purple accent surface, drawn with the Memphis skin
+described under Skins). Two are light: Kinetic Light (emerald) and Kinetic Blush (raspberry).
 
 **A theme's identity lives in its brand and status colours, not in its surfaces.** Every theme starts
 from the neutral base of its mode (`DARK_BASE` or `LIGHT_BASE` in `theme.registry.js`): grey
@@ -33,6 +34,51 @@ Both halves of the styling system follow that choice:
 
 Avoid direct imports of `theme` in interactive components; the local ESLint rule enforces the
 preferred access pattern.
+
+### Skins
+
+A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
+type and press motion. `theme.skin.js` defines them (plain JavaScript, like `theme.shape.js`), `theme.registry.js`
+names each theme's skin and `utils/skin.ts` resolves it into `useTheme().skin`. Seven themes use `flat`, which is the
+app as it has always looked and has every number at zero. `kinetic-retro` uses `memphis`: thick black outlines, hard
+coloured offset plates instead of soft shadows, chamfered and slanted slabs, squiggles, triangles, halftone dots, spark
+dashes and stairs, sticker icons and a heavy italic display face. The plan and its status are in
+`docs/RETRO_THEME_PLAN.md`.
+
+| Skin number                    | flat | memphis          |
+| ------------------------------ | ---- | ---------------- |
+| `outline` regular / strong     | 0    | 2 / 3            |
+| `plateOffset` sm / md / lg     | 0    | 4 / 6 / 8        |
+| `cut` chamfer / slant / jitter | 0    | 12 / 8 / 3       |
+| `pressTravel`                  | 0    | 1                |
+| `decorDensity`                 | 0    | 1                |
+| `displayFont`                  | none | Rubik 800 italic |
+
+- **Components read numbers, never a theme id.** `isPlated(skin)` and the offsets decide what is drawn; a new look is a
+  new skin, not a branch. `deslopGuards.test.ts` fails on a theme id spelled in a component outside the theme picker.
+- **A skin's colours are its own.** `MEMPHIS_SWATCHES` (the twelve Memphi colours) and `MEMPHIS_TONES` (a fill, its ink,
+  a softer ink and the plate behind it) live in `theme.skin.js`; ink is black on every swatch except purple, which takes
+  white. Components receive a tone and never write a hex (the guard fails on one under `components/skin/`). Bright
+  surfaces carry their own ink: the Daily Summary card reads `colorfulCard.ink`, which equals the text ink on the flat
+  themes, and `theme.audit.js` checks it.
+- **The plate is a layer, never a shadow.** A sibling `View` or a path in the slab's SVG, offset down and right, with the
+  wrapper padded by the offset so a press (the face moving by `pressTravel` times the offset) never moves the layout.
+  No `shadowColor`, `boxShadow` or `elevation`, so the halo rule stands and Android 8 draws the same thing. Reduced
+  motion makes the press instant and nothing loops.
+- **Two tiers.** `rect` is Views only and is the form for anything repeated in a list; `slab` is one SVG path and is for
+  hero cards, sheets, dialogs and buttons, about a dozen on a screen at most. The flat skin renders today's plain `View`.
+- **Every field shares one face: `FieldSurface`** (`components/skin/FieldSurface.tsx`): the dark tone, no plate, the
+  regular outline (strong and primary-coloured while focused, error-coloured while invalid) and, by default, the slab
+  tier with a small cut (`cutScale` 0.4) so a text input, a drop-down selector, a stepper value and a search field
+  all lean the same way. A field is a slab because forms hold a handful, never a list; a row repeated in a list keeps
+  `tier="rect"`. A new field-like control wraps its box in `FieldSurface` instead of styling a border.
+- **Lists and switches are one plated card.** `PlatedList` (`components/skin/PlatedList.tsx`) is the card behind `ListGroup` (unless `flush`) and `ToggleInput`: dark tone, `md` plate, regular outline and solid dividers as thick as the outline, edge to edge. `ListGroupContext` carries each row's `index`, so `SettingsCard` cycles its sticker tone and tilt down the list and ends in a yellow chevron chip that presses into its plate; a plated subtitle may take two lines rather than be cut off. Rows take `padding.lg` across and `gap.base` between parts, because the plate and outline already use up room. A row's padding and gap go on an inner `View`, never on a `Pressable` style function, which NativeWind drops on web. The plated switch (`PlatedSwitch`) is a square-cornered track with a hard plate: on is the primary tone with a black outline and a yellow knob carrying a check, off is the dark tone with a light outline and a grey knob, so state never rests on colour alone. A caller-built icon tile inside a `ToggleInput` row is left as the caller drew it.
+- **Decoration is furniture.** Static, hidden from assistive technology (`DECORATIVE_SVG_PROPS`), `pointerEvents="none"`,
+  behind the content, and nothing at all when `decorDensity` is 0. A guard checks every file under `components/skin/decor/`.
+- **One display face, for headings and hero numerals.** Rubik ExtraBold Italic, loaded only while the memphis skin is
+  active, with the system bold italic until it arrives; body text, inputs and tabular numbers keep the system font.
+- Radii and border widths stay the global ones, and the public website takes the palette only: it keeps its no-decoration
+  rule.
 
 ### Surfaces that do not follow the theme
 
@@ -120,10 +166,10 @@ lighter on dark and darker on light.
 | Hairline       | `border.dashed` / `borderHairline`          | `#2a2a2a`   | `#cacaca`    |
 | Primary text   | `text.primary` / `textPrimary`              | `#efefef`   | `#0a0a0a`    |
 
-| Role           | Token                             | Depth     | Light     | Shock     | Volt      | Blush     | Varia     | Scope     |
-| -------------- | --------------------------------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
-| Primary action | `accent.primary` / `brandPrimary` | `#34d399` | `#047857` | `#f472b6` | `#facc15` | `#c2185b` | `#fb923c` | `#c8f736` |
-| Accent surface | `border.accent` / `surfaceAccent` | `#10261d` | `#d1eee0` | `#2b1220` | `#292208` | `#f6d5e3` | `#2b1a0c` | `#1f260f` |
+| Role           | Token                             | Depth     | Light     | Shock     | Volt      | Blush     | Varia     | Scope     | Retro     |
+| -------------- | --------------------------------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
+| Primary action | `accent.primary` / `brandPrimary` | `#34d399` | `#047857` | `#f472b6` | `#facc15` | `#c2185b` | `#fb923c` | `#c8f736` | `#99e885` |
+| Accent surface | `border.accent` / `surfaceAccent` | `#10261d` | `#d1eee0` | `#2b1220` | `#292208` | `#f6d5e3` | `#2b1a0c` | `#1f260f` | `#21143f` |
 
 The tinted surface is a grey close to the card, so a control that must show against a card, such as a
 switch's off track, uses the hairline instead.

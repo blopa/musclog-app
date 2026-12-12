@@ -15,6 +15,8 @@ import {
   XAxisLabel,
 } from '@/utils/chartUtils';
 
+import { chartSkinStyle } from './chartConstants';
+
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
 };
@@ -68,6 +70,7 @@ export function BarLineChart({
   className,
 }: BarLineChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { formatInteger } = useFormatAppNumber();
   const resolvedStepsFormatter = stepsFormatter ?? ((v: number) => formatInteger(Math.round(v)));
   const resolvedHeartRateFormatter =
@@ -81,8 +84,15 @@ export function BarLineChart({
     return () => unregisterChart(chartId);
   }, [chartId, registerChart, unregisterChart]);
 
-  const barColorResolved = barColor ?? theme.colors.accent.primary;
-  const lineColorResolved = lineColor ?? theme.colors.text.primary;
+  const barColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(barColor ?? '') ?? chartSkin.palette[0])
+    : (barColor ?? theme.colors.accent.primary);
+  const lineColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(lineColor ?? '') ?? chartSkin.palette[4])
+    : (lineColor ?? theme.colors.text.primary);
+  const lineInk = chartSkin
+    ? Object.values(theme.skin.tones!).find((tone) => tone.fill === lineColorResolved)!.ink
+    : theme.colors.background.card;
 
   if (data.length === 0) {
     return null;
@@ -252,6 +262,9 @@ export function BarLineChart({
               style={{
                 data: {
                   fill: barColorResolved,
+                  ...(chartSkin
+                    ? { stroke: chartSkin.outlineColor, strokeWidth: chartSkin.outlineWidth }
+                    : {}),
                   width: 45,
                 },
               }}
@@ -277,8 +290,8 @@ export function BarLineChart({
               style={{
                 data: {
                   fill: lineColorResolved,
-                  stroke: lineColorResolved,
-                  strokeWidth: 2,
+                  stroke: chartSkin?.outlineColor ?? lineColorResolved,
+                  strokeWidth: chartSkin?.outlineWidth ?? 2,
                 },
               }}
             />
@@ -380,7 +393,7 @@ export function BarLineChart({
               >
                 <Text
                   style={{
-                    color: theme.colors.background.card,
+                    color: lineInk,
                     fontSize: theme.typography.fontSize.xs,
                     fontWeight: '700',
                   }}

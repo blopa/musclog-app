@@ -739,6 +739,10 @@
         "kinetic-scope": {
           "label": "Scope",
           "description": "Bijna zwarte oppervlakken met een ingetogen limoenaccent"
+        },
+        "kinetic-retro": {
+          "label": "Retro",
+          "description": "Bijna zwarte oppervlakken met felle kaarten, dikke contouren en harde verschoven schaduwen"
         }
       },
       "iconAppliesLater": "Het app-icoon verandert zodra je de app verlaat."

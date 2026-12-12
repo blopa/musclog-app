@@ -14,6 +14,7 @@ import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { useSettings } from '@/hooks/useSettings';
 import { type Theme, THEMES } from '@/theme';
 import { themeCssVariables, themeNativeCssVariables } from '@/theme.tokens';
+import { resolveSkin } from '@/utils/skin';
 import {
   getServerThemeMirror,
   getThemeMirror,
@@ -56,9 +57,35 @@ function useIsHydrated(): boolean {
   );
 }
 
-function valueForTheme(themeId: ThemeId, themePreference: ThemeOption): ThemeContextValue {
+const flatSkinThemes = new Map<ThemeId, Theme>();
+
+function withFlatSkin(themeId: ThemeId): Theme {
+  const cached = flatSkinThemes.get(themeId);
+  if (cached) {
+    return cached;
+  }
+
+  const theme = THEMES[themeId];
+  const flat = {
+    ...theme,
+    skin: resolveSkin('flat', {
+      card: theme.colors.background.card,
+      ink: theme.colors.text.primary,
+      inkSecondary: theme.colors.text.secondary,
+    }),
+  };
+  flatSkinThemes.set(themeId, flat);
+
+  return flat;
+}
+
+function valueForTheme(
+  themeId: ThemeId,
+  themePreference: ThemeOption,
+  flatSkin = false
+): ThemeContextValue {
   return {
-    theme: THEMES[themeId],
+    theme: flatSkin ? withFlatSkin(themeId) : THEMES[themeId],
     themeId,
     themeMode: getThemeMode(themeId),
     themePreference,
@@ -68,9 +95,11 @@ function valueForTheme(themeId: ThemeId, themePreference: ThemeOption): ThemeCon
 export function ThemeProvider({
   children,
   preferMirror = false,
+  flatSkin = false,
 }: {
   children: ReactNode;
   preferMirror?: boolean;
+  flatSkin?: boolean;
 }) {
   const { isLoading, theme: storedPreference } = useSettings();
   const mirror = useSyncExternalStore(subscribeToThemeMirror, getThemeMirror, getServerThemeMirror);
@@ -80,7 +109,10 @@ export function ThemeProvider({
   const themePreference =
     mirror && (isLoading || preferMirror) ? mirror.preference : storedPreference;
   const themeId = resolveThemeId(themePreference, systemColorScheme);
-  const value = useMemo(() => valueForTheme(themeId, themePreference), [themeId, themePreference]);
+  const value = useMemo(
+    () => valueForTheme(themeId, themePreference, flatSkin),
+    [flatSkin, themeId, themePreference]
+  );
 
   useEffect(() => {
     if (isLoading && !mirror) {

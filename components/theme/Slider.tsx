@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 type SliderProps = {
   value: number;
@@ -41,6 +42,10 @@ export function Slider({
     }
   };
 
+  const tones = isPlated(theme.skin) ? theme.skin.tones : null;
+  const solidFill = solidColor || (tones ? tones.primary.fill : theme.colors.accent.primary);
+  const solidTrack = trackColor || (tones ? tones.dark.fill : theme.colors.background.ink10);
+  const solidThumb = thumbColor || (tones ? tones.paper.fill : theme.colors.background.alwaysWhite);
   const thumbRadius = theme.spacing.padding.md;
   const progress = (value - min) / (max - min);
   const effectiveTrackWidth = Math.max(0, containerWidth - thumbRadius * 2);
@@ -72,6 +77,19 @@ export function Slider({
         </View>
       ) : null}
 
+      {tones && variant === 'solid' ? (
+        <View
+          pointerEvents="none"
+          className="absolute left-0 right-0 rounded-full"
+          style={{
+            top: theme.size['10'] / 2 - 8,
+            height: 16,
+            borderWidth: theme.skin.outline.regular,
+            borderColor: theme.skin.outlineColor,
+          }}
+        />
+      ) : null}
+
       <SliderComponent
         style={{
           width: '100%',
@@ -82,13 +100,9 @@ export function Slider({
         minimumValue={min}
         maximumValue={max}
         onValueChange={handleValueChange}
-        minimumTrackTintColor={
-          variant === 'solid' ? solidColor || theme.colors.accent.primary : 'transparent'
-        }
-        maximumTrackTintColor={
-          variant === 'solid' ? trackColor || theme.colors.background.ink10 : 'transparent'
-        }
-        thumbTintColor={thumbColor || theme.colors.background.alwaysWhite}
+        minimumTrackTintColor={variant === 'solid' ? solidFill : 'transparent'}
+        maximumTrackTintColor={variant === 'solid' ? solidTrack : 'transparent'}
+        thumbTintColor={solidThumb}
         step={step}
       />
     </View>

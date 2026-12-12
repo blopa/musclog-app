@@ -3,9 +3,11 @@ import { CalendarCheck, CalendarClock, ChevronRight } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
+import { isPlated } from '@/utils/skin';
 
 type WeeklyReviewCardProps = {
   compact?: boolean;
@@ -46,6 +48,13 @@ export function WeeklyReviewCard({
   }
 
   const Icon = ready ? CalendarCheck : CalendarClock;
+  const plated = isPlated(theme.skin);
+  let surfaceClass = 'active:opacity-70';
+  if (!plated) {
+    surfaceClass = ready
+      ? 'border active:opacity-70 border-accent-primary bg-accent-primary/10'
+      : 'border active:opacity-70 border-border-light bg-bg-card';
+  }
 
   if (quietUntilReady && !ready) {
     return (
@@ -70,12 +79,12 @@ export function WeeklyReviewCard({
     );
   }
 
-  return (
+  const card = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${t('weeklyReview.title')}, ${statusLabel}`}
       onPress={() => router.push(WEEKLY_REVIEW_ROUTE)}
-      className={`flex-row items-center gap-3 rounded-card border active:opacity-70 ${ready ? 'border-accent-primary bg-accent-primary/10' : 'border-border-light bg-bg-card'} ${compact ? 'min-h-14 px-3 py-2' : 'p-4'}`}
+      className={`flex-row items-center gap-3 rounded-card ${surfaceClass} ${compact ? 'min-h-14 px-3 py-2' : 'p-4'}`}
       testID="weekly-review-entry"
     >
       <View
@@ -113,5 +122,19 @@ export function WeeklyReviewCard({
       </View>
       <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
     </Pressable>
+  );
+
+  return plated ? (
+    <SkinSurface
+      tone="dark"
+      plate="sm"
+      outline="regular"
+      faceStyle={ready ? { borderColor: theme.skin.tones?.primary.fill } : undefined}
+      decor={[{ shape: 'sparks', tone: 'primary', anchor: 'topRight', size: 22 }]}
+    >
+      {card}
+    </SkinSurface>
+  ) : (
+    card
   );
 }

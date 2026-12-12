@@ -173,6 +173,12 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticRetro" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_retro" android:roundIcon="@mipmap/ic_launcher_kinetic_retro_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
     <activity-alias android:name=".LauncherIconKineticDepthSupporter" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_depth_supporter" android:roundIcon="@mipmap/ic_launcher_kinetic_depth_supporter_round" android:targetActivity=".MainActivity">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
@@ -210,6 +216,12 @@
       </intent-filter>
     </activity-alias>
     <activity-alias android:name=".LauncherIconKineticScopeSupporter" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_scope_supporter" android:roundIcon="@mipmap/ic_launcher_kinetic_scope_supporter_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticRetroSupporter" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_retro_supporter" android:roundIcon="@mipmap/ic_launcher_kinetic_retro_supporter_round" android:targetActivity=".MainActivity">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>

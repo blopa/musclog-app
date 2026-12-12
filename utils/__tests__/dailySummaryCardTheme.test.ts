@@ -40,10 +40,10 @@ describe('Daily Summary card panel', () => {
   };
 
   it.each(themeEntries)('%s washes away from its ink', (_id, theme) => {
-    const { background, panel } = theme.colors.colorfulCard;
+    const { background, panel, ink: cardInk, inkSecondary } = theme.colors.colorfulCard;
     const onPanel = flatten(panel, background);
 
-    for (const ink of [theme.colors.text.primary, theme.colors.text.secondary]) {
+    for (const ink of [cardInk, inkSecondary]) {
       expect(contrast(onPanel, ink)).toBeGreaterThanOrEqual(contrast(background, ink));
     }
   });

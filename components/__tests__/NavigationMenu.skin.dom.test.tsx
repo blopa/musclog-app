@@ -1,0 +1,98 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+
+import { NavigationMenu } from '@/components/NavigationMenu';
+import { useTheme } from '@/hooks/useTheme';
+import { THEMES } from '@/theme';
+
+jest.mock('react-native', () => {
+  const native = jest.requireActual('react-native-web');
+  const React = require('react');
+  const Component = native.Pressable;
+
+  return {
+    ...native,
+    Pressable: ({ accessibilityState, ...props }: any) =>
+      React['createElement'](
+        'div',
+        {
+          'data-selected': accessibilityState?.selected,
+          'data-disabled': accessibilityState?.disabled,
+        },
+        React['createElement'](Component, props)
+      ),
+  };
+});
+jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+jest.mock('expo-router', () => ({
+  useIsFocused: () => false,
+  usePathname: () => '/app',
+  useRouter: () => ({ navigate: mockNavigate, prefetch: jest.fn() }),
+}));
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: 'light' },
+}));
+jest.mock('react-i18next', () => ({
+  ...jest.requireActual('react-i18next'),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+jest.mock('@/components/CameraView', () => ({ useHasCamera: () => false }));
+jest.mock('@/components/CoachUnreadBadgeIcon', () => ({ CoachUnreadBadgeIcon: () => null }));
+jest.mock('@/components/navigation/CenterNavControl', () => ({ CenterNavControl: () => null }));
+jest.mock('@/hooks/useAppSafeAreaInsets', () => ({ useAppSafeAreaInsets: () => ({ bottom: 0 }) }));
+jest.mock('@/hooks/useNavigationItems', () => ({
+  isNavItemAvailable: () => true,
+  useNavigationItems: () => ({
+    rawSlots: { 1: 'workouts', 2: 'food', 3: 'settings' },
+    isCycleActive: false,
+  }),
+}));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ navCenterAction: 'camera', voiceAutoSendSeconds: 0 }),
+}));
+jest.mock('@/hooks/useSpeechAvailability', () => ({ useSpeechAvailability: () => ({}) }));
+jest.mock('@/hooks/useWeeklyReviewStatus', () => ({ useWeeklyReviewStatus: () => null }));
+jest.mock('@/services/speech/speechSetupPrompt', () => ({ openSpeechSetup: jest.fn() }));
+jest.mock('@/utils/speechAvailability', () => ({ isSpeechReady: () => false }));
+jest.mock('@/utils/voiceInput', () => ({
+  resolveNavCenterAction: () => null,
+  canSwitchCenterAction: () => false,
+}));
+jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
+
+const mockNavigate = jest.fn();
+const theme = jest.mocked(useTheme);
+
+describe('NavigationMenu skin', () => {
+  beforeEach(() => mockNavigate.mockClear());
+
+  it('keeps flat destinations and navigation', () => {
+    theme.mockReturnValue(THEMES['kinetic-depth']);
+    const { container } = render(
+      <NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />
+    );
+    expect(container.querySelector('svg')).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(4);
+    fireEvent.click(screen.getByRole('button', { name: 'home.navigation.workouts' }));
+    expect(mockNavigate).toHaveBeenCalled();
+  });
+
+  it('draws the selected chip and retains navigation', () => {
+    const retro = THEMES['kinetic-retro'];
+    theme.mockReturnValue(retro);
+    render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
+    const home = screen.getByRole('button', { name: 'home.navigation.home' });
+    expect(home.parentElement?.getAttribute('data-selected')).toBe('true');
+    const label = screen.getByText('home.navigation.home');
+    const face = label.parentElement as HTMLElement;
+    expect(face.style.borderTopWidth).toBe(`${retro.skin.outline.regular}px`);
+    expect(face.style.backgroundColor).toBe('rgb(153, 232, 133)');
+    expect(label.style.color).toBe('rgb(0, 0, 0)');
+    expect(face.style.borderTopColor).toBe('rgba(0,0,0,1.00)');
+    expect((face.parentElement?.parentElement as HTMLElement).style.paddingRight).toBe(
+      `${retro.skin.plateOffset.sm}px`
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'home.navigation.workouts' }));
+    expect(mockNavigate).toHaveBeenCalled();
+  });
+});

@@ -2,11 +2,13 @@ import { type ReactNode, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 export type ConfirmationModalVariant = 'destructive' | 'primary' | 'default';
@@ -48,7 +50,7 @@ function ScrollableMessage({ children }: { children: ReactNode }) {
   );
 }
 
-export function ConfirmationModal({
+function ConfirmationModalContent({
   visible,
   onClose,
   onConfirm,
@@ -61,7 +63,8 @@ export function ConfirmationModal({
   isLoading = false,
   warning,
   scrollable = false,
-}: ConfirmationModalProps) {
+  plated,
+}: ConfirmationModalProps & { plated: boolean }) {
   const theme = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   const { t } = useTranslation();
@@ -141,6 +144,52 @@ export function ConfirmationModal({
     </View>
   );
 
+  const dialogContent = (
+    <>
+      <SurfaceColorProvider color={theme.colors.background.card}>
+        <View
+          style={{
+            borderBottomWidth: theme.borderWidth.thin,
+            borderBottomColor: theme.colors.border.dark,
+          }}
+        >
+          <View
+            style={{
+              padding: theme.spacing.padding['2xl'],
+              paddingBottom: theme.spacing.padding.lg,
+            }}
+          >
+            <Text
+              className="font-bold text-text-primary"
+              style={{ fontSize: theme.typography.fontSize.lg }}
+            >
+              {title}
+            </Text>
+          </View>
+        </View>
+
+        {scrollable ? (
+          <>
+            <ScrollableMessage>{messageBlock}</ScrollableMessage>
+            <View
+              style={{
+                paddingHorizontal: theme.spacing.padding['2xl'],
+                paddingBottom: theme.spacing.padding['2xl'],
+              }}
+            >
+              {buttons}
+            </View>
+          </>
+        ) : (
+          <View className="gap-6" style={{ padding: theme.spacing.padding['2xl'] }}>
+            {messageBlock}
+            {buttons}
+          </View>
+        )}
+      </SurfaceColorProvider>
+    </>
+  );
+
   return (
     <Modal
       visible={visible}
@@ -154,60 +203,58 @@ export function ConfirmationModal({
         style={[{ backgroundColor: backdropColor }, webBackdropStyle]}
         onPress={isLoading ? undefined : onClose}
       >
-        <Pressable
-          className="w-full overflow-hidden border border-border-dark"
-          style={{
-            backgroundColor: theme.colors.background.card,
-            maxWidth: modalMaxWidth,
-            maxHeight: scrollable ? windowHeight - 32 : undefined,
-            borderColor: theme.colors.border.accent,
-            borderRadius: theme.borderRadius.xl,
-          }}
-          onPress={(e) => e.stopPropagation()}
-        >
-          <SurfaceColorProvider color={theme.colors.background.card}>
-            <View
-              style={{
-                borderBottomWidth: theme.borderWidth.thin,
-                borderBottomColor: theme.colors.border.dark,
+        {plated ? (
+          <Pressable
+            className="w-full"
+            style={{
+              maxWidth: modalMaxWidth,
+              maxHeight: scrollable ? windowHeight - 32 : undefined,
+            }}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <SkinSurface
+              tone="dark"
+              tier="slab"
+              plate="lg"
+              outline="strong"
+              cutScale={0.75}
+              decor={[{ shape: 'sparks', tone: 'primary', anchor: 'topRight' }]}
+              style={{ maxHeight: scrollable ? windowHeight - 32 : undefined }}
+              faceStyle={{
+                padding: (theme.skin.cut.chamfer + theme.skin.cut.jitter) * 0.75,
+                maxHeight: scrollable ? windowHeight - 32 - theme.skin.plateOffset.lg : undefined,
               }}
+              testID="confirmation-skin-surface"
             >
-              <View
-                style={{
-                  padding: theme.spacing.padding['2xl'],
-                  paddingBottom: theme.spacing.padding.lg,
-                }}
-              >
-                <Text
-                  className="font-bold text-text-primary"
-                  style={{ fontSize: theme.typography.fontSize.lg }}
-                >
-                  {title}
-                </Text>
-              </View>
-            </View>
-
-            {scrollable ? (
-              <>
-                <ScrollableMessage>{messageBlock}</ScrollableMessage>
-                <View
-                  style={{
-                    paddingHorizontal: theme.spacing.padding['2xl'],
-                    paddingBottom: theme.spacing.padding['2xl'],
-                  }}
-                >
-                  {buttons}
-                </View>
-              </>
-            ) : (
-              <View className="gap-6" style={{ padding: theme.spacing.padding['2xl'] }}>
-                {messageBlock}
-                {buttons}
-              </View>
-            )}
-          </SurfaceColorProvider>
-        </Pressable>
+              {dialogContent}
+            </SkinSurface>
+          </Pressable>
+        ) : (
+          <Pressable
+            className="w-full overflow-hidden border border-border-dark"
+            style={{
+              backgroundColor: theme.colors.background.card,
+              maxWidth: modalMaxWidth,
+              maxHeight: scrollable ? windowHeight - 32 : undefined,
+              borderColor: theme.colors.border.accent,
+              borderRadius: theme.borderRadius.xl,
+            }}
+            onPress={(e) => e.stopPropagation()}
+          >
+            {dialogContent}
+          </Pressable>
+        )}
       </Pressable>
     </Modal>
+  );
+}
+
+export function ConfirmationModal(props: ConfirmationModalProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? (
+    <ConfirmationModalContent {...props} plated />
+  ) : (
+    <ConfirmationModalContent {...props} plated={false} />
   );
 }

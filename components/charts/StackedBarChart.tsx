@@ -8,6 +8,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 import {
+  chartSkinStyle,
   STACKED_BAR_TOOLTIP_HEIGHT as TOOLTIP_HEIGHT,
   STACKED_BAR_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
@@ -59,6 +60,7 @@ export function StackedBarChart({
   tooltipFormatter,
 }: StackedBarChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
 
   const DEFAULT_COLORS = [
     theme.colors.status.info,
@@ -84,13 +86,30 @@ export function StackedBarChart({
     return null;
   }
 
-  const colors: string[] = [
+  const flatColors: string[] = [
     stackColors?.[0] ?? theme.colors.accent.primary ?? DEFAULT_COLORS[0],
     stackColors?.[1] ?? DEFAULT_COLORS[1],
     stackColors?.[2] ?? DEFAULT_COLORS[2],
     stackColors?.[3] ?? DEFAULT_COLORS[3],
   ];
 
+  const macroTones = chartSkin
+    ? new Map([
+        [theme.colors.macros.protein.bg, chartSkin.palette[5]],
+        [theme.colors.macros.carbs.bg, chartSkin.palette[0]],
+        [theme.colors.macros.fat.bg, chartSkin.palette[4]],
+        [theme.colors.macros.fiber.bg, chartSkin.palette[1]],
+      ])
+    : null;
+  const colors = chartSkin
+    ? flatColors.map((color, index) =>
+        stackColors?.[index]
+          ? (macroTones?.get(color) ??
+            chartSkin.semanticColors.get(color) ??
+            chartSkin.palette[index])
+          : chartSkin.palette[index]
+      )
+    : flatColors;
   // victory-native StackedBar expects raw segment values; it handles stacking internally
   const chartData: { x: number; seg0: number; seg1: number; seg2: number; seg3: number }[] =
     data.map((d) => ({

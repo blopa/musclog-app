@@ -739,6 +739,10 @@
         "kinetic-scope": {
           "label": "Scope",
           "description": "Ölçülü limon yeşili vurgulu neredeyse siyah yüzeyler"
+        },
+        "kinetic-retro": {
+          "label": "Retro",
+          "description": "Parlak kartlar, kalın kenarlıklar ve sert, kaydırılmış gölgelerle neredeyse siyah yüzeyler"
         }
       },
       "iconAppliesLater": "Uygulama simgesi, uygulamadan çıktığında değişecek."

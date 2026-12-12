@@ -1,11 +1,14 @@
 import { Minus, Plus } from 'lucide-react-native';
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 interface NewNumericalInputProps {
   label: string;
@@ -65,6 +68,83 @@ export default function NewNumericalInput({
     onChange(value + step);
   };
 
+  const plated = isPlated(theme.skin);
+  const primaryTone = theme.skin.tones?.primary;
+  const stepIconSize = isCompact ? 16 : 20;
+
+  const stepFace = (
+    icon: ReactNode,
+    accessibilityLabel: string,
+    onPress: () => void,
+    isMinus: boolean
+  ) => {
+    if (!plated) {
+      return (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          onPress={onPress}
+          className="flex-shrink-0"
+          hitSlop={12}
+        >
+          {icon}
+        </Pressable>
+      );
+    }
+
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+        className="flex-shrink-0"
+        hitSlop={12}
+      >
+        <SkinSurface
+          tone="primary"
+          plate="none"
+          outline="regular"
+          tier="rect"
+          faceClassName="items-center justify-center p-1"
+        >
+          {isMinus ? (
+            <Minus size={stepIconSize} color={primaryTone?.ink} strokeWidth={3} />
+          ) : (
+            <Plus size={stepIconSize} color={primaryTone?.ink} strokeWidth={3} />
+          )}
+        </SkinSurface>
+      </Pressable>
+    );
+  };
+
+  const row = (
+    <>
+      {stepFace(
+        <Minus size={stepIconSize} color={theme.colors.accent.primary} strokeWidth={3} />,
+        t('common.a11y.decrease'),
+        handleDecrement,
+        true
+      )}
+      <TextInput
+        ref={inputRef}
+        value={inputValue}
+        onChangeText={handleInputChange}
+        onBlur={handleInputBlur}
+        className={`min-w-0 flex-1 bg-transparent text-center font-bold ${isCompact ? 'text-lg' : 'text-2xl'}`}
+        style={{ color: theme.colors.text.primary }}
+        keyboardType="numeric"
+        placeholderTextColor={theme.colors.text.secondary}
+        selectTextOnFocus={true}
+      />
+      {stepFace(
+        <Plus size={stepIconSize} color={theme.colors.accent.primary} strokeWidth={3} />,
+        t('common.a11y.increase'),
+        handleIncrement,
+        false
+      )}
+    </>
+  );
+
   return (
     <View className="w-full">
       <Text
@@ -73,40 +153,21 @@ export default function NewNumericalInput({
       >
         {label}
       </Text>
-      <View
-        className={`flex w-full flex-row items-center justify-between rounded-card ${isCompact ? 'gap-0.5 px-2.5 py-1.5' : 'gap-2 px-4 py-3'}`}
-        style={{ backgroundColor: theme.colors.background.tint }}
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.decrease')}
-          onPress={handleDecrement}
-          className="flex-shrink-0"
-          hitSlop={12}
+      {plated ? (
+        <FieldSurface
+          className="w-full"
+          faceClassName={`flex w-full flex-row items-center justify-between ${isCompact ? 'gap-0.5 px-2.5 py-1.5' : 'gap-2 px-4 py-3'}`}
         >
-          <Minus size={isCompact ? 16 : 20} color={theme.colors.accent.primary} strokeWidth={3} />
-        </Pressable>
-        <TextInput
-          ref={inputRef}
-          value={inputValue}
-          onChangeText={handleInputChange}
-          onBlur={handleInputBlur}
-          className={`min-w-0 flex-1 bg-transparent text-center font-bold ${isCompact ? 'text-lg' : 'text-2xl'}`}
-          style={{ color: theme.colors.text.primary }}
-          keyboardType="numeric"
-          placeholderTextColor={theme.colors.text.secondary}
-          selectTextOnFocus={true}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.increase')}
-          onPress={handleIncrement}
-          className="flex-shrink-0"
-          hitSlop={12}
+          {row}
+        </FieldSurface>
+      ) : (
+        <View
+          className={`flex w-full flex-row items-center justify-between rounded-card ${isCompact ? 'gap-0.5 px-2.5 py-1.5' : 'gap-2 px-4 py-3'}`}
+          style={{ backgroundColor: theme.colors.background.tint }}
         >
-          <Plus size={isCompact ? 16 : 20} color={theme.colors.accent.primary} strokeWidth={3} />
-        </Pressable>
-      </View>
+          {row}
+        </View>
+      )}
     </View>
   );
 }

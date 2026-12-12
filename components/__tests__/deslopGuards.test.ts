@@ -635,3 +635,38 @@ describe('Website: no decorative layers', () => {
     expect(home.match(/<WebsiteLoggy\b/g)).toHaveLength(1);
   });
 });
+
+describe('Skins: the memphis look lives in one place', () => {
+  const skinFiles = appFiles
+    .map((file) => relative(root, file).replace(/\\/g, '/'))
+    .filter((file) => file.startsWith('components/skin/'));
+  const sourceOf = (file: string) => stripComments(readFileSync(join(root, file), 'utf8'));
+
+  it('names a theme only where a theme is picked', () => {
+    expect(occurrences(/['"]kinetic-[a-z]+['"]/g).map((hit) => hit.file)).toEqual([
+      'components/modals/VisualSettingsModal.tsx',
+    ]);
+  });
+
+  it('writes no colour literal in a skin component: colours arrive as props from the skin', () => {
+    expect(skinFiles.filter((file) => /#[0-9a-fA-F]{3,8}\b/.test(sourceOf(file)))).toEqual([]);
+  });
+
+  it('draws the plate as a layer, never as a shadow style', () => {
+    expect(
+      skinFiles.filter((file) => /\b(shadow\w*|boxShadow|elevation)\b/.test(sourceOf(file)))
+    ).toEqual([]);
+  });
+
+  it('keeps every decoration static, hidden from assistive technology and touch-proof', () => {
+    const decorations = skinFiles.filter((file) => file.startsWith('components/skin/decor/'));
+
+    expect(decorations.length).toBeGreaterThan(0);
+    for (const file of decorations) {
+      const source = sourceOf(file);
+      expect(source).toContain('{...DECORATIVE_SVG_PROPS}');
+      expect(source).toContain('pointerEvents="none"');
+      expect(source).not.toMatch(/withRepeat|withSequence|useAnimatedStyle/);
+    }
+  });
+});

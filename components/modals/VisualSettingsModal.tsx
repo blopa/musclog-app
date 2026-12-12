@@ -9,6 +9,7 @@ import {
   Dumbbell,
   EyeOff,
   Flame,
+  Gamepad2,
   Heart,
   LayoutGrid,
   Leaf,
@@ -167,6 +168,7 @@ const THEME_ICON: Record<ThemeOption, typeof Monitor> = {
   'kinetic-blush': Heart,
   'kinetic-varia': Rocket,
   'kinetic-scope': Crosshair,
+  'kinetic-retro': Gamepad2,
 };
 
 export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalProps) {

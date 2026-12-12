@@ -4,12 +4,14 @@ import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-nativ
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
+import { FieldSurface } from '@/components/skin/FieldSurface';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
 import AiService from '@/services/AiService';
 import { parsePastWorkouts } from '@/utils/coachFeatures';
 import { handleError } from '@/utils/handleError';
+import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { processParsedWorkouts } from '@/utils/workoutAI';
 
@@ -95,22 +97,38 @@ export function ImportWorkoutsModal({
             {t('workout.import.instructions')}
           </Text>
 
-          <TextInput
-            value={rawText}
-            onChangeText={setRawText}
-            placeholder={t('workout.import.pasteWorkoutDataPlaceholder')}
-            placeholderTextColor={theme.colors.text.tertiary}
-            multiline
-            numberOfLines={8}
-            className="mb-4 rounded-control p-4 text-base text-text-primary"
-            style={{
-              backgroundColor: theme.colors.background.card,
-              borderWidth: theme.borderWidth.thin,
-              borderColor: theme.colors.border.light,
-              textAlignVertical: 'top',
-            }}
-            editable={!isProcessing}
-          />
+          {isPlated(theme.skin) ? (
+            <FieldSurface className="mb-4" faceClassName="p-4">
+              <TextInput
+                value={rawText}
+                onChangeText={setRawText}
+                placeholder={t('workout.import.pasteWorkoutDataPlaceholder')}
+                placeholderTextColor={theme.colors.text.tertiary}
+                multiline
+                numberOfLines={8}
+                className="text-base text-text-primary"
+                style={{ textAlignVertical: 'top' }}
+                editable={!isProcessing}
+              />
+            </FieldSurface>
+          ) : (
+            <TextInput
+              value={rawText}
+              onChangeText={setRawText}
+              placeholder={t('workout.import.pasteWorkoutDataPlaceholder')}
+              placeholderTextColor={theme.colors.text.tertiary}
+              multiline
+              numberOfLines={8}
+              className="mb-4 rounded-control p-4 text-base text-text-primary"
+              style={{
+                backgroundColor: theme.colors.background.card,
+                borderWidth: theme.borderWidth.thin,
+                borderColor: theme.colors.border.light,
+                textAlignVertical: 'top',
+              }}
+              editable={!isProcessing}
+            />
+          )}
 
           <View className="mb-6 rounded-card bg-status-warning/10 p-4">
             <Text className="mb-2 text-xs font-semibold text-status-warning">

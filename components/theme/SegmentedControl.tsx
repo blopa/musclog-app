@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { labelsFitEvenly } from '@/utils/fitText';
+import { isPlated } from '@/utils/skin';
 
 type Option = {
   label: string;
@@ -27,7 +29,17 @@ const PILL_OPTION_GAP = 4;
 const PILL_OPTION_PADDING = 24;
 const PILL_ICON_ROOM = 22;
 
-export function SegmentedControl({
+export function SegmentedControl(props: TestSegmentedControlProps) {
+  const theme = useTheme();
+
+  if (props.variant !== 'pill' && isPlated(theme.skin)) {
+    return <PlatedSegmentedControl {...props} />;
+  }
+
+  return <FlatSegmentedControl {...props} />;
+}
+
+function FlatSegmentedControl({
   options,
   value,
   onValueChange,
@@ -180,4 +192,100 @@ export function SegmentedControl({
       })}
     </View>
   );
+}
+
+function PlatedSegmentedControl({ options, value, onValueChange }: TestSegmentedControlProps) {
+  const theme = useTheme();
+  const plateOffset = theme.skin.plateOffset.sm;
+  const selectedInk = theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent;
+
+  return (
+    <View accessibilityRole="radiogroup">
+      <SkinSurface
+        tone="dark"
+        plate="none"
+        outline="regular"
+        tier="rect"
+        radius={theme.borderRadius.control}
+        faceStyle={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          minHeight: theme.size['12'],
+          padding: theme.spacing.padding.xs,
+          gap: theme.spacing.gap.xs,
+        }}
+      >
+        {options.map((option) => {
+          const isSelected = value === option.value;
+
+          return (
+            <Pressable
+              key={option.value}
+              accessibilityRole="radio"
+              accessibilityLabel={option.label}
+              accessibilityState={{ selected: isSelected, checked: isSelected }}
+              className="min-w-0 flex-auto justify-center self-stretch"
+              hitSlop={{ top: 4, bottom: 4 }}
+              style={{
+                borderRadius: theme.borderRadius.inner,
+                minHeight: theme.size['10'],
+                ...(isSelected ? null : { paddingRight: plateOffset, paddingBottom: plateOffset }),
+              }}
+              onPress={() => onValueChange(option.value)}
+              {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+            >
+              {isSelected ? (
+                <SkinSurface
+                  tone="primary"
+                  plate="sm"
+                  tier="rect"
+                  radius={theme.borderRadius.inner}
+                  faceStyle={{
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: theme.spacing.padding.sm,
+                    paddingVertical: theme.spacing.padding['1half'],
+                  }}
+                >
+                  <View className="min-w-0 flex-row items-center justify-center gap-1.5">
+                    {renderSegmentIcon(option, isSelected)}
+                    <Text
+                      className="min-w-0 shrink text-center text-sm font-semibold"
+                      style={{ color: selectedInk }}
+                    >
+                      {option.label}
+                    </Text>
+                  </View>
+                </SkinSurface>
+              ) : (
+                <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
+                  {renderSegmentIcon(option, isSelected)}
+                  <Text className="min-w-0 shrink text-center text-sm font-medium text-text-secondary">
+                    {option.label}
+                  </Text>
+                </View>
+              )}
+              {option.badge ? (
+                <View
+                  className="absolute -right-1 -top-1 h-4 items-center justify-center rounded-full px-1"
+                  style={{
+                    backgroundColor: theme.colors.status.notificationBadge,
+                    minWidth: theme.size['4'],
+                  }}
+                >
+                  <Text className="text-[10px] font-semibold leading-none text-text-always-white">
+                    {option.badge > 9 ? '9+' : option.badge}
+                  </Text>
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </SkinSurface>
+    </View>
+  );
+}
+
+function renderSegmentIcon(option: Option, isSelected: boolean) {
+  return typeof option.icon === 'function' ? option.icon(isSelected) : option.icon;
 }

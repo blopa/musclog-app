@@ -7,6 +7,7 @@ import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useTheme } from '@/hooks/useTheme';
 
 import {
+  chartSkinStyle,
   TRAINING_CONSISTENCY_TOOLTIP_HEIGHT as TOOLTIP_HEIGHT,
   TRAINING_CONSISTENCY_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
@@ -42,10 +43,13 @@ export function TrainingConsistencyChart({
   className,
 }: import('./TrainingConsistencyChart').TrainingConsistencyChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
 
   const DEFAULT_NEON = theme.colors.status.brandBright;
   const DEFAULT_BORDER = theme.colors.border.dark;
-  const accentColorResolved = accentColor ?? DEFAULT_NEON;
+  const accentColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(accentColor ?? '') ?? chartSkin.palette[0])
+    : (accentColor ?? DEFAULT_NEON);
   const chartId = useId();
   const { registerChart, unregisterChart, notifyChartActive, tooltipPosition } = useChartTooltip();
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
@@ -184,6 +188,12 @@ export function TrainingConsistencyChart({
                       width: '100%',
                       borderRadius: 4,
                       backgroundColor: isEmpty ? borderColor : accentColorResolved,
+                      ...(chartSkin
+                        ? {
+                            borderWidth: chartSkin.outlineWidth,
+                            borderColor: chartSkin.outlineColor,
+                          }
+                        : {}),
                       opacity: isEmpty ? 1 : opacity,
                       cursor: 'pointer',
                     },

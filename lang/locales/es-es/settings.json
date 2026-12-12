@@ -739,6 +739,10 @@
         "kinetic-scope": {
           "label": "Scope",
           "description": "Superficies casi negras con un acento lima sobrio"
+        },
+        "kinetic-retro": {
+          "label": "Retro",
+          "description": "Superficies casi negras con tarjetas brillantes, contornos gruesos y sombras duras desplazadas"
         }
       },
       "iconAppliesLater": "El icono de la app cambiará cuando salgas de ella."

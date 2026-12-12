@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, TextInput as RNTextInput, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { FieldSurface } from '@/components/skin/FieldSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 type BarcodeTextSearchSheetProps = {
   visible: boolean;
@@ -23,6 +25,25 @@ export function BarcodeTextSearchSheet({
   const theme = useTheme();
   const { t } = useTranslation();
   const sanitizedValue = value.replace(/\D/g, '');
+  const input = (
+    <RNTextInput
+      className="w-full bg-transparent text-text-primary"
+      style={{
+        fontSize: theme.typography.fontSize.base,
+        color: theme.colors.text.primary,
+      }}
+      placeholder={t('food.aiCamera.barcodeTextSearchPlaceholder')}
+      placeholderTextColor={theme.colors.background.ink20}
+      value={sanitizedValue}
+      onChangeText={(text) => onChangeText(text.replace(/\D/g, ''))}
+      autoCapitalize="none"
+      autoCorrect={false}
+      inputMode="numeric"
+      keyboardType="numeric"
+      returnKeyType="search"
+      onSubmitEditing={onSubmit}
+    />
+  );
 
   return (
     <BottomPopUp
@@ -44,31 +65,21 @@ export function BarcodeTextSearchSheet({
         <Text className="mb-2 ml-1 text-xs font-semibold text-text-secondary">
           {t('food.aiCamera.barcodeTextSearchLabel')}
         </Text>
-        <View
-          className="mb-6 w-full rounded-control border px-4 py-3"
-          style={{
-            backgroundColor: theme.colors.background.primary,
-            borderColor: theme.colors.background.ink10,
-          }}
-        >
-          <RNTextInput
-            className="w-full bg-transparent text-text-primary"
+        {isPlated(theme.skin) ? (
+          <FieldSurface className="mb-6" faceClassName="px-4 py-3">
+            {input}
+          </FieldSurface>
+        ) : (
+          <View
+            className="mb-6 w-full rounded-control border px-4 py-3"
             style={{
-              fontSize: theme.typography.fontSize.base,
-              color: theme.colors.text.primary,
+              backgroundColor: theme.colors.background.primary,
+              borderColor: theme.colors.background.ink10,
             }}
-            placeholder={t('food.aiCamera.barcodeTextSearchPlaceholder')}
-            placeholderTextColor={theme.colors.background.ink20}
-            value={sanitizedValue}
-            onChangeText={(text) => onChangeText(text.replace(/\D/g, ''))}
-            autoCapitalize="none"
-            autoCorrect={false}
-            inputMode="numeric"
-            keyboardType="numeric"
-            returnKeyType="search"
-            onSubmitEditing={onSubmit}
-          />
-        </View>
+          >
+            {input}
+          </View>
+        )}
 
         <Pressable
           onPress={onSubmit}

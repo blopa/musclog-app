@@ -15,6 +15,8 @@ import {
   XAxisLabel,
 } from '@/utils/chartUtils';
 
+import { chartSkinStyle } from './chartConstants';
+
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
 };
@@ -66,10 +68,13 @@ export function BarChart({
   tooltipFormatter,
 }: BarChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const chartId = useId();
   const { registerChart, unregisterChart, notifyChartActive, tooltipPosition } = useChartTooltip();
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
-  const barColorResolved = barColor ?? theme.colors.accent.primary;
+  const barColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(barColor ?? '') ?? chartSkin.palette[0])
+    : (barColor ?? theme.colors.accent.primary);
 
   useEffect(() => {
     registerChart(chartId, () => setActiveLabel(null));
@@ -190,6 +195,9 @@ export function BarChart({
             style={{
               data: {
                 fill: barColorResolved,
+                ...(chartSkin
+                  ? { stroke: chartSkin.outlineColor, strokeWidth: chartSkin.outlineWidth }
+                  : {}),
               },
             }}
           />

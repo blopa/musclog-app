@@ -21,6 +21,8 @@ import {
   XAxisLabel,
 } from '@/utils/chartUtils';
 
+import { chartSkinStyle } from './chartConstants';
+
 export type StackedBarLineChartDatum = {
   x: number;
   segments: [number, number?, number?, number?];
@@ -81,6 +83,7 @@ export function StackedBarLineChart({
   className,
 }: StackedBarLineChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
 
   const DEFAULT_STACK_COLORS = [
     theme.colors.status.info,
@@ -97,13 +100,36 @@ export function StackedBarLineChart({
     return () => unregisterChart(chartId);
   }, [chartId, registerChart, unregisterChart]);
 
-  const colors: string[] = [
+  const flatColors: string[] = [
     stackColors?.[0] ?? (theme.colors.accent?.primary as string) ?? DEFAULT_STACK_COLORS[0],
     stackColors?.[1] ?? DEFAULT_STACK_COLORS[1],
     stackColors?.[2] ?? DEFAULT_STACK_COLORS[2],
     stackColors?.[3] ?? DEFAULT_STACK_COLORS[3],
   ];
-  const lineColorResolved = lineColor ?? theme.colors.text.primary;
+
+  const macroTones = chartSkin
+    ? new Map([
+        [theme.colors.macros.protein.bg, chartSkin.palette[5]],
+        [theme.colors.macros.carbs.bg, chartSkin.palette[0]],
+        [theme.colors.macros.fat.bg, chartSkin.palette[4]],
+        [theme.colors.macros.fiber.bg, chartSkin.palette[1]],
+      ])
+    : null;
+  const colors = chartSkin
+    ? flatColors.map((color, index) =>
+        stackColors?.[index]
+          ? (macroTones?.get(color) ??
+            chartSkin.semanticColors.get(color) ??
+            chartSkin.palette[index])
+          : chartSkin.palette[index]
+      )
+    : flatColors;
+  const lineColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(lineColor ?? '') ?? chartSkin.palette[4])
+    : (lineColor ?? theme.colors.text.primary);
+  const lineInk = chartSkin
+    ? Object.values(theme.skin.tones!).find((tone) => tone.fill === lineColorResolved)!.ink
+    : theme.colors.background.card;
 
   if (data.length === 0) {
     return null;
@@ -286,7 +312,14 @@ export function StackedBarLineChart({
                   y="y"
                   barRatio={1 - innerPadding}
                   cornerRadius={{ top: i === 3 ? 4 : 0 }}
-                  style={{ data: { fill: colors[i] } }}
+                  style={{
+                    data: {
+                      fill: colors[i],
+                      ...(chartSkin
+                        ? { stroke: chartSkin.outlineColor, strokeWidth: chartSkin.outlineWidth }
+                        : {}),
+                    },
+                  }}
                 />
               ))}
             </VictoryStack>
@@ -311,8 +344,8 @@ export function StackedBarLineChart({
               style={{
                 data: {
                   fill: lineColorResolved,
-                  stroke: lineColorResolved,
-                  strokeWidth: 2,
+                  stroke: chartSkin?.outlineColor ?? lineColorResolved,
+                  strokeWidth: chartSkin?.outlineWidth ?? 2,
                 },
               }}
             />
@@ -414,7 +447,7 @@ export function StackedBarLineChart({
               >
                 <Text
                   style={{
-                    color: theme.colors.background.card,
+                    color: lineInk,
                     fontSize: theme.typography.fontSize.xs,
                     fontWeight: '700',
                   }}

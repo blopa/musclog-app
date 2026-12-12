@@ -13,7 +13,7 @@ export function WebsiteProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <SettingsProvider>
-        <ThemeProvider preferMirror>
+        <ThemeProvider preferMirror flatSkin>
           <WebsiteThemeSync />
           <WebsiteLanguageInitializer />
           {children}

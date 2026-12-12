@@ -20,10 +20,12 @@ import Animated, {
 
 import { computeKeyboardSheetLift } from '@/components/keyboardSheetLift';
 import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 import { Modal } from './theme/Modal';
@@ -42,7 +44,7 @@ type BottomPopUpProps = {
   scrollable?: boolean;
 };
 
-export function BottomPopUp({
+function Sheet({
   visible,
   onClose,
   title,
@@ -52,7 +54,8 @@ export function BottomPopUp({
   maxHeight,
   headerIcon,
   scrollable = true,
-}: BottomPopUpProps) {
+  plated = false,
+}: BottomPopUpProps & { plated?: boolean }) {
   // On Android, flex:1 children require a definite parent height — maxHeight alone is not enough.
   // When scrollable=false (custom sticky-header + inner ScrollView layout), set an explicit height
   // so the content view can actually expand.
@@ -194,6 +197,48 @@ export function BottomPopUp({
 
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'fullscreen' });
 
+  const sheetContent = () => (
+    <>
+      <View className="border-b border-border-dark">
+        <View className="flex-row items-center justify-between gap-3 px-6 py-4">
+          <View className="min-w-0 flex-1 flex-row items-center gap-3">
+            {headerIcon && !isCramped ? <View className="shrink-0">{headerIcon}</View> : null}
+            <View className="min-w-0 flex-1">
+              <Text className="text-lg font-semibold text-text-primary">{title}</Text>
+              {subtitle ? (
+                <Text className="mt-0.5 text-sm text-text-secondary">{subtitle}</Text>
+              ) : null}
+            </View>
+          </View>
+          {onClose ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={4}
+              className="h-9 w-9 shrink-0 items-center justify-center rounded-control bg-bg-tint active:opacity-70"
+              onPress={() => onClose?.()}
+              {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+            >
+              <X size={theme.iconSize.md} color={theme.colors.text.secondary} />
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+
+      {renderContent()}
+
+      {footer ? (
+        <View
+          className="border-t border-border-dark px-6 pt-2"
+          style={{
+            paddingBottom: contentBottomPadding,
+          }}
+        >
+          {footer}
+        </View>
+      ) : null}
+    </>
+  );
+
   return (
     <SurfaceColorProvider color={sheetSurfaceColorValue}>
       <Modal
@@ -229,7 +274,7 @@ export function BottomPopUp({
               ref={sheetRef}
               style={[
                 {
-                  borderTopWidth: theme.borderWidth.thin,
+                  borderTopWidth: plated ? 0 : theme.borderWidth.thin,
                   borderColor: theme.colors.border.dark,
                   backgroundColor: sheetSurfaceColorValue,
                   overflow: 'hidden',
@@ -243,49 +288,51 @@ export function BottomPopUp({
                 slideStyle,
               ]}
             >
-              <View className="border-b border-border-dark">
-                <View className="flex-row items-center justify-between gap-3 px-6 py-4">
-                  <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                    {headerIcon && !isCramped ? (
-                      <View className="shrink-0">{headerIcon}</View>
-                    ) : null}
-                    <View className="min-w-0 flex-1">
-                      <Text className="text-lg font-semibold text-text-primary">{title}</Text>
-                      {subtitle ? (
-                        <Text className="mt-0.5 text-sm text-text-secondary">{subtitle}</Text>
-                      ) : null}
-                    </View>
-                  </View>
-                  {onClose ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      hitSlop={4}
-                      className="h-9 w-9 shrink-0 items-center justify-center rounded-control bg-bg-tint active:opacity-70"
-                      onPress={() => onClose?.()}
-                      {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
-                    >
-                      <X size={theme.iconSize.md} color={theme.colors.text.secondary} />
-                    </Pressable>
-                  ) : null}
-                </View>
-              </View>
-
-              {renderContent()}
-
-              {footer ? (
-                <View
-                  className="border-t border-border-dark px-6 pt-2"
-                  style={{
-                    paddingBottom: contentBottomPadding,
+              {plated && theme.skin.tones ? (
+                <SkinSurface
+                  testID="sheet-surface"
+                  tone="dark"
+                  plate="none"
+                  outline="strong"
+                  radius={theme.borderRadius['3xl']}
+                  style={{ flexShrink: 1 }}
+                  faceStyle={{
+                    borderBottomWidth: 0,
+                    borderBottomLeftRadius: 0,
+                    borderBottomRightRadius: 0,
                   }}
                 >
-                  {footer}
-                </View>
-              ) : null}
+                  <View
+                    pointerEvents="none"
+                    style={{
+                      position: 'absolute',
+                      alignSelf: 'center',
+                      top: 0,
+                      zIndex: 1,
+                      width: theme.size['10'],
+                      height: theme.skin.outline.strong * 2,
+                      marginTop: theme.spacing.padding.sm,
+                      backgroundColor: theme.skin.tones.primary.fill,
+                      borderColor: theme.skin.tones.primary.ink,
+                      borderWidth: theme.skin.outline.regular,
+                      borderRadius: theme.borderRadius.full,
+                    }}
+                  />
+                  {sheetContent()}
+                </SkinSurface>
+              ) : (
+                sheetContent()
+              )}
             </Animated.View>
           </View>
         </View>
       </Modal>
     </SurfaceColorProvider>
   );
+}
+
+export function BottomPopUp(props: BottomPopUpProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <Sheet {...props} plated /> : <Sheet {...props} />;
 }

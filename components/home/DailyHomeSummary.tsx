@@ -109,7 +109,7 @@ export function DailyHomeSummary({
             accessibilityLabel={t('common.a11y.moreOptions')}
             onPress={onOpenMenu}
             size="sm"
-            color={theme.colors.text.primary}
+            color={theme.colors.colorfulCard.ink}
           />
         }
       />

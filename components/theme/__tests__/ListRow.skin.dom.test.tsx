@@ -1,0 +1,87 @@
+import { Star } from 'lucide-react-native';
+import { fireEvent, render } from '@testing-library/react';
+import type { ReactNode } from 'react';
+
+import { ListRow } from '@/components/theme/ListRow';
+import { useIsCramped } from '@/hooks/useIsCramped';
+import { useTheme } from '@/hooks/useTheme';
+import { THEMES } from '@/theme';
+
+jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+jest.mock('lucide-react-native', () => {
+  const icon = () => require('react').createElement('svg', { 'data-icon': 'true' });
+
+  return new Proxy(
+    { __esModule: true },
+    { get: (target, name) => (name in target ? target[name as keyof typeof target] : icon) }
+  );
+});
+jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
+jest.mock('react-native-svg', () => {
+  const host =
+    (tag: string) =>
+    ({ children, ...props }: { children?: ReactNode } & Record<string, unknown>) =>
+      require('react').createElement(tag, props, children);
+
+  return {
+    __esModule: true,
+    default: host('svg'),
+    Path: host('path'),
+    Polygon: host('polygon'),
+    Circle: host('circle'),
+    G: host('g'),
+  };
+});
+
+const mockedTheme = jest.mocked(useTheme);
+const mockedCramped = jest.mocked(useIsCramped);
+
+describe('ListRow on the flat skin', () => {
+  it('draws no sticker and keeps role, press and title', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+    mockedCramped.mockReturnValue(false);
+    const onPress = jest.fn();
+    const { container, getByRole } = render(
+      <ListRow title="Units" icon={Star} onPress={onPress} />
+    );
+
+    expect(getByRole('button').textContent).toContain('Units');
+    expect(container.querySelector('[data-icon]')).not.toBeNull();
+    expect(container.querySelectorAll('svg').length).toBe(2);
+    expect(
+      Array.from(container.querySelectorAll('div')).some((d) => d.style.paddingBottom !== '')
+    ).toBe(false);
+    fireEvent.click(getByRole('button'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ListRow on the memphis skin', () => {
+  it('wraps the icon tile in a sticker and keeps role, label and press', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+    mockedCramped.mockReturnValue(false);
+    const onPress = jest.fn();
+    const { container, getByRole } = render(
+      <ListRow title="Units" icon={Star} onPress={onPress} accessibilityLabel="Units row" />
+    );
+
+    const row = getByRole('button');
+    expect(row.getAttribute('aria-label')).toBe('Units row');
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(
+      Array.from(row.querySelectorAll('div')).some((d) => d.style.paddingBottom === '4px')
+    ).toBe(true);
+    fireEvent.click(row);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the sticker when the layout is cramped and keeps the plain icon', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+    mockedCramped.mockReturnValue(true);
+    const { getByRole } = render(<ListRow title="Units" icon={Star} />);
+
+    const cramped = getByRole('button').querySelectorAll('svg').length;
+    expect(getByRole('button').textContent).toContain('Units');
+    expect(cramped).toBe(2);
+  });
+});

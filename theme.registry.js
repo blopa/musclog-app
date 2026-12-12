@@ -1,5 +1,7 @@
 'use strict';
 
+const { DEFAULT_SKIN_ID } = require('./theme.skin');
+
 /**
  * The canonical catalogue of selectable themes.
  *
@@ -12,7 +14,9 @@
  * ink) and declares only what makes it different: its brand and status hues.
  *
  * A theme carries no component-level presentation flags. Anything a component
- * would branch on is expressed as palette values instead.
+ * would branch on is expressed as palette values instead. The one exception is its
+ * skin (`theme.skin.js`): numbers for shape, outline, plate, decoration and type,
+ * zero everywhere except on a theme that opts in.
  */
 
 const DARK_BASE = /** @type {const} */ ({
@@ -186,9 +190,40 @@ const THEME_DEFINITIONS = /** @type {const} */ ({
       statusPink: '#e06fb0',
     },
   },
+  'kinetic-retro': {
+    mode: 'dark',
+    skin: 'memphis',
+    palette: {
+      ...DARK_BASE,
+      inkOnAccent: '#000000',
+      surfaceAccent: '#21143f',
+      brandPrimary: '#99e885',
+      brandBright: '#bdf0b0',
+      brandPale: '#d6f6ce',
+      brandDeep: '#00995e',
+      brandSurface: '#073222',
+      statusError: '#fd5a46',
+      statusRose: '#fb7da8',
+      statusWarning: '#ffc567',
+      statusAmber: '#f7cb46',
+      statusInfo: '#058cd7',
+      statusIndigo: '#7b6cf0',
+      statusPurple: '#a470ff',
+      statusPink: '#fe90e8',
+      // The Daily Summary card is a solid bright fill here, so it carries black ink.
+      cardWash: 1,
+      cardInk: '#000000',
+      cardInkSecondary: '#1f1f1f',
+    },
+  },
 });
 
 const THEME_IDS = Object.freeze(Object.keys(THEME_DEFINITIONS));
+
+/** The skin a theme is drawn with: `flat` unless the theme declares another. */
+function skinIdOf(themeId) {
+  return THEME_DEFINITIONS[themeId].skin ?? DEFAULT_SKIN_ID;
+}
 
 /**
  * Which named theme a display mode falls back to.
@@ -202,4 +237,4 @@ const DEFAULT_THEME_BY_MODE = Object.freeze({
   light: 'kinetic-light',
 });
 
-module.exports = { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS, THEME_IDS };
+module.exports = { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_DEFINITIONS, THEME_IDS };

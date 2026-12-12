@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 const FOOD_ICONS: ComponentProps<typeof MaterialIcons>['name'][] = [
   'restaurant',
@@ -48,34 +51,42 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
   const theme = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
   const selectedIcon = value || 'restaurant';
+  const plated = isPlated(theme.skin);
+  const trigger = (
+    <View className="flex-row items-center justify-between px-4 py-3">
+      <View className="min-w-0 flex-1 flex-row items-center gap-3">
+        <View
+          className="h-10 w-10 items-center justify-center rounded-full"
+          style={{ backgroundColor: theme.colors.accent.primary10 }}
+        >
+          <MaterialIcons
+            name={selectedIcon as any}
+            size={theme.iconSize.md}
+            color={theme.colors.accent.primary}
+          />
+        </View>
+        <Text className="text-base text-text-primary">
+          {selectedIcon || t('common.selectIcon')}
+        </Text>
+      </View>
+      <View className="shrink-0 justify-center pl-2">
+        <ChevronDown size={theme.iconSize.md} color={theme.colors.text.secondary} />
+      </View>
+    </View>
+  );
 
   return (
     <View className="gap-2">
       {label ? <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text> : null}
       <Pressable
         onPress={() => setModalVisible(true)}
-        className="overflow-hidden rounded-control border border-border-default bg-bg-tint active:opacity-70"
+        className={
+          plated
+            ? 'active:opacity-70'
+            : 'overflow-hidden rounded-control border border-border-default bg-bg-tint active:opacity-70'
+        }
       >
-        <View className="flex-row items-center justify-between px-4 py-3">
-          <View className="min-w-0 flex-1 flex-row items-center gap-3">
-            <View
-              className="h-10 w-10 items-center justify-center rounded-full"
-              style={{ backgroundColor: theme.colors.accent.primary10 }}
-            >
-              <MaterialIcons
-                name={selectedIcon as any}
-                size={theme.iconSize.md}
-                color={theme.colors.accent.primary}
-              />
-            </View>
-            <Text className="text-base text-text-primary">
-              {selectedIcon || t('common.selectIcon')}
-            </Text>
-          </View>
-          <View className="shrink-0 justify-center pl-2">
-            <ChevronDown size={theme.iconSize.md} color={theme.colors.text.secondary} />
-          </View>
-        </View>
+        {plated ? <FieldSurface>{trigger}</FieldSurface> : trigger}
       </Pressable>
 
       <BottomPopUp
@@ -96,25 +107,54 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
                     setModalVisible(false);
                   }}
                   {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
-                  className={`h-14 w-14 items-center justify-center rounded-control border ${
-                    isSelected
-                      ? 'border-accent-primary bg-accent-primary/10'
-                      : 'border-border-default bg-bg-card'
-                  } active:opacity-70`}
-                  style={{
-                    borderColor: isSelected
-                      ? theme.colors.accent.primary
-                      : theme.colors.border.default,
-                    backgroundColor: isSelected
-                      ? theme.colors.accent.primary10
-                      : theme.colors.background.card,
-                  }}
+                  className={
+                    plated
+                      ? 'h-14 w-14 active:opacity-70'
+                      : `h-14 w-14 items-center justify-center rounded-control border ${
+                          isSelected
+                            ? 'border-accent-primary bg-accent-primary/10'
+                            : 'border-border-default bg-bg-card'
+                        } active:opacity-70`
+                  }
+                  style={
+                    plated
+                      ? undefined
+                      : {
+                          borderColor: isSelected
+                            ? theme.colors.accent.primary
+                            : theme.colors.border.default,
+                          backgroundColor: isSelected
+                            ? theme.colors.accent.primary10
+                            : theme.colors.background.card,
+                        }
+                  }
                 >
-                  <MaterialIcons
-                    name={iconName}
-                    size={theme.iconSize.lg}
-                    color={isSelected ? theme.colors.accent.primary : theme.colors.text.secondary}
-                  />
+                  {plated ? (
+                    <SkinSurface
+                      tone={isSelected ? 'primary' : 'dark'}
+                      plate="none"
+                      outline={isSelected ? 'strong' : 'regular'}
+                      tier="rect"
+                      className="h-14 w-14"
+                      faceClassName="items-center justify-center"
+                    >
+                      <MaterialIcons
+                        name={iconName}
+                        size={theme.iconSize.lg}
+                        color={
+                          isSelected && theme.skin.tones
+                            ? theme.skin.tones.primary.ink
+                            : theme.colors.text.secondary
+                        }
+                      />
+                    </SkinSurface>
+                  ) : (
+                    <MaterialIcons
+                      name={iconName}
+                      size={theme.iconSize.lg}
+                      color={isSelected ? theme.colors.accent.primary : theme.colors.text.secondary}
+                    />
+                  )}
                 </Pressable>
               );
             })}
