@@ -683,9 +683,17 @@ export default function CardsTestScreen() {
           <View className="mt-4">
             <GenericCard variant="hero">
               <View className="p-4">
-                <Text className="text-lg font-semibold text-text-primary">Hero</Text>
-                <Text className="mt-2 text-sm text-text-secondary">
-                  The colorfulCard gradient. Reserved for DailySummaryCard — do not add a second
+                <Text
+                  className="text-lg font-semibold"
+                  style={{ color: theme.colors.colorfulCard.ink }}
+                >
+                  Hero
+                </Text>
+                <Text
+                  className="mt-2 text-sm"
+                  style={{ color: theme.colors.colorfulCard.inkSecondary }}
+                >
+                  The colorfulCard fill. Reserved for DailySummaryCard — do not add a second
                   consumer without updating docs/DESIGN.md.
                 </Text>
               </View>
