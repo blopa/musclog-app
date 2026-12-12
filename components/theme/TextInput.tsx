@@ -54,7 +54,7 @@ type TestInputProps = {
 
 const ANIMATION_DURATION = 100;
 
-const FlatTextInput = forwardRef<TextInputInstance, TestInputProps>(
+export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
   (
     {
       label,
@@ -80,7 +80,9 @@ const FlatTextInput = forwardRef<TextInputInstance, TestInputProps>(
     ref
   ) => {
     const theme = useTheme();
+    const { skin } = theme;
     const inputRef = useRef<TextInputInstance>(null);
+    const [focused, setFocused] = useState(false);
 
     useImperativeHandle(ref, () => inputRef.current!);
 
@@ -98,6 +100,7 @@ const FlatTextInput = forwardRef<TextInputInstance, TestInputProps>(
     }));
 
     const handleFocus = () => {
+      setFocused(true);
       focus.set(withTiming(1, { duration: ANIMATION_DURATION }));
       onFocus?.();
       if (Platform.OS === 'android' && selectTextOnFocus) {
@@ -106,6 +109,7 @@ const FlatTextInput = forwardRef<TextInputInstance, TestInputProps>(
     };
 
     const handleBlur = () => {
+      setFocused(false);
       focus.set(withTiming(0, { duration: ANIMATION_DURATION }));
       onBlur?.();
     };
@@ -178,156 +182,20 @@ const FlatTextInput = forwardRef<TextInputInstance, TestInputProps>(
       </>
     );
 
-    return (
-      <View className="flex-col gap-1.5">
-        <View className="flex-row items-center">
-          {Platform.OS === 'web' ? (
-            <Text className="text-sm font-medium text-text-secondary">{label}</Text>
-          ) : (
-            <Animated.Text className="text-sm font-medium" style={labelStyle}>
-              {label}
-            </Animated.Text>
-          )}
-          {required ? <Text className="ml-1 text-sm font-medium text-status-error">*</Text> : null}
-        </View>
-        {Platform.OS === 'web' ? (
-          <View
-            className={classNames(
-              containerClassName,
-              error ? 'border-status-error' : 'border-ink/10 focus-within:border-accent-primary'
-            )}
-          >
-            {field}
-          </View>
-        ) : (
-          <Animated.View className={containerClassName} style={borderStyle}>
-            {field}
-          </Animated.View>
-        )}
-        <FieldError message={error} />
-      </View>
-    );
-  }
-);
-
-const PlatedTextInput = forwardRef<TextInputInstance, TestInputProps>(
-  (
-    {
-      label,
-      value,
-      onChangeText,
-      placeholder,
-      inputMode,
-      keyboardType = 'default',
-      icon,
-      action,
-      secureTextEntry,
-      autoCapitalize,
-      onFocus,
-      onBlur,
-      required = false,
-      selectTextOnFocus = true,
-      multiline = false,
-      numberOfLines = 4,
-      editable = true,
-      maxLength,
-      error,
-    },
-    ref
-  ) => {
-    const theme = useTheme();
-    const inputRef = useRef<TextInputInstance>(null);
-    const [focused, setFocused] = useState(false);
-
-    useImperativeHandle(ref, () => inputRef.current!);
-
-    const idleLabel = theme.colors.text.secondary;
-
-    const handleFocus = () => {
-      setFocused(true);
-      onFocus?.();
-      if (Platform.OS === 'android' && selectTextOnFocus) {
-        inputRef.current?.setSelection(0, value?.length ?? 0);
-      }
-    };
-
-    const handleBlur = () => {
-      setFocused(false);
-      onBlur?.();
-    };
-
-    let trailing: ReactNode = null;
-    if (action) {
-      trailing = (
-        <View
-          className={classNames('absolute right-2 justify-center', {
-            'bottom-0 top-0': !multiline,
-            'top-1.5': multiline,
-          })}
-        >
-          <IconButton
-            icon={action.icon}
-            accessibilityLabel={action.accessibilityLabel}
-            onPress={action.onPress}
-            size="sm"
-            variant="ghost"
-            color={action.color ?? theme.colors.text.secondary}
-          />
-        </View>
-      );
-    } else if (icon) {
-      trailing = (
-        <View
-          className={classNames('absolute right-4 justify-center', {
-            'bottom-0 top-0': !multiline,
-            'top-3': multiline,
-          })}
-        >
-          {icon}
-        </View>
+    let labelNode: ReactNode;
+    if (Platform.OS === 'web' || isPlated(skin)) {
+      labelNode = <Text className="text-sm font-medium text-text-secondary">{label}</Text>;
+    } else {
+      labelNode = (
+        <Animated.Text className="text-sm font-medium" style={labelStyle}>
+          {label}
+        </Animated.Text>
       );
     }
 
-    const field = (
-      <>
-        <RNTextInput
-          ref={inputRef}
-          accessibilityLabel={typeof label === 'string' ? label : undefined}
-          className="flex-1 border-none bg-transparent p-0 pr-10 text-text-primary"
-          placeholder={placeholder}
-          placeholderTextColor={theme.colors.text.tertiary}
-          value={value}
-          onChangeText={onChangeText}
-          inputMode={inputMode}
-          keyboardType={keyboardType}
-          secureTextEntry={secureTextEntry}
-          autoCapitalize={autoCapitalize}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
-          style={{ borderWidth: theme.borderWidth.none, minWidth: 0 }}
-          selectTextOnFocus={Platform.select({ ios: selectTextOnFocus, default: false })}
-          multiline={multiline}
-          numberOfLines={multiline ? numberOfLines : undefined}
-          textAlignVertical={multiline ? 'top' : 'center'}
-          editable={editable}
-          maxLength={maxLength}
-        />
-        {trailing}
-      </>
-    );
-
-    return (
-      <View className="flex-col gap-1.5">
-        <View className="flex-row items-center">
-          {Platform.OS === 'web' ? (
-            <Text className="text-sm font-medium text-text-secondary">{label}</Text>
-          ) : (
-            <Text className="text-sm font-medium" style={{ color: idleLabel }}>
-              {label}
-            </Text>
-          )}
-          {required ? <Text className="ml-1 text-sm font-medium text-status-error">*</Text> : null}
-        </View>
+    let box: ReactNode;
+    if (isPlated(skin)) {
+      box = (
         <FieldSurface
           focused={focused}
           invalid={Boolean(error)}
@@ -338,18 +206,37 @@ const PlatedTextInput = forwardRef<TextInputInstance, TestInputProps>(
         >
           {field}
         </FieldSurface>
+      );
+    } else if (Platform.OS === 'web') {
+      box = (
+        <View
+          className={classNames(
+            containerClassName,
+            error ? 'border-status-error' : 'border-ink/10 focus-within:border-accent-primary'
+          )}
+        >
+          {field}
+        </View>
+      );
+    } else {
+      box = (
+        <Animated.View className={containerClassName} style={borderStyle}>
+          {field}
+        </Animated.View>
+      );
+    }
+
+    return (
+      <View className="flex-col gap-1.5">
+        <View className="flex-row items-center">
+          {labelNode}
+          {required ? <Text className="ml-1 text-sm font-medium text-status-error">*</Text> : null}
+        </View>
+        {box}
         <FieldError message={error} />
       </View>
     );
   }
 );
 
-export const TextInput = forwardRef<TextInputInstance, TestInputProps>((props, ref) => {
-  const { skin } = useTheme();
-
-  return isPlated(skin) ? (
-    <PlatedTextInput {...props} ref={ref} />
-  ) : (
-    <FlatTextInput {...props} ref={ref} />
-  );
-});
+TextInput.displayName = 'TextInput';

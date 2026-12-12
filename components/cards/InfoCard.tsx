@@ -8,6 +8,7 @@ import { Sticker } from '@/components/skin/Sticker';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
 import { isPlated, type ToneName } from '@/utils/skin';
@@ -196,6 +197,7 @@ function FlatInfoCard(props: SurfaceProps) {
 
 function PlatedInfoCard(props: SurfaceProps) {
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const display = useDisplayFont();
   const cramped = useIsCramped();
   const press = usePressTravel();
@@ -203,7 +205,7 @@ function PlatedInfoCard(props: SurfaceProps) {
   const look = PLATED_LOOKS[variant];
   const badgeSize = PLATED_ICONS[size];
   const { fontSize } = sizeStylesFor(theme, size);
-  const ink = theme.skin.tones?.[look.tone].ink ?? theme.colors.text.primary;
+  const ink = skin.tones[look.tone].ink;
   const badge = cramped ? null : (
     <Sticker size={badgeSize.sticker} tone={look.sticker} tilt={look.tilt}>
       {(stickerInk) => <Icon size={badgeSize.icon} color={stickerInk} strokeWidth={2.5} />}

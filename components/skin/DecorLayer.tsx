@@ -7,7 +7,7 @@ import { Stairs } from '@/components/skin/decor/Stairs';
 import { Triangle } from '@/components/skin/decor/Triangle';
 import type { DecorPlacement } from '@/components/skin/decorTypes';
 import { useTheme } from '@/hooks/useTheme';
-import type { SkinTone } from '@/utils/skin';
+import { isPlated, type SkinTone } from '@/utils/skin';
 
 const DEFAULT_SIZE = { squiggle: 56, triangle: 28, sparks: 26, stairs: 40, halftone: 0 } as const;
 const STAIR_STEPS = 4;
@@ -48,9 +48,8 @@ function ShapeFor({ placement, tone }: { placement: DecorPlacement; tone: SkinTo
 
 export function DecorLayer({ placements }: { placements: DecorPlacement[] }) {
   const { skin } = useTheme();
-  const tones = skin.tones;
   const shown = Math.round(placements.length * Math.min(skin.decorDensity, 1));
-  if (!tones || shown === 0) {
+  if (!isPlated(skin) || shown === 0) {
     return null;
   }
 
@@ -65,7 +64,7 @@ export function DecorLayer({ placements }: { placements: DecorPlacement[] }) {
           pointerEvents="none"
           style={anchorStyle(placement)}
         >
-          <ShapeFor placement={placement} tone={tones[placement.tone]} />
+          <ShapeFor placement={placement} tone={skin.tones[placement.tone]} />
         </View>
       ))}
     </View>

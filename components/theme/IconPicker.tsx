@@ -51,7 +51,8 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
   const theme = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
   const selectedIcon = value || 'restaurant';
-  const plated = isPlated(theme.skin);
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const trigger = (
     <View className="flex-row items-center justify-between px-4 py-3">
       <View className="min-w-0 flex-1 flex-row items-center gap-3">
@@ -142,8 +143,8 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
                         name={iconName}
                         size={theme.iconSize.lg}
                         color={
-                          isSelected && theme.skin.tones
-                            ? theme.skin.tones.primary.ink
+                          isSelected && plated
+                            ? skin.tones.primary.ink
                             : theme.colors.text.secondary
                         }
                       />

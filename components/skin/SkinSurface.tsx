@@ -20,7 +20,7 @@ import { FlexRules } from '@/components/skin/FlexRules';
 import { RestoredInkContext } from '@/context/RestoredInkContext';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type PlateSize, type Skin, type SkinTone, type ToneName } from '@/utils/skin';
+import { isPlated, type PlatedSkin, type PlateSize, type ToneName } from '@/utils/skin';
 import { buildSlab } from '@/utils/slabPath';
 
 type SurfaceSize = { width: number; height: number };
@@ -47,7 +47,7 @@ export type SkinSurfaceProps = {
   children?: ReactNode;
 };
 
-type PlatedSurfaceProps = SkinSurfaceProps & { skin: Skin; tones: Record<ToneName, SkinTone> };
+type PlatedSurfaceProps = SkinSurfaceProps & { skin: PlatedSkin };
 
 const DEFAULT_RADIUS = 12;
 const DEFAULT_SEED = 'slab';
@@ -58,7 +58,6 @@ const behindContent = StyleSheet.flatten([fillParent, { zIndex: -1 }]);
 
 function PlatedSurface({
   skin,
-  tones,
   tone: toneName = 'dark',
   plateTone,
   plate = 'md',
@@ -79,10 +78,10 @@ function PlatedSurface({
   testID,
   children,
 }: PlatedSurfaceProps) {
-  const tone = tones[toneName];
+  const tone = skin.tones[toneName];
   const offset = plate === 'none' ? 0 : skin.plateOffset[plate];
   const outlineWidth = outline === 'none' ? 0 : skin.outline[outline];
-  const plateFill = plateTone ? tones[plateTone].fill : tone.plate;
+  const plateFill = plateTone ? skin.tones[plateTone].fill : tone.plate;
   const travel = offset * skin.pressTravel;
   const inheritedInk = useContext(RestoredInkContext);
   const restoredInk = toneName === 'dark' ? inheritedInk : null;
@@ -219,7 +218,7 @@ export function SkinSurface(props: SkinSurfaceProps) {
   const { skin } = useTheme();
   const { className, faceClassName, style, faceStyle, testID, children } = props;
 
-  if (!isPlated(skin) || !skin.tones) {
+  if (!isPlated(skin)) {
     return (
       <View className={className} style={style} testID={testID}>
         <View className={faceClassName} style={faceStyle}>
@@ -229,5 +228,5 @@ export function SkinSurface(props: SkinSurfaceProps) {
     );
   }
 
-  return <PlatedSurface {...props} skin={skin} tones={skin.tones} />;
+  return <PlatedSurface {...props} skin={skin} />;
 }

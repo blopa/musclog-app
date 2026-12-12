@@ -4,11 +4,11 @@ import { Image, Pressable, type PressableProps, Text, View } from 'react-native'
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import type { ToneName } from '@/utils/skin';
+import { tiltFor, type ToneName } from '@/utils/skin';
 
 const ROW_TONES: ToneName[] = ['pink', 'cyan', 'yellow', 'orange', 'lilac'];
-const TILE_TILTS = [-3, 2, -2, 3, -1];
 const TILE_SIZE = 44;
 const INDICATOR_SIZE = 24;
 
@@ -42,12 +42,9 @@ export function PlatedOptionCard({
 }: PlatedOptionCardProps) {
   const theme = useTheme();
   const press = usePressTravel();
-  const tones = theme.skin.tones;
+  const { tones } = usePlatedSkin();
   const tone: ToneName = selected ? 'primary' : 'dark';
-  const colors = {
-    ink: tones?.[tone].ink ?? theme.colors.text.primary,
-    inkSoft: tones?.[tone].inkSoft ?? theme.colors.text.secondary,
-  };
+  const colors = { ink: tones[tone].ink, inkSoft: tones[tone].inkSoft };
 
   return (
     <Pressable
@@ -61,7 +58,7 @@ export function PlatedOptionCard({
         plate="sm"
         plateTone={selected ? undefined : ROW_TONES[index % ROW_TONES.length]}
         outline="regular"
-        outlineColor={tones?.dark.outline}
+        outlineColor={tones.dark.outline}
         tier="rect"
         radius={theme.borderRadius.card}
         press={still ? undefined : press.progress}
@@ -98,8 +95,9 @@ export function PlatedOptionTile({
   art,
 }: PlatedOptionTileProps) {
   const theme = useTheme();
+  const { tones } = usePlatedSkin();
   const tone = ROW_TONES[index % ROW_TONES.length];
-  const tilt = TILE_TILTS[index % TILE_TILTS.length];
+  const tilt = tiltFor(index);
   const photo = imageUrl?.trim();
   let content = art;
 
@@ -113,12 +111,7 @@ export function PlatedOptionTile({
       />
     );
   } else if (!content && Icon) {
-    content = (
-      <Icon
-        size={theme.iconSize.lg}
-        color={theme.skin.tones?.[tone].ink ?? theme.colors.text.primary}
-      />
-    );
+    content = <Icon size={theme.iconSize.lg} color={tones[tone].ink} />;
   }
 
   return (
@@ -147,7 +140,7 @@ type PlatedOptionIndicatorProps = { selected: boolean; round: boolean; order?: n
 
 export function PlatedOptionIndicator({ selected, round, order }: PlatedOptionIndicatorProps) {
   const theme = useTheme();
-  const ink = theme.skin.tones?.yellow.ink ?? theme.colors.text.primary;
+  const { ink } = usePlatedSkin().tones.yellow;
   let mark = <View />;
   if (selected) {
     mark =

@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { SkinPressable } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
@@ -48,7 +48,8 @@ export function WeeklyReviewCard({
   const accessibilityLabel = [t('weeklyReview.title'), statusLabel].filter(Boolean).join(', ');
 
   const Icon = ready ? CalendarCheck : CalendarClock;
-  const plated = isPlated(theme.skin);
+  const { skin } = theme;
+  const plated = isPlated(skin);
   let surfaceClass = 'active:opacity-70';
   if (!plated) {
     surfaceClass = ready
@@ -132,7 +133,7 @@ export function WeeklyReviewCard({
       tone="dark"
       plate="sm"
       outline="regular"
-      faceStyle={ready ? { borderColor: theme.skin.tones?.primary.fill } : undefined}
+      faceStyle={ready && plated ? { borderColor: skin.tones.primary.fill } : undefined}
       decor={[{ shape: 'sparks', tone: 'primary', anchor: 'topRight', size: 22 }]}
     >
       {card}

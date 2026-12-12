@@ -94,6 +94,7 @@ import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated } from '@/utils/skin';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
@@ -146,15 +147,14 @@ const getConversationContextIcon = (
 };
 
 const renderMessageText = (props: any, theme: Theme) => {
+  const ownInk = isPlated(theme.skin) ? theme.skin.tones.primary.ink : theme.colors.text.onAccent;
+
   return (
     <Text
       style={{
         fontSize: theme.typography.fontSize.sm,
         lineHeight: theme.typography.lineHeight.normal * theme.typography.fontSize.sm,
-        color:
-          props.currentMessage?.user._id === 1
-            ? (theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent)
-            : theme.colors.text.primary,
+        color: props.currentMessage?.user._id === 1 ? ownInk : theme.colors.text.primary,
       }}
     >
       {props.currentMessage?.text}

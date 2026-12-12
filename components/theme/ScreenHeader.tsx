@@ -33,7 +33,8 @@ export function ScreenHeader({
   testID,
 }: ScreenHeaderProps) {
   const theme = useTheme();
-  const plated = isPlated(theme.skin);
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const displayFont = useDisplayFont();
   const router = useRouter();
   const { rawSlots } = useNavigationItems();
@@ -53,8 +54,8 @@ export function ScreenHeader({
       style={
         plated
           ? {
-              borderBottomColor: theme.skin.tones?.dark.outline,
-              borderBottomWidth: theme.skin.outline.regular,
+              borderBottomColor: skin.tones.dark.outline,
+              borderBottomWidth: skin.outline.regular,
             }
           : undefined
       }

@@ -39,7 +39,7 @@ type FullScreenModalProps = {
   overlay?: ReactNode;
 };
 
-function ModalContent({
+export function FullScreenModal({
   visible,
   onClose,
   onShow,
@@ -56,14 +56,14 @@ function ModalContent({
   confettiWithLoggy = true,
   scrollCue = 'subtle',
   overlay,
-  plated = false,
-}: FullScreenModalProps & { plated?: boolean }) {
+}: FullScreenModalProps) {
   const theme = useTheme();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const displayFont = useDisplayFont();
-  const rule =
-    plated && theme.skin.tones
-      ? { borderColor: theme.skin.tones.dark.outline, borderWidth: theme.skin.outline.strong }
-      : undefined;
+  const rule = plated
+    ? { borderColor: skin.tones.dark.outline, borderWidth: skin.outline.strong }
+    : undefined;
   const ownScrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const bodyRef = scrollViewRef ?? ownScrollRef;
   const { scrollProps, FadeIndicator } = useScrollFade(
@@ -88,11 +88,9 @@ function ModalContent({
     wasVisibleRef.current = visible;
   }, [visible]);
 
-  // Web-specific ScrollView styles to prevent browser gestures
   const webScrollViewStyle =
     Platform.OS === 'web'
       ? ({
-          // Allow vertical scrolling but prevent horizontal browser gestures
           touchAction: 'pan-y',
         } as any)
       : {};
@@ -201,7 +199,7 @@ function ModalContent({
 
             {footer ? (
               <BottomButtonWrapper onHeightChange={setFooterHeight}>
-                {plated && rule ? (
+                {rule ? (
                   <View style={{ borderTopWidth: rule.borderWidth, borderColor: rule.borderColor }}>
                     {footer}
                     <View style={{ height: theme.spacing.margin.base }} />
@@ -253,10 +251,4 @@ function ModalContent({
       {showConfetti ? <ConfettiOverlay withLoggy={confettiWithLoggy} /> : null}
     </Modal>
   );
-}
-
-export function FullScreenModal(props: FullScreenModalProps) {
-  const { skin } = useTheme();
-
-  return isPlated(skin) ? <ModalContent {...props} plated /> : <ModalContent {...props} />;
 }

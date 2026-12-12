@@ -13,6 +13,7 @@ import {
 } from '@/components/theme/buttonMetrics';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export type SkinButtonProps = {
   label: string;
@@ -54,9 +55,9 @@ export function SkinButton({
   const press = usePressTravel();
   const isDisabled = disabled || loading;
   const look = getButtonSkinLook(variant, size, isDisabled);
-  const palette = theme.skin.tones?.[look.tone];
+  const { skin } = theme;
 
-  let ink = palette?.ink ?? theme.colors.text.primary;
+  let ink = isPlated(skin) ? skin.tones[look.tone].ink : theme.colors.text.primary;
   if (isDisabled) {
     ink = theme.colors.text.primary30;
   } else if (variant === 'roseOutline') {

@@ -10,10 +10,6 @@ const CANVAS = 1024;
 const CENTRE = CANVAS / 2;
 const FONT_PATH = require.resolve('../assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
 
-/**
- * How the drawing sits in a 1024 canvas. The adaptive art has to survive a round launcher mask,
- * while the iOS icon shows its whole square.
- */
 const SURFACE_LAYOUT = Object.freeze({
   adaptive: Object.freeze({ scale: 0.96, drop: 0 }),
   opaque: Object.freeze({ scale: 1.24, drop: 14 }),
@@ -22,7 +18,6 @@ const SURFACE_LAYOUT = Object.freeze({
 const OUTLINE = 12;
 const PLATE_OFFSET = 34;
 const BADGE_PLATE_OFFSET = 14;
-/** The badge art is drawn this much inside its placement, so the black ring shows round it. */
 const BADGE_RING = 4;
 
 const SLAB = [
@@ -54,7 +49,6 @@ function font() {
   return cachedFont;
 }
 
-/** A line of text as one outline path, `width` wide and centred on `centre`. */
 function textPath({ text, width, centre, baseline }) {
   const run = font().layout(text);
   const scale = width / run.advanceWidth;
@@ -87,7 +81,6 @@ function outlinedLine(d, color, thickness) {
   return line(MEMPHIS_SWATCHES.black, thickness + OUTLINE * 1.4) + line(color, thickness);
 }
 
-/** Text with a black outline and a hard extrusion, as the app's `StickerText` draws it. */
 function stickerText(d, { fill, plate, stroke, depth }) {
   const copy = (color, offset) =>
     `<path d="${d}" transform="translate(${offset} ${offset})" fill="${color}" stroke="${color}" stroke-width="${stroke * 2}" stroke-linejoin="round"/>`;
@@ -178,10 +171,6 @@ function badgeBase({ cx, cy, radius }) {
   );
 }
 
-/**
- * The Retro icon: the skin's cut slab on a hard plate, with its sticker lettering and decoration,
- * drawn from shapes so it shares no art with the glossy tile. `badge` is a `BADGE_PLACEMENT` entry.
- */
 async function renderMemphisIcon({
   width,
   height,
@@ -217,7 +206,6 @@ async function renderMemphisIcon({
     .toBuffer();
 }
 
-/** The lowest point of the lettering's chip, in the 1024 canvas, for placing the badge under it. */
 function memphisLetteringBottom(surface, lift = 0) {
   const { scale, drop } = SURFACE_LAYOUT[surface];
   const halfWidth = TAGLINE.width / 2 + TAGLINE.padding.x;

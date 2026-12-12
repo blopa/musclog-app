@@ -7,6 +7,7 @@ import { Sticker } from '@/components/skin/Sticker';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { getButtonMetrics } from '@/components/theme/buttonMetrics';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -36,11 +37,10 @@ function PlatedListAddButton({
   accessibilityLabel,
 }: ListAddButtonProps) {
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const press = usePressTravel();
   const metrics = getButtonMetrics(theme).md;
-  const ink = disabled
-    ? theme.colors.text.primary30
-    : (theme.skin.tones?.dark.ink ?? theme.colors.text.primary);
+  const ink = disabled ? theme.colors.text.primary30 : skin.tones.dark.ink;
 
   return (
     <Pressable

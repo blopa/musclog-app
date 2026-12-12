@@ -49,11 +49,7 @@ function renderLeadingIcon(
 export function ListRow(props: ListRowProps) {
   const { skin } = useTheme();
 
-  return isPlated(skin) ? <PlatedListRow {...props} /> : <FlatListRow {...props} />;
-}
-
-function FlatListRow(props: ListRowProps) {
-  return <ListRowBody {...props} />;
+  return isPlated(skin) ? <PlatedListRow {...props} /> : <ListRowBody {...props} />;
 }
 
 function PlatedListRow(props: ListRowProps) {

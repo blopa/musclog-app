@@ -10,9 +10,10 @@ import {
   View,
 } from 'react-native';
 
+import { PlatedKey } from '@/components/skin/PlatedKey';
 import { SkinSurface } from '@/components/skin/SkinSurface';
-import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';
 
@@ -188,38 +189,18 @@ function PlatedStepKey({
   onPress: () => void;
 }) {
   const theme = useTheme();
-  const press = usePressTravel();
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <PlatedKey
+      face={PLATED_KEY_SIZE}
+      tone="paper"
+      radius={theme.borderRadius.inner}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      onPressIn={press.onPressIn}
-      onPressOut={press.onPressOut}
       hitSlop={12}
     >
-      <SkinSurface
-        tone="paper"
-        plate="sm"
-        outline="regular"
-        tier="rect"
-        radius={theme.borderRadius.inner}
-        press={press.progress}
-        faceStyle={{
-          alignItems: 'center',
-          height: PLATED_KEY_SIZE,
-          justifyContent: 'center',
-          width: PLATED_KEY_SIZE,
-        }}
-      >
-        <Icon
-          size={theme.iconSize.lg}
-          color={theme.skin.tones?.paper.ink ?? theme.colors.text.primary}
-          strokeWidth={3}
-        />
-      </SkinSurface>
-    </Pressable>
+      {(ink) => <Icon size={theme.iconSize.lg} color={ink} strokeWidth={3} />}
+    </PlatedKey>
   );
 }
 
@@ -233,9 +214,8 @@ function PlatedCalorieTargetCard({
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const { t } = useTranslation();
-  const tones = theme.skin.tones;
-  const ink = tones?.primary.ink ?? theme.colors.text.primary;
-  const inkSoft = tones?.primary.inkSoft ?? theme.colors.text.secondary;
+  const { tones } = usePlatedSkin();
+  const { ink, inkSoft } = tones.primary;
 
   return (
     <SkinSurface
@@ -243,7 +223,7 @@ function PlatedCalorieTargetCard({
       plate="lg"
       plateTone="pink"
       outline="strong"
-      outlineColor={tones?.dark.outline}
+      outlineColor={tones.dark.outline}
       tier="slab"
       seed="calorie-target"
       radius={theme.borderRadius.card}
@@ -298,7 +278,7 @@ function PlatedCalorieTargetCard({
           >
             <Text
               className="text-center text-sm font-semibold"
-              style={{ color: tones?.[BALANCE_TONES[estimate.balance]].ink ?? ink }}
+              style={{ color: tones[BALANCE_TONES[estimate.balance]].ink }}
             >
               {estimate.balanceLabel}
             </Text>

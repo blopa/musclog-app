@@ -14,6 +14,7 @@ import { ListGroup } from '@/components/theme/ListGroup';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { ThemeScope } from '@/context/ThemeContext';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import type { ToneName } from '@/utils/skin';
 
@@ -39,8 +40,8 @@ const DECOR: DecorPlacement[] = [
 ];
 
 function ToneBlock({ tier, tone }: { tier: 'rect' | 'slab'; tone: ToneName }) {
-  const { skin } = useTheme();
-  const palette = skin.tones?.[tone];
+  const skin = usePlatedSkin();
+  const palette = skin.tones[tone];
 
   return (
     <SkinSurface
@@ -49,16 +50,16 @@ function ToneBlock({ tier, tone }: { tier: 'rect' | 'slab'; tone: ToneName }) {
       seed={tone}
       faceStyle={{ justifyContent: 'center', minHeight: 72, padding: 16 }}
     >
-      <Text style={{ color: palette?.ink, fontSize: 16, fontWeight: '700' }}>{tone}</Text>
-      <Text style={{ color: palette?.inkSoft, fontSize: 13 }}>
-        Ink {palette?.ink} on {palette?.fill}
+      <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700' }}>{tone}</Text>
+      <Text style={{ color: palette.inkSoft, fontSize: 13 }}>
+        Ink {palette.ink} on {palette.fill}
       </Text>
     </SkinSurface>
   );
 }
 
 function PressDemo({ tier }: { tier: 'rect' | 'slab' }) {
-  const { skin } = useTheme();
+  const skin = usePlatedSkin();
   const press = usePressTravel();
 
   return (
@@ -76,7 +77,13 @@ function PressDemo({ tier }: { tier: 'rect' | 'slab' }) {
         press={press.progress}
         faceStyle={{ alignItems: 'center', paddingHorizontal: 24, paddingVertical: 14 }}
       >
-        <Text style={{ color: skin.tones?.primary.ink, fontSize: 16, fontWeight: '700' }}>
+        <Text
+          style={{
+            color: skin.tones.primary.ink,
+            fontSize: 16,
+            fontWeight: '700',
+          }}
+        >
           Press me ({tier})
         </Text>
       </SkinSurface>
@@ -151,8 +158,9 @@ function SettingsRowsDemo() {
 
 function RetroGallery() {
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const display = useDisplayFont();
-  const swatches = Object.entries(theme.skin.swatches ?? {});
+  const swatches = Object.entries(skin.swatches);
 
   return (
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
@@ -214,13 +222,25 @@ function RetroGallery() {
                 outline="strong"
                 faceStyle={{ padding: 16 }}
               >
-                <Text style={{ color: theme.skin.tones?.pink.ink, fontWeight: '700' }}>
+                <Text
+                  style={{
+                    color: skin.tones.pink.ink,
+                    fontWeight: '700',
+                  }}
+                >
                   {plate}
                 </Text>
               </SkinSurface>
             ))}
             <SkinSurface tone="cyan" plate="none" outline="none" faceStyle={{ padding: 16 }}>
-              <Text style={{ color: theme.skin.tones?.cyan.ink, fontWeight: '700' }}>none</Text>
+              <Text
+                style={{
+                  color: skin.tones.cyan.ink,
+                  fontWeight: '700',
+                }}
+              >
+                none
+              </Text>
             </SkinSurface>
           </View>
         </TestSection>
@@ -235,10 +255,23 @@ function RetroGallery() {
             decor={DECOR}
             faceStyle={{ justifyContent: 'center', minHeight: 140, padding: 20 }}
           >
-            <Text style={[display, { color: theme.skin.tones?.dark.ink, fontSize: 24 }]}>
+            <Text
+              style={[
+                display,
+                {
+                  color: skin.tones.dark.ink,
+                  fontSize: 24,
+                },
+              ]}
+            >
               Today is leg day
             </Text>
-            <Text style={{ color: theme.skin.tones?.dark.inkSoft, fontSize: 14 }}>
+            <Text
+              style={{
+                color: skin.tones.dark.inkSoft,
+                fontSize: 14,
+              }}
+            >
               Squiggles, triangles, halftone dots, sparks and stairs sit behind the text.
             </Text>
           </SkinSurface>

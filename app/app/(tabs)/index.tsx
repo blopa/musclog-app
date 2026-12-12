@@ -105,7 +105,8 @@ type GoalsManagementTab = (typeof GOALS_MANAGEMENT_TAB)[keyof typeof GOALS_MANAG
 export default function HomeScreen() {
   const [widgetCameraLaunch] = useState(() => global.__PENDING_WIDGET_ACTION === 'open-camera');
   const theme = useTheme();
-  const plated = isPlated(theme.skin);
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const displayFont = useDisplayFont();
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -451,7 +452,13 @@ export default function HomeScreen() {
                   accessibilityRole="header"
                   numberOfLines={1}
                   adjustsFontSizeToFit
-                  style={[displayFont, { color: theme.skin.tones?.yellow.ink, fontSize: 20 }]}
+                  style={[
+                    displayFont,
+                    {
+                      color: skin.tones.yellow.ink,
+                      fontSize: 20,
+                    },
+                  ]}
                 >
                   {headerDate}
                 </Text>

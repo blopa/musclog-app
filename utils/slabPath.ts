@@ -59,13 +59,6 @@ function rounded(value: number): number {
   return Math.round(value * DECIMALS) / DECIMALS;
 }
 
-/**
- * The outline of a "slab": a parallelogram leaning to the right with two diagonal corners snipped
- * hard and the others barely, each vertex pulled a little towards the middle so no two edges are
- * quite parallel. Pure and deterministic: the same spec always draws the same shape, so a card keeps
- * its look between renders and platforms. Every point stays `inset` away from the box, which is
- * where half the stroke width goes.
- */
 export function buildSlab(spec: SlabSpec): Slab {
   const inset = spec.inset ?? 0;
   const left = inset;

@@ -1,10 +1,10 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { type AccessibilityState, Pressable } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { usePressTravel } from '@/components/skin/usePressTravel';
+import { PlatedKey } from '@/components/skin/PlatedKey';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
+import { isPlated } from '@/utils/skin';
 
 export type IconButtonSize = 'sm' | 'md' | 'lg';
 
@@ -57,36 +57,24 @@ function PlatedIconButton({
   testID,
 }: IconButtonProps) {
   const theme = useTheme();
-  const press = usePressTravel();
+  const skin = usePlatedSkin();
   const config = SIZE[size];
-  const tone: ToneName = variant === 'media' ? 'paper' : 'dark';
-  const face = config.side - theme.skin.plateOffset.sm;
-  const ink = color ?? theme.skin.tones?.[tone].ink ?? theme.colors.text.primary;
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <PlatedKey
+      face={config.side - skin.plateOffset.sm}
+      tone={variant === 'media' ? 'paper' : 'dark'}
+      radius={theme.borderRadius.control}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ ...accessibilityState, disabled }}
       disabled={disabled}
       onPress={onPress}
-      onPressIn={press.onPressIn}
-      onPressOut={press.onPressOut}
       hitSlop={config.hitSlop}
       testID={testID}
       style={disabled ? { opacity: theme.colors.opacity.medium } : undefined}
     >
-      <SkinSurface
-        tone={tone}
-        plate="sm"
-        tier="rect"
-        radius={theme.borderRadius.control}
-        press={press.progress}
-        faceStyle={{ alignItems: 'center', height: face, justifyContent: 'center', width: face }}
-      >
-        <Icon size={theme.iconSize[config.icon]} color={ink} />
-      </SkinSurface>
-    </Pressable>
+      {(ink) => <Icon size={theme.iconSize[config.icon]} color={color ?? ink} />}
+    </PlatedKey>
   );
 }
 

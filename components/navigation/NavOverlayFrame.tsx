@@ -71,10 +71,10 @@ export function NavOverlayTarget({
   flatIconColor,
 }: NavOverlayTargetProps) {
   const { colors, skin, borderRadius, strokeWidth } = useTheme();
-  const palette = skin.tones?.[tone];
+  const palette = isPlated(skin) ? skin.tones[tone] : undefined;
   const style = { width: size, height: size, transform: [{ scale: 1 + progress * 0.3 }] };
 
-  if (isPlated(skin) && palette) {
+  if (palette) {
     return (
       <SkinSurface
         tone={tone}

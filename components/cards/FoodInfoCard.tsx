@@ -90,9 +90,9 @@ function MacroTile({ macro, label, value, blurred }: MacroTileProps) {
 
 function MacroDot({ macro }: { macro: Macro }) {
   const { skin } = useTheme();
-  const tone = skin.tones?.[MACRO_TONES[macro]];
+  const tone = isPlated(skin) ? skin.tones[MACRO_TONES[macro]] : undefined;
 
-  if (isPlated(skin) && tone) {
+  if (tone) {
     return (
       <View
         className="h-3 w-3"

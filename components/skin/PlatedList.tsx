@@ -3,6 +3,7 @@ import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 
 type PlatedListProps = {
@@ -13,13 +14,13 @@ type PlatedListProps = {
 };
 
 function PlatedDivider() {
-  const { skin } = useTheme();
+  const skin = usePlatedSkin();
 
   return (
     <View
       style={{
         height: skin.outline.regular,
-        backgroundColor: skin.tones?.dark.outline ?? skin.outlineColor,
+        backgroundColor: skin.tones.dark.outline,
       }}
     />
   );
@@ -27,8 +28,9 @@ function PlatedDivider() {
 
 export function PlatedList({ children, header, style, testID }: PlatedListProps) {
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const rows = Children.toArray(children).filter((child) => isValidElement(child));
-  const fill = theme.skin.tones?.dark.fill ?? theme.colors.background.card;
+  const fill = skin.tones.dark.fill;
 
   return (
     <SkinSurface

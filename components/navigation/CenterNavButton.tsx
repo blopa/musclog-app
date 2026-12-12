@@ -12,6 +12,7 @@ import {
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
 import { isPlated } from '@/utils/skin';
@@ -150,6 +151,7 @@ function SkinCenterNavButton({
   onLayout,
 }: CenterNavButtonProps) {
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const { width } = useWindowDimensions();
   const diameter = centerButtonDiameter(width);
   const followsFinger = onPressMove !== undefined;
@@ -204,7 +206,7 @@ function SkinCenterNavButton({
         >
           <Icon
             size={width < 350 ? theme.iconSize.md : theme.iconSize.xl}
-            color={theme.skin.tones![tone].ink}
+            color={skin.tones[tone].ink}
             strokeWidth={theme.strokeWidth.medium}
           />
         </SkinSurface>

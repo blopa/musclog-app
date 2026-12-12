@@ -21,9 +21,9 @@ export function CheckRadioBox({
   type = 'checkbox',
 }: TestToggleProps) {
   const theme = useTheme();
-  const plated = isPlated(theme.skin);
-  const indicatorColor =
-    plated && theme.skin.tones ? theme.skin.tones.primary.ink : theme.colors.accent.primary;
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const indicatorColor = plated ? skin.tones.primary.ink : theme.colors.accent.primary;
   const renderIndicator = () => {
     if (!value) {
       return null;

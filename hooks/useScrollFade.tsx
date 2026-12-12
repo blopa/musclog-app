@@ -30,7 +30,7 @@ export function useScrollFade(
   const { t } = useTranslation();
   const theme = useTheme();
   const look = CUE_LOOK[variant];
-  const retroTone = isPlated(theme.skin) ? theme.skin.tones?.yellow : undefined;
+  const retroTone = isPlated(theme.skin) ? theme.skin.tones.yellow : undefined;
   const faceSize = look.disc - theme.skin.plateOffset.sm;
   const press = usePressTravel();
   const slop = (44 - look.disc) / 2;

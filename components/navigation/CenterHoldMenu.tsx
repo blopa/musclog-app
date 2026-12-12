@@ -12,8 +12,8 @@ import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import type { CenterDrag } from '@/utils/centerButtonGesture';
+import { isPlated } from '@/utils/skin';
 
 const MAX_TITLE_FONT_SCALE = 1.2;
 
@@ -49,7 +49,7 @@ export function CenterHoldMenu({ drag, canSwitch, buttonTop }: CenterHoldMenuPro
             <Text
               maxFontSizeMultiplier={MAX_TITLE_FONT_SCALE}
               className="text-center text-2xl font-semibold"
-              style={[displayFont, { color: theme.skin.tones?.paper.ink }]}
+              style={[displayFont, { color: theme.skin.tones.paper.ink }]}
             >
               {t('voiceInput.holdMenu.releaseForCamera')}
             </Text>

@@ -3,7 +3,7 @@ import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
-import type { ToneName } from '@/utils/skin';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 type StickerProps = {
   children: (ink: string) => ReactNode;
@@ -27,7 +27,7 @@ export function Sticker({
   flatInk,
 }: StickerProps) {
   const theme = useTheme();
-  const tones = theme.skin.tones;
+  const { skin } = theme;
   const centered = {
     alignItems: 'center',
     height: size,
@@ -35,7 +35,7 @@ export function Sticker({
     width: size,
   } as const;
 
-  if (!tones) {
+  if (!isPlated(skin)) {
     return (
       <View className={flatClassName} style={flatClassName ? flatStyle : [centered, flatStyle]}>
         {children(flatInk ?? theme.colors.text.primary)}
@@ -43,7 +43,7 @@ export function Sticker({
     );
   }
 
-  const footprint = size + theme.skin.plateOffset.sm;
+  const footprint = size + skin.plateOffset.sm;
 
   return (
     <SkinSurface
@@ -56,7 +56,7 @@ export function Sticker({
         tilt ? { transform: [{ rotate: `${tilt}deg` }] } : undefined,
       ]}
     >
-      {children(tones[tone].ink)}
+      {children(skin.tones[tone].ink)}
     </SkinSurface>
   );
 }

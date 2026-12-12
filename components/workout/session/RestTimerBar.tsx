@@ -50,7 +50,8 @@ export function RestTimerBar({
   const { t } = useTranslation();
   const theme = useTheme();
   const displayFont = useDisplayFont();
-  const plated = isPlated(theme.skin);
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const { restTimerHaptics, restHapticStrength, restHeadsUpSeconds } = useSettings();
   const clock = useClockFormat();
   const resting = remaining > 0;
@@ -85,7 +86,7 @@ export function RestTimerBar({
             style={{
               height: 4,
               width: `${fraction * 100}%`,
-              backgroundColor: theme.skin.tones!.primary.fill,
+              backgroundColor: skin.tones.primary.fill,
             }}
           />
         </SkinSurface>

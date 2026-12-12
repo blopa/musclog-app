@@ -15,6 +15,7 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import type { HoldToTranscribePhase } from '@/hooks/useHoldToTranscribe';
 import { useTheme } from '@/hooks/useTheme';
 import type { CenterDrag } from '@/utils/centerButtonGesture';
+import { isPlated } from '@/utils/skin';
 import { voiceCaption, type VoiceCaptionSize, voiceCaptionSize } from '@/utils/voiceInput';
 import type { VoiceLevelMeter } from '@/utils/voiceLevel';
 
@@ -66,7 +67,10 @@ export function VoiceListeningOverlay({
   const fontSize = theme.typography.fontSize[CAPTION_FONT_SIZE[voiceCaptionSize(caption)]];
   const finishing = phase === 'finishing';
   const hintGap = theme.spacing.padding.base;
-  const tones = theme.skin.tones;
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const captionInk = plated ? skin.tones.dark.ink : theme.colors.text.alwaysWhite;
+  const idleInk = plated ? skin.tones.cyan.fill : theme.colors.overlay.alwaysWhite70;
   const lockHighlighted = drag.up >= 0.5;
   const voiceDisplay = (
     <>
@@ -74,21 +78,19 @@ export function VoiceListeningOverlay({
         <VoiceWaveform
           level={level}
           running={!finishing}
-          color={tones?.cyan.fill ?? theme.colors.accent.primary}
-          squared={!!tones}
+          color={plated ? skin.tones.cyan.fill : theme.colors.accent.primary}
+          squared={plated}
         />
       </View>
       <Text
         accessibilityLiveRegion="polite"
         maxFontSizeMultiplier={MAX_CAPTION_FONT_SCALE}
-        className={tones && !caption ? 'text-center' : 'text-center font-semibold'}
+        className={plated && !caption ? 'text-center' : 'text-center font-semibold'}
         style={[
           {
             fontSize,
             lineHeight: Math.round(fontSize * theme.typography.lineHeight.tight),
-            color: caption
-              ? (tones?.dark.ink ?? theme.colors.text.alwaysWhite)
-              : (tones?.cyan.fill ?? theme.colors.overlay.alwaysWhite70),
+            color: caption ? captionInk : idleInk,
           },
           !caption && displayFont,
         ]}
@@ -104,12 +106,12 @@ export function VoiceListeningOverlay({
         className="flex-1 items-center justify-center gap-8 px-6"
         style={{ paddingTop: insets.top + hintGap }}
       >
-        {tones ? (
+        {plated ? (
           <SkinSurface
             tone="dark"
             plateTone="pink"
             outline="strong"
-            outlineColor={tones.cyan.fill}
+            outlineColor={skin.tones.cyan.fill}
             tier="slab"
             className="w-full max-w-md"
             faceClassName="items-center gap-3 px-4 py-4"

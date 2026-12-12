@@ -34,8 +34,9 @@ export function NumericInput({
   const theme = useTheme();
   const unitColorFinal = unitColor || theme.colors.accent.primary;
   const inputRef = useRef<TextInputInstance | null>(null);
-  const plated = isPlated(theme.skin);
-  const primaryInk = theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent;
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const primaryInk = plated ? skin.tones.primary.ink : theme.colors.text.onAccent;
 
   const stepButton = (
     accessibilityLabel: string,

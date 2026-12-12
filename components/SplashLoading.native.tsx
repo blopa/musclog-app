@@ -15,9 +15,8 @@ const SPLASH_SIZE = 240;
 const SPLASH_BACKGROUND = '#0a0a0a';
 const SPLASH_IMAGE = require('@/assets/splash-loggy.png');
 
-// Coordinates in the 1024px native PNG. Keep the wordmark in the original bitmap
-// at the same position while replacing the still mascot with its vector pose.
-const SCALE = SPLASH_SIZE / 1024;
+const SPLASH_PNG_SIZE = 1024;
+const SCALE = SPLASH_SIZE / SPLASH_PNG_SIZE;
 const WORDMARK_TOP = 698 * SCALE;
 const LOGGY_FRAME = {
   left: 302 * SCALE,

@@ -54,9 +54,9 @@ export function AdditionalNutritionCard({
     </View>
   ) : null;
 
-  const band = theme.skin.tones?.cyan;
+  const band = isPlated(theme.skin) ? theme.skin.tones.cyan : undefined;
 
-  if (plated && band) {
+  if (band) {
     return (
       <PlatedList
         style={{ marginTop: theme.spacing.margin.base }}

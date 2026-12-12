@@ -17,6 +17,7 @@ import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { hidesContentToTheRight } from '@/components/workout/session/scrollOverflow';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
 import { isPlated } from '@/utils/skin';
@@ -213,9 +214,10 @@ function PlatedFilterTab({
   onLayout,
 }: PlatedFilterTabProps) {
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const press = usePressTravel();
   const plateOffset = theme.skin.plateOffset.sm;
-  const ink = theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent;
+  const ink = skin.tones.primary.ink;
 
   if (!isActive) {
     return (

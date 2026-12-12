@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
@@ -111,10 +111,27 @@ describe('SkinPressable', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('exposes a button role on the retro theme', () => {
+  it.each([
+    ['flat', depth],
+    ['retro', retro],
+  ])('leaves the role to the caller on the %s theme, so buttons never nest', (_name, theme) => {
+    mockedTheme.mockReturnValue(theme);
+    const { container } = render(
+      <SkinPressable onPress={jest.fn()}>
+        <Pressable accessibilityRole="button">
+          <Text>Menu</Text>
+        </Pressable>
+      </SkinPressable>
+    );
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(container.querySelector('button button')).toBeNull();
+  });
+
+  it('passes a role the caller asks for through on the retro theme', () => {
     mockedTheme.mockReturnValue(retro);
     render(
-      <SkinPressable onPress={jest.fn()}>
+      <SkinPressable accessibilityRole="button" onPress={jest.fn()}>
         <Text>Retro button</Text>
       </SkinPressable>
     );

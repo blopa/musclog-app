@@ -3,6 +3,7 @@ import { Pressable, Text } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -106,13 +107,12 @@ function PlatedChip({
   testID,
 }: ChipProps) {
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const press = usePressTravel();
   const isSpeech = variant === 'speech';
   const drawsPlate = selected && !disabled;
   const tone = drawsPlate ? 'primary' : 'dark';
-  const ink = disabled
-    ? theme.colors.text.tertiary
-    : (theme.skin.tones?.[tone]?.ink ?? theme.colors.text.primary);
+  const ink = disabled ? theme.colors.text.tertiary : skin.tones[tone].ink;
   const checked = role === 'button' ? undefined : selected;
 
   return (

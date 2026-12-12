@@ -17,7 +17,7 @@ export function CalorieResultFrame({ children }: { children: ReactNode }) {
         plate="lg"
         plateTone="pink"
         outline="strong"
-        outlineColor={theme.skin.tones?.dark.outline}
+        outlineColor={theme.skin.tones.dark.outline}
         tier="slab"
         seed="calorie-result"
         radius={theme.borderRadius.card}

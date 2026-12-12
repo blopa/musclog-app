@@ -68,8 +68,9 @@ export default function NewNumericalInput({
     onChange(value + step);
   };
 
-  const plated = isPlated(theme.skin);
-  const primaryTone = theme.skin.tones?.primary;
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const primaryInk = plated ? skin.tones.primary.ink : undefined;
   const stepIconSize = isCompact ? 16 : 20;
 
   const stepFace = (
@@ -108,9 +109,9 @@ export default function NewNumericalInput({
           faceClassName="items-center justify-center p-1"
         >
           {isMinus ? (
-            <Minus size={stepIconSize} color={primaryTone?.ink} strokeWidth={3} />
+            <Minus size={stepIconSize} color={primaryInk} strokeWidth={3} />
           ) : (
-            <Plus size={stepIconSize} color={primaryTone?.ink} strokeWidth={3} />
+            <Plus size={stepIconSize} color={primaryInk} strokeWidth={3} />
           )}
         </SkinSurface>
       </Pressable>

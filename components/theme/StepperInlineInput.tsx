@@ -64,8 +64,9 @@ export function StepperInlineInput({
     [formatDecimal, formatInteger, maxFractionDigits]
   );
 
-  const plated = isPlated(theme.skin);
-  const primaryInk = theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent;
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const primaryInk = plated ? skin.tones.primary.ink : theme.colors.text.onAccent;
   const [editing, setEditing] = useState(false);
   const [inputValue, setInputValue] = useState(() => formatValue(value));
   const inputRef = useRef<TextInputInstance>(null);

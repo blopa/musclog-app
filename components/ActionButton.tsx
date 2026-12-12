@@ -5,6 +5,7 @@ import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { insetWidth, layoutActionLabel } from '@/utils/fitText';
 import { isPlated, type ToneName } from '@/utils/skin';
@@ -37,6 +38,7 @@ export function ActionButton(props: ActionButtonProps) {
 
 function SkinActionButton({ label, icon: Icon, onPress, skinTone = 'primary' }: ActionButtonProps) {
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const press = usePressTravel();
   const { width, fontScale, onLayout } = useMeasuredWidth();
   const tilePadding = theme.spacing.padding.md;
@@ -87,7 +89,7 @@ function SkinActionButton({ label, icon: Icon, onPress, skinTone = 'primary' }: 
         ) : null}
         <Text
           className={`min-w-0 flex-1 font-semibold leading-tight ${showIcon ? '' : 'text-center'}`}
-          style={{ fontSize, color: theme.skin.tones![skinTone].ink }}
+          style={{ fontSize, color: skin.tones[skinTone].ink }}
         >
           {label}
         </Text>

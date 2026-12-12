@@ -2,6 +2,7 @@ import { Check } from 'lucide-react-native';
 import { Pressable, Switch as NativeSwitch, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -29,15 +30,16 @@ function PlatedSwitch({
   testID,
 }: SwitchProps) {
   const theme = useTheme();
-  const { skin, colors } = theme;
+  const { colors } = theme;
+  const skin = usePlatedSkin();
   const outline = skin.outline.strong;
   const inner = PLATED_TRACK_WIDTH - outline * 2;
   const travel = inner - THUMB_SIZE - THUMB_INSET * 2;
   const plate = skin.plateOffset.sm;
-  const tones = skin.tones;
-  const trackOutline = value ? tones?.primary.outline : tones?.dark.outline;
-  const thumbFill = value ? tones?.yellow.fill : tones?.dark.inkSoft;
-  const thumbOutline = value ? tones?.yellow.outline : tones?.dark.outline;
+  const { tones } = skin;
+  const trackOutline = value ? tones.primary.outline : tones.dark.outline;
+  const thumbFill = value ? tones.yellow.fill : tones.dark.inkSoft;
+  const thumbOutline = value ? tones.yellow.outline : tones.dark.outline;
   const thumbStyle = useAnimatedStyle(
     () => ({
       transform: [{ translateX: withTiming(value ? travel : 0, { duration: THUMB_TRAVEL_MS }) }],
@@ -66,7 +68,7 @@ function PlatedSwitch({
           width: PLATED_TRACK_WIDTH,
           height: TRACK_HEIGHT,
           borderRadius: theme.borderRadius.inner,
-          backgroundColor: tones?.dark.plate ?? colors.accent.primary,
+          backgroundColor: tones.dark.plate,
         }}
       />
       <View
@@ -75,10 +77,8 @@ function PlatedSwitch({
           height: TRACK_HEIGHT,
           borderRadius: theme.borderRadius.inner,
           borderWidth: outline,
-          borderColor: trackOutline ?? skin.outlineColor,
-          backgroundColor: value
-            ? (tones?.primary.fill ?? colors.accent.primary)
-            : colors.background.primary,
+          borderColor: trackOutline,
+          backgroundColor: value ? tones.primary.fill : colors.background.primary,
           justifyContent: 'center',
         }}
       >
@@ -90,17 +90,15 @@ function PlatedSwitch({
               height: THUMB_SIZE,
               borderRadius: theme.borderRadius.tag,
               borderWidth: skin.outline.regular,
-              borderColor: thumbOutline ?? skin.outlineColor,
-              backgroundColor: thumbFill ?? colors.background.alwaysWhite,
+              borderColor: thumbOutline,
+              backgroundColor: thumbFill,
               alignItems: 'center',
               justifyContent: 'center',
             },
             thumbStyle,
           ]}
         >
-          {value ? (
-            <Check size={14} color={tones?.yellow.ink ?? skin.outlineColor} strokeWidth={4} />
-          ) : null}
+          {value ? <Check size={14} color={tones.yellow.ink} strokeWidth={4} /> : null}
         </Animated.View>
       </View>
     </Pressable>

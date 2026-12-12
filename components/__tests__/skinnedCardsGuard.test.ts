@@ -14,7 +14,6 @@ const TOOLTIP = 'a tooltip floating over the plot';
 
 // How many hand-built cards each file may keep, and why they are not skinned.
 const DRAWS_ITS_OWN: Record<string, [number, string]> = {
-  'app/app/onboarding/nutrition-goals-results.tsx': [1, BRANCHES],
   'app/app/onboarding/personalized-goals.tsx': [1, BRANCHES],
   'app/app/onboarding/quick-goals.tsx': [1, BRANCHES],
   'app/app/onboarding/training-setup.tsx': [1, BRANCHES],
@@ -36,17 +35,15 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   'components/home/HomeActionsPicker.tsx': [1, BRANCHES],
   'components/localModels/LocalModelCard.tsx': [1, 'a progress bar track'],
   'components/modals/BarcodeTextSearchSheet.tsx': [1, BRANCHES],
-  'components/modals/CenteredModal.tsx': [1, BRANCHES],
   'components/modals/CoachModal.tsx': [1, 'the placeholder of a picture that failed to load'],
-  'components/modals/ConfirmationModal.tsx': [1, BRANCHES],
   'components/modals/ExerciseGoalCreationModal.tsx': [1, THUMBNAIL],
   'components/modals/ExercisesModal.tsx': [1, THUMBNAIL],
   'components/modals/FoodNotFoundModal.tsx': [2, BRANCHES],
   'components/modals/FoodSearchModal.tsx': [3, BRANCHES],
   'components/modals/FreeSessionExerciseCompleteModal.tsx': [1, THUMBNAIL],
   'components/modals/GoalWizardModal.tsx': [1, BRANCHES],
-  'components/modals/SelectModal.tsx': [1, BRANCHES],
   'components/modals/WorkoutSessionOverviewModal.tsx': [1, THUMBNAIL],
+  'components/onboarding/MacroResults.tsx': [1, BRANCHES],
   'components/nutrition/CalorieTargetCard.tsx': [1, BRANCHES],
   'components/theme/Accordion.tsx': [1, BRANCHES],
   'components/theme/Chip.tsx': [1, BRANCHES],

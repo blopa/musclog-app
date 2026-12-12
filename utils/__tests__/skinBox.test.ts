@@ -8,6 +8,13 @@ describe('splitSkinClasses', () => {
     expect(result.inner).toBe('');
   });
 
+  it('sends the long flex names and relative heights to the outer box', () => {
+    const result = splitSkinClasses('flex-grow flex-shrink-0 h-full h-1/2 h-[60%]');
+
+    expect(result.outer).toBe('flex-grow flex-shrink-0 h-full h-1/2 h-[60%]');
+    expect(result.inner).toBe('');
+  });
+
   it('keeps padding, row layout, gap and alignment inside the plate', () => {
     const result = splitSkinClasses('p-4 flex-row gap-2 items-center');
 
@@ -53,6 +60,11 @@ describe('splitSkinStyle', () => {
       alignSelf: 'center',
     });
     expect(result.inner).toEqual({});
+  });
+
+  it('sends a relative height to the outer box and keeps a fixed one inside', () => {
+    expect(splitSkinStyle({ height: '100%' }).outer).toEqual({ height: '100%' });
+    expect(splitSkinStyle({ height: 48 }).inner).toEqual({ height: 48 });
   });
 
   it('keeps padding and gap inside the plate', () => {

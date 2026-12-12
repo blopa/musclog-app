@@ -44,7 +44,7 @@ type BottomPopUpProps = {
   scrollable?: boolean;
 };
 
-function Sheet({
+export function BottomPopUp({
   visible,
   onClose,
   title,
@@ -54,8 +54,7 @@ function Sheet({
   maxHeight,
   headerIcon,
   scrollable = true,
-  plated = false,
-}: BottomPopUpProps & { plated?: boolean }) {
+}: BottomPopUpProps) {
   // On Android, flex:1 children require a definite parent height — maxHeight alone is not enough.
   // When scrollable=false (custom sticky-header + inner ScrollView layout), set an explicit height
   // so the content view can actually expand.
@@ -64,6 +63,8 @@ function Sheet({
     !scrollable && Platform.OS !== 'web' ? { height: effectiveMaxHeight } : undefined;
 
   const theme = useTheme();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const isCramped = useIsCramped();
   const insets = useAppSafeAreaInsets();
   const sheetSurfaceColorValue = sheetSurfaceColor(theme);
@@ -138,8 +139,7 @@ function Sheet({
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
 
     const onShow = (e: { endCoordinates: { screenY: number; height: number } }) => {
-      // screenY is the keyboard's top edge in absolute screen coordinates — same space
-      // as measureInWindow, so no window-vs-screen height mismatch on Android.
+      // Android: screenY and measureInWindow share screen coordinates; the window height does not.
       const keyboardTop = e.endCoordinates.screenY;
       const sheetBottom = keyboardTop + e.endCoordinates.height - androidSheetBottomMargin;
       const sheet = sheetRef.current;
@@ -288,7 +288,7 @@ function Sheet({
                 slideStyle,
               ]}
             >
-              {plated && theme.skin.tones ? (
+              {plated ? (
                 <SkinSurface
                   testID="sheet-surface"
                   tone="dark"
@@ -313,8 +313,8 @@ function Sheet({
                       width: theme.size['10'],
                       height: theme.skin.outline.strong * 2,
                       marginTop: theme.spacing.padding.sm,
-                      backgroundColor: theme.skin.tones.primary.fill,
-                      borderColor: theme.skin.tones.primary.ink,
+                      backgroundColor: skin.tones.primary.fill,
+                      borderColor: skin.tones.primary.ink,
                       borderWidth: theme.skin.outline.regular,
                       borderRadius: theme.borderRadius.full,
                     }}
@@ -330,10 +330,4 @@ function Sheet({
       </Modal>
     </SurfaceColorProvider>
   );
-}
-
-export function BottomPopUp(props: BottomPopUpProps) {
-  const { skin } = useTheme();
-
-  return isPlated(skin) ? <Sheet {...props} plated /> : <Sheet {...props} />;
 }

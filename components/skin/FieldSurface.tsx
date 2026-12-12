@@ -3,6 +3,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 const FIELD_CUT_SCALE = 0.4;
 
@@ -32,7 +33,8 @@ export function FieldSurface({
   children,
 }: FieldSurfaceProps) {
   const theme = useTheme();
-  const accent = theme.skin.tones?.primary.fill ?? theme.colors.accent.primary;
+  const { skin } = theme;
+  const accent = isPlated(skin) ? skin.tones.primary.fill : theme.colors.accent.primary;
 
   let outlineColor: string | undefined;
   if (invalid) {

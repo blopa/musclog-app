@@ -2,7 +2,7 @@ import { Text, type TextStyle, View } from 'react-native';
 
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import type { ToneName } from '@/utils/skin';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 type StickerTextProps = {
   children: string;
@@ -32,7 +32,7 @@ const HIDDEN_COPY = {
 export function StickerText({ children, size, tone = 'primary' }: StickerTextProps) {
   const theme = useTheme();
   const display = useDisplayFont();
-  const tones = theme.skin.tones;
+  const { skin } = theme;
   const base: TextStyle = {
     ...display,
     fontSize: size,
@@ -40,7 +40,7 @@ export function StickerText({ children, size, tone = 'primary' }: StickerTextPro
     includeFontPadding: false,
   };
 
-  if (!tones) {
+  if (!isPlated(skin)) {
     return (
       <Text numberOfLines={1} style={[base, { color: theme.colors.text.primary }]}>
         {children}
@@ -48,7 +48,7 @@ export function StickerText({ children, size, tone = 'primary' }: StickerTextPro
     );
   }
 
-  const palette = tones[tone];
+  const palette = skin.tones[tone];
   const stroke = Math.max(2, Math.round(size / 14));
   const depth = Math.max(2, Math.round(size / 10));
   const copy = (dx: number, dy: number, color: string) => (

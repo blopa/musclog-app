@@ -17,7 +17,7 @@ export type SkinBoxTone = keyof typeof SKIN_BOX_TONES;
 
 const SURFACE_CLASS = /^-?(bg-|border($|-)|rounded($|-)|shadow($|-)|overflow-|elevation-)/;
 const OUTER_CLASS =
-  /^-?(m[trblxyse]?-|absolute$|relative$|top-|bottom-|left-|right-|inset-|z-|flex-(1|auto|none|\[)|grow($|-)|shrink($|-)|basis-|self-|w-(full$|\d+\/|\[\d+%)|min-w-|max-w-)/;
+  /^-?(m[trblxyse]?-|absolute$|relative$|top-|bottom-|left-|right-|inset-|z-|flex-(1|auto|none|grow|shrink|\[)|grow($|-)|shrink($|-)|basis-|self-|[wh]-(full$|\d+\/|\[\d+%)|min-w-|max-w-)/;
 const INTERACTION_VARIANT = /^(active|hover|focus|pressed):/;
 
 export function splitSkinClasses(className = ''): { outer: string; inner: string } {
@@ -57,8 +57,9 @@ export function splitSkinStyle(style: ViewStyle | undefined): {
       continue;
     }
 
-    const relativeWidth = key === 'width' && typeof value === 'string' && value.endsWith('%');
-    (OUTER_STYLE.test(key) || relativeWidth ? outer : inner)[key] = value;
+    const relativeSize =
+      (key === 'width' || key === 'height') && typeof value === 'string' && value.endsWith('%');
+    (OUTER_STYLE.test(key) || relativeSize ? outer : inner)[key] = value;
   }
 
   return { outer: outer as ViewStyle, inner: inner as ViewStyle };

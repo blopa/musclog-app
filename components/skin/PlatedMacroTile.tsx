@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { fitFontSize, longestWord, WORD_GLYPH_RATIO } from '@/utils/fitText';
@@ -28,10 +29,11 @@ export function PlatedMacroTile({
   blurred = false,
 }: PlatedMacroTileProps) {
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const displayFont = useDisplayFont();
   const { width, fontScale, onLayout } = useMeasuredWidth();
-  const tone = theme.skin.tones?.[MACRO_TONES[macro]];
-  const ink = tone?.ink ?? theme.colors.text.primary;
+  const tone = skin.tones[MACRO_TONES[macro]];
+  const ink = tone.ink;
   const room = width === null ? null : width / fontScale;
   const maxSize = theme.typography.fontSize.xl;
   const fontSize = room === null ? maxSize : fitFontSize(value, room, maxSize, DISPLAY_GLYPH_RATIO);
@@ -67,10 +69,7 @@ export function PlatedMacroTile({
           {value}
         </Text>
         {detail ? (
-          <Text
-            className={`text-xs font-semibold ${align}`}
-            style={{ color: tone?.inkSoft ?? theme.colors.text.secondary }}
-          >
+          <Text className={`text-xs font-semibold ${align}`} style={{ color: tone.inkSoft }}>
             {detail}
           </Text>
         ) : null}

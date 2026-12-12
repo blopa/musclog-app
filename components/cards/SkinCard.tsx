@@ -5,6 +5,7 @@ import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { splitSkinStyle } from '@/utils/skinBox';
 
 const LONG_PRESS_DELAY_MS = 350;
@@ -24,9 +25,10 @@ export function SkinCard({
   const theme = useTheme();
   const press = usePressTravel();
   const hero = variant === 'hero';
-  const backgroundColor = hero
-    ? theme.colors.colorfulCard.background
-    : (theme.skin.tones?.dark.fill ?? theme.colors.background.card);
+  const plainBackground = isPlated(theme.skin)
+    ? theme.skin.tones.dark.fill
+    : theme.colors.background.card;
+  const backgroundColor = hero ? theme.colors.colorfulCard.background : plainBackground;
   const plate = variant === 'raised' ? 'md' : 'sm';
   const plateTone = hero ? 'pink' : undefined;
   const size: ViewStyle = fill ? { flex: 1 } : { width: '100%' };

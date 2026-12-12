@@ -1,11 +1,10 @@
 import { Plus } from 'lucide-react-native';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
+import { PlatedKey } from '@/components/skin/PlatedKey';
 import { PlatedOptionCard } from '@/components/skin/PlatedOptionRow';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useTheme } from '@/hooks/useTheme';
 
 const ADD_KEY_SIZE = 36;
@@ -21,38 +20,18 @@ type PlatedResultRowProps = {
 function PlatedAddKey({ onPress }: { onPress: () => void }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const press = usePressTravel();
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <PlatedKey
+      face={ADD_KEY_SIZE}
+      tone="primary"
+      radius={theme.borderRadius.inner}
       accessibilityLabel={t('common.a11y.add')}
       hitSlop={6}
       onPress={onPress}
-      onPressIn={press.onPressIn}
-      onPressOut={press.onPressOut}
     >
-      <SkinSurface
-        tone="primary"
-        plate="sm"
-        outline="regular"
-        tier="rect"
-        radius={theme.borderRadius.inner}
-        press={press.progress}
-        faceStyle={{
-          alignItems: 'center',
-          height: ADD_KEY_SIZE,
-          justifyContent: 'center',
-          width: ADD_KEY_SIZE,
-        }}
-      >
-        <Plus
-          size={theme.iconSize.lg}
-          color={theme.skin.tones?.primary.ink ?? theme.colors.text.onAccent}
-          strokeWidth={3}
-        />
-      </SkinSurface>
-    </Pressable>
+      {(ink) => <Plus size={theme.iconSize.lg} color={ink} strokeWidth={3} />}
+    </PlatedKey>
   );
 }
 

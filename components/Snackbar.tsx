@@ -48,7 +48,7 @@ function SnackbarContent({
   plated = false,
 }: SnackbarProps & { plated?: boolean }) {
   const theme = useTheme();
-  const tone = plated ? theme.skin.tones?.yellow : null;
+  const tone = isPlated(theme.skin) ? theme.skin.tones.yellow : null;
   const colors = tone
     ? { surface: tone.fill, text: tone.ink, textSecondary: tone.ink, action: tone.ink }
     : theme.colors.snackbar;

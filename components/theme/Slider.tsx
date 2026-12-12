@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -40,8 +41,8 @@ function PlatedSlider({
 }: SliderProps) {
   const theme = useTheme();
   const [containerWidth, setContainerWidth] = useState(0);
-  const { skin } = theme;
-  const fill = solidColor || (skin.tones?.primary.fill ?? theme.colors.accent.primary);
+  const skin = usePlatedSkin();
+  const fill = solidColor || skin.tones.primary.fill;
   const progress = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
   const knobOuterWidth = PLATED_KNOB_WIDTH + skin.plateOffset.sm;
   const percent = `${progress * 100}%` as const;
@@ -57,8 +58,8 @@ function PlatedSlider({
         style={{
           height: PLATED_TRACK_HEIGHT,
           borderWidth: skin.outline.regular,
-          borderColor: skin.tones?.dark.outline ?? skin.outlineColor,
-          backgroundColor: skin.tones?.dark.fill ?? theme.colors.background.card,
+          borderColor: skin.tones.dark.outline,
+          backgroundColor: skin.tones.dark.fill,
         }}
         testID="slider-track"
       >

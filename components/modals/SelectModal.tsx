@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react-native';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { DialogSurface } from '@/components/modals/DialogSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Modal } from '@/components/theme/Modal';
 import { useTheme } from '@/hooks/useTheme';
@@ -21,16 +22,17 @@ interface SelectModalProps {
   onSelect: (val: string) => void;
 }
 
-function SelectModalContent({
+export function SelectModal({
   visible,
   onClose,
   title,
   options,
   selectedValue,
   onSelect,
-  plated,
-}: SelectModalProps & { plated: boolean }) {
+}: SelectModalProps) {
   const theme = useTheme();
+  const { skin } = theme;
+  const plated = isPlated(skin);
 
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'centered' });
 
@@ -68,7 +70,7 @@ function SelectModalContent({
                 </Text>
                 {isSelected ? (
                   <View className="shrink-0 justify-center pl-2">
-                    {plated && theme.skin.tones ? (
+                    {plated ? (
                       <SkinSurface
                         tone="primary"
                         plate="none"
@@ -76,7 +78,7 @@ function SelectModalContent({
                         radius={4}
                         faceStyle={{ padding: 3 }}
                       >
-                        <Check size={theme.iconSize.sm} color={theme.skin.tones.primary.ink} />
+                        <Check size={theme.iconSize.sm} color={skin.tones.primary.ink} />
                       </SkinSurface>
                     ) : (
                       <Check size={theme.iconSize.sm} color={theme.colors.accent.primary} />
@@ -104,47 +106,16 @@ function SelectModalContent({
         style={[{ backgroundColor: theme.colors.overlay.scrim60 }, webBackdropStyle]}
         onPress={onClose}
       >
-        {plated ? (
-          <Pressable
-            className="w-full"
-            style={{ maxWidth: theme.size['384'] }}
-            onPress={(e) => e.stopPropagation()}
-          >
-            <SkinSurface
-              tone="dark"
-              tier="slab"
-              plate="lg"
-              outline="strong"
-              cutScale={0.75}
-              faceStyle={{ padding: (theme.skin.cut.chamfer + theme.skin.cut.jitter) * 0.75 }}
-              testID="select-skin-surface"
-            >
-              {dialogContent}
-            </SkinSurface>
-          </Pressable>
-        ) : (
-          <Pressable
-            className="w-full overflow-hidden rounded-control border border-border-dark"
-            style={{
-              backgroundColor: theme.colors.background.cardElevated,
-              maxWidth: theme.size['384'],
-            }}
-            onPress={(e) => e.stopPropagation()}
-          >
-            {dialogContent}
-          </Pressable>
-        )}
+        <DialogSurface
+          maxWidth={theme.size['384']}
+          flatClassName="rounded-control"
+          flatStyle={{ backgroundColor: theme.colors.background.cardElevated }}
+          swallowsPress
+          testID="select-skin-surface"
+        >
+          {dialogContent}
+        </DialogSurface>
       </Pressable>
     </Modal>
-  );
-}
-
-export function SelectModal(props: SelectModalProps) {
-  const { skin } = useTheme();
-
-  return isPlated(skin) ? (
-    <SelectModalContent {...props} plated />
-  ) : (
-    <SelectModalContent {...props} plated={false} />
   );
 }

@@ -18,6 +18,7 @@ export function SectionLabel({
   className,
 }: SectionLabelProps) {
   const theme = useTheme();
+  const { skin } = theme;
   const color = tone === 'accent' ? theme.colors.accent.primary : theme.colors.text.secondary;
   const label = (
     <Text accessibilityRole="header" className="text-sm font-semibold" style={{ color }}>
@@ -28,7 +29,7 @@ export function SectionLabel({
   return (
     <View className={`flex-row items-center gap-1.5 ${className ?? ''}`}>
       {Icon ? <Icon size={theme.iconSize.sm} color={color} /> : null}
-      {isPlated(theme.skin) ? (
+      {isPlated(skin) ? (
         <View className="items-start gap-1">
           {label}
           <View
@@ -36,8 +37,8 @@ export function SectionLabel({
             importantForAccessibility="no-hide-descendants"
             accessibilityElementsHidden
             style={{
-              backgroundColor: theme.skin.tones?.primary.fill,
-              height: theme.skin.outline.strong,
+              backgroundColor: skin.tones.primary.fill,
+              height: skin.outline.strong,
               width: 24,
             }}
           />

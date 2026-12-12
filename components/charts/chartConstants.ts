@@ -4,7 +4,7 @@ import { isPlated } from '@/utils/skin';
 export function chartSkinStyle(theme: Theme) {
   const { skin } = theme;
 
-  if (!isPlated(skin) || !skin.tones) {
+  if (!isPlated(skin)) {
     return null;
   }
 

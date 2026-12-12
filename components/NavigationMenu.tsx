@@ -84,7 +84,7 @@ function FlatNavSlotButton({
 function NavSlotButton(props: NavSlotButtonProps) {
   const { skin, colors } = useTheme();
 
-  if (!isPlated(skin) || !skin.tones) {
+  if (!isPlated(skin)) {
     return <FlatNavSlotButton {...props} />;
   }
 
@@ -179,9 +179,9 @@ export const NavigationMenu = memo(function NavigationMenu({
   frameHeight,
 }: NavigationMenuProps) {
   const theme = useTheme();
-  const plated = isPlated(theme.skin) && theme.skin.tones !== null;
-  const activeColor =
-    plated && theme.skin.tones ? theme.skin.tones.primary.ink : theme.colors.accent.primary;
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const activeColor = plated ? skin.tones.primary.ink : theme.colors.accent.primary;
   const inactiveColor = plated ? theme.colors.text.secondary : theme.colors.text.tertiary;
   const { t } = useTranslation();
   const router = useRouter();
@@ -318,10 +318,10 @@ export const NavigationMenu = memo(function NavigationMenu({
       style={{
         backgroundColor: theme.colors.background.card,
         paddingBottom: insets.bottom,
-        ...(plated && theme.skin.tones
+        ...(plated
           ? {
-              borderTopWidth: theme.skin.outline.strong,
-              borderTopColor: theme.skin.tones.dark.outline,
+              borderTopWidth: skin.outline.strong,
+              borderTopColor: skin.tones.dark.outline,
             }
           : {}),
       }}

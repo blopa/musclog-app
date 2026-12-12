@@ -40,7 +40,7 @@ export function WorkTimerBar({
             style={{
               height: 4,
               width: `${fraction * 100}%`,
-              backgroundColor: theme.skin.tones!.primary.fill,
+              backgroundColor: theme.skin.tones.primary.fill,
             }}
           />
         </SkinSurface>

@@ -3,8 +3,10 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
+import { PlatedKey } from '@/components/skin/PlatedKey';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';
 
@@ -36,39 +38,22 @@ function PlatedCameraButton({
   tilt = 0,
 }: SmartCameraRoundButtonProps) {
   const theme = useTheme();
-  const press = usePressTravel();
-  const toneName = selected ? 'primary' : tone;
 
   return (
-    <Pressable
+    <PlatedKey
+      face={BUTTON_SIZE[size]}
+      tone={selected ? 'primary' : tone}
+      radius={theme.borderRadius.control}
       accessibilityLabel={accessibilityLabel}
-      accessibilityRole="button"
       onPress={onPress}
-      onPressIn={press.onPressIn}
-      onPressOut={press.onPressOut}
       disabled={disabled}
       style={{
         transform: [{ rotate: `${tilt}deg` }],
         ...(opacity === undefined ? {} : { opacity }),
       }}
     >
-      <SkinSurface
-        tone={toneName}
-        plate="sm"
-        outline="regular"
-        tier="rect"
-        radius={theme.borderRadius.control}
-        press={press.progress}
-        faceStyle={{
-          alignItems: 'center',
-          height: BUTTON_SIZE[size],
-          justifyContent: 'center',
-          width: BUTTON_SIZE[size],
-        }}
-      >
-        {children(theme.skin.tones?.[toneName].ink ?? theme.colors.text.alwaysWhite)}
-      </SkinSurface>
-    </Pressable>
+      {children}
+    </PlatedKey>
   );
 }
 
@@ -234,6 +219,7 @@ function GalleryButton({ disabled, onPress }: { disabled: boolean; onPress: () =
 function PlatedShutterButton({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const skin = usePlatedSkin();
   const press = usePressTravel();
   const faceSize = SHUTTER_SIZE - theme.skin.plateOffset.md;
 
@@ -264,7 +250,7 @@ function PlatedShutterButton({ disabled, onPress }: { disabled: boolean; onPress
         <View
           className="rounded-full"
           style={{
-            backgroundColor: theme.skin.tones?.paper.fill,
+            backgroundColor: skin.tones.paper.fill,
             borderColor: theme.skin.outlineColor,
             borderWidth: theme.skin.outline.strong,
             height: SHUTTER_CORE_SIZE,

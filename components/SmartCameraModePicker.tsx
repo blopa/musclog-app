@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import type { CameraMode } from '@/constants/camera';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -27,10 +28,10 @@ function PlatedModePickerTab({
   onSelect,
 }: ModePickerTabProps) {
   const theme = useTheme();
-  const { skin } = theme;
+  const skin = usePlatedSkin();
   const isActive = mode === activeMode;
-  const tone = isActive ? skin.tones?.primary : skin.tones?.paper;
-  const color = tone?.ink ?? theme.colors.text.alwaysWhite;
+  const tone = isActive ? skin.tones.primary : skin.tones.paper;
+  const color = tone.ink;
   const content = (
     <>
       <Icon size={theme.iconSize.md} color={color} />

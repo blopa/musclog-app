@@ -2,21 +2,20 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import convert from 'convert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Lightbulb } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { InfoCard } from '@/components/cards/InfoCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { MasterLayout } from '@/components/MasterLayout';
 import { CalorieResultFrame } from '@/components/nutrition/CalorieResultFrame';
+import { MacroResult, MacroResultTiles, MacroSplitBar } from '@/components/onboarding/MacroResults';
+import { ManualTipsCard } from '@/components/onboarding/ManualTipsCard';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
-import { PlatedMacroTile } from '@/components/skin/PlatedMacroTile';
 import { Button } from '@/components/theme/Button';
 import {
   CURRENT_ONBOARDING_VERSION,
@@ -58,12 +57,9 @@ import {
 import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { parseTrainingSetup } from '@/utils/onboardingTraining';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
-import { isPlated, MACRO_TONES } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
-
-const PLATED_MACRO_BAR_HEIGHT = 16;
 
 export default function NutritionGoalsResults() {
   const theme = useTheme();
@@ -452,19 +448,29 @@ export default function NutritionGoalsResults() {
     );
   }
 
-  const tones = theme.skin.tones;
-  const macroColors =
-    isPlated(theme.skin) && tones
-      ? {
-          protein: tones[MACRO_TONES.protein].fill,
-          carbs: tones[MACRO_TONES.carbs].fill,
-          fat: tones[MACRO_TONES.fat].fill,
-        }
-      : {
-          protein: theme.colors.status.indigo,
-          carbs: theme.colors.accent.primary,
-          fat: theme.colors.status.pink,
-        };
+  const macros: MacroResult[] = [
+    {
+      macro: 'protein',
+      label: t('nutritionGoals.results.protein'),
+      initial: 'P',
+      grams: displayData?.protein ?? 0,
+      pct: displayData?.proteinPct ?? 0,
+    },
+    {
+      macro: 'carbs',
+      label: t('nutritionGoals.results.carbs'),
+      initial: 'C',
+      grams: displayData?.carbs ?? 0,
+      pct: displayData?.carbsPct ?? 0,
+    },
+    {
+      macro: 'fat',
+      label: t('nutritionGoals.results.fats'),
+      initial: 'F',
+      grams: displayData?.fats ?? 0,
+      pct: displayData?.fatsPct ?? 0,
+    },
+  ];
 
   const hasCalorieRange =
     displayData?.minTargetCalories !== undefined &&
@@ -715,158 +721,7 @@ export default function NutritionGoalsResults() {
           ) : null}
         </CalorieResultFrame>
 
-        {isPlated(theme.skin) ? (
-          <View className="mb-8 w-full flex-row gap-3">
-            <PlatedMacroTile
-              centered
-              macro="protein"
-              label={t('nutritionGoals.results.protein')}
-              value={t('common.weightFormatG', {
-                value: formatInteger(displayData?.protein ?? 0),
-              })}
-              detail={`${formatInteger(displayData?.proteinPct ?? 0)}%`}
-            />
-            <PlatedMacroTile
-              centered
-              macro="carbs"
-              label={t('nutritionGoals.results.carbs')}
-              value={t('common.weightFormatG', { value: formatInteger(displayData?.carbs ?? 0) })}
-              detail={`${formatInteger(displayData?.carbsPct ?? 0)}%`}
-            />
-            <PlatedMacroTile
-              centered
-              macro="fat"
-              label={t('nutritionGoals.results.fats')}
-              value={t('common.weightFormatG', { value: formatInteger(displayData?.fats ?? 0) })}
-              detail={`${formatInteger(displayData?.fatsPct ?? 0)}%`}
-            />
-          </View>
-        ) : (
-          <View className="mb-8 w-full flex-row gap-3">
-            <GenericCard
-              variant="flat"
-              containerStyle={{
-                flex: 1,
-                alignItems: 'center',
-                paddingVertical: theme.spacing.padding.md,
-              }}
-            >
-              <Text
-                className="mb-1 text-center text-xs font-semibold text-indigo-400"
-                style={{
-                  color: theme.colors.status.indigo,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.bold,
-                  marginBottom: theme.spacing.margin.xs,
-                }}
-              >
-                {t('nutritionGoals.results.protein')}
-              </Text>
-              <Text
-                className="text-center text-lg font-semibold leading-tight text-text-primary"
-                style={{
-                  color: theme.colors.text.primary,
-                  fontSize: theme.typography.fontSize.lg,
-                  fontWeight: theme.typography.fontWeight.bold,
-                }}
-              >
-                {t('common.weightFormatG', { value: formatInteger(displayData?.protein ?? 0) })}
-              </Text>
-              <Text
-                className="text-center text-[11px] font-medium text-text-tertiary"
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.xs,
-                  fontWeight: theme.typography.fontWeight.medium,
-                }}
-              >
-                {formatInteger(displayData?.proteinPct ?? 0)}%
-              </Text>
-            </GenericCard>
-
-            <GenericCard
-              variant="flat"
-              containerStyle={{
-                flex: 1,
-                alignItems: 'center',
-                paddingVertical: theme.spacing.padding.md,
-              }}
-            >
-              <Text
-                className="mb-1 text-center text-xs font-semibold"
-                style={{
-                  color: theme.colors.accent.primary,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.bold,
-                  marginBottom: theme.spacing.margin.xs,
-                }}
-              >
-                {t('nutritionGoals.results.carbs')}
-              </Text>
-              <Text
-                className="text-center text-lg font-semibold leading-tight text-text-primary"
-                style={{
-                  color: theme.colors.text.primary,
-                  fontSize: theme.typography.fontSize.lg,
-                  fontWeight: theme.typography.fontWeight.bold,
-                }}
-              >
-                {t('common.weightFormatG', { value: formatInteger(displayData?.carbs ?? 0) })}
-              </Text>
-              <Text
-                className="text-center text-[11px] font-medium text-text-tertiary"
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.medium,
-                }}
-              >
-                {formatInteger(displayData?.carbsPct ?? 0)}%
-              </Text>
-            </GenericCard>
-
-            <GenericCard
-              variant="flat"
-              containerStyle={{
-                flex: 1,
-                alignItems: 'center',
-                paddingVertical: theme.spacing.padding.md,
-              }}
-            >
-              <Text
-                className="mb-1 text-center text-xs font-semibold text-pink-400"
-                style={{
-                  color: theme.colors.status.pink,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.bold,
-                  marginBottom: theme.spacing.margin.xs,
-                }}
-              >
-                {t('nutritionGoals.results.fats')}
-              </Text>
-              <Text
-                className="text-center text-lg font-semibold leading-tight text-text-primary"
-                style={{
-                  color: theme.colors.text.primary,
-                  fontSize: theme.typography.fontSize.lg,
-                  fontWeight: theme.typography.fontWeight.bold,
-                }}
-              >
-                {t('common.weightFormatG', { value: formatInteger(displayData?.fats ?? 0) })}
-              </Text>
-              <Text
-                className="text-center text-[11px] font-medium text-text-tertiary"
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.xs,
-                  fontWeight: theme.typography.fontWeight.medium,
-                }}
-              >
-                {formatInteger(displayData?.fatsPct ?? 0)}%
-              </Text>
-            </GenericCard>
-          </View>
-        )}
+        <MacroResultTiles macros={macros} />
 
         {aiGenerated ? (
           <View className="mb-6 w-full px-2">
@@ -886,147 +741,9 @@ export default function NutritionGoalsResults() {
 
         {!aiGenerated && displayData ? (
           <>
-            <View className="mb-6 w-full">
-              <Text
-                className="mb-2 text-center text-xs font-semibold"
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.xxs,
-                  fontWeight: theme.typography.fontWeight.semibold,
-                  marginBottom: theme.spacing.margin.sm,
-                }}
-              >
-                {t('nutritionGoals.results.macroSplit')}
-              </Text>
-              <View
-                className="h-3 w-full flex-row overflow-hidden rounded-full"
-                style={[
-                  {
-                    borderRadius: theme.borderRadius.full,
-                    backgroundColor: theme.colors.background.card,
-                  },
-                  isPlated(theme.skin) && {
-                    height: PLATED_MACRO_BAR_HEIGHT,
-                    borderRadius: theme.borderRadius.tag,
-                    borderWidth: theme.skin.outline.regular,
-                    borderColor: theme.skin.tones?.dark.outline,
-                  },
-                ]}
-              >
-                <View
-                  style={{
-                    width: `${displayData.proteinPct ?? 0}%`,
-                    backgroundColor: macroColors.protein,
-                    minWidth: displayData.proteinPct ? 4 : 0,
-                  }}
-                />
-                <View
-                  style={{
-                    width: `${displayData.carbsPct ?? 0}%`,
-                    backgroundColor: macroColors.carbs,
-                    minWidth: displayData.carbsPct ? 4 : 0,
-                  }}
-                />
-                <View
-                  style={{
-                    width: `${displayData.fatsPct ?? 0}%`,
-                    backgroundColor: macroColors.fat,
-                    minWidth: displayData.fatsPct ? 4 : 0,
-                  }}
-                />
-              </View>
-              <View className="mt-2 flex-row justify-between px-0.5">
-                <Text
-                  className="text-[10px] font-medium"
-                  style={{
-                    color: macroColors.protein,
-                    fontSize: theme.typography.fontSize.xxs,
-                    fontWeight: theme.typography.fontWeight.medium,
-                  }}
-                >
-                  P {displayData.proteinPct ?? 0}%
-                </Text>
-                <Text
-                  className="text-[10px] font-medium"
-                  style={{
-                    color: macroColors.carbs,
-                    fontSize: theme.typography.fontSize.xxs,
-                    fontWeight: theme.typography.fontWeight.medium,
-                  }}
-                >
-                  C {displayData.carbsPct ?? 0}%
-                </Text>
-                <Text
-                  className="text-[10px] font-medium"
-                  style={{
-                    color: macroColors.fat,
-                    fontSize: theme.typography.fontSize.xxs,
-                    fontWeight: theme.typography.fontWeight.medium,
-                  }}
-                >
-                  F {displayData.fatsPct ?? 0}%
-                </Text>
-              </View>
-            </View>
+            <MacroSplitBar macros={macros} />
 
-            {isPlated(theme.skin) ? (
-              <View className="w-full" style={{ marginBottom: theme.spacing.margin.lg }}>
-                <InfoCard
-                  variant="accent"
-                  icon={Lightbulb}
-                  expandable={false}
-                  label={t('nutritionGoals.results.manualTipsTitle')}
-                  message={t('nutritionGoals.results.manualTipsDescription')}
-                />
-              </View>
-            ) : (
-              <GenericCard
-                variant="flat"
-                containerStyle={{
-                  width: '100%',
-                  marginBottom: theme.spacing.margin.lg,
-                  borderWidth: 1,
-                  borderColor: theme.colors.accent.primary + '22',
-                  padding: theme.spacing.padding.md,
-                }}
-              >
-                <View className="flex-row items-start gap-3">
-                  <View
-                    className="mt-0.5 rounded-full p-1.5"
-                    style={{ backgroundColor: theme.colors.accent.primary10 }}
-                  >
-                    <MaterialIcons
-                      name="lightbulb-outline"
-                      size={18}
-                      color={theme.colors.accent.primary}
-                    />
-                  </View>
-                  <View className="flex-1">
-                    <Text
-                      className="mb-1 text-sm font-semibold"
-                      style={{
-                        color: theme.colors.text.primary,
-                        fontSize: theme.typography.fontSize.sm,
-                        fontWeight: theme.typography.fontWeight.bold,
-                      }}
-                    >
-                      {t('nutritionGoals.results.manualTipsTitle')}
-                    </Text>
-                    <Text
-                      className="text-xs leading-relaxed"
-                      style={{
-                        color: theme.colors.text.secondary,
-                        fontSize: theme.typography.fontSize.xs,
-                        fontWeight: theme.typography.fontWeight.normal,
-                        lineHeight: 18,
-                      }}
-                    >
-                      {t('nutritionGoals.results.manualTipsDescription')}
-                    </Text>
-                  </View>
-                </View>
-              </GenericCard>
-            )}
+            <ManualTipsCard />
           </>
         ) : null}
 

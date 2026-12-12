@@ -17,6 +17,7 @@ import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { RestoredInkContext } from '@/context/RestoredInkContext';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { createRuntimeCssVariables, darkCssVariables } from '@/theme.tokens';
 import { isPlated } from '@/utils/skin';
@@ -35,7 +36,7 @@ export function useSkinInk(tone: SkinBoxTone): string | null {
     return null;
   }
 
-  return skin.tones?.[SKIN_BOX_TONES[tone]].ink ?? null;
+  return skin.tones[SKIN_BOX_TONES[tone]].ink;
 }
 
 type PlatedFaceProps = {
@@ -47,9 +48,10 @@ type PlatedFaceProps = {
 
 function PlatedFace({ tone, className, style, children }: PlatedFaceProps) {
   const theme = useTheme();
-  const palette = theme.skin.tones?.[SKIN_BOX_TONES[tone]];
-  const ink = tone === 'neutral' ? null : palette?.ink;
-  const fill = palette?.fill;
+  const skin = usePlatedSkin();
+  const palette = skin.tones[SKIN_BOX_TONES[tone]];
+  const ink = tone === 'neutral' ? null : palette.ink;
+  const fill = palette.fill;
   const { colors } = theme;
   const inks = useMemo(() => {
     if (!ink || !fill) {
@@ -73,7 +75,7 @@ function PlatedFace({ tone, className, style, children }: PlatedFaceProps) {
   }, [colors, fill, ink, tone]);
 
   return (
-    <SurfaceColorProvider color={fill ?? theme.colors.background.card}>
+    <SurfaceColorProvider color={fill}>
       <FlexRules mode="compatibility">
         <View className={className} style={[{ flexGrow: 1 }, inks?.box, style]}>
           {inks ? (
@@ -204,7 +206,6 @@ export function SkinPressable({
   return (
     <FlexRules mode="strict">
       <Pressable
-        accessibilityRole="button"
         {...rest}
         className={classes.outer}
         style={styles.outer}
