@@ -1,11 +1,13 @@
-import { ChevronDown } from 'lucide-react-native';
+import { ChevronDown, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 const FADE_MS = 160;
 
@@ -46,6 +48,57 @@ export function NavOverlayFrame({ frameHeight, bottomOffset, children }: NavOver
     >
       {children}
     </Animated.View>
+  );
+}
+
+type NavOverlayTargetProps = {
+  icon: LucideIcon;
+  size: number;
+  iconSize: number;
+  progress: number;
+  highlighted: boolean;
+  tone: ToneName;
+  flatIconColor: string;
+};
+
+export function NavOverlayTarget({
+  icon: Icon,
+  size,
+  iconSize,
+  progress,
+  highlighted,
+  tone,
+  flatIconColor,
+}: NavOverlayTargetProps) {
+  const { colors, skin, borderRadius, strokeWidth } = useTheme();
+  const palette = skin.tones?.[tone];
+  const style = { width: size, height: size, transform: [{ scale: 1 + progress * 0.3 }] };
+
+  if (isPlated(skin) && palette) {
+    return (
+      <SkinSurface
+        tone={tone}
+        plate="sm"
+        outline="strong"
+        radius={borderRadius.control}
+        style={style}
+        faceClassName="items-center justify-center"
+      >
+        <Icon size={iconSize} color={palette.ink} strokeWidth={strokeWidth.medium} />
+      </SkinSurface>
+    );
+  }
+
+  return (
+    <View
+      className="items-center justify-center rounded-full"
+      style={{
+        ...style,
+        backgroundColor: highlighted ? colors.accent.primary : colors.overlay.scrim60,
+      }}
+    >
+      <Icon size={iconSize} color={flatIconColor} />
+    </View>
   );
 }
 

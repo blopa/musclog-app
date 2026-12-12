@@ -2,11 +2,13 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { VoiceListeningOverlay } from '@/components/navigation/VoiceListeningOverlay';
 import { VoiceWaveform } from '@/components/navigation/VoiceWaveform';
+import { useTheme } from '@/hooks/useTheme';
+import { darkTheme, THEMES } from '@/theme';
 import { NO_CENTER_DRAG } from '@/utils/centerButtonGesture';
 import { VOICE_CAPTION_MAX_CHARS, voiceCaption } from '@/utils/voiceInput';
 import { createVoiceLevelMeter, WAVEFORM_TICK_MS } from '@/utils/voiceLevel';
 
-jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('lucide-react-native', () => ({
   ChevronDown: () => null,
   ChevronUp: () => null,
@@ -16,6 +18,7 @@ jest.mock('lucide-react-native', () => ({
 jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
   useAppSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
   const anim = { duration: () => ({}) };
@@ -24,6 +27,9 @@ jest.mock('react-native-reanimated', () => {
     default: { View },
     FadeIn: anim,
     FadeOut: anim,
+    useSharedValue: (value: number) => ({ value, get: () => value, set: (next: number) => next }),
+    useAnimatedStyle: (callback: () => object) => callback(),
+    withTiming: (value: number) => value,
   };
 });
 jest.mock('react-i18next', () => ({
@@ -40,6 +46,23 @@ const baseProps = {
   drag: NO_CENTER_DRAG,
   onCancel: jest.fn(),
 };
+
+const mockTheme = jest.mocked(useTheme);
+
+const cssColor = (hex: string) => {
+  const element = document.createElement('span');
+  element.style.color = hex;
+  return element.style.color;
+};
+
+const waveformBars = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll<HTMLElement>('div[style*="height"]')).filter(
+    (element) => element.parentElement?.children.length === 32
+  );
+
+beforeEach(() => {
+  mockTheme.mockReturnValue(darkTheme);
+});
 
 describe('VoiceListeningOverlay', () => {
   it('prompts while listening with nothing heard yet', () => {
@@ -108,6 +131,38 @@ describe('VoiceListeningOverlay', () => {
     expect(onCancel).toHaveBeenCalled();
   });
 
+  it('uses the Retro cyan waveform while preserving locked cancel', () => {
+    const retro = THEMES['kinetic-retro'];
+    mockTheme.mockReturnValue(retro);
+    const onCancel = jest.fn();
+    const { container } = render(
+      <VoiceListeningOverlay
+        {...baseProps}
+        phase="listening"
+        liveText=""
+        locked
+        onCancel={onCancel}
+      />
+    );
+
+    const bars = waveformBars(container);
+    expect(bars).toHaveLength(32);
+    expect(bars[0].style.backgroundColor).toBe(cssColor(retro.skin.tones!.cyan.fill));
+
+    fireEvent.click(screen.getByLabelText('common.cancel'));
+    expect(onCancel).toHaveBeenCalled();
+  });
+
+  it('keeps the flat waveform color', () => {
+    mockTheme.mockReturnValue(darkTheme);
+    const { container } = render(
+      <VoiceListeningOverlay {...baseProps} phase="listening" liveText="" />
+    );
+
+    const bars = waveformBars(container);
+    expect(bars[0].style.backgroundColor).toBe(cssColor(darkTheme.colors.accent.primary));
+  });
+
   it('says a locked recording also sends itself when it does', () => {
     render(<VoiceListeningOverlay {...baseProps} phase="listening" liveText="" locked autoSends />);
 
@@ -138,12 +193,8 @@ describe('VoiceWaveform', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  const barHeights = (container: HTMLElement) => {
-    const bars = Array.from(container.querySelectorAll<HTMLElement>('div[style*="height"]')).filter(
-      (el) => el.parentElement?.children.length === 32
-    );
-    return bars.map((el) => parseFloat(el.style.height));
-  };
+  const barHeights = (container: HTMLElement) =>
+    waveformBars(container).map((bar) => parseFloat(bar.style.height));
 
   it('scrolls the newest level in on the right while running', () => {
     const level = createVoiceLevelMeter();
