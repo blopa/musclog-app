@@ -48,7 +48,7 @@ A small convenience like that matters when the same breakfast turns up five morn
 
 ### Where the results come from
 
-You can choose food search sources in **Settings → Basic settings → Food search sources**. Musclog can use:
+You can choose food search sources in **Settings → Profile and units → Food search sources**. Musclog can use:
 
 - **Your local foods**, including foods you create and the built-in foundation foods. These stay available when online sources are off.
 - **Open Food Facts** for food search and product information.
@@ -86,7 +86,7 @@ A note will not magically recover an exact weight you never recorded. It can sti
 
 If your hands are busy, Musclog's voice action can open the next step for you. Hold the centre button and say what you want to do: search for a food, log a meal, copy a meal or day, or open the camera. The app opens the relevant search, form or review; it does not silently add the food.
 
-Voice commands need speech recognition and an AI provider to choose the action. You can set the centre button to voice in Visual settings, or hold the camera button to reach the voice option. If recognition or the action is wrong, you can cancel or correct the result before saving.
+Voice commands need speech recognition and an AI provider to choose the action. You can set the centre button to voice under Appearance and home in Settings, or hold the camera button to reach the voice option. If recognition or the action is wrong, you can cancel or correct the result before saving.
 
 ![Food search opened with chicken filled in after a voice command](/images/blog/2026/12/food-logging-voice-search.webp 'A voice command can open food search with the search term already filled in.')
 
@@ -94,4 +94,4 @@ Voice commands need speech recognition and an AI provider to choose the action. 
 
 Whether you scan a package, choose a photo you took earlier, search for your breakfast or write a note for later, the goal is the same: get back to a useful record without having to stop whatever you are doing at exactly the right moment.
 
-Part 2 covers [fixing an entry after you’ve started eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), from adding a second helping to splitting, moving or copying food. Part 3 covers [recipes, portions and leftovers](/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers). Part 4 covers [reviewing a food log made from photos or a nutrition label](/en/blog/2026/12/from-a-meal-photo-or-nutrition-label-to-a-food-log-i-can-check).
+Part 2 covers [fixing an entry after you’ve started eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), from adding a second helping to splitting, moving or copying food. Part 3 covers [recipes, portions and leftovers](/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers). Part 4 covers [reviewing a food log made from photos or a nutrition label](/en/blog/2026/12/from-a-meal-photo-or-nutrition-label-to-a-food-log-i-can-check). Part 5 is about [food data that looks wrong, and what to do with the numbers](/en/blog/2026/12/when-food-data-looks-wrong-and-what-i-do-with-the-numbers).

@@ -56,4 +56,4 @@ If breakfast and lunch repeat, open the **Day summary** menu and choose **Copy a
 
 The diary is easier to keep useful when a correction takes a few taps and keeps the parts of the record that were already right. Next, I’ll look at recipes and what happens when you make more than you can eat at once in [Part 3, about meals and leftovers](/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers).
 
-If you’re starting with a meal photo or a package, [Part 4 covers checking a photo estimate or scanned label before logging](/en/blog/2026/12/from-a-meal-photo-or-nutrition-label-to-a-food-log-i-can-check).
+If you’re starting with a meal photo or a package, [Part 4 covers checking a photo estimate or scanned label before logging](/en/blog/2026/12/from-a-meal-photo-or-nutrition-label-to-a-food-log-i-can-check). The series ends with [Part 5, on numbers that do not add up and what happens to your log afterward](/en/blog/2026/12/when-food-data-looks-wrong-and-what-i-do-with-the-numbers).

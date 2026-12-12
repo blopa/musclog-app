@@ -60,6 +60,6 @@ I treat a photo estimate as a rough entry, especially for food with hidden ingre
 
 ## More in the series
 
-Part 1 covers [the different ways to find and log food](/en/blog/2026/12/the-many-ways-i-log-food-in-musclog). Part 2 is about [correcting a diary after you start eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), and Part 3 covers [recipes, portions and leftovers](/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers). Part 5 will look at nutrition numbers that do not seem to add up and what I do with them afterward.
+Part 1 covers [the different ways to find and log food](/en/blog/2026/12/the-many-ways-i-log-food-in-musclog). Part 2 is about [correcting a diary after you start eating](/en/blog/2026/12/fixing-a-food-diary-without-starting-over), and Part 3 covers [recipes, portions and leftovers](/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers). Part 5 looks at [nutrition numbers that do not add up and what I do with them afterward](/en/blog/2026/12/when-food-data-looks-wrong-and-what-i-do-with-the-numbers).
 
 _The label and meal review screenshots use demo inputs. The meal photos are from Google Research’s Nutrition5k dataset and were cropped and rotated._ [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
