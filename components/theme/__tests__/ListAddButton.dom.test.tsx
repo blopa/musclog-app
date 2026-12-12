@@ -1,12 +1,34 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { darkTheme, lightTheme } from '@/theme';
+
+let mockTheme = darkTheme;
 
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => require('@/theme').darkTheme,
+  useTheme: () => mockTheme,
 }));
 
 describe('ListAddButton', () => {
+  afterEach(() => {
+    mockTheme = darkTheme;
+  });
+
+  it.each([
+    ['dark', darkTheme, 'rgba(133,133,133,1.00)'],
+    ['light', lightTheme, 'rgba(94,94,94,1.00)'],
+  ] as const)('shows a dashed outline in %s mode', (_mode, theme, color) => {
+    mockTheme = theme;
+    render(<ListAddButton label="Add set" onPress={jest.fn()} />);
+
+    const style = getComputedStyle(screen.getByRole('button', { name: 'Add set' }));
+    for (const edge of ['Top', 'Right', 'Bottom', 'Left'] as const) {
+      expect(style[`border${edge}Style`]).toBe('dashed');
+      expect(style[`border${edge}Width`]).toBe('2px');
+      expect(style[`border${edge}Color`]).toBe(color);
+    }
+  });
+
   it('shows its label as the accessible button name', () => {
     render(<ListAddButton label="Add set" onPress={jest.fn()} />);
 
