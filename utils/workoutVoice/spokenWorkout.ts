@@ -666,7 +666,7 @@ export function parseLogSet(transcript: string): ParsedLogSet | null {
         return null;
       }
 
-      const existingUnit = weight ? weight.unit : null;
+      const existingUnit: VoiceWeightUnit | null = weight ? weight.unit : null;
       weight = { value: slot.value, unit: slot.unit ?? existingUnit };
       continue;
     }

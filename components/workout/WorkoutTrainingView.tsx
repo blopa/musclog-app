@@ -54,8 +54,8 @@ import {
   stampWeightPatch,
   valuesFromDraft,
 } from './session/setDraft';
-import { WorkTimerBar } from './session/WorkTimerBar';
 import { WorkoutVoiceControl } from './session/WorkoutVoiceControl';
+import { WorkTimerBar } from './session/WorkTimerBar';
 
 const INVALID_FIELD_KEYS = {
   weight: 'trainingFlow.invalidWeight',
@@ -476,6 +476,7 @@ export function WorkoutTrainingView({
     const nextHeight = Math.round(event.nativeEvent.layout.height);
     setViewHeight((current) => (current === nextHeight ? current : nextHeight));
   };
+
   const handleBottomBarsLayout = (event: LayoutChangeEvent) => {
     const nextHeight = Math.round(event.nativeEvent.layout.height);
     setBottomBarsHeight((current) => (current === nextHeight ? current : nextHeight));

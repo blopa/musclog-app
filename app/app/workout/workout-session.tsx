@@ -306,6 +306,7 @@ export default function WorkoutSessionScreen() {
     setVoiceSkipSetState(null);
     setVoiceNextExerciseState(null);
   };
+
   const finish = async () => {
     if (finishingRef.current) {
       return;

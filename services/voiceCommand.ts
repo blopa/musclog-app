@@ -130,6 +130,7 @@ export async function interpretVoiceCommand(
         route = await routeVoiceSentence(transcript);
       }
     }
+
     if (signal?.aborted) {
       throw new AiCancelledError();
     }
