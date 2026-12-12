@@ -9,6 +9,7 @@ import {
 } from '@/components/nutrition/foodDiarySelection';
 import type { MealGroup, ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import type { MealType } from '@/database/models/NutritionLog';
+import { longPressHaptic, selectionHaptic } from '@/utils/feedbackHaptics';
 
 type SelectionState = {
   dayKey: number;
@@ -39,6 +40,7 @@ export function useFoodDiarySelection({
 
   const start = useCallback(
     (key: DiarySelectionKey) => {
+      longPressHaptic();
       setState({
         dayKey,
         keys: isSelecting ? toggleSelectionKey(keys, key) : new Set([key]),
@@ -48,7 +50,10 @@ export function useFoodDiarySelection({
   );
 
   const toggle = useCallback(
-    (key: DiarySelectionKey) => setState({ dayKey, keys: toggleSelectionKey(keys, key) }),
+    (key: DiarySelectionKey) => {
+      selectionHaptic();
+      setState({ dayKey, keys: toggleSelectionKey(keys, key) });
+    },
     [dayKey, keys]
   );
 

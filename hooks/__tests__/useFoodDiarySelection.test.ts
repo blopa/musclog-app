@@ -10,11 +10,17 @@ import type { MealGroup, ResolvedLogEntry } from '@/components/nutrition/foodTyp
 import type NutritionLog from '@/database/models/NutritionLog';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useFoodDiarySelection } from '@/hooks/useFoodDiarySelection';
+import { longPressHaptic, selectionHaptic } from '@/utils/feedbackHaptics';
 
 jest.mock('expo-router', () => ({
   useFocusEffect: (effect: () => void | (() => void)) => {
     require('react').useEffect(effect, [effect]);
   },
+}));
+
+jest.mock('@/utils/feedbackHaptics', () => ({
+  longPressHaptic: jest.fn(),
+  selectionHaptic: jest.fn(),
 }));
 
 const backListeners: (() => boolean)[] = [];
@@ -23,6 +29,8 @@ const removeBackListener = jest.fn();
 beforeEach(() => {
   backListeners.length = 0;
   removeBackListener.mockClear();
+  jest.mocked(longPressHaptic).mockClear();
+  jest.mocked(selectionHaptic).mockClear();
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
     backListeners.push(handler as () => boolean);
     return { remove: removeBackListener };
@@ -90,6 +98,19 @@ describe('useFoodDiarySelection', () => {
     expect(result.current.isSelecting).toBe(true);
     expect(result.current.selection.itemCount).toBe(2);
     expect(result.current.selection.entries).toHaveLength(3);
+  });
+
+  it('bumps on a long-press and ticks on each tap that toggles a card', () => {
+    const { result } = render();
+
+    act(() => result.current.start(diaryLogKey('oats')));
+    expect(longPressHaptic).toHaveBeenCalledTimes(1);
+    expect(selectionHaptic).not.toHaveBeenCalled();
+
+    act(() => result.current.toggle(diaryLogKey('apple')));
+    act(() => result.current.toggle(diaryLogKey('apple')));
+    expect(selectionHaptic).toHaveBeenCalledTimes(2);
+    expect(longPressHaptic).toHaveBeenCalledTimes(1);
   });
 
   it('ends selection mode by itself once the last card is deselected', () => {
