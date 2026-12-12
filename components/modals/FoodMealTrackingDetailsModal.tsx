@@ -1696,15 +1696,7 @@ export function FoodMealTrackingDetailsModal({
           </Pressable>
         }
         footer={
-          <View className="gap-3 pb-6">
-            <FilterTabs
-              tabs={mealTabs}
-              activeTab={selectedMeal}
-              onTabChange={(tabId) => setSelectedMeal(tabId as MealType)}
-              showContainer={false}
-              revealActiveTab
-              scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
-            />
+          <View className="pb-6">
             <Button
               label={actionLabel}
               icon={foodLog ? RefreshCcwDot : PlusCircle}
@@ -1762,6 +1754,20 @@ export function FoodMealTrackingDetailsModal({
 
           <View className="mt-6 gap-6">
             <TrackedAmountInput {...getAmountInput()} />
+
+            <View>
+              <Text className="mb-3 text-xs font-semibold text-text-secondary">
+                {t('meals.mealType')}
+              </Text>
+              <FilterTabs
+                tabs={mealTabs}
+                activeTab={selectedMeal}
+                onTabChange={(tabId) => setSelectedMeal(tabId as MealType)}
+                showContainer={false}
+                revealActiveTab
+                scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
+              />
+            </View>
 
             <DatePickerInput
               selectedDate={selectedDate}
