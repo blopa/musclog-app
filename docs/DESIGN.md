@@ -548,7 +548,13 @@ draws its footer (`BottomButtonWrapper`) on top of the body, so the body pads it
 footer's measured height (`footerClearance`, never less than the one-row minimum). Buttons in a
 footer take `grow basis-[Npx]` inside a `flex-wrap` row, so at large text or in a long translation
 they stack instead of hanging out of the sheet, and the taller footer still clears the last row.
-A fixed padding sized for one row hid the end of the content once a footer wrapped. A
+A fixed padding sized for one row hid the end of the content once a footer wrapped. **Onboarding
+screens follow the same rule through `OnboardingScrollScaffold`** (`components/onboarding/`): it owns
+the header, the scroller (keyboard-aware on request), the measured footer, the "more below" cue
+(`useScrollFade`, drawn after the footer and ending where the footer's gradient starts,
+`scrollCueBottom`) and an `overlays` slot for modals, so a screen supplies content and a footer and
+never its own `ScrollView` or `paddingBottom`. `onboardingScrollCue.test.ts` fails on an onboarding
+screen that renders a scroller without the cue. A
 `CenteredModal` whose body can outgrow a short window (a form with several fields, a list of
 choices) passes `scrollable`: the sheet is bounded to the window, only the body scrolls, and the
 title row and the footer stay on screen.

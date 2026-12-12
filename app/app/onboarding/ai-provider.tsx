@@ -3,13 +3,12 @@ import { Cloud, KeyRound, Server, Smartphone, Star } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PROVIDER_NAME_KEYS } from '@/components/aiOnboarding/providerNames';
-import { MasterLayout } from '@/components/MasterLayout';
 import { AiProviderConsentModal } from '@/components/modals/AiProviderConsentModal';
 import { PremiumModal } from '@/components/modals/PremiumModal';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { Button } from '@/components/theme/Button';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
@@ -160,199 +159,195 @@ export default function AiProviderScreen() {
   const providerReady = (provider: CoachAIProvider) => ready[provider] === true;
 
   return (
-    <MasterLayout showNavigationMenu={false}>
-      <ScreenHeader title={t('aiOnboarding.provider.title')} />
-      <KeyboardAwareScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingBottom: 48 }}
-        showsVerticalScrollIndicator={false}
-        bottomOffset={16}
-      >
-        <View className="gap-6 px-4 pt-4">
-          <Text
-            style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.base }}
-          >
-            {t('aiOnboarding.provider.intro')}
-          </Text>
+    <OnboardingScrollScaffold
+      safeArea={false}
+      keyboardAware
+      header={<ScreenHeader title={t('aiOnboarding.provider.title')} />}
+      overlays={
+        <>
+          <PremiumModal visible={premiumVisible} onClose={() => setPremiumVisible(false)} />
+          {/* eslint-disable-next-line local/no-sibling-modals */}
+          <AiProviderConsentModal
+            provider={consent.provider}
+            onClose={consent.cancel}
+            onConfirm={consent.confirm}
+          />
+        </>
+      }
+    >
+      <View className="gap-6 px-4 pt-4">
+        <Text
+          style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.base }}
+        >
+          {t('aiOnboarding.provider.intro')}
+        </Text>
 
-          <AiOutputNotice kind="settings" />
+        <AiOutputNotice kind="settings" />
 
-          <ListGroup>
-            {isMusclogGatewayAvailable() ? (
-              <ListRow
-                variant="grouped"
-                icon={Cloud}
-                title={t(PROVIDER_NAME_KEYS.gateway)}
-                subtitle={t('aiOnboarding.provider.gatewayHint')}
-                onPress={() =>
-                  consent.request('gateway', () => {
-                    inBackground(
-                      attempt(async () => {
-                        await enableFreeTier();
-                        await choose('gateway');
-                      }),
-                      'AiProviderScreen.useFreeTier'
-                    );
-                  })
-                }
-              />
-            ) : null}
-            {premium.enabled ? (
-              <ListRow
-                variant="grouped"
-                icon={Star}
-                title={t('aiOnboarding.provider.premiumTitle')}
-                subtitle={t('aiOnboarding.provider.premiumHint')}
-                onPress={() => setPremiumVisible(true)}
-              />
-            ) : null}
-            {(['gemini', 'openai', 'claude'] as const).map((provider) => (
-              <ListRow
-                key={provider}
-                variant="grouped"
-                icon={KeyRound}
-                title={t(PROVIDER_NAME_KEYS[provider])}
-                subtitle={t(
-                  providerReady(provider)
-                    ? 'aiOnboarding.provider.keySaved'
-                    : 'aiOnboarding.provider.ownKey'
-                )}
-                selected={entry === provider}
-                onPress={() => {
-                  setFailure(null);
-                  setEntry(provider);
-                }}
-              />
-            ))}
-            {providerReady('on-device') ? (
-              <ListRow
-                variant="grouped"
-                icon={Smartphone}
-                title={t(PROVIDER_NAME_KEYS['on-device'])}
-                subtitle={t('aiOnboarding.provider.simpleHint')}
-                onPress={() => attempt(() => choose('on-device'))}
-              />
-            ) : null}
-            {providerReady('local') ? (
-              <ListRow
-                variant="grouped"
-                icon={Server}
-                title={t(PROVIDER_NAME_KEYS.local)}
-                subtitle={t('aiOnboarding.provider.simpleHint')}
+        <ListGroup>
+          {isMusclogGatewayAvailable() ? (
+            <ListRow
+              variant="grouped"
+              icon={Cloud}
+              title={t(PROVIDER_NAME_KEYS.gateway)}
+              subtitle={t('aiOnboarding.provider.gatewayHint')}
+              onPress={() =>
+                consent.request('gateway', () => {
+                  inBackground(
+                    attempt(async () => {
+                      await enableFreeTier();
+                      await choose('gateway');
+                    }),
+                    'AiProviderScreen.useFreeTier'
+                  );
+                })
+              }
+            />
+          ) : null}
+          {premium.enabled ? (
+            <ListRow
+              variant="grouped"
+              icon={Star}
+              title={t('aiOnboarding.provider.premiumTitle')}
+              subtitle={t('aiOnboarding.provider.premiumHint')}
+              onPress={() => setPremiumVisible(true)}
+            />
+          ) : null}
+          {(['gemini', 'openai', 'claude'] as const).map((provider) => (
+            <ListRow
+              key={provider}
+              variant="grouped"
+              icon={KeyRound}
+              title={t(PROVIDER_NAME_KEYS[provider])}
+              subtitle={t(
+                providerReady(provider)
+                  ? 'aiOnboarding.provider.keySaved'
+                  : 'aiOnboarding.provider.ownKey'
+              )}
+              selected={entry === provider}
+              onPress={() => {
+                setFailure(null);
+                setEntry(provider);
+              }}
+            />
+          ))}
+          {providerReady('on-device') ? (
+            <ListRow
+              variant="grouped"
+              icon={Smartphone}
+              title={t(PROVIDER_NAME_KEYS['on-device'])}
+              subtitle={t('aiOnboarding.provider.simpleHint')}
+              onPress={() => attempt(() => choose('on-device'))}
+            />
+          ) : null}
+          {providerReady('local') ? (
+            <ListRow
+              variant="grouped"
+              icon={Server}
+              title={t(PROVIDER_NAME_KEYS.local)}
+              subtitle={t('aiOnboarding.provider.simpleHint')}
+              onPress={() =>
+                // eslint-disable-next-line @typescript-eslint/no-misused-promises
+                consent.request('local', () => attempt(() => choose('local')))
+              }
+            />
+          ) : null}
+        </ListGroup>
+
+        {entry ? (
+          <View className="gap-4">
+            <Text
+              className="font-semibold"
+              style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.lg }}
+            >
+              {t('aiOnboarding.provider.keyTitle', { provider: t(PROVIDER_NAME_KEYS[entry]) })}
+            </Text>
+
+            {providerReady(entry) ? (
+              <Button
+                label={t('aiOnboarding.provider.useSaved')}
+                variant="accent"
+                width="full"
                 onPress={() =>
                   // eslint-disable-next-line @typescript-eslint/no-misused-promises
-                  consent.request('local', () => attempt(() => choose('local')))
+                  consent.request(entry, () => attempt(() => choose(entry)))
                 }
               />
             ) : null}
-          </ListGroup>
 
-          {entry ? (
-            <View className="gap-4">
-              <Text
-                className="font-semibold"
-                style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.lg }}
-              >
-                {t('aiOnboarding.provider.keyTitle', { provider: t(PROVIDER_NAME_KEYS[entry]) })}
-              </Text>
-
-              {providerReady(entry) ? (
-                <Button
-                  label={t('aiOnboarding.provider.useSaved')}
-                  variant="accent"
-                  width="full"
-                  onPress={() =>
-                    // eslint-disable-next-line @typescript-eslint/no-misused-promises
-                    consent.request(entry, () => attempt(() => choose(entry)))
-                  }
-                />
-              ) : null}
-
-              <View className="gap-1">
-                {KEY_STEP_KEYS[entry].map((stepKey, index) => (
-                  <Text
-                    key={stepKey}
-                    style={{
-                      color: theme.colors.text.secondary,
-                      fontSize: theme.typography.fontSize.sm,
-                    }}
-                  >
-                    {`${index + 1}. ${t(stepKey)}`}
-                  </Text>
-                ))}
-              </View>
-              <TextButton
-                label={t(KEY_PAGE_LABEL_KEYS[entry])}
-                onPress={() => openKeyPage(entry)}
-              />
-
-              <SecretInput
-                label={t('aiOnboarding.provider.keyLabel')}
-                value={keyText}
-                onChangeText={(value) => {
-                  setKeyText(value);
-                  setFailure(null);
-                }}
-                placeholder={t('aiOnboarding.provider.keyPlaceholder')}
-              />
-              {failure ? (
+            <View className="gap-1">
+              {KEY_STEP_KEYS[entry].map((stepKey, index) => (
                 <Text
+                  key={stepKey}
                   style={{
-                    color: theme.colors.status.error,
+                    color: theme.colors.text.secondary,
                     fontSize: theme.typography.fontSize.sm,
                   }}
                 >
-                  {t(
-                    failure === 'rejected'
-                      ? 'aiOnboarding.provider.keyRejected'
-                      : 'aiOnboarding.provider.keyNetwork',
-                    { provider: t(PROVIDER_NAME_KEYS[entry]) }
-                  )}
+                  {`${index + 1}. ${t(stepKey)}`}
                 </Text>
-              ) : null}
-              <Button
-                label={t('aiOnboarding.provider.checkKey')}
-                variant="accent"
-                width="full"
-                loading={checking}
-                disabled={checking || !keyText.trim()}
-                onPress={checkKey}
-              />
+              ))}
+            </View>
+            <TextButton label={t(KEY_PAGE_LABEL_KEYS[entry])} onPress={() => openKeyPage(entry)} />
+
+            <SecretInput
+              label={t('aiOnboarding.provider.keyLabel')}
+              value={keyText}
+              onChangeText={(value) => {
+                setKeyText(value);
+                setFailure(null);
+              }}
+              placeholder={t('aiOnboarding.provider.keyPlaceholder')}
+            />
+            {failure ? (
               <Text
                 style={{
-                  color: theme.colors.text.tertiary,
+                  color: theme.colors.status.error,
                   fontSize: theme.typography.fontSize.sm,
                 }}
               >
-                {t('aiOnboarding.provider.keyStorage', { model: DEFAULT_MODELS[entry] })}
+                {t(
+                  failure === 'rejected'
+                    ? 'aiOnboarding.provider.keyRejected'
+                    : 'aiOnboarding.provider.keyNetwork',
+                  { provider: t(PROVIDER_NAME_KEYS[entry]) }
+                )}
               </Text>
-            </View>
-          ) : null}
-
-          {problem ? (
+            ) : null}
+            <Button
+              label={t('aiOnboarding.provider.checkKey')}
+              variant="accent"
+              width="full"
+              loading={checking}
+              disabled={checking || !keyText.trim()}
+              onPress={checkKey}
+            />
             <Text
-              style={{ color: theme.colors.status.error, fontSize: theme.typography.fontSize.sm }}
+              style={{
+                color: theme.colors.text.tertiary,
+                fontSize: theme.typography.fontSize.sm,
+              }}
             >
-              {t('aiOnboarding.provider.problem')}
+              {t('aiOnboarding.provider.keyStorage', { model: DEFAULT_MODELS[entry] })}
             </Text>
-          ) : null}
+          </View>
+        ) : null}
 
-          <TextButton
-            label={t('aiOnboarding.provider.useExternal')}
-            tone="muted"
-            align="center"
-            onPress={() => go('external')}
-          />
-        </View>
-      </KeyboardAwareScrollView>
+        {problem ? (
+          <Text
+            style={{ color: theme.colors.status.error, fontSize: theme.typography.fontSize.sm }}
+          >
+            {t('aiOnboarding.provider.problem')}
+          </Text>
+        ) : null}
 
-      <PremiumModal visible={premiumVisible} onClose={() => setPremiumVisible(false)} />
-      {/* eslint-disable-next-line local/no-sibling-modals */}
-      <AiProviderConsentModal
-        provider={consent.provider}
-        onClose={consent.cancel}
-        onConfirm={consent.confirm}
-      />
-    </MasterLayout>
+        <TextButton
+          label={t('aiOnboarding.provider.useExternal')}
+          tone="muted"
+          align="center"
+          onPress={() => go('external')}
+        />
+      </View>
+    </OnboardingScrollScaffold>
   );
 }

@@ -62,6 +62,9 @@ jest.mock('react-native-keyboard-controller', () => {
 jest.mock('@/components/MasterLayout', () => ({
   MasterLayout: ({ children }: { children?: unknown }) => children,
 }));
+jest.mock('@/components/BottomButtonWrapper', () => ({
+  BottomButtonWrapper: ({ children }: { children?: unknown }) => children,
+}));
 jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
 jest.mock('@/hooks/useAiSetupSession', () => ({
   useAiSetupSession: () => ({
