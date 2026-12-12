@@ -1,14 +1,20 @@
-import type { LucideIcon } from 'lucide-react-native';
+import { Check, type LucideIcon } from 'lucide-react-native';
 import { createElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { useTheme } from '@/hooks/useTheme';
 import { AvatarColor } from '@/types/AvatarColor';
 import { AvatarIcon } from '@/types/AvatarIcon';
-import { getAvatarBackgroundColor, getAvatarColor } from '@/utils/avatarColorUtils';
+import {
+  getAvatarBackgroundColor,
+  getAvatarColor,
+  getAvatarStickerTone,
+} from '@/utils/avatarColorUtils';
 import { getAvatarIcon } from '@/utils/avatarUtils';
+import { isPlated } from '@/utils/skin';
 
 interface AvatarSelectorProps {
   selectedAvatar: AvatarIcon;
@@ -42,6 +48,8 @@ export function AvatarSelector({
 }: AvatarSelectorProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const plated = isPlated(theme.skin);
+  const tone = getAvatarStickerTone(selectedColor);
 
   return (
     <View className="flex-col gap-2">
@@ -49,18 +57,24 @@ export function AvatarSelector({
 
       <SkinBox className="flex-row items-center gap-4 rounded-card border border-ink/10 bg-bg-card p-4">
         <View className="flex-shrink-0">
-          <View
-            className="h-20 w-20 items-center justify-center rounded-full border-4"
-            style={{
-              borderColor: getAvatarColor(theme, selectedColor),
-              backgroundColor: getAvatarBackgroundColor(theme, selectedColor),
-            }}
-          >
-            {createElement(getAvatarIcon(selectedAvatar), {
-              size: 40,
-              color: getAvatarColor(theme, selectedColor),
-            })}
-          </View>
+          {plated ? (
+            <Sticker size={80} tone={tone} tilt={-4}>
+              {(ink) => createElement(getAvatarIcon(selectedAvatar), { size: 40, color: ink })}
+            </Sticker>
+          ) : (
+            <View
+              className="h-20 w-20 items-center justify-center rounded-full border-4"
+              style={{
+                borderColor: getAvatarColor(theme, selectedColor),
+                backgroundColor: getAvatarBackgroundColor(theme, selectedColor),
+              }}
+            >
+              {createElement(getAvatarIcon(selectedAvatar), {
+                size: 40,
+                color: getAvatarColor(theme, selectedColor),
+              })}
+            </View>
+          )}
         </View>
 
         <View className="h-12 w-px flex-shrink-0 bg-ink/10" />
@@ -79,14 +93,20 @@ export function AvatarSelector({
               }`}
               onPress={() => onAvatarSelect(icon)}
             >
-              <IconComponent
-                size={28}
-                color={
-                  selectedAvatar === icon
-                    ? getAvatarColor(theme, selectedColor)
-                    : theme.colors.text.tertiary
-                }
-              />
+              {plated && selectedAvatar === icon ? (
+                <Sticker size={44} tone={tone}>
+                  {(ink) => <IconComponent size={28} color={ink} />}
+                </Sticker>
+              ) : (
+                <IconComponent
+                  size={28}
+                  color={
+                    selectedAvatar === icon
+                      ? getAvatarColor(theme, selectedColor)
+                      : theme.colors.text.tertiary
+                  }
+                />
+              )}
             </Pressable>
           ))}
         </ScrollView>
@@ -117,10 +137,22 @@ export function AvatarSelector({
                   className={`h-12 w-12 items-center justify-center rounded-full border-2 ${
                     selectedColor === color ? 'border-ink/50' : 'border-transparent'
                   }`}
-                  style={{ backgroundColor: getAvatarColor(theme, color) }}
+                  style={[
+                    { backgroundColor: getAvatarColor(theme, color) },
+                    plated && {
+                      borderRadius: theme.borderRadius.inner,
+                      borderColor:
+                        selectedColor === color
+                          ? theme.colors.text.primary
+                          : theme.skin.outlineColor,
+                    },
+                  ]}
                   onPress={() => onColorSelect?.(color)}
                 >
-                  {selectedColor === color ? (
+                  {selectedColor === color && plated ? (
+                    <Check size={theme.iconSize.md} color={theme.skin.outlineColor} />
+                  ) : null}
+                  {selectedColor === color && !plated ? (
                     <View className="h-2 w-2 rounded-full bg-white" />
                   ) : null}
                 </Pressable>

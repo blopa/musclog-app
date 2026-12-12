@@ -1,5 +1,21 @@
 import { type Theme } from '@/theme';
 import { AvatarColor } from '@/types/AvatarColor';
+import type { ToneName } from '@/utils/skin';
+
+const AVATAR_STICKER_TONES: Record<AvatarColor, ToneName> = {
+  emerald: 'primary',
+  blue: 'cyan',
+  purple: 'lilac',
+  pink: 'pink',
+  orange: 'orange',
+  teal: 'cyan',
+  yellow: 'yellow',
+  indigo: 'lilac',
+};
+
+export function getAvatarStickerTone(avatarColor?: AvatarColor | null): ToneName {
+  return (avatarColor && AVATAR_STICKER_TONES[avatarColor]) || 'primary';
+}
 
 export function getAvatarColor(theme: Theme, avatarColor?: AvatarColor | null) {
   if (!avatarColor) {

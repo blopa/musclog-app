@@ -52,8 +52,8 @@ import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
 import { useWeightPrediction } from '@/hooks/useWeightPrediction';
-import { type AvatarColor } from '@/types/AvatarColor';
 import { asBirthday } from '@/utils/ageGate';
+import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { calculateBMIWithStatus } from '@/utils/bmiHelper';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
@@ -61,19 +61,8 @@ import { resolveTrackingToggle } from '@/utils/cycle/trackingToggle';
 import { persistFitnessDetails } from '@/utils/fitnessProfilePersistence';
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
-import { isPlated, type ToneName } from '@/utils/skin';
+import { isPlated } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
-
-const AVATAR_STICKER_TONES: Record<AvatarColor, ToneName> = {
-  emerald: 'primary',
-  blue: 'cyan',
-  purple: 'lilac',
-  pink: 'pink',
-  orange: 'orange',
-  teal: 'cyan',
-  yellow: 'yellow',
-  indigo: 'lilac',
-};
 
 const getGenderKey = (gender: string): string => {
   switch (gender) {
@@ -381,14 +370,7 @@ export default function ProfileScreen() {
               <>
                 <View className="relative mb-3">
                   {isPlated(theme.skin) ? (
-                    <Sticker
-                      size={96}
-                      tone={
-                        (dbUser?.avatarColor && AVATAR_STICKER_TONES[dbUser.avatarColor]) ||
-                        'primary'
-                      }
-                      tilt={-4}
-                    >
+                    <Sticker size={96} tone={getAvatarStickerTone(dbUser?.avatarColor)} tilt={-4}>
                       {(ink) =>
                         dbUser?.avatarIcon
                           ? createElement(

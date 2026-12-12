@@ -16,15 +16,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import { SkinPressable } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import { Modal } from '@/components/theme/Modal';
 import { type NavItemKey, type NavItemKeyList } from '@/constants/settings';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
 import { useTheme } from '@/hooks/useTheme';
 import { AvatarColor } from '@/types/AvatarColor';
 import { AvatarIcon } from '@/types/AvatarIcon';
+import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
+import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 type UserMenuModalProps = {
@@ -78,6 +82,7 @@ export function UserMenuModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const displayFont = useDisplayFont();
   const { rawSlots, isCycleActive } = useNavigationItems();
 
   const isInNav = (item: string) =>
@@ -157,6 +162,23 @@ export function UserMenuModal({
     );
   };
 
+  const renderAvatarSticker = () => (
+    <Sticker size={56} tone={getAvatarStickerTone(user.avatarColor)} tilt={-4}>
+      {(ink) =>
+        user.avatarIcon ? (
+          createElement(
+            getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).IconComponent,
+            { size: theme.iconSize.lg, color: ink }
+          )
+        ) : (
+          <Text style={[displayFont, { color: ink, fontSize: 24 }]}>
+            {user.name?.charAt(0).toUpperCase() || 'G'}
+          </Text>
+        )
+      }
+    </Sticker>
+  );
+
   return (
     <Modal
       visible={visible}
@@ -183,20 +205,24 @@ export function UserMenuModal({
             <View className="border-b border-border-dark">
               <View className="flex-row items-center justify-between p-6">
                 <View className="flex-row items-center gap-4">
-                  <View
-                    className="h-14 w-14 overflow-hidden rounded-full border-2"
-                    style={{
-                      borderColor: user.avatarIcon
-                        ? getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).color
-                        : theme.colors.accent.primary,
-                      backgroundColor: user.avatarIcon
-                        ? getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor)
-                            .backgroundColor
-                        : theme.colors.background.imageLight,
-                    }}
-                  >
-                    {renderAvatar()}
-                  </View>
+                  {isPlated(theme.skin) && (user.avatarIcon || !user.avatar) ? (
+                    renderAvatarSticker()
+                  ) : (
+                    <View
+                      className="h-14 w-14 overflow-hidden rounded-full border-2"
+                      style={{
+                        borderColor: user.avatarIcon
+                          ? getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).color
+                          : theme.colors.accent.primary,
+                        backgroundColor: user.avatarIcon
+                          ? getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor)
+                              .backgroundColor
+                          : theme.colors.background.imageLight,
+                      }}
+                    >
+                      {renderAvatar()}
+                    </View>
+                  )}
                   <View>
                     <Text className="text-sm text-text-secondary">{t('userMenu.greeting')}</Text>
                     <Text className="text-xl font-bold text-text-primary">{user.name}</Text>

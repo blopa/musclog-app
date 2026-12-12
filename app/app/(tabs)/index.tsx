@@ -66,6 +66,7 @@ import { useUser } from '@/hooks/useUser';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { refreshDailyStepsIfStale } from '@/services/dailyStepsRefresh';
 import { isProduction } from '@/utils/app';
+import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { runEntryOnboardingRedirect } from '@/utils/entryOnboardingRedirect';
@@ -397,7 +398,7 @@ export default function HomeScreen() {
             ) : (
               <>
                 {plated ? (
-                  <Sticker size={44} tone="primary" tilt={-4}>
+                  <Sticker size={44} tone={getAvatarStickerTone(dbUser?.avatarColor)} tilt={-4}>
                     {(ink) =>
                       avatar ? (
                         createElement(avatar.IconComponent, { size: theme.iconSize.lg, color: ink })
