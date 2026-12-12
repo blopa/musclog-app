@@ -11,6 +11,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
 import type { SetAdjustment } from '@/utils/setAdjustment';
+import { isPlated } from '@/utils/skin';
 
 import { GUIDANCE_STATE_KEYS, PROGRESSION_METHOD_KEYS } from './sessionModel';
 
@@ -83,6 +84,7 @@ export function GuidanceSummary({
   const { t } = useTranslation();
   const theme = useTheme();
   const message = useAdjustmentMessage(adjustment, units);
+  const boxed = !flat || isPlated(theme.skin);
   let hint = message;
   if (!hint && rule) {
     hint = t('progression.followRule');
@@ -94,7 +96,7 @@ export function GuidanceSummary({
     <SkinBox
       nested
       className={
-        flat ? 'gap-1' : 'gap-2 rounded-control border border-border-light bg-bg-primary p-3'
+        boxed ? 'gap-2 rounded-control border border-border-light bg-bg-primary p-3' : 'gap-1'
       }
     >
       <Pressable

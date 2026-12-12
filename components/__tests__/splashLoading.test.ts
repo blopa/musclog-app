@@ -1,5 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import sharp from 'sharp';
 
 import { darkColors } from '@/theme.tokens';
 
@@ -28,7 +29,7 @@ describe('SplashLoading', () => {
     );
   });
 
-  it('matches the native splash: same icon, same size, same background', () => {
+  it('matches the native splash: same icon, same size, same background', async () => {
     // The native splash (expo-splash-screen) hands over to this screen, so any
     // difference in artwork, size or background shows as a visible jump.
     const appJson = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'));
@@ -39,7 +40,19 @@ describe('SplashLoading', () => {
     const logoSize = Number(/const LOGO_SIZE = (\d+);/.exec(source)?.[1]);
     const logoPath = /require\('@\/(assets\/[^']+)'\)/.exec(source)?.[1];
 
-    expect(native.image).toBe(`./${logoPath}`);
+    // A smaller copy of the native icon, so compare what each shows on the splash background.
+    const shown = (file: string) =>
+      sharp(join(root, file))
+        .resize(256, 256)
+        .flatten({ background: native.backgroundColor })
+        .raw()
+        .toBuffer();
+    const [nativePixels, logoPixels] = await Promise.all([shown(native.image), shown(logoPath!)]);
+    const difference =
+      nativePixels.reduce((sum, value, index) => sum + Math.abs(value - logoPixels[index]), 0) /
+      nativePixels.length;
+
+    expect(difference).toBeLessThan(3);
     expect(native.imageWidth).toBe(logoSize);
     expect(native.backgroundColor.toLowerCase()).toBe(darkColors.surfaceBase.toLowerCase());
   });
