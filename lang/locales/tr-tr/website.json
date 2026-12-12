@@ -1169,6 +1169,10 @@
               "answer": "Musclog; antrenmanları, beslenmeyi ve vücut kompozisyonunu takip etmek için bir fitness uygulamasıdır. Kayıtların cihazında saklanır. Uygulama; yiyecek arama, egzersiz görselleri, isteğe bağlı yapay zekâ özellikleri, Musclog Iron kontrolleri, model indirmeleri ve çökme raporları için internete bağlanır. Bunlar varsayılan olarak açıktır ve kapatılabilir."
             },
             {
+              "question": "Musclog nasıl telaffuz edilir?",
+              "answer": "“Muscle Log” diye telaffuz edilir. İsim, antrenmanlarını ve kas gelişimini kaydetmeye yarayan bir uygulama fikrinden, yani “muscle log” sözlerinden doğdu. Sonra insanların ismi “mus-clog” diye okuduğunu fark ettim ve adın “clog” kelimesini çağrıştırmasını kesinlikle istemedim. Bu yüzden ilk fikre geri döndüm: “Muscle Log” diye söyle. Tanıtım materyallerimizde de bu telaffuzu duyacaksın."
+            },
+            {
               "question": "Uygulama internet bağlantısı olmadan çalışır mı?",
               "answer": "Evet. Tüm temel özellikler — antrenman kaydı, öğün takibi, ilerlemeyi görme ve beslenme hesaplayıcısını çalıştırma — tamamen çevrimdışı çalışır. İnternet bağlantısı yalnızca isteğe bağlı yapay zekâ özellikleri (öğün tanıma, yapay zekâ koçu), dış kaynaklardan besin veritabanı aramaları ve Health Connect / HealthKit senkronizasyonu için gerekir."
             },

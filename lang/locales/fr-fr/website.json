@@ -1169,6 +1169,10 @@
               "answer": "Musclog est une application de fitness pour suivre les séances, la nutrition et la composition corporelle. Tes données sont enregistrées sur ton appareil. L'application utilise Internet pour la recherche d'aliments, les images d'exercices, les fonctions IA facultatives, les vérifications de Musclog Iron, les téléchargements de modèles et les rapports de plantage, activés par défaut et désactivables."
             },
             {
+              "question": "Comment prononce-t-on Musclog ?",
+              "answer": "Ça se prononce « Muscle Log ». Le nom vient de « muscle log » : une application pour enregistrer tes séances et ta progression musculaire. Puis je me suis rendu compte que les gens le lisaient « mus-clog », et je ne voulais vraiment pas que le nom évoque « clog ». Je suis donc revenu à l’idée de départ : dis « Muscle Log ». C’est aussi comme ça que tu l’entendras dans nos contenus promotionnels."
+            },
+            {
               "question": "L'application fonctionne-t-elle sans connexion Internet ?",
               "answer": "Oui. Toutes les fonctions principales (enregistrer tes séances, suivre tes repas, consulter ta progression et utiliser le calculateur nutritionnel) fonctionnent entièrement hors ligne. Une connexion n'est nécessaire que pour les fonctions IA facultatives (reconnaissance des repas, coach IA), les recherches dans des bases d'aliments externes et la synchronisation avec Health Connect / HealthKit."
             },
