@@ -218,11 +218,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           if [ "$TAG_EXISTS" != "true" ]; then
-            # A tag may have been created while the APK was building.
-            found="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$VERSION" \
-              --jq "map(select(.ref == \"refs/tags/$VERSION\")) | length")"
-            if [ "$found" != "0" ]; then
-              echo "::error::Tag $VERSION was created while this run was building; not publishing over it."
+            # A tag may have been created while the APK was building ("Build Android AAB" tags too).
+            # On the commit that was built it is the same release; anywhere else it is not.
+            tagged="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$VERSION" \
+              --jq "map(select(.ref == \"refs/tags/$VERSION\")) | .[].object.sha")"
+            if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+              echo "::error::Tag $VERSION was created on another commit while this run was building; not publishing over it."
               exit 1
             fi
           fi

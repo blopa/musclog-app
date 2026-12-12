@@ -153,7 +153,7 @@ describe('release-android-apk workflow', () => {
   });
 
   describe('publishing the release', () => {
-    const publish = (apiResponse: string) => {
+    const publish = (apiResponse: string, tagExists = 'true', taggedSha = '') => {
       const bin = path.join(sandbox, 'bin');
       fs.mkdirSync(bin, { recursive: true });
       fs.writeFileSync(
@@ -165,7 +165,7 @@ if [ "$1" = "api" ]; then
   case "$endpoint" in
     */releases/tags/*) printf '%s\\n' "$MOCK_GH_RESPONSE" ;;
     */releases/generate-notes) printf 'Generated notes\\n' ;;
-    */git/matching-refs/tags/*) printf '0\\n' ;;
+    */git/matching-refs/tags/*) printf '%s' "$MOCK_TAGGED_SHA" ;;
   esac
 elif [ "$1" = "release" ] && [ "$2" = "create" ]; then
   printf '%s\\n' "$*" >> "$GH_CALLS"
@@ -184,7 +184,8 @@ fi
         GH_TOKEN: 'test-token',
         GITHUB_SHA: 'commit-sha',
         MOCK_GH_RESPONSE: apiResponse,
-        TAG_EXISTS: 'true',
+        TAG_EXISTS: tagExists,
+        MOCK_TAGGED_SHA: taggedSha,
         VERSION: '2.18.10',
         VERSION_CODE: '123',
         PATH: `${bin}:${process.env.PATH}`,
@@ -201,6 +202,23 @@ fi
 
       expect(result.status).toBe(0);
       expect(result.calls).toContain('release create 2.18.10 musclog-2.18.10-123.apk');
+    });
+
+    it.each(['', 'commit-sha'])(
+      'releases when the new tag is missing or on the built commit (%s)',
+      (taggedSha) => {
+        const result = publish('HTTP/2 404 Not Found', 'false', taggedSha);
+
+        expect(result.status).toBe(0);
+        expect(result.calls).toContain('release create 2.18.10');
+      }
+    );
+
+    it('refuses a tag that appeared on another commit during the build', () => {
+      const result = publish('HTTP/2 404 Not Found', 'false', 'other-sha');
+
+      expect(result.status).not.toBe(0);
+      expect(result.calls).toBe('');
     });
 
     it('does not create a duplicate release if one appeared during the build', () => {

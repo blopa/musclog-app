@@ -62,7 +62,9 @@ refuses a debug-signed bundle and attaches `musclog-<version>-<code>.aab` to the
 It needs the repository secret `EXPO_TOKEN` (signing credentials and the plain-text/sensitive EAS environment
 variables come from EAS; a variable with visibility "Secret" does not reach a local build, so
 `SENTRY_AUTH_TOKEN` can be added as a repository secret too). By default it never uploads to Play: download the
-artifact and use `scripts/release-android.sh upload --file <aab>` when you decide to. Ticking "Also submit to Play
+artifact and use `scripts/release-android.sh upload --file <aab>` when you decide to. A successful run on `main` also tags the
+built commit with the bare app version (e.g. `2.18.10`) if that tag is missing; it creates no release, and a failed build or
+submission creates no tag. Ticking "Also submit to Play
 internal testing" adds a step that runs that same script against the internal track (the track is written in the
 workflow, so it cannot reach production) and needs the repository secret `PLAY_SERVICE_ACCOUNT_JSON` (the whole
 service-account key). The AAB is uploaded as an artifact before that step, so a failed submission never loses the build.
