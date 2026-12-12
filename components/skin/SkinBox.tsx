@@ -12,6 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { FlexRules } from '@/components/skin/FlexRules';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { RestoredInkContext } from '@/context/RestoredInkContext';
@@ -73,15 +74,17 @@ function PlatedFace({ tone, className, style, children }: PlatedFaceProps) {
 
   return (
     <SurfaceColorProvider color={fill ?? theme.colors.background.card}>
-      <View className={className} style={[{ flexGrow: 1 }, inks?.box, style]}>
-        {inks ? (
-          <RestoredInkContext.Provider value={inks.restored}>
-            {children}
-          </RestoredInkContext.Provider>
-        ) : (
-          children
-        )}
-      </View>
+      <FlexRules mode="compatibility">
+        <View className={className} style={[{ flexGrow: 1 }, inks?.box, style]}>
+          {inks ? (
+            <RestoredInkContext.Provider value={inks.restored}>
+              {children}
+            </RestoredInkContext.Provider>
+          ) : (
+            children
+          )}
+        </View>
+      </FlexRules>
     </SurfaceColorProvider>
   );
 }
@@ -115,19 +118,22 @@ export function SkinBox({
   const styles = splitSkinStyle(StyleSheet.flatten(style) as ViewStyle | undefined);
 
   return (
-    <View {...rest} className={classes.outer} style={styles.outer} testID={testID}>
-      <SkinSurface
-        tone={SKIN_BOX_TONES[tone]}
-        plate={nested ? 'none' : 'sm'}
-        tier="rect"
-        radius={theme.borderRadius.control}
-        style={{ flexGrow: 1 }}
-      >
-        <PlatedFace tone={tone} className={classes.inner} style={styles.inner}>
-          {children}
-        </PlatedFace>
-      </SkinSurface>
-    </View>
+    <FlexRules mode="strict">
+      <View {...rest} className={classes.outer} style={styles.outer} testID={testID}>
+        <SkinSurface
+          tone={SKIN_BOX_TONES[tone]}
+          plate={nested ? 'none' : 'sm'}
+          tier="rect"
+          radius={theme.borderRadius.control}
+          faceRules="strict"
+          style={{ flexGrow: 1 }}
+        >
+          <PlatedFace tone={tone} className={classes.inner} style={styles.inner}>
+            {children}
+          </PlatedFace>
+        </SkinSurface>
+      </View>
+    </FlexRules>
   );
 }
 
@@ -196,33 +202,36 @@ export function SkinPressable({
   const plated = !nested && !disabled;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      {...rest}
-      className={classes.outer}
-      style={styles.outer}
-      disabled={disabled}
-      onPressIn={(event) => {
-        press.onPressIn();
-        onPressIn?.(event);
-      }}
-      onPressOut={(event) => {
-        press.onPressOut();
-        onPressOut?.(event);
-      }}
-    >
-      <SkinSurface
-        tone={SKIN_BOX_TONES[tone]}
-        plate={plated ? 'sm' : 'none'}
-        tier="rect"
-        radius={theme.borderRadius.control}
-        press={plated ? press.progress : undefined}
-        style={{ flexGrow: 1 }}
+    <FlexRules mode="strict">
+      <Pressable
+        accessibilityRole="button"
+        {...rest}
+        className={classes.outer}
+        style={styles.outer}
+        disabled={disabled}
+        onPressIn={(event) => {
+          press.onPressIn();
+          onPressIn?.(event);
+        }}
+        onPressOut={(event) => {
+          press.onPressOut();
+          onPressOut?.(event);
+        }}
       >
-        <PlatedFace tone={tone} className={classes.inner} style={styles.inner}>
-          {children}
-        </PlatedFace>
-      </SkinSurface>
-    </Pressable>
+        <SkinSurface
+          tone={SKIN_BOX_TONES[tone]}
+          plate={plated ? 'sm' : 'none'}
+          tier="rect"
+          radius={theme.borderRadius.control}
+          faceRules="strict"
+          press={plated ? press.progress : undefined}
+          style={{ flexGrow: 1 }}
+        >
+          <PlatedFace tone={tone} className={classes.inner} style={styles.inner}>
+            {children}
+          </PlatedFace>
+        </SkinSurface>
+      </Pressable>
+    </FlexRules>
   );
 }

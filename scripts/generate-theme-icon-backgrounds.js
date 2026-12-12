@@ -256,12 +256,14 @@ async function generateThemeIconBackgrounds(options = {}) {
       const outputPath = path.join(outputDirectory, fileName);
       const { adaptive, opaque } = await drawBySkin[skinIdOf(themeId)](themeId, badged);
       await writeFile(outputPath, adaptive);
+
       if (!badged && themeId === DEFAULT_APP_ICON_THEME) {
         await sharp(adaptive)
           .resize(SPLASH_LOADING_SIZE, SPLASH_LOADING_SIZE)
           .webp({ quality: SPLASH_LOADING_QUALITY })
           .toFile(path.join(outputDirectory, SPLASH_LOADING_FILE_NAME));
       }
+
       await sharp(backdropSvg(iosBackdropColors(themeId), info.width, info.height))
         .composite([{ input: opaque }])
         .removeAlpha()

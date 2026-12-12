@@ -55,4 +55,20 @@ describe('BottomPopUp skin', () => {
       expect(handle.style.borderTopColor).toBeTruthy();
     }
   });
+
+  // A phone gives a sheet with its own scroller an explicit height; a plate that only hugs its
+  // content then leaves the `flex-1` body with no room.
+  it.each([
+    [false, '1'],
+    [true, ''],
+  ])('grows the plate with the sheet unless it scrolls itself (%s)', (scrollable, flexGrow) => {
+    mockedTheme.mockReturnValue(retro);
+    render(
+      <BottomPopUp visible title="Title" scrollable={scrollable}>
+        <Text>Body</Text>
+      </BottomPopUp>
+    );
+
+    expect(screen.getByTestId('sheet-surface').style.flexGrow).toBe(flexGrow);
+  });
 });

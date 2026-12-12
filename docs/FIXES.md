@@ -13,6 +13,31 @@ capture. React does not patch a mismatched attribute, and later renders computed
 the server's scheme and switches to the system's right after, which React patches. It also leaves
 NativeWind alone until then. Pinned by `hooks/__tests__/useTheme.test.ts`.
 
+## Retro stretched plates over the whole screen on Android (2026-12-12)
+
+The bottom bar's selected item, the camera's gallery and search buttons and chat bubbles each filled
+the screen's height. React Native's default Yoga rules (kept for backwards compatibility) stretch a
+box that has no set height to all the room available as soon as one child has `flexGrow`; browsers do
+not, so the web build, the skin tests and the screenshots all looked right. The plate is built from
+`flexGrow` layers.
+
+`FlexRules` (`components/skin/FlexRules.tsx`, React Native's `experimental_LayoutConformance`) gives
+the plate's own layers browser rules and leaves whatever holds content on the usual ones, so content
+lays out as it does in the flat theme. A surface its parent bounds (`constrainContent`, the bottom
+sheets) keeps the usual rules throughout, because its body fills it.
+
+The same day's sweep found a second, older fault: a sheet with its own scroller (`scrollable={false}`,
+Replace exercise) gets an explicit height on a phone, and its plate only hugged the content, leaving
+the `flex-1` body with no room. The plate now grows with such a sheet. Plates also publish their fill
+through `SurfaceColorProvider`, so an edge fade inside a sheet no longer ends in a darker box.
+
+A third fault hit the padded slab plates (dialogs, pickers, search fields): the outline stopped short
+of the box, so list rows and field icons sat outside it. It was drawn with `width="100%"` on an
+absolute layer, and under the same default rules that percentage is of the box minus its padding. The
+layer now takes the measured size.
+
+A web-only check cannot see any of this: look at the Retro theme on a phone after changing a plate.
+
 ## Retro squashed card contents and let sheets outgrow the screen (2026-12-12)
 
 Retro wraps a surface in extra views (plate, moving layer, face), and two things that worked on the

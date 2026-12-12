@@ -16,7 +16,9 @@ import Svg, { Path } from 'react-native-svg';
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { DecorLayer } from '@/components/skin/DecorLayer';
 import type { DecorPlacement } from '@/components/skin/decorTypes';
+import { FlexRules } from '@/components/skin/FlexRules';
 import { RestoredInkContext } from '@/context/RestoredInkContext';
+import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type PlateSize, type Skin, type SkinTone, type ToneName } from '@/utils/skin';
 import { buildSlab } from '@/utils/slabPath';
@@ -40,6 +42,7 @@ export type SkinSurfaceProps = {
   style?: StyleProp<ViewStyle>;
   faceStyle?: StyleProp<ViewStyle>;
   constrainContent?: boolean;
+  faceRules?: 'strict' | 'compatibility';
   testID?: string;
   children?: ReactNode;
 };
@@ -72,6 +75,7 @@ function PlatedSurface({
   style,
   faceStyle,
   constrainContent = false,
+  faceRules = 'compatibility',
   testID,
   children,
 }: PlatedSurfaceProps) {
@@ -121,87 +125,93 @@ function PlatedSurface({
   const drawn = slab && size;
 
   return (
-    <View
-      className={className}
-      style={[{ paddingBottom: offset, paddingRight: offset }, style]}
-      testID={testID}
-    >
-      {offset > 0 && !drawn ? (
-        <View
-          pointerEvents="none"
-          style={[
-            fillParent,
-            rectStyle,
-            {
-              backgroundColor: plateFill,
-              borderColor: plateFill,
-              bottom: 0,
-              left: offset,
-              right: 0,
-              top: offset,
-            },
-          ]}
-        />
-      ) : null}
-      {offset > 0 && drawn ? (
-        <Svg
-          {...DECORATIVE_SVG_PROPS}
-          pointerEvents="none"
-          width={size.width}
-          height={size.height}
-          viewBox={`0 0 ${size.width} ${size.height}`}
-          style={{ left: offset, position: 'absolute', top: offset }}
-        >
-          <Path
-            d={slab.path}
-            fill={plateFill}
-            stroke={plateFill}
-            strokeWidth={outlineWidth}
-            strokeLinejoin="round"
-          />
-        </Svg>
-      ) : null}
-      <Animated.View
-        style={[{ flexGrow: 1 }, constrainContent && { flexShrink: 1, minHeight: 0 }, motion]}
+    <FlexRules mode={constrainContent ? 'compatibility' : 'strict'}>
+      <View
+        className={className}
+        style={[{ paddingBottom: offset, paddingRight: offset }, style]}
+        testID={testID}
       >
-        <View
-          className={faceClassName}
-          onLayout={tier === 'slab' ? onLayout : undefined}
-          style={[
-            { flexGrow: 1 },
-            constrainContent && { flexShrink: 1, minHeight: 0 },
-            drawn ? null : { backgroundColor: tone.fill, ...rectStyle },
-            faceStyle,
-            restoredInk,
-          ]}
+        {offset > 0 && !drawn ? (
+          <View
+            pointerEvents="none"
+            style={[
+              fillParent,
+              rectStyle,
+              {
+                backgroundColor: plateFill,
+                borderColor: plateFill,
+                bottom: 0,
+                left: offset,
+                right: 0,
+                top: offset,
+              },
+            ]}
+          />
+        ) : null}
+        {offset > 0 && drawn ? (
+          <Svg
+            {...DECORATIVE_SVG_PROPS}
+            pointerEvents="none"
+            width={size.width}
+            height={size.height}
+            viewBox={`0 0 ${size.width} ${size.height}`}
+            style={{ left: offset, position: 'absolute', top: offset }}
+          >
+            <Path
+              d={slab.path}
+              fill={plateFill}
+              stroke={plateFill}
+              strokeWidth={outlineWidth}
+              strokeLinejoin="round"
+            />
+          </Svg>
+        ) : null}
+        <Animated.View
+          style={[{ flexGrow: 1 }, constrainContent && { flexShrink: 1, minHeight: 0 }, motion]}
         >
-          {drawn ? (
-            <Svg
-              {...DECORATIVE_SVG_PROPS}
-              pointerEvents="none"
-              width="100%"
-              height="100%"
-              viewBox={`0 0 ${size.width} ${size.height}`}
-              style={behindContent}
+          <FlexRules mode={faceRules}>
+            <View
+              className={faceClassName}
+              onLayout={tier === 'slab' ? onLayout : undefined}
+              style={[
+                { flexGrow: 1 },
+                constrainContent && { flexShrink: 1, minHeight: 0 },
+                drawn ? null : { backgroundColor: tone.fill, ...rectStyle },
+                faceStyle,
+                restoredInk,
+              ]}
             >
-              <Path
-                d={slab.path}
-                fill={tone.fill}
-                stroke={outlineColor ?? tone.outline}
-                strokeWidth={outlineWidth}
-                strokeLinejoin="round"
-              />
-            </Svg>
-          ) : null}
-          {decor ? <DecorLayer placements={decor} /> : null}
-          {restoredInk ? (
-            <RestoredInkContext.Provider value={null}>{children}</RestoredInkContext.Provider>
-          ) : (
-            children
-          )}
-        </View>
-      </Animated.View>
-    </View>
+              {drawn ? (
+                <Svg
+                  {...DECORATIVE_SVG_PROPS}
+                  pointerEvents="none"
+                  width={size.width}
+                  height={size.height}
+                  viewBox={`0 0 ${size.width} ${size.height}`}
+                  style={behindContent}
+                >
+                  <Path
+                    d={slab.path}
+                    fill={tone.fill}
+                    stroke={outlineColor ?? tone.outline}
+                    strokeWidth={outlineWidth}
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+              ) : null}
+              {decor ? <DecorLayer placements={decor} /> : null}
+              <SurfaceColorProvider color={tone.fill}>
+                {restoredInk ? (
+                  <RestoredInkContext.Provider value={null}>{children}</RestoredInkContext.Provider>
+                ) : (
+                  children
+                )}
+              </SurfaceColorProvider>
+            </View>
+          </FlexRules>
+        </Animated.View>
+      </View>
+    </FlexRules>
   );
 }
 

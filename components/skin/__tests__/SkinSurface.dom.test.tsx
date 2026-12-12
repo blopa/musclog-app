@@ -121,6 +121,11 @@ describe('SkinSurface', () => {
     expect(paths[0].getAttribute('d')).toBe(paths[1].getAttribute('d'));
     const faceFill = paths[1].closest('svg') as SVGSVGElement;
     expect(faceFill.style.zIndex).toBe('-1');
+    // Android takes a percentage of an absolute layer from the box minus its padding, which drew
+    // the outline short of what is inside it.
+    expect(`0 0 ${faceFill.getAttribute('width')} ${faceFill.getAttribute('height')}`).toBe(
+      faceFill.getAttribute('viewBox')
+    );
     container.querySelectorAll('svg').forEach((svg) => {
       expect(svg.getAttribute('aria-hidden')).toBe('true');
     });

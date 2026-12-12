@@ -296,7 +296,7 @@ function Sheet({
                   outline="strong"
                   radius={theme.borderRadius['3xl']}
                   constrainContent
-                  style={{ flexShrink: 1 }}
+                  style={{ flexShrink: 1, flexGrow: scrollable ? undefined : 1 }}
                   faceStyle={{
                     borderBottomWidth: 0,
                     borderBottomLeftRadius: 0,
