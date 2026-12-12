@@ -1,13 +1,17 @@
-import { Dumbbell, Flame, Heart, Trophy, Zap } from 'lucide-react-native';
+import { Database, Dumbbell, Flame, Heart, Lock, Trophy, Upload, Zap } from 'lucide-react-native';
+import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { SettingsCard } from '@/components/cards/SettingsCard';
 import { DecorLayer } from '@/components/skin/DecorLayer';
 import type { DecorPlacement } from '@/components/skin/decorTypes';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
 import { StickerText } from '@/components/skin/StickerText';
 import { usePressTravel } from '@/components/skin/usePressTravel';
+import { ListGroup } from '@/components/theme/ListGroup';
+import { ToggleInput } from '@/components/theme/ToggleInput';
 import { ThemeScope } from '@/context/ThemeContext';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
@@ -77,6 +81,71 @@ function PressDemo({ tier }: { tier: 'rect' | 'slab' }) {
         </Text>
       </SkinSurface>
     </Pressable>
+  );
+}
+
+function SettingsRowsDemo() {
+  const theme = useTheme();
+  const [encrypt, setEncrypt] = useState(true);
+  const [notes, setNotes] = useState(false);
+  const noop = () => undefined;
+  const icon = (Icon: typeof Upload) => <Icon size={20} color={theme.colors.text.secondary} />;
+
+  return (
+    <View style={{ gap: 20 }}>
+      <ListGroup>
+        <SettingsCard
+          icon={icon(Upload)}
+          title="Export fitness data"
+          subtitle="Download a full backup (JSON)"
+          onPress={noop}
+        />
+        <SettingsCard
+          icon={icon(Database)}
+          title="Manage local backups"
+          subtitle="View and restore automatic safety backups"
+          onPress={noop}
+        />
+        <SettingsCard
+          icon={icon(Dumbbell)}
+          title="Import workouts"
+          subtitle="From Strong, Hevy or FitNotes"
+          onPress={noop}
+        />
+        <SettingsCard
+          icon={icon(Heart)}
+          title="Delete all data"
+          subtitle="Removes everything on this phone"
+          titleColor={theme.colors.status.error}
+          onPress={noop}
+        />
+      </ListGroup>
+      <ToggleInput
+        items={[
+          {
+            key: 'encrypt',
+            label: 'Require export encryption',
+            subtitle: 'Always require an encryption phrase when exporting data',
+            icon: icon(Lock),
+            value: encrypt,
+            onValueChange: setEncrypt,
+          },
+          {
+            key: 'notes',
+            label: 'Show notes',
+            value: notes,
+            onValueChange: setNotes,
+          },
+          {
+            key: 'off',
+            label: 'Disabled switch',
+            value: false,
+            onValueChange: noop,
+            disabled: true,
+          },
+        ]}
+      />
+    </View>
   );
 }
 
@@ -214,6 +283,9 @@ function RetroGallery() {
               {(ink) => <Trophy color={ink} size={26} />}
             </Sticker>
           </View>
+        </TestSection>
+        <TestSection title="Settings rows and switches" subtitle="A list group and a toggle group">
+          <SettingsRowsDemo />
         </TestSection>
         <View className="h-16" />
       </ScrollView>

@@ -73,7 +73,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 5. Hide Loggy. Turn "Show Loggy" off. He disappears from the places above; the coach keeps its picture. Turn "Animated Loggy" off to keep him still.
 6. Change language. Settings → "Profile and units" → "Language" → pick one. Labels change at once; food and exercise names stay as they were until "Translate foods" or "Translate exercises" is run.
 7. Change units. "Profile and units" → "Units" → Imperial or Metric. Weights and heights show in the chosen unit; stored values are unchanged.
-8. Retro skin. Pick "Retro". Buttons, cards, chips, tabs, text inputs, drop-down selectors, sheets, dialogs, the bottom bar and the charts become outlined colour blocks with a hard offset plate, titles and big numbers use the italic display face, and the camera button is a yellow coin. `/app/test/retro` draws every primitive whatever theme is picked. Pick another theme and the flat look returns.
+8. Retro skin. Pick "Retro". Buttons, cards, chips, tabs, text inputs, drop-down selectors, sheets, dialogs, the bottom bar and the charts become outlined colour blocks with a hard offset plate, titles and big numbers use the italic display face, and the camera button is a yellow coin. Settings lists become one outlined card with a hard plate and thick dividers: each row's icon is a tilted coloured sticker and its arrow a yellow chip that presses into its plate, and a subtitle may wrap to two lines. Toggles are a square switch with a plate, a green track and a yellow knob carrying a check when on, and a grey knob when off. `/app/test/retro` draws every primitive whatever theme is picked. Pick another theme and the flat look returns.
 
 ## Programmatic interaction
 

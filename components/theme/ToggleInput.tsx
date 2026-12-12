@@ -1,6 +1,9 @@
+import { Check } from 'lucide-react-native';
 import { Fragment, ReactNode, useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
+import { PlatedList } from '@/components/skin/PlatedList';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
@@ -22,69 +25,113 @@ type TogglableSettingsProps = {
   header?: ReactNode;
 };
 
-const SWITCH_WIDTH = 52;
+const FLAT_SWITCH_WIDTH = 52;
 const DEFAULT_ICON_WIDTH = 40;
 const MIN_TEXT_SIZE = 12;
-const PILL_HEIGHT = 32;
-const PILL_THUMB = 24;
-const PILL_INSET = 3;
+const TRACK_WIDTH = 58;
+const TRACK_HEIGHT = 32;
+const THUMB_SIZE = 22;
+const THUMB_INSET = 3;
+const THUMB_TRAVEL_MS = 90;
 
-function ToggleSwitch({ item }: { item: ToggleItem }) {
+function PlatedSwitch({ item }: { item: ToggleItem }) {
   const theme = useTheme();
-  if (!isPlated(theme.skin)) {
-    return (
-      <Switch
-        accessibilityLabel={item.label}
-        disabled={item.disabled}
-        value={item.value}
-        onValueChange={item.onValueChange}
-        trackColor={{
-          false: theme.colors.background.hairline,
-          true: theme.colors.accent.primary,
-        }}
-        thumbColor={theme.colors.background.alwaysWhite}
-      />
-    );
-  }
-
-  const tones = theme.skin.tones;
-  const dark = tones?.dark;
-  const primary = tones?.primary;
-  const paper = tones?.paper;
-  const trackFill = item.value
-    ? (primary?.fill ?? theme.colors.accent.primary)
-    : (dark?.fill ?? theme.colors.background.card);
-  const thumbLeft = item.value ? SWITCH_WIDTH - PILL_THUMB - PILL_INSET : PILL_INSET;
+  const { skin, colors } = theme;
+  const outline = skin.outline.strong;
+  const inner = TRACK_WIDTH - outline * 2;
+  const travel = inner - THUMB_SIZE - THUMB_INSET * 2;
+  const plate = skin.plateOffset.sm;
+  const tones = skin.tones;
+  const on = item.value;
+  const trackOutline = on ? tones?.primary.outline : tones?.dark.outline;
+  const thumbFill = on ? tones?.yellow.fill : tones?.dark.inkSoft;
+  const thumbOutline = on ? tones?.yellow.outline : tones?.dark.outline;
+  const thumbStyle = useAnimatedStyle(
+    () => ({
+      transform: [
+        { translateX: withTiming(item.value ? travel : 0, { duration: THUMB_TRAVEL_MS }) },
+      ],
+    }),
+    [item.value, travel]
+  );
 
   return (
     <View
       accessibilityRole="switch"
       accessibilityLabel={item.label}
       accessibilityState={{ checked: item.value, disabled: item.disabled }}
+      aria-checked={item.value}
+      aria-disabled={item.disabled}
       pointerEvents="none"
-      style={{
-        width: SWITCH_WIDTH,
-        height: PILL_HEIGHT,
-        borderRadius: PILL_HEIGHT / 2,
-        borderWidth: theme.skin.outline.regular,
-        borderColor: dark?.outline ?? theme.skin.outlineColor,
-        backgroundColor: trackFill,
-        justifyContent: 'center',
-      }}
+      style={{ width: TRACK_WIDTH + plate, height: TRACK_HEIGHT + plate }}
     >
       <View
         style={{
           position: 'absolute',
-          left: thumbLeft,
-          width: PILL_THUMB,
-          height: PILL_THUMB,
-          borderRadius: PILL_THUMB / 2,
-          borderWidth: theme.skin.outline.regular,
-          borderColor: theme.skin.outlineColor,
-          backgroundColor: paper?.fill ?? theme.colors.background.alwaysWhite,
+          left: plate,
+          top: plate,
+          width: TRACK_WIDTH,
+          height: TRACK_HEIGHT,
+          borderRadius: theme.borderRadius.inner,
+          backgroundColor: tones?.dark.plate ?? colors.accent.primary,
         }}
       />
+      <View
+        style={{
+          width: TRACK_WIDTH,
+          height: TRACK_HEIGHT,
+          borderRadius: theme.borderRadius.inner,
+          borderWidth: outline,
+          borderColor: trackOutline ?? skin.outlineColor,
+          backgroundColor: on
+            ? (tones?.primary.fill ?? colors.accent.primary)
+            : colors.background.primary,
+          justifyContent: 'center',
+        }}
+      >
+        <Animated.View
+          style={[
+            {
+              marginLeft: THUMB_INSET,
+              width: THUMB_SIZE,
+              height: THUMB_SIZE,
+              borderRadius: theme.borderRadius.tag,
+              borderWidth: skin.outline.regular,
+              borderColor: thumbOutline ?? skin.outlineColor,
+              backgroundColor: thumbFill ?? colors.background.alwaysWhite,
+              alignItems: 'center',
+              justifyContent: 'center',
+            },
+            thumbStyle,
+          ]}
+        >
+          {on ? (
+            <Check size={14} color={tones?.yellow.ink ?? skin.outlineColor} strokeWidth={4} />
+          ) : null}
+        </Animated.View>
+      </View>
     </View>
+  );
+}
+
+function ToggleSwitch({ item }: { item: ToggleItem }) {
+  const theme = useTheme();
+  if (isPlated(theme.skin)) {
+    return <PlatedSwitch item={item} />;
+  }
+
+  return (
+    <Switch
+      accessibilityLabel={item.label}
+      disabled={item.disabled}
+      value={item.value}
+      onValueChange={item.onValueChange}
+      trackColor={{
+        false: theme.colors.background.hairline,
+        true: theme.colors.accent.primary,
+      }}
+      thumbColor={theme.colors.background.alwaysWhite}
+    />
   );
 }
 
@@ -93,8 +140,10 @@ function ToggleRow({ item }: { item: ToggleItem }) {
   const cramped = useIsCramped();
   const { width: rowWidth, fontScale, onLayout: onRowLayout } = useMeasuredWidth();
   const [iconWidth, setIconWidth] = useState(DEFAULT_ICON_WIDTH);
-  const gap = theme.spacing.gap.sm;
-  const rowPadding = theme.spacing.padding.md;
+  const plated = isPlated(theme.skin);
+  const switchWidth = plated ? TRACK_WIDTH + theme.skin.plateOffset.sm : FLAT_SWITCH_WIDTH;
+  const gap = plated ? theme.spacing.gap.base : theme.spacing.gap.sm;
+  const rowPadding = plated ? theme.spacing.padding.lg : theme.spacing.padding.md;
 
   const { showIcon, stackSwitch, fontSize } = layoutToggleRow(
     item.subtitle ? [item.label, item.subtitle] : [item.label],
@@ -103,7 +152,7 @@ function ToggleRow({ item }: { item: ToggleItem }) {
       fontSize: theme.typography.fontSize.sm,
       minSize: MIN_TEXT_SIZE,
       iconRoom: item.icon ? iconWidth + gap : 0,
-      switchRoom: SWITCH_WIDTH + gap,
+      switchRoom: switchWidth + gap,
       dropIcon: cramped,
       fontScale,
     }
@@ -122,7 +171,8 @@ function ToggleRow({ item }: { item: ToggleItem }) {
             alignItems: stackSwitch ? 'stretch' : 'center',
             justifyContent: 'space-between',
             gap,
-            padding: rowPadding,
+            paddingHorizontal: rowPadding,
+            paddingVertical: plated ? theme.spacing.padding.base : rowPadding,
             backgroundColor: pressed ? theme.colors.background.tint : undefined,
             opacity: item.disabled ? 0.4 : 1,
           }}
@@ -147,7 +197,9 @@ function ToggleRow({ item }: { item: ToggleItem }) {
                 style={{
                   fontSize,
                   color: theme.colors.text.primary,
-                  fontWeight: theme.typography.fontWeight.medium,
+                  fontWeight: plated
+                    ? theme.typography.fontWeight.semibold
+                    : theme.typography.fontWeight.medium,
                 }}
               >
                 {item.label}
@@ -157,7 +209,7 @@ function ToggleRow({ item }: { item: ToggleItem }) {
                   style={{
                     fontSize,
                     color: theme.colors.text.secondary,
-                    marginTop: theme.spacing.padding.xsHalf,
+                    marginTop: plated ? theme.spacing.padding.xs : theme.spacing.padding.xsHalf,
                   }}
                 >
                   {item.subtitle}
@@ -178,6 +230,16 @@ export function ToggleInput(props: TogglableSettingsProps) {
   const theme = useTheme();
   const items: ToggleItem[] = props.items;
   const hasHeader = !!props.header;
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedList header={props.header} style={{ marginBottom: theme.spacing.padding.base }}>
+        {items.map((it) => (
+          <ToggleRow key={it.key} item={it} />
+        ))}
+      </PlatedList>
+    );
+  }
 
   return (
     <View
