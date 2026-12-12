@@ -232,11 +232,7 @@ function PlatedSettingsCard({
                 width: CHIP_SIZE,
               }}
             >
-              <ChevronRight
-                size={iconSize.md}
-                color={skin.tones.yellow.ink}
-                strokeWidth={3}
-              />
+              <ChevronRight size={iconSize.md} color={skin.tones.yellow.ink} strokeWidth={3} />
             </SkinSurface>
           ) : (
             rightIcon

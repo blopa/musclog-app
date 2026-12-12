@@ -607,32 +607,32 @@
     },
     {
       "id": "website-faq-categories-general-items-1-answer",
-      "text": "Yes. All core features — logging workouts, tracking meals, viewing progress, and running the nutrition calculator — work fully offline. An internet connection is only needed for optional AI-powered features (meal recognition, AI coach), food database lookups from external sources, and Health Connect / HealthKit sync.",
+      "text": "It's pronounced ‘Muscle Log.’ The name came from ‘muscle log’ — an app for logging your workouts and muscle progress. Then I realized people were reading it as ‘mus-clog,’ and I definitely didn't want the name to bring ‘clog’ to mind. So I went back to the original idea: say it like ‘Muscle Log.’ That's how you'll hear it in our marketing, too.",
       "source": "website.faq.categories.general.items.1.answer"
     },
     {
       "id": "website-faq-categories-general-items-3-answer",
-      "text": "The database always stores metric values (kg, cm, g, kcal). You can switch to imperial (lbs, inches, oz) in Settings at any time — the app converts all displayed values automatically. Body fat percentage, BMI, and FFMI are unitless and are never converted.",
+      "text": "The calculator uses well-validated population equations (Katch-McArdle / Mifflin-St Jeor for BMR, Hall 2008 body-composition model for projections). No equation is perfectly accurate for every individual — typical error for BMR equations is ±10 %.",
+      "source": "website.faq.categories.general.items.3.answer"
+    },
+    {
+      "id": "website-faq-categories-general-items-3-answer-2",
+      "text": "The best results come from feeding the app real tracking data over 2–4 weeks so it can compute your empirical TDEE directly from calories in vs. weight change.",
       "source": "website.faq.categories.general.items.3.answer"
     },
     {
       "id": "website-faq-categories-general-items-4-answer",
-      "text": "Musclog is free to use. Logging, plans, history, charts, import, export and the free AI options cost nothing. Musclog Iron is an optional monthly subscription that adds a hosted AI allowance, so you do not need your own key.",
-      "source": "website.faq.categories.general.items.4.answer"
-    },
-    {
-      "id": "website-faq-categories-general-items-4-answer-2",
-      "text": "There are also optional one-time supporter purchases, which help fund development and add a badge, nothing else. You never need either one to use the app.",
+      "text": "The database always stores metric values (kg, cm, g, kcal). You can switch to imperial (lbs, inches, oz) in Settings at any time — the app converts all displayed values automatically. Body fat percentage, BMI, and FFMI are unitless and are never converted.",
       "source": "website.faq.categories.general.items.4.answer"
     },
     {
       "id": "website-faq-categories-general-items-5-answer",
-      "text": "Check it first. The AI features are optional, and they often make mistakes: a calorie estimate from a photo can be far off, a workout plan may not suit you, and the coach can sound sure and still be wrong. Treat every AI answer as a starting point, not as medical, nutrition or training advice, and ask a qualified professional about anything that affects your health.",
+      "text": "Musclog is free to use. Logging, plans, history, charts, import, export and the free AI options cost nothing. Musclog Iron is an optional monthly subscription that adds a hosted AI allowance, so you do not need your own key.",
       "source": "website.faq.categories.general.items.5.answer"
     },
     {
       "id": "website-faq-categories-general-items-5-answer-2",
-      "text": "You can correct or delete anything the AI produced, including the coach's messages, so a chat history may not show what the AI actually wrote.",
+      "text": "There are also optional one-time supporter purchases, which help fund development and add a badge, nothing else. You never need either one to use the app.",
       "source": "website.faq.categories.general.items.5.answer"
     },
     {
