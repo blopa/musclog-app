@@ -11,6 +11,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/hooks/useDateFnsLocale', () => ({ useDateFnsLocale: () => mockDateFnsLocale }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
+    skin: require('@/theme.skin').FLAT_SKIN,
     iconSize: { xs: 16, sm: 20, md: 24 },
     colors: {
       accent: { primary: 'green' },
