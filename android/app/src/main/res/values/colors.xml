@@ -11,4 +11,5 @@
   <color name="iconBackgroundKineticVaria">#0a0a0a</color>
   <color name="iconBackgroundKineticScope">#0a0a0a</color>
   <color name="iconBackgroundKineticRetro">#0a0a0a</color>
+  <color name="iconBackgroundKineticRetroLight">#fcfcfc</color>
 </resources>
