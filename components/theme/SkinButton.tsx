@@ -95,7 +95,7 @@ export function SkinButton({
       cutScale={0.5}
       radius={metrics.borderRadius}
       press={press.progress}
-      style={isDisabled ? { opacity: theme.colors.opacity.strong } : undefined}
+      style={{ flexGrow: 1, ...(isDisabled ? { opacity: theme.colors.opacity.strong } : {}) }}
       faceStyle={{
         alignItems: 'center',
         flexDirection: 'row',

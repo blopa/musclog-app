@@ -7,10 +7,10 @@ import {
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { footerClearance, scrollCueBottom } from '@/components/modals/footerClearance';
+import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { SwipeToReturnWrapper } from '@/components/SwipeToReturnWrapper';
 import { BackButton } from '@/components/theme/BackButton';
 import { Modal } from '@/components/theme/Modal';

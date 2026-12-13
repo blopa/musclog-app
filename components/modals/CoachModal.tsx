@@ -120,7 +120,7 @@ const getConversationContextBackgroundColor = (
 ): string => {
   switch (conversationContext) {
     case 'general':
-      return theme.colors.background.primary;
+      return 'transparent';
     case 'exercise':
       return theme.colors.status.info20;
     case 'nutrition':
