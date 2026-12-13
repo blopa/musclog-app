@@ -107,7 +107,7 @@
             "bodyIos": "When two sources record the same steps or calories (for example your phone and a watch), Apple Health uses the one ranked higher.\n\nTo change the order, open the Health app > Browse > pick the category (such as Steps) > Data Sources & Access > Edit, then drag the sources. A newly connected app is added at the top, so check the order after connecting one.",
             "bodyAndroid": "When two sources record the same steps or sleep, Health Connect uses the one ranked higher.\n\nTo change the order, open Health Connect > Manage data > Data sources and priority, pick the category and drag the sources. Removing an app from the list only leaves it out of the totals; it can still write data until you remove its access.\n\nHeart rate, nutrition and workouts are not merged by priority, so let only one app write each of them."
           },
-          "confirmIos": "Open Settings",
+          "confirmIos": "Open settings",
           "confirmAndroid": "Open Health Connect"
         }
       }
