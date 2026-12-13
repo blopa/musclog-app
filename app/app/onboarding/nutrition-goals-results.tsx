@@ -11,7 +11,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { MasterLayout } from '@/components/MasterLayout';
-import { CalorieResultFrame } from '@/components/nutrition/CalorieResultFrame';
+import { CalorieResultSummary } from '@/components/nutrition/CalorieResultSummary';
 import { MacroResult, MacroResultTiles, MacroSplitBar } from '@/components/onboarding/MacroResults';
 import { ManualTipsCard } from '@/components/onboarding/ManualTipsCard';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
@@ -33,12 +33,10 @@ import { NutritionCheckinService } from '@/database/services/NutritionCheckinSer
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 import { applyTrainingSetup } from '@/utils/applyTrainingSetup';
 import { localDayKeyPlusCalendarDays, localDayStartMs } from '@/utils/calendarDate';
 import { inBackground } from '@/utils/inBackground';
@@ -63,7 +61,6 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 
 export default function NutritionGoalsResults() {
   const theme = useTheme();
-  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const router = useRouter();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
@@ -611,120 +608,16 @@ export default function NutritionGoalsResults() {
           <HealthDisclaimer className="mt-3 max-w-[300px] text-center" />
         </View>
 
-        <CalorieResultFrame>
-          {(ink) => (
-            <>
-              <Text
-                className="mb-1 text-sm font-semibold"
-                style={{
-                  color: addOpacityToHex(ink, 0.8),
-                  fontSize: theme.typography.fontSize.sm,
-                  fontWeight: theme.typography.fontWeight.semibold,
-                }}
-              >
-                {t('nutritionGoals.results.dailyCalorieTarget')}
-              </Text>
-
-              <View className="flex-row items-baseline gap-2">
-                <Text
-                  className="text-5xl font-bold"
-                  style={{
-                    color: ink,
-                    fontSize: theme.typography.fontSize['5xl'],
-                    fontWeight: theme.typography.fontWeight.bold,
-                    paddingRight: theme.skin.outline.regular,
-                    ...displayFont,
-                  }}
-                >
-                  {formattedCalories}
-                </Text>
-                <Text
-                  className="text-xl font-bold"
-                  style={{
-                    color: addOpacityToHex(ink, 0.9),
-                    fontSize: theme.typography.fontSize.xl,
-                    fontWeight: theme.typography.fontWeight.bold,
-                    ...displayFont,
-                  }}
-                >
-                  {unitLabel}
-                </Text>
-              </View>
-
-              {hasCalorieRange ? (
-                <View className="mt-2">
-                  <Text
-                    className="text-sm font-medium"
-                    style={{
-                      color: addOpacityToHex(ink, 0.7),
-                      fontSize: theme.typography.fontSize.sm,
-                      fontWeight: theme.typography.fontWeight.medium,
-                    }}
-                  >
-                    {t('nutritionGoals.results.calorieRange', {
-                      range: formattedCalorieRange,
-                    })}
-                  </Text>
-                  <Text
-                    className="mt-1 text-xs"
-                    style={{
-                      color: addOpacityToHex(ink, 0.65),
-                      fontSize: theme.typography.fontSize.xxs,
-                      fontWeight: theme.typography.fontWeight.normal,
-                    }}
-                  >
-                    {t('nutritionGoals.results.bodyFatUncertaintyNote')}
-                  </Text>
-                </View>
-              ) : null}
-
-              {displayData?.dailyCalorieDeficit != null ||
-              displayData?.dailyCalorieSurplus != null ? (
-                <View className="mt-3">
-                  <Text
-                    className="text-sm font-medium"
-                    style={{
-                      color: addOpacityToHex(ink, 0.9),
-                      fontSize: theme.typography.fontSize.sm,
-                      fontWeight: theme.typography.fontWeight.medium,
-                    }}
-                  >
-                    {displayData.dailyCalorieDeficit != null
-                      ? t('nutritionGoals.results.dailyDeficit', {
-                          kcal: formatEnergyWithUnit(displayData.dailyCalorieDeficit),
-                        })
-                      : t('nutritionGoals.results.dailySurplus', {
-                          kcal: formatEnergyWithUnit(displayData.dailyCalorieSurplus!),
-                        })}
-                  </Text>
-                </View>
-              ) : null}
-
-              {displayData?.goalLabel ? (
-                <View
-                  className="mt-4 flex-row items-center justify-between border-t pt-4"
-                  style={{
-                    borderTopColor: addOpacityToHex(ink, 0.15),
-                    borderTopWidth: 1,
-                    marginTop: theme.spacing.margin.md,
-                    paddingTop: theme.spacing.padding.md,
-                  }}
-                >
-                  <Text
-                    className="text-xs font-medium"
-                    style={{
-                      color: addOpacityToHex(ink, 0.7),
-                      fontSize: theme.typography.fontSize.xxs,
-                      fontWeight: theme.typography.fontWeight.medium,
-                    }}
-                  >
-                    {t(`nutritionGoals.results.goalLabels.${displayData.goalLabel}`)}
-                  </Text>
-                </View>
-              ) : null}
-            </>
-          )}
-        </CalorieResultFrame>
+        <CalorieResultSummary
+          formattedCalories={formattedCalories}
+          unitLabel={unitLabel}
+          hasCalorieRange={hasCalorieRange}
+          formattedCalorieRange={formattedCalorieRange}
+          dailyCalorieDeficit={displayData?.dailyCalorieDeficit}
+          dailyCalorieSurplus={displayData?.dailyCalorieSurplus}
+          goalLabel={displayData?.goalLabel}
+          formatEnergyWithUnit={formatEnergyWithUnit}
+        />
 
         <MacroResultTiles macros={macros} />
 

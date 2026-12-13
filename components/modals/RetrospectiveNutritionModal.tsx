@@ -31,7 +31,7 @@ export function RetrospectiveNutritionModal({
   onNutritionEntered,
 }: RetrospectiveNutritionModalProps) {
   const theme = useTheme();
-  const primaryInk = useSkinInk('primary') ?? theme.colors.text.onAccent;
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const [description, setDescription] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);

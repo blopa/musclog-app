@@ -6,13 +6,13 @@ import { Sticker } from '@/components/skin/Sticker';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
+import { type ToneName } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
 
 type NewWorkoutCardProps = {
-  icon?: ReactNode;
-  renderIcon?: (color: string) => ReactNode;
+  icon: ReactNode | ((color: string) => ReactNode);
+  flatIconColor?: string;
   stickerTone?: ToneName;
   stickerTilt?: number;
   title: string;
@@ -22,7 +22,7 @@ type NewWorkoutCardProps = {
 
 export function NewWorkoutCard({
   icon,
-  renderIcon,
+  flatIconColor,
   stickerTone = 'primary',
   stickerTilt = -2,
   title,
@@ -32,7 +32,6 @@ export function NewWorkoutCard({
   const theme = useTheme();
   const isCramped = useIsCramped();
   const displayFont = useDisplayFont();
-  const plated = isPlated(theme.skin);
 
   return (
     <GenericCard onPress={onPress} isPressable={true} variant="flat">
@@ -44,25 +43,25 @@ export function NewWorkoutCard({
           gap: theme.spacing.gap.base,
         }}
       >
-        {isCramped ? null : plated ? (
-          <Sticker tone={stickerTone} size={theme.size['12']} tilt={stickerTilt}>
-            {(ink) => (renderIcon ? renderIcon(ink) : icon)}
-          </Sticker>
-        ) : (
-          <View
-            style={{
+        {isCramped ? null : (
+          <Sticker
+            tone={stickerTone}
+            size={theme.size['12']}
+            tilt={stickerTilt}
+            flatStyle={{
               width: theme.size['12'],
               height: theme.size['12'],
-              borderRadius: theme.borderRadius.full,
+              borderRadius: theme.borderRadius.lg,
+              backgroundColor: theme.colors.background.tint,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: theme.colors.background.ink5,
               borderWidth: theme.borderWidth.thin,
               borderColor: theme.colors.background.ink5,
             }}
+            flatInk={flatIconColor ?? theme.colors.text.secondary}
           >
-            {renderIcon ? renderIcon(theme.colors.text.secondary) : icon}
-          </View>
+            {(ink) => (typeof icon === 'function' ? icon(ink) : icon)}
+          </Sticker>
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text

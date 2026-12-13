@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { SkinTag } from '@/components/theme/SkinTag';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
-import { isPlated } from '@/utils/skin';
 import { type SkinBoxTone } from '@/utils/skinBox';
 
 function getPhaseTone(phase: EatingPhaseUI): SkinBoxTone {
@@ -64,44 +61,25 @@ export function EatingPhaseBadge({
   showBorder = true,
 }: EatingPhaseBadgeProps) {
   const theme = useTheme();
-  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const fontSize =
     variant === 'compact' ? theme.typography.fontSize.xxs : theme.typography.fontSize.xs;
   const paddingY = variant === 'compact' ? theme.spacing.padding.xsHalf : theme.spacing.padding.xs;
 
   const label = t(`eatingPhaseBadge.${phase}`);
-  const tone = getPhaseTone(phase);
-  const skinInk = useSkinInk(tone);
-
-  const phaseColors = getPhaseColors(phase, theme);
-  const { backgroundColor, borderColor, textColor } = phaseColors;
-
-  if (isPlated(theme.skin)) {
-    return (
-      <SkinBox tone={tone} className="rounded-tag px-2" style={{ paddingVertical: paddingY }}>
-        <Text
-          className="font-bold"
-          style={[{ color: skinInk ?? textColor, fontSize }, displayFont]}
-        >
-          {label}
-        </Text>
-      </SkinBox>
-    );
-  }
+  const { backgroundColor, borderColor, textColor } = getPhaseColors(phase, theme);
 
   return (
-    <View
-      className={`rounded-tag px-2 ${showBorder ? 'border' : ''}`}
-      style={{
-        backgroundColor,
-        paddingVertical: paddingY,
-        ...(showBorder && { borderColor }),
-      }}
-    >
-      <Text className="font-bold" style={{ color: textColor, fontSize }}>
-        {label}
-      </Text>
-    </View>
+    <SkinTag
+      label={label}
+      tone={getPhaseTone(phase)}
+      className="rounded-tag px-2"
+      textClassName="font-bold"
+      style={{ paddingVertical: paddingY }}
+      textStyle={{ fontSize }}
+      flatClassName={`rounded-tag px-2 ${showBorder ? 'border' : ''}`}
+      flatStyle={{ backgroundColor, borderColor: showBorder ? borderColor : 'transparent' }}
+      flatTextStyle={{ color: textColor }}
+    />
   );
 }

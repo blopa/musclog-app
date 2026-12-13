@@ -11,7 +11,7 @@ const localeNames = fs
 
 describe('landing crash report notice', () => {
   it('names the Settings screen from the live labels, not from fixed text', () => {
-    const landing = read('app/app/onboarding/landing.tsx');
+    const landing = read('components/onboarding/LandingHero.tsx');
 
     expect(landing).toContain("t('onboarding.landing.crashReports', {");
     expect(landing).toContain("settings: t('settings.title')");

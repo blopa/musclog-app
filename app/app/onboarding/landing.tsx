@@ -1,13 +1,5 @@
 import { useRouter } from 'expo-router';
-import {
-  Bot,
-  Download,
-  Lock,
-  type LucideIcon,
-  ScanLine,
-  Settings2,
-  Zap,
-} from 'lucide-react-native';
+import { Bot, Download, type LucideIcon, ScanLine, Settings2, Zap } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -22,22 +14,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useHasCamera } from '@/components/CameraView';
-import { LoggyPose } from '@/components/LoggyPose';
 import { MasterLayout } from '@/components/MasterLayout';
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
-import { DecorLayer } from '@/components/skin/DecorLayer';
-import type { DecorPlacement } from '@/components/skin/decorTypes';
+import { LandingHero } from '@/components/onboarding/LandingHero';
 import { PlatedKey } from '@/components/skin/PlatedKey';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { StickerText } from '@/components/skin/StickerText';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { seedDevData } from '@/database/seeders/dev';
 import { seedProductionData } from '@/database/seeders/prod';
 import { verifyDatabaseTables } from '@/database/verify';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useScrollFade } from '@/hooks/useScrollFade';
@@ -56,16 +43,8 @@ import { isPlated, type ToneName } from '@/utils/skin';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
 const LANDING_POSE_MAX_HEIGHT = 152;
-const LANDING_POSE_MIN_HEIGHT = 88;
 const LANDING_RESERVED_HEIGHT = 672;
 const LANDING_KEY_FACE = 36;
-
-const HERO_DECOR: DecorPlacement[] = [
-  { shape: 'squiggle', tone: 'cyan', anchor: 'topLeft', x: 16, y: 6, size: 48, rotate: -8 },
-  { shape: 'triangle', tone: 'pink', anchor: 'topRight', x: 20, y: 4, size: 24, rotate: 18 },
-  { shape: 'sparks', tone: 'yellow', anchor: 'bottomLeft', x: 26, y: 4, size: 22 },
-  { shape: 'stairs', tone: 'lilac', anchor: 'bottomRight', x: 18, y: 2, size: 32 },
-];
 
 type LandingActionKeyProps = {
   icon: LucideIcon;
@@ -157,7 +136,6 @@ function SetupOption({ label, labelAccessory, note, icon, variant, onPress }: Se
 
 export default function LandingScreen() {
   const theme = useTheme();
-  const displayFont = useDisplayFont();
   const plated = isPlated(theme.skin);
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
@@ -293,169 +271,7 @@ export default function LandingScreen() {
                 ) : null}
               </View>
 
-              <View className="grow items-center justify-center gap-6 py-6">
-                {poseHeight >= LANDING_POSE_MIN_HEIGHT ? (
-                  plated ? (
-                    <View className="relative w-full items-center justify-center py-1">
-                      <DecorLayer placements={HERO_DECOR} />
-                      <LoggyPose pose="default" height={poseHeight} />
-                    </View>
-                  ) : (
-                    <LoggyPose pose="default" height={poseHeight} />
-                  )
-                ) : null}
-
-                <View className="mt-2 w-full items-center gap-2">
-                  {plated ? (
-                    <StickerText size={theme.typography.fontSize['4xl']} tone="primary">
-                      {t('onboarding.landing.appName')}
-                    </StickerText>
-                  ) : (
-                    <Text
-                      className="font-bold leading-none"
-                      style={{
-                        color: theme.colors.text.primary,
-                        fontSize: theme.typography.fontSize['4xl'],
-                        lineHeight: theme.typography.fontSize['4xl'] * 1.1,
-                      }}
-                    >
-                      {t('onboarding.landing.appName')}
-                    </Text>
-                  )}
-
-                  {isPlated(theme.skin) ? (
-                    <SkinSurface
-                      tone="cyan"
-                      plate="sm"
-                      outline="regular"
-                      tier="slab"
-                      seed="landing-tagline"
-                      cutScale={0.5}
-                      radius={theme.borderRadius.control}
-                      style={{
-                        marginTop: theme.spacing.margin.xs,
-                        maxWidth: theme.maxWidth.md,
-                        transform: [{ rotate: '-1deg' }],
-                      }}
-                      faceStyle={{
-                        alignItems: 'center',
-                        paddingHorizontal: theme.spacing.padding.md,
-                        paddingVertical: theme.spacing.padding['1half'],
-                      }}
-                    >
-                      <Text
-                        className="text-center font-bold"
-                        style={[
-                          displayFont,
-                          {
-                            color: theme.skin.tones.cyan.ink,
-                            fontSize: theme.typography.fontSize.base,
-                          },
-                        ]}
-                      >
-                        {t('onboarding.landing.tagline')}
-                      </Text>
-                    </SkinSurface>
-                  ) : (
-                    <Text
-                      className="font-bold"
-                      style={{
-                        color: theme.colors.accent.primary,
-                        fontSize: theme.typography.fontSize.lg,
-                      }}
-                    >
-                      {t('onboarding.landing.tagline')}
-                    </Text>
-                  )}
-
-                  <Text
-                    className="mt-2 text-center"
-                    style={{
-                      color: plated ? theme.colors.text.secondary : theme.colors.text.tertiary,
-                      fontSize: theme.typography.fontSize.sm,
-                      maxWidth: theme.maxWidth.md,
-                      lineHeight: theme.typography.fontSize.sm * 1.5,
-                    }}
-                  >
-                    {t('onboarding.landing.description')}
-                  </Text>
-
-                  {isPlated(theme.skin) ? (
-                    <SkinSurface
-                      tone="paper"
-                      plate="sm"
-                      outline="regular"
-                      tier="rect"
-                      radius={theme.borderRadius.control}
-                      style={{
-                        marginTop: theme.spacing.margin.sm,
-                        maxWidth: theme.maxWidth.md,
-                        width: '100%',
-                      }}
-                      faceStyle={{
-                        alignItems: 'center',
-                        gap: theme.spacing.gap.xs,
-                        paddingHorizontal: theme.spacing.padding.md,
-                        paddingVertical: theme.spacing.padding.sm,
-                      }}
-                    >
-                      <View className="flex-row items-center gap-2">
-                        <Lock size={14} color={theme.skin.tones.paper.ink} />
-                        <Text
-                          className="font-semibold"
-                          style={{
-                            color: theme.skin.tones.paper.ink,
-                            fontSize: theme.typography.fontSize.xs,
-                          }}
-                        >
-                          {t('onboarding.landing.storedLocally')}
-                        </Text>
-                      </View>
-
-                      <Text
-                        className="text-center"
-                        style={{
-                          color: theme.skin.tones.paper.inkSoft,
-                          fontSize: theme.typography.fontSize.xs,
-                        }}
-                      >
-                        {t('onboarding.landing.crashReports', {
-                          settings: t('settings.title'),
-                          section: t('settings.appBehaviorSettings.title'),
-                        })}
-                      </Text>
-                    </SkinSurface>
-                  ) : (
-                    <>
-                      <View className="mt-3 flex-row items-center gap-2">
-                        <Lock size={14} color={theme.colors.text.secondary} />
-                        <Text
-                          style={{
-                            color: theme.colors.text.secondary,
-                            fontSize: theme.typography.fontSize.xs,
-                          }}
-                        >
-                          {t('onboarding.landing.storedLocally')}
-                        </Text>
-                      </View>
-
-                      <Text
-                        className="text-center"
-                        style={{
-                          color: theme.colors.text.secondary,
-                          fontSize: theme.typography.fontSize.xs,
-                          maxWidth: theme.maxWidth.md,
-                        }}
-                      >
-                        {t('onboarding.landing.crashReports', {
-                          settings: t('settings.title'),
-                          section: t('settings.appBehaviorSettings.title'),
-                        })}
-                      </Text>
-                    </>
-                  )}
-                </View>
-              </View>
+              <LandingHero poseHeight={poseHeight} />
 
               <View className="gap-3 pb-8 pt-4">
                 {isInitializing ? (

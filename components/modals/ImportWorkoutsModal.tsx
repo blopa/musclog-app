@@ -31,7 +31,7 @@ export function ImportWorkoutsModal({
   onWorkoutsImported,
 }: ImportWorkoutsModalProps) {
   const theme = useTheme();
-  const primaryInk = useSkinInk('primary') ?? theme.colors.text.onAccent;
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const [rawText, setRawText] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);

@@ -2,29 +2,22 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Flame, NotebookPen, Repeat } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import type Exercise from '@/database/models/Exercise';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useTheme } from '@/hooks/useTheme';
 import {
   getExerciseTypeTranslationKey,
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
-import { isPlated } from '@/utils/skin';
+import type { ToneName } from '@/utils/skin';
 
 import { hidesContentToTheRight } from './scrollOverflow';
 
 const EDGE_FADE_WIDTH = 32;
-const RETRO_ACTION_TONES = {
-  warmup: { box: 'highlight', skin: 'yellow' },
-  swap: { box: 'info', skin: 'cyan' },
-  notes: { box: 'feature', skin: 'lilac' },
-} as const;
 
 export type SessionExerciseAction = 'warmup' | 'swap' | 'notes';
 
@@ -77,8 +70,6 @@ export function ExerciseActionChips({
   canSwap: boolean;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const displayFont = useDisplayFont();
   const surface = useSurfaceColor();
   const [viewportWidth, setViewportWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
@@ -88,16 +79,30 @@ export function ExerciseActionChips({
     action: SessionExerciseAction;
     label: string;
     icon: typeof Flame;
+    platedTone: Exclude<ToneName, 'dark'>;
     enabled: boolean;
   }[] = [
     {
       action: 'warmup',
       label: t(warmup === 'remove' ? 'trainingFlow.removeWarmups' : 'trainingFlow.actions.warmup'),
       icon: Flame,
+      platedTone: 'yellow',
       enabled: warmup != null,
     },
-    { action: 'swap', label: t('trainingFlow.actions.swap'), icon: Repeat, enabled: canSwap },
-    { action: 'notes', label: t('trainingFlow.actions.notes'), icon: NotebookPen, enabled: true },
+    {
+      action: 'swap',
+      label: t('trainingFlow.actions.swap'),
+      icon: Repeat,
+      platedTone: 'cyan',
+      enabled: canSwap,
+    },
+    {
+      action: 'notes',
+      label: t('trainingFlow.actions.notes'),
+      icon: NotebookPen,
+      platedTone: 'lilac',
+      enabled: true,
+    },
   ];
   return (
     <View>
@@ -111,29 +116,8 @@ export function ExerciseActionChips({
         onScroll={(event) => setOffsetX(event.nativeEvent.contentOffset.x)}
         scrollEventThrottle={32}
       >
-        {chips.map(({ action, label, icon: Icon, enabled }) => {
+        {chips.map(({ action, label, icon: Icon, platedTone, enabled }) => {
           const isDisabled = disabled || !enabled;
-          if (isPlated(theme.skin)) {
-            const tone = RETRO_ACTION_TONES[action];
-            const ink = theme.skin.tones[tone.skin].ink;
-            return (
-              <SkinPressable
-                key={action}
-                tone={tone.box}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !!isDisabled }}
-                disabled={isDisabled}
-                onPress={() => onAction(action)}
-                className="min-h-11 flex-row items-center justify-center gap-1.5 px-3"
-                style={isDisabled ? { opacity: 0.5 } : undefined}
-              >
-                <Icon size={theme.iconSize.sm} color={ink} />
-                <Text className="text-sm font-semibold" style={[displayFont, { color: ink }]}>
-                  {label}
-                </Text>
-              </SkinPressable>
-            );
-          }
 
           return (
             <Chip
@@ -142,6 +126,7 @@ export function ExerciseActionChips({
               role="button"
               icon={Icon}
               label={label}
+              platedTone={platedTone}
               disabled={isDisabled}
               onPress={() => onAction(action)}
             />

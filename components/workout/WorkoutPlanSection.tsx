@@ -3,13 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { WorkoutCard } from '@/components/cards/WorkoutCard';
-import { SkinBox } from '@/components/skin/SkinBox';
 import { Accordion } from '@/components/theme/Accordion';
 import { MenuButton } from '@/components/theme/MenuButton';
+import { SkinTag } from '@/components/theme/SkinTag';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import type { PlanSection } from '@/utils/workoutPlanGrouping';
 
 interface WorkoutPlanSectionProps {
@@ -34,7 +33,6 @@ export function WorkoutPlanSection({
   const { t } = useTranslation();
   const theme = useTheme();
   const displayFont = useDisplayFont();
-  const plated = isPlated(theme.skin);
   const { locale } = useFormatAppNumber();
   const weekdayNames = useMemo(
     () =>
@@ -86,23 +84,20 @@ export function WorkoutPlanSection({
               ? membership.weekDays?.map((day) => weekdayNames[day]).join(', ')
               : undefined;
           const scheduleLabel = schedule || t('workouts.plans.unscheduled');
-          let scheduleNode = null;
-          if (section.plan.cycleType === 'weekly') {
-            scheduleNode = plated ? (
-              <SkinBox
+          const scheduleNode =
+            section.plan.cycleType === 'weekly' ? (
+              <SkinTag
+                label={scheduleLabel}
                 tone={schedule ? 'primary' : 'highlight'}
+                displayFontOnPlated={false}
                 className="self-start rounded-tag px-2 py-1"
-              >
-                <Text className="text-xs font-medium text-text-primary">{scheduleLabel}</Text>
-              </SkinBox>
-            ) : (
-              <Text
-                className={`text-xs font-medium ${schedule ? 'text-text-secondary' : 'text-status-warning'}`}
-              >
-                {scheduleLabel}
-              </Text>
-            );
-          }
+                textClassName="text-xs font-medium"
+                flatClassName=""
+                flatTextStyle={{
+                  color: schedule ? theme.colors.text.secondary : theme.colors.status.warning,
+                }}
+              />
+            ) : null;
 
           return (
             <View key={`${section.plan.id}:${template.id}`} className="gap-2">

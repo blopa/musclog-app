@@ -21,7 +21,6 @@ import { PlateCalculatorSheet } from '@/components/workout/PlateCalculatorSheet'
 import { RestAlertsPrompt } from '@/components/workout/RestAlertsPrompt';
 import { ProgressionWhySheet } from '@/components/workout/session/ProgressionWhySheet';
 import { useClockFormat } from '@/components/workout/session/RestTimerBar';
-import { RetroSessionButton } from '@/components/workout/session/RetroSessionButton';
 import {
   buildSessionBlocks,
   canRevertStartAdjustment,
@@ -812,9 +811,10 @@ export default function WorkoutSessionScreen() {
       <View className="gap-4 p-6">
         <Text className="text-text-secondary">{t('createWorkout.noExercisesPlaceholder')}</Text>
         <Button label={t('freeTraining.addExercise.title')} onPress={() => setPanel('add')} />
-        <RetroSessionButton
+        <Button
           label={t('trainingFlow.finish')}
-          tone="lilac"
+          variant="outline"
+          platedTone="lilac"
           stickerTone="primary"
           size="md"
           width="auto"

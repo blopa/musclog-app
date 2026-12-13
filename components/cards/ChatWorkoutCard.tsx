@@ -30,7 +30,7 @@ export function ChatWorkoutCard({
   onStartWorkout,
 }: ChatWorkoutCardProps) {
   const theme = useTheme();
-  const primaryInk = useSkinInk('primary') ?? theme.colors.text.onAccent;
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();

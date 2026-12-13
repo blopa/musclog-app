@@ -41,7 +41,6 @@ import {
 } from './ExerciseHeader';
 import { ExerciseNotes, type SessionNote } from './ExerciseNotes';
 import { GuidanceSummary } from './GuidanceSummary';
-import { RetroSessionButton } from './RetroSessionButton';
 import { RirQuickPick } from './RirQuickPick';
 import {
   canRevertStartAdjustment,
@@ -398,10 +397,11 @@ export function GuidedCompleteButton({
 }) {
   const { t } = useTranslation();
   return done ? (
-    <RetroSessionButton
+    <Button
       label={t('trainingFlow.reopen')}
       icon={RotateCcw}
-      tone="orange"
+      variant="outline"
+      platedTone="orange"
       stickerTone="cyan"
       size="lg"
       width="full"

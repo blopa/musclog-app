@@ -8,6 +8,7 @@ import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { MenuButton } from '@/components/theme/MenuButton';
+import { ProgressBar } from '@/components/theme/ProgressBar';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
@@ -16,7 +17,6 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GenericCard } from './GenericCard';
@@ -275,36 +275,7 @@ export function CurrentExerciseGoalCard({
                   {formatRoundedDecimal(projection.progressPercent, 2)}%
                 </Text>
               </View>
-              {isPlated(theme.skin) ? (
-                <View
-                  className="h-4 w-full overflow-hidden rounded-tag"
-                  style={{
-                    backgroundColor: theme.colors.background.tint,
-                    borderWidth: theme.skin.outline.regular,
-                    borderColor: theme.skin.tones.dark.outline,
-                  }}
-                >
-                  <View
-                    className="h-full"
-                    style={{
-                      width: `${Math.min(100, Math.max(0, projection.progressPercent))}%`,
-                      backgroundColor: theme.skin.tones.primary.fill,
-                      borderRightWidth:
-                        projection.progressPercent > 0 && projection.progressPercent < 100
-                          ? theme.skin.outline.regular
-                          : 0,
-                      borderRightColor: theme.skin.tones.dark.outline,
-                    }}
-                  />
-                </View>
-              ) : (
-                <View className="h-2 w-full overflow-hidden rounded-full bg-bg-tint">
-                  <View
-                    className="h-full bg-accent-primary"
-                    style={{ width: `${projection.progressPercent}%` }}
-                  />
-                </View>
-              )}
+              <ProgressBar percent={projection.progressPercent} />
             </View>
 
             <View className="mb-4 flex-row justify-between">

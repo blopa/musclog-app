@@ -38,7 +38,7 @@ describe('NewWorkoutCard skin', () => {
     mockedCramped.mockReturnValue(false);
   });
 
-  it('keeps flat surface, circular icon, text, and press on kinetic-depth', () => {
+  it('keeps flat surface, tinted icon container, text, and press on kinetic-depth', () => {
     mockedTheme.mockReturnValue(depth);
     const onPress = jest.fn();
     const renderIcon = jest.fn((color: string) => <Dumbbell color={color} />);
@@ -47,7 +47,7 @@ describe('NewWorkoutCard skin', () => {
       <NewWorkoutCard
         stickerTone="cyan"
         stickerTilt={2}
-        renderIcon={renderIcon}
+        icon={renderIcon}
         title="External AI"
         subtitle="Paste a routine"
         onPress={onPress}
@@ -69,7 +69,26 @@ describe('NewWorkoutCard skin', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('renders Sticker with plate offset, passes tone ink to renderIcon, and applies display font on kinetic-retro', () => {
+  it('passes flatIconColor to icon callback on flat themes', () => {
+    mockedTheme.mockReturnValue(depth);
+    const renderIcon = jest.fn((color: string) => <Dumbbell color={color} />);
+
+    const { container } = render(
+      <NewWorkoutCard
+        icon={renderIcon}
+        flatIconColor={depth.colors.accent.primary}
+        title="Free Training"
+        onPress={jest.fn()}
+      />
+    );
+
+    expect(renderIcon).toHaveBeenCalledWith(depth.colors.accent.primary);
+    expect(container.querySelector('[data-icon="Dumbbell"]')?.getAttribute('data-color')).toBe(
+      depth.colors.accent.primary
+    );
+  });
+
+  it('renders Sticker with plate offset, passes tone ink to icon, and applies display font on kinetic-retro', () => {
     mockedTheme.mockReturnValue(retro);
     const onPress = jest.fn();
     const renderIcon = jest.fn((color: string) => <Dumbbell color={color} />);
@@ -78,7 +97,7 @@ describe('NewWorkoutCard skin', () => {
       <NewWorkoutCard
         stickerTone="cyan"
         stickerTilt={2}
-        renderIcon={renderIcon}
+        icon={renderIcon}
         title="External AI"
         subtitle="Paste a routine"
         onPress={onPress}
@@ -105,12 +124,12 @@ describe('NewWorkoutCard skin', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps supporting the legacy icon prop and hides the sticker when cramped', () => {
+  it('supports a ReactNode icon and hides the sticker when cramped', () => {
     mockedTheme.mockReturnValue(retro);
     const { container, rerender } = render(
       <NewWorkoutCard
         icon={<Dumbbell color={retro.colors.accent.primary} />}
-        title="Legacy"
+        title="Static Icon"
         onPress={jest.fn()}
       />
     );
@@ -123,12 +142,12 @@ describe('NewWorkoutCard skin', () => {
     rerender(
       <NewWorkoutCard
         icon={<Dumbbell color={retro.colors.accent.primary} />}
-        title="Legacy"
+        title="Static Icon"
         onPress={jest.fn()}
       />
     );
 
     expect(container.querySelector('[data-icon="Dumbbell"]')).toBeNull();
-    expect(screen.getByText('Legacy')).toBeTruthy();
+    expect(screen.getByText('Static Icon')).toBeTruthy();
   });
 });

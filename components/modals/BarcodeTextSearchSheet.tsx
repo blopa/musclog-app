@@ -24,7 +24,7 @@ export function BarcodeTextSearchSheet({
   onSubmit,
 }: BarcodeTextSearchSheetProps) {
   const theme = useTheme();
-  const primaryInk = useSkinInk('primary') ?? theme.colors.text.onAccent;
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const sanitizedValue = value.replace(/\D/g, '');
   const input = (

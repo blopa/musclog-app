@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { BackButton } from '@/components/theme/BackButton';
 import { IconButton } from '@/components/theme/IconButton';
+import { ProgressBar } from '@/components/theme/ProgressBar';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -62,7 +63,7 @@ export function SessionTopBar({
   const { skin } = useTheme();
   const displayFont = useDisplayFont();
   const plated = isPlated(skin);
-  const fraction = total > 0 ? done / total : 0;
+  const progress = total > 0 ? (done / total) * 100 : 0;
   return (
     <View className="gap-1 border-b border-border-light bg-bg-primary px-2 pb-2 pt-1">
       <View className="flex-row items-center gap-1">
@@ -101,27 +102,7 @@ export function SessionTopBar({
         />
       </View>
       <View className="flex-row items-center gap-3 pl-3">
-        <View
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-tint"
-          style={
-            plated
-              ? {
-                  height: 10,
-                  borderWidth: 2,
-                  borderColor: skin.tones.dark.outline,
-                  borderRadius: 2,
-                }
-              : undefined
-          }
-        >
-          <View
-            className="h-full rounded-full bg-accent-primary"
-            style={{
-              width: `${fraction * 100}%`,
-              ...(plated ? { backgroundColor: skin.tones.pink.fill, borderRadius: 0 } : null),
-            }}
-          />
-        </View>
+        <ProgressBar percent={progress} size="sm" className="flex-1" />
         <ViewToggle value={view} onChange={onViewChange} />
       </View>
     </View>

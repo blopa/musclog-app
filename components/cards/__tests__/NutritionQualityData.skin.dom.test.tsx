@@ -128,7 +128,7 @@ describe('NutritionQualityData skin', () => {
     }
 
     const nutriFace = nutriGrade.parentElement as HTMLElement;
-    const nutriWrapper = nutriFace.parentElement as HTMLElement;
+    const nutriWrapper = nutriFace.parentElement?.parentElement as HTMLElement;
     const nutriPlate = nutriWrapper.firstElementChild as HTMLElement;
     expect(nutriFace.style.width).toBe('68px');
     expect(nutriFace.style.height).toBe('68px');
@@ -145,12 +145,12 @@ describe('NutritionQualityData skin', () => {
     expect(nutriWrapper.style.transform).toContain('rotate(-3deg)');
 
     const ecoFace = ecoGrade.parentElement as HTMLElement;
-    const ecoWrapper = ecoFace.parentElement as HTMLElement;
+    const ecoWrapper = ecoFace.parentElement?.parentElement as HTMLElement;
     expect(getComputedStyle(ecoFace).borderTopWidth).toBe(`${retro.skin.outline.strong}px`);
     expect(ecoWrapper.style.transform).toContain('rotate(2deg)');
 
     const novaFace = novaNumber.parentElement as HTMLElement;
-    const novaWrapper = novaFace.parentElement as HTMLElement;
+    const novaWrapper = novaFace.parentElement?.parentElement as HTMLElement;
     const novaPlate = novaWrapper.firstElementChild as HTMLElement;
     expect(novaFace.style.width).toBe('40px');
     expect(novaFace.style.height).toBe('40px');

@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Trans, useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
@@ -84,6 +84,7 @@ export function GuidanceSummary({
   const { t } = useTranslation();
   const theme = useTheme();
   const plated = isPlated(theme.skin);
+  const infoInk = useSkinInk('info', theme.colors.accent.primary);
   const message = useAdjustmentMessage(adjustment, units);
   const boxed = !flat || isPlated(theme.skin);
   let hint = message;
@@ -113,10 +114,7 @@ export function GuidanceSummary({
           <Text className="text-sm font-semibold text-accent-primary">
             {t('trainingFlow.actions.guidance')}
           </Text>
-          <ChevronRight
-            size={theme.iconSize.sm}
-            color={isPlated(theme.skin) ? theme.skin.tones.cyan.ink : theme.colors.accent.primary}
-          />
+          <ChevronRight size={theme.iconSize.sm} color={infoInk} />
         </View>
       </Pressable>
       {hint ? (
@@ -124,22 +122,11 @@ export function GuidanceSummary({
           {hint}
         </Text>
       ) : null}
-      {canRevert && onRevert && plated ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onRevert}
-          testID="set-adjustment-revert"
-          className="min-h-11 justify-center self-start active:opacity-70"
-        >
-          <Text className="text-sm font-semibold text-text-primary">
-            {t('workoutSession.adjustment.usePlan')}
-          </Text>
-        </Pressable>
-      ) : null}
-      {canRevert && onRevert && !plated ? (
+      {canRevert && onRevert ? (
         <TextButton
           label={t('workoutSession.adjustment.usePlan')}
           onPress={onRevert}
+          tone={plated ? 'inherit' : 'accent'}
           testID="set-adjustment-revert"
         />
       ) : null}

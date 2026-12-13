@@ -35,7 +35,7 @@ export function FilterWorkoutsModal({
   onClearFilters,
 }: FilterWorkoutsModalProps) {
   const theme = useTheme();
-  const primaryInk = useSkinInk('primary') ?? theme.colors.text.onAccent;
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const [selectedWorkoutType, setSelectedWorkoutType] = useState<WorkoutType | undefined>(

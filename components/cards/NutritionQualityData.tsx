@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView as RNScrollView, Text, View } from 'react-native';
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
+import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
+import { SkinTag } from '@/components/theme/SkinTag';
 import type { FoodLabels } from '@/database/models/Food';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
@@ -53,9 +55,10 @@ const LABEL_KEYS: { key: keyof FoodLabels; translationKey: string }[] = [
   { key: 'highFiber', translationKey: 'food.logDetails.labelHighFiber' },
 ];
 
-function RetroGradeBadge({
+function GradeBadge({
   size,
   borderRadius,
+  flatBorderRadius,
   backgroundColor,
   strong = false,
   tilt,
@@ -63,63 +66,44 @@ function RetroGradeBadge({
 }: {
   size: number;
   borderRadius: number;
+  flatBorderRadius?: number;
   backgroundColor: string;
   strong?: boolean;
   tilt?: number;
   children: ReactNode;
 }) {
   const { skin } = useTheme();
+  const plated = isPlated(skin);
+  const resolvedRadius = plated ? borderRadius : (flatBorderRadius ?? borderRadius);
 
-  if (!isPlated(skin)) {
-    return null;
-  }
-
-  const offset = skin.plateOffset.sm;
-
+  // No shadow and no `elevation`: this badge renders inside FoodNutritionSectionCard's
+  // collapsed accordion, whose fade overlay hides clipped content by painting over it.
+  // Android composites elevated views in a separate Z pass that can paint above that
+  // later, non-elevated overlay.
   return (
-    <View
+    <SkinSurface
+      tone="dark"
+      plate="sm"
+      outline={strong ? 'strong' : 'regular'}
+      outlineColor={skin.outlineColor}
+      radius={resolvedRadius}
       style={[
-        {
-          position: 'relative',
-          width: size + offset,
-          height: size + offset,
-          paddingRight: offset,
-          paddingBottom: offset,
-        },
-        tilt ? { transform: [{ rotate: `${tilt}deg` }] } : undefined,
+        plated
+          ? { width: size + skin.plateOffset.sm, height: size + skin.plateOffset.sm }
+          : undefined,
+        plated && tilt ? { transform: [{ rotate: `${tilt}deg` }] } : undefined,
       ]}
+      faceStyle={{
+        width: size,
+        height: size,
+        borderRadius: resolvedRadius,
+        backgroundColor,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
     >
-      {/* No shadow and no `elevation`: this badge renders inside FoodNutritionSectionCard's
-          collapsed accordion, whose fade overlay hides clipped content by painting over it.
-          Android composites elevated views in a separate Z pass that can paint above that
-          later, non-elevated overlay. */}
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          top: offset,
-          left: offset,
-          right: 0,
-          bottom: 0,
-          borderRadius,
-          backgroundColor: skin.tones.dark.plate,
-        }}
-      />
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius,
-          backgroundColor,
-          borderWidth: strong ? skin.outline.strong : skin.outline.regular,
-          borderColor: skin.outlineColor,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {children}
-      </View>
-    </View>
+      {children}
+    </SkinSurface>
   );
 }
 
@@ -153,37 +137,23 @@ function ScoreCard({
       >
         {label}
       </Text>
-      {plated ? (
-        <RetroGradeBadge size={68} borderRadius={14} backgroundColor={colors.bg} strong tilt={tilt}>
-          <Text
-            style={[
-              { color: colors.text, fontWeight: '700', fontSize: 38, lineHeight: 44 },
-              displayFont,
-            ]}
-          >
-            {letter}
-          </Text>
-        </RetroGradeBadge>
-      ) : (
-        <View
-          style={{
-            backgroundColor: colors.bg,
-            width: 68,
-            height: 68,
-            borderRadius: 18,
-            alignItems: 'center',
-            justifyContent: 'center',
-            // No shadow and no `elevation`: this badge renders inside FoodNutritionSectionCard's
-            // collapsed accordion, whose fade overlay hides clipped content by painting over it.
-            // Android composites elevated views in a separate Z pass that can paint above that
-            // later, non-elevated overlay.
-          }}
+      <GradeBadge
+        size={68}
+        borderRadius={14}
+        flatBorderRadius={18}
+        backgroundColor={colors.bg}
+        strong
+        tilt={tilt}
+      >
+        <Text
+          style={[
+            { color: colors.text, fontWeight: '700', fontSize: 38, lineHeight: 44 },
+            plated ? displayFont : undefined,
+          ]}
         >
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 38, lineHeight: 44 }}>
-            {letter}
-          </Text>
-        </View>
-      )}
+          {letter}
+        </Text>
+      </GradeBadge>
     </SkinBox>
   );
 }
@@ -222,33 +192,16 @@ function NovaRow({ group, description }: { group: number; description: string })
         {t('food.logDetails.novaGroup').replace(' ', '\n')}
       </Text>
 
-      {plated ? (
-        <RetroGradeBadge size={40} borderRadius={10} backgroundColor={colors.bg} tilt={2}>
-          <Text
-            style={[
-              { color: colors.text, fontWeight: '700', fontSize: 20, lineHeight: 24 },
-              displayFont,
-            ]}
-          >
-            {group}
-          </Text>
-        </RetroGradeBadge>
-      ) : (
-        <View
-          style={{
-            backgroundColor: colors.bg,
-            width: 40,
-            height: 40,
-            borderRadius: 10,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+      <GradeBadge size={40} borderRadius={10} backgroundColor={colors.bg} tilt={2}>
+        <Text
+          style={[
+            { color: colors.text, fontWeight: '700', fontSize: 20, lineHeight: 24 },
+            plated ? displayFont : undefined,
+          ]}
         >
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 20, lineHeight: 24 }}>
-            {group}
-          </Text>
-        </View>
-      )}
+          {group}
+        </Text>
+      </GradeBadge>
 
       <Text
         className="flex-1 text-base font-medium text-text-primary"
@@ -263,8 +216,6 @@ function NovaRow({ group, description }: { group: number; description: string })
 
 function LabelsRow({ activeLabels }: { activeLabels: typeof LABEL_KEYS }) {
   const theme = useTheme();
-  const displayFont = useDisplayFont();
-  const primaryInk = useSkinInk('primary');
   const plated = isPlated(theme.skin);
   const { t } = useTranslation();
 
@@ -298,34 +249,20 @@ function LabelsRow({ activeLabels }: { activeLabels: typeof LABEL_KEYS }) {
         className="flex-1"
         contentContainerStyle={plated ? { gap: 8, paddingBottom: 2, paddingRight: 2 } : { gap: 8 }}
       >
-        {activeLabels.map(({ translationKey }) =>
-          plated ? (
-            <SkinBox key={translationKey} tone="primary" className="rounded-tag px-3 py-1">
-              <Text
-                className="text-sm font-semibold"
-                style={[{ color: primaryInk ?? theme.colors.accent.primary }, displayFont]}
-              >
-                {t(translationKey)}
-              </Text>
-            </SkinBox>
-          ) : (
-            <View
-              key={translationKey}
-              className="rounded-tag px-3 py-1"
-              style={{
-                borderWidth: theme.borderWidth.thin,
-                borderColor: theme.colors.accent.primary,
-              }}
-            >
-              <Text
-                className="text-sm font-semibold"
-                style={{ color: theme.colors.accent.primary }}
-              >
-                {t(translationKey)}
-              </Text>
-            </View>
-          )
-        )}
+        {activeLabels.map(({ translationKey }) => (
+          <SkinTag
+            key={translationKey}
+            tone="primary"
+            label={t(translationKey)}
+            className="rounded-tag px-3 py-1"
+            textClassName="text-sm font-semibold"
+            flatStyle={{
+              borderWidth: theme.borderWidth.thin,
+              borderColor: theme.colors.accent.primary,
+            }}
+            flatTextStyle={{ color: theme.colors.accent.primary }}
+          />
+        ))}
       </ScrollView>
     </SkinBox>
   );

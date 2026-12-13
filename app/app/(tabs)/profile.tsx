@@ -122,7 +122,7 @@ const METRICS_MODALS = {
 
 export default function ProfileScreen() {
   const theme = useTheme();
-  const primaryInk = useSkinInk('primary') ?? theme.colors.text.onAccent;
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const router = useRouter();
   const {

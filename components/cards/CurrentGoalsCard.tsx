@@ -86,6 +86,24 @@ export function CurrentGoalsCard({
   );
 
   const hasMenu = onEdit != null || onDelete != null;
+  const shortLabels = windowWidth < 380;
+  const macros = [
+    {
+      macro: 'protein',
+      label: shortLabels ? t('currentGoalsCard.proteinShort') : t('currentGoalsCard.protein'),
+      value: formatInteger(goal.protein),
+    },
+    {
+      macro: 'carbs',
+      label: shortLabels ? t('currentGoalsCard.carbsShort') : t('currentGoalsCard.carbs'),
+      value: formatInteger(goal.carbs),
+    },
+    {
+      macro: 'fat',
+      label: shortLabels ? t('currentGoalsCard.fatsShort') : t('currentGoalsCard.fats'),
+      value: formatInteger(goal.fat),
+    },
+  ] as const;
 
   const menuItems: BottomPopUpMenuItem[] = [
     ...(onEdit
@@ -156,85 +174,36 @@ export function CurrentGoalsCard({
 
         {plated ? (
           <View className="flex-row gap-3">
-            <PlatedMacroTile
-              macro="protein"
-              label={
-                windowWidth < 380
-                  ? t('currentGoalsCard.proteinShort')
-                  : t('currentGoalsCard.protein')
-              }
-              value={`${formatInteger(goal.protein)}${t('currentGoalsCard.g')}`}
-            />
-            <PlatedMacroTile
-              macro="carbs"
-              label={
-                windowWidth < 380 ? t('currentGoalsCard.carbsShort') : t('currentGoalsCard.carbs')
-              }
-              value={`${formatInteger(goal.carbs)}${t('currentGoalsCard.g')}`}
-            />
-            <PlatedMacroTile
-              macro="fat"
-              label={
-                windowWidth < 380 ? t('currentGoalsCard.fatsShort') : t('currentGoalsCard.fats')
-              }
-              value={`${formatInteger(goal.fat)}${t('currentGoalsCard.g')}`}
-            />
+            {macros.map(({ macro, label, value }) => (
+              <PlatedMacroTile
+                key={macro}
+                macro={macro}
+                label={label}
+                value={`${value}${t('currentGoalsCard.g')}`}
+              />
+            ))}
           </View>
         ) : (
           <View className="flex-row gap-4 border-t border-border-default pt-4">
-            <View className="flex-1">
-              <Text
-                className="font-bold text-text-secondary"
-                style={{ fontSize: theme.typography.fontSize.xxs }}
-              >
-                {windowWidth < 380
-                  ? t('currentGoalsCard.proteinShort')
-                  : t('currentGoalsCard.protein')}
-              </Text>
-              <Text className="font-bold text-text-primary">
-                {formatInteger(goal.protein)}
+            {macros.map(({ macro, label, value }) => (
+              <View key={macro} className="flex-1">
                 <Text
-                  className="ml-0.5 text-text-secondary"
-                  style={{ fontSize: theme.typography.fontSize.xs }}
+                  className="font-bold text-text-secondary"
+                  style={{ fontSize: theme.typography.fontSize.xxs }}
                 >
-                  {t('currentGoalsCard.g')}
+                  {label}
                 </Text>
-              </Text>
-            </View>
-            <View className="flex-1">
-              <Text
-                className="font-bold text-text-secondary"
-                style={{ fontSize: theme.typography.fontSize.xxs }}
-              >
-                {windowWidth < 380 ? t('currentGoalsCard.carbsShort') : t('currentGoalsCard.carbs')}
-              </Text>
-              <Text className="font-bold text-text-primary">
-                {formatInteger(goal.carbs)}
-                <Text
-                  className="ml-0.5 text-text-secondary"
-                  style={{ fontSize: theme.typography.fontSize.xs }}
-                >
-                  {t('currentGoalsCard.g')}
+                <Text className="font-bold text-text-primary">
+                  {value}
+                  <Text
+                    className="ml-0.5 text-text-secondary"
+                    style={{ fontSize: theme.typography.fontSize.xs }}
+                  >
+                    {t('currentGoalsCard.g')}
+                  </Text>
                 </Text>
-              </Text>
-            </View>
-            <View className="flex-1">
-              <Text
-                className="font-bold text-text-secondary"
-                style={{ fontSize: theme.typography.fontSize.xxs }}
-              >
-                {windowWidth < 380 ? t('currentGoalsCard.fatsShort') : t('currentGoalsCard.fats')}
-              </Text>
-              <Text className="font-bold text-text-primary">
-                {formatInteger(goal.fat)}
-                <Text
-                  className="ml-0.5 text-text-secondary"
-                  style={{ fontSize: theme.typography.fontSize.xs }}
-                >
-                  {t('currentGoalsCard.g')}
-                </Text>
-              </Text>
-            </View>
+              </View>
+            ))}
           </View>
         )}
 

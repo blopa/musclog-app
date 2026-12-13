@@ -33,7 +33,6 @@ export function CreateWorkoutOptionsModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const displayFont = useDisplayFont();
-  const plated = isPlated(theme.skin);
 
   return (
     <FullScreenModal
@@ -42,7 +41,7 @@ export function CreateWorkoutOptionsModal({
       title={t('workouts.createWorkoutOptionsModal.header')}
       scrollable={true}
     >
-      {plated ? null : (
+      {isPlated(theme.skin) ? null : (
         <View style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
           <View
             style={{
@@ -110,12 +109,8 @@ export function CreateWorkoutOptionsModal({
             <NewWorkoutCard
               stickerTone="primary"
               stickerTilt={-3}
-              renderIcon={(ink) => (
-                <Dumbbell
-                  size={theme.iconSize.xl}
-                  color={plated ? ink : theme.colors.accent.primary}
-                />
-              )}
+              flatIconColor={theme.colors.accent.primary}
+              icon={(ink) => <Dumbbell size={theme.iconSize.xl} color={ink} />}
               title={t('freeTraining.startFreeTraining')}
               subtitle={t('freeTraining.startFreeTrainingSubtitle')}
               onPress={onStartFreeTraining}
@@ -125,12 +120,8 @@ export function CreateWorkoutOptionsModal({
             <NewWorkoutCard
               stickerTone="lilac"
               stickerTilt={2}
-              renderIcon={(ink) => (
-                <Sparkles
-                  size={theme.iconSize.lg}
-                  color={plated ? ink : theme.colors.text.primary}
-                />
-              )}
+              flatIconColor={theme.colors.text.primary}
+              icon={(ink) => <Sparkles size={theme.iconSize.lg} color={ink} />}
               title={t('workouts.createWorkoutOptions.generateWithAi')}
               subtitle={t('workouts.createWorkoutOptions.generateWithAiSubtitle')}
               onPress={onGenerateWithAi}
@@ -141,9 +132,7 @@ export function CreateWorkoutOptionsModal({
             <NewWorkoutCard
               stickerTone="cyan"
               stickerTilt={2}
-              renderIcon={(ink) => (
-                <Bot size={theme.iconSize.xl} color={plated ? ink : theme.colors.text.secondary} />
-              )}
+              icon={(ink) => <Bot size={theme.iconSize.xl} color={ink} />}
               title={t('workouts.createWorkoutOptions.externalAi')}
               subtitle={t('workouts.createWorkoutOptions.externalAiSubtitle')}
               onPress={onBuildWithExternalAi}
@@ -153,12 +142,7 @@ export function CreateWorkoutOptionsModal({
           <NewWorkoutCard
             stickerTone="yellow"
             stickerTilt={-2}
-            renderIcon={(ink) => (
-              <PlusCircle
-                size={theme.iconSize.xl}
-                color={plated ? ink : theme.colors.text.secondary}
-              />
-            )}
+            icon={(ink) => <PlusCircle size={theme.iconSize.xl} color={ink} />}
             title={t('workouts.createWorkoutOptions.createFromEmptyTemplate')}
             subtitle={t('workouts.createWorkoutOptions.createFromEmptyTemplateSubtitle')}
             onPress={onCreateEmptyTemplate}
@@ -167,12 +151,7 @@ export function CreateWorkoutOptionsModal({
           <NewWorkoutCard
             stickerTone="orange"
             stickerTilt={3}
-            renderIcon={(ink) => (
-              <Library
-                size={theme.iconSize.xl}
-                color={plated ? ink : theme.colors.text.secondary}
-              />
-            )}
+            icon={(ink) => <Library size={theme.iconSize.xl} color={ink} />}
             title={t('workouts.createWorkoutOptions.browseTemplates')}
             subtitle={t('workouts.createWorkoutOptions.browseTemplatesSubtitle')}
             onPress={onBrowseTemplates}

@@ -3,7 +3,7 @@ import { type AccessibilityState, Pressable, Text } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
-export type TextButtonTone = 'accent' | 'danger' | 'muted';
+export type TextButtonTone = 'accent' | 'danger' | 'muted' | 'inherit';
 
 type TextButtonProps = {
   label: string;
@@ -31,11 +31,15 @@ export function TextButton({
   testID,
 }: TextButtonProps) {
   const theme = useTheme();
-  const toneColor = {
-    accent: theme.colors.accent.primary,
-    danger: theme.colors.status.error,
-    muted: theme.colors.text.secondary,
-  }[tone];
+  const toneColor =
+    tone === 'inherit'
+      ? undefined
+      : {
+          accent: theme.colors.accent.primary,
+          danger: theme.colors.status.error,
+          muted: theme.colors.text.secondary,
+        }[tone];
+  const iconColor = toneColor ?? theme.colors.text.primary;
 
   return (
     <Pressable
@@ -47,12 +51,15 @@ export function TextButton({
       testID={testID}
       className={`min-h-11 flex-row items-center gap-2 active:opacity-70 ${align === 'start' ? 'self-start' : 'justify-center'} ${disabled ? 'opacity-50' : ''}`}
     >
-      {Icon && iconPosition === 'left' ? <Icon size={theme.iconSize.sm} color={toneColor} /> : null}
-      <Text className="text-sm font-semibold" style={{ color: toneColor, flexShrink: 1 }}>
+      {Icon && iconPosition === 'left' ? <Icon size={theme.iconSize.sm} color={iconColor} /> : null}
+      <Text
+        className={`text-sm font-semibold ${tone === 'inherit' ? 'text-text-primary' : ''}`}
+        style={toneColor ? { color: toneColor, flexShrink: 1 } : { flexShrink: 1 }}
+      >
         {label}
       </Text>
       {Icon && iconPosition === 'right' ? (
-        <Icon size={theme.iconSize.sm} color={toneColor} />
+        <Icon size={theme.iconSize.sm} color={iconColor} />
       ) : null}
     </Pressable>
   );

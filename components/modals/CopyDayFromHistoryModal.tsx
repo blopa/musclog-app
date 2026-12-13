@@ -1,4 +1,4 @@
-import { CalendarDays, Check } from 'lucide-react-native';
+import { CalendarDays } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
@@ -6,6 +6,7 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { MEAL_TYPES } from '@/components/nutrition/foodTypes';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { CheckBoxIndicator } from '@/components/theme/CheckRadioBox';
 import type { MealType } from '@/database/models/NutritionLog';
 import { type RecentLoggedDay, useCopyDaySource } from '@/hooks/useCopyDaySource';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -28,7 +29,6 @@ import {
   selectedLogIds,
 } from '@/utils/copyDaySelection';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
-import { isPlated } from '@/utils/skin';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -65,7 +65,6 @@ export function CopyDayFromHistoryModal({
   targetMealType,
 }: CopyDayFromHistoryModalProps) {
   const theme = useTheme();
-  const platedSkin = isPlated(theme.skin) ? theme.skin : null;
   const displayFont = useDisplayFont();
   const primaryInk = useSkinInk('primary');
   const warningInk = useSkinInk('warning');
@@ -185,19 +184,6 @@ export function CopyDayFromHistoryModal({
 
   const renderItem = (item: CopyDayItem) => {
     const isSelected = !deselectedItemIds.has(item.id);
-    const checkboxStyle = platedSkin
-      ? {
-          borderWidth: platedSkin.outline.regular,
-          borderColor: isSelected
-            ? platedSkin.tones.primary.outline
-            : platedSkin.tones.dark.outline,
-          backgroundColor: isSelected ? platedSkin.tones.primary.fill : 'transparent',
-        }
-      : {
-          borderColor: isSelected ? theme.colors.accent.primary : theme.colors.background.ink20,
-          backgroundColor: isSelected ? theme.colors.accent.primary10 : 'transparent',
-        };
-    const checkColor = platedSkin ? platedSkin.tones.primary.ink : theme.colors.accent.primary;
 
     return (
       <Pressable
@@ -205,12 +191,7 @@ export function CopyDayFromHistoryModal({
         className="flex-row items-center gap-3 py-2"
         onPress={() => toggleItem(item.id)}
       >
-        <View
-          className="h-5 w-5 items-center justify-center rounded-inner border"
-          style={checkboxStyle}
-        >
-          {isSelected ? <Check size={theme.iconSize.sm} color={checkColor} /> : null}
-        </View>
+        <CheckBoxIndicator checked={isSelected} size="sm" accentFlat />
         <Text
           className="flex-1"
           numberOfLines={1}

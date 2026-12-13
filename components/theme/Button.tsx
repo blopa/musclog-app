@@ -15,7 +15,7 @@ import {
 import { SkinButton } from '@/components/theme/SkinButton';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 type ThemeButtonWidth = 'full' | 'flex-1' | 'flex-2' | 'auto';
 
@@ -30,6 +30,8 @@ type ThemeButtonProps = {
   size?: ButtonSize;
   width?: ThemeButtonWidth;
   variant?: ButtonVariant;
+  platedTone?: Exclude<ToneName, 'dark'>;
+  stickerTone?: Exclude<ToneName, 'dark'>;
   disabled?: boolean;
   loading?: boolean;
   className?: string;
