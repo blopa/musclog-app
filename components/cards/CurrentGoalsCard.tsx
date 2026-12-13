@@ -19,6 +19,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
@@ -56,6 +57,7 @@ export function CurrentGoalsCard({
   isRegenerating = false,
 }: CurrentGoalsCardProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const { formatInteger, formatRoundedDecimal, locale } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -130,7 +132,7 @@ export function CurrentGoalsCard({
             {t('currentGoalsCard.dailyTarget')}
           </Text>
           <View className="flex-row items-baseline gap-1">
-            <Text className="text-4xl font-bold tabular-nums text-text-primary">
+            <Text className="text-4xl font-bold tabular-nums text-text-primary" style={displayFont}>
               {formatEnergy(goal.calories)}
             </Text>
             <Text className="text-sm font-semibold text-accent-primary">{unitLabel}</Text>

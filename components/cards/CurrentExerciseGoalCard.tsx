@@ -11,6 +11,7 @@ import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
@@ -32,6 +33,7 @@ export function CurrentExerciseGoalCard({
   onViewDetails,
 }: CurrentExerciseGoalCardProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const successInk = useSkinInk('success');
   const infoInk = useSkinInk('info');
   const warningInk = useSkinInk('warning');
@@ -231,7 +233,7 @@ export function CurrentExerciseGoalCard({
               <Dumbbell size={theme.iconSize.md} color={theme.colors.accent.primary} />
             </View>
             <View>
-              <Text className="text-lg font-semibold text-text-primary">
+              <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
                 {goal.exerciseNameSnapshot}
               </Text>
               <Text className="text-xs text-text-secondary">
@@ -318,7 +320,7 @@ export function CurrentExerciseGoalCard({
               <Dumbbell size={theme.iconSize.md} color={theme.colors.accent.primary} />
             </View>
             <View>
-              <Text className="text-lg font-semibold text-text-primary">
+              <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
                 {t('exerciseGoals.goalTypes.consistency')}
               </Text>
               <Text className="text-xs text-text-secondary">

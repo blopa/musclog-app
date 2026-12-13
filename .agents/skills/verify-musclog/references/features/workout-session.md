@@ -65,6 +65,8 @@ The live screen where a person does a workout: for each exercise they see the pl
 
 ## Sub-features
 
+- Retro styling: In both Retro themes the session header has an outlined pink progress meter, exercise headings use the display face, set progress is plated and the current set is outlined in yellow; completion buttons are tactile plated keys and guided set badges are yellow slabs. Work-timer numerals also use the display face.
+
 - `inline` view: every exercise is a card with a row per set. Type weight and reps, tap the check to log. "Last time" repeats the previous numbers. Setting `workout_view`; labels "Inline" and "Guided".
 - `guided` view: one exercise at a time with large steppers and "Complete set" (`GuidedCompleteButton`).
 - `rest-timer`: starts after each completed set when `auto_start_rest_timer` is on, otherwise "Start rest" is offered. Shows "Skip rest" and a heads-up before it ends.

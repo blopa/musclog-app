@@ -52,7 +52,10 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Sub-features
 
+- Retro styling: Both Retro themes use sticker icons in date/time fields, a yellow calendar selection, outlined time-wheel highlights and italic clock numbers, plus accented fullscreen modal headings and plated close keys in centered dialogs. These are visual treatments only.
+
 - Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia, Scope, Retro Dark and Retro Light (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
+- Retro Dark adds a stationary, low-contrast background with fine grain, pink zigzags, yellow triangles and halftone dots, and cyan arcs behind the content in `MasterLayout`. Retro Light and flat skins retain their plain background.
 - Loggy: "Show Loggy" (the mascot on welcome, empty and celebration screens) and "Animated Loggy" (he moves a little when he appears). The AI coach keeps its own picture when Loggy is hidden.
 - Launcher icon: follows the chosen theme when the theme is picked (native only).
 - Language: one of ten (`lang/locales/`): English (US), Spanish (Spain), Dutch, Portuguese (Brazil), Russian, German, French, Italian, Polish and Turkish. The picker lists each language by its name from `languageLabels`.
@@ -84,6 +87,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Verification
 
+- On Home, Food and Workouts, switch to Retro Dark and check that the pattern appears in the gaps, remains fixed when scrolling and does not intercept taps. Switch to Retro Light or a flat theme and check that the pattern disappears. `components/skin/__tests__/MemphisBackground.dom.test.tsx` covers the theme gate and decorative accessibility props.
 - Picking a theme changes the background colour of the Settings screen at once and survives a reload (`settings` row with `type` `theme`).
 - Android: after picking a theme, background the app and check the launcher icon. iOS: the system alert appears on every switch.
 - Loggy: with "Show Loggy" off, a welcome or empty screen shows no mascot; the setting survives a reload (`show_loggy`).

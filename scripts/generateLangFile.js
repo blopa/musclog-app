@@ -259,11 +259,11 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
     const varPrefix = (lang) => dirToVarPrefix(lang.dir);
 
     // date-fns imports (one per language that has a matching locale)
-    const dateFnsImportNames = languages
+    const dateFnsImports = languages
       .filter((l) => l.dateFnsLocaleName)
       .map((l) => {
         const dfVar = dateFnsLocaleKeyToVarName(l.dateFnsLocaleName);
-        return `${dfVar} as locale${dfVar.charAt(0).toUpperCase() + dfVar.slice(1)}`;
+        return `import { ${dfVar} as locale${dfVar.charAt(0).toUpperCase() + dfVar.slice(1)} } from 'date-fns/locale/${l.dateFnsLocaleName}';`;
       });
 
     // JSON import blocks per language
@@ -378,9 +378,7 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
       '',
       "import 'intl-pluralrules';",
       '',
-      'import {',
-      dateFnsImportNames.map((n) => `  ${n},`).join('\n'),
-      "} from 'date-fns/locale';",
+      dateFnsImports.join('\n'),
       "import * as Localization from 'expo-localization';",
       "import i18n from 'i18next';",
       "import { initReactI18next } from 'react-i18next';",

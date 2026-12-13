@@ -11,11 +11,13 @@ import {
   View,
 } from 'react-native';
 
-import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
 import { fitFontSize } from '@/utils/fitText';
+import { isPlated } from '@/utils/skin';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -58,6 +60,9 @@ export function TimePickerModal({
   title,
 }: TimePickerModalProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
@@ -226,13 +231,16 @@ export function TimePickerModal({
           <View className="flex-row items-end">
             <Text
               className="font-bold text-text-primary"
-              style={{
-                fontSize: clockFontSize,
-                textShadowColor: theme.colors.background.scrim30,
-                textShadowOffset: { width: 0, height: 2 },
-                textShadowRadius: 8,
-                lineHeight: clockFontSize * 1.05,
-              }}
+              style={[
+                {
+                  fontSize: clockFontSize,
+                  textShadowColor: theme.colors.background.scrim30,
+                  textShadowOffset: { width: 0, height: 2 },
+                  textShadowRadius: plated ? 0 : 8,
+                  lineHeight: clockFontSize * 1.05,
+                },
+                displayFont,
+              ]}
             >
               {displayHour}:{displayMinute}
             </Text>
@@ -258,7 +266,7 @@ export function TimePickerModal({
           </Text>
         </View>
 
-        <View
+        <SkinBox
           className="w-full max-w-sm rounded-card px-5 py-5"
           style={{ backgroundColor: theme.colors.background.ink5 }}
         >
@@ -292,6 +300,13 @@ export function TimePickerModal({
                 top: PICKER_VIEW_HEIGHT / 2 - ITEM_HEIGHT / 2,
                 height: ITEM_HEIGHT,
                 backgroundColor: theme.colors.background.ink10,
+                ...(plated
+                  ? {
+                      borderColor: skin.tones.yellow.fill,
+                      borderWidth: skin.outline.regular,
+                      borderRadius: theme.borderRadius.tag,
+                    }
+                  : null),
               }}
               pointerEvents="none"
             />
@@ -433,7 +448,7 @@ export function TimePickerModal({
               </Text>
             </SkinPressable>
           </View>
-        </View>
+        </SkinBox>
       </View>
     </FullScreenModal>
   );

@@ -57,6 +57,8 @@ describe('FullScreenModal skin', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     if (theme === retro) {
       expect(title.style.fontStyle).toBe('italic');
+      expect(title.nextElementSibling).not.toBeNull();
+      expect((title.nextElementSibling as HTMLElement).style.width).toBe('32px');
       expect(title.parentElement?.parentElement?.parentElement?.style.borderBottomWidth).toBe(
         `${retro.skin.outline.strong}px`
       );
@@ -65,6 +67,7 @@ describe('FullScreenModal skin', () => {
       );
     } else {
       expect(title.style.fontStyle).toBe('');
+      expect(title.nextElementSibling).toBeNull();
     }
   });
 });

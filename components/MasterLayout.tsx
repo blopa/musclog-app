@@ -1,6 +1,7 @@
 import { ReactNode, useCallback, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 
+import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { useSmartCamera } from '@/context/SmartCameraContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 
@@ -40,7 +41,10 @@ export function MasterLayout({ children, showNavigationMenu = true }: MasterLayo
         ...(!showNavigationMenu ? { paddingBottom: insets.bottom } : null),
       }}
     >
-      <View className="relative flex-1 overflow-hidden">{children}</View>
+      <View className="relative flex-1 overflow-hidden">
+        <MemphisBackground />
+        {children}
+      </View>
       {showNavigationMenu ? (
         <NavigationMenu
           onCoachPress={handleCoachPress}

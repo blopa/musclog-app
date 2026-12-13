@@ -1343,7 +1343,7 @@ export default function FoodScreen() {
         }
       />
       <AreaLockGate area="nutrition">
-        <View className="flex-1 bg-bg-primary">
+        <View className="flex-1">
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
             <View className="gap-6 px-4 pt-6">
               {isScreenLoading ? (

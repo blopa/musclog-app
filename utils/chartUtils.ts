@@ -1,6 +1,6 @@
 import type { Locale } from 'date-fns';
 import { format } from 'date-fns';
-import { enUS } from 'date-fns/locale';
+import { enUS } from 'date-fns/locale/en-US';
 import { Dimensions } from 'react-native';
 
 import i18n from '@/lang/lang';

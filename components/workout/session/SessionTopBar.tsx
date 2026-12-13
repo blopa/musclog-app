@@ -5,8 +5,10 @@ import { Text, View } from 'react-native';
 import { BackButton } from '@/components/theme/BackButton';
 import { IconButton } from '@/components/theme/IconButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export type SessionView = 'inline' | 'guided';
 
@@ -62,13 +64,20 @@ export function SessionTopBar({
 }) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
+  const { skin } = useTheme();
+  const displayFont = useDisplayFont();
+  const plated = isPlated(skin);
   const fraction = total > 0 ? done / total : 0;
   return (
     <View className="gap-1 border-b border-border-light bg-bg-primary px-2 pb-2 pt-1">
       <View className="flex-row items-center gap-1">
         <BackButton accessibilityLabel={t('trainingFlow.pause')} onPress={onPause} />
         <View className="min-w-0 flex-1">
-          <Text className="text-base font-semibold text-text-primary" numberOfLines={1}>
+          <Text
+            className="text-base font-semibold text-text-primary"
+            numberOfLines={1}
+            style={displayFont}
+          >
             {title}
           </Text>
           <Text className="text-xs text-text-secondary" numberOfLines={1}>
@@ -93,14 +102,24 @@ export function SessionTopBar({
           accessibilityLabel={t('trainingFlow.actions.more')}
           onPress={onMore}
           size="lg"
-          variant="ghost"
+          variant={plated ? 'filled' : 'ghost'}
         />
       </View>
       <View className="flex-row items-center gap-3 pl-3">
-        <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-tint">
+        <View
+          className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-tint"
+          style={
+            plated
+              ? { height: 10, borderWidth: 2, borderColor: skin.tones.dark.outline, borderRadius: 2 }
+              : undefined
+          }
+        >
           <View
             className="h-full rounded-full bg-accent-primary"
-            style={{ width: `${fraction * 100}%` }}
+            style={{
+              width: `${fraction * 100}%`,
+              ...(plated ? { backgroundColor: skin.tones.pink.fill, borderRadius: 0 } : null),
+            }}
           />
         </View>
         <ViewToggle value={view} onChange={onViewChange} />

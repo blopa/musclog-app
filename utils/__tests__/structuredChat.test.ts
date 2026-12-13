@@ -1,4 +1,4 @@
-import OpenAI from 'openai';
+import { APIConnectionError } from 'openai/core/error';
 
 import { AiCancelledError, AiInvalidKeyError } from '../aiErrors';
 import { AiCreditsError, type CoachAIConfig, GatewayRateLimitError } from '../coachAI';
@@ -12,11 +12,10 @@ const mockSendOnDeviceStructured = jest.fn();
 const mockGenerateContent = jest.fn();
 
 jest.mock('openai', () => {
-  class APIConnectionError extends Error {}
   const OpenAIMock = jest.fn().mockImplementation(() => ({
     chat: { completions: { create: (...args: unknown[]) => mockCreate(...args) } },
   }));
-  return Object.assign(OpenAIMock, { __esModule: true, default: OpenAIMock, APIConnectionError });
+  return Object.assign(OpenAIMock, { __esModule: true, default: OpenAIMock });
 });
 jest.mock('../onDeviceAi', () => ({
   sendOnDeviceMessage: jest.fn(),
@@ -220,9 +219,7 @@ describe('sendStructuredChatTurn: errors', () => {
   });
 
   it('lets a dropped connection through unchanged for the caller to classify', async () => {
-    const dropped = new (
-      OpenAI as unknown as { APIConnectionError: new (m: string) => Error }
-    ).APIConnectionError('offline');
+    const dropped = new APIConnectionError({ message: 'offline' });
     mockCreate.mockRejectedValue(dropped);
 
     jest.useFakeTimers();
