@@ -82,9 +82,9 @@ describe('editField', () => {
       ok: true,
       draft: { activityLevel: 4 },
     });
-    expect(editField({}, { field: 'trainingDaysPerWeek', value: 5 }, today)).toEqual({
+    expect(editField({}, { field: 'trainingDaysPerWeek', value: 4 }, today)).toEqual({
       ok: true,
-      draft: { trainingDaysPerWeek: 5 },
+      draft: { trainingDaysPerWeek: 4 },
     });
     expect(editField({}, { field: 'trainingLocation', value: 'home' }, today)).toEqual({
       ok: true,

@@ -4,7 +4,6 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { GymService } from '@/database/services/GymService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { localDayStartMs } from '@/utils/calendarDate';
-import { MAX_COMEBACK_DAYS_PER_WEEK } from '@/utils/comeback/comebackState';
 import { startedState } from '@/utils/comeback/comebackTransitions';
 import { defaultBarWeightKg, defaultPlates, defaultWeightIncrementKg } from '@/utils/gym';
 import {
@@ -33,7 +32,7 @@ async function startOnboardingComeback(data: TrainingSetupData): Promise<void> {
             answers: {
               breakLength,
               location: data.location,
-              daysPerWeek: Math.min(MAX_COMEBACK_DAYS_PER_WEEK, data.daysPerWeek),
+              daysPerWeek: data.daysPerWeek,
             },
             today,
           }),

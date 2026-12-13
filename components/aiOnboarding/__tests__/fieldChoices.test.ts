@@ -42,7 +42,7 @@ describe('tables', () => {
     const contractValues: Record<string, readonly (string | number)[]> = {
       ...CONTRACT_ENUMS,
       activityLevel: [1, 2, 3, 4, 5],
-      trainingDaysPerWeek: [2, 3, 4, 5],
+      trainingDaysPerWeek: [1, 2, 3, 4],
     };
     for (const [field, choices] of Object.entries(FIELD_CHOICES)) {
       expect(choices!.map((choice) => choice.value).sort()).toEqual(
