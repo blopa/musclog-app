@@ -137,8 +137,14 @@ describe('theme controls', () => {
     'components/modals/PastWorkoutsHistoryFilterMenu.tsx',
   ])('%s inks its segment icons for the accent fill', (path) => {
     const source = code(path);
-    expect(source).toMatch(/icon: \(selected: boolean\) =>/);
-    expect(source).toContain('selected ? theme.colors.text.onAccent : theme.colors.text.secondary');
+    expect(source).toMatch(/icon: \(_selected: boolean, color: string\) =>/);
+    expect(source).toContain('color={color}');
+  });
+
+  it('passes selectedInk to renderSegmentIcon in the plated path', () => {
+    const source = code('components/theme/SegmentedControl.tsx');
+    const platedSource = source.slice(source.indexOf('function PlatedSegmentedControl'));
+    expect(platedSource).toMatch(/renderSegmentIcon\([^)]*selectedInk[^)]*\)/);
   });
 
   it('announces every segment as a radio, whatever the variant', () => {

@@ -189,21 +189,15 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
     {
       label: t('editFitnessDetails.imperial'),
       value: 'imperial',
-      icon: (selected: boolean) => (
-        <Scale
-          size={theme.iconSize.md}
-          color={selected ? theme.colors.text.onAccent : theme.colors.text.secondary}
-        />
+      icon: (_selected: boolean, color: string) => (
+        <Scale size={theme.iconSize.md} color={color} />
       ),
     },
     {
       label: t('editFitnessDetails.metric'),
       value: 'metric',
-      icon: (selected: boolean) => (
-        <Ruler
-          size={theme.iconSize.md}
-          color={selected ? theme.colors.text.onAccent : theme.colors.text.secondary}
-        />
+      icon: (_selected: boolean, color: string) => (
+        <Ruler size={theme.iconSize.md} color={color} />
       ),
     },
   ];

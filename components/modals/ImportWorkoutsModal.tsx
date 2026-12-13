@@ -5,7 +5,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FieldSurface } from '@/components/skin/FieldSurface';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
@@ -31,6 +31,7 @@ export function ImportWorkoutsModal({
   onWorkoutsImported,
 }: ImportWorkoutsModalProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary') ?? theme.colors.text.onAccent;
   const { t } = useTranslation();
   const [rawText, setRawText] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -162,16 +163,13 @@ export function ImportWorkoutsModal({
         >
           {isProcessing ? (
             <View className="flex-row items-center justify-center gap-2">
-              <ActivityIndicator color={theme.colors.text.onAccent} size="small" />
-              <Text className="font-semibold" style={{ color: theme.colors.text.onAccent }}>
+              <ActivityIndicator color={primaryInk} size="small" />
+              <Text className="font-semibold" style={{ color: primaryInk }}>
                 {t('workout.import.processing')}
               </Text>
             </View>
           ) : (
-            <Text
-              className="text-center font-semibold"
-              style={{ color: theme.colors.text.onAccent }}
-            >
+            <Text className="text-center font-semibold" style={{ color: primaryInk }}>
               {t('workout.import.import')}
             </Text>
           )}

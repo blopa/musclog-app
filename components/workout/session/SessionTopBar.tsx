@@ -26,11 +26,8 @@ function ViewToggle({
     { value: 'guided' as const, label: t('trainingFlow.guided'), icon: Square },
   ].map(({ icon: Icon, ...option }) => ({
     ...option,
-    icon: (selected: boolean) => (
-      <Icon
-        size={theme.iconSize.sm}
-        color={selected ? theme.colors.text.onAccent : theme.colors.text.secondary}
-      />
+    icon: (_selected: boolean, color: string) => (
+      <Icon size={theme.iconSize.sm} color={color} />
     ),
   }));
   return (

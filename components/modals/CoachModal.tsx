@@ -1429,33 +1429,24 @@ export function CoachModal({
         value: 'general',
         label: t('coach.context.general'),
         badge: unreadCountsByContext.general,
-        icon: (selected: boolean) => (
-          <Zap
-            size={theme.iconSize.sm}
-            color={selected ? theme.colors.text.onAccent : theme.colors.text.secondary}
-          />
+        icon: (_selected: boolean, color: string) => (
+          <Zap size={theme.iconSize.sm} color={color} />
         ),
       },
       {
         value: 'exercise',
         label: t('coach.context.exercise'),
         badge: unreadCountsByContext.exercise,
-        icon: (selected: boolean) => (
-          <Dumbbell
-            size={theme.iconSize.sm}
-            color={selected ? theme.colors.text.onAccent : theme.colors.text.secondary}
-          />
+        icon: (_selected: boolean, color: string) => (
+          <Dumbbell size={theme.iconSize.sm} color={color} />
         ),
       },
       {
         value: 'nutrition',
         label: t('coach.context.nutrition'),
         badge: unreadCountsByContext.nutrition,
-        icon: (selected: boolean) => (
-          <UtensilsCrossed
-            size={theme.iconSize.sm}
-            color={selected ? theme.colors.text.onAccent : theme.colors.text.secondary}
-          />
+        icon: (_selected: boolean, color: string) => (
+          <UtensilsCrossed size={theme.iconSize.sm} color={color} />
         ),
       },
     ],

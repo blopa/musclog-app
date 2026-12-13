@@ -102,15 +102,12 @@ export function PastWorkoutsHistoryFilterMenu({
       {
         label: t('pastWorkoutHistory.filters.dateRange.allTime') || 'All time',
         value: 'all',
-        icon: (selected: boolean) => (
-          <Calendar
-            size={theme.iconSize.sm}
-            color={selected ? theme.colors.text.onAccent : theme.colors.text.secondary}
-          />
+        icon: (_selected: boolean, color: string) => (
+          <Calendar size={theme.iconSize.sm} color={color} />
         ),
       },
     ],
-    [t, theme.colors.text.onAccent, theme.colors.text.secondary, theme.iconSize.sm]
+    [t, theme.iconSize.sm]
   );
 
   const muscleGroups = useMemo(

@@ -32,7 +32,7 @@ import {
 import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
 import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
 import ShowMoreButton from '@/components/ShowMoreButton';
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
@@ -122,6 +122,7 @@ const METRICS_MODALS = {
 
 export default function ProfileScreen() {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary') ?? theme.colors.text.onAccent;
   const { t } = useTranslation();
   const router = useRouter();
   const {
@@ -421,7 +422,7 @@ export default function ProfileScreen() {
                     style={{ backgroundColor: theme.colors.accent.primary }}
                     onPress={() => setIsEditPersonalVisible(true)}
                   >
-                    <Edit size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
+                    <Edit size={theme.iconSize.sm} color={primaryInk} />
                   </SkinPressable>
                 </View>
                 <View className="mb-1 flex-row flex-wrap items-center justify-center gap-2 px-4">

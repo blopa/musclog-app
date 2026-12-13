@@ -4,7 +4,7 @@ import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { FieldSurface } from '@/components/skin/FieldSurface';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
 import AiService from '@/services/AiService';
@@ -31,6 +31,7 @@ export function RetrospectiveNutritionModal({
   onNutritionEntered,
 }: RetrospectiveNutritionModalProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary') ?? theme.colors.text.onAccent;
   const { t } = useTranslation();
   const [description, setDescription] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -162,16 +163,13 @@ export function RetrospectiveNutritionModal({
         >
           {isProcessing ? (
             <View className="flex-row items-center justify-center gap-2">
-              <ActivityIndicator color={theme.colors.text.onAccent} size="small" />
-              <Text className="font-semibold" style={{ color: theme.colors.text.onAccent }}>
+              <ActivityIndicator color={primaryInk} size="small" />
+              <Text className="font-semibold" style={{ color: primaryInk }}>
                 {t('nutrition.processing')}
               </Text>
             </View>
           ) : (
-            <Text
-              className="text-center font-semibold"
-              style={{ color: theme.colors.text.onAccent }}
-            >
+            <Text className="text-center font-semibold" style={{ color: primaryInk }}>
               {t('nutrition.analyze')}
             </Text>
           )}
