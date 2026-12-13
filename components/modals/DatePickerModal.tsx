@@ -21,7 +21,9 @@ import { Platform, Pressable, ScrollView, Text, View, type ViewStyle } from 'rea
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import i18n, { DEFAULT_LANG, LanguageKeys, LOCALE_MAP } from '@/lang/lang';
 import { localCalendarDayDate, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { monthGridDays } from '@/utils/monthGrid';
@@ -65,6 +67,9 @@ export function DatePickerModal({
   loadDayStatuses,
 }: DatePickerModalProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const { t } = useTranslation();
   const webMonthYearLayerStyle = useWebModalLayerStyle({ variant: 'centered' });
   const [currentMonth, setCurrentMonth] = useState(selectedDate);
@@ -226,7 +231,7 @@ export function DatePickerModal({
             </Text>
             <Text
               className="font-bold leading-tight text-text-primary"
-              style={{ fontSize: theme.typography.fontSize['4xl'] }}
+              style={[{ fontSize: theme.typography.fontSize['4xl'] }, displayFont]}
             >
               {formatSelectedDate(tempSelectedDate)}
             </Text>
@@ -242,7 +247,7 @@ export function DatePickerModal({
                   className="flex-row items-center gap-1 rounded-control px-2 py-1"
                   onPress={handleMonthYearPickerOpen}
                 >
-                  <Text className="text-base font-semibold text-text-primary">
+                  <Text className="text-base font-semibold text-text-primary" style={displayFont}>
                     {format(currentMonth, 'MMMM yyyy', { locale })}
                   </Text>
                   <ChevronDown size={theme.iconSize.sm} color={theme.colors.text.secondary} />
@@ -303,17 +308,29 @@ export function DatePickerModal({
                         <View className="relative h-10 w-10 items-center justify-center">
                           <View
                             className="absolute inset-0 rounded-full"
-                            style={{
-                              backgroundColor: theme.colors.accent.primary,
-                            }}
+                            style={
+                              plated
+                                ? {
+                                    backgroundColor: skin.tones.yellow.fill,
+                                    borderColor: skin.outlineColor,
+                                    borderWidth: skin.outline.regular,
+                                    borderRadius: theme.borderRadius.tag,
+                                  }
+                                : { backgroundColor: theme.colors.accent.primary }
+                            }
                           />
                           <Text
                             className="relative z-10 text-sm font-semibold"
-                            style={{
-                              color: isDisabled
-                                ? theme.colors.text.secondary
-                                : theme.colors.text.onAccent,
-                            }}
+                            style={[
+                              displayFont,
+                              {
+                                color: plated
+                                  ? skin.tones.yellow.ink
+                                  : isDisabled
+                                    ? theme.colors.text.secondary
+                                    : theme.colors.text.onAccent,
+                              },
+                            ]}
                           >
                             {format(day, 'd')}
                           </Text>
@@ -323,7 +340,10 @@ export function DatePickerModal({
                           className={`h-10 w-10 items-center justify-center rounded-full ${
                             isToday && !status ? 'border border-accent-primary' : ''
                           }`}
-                          style={status ? dayMarkStyle(status) : undefined}
+                          style={[
+                            status ? dayMarkStyle(status) : undefined,
+                            plated ? { borderRadius: theme.borderRadius.tag } : undefined,
+                          ]}
                         >
                           <Text
                             className={`text-sm ${

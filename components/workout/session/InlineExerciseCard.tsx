@@ -2,14 +2,17 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import type { Units } from '@/constants/settings';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import type Exercise from '@/database/models/Exercise';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import type { GuidanceState } from '@/utils/progressionProjection';
+import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import {
@@ -71,6 +74,9 @@ export function InlineExerciseCard({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const { formatInteger } = useFormatAppNumber();
   const category = useExerciseCategory(exercise);
   const allDone = block.doneCount === block.rows.length;
@@ -83,7 +89,11 @@ export function InlineExerciseCard({
         <View className="flex-row items-center gap-3">
           <ExerciseThumbnail exercise={exercise} />
           <View className="min-w-0 flex-1">
-            <Text className="text-base font-semibold text-text-primary" numberOfLines={2}>
+            <Text
+              className="text-base font-semibold text-text-primary"
+              numberOfLines={2}
+              style={displayFont}
+            >
               {exercise.name}
             </Text>
             {category ? (
@@ -92,18 +102,40 @@ export function InlineExerciseCard({
               </Text>
             ) : null}
           </View>
-          <View
-            className={`rounded-tag px-2.5 py-1 ${allDone ? 'bg-accent-primary' : 'bg-bg-tint'}`}
-          >
-            <Text
-              className={`text-xs font-semibold tabular-nums ${allDone ? 'text-text-on-accent' : 'text-text-secondary'}`}
+          {plated ? (
+            <SkinSurface
+              tone={allDone ? 'primary' : isCurrent ? 'yellow' : 'dark'}
+              plate="sm"
+              radius={theme.borderRadius.tag}
+              faceStyle={{ paddingHorizontal: 8, paddingVertical: 4 }}
             >
-              {t('trainingFlow.blockProgress', {
-                done: formatInteger(block.doneCount),
-                total: formatInteger(block.rows.length),
-              })}
-            </Text>
-          </View>
+              <Text
+                className="text-xs font-semibold tabular-nums"
+                style={[
+                  displayFont,
+                  { color: skin.tones[allDone ? 'primary' : isCurrent ? 'yellow' : 'dark'].ink },
+                ]}
+              >
+                {t('trainingFlow.blockProgress', {
+                  done: formatInteger(block.doneCount),
+                  total: formatInteger(block.rows.length),
+                })}
+              </Text>
+            </SkinSurface>
+          ) : (
+            <View
+              className={`rounded-tag px-2.5 py-1 ${allDone ? 'bg-accent-primary' : 'bg-bg-tint'}`}
+            >
+              <Text
+                className={`text-xs font-semibold tabular-nums ${allDone ? 'text-text-on-accent' : 'text-text-secondary'}`}
+              >
+                {t('trainingFlow.blockProgress', {
+                  done: formatInteger(block.doneCount),
+                  total: formatInteger(block.rows.length),
+                })}
+              </Text>
+            </View>
+          )}
         </View>
 
         <GuidanceSummary

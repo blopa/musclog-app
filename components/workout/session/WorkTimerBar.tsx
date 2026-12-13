@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Chip } from '@/components/theme/Chip';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -28,6 +29,7 @@ export function WorkTimerBar({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const clock = useClockFormat();
   const running = mode === 'running';
   const fraction = running && seconds > 0 ? Math.min(1, remaining / seconds) : 0;
@@ -69,6 +71,7 @@ export function WorkTimerBar({
           </Text>
           <Text
             className={`shrink-0 text-xl font-bold tabular-nums ${running ? 'text-text-primary' : 'text-text-tertiary'}`}
+            style={displayFont}
           >
             {clock(remaining)}
           </Text>

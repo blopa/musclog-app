@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 type PickerFieldSurfaceProps = {
   onPress: () => void;
@@ -44,10 +46,16 @@ export function PickerFieldSurface({
     : 'rounded-control border border-ink/10 bg-bg-card';
   const editIcon = clear ? null : (
     <View className="shrink-0 justify-center pl-2">
-      <Edit
-        size={isCompact ? theme.iconSize.xs : theme.iconSize.sm}
-        color={theme.colors.text.secondary}
-      />
+      {isPlated(theme.skin) ? (
+        <Sticker tone="yellow" size={24} tilt={3}>
+          {(ink) => <Edit size={theme.iconSize.xs} color={ink} />}
+        </Sticker>
+      ) : (
+        <Edit
+          size={isCompact ? theme.iconSize.xs : theme.iconSize.sm}
+          color={theme.colors.text.secondary}
+        />
+      )}
     </View>
   );
 
