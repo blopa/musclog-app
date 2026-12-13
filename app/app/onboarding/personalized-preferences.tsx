@@ -171,8 +171,8 @@ export default function PersonalizedPreferencesScreen() {
             style={{ backgroundColor: theme.colors.background.cardElevated }}
           >
             <Text
+              className="text-text-secondary"
               style={{
-                color: theme.colors.text.secondary,
                 fontSize: theme.typography.fontSize.xs,
                 lineHeight: theme.typography.fontSize.xs * 1.6,
               }}
