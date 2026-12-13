@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { MenuButton } from '@/components/theme/MenuButton';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -15,6 +16,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GenericCard } from './GenericCard';
@@ -226,12 +228,16 @@ export function CurrentExerciseGoalCard({
       <View className="p-4">
         <View className="mb-4 flex-row items-center justify-between">
           <View className="flex-row items-center gap-3">
-            <View
-              className="rounded-control p-2"
-              style={{ backgroundColor: theme.colors.accent.primary10 }}
+            <Sticker
+              tone="primary"
+              size={40}
+              tilt={-3}
+              flatClassName="rounded-control p-2"
+              flatStyle={{ backgroundColor: theme.colors.accent.primary10 }}
+              flatInk={theme.colors.accent.primary}
             >
-              <Dumbbell size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </View>
+              {(ink) => <Dumbbell size={theme.iconSize.md} color={ink} />}
+            </Sticker>
             <View>
               <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
                 {goal.exerciseNameSnapshot}
@@ -265,16 +271,40 @@ export function CurrentExerciseGoalCard({
                 <Text className="text-sm text-text-secondary">
                   {t('exerciseGoals.card.target')}: {targetWeightDisplay} {t(weightUnitKey)}
                 </Text>
-                <Text className="text-sm font-semibold text-text-primary">
+                <Text className="text-sm font-semibold text-text-primary" style={displayFont}>
                   {formatRoundedDecimal(projection.progressPercent, 2)}%
                 </Text>
               </View>
-              <View className="h-2 w-full overflow-hidden rounded-full bg-bg-tint">
+              {isPlated(theme.skin) ? (
                 <View
-                  className="h-full bg-accent-primary"
-                  style={{ width: `${projection.progressPercent}%` }}
-                />
-              </View>
+                  className="h-4 w-full overflow-hidden rounded-tag"
+                  style={{
+                    backgroundColor: theme.colors.background.tint,
+                    borderWidth: theme.skin.outline.regular,
+                    borderColor: theme.skin.tones.dark.outline,
+                  }}
+                >
+                  <View
+                    className="h-full"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, projection.progressPercent))}%`,
+                      backgroundColor: theme.skin.tones.primary.fill,
+                      borderRightWidth:
+                        projection.progressPercent > 0 && projection.progressPercent < 100
+                          ? theme.skin.outline.regular
+                          : 0,
+                      borderRightColor: theme.skin.tones.dark.outline,
+                    }}
+                  />
+                </View>
+              ) : (
+                <View className="h-2 w-full overflow-hidden rounded-full bg-bg-tint">
+                  <View
+                    className="h-full bg-accent-primary"
+                    style={{ width: `${projection.progressPercent}%` }}
+                  />
+                </View>
+              )}
             </View>
 
             <View className="mb-4 flex-row justify-between">
@@ -282,7 +312,7 @@ export function CurrentExerciseGoalCard({
                 <Text className="text-xs text-text-secondary">
                   {t('exerciseGoals.card.currentEstimate')}
                 </Text>
-                <Text className="text-base font-semibold text-text-primary">
+                <Text className="text-base font-semibold text-text-primary" style={displayFont}>
                   {formatDisplayWeightKg(locale, units, projection.currentEstimated1RM)}{' '}
                   {t(weightUnitKey)}
                 </Text>
@@ -313,12 +343,16 @@ export function CurrentExerciseGoalCard({
       <View className="p-4">
         <View className="mb-4 flex-row items-center justify-between">
           <View className="flex-row items-center gap-3">
-            <View
-              className="rounded-control p-2"
-              style={{ backgroundColor: theme.colors.accent.primary10 }}
+            <Sticker
+              tone="cyan"
+              size={40}
+              tilt={3}
+              flatClassName="rounded-control p-2"
+              flatStyle={{ backgroundColor: theme.colors.accent.primary10 }}
+              flatInk={theme.colors.accent.primary}
             >
-              <Dumbbell size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </View>
+              {(ink) => <Dumbbell size={theme.iconSize.md} color={ink} />}
+            </Sticker>
             <View>
               <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
                 {t('exerciseGoals.goalTypes.consistency')}

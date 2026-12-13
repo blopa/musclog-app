@@ -175,6 +175,7 @@ export function NutritionGoalsTabContent({
                   <GoalHistoryCard
                     key={display.id}
                     goal={display}
+                    index={index}
                     isLast={isLast}
                     onEdit={() => onEditGoal(raw)}
                     onRegenerateCheckins={() => onRegenerateCheckins(raw)}

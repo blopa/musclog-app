@@ -53,10 +53,10 @@ describe('Button on the memphis skin', () => {
     expect(label.style.color).not.toBe('');
   });
 
-  it('pads the wrapper by the plate and keeps a disabled button plate-free and unpressable', () => {
+  it('pads the wrapper by the plate and keeps a disabled button plate-free, dashed and unpressable', () => {
     mockedTheme.mockReturnValue(retro);
     const onPress = jest.fn();
-    const { container, getByRole } = render(
+    const { container, getByRole, getByText } = render(
       <Button label="Save" size="md" disabled onPress={onPress} testID="save" />
     );
 
@@ -67,9 +67,14 @@ describe('Button on the memphis skin', () => {
       (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
     );
     expect(padded).toHaveLength(0);
+    const dashed = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) => node.style.borderTopStyle === 'dashed'
+    );
+    expect(dashed.length).toBeGreaterThan(0);
+    expect((getByText('Save') as HTMLElement).style.fontStyle).toBe('italic');
   });
 
-  it('draws the plate for an enabled button', () => {
+  it('draws the plate for an enabled button including outline', () => {
     mockedTheme.mockReturnValue(retro);
     const { container } = render(<Button label="Save" size="md" />);
 
@@ -77,6 +82,12 @@ describe('Button on the memphis skin', () => {
       (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
     );
     expect(padded.length).toBeGreaterThan(0);
+
+    const outline = render(<Button label="Cancel" variant="outline" size="md" />);
+    const outlinePadded = Array.from(outline.container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
+    );
+    expect(outlinePadded.length).toBeGreaterThan(0);
   });
 });
 
@@ -94,9 +105,17 @@ describe('getButtonSkinLook', () => {
     });
   });
 
-  it('draws no plate on outline or disabled buttons', () => {
-    expect(getButtonSkinLook('outline', 'lg', false).plate).toBe('none');
-    expect(getButtonSkinLook('roseOutline', 'lg', false).plate).toBe('none');
+  it('gives outline buttons a small dark plate when enabled and no plate when disabled', () => {
+    expect(getButtonSkinLook('outline', 'lg', false)).toEqual({
+      tone: 'dark',
+      plate: 'sm',
+      tier: 'rect',
+    });
+    expect(getButtonSkinLook('roseOutline', 'lg', false)).toEqual({
+      tone: 'dark',
+      plate: 'sm',
+      tier: 'rect',
+    });
     expect(getButtonSkinLook('accent', 'lg', true)).toEqual({
       tone: 'dark',
       plate: 'none',

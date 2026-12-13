@@ -5,9 +5,10 @@ import { Pressable, Text, View } from 'react-native';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { ListGroupContext } from '@/components/theme/ListGroup';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, type ToneName } from '@/utils/skin';
 import type { SkinBoxTone } from '@/utils/skinBox';
 
 export type ListRowVariant = 'card' | 'filled' | 'grouped';
@@ -28,6 +29,8 @@ type ListRowProps = {
   disabled?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  stickerTone?: ToneName;
+  stickerTilt?: number;
 };
 
 type ListRowBodyProps = ListRowProps & {
@@ -55,7 +58,13 @@ export function ListRow(props: ListRowProps) {
 function PlatedListRow(props: ListRowProps) {
   const cramped = useIsCramped();
   const decorate = (renderIcon: (color: string) => ReactNode, color: string) =>
-    cramped ? renderIcon(color) : <Sticker>{renderIcon}</Sticker>;
+    cramped ? (
+      renderIcon(color)
+    ) : (
+      <Sticker tone={props.stickerTone ?? 'primary'} tilt={props.stickerTilt ?? 0}>
+        {renderIcon}
+      </Sticker>
+    );
 
   return <ListRowBody {...props} plated decorateIcon={decorate} />;
 }
@@ -80,6 +89,7 @@ function ListRowBody({
   decorateIcon,
 }: ListRowBodyProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const isChoice = selected !== undefined;
   const isGrouped = variant === 'grouped';
   const { flush } = useContext(ListGroupContext);
@@ -143,7 +153,13 @@ function ListRowBody({
         ) : null}
         <Text
           className="text-base font-medium text-text-primary"
-          style={titleColor ? { color: titleColor } : undefined}
+          style={
+            plated && variant === 'card'
+              ? [displayFont, titleColor ? { color: titleColor } : undefined]
+              : titleColor
+                ? { color: titleColor }
+                : undefined
+          }
           numberOfLines={2}
         >
           {title}

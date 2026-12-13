@@ -8,6 +8,7 @@ import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models/NutritionLog';
 import { type RecentLoggedDay, useCopyDaySource } from '@/hooks/useCopyDaySource';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -27,6 +28,7 @@ import {
   selectedLogIds,
 } from '@/utils/copyDaySelection';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import { isPlated } from '@/utils/skin';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -63,6 +65,8 @@ export function CopyDayFromHistoryModal({
   targetMealType,
 }: CopyDayFromHistoryModalProps) {
   const theme = useTheme();
+  const platedSkin = isPlated(theme.skin) ? theme.skin : null;
+  const displayFont = useDisplayFont();
   const primaryInk = useSkinInk('primary');
   const warningInk = useSkinInk('warning');
   const { t } = useTranslation();
@@ -152,12 +156,15 @@ export function CopyDayFromHistoryModal({
       >
         <Text
           className="font-semibold"
-          style={{
-            color: isSelected
-              ? (primaryInk ?? theme.colors.accent.primary)
-              : theme.colors.text.primary,
-            fontSize: theme.typography.fontSize.sm,
-          }}
+          style={[
+            displayFont,
+            {
+              color: isSelected
+                ? (primaryInk ?? theme.colors.accent.primary)
+                : theme.colors.text.primary,
+              fontSize: theme.typography.fontSize.sm,
+            },
+          ]}
         >
           {formatUtcNormalizedDayWithWeekdayIntl(day.dayKey, locale)}
         </Text>
@@ -178,6 +185,19 @@ export function CopyDayFromHistoryModal({
 
   const renderItem = (item: CopyDayItem) => {
     const isSelected = !deselectedItemIds.has(item.id);
+    const checkboxStyle = platedSkin
+      ? {
+          borderWidth: platedSkin.outline.regular,
+          borderColor: isSelected
+            ? platedSkin.tones.primary.outline
+            : platedSkin.tones.dark.outline,
+          backgroundColor: isSelected ? platedSkin.tones.primary.fill : 'transparent',
+        }
+      : {
+          borderColor: isSelected ? theme.colors.accent.primary : theme.colors.background.ink20,
+          backgroundColor: isSelected ? theme.colors.accent.primary10 : 'transparent',
+        };
+    const checkColor = platedSkin ? platedSkin.tones.primary.ink : theme.colors.accent.primary;
 
     return (
       <Pressable
@@ -187,14 +207,9 @@ export function CopyDayFromHistoryModal({
       >
         <View
           className="h-5 w-5 items-center justify-center rounded-inner border"
-          style={{
-            borderColor: isSelected ? theme.colors.accent.primary : theme.colors.background.ink20,
-            backgroundColor: isSelected ? theme.colors.accent.primary10 : 'transparent',
-          }}
+          style={checkboxStyle}
         >
-          {isSelected ? (
-            <Check size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-          ) : null}
+          {isSelected ? <Check size={theme.iconSize.sm} color={checkColor} /> : null}
         </View>
         <Text
           className="flex-1"
@@ -365,7 +380,10 @@ export function CopyDayFromHistoryModal({
         )}
 
         <View className="gap-2">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
+          <Text
+            className="text-xs font-semibold"
+            style={[displayFont, { color: theme.colors.text.secondary }]}
+          >
             {t('food.actions.copyDayRecentDays')}
           </Text>
 

@@ -23,6 +23,7 @@ import { SkinPressable } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -65,6 +66,7 @@ export function BottomPopUp({
   const theme = useTheme();
   const { skin } = theme;
   const plated = isPlated(skin);
+  const displayFont = useDisplayFont();
   const isCramped = useIsCramped();
   const insets = useAppSafeAreaInsets();
   const sheetSurfaceColorValue = sheetSurfaceColor(theme);
@@ -204,7 +206,9 @@ export function BottomPopUp({
           <View className="min-w-0 flex-1 flex-row items-center gap-3">
             {headerIcon && !isCramped ? <View className="shrink-0">{headerIcon}</View> : null}
             <View className="min-w-0 flex-1">
-              <Text className="text-lg font-semibold text-text-primary">{title}</Text>
+              <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
+                {title}
+              </Text>
               {subtitle ? (
                 <Text className="mt-0.5 text-sm text-text-secondary">{subtitle}</Text>
               ) : null}

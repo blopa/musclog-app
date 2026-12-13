@@ -12,6 +12,7 @@ import {
   getButtonSkinLook,
 } from '@/components/theme/buttonMetrics';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -51,6 +52,7 @@ export function SkinButton({
   accessibilityLabel,
 }: SkinButtonProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const metrics = getButtonMetrics(theme)[size];
   const press = usePressTravel();
   const isDisabled = disabled || loading;
@@ -104,6 +106,7 @@ export function SkinButton({
         minHeight: metrics.minHeight,
         paddingHorizontal: metrics.paddingHorizontal,
         paddingVertical: metrics.paddingVertical,
+        ...(isDisabled ? { borderStyle: 'dashed' } : null),
         ...(width === 'auto' ? null : { width: '100%' }),
       }}
     >
@@ -121,13 +124,16 @@ export function SkinButton({
         }}
       >
         <Text
-          style={{
-            color: ink,
-            flexShrink: 1,
-            fontSize: metrics.fontSize,
-            fontWeight: theme.typography.fontWeight.bold,
-            textAlign: 'center',
-          }}
+          style={[
+            displayFont,
+            {
+              color: ink,
+              flexShrink: 1,
+              fontSize: metrics.fontSize,
+              fontWeight: theme.typography.fontWeight.bold,
+              textAlign: 'center',
+            },
+          ]}
           maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
           numberOfLines={2}
           ellipsizeMode="tail"

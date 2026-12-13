@@ -204,7 +204,7 @@ export function getButtonSkinLook(
   switch (variant) {
     case 'outline':
     case 'roseOutline':
-      return { tone: 'dark', plate: 'none', tier: 'rect' };
+      return { tone: 'dark', plate: 'sm', tier: 'rect' };
     case 'secondary':
     case 'secondaryGradient':
       return { tone: 'dark', plate: 'sm', tier: 'rect' };
