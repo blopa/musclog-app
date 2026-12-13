@@ -9,8 +9,9 @@ name: Build Android AAB
 #
 # It builds, checks the signature and uploads the .aab as a run artifact. It never bumps the version.
 #
-# On the main branch, a successful run also tags the built commit with the app version, unless that
-# tag already exists. It creates no GitHub release. Only the tag job can write to the repository.
+# When Play internal testing is selected, a successful run also tags the built commit with the app
+# version, unless that tag already exists. It creates no GitHub release. Only the tag job can write
+# to the repository.
 # utils/__tests__/androidAabTagWorkflow.test.ts pins these rules.
 #
 # Google Play: only when "Also submit to Play internal testing" is ticked, and only to the INTERNAL
@@ -165,7 +166,7 @@ jobs:
   tag:
     name: Tag the version
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: inputs.submit_to_internal
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
