@@ -3,18 +3,16 @@
 
 import 'intl-pluralrules';
 
-import {
-  de as localeDe,
-  enUS as localeEnUS,
-  es as localeEs,
-  fr as localeFr,
-  it as localeIt,
-  nl as localeNl,
-  pl as localePl,
-  ptBR as localePtBR,
-  ru as localeRu,
-  tr as localeTr,
-} from 'date-fns/locale';
+import { de as localeDe } from 'date-fns/locale/de';
+import { enUS as localeEnUS } from 'date-fns/locale/en-US';
+import { es as localeEs } from 'date-fns/locale/es';
+import { fr as localeFr } from 'date-fns/locale/fr';
+import { it as localeIt } from 'date-fns/locale/it';
+import { nl as localeNl } from 'date-fns/locale/nl';
+import { pl as localePl } from 'date-fns/locale/pl';
+import { ptBR as localePtBR } from 'date-fns/locale/pt-BR';
+import { ru as localeRu } from 'date-fns/locale/ru';
+import { tr as localeTr } from 'date-fns/locale/tr';
 import * as Localization from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
