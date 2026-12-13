@@ -1,6 +1,6 @@
 ---
 title: 'From a meal photo or nutrition label to a food log I can check'
-date: '2026-12-12'
+date: '2026-12-07'
 category: 'product-updates'
 description: 'Use a meal photo, a nutrition label, or your own AI app to start a food log, then review the ingredients and numbers before saving anything.'
 tags: ['Musclog', 'Food Tracking', 'Calorie Counting', 'Nutrition', 'AI', 'Open Source']

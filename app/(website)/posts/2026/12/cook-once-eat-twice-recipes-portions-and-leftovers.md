@@ -1,6 +1,6 @@
 ---
 title: 'Cook once, eat twice: recipes, portions and leftovers in Musclog'
-date: '2026-12-12'
+date: '2026-12-05'
 category: 'product-updates'
 description: 'Save part of a meal for later, keep repeat recipes in My meals, and choose the portion that matches what you actually ate.'
 tags: ['Musclog', 'Food Tracking', 'Calorie Counting', 'Nutrition', 'Recipes', 'Open Source']

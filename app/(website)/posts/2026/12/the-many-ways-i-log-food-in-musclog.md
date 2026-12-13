@@ -1,6 +1,6 @@
 ---
 title: 'The many ways I log food in Musclog — even when I cannot do it right now'
-date: '2026-12-12'
+date: '2026-12-01'
 category: 'product-updates'
 description: 'Photograph a barcode for later, search your usual foods, make a custom entry, or leave yourself a note. Here is how Musclog makes room for food tracking when you cannot log everything at the table.'
 tags: ['Musclog', 'Food Tracking', 'Calorie Counting', 'Nutrition', 'Open Source']

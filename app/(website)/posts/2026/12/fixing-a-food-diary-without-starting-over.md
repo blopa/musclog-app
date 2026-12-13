@@ -1,6 +1,6 @@
 ---
 title: 'I ate more, less, or something different: fixing a food diary without starting over'
-date: '2026-12-12'
+date: '2026-12-03'
 category: 'product-updates'
 description: 'A meal rarely goes exactly to plan. See how to add or edit a portion, split food between meals or days, and copy, move or combine diary entries in Musclog.'
 tags: ['Musclog', 'Food Tracking', 'Calorie Counting', 'Nutrition', 'Open Source']
