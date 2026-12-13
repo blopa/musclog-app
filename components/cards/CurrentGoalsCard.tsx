@@ -206,9 +206,7 @@ export function CurrentGoalsCard({
                 className="font-bold text-text-secondary"
                 style={{ fontSize: theme.typography.fontSize.xxs }}
               >
-                {windowWidth < 380
-                  ? t('currentGoalsCard.carbsShort')
-                  : t('currentGoalsCard.carbs')}
+                {windowWidth < 380 ? t('currentGoalsCard.carbsShort') : t('currentGoalsCard.carbs')}
               </Text>
               <Text className="font-bold text-text-primary">
                 {formatInteger(goal.carbs)}
@@ -263,7 +261,9 @@ export function CurrentGoalsCard({
               <View className="min-w-[45%] flex-1 flex-row items-center gap-3">
                 <Scale
                   size={theme.iconSize.lg}
-                  color={plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary}
+                  color={
+                    plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary
+                  }
                 />
                 <View>
                   <Text
@@ -288,7 +288,9 @@ export function CurrentGoalsCard({
               <View className="min-w-[45%] flex-1 flex-row items-center gap-3">
                 <Percent
                   size={theme.iconSize.lg}
-                  color={plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary}
+                  color={
+                    plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary
+                  }
                 />
                 <View>
                   <Text
@@ -313,7 +315,9 @@ export function CurrentGoalsCard({
               <View className="min-w-[45%] flex-1 flex-row items-center gap-3">
                 <Activity
                   size={theme.iconSize.lg}
-                  color={plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary}
+                  color={
+                    plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary
+                  }
                 />
                 <View>
                   <Text
@@ -332,7 +336,9 @@ export function CurrentGoalsCard({
               <View className="min-w-[45%] flex-1 flex-row items-center gap-3">
                 <Calculator
                   size={theme.iconSize.lg}
-                  color={plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary}
+                  color={
+                    plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary
+                  }
                 />
                 <View>
                   <Text

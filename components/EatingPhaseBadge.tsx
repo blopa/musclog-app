@@ -80,7 +80,10 @@ export function EatingPhaseBadge({
   if (isPlated(theme.skin)) {
     return (
       <SkinBox tone={tone} className="rounded-tag px-2" style={{ paddingVertical: paddingY }}>
-        <Text className="font-bold" style={[{ color: skinInk ?? textColor, fontSize }, displayFont]}>
+        <Text
+          className="font-bold"
+          style={[{ color: skinInk ?? textColor, fontSize }, displayFont]}
+        >
           {label}
         </Text>
       </SkinBox>

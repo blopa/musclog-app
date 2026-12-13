@@ -91,9 +91,7 @@ describe('NewWorkoutCard skin', () => {
     const platedNodes = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
       (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
     );
-    const stickerNode = platedNodes.find(
-      (node) => node.style.width === `${expectedFootprint}px`
-    );
+    const stickerNode = platedNodes.find((node) => node.style.width === `${expectedFootprint}px`);
 
     expect(platedNodes.length).toBeGreaterThanOrEqual(2);
     expect(stickerNode).toBeTruthy();

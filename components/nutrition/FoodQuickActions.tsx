@@ -68,7 +68,10 @@ export function FoodQuickActions({
       <View className="gap-2">
         <View className="flex-row flex-wrap gap-2">
           {onScanBarcode
-            ? slot('scan', renderRetroAction('info', t('food.actions.scanBarcode'), ScanLine, onScanBarcode))
+            ? slot(
+                'scan',
+                renderRetroAction('info', t('food.actions.scanBarcode'), ScanLine, onScanBarcode)
+              )
             : null}
           {slot(
             'search',
@@ -82,12 +85,7 @@ export function FoodQuickActions({
           )}
           {slot(
             'more',
-            renderRetroAction(
-              'feature',
-              t('food.actions.moreFoodOptions'),
-              ListPlus,
-              onMoreOptions
-            )
+            renderRetroAction('feature', t('food.actions.moreFoodOptions'), ListPlus, onMoreOptions)
           )}
         </View>
       </View>

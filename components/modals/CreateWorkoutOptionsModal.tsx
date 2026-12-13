@@ -126,7 +126,10 @@ export function CreateWorkoutOptionsModal({
               stickerTone="lilac"
               stickerTilt={2}
               renderIcon={(ink) => (
-                <Sparkles size={theme.iconSize.lg} color={plated ? ink : theme.colors.text.primary} />
+                <Sparkles
+                  size={theme.iconSize.lg}
+                  color={plated ? ink : theme.colors.text.primary}
+                />
               )}
               title={t('workouts.createWorkoutOptions.generateWithAi')}
               subtitle={t('workouts.createWorkoutOptions.generateWithAiSubtitle')}
@@ -165,7 +168,10 @@ export function CreateWorkoutOptionsModal({
             stickerTone="orange"
             stickerTilt={3}
             renderIcon={(ink) => (
-              <Library size={theme.iconSize.xl} color={plated ? ink : theme.colors.text.secondary} />
+              <Library
+                size={theme.iconSize.xl}
+                color={plated ? ink : theme.colors.text.secondary}
+              />
             )}
             title={t('workouts.createWorkoutOptions.browseTemplates')}
             subtitle={t('workouts.createWorkoutOptions.browseTemplatesSubtitle')}

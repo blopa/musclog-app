@@ -1429,9 +1429,7 @@ export function CoachModal({
         value: 'general',
         label: t('coach.context.general'),
         badge: unreadCountsByContext.general,
-        icon: (_selected: boolean, color: string) => (
-          <Zap size={theme.iconSize.sm} color={color} />
-        ),
+        icon: (_selected: boolean, color: string) => <Zap size={theme.iconSize.sm} color={color} />,
       },
       {
         value: 'exercise',

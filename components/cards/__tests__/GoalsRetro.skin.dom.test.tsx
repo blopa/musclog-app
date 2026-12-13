@@ -23,8 +23,9 @@ jest.mock('@/utils/inBackground', () => ({
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useDisplayFont', () => ({
   useDisplayFont: () =>
-    (jest.requireMock('@/hooks/useTheme') as { useTheme: () => { skin: { displayFont: unknown } } })
-      .useTheme().skin.displayFont
+    (
+      jest.requireMock('@/hooks/useTheme') as { useTheme: () => { skin: { displayFont: unknown } } }
+    ).useTheme().skin.displayFont
       ? { fontStyle: 'italic' }
       : {},
 }));
@@ -35,7 +36,8 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({
     locale: 'en-US',
     formatInteger: String,
-    formatRoundedDecimal: (value: number, decimals = 1) => Number(value.toFixed(decimals)).toString(),
+    formatRoundedDecimal: (value: number, decimals = 1) =>
+      Number(value.toFixed(decimals)).toString(),
   }),
 }));
 jest.mock('@/hooks/useSettings', () => ({
@@ -190,7 +192,9 @@ describe('CurrentGoalsCard skin', () => {
     expect(screen.getByText('65currentGoalsCard.g').style.fontStyle).toBe('italic');
 
     const infoInk = tones[SKIN_BOX_TONES.info].ink;
-    expect(container.querySelector('[data-icon="Scale"]')?.getAttribute('data-color')).toBe(infoInk);
+    expect(container.querySelector('[data-icon="Scale"]')?.getAttribute('data-color')).toBe(
+      infoInk
+    );
     expect(container.querySelector('[data-icon="Percent"]')?.getAttribute('data-color')).toBe(
       infoInk
     );
