@@ -9,6 +9,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 jest.mock('@/hooks/useDateFnsLocale', () => ({ useDateFnsLocale: () => mockDateFnsLocale }));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
     skin: require('@/theme.skin').FLAT_SKIN,

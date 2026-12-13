@@ -226,7 +226,7 @@ export function HeightPickerModal({
       title={title}
       visible={visible}
     >
-      <View className="flex-1 items-center bg-bg-primary px-5 pt-8">
+      <View className="flex-1 items-center px-5 pt-8">
         <View className="mb-8 items-center">
           <View className="flex-row items-end">
             <Text

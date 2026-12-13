@@ -37,7 +37,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => mockLabels[key] ?? key }),
 }));
 jest.mock('@/hooks/useMeasuredWidth', () => ({
-  useMeasuredWidth: () => ({ width: 70, fontScale: 1, onLayout: jest.fn() }),
+  useMeasuredWidth: () => ({ width: 69, fontScale: 1, onLayout: jest.fn() }),
 }));
 jest.mock('@/components/CameraView', () => ({ useHasCamera: () => false }));
 jest.mock('@/components/CoachUnreadBadgeIcon', () => ({ CoachUnreadBadgeIcon: () => null }));
@@ -106,15 +106,17 @@ describe('NavigationMenu skin', () => {
   it('shrinks a plated label to its slot and keeps the side padding off it', () => {
     theme.mockReturnValue(THEMES['kinetic-retro']);
     mockLabels = {
+      'home.navigation.home': 'Workouts',
       'home.navigation.workouts': 'Тренировки',
       'home.navigation.food': 'Food',
     };
     render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
 
     const long = screen.getByText('Тренировки');
-    expect(parseFloat(long.style.fontSize)).toBeLessThanOrEqual(10);
-    expect(parseFloat(long.style.fontSize)).toBeGreaterThanOrEqual(9);
+    expect(long.style.fontSize).toBe('10px');
+    expect(screen.getByText('Workouts').style.fontSize).toBe('12px');
     expect(screen.getByText('Food').style.fontSize).toBe('12px');
+    expect((screen.getByText('Workouts').parentElement as HTMLElement).style.minWidth).toBe('62px');
 
     const inactive = long.parentElement as HTMLElement;
     expect(inactive.style.paddingLeft).toBe('0px');

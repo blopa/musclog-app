@@ -594,7 +594,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         />
       }
     >
-      <View className="flex-1 bg-bg-primary">
+      <View className="flex-1">
         <View className="px-4 pb-4 pt-6">
           <TextInput
             label=""

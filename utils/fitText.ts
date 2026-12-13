@@ -42,6 +42,7 @@ type FitLabelOptions = {
   maxSize: number;
   minSize: number;
   fontScale?: number;
+  glyphWidthRatio?: number;
 };
 
 function fittingSize(
@@ -108,7 +109,7 @@ export function fitLabelFontSize(
 export function fitLineFontSize(
   text: string,
   availableWidth: number | null,
-  { maxSize, minSize, fontScale }: FitLabelOptions
+  { maxSize, minSize, fontScale, glyphWidthRatio }: FitLabelOptions
 ): number {
   if (availableWidth === null || availableWidth <= 0) {
     return maxSize;
@@ -116,7 +117,7 @@ export function fitLineFontSize(
 
   return Math.max(
     minSize,
-    Math.min(maxSize, fittingSize(text, availableWidth, maxSize, fontScale))
+    Math.min(maxSize, fittingSize(text, availableWidth, maxSize, fontScale, glyphWidthRatio))
   );
 }
 

@@ -7,6 +7,7 @@ import {
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { footerClearance, scrollCueBottom } from '@/components/modals/footerClearance';
@@ -169,6 +170,7 @@ export function FullScreenModal({
           ) : null}
 
           <View className="flex-1" pointerEvents="box-none">
+            <MemphisBackground />
             {scrollable ? (
               <KeyboardAwareScrollView
                 ref={bodyRef}

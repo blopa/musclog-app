@@ -436,7 +436,7 @@ export default function WorkoutSessionOverviewModal({
         />
       }
     >
-      <View className="flex-1 bg-bg-primary">
+      <View className="flex-1">
         <BottomPopUpMenu
           visible={isMenuVisible}
           onClose={() => setIsMenuVisible(false)}

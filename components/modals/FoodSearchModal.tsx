@@ -1322,7 +1322,7 @@ export function FoodSearchModal({
         scrollable={false}
       >
         <View className="h-4" />
-        <View className="flex-1 bg-bg-primary">
+        <View className="flex-1">
           <View className="border-b border-border-light bg-bg-primary px-4 pb-2">
             <View className="relative">
               <View
@@ -1392,10 +1392,9 @@ export function FoodSearchModal({
             onEndReached={handleEndReached}
             onEndReachedThreshold={0.5}
             keyboardShouldPersistTaps="handled"
-            className="flex-1 bg-bg-primary"
+            className="flex-1"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              backgroundColor: theme.colors.background.primary,
               padding: theme.spacing.padding.base,
               paddingBottom: theme.spacing.padding['80'],
             }}

@@ -22,16 +22,15 @@ import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
 import { newBottomBarId, showBottomBar } from '@/utils/bottomBarInset';
-import { fitLabelFontSize, insetWidth } from '@/utils/fitText';
+import { fitLabelFontSize, insetWidth, WORD_GLYPH_RATIO } from '@/utils/fitText';
 import { isPlated } from '@/utils/skin';
 import { isSpeechReady } from '@/utils/speechAvailability';
 import { canSwitchCenterAction, resolveNavCenterAction } from '@/utils/voiceInput';
 
-const ACTIVE_CHIP_MIN_WIDTH = 56;
+const ACTIVE_CHIP_MIN_WIDTH = 62;
 const PLATED_CHIP_PADDING = 1;
 const PLATED_LABEL_SIZE = 12;
 const PLATED_LABEL_MIN_SIZE = 9;
-const PLATED_LABEL_INSET = 2;
 
 type NavigationMenuProps = {
   onCoachPress: () => void;
@@ -92,14 +91,13 @@ function PlatedNavSlotButton(props: NavSlotButtonProps) {
   const { colors } = useTheme();
   const skin = usePlatedSkin();
   const { width, fontScale, onLayout } = useMeasuredWidth();
-  const labelRoom = insetWidth(
-    width === null ? null : width - skin.plateOffset.sm,
-    skin.outline.regular + PLATED_LABEL_INSET
-  );
+  const faceRoom = width === null ? null : width - skin.plateOffset.sm;
+  const labelRoom = insetWidth(faceRoom, skin.outline.regular);
   const fontSize = fitLabelFontSize(props.label, labelRoom, {
     maxSize: PLATED_LABEL_SIZE,
     minSize: PLATED_LABEL_MIN_SIZE,
     fontScale: Math.min(fontScale, MAX_CHROME_FONT_SCALE),
+    glyphWidthRatio: WORD_GLYPH_RATIO,
   });
 
   const content = (
@@ -148,7 +146,10 @@ function PlatedNavSlotButton(props: NavSlotButtonProps) {
           plate="sm"
           outline="regular"
           style={{ maxWidth: '100%' }}
-          faceStyle={[faceStyle, { minWidth: ACTIVE_CHIP_MIN_WIDTH }]}
+          faceStyle={[
+            faceStyle,
+            { minWidth: Math.min(ACTIVE_CHIP_MIN_WIDTH, faceRoom ?? ACTIVE_CHIP_MIN_WIDTH) },
+          ]}
         >
           {content}
         </SkinSurface>
