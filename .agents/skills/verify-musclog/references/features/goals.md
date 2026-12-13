@@ -44,6 +44,8 @@ A goal is a target the person sets for themselves and watches progress against. 
 
 ## Sub-features
 
+- Retro styling: Both Retro themes emphasize goal titles and totals with the display typeface and show a yellow step label and pink progress bar in the guided nutrition questionnaire.
+
 - `nutrition-goals-tab`: Goals management → "Nutrition & body" tab. Lists nutrition goals; creating one opens the method choice.
 - `fitness-goals-tab`: Goals management → "Fitness & exercise" tab. Lists current and historical exercise goals.
 - `lift-goal` (1RM): target weight for one exercise. Shows estimated current 1RM and a projected date.

@@ -4,8 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
+import { Sticker } from '@/components/skin/Sticker';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export type DatePickerInputProps = {
   selectedDate: Date;
@@ -45,6 +48,8 @@ export function DatePickerInput({
   showClearButton = false,
 }: DatePickerInputProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const plated = isPlated(theme.skin);
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const isCompact = variant === 'compact';
@@ -68,7 +73,9 @@ export function DatePickerInput({
         className={`min-h-11 flex-row items-center gap-2 ${className ?? ''}`}
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
-        <Text className="text-xl font-semibold text-text-primary">{display}</Text>
+        <Text className="text-xl font-semibold text-text-primary" style={displayFont}>
+          {display}
+        </Text>
         <Edit size={theme.iconSize.sm} color={theme.colors.accent.primary} />
       </Pressable>
     );
@@ -147,17 +154,25 @@ export function DatePickerInput({
           }`}
         >
           {showLeadingIcon ? (
-            <View
-              className={`flex-shrink-0 items-center justify-center rounded-full ${isCompact ? 'h-8 w-8' : 'h-10 w-10'}`}
-              style={{
-                backgroundColor: theme.colors.status.indigo20,
-              }}
-            >
-              <Calendar
-                size={isCompact ? theme.iconSize.sm : theme.iconSize.md}
-                color={theme.colors.accent.primary}
-              />
-            </View>
+            plated ? (
+              <Sticker tone="cyan" size={isCompact ? 28 : 36} tilt={-3}>
+                {(ink) => (
+                  <Calendar size={isCompact ? theme.iconSize.sm : theme.iconSize.md} color={ink} />
+                )}
+              </Sticker>
+            ) : (
+              <View
+                className={`flex-shrink-0 items-center justify-center rounded-full ${isCompact ? 'h-8 w-8' : 'h-10 w-10'}`}
+                style={{
+                  backgroundColor: theme.colors.status.indigo20,
+                }}
+              >
+                <Calendar
+                  size={isCompact ? theme.iconSize.sm : theme.iconSize.md}
+                  color={theme.colors.accent.primary}
+                />
+              </View>
+            )
           ) : null}
           <View className={`min-w-0 flex-1 ${alignDateEnd ? 'items-end' : ''}`}>
             {renderDateText()}

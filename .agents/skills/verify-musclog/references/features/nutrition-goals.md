@@ -56,6 +56,8 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 
 ## Sub-features
 
+- Retro styling: In both Retro themes the current calorie target uses the italic display face, and goal management uses retro typography for section headings.
+
 - `manual`: you type the calories and macros.
 - `daily`: the target is recalculated each day from current stats and the goal timeline ("Daily targets are auto-calculated each day…").
 - `dynamic`: the target follows your weight trend and empirical TDEE (`useEmpiricalTDEE`, `utils/dynamicNutritionTarget.ts`).
