@@ -42,6 +42,7 @@ tests:
   - components/workout/session/__tests__/sessionModel.test.ts
   - components/workout/session/__tests__/setDraft.test.ts
   - components/workout/session/__tests__/RestGame.dom.test.tsx
+  - components/workout/session/__tests__/RetroSessionButton.skin.dom.test.tsx
 testIds: [session-rest-timer, session-work-timer, session-voice-button, voice-log-set-sheet, voice-log-set-save, set-adjustment-notice, set-adjustment-revert, replace-now, replace-reason-step, progression-why, guidance-why, rest-timer-settings, exercise-actions-more]
 settings: [workout_autonomy, auto_start_rest_timer, rest_timer_haptics, rest_game, workout_view, default_rest_seconds]
 tables: [workout_logs, workout_log_exercises, workout_log_sets]
@@ -65,7 +66,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 
 ## Sub-features
 
-- Retro styling: In both Retro themes the session header has an outlined pink progress meter, exercise headings use the display face, set progress is plated and the current set is outlined in yellow; completion buttons are tactile plated keys and guided set badges are yellow slabs. Work-timer numerals also use the display face. The guidance panel uses a colored slab and the exercise actions use plated keys.
+- Retro styling: In both Retro themes the session header has an outlined pink progress meter, exercise headings use the display face, set progress is plated and the current set is outlined in yellow; completion buttons are tactile plated keys and guided set badges are yellow slabs. Work-timer numerals also use the display face. The guidance panel uses a colored slab and the exercise actions use plated keys. Secondary session buttons ("Finish workout" mid-session and "Reopen set for correction") render as plated colored slabs with tilted icon stickers and the display face.
 
 - `inline` view: every exercise is a card with a row per set. Type weight and reps, tap the check to log. "Last time" repeats the previous numbers. Setting `workout_view`; labels "Inline" and "Guided".
 - `guided` view: one exercise at a time with large steppers and "Complete set" (`GuidedCompleteButton`).

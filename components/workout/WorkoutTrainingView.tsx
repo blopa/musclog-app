@@ -44,6 +44,7 @@ import { FirstSessionTip } from './session/FirstSessionTip';
 import { GuidedCompleteButton, GuidedExerciseView } from './session/GuidedExerciseView';
 import { InlineExerciseCard } from './session/InlineExerciseCard';
 import { RestTimerBar } from './session/RestTimerBar';
+import { RetroSessionButton } from './session/RetroSessionButton';
 import { buildSessionBlocks, guidanceStateFor, type SessionBlock } from './session/sessionModel';
 import { SessionVoiceRow } from './session/SessionVoiceRow';
 import { SetDetailsSheet } from './session/SetDetailsSheet';
@@ -303,13 +304,24 @@ export function WorkoutTrainingView({
         : t('trainingFlow.allDoneSets', { sets: formatInteger(workingDone.length) });
   }
 
-  const finish = (
+  const finish = allResolved ? (
     <Button
       label={t('trainingFlow.finish')}
       icon={CheckCircle}
       onPress={onFinish}
       disabled={controller.busy}
-      variant={allResolved ? 'gradientCta' : 'outline'}
+      variant="gradientCta"
+      size="lg"
+      width="full"
+    />
+  ) : (
+    <RetroSessionButton
+      label={t('trainingFlow.finish')}
+      icon={CheckCircle}
+      tone="lilac"
+      stickerTone="primary"
+      onPress={onFinish}
+      disabled={controller.busy}
       size="lg"
       width="full"
     />
