@@ -39,14 +39,16 @@ function visit({
   return new URL(link.href);
 }
 
-const themeOf = (url: URL) => themeForInstallReferrer(url.searchParams.get('referrer'));
+const themeOf = (url: URL, colorScheme?: string | null) =>
+  themeForInstallReferrer(url.searchParams.get('referrer'), colorScheme);
 
 describe('the Play listing split page', () => {
   it('sends the retro half to the retro listing with a referrer the app reads as retro', () => {
     const url = visit({ random: 0.75 });
 
     expect(url.searchParams.get('listing')).toBe('theme-retro');
-    expect(themeOf(url)).toBe('kinetic-retro');
+    expect(themeOf(url, 'dark')).toBe('kinetic-retro');
+    expect(themeOf(url, 'light')).toBe('kinetic-retro-light');
   });
 
   it('sends the control half to the control listing with a referrer the app keeps default', () => {
@@ -54,7 +56,8 @@ describe('the Play listing split page', () => {
 
     expect(url.searchParams.get('listing')).toBe('theme-classic');
     expect(url.searchParams.get('referrer')).toContain('utm_content=classic');
-    expect(themeOf(url)).toBeNull();
+    expect(themeOf(url, 'dark')).toBeNull();
+    expect(themeOf(url, 'light')).toBeNull();
   });
 
   it('points both halves at the Musclog listing', () => {

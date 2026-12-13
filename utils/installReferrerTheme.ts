@@ -1,8 +1,33 @@
 import type { ThemeId } from '@/constants/settings';
 
-const EXPERIMENT_CAMPAIGN = 'retro_theme';
+export type InstallThemeTarget = ThemeId | { readonly dark: ThemeId; readonly light: ThemeId };
 
-const EXPERIMENT_THEMES: ReadonlyMap<string, ThemeId> = new Map([['retro', 'kinetic-retro']]);
+export type InstallThemeCampaign = Readonly<Record<string, InstallThemeTarget>>;
+
+export type InstallThemeExperiments = Readonly<Record<string, InstallThemeCampaign>>;
+
+/**
+ * Maps each `utm_campaign` to its `utm_content` variants. Each variant resolves to
+ * either a fixed `ThemeId` (ignoring system light/dark) or a `{ dark, light }`
+ * pair (following system light/dark and defaulting to `dark`).
+ */
+export const INSTALL_THEME_EXPERIMENTS: InstallThemeExperiments = {
+  retro_theme: {
+    retro: { dark: 'kinetic-retro', light: 'kinetic-retro-light' },
+  },
+};
+
+function lookupOwn<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
+}
+
+function resolveTarget(target: InstallThemeTarget, systemColorScheme?: string | null): ThemeId {
+  if (typeof target === 'string') {
+    return target;
+  }
+
+  return systemColorScheme === 'light' ? target.light : target.dark;
+}
 
 function decodeOnce(referrer: string): string {
   if (referrer.includes('=')) {
@@ -16,7 +41,11 @@ function decodeOnce(referrer: string): string {
   }
 }
 
-export function themeForInstallReferrer(referrer: string | null | undefined): ThemeId | null {
+export function themeForInstallReferrer(
+  referrer: string | null | undefined,
+  systemColorScheme?: string | null,
+  experiments: InstallThemeExperiments = INSTALL_THEME_EXPERIMENTS
+): ThemeId | null {
   if (!referrer) {
     return null;
   }
@@ -30,9 +59,15 @@ export function themeForInstallReferrer(referrer: string | null | undefined): Th
       })
   );
 
-  if (params.get('utm_campaign') !== EXPERIMENT_CAMPAIGN) {
+  const campaign = lookupOwn(experiments, params.get('utm_campaign') ?? '');
+  if (!campaign) {
     return null;
   }
 
-  return EXPERIMENT_THEMES.get(params.get('utm_content') ?? '') ?? null;
+  const target = lookupOwn(campaign, params.get('utm_content') ?? '');
+  if (!target) {
+    return null;
+  }
+
+  return resolveTarget(target, systemColorScheme);
 }

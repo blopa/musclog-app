@@ -34,6 +34,7 @@
     <script id="play-split">
       (function () {
         var EXPERIMENT_ACTIVE = false;
+        var EXPERIMENT_CAMPAIGN = 'retro_theme';
         var PLAY = 'https://play.google.com/store/apps/details?id=com.werules.logger';
         var VARIANTS = [
           { listing: 'theme-classic', content: 'classic' },
@@ -42,7 +43,9 @@
 
         function variantUrl(variant) {
           var referrer =
-            'utm_source=musclog&utm_medium=experiment&utm_campaign=retro_theme&utm_content=' +
+            'utm_source=musclog&utm_medium=experiment&utm_campaign=' +
+            EXPERIMENT_CAMPAIGN +
+            '&utm_content=' +
             variant.content;
           return PLAY + '&listing=' + variant.listing + '&referrer=' + encodeURIComponent(referrer);
         }

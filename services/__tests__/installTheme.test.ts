@@ -18,9 +18,17 @@ function launch({
   referrer = RETRO,
   stored = null as string | null,
   platform = 'android',
-}: { referrer?: string; stored?: string | null; platform?: string } = {}) {
+  colorScheme = 'dark',
+}: {
+  referrer?: string;
+  stored?: string | null;
+  platform?: string;
+  colorScheme?: 'dark' | 'light' | null | undefined;
+} = {}) {
   jest.resetModules();
-  require('react-native').Platform.OS = platform;
+  const rn = require('react-native');
+  rn.Platform.OS = platform;
+  jest.spyOn(rn.Appearance, 'getColorScheme').mockReturnValue(colorScheme);
   const storage = require('@react-native-async-storage/async-storage');
   const application = require('expo-application');
   storage.getItem.mockResolvedValue(stored);
@@ -40,14 +48,25 @@ describe('install theme', () => {
     jest.useRealTimers();
   });
 
-  it('selects the retro theme from the install referrer and stores the decision', async () => {
-    const { service, storage } = launch();
+  it.each([
+    ['dark', 'kinetic-retro'],
+    ['light', 'kinetic-retro-light'],
+    [null, 'kinetic-retro'],
+  ] as const)(
+    'when colorScheme is %s, selects %s from the install referrer, stores, and persists it',
+    async (colorScheme, expectedTheme) => {
+      const { service, storage, settings } = launch({ colorScheme });
 
-    await service.resolveInstallTheme();
+      await service.resolveInstallTheme();
 
-    expect(service.getInstallTheme()).toBe('kinetic-retro');
-    expect(storage.setItem).toHaveBeenCalledWith(INSTALL_THEME_KEY, 'kinetic-retro');
-  });
+      expect(service.getInstallTheme()).toBe(expectedTheme);
+      expect(storage.setItem).toHaveBeenCalledWith(INSTALL_THEME_KEY, expectedTheme);
+
+      await service.persistInstallTheme();
+
+      expect(settings.setInitialTheme).toHaveBeenCalledWith(expectedTheme);
+    }
+  );
 
   it('stores a decision of no theme for an ordinary install', async () => {
     const { service, storage } = launch({ referrer: ORGANIC });
@@ -60,6 +79,7 @@ describe('install theme', () => {
 
   it.each([
     ['kinetic-retro', 'kinetic-retro'],
+    ['kinetic-retro-light', 'kinetic-retro-light'],
     ['none', null],
     ['a-removed-theme', null],
   ])('keeps the stored decision %s without reading the referrer again', async (stored, theme) => {

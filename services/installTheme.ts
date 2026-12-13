@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
-import { Platform } from 'react-native';
+import { Appearance, Platform } from 'react-native';
 
 import { INSTALL_THEME_KEY } from '@/constants/misc';
 import { THEME_IDS, type ThemeId } from '@/constants/settings';
@@ -37,7 +37,10 @@ export async function resolveInstallTheme(): Promise<void> {
 
   try {
     const stored = await AsyncStorage.getItem(INSTALL_THEME_KEY);
-    const decision = stored ?? themeForInstallReferrer(await readInstallReferrer()) ?? NO_THEME;
+    const decision =
+      stored ??
+      themeForInstallReferrer(await readInstallReferrer(), Appearance.getColorScheme()) ??
+      NO_THEME;
     installTheme = THEME_IDS.includes(decision as ThemeId) ? (decision as ThemeId) : null;
 
     if (stored === null) {
