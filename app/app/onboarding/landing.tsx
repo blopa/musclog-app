@@ -26,12 +26,18 @@ import { LoggyPose } from '@/components/LoggyPose';
 import { MasterLayout } from '@/components/MasterLayout';
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
+import { DecorLayer } from '@/components/skin/DecorLayer';
+import type { DecorPlacement } from '@/components/skin/decorTypes';
+import { PlatedKey } from '@/components/skin/PlatedKey';
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { StickerText } from '@/components/skin/StickerText';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { seedDevData } from '@/database/seeders/dev';
 import { seedProductionData } from '@/database/seeders/prod';
 import { verifyDatabaseTables } from '@/database/verify';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useScrollFade } from '@/hooks/useScrollFade';
@@ -46,11 +52,71 @@ import {
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
+import { isPlated, type ToneName } from '@/utils/skin';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
 const LANDING_POSE_MAX_HEIGHT = 152;
 const LANDING_POSE_MIN_HEIGHT = 88;
 const LANDING_RESERVED_HEIGHT = 672;
+const LANDING_KEY_FACE = 36;
+
+const HERO_DECOR: DecorPlacement[] = [
+  { shape: 'squiggle', tone: 'cyan', anchor: 'topLeft', x: 16, y: 6, size: 48, rotate: -8 },
+  { shape: 'triangle', tone: 'pink', anchor: 'topRight', x: 20, y: 4, size: 24, rotate: 18 },
+  { shape: 'sparks', tone: 'yellow', anchor: 'bottomLeft', x: 26, y: 4, size: 22 },
+  { shape: 'stairs', tone: 'lilac', anchor: 'bottomRight', x: 18, y: 2, size: 32 },
+];
+
+type LandingActionKeyProps = {
+  icon: LucideIcon;
+  tone: ToneName;
+  accessibilityLabel: string;
+  disabled: boolean;
+  onPress: () => void;
+};
+
+function LandingActionKey({
+  icon: Icon,
+  tone,
+  accessibilityLabel,
+  disabled,
+  onPress,
+}: LandingActionKeyProps) {
+  const theme = useTheme();
+  const opacity = disabled ? theme.colors.opacity.medium : theme.colors.opacity.full;
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedKey
+        face={LANDING_KEY_FACE}
+        tone={tone}
+        radius={theme.borderRadius.control}
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityLabel={accessibilityLabel}
+        style={{ opacity }}
+      >
+        {(ink) => <Icon size={20} color={ink} />}
+      </PlatedKey>
+    );
+  }
+
+  return (
+    <TouchableOpacity
+      className="rounded-control p-2"
+      style={{
+        backgroundColor: theme.colors.background.scrim30,
+        opacity,
+      }}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+    >
+      <Icon size={20} color={theme.colors.text.primary} />
+    </TouchableOpacity>
+  );
+}
 
 type SetupOptionProps = {
   label: string;
@@ -78,7 +144,10 @@ function SetupOption({ label, labelAccessory, note, icon, variant, onPress }: Se
       />
       <Text
         className="text-center"
-        style={{ color: theme.colors.text.tertiary, fontSize: theme.typography.fontSize.xs }}
+        style={{
+          color: isPlated(theme.skin) ? theme.colors.text.secondary : theme.colors.text.tertiary,
+          fontSize: theme.typography.fontSize.xs,
+        }}
       >
         {note}
       </Text>
@@ -88,6 +157,8 @@ function SetupOption({ label, labelAccessory, note, icon, variant, onPress }: Se
 
 export default function LandingScreen() {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const plated = isPlated(theme.skin);
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
@@ -191,17 +262,6 @@ export default function LandingScreen() {
 
   return (
     <MasterLayout showNavigationMenu={false}>
-      <View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: theme.colors.background.primary,
-        }}
-      />
-
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="flex-1">
           <ScrollView
@@ -215,71 +275,103 @@ export default function LandingScreen() {
                 className="flex-row items-center justify-end gap-2"
                 style={{ height: theme.size['12'] }}
               >
-                <TouchableOpacity
-                  className="rounded-control p-2"
-                  style={{
-                    backgroundColor: theme.colors.background.scrim30,
-                    opacity: isInitializing
-                      ? theme.colors.opacity.medium
-                      : theme.colors.opacity.full,
-                  }}
+                <LandingActionKey
+                  icon={Download}
+                  tone="cyan"
                   onPress={() => setImportModalVisible(true)}
                   disabled={isInitializing}
                   accessibilityLabel={t('onboarding.landing.importData')}
-                  accessibilityRole="button"
-                >
-                  <Download size={20} color={theme.colors.text.primary} />
-                </TouchableOpacity>
+                />
                 {hasCamera ? (
-                  <TouchableOpacity
-                    className="rounded-control p-2"
-                    style={{
-                      backgroundColor: theme.colors.background.scrim30,
-                      opacity: isInitializing
-                        ? theme.colors.opacity.medium
-                        : theme.colors.opacity.full,
-                    }}
+                  <LandingActionKey
+                    icon={ScanLine}
+                    tone="lilac"
                     onPress={() => setOpticalImportVisible(true)}
                     disabled={isInitializing}
                     accessibilityLabel={t('onboarding.landing.importOptically')}
-                    accessibilityRole="button"
-                  >
-                    <ScanLine size={20} color={theme.colors.text.primary} />
-                  </TouchableOpacity>
+                  />
                 ) : null}
               </View>
 
-              <View className="grow items-center justify-center gap-8 py-6">
+              <View className="grow items-center justify-center gap-6 py-6">
                 {poseHeight >= LANDING_POSE_MIN_HEIGHT ? (
-                  <LoggyPose pose="default" height={poseHeight} />
+                  plated ? (
+                    <View className="relative w-full items-center justify-center py-1">
+                      <DecorLayer placements={HERO_DECOR} />
+                      <LoggyPose pose="default" height={poseHeight} />
+                    </View>
+                  ) : (
+                    <LoggyPose pose="default" height={poseHeight} />
+                  )
                 ) : null}
 
-                <View className="mt-4 items-center gap-2">
-                  <Text
-                    className="font-bold leading-none"
-                    style={{
-                      color: theme.colors.text.primary,
-                      fontSize: theme.typography.fontSize['4xl'],
-                      lineHeight: theme.typography.fontSize['4xl'] * 1.1,
-                    }}
-                  >
-                    {t('onboarding.landing.appName')}
-                  </Text>
+                <View className="mt-2 w-full items-center gap-2">
+                  {plated ? (
+                    <StickerText size={theme.typography.fontSize['4xl']} tone="primary">
+                      {t('onboarding.landing.appName')}
+                    </StickerText>
+                  ) : (
+                    <Text
+                      className="font-bold leading-none"
+                      style={{
+                        color: theme.colors.text.primary,
+                        fontSize: theme.typography.fontSize['4xl'],
+                        lineHeight: theme.typography.fontSize['4xl'] * 1.1,
+                      }}
+                    >
+                      {t('onboarding.landing.appName')}
+                    </Text>
+                  )}
 
-                  <Text
-                    className="font-bold"
-                    style={{
-                      color: theme.colors.accent.primary,
-                      fontSize: theme.typography.fontSize.lg,
-                    }}
-                  >
-                    {t('onboarding.landing.tagline')}
-                  </Text>
+                  {isPlated(theme.skin) ? (
+                    <SkinSurface
+                      tone="cyan"
+                      plate="sm"
+                      outline="regular"
+                      tier="slab"
+                      seed="landing-tagline"
+                      cutScale={0.5}
+                      radius={theme.borderRadius.control}
+                      style={{
+                        marginTop: theme.spacing.margin.xs,
+                        maxWidth: theme.maxWidth.md,
+                        transform: [{ rotate: '-1deg' }],
+                      }}
+                      faceStyle={{
+                        alignItems: 'center',
+                        paddingHorizontal: theme.spacing.padding.md,
+                        paddingVertical: theme.spacing.padding['1half'],
+                      }}
+                    >
+                      <Text
+                        className="text-center font-bold"
+                        style={[
+                          displayFont,
+                          {
+                            color: theme.skin.tones.cyan.ink,
+                            fontSize: theme.typography.fontSize.base,
+                          },
+                        ]}
+                      >
+                        {t('onboarding.landing.tagline')}
+                      </Text>
+                    </SkinSurface>
+                  ) : (
+                    <Text
+                      className="font-bold"
+                      style={{
+                        color: theme.colors.accent.primary,
+                        fontSize: theme.typography.fontSize.lg,
+                      }}
+                    >
+                      {t('onboarding.landing.tagline')}
+                    </Text>
+                  )}
 
                   <Text
                     className="mt-2 text-center"
                     style={{
-                      color: theme.colors.text.tertiary,
+                      color: plated ? theme.colors.text.secondary : theme.colors.text.tertiary,
                       fontSize: theme.typography.fontSize.sm,
                       maxWidth: theme.maxWidth.md,
                       lineHeight: theme.typography.fontSize.sm * 1.5,
@@ -288,31 +380,80 @@ export default function LandingScreen() {
                     {t('onboarding.landing.description')}
                   </Text>
 
-                  <View className="mt-3 flex-row items-center gap-2">
-                    <Lock size={14} color={theme.colors.text.secondary} />
-                    <Text
+                  {isPlated(theme.skin) ? (
+                    <SkinSurface
+                      tone="paper"
+                      plate="sm"
+                      outline="regular"
+                      tier="rect"
+                      radius={theme.borderRadius.control}
                       style={{
-                        color: theme.colors.text.secondary,
-                        fontSize: theme.typography.fontSize.xs,
+                        marginTop: theme.spacing.margin.sm,
+                        maxWidth: theme.maxWidth.md,
+                        width: '100%',
+                      }}
+                      faceStyle={{
+                        alignItems: 'center',
+                        gap: theme.spacing.gap.xs,
+                        paddingHorizontal: theme.spacing.padding.md,
+                        paddingVertical: theme.spacing.padding.sm,
                       }}
                     >
-                      {t('onboarding.landing.storedLocally')}
-                    </Text>
-                  </View>
+                      <View className="flex-row items-center gap-2">
+                        <Lock size={14} color={theme.skin.tones.paper.ink} />
+                        <Text
+                          className="font-semibold"
+                          style={{
+                            color: theme.skin.tones.paper.ink,
+                            fontSize: theme.typography.fontSize.xs,
+                          }}
+                        >
+                          {t('onboarding.landing.storedLocally')}
+                        </Text>
+                      </View>
 
-                  <Text
-                    className="text-center"
-                    style={{
-                      color: theme.colors.text.secondary,
-                      fontSize: theme.typography.fontSize.xs,
-                      maxWidth: theme.maxWidth.md,
-                    }}
-                  >
-                    {t('onboarding.landing.crashReports', {
-                      settings: t('settings.title'),
-                      section: t('settings.appBehaviorSettings.title'),
-                    })}
-                  </Text>
+                      <Text
+                        className="text-center"
+                        style={{
+                          color: theme.skin.tones.paper.inkSoft,
+                          fontSize: theme.typography.fontSize.xs,
+                        }}
+                      >
+                        {t('onboarding.landing.crashReports', {
+                          settings: t('settings.title'),
+                          section: t('settings.appBehaviorSettings.title'),
+                        })}
+                      </Text>
+                    </SkinSurface>
+                  ) : (
+                    <>
+                      <View className="mt-3 flex-row items-center gap-2">
+                        <Lock size={14} color={theme.colors.text.secondary} />
+                        <Text
+                          style={{
+                            color: theme.colors.text.secondary,
+                            fontSize: theme.typography.fontSize.xs,
+                          }}
+                        >
+                          {t('onboarding.landing.storedLocally')}
+                        </Text>
+                      </View>
+
+                      <Text
+                        className="text-center"
+                        style={{
+                          color: theme.colors.text.secondary,
+                          fontSize: theme.typography.fontSize.xs,
+                          maxWidth: theme.maxWidth.md,
+                        }}
+                      >
+                        {t('onboarding.landing.crashReports', {
+                          settings: t('settings.title'),
+                          section: t('settings.appBehaviorSettings.title'),
+                        })}
+                      </Text>
+                    </>
+                  )}
                 </View>
               </View>
 
@@ -412,6 +553,7 @@ export default function LandingScreen() {
                         style={{
                           color: theme.colors.accent.primary,
                           fontSize: theme.typography.fontSize.xs,
+                          fontWeight: plated ? theme.typography.fontWeight.semibold : undefined,
                           textDecorationLine: 'underline',
                         }}
                       >
@@ -432,6 +574,7 @@ export default function LandingScreen() {
                         style={{
                           color: theme.colors.accent.primary,
                           fontSize: theme.typography.fontSize.xs,
+                          fontWeight: plated ? theme.typography.fontWeight.semibold : undefined,
                           textDecorationLine: 'underline',
                         }}
                       >

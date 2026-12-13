@@ -34,9 +34,40 @@ export function MemphisBackground() {
   const mode = useThemeMode();
   const patternId = `memphis-grain-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
-  if (!isPlated(skin) || mode !== 'dark') {
+  if (!isPlated(skin)) {
     return null;
   }
+
+  const isDark = mode === 'dark';
+  const palette = isDark
+    ? {
+        grainInk: colors.text.primary,
+        grainInkOpacity: 0.1,
+        grainTint: skin.tones.lilac.fill,
+        grainTintOpacity: 0.15,
+        zigzag: skin.swatches.pink,
+        zigzagOpacity: 0.24,
+        triangle: skin.swatches.yellow,
+        triangleOpacity: 0.2,
+        arc: skin.swatches.lightCyan,
+        arcOpacity: 0.15,
+        dots: skin.swatches.yellow,
+        dotsOpacity: 0.23,
+      }
+    : {
+        grainInk: colors.text.primary,
+        grainInkOpacity: 0.08,
+        grainTint: skin.swatches.purple,
+        grainTintOpacity: 0.12,
+        zigzag: skin.swatches.pink,
+        zigzagOpacity: 0.42,
+        triangle: skin.swatches.yellow,
+        triangleOpacity: 0.55,
+        arc: skin.swatches.blue,
+        arcOpacity: 0.22,
+        dots: skin.swatches.yellow,
+        dotsOpacity: 0.6,
+      };
 
   return (
     <View
@@ -63,16 +94,16 @@ export function MemphisBackground() {
           >
             <Path
               d={LIGHT_GRAIN}
-              stroke={colors.text.primary}
+              stroke={palette.grainInk}
               strokeWidth={0.65}
-              strokeOpacity={0.1}
+              strokeOpacity={palette.grainInkOpacity}
               strokeLinecap="round"
             />
             <Path
               d={TINT_GRAIN}
-              stroke={skin.tones.lilac.fill}
+              stroke={palette.grainTint}
               strokeWidth={0.85}
-              strokeOpacity={0.15}
+              strokeOpacity={palette.grainTintOpacity}
               strokeLinecap="round"
             />
           </Pattern>
@@ -82,33 +113,33 @@ export function MemphisBackground() {
         <Path
           d="M75 26l12 -13 14 8 12 -14 14 7 11 -12 M270 492l12 -13 14 8 12 -14"
           fill="none"
-          stroke={skin.swatches.pink}
+          stroke={palette.zigzag}
           strokeWidth={2.5}
-          strokeOpacity={0.24}
+          strokeOpacity={palette.zigzagOpacity}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <Path
           d="M-12 312l38 8 -25 28z M22 682l29 8 -23 20z"
           fill="none"
-          stroke={skin.swatches.yellow}
+          stroke={palette.triangle}
           strokeWidth={2}
-          strokeOpacity={0.2}
+          strokeOpacity={palette.triangleOpacity}
           strokeLinejoin="round"
         />
         <Path
           d="M300 177a70 70 0 0 1 70 -70 M294 663a84 84 0 0 1 84 -84"
           fill="none"
-          stroke={skin.swatches.lightCyan}
+          stroke={palette.arc}
           strokeWidth={6}
-          strokeOpacity={0.15}
+          strokeOpacity={palette.arcOpacity}
         />
         <Path
           d="M304 56h0.5 M314 56h0.5 M324 56h0.5 M334 56h0.5 M344 56h0.5 M309 66h0.5 M319 66h0.5 M329 66h0.5 M339 66h0.5 M314 76h0.5 M324 76h0.5 M334 76h0.5 M319 86h0.5 M329 86h0.5 M324 96h0.5 M4 545h0.5 M14 545h0.5 M24 545h0.5 M9 555h0.5 M19 555h0.5 M14 565h0.5"
           fill="none"
-          stroke={skin.swatches.yellow}
+          stroke={palette.dots}
           strokeWidth={2.4}
-          strokeOpacity={0.23}
+          strokeOpacity={palette.dotsOpacity}
           strokeLinecap="round"
         />
       </Svg>

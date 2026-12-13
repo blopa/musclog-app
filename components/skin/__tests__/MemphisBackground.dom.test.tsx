@@ -29,20 +29,38 @@ const mockedTheme = jest.mocked(useTheme);
 const mockedMode = jest.mocked(useThemeMode);
 
 describe('MemphisBackground', () => {
-  it('only draws the texture on the dark Memphis skin and removes it when switching', () => {
-    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+  it('draws the texture on both dark and light Memphis skins and removes it on flat themes', () => {
+    const retroDark = THEMES['kinetic-retro'];
+    const retroLight = THEMES['kinetic-retro-light'];
+
+    mockedTheme.mockReturnValue(retroDark);
     mockedMode.mockReturnValue('dark');
     const { container, rerender } = render(<MemphisBackground />);
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(container.querySelector('svg')?.getAttribute('pointer-events')).toBe('none');
+    const darkStrokes = Array.from(container.querySelectorAll('path')).map((p) =>
+      p.getAttribute('stroke')
+    );
+    expect(darkStrokes).toContain(retroDark.skin.swatches!.lightCyan);
 
-    mockedTheme.mockReturnValue(THEMES['kinetic-retro-light']);
+    mockedTheme.mockReturnValue(retroLight);
     mockedMode.mockReturnValue('light');
     rerender(<MemphisBackground />);
-    expect(container.firstChild).toBeNull();
+    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('svg')?.getAttribute('pointer-events')).toBe('none');
+    const lightStrokes = Array.from(container.querySelectorAll('path')).map((p) =>
+      p.getAttribute('stroke')
+    );
+    expect(lightStrokes).toContain(retroLight.skin.swatches!.blue);
+    expect(lightStrokes).toContain(retroLight.skin.swatches!.purple);
 
     mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
     mockedMode.mockReturnValue('dark');
+    rerender(<MemphisBackground />);
+    expect(container.firstChild).toBeNull();
+
+    mockedTheme.mockReturnValue(THEMES['kinetic-light']);
+    mockedMode.mockReturnValue('light');
     rerender(<MemphisBackground />);
     expect(container.firstChild).toBeNull();
   });
