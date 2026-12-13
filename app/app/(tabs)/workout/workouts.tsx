@@ -182,6 +182,34 @@ export default function WorkoutsScreen() {
     );
   }, [showSnackbar, t]);
 
+  const handleArchiveWorkout = useCallback(
+    async (templateId: string) => {
+      await runWithUndo({
+        run: () => WorkoutTemplateService.archiveTemplate(templateId),
+        errorMessage: t('workouts.archiveError'),
+        errorContext: 'workouts.archiveTemplate',
+        message: t('workouts.archiveSuccess'),
+        undo: () => WorkoutTemplateService.unarchiveTemplate(templateId),
+        undoContext: 'workouts.unarchive',
+      });
+    },
+    [t]
+  );
+
+  const handleUnarchiveWorkout = useCallback(
+    async (templateId: string) => {
+      await runWithUndo({
+        run: () => WorkoutTemplateService.unarchiveTemplate(templateId),
+        errorMessage: t('workouts.unarchiveError'),
+        errorContext: 'workouts.unarchiveTemplate',
+        message: t('workouts.unarchiveSuccess'),
+        undo: () => WorkoutTemplateService.archiveTemplate(templateId),
+        undoContext: 'workouts.rearchive',
+      });
+    },
+    [t]
+  );
+
   const handleDeleteWorkout = useCallback(
     async (templateId: string) => {
       const deleted = await runWithUndo({
@@ -374,16 +402,8 @@ export default function WorkoutsScreen() {
                 plans={plans}
                 searchQuery={searchQuery}
                 templates={templates}
-                onArchiveWorkout={async (templateId) => {
-                  await runWithUndo({
-                    run: () => WorkoutTemplateService.archiveTemplate(templateId),
-                    errorMessage: t('workouts.archiveError'),
-                    errorContext: 'workouts.archiveTemplate',
-                    message: t('workouts.archiveSuccess'),
-                    undo: () => WorkoutTemplateService.unarchiveTemplate(templateId),
-                    undoContext: 'workouts.unarchive',
-                  });
-                }}
+                onArchiveWorkout={handleArchiveWorkout}
+                onUnarchiveWorkout={handleUnarchiveWorkout}
                 onClearSearch={() => setSearchQuery('')}
                 onCreateWorkout={() => setIsCreateOptionsVisible(true)}
                 onOpenPlanMenu={(planId) => {
@@ -437,6 +457,26 @@ export default function WorkoutsScreen() {
               setShareTarget({ kind: 'workout', id: selectedWorkoutId, name: selectedWorkoutName });
             }
           }}
+          onArchive={
+            activeFilter !== 'archived'
+              ? () => {
+                  setIsMenuVisible(false);
+                  if (selectedWorkoutId) {
+                    void handleArchiveWorkout(selectedWorkoutId);
+                  }
+                }
+              : undefined
+          }
+          onUnarchive={
+            activeFilter === 'archived'
+              ? () => {
+                  setIsMenuVisible(false);
+                  if (selectedWorkoutId) {
+                    void handleUnarchiveWorkout(selectedWorkoutId);
+                  }
+                }
+              : undefined
+          }
           onDelete={() => {
             setIsMenuVisible(false);
             if (selectedWorkoutId) {

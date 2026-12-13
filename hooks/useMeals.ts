@@ -20,6 +20,7 @@ export interface UseMealsParams {
   sortBy?: 'name' | 'created_at' | 'updated_at';
   sortOrder?: 'asc' | 'desc';
   mealId?: string;
+  scope?: 'active' | 'archived';
 }
 
 export type UseMealsResultBasic = {
@@ -59,6 +60,7 @@ export function useMeals({
   sortBy = 'name',
   sortOrder = 'asc',
   mealId,
+  scope = 'active',
 }: UseMealsParams = {}): UseMealsResult {
   const [meals, setMeals] = useState<Meal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -105,10 +107,10 @@ export function useMeals({
         setCurrentOffset(mealsList.length);
       } else {
         if (getAll) {
-          mealsList = await MealService.getAllMeals();
+          mealsList = await MealService.getAllMeals(scope);
           setHasMore(false);
         } else {
-          const allMeals = await MealService.getAllMeals();
+          const allMeals = await MealService.getAllMeals(scope);
           mealsList = allMeals.slice(0, initialLimit);
           setHasMore(allMeals.length > initialLimit);
           setCurrentOffset(initialLimit);
@@ -118,7 +120,7 @@ export function useMeals({
       setMeals(mealsList);
 
       if (mode === 'list') {
-        const allMeals = await MealService.getAllMeals();
+        const allMeals = await MealService.getAllMeals(scope);
         setTotalCount(allMeals.length);
       }
     } catch (err) {
@@ -129,7 +131,7 @@ export function useMeals({
     } finally {
       setIsLoading(false);
     }
-  }, [visible, mode, searchTerm, initialLimit, getAll]);
+  }, [visible, mode, searchTerm, initialLimit, getAll, scope]);
 
   const loadMealWithFoods = useCallback(async () => {
     if (!visible || mode !== 'with-foods' || !mealId) {
@@ -185,7 +187,7 @@ export function useMeals({
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
     try {
-      const allMeals = await MealService.getAllMeals();
+      const allMeals = await MealService.getAllMeals(scope);
       const moreMeals = allMeals.slice(currentOffset, currentOffset + batchSize);
 
       if (moreMeals.length === 0) {
@@ -211,7 +213,7 @@ export function useMeals({
     } finally {
       setIsLoadingMore(false);
     }
-  }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, mode, getAll]);
+  }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, mode, getAll, scope]);
 
   const refresh = useCallback(async () => {
     if (mode === 'with-foods') {
@@ -242,15 +244,17 @@ export function useMeals({
       .get<Meal>('meals')
       .query(
         Q.where('deleted_at', Q.eq(null)),
-        Q.sortBy(sortBy, sortOrder === 'asc' ? Q.asc : Q.desc),
-        Q.take(1)
+        scope === 'archived'
+          ? Q.where('is_archived', Q.eq(true))
+          : Q.or(Q.where('is_archived', Q.eq(false)), Q.where('is_archived', Q.eq(null))),
+        Q.sortBy(sortBy, sortOrder === 'asc' ? Q.asc : Q.desc)
       );
 
     if (mode === 'favorites') {
       query = query.extend(Q.where('is_favorite', true));
     }
 
-    const subscription = query.observe().subscribe({
+    const subscription = query.observeWithColumns(['is_archived', 'updated_at']).subscribe({
       next: () => {
         void refresh();
       },
@@ -270,6 +274,7 @@ export function useMeals({
     enableReactivity,
     visible,
     mode,
+    scope,
     sortBy,
     sortOrder,
     refresh,

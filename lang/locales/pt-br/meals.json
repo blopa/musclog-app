@@ -5,7 +5,8 @@
       "all": "Todas",
       "highProtein": "Alto Proteína",
       "breakfast": "Café da Manhã",
-      "lunch": "Almoço"
+      "lunch": "Almoço",
+      "archived": "Arquivadas"
     },
     "tags": {
       "highProtein": "Alto Proteína",
@@ -35,6 +36,16 @@
     "newMeal": "Nova refeição",
     "createFirstMeal": "Crie sua primeira refeição para começar",
     "tryDifferentFilter": "Tente um filtro diferente",
+    "archive": "Arquivar refeição",
+    "archiveDescription": "Ocultar das suas refeições ativas",
+    "archiveSuccess": "Refeição arquivada",
+    "archiveError": "Falha ao arquivar refeição",
+    "unarchive": "Desarquivar refeição",
+    "unarchiveDescription": "Restaurar para suas refeições ativas",
+    "unarchiveSuccess": "Refeição desarquivada",
+    "unarchiveError": "Falha ao desarquivar refeição",
+    "noArchivedMeals": "Nenhuma refeição arquivada",
+    "noArchivedMealsDescription": "Refeições arquivadas aparecerão aqui",
     "loadingMore": "Carregando mais...",
     "loadMore": "Carregar Mais",
     "customMeal": "Refeição Personalizada",

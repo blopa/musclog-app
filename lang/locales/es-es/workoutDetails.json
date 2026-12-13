@@ -9,6 +9,10 @@
     "duplicateDescription": "Crear una copia de este entrenamiento",
     "share": "Compartir",
     "shareDescription": "Envíalo o cópialo como JSON",
+    "archive": "Archivar",
+    "archiveDescription": "Ocultar de tus entrenamientos activos",
+    "unarchive": "Desarchivar",
+    "unarchiveDescription": "Restaurar a tus entrenamientos activos",
     "delete": "Eliminar",
     "deleteDescription": "Eliminar este entrenamiento permanentemente"
   }

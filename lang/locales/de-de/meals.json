@@ -5,7 +5,8 @@
       "all": "Alle",
       "highProtein": "Viel Protein",
       "breakfast": "Frühstück",
-      "lunch": "Mittagessen"
+      "lunch": "Mittagessen",
+      "archived": "Archiviert"
     },
     "tags": {
       "highProtein": "Viel Protein",
@@ -35,6 +36,16 @@
     "newMeal": "Neue Mahlzeit",
     "createFirstMeal": "Erstelle deine erste Mahlzeit, um loszulegen",
     "tryDifferentFilter": "Probiere einen anderen Filter",
+    "archive": "Mahlzeit archivieren",
+    "archiveDescription": "Aus deinen aktiven Mahlzeiten ausblenden",
+    "archiveSuccess": "Mahlzeit archiviert",
+    "archiveError": "Mahlzeit konnte nicht archiviert werden",
+    "unarchive": "Mahlzeit dearchivieren",
+    "unarchiveDescription": "In deinen aktiven Mahlzeiten wiederherstellen",
+    "unarchiveSuccess": "Mahlzeit dearchiviert",
+    "unarchiveError": "Mahlzeit konnte nicht dearchiviert werden",
+    "noArchivedMeals": "Keine archivierten Mahlzeiten",
+    "noArchivedMealsDescription": "Archivierte Mahlzeiten erscheinen hier",
     "loadingMore": "Weitere werden geladen …",
     "loadMore": "Mehr laden",
     "customMeal": "Eigene Mahlzeit",

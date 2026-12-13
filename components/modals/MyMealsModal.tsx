@@ -1,4 +1,13 @@
-import { Pencil, QrCode, Search, Share2, Trash2, Utensils } from 'lucide-react-native';
+import {
+  Archive,
+  ArchiveRestore,
+  Pencil,
+  QrCode,
+  Search,
+  Share2,
+  Trash2,
+  Utensils,
+} from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
@@ -46,6 +55,7 @@ import {
 } from '@/utils/mealEstimateProgress';
 import { formatRecipeLines } from '@/utils/recipeShareText';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+import { runWithUndo } from '@/utils/undoSnackbar';
 
 import { AddMealModal } from './AddMealModal';
 import { AINutritionTrackingContextModal } from './AINutritionTrackingContextModal';
@@ -156,7 +166,8 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     { id: 'high-protein', label: t('meals.filters.highProtein') },
     { id: 'breakfast', label: t('meals.filters.breakfast') },
     { id: 'lunch', label: t('meals.filters.lunch') },
-  ] satisfies { id: 'all' | MealTagId; label: string }[];
+    { id: 'archived', label: t('meals.filters.archived') },
+  ] satisfies { id: 'all' | 'archived' | MealTagId; label: string }[];
   const [addMealModalVisible, setAddMealModalVisible] = useSubModalVisibility(visible);
   const [createMealModalVisible, setCreateMealModalVisible] = useSubModalVisibility(visible);
   const [dynamicMealCreatorVisible, setDynamicMealCreatorVisible] = useSubModalVisibility(visible);
@@ -186,6 +197,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     getAll: false,
     sortBy: 'name',
     sortOrder: 'asc',
+    scope: activeFilter === 'archived' ? 'archived' : 'active',
     visible,
   }) as UseMealsResultBasic;
 
@@ -260,7 +272,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       });
     }
 
-    if (activeFilter !== 'all') {
+    if (activeFilter !== 'all' && activeFilter !== 'archived') {
       filtered = filtered.filter((meal) => meal.tags.some((tag) => tag.id === activeFilter));
     }
 
@@ -397,6 +409,42 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     setDeleteMealId(mealId);
   };
 
+  const handleArchiveMeal = async (mealId: string) => {
+    setMenuMealId(null);
+    await runWithUndo({
+      run: async () => {
+        await MealService.archiveMeal(mealId);
+        await refresh();
+      },
+      errorMessage: t('meals.archiveError'),
+      errorContext: 'meals.archiveMeal',
+      message: t('meals.archiveSuccess'),
+      undo: async () => {
+        await MealService.unarchiveMeal(mealId);
+        await refresh();
+      },
+      undoContext: 'meals.unarchiveMeal',
+    });
+  };
+
+  const handleUnarchiveMeal = async (mealId: string) => {
+    setMenuMealId(null);
+    await runWithUndo({
+      run: async () => {
+        await MealService.unarchiveMeal(mealId);
+        await refresh();
+      },
+      errorMessage: t('meals.unarchiveError'),
+      errorContext: 'meals.unarchiveMeal',
+      message: t('meals.unarchiveSuccess'),
+      undo: async () => {
+        await MealService.archiveMeal(mealId);
+        await refresh();
+      },
+      undoContext: 'meals.rearchiveMeal',
+    });
+  };
+
   const handleSendMealToPhone = (mealId: string) => {
     setMenuMealId(null);
     setSendMealId(mealId);
@@ -495,12 +543,20 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       return t('meals.noMealsFound');
     }
 
+    if (activeFilter === 'archived') {
+      return t('meals.noArchivedMeals');
+    }
+
     return activeFilter === 'all' ? t('meals.noMealsYet') : t('meals.noMealsFound');
   };
 
   const getEmptyStateMessage = () => {
     if (searchQuery.trim()) {
       return t('meals.noMealsMatch', { query: searchQuery });
+    }
+
+    if (activeFilter === 'archived') {
+      return t('meals.noArchivedMealsDescription');
     }
 
     return activeFilter === 'all' ? t('meals.createFirstMeal') : t('meals.tryDifferentFilter');
@@ -739,6 +795,25 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                   description: t('food.meals.manageMealData.sendToPhoneDesc'),
                   onPress: () => handleSendMealToPhone(menuMealId),
                 },
+                activeFilter === 'archived'
+                  ? {
+                      icon: ArchiveRestore,
+                      iconColor: theme.colors.text.primary,
+                      title: t('meals.unarchive'),
+                      description: t('meals.unarchiveDescription'),
+                      onPress: () => {
+                        void handleUnarchiveMeal(menuMealId);
+                      },
+                    }
+                  : {
+                      icon: Archive,
+                      iconColor: theme.colors.text.primary,
+                      title: t('meals.archive'),
+                      description: t('meals.archiveDescription'),
+                      onPress: () => {
+                        void handleArchiveMeal(menuMealId);
+                      },
+                    },
                 {
                   icon: Trash2,
                   iconColor: theme.colors.status.error,

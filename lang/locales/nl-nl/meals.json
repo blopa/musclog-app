@@ -5,7 +5,8 @@
       "all": "Alle",
       "highProtein": "Eiwitrijk",
       "breakfast": "Ontbijt",
-      "lunch": "Lunch"
+      "lunch": "Lunch",
+      "archived": "Gearchiveerd"
     },
     "tags": {
       "highProtein": "Eiwitrijk",
@@ -35,6 +36,16 @@
     "newMeal": "Nieuwe maaltijd",
     "createFirstMeal": "Maak je eerste maaltijd om aan de slag te gaan",
     "tryDifferentFilter": "Probeer een ander filter",
+    "archive": "Maaltijd archiveren",
+    "archiveDescription": "Verbergen uit je actieve maaltijden",
+    "archiveSuccess": "Maaltijd gearchiveerd",
+    "archiveError": "Archiveren van maaltijd mislukt",
+    "unarchive": "Maaltijd dearchiveren",
+    "unarchiveDescription": "Terugzetten naar je actieve maaltijden",
+    "unarchiveSuccess": "Maaltijd uit archief gehaald",
+    "unarchiveError": "Dearchiveren van maaltijd mislukt",
+    "noArchivedMeals": "Geen gearchiveerde maaltijden",
+    "noArchivedMealsDescription": "Gearchiveerde maaltijden verschijnen hier",
     "loadingMore": "Meer laden...",
     "loadMore": "Meer laden",
     "customMeal": "Aangepaste maaltijd",

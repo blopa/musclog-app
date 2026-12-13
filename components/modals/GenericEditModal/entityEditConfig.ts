@@ -144,6 +144,12 @@ export function getEditFields(entityType: DataLogModalVariant, units?: Units): E
           placeholder: 'common.description',
           multiline: true,
         },
+        {
+          type: 'boolean',
+          key: 'isArchived',
+          label: 'common.archived',
+          subtitle: 'common.archived',
+        },
       ];
 
     case 'exercise':
@@ -567,6 +573,7 @@ export async function getInitialValues(
       return {
         name: recordAny.name ?? '',
         description: recordAny.description ?? '',
+        isArchived: recordAny.isArchived ?? false,
       };
 
     case 'exercise':
@@ -676,6 +683,7 @@ export async function saveRecord(
       await MealService.updateMealDetails(recordId, {
         name: values.name as string | undefined,
         description: values.description as string | undefined,
+        isArchived: values.isArchived as boolean | undefined,
       });
       break;
 
@@ -895,7 +903,7 @@ export function getCreateInitialValues(
       };
 
     case 'meal':
-      return { name: '', description: '' };
+      return { name: '', description: '', isArchived: false };
 
     case 'exercise':
       return {

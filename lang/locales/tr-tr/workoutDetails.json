@@ -9,6 +9,10 @@
     "duplicateDescription": "Bu antrenmanın bir kopyasını oluştur",
     "share": "Paylaş",
     "shareDescription": "Gönder ya da JSON olarak kopyala",
+    "archive": "Arşivle",
+    "archiveDescription": "Aktif antrenmanlarından gizle",
+    "unarchive": "Arşivden çıkar",
+    "unarchiveDescription": "Aktif antrenmanlarına geri yükle",
     "delete": "Sil",
     "deleteDescription": "Bu antrenmanı kalıcı olarak kaldır"
   }

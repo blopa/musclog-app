@@ -66,7 +66,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 ## Sub-features
 
-- `saved-meals`: "My meals" lists saved meals with All / High protein / Breakfast / Lunch filters and a search box. Tags are derived from macros and meal type.
+- `saved-meals`: "My meals" lists active saved meals with All / High protein / Breakfast / Lunch / Archived filters and a search box; archived meals appear only under the Archived filter and can be archived or unarchived. Tags are derived from macros and meal type.
 - Duplicated meals get a default name using the current app language, unless a name is supplied.
 - `create-meal`: a recipe built from foods, with a name, an optional description and a total. Opened as "Create new meal" (`food.createMeal.title`) or "Create meal" (`addMeal.createMeal`).
 - `log-meal`: logging a saved meal writes its foods to the diary, sharing one group id so the diary shows one card.
@@ -78,7 +78,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 ## User navigation
 
-- Food tab (`/app/nutrition/food`): the meal add menu and the meal section menu. The add menu has "Create meal" and a group's options menu has "Save for later" (and "Get meal insights" when AI is configured). "Create new meal", "Dynamic meal creator" and "Generate meal with AI" (AI only) are the entries of `AddMealModal`, which My meals' "New meal" button opens (in the header, and under the empty list). A meal in My meals has a "Meal options" menu: "Track", "Edit meal", "Share meal as recipe" (the text ends with a link that opens the meal in Musclog, see [sharing-and-transfer](sharing-and-transfer.md)), "Send to another phone" and "Delete meal" (confirm: "Are you sure you want to delete this meal? This action cannot be undone."); a meal can be marked favourite (`MealService.toggleMealFavorite`).
+- Food tab (`/app/nutrition/food`): the meal add menu and the meal section menu. The add menu has "Create meal" and a group's options menu has "Save for later" (and "Get meal insights" when AI is configured). "Create new meal", "Dynamic meal creator" and "Generate meal with AI" (AI only) are the entries of `AddMealModal`, which My meals' "New meal" button opens (in the header, and under the empty list). A meal in My meals has a "Meal options" menu: "Track", "Edit meal", "Share meal as recipe" (the text ends with a link that opens the meal in Musclog, see [sharing-and-transfer](sharing-and-transfer.md)), "Send to another phone", "Archive meal" (on active meals) / "Unarchive meal" (on archived meals, both with an Undo snackbar), and "Delete meal" (confirm: "Are you sure you want to delete this meal? This action cannot be undone."); a meal can be marked favourite (`MealService.toggleMealFavorite`).
 - My meals (`MyMealsModal`, title "My meals") opens from the food screen and from Home. Its "Generate meals with AI" entry is shown while AI is configured.
 - Saved for later (`SavedForLaterModal`, title "Saved for later", subtitle "Your temporary meals") opens from the food screen.
 - A logged meal's details open from its diary card: "Unpack meal" and "Save for later" are in the group's options menu.
@@ -97,8 +97,9 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 7. Track a saved meal. Saved for later → "Track this meal" → the meal returns to the diary and a "Meal tracked successfully" snackbar shows.
 8. Combine. Select diary items → "Combine into meal" → name it → confirm. Cancel leaves the items untouched.
 9. AI estimate (AI configured). Type a meal or use the AI camera → review the foods in the estimate sheet → change any food with "Change food" → "Log food". Nothing is logged until you confirm.
-10. Empty state. My meals with no items shows "No meals yet", "Create your first meal to get started" and a "New meal" button. A search with no match shows "No meals found" and a `Create "{name}"` button that opens the new-meal form with the name filled in; a filter with no match only shows the message.
-11. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open.
+10. Archive and unarchive a meal. In My meals, open "Meal options" on an active meal → "Archive meal" → "Meal archived" snackbar with Undo. The meal leaves the active list, searches, favourites, suggestions and subrecipe pickers, and appears under the "Archived" filter. Switch to "Archived" (empty state: "No archived meals" / "Archived meals will appear here") and choose "Unarchive meal" → "Meal unarchived" snackbar with Undo; it returns to active lists.
+11. Empty state. My meals with no items shows "No meals yet", "Create your first meal to get started" and a "New meal" button. A search with no match shows "No meals found" and a `Create "{name}"` button that opens the new-meal form with the name filled in; a filter with no match only shows the message.
+12. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open. A failed archive or unarchive shows "Failed to archive meal" or "Failed to unarchive meal".
 
 ## Programmatic interaction
 
@@ -113,7 +114,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Logging a meal adds `nutrition_logs` rows that share one `group_id`; the diary shows one card for them.
 - Unpack clears `group_id` on those rows and keeps `logged_meal_name`.
 - Save for later creates a `saved_for_later_groups` row and `saved_for_later_items` rows; the diary totals drop by the saved share.
-- Deleting a meal is a soft delete (`deleted_at` set) and the meal disappears from My meals.
+- Archiving sets `is_archived` on `meals` (hiding the meal from active lists, searches, favourites, suggestions and subrecipe pickers until unarchived); deleting a meal is a soft delete (`deleted_at` set) and removes it from My meals.
 - After reload, the meal list and the diary groups are unchanged.
 - With AI not configured, the generate and AI camera entries are absent.
 - Tests: `MealService.test.ts` (save, log, delete), `MealRecipes.integration.test.ts` (nested recipes), `SavedForLaterService.test.ts`, `FoodMealTrackingActionService.test.ts`, the `CreateMealModal` and `LogMealModal` DOM tests. No automated test drives the saved-for-later or unpack UI.

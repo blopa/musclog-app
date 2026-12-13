@@ -8,6 +8,7 @@ import i18n from '@/lang/lang';
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
     where: jest.fn((field: string, condition: unknown) => ({ field, condition })),
+    or: jest.fn((...clauses: unknown[]) => ({ kind: 'or', clauses })),
     eq: jest.fn((value: unknown) => ({ kind: 'eq', value })),
     gte: jest.fn((value: unknown) => ({ kind: 'gte', value })),
     oneOf: jest.fn((values: unknown[]) => ({ kind: 'oneOf', values })),
@@ -118,6 +119,7 @@ function stubMeal(overrides: Record<string, unknown> = {}, foods: unknown[] = []
     name: 'Chicken bowl',
     description: 'Weeknight staple',
     isFavorite: false,
+    isArchived: false,
     isAiGenerated: false,
     preparedWeightGrams: 500,
     nutritionBasis: 'per_recipe',
@@ -133,6 +135,8 @@ function stubMeal(overrides: Record<string, unknown> = {}, foods: unknown[] = []
   record.update = jest.fn(async (mutator: (r: any) => void) => mutator(record));
   record.markAsDeleted = jest.fn().mockResolvedValue(undefined);
   record.toggleFavorite = jest.fn().mockResolvedValue(undefined);
+  record.archive = jest.fn().mockResolvedValue(undefined);
+  record.unarchive = jest.fn().mockResolvedValue(undefined);
   return record;
 }
 
@@ -202,6 +206,7 @@ describe('MealService', () => {
         name: 'Chicken bowl',
         description: '',
         isFavorite: false,
+        isArchived: false,
         isAiGenerated: false,
         nutritionBasis: 'per_recipe',
         recipeServingsCount: 1,
@@ -258,13 +263,60 @@ describe('MealService', () => {
       expect(Q.skip).not.toHaveBeenCalled();
     });
 
-    it('searches by a wildcard name match, still excluding soft-deleted meals', async () => {
-      wire();
+    it('searches by a wildcard name match, excluding soft-deleted and archived meals', async () => {
+      const { meals } = wire();
 
       await MealService.searchMeals('chick');
 
       expect(Q.like).toHaveBeenCalledWith('%chick%');
       expect(Q.where).toHaveBeenCalledWith('deleted_at', IS_NULL);
+      expect(meals.queryClauses[0]).toContainEqual({
+        kind: 'or',
+        clauses: [
+          { field: 'is_archived', condition: { kind: 'eq', value: false } },
+          { field: 'is_archived', condition: { kind: 'eq', value: null } },
+        ],
+      });
+    });
+
+    it('filters getAllMeals by active scope by default and archived scope when requested', async () => {
+      const { meals } = wire();
+
+      await MealService.getAllMeals();
+      expect(meals.queryClauses[0]).toEqual([
+        { field: 'deleted_at', condition: IS_NULL },
+        {
+          kind: 'or',
+          clauses: [
+            { field: 'is_archived', condition: { kind: 'eq', value: false } },
+            { field: 'is_archived', condition: { kind: 'eq', value: null } },
+          ],
+        },
+      ]);
+
+      await MealService.getAllMeals('archived');
+      expect(meals.queryClauses[1]).toEqual([
+        { field: 'deleted_at', condition: IS_NULL },
+        { field: 'is_archived', condition: { kind: 'eq', value: true } },
+      ]);
+    });
+
+    it('excludes archived meals from favorite meals', async () => {
+      const { meals } = wire();
+
+      await MealService.getFavoriteMeals();
+
+      expect(meals.queryClauses[0]).toEqual([
+        { field: 'deleted_at', condition: IS_NULL },
+        { field: 'is_favorite', condition: true },
+        {
+          kind: 'or',
+          clauses: [
+            { field: 'is_archived', condition: { kind: 'eq', value: false } },
+            { field: 'is_archived', condition: { kind: 'eq', value: null } },
+          ],
+        },
+      ]);
     });
 
     it('hides soft-deleted meal_foods from a loaded meal', async () => {
@@ -368,6 +420,18 @@ describe('MealService', () => {
       expect(meal.imageUrl).toBe('file://meal.jpg');
       expect(meal.servingGrams).toBe(250);
       expect(meal.preparedWeightGrams).toBe(500);
+      expect(meal.isArchived).toBe(false);
+    });
+
+    it('updates isArchived when provided', async () => {
+      const meal = stubMeal({ isArchived: false });
+      wire({ mealFind: meal });
+
+      await MealService.updateMealDetails('meal-1', { isArchived: true });
+      expect(meal.isArchived).toBe(true);
+
+      await MealService.updateMealDetails('meal-1', { isArchived: false });
+      expect(meal.isArchived).toBe(false);
     });
 
     it('refuses to update a soft-deleted meal', async () => {
@@ -385,12 +449,29 @@ describe('MealService', () => {
     it.each([
       ['deleteMeal', () => MealService.deleteMeal('meal-1')],
       ['toggleMealFavorite', () => MealService.toggleMealFavorite('meal-1')],
+      ['archiveMeal', () => MealService.archiveMeal('meal-1')],
+      ['unarchiveMeal', () => MealService.unarchiveMeal('meal-1')],
     ])('%s delegates to the model @writer without opening a nested write', async (_name, run) => {
       wire({ mealFind: stubMeal(), mealFoodFind: stubMealFood() });
 
       await run();
 
       expect(mockDatabase.write).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('archiveMeal / unarchiveMeal', () => {
+    it('archives and unarchives the meal via its model writer methods', async () => {
+      const meal = stubMeal();
+      const { meals } = wire({ mealFind: meal });
+
+      await MealService.archiveMeal('meal-1');
+      expect(meals.find).toHaveBeenCalledWith('meal-1');
+      expect(meal.archive).toHaveBeenCalledTimes(1);
+
+      await MealService.unarchiveMeal('meal-1');
+      expect(meals.find).toHaveBeenCalledWith('meal-1');
+      expect(meal.unarchive).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -408,7 +489,7 @@ describe('MealService', () => {
     });
 
     it('copies live foods only and starts the copy unfavourited', async () => {
-      const original = stubMeal({ isFavorite: true }, [
+      const original = stubMeal({ isFavorite: true, isArchived: true }, [
         stubMealFood({ id: 'live', amount: 120 }),
         stubMealFood({ id: 'gone', deletedAt: 5 }),
       ]);
@@ -418,6 +499,7 @@ describe('MealService', () => {
 
       expect(meals.created[0].name).toBe('Chicken bowl (Copy)');
       expect(meals.created[0].isFavorite).toBe(false);
+      expect(meals.created[0].isArchived).toBe(false);
       expect(mealFoods.created).toHaveLength(1);
       expect(mealFoods.created[0]).toMatchObject({ mealId: copy.id, amount: 120 });
       expect(mockDatabase.batch).toHaveBeenCalledTimes(1);

@@ -32,6 +32,7 @@ interface WorkoutLibraryContentProps {
   searchQuery: string;
   templates: WorkoutTemplateWithMetadata[];
   onArchiveWorkout: (templateId: string) => Promise<void>;
+  onUnarchiveWorkout: (templateId: string) => Promise<void>;
   onClearSearch: () => void;
   onCreateWorkout: () => void;
   onOpenPlanMenu: (planId: string) => void;
@@ -51,6 +52,7 @@ export function WorkoutLibraryContent({
   searchQuery,
   templates,
   onArchiveWorkout,
+  onUnarchiveWorkout,
   onClearSearch,
   onCreateWorkout,
   onOpenPlanMenu,
@@ -161,7 +163,12 @@ export function WorkoutLibraryContent({
                   variant="standard"
                   onStart={() => onStartWorkout(template.id, plan?.id)}
                   onPress={() => onPreviewWorkout(template.id, plan?.id)}
-                  onArchive={() => onArchiveWorkout(template.id)}
+                  onArchive={
+                    activeFilter === 'archived' ? undefined : () => onArchiveWorkout(template.id)
+                  }
+                  onUnarchive={
+                    activeFilter === 'archived' ? () => onUnarchiveWorkout(template.id) : undefined
+                  }
                   onMore={() => onOpenWorkoutMenu(template.id, template.name, plan?.id)}
                 />
               </View>

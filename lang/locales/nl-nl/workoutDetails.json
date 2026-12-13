@@ -9,6 +9,10 @@
     "duplicateDescription": "Maak een kopie van deze workout",
     "share": "Delen",
     "shareDescription": "Verstuur het, of kopieer het als JSON",
+    "archive": "Archiveren",
+    "archiveDescription": "Verbergen uit je actieve workouts",
+    "unarchive": "Dearchiveren",
+    "unarchiveDescription": "Terugzetten naar je actieve workouts",
     "delete": "Verwijderen",
     "deleteDescription": "Deze workout permanent verwijderen"
   }

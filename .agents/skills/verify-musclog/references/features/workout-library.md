@@ -88,7 +88,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `today-card`: the one primary action on the screen, `testID` `workout-today`. Unless a session is active it also offers "Start free training" (an empty workout), as a button when nothing is left to start today.
 - `weekday-schedule`: a workout that belongs to no plan can carry its own weekdays and reminder time, stored in `schedules` (day of week, reminder time). A workout in a plan takes its days from the plan instead, so a standalone schedule is ignored while the workout is in one.
 - `preview`: tapping a workout's heading opens its preview; the Start button on the card starts the session directly.
-- `archive`: "Archive" moves a workout out of the default list.
+- `archive`: "Archive" hides a workout from the active list and "Unarchive" restores it from the Archived filter; both actions are available on the workout card and in the card menu (`WorkoutDetailsMenu`), with an Undo snackbar.
 
 ## User navigation
 
@@ -98,9 +98,9 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Home's start-workout action (`start_workout` in `app/app/(tabs)/index.tsx`) navigates to the same screen.
 - Back leaves to Home (tab behavior). The screen header menu holds "Create workout" (opens `CreateWorkoutOptionsModal`), "Workout plans" items (create and edit or delete a plan), "Cardio", "Workout history" and goals.
 - `CreateWorkoutOptionsModal` offers "Start free training", "Generate with AI" (cloud AI only), "Create from empty template", "Browse templates" and "Build with ChatGPT or Claude".
-- Card menu (`WorkoutDetailsMenu`): Preview, Edit, Duplicate, "Add to plan", Share (opens `WorkoutShareSheet`) and Delete. Archive is a card action wired through `onArchive`.
+- Card menu (`WorkoutDetailsMenu`): Preview, Edit, Duplicate, "Add to plan", Share (opens `WorkoutShareSheet`), Archive (on active workouts) / Unarchive (on archived workouts), and Delete. Archive and Unarchive are also card actions (`onArchive` / `onUnarchive`).
 - Plan menu (the menu button on a plan section): "Edit workout plan", "Share plan" and "Delete plan".
-- Visible names: "My workouts", "Workout plans", "Create workout", "Browse templates", "Generate with AI", "Create from empty template", "Build with ChatGPT or Claude", "Filter workouts", "Add to plan", "Archive".
+- Visible names: "My workouts", "Workout plans", "Create workout", "Browse templates", "Generate with AI", "Create from empty template", "Build with ChatGPT or Claude", "Filter workouts", "Add to plan", "Archive", "Unarchive".
 
 - `WorkoutOptionsModal` is the options sheet for a saved workout on the Workouts tab, and `WorkoutDetailsMenu` is the workout's details menu. The insights choice in Create workout is stored as `workout_insights`.
 
@@ -113,9 +113,9 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 5. Make a weekly plan. "New workout plan" → name → Schedule type "Weekly" → tick workouts → choose weekdays on the plan. The workouts are due on those days.
 6. Switch a plan to rotating. Edit the plan → Schedule type "Rotating". Confirm "Switch and clear days" in the dialog. Weekday assignments are cleared.
 7. Add a workout to a plan. On a card, "Add to plan" → tick the plans in the picker → confirm. Unticking removes it.
-8. Archive. On a workout card tap its "Archive" button (not in the card menu) → "Workout archived". The workout moves to the Archived filter.
+8. Archive and unarchive. On an active workout, tap "Archive" (card or `WorkoutDetailsMenu`) → "Workout archived" snackbar with Undo; it moves to the "Archived" filter. In "Archived", tap "Unarchive" (card or menu) → "Workout unarchived" snackbar with Undo; it returns to active.
 9. Delete a plan. Plan menu → Delete → confirm "Delete workout plan?". The plan goes; its workouts stay.
-10. Cancel and error paths. Closing a sheet without saving changes nothing. A failed save shows "Failed to save workout plan"; a failed archive shows "Failed to archive workout".
+10. Cancel and error paths. Closing a sheet without saving changes nothing. A failed save shows "Failed to save workout plan"; a failed archive shows "Failed to archive workout" and a failed unarchive shows "Failed to unarchive workout".
 11. Empty library. With no workouts the list shows the empty state; "Clear search" clears a search that matched nothing.
 12. Generate with AI (AI configured with a cloud provider). "Generate with AI" → describe preferences → "Generate plan" → review → "Save plan". Nothing is saved before "Save plan". The AI button is absent when no cloud provider is set up.
 13. Build or convert with an assistant. "Create workout" → "Build with ChatGPT or Claude" → "Open ChatGPT" (instructions copied and prefilled) → tap the assistant's link, or "Paste JSON" → review → "Create plan". Nothing is saved before "Create plan". Exercises you created are matched by name; unknown ones are listed and left out.
@@ -134,7 +134,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Create a workout: the list shows its name, and `workout_templates` gains one live row (`deleted_at` empty). Its exercises are in `workout_template_exercises` and planned sets in `workout_template_sets`.
 - Weekly plan: `workout_plans` has `cycle_type` weekly, and `workout_plan_templates` links it to each member. `week_days_json` on the plan holds the chosen days.
 - Rotating plan: `cycle_type` rotating, and the plan's weekdays are empty.
-- Archive and delete are soft (`deleted_at` set); the row is hidden from the list after reload.
+- Archive sets `is_archived` (hiding the workout from active lists until unarchived), whereas delete is a soft delete (`deleted_at` set) and hides the row after reload.
 - After reload the library and plans are unchanged.
 - Units: loads on the cards follow the account's weight unit (`useSettings().units`); the stored value is kilograms.
 - Export: the clipboard or file holds `"schema": "musclog-workout-plan"`; importing it again creates the same workouts, sets and reps, and the weekdays when the file could express them.

@@ -1,4 +1,4 @@
-import { Archive, Clock, Dumbbell } from 'lucide-react-native';
+import { Archive, ArchiveRestore, Clock, Dumbbell } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -23,6 +23,7 @@ type FeaturedWorkoutCardProps = {
   onPress?: () => void;
   onMore?: () => void;
   onArchive?: () => void;
+  onUnarchive?: () => void;
   variant?: 'featured' | 'standard';
 };
 
@@ -37,6 +38,7 @@ export function WorkoutCard({
   onPress,
   onMore,
   onArchive,
+  onUnarchive,
   variant = 'featured',
 }: FeaturedWorkoutCardProps) {
   const theme = useTheme();
@@ -136,7 +138,16 @@ export function WorkoutCard({
           </View>
         ) : (
           <View className="flex-row flex-wrap gap-2">
-            {onArchive ? (
+            {onUnarchive ? (
+              <Button
+                label={t('workouts.unarchive')}
+                icon={ArchiveRestore}
+                variant="secondary"
+                size="sm"
+                width="auto"
+                onPress={onUnarchive}
+              />
+            ) : onArchive ? (
               <Button
                 label={t('workouts.archive')}
                 icon={Archive}

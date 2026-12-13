@@ -5,7 +5,8 @@
       "all": "Tous",
       "highProtein": "Riche en protéines",
       "breakfast": "Petit-déjeuner",
-      "lunch": "Déjeuner"
+      "lunch": "Déjeuner",
+      "archived": "Archivés"
     },
     "tags": {
       "highProtein": "Riche en protéines",
@@ -35,6 +36,16 @@
     "newMeal": "Nouveau repas",
     "createFirstMeal": "Crée ton premier repas pour commencer",
     "tryDifferentFilter": "Essaie un autre filtre",
+    "archive": "Archiver le repas",
+    "archiveDescription": "Masquer de tes repas actifs",
+    "archiveSuccess": "Repas archivé",
+    "archiveError": "Impossible d’archiver le repas",
+    "unarchive": "Désarchiver le repas",
+    "unarchiveDescription": "Restaurer dans tes repas actifs",
+    "unarchiveSuccess": "Repas désarchivé",
+    "unarchiveError": "Impossible de désarchiver le repas",
+    "noArchivedMeals": "Aucun repas archivé",
+    "noArchivedMealsDescription": "Les repas archivés apparaîtront ici",
     "loadingMore": "Chargement...",
     "loadMore": "Charger plus",
     "customMeal": "Repas personnalisé",
