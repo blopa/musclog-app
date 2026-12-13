@@ -707,7 +707,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
         <KeyboardAwareScrollView
           style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
+          contentContainerStyle={{ padding: 20, paddingBottom: theme.spacing.padding['4xl'] }}
           bottomOffset={16}
         >
           <View

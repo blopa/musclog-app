@@ -302,14 +302,23 @@ export default function DynamicMealCreatorModal({
         }
         footer={
           step === 'builder' ? (
-            <Button
-              label={t('meals.dynamicCreator.finishAndSave')}
-              variant={ingredients.length === 0 ? 'outline' : 'gradientCta'}
-              size="md"
-              width="full"
-              disabled={ingredients.length === 0}
-              onPress={handleGoToSave}
-            />
+            <View className="gap-3">
+              <Button
+                label={t('meals.dynamicCreator.addFood')}
+                variant="secondary"
+                size="md"
+                width="full"
+                onPress={() => setAddFoodModalVisible(true)}
+              />
+              <Button
+                label={t('meals.dynamicCreator.finishAndSave')}
+                variant={ingredients.length === 0 ? 'outline' : 'gradientCta'}
+                size="md"
+                width="full"
+                disabled={ingredients.length === 0}
+                onPress={handleGoToSave}
+              />
+            </View>
           ) : (
             <Button
               label={t('meals.dynamicCreator.saveButton')}
@@ -337,7 +346,11 @@ export default function DynamicMealCreatorModal({
               </View>
             ) : null}
 
-            <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              className="flex-1"
+              contentContainerStyle={{ paddingBottom: theme.spacing.padding['5xl'] }}
+              showsVerticalScrollIndicator={false}
+            >
               {ingredients.length === 0 ? (
                 <View className="items-center justify-center py-12">
                   <Text
@@ -365,16 +378,6 @@ export default function DynamicMealCreatorModal({
                 </View>
               )}
             </ScrollView>
-
-            <View className="py-4">
-              <Button
-                label={t('meals.dynamicCreator.addFood')}
-                variant="secondary"
-                size="md"
-                width="full"
-                onPress={() => setAddFoodModalVisible(true)}
-              />
-            </View>
           </View>
         ) : (
           <KeyboardAwareScrollView
