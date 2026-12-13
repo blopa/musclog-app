@@ -3,9 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { WorkoutCard } from '@/components/cards/WorkoutCard';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Accordion } from '@/components/theme/Accordion';
 import { MenuButton } from '@/components/theme/MenuButton';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import type { PlanSection } from '@/utils/workoutPlanGrouping';
 
 interface WorkoutPlanSectionProps {
@@ -28,6 +32,9 @@ export function WorkoutPlanSection({
   onWorkoutMenu,
 }: WorkoutPlanSectionProps) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const plated = isPlated(theme.skin);
   const { locale } = useFormatAppNumber();
   const weekdayNames = useMemo(
     () =>
@@ -47,7 +54,11 @@ export function WorkoutPlanSection({
       headerContent={
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <View className="min-w-0 flex-1">
-            <Text className="text-base font-semibold text-text-primary" numberOfLines={1}>
+            <Text
+              className="text-base font-semibold text-text-primary"
+              style={displayFont}
+              numberOfLines={1}
+            >
               {section.plan.name}
             </Text>
             <Text className="mt-1 text-xs text-text-secondary" numberOfLines={1}>
@@ -74,15 +85,28 @@ export function WorkoutPlanSection({
             section.plan.cycleType === 'weekly'
               ? membership.weekDays?.map((day) => weekdayNames[day]).join(', ')
               : undefined;
+          const scheduleLabel = schedule || t('workouts.plans.unscheduled');
+          let scheduleNode = null;
+          if (section.plan.cycleType === 'weekly') {
+            scheduleNode = plated ? (
+              <SkinBox
+                tone={schedule ? 'primary' : 'highlight'}
+                className="self-start rounded-tag px-2 py-1"
+              >
+                <Text className="text-xs font-medium text-text-primary">{scheduleLabel}</Text>
+              </SkinBox>
+            ) : (
+              <Text
+                className={`text-xs font-medium ${schedule ? 'text-text-secondary' : 'text-status-warning'}`}
+              >
+                {scheduleLabel}
+              </Text>
+            );
+          }
+
           return (
             <View key={`${section.plan.id}:${template.id}`} className="gap-2">
-              {section.plan.cycleType === 'weekly' ? (
-                <Text
-                  className={`text-xs font-medium ${schedule ? 'text-text-secondary' : 'text-status-warning'}`}
-                >
-                  {schedule || t('workouts.plans.unscheduled')}
-                </Text>
-              ) : null}
+              {scheduleNode}
               <WorkoutCard
                 name={template.name}
                 lastCompleted={template.lastCompleted}
