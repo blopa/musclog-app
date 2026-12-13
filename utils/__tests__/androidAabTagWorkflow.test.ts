@@ -56,9 +56,9 @@ esac
 };
 
 describe('build-android-aab workflow tag', () => {
-  it('tags only from main, after the build, in the one job that can write', () => {
+  it('tags after a successful Play submission, in the one job that can write', () => {
     expect(tagJob).toContain('needs: build');
-    expect(tagJob).toContain("if: github.ref == 'refs/heads/main'");
+    expect(tagJob).toContain('if: inputs.submit_to_internal');
     expect(tagJob).toContain('contents: write');
     expect(workflow.match(/contents: write/g)).toHaveLength(1);
     expect(workflow).not.toContain('gh release');
