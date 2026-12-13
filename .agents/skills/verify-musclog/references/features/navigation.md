@@ -61,7 +61,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 - `bottom-bar`: Home, the center button and up to three configurable slots. In Retro Dark a label too long for its slot shrinks instead of being cut.
 - `center-button`: camera (default) or voice, set in Settings. In Retro Dark, holding the camera shows a paper title slab and outlined swipe targets.
 - `account-menu`: the user menu sheet (`UserMenuModal`) with every destination.
-- `screen-background`: `MasterLayout` draws the Retro Dark Memphis texture behind its content, leaving the bottom bar and opaque surfaces unchanged (see [appearance](appearance.md)).
+- `screen-background`: `MasterLayout` and `FullScreenModal` draw the Retro Dark Memphis texture behind their content, leaving headers, footers, the bottom bar and opaque surfaces unchanged (see [appearance](appearance.md)).
 - `screen-header`: `ScreenHeader` for pushed screens, with back.
 - `deep-links`: notification and widget taps and the Open link route, handled by `app/+native-intent.tsx`.
 
