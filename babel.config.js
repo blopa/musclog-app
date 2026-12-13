@@ -1,9 +1,19 @@
 module.exports = function (api) {
-  api.cache(true);
+  const jest = api.caller((caller) => caller?.name === 'babel-jest');
+  const webDev = api.caller(
+    (caller) =>
+      caller?.name === 'metro' &&
+      caller.platform === 'web' &&
+      caller.isDev === true &&
+      !caller.isNodeModule
+  );
 
   return {
     presets: [['babel-preset-expo', { jsxImportSource: 'nativewind' }], 'nativewind/babel'],
     plugins: [
+      // Keep import() inside Jest's CommonJS module registry so provider mocks still work.
+      ...(jest ? ['@babel/plugin-transform-dynamic-import'] : []),
+      ...(webDev ? [require.resolve('./scripts/webDevImports')] : []),
       ['@babel/plugin-transform-runtime', { helpers: false }],
       'react-native-reanimated/plugin',
     ],

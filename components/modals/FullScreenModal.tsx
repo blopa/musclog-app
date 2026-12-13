@@ -146,6 +146,17 @@ export function FullScreenModal({
                   >
                     {title}
                   </Text>
+                  {plated && title ? (
+                    <View
+                      pointerEvents="none"
+                      style={{
+                        backgroundColor: skin.tones.yellow.fill,
+                        width: 32,
+                        height: skin.outline.strong,
+                        marginTop: 4,
+                      }}
+                    />
+                  ) : null}
                   {subtitle ? (
                     <Text className="mt-0.5 text-sm font-normal text-text-secondary">
                       {subtitle}

@@ -1,9 +1,5 @@
-import OpenAI from 'openai';
-
 import { isInvalidApiKeyError } from './aiErrors';
 import { resolveGeminiModel } from './aiModels';
-import { buildClaudeClient } from './claude';
-import { configureBasicGenAI } from './gemini';
 
 export type AiKeyTestResult = 'ok' | 'rejected' | 'network';
 
@@ -35,6 +31,7 @@ export async function testApiKey(
 
   try {
     if (provider === 'gemini') {
+      const { configureBasicGenAI } = await import('./gemini');
       const client = await configureBasicGenAI({
         apiKey: key,
         model: resolveGeminiModel(model),
@@ -44,8 +41,11 @@ export async function testApiKey(
         client.generateContent({ contents: [{ role: 'user', parts: [{ text: 'ping' }] }] })
       );
     } else if (provider === 'claude') {
-      await withTimeout(buildClaudeClient(key, 0).models.list({ limit: 1 }));
+      const { buildClaudeClient } = await import('./claude');
+      const client = buildClaudeClient(key, 0);
+      await withTimeout(client.models.list({ limit: 1 }));
     } else {
+      const { default: OpenAI } = await import('openai');
       const client = new OpenAI({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 0 });
       await withTimeout(client.models.list());
     }

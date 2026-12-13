@@ -10,6 +10,7 @@ import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import NutritionGoal from '@/database/models/NutritionGoal';
 import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { convertEatingPhaseToUI, type EatingPhaseUI } from '@/types/EatingPhaseUI';
 import { formatDateRangeLabel } from '@/utils/formatDateLabels';
@@ -62,6 +63,7 @@ export function NutritionGoalsTabContent({
   refreshRef,
 }: NutritionGoalsTabContentProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
 
@@ -141,7 +143,7 @@ export function NutritionGoalsTabContent({
             <View className="mb-3">
               <Text
                 className="font-bold text-text-secondary"
-                style={{ fontSize: theme.typography.fontSize.xs }}
+                style={[{ fontSize: theme.typography.fontSize.xs }, displayFont]}
               >
                 {t('goalsManagement.currentGoals')}
               </Text>
@@ -161,7 +163,7 @@ export function NutritionGoalsTabContent({
           <View className="mb-6">
             <Text
               className="mb-6 font-bold text-text-secondary"
-              style={{ fontSize: theme.typography.fontSize.xs }}
+              style={[{ fontSize: theme.typography.fontSize.xs }, displayFont]}
             >
               {t('goalsManagement.history')}
             </Text>

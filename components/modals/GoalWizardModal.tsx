@@ -16,6 +16,7 @@ import { InfoCard } from '@/components/cards/InfoCard';
 import { type NutritionGoals } from '@/components/NutritionGoalsBody';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { type EatingPhase } from '@/database/models';
@@ -186,6 +187,9 @@ function GoalOptionCard({
 
 export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModalProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const { t, i18n } = useTranslation();
   const { units, weightUnit } = useSettings();
   const { formatDecimal } = useFormatAppNumber();
@@ -333,6 +337,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
           style={{
             fontSize: theme.typography.fontSize['2xl'],
             fontWeight: theme.typography.fontWeight.bold,
+            ...displayFont,
             color: theme.colors.text.primary,
             marginBottom: 6,
             lineHeight: 36,
@@ -357,6 +362,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
         style={{
           fontSize: theme.typography.fontSize['2xl'],
           fontWeight: theme.typography.fontWeight.bold,
+          ...displayFont,
           color: theme.colors.text.primary,
           marginBottom: 6,
         }}
@@ -706,36 +712,55 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
         >
           <View
             style={{
-              height: 4,
-              borderRadius: 2,
+              height: plated ? 10 : 4,
+              borderRadius: plated ? theme.borderRadius.tag : 2,
               backgroundColor: theme.colors.border.light,
+              ...(plated ? { borderWidth: 2, borderColor: skin.tones.dark.outline } : null),
               marginBottom: 28,
               overflow: 'hidden',
             }}
           >
             <View
               style={{
-                height: 4,
-                borderRadius: 2,
-                backgroundColor: theme.colors.accent.primary,
+                height: plated ? 6 : 4,
+                borderRadius: plated ? 0 : 2,
+                backgroundColor: plated ? skin.tones.pink.fill : theme.colors.accent.primary,
                 width: `${progress * 100}%`,
               }}
             />
           </View>
 
-          <Text
-            style={{
-              fontSize: theme.typography.fontSize.xs,
-              fontWeight: theme.typography.fontWeight.bold,
-              color: theme.colors.accent.primary,
-              marginBottom: 10,
-            }}
-          >
-            {t('goalsManagement.goalWizard.step', {
-              current: currentStepIndex + 1,
-              total: steps.length,
-            })}
-          </Text>
+          {plated ? (
+            <SkinSurface
+              tone="yellow"
+              tier="slab"
+              plate="sm"
+              cutScale={0.45}
+              style={{ alignSelf: 'flex-start', marginBottom: 12 }}
+              faceStyle={{ paddingHorizontal: 12, paddingVertical: 6 }}
+            >
+              <Text style={[displayFont, { color: skin.tones.yellow.ink, fontSize: 14 }]}>
+                {t('goalsManagement.goalWizard.step', {
+                  current: currentStepIndex + 1,
+                  total: steps.length,
+                })}
+              </Text>
+            </SkinSurface>
+          ) : (
+            <Text
+              style={{
+                fontSize: theme.typography.fontSize.xs,
+                fontWeight: theme.typography.fontWeight.bold,
+                color: theme.colors.accent.primary,
+                marginBottom: 10,
+              }}
+            >
+              {t('goalsManagement.goalWizard.step', {
+                current: currentStepIndex + 1,
+                total: steps.length,
+              })}
+            </Text>
+          )}
 
           {renderStepTitle()}
 
