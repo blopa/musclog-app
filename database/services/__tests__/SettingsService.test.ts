@@ -99,6 +99,12 @@ function installSettingsTable(seed: Partial<SettingRow>[] = []) {
           (row) => row.deletedAt == null && (!typeClause || row.type === typeClause.condition)
         );
       },
+      fetchCount: async () => {
+        const typeClause = clauses.find((clause) => clause.field === 'type');
+        return rows.filter(
+          (row) => row.deletedAt == null && (!typeClause || row.type === typeClause.condition)
+        ).length;
+      },
     }),
     create: async (callback: (row: SettingRow) => void) => {
       const row = makeRow({});
@@ -155,6 +161,24 @@ describe('SettingsService', () => {
 
       expect(await SettingsService.getAnonymousBugReport()).toBe(false);
       expect(syncCrashReporting).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('initial theme', () => {
+    it('stores the theme an install chose when none is stored', async () => {
+      const rows = installSettingsTable();
+
+      await SettingsService.setInitialTheme('kinetic-retro');
+
+      expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-retro']);
+    });
+
+    it('never overrides a stored theme', async () => {
+      const rows = installSettingsTable([{ type: THEME_SETTING_TYPE, value: 'kinetic-light' }]);
+
+      await SettingsService.setInitialTheme('kinetic-retro');
+
+      expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-light']);
     });
   });
 

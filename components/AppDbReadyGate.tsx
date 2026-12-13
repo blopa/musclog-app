@@ -5,6 +5,7 @@ import { SplashLoading } from '@/components/SplashLoading';
 import { isStaticExport } from '@/constants/platform';
 import { getDbReadyError, waitForDbReady } from '@/database/dbReady';
 import i18n from '@/lang/lang';
+import { resolveInstallTheme } from '@/services/installTheme';
 import { reloadApp } from '@/utils/app';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import { isOnboardingCompleted } from '@/utils/onboardingService';
@@ -40,6 +41,8 @@ export function AppDbReadyGate({ children }: { children: ReactNode }) {
 
         if (await isOnboardingCompleted()) {
           await waitForDbReady();
+        } else {
+          await resolveInstallTheme();
         }
 
         await settingsMirrorReady;

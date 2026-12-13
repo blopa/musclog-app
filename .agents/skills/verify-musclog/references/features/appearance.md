@@ -27,10 +27,17 @@ sources:
   - utils/themeTransition.web.ts
   - components/theme/ThemeTransitionHost.tsx
   - components/theme/ThemeTransitionHost.web.tsx
+  - services/installTheme.ts
+  - utils/installReferrerTheme.ts
+  - public/get.html
 tests:
   - constants/__tests__/themeAppIcons.test.ts
   - services/__tests__/themeAppIcon.test.ts
   - plugins/__tests__/withThemeAppIcons.test.ts
+  - services/__tests__/installTheme.test.ts
+  - utils/__tests__/installReferrerTheme.test.ts
+  - database/seeders/__tests__/prodInstallTheme.test.ts
+  - components/website/__tests__/playSplitPage.test.ts
 settings: [theme, show_loggy, animated_loggy, language, unit_system]
 related: [settings, navigation, onboarding, website, whats-new]
 runtime: [android, web]
@@ -55,6 +62,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia, Scope, Retro Dark and Retro Light (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
 - Loggy: "Show Loggy" (the mascot on welcome, empty and celebration screens) and "Animated Loggy" (he moves a little when he appears). The AI coach keeps its own picture when Loggy is hidden.
 - Launcher icon: follows the chosen theme when the theme is picked (native only).
+- Install theme (Android): a first install through the Play listing experiment's Retro link opens in Retro Dark, from the first screen of onboarding. The experiment is off until launched (`docs/GOOGLE_PLAY.md`).
 - Language: one of ten (`lang/locales/`): English (US), Spanish (Spain), Dutch, Portuguese (Brazil), Russian, German, French, Italian, Polish and Turkish. The picker lists each language by its name from `languageLabels`.
 - Units: Imperial or Metric, under "Profile and units". The stored data stays metric.
 
@@ -75,6 +83,8 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 6. Change language. Settings → "Profile and units" → "Language" → pick one. Labels change at once; food and exercise names stay as they were until "Translate foods" or "Translate exercises" is run.
 7. Change units. "Profile and units" → "Units" → Imperial or Metric. Weights and heights show in the chosen unit; stored values are unchanged.
 8. Retro skins. Pick "Retro Dark" or "Retro Light" for the same shapes on dark or light surfaces. The 2.20.2 [What's new](whats-new.md) page also has a switch for Retro Dark. Buttons, cards, chips, tabs, text inputs, drop-down selectors, sheets, dialogs, the bottom bar and the charts become outlined colour blocks with a hard offset plate, titles and big numbers use the italic display face, and the camera button is a yellow coin. In the food search every food and saved meal is a sticker row with a tilted tile and a square green add key; on Food details the protein, carbs and fat tiles are lilac, green and yellow and "Additional nutrition" is an outlined list under a cyan title band; inside the camera the close, torch, gallery and note buttons are tilted square keys, the mode picker is a cream bar and the shutter is a yellow coin. Settings lists become one outlined card with a hard plate and thick dividers: each row's icon is a tilted coloured sticker and its arrow a yellow chip that presses into its plate, and a subtitle may wrap to two lines. Toggles are a square switch with a plate, a green track and a yellow knob carrying a check when on, and a grey knob when off. Info, warning, error and success boxes become bright slabs with black ink, and hand-built buttons, choice cards (onboarding, goals, home actions, the food-not-found sheet), square icon keys, add rows, pill toggles and underline tabs take the same plated look. `/app/test/retro` draws every primitive whatever theme is picked. Pick another theme and the flat look returns.
+
+9. Install from the Retro listing link (Android, fresh install, experiment active). The welcome screen is already Retro Dark and the choice is kept after onboarding; Appearance shows "Retro Dark" and any other theme can be picked. Any other install, or one whose referrer cannot be read, opens in the default theme.
 
 ## Programmatic interaction
 
@@ -101,6 +111,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Gotchas
 
+- Intended: the install referrer only writes a theme when none is stored, so it never changes an existing person's choice, and it does not change the launcher icon or the splash screen.
 - Intended: the nine palettes are the list in `theme.registry.js`. Both Retro themes use the non-flat skin; components branch on `isPlated(skin)`, never on a theme id.
 - Intended: "Musclog Iron" and "Supporter" never appear as theme or icon names; the supporter badge is a separate icon variant.
 - Intended: on Android the icon switch waits until the app is backgrounded, because launchers close the task otherwise (`services/themeAppIcon.ts`).
@@ -112,5 +123,5 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 ## Verification status
 
 - Source: read the picker modal, the theme registry, the icon service and its native module index.
-- Tests: the icon name, icon behaviour and icon plugin tests exist; no test covers the picker screens.
+- Tests: the icon name, icon behaviour and icon plugin tests exist, and the install theme is covered from the referrer to the stored setting and the split page; no test covers the picker screens, and the referrer has not been read from a real Play install.
 - Runtime: 2026-12-12, selected Retro Light in Appearance on a Pixel 6 development build and confirmed the selected label and light plated controls. On a fresh web export, selected it through website preferences, opened app Home and confirmed the `theme` row held `kinetic-retro-light` after reload.

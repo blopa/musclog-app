@@ -61,4 +61,6 @@ export const PREMIUM_DEVICE_STATE = 'premiumDeviceState';
 
 export const SUPPORTER_DEVICE_STATE = 'supporterDeviceState';
 
+export const INSTALL_THEME_KEY = 'musclog_install_theme';
+
 export const WORKOUT_FIRST_TIP_SEEN = 'workoutFirstTipSeen';

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Get Musclog on Google Play</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0a0a0a;
+        font-family: system-ui, sans-serif;
+      }
+      a {
+        color: #34d399;
+        font-size: 1.125rem;
+      }
+    </style>
+    <noscript>
+      <meta
+        http-equiv="refresh"
+        content="0; url=https://play.google.com/store/apps/details?id=com.werules.logger"
+      />
+    </noscript>
+  </head>
+  <body>
+    <a id="play" href="https://play.google.com/store/apps/details?id=com.werules.logger"
+      >Get Musclog on Google Play</a
+    >
+    <script id="play-split">
+      (function () {
+        var EXPERIMENT_ACTIVE = false;
+        var PLAY = 'https://play.google.com/store/apps/details?id=com.werules.logger';
+        var VARIANTS = [
+          { listing: 'theme-classic', content: 'classic' },
+          { listing: 'theme-retro', content: 'retro' },
+        ];
+
+        function variantUrl(variant) {
+          var referrer =
+            'utm_source=musclog&utm_medium=experiment&utm_campaign=retro_theme&utm_content=' +
+            variant.content;
+          return PLAY + '&listing=' + variant.listing + '&referrer=' + encodeURIComponent(referrer);
+        }
+
+        var split = EXPERIMENT_ACTIVE && /Android/i.test(window.navigator.userAgent);
+        var target = split
+          ? variantUrl(VARIANTS[Math.floor(Math.random() * VARIANTS.length)])
+          : PLAY;
+
+        document.getElementById('play').href = target;
+        window.location.replace(target);
+      })();
+    </script>
+  </body>
+</html>

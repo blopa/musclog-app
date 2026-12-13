@@ -94,6 +94,7 @@ import Setting from '@/database/models/Setting';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { DEFAULT_LANG } from '@/lang/lang';
+import { getInstallTheme } from '@/services/installTheme';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
 import { resolveClaudeModel, resolveGeminiModel, resolveOpenAiModel } from '@/utils/aiModels';
 import { parseAiProviderOrder, usableProvidersInOrder } from '@/utils/aiProviderOrder';
@@ -459,6 +460,7 @@ const SettingsContext = createContext<SettingsContextType | undefined>(undefined
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SettingsState>(() => ({
     ...DEFAULT_STATE,
+    theme: getInstallTheme() ?? DEFAULT_STATE.theme,
     ...getSettingsMirror(),
   }));
   const [lockScopesUnknownAtMount] = useState(() => getSettingsMirror() === null && isDbReady());

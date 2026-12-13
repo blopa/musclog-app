@@ -90,6 +90,8 @@ describe('reseed keeps the supporter record', () => {
   it('passes the supporter key to clearAppAsyncStorage in database/seeders/prod.ts', () => {
     const source = fs.readFileSync(path.join(root, 'database/seeders/prod.ts'), 'utf8');
 
-    expect(source).toContain('clearAppAsyncStorage([ENCRYPTION_KEY, SUPPORTER_DEVICE_STATE])');
+    expect(source).toContain(
+      'clearAppAsyncStorage([ENCRYPTION_KEY, SUPPORTER_DEVICE_STATE, INSTALL_THEME_KEY])'
+    );
   });
 });

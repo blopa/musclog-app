@@ -163,6 +163,27 @@ export class SettingsService {
     );
   }
 
+  static async setInitialTheme(theme: ThemeOption): Promise<void> {
+    await database.write(async () => {
+      const settings = database.get<Setting>('settings');
+      const stored = await settings
+        .query(Q.where('type', THEME_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
+        .fetchCount();
+
+      if (stored > 0) {
+        return;
+      }
+
+      const now = Date.now();
+      await settings.create((setting) => {
+        setting.type = THEME_SETTING_TYPE;
+        setting.value = theme;
+        setting.createdAt = now;
+        setting.updatedAt = now;
+      });
+    });
+  }
+
   static async setTheme(theme: ThemeOption) {
     const now = Date.now();
 
