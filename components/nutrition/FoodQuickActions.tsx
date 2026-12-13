@@ -69,6 +69,7 @@ export function FoodQuickActions({
             variant="secondary"
             size="sm"
             width="full"
+            style={{ flexGrow: 1, justifyContent: 'center' }}
             onPress={onMyMeals}
           />
         )}
@@ -80,6 +81,7 @@ export function FoodQuickActions({
             variant="secondaryGradient"
             size="sm"
             width="full"
+            style={{ flexGrow: 1, justifyContent: 'center' }}
             onPress={onMoreOptions}
           />
         )}
