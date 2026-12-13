@@ -6,6 +6,12 @@ import type { Permission } from 'react-native-health-connect';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { healthConnectService, HealthConnectStatus } from '@/services/healthConnect';
 import { HealthConnectError } from '@/services/healthConnectErrors';
+import {
+  getPermissionDismissals,
+  isPermissionPromptLocked,
+  recordPermissionOutcome,
+  resetPermissionDismissals,
+} from '@/utils/healthPermissionCancellations';
 
 export interface PermissionStats {
   total: number;
@@ -24,6 +30,10 @@ export interface UseHealthConnectResult {
   hasAnyPermission: boolean;
   permissionStats: PermissionStats | null;
   isCheckingPermissions: boolean;
+  /** Android stopped showing the permission sheet after two dismissals; only settings can grant now. */
+  permissionPromptLocked: boolean;
+  /** Android 13 and older without Health Connect installed (or needing an update). */
+  needsHealthConnectInstall: boolean;
 
   initialize: () => Promise<boolean>;
   requestPermissions: () => Promise<boolean>;
@@ -44,7 +54,10 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
   const [permissionStats, setPermissionStats] = useState<PermissionStats | null>(null);
   const [isCheckingPermissions, setIsCheckingPermissions] = useState(false);
   const [error, setError] = useState<HealthConnectError | null>(null);
+  const [permissionPromptLocked, setPermissionPromptLocked] = useState(false);
 
+  const needsHealthConnectInstall =
+    Platform.OS === 'android' && status === HealthConnectStatus.NOT_INSTALLED;
   const isAvailable = status === HealthConnectStatus.AVAILABLE;
   const isInitialized = status === HealthConnectStatus.AVAILABLE;
   const isInitializing = status === HealthConnectStatus.INITIALIZING;
@@ -64,10 +77,17 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
       const hcError = err as HealthConnectError;
       console.error('Health Connect initialization failed:', hcError);
       setError(hcError);
-      setStatus(HealthConnectStatus.ERROR);
 
       if (hcError.code === 'SDK_NOT_AVAILABLE') {
+        // Keep "not installed" apart from a plain failure: only it gets the Play Store button.
+        const availability =
+          Platform.OS === 'android'
+            ? await healthConnectService.checkAvailability().catch(() => HealthConnectStatus.ERROR)
+            : HealthConnectStatus.ERROR;
+        setStatus(availability);
         showSnackbar('error', hcError.getUserMessage());
+      } else {
+        setStatus(HealthConnectStatus.ERROR);
       }
 
       return false;
@@ -92,6 +112,11 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
       setHasAllPermissions(hasAll);
       setHasAnyPermission(hasAny);
       setPermissionStats(stats);
+
+      if (hasAll && Platform.OS === 'android') {
+        await resetPermissionDismissals();
+        setPermissionPromptLocked(false);
+      }
     } catch (err) {
       const hcError = err as HealthConnectError;
       console.error('Error checking permissions:', hcError);
@@ -126,7 +151,23 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
 
     try {
       setError(null);
+      const grantedBefore =
+        Platform.OS === 'android'
+          ? await healthConnectService
+              .getGrantedPermissions()
+              .then((granted) => granted.length)
+              .catch(() => 0)
+          : 0;
       const result = await healthConnectService.requestPermissions();
+
+      if (Platform.OS === 'android') {
+        const dismissals = await recordPermissionOutcome({
+          grantedBefore,
+          grantedAfter: result.granted.length,
+          deniedAfter: result.denied.length,
+        });
+        setPermissionPromptLocked(isPermissionPromptLocked(dismissals));
+      }
 
       const hasRequiredPermissions = result.denied.length === 0;
       const hasAnyGrantedPermission = result.granted.length > 0;
@@ -187,6 +228,16 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
   }, [initialize]);
 
   useEffect(() => {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+
+    void getPermissionDismissals().then((dismissals) =>
+      setPermissionPromptLocked(isPermissionPromptLocked(dismissals))
+    );
+  }, []);
+
+  useEffect(() => {
     if (!isInitialized) {
       return;
     }
@@ -208,6 +259,8 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
     hasAnyPermission,
     permissionStats,
     isCheckingPermissions,
+    permissionPromptLocked,
+    needsHealthConnectInstall,
 
     initialize,
     requestPermissions,

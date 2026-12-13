@@ -1,21 +1,12 @@
-import {
-  Apple,
-  ChevronRight,
-  Dumbbell,
-  Heart,
-  Languages,
-  RefreshCw,
-  Ruler,
-  Scale,
-} from 'lucide-react-native';
+import { Apple, ChevronRight, Dumbbell, Heart, Languages, Ruler, Scale } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { SettingsCard } from '@/components/cards/SettingsCard';
 import { CnfDatasetControls } from '@/components/settings/CnfDatasetControls';
-import { Button } from '@/components/theme/Button';
+import { HealthSyncPanel } from '@/components/settings/HealthSyncPanel';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -32,7 +23,6 @@ import SettingsService from '@/database/services/SettingsService';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSettings } from '@/hooks/useSettings';
 import { useStorageSizeFormatter } from '@/hooks/useStorageSizeFormatter';
-import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
 import i18n, { AVAILABLE_LANGUAGES, EN_US, languageLabels } from '@/lang/lang';
 import { CNF_DATASET } from '@/utils/cnf/cnfDataset';
@@ -73,13 +63,17 @@ type BasicSettingsModalProps = {
 export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { syncNow, isSyncing, isSyncEnabled } = useSyncTracking();
 
   const {
     units,
     connectHealthData: debouncedConnectHealthData,
     readHealthData: debouncedReadHealthData,
     writeHealthData: debouncedWriteHealthData,
+    readHealthBodyMetrics,
+    writeHealthBodyMetrics,
+    readHealthNutrition,
+    writeHealthNutrition,
+    writeHealthWorkouts,
     foodSearchSource,
     language,
     flushAllPendingChanges,
@@ -219,6 +213,14 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
     { label: t('settings.basicSettings.energyUnitKj'), value: 'kj' },
   ];
 
+  const healthApp = t(
+    Platform.OS === 'ios'
+      ? 'settings.basicSettings.healthSync.appIos'
+      : 'settings.basicSettings.healthSync.appAndroid'
+  );
+  const healthSyncText = (key: string) =>
+    t(`settings.basicSettings.healthSync.${key}`, { app: healthApp });
+
   const healthSettingsItems = [
     {
       key: 'connect',
@@ -234,12 +236,55 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
             value: debouncedReadHealthData,
             onValueChange: handleChange.bind(null, 'readHealthData'),
           },
+          ...(debouncedReadHealthData
+            ? [
+                {
+                  key: 'readBodyMetrics',
+                  label: healthSyncText('readBodyMetrics'),
+                  subtitle: healthSyncText('readBodyMetricsSubtitle'),
+                  value: readHealthBodyMetrics,
+                  onValueChange: handleChange.bind(null, 'readHealthBodyMetrics'),
+                },
+                {
+                  key: 'readNutrition',
+                  label: healthSyncText('readNutrition'),
+                  subtitle: healthSyncText('readNutritionSubtitle'),
+                  value: readHealthNutrition,
+                  onValueChange: handleChange.bind(null, 'readHealthNutrition'),
+                },
+              ]
+            : []),
           {
             key: 'write',
             label: t('settings.basicSettings.writeHealthData'),
             value: debouncedWriteHealthData,
             onValueChange: handleChange.bind(null, 'writeHealthData'),
           },
+          ...(debouncedWriteHealthData
+            ? [
+                {
+                  key: 'writeBodyMetrics',
+                  label: healthSyncText('writeBodyMetrics'),
+                  subtitle: healthSyncText('writeBodyMetricsSubtitle'),
+                  value: writeHealthBodyMetrics,
+                  onValueChange: handleChange.bind(null, 'writeHealthBodyMetrics'),
+                },
+                {
+                  key: 'writeNutrition',
+                  label: healthSyncText('writeNutrition'),
+                  subtitle: healthSyncText('writeNutritionSubtitle'),
+                  value: writeHealthNutrition,
+                  onValueChange: handleChange.bind(null, 'writeHealthNutrition'),
+                },
+                {
+                  key: 'writeWorkouts',
+                  label: healthSyncText('writeWorkouts'),
+                  subtitle: healthSyncText('writeWorkoutsSubtitle'),
+                  value: writeHealthWorkouts,
+                  onValueChange: handleChange.bind(null, 'writeHealthWorkouts'),
+                },
+              ]
+            : []),
         ]
       : []),
   ];
@@ -383,22 +428,13 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
             }
           />
 
-          {isSyncEnabled ? (
-            <View className="mt-3">
-              <Button
-                label={
-                  isSyncing
-                    ? t('settings.basicSettings.syncing')
-                    : t('settings.basicSettings.syncNow')
-                }
-                onPress={syncNow}
-                icon={RefreshCw}
-                variant="secondary"
-                size="sm"
-                width="full"
-                loading={isSyncing}
-              />
-            </View>
+          {debouncedConnectHealthData && Platform.OS !== 'web' ? (
+            <>
+              <Text className="mt-3 px-5 text-sm" style={{ color: theme.colors.text.secondary }}>
+                {healthSyncText('scopesHint')}
+              </Text>
+              <HealthSyncPanel />
+            </>
           ) : null}
 
           <Text

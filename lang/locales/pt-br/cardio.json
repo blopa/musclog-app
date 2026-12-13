@@ -26,6 +26,8 @@
     "failed": "Não foi possível salvar. Tente novamente.",
     "needsDistanceAndTime": "Informe uma distância e uma duração para salvar.",
     "futureError": "Isso está no futuro. Escolha quando você terminou.",
-    "noPace": "—"
+    "noPace": "—",
+    "exportToHealth": "Exportar para o {{app}}",
+    "exportToHealthSubtitle": "Desative para deixar esta sessão fora do {{app}}, por exemplo se seu relógio já a registrou."
   }
 }

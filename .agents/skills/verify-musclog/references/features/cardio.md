@@ -51,6 +51,7 @@ A walk or a run that has no sets: a distance, a duration and an end time. It is 
 - `outdoor` and `treadmill`: "On a treadmill" switches the catalogue entry used for the log.
 - `watch-calories`: optional calories from a watch; 0 means use the estimate.
 - `distance-unit`: the distance label follows the account unit.
+- `per-session-health-export`: on native when "Connect health data" is on, an "Export to Apple Health" / "Export to Health Connect" switch defaults to the `write_health_workouts` setting and lets the user override export for that single cardio session.
 
 ## User navigation
 

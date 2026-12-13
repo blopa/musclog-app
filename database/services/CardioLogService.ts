@@ -24,6 +24,12 @@ export interface CardioSessionInput {
   workoutName: string;
   treadmill?: boolean;
   caloriesOverride?: number;
+  /**
+   * The per-session switch: `false` keeps this session out of Health Connect / Apple Health, `true`
+   * writes it even when the "Export workouts" category is off, and leaving it out follows that
+   * category setting.
+   */
+  exportToHealth?: boolean;
 }
 
 export class CardioLogService {
@@ -86,18 +92,28 @@ export class CardioLogService {
       return log;
     });
 
+    if (input.exportToHealth === false) {
+      return workoutLog;
+    }
+
     try {
       const units = await SettingsService.getUnits();
-      const hcRecordId = await writeWorkoutToHealthConnect({
+      const payload = {
         workoutName,
         startedAt,
         completedAt: endedAt,
         caloriesBurned: caloriesBurned > 0 ? caloriesBurned : undefined,
-        workoutType: 'cardio',
+        workoutType: 'cardio' as const,
         units,
         activity,
         distanceM,
-      });
+      };
+
+      const hcRecordId =
+        input.exportToHealth === true
+          ? await writeWorkoutToHealthConnect(payload, { manual: true })
+          : await writeWorkoutToHealthConnect(payload);
+
       if (hcRecordId) {
         await database.write(async () => {
           await workoutLog.update((record) => {

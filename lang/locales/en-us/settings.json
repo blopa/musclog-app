@@ -65,7 +65,52 @@
       "energyUnit": "Energy unit",
       "energyUnitKcal": "Kilocalories",
       "energyUnitKj": "Kilojoules",
-      "energyUnitHint": "Changes how energy is shown and entered. Your data stays stored in kilocalories."
+      "energyUnitHint": "Changes how energy is shown and entered. Your data stays stored in kilocalories.",
+      "healthSync": {
+        "appIos": "Apple Health",
+        "appAndroid": "Health Connect",
+        "lastSynced": "Last synced {{time}}",
+        "neverSynced": "Not synced yet",
+        "staleHint": "The last sync was over a day ago. Tap Sync now to catch up.",
+        "batteryTip": "If syncing stops while the app is closed, set battery usage to Unrestricted for Musclog and Health Connect in your phone's settings.",
+        "scopesHint": "Import brings data into Musclog; export sends what you log in Musclog to {{app}}. If a scale or watch app already writes a type to {{app}}, leave its export off here so it isn't recorded twice.",
+        "readBodyMetrics": "Import body measurements",
+        "readBodyMetricsSubtitle": "Weight, height, body fat and lean mass",
+        "writeBodyMetrics": "Export body measurements",
+        "writeBodyMetricsSubtitle": "Weigh-ins and measurements you log here",
+        "readNutrition": "Import food",
+        "readNutritionSubtitle": "Meals other apps wrote to {{app}}",
+        "writeNutrition": "Export food",
+        "writeNutritionSubtitle": "Meals you log here",
+        "writeWorkouts": "Export workouts",
+        "writeWorkoutsSubtitle": "Walks and runs you log. Each cardio log also has its own switch, and any workout can be saved from its menu.",
+        "manageAccess": "Manage access",
+        "manageAccessSubtitleIos": "How to change what Musclog can read in Apple Health",
+        "manageAccessSubtitleAndroid": "Open Health Connect to change what Musclog can use",
+        "doubleCounting": "Fix double counting",
+        "doubleCountingSubtitle": "Steps or calories from two sources can add up twice",
+        "pauseVsRevokeIos": "Turning sync off only pauses Musclog. {{app}} still lists Musclog as allowed until you turn its categories off there, and anything already written stays in {{app}} until you delete it (Health app > Profile > Privacy > Apps > Musclog > Delete All Data from Musclog).",
+        "pauseVsRevokeAndroid": "Turning sync off only pauses Musclog. Musclog stays allowed in {{app}} until you remove its access there, and anything already written stays until you delete it (choose \"Also delete Musclog data\" when removing access).",
+        "missingAccess": "Some data types are not shared with Musclog. Open Manage access to change that.",
+        "promptLocked": "Android stopped showing the permission screen after it was dismissed twice. Open Manage access to allow access in Health Connect.",
+        "installHealthConnect": "Install Health Connect",
+        "installBody": "Health Connect is not installed or needs an update on this phone.",
+        "iosEmptyHint": "Apple Health does not tell Musclog which data you allowed, so an empty result can mean nothing was recorded or access is off. To check, open Settings > Privacy & Security > Health > Musclog, or the Health app > Profile > Privacy > Apps > Musclog.",
+        "limitedHistory": "Apple Health is sharing only part of your history with Musclog (from {{date}}), so older charts will look empty. To share more, open the Health app > Profile > Privacy > Apps > Musclog.",
+        "help": {
+          "manage": {
+            "title": "Change access in Apple Health",
+            "bodyIos": "Apple does not let apps open the Health permission screen, so go there yourself.\n\nOpen the Health app, tap your profile picture, then Privacy > Apps > Musclog. Or open Settings > Privacy & Security > Health > Musclog.\n\nTurn data types on or off there, or choose Turn Off All to remove access. To delete what Musclog wrote, use Delete All Data from Musclog on the same screen."
+          },
+          "doubleCounting": {
+            "title": "Fix double counting",
+            "bodyIos": "When two sources record the same steps or calories (for example your phone and a watch), Apple Health uses the one ranked higher.\n\nTo change the order, open the Health app > Browse > pick the category (such as Steps) > Data Sources & Access > Edit, then drag the sources. A newly connected app is added at the top, so check the order after connecting one.",
+            "bodyAndroid": "When two sources record the same steps or sleep, Health Connect uses the one ranked higher.\n\nTo change the order, open Health Connect > Manage data > Data sources and priority, pick the category and drag the sources. Removing an app from the list only leaves it out of the totals; it can still write data until you remove its access.\n\nHeart rate, nutrition and workouts are not merged by priority, so let only one app write each of them."
+          },
+          "confirmIos": "Open Settings",
+          "confirmAndroid": "Open Health Connect"
+        }
+      }
     },
     "migration": {
       "title": "Data migration",

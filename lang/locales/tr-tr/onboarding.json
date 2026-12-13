@@ -142,7 +142,12 @@
       "initializing": "Health Connect başlatılıyor...",
       "syncing": "Sağlık verileri eşitleniyor...",
       "processing": "İşleniyor...",
-      "continue": "Devam et"
+      "continue": "Devam et",
+      "primingIos": "Apple Health hangi verilerin paylaşılacağını soracak. Ne kadar geriye gidileceğini sorduğunda, eski eğilimler boş kalmasın diye tüm geçmişinizi seçin.",
+      "primingAndroid": "Health Connect hangi verilerin paylaşılacağını soracak. Musclog bunları kilo, beslenme, adımlar ve antrenmanlar için kullanır; bunu istediğiniz zaman değiştirebilirsiniz.",
+      "installHealthConnect": "Health Connect’i yükle",
+      "openHealthConnectSettings": "Health Connect ayarlarını aç",
+      "promptLocked": "Android, izin ekranı iki kez kapatıldıktan sonra onu göstermeyi bıraktı. Erişime izin vermek için Health Connect ayarlarını açın."
     },
     "landing": {
       "getStarted": "Başla",

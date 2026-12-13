@@ -26,6 +26,8 @@
     "failed": "No se pudo guardar. Inténtalo de nuevo.",
     "needsDistanceAndTime": "Introduce una distancia y una duración para guardar.",
     "futureError": "Eso está en el futuro. Elige cuándo terminaste.",
-    "noPace": "—"
+    "noPace": "—",
+    "exportToHealth": "Exportar a {{app}}",
+    "exportToHealthSubtitle": "Desactívalo para dejar esta sesión fuera de {{app}}, por ejemplo si tu reloj ya la registró."
   }
 }

@@ -53,6 +53,8 @@ export const TRAINING_SETUP_DATA = 'trainingSetupData';
 
 export const HEALTH_CONNECT_PROMPT_PENDING = 'healthConnectPromptPending';
 
+export const HEALTH_CONNECT_PERMISSION_DISMISSALS = 'healthConnectPermissionDismissals';
+
 export const REVIEW_PROMPT_STATE = 'reviewPromptState';
 
 export const PREMIUM_DEVICE_STATE = 'premiumDeviceState';

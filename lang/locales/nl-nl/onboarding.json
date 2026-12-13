@@ -142,7 +142,12 @@
       "initializing": "Health Connect initialiseren...",
       "syncing": "Gezondheidsgegevens synchroniseren...",
       "processing": "Verwerken...",
-      "continue": "Doorgaan"
+      "continue": "Doorgaan",
+      "primingIos": "Apple Health vraagt welke gegevens je wilt delen. Kies bij de vraag hoe ver terug je hele geschiedenis, zodat oudere trends niet leeg zijn.",
+      "primingAndroid": "Health Connect vraagt welke gegevens je wilt delen. Musclog gebruikt ze voor gewicht, voeding, stappen en workouts, en je kunt dit altijd wijzigen.",
+      "installHealthConnect": "Health Connect installeren",
+      "openHealthConnectSettings": "Health Connect-instellingen openen",
+      "promptLocked": "Android toont het toestemmingsscherm niet meer nadat het twee keer is weggedrukt. Open de Health Connect-instellingen om toegang te geven."
     },
     "landing": {
       "getStarted": "Aan de slag",

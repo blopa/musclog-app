@@ -142,7 +142,12 @@
       "initializing": "Inizializzazione di Health Connect...",
       "syncing": "Sincronizzazione dei dati di salute...",
       "processing": "Elaborazione...",
-      "continue": "Continua"
+      "continue": "Continua",
+      "primingIos": "Apple Health chiederà quali dati condividere. Quando chiede fino a quando risalire, scegli tutta la tua cronologia, così le tendenze più vecchie non restano vuote.",
+      "primingAndroid": "Health Connect chiederà quali dati condividere. Musclog li usa per peso, alimentazione, passi e allenamenti, e puoi cambiarli in qualsiasi momento.",
+      "installHealthConnect": "Installa Health Connect",
+      "openHealthConnectSettings": "Apri le impostazioni di Health Connect",
+      "promptLocked": "Android ha smesso di mostrare la schermata dei permessi dopo che è stata chiusa due volte. Apri le impostazioni di Health Connect per consentire l’accesso."
     },
     "landing": {
       "getStarted": "Inizia",

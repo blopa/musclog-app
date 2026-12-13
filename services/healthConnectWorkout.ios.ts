@@ -18,6 +18,8 @@ import { resolveHealthActivity, workoutTotals } from '@/utils/healthWorkoutActiv
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
+import { isHealthScopeEnabled } from './healthSyncScopes';
+
 export interface SegmentItem {
   exerciseName: string;
   totalReps: number;
@@ -97,9 +99,14 @@ function formatSegmentBreakdown(
 }
 
 export async function writeWorkoutToHealthConnect(
-  payload: CompletedWorkoutPayload
+  payload: CompletedWorkoutPayload,
+  options: { manual?: boolean } = {}
 ): Promise<string | undefined> {
   try {
+    if (!options.manual && !(await isHealthScopeEnabled('writeHealthWorkouts'))) {
+      return undefined;
+    }
+
     if (
       authorizationStatusFor(WorkoutTypeIdentifier as unknown as ObjectTypeIdentifier) !==
       AuthorizationStatus.sharingAuthorized

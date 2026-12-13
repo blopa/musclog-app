@@ -617,15 +617,18 @@ export default function PastWorkoutDetailModal({
           sets: exerciseSets.map((s) => ({ reps: s.reps ?? 0, weight: s.weight ?? 0 })),
         }));
 
-      const hcRecordId = await writeWorkoutToHealthConnect({
-        workoutName: log.workoutName,
-        startedAt: log.startedAt,
-        completedAt: log.completedAt!,
-        totalVolume: log.totalVolume ?? undefined,
-        caloriesBurned: log.caloriesBurned ?? undefined,
-        workoutType: log.type ?? undefined,
-        segmentItems,
-      });
+      const hcRecordId = await writeWorkoutToHealthConnect(
+        {
+          workoutName: log.workoutName,
+          startedAt: log.startedAt,
+          completedAt: log.completedAt!,
+          totalVolume: log.totalVolume ?? undefined,
+          caloriesBurned: log.caloriesBurned ?? undefined,
+          workoutType: log.type ?? undefined,
+          segmentItems,
+        },
+        { manual: true }
+      );
 
       if (hcRecordId) {
         await database.write(async () => {

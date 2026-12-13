@@ -9,7 +9,7 @@
     "management": "Zarządzanie",
     "loading": "Wczytywanie...",
     "syncing": {
-      "healthKit": "Synchronizacja z HealthKit..."
+      "healthKit": "Synchronizacja z Apple Health..."
     },
     "bmiStatus": {
       "underweight": "Niedowaga",

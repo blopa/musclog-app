@@ -26,6 +26,8 @@
     "failed": "Couldn't save this. Please try again.",
     "needsDistanceAndTime": "Enter a distance and a duration to save.",
     "futureError": "That's in the future. Pick when you finished.",
-    "noPace": "—"
+    "noPace": "—",
+    "exportToHealth": "Export to {{app}}",
+    "exportToHealthSubtitle": "Turn off to keep this session out of {{app}}, for example if your watch already recorded it."
   }
 }

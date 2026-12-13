@@ -19,7 +19,11 @@ sources:
   - services/healthConnectNutrition.ios.ts
   - services/healthConnectWorkout.ts
   - services/healthConnectWorkout.ios.ts
+  - services/healthConnectWorkout.web.ts
   - services/healthDataSync.ts
+  - services/healthHistoryLimit.ts
+  - services/healthHistoryLimit.ios.ts
+  - services/healthSyncScopes.ts
   - services/healthBodyMetricsPrefill.android.ts
   - services/healthBodyMetricsPrefill.ios.ts
   - services/nutritionHealthExport.ts
@@ -27,22 +31,35 @@ sources:
   - services/dailyStepsRefresh.ts
   - hooks/useHealthConnectPermissions.ts
   - hooks/useDailySteps.ts
+  - utils/healthConnectInstall.ts
+  - utils/healthPermissionCancellations.ts
+  - utils/healthSyncFreshness.ts
   - app/app/onboarding/health-connect.tsx
   - components/modals/BasicSettingsModal.tsx
+  - components/settings/HealthSyncPanel.tsx
 tests:
   - services/__tests__/healthConnectFitnessSync.test.ts
   - services/__tests__/healthConnectFitnessSync.ios.test.ts
   - services/__tests__/healthConnectNutrition.test.ts
   - services/__tests__/healthConnectNutrition.ios.test.ts
   - services/__tests__/healthDataSync.test.ts
+  - services/__tests__/healthHistoryLimit.ios.test.ts
   - services/__tests__/healthPermissionsManifest.test.ts
+  - services/__tests__/healthSyncScopes.test.ts
   - services/__tests__/nutritionHealthExport.test.ts
   - services/__tests__/nutritionHealthOwnership.test.ts
   - services/__tests__/dailyStepsRefresh.test.ts
+  - utils/__tests__/healthPermissionCancellations.test.ts
+  - utils/__tests__/healthSyncFreshness.test.ts
 settings:
   - connect_health_data
   - read_health_data
   - write_health_data
+  - read_health_body_metrics
+  - write_health_body_metrics
+  - read_health_nutrition
+  - write_health_nutrition
+  - write_health_workouts
   - health_nutrition_takeovers
 tables: [user_metrics, nutrition_logs, nutrition_health_ownership]
 related: [onboarding, workout-session, nutrition-goals, body-metrics, home, devices-bluetooth, data-management]
@@ -60,7 +77,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - Platforms: Android (`react-native-health-connect`) and iOS (`@kingstinct/react-native-healthkit`). Each platform has `.ios.ts` or `.android.ts` siblings beside the shared file.
 - Web: `services/healthConnect.web.ts` exists, but this pass did not confirm its behaviour, so no web health sync is claimed. Health screens are not reachable on web by any evidence found.
 - Permissions are asked by the OS. The list of requested types is `REQUIRED_HEALTH_PERMISSIONS` in `services/healthPermissionsShared.ts`; the Android manifest entries come from the `react-native-health-connect` plugin.
-- Settings that gate the sync: `connect_health_data` ("Connect health data") is the master switch. "Read health data" and "Write health data" appear only when it is on (`components/modals/BasicSettingsModal.tsx`). Both are in Settings → Basic settings.
+- Settings that gate the sync: `connect_health_data` ("Connect health data") is the master switch. "Read health data" and "Write health data" appear only when it is on (`components/modals/BasicSettingsModal.tsx`), with per-category switches beneath them (`read_health_body_metrics`, `read_health_nutrition` under Read; `write_health_body_metrics`, `write_health_nutrition`, `write_health_workouts` under Write; all default on unless explicitly saved as `false`). Both are in Settings → Basic settings. On native, `HealthSyncPanel` appears underneath with sync freshness ("Last synced" / "Not synced yet"), a "Sync now" button, "Manage access", "Fix double counting", platform-specific notices (Android Health Connect install/update CTA, Android two-dismissal lockout notice, Android battery optimization tip, iOS limited-history notice via `getEarliestAuthorizedSampleDates`, iOS read-opacity hint), and pause-vs-revoke copy.
 - Nutrition ownership facts live in `nutrition_health_ownership`; the legacy setting `health_nutrition_takeovers` is only read by a one-time boot migration.
 
 ## Sub-features
@@ -75,8 +92,8 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 
 ## User navigation
 
-- Settings → Basic settings → "Connect health data" (switch), then "Read health data" and "Write health data" beneath it. "Health data" is the group title with the subtitle "Sync your workouts and body metrics".
-- Onboarding: the Health screen `/app/onboarding/health-connect` ("Connect Your Health"; primary button "Allow health access", or "Review health access" when some access is already granted). It is shown after the nutrition results for setups without training answers; a training setup gets it after the first workout summary.
+- Settings → Basic settings → "Connect health data" (switch), then "Read health data" (with "Import body measurements", "Import food") and "Write health data" (with "Export body measurements", "Export food", "Export workouts") beneath it, followed on native by `HealthSyncPanel` ("Last synced", "Sync now", "Manage access", "Fix double counting"). "Health data" is the group title with the subtitle "Sync your workouts and body metrics".
+- Onboarding: the Health screen `/app/onboarding/health-connect` ("Connect Your Health"; primary button "Allow health access", "Review health access" when some access is granted, "Install Health Connect" on Android when Health Connect is missing/outdated, or "Open Health Connect settings" after two consecutive Android dismissals). Shows platform-specific priming text beforehand (reminding iOS users to allow full history). It is shown after the nutrition results for setups without training answers; a training setup gets it after the first workout summary.
 - After the first completed workout, the workout summary may show the Health Connect prompt once (`HEALTH_CONNECT_PROMPT_PENDING` is set by the first-workout screen and read by `app/app/workout/workout-summary.tsx`).
 - Leave the Health screen with its back or skip control; the choice is saved in Settings.
 

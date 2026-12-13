@@ -9,7 +9,7 @@
     "management": "Yönetim",
     "loading": "Yükleniyor...",
     "syncing": {
-      "healthKit": "HealthKit ile eşitleniyor..."
+      "healthKit": "Apple Health ile eşitleniyor..."
     },
     "bmiStatus": {
       "underweight": "Zayıf",

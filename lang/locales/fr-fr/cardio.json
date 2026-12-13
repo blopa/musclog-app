@@ -26,6 +26,8 @@
     "failed": "Impossible d'enregistrer. Réessaie.",
     "needsDistanceAndTime": "Saisis une distance et une durée pour enregistrer.",
     "futureError": "C'est dans le futur. Choisis quand tu as terminé.",
-    "noPace": "—"
+    "noPace": "—",
+    "exportToHealth": "Exporter vers {{app}}",
+    "exportToHealthSubtitle": "Désactivez pour garder cette séance hors de {{app}}, par exemple si votre montre l’a déjà enregistrée."
   }
 }

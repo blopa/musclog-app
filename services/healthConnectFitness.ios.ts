@@ -31,6 +31,7 @@ import {
   MetricType,
   TimestampConverter,
 } from './healthDataTransform';
+import { isHealthScopeEnabled } from './healthSyncScopes';
 
 export interface FitnessSyncCounts {
   totalRead: number;
@@ -72,7 +73,8 @@ async function isWriteSyncEnabled(): Promise<boolean> {
   try {
     return (
       (await isSettingEnabled(CONNECT_HEALTH_DATA_SETTING_TYPE)) &&
-      (await isSettingEnabled(WRITE_HEALTH_DATA_SETTING_TYPE))
+      (await isSettingEnabled(WRITE_HEALTH_DATA_SETTING_TYPE)) &&
+      (await isHealthScopeEnabled('writeHealthBodyMetrics'))
     );
   } catch {
     return false;
@@ -90,6 +92,13 @@ async function canWriteQuantity(id: QuantityTypeIdentifier): Promise<boolean> {
     authorizationStatusFor(id as ObjectTypeIdentifier) === AuthorizationStatus.sharingAuthorized
   );
 }
+
+const BODY_METRIC_TYPES = new Set<MetricType>([
+  MetricType.HEIGHT,
+  MetricType.WEIGHT,
+  MetricType.BODY_FAT,
+  MetricType.LEAN_BODY_MASS,
+]);
 
 const HK_METRICS: {
   metricType: MetricType;
@@ -255,8 +264,15 @@ export async function syncFitnessMetrics(
     skipped: 0,
   };
 
+  const readBodyMetrics = await isHealthScopeEnabled('readHealthBodyMetrics');
+
   for (const def of HK_METRICS) {
     try {
+      if (!readBodyMetrics && BODY_METRIC_TYPES.has(def.metricType)) {
+        totals.skipped += 1;
+        continue;
+      }
+
       if (!(await canReadQuantity(def.hkId))) {
         totals.skipped += 1;
         continue;

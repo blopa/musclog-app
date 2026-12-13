@@ -21,6 +21,7 @@ import { healthConnectService } from './healthConnect';
 import { HC_SENTINEL_FOOD_NAME, HC_SENTINEL_FOOD_SOURCE } from './healthConnectConstants';
 import { RETRY_CONFIG } from './healthConnectErrors';
 import { TimestampConverter } from './healthDataTransform';
+import { isHealthScopeEnabled } from './healthSyncScopes';
 import { loadOwnershipContext, reconcileOwnedRecord } from './nutritionHealthOwnership';
 import { NOT_WRITTEN, type NutritionHealthWriteResult } from './nutritionHealthTypes';
 
@@ -36,7 +37,8 @@ async function isReadSyncEnabled(): Promise<boolean> {
   try {
     return (
       (await isSettingEnabled(CONNECT_HEALTH_DATA_SETTING_TYPE)) &&
-      (await isSettingEnabled(READ_HEALTH_DATA_SETTING_TYPE))
+      (await isSettingEnabled(READ_HEALTH_DATA_SETTING_TYPE)) &&
+      (await isHealthScopeEnabled('readHealthNutrition'))
     );
   } catch {
     return false;
@@ -47,7 +49,8 @@ async function isWriteSyncEnabled(): Promise<boolean> {
   try {
     return (
       (await isSettingEnabled(CONNECT_HEALTH_DATA_SETTING_TYPE)) &&
-      (await isSettingEnabled(WRITE_HEALTH_DATA_SETTING_TYPE))
+      (await isSettingEnabled(WRITE_HEALTH_DATA_SETTING_TYPE)) &&
+      (await isHealthScopeEnabled('writeHealthNutrition'))
     );
   } catch {
     return false;

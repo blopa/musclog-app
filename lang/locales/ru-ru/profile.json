@@ -9,7 +9,7 @@
     "management": "Управление",
     "loading": "Загрузка...",
     "syncing": {
-      "healthKit": "Синхронизация с HealthKit..."
+      "healthKit": "Синхронизация с Apple Health..."
     },
     "bmiStatus": {
       "underweight": "Недостаточный вес",

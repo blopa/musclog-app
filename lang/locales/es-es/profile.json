@@ -9,7 +9,7 @@
     "management": "Gestión",
     "loading": "Cargando...",
     "syncing": {
-      "healthKit": "Sincronizando con HealthKit..."
+      "healthKit": "Sincronizando con Apple Health..."
     },
     "bmiStatus": {
       "underweight": "Bajo peso",

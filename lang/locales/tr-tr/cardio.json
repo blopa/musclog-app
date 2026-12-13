@@ -26,6 +26,8 @@
     "failed": "Bu kaydedilemedi. Lütfen tekrar dene.",
     "needsDistanceAndTime": "Kaydetmek için bir mesafe ve süre gir.",
     "futureError": "Bu gelecekte bir tarih. Ne zaman bitirdiğini seç.",
-    "noPace": "—"
+    "noPace": "—",
+    "exportToHealth": "{{app}} uygulamasına aktar",
+    "exportToHealthSubtitle": "Bu seansı {{app}} dışında tutmak için kapatın; örneğin saatiniz onu zaten kaydettiyse."
   }
 }

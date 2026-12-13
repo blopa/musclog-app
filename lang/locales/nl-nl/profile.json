@@ -9,7 +9,7 @@
     "management": "Beheer",
     "loading": "Laden...",
     "syncing": {
-      "healthKit": "Synchroniseren met HealthKit..."
+      "healthKit": "Synchroniseren met Apple Health..."
     },
     "bmiStatus": {
       "underweight": "Ondergewicht",
