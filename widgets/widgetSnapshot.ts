@@ -18,6 +18,15 @@ export type WidgetPalette = {
   carbs: string;
   fat: string;
   track: string;
+  // Optional so stored snapshots from older builds still render as flat widgets.
+  retro?: {
+    outline: string;
+    plate: string;
+    outlineWidth: number;
+    offset: number;
+    cameraFill: string;
+    cameraInk: string;
+  };
 };
 
 export type NutritionWidgetState = 'ready' | 'stale';
@@ -61,7 +70,8 @@ export function widgetTrackColor(text: string): string {
 }
 
 export function widgetPalette(
-  colors: Pick<Theme['colors'], 'background' | 'text' | 'accent' | 'macros'>
+  colors: Pick<Theme['colors'], 'background' | 'text' | 'accent' | 'macros'>,
+  skin?: Theme['skin']
 ): WidgetPalette {
   return {
     background: colors.background.primary,
@@ -72,6 +82,16 @@ export function widgetPalette(
     carbs: colors.macros.carbs.bg,
     fat: colors.macros.fat.bg,
     track: widgetTrackColor(colors.text.primary),
+    ...(skin?.id === 'memphis' && {
+      retro: {
+        outline: skin.tones.dark.outline,
+        plate: skin.tones.primary.plate,
+        outlineWidth: skin.outline.regular,
+        offset: skin.plateOffset.sm,
+        cameraFill: skin.tones.yellow.fill,
+        cameraInk: skin.tones.yellow.ink,
+      },
+    }),
   };
 }
 

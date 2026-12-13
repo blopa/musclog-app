@@ -1,10 +1,13 @@
 import { HStack, Link, RoundedRectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
+  background,
+  border,
   containerBackground,
   font,
   foregroundStyle,
   frame,
   lineLimit,
+  padding,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
@@ -19,6 +22,7 @@ import { type ActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from './activi
 function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: WidgetEnvironment) {
   'widget';
   const { palette } = props;
+  const { retro } = palette;
   const isSmall = environment.widgetFamily === 'systemSmall';
   const smallRowLength = 10;
 
@@ -27,7 +31,7 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: Widge
       {levels.map((level, index) => (
         <RoundedRectangle
           key={`${key}-${index}`}
-          cornerRadius={2}
+          cornerRadius={retro ? 0 : 2}
           modifiers={[
             foregroundStyle(props.levelColors[level]),
             frame({ maxWidth: Infinity, minHeight: squareHeight, maxHeight: squareHeight }),
@@ -110,7 +114,19 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: Widge
   return (
     <Link
       destination={props.url}
-      modifiers={[containerBackground(palette.background, 'widget'), widgetURL(props.url)]}
+      modifiers={[
+        ...(retro
+          ? [
+              padding({ all: 4 }),
+              background(palette.background),
+              border({ content: retro.outline, width: retro.outlineWidth }),
+              padding({ trailing: retro.offset, bottom: retro.offset }),
+              background(retro.plate),
+            ]
+          : []),
+        containerBackground(palette.background, 'widget'),
+        widgetURL(props.url),
+      ]}
     >
       {body()}
     </Link>

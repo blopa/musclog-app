@@ -148,9 +148,38 @@ describe('Android widget layouts', () => {
     }
   );
 
-  it('leaves the macro column room to fill on the narrowest 4x2 footprint', () => {
-    const root = layouts.Nutrition()(nutrition);
-    const row = root.children[0];
+  const retro = {
+    outline: '#101112',
+    plate: '#212223',
+    outlineWidth: 2,
+    offset: 4,
+    cameraFill: '#313233',
+    cameraInk: '#414243',
+  };
+  const retroPalette = { ...palette, retro };
+
+  it.each(cases)('%s keeps its tap target and displays the retro frame', (_label, key, props) => {
+    const root = layouts[key]()({ ...props, palette: retroPalette });
+
+    expect(root.name).toBe('Button');
+    expect(root.props.colors).toMatchObject({ containerColor: retro.plate });
+    expect(root.props.contentPadding).toMatchObject({ end: retro.offset, bottom: retro.offset });
+    expect(root.children[0].props.modifiers).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ $type: 'background', color: retro.outline }),
+      ])
+    );
+    walk(root, (node) => {
+      expect(node.children.length).toBeLessThanOrEqual(MAX_CHILDREN);
+      expect(SUPPORTED_VIEWS.has(node.name)).toBe(true);
+      const modifiers = (node.props.modifiers ?? []) as { $type: string }[];
+      modifiers.forEach((modifier) => expect(SUPPORTED_MODIFIERS.has(modifier.$type)).toBe(true));
+    });
+  });
+
+  it.each([false, true])('leaves the macro column room at minimum width (retro: %s)', (styled) => {
+    const root = layouts.Nutrition()({ ...nutrition, palette: styled ? retroPalette : palette });
+    const row = styled ? root.children[0].children[0] : root.children[0];
     type Modifier = { $type: string; width?: number; all?: number };
     const modifiersOf = (node: Node) => (node.props.modifiers ?? []) as Modifier[];
     const fixedWidth = (node: Node) =>
@@ -165,17 +194,22 @@ describe('Android widget layouts', () => {
     expect(modifiersOf(macroColumn).some((modifier) => modifier.$type === 'fillMaxWidth')).toBe(
       true
     );
-    const used = 2 * padding + (fixed as number[]).reduce((a, b) => a + b, 0);
+    const frameWidth = styled ? 2 * retro.outlineWidth + retro.offset : 0;
+    const used = frameWidth + 2 * padding + (fixed as number[]).reduce((a, b) => a + b, 0);
     expect(NUTRITION_MIN_WIDTH_DP - used).toBeGreaterThanOrEqual(MIN_MACRO_COLUMN_DP);
     expect(macroColumn.children).toHaveLength(nutrition.macros.length);
   });
 
-  it('keeps every container within the child limit and the squares within the narrowest footprint', () => {
+  it.each([false, true])('fits the heatmap cells at the minimum size (retro: %s)', (styled) => {
     type Modifier = { $type: string; width?: number; height?: number; color?: string };
-    const root = layouts.ActivityHeatmap()(activity);
+    const root = layouts.ActivityHeatmap()({
+      ...activity,
+      palette: styled ? retroPalette : palette,
+    });
+    const content = styled ? root.children[0].children[0] : root.children[0];
     const modifiersOf = (node: Node) => (node.props.modifiers ?? []) as Modifier[];
     const squares: Node[] = [];
-    walk(root, (node) => {
+    walk(content, (node) => {
       expect(node.children.length).toBeLessThanOrEqual(MAX_CHILDREN);
       if (node.name === 'Box') {
         squares.push(node);
@@ -194,7 +228,7 @@ describe('Android widget layouts', () => {
 
     // The runtime has no weights to shrink a row, so its squares and gaps (one between each pair,
     // none trailing) must fit the narrowest footprint.
-    const content = root.children[0];
+    const frameWidth = styled ? 2 * retro.outlineWidth + retro.offset : 0;
     const padding = modifiersOf(content).find((modifier) => modifier.$type === 'padding') as {
       $type: string;
       start: number;
@@ -220,7 +254,9 @@ describe('Android widget layouts', () => {
         }
       });
       expect(rowWidth).toBe(15 * SQUARE.width + 14 * 2);
-      expect(rowWidth + padding.start + padding.end).toBeLessThanOrEqual(ACTIVITY_MIN_WIDTH_DP);
+      expect(frameWidth + rowWidth + padding.start + padding.end).toBeLessThanOrEqual(
+        ACTIVITY_MIN_WIDTH_DP
+      );
     }
 
     let spacers = 0;
@@ -232,7 +268,9 @@ describe('Android widget layouts', () => {
     });
     const LABEL_DP = 13;
     const columnHeight = 2 * LABEL_DP + 4 * SQUARE.height + spacers;
-    expect(columnHeight + padding.top + padding.bottom).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
+    expect(frameWidth + columnHeight + padding.top + padding.bottom).toBeLessThanOrEqual(
+      ACTIVITY_MIN_HEIGHT_DP
+    );
   });
 
   it('draws the calories on a ring tinted from the palette', () => {

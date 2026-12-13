@@ -60,18 +60,19 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 6. Cycle, locked. Turn on a cycle lock in App lock settings. The widget switches to "Musclog / Tap to open". The day is never published while locked.
 7. Midnight. The Cycle day and the heatmap roll over at midnight without the app open (iOS timeline expiry).
 8. Removing data. Clearing app data or restoring a backup clears the widget snapshots before the new data loads.
+9. Switch the app to Retro Dark or Retro Light. After the widgets refresh, their outlines and hard offset plates match the app's Retro skin, and Smart Camera has a yellow face around its artwork. Switching away restores the flat layouts.
 
 ## Programmatic interaction
 
 - No routes; widgets are launcher surfaces. The app routes are `/app` (Home), `/app/cycle` and the nutrition screen reached from `app/+native-intent.tsx`.
 - No `testID`s exist for widgets. Strings come from `lang/locales/en-us/widgets.json`: "Open Musclog to refresh", "Smart camera", "Day", "Tap to open".
 - Testing a home screen widget requires a real launcher. Android emulators with a launcher and an iOS device or simulator with a widget gallery are the only places the widget renders. This pass did not run any.
-- Snapshots are plain JSON in the widget storage. Layouts branch on a `state` field, never an empty string.
+- Snapshots are plain JSON in the widget storage. Layouts branch on a `state` field, never an empty string. Retro snapshots include serializable skin tokens; older snapshots without them stay flat until the next refresh.
 
 ## Verification
 
 - Without a launcher: Jest covers snapshot building, data loaders, refresh queueing, the Android layout size and the Cycle lock rule (see Verification status).
-- Needs hardware: place each widget on Android and iOS at its minimum size, confirm the figures match the app, tap each one, and confirm the right screen opens.
+- Needs hardware: place each widget on Android and iOS at its minimum size. Switch between Retro Dark, Retro Light and a flat theme, check that figures and heatmap cells still fit, and tap each widget to confirm it opens the right screen. The launcher can still round or tint the outside of a widget.
 - Lock behaviour: with a cycle lock on, the Cycle widget shows no day number; with it off, the day appears within one refresh.
 - Database: no widget writes to any table. Changing a nutrition log or a workout updates the widget on the next refresh.
 - Platform difference: iOS widgets refresh on a timeline; Android refreshes when the app writes to the watched tables.
@@ -96,5 +97,5 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 ## Verification status
 
 - Source: inspected the four widget pairs, the snapshot and data modules, the sync module, `app.json`'s widget configuration and the deep-link handling.
-- Tests: `widgets/__tests__/` covers snapshots, data loaders, the refresh queue, configuration and the Android layout size; `plugins/__tests__/withWidgetProgressRing.test.ts` pins the ring override.
+- Tests: `widgets/__tests__/` covers snapshots, data loaders, the refresh queue, configuration and the Android layout size; `npm run check-widget-bundles` checks the flat and Retro layouts in both isolated Expo widget runtimes. `plugins/__tests__/withWidgetProgressRing.test.ts` pins the ring override.
 - Runtime: not exercised.

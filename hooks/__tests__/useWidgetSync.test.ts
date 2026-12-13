@@ -2,6 +2,9 @@ import { render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 
 import { NutritionService } from '@/database/services/NutritionService';
+import { skinIdOf } from '@/theme.registry';
+import { themeColorsById } from '@/theme.tokens';
+import { resolveSkin } from '@/utils/skin';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
 const mockCycleSnapshot = jest.fn();
@@ -12,7 +15,16 @@ const mockCameraSnapshot = jest.fn();
 const mockReadCycleInputs = jest.fn();
 const mockReport = jest.fn();
 const mockTranslate = (key: string) => key;
-const mockTheme = { colors: {} };
+function widgetTestTheme(id: 'kinetic-depth' | 'kinetic-retro' | 'kinetic-retro-light') {
+  const colors = themeColorsById[id];
+  const skin = resolveSkin(skinIdOf(id) === 'memphis' ? 'memphis' : 'flat', {
+    card: colors.background.card,
+    ink: colors.text.primary,
+    inkSecondary: colors.text.secondary,
+  });
+  return { colors, skin };
+}
+let mockTheme = widgetTestTheme('kinetic-depth');
 let mockSettings = {
   isLoading: false,
   appLockScopes: [] as string[],
@@ -44,6 +56,7 @@ jest.mock('@/database/services/NutritionTargetService', () => ({ NutritionTarget
 jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockReport(...args),
 }));
+const mockActivitySnapshot = jest.fn();
 const mockActivityTimeline = jest.fn();
 const mockActivityDays = jest.fn();
 
@@ -54,7 +67,7 @@ jest.mock('@/widgets/activityWidgetData', () => ({
 jest.mock('@/widgets/ActivityHeatmapWidget', () => ({
   __esModule: true,
   default: {
-    updateSnapshot: jest.fn(),
+    updateSnapshot: (...args: unknown[]) => mockActivitySnapshot(...args),
     updateTimeline: (...args: unknown[]) => mockActivityTimeline(...args),
   },
 }));
@@ -80,19 +93,19 @@ jest.mock('@/widgets/SmartCameraWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: (...args: unknown[]) => mockCameraSnapshot(...args) },
 }));
-jest.mock('@/widgets/widgetSnapshot', () => ({
-  widgetPalette: () => ({}),
-  buildNutritionWidgetSnapshot: () => ({ value: 'nutrition' }),
-  expiredWidgetSnapshot: () => ({ value: '' }),
-  widgetColorWithAlpha: (color: string) => color,
-}));
-
 beforeEach(() => {
   jest.clearAllMocks();
   mockSettings = { isLoading: false, appLockScopes: [] };
+  mockTheme = widgetTestTheme('kinetic-depth');
   mockReadCycleInputs.mockResolvedValue({ lockScopes: [], elapsedDay: 12 });
-  mockActivityDays.mockResolvedValue({ workoutDays: [], mealDays: [] });
-  jest.mocked(NutritionService.getDailyNutrients).mockResolvedValue({} as never);
+  mockActivityDays.mockResolvedValue({ workouts: [], nutrition: [] });
+  jest.mocked(NutritionService.getDailyNutrients).mockResolvedValue({
+    calories: 100,
+    protein: 10,
+    carbs: 10,
+    fat: 4,
+    fiber: 0,
+  } as Awaited<ReturnType<typeof NutritionService.getDailyNutrients>>);
 });
 
 it.each(['android', 'ios'])(
@@ -147,3 +160,51 @@ it('keeps the other widgets publishing when the activity read fails', async () =
   expect(mockActivityTimeline).not.toHaveBeenCalled();
   expect(mockCameraSnapshot).toHaveBeenCalled();
 });
+
+it.each(['android', 'ios'])(
+  'refreshes all four widgets when switching themes on %s',
+  async (platform) => {
+    const { Platform } = jest.requireMock('react-native');
+    Platform.OS = platform;
+    const view = render(createElement(WidgetSync));
+    const dailyCalls =
+      platform === 'ios'
+        ? [mockNutritionTimeline, mockCycleTimeline, mockActivityTimeline]
+        : [mockNutritionSnapshot, mockCycleSnapshot, mockActivitySnapshot];
+
+    for (const id of ['kinetic-retro', 'kinetic-retro-light', 'kinetic-depth'] as const) {
+      const isRetro = id !== 'kinetic-depth';
+      mockTheme = widgetTestTheme(id);
+      view.rerender(createElement(WidgetSync));
+      await waitFor(() => {
+        const expectedBackground = mockTheme.colors.background.primary;
+        const checkPalette = (snapshot: { palette: Record<string, unknown> }) => {
+          expect(snapshot.palette.background).toBe(expectedBackground);
+          if (isRetro) {
+            expect(snapshot.palette.retro).toMatchObject({
+              outline: mockTheme.colors.text.primary,
+              offset: 4,
+              outlineWidth: 2,
+            });
+          } else {
+            expect(snapshot.palette).not.toHaveProperty('retro');
+          }
+        };
+        for (const spy of dailyCalls) {
+          expect(spy).toHaveBeenCalled();
+          const latest = spy.mock.calls.at(-1)?.[0];
+          if (platform === 'ios') {
+            expect(latest).toHaveLength(2);
+            latest.forEach((entry: { props: Parameters<typeof checkPalette>[0] }) => {
+              checkPalette(entry.props);
+            });
+          } else {
+            checkPalette(latest);
+          }
+        }
+        expect(mockCameraSnapshot).toHaveBeenCalled();
+        checkPalette(mockCameraSnapshot.mock.calls.at(-1)?.[0]);
+      });
+    }
+  }
+);
