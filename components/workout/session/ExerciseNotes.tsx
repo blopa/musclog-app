@@ -1,7 +1,8 @@
 import { Pin, StickyNote } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 export type SessionNote = { kind: 'pinned' | 'session'; text: string };
@@ -14,7 +15,7 @@ export function ExerciseNotes({ notes, onPress }: { notes: SessionNote[]; onPres
   }
 
   return (
-    <Pressable
+    <SkinPressable
       accessibilityRole="button"
       accessibilityLabel={t('workoutSession.notes.edit')}
       onPress={onPress}
@@ -33,6 +34,6 @@ export function ExerciseNotes({ notes, onPress }: { notes: SessionNote[]; onPres
           </View>
         );
       })}
-    </Pressable>
+    </SkinPressable>
   );
 }

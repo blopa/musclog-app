@@ -7,9 +7,7 @@ import {
   ChevronRight,
   Droplet,
   Leaf,
-  Minus,
   Percent,
-  Plus,
   Scale,
   TrendingUp,
   Wheat,
@@ -17,16 +15,10 @@ import {
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
+import { chartSkinStyle } from '@/components/charts/chartConstants';
+import { SkinBox } from '@/components/skin/SkinBox';
 import {
   CALORIES_FOR_CARBS,
   CALORIES_FOR_FAT,
@@ -48,6 +40,7 @@ import {
   resolveDynamicGoalPreview,
   resolveGoalTrajectoryCalories,
 } from '@/utils/dynamicNutritionTarget';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import {
   bmiFromWeightAndHeightM,
@@ -70,6 +63,7 @@ import {
 import { HealthDisclaimer } from './HealthDisclaimer';
 import { DatePickerInput } from './modals/DatePickerInput';
 import { DatePickerModal } from './modals/DatePickerModal';
+import { type CalorieBalance, CalorieTargetCard } from './nutrition/CalorieTargetCard';
 import { PastTdeeWindowNote } from './nutrition/PastTdeeWindowNote';
 import { TargetFieldHeader } from './nutrition/TargetFieldHeader';
 import {
@@ -228,6 +222,7 @@ function MacrosDistributionChart({
   fiber?: number;
 }) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
 
@@ -263,7 +258,7 @@ function MacrosDistributionChart({
         <View className="flex-row items-center gap-2">
           <View
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: theme.colors.macros.protein.bg }}
+            style={{ backgroundColor: chartSkin?.palette[5] ?? theme.colors.macros.protein.bg }}
           />
           <Text className="text-xs text-text-secondary">
             {formatInteger(Math.round(proteinPercentage))}% {t('food.macros.proteinLegend')}
@@ -272,7 +267,7 @@ function MacrosDistributionChart({
         <View className="flex-row items-center gap-2">
           <View
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: theme.colors.macros.carbs.bg }}
+            style={{ backgroundColor: chartSkin?.palette[0] ?? theme.colors.macros.carbs.bg }}
           />
           <Text className="text-xs text-text-secondary">
             {formatInteger(Math.round(carbsPercentage))}% {t('food.macros.carbsLegend')}
@@ -281,7 +276,7 @@ function MacrosDistributionChart({
         <View className="flex-row items-center gap-2">
           <View
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: theme.colors.macros.fat.bg }}
+            style={{ backgroundColor: chartSkin?.palette[4] ?? theme.colors.macros.fat.bg }}
           />
           <Text className="text-xs text-text-secondary">
             {formatInteger(Math.round(fatsPercentage))}% {t('food.macros.fatLegend')}
@@ -291,7 +286,7 @@ function MacrosDistributionChart({
           <View className="flex-row items-center gap-2">
             <View
               className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: theme.colors.macros.fiber.bg }}
+              style={{ backgroundColor: chartSkin?.palette[1] ?? theme.colors.macros.fiber.bg }}
             />
             <Text className="text-xs text-text-secondary">
               {formatInteger(Math.round(fiberPercentage))}% {t('food.macros.fiberLegend')}
@@ -668,7 +663,8 @@ export function NutritionGoalsBody({
           setPreviewState(preview ? { status: 'ready', preview } : { status: 'error' });
         }
       })
-      .catch(() => {
+      .catch((error) => {
+        handleError(error, 'NutritionGoalsBody.dynamicPreview', { showSnackbar: false });
         if (!cancelled) {
           setPreviewState({ status: 'error' });
         }
@@ -828,6 +824,49 @@ export function NutritionGoalsBody({
     );
   };
 
+  const buildCalorieEstimate = () => {
+    if (effectiveTdeeEstimate == null) {
+      return null;
+    }
+
+    let balance: CalorieBalance = 'maintenance';
+    let balanceLabel = t('nutritionGoals.atMaintenance');
+    if (Math.abs(effectiveCalories - effectiveTdeeEstimate) >= 10) {
+      balance = effectiveCalories < effectiveTdeeEstimate ? 'deficit' : 'surplus';
+      balanceLabel =
+        balance === 'deficit'
+          ? t('nutritionGoals.calorieDeficit', {
+              kcal: formatEnergyWithUnit(effectiveTdeeEstimate - effectiveCalories),
+            })
+          : t('nutritionGoals.calorieSurplus', {
+              kcal: formatEnergyWithUnit(effectiveCalories - effectiveTdeeEstimate),
+            });
+    }
+
+    return {
+      balance,
+      balanceLabel,
+      hint: t('nutritionGoals.tdeeHint', { kcal: formatEnergyWithUnit(effectiveTdeeEstimate) }),
+      note:
+        isDynamic && dynamicPreview?.pastEmpiricalWindow ? (
+          <PastTdeeWindowNote
+            startMs={dynamicPreview.pastEmpiricalWindow.startMs}
+            endMs={dynamicPreview.pastEmpiricalWindow.endMs}
+            className="text-center text-xs text-text-secondary"
+          />
+        ) : null,
+      tissueHint:
+        effectiveKcalPerKgHint != null
+          ? t(
+              units === 'imperial'
+                ? 'nutritionGoals.kcalPerLbTissueHint'
+                : 'nutritionGoals.kcalPerKgTissueHint',
+              { kcal: formatEnergyWithUnit(effectiveKcalPerKgHint) }
+            )
+          : null,
+    };
+  };
+
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false} style={webScrollViewStyle}>
       <View className="gap-4 px-6 pb-6 pt-2">
@@ -854,7 +893,7 @@ export function NutritionGoalsBody({
         </View>
 
         {isDynamic ? (
-          <View
+          <SkinBox
             className="rounded-card border p-4"
             style={{
               borderColor: theme.colors.border.brand,
@@ -862,123 +901,24 @@ export function NutritionGoalsBody({
             }}
           >
             {renderDynamicPreview()}
-          </View>
+          </SkinBox>
         ) : null}
 
         {!isDynamic ? (
-          <View
-            className="relative mb-6 overflow-hidden rounded-card border p-6"
-            style={{
-              borderColor: theme.colors.border.brand,
-              backgroundColor: theme.colors.background.cardElevated,
-            }}
-          >
-            <View className="relative z-10 items-center">
-              <Text className="mb-1 text-xs font-medium text-text-secondary">
-                {t('nutritionGoals.totalDailyCalories')}
-              </Text>
-              <View className="w-full flex-row items-center justify-center gap-3">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('common.a11y.decrease')}
-                  onPress={() => handleCaloriesChange(totalCalories - CALORIES_STEP)}
-                  className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
-                  style={{ backgroundColor: theme.colors.background.ink10 }}
-                  hitSlop={12}
-                >
-                  <Minus size={theme.iconSize.lg} color={theme.colors.text.primary} />
-                </Pressable>
-
-                <View className="min-w-0 shrink flex-row flex-wrap items-baseline justify-center gap-x-2">
-                  {isCalorieEditing ? (
-                    <TextInput
-                      ref={calorieInputRef}
-                      value={calorieInputValue}
-                      onChangeText={setCalorieInputValue}
-                      onBlur={handleCalorieBlur}
-                      onSubmitEditing={handleCalorieSubmit}
-                      keyboardType="numeric"
-                      className="p-0 text-center text-4xl font-bold tabular-nums text-text-primary"
-                      style={{
-                        minWidth: 80,
-                        color: theme.colors.text.primary,
-                      }}
-                      returnKeyType="done"
-                      selectTextOnFocus
-                    />
-                  ) : (
-                    <Pressable onPress={handleCaloriePress}>
-                      <Text className="text-4xl font-bold tabular-nums text-text-primary">
-                        {formatEnergy(totalCalories)}
-                      </Text>
-                    </Pressable>
-                  )}
-                  <Text className="text-lg font-semibold text-accent-primary">{unitLabel}</Text>
-                </View>
-
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('common.a11y.increase')}
-                  onPress={() => handleCaloriesChange(totalCalories + CALORIES_STEP)}
-                  className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
-                  style={{ backgroundColor: theme.colors.background.ink10 }}
-                  hitSlop={12}
-                >
-                  <Plus size={theme.iconSize.lg} color={theme.colors.text.primary} />
-                </Pressable>
-              </View>
-
-              {effectiveTdeeEstimate != null ? (
-                <View className="mt-3 items-center gap-1">
-                  <Text className="text-xs text-text-secondary">
-                    {t('nutritionGoals.tdeeHint', {
-                      kcal: formatEnergyWithUnit(effectiveTdeeEstimate),
-                    })}
-                  </Text>
-                  {isDynamic && dynamicPreview?.pastEmpiricalWindow ? (
-                    <PastTdeeWindowNote
-                      startMs={dynamicPreview.pastEmpiricalWindow.startMs}
-                      endMs={dynamicPreview.pastEmpiricalWindow.endMs}
-                      className="text-center text-xs text-text-secondary"
-                    />
-                  ) : null}
-                  {Math.abs(effectiveCalories - effectiveTdeeEstimate) >= 10 ? (
-                    <Text
-                      className="text-xs font-semibold"
-                      style={{
-                        color:
-                          effectiveCalories < effectiveTdeeEstimate
-                            ? theme.colors.status.error
-                            : theme.colors.status.brandBright,
-                      }}
-                    >
-                      {effectiveCalories < effectiveTdeeEstimate
-                        ? t('nutritionGoals.calorieDeficit', {
-                            kcal: formatEnergyWithUnit(effectiveTdeeEstimate - effectiveCalories),
-                          })
-                        : t('nutritionGoals.calorieSurplus', {
-                            kcal: formatEnergyWithUnit(effectiveCalories - effectiveTdeeEstimate),
-                          })}
-                    </Text>
-                  ) : (
-                    <Text className="text-xs font-semibold text-accent-primary">
-                      {t('nutritionGoals.atMaintenance')}
-                    </Text>
-                  )}
-                  {effectiveKcalPerKgHint != null ? (
-                    <Text className="text-center text-[11px] text-text-secondary">
-                      {t(
-                        units === 'imperial'
-                          ? 'nutritionGoals.kcalPerLbTissueHint'
-                          : 'nutritionGoals.kcalPerKgTissueHint',
-                        { kcal: formatEnergyWithUnit(effectiveKcalPerKgHint) }
-                      )}
-                    </Text>
-                  ) : null}
-                </View>
-              ) : null}
-            </View>
-          </View>
+          <CalorieTargetCard
+            value={formatEnergy(totalCalories)}
+            unit={unitLabel}
+            onDecrease={() => handleCaloriesChange(totalCalories - CALORIES_STEP)}
+            onIncrease={() => handleCaloriesChange(totalCalories + CALORIES_STEP)}
+            isEditing={isCalorieEditing}
+            inputRef={calorieInputRef}
+            inputValue={calorieInputValue}
+            onChangeText={setCalorieInputValue}
+            onBlur={handleCalorieBlur}
+            onSubmitEditing={handleCalorieSubmit}
+            onPressValue={handleCaloriePress}
+            estimate={buildCalorieEstimate()}
+          />
         ) : null}
 
         {!hideEatingPhase ? (
@@ -999,7 +939,7 @@ export function NutritionGoalsBody({
         ) : null}
 
         {showGoalStartDate ? (
-          <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 overflow-hidden rounded-card border border-border-accent bg-bg-card p-4">
+          <SkinBox className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 overflow-hidden rounded-card border border-border-accent bg-bg-card p-4">
             <View className="min-w-0 shrink grow basis-[150px] flex-row items-center gap-3 pr-2">
               {showIcons ? (
                 <View
@@ -1038,7 +978,7 @@ export function NutritionGoalsBody({
                 />
               </View>
             </View>
-          </View>
+          </SkinBox>
         ) : null}
 
         {isGoalStartDatePickerVisible ? (
@@ -1257,7 +1197,7 @@ export function NutritionGoalsBody({
             ) : null}
           </View>
 
-          <View
+          <SkinBox
             className="flex-row flex-wrap items-center justify-between gap-3 overflow-hidden rounded-card border bg-bg-card p-4"
             style={{
               borderColor:
@@ -1305,7 +1245,7 @@ export function NutritionGoalsBody({
                 />
               </View>
             </View>
-          </View>
+          </SkinBox>
         </View>
 
         {isTargetDatePickerVisible ? (

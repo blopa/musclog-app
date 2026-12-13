@@ -98,5 +98,8 @@
     "gapMs": 500,
     "struggleAmplitudeMs": 110,
     "struggleCycleMs": 160
+  },
+  "workoutVoice": {
+    "confidenceThreshold": 0.65
   }
 }

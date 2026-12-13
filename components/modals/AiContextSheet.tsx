@@ -1,9 +1,10 @@
 import { CheckCircle, Sparkles } from 'lucide-react-native';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 type AiContextSheetProps = {
@@ -47,7 +48,7 @@ export function AiContextSheet({
         {children}
 
         <View className="flex-row flex-wrap gap-3">
-          <Pressable
+          <SkinPressable
             onPress={onClose}
             className="grow basis-[110px] rounded-control border px-4 py-4"
             {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
@@ -59,8 +60,9 @@ export function AiContextSheet({
             <Text className="text-center text-sm font-semibold text-text-primary">
               {t('food.aiNutritionContext.cancel')}
             </Text>
-          </Pressable>
-          <Pressable
+          </SkinPressable>
+          <SkinPressable
+            tone="primary"
             onPress={handleApply}
             className="grow-[2] basis-[150px] rounded-control px-4 py-4 active:scale-[0.98]"
             {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
@@ -77,7 +79,7 @@ export function AiContextSheet({
                 <CheckCircle size={theme.iconSize.md} color={theme.colors.text.onAccent} />
               </View>
             </View>
-          </Pressable>
+          </SkinPressable>
         </View>
       </View>
     </BottomPopUp>

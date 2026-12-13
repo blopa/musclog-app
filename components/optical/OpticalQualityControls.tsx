@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import { OPTICAL_MAX_DISPLAY_FPS } from '@/utils/optical/bench';
 import { OPTICAL_PRESETS, type OpticalPresetId } from '@/utils/optical/presets';
@@ -53,7 +54,7 @@ export function OpticalQualityControls({
       </Pressable>
 
       {expanded ? (
-        <View
+        <SkinBox
           className="gap-4 rounded-card p-4"
           style={{ backgroundColor: theme.colors.background.card }}
         >
@@ -84,7 +85,7 @@ export function OpticalQualityControls({
           <Text className="text-xs" style={{ color: theme.colors.text.tertiary }}>
             {t('opticalTransfer.quality.sizeRestartsNote')}
           </Text>
-        </View>
+        </SkinBox>
       ) : null}
     </View>
   );
@@ -145,7 +146,7 @@ function StepperButton({
   const Icon = icon === 'minus' ? Minus : Plus;
 
   return (
-    <Pressable
+    <SkinPressable
       accessibilityRole="button"
       accessibilityLabel={t(icon === 'minus' ? 'common.a11y.decrease' : 'common.a11y.increase')}
       disabled={disabled}
@@ -162,6 +163,6 @@ function StepperButton({
       }}
     >
       <Icon color={color} size={theme.iconSize.md} />
-    </Pressable>
+    </SkinPressable>
   );
 }

@@ -112,14 +112,14 @@ export default function Privacy() {
             {highlights.map(({ icon: Icon, title, description }) => (
               <div
                 key={title}
-                className="flex flex-col items-center gap-3 rounded-control border p-5 text-center"
+                className="site-card flex flex-col items-center gap-3 rounded-control border p-5 text-center"
                 style={{
                   borderColor: ink(0.1),
                   backgroundColor: ink(0.03),
                 }}
               >
                 <div
-                  className="flex h-10 w-10 items-center justify-center rounded-full border"
+                  className="site-tile site-tone-cyan flex h-10 w-10 items-center justify-center rounded-full border"
                   style={{
                     backgroundColor: brand(0.1),
                     borderColor: brand(0.2),
@@ -166,12 +166,12 @@ export default function Privacy() {
                   }) => (
                     <div
                       key={key}
-                      className="rounded-card border p-5"
+                      className="site-card rounded-card border p-5"
                       style={{ borderColor, backgroundColor }}
                     >
                       <div className="mb-3 flex items-center gap-3">
                         <div
-                          className="flex h-10 w-10 items-center justify-center rounded-full border"
+                          className="site-tile site-tone-yellow flex h-10 w-10 items-center justify-center rounded-full border"
                           style={{ backgroundColor: badgeBackground, borderColor: badgeBorder }}
                         >
                           <Icon className="h-5 w-5" color={accent} />
@@ -644,7 +644,7 @@ export default function Privacy() {
           </div>
 
           <div
-            className="mt-14 rounded-control border p-6"
+            className="site-card site-tone-cyan mt-14 rounded-control border p-6"
             style={{
               borderColor: ink(0.1),
               backgroundColor: ink(0.03),

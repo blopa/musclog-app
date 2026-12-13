@@ -4,6 +4,7 @@ import { ActivityIndicator, Linking, Text, View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { SupporterMark } from '@/components/supporter/SupporterMark';
 import { Button } from '@/components/theme/Button';
@@ -48,6 +49,7 @@ type SupporterModalProps = {
 
 export function SupporterModal({ visible, onClose }: SupporterModalProps) {
   const theme = useTheme();
+  const errorInk = useSkinInk('error');
   const { t, i18n } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const loggyVisible = useLoggyVisible();
@@ -92,7 +94,9 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
     }
 
     return (
-      <View
+      <SkinBox
+        tone="error"
+        nested
         className="gap-2 rounded-control p-3"
         role="status"
         accessibilityLiveRegion="polite"
@@ -100,7 +104,10 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
       >
         <Text
           className="text-center"
-          style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.sm }}
+          style={{
+            color: errorInk ?? theme.colors.text.primary,
+            fontSize: theme.typography.fontSize.sm,
+          }}
         >
           {t(SUPPORTER_MESSAGE_KEYS[message], { email: SUPPORT_EMAIL })}
         </Text>
@@ -114,7 +121,7 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
             }}
           />
         ) : null}
-      </View>
+      </SkinBox>
     );
   };
 

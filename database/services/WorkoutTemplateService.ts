@@ -673,7 +673,7 @@ export class WorkoutTemplateService {
       lastCompleted,
       lastCompletedTimestamp,
       duration,
-      image: require('../../assets/musclog-icon-fallback.png'),
+      image: require('../../assets/musclog-icon-fallback.webp'),
     };
   }
 

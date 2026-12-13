@@ -2,9 +2,10 @@ import { Appearance } from 'react-native';
 
 import { THEME_IDS, type ThemeId } from './constants/settings';
 import { SettingsService } from './database/services/SettingsService';
-import { DEFAULT_THEME_BY_MODE } from './theme.registry';
+import { DEFAULT_THEME_BY_MODE, skinIdOf } from './theme.registry';
 import { RADIUS } from './theme.shape';
 import { themeColorsById } from './theme.tokens';
+import { resolveSkin, type Skin, type SkinId } from './utils/skin';
 import { resolveThemeId } from './utils/themeSelection';
 
 export { addOpacityToHex } from './theme.tokens';
@@ -410,7 +411,7 @@ function createShadows(palette: ThemePalette) {
 
 type ThemePalette = (typeof themeColorsById)[ThemeId];
 
-function createTheme(palette: ThemePalette) {
+function createTheme(palette: ThemePalette, skin: Skin) {
   return {
     ...staticTokens,
     colors: {
@@ -418,12 +419,22 @@ function createTheme(palette: ThemePalette) {
       gradients: palette.gradients as unknown as FixGradientTokens<typeof palette.gradients>,
     },
     shadows: createShadows(palette),
+    skin,
   };
 }
 
 export type Theme = ReturnType<typeof createTheme>;
 export const THEMES = Object.fromEntries(
-  THEME_IDS.map((themeId) => [themeId, createTheme(themeColorsById[themeId])])
+  THEME_IDS.map((themeId) => {
+    const palette = themeColorsById[themeId];
+    const skin = resolveSkin(skinIdOf(themeId) as SkinId, {
+      card: palette.background.card,
+      ink: palette.text.primary,
+      inkSecondary: palette.text.secondary,
+    });
+
+    return [themeId, createTheme(palette, skin)];
+  })
 ) as Record<ThemeId, Theme>;
 
 export const darkTheme = THEMES[DEFAULT_THEME_BY_MODE.dark];

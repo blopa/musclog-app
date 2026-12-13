@@ -7,6 +7,7 @@ import { VictoryArea, VictoryAxis, VictoryChart, VictoryLine, VictoryScatter } f
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 import {
   getXAxisLabelEdgeMargin,
   X_AXIS_LABEL_EDGE_MARGIN_WEB,
@@ -14,6 +15,8 @@ import {
   X_AXIS_LABEL_WIDTH,
   XAxisLabel,
 } from '@/utils/chartUtils';
+
+import { chartSkinStyle } from './chartConstants';
 
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
@@ -89,6 +92,14 @@ export function LineChart({
   accessibilityLabel,
 }: LineChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
+  const lineTone = chartSkin
+    ? (chartSkin.semanticColors.get(lineColor ?? '') ?? chartSkin.palette[0])
+    : undefined;
+  const scatterTone = chartSkin
+    ? (chartSkin.semanticColors.get(scatterColor ?? '') ??
+      (lineTone === chartSkin.palette[0] ? chartSkin.palette[1] : chartSkin.palette[0]))
+    : undefined;
   const chartId = useId();
   const { registerChart, unregisterChart, notifyChartActive, tooltipPosition } = useChartTooltip();
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
@@ -219,7 +230,9 @@ export function LineChart({
             interpolation={interpolation}
             style={{
               data: {
-                fill: areaColor || theme.colors.accent.primary30,
+                fill: chartSkin
+                  ? addOpacityToHex(lineTone!, 0.3)
+                  : areaColor || theme.colors.accent.primary30,
               },
             }}
           />
@@ -228,7 +241,7 @@ export function LineChart({
             interpolation={interpolation}
             style={{
               data: {
-                stroke: lineColor || theme.colors.accent.primary,
+                stroke: lineTone || lineColor || theme.colors.accent.primary,
                 strokeWidth: lineWidth,
                 strokeLinecap: 'round',
               },
@@ -238,7 +251,14 @@ export function LineChart({
             <VictoryScatter
               data={scatterData}
               size={scatterRadius}
-              style={{ data: { fill: scatterColor || theme.colors.text.tertiary } }}
+              style={{
+                data: {
+                  fill: scatterTone ?? (scatterColor || theme.colors.text.tertiary),
+                  ...(chartSkin
+                    ? { stroke: chartSkin.outlineColor, strokeWidth: chartSkin.outlineWidth }
+                    : {}),
+                },
+              }}
             />
           ) : null}
           {showLastPoint ? (
@@ -247,9 +267,11 @@ export function LineChart({
               size={lastPointSize}
               style={{
                 data: {
-                  fill: lineColor || theme.colors.accent.primary,
-                  stroke: lastPointStrokeColor || theme.colors.background.card,
-                  strokeWidth: lastPointStrokeWidth,
+                  fill: lineTone ?? (lineColor || theme.colors.accent.primary),
+                  stroke:
+                    chartSkin?.outlineColor ??
+                    (lastPointStrokeColor || theme.colors.background.card),
+                  strokeWidth: chartSkin?.outlineWidth ?? lastPointStrokeWidth,
                 },
               }}
             />

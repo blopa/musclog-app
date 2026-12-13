@@ -148,13 +148,13 @@ function checkInk(palette) {
   return found;
 }
 
-/** The Daily Summary card carries body copy too, on its own tinted fill. */
-function checkSummaryCard(palette, themeColors) {
-  return ['textPrimary', 'textSecondary'].flatMap((ink) => {
-    const ratio = contrast(palette[ink], themeColors.colorfulCard.background);
+/** The Daily Summary card carries body copy too, on its own fill, in its own ink. */
+function checkSummaryCard(themeColors) {
+  return ['ink', 'inkSecondary'].flatMap((ink) => {
+    const ratio = contrast(themeColors.colorfulCard[ink], themeColors.colorfulCard.background);
 
     return ratio < AA_NORMAL
-      ? [`below AA        ${ratio.toFixed(2)}:1  ${ink} on the summary card`]
+      ? [`below AA        ${ratio.toFixed(2)}:1  colorfulCard.${ink} on the summary card`]
       : [];
   });
 }
@@ -290,7 +290,7 @@ function auditTheme(themeId) {
   return [
     ...checkLadder(palette),
     ...checkInk(palette),
-    ...checkSummaryCard(palette, themeColors),
+    ...checkSummaryCard(themeColors),
     ...checkSnackbar(themeColors),
     ...checkLegends(themeColors),
   ];

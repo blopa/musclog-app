@@ -17,7 +17,6 @@
 
 import { useRouter } from 'expo-router';
 import { gzipSync } from 'fflate';
-import { ArrowLeft } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -31,6 +30,7 @@ import {
 
 import { OpticalQrCanvas } from '@/components/optical/OpticalQrCanvas';
 import { OpticalScannerCamera } from '@/components/optical/OpticalScannerCamera';
+import { BackButton } from '@/components/theme/BackButton';
 import { Button } from '@/components/theme/Button';
 import { dumpDatabase } from '@/database/exportDb';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
@@ -100,9 +100,7 @@ export default function OpticalBenchScreen() {
           paddingBottom: 12,
         }}
       >
-        <Pressable hitSlop={12} onPress={() => router.back()}>
-          <ArrowLeft color={theme.colors.text.primary} size={24} />
-        </Pressable>
+        <BackButton onPress={() => router.back()} />
         <Text
           style={{
             color: theme.colors.text.primary,

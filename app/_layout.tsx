@@ -1,9 +1,10 @@
 import { Slot } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { Platform, View } from 'react-native';
 
 import { DeferredAppBoot } from '@/components/DeferredAppBoot';
+import { SPLASH_FADE_MS } from '@/constants/splash';
 import { useBootColors } from '@/hooks/useBootColors';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import { startCrashReportingAtLaunch } from '@/utils/crashReporting';
@@ -12,7 +13,7 @@ import { hydrateSettingsMirror } from '@/utils/settingsMirror';
 import { registerWebIconFonts } from '@/utils/webIconFonts';
 
 SplashScreen.setOptions({
-  duration: 180,
+  duration: SPLASH_FADE_MS,
   fade: true,
 });
 
@@ -23,6 +24,11 @@ void hydrateSettingsMirror();
 // instead of React Native closing the app. See utils/fatalErrorStore.ts.
 if (Platform.OS !== 'web') {
   installGracefulFatalHandler();
+
+  // Expo Router can otherwise hide the overlay before the app has laid out.
+  void SplashScreen.preventAutoHideAsync().catch((error) =>
+    captureBootException(error, 'RootLayout.preventSplashAutoHide')
+  );
 }
 
 void startCrashReportingAtLaunch();
@@ -31,15 +37,21 @@ export default function RootLayout() {
   // Expo collects fonts per server render; route imports run outside that context.
   registerWebIconFonts();
   const colors = useBootColors();
+  const splashHidden = useRef(false);
 
-  useEffect(() => {
+  const hideSplash = () => {
+    if (splashHidden.current) {
+      return;
+    }
+
+    splashHidden.current = true;
     void SplashScreen.hideAsync().catch((error) =>
       captureBootException(error, 'RootLayout.hideSplashScreen')
     );
-  }, []);
+  };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.surfaceCard }}>
+    <View onLayout={hideSplash} style={{ flex: 1, backgroundColor: colors.surfaceCard }}>
       <DeferredAppBoot />
       <Slot />
     </View>

@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
+import { SmartRoutingCheckbox } from '@/components/localModels/SmartRoutingCheckbox';
+import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
 import { PremiumModal } from '@/components/modals/PremiumModal';
+import { SkinBox } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { usePremium } from '@/hooks/usePremium';
@@ -43,6 +47,7 @@ export function AINotConfiguredModal({
   const { t } = useTranslation();
   const premium = usePremium();
   const status = useOnDeviceStatus();
+  const smartRouting = useSmartRoutingAddOn();
   const notReady = variant === 'localNotReady';
   const [premiumVisible, setPremiumVisible] = useSubModalVisibility(visible);
 
@@ -82,16 +87,20 @@ export function AINotConfiguredModal({
   const notReadyFooter = (
     <View className="gap-3">
       {status.state === 'needsDownload' || status.state === 'downloadFailed' ? (
-        <Button
-          label={t('onDeviceAi.notReady.download')}
-          variant="accent"
-          width="full"
-          icon={Download}
-          onPress={() => {
-            void localModelStore.start(DEFAULT_LOCAL_MODEL_SELECTION);
-            onClose();
-          }}
-        />
+        <>
+          <SmartRoutingCheckbox addOn={smartRouting} />
+          <Button
+            label={t('onDeviceAi.notReady.download')}
+            variant="accent"
+            width="full"
+            icon={Download}
+            onPress={() => {
+              void localModelStore.start(DEFAULT_LOCAL_MODEL_SELECTION);
+              smartRouting.download();
+              onClose();
+            }}
+          />
+        </>
       ) : null}
       {status.state === 'appleOff' ? (
         <Button
@@ -182,7 +191,7 @@ export function AINotConfiguredModal({
           </View>
         </View>
 
-        <View
+        <SkinBox
           style={{
             backgroundColor: theme.colors.background.card,
             borderRadius: theme.borderRadius['3xl'],
@@ -193,16 +202,18 @@ export function AINotConfiguredModal({
           }}
         >
           <View className="flex-row gap-4">
-            <View
-              className="items-center justify-center rounded-card"
-              style={{
-                width: 48,
-                height: 48,
+            <Sticker
+              size={48}
+              tone="yellow"
+              tilt={-4}
+              flatStyle={{
+                borderRadius: theme.borderRadius['card'],
                 backgroundColor: theme.colors.accent.primary10,
               }}
+              flatInk={theme.colors.accent.primary}
             >
-              <KeyRound size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </View>
+              {(ink) => <KeyRound size={theme.iconSize.md} color={ink} />}
+            </Sticker>
             <View className="flex-1 justify-center">
               <Text className="text-lg font-semibold leading-snug text-text-primary">
                 {t('ai.notConfiguredModal.tipApiKey')}
@@ -222,16 +233,18 @@ export function AINotConfiguredModal({
           />
 
           <View className="flex-row gap-4">
-            <View
-              className="items-center justify-center rounded-card"
-              style={{
-                width: 48,
-                height: 48,
+            <Sticker
+              size={48}
+              tone="lilac"
+              tilt={4}
+              flatStyle={{
+                borderRadius: theme.borderRadius['card'],
                 backgroundColor: theme.colors.status.purple13,
               }}
+              flatInk={theme.colors.status.purple}
             >
-              <Sparkles size={theme.iconSize.md} color={theme.colors.status.purple} />
-            </View>
+              {(ink) => <Sparkles size={theme.iconSize.md} color={ink} />}
+            </Sticker>
             <View className="flex-1 justify-center">
               <Text className="text-lg font-semibold leading-snug text-text-primary">
                 {t('ai.notConfiguredModal.tipFeatures')}
@@ -241,7 +254,7 @@ export function AINotConfiguredModal({
               </Text>
             </View>
           </View>
-        </View>
+        </SkinBox>
 
         <View className="mt-4">
           <AiOutputNotice kind="settings" align="center" />

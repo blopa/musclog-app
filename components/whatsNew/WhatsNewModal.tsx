@@ -13,10 +13,14 @@ import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { PageIndicators } from '@/components/theme/PageIndicators';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { useThemePreview } from '@/hooks/useThemePreview';
 import { useWhatsNewChoiceValues } from '@/hooks/useWhatsNewChoiceValues';
+import { syncAppIconWithTheme } from '@/services/themeAppIcon';
+import { inBackground } from '@/utils/inBackground';
 import {
   WHATS_NEW_ACTION_CATALOG,
   type WhatsNewAction,
@@ -66,6 +70,8 @@ function renderActionModal(
 export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const themePreview = useThemePreview();
+  const [openingPreference] = useKeyedState(() => themePreview.preference, [visible]);
   const { formatInteger } = useFormatAppNumber();
   const [pageIndex, setPageIndex] = useSubModalState(visible, 0);
   const [activeAction, setActiveAction] = useSubModalState<WhatsNewModalAction | null>(
@@ -78,7 +84,7 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
   const closingRef = useRef(false);
   const { scrollProps, FadeIndicator, scrollRef } = useScrollFade();
   const choices = useWhatsNewChoiceValues(visible && activeAction === null);
-  const busy = closing || Object.values(choices.saving).some(Boolean);
+  const busy = closing || themePreview.saving || Object.values(choices.saving).some(Boolean);
   const singlePage = isSinglePageTour(flow);
   const total = singlePage ? 1 : flow.pages.length + 1;
   const pageLabel = t('whatsNew.pageOf', {
@@ -107,6 +113,10 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
     setCloseFailed(false);
     try {
       await onDismiss();
+      if (themePreview.preference !== openingPreference) {
+        inBackground(syncAppIconWithTheme(themePreview.preference), 'whatsNew.syncAppIcon');
+      }
+
       if (route) {
         onNavigate(route);
       }
@@ -141,6 +151,7 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
             block={block}
             choices={choices}
             onAction={action}
+            themePreview={themePreview}
             disabled={busy}
           />
         ))

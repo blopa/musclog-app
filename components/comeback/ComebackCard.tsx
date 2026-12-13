@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ComebackSetupModal } from '@/components/comeback/ComebackSetupModal';
 import { LoggyPose } from '@/components/LoggyPose';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
@@ -98,7 +99,7 @@ export function ComebackCard() {
 
       if (stalled) {
         return (
-          <View
+          <SkinBox
             className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
             testID="comeback-card-stalled"
           >
@@ -124,7 +125,7 @@ export function ComebackCard() {
                 onPress={() => void run(() => ComebackService.restartWeekOne())}
               />
             </View>
-          </View>
+          </SkinBox>
         );
       }
 
@@ -137,7 +138,7 @@ export function ComebackCard() {
       const checkpointWaiting = checkpointsDue(state, today).some((due) => due <= 4);
 
       return (
-        <View
+        <SkinBox
           className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
           testID="comeback-card-active"
         >
@@ -197,7 +198,7 @@ export function ComebackCard() {
               testID="comeback-tailor"
             />
           ) : null}
-        </View>
+        </SkinBox>
       );
     }
 
@@ -206,7 +207,7 @@ export function ComebackCard() {
       const bodyKey = OFFER_BODY_KEYS[lapse.suggestedTrack ?? 'both'];
 
       return (
-        <View
+        <SkinBox
           className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
           testID="comeback-card-offer"
         >
@@ -239,7 +240,7 @@ export function ComebackCard() {
               testID="comeback-offer-dismiss"
             />
           </View>
-        </View>
+        </SkinBox>
       );
     }
 

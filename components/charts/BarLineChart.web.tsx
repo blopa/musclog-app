@@ -7,13 +7,16 @@ import { VictoryAxis, VictoryBar, VictoryChart, VictoryLine, VictoryScatter } fr
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { X_AXIS_LABEL_WIDTH, XAxisLabel } from '@/utils/chartUtils';
 import {
-  getXAxisLabelEdgeMargin,
-  X_AXIS_LABEL_EDGE_MARGIN_WEB,
-  X_AXIS_LABEL_OFFSET,
-  X_AXIS_LABEL_WIDTH,
-  XAxisLabel,
-} from '@/utils/chartUtils';
+  COMBO_CHART_DEFAULT_WIDTH,
+  COMBO_CHART_PADDING,
+  getAxisTickValues,
+  getComboChartGeometry,
+} from '@/utils/comboChartGeometry';
+import { isPlated } from '@/utils/skin';
+
+import { chartSkinStyle } from './chartConstants';
 
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
@@ -68,6 +71,7 @@ export function BarLineChart({
   className,
 }: BarLineChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { formatInteger } = useFormatAppNumber();
   const resolvedStepsFormatter = stepsFormatter ?? ((v: number) => formatInteger(Math.round(v)));
   const resolvedHeartRateFormatter =
@@ -75,20 +79,29 @@ export function BarLineChart({
   const chartId = useId();
   const { registerChart, unregisterChart, notifyChartActive, tooltipPosition } = useChartTooltip();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [plotWidth, setPlotWidth] = useState(COMBO_CHART_DEFAULT_WIDTH);
 
   useEffect(() => {
     registerChart(chartId, () => setHoveredIndex(null));
     return () => unregisterChart(chartId);
   }, [chartId, registerChart, unregisterChart]);
 
-  const barColorResolved = barColor ?? theme.colors.accent.primary;
-  const lineColorResolved = lineColor ?? theme.colors.text.primary;
+  const barColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(barColor ?? '') ?? chartSkin.palette[0])
+    : (barColor ?? theme.colors.accent.primary);
+  const lineColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(lineColor ?? '') ?? chartSkin.palette[4])
+    : (lineColor ?? theme.colors.text.primary);
+  const lineInk = isPlated(theme.skin)
+    ? Object.values(theme.skin.tones).find((tone) => tone.fill === lineColorResolved)!.ink
+    : theme.colors.background.card;
 
   if (data.length === 0) {
     return null;
   }
 
-  const xDomain: [number, number] = [0, data.length - 1];
+  const geometry = getComboChartGeometry(plotWidth, data.length, 0.65);
+  const barRadius = Math.min(6, geometry.barWidth / 2);
   const stepsMin = stepsDomain[0];
   const stepsMax = stepsDomain[1];
   const hrMin = heartRateDomain[0];
@@ -103,13 +116,11 @@ export function BarLineChart({
     heartRate: d.heartRate,
   }));
 
-  const chartXDomain: [number, number] = [xDomain[0], xDomain[1]];
-
   const activeDatum = hoveredIndex != null ? data[hoveredIndex] : null;
-  const chartHeight = height + 128;
-  const chartPaddingTop = 6;
-  const chartPaddingBottom = 4;
-  const padding = { left: 40, right: 0 };
+  const axisLabelInset = {
+    top: COMBO_CHART_PADDING.top - 7,
+    bottom: COMBO_CHART_PADDING.bottom - 7,
+  };
 
   return (
     <View className={className} style={{ paddingHorizontal: 4 }}>
@@ -139,8 +150,7 @@ export function BarLineChart({
           style={{
             position: 'absolute',
             left: 0,
-            top: chartPaddingTop,
-            bottom: chartPaddingBottom,
+            ...axisLabelInset,
             width: 28,
             justifyContent: 'space-between',
             zIndex: 10,
@@ -164,8 +174,7 @@ export function BarLineChart({
           style={{
             position: 'absolute',
             right: 0,
-            top: chartPaddingTop,
-            bottom: chartPaddingBottom,
+            ...axisLabelInset,
             width: 28,
             justifyContent: 'space-between',
             alignItems: 'flex-end',
@@ -195,6 +204,11 @@ export function BarLineChart({
             bottom: 0,
             overflow: 'hidden',
           }}
+          onLayout={(e) => {
+            if (e.nativeEvent.layout.width > 0) {
+              setPlotWidth(e.nativeEvent.layout.width);
+            }
+          }}
         >
           {interactive ? (
             <View
@@ -212,27 +226,22 @@ export function BarLineChart({
                 onClick: (e: MouseEvent<HTMLElement>) => {
                   e.stopPropagation();
                   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                  const chartWidth = rect.width;
-                  const x = e.clientX - rect.left;
-                  const t = Math.max(0, Math.min(1, x / chartWidth));
-                  const index = Math.round(t * (data.length - 1));
                   notifyChartActive(chartId);
-                  setHoveredIndex(Math.min(index, data.length - 1));
+                  setHoveredIndex(geometry.indexAt(e.clientX - rect.left));
                 },
               } as ViewWithMouseProps)}
             />
           ) : null}
           <VictoryChart
-            height={chartHeight}
-            padding={{ top: chartPaddingTop, bottom: -chartPaddingBottom, left: 40, right: 0 }}
-            domain={{ x: chartXDomain, y: [stepsMin, stepsMax] }}
-            minDomain={{ y: stepsMin }}
-            maxDomain={{ y: stepsMax }}
-            domainPadding={{ x: 40 }}
-            style={{ parent: { height: chartHeight, width: '100%', overflow: 'hidden' } }}
+            width={plotWidth}
+            height={height}
+            padding={COMBO_CHART_PADDING}
+            domain={{ x: geometry.xDomain, y: [stepsMin, stepsMax] }}
+            style={{ parent: { height, width: '100%' } }}
           >
             <VictoryAxis
               dependentAxis
+              tickValues={getAxisTickValues(leftAxisLabels.length, stepsMin, stepsMax)}
               style={{
                 axis: { stroke: 'transparent' },
                 grid: {
@@ -248,11 +257,14 @@ export function BarLineChart({
               data={data}
               x="x"
               y="steps"
-              cornerRadius={{ top: 6, bottom: 6 }}
+              cornerRadius={{ top: barRadius, bottom: barRadius }}
               style={{
                 data: {
                   fill: barColorResolved,
-                  width: 45,
+                  ...(chartSkin
+                    ? { stroke: chartSkin.outlineColor, strokeWidth: chartSkin.outlineWidth }
+                    : {}),
+                  width: geometry.barWidth,
                 },
               }}
             />
@@ -273,12 +285,12 @@ export function BarLineChart({
               data={lineData}
               x="x"
               y="y"
-              size={6}
+              size={geometry.dotRadius}
               style={{
                 data: {
                   fill: lineColorResolved,
-                  stroke: lineColorResolved,
-                  strokeWidth: 2,
+                  stroke: chartSkin?.outlineColor ?? lineColorResolved,
+                  strokeWidth: chartSkin?.outlineWidth ?? 2,
                 },
               }}
             />
@@ -307,9 +319,8 @@ export function BarLineChart({
                   key={`${label.label}-${index}`}
                   style={{
                     position: 'absolute',
-                    left: `calc(${padding.left}px + ${label.positionPercent} * (100% - ${padding.left + padding.right}px) / 100)` as any,
+                    left: geometry.labelLeft(label.positionPercent),
                     width: X_AXIS_LABEL_WIDTH,
-                    transform: [{ translateX: -X_AXIS_LABEL_OFFSET }] as any,
                     alignItems: 'center',
                   }}
                 >
@@ -319,10 +330,6 @@ export function BarLineChart({
                       fontWeight: '500',
                       color: theme.colors.text.tertiary,
                       textAlign: 'center',
-                      marginLeft: getXAxisLabelEdgeMargin(
-                        label.positionPercent,
-                        X_AXIS_LABEL_EDGE_MARGIN_WEB
-                      ),
                     }}
                     numberOfLines={1}
                   >
@@ -380,7 +387,7 @@ export function BarLineChart({
               >
                 <Text
                   style={{
-                    color: theme.colors.background.card,
+                    color: lineInk,
                     fontSize: theme.typography.fontSize.xs,
                     fontWeight: '700',
                   }}

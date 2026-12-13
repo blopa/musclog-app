@@ -17,6 +17,16 @@
     "other": "Anders",
     "chooseAvatar": "Avatar kiezen",
     "chooseColor": "Kleur kiezen",
+    "colors": {
+      "emerald": "Smaragdgroen",
+      "blue": "Blauw",
+      "purple": "Paars",
+      "pink": "Roze",
+      "orange": "Oranje",
+      "teal": "Blauwgroen",
+      "yellow": "Geel",
+      "indigo": "Indigo"
+    },
     "saveChanges": "Wijzigingen opslaan"
   }
 }

@@ -1,0 +1,19 @@
+{
+  "version": "2.20.2",
+  "pages": [
+    {
+      "id": "retro",
+      "blocks": [
+        {
+          "id": "retro",
+          "type": "theme",
+          "themeId": "kinetic-retro",
+          "pose": "celebrating",
+          "titleKey": "whatsNew.releases.v2_20_2.retro.title",
+          "descriptionKey": "whatsNew.releases.v2_20_2.retro.description",
+          "toggleLabelKey": "whatsNew.releases.v2_20_2.retro.toggle"
+        }
+      ]
+    }
+  ]
+}

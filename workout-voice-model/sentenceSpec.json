@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "classes": ["log_set", "skip_set", "next_exercise", "rest_timer", "session_note", "none"],
+  "languages": {
+    "de": "German",
+    "en": "English",
+    "es": "Spanish",
+    "fr": "French",
+    "it": "Italian",
+    "nl": "Dutch",
+    "pl": "Polish",
+    "pt": "Brazilian Portuguese",
+    "ru": "Russian",
+    "tr": "Turkish"
+  },
+  "intro": "You are writing training sentences for a small single-choice voice command classifier inside Musclog, a strength training and nutrition app. During an active workout, the athlete speaks into their phone hands-free; the speech recognizer turns their speech into text and this classifier picks ONE action class. Realism matters more than polish: these are short, breathless, gym-floor spoken utterances.",
+  "classSummary": "The six classes (every utterance gets EXACTLY ONE label):\nlog_set (logging weight, reps, RPE/RIR, completion, or correcting the current set), skip_set (skipping or dropping the current or remaining sets without logging), next_exercise (moving on to the next exercise, switching exercises, or skipping the whole current exercise), rest_timer (starting, stopping, skipping, pausing, resuming, or adjusting the rest timer), session_note (saving a note on the workout or current exercise: feel, setup, form cue, pain note), none (not an in-workout command: body weight weigh-ins, food/meal statements, questions for the coach, gym small talk, greetings, or random speech).",
+  "writingRules": [
+    "Write in the language given above, the way a native speaker talks out loud during a workout in the gym; first person or direct imperative. Do NOT translate the English illustration sentences: they only show the meaning. Invent new sentences.",
+    "Write in speech-recognizer style: mostly lowercase, little or no punctuation (no trailing periods, rare commas or question marks).",
+    "Mix number words and digits (\"eight\", \"8\", \"eighty\", \"80\", \"two and a half\", \"2.5\") and both kg and lb/pounds (\"kilos\", \"kg\", \"lbs\", \"pounds\").",
+    "Vary the verbs, exercise names, gym nicknames, and openings. No more than 15% of the sentences may start with the same word. No near-duplicates differing by only one word.",
+    "Never mention a person's real name, phone number or address."
+  ],
+  "testNote": "THIS IS THE HELD-OUT TEST SET: write it in a session that has NOT seen any training sentences (never paste training sentences into this conversation, and prefer a different model than the one that wrote the training set). Be harder than usual: include indirect phrasings, ASR quirks, borderline cases, and confusable neighbours.",
+  "styles": {
+    "1": "Short clipped gym commands: breathless mid-set speech, 2 to 6 words, no filler, no punctuation.",
+    "2": "Spoken with filler words and false starts: 'uh', 'ok', 'alright', 'so', 'yeah', 'like', run-on speech, 5 to 15 words.",
+    "3": "Number words and speech-recognizer quirks: numbers spelled out ('eighty kilos for ten'), missing units, homophone or ASR slips ('for' vs '4', 'to' vs '2', dropped prepositions).",
+    "4": "Indirect or conversational: phrasing the intent as a reaction, complaint, or casual remark ('that felt heavy put it down', 'i am toasted onto the next', 'need two minutes after that'), 4 to 14 words."
+  },
+  "plan": {
+    "perReply": 200,
+    "more": "more",
+    "train": {
+      "en": {
+        "target": 1000
+      },
+      "other": {
+        "target": 300
+      }
+    },
+    "test": {
+      "en": {
+        "count": 60
+      },
+      "other": {
+        "count": 30
+      }
+    }
+  },
+  "groups": {
+    "log_set": {
+      "title": "log_set",
+      "definition": "Logging the weight, reps, and/or RIR (or RPE / to failure) for the current set (any subset of those slots).",
+      "belongs": [
+        "weight and reps just lifted in kg or lb (digits or number words)",
+        "reps only, weight only, or RIR only updates (\"got ten reps\", \"bumped it to 85 kilos\", \"two left in the tank\")",
+        "all three slots together (\"12 reps at 86 kg 3 in reserve\", \"185 pounds for 6 rpe 8\")",
+        "sets to failure or zero RIR (\"10 reps at 60 kg to failure\", \"five reps zero in reserve\")",
+        "quick adjustments with a number for the current set (\"make that 9 reps\", \"actually 82.5 kilos\", \"change weight to 70 kg\")"
+      ],
+      "notBelongs": [
+        "body weight weigh-ins (\"i weigh 82 kg\", \"down to 180 pounds\"): that is none, NOT log_set",
+        "food or nutrition quantities (\"had two eggs\", \"ate 200 grams of chicken\", \"30 grams protein\"): that is none, NOT log_set",
+        "skipping or dropping the set (\"skip this set\", \"drop the last set\"): that is skip_set",
+        "moving to the next exercise without logging (\"next exercise\", \"done with bench what is next\"): that is next_exercise",
+        "starting or controlling the rest timer (\"start rest\", \"two minute timer\"): that is rest_timer",
+        "qualitative notes without logging numbers (\"shoulder felt tight on that\", \"note elbows flared\"): that is session_note",
+        "questions to the coach (\"what did i bench last time\", \"how many reps should i do\"): that is none"
+      ],
+      "illustrations": [
+        "80 kg for 8",
+        "12 reps at 86 kg 3 in reserve",
+        "ten reps",
+        "one eighty five pounds for six two rir",
+        "two left in the tank"
+      ],
+      "facets": {
+        "a": "weight and reps in kg and lb (digits, number words, half-plates like 82.5 or 67.5)",
+        "b": "reps only or weight only (\"only got 5 reps\", \"100 kilos\", \"twelve reps\")",
+        "c": "effort ratings (RIR, reps in reserve, RPE, to failure) alone or with weight/reps",
+        "d": "all three slots together in varied orders (weight first, reps first, RIR first)",
+        "e": "correcting or updating a number for the set (\"actually 9 reps\", \"change weight to 75 kg\")"
+      }
+    },
+    "skip_set": {
+      "title": "skip_set",
+      "definition": "Skipping, dropping, or cancelling the current set (or remaining sets of the current exercise) without logging numbers.",
+      "belongs": [
+        "skipping the current set (\"skip set\", \"skip this set\", \"pass on this set\")",
+        "dropping the last or remaining sets of the current exercise (\"drop the last set\", \"skip remaining sets\", \"not doing set four\")",
+        "cancelling a planned set due to fatigue, time, or equipment (\"cancel this set\", \"no more sets here\")"
+      ],
+      "notBelongs": [
+        "skipping or ending the rest timer (\"skip rest\", \"skip the timer\", \"cancel rest\"): that is rest_timer, NOT skip_set",
+        "skipping the entire exercise to move on (\"skip this exercise\", \"skip bench\", \"next exercise\"): that is next_exercise, NOT skip_set",
+        "logging a short or failed set with actual reps (\"only got 3 reps\", \"failed at 4\"): that is log_set",
+        "recording a qualitative reason as a note (\"left knee feels off today\"): that is session_note",
+        "asking whether to skip (\"should i skip the last set\"): that is none"
+      ],
+      "illustrations": [
+        "skip this set",
+        "drop the last set",
+        "skip set",
+        "not doing the fourth set",
+        "pass on this set"
+      ],
+      "facets": {
+        "a": "direct imperatives (\"skip set\", \"skip this set\", \"drop it\")",
+        "b": "skipping the last or remaining sets of the exercise",
+        "c": "casual or fatigued phrasing (\"i am smoked skip this set\", \"leave this set blank\")",
+        "d": "cancelling or removing a numbered planned set (\"cancel set three\", \"remove the fourth set\")",
+        "e": "spoken filler and ASR phrasing (\"uh yeah skip this set\", \"ok not doing this one\")"
+      }
+    },
+    "next_exercise": {
+      "title": "next_exercise",
+      "definition": "Moving on to the next exercise in the workout, switching to another exercise, or skipping the current exercise entirely.",
+      "belongs": [
+        "advancing to the next exercise (\"next exercise\", \"move to the next one\", \"on to the next\")",
+        "skipping the entire current exercise (\"skip this exercise\", \"skip bench press\", \"drop squats today\")",
+        "jumping to or naming the next exercise (\"go to lat pulldown\", \"switch to incline dumbbells\", \"let us do curls next\")",
+        "saying the current exercise is done and moving on (\"finished rows what is next\", \"done with squats next\")"
+      ],
+      "notBelongs": [
+        "skipping only one set (\"skip this set\", \"drop the third set\"): that is skip_set, NOT next_exercise",
+        "skipping or ending the rest timer (\"skip rest\", \"stop timer\"): that is rest_timer, NOT next_exercise",
+        "logging a set on the current exercise (\"done with 80 for 8\", \"logged 10 reps\"): that is log_set",
+        "asking what is planned later or how to perform a lift (\"what exercises are left today\", \"how do i do rdl\"): that is none",
+        "saving an observation about an exercise (\"wide grip felt better on pulldowns\"): that is session_note"
+      ],
+      "illustrations": [
+        "next exercise",
+        "move on to the next one",
+        "skip this exercise",
+        "done with squats next",
+        "go to curls"
+      ],
+      "facets": {
+        "a": "generic next-exercise commands (\"next exercise\", \"next lift\", \"move on\")",
+        "b": "finishing the current exercise and advancing (\"done with bench next\", \"finished rows move on\")",
+        "c": "skipping the whole current exercise (\"skip this exercise\", \"skip lunges\", \"drop overhead press\")",
+        "d": "switching or jumping to a named exercise (\"switch to leg press\", \"go to cable flyes\")",
+        "e": "indirect gym-floor remarks (\"rack is taken move to next\", \"ready for the next lift\")"
+      }
+    },
+    "rest_timer": {
+      "title": "rest_timer",
+      "definition": "Controlling the workout rest timer: starting, stopping, skipping rest, pausing, resuming, or changing the rest duration.",
+      "belongs": [
+        "starting a rest timer with or without a duration (\"start rest\", \"start timer\", \"two minute rest\", \"rest ninety seconds\")",
+        "skipping, stopping, or cancelling the rest timer (\"skip rest\", \"skip the timer\", \"cancel rest\", \"stop timer\", \"end rest\")",
+        "pausing or resuming the timer (\"pause rest\", \"pause timer\", \"resume rest\")",
+        "adding, subtracting, or changing rest time (\"add thirty seconds\", \"plus fifteen seconds\", \"take off thirty seconds\", \"make it two minutes\")"
+      ],
+      "notBelongs": [
+        "skipping a set (\"skip this set\", \"drop the last set\"): that is skip_set, NOT rest_timer",
+        "skipping an exercise (\"skip this exercise\", \"next exercise\"): that is next_exercise, NOT rest_timer",
+        "general questions about how long to rest (\"how long should i rest between sets\", \"is two minutes enough rest\"): that is none, NOT rest_timer",
+        "logging a set (\"80 for 8\", \"done with this set\"): that is log_set",
+        "a note mentioning rest (\"needed extra rest today because of the heat\"): that is session_note"
+      ],
+      "illustrations": [
+        "start rest timer",
+        "skip rest",
+        "add thirty seconds",
+        "two minute timer",
+        "pause the rest"
+      ],
+      "facets": {
+        "a": "starting rest with or without a duration (\"start rest\", \"90 second timer\", \"two and a half minutes\")",
+        "b": "skipping, cancelling, or ending rest early (\"skip rest\", \"skip the rest timer\", \"stop rest\")",
+        "c": "adding or subtracting time (\"add 30 seconds\", \"give me another minute\", \"minus 15 seconds\")",
+        "d": "pausing and resuming (\"pause rest\", \"resume timer\", \"unpause the clock\")",
+        "e": "natural mid-workout phrasing (\"need two minutes after that\", \"i am ready end the rest\")"
+      }
+    },
+    "session_note": {
+      "title": "session_note",
+      "definition": "Saving a free-form note on the current workout or current exercise: equipment setup, grip/stance, form cues, physical feel, or session context.",
+      "belongs": [
+        "explicit note commands (\"add a note ...\", \"note ...\", \"save note ...\", \"remember for next time ...\")",
+        "machine settings, grip, stance, or gear (\"seat on hole 4\", \"used neutral grip\", \"pin at 12\", \"wore belt on this\")",
+        "qualitative observations or discomfort notes meant to be saved (\"left shoulder clicked on incline\", \"bar moved super fast today\", \"grip gave out before back\")",
+        "session-level context notes (\"trained fasted today\", \"slept badly feeling sluggish\", \"gym was packed\")"
+      ],
+      "notBelongs": [
+        "logging set numbers (\"80 kg for 8\", \"got 10 reps\"): that is log_set, NOT session_note",
+        "asking the coach a question (\"why does my shoulder click\", \"should i wear a belt\"): that is none, NOT session_note",
+        "greetings, thanks, or gym small talk (\"thanks\", \"hey man\", \"let us go\"): that is none",
+        "skipping a set or exercise (\"skip this set\", \"next exercise\"): that is skip_set or next_exercise",
+        "body weight or food remarks (\"i weigh 82 kg\", \"had two eggs\"): that is none"
+      ],
+      "illustrations": [
+        "add a note seat on pin four",
+        "note left shoulder felt tight",
+        "remember to use straps next week",
+        "gym was freezing today",
+        "used wide grip on pulldown"
+      ],
+      "facets": {
+        "a": "explicit note prefixes (\"add note ...\", \"note for this exercise ...\", \"jot down ...\")",
+        "b": "machine settings, seat/pin holes, grip, stance, and gear",
+        "c": "form cues and reminders for next session (\"keep chest up\", \"go up next week\")",
+        "d": "physical feel, tightness, bar speed, fatigue (\"elbows felt good\", \"lower back pumped early\")",
+        "e": "session-level context (\"trained after night shift\", \"forgot my lifting shoes\")"
+      }
+    },
+    "none": {
+      "title": "none",
+      "definition": "Not an in-workout voice command: body weight weigh-ins, food/meal remarks, questions for the AI coach, gym small talk, greetings, or random/accidental speech.",
+      "belongs": [
+        "body weight and measurement statements (\"i weigh 82 kg\", \"down to 175 pounds\", \"waist is 84 cm\")",
+        "food and drink logs or remarks (\"had two eggs\", \"ate 200 grams chicken\", \"drank a protein shake\")",
+        "questions to the coach or about the app (\"what did i bench last week\", \"how long should i rest\", \"am i on track for protein\", \"how do i export\")",
+        "greetings, thanks, or talking to someone nearby in the gym (\"hey\", \"thanks\", \"are you using this bench\", \"yeah two more sets\")",
+        "accidental mic triggers, hesitations, or non-commands (\"wait a second\", \"never mind\", \"uh what\", \"hold on\")"
+      ],
+      "notBelongs": [
+        "logging a lift set (\"80 kg for 8\", \"ten reps\", \"done\"): that is log_set",
+        "saving a workout or exercise note (\"note shoulder felt tight\", \"seat on pin 4\"): that is session_note",
+        "skipping a set (\"skip this set\", \"drop the last set\"): that is skip_set",
+        "moving to the next exercise (\"next exercise\", \"skip bench\"): that is next_exercise",
+        "controlling the rest timer (\"start rest\", \"skip rest\", \"add 30 seconds\"): that is rest_timer"
+      ],
+      "illustrations": [
+        "i weigh 82 kg",
+        "had two eggs",
+        "what did i squat last time",
+        "how long should i rest",
+        "hey are you using this bench"
+      ],
+      "facets": {
+        "a": "body weight and measurement statements (explicitly NOT log_set)",
+        "b": "food, meals, calories, and protein remarks (explicitly NOT log_set)",
+        "c": "questions for the AI coach about past lifts, food, rest, or app usage",
+        "d": "talking to bystanders in the gym, greetings, thanks, banter",
+        "e": "accidental speech, cancellations, and non-command fragments (\"never mind\", \"wait hold on\", \"uh\")"
+      }
+    }
+  }
+}

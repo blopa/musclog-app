@@ -245,7 +245,7 @@ export default function WorkoutSummaryScreen() {
           }, REVIEW_MOMENT_DELAY_MS);
         }
       } catch (err) {
-        console.error('Error loading workout summary:', err);
+        handleError(err, 'WorkoutSummaryScreen.load', { showSnackbar: false });
         setError(err instanceof Error ? err.message : t('workout.summary.failedToLoad'));
         setIsLoading(false);
       }

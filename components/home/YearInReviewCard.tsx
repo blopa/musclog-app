@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
@@ -60,7 +61,7 @@ export function YearInReviewCard() {
   };
 
   return (
-    <View
+    <SkinBox
       className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
       testID="year-in-review-card"
     >
@@ -90,6 +91,6 @@ export function YearInReviewCard() {
           onPress={dismiss}
         />
       </View>
-    </View>
+    </SkinBox>
   );
 }

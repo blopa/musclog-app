@@ -5,8 +5,11 @@ import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
 import { TouchableOpacity } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { addOpacityToHex } from '@/theme';
+import { isPlated } from '@/utils/skin';
 
 import { useTheme } from './useTheme';
 
@@ -27,6 +30,9 @@ export function useScrollFade(
   const { t } = useTranslation();
   const theme = useTheme();
   const look = CUE_LOOK[variant];
+  const retroTone = isPlated(theme.skin) ? theme.skin.tones.yellow : undefined;
+  const faceSize = look.disc - theme.skin.plateOffset.sm;
+  const press = usePressTravel();
   const slop = (44 - look.disc) / 2;
   const surface = useSurfaceColor();
   const ownRef = useRef<ScrollViewInstance>(null);
@@ -82,23 +88,47 @@ export function useScrollFade(
           accessibilityRole="button"
           accessibilityLabel={t('common.a11y.scrollDown')}
           onPress={() => scrollRef.current?.scrollToEnd({ animated: true })}
+          onPressIn={retroTone ? press.onPressIn : undefined}
+          onPressOut={retroTone ? press.onPressOut : undefined}
+          activeOpacity={retroTone ? 1 : undefined}
           hitSlop={{ top: slop, left: slop, right: slop, bottom: Math.min(slop, look.bottom) }}
-          style={{
-            position: 'absolute',
-            bottom: look.bottom,
-            alignSelf: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: look.disc,
-            height: look.disc,
-            borderRadius: look.disc / 2,
-            backgroundColor: theme.colors.background.ink10,
-            borderWidth: 1,
-            borderColor: theme.colors.background.ink10,
-            opacity: look.opacity,
-          }}
+          style={[
+            {
+              position: 'absolute',
+              bottom: look.bottom,
+              alignSelf: 'center',
+              width: look.disc,
+              height: look.disc,
+            },
+            !retroTone && {
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: look.disc / 2,
+              backgroundColor: theme.colors.background.ink10,
+              borderWidth: 1,
+              borderColor: theme.colors.background.ink10,
+              opacity: look.opacity,
+            },
+          ]}
         >
-          <ChevronDown size={look.icon} color={theme.colors.text.primary} strokeWidth={2} />
+          {retroTone ? (
+            <SkinSurface
+              tone="yellow"
+              plate="sm"
+              radius={theme.borderRadius.tag}
+              press={press.progress}
+              faceStyle={{
+                width: faceSize,
+                height: faceSize,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ChevronDown size={look.icon} color={retroTone.ink} strokeWidth={2} />
+            </SkinSurface>
+          ) : (
+            <ChevronDown size={look.icon} color={theme.colors.text.primary} strokeWidth={2} />
+          )}
         </TouchableOpacity>
       </>
     ) : null;

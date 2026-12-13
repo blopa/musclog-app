@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 type ProgressIndicatorProps = {
@@ -22,7 +23,7 @@ export function ProgressIndicator({ message, size = 'large' }: ProgressIndicator
         alignSelf: 'stretch',
       }}
     >
-      <View
+      <SkinBox
         className="rounded-card"
         style={{
           backgroundColor: theme.colors.background.cardElevated,
@@ -62,7 +63,7 @@ export function ProgressIndicator({ message, size = 'large' }: ProgressIndicator
             </Text>
           ) : null}
         </View>
-      </View>
+      </SkinBox>
     </View>
   );
 }

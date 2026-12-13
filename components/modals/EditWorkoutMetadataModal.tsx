@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
@@ -183,7 +184,7 @@ export default function EditWorkoutMetadataModal({
     >
       <ScrollView className="flex-1">
         <View className="gap-6 p-4">
-          <View
+          <SkinBox
             className="items-center justify-center rounded-card p-6"
             style={{ backgroundColor: theme.colors.background.ink5 }}
           >
@@ -198,7 +199,7 @@ export default function EditWorkoutMetadataModal({
                 </Text>
               ) : null}
             </View>
-          </View>
+          </SkinBox>
 
           <View className="gap-6">
             <View className="flex-row flex-wrap gap-4">

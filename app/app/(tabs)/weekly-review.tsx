@@ -16,6 +16,7 @@ import { CheckinDetailsModal } from '@/components/modals/CheckinDetailsModal';
 import CreateWorkoutModal from '@/components/modals/CreateWorkoutModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { ListRow } from '@/components/theme/ListRow';
@@ -44,6 +45,7 @@ import { NutritionNotificationService } from '@/services/NutritionNotificationSe
 import { recordPositiveMoment } from '@/services/reviewPrompt';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import type { ComebackFeel } from '@/utils/comeback/comebackState';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 import type { TrainingDecision } from '@/utils/trainingWeekDecision';
@@ -81,7 +83,10 @@ export default function WeeklyReviewScreen() {
     paramsDeps
   );
   const [requestedDay, setRequestedDay] = useKeyedState(() => params.reviewDay, paramsDeps);
-  const { data, legacy, loadError, reload } = useWeeklyReviewOverview(selectedReview, requestedDay);
+  const { data, legacy, loadError, isRetrying, reload, retry } = useWeeklyReviewOverview(
+    selectedReview,
+    requestedDay
+  );
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const reviewMomentCountedRef = useRef(false);
@@ -126,7 +131,8 @@ export default function WeeklyReviewScreen() {
       await work();
       afterSuccess?.();
       await reload();
-    } catch {
+    } catch (failure) {
+      handleError(failure, 'WeeklyReviewScreen.save', { showSnackbar: false });
       setError(true);
     } finally {
       setBusy(false);
@@ -220,7 +226,8 @@ export default function WeeklyReviewScreen() {
       await SettingsService.set(SETTINGS.reviewWeekday, day);
       await NutritionNotificationService.scheduleWeeklyReviewNotification();
       await reload();
-    } catch {
+    } catch (failure) {
+      handleError(failure, 'WeeklyReviewScreen.changeWeekday', { showSnackbar: false });
       setError(true);
     }
   };
@@ -230,7 +237,8 @@ export default function WeeklyReviewScreen() {
     try {
       await SettingsService.set(SETTINGS.notificationsWeeklyReview, value);
       await NutritionNotificationService.scheduleWeeklyReviewNotification();
-    } catch {
+    } catch (failure) {
+      handleError(failure, 'WeeklyReviewScreen.toggleReminder', { showSnackbar: false });
       setReminder(!value);
       setError(true);
     }
@@ -391,12 +399,23 @@ export default function WeeklyReviewScreen() {
             )}
             {!data && !loadError ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
             {error || loadError ? (
-              <View className="gap-3 rounded-card border border-status-error bg-bg-card p-4">
+              <SkinBox
+                tone="error"
+                className="gap-3 rounded-card border border-status-error bg-bg-card p-4"
+              >
                 <Text accessibilityRole="alert" className="text-sm text-status-error">
                   {t(error ? 'weeklyReview.error' : 'errors.somethingWentWrong')}
                 </Text>
-                <Button label={t('common.tryAgain')} variant="outline" onPress={reload} />
-              </View>
+                <Button
+                  label={t('common.tryAgain')}
+                  variant="outline"
+                  loading={isRetrying}
+                  onPress={() => {
+                    setError(false);
+                    inBackground(retry(), 'WeeklyReviewScreen.retry');
+                  }}
+                />
+              </SkinBox>
             ) : null}
             {data ? (
               <>
@@ -481,7 +500,7 @@ export default function WeeklyReviewScreen() {
                   onLogFirstMeal={() => router.push('/app/nutrition/food')}
                 />
 
-                <View className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
+                <SkinBox className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
                   <Text className="text-base font-semibold text-text-primary">
                     {t('weeklyReview.settings')}
                   </Text>
@@ -498,7 +517,7 @@ export default function WeeklyReviewScreen() {
                       },
                     ]}
                   />
-                </View>
+                </SkinBox>
 
                 {data.reviews.length || legacy.length ? (
                   <View className="gap-2">

@@ -7,8 +7,9 @@ import i18n from '@/lang/lang';
 
 const BOTTOM_INSET = initialWindowMetrics?.insets.bottom ?? 0;
 
-export function BootProgressBar() {
-  const colors = useBootColors();
+export function BootProgressBar({ palette }: { palette?: ReturnType<typeof useBootColors> }) {
+  const bootColors = useBootColors();
+  const colors = palette ?? bootColors;
   const { active, ratio: rawRatio } = useBootProgressDisplay();
 
   if (!active) {

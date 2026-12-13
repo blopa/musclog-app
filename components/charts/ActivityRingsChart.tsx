@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { useTheme } from '@/hooks/useTheme';
+
+import { chartSkinStyle } from './chartConstants';
 
 export type ActivityRingConfig = {
   progress: number;
@@ -39,6 +41,7 @@ export function ActivityRingsChart({
   className,
 }: ActivityRingsChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { t } = useTranslation();
   const defaultRings = useMemo<ActivityRingConfig[]>(
     () => [
@@ -64,7 +67,13 @@ export function ActivityRingsChart({
     [theme, t]
   );
   const track = trackColor ?? theme.colors.border.light;
-  const displayRings = (rings ?? defaultRings).slice(0, 3);
+  const flatRings = (rings ?? defaultRings).slice(0, 3);
+  const displayRings = chartSkin
+    ? flatRings.map((ring, index) => ({
+        ...ring,
+        color: chartSkin.semanticColors.get(ring.color) ?? chartSkin.palette[index],
+      }))
+    : flatRings;
   const resolvedCenterLabel = centerLabel ?? t('home.activityRings.score');
 
   return (
@@ -110,18 +119,32 @@ export function ActivityRingsChart({
             const circumference = 2 * Math.PI * r;
             const strokeDashoffset = circumference * (1 - Math.max(0, Math.min(1, ring.progress)));
             return (
-              <Circle
-                key={`ring-${i}`}
-                cx={VIEWBOX_SIZE / 2}
-                cy={VIEWBOX_SIZE / 2}
-                r={r}
-                fill="none"
-                stroke={ring.color}
-                strokeWidth={strokeWidth}
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeDashoffset}
-              />
+              <Fragment key={`ring-${i}`}>
+                {chartSkin ? (
+                  <Circle
+                    cx={VIEWBOX_SIZE / 2}
+                    cy={VIEWBOX_SIZE / 2}
+                    r={r}
+                    fill="none"
+                    stroke={chartSkin.outlineColor}
+                    strokeWidth={strokeWidth + chartSkin.outlineWidth * 2}
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeDashoffset}
+                  />
+                ) : null}
+                <Circle
+                  cx={VIEWBOX_SIZE / 2}
+                  cy={VIEWBOX_SIZE / 2}
+                  r={r}
+                  fill="none"
+                  stroke={ring.color}
+                  strokeWidth={strokeWidth}
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={strokeDashoffset}
+                />
+              </Fragment>
             );
           })}
         </Svg>

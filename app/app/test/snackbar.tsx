@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle, ChevronLeft } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/theme/BackButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -42,13 +43,9 @@ export default function SnackbarTestScreen() {
         style={{ borderColor: theme.colors.background.tint }}
       >
         <View className="relative flex-row items-center justify-center px-4 py-4">
-          <Pressable
-            onPress={() => router.back()}
-            className="absolute left-0 -ml-2 rounded-full p-2"
-            style={{ backgroundColor: theme.colors.overlay.ink5 }}
-          >
-            <ChevronLeft size={theme.iconSize.xl} color={theme.colors.text.primary} />
-          </Pressable>
+          <View className="absolute left-0 -ml-2">
+            <BackButton onPress={() => router.back()} />
+          </View>
           <Text className="text-xl font-bold text-text-primary">Snackbar Examples</Text>
         </View>
       </View>

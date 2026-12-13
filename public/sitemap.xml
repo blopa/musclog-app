@@ -6189,6 +6189,9 @@
     <loc>https://musclog.app/en/blog/page/7</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/page/8</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/category/engineering</loc>
   </url>
   <url>
@@ -6208,6 +6211,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/category/product-updates/page/2</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/category/product-updates/page/3</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/category/retro</loc>
@@ -6369,6 +6375,9 @@
     <loc>https://musclog.app/en/blog/tag/food-tracking</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/food-tracking/page/2</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/free-programs</loc>
   </url>
   <url>
@@ -6480,6 +6489,9 @@
     <loc>https://musclog.app/en/blog/tag/net-carbs</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/nostalgia</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/notifications</loc>
   </url>
   <url>
@@ -6508,6 +6520,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/open-source/page/2</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/open-source/page/3</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/openrouter</loc>
@@ -6568,6 +6583,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/react-native/page/3</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/recipes</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/recovery</loc>
@@ -6643,6 +6661,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/terraform</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/themes</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/theming</loc>
@@ -6897,6 +6918,15 @@
     <loc>https://musclog.app/en/blog/2026/12/adding-a-motion-sensor-no-longer-feels-like-a-developer-tool</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/fixing-a-food-diary-without-starting-over</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/from-a-meal-photo-or-nutrition-label-to-a-food-log-i-can-check</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/12/how-musclogs-coach-decides-which-data-to-read</loc>
   </url>
   <url>
@@ -6909,6 +6939,18 @@
     <loc>https://musclog.app/en/blog/2026/12/loggy-got-a-backdrop-and-on-the-web-it-hid-him</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/12/musclog-has-a-retro-theme-and-it-is-my-1990s-childhood-on-your-phone</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/12/my-app-said-saved-successfully-after-every-tap-so-i-took-the-snackbars-out</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/the-many-ways-i-log-food-in-musclog</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/when-food-data-looks-wrong-and-what-i-do-with-the-numbers</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/write-a-note-on-a-single-set-in-the-middle-of-your-workout</loc>
   </url>
 </urlset>

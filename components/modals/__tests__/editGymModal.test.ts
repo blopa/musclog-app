@@ -27,6 +27,11 @@ jest.mock('@/components/theme/StepperInput', () => ({
   },
 }));
 jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
+jest.mock('@/components/skin/SkinBox', () => ({
+  SkinBox: ({ children }: any) => children,
+  SkinPressable: ({ children }: any) => children,
+  useSkinInk: () => null,
+}));
 jest.mock('@/components/theme/IconButton', () => ({ IconButton: () => null }));
 jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
 jest.mock('@/components/theme/Button', () => ({

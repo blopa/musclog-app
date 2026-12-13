@@ -3,9 +3,10 @@ import { CalendarRange, Dumbbell } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { PickerButton } from '@/components/theme/PickerButton';
 import type { NutritionLogHistoryDays, WorkoutHistoryDays } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
@@ -71,7 +72,7 @@ export function HistoryPickerField({ kind, value, onChange }: HistoryPickerField
 
   return (
     <>
-      <View
+      <SkinBox
         className="rounded-card border bg-bg-card p-4"
         style={{ borderColor: theme.colors.border.light, borderWidth: theme.borderWidth.thin }}
       >
@@ -82,7 +83,7 @@ export function HistoryPickerField({ kind, value, onChange }: HistoryPickerField
           onPress={() => setMenuVisible(true)}
         />
         <Text className="mt-3 text-xs text-text-secondary">{subtitle}</Text>
-      </View>
+      </SkinBox>
 
       <BottomPopUpMenu
         visible={menuVisible}

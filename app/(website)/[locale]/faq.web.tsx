@@ -53,24 +53,28 @@ interface FaqCategory {
 
 const CATEGORY_VISUAL_CONFIG = {
   general: {
+    tone: 'site-tone-primary',
     bgColor: brandBright(0.06),
     borderColor: brandBright(0.25),
     color: BRAND_GREEN_BRIGHT,
     icon: HelpCircle,
   },
   nutrition: {
+    tone: 'site-tone-cyan',
     bgColor: hue('info', 0.06),
     borderColor: hue('info', 0.25),
     color: hue('info'),
     icon: Salad,
   },
   workout: {
+    tone: 'site-tone-lilac',
     bgColor: hue('purple', 0.06),
     borderColor: hue('purple', 0.25),
     color: hue('purple'),
     icon: Dumbbell,
   },
   methodology: {
+    tone: 'site-tone-yellow',
     bgColor: hue('amber', 0.06),
     borderColor: hue('amber', 0.25),
     color: hue('amber'),
@@ -86,7 +90,7 @@ function CitationChip({ label, url }: Citation) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all hover:scale-[1.02]"
+      className="site-chip inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all hover:scale-[1.02]"
       style={{
         backgroundColor: hue('info', 0.06),
         borderColor: hue('info', 0.3),
@@ -102,7 +106,7 @@ function CitationChip({ label, url }: Citation) {
 function FormulaBlock({ formula, caption }: { formula: string; caption?: string }) {
   return (
     <div
-      className="my-4 overflow-x-auto rounded-control border px-5 py-3"
+      className="site-card my-4 overflow-x-auto rounded-control border px-5 py-3"
       style={{
         backgroundColor: brandBright(0.04),
         borderColor: brandBright(0.2),
@@ -122,7 +126,10 @@ function FormulaBlock({ formula, caption }: { formula: string; caption?: string 
 
 function DataTable({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
-    <div className="my-4 overflow-x-auto rounded-control border" style={{ borderColor: ink(0.08) }}>
+    <div
+      className="site-card my-4 overflow-x-auto rounded-control border"
+      style={{ borderColor: ink(0.08) }}
+    >
       <table className="w-full min-w-[520px] text-sm">
         <thead>
           <tr style={{ backgroundColor: ink(0.04) }}>
@@ -171,7 +178,7 @@ function AccordionItem({
 }) {
   return (
     <div
-      className="overflow-hidden rounded-card border transition-all"
+      className="site-card overflow-hidden rounded-card border transition-all"
       style={{
         backgroundColor: isOpen ? ink(0.03) : ink(0.015),
         borderColor: isOpen ? `${accentColor}33` : ink(0.08),
@@ -229,7 +236,7 @@ function AccordionItem({
               <p className="mb-2.5 text-xs font-semibold tracking-widest" style={{ color: MUTED }}>
                 {sourcesLabel}
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="site-chips flex flex-wrap gap-2">
                 {item.citations.map((c) => (
                   <CitationChip key={c.url} label={c.label} url={c.url} />
                 ))}
@@ -305,7 +312,8 @@ export default function Faq() {
                   key={cat.id}
                   type="button"
                   onClick={() => handleCategoryChange(cat.id as CategoryId)}
-                  className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all"
+                  aria-pressed={isActive}
+                  className={`site-key ${isActive ? CATEGORY_VISUAL_CONFIG[cat.id as CategoryId].tone : ''} inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all`}
                   style={{
                     backgroundColor: isActive ? cat.bgColor : 'transparent',
                     borderColor: isActive ? cat.borderColor : ink(0.1),
@@ -320,7 +328,7 @@ export default function Faq() {
           </div>
 
           <div
-            className="mb-6 flex items-center gap-3 rounded-card border px-5 py-4"
+            className={`site-card ${CATEGORY_VISUAL_CONFIG[activeCategoryId].tone} mb-6 flex items-center gap-3 rounded-card border px-5 py-4`}
             style={{
               backgroundColor: activeCategory.bgColor,
               borderColor: activeCategory.borderColor,
@@ -359,7 +367,7 @@ export default function Faq() {
           </div>
 
           <div
-            className="mt-14 rounded-card border p-6 text-center"
+            className="site-card mt-14 rounded-card border p-6 text-center"
             style={{
               backgroundColor: ink(0.02),
               borderColor: ink(0.08),

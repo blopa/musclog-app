@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
@@ -54,7 +55,9 @@ export function WhatsNewPhrases({ block }: { block: Extract<WhatsNewBlock, { typ
       </View>
       <View accessibilityRole="radiogroup" className="gap-4">
         {bubbles(block.items.slice(0, half))}
-        <View
+        <SkinBox
+          tone="info"
+          nested
           accessibilityLiveRegion="polite"
           className="flex-row items-center gap-3 rounded-card bg-accent-primary/10 p-3"
           style={{ minHeight: stageHeight }}
@@ -83,7 +86,7 @@ export function WhatsNewPhrases({ block }: { block: Extract<WhatsNewBlock, { typ
               {t(selected.descriptionKey)}
             </WhatsNewText>
           </View>
-        </View>
+        </SkinBox>
         {bubbles(block.items.slice(half))}
       </View>
     </View>

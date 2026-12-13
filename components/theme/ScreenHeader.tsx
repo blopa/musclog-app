@@ -1,16 +1,16 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { AppLockArea, NavItemKey } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useNavigationItems } from '@/hooks/useNavigationItems';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
-import { IconButton } from './IconButton';
+import { BackButton } from './BackButton';
 import { navigateBack, resolveScreenHeaderForm } from './screenHeaderForm';
 
 type ScreenHeaderProps = {
@@ -33,7 +33,9 @@ export function ScreenHeader({
   testID,
 }: ScreenHeaderProps) {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const displayFont = useDisplayFont();
   const router = useRouter();
   const { rawSlots } = useNavigationItems();
   const { isLocked } = useAppLock();
@@ -48,17 +50,19 @@ export function ScreenHeader({
 
   return (
     <View
-      className={`min-h-14 flex-row items-center gap-2 border-b border-border-light bg-bg-primary py-2 ${pushed ? 'pl-2 pr-4' : 'px-4'}`}
+      className={`min-h-14 flex-row items-center gap-2 bg-bg-primary py-2 ${plated ? '' : 'border-b border-border-light'} ${pushed ? 'pl-2 pr-4' : 'px-4'}`}
+      style={
+        plated
+          ? {
+              borderBottomColor: skin.tones.dark.outline,
+              borderBottomWidth: skin.outline.regular,
+            }
+          : undefined
+      }
       testID={testID}
     >
       {pushed ? (
-        <IconButton
-          icon={ArrowLeft}
-          variant="ghost"
-          accessibilityLabel={t('common.back')}
-          onPress={() => navigateBack(router)}
-          testID="screen-header-back"
-        />
+        <BackButton onPress={() => navigateBack(router)} testID="screen-header-back" />
       ) : null}
       {center ? (
         <>
@@ -74,7 +78,7 @@ export function ScreenHeader({
             numberOfLines={1}
             maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
             className={pushed ? 'text-lg font-semibold' : 'text-2xl font-bold'}
-            style={{ color: theme.colors.text.primary }}
+            style={[{ color: theme.colors.text.primary }, plated ? displayFont : null]}
           >
             {title}
           </Text>

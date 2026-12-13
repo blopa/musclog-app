@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
@@ -31,6 +32,10 @@ export function CurrentExerciseGoalCard({
   onViewDetails,
 }: CurrentExerciseGoalCardProps) {
   const theme = useTheme();
+  const successInk = useSkinInk('success');
+  const infoInk = useSkinInk('info');
+  const warningInk = useSkinInk('warning');
+  const errorInk = useSkinInk('error');
   const { t } = useTranslation();
   const { units } = useSettings();
   const { locale, formatRoundedDecimal } = useFormatAppNumber();
@@ -73,8 +78,11 @@ export function CurrentExerciseGoalCard({
 
     if (projection.status === 'achieved') {
       return (
-        <View className="rounded-control bg-status-success/10 p-3">
-          <Text className="text-center font-bold" style={{ color: theme.colors.status.success }}>
+        <SkinBox tone="success" nested className="rounded-control bg-status-success/10 p-3">
+          <Text
+            className="text-center font-bold"
+            style={{ color: successInk ?? theme.colors.status.success }}
+          >
             {projection.achievedDate
               ? t('exerciseGoals.card.achieved', {
                   date: new Date(projection.achievedDate).toLocaleDateString(locale, {
@@ -85,46 +93,46 @@ export function CurrentExerciseGoalCard({
                 })
               : t('exerciseGoals.card.achieved')}
           </Text>
-        </View>
+        </SkinBox>
       );
     }
 
     if (projection.status === 'ready_to_achieve') {
       return (
-        <View className="rounded-control bg-accent-primary/10 p-3">
+        <SkinBox tone="info" nested className="rounded-control bg-accent-primary/10 p-3">
           <Text
             className="text-center text-sm font-medium"
-            style={{ color: theme.colors.accent.primary }}
+            style={{ color: infoInk ?? theme.colors.accent.primary }}
           >
             {t('exerciseGoals.card.readyToAchieve')}
           </Text>
-        </View>
+        </SkinBox>
       );
     }
 
     if (projection.status === 'stalling') {
       return (
-        <View className="rounded-control bg-status-warning/10 p-3">
+        <SkinBox tone="warning" nested className="rounded-control bg-status-warning/10 p-3">
           <Text
             className="text-center text-sm font-medium"
-            style={{ color: theme.colors.status.warning }}
+            style={{ color: warningInk ?? theme.colors.status.warning }}
           >
             {t('exerciseGoals.card.stalling')}
           </Text>
-        </View>
+        </SkinBox>
       );
     }
 
     if (projection.status === 'declining') {
       return (
-        <View className="rounded-control bg-status-error/10 p-3">
+        <SkinBox tone="error" nested className="rounded-control bg-status-error/10 p-3">
           <Text
             className="text-center text-sm font-medium"
-            style={{ color: theme.colors.status.error }}
+            style={{ color: errorInk ?? theme.colors.status.error }}
           >
             {t('exerciseGoals.card.declining')}
           </Text>
-        </View>
+        </SkinBox>
       );
     }
 

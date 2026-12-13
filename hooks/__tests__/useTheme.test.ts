@@ -180,6 +180,31 @@ describe('theme context', () => {
     }
   });
 
+  it('redraws what the static page drew in light once a dark-mode visitor hydrates it', async () => {
+    setMirroredThemePreference('system');
+    mockUseSettings.mockReturnValue({ isLoading: true, theme: 'system' });
+    const Screenshot = () => createElement('img', { src: `/${useThemeId()}.webp` });
+    const tree = () => createElement(ThemeProvider, null, createElement(Screenshot));
+    const container = document.createElement('div');
+    mockSystemColorScheme = 'light';
+    container.innerHTML = renderToString(tree());
+    document.body.appendChild(container);
+    mockSystemColorScheme = 'dark';
+
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, tree());
+      });
+
+      expect(container.querySelector('img')?.getAttribute('src')).toBe('/kinetic-depth.webp');
+      expect(mockColorSchemeSet).not.toHaveBeenCalledWith('light');
+    } finally {
+      act(() => root?.unmount());
+      container.remove();
+    }
+  });
+
   it('leaves the root-level web variables in place when the provider unmounts', () => {
     const { unmount } = renderHook(readTheme, { wrapper });
     const published = document.documentElement.style.getPropertyValue('--c-bg-primary');

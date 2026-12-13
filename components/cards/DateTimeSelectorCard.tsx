@@ -1,6 +1,7 @@
 import { Calendar, Clock, LucideIcon } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 import { GenericCard } from './GenericCard';
@@ -27,7 +28,7 @@ export function DateTimeSelectorCard({
   const content = (
     <View className="flex-col gap-2">
       <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text>
-      <Pressable
+      <SkinPressable
         className="h-14 w-full overflow-hidden rounded-control border-2 border-ink/10 bg-bg-card active:opacity-80"
         onPress={onEdit}
       >
@@ -39,7 +40,7 @@ export function DateTimeSelectorCard({
             <Icon size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
           </View>
         </View>
-      </Pressable>
+      </SkinPressable>
     </View>
   );
 
@@ -47,5 +48,9 @@ export function DateTimeSelectorCard({
     return content;
   }
 
-  return <GenericCard variant="flat">{content}</GenericCard>;
+  return (
+    <GenericCard variant="flat">
+      <View className="p-4">{content}</View>
+    </GenericCard>
+  );
 }

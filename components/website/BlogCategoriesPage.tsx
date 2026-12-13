@@ -40,7 +40,7 @@ export function BlogCategoriesPage({ categories }: { categories: BlogCategorySum
               <li key={category}>
                 <a
                   href={href(blogCategoryPath(category))}
-                  className="group flex h-full items-center justify-between gap-4 rounded-card border border-ink/10 p-6 transition-colors hover:border-accent-bright/40"
+                  className="site-card group flex h-full items-center justify-between gap-4 rounded-card border border-ink/10 p-6 transition-colors hover:border-accent-bright/40"
                 >
                   <span className="flex min-w-0 flex-col gap-2">
                     <span className="inline-flex items-center gap-2 text-xl font-bold text-text-primary transition-colors group-hover:text-accent-bright">

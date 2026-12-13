@@ -2,7 +2,7 @@
   "expo": {
     "name": "Musclog - Lift, Log, Repeat",
     "slug": "logger",
-    "version": "2.20.1",
+    "version": "2.20.6",
     "scheme": "com.werules.logger",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
@@ -35,8 +35,8 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#0a0a0a",
-          "image": "./assets/theme-icons/icon-bg-kinetic-depth.png",
-          "imageWidth": 128
+          "image": "./assets/splash-loggy.png",
+          "imageWidth": 240
         }
       ],
       [
@@ -227,7 +227,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.werules.logger",
       "associatedDomains": ["applinks:musclog.app"],
-      "buildNumber": "387",
+      "buildNumber": "392",
       "entitlements": {
         "com.apple.developer.usernotifications.time-sensitive": true
       },
@@ -347,7 +347,7 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "versionCode": 387,
+      "versionCode": 392,
       "adaptiveIcon": {
         "foregroundImage": "./assets/theme-icons/icon-bg-kinetic-depth.png",
         "backgroundColor": "#0a0a0a"

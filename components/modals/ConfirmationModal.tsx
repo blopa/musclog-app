@@ -2,6 +2,8 @@ import { type ReactNode, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
+import { DialogSurface } from '@/components/modals/DialogSurface';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
@@ -63,6 +65,7 @@ export function ConfirmationModal({
   scrollable = false,
 }: ConfirmationModalProps) {
   const theme = useTheme();
+  const warningInk = useSkinInk('warning');
   const { height: windowHeight } = useWindowDimensions();
   const { t } = useTranslation();
   const defaultCancelLabel = cancelLabel || t('common.cancel');
@@ -98,7 +101,9 @@ export function ConfirmationModal({
       </Text>
 
       {warning ? (
-        <View
+        <SkinBox
+          tone="warning"
+          nested
           className="rounded-control border-l-4 p-3"
           style={{
             backgroundColor: `${theme.colors.status.warning}10`,
@@ -109,12 +114,12 @@ export function ConfirmationModal({
           <Text
             className="text-sm font-medium leading-relaxed"
             style={{
-              color: theme.colors.status.warning,
+              color: warningInk ?? theme.colors.status.warning,
             }}
           >
             {warning}
           </Text>
-        </View>
+        </SkinBox>
       ) : null}
     </>
   );
@@ -141,6 +146,52 @@ export function ConfirmationModal({
     </View>
   );
 
+  const dialogContent = (
+    <>
+      <SurfaceColorProvider color={theme.colors.background.card}>
+        <View
+          style={{
+            borderBottomWidth: theme.borderWidth.thin,
+            borderBottomColor: theme.colors.border.dark,
+          }}
+        >
+          <View
+            style={{
+              padding: theme.spacing.padding['2xl'],
+              paddingBottom: theme.spacing.padding.lg,
+            }}
+          >
+            <Text
+              className="font-bold text-text-primary"
+              style={{ fontSize: theme.typography.fontSize.lg }}
+            >
+              {title}
+            </Text>
+          </View>
+        </View>
+
+        {scrollable ? (
+          <>
+            <ScrollableMessage>{messageBlock}</ScrollableMessage>
+            <View
+              style={{
+                paddingHorizontal: theme.spacing.padding['2xl'],
+                paddingBottom: theme.spacing.padding['2xl'],
+              }}
+            >
+              {buttons}
+            </View>
+          </>
+        ) : (
+          <View className="gap-6" style={{ padding: theme.spacing.padding['2xl'] }}>
+            {messageBlock}
+            {buttons}
+          </View>
+        )}
+      </SurfaceColorProvider>
+    </>
+  );
+
   return (
     <Modal
       visible={visible}
@@ -154,59 +205,20 @@ export function ConfirmationModal({
         style={[{ backgroundColor: backdropColor }, webBackdropStyle]}
         onPress={isLoading ? undefined : onClose}
       >
-        <Pressable
-          className="w-full overflow-hidden border border-border-dark"
-          style={{
+        <DialogSurface
+          maxWidth={modalMaxWidth}
+          maxHeight={scrollable ? windowHeight - 32 : undefined}
+          flatStyle={{
             backgroundColor: theme.colors.background.card,
-            maxWidth: modalMaxWidth,
-            maxHeight: scrollable ? windowHeight - 32 : undefined,
             borderColor: theme.colors.border.accent,
             borderRadius: theme.borderRadius.xl,
           }}
-          onPress={(e) => e.stopPropagation()}
+          swallowsPress
+          decor={[{ shape: 'sparks', tone: 'primary', anchor: 'topRight' }]}
+          testID="confirmation-skin-surface"
         >
-          <SurfaceColorProvider color={theme.colors.background.card}>
-            <View
-              style={{
-                borderBottomWidth: theme.borderWidth.thin,
-                borderBottomColor: theme.colors.border.dark,
-              }}
-            >
-              <View
-                style={{
-                  padding: theme.spacing.padding['2xl'],
-                  paddingBottom: theme.spacing.padding.lg,
-                }}
-              >
-                <Text
-                  className="font-bold text-text-primary"
-                  style={{ fontSize: theme.typography.fontSize.lg }}
-                >
-                  {title}
-                </Text>
-              </View>
-            </View>
-
-            {scrollable ? (
-              <>
-                <ScrollableMessage>{messageBlock}</ScrollableMessage>
-                <View
-                  style={{
-                    paddingHorizontal: theme.spacing.padding['2xl'],
-                    paddingBottom: theme.spacing.padding['2xl'],
-                  }}
-                >
-                  {buttons}
-                </View>
-              </>
-            ) : (
-              <View className="gap-6" style={{ padding: theme.spacing.padding['2xl'] }}>
-                {messageBlock}
-                {buttons}
-              </View>
-            )}
-          </SurfaceColorProvider>
-        </Pressable>
+          {dialogContent}
+        </DialogSurface>
       </Pressable>
     </Modal>
   );

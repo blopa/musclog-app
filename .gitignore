@@ -150,3 +150,6 @@ skills/system/
 
 # Generated coach sentence prompts (scripts/coach-sentences.js prompts)
 coach-context-model/.prompts/
+
+# Generated workout voice prompts (scripts/workout-voice-sentences.js prompts)
+workout-voice-model/.prompts/

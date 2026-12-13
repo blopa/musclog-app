@@ -119,7 +119,7 @@ async function processWorkoutSimple(
     duration: formatDurationForRecentWorkout(durationMinutes),
     calories: workout.caloriesBurned || 0,
     prs: prCount,
-    image: require('../assets/musclog-icon-fallback.png'),
+    image: require('../assets/musclog-icon-fallback.webp'),
     imageBgColor: theme.colors.background.imageLight,
   };
 }

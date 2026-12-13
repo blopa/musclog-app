@@ -1,0 +1,96 @@
+import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+
+import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
+import { useTheme } from '@/hooks/useTheme';
+import { THEMES } from '@/theme';
+import { MACRO_TONES } from '@/utils/skin';
+
+jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+
+jest.mock('@/hooks/useEnergyUnit', () => ({
+  useEnergyUnit: () => ({ formatEnergy: String, unitLabel: 'kcal' }),
+}));
+
+jest.mock('@/hooks/useFormatAppNumber', () => ({
+  useFormatAppNumber: () => ({
+    formatInteger: String,
+    formatRoundedDecimal: (value: number) => String(value),
+  }),
+}));
+
+jest.mock('@/components/theme/MacrosPizzaChart', () => ({
+  MacrosPizzaChart: () => null,
+}));
+
+jest.mock('@/components/decorativeSvgProps', () => ({
+  DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
+}));
+
+jest.mock('react-native-svg', () => {
+  const host =
+    (tag: string) =>
+    ({ children, ...props }: { children?: ReactNode } & Record<string, unknown>) =>
+      require('react').createElement(tag, props, children);
+
+  return {
+    __esModule: true,
+    default: host('svg'),
+    Circle: host('circle'),
+    G: host('g'),
+    Path: host('path'),
+    Polygon: host('polygon'),
+    Rect: host('rect'),
+  };
+});
+
+jest.mock('lucide-react-native', () => ({
+  Info: () => null,
+}));
+
+const useThemeMock = useTheme as jest.Mock;
+
+const food = {
+  name: 'Chicken breast',
+  category: 'Meat',
+  calories: 165,
+  protein: 31,
+  carbs: 0,
+  fat: 4,
+};
+
+describe('FoodInfoCard skin', () => {
+  it.each([
+    ['flat', THEMES['kinetic-depth']],
+    ['retro', THEMES['kinetic-retro']],
+  ])('shows protein, carbs and fat values on the %s skin', (_label, theme) => {
+    useThemeMock.mockReturnValue(theme);
+    render(<FoodInfoCard food={food} />);
+
+    expect(screen.getByText('Chicken breast')).toBeTruthy();
+    expect(screen.getAllByText('31g')[0]).toBeTruthy();
+    expect(screen.getAllByText('0g')[0]).toBeTruthy();
+    expect(screen.getAllByText('4g')[0]).toBeTruthy();
+  });
+
+  it('takes each macro tile label ink from the retro tone for that macro', () => {
+    useThemeMock.mockReturnValue(THEMES['kinetic-retro']);
+    render(<FoodInfoCard food={food} />);
+
+    const tones = THEMES['kinetic-retro'].skin.tones;
+    const proteinLabel = screen.getAllByText('P')[0];
+    const probe = document.createElement('div');
+    probe.style.color = tones?.[MACRO_TONES.protein].ink ?? '';
+    expect(proteinLabel.style.color).toBe(probe.style.color);
+  });
+
+  it('hides the real values on the retro skin in intuitive mode', () => {
+    useThemeMock.mockReturnValue(THEMES['kinetic-retro']);
+    render(<FoodInfoCard food={food} intuitiveMode />);
+
+    expect(screen.queryByText('31g')).toBeNull();
+    expect(screen.getAllByText('0g').length).toBeGreaterThan(0);
+  });
+});

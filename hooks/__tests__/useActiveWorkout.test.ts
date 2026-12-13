@@ -1,4 +1,5 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { WorkoutService } from '@/database/services/WorkoutService';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 
 const mockState = {
@@ -23,9 +24,11 @@ const mockState = {
   ],
   progress: { totalSets: 2, completedSets: 0, currentSetOrder: 1, isComplete: false },
   refresh: jest.fn(),
+  retry: jest.fn(),
   isLoading: false,
   error: null,
 };
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/hooks/useWorkoutSessionState', () => ({ useWorkoutSessionState: () => mockState }));
 jest.mock('@/database/services/WorkoutService', () => ({
   WorkoutService: { getActiveWorkout: jest.fn() },
@@ -40,5 +43,17 @@ it('selects and numbers duplicate movements by their logged block identity', () 
     totalSetsInExercise: 1,
     exerciseNumber: 2,
   });
+  hook.unmount();
+});
+it('a retry looks for the active workout again after the first look failed', async () => {
+  const lookup = jest.mocked(WorkoutService.getActiveWorkout);
+  lookup.mockRejectedValueOnce(new Error('locked')).mockResolvedValueOnce({ id: 'log' } as never);
+  const hook = renderHook(() => useActiveWorkout());
+  await waitFor(() => expect(hook.result.current.error).toBe('locked'));
+
+  act(() => hook.result.current.retry());
+
+  await waitFor(() => expect(hook.result.current.error).toBeNull());
+  expect(lookup).toHaveBeenCalledTimes(2);
   hook.unmount();
 });

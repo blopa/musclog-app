@@ -37,6 +37,10 @@ function unitOf(word: string): VoiceWeightUnit | null {
   return NOT_A_UNIT_PREFIXES.some((prefix) => word.startsWith(prefix)) ? null : unitOfPrefix(word);
 }
 
+export function weightUnitOfWord(word: string): VoiceWeightUnit | null {
+  return unitOf(foldSpoken(word));
+}
+
 export function readSpokenWeight(transcript: string): SpokenWeight | null {
   const tokens = tokenizeSpoken(transcript).filter((token) => token.kind !== 'clock');
   const figures: { value: number; start: number; end: number }[] = [];

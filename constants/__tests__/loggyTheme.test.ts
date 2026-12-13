@@ -88,10 +88,12 @@ describe('Loggy theme colours', () => {
   });
 
   it('gives each theme its own Loggy unless it shares the default theme brand hue', () => {
-    const emerald = new Set(['kinetic-depth', 'kinetic-light']);
+    const emerald = new Set(['kinetic-depth', 'kinetic-light', 'kinetic-retro-light']);
 
     for (const themeId of THEME_IDS) {
-      if (!emerald.has(themeId)) {
+      if (emerald.has(themeId)) {
+        expect(LOGGY_COLORS_BY_THEME[themeId]).toBe(LOGGY_CLASSIC);
+      } else {
         expect(LOGGY_COLORS_BY_THEME[themeId]).not.toEqual(LOGGY_CLASSIC);
       }
     }

@@ -81,11 +81,20 @@ describe('release-android-apk workflow', () => {
       git(clone, 'remote', 'add', 'origin', remote);
     });
 
-    const lookFor = (version: string) => {
+    const lookFor = (version: string, apiResponse = 'HTTP/2 404 Not Found') => {
+      const bin = path.join(sandbox, 'bin');
+      fs.mkdirSync(bin, { recursive: true });
+      fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\nprintf \'%s\\n\' "$MOCK_GH_RESPONSE"\n', {
+        mode: 0o755,
+      });
       const output = path.join(sandbox, 'output');
       const result = runScript(script("Look for the version's tag"), clone, {
         VERSION: version,
         GITHUB_OUTPUT: output,
+        GH_TOKEN: 'test-token',
+        GH_REPO: 'owner/repo',
+        MOCK_GH_RESPONSE: apiResponse,
+        PATH: `${bin}:${process.env.PATH}`,
       });
 
       return {
@@ -94,12 +103,25 @@ describe('release-android-apk workflow', () => {
       };
     };
 
-    it('stops at a version that is already tagged', () => {
-      expect(lookFor('2.18.10')).toEqual({ status: 0, output: 'tag_exists=true' });
+    it('skips the build when the tag already has a release', () => {
+      expect(lookFor('2.18.10', 'HTTP/2 200 OK')).toEqual({
+        status: 0,
+        output: 'tag_exists=true\nrelease_exists=true',
+      });
+    });
+
+    it('builds when the tag exists but has no release', () => {
+      expect(lookFor('2.18.10')).toEqual({
+        status: 0,
+        output: 'tag_exists=true\nrelease_exists=false',
+      });
     });
 
     it('goes on for an untagged version, even one that is a prefix of a tag', () => {
-      expect(lookFor('2.18.1')).toEqual({ status: 0, output: 'tag_exists=false' });
+      expect(lookFor('2.18.1')).toEqual({
+        status: 0,
+        output: 'tag_exists=false\nrelease_exists=false',
+      });
     });
 
     it('fails, rather than building, when the tags cannot be listed', () => {
@@ -110,12 +132,98 @@ describe('release-android-apk workflow', () => {
       expect(status).not.toBe(0);
       expect(output).toBe('');
     });
+
+    it('fails, rather than assuming no release, when the release lookup fails', () => {
+      const { status, output } = lookFor('2.18.10', 'HTTP/2 500 Internal Server Error');
+
+      expect(status).not.toBe(0);
+      expect(output).toBe('');
+    });
   });
 
-  it('builds the APK profile only for an untagged version', () => {
-    expect(job('build')).toContain("if: needs.version.outputs.tag_exists == 'false'");
+  it('builds the APK profile only when no release exists', () => {
+    expect(job('build')).toContain("if: needs.version.outputs.release_exists != 'true'");
     expect(job('build')).toContain('--profile production-apk');
     expect(JSON.parse(read('eas.json')).build['production-apk'].android.buildType).toBe('apk');
+  });
+
+  it('builds an existing tag as tagged, and checks the version it got', () => {
+    expect(job('build')).toContain("format('refs/tags/{0}', needs.version.outputs.version)");
+    expect(job('build')).toContain('Check the checkout matches the version');
+  });
+
+  describe('publishing the release', () => {
+    const publish = (apiResponse: string, tagExists = 'true', taggedSha = '') => {
+      const bin = path.join(sandbox, 'bin');
+      fs.mkdirSync(bin, { recursive: true });
+      fs.writeFileSync(
+        path.join(bin, 'gh'),
+        `#!/bin/sh
+if [ "$1" = "api" ]; then
+  endpoint="$2"
+  if [ "$endpoint" = "--include" ]; then endpoint="$3"; fi
+  case "$endpoint" in
+    */releases/tags/*) printf '%s\\n' "$MOCK_GH_RESPONSE" ;;
+    */releases/generate-notes) printf 'Generated notes\\n' ;;
+    */git/matching-refs/tags/*) printf '%s' "$MOCK_TAGGED_SHA" ;;
+  esac
+elif [ "$1" = "release" ] && [ "$2" = "create" ]; then
+  printf '%s\\n' "$*" >> "$GH_CALLS"
+fi
+`,
+        { mode: 0o755 }
+      );
+      const apk = 'musclog-2.18.10-123.apk';
+      fs.writeFileSync(path.join(sandbox, apk), '');
+      const calls = path.join(sandbox, 'gh-calls');
+      const result = runScript(script('Create the tag and the release'), sandbox, {
+        APK: apk,
+        BUILD_NUMBER: '1',
+        GH_CALLS: calls,
+        GH_REPO: 'owner/repo',
+        GH_TOKEN: 'test-token',
+        GITHUB_SHA: 'commit-sha',
+        MOCK_GH_RESPONSE: apiResponse,
+        TAG_EXISTS: tagExists,
+        MOCK_TAGGED_SHA: taggedSha,
+        VERSION: '2.18.10',
+        VERSION_CODE: '123',
+        PATH: `${bin}:${process.env.PATH}`,
+      });
+
+      return {
+        status: result.status,
+        calls: fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8') : '',
+      };
+    };
+
+    it('creates a release for the existing tag when none exists', () => {
+      const result = publish('HTTP/2 404 Not Found');
+
+      expect(result.status).toBe(0);
+      expect(result.calls).toContain('release create 2.18.10 musclog-2.18.10-123.apk');
+    });
+
+    it.each(['', 'commit-sha'])(
+      'releases when the new tag is missing or on the built commit (%s)',
+      (taggedSha) => {
+        const result = publish('HTTP/2 404 Not Found', 'false', taggedSha);
+
+        expect(result.status).toBe(0);
+        expect(result.calls).toContain('release create 2.18.10');
+      }
+    );
+
+    it('refuses a tag that appeared on another commit during the build', () => {
+      const result = publish('HTTP/2 404 Not Found', 'false', 'other-sha');
+
+      expect(result.status).not.toBe(0);
+      expect(result.calls).toBe('');
+    });
+
+    it('does not create a duplicate release if one appeared during the build', () => {
+      expect(publish('HTTP/2 200 OK')).toEqual({ status: 0, calls: '' });
+    });
   });
 
   describe('signature check', () => {
@@ -151,10 +259,12 @@ describe('release-android-apk workflow', () => {
     });
   });
 
-  it('writes to the repository only after the build, from the release job', () => {
+  it('publishes against an existing tag without trying to recreate it', () => {
     expect(workflow.match(/contents: write/g)).toHaveLength(1);
     expect(job('release')).toContain('contents: write');
     expect(job('release')).toContain('needs: [version, build]');
+    expect(job('release')).toContain('TAG_EXISTS: ${{ needs.version.outputs.tag_exists }}');
+    expect(script('Create the tag and the release')).toContain('if [ "$TAG_EXISTS" != "true" ]');
     expect(job('release')).toMatch(
       /gh release create "\$VERSION" "\$APK" \\\n\s+--target "\$GITHUB_SHA"/
     );

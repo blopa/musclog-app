@@ -1,7 +1,8 @@
 import { LucideIcon, RefreshCw } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 type ErrorStateCardProps = {
@@ -20,15 +21,19 @@ export function ErrorStateCard({
   onButtonPress,
 }: ErrorStateCardProps) {
   const theme = useTheme();
+  const errorInk = useSkinInk('error');
   const { t } = useTranslation();
   const defaultButtonLabel = buttonLabel || t('common.tryAgain');
   return (
-    <View className="flex-col items-center gap-4 rounded-card border-2 border-dashed border-status-error/20 bg-status-error/5 p-6">
+    <SkinBox
+      tone="error"
+      className="flex-col items-center gap-4 rounded-card border-2 border-dashed border-status-error/20 bg-status-error/5 p-6"
+    >
       <View
         className="h-12 w-12 items-center justify-center rounded-full"
         style={{ backgroundColor: theme.colors.status.error10 }}
       >
-        <Icon size={theme.iconSize.xl} color={theme.colors.status.error} />
+        <Icon size={theme.iconSize.xl} color={errorInk ?? theme.colors.status.error} />
       </View>
 
       <View className="items-center">
@@ -37,14 +42,14 @@ export function ErrorStateCard({
       </View>
 
       {onButtonPress ? (
-        <Pressable
+        <SkinPressable
           className="mt-2 flex-row items-center gap-2 rounded-control border border-accent-primary px-6 py-2 active:scale-95"
           onPress={onButtonPress}
         >
           <RefreshCw size={theme.iconSize.sm} color={theme.colors.accent.primary} />
           <Text className="text-sm font-semibold text-accent-primary">{defaultButtonLabel}</Text>
-        </Pressable>
+        </SkinPressable>
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

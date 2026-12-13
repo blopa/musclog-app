@@ -1,13 +1,15 @@
 import { Database, Download } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useOldDatabaseMigration } from '@/hooks/useOldDatabaseMigration';
 import { useTheme } from '@/hooks/useTheme';
 
 export const MigrationSection = () => {
   const { t } = useTranslation();
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
   const {
     migrationSummary,
     migrationResult,
@@ -19,7 +21,7 @@ export const MigrationSection = () => {
   } = useOldDatabaseMigration();
 
   return (
-    <View className="gap-4 rounded-card border border-border-accent bg-bg-tint p-4">
+    <SkinBox className="gap-4 rounded-card border border-border-accent bg-bg-tint p-4">
       <View className="flex-row items-center gap-2">
         <Download size={theme.iconSize.lg} color={theme.colors.text.primary} />
         <Text className="text-lg font-semibold text-text-primary">
@@ -28,7 +30,8 @@ export const MigrationSection = () => {
       </View>
       <Text className="text-sm text-text-secondary">{t('settings.migration.description')}</Text>
       <View className="flex-row gap-2">
-        <Pressable
+        <SkinPressable
+          tone="primary"
           className={`flex-1 flex-row items-center justify-center gap-2 rounded-control p-3 ${
             checkingOldDatabase ? 'bg-border-light' : 'bg-accent-primary'
           }`}
@@ -37,7 +40,11 @@ export const MigrationSection = () => {
         >
           <Database
             size={theme.iconSize.md}
-            color={checkingOldDatabase ? theme.colors.text.tertiary : theme.colors.text.onAccent}
+            color={
+              checkingOldDatabase
+                ? theme.colors.text.tertiary
+                : (primaryInk ?? theme.colors.text.onAccent)
+            }
           />
           <Text
             className={`text-sm font-semibold ${
@@ -46,9 +53,10 @@ export const MigrationSection = () => {
           >
             {t('settings.migration.checkMigrationData')}
           </Text>
-        </Pressable>
+        </SkinPressable>
 
-        <Pressable
+        <SkinPressable
+          tone="primary"
           className={`flex-1 flex-row items-center justify-center gap-2 rounded-control p-3 ${
             migrating ? 'bg-border-light' : 'bg-status-success'
           }`}
@@ -57,17 +65,19 @@ export const MigrationSection = () => {
         >
           <Download
             size={theme.iconSize.md}
-            color={migrating ? theme.colors.text.tertiary : theme.colors.text.onAccent}
+            color={
+              migrating ? theme.colors.text.tertiary : (primaryInk ?? theme.colors.text.onAccent)
+            }
           />
           <Text
             className={`text-sm font-semibold ${migrating ? 'text-text-tertiary' : 'text-text-on-accent'}`}
           >
             {migrating ? t('settings.migration.migrating') : t('settings.migration.importData')}
           </Text>
-        </Pressable>
+        </SkinPressable>
       </View>
       {migrationSummary ? (
-        <View className="rounded-control border border-border-light bg-bg-primary p-3">
+        <SkinBox nested className="rounded-control border border-border-light bg-bg-primary p-3">
           <Text className="mb-2 text-sm font-semibold text-text-primary">
             {t('settings.migration.summary')}
           </Text>
@@ -144,10 +154,12 @@ export const MigrationSection = () => {
           <Text className="text-sm text-text-secondary">
             • {t('settings.migration.tablesFound')} {migrationSummary.tables.join(', ')}
           </Text>
-        </View>
+        </SkinBox>
       ) : null}
       {migrationResult ? (
-        <View
+        <SkinBox
+          tone={migrationResult.success ? 'success' : 'error'}
+          nested
           className={`rounded-control border p-3 ${
             migrationResult.success
               ? 'border-status-success bg-status-success/10'
@@ -212,7 +224,7 @@ export const MigrationSection = () => {
               {t('settings.migration.error', { error: migrationResult.error })}
             </Text>
           )}
-        </View>
+        </SkinBox>
       ) : null}
       {!migrationSummary && !checkingOldDatabase ? (
         <Text className="py-2 text-sm text-text-tertiary">
@@ -220,15 +232,15 @@ export const MigrationSection = () => {
         </Text>
       ) : null}
       {migrationResult ? (
-        <Pressable
+        <SkinPressable
           className="mt-2 self-center rounded-control border border-border-light bg-bg-primary px-4 py-2"
           onPress={resetMigration}
         >
           <Text className="text-sm text-text-secondary">
             {t('settings.migration.resetMigration')}
           </Text>
-        </Pressable>
+        </SkinPressable>
       ) : null}
-    </View>
+    </SkinBox>
   );
 };

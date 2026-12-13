@@ -29,6 +29,7 @@ jest.mock('@/hooks/useTheme', () => ({
       background: { ink10: '#112233' },
       text: { primary: '#ffffff' },
     },
+    skin: jest.requireActual('@/theme.skin').FLAT_SKIN,
   }),
 }));
 

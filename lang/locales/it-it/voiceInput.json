@@ -147,6 +147,36 @@
       "notUsed": "Non usato con questa IA",
       "useRecommended": "Usa l'ordine consigliato"
     },
+    "workout": {
+      "holdToSpeak": "Tieni premuto per dire un comando di allenamento",
+      "buttonLabel": "Tieni premuto per parlare",
+      "couldNotParse": "Non ho capito questo comando. Non è stato modificato nulla.",
+      "noUnresolvedSet": "Tutte le serie di questo esercizio sono già completate.",
+      "lastExercise": "Sei già all'ultimo esercizio.",
+      "noActiveRest": "Nessun timer di recupero è in corso.",
+      "restStarted": "Timer di recupero impostato su {{duration}}.",
+      "restAdjusted": "Timer di recupero aggiornato a {{duration}}.",
+      "restSkipped": "Timer di recupero saltato.",
+      "logSet": {
+        "title": "Registra serie",
+        "save": "Salva serie",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "Saltare questa serie?",
+        "message": "Saltare {{set}} di {{exercise}}?",
+        "confirm": "Salta serie"
+      },
+      "nextExercise": {
+        "title": "Passare all'esercizio successivo?",
+        "message_one": "{{exercise}} ha ancora {{count}} serie da fare. Passare comunque a {{nextExercise}}?",
+        "message_few": "{{exercise}} ha ancora {{count}} serie da fare. Passare comunque a {{nextExercise}}?",
+        "message_many": "{{exercise}} ha ancora {{count}} serie da fare. Passare comunque a {{nextExercise}}?",
+        "message_other": "{{exercise}} ha ancora {{count}} serie da fare. Passare comunque a {{nextExercise}}?",
+        "confirm": "Esercizio successivo",
+        "moved": "Passato a {{exercise}}."
+      }
+    },
     "allow": "Consenti",
     "notNow": "Non ora"
   }

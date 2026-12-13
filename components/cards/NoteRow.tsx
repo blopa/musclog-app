@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -11,7 +12,7 @@ export function NoteRow({ note, relativeTime, onPress, onMenuPress }: NoteListIt
   const theme = useTheme();
 
   return (
-    <Pressable
+    <SkinPressable
       onPress={onPress}
       className="overflow-hidden bg-bg-card active:opacity-80"
       style={{ borderRadius: theme.borderRadius.lg }}
@@ -37,6 +38,6 @@ export function NoteRow({ note, relativeTime, onPress, onMenuPress }: NoteListIt
           />
         </View>
       </View>
-    </Pressable>
+    </SkinPressable>
   );
 }

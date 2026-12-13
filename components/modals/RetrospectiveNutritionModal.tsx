@@ -1,14 +1,17 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
 import AiService from '@/services/AiService';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { parseRetrospectiveNutrition } from '@/utils/coachFeatures';
 import { handleError } from '@/utils/handleError';
+import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -88,7 +91,7 @@ export function RetrospectiveNutritionModal({
         bottomOffset={16}
       >
         <View className="flex-1 px-4 py-6">
-          <View
+          <SkinBox
             className="mb-6 rounded-card p-4"
             style={{ backgroundColor: theme.colors.background.card }}
           >
@@ -96,42 +99,59 @@ export function RetrospectiveNutritionModal({
               {t('nutrition.dateLabel')}
             </Text>
             <Text className="mt-1 text-lg font-semibold text-text-primary">{dateString}</Text>
-          </View>
+          </SkinBox>
 
           <Text className="mb-4 text-sm text-text-secondary">
             {t('nutrition.retrospectiveInstructions')}
           </Text>
 
-          <TextInput
-            value={description}
-            onChangeText={setDescription}
-            placeholder={t('nutrition.mealDescriptionPlaceholder')}
-            placeholderTextColor={theme.colors.text.tertiary}
-            multiline
-            numberOfLines={6}
-            className="mb-4 rounded-control p-4 text-base text-text-primary"
-            style={{
-              backgroundColor: theme.colors.background.card,
-              borderWidth: theme.borderWidth.thin,
-              borderColor: theme.colors.border.light,
-              textAlignVertical: 'top',
-            }}
-            editable={!isProcessing}
-          />
+          {isPlated(theme.skin) ? (
+            <FieldSurface className="mb-4" faceClassName="p-4">
+              <TextInput
+                value={description}
+                onChangeText={setDescription}
+                placeholder={t('nutrition.mealDescriptionPlaceholder')}
+                placeholderTextColor={theme.colors.text.tertiary}
+                multiline
+                numberOfLines={6}
+                className="text-base text-text-primary"
+                style={{ textAlignVertical: 'top' }}
+                editable={!isProcessing}
+              />
+            </FieldSurface>
+          ) : (
+            <TextInput
+              value={description}
+              onChangeText={setDescription}
+              placeholder={t('nutrition.mealDescriptionPlaceholder')}
+              placeholderTextColor={theme.colors.text.tertiary}
+              multiline
+              numberOfLines={6}
+              className="mb-4 rounded-control p-4 text-base text-text-primary"
+              style={{
+                backgroundColor: theme.colors.background.card,
+                borderWidth: theme.borderWidth.thin,
+                borderColor: theme.colors.border.light,
+                textAlignVertical: 'top',
+              }}
+              editable={!isProcessing}
+            />
+          )}
 
-          <View className="mb-6 rounded-card bg-status-info/10 p-4">
+          <SkinBox tone="info" className="mb-6 rounded-card bg-status-info/10 p-4">
             <Text className="mb-2 text-xs font-semibold text-status-info">
               {t('nutrition.example')}
             </Text>
             <Text className="text-xs text-text-secondary">
               {t('nutrition.retrospectiveExample')}
             </Text>
-          </View>
+          </SkinBox>
         </View>
       </KeyboardAwareScrollView>
 
       <View className="border-t px-4 py-4" style={{ borderColor: theme.colors.border.light }}>
-        <Pressable
+        <SkinPressable
+          tone="primary"
           onPress={handleProcessDescription}
           disabled={!description.trim() || isProcessing}
           className="mb-2 rounded-control px-4 py-3"
@@ -155,9 +175,9 @@ export function RetrospectiveNutritionModal({
               {t('nutrition.analyze')}
             </Text>
           )}
-        </Pressable>
+        </SkinPressable>
 
-        <Pressable
+        <SkinPressable
           onPress={handleClose}
           disabled={isProcessing}
           className="rounded-control border px-4 py-3"
@@ -167,7 +187,7 @@ export function RetrospectiveNutritionModal({
           }}
         >
           <Text className="text-center font-semibold text-text-primary">{t('common.cancel')}</Text>
-        </Pressable>
+        </SkinPressable>
       </View>
     </FullScreenModal>
   );

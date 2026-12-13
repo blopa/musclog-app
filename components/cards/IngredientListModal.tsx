@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { CenteredModal } from '@/components/modals/CenteredModal';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -53,7 +54,7 @@ export function IngredientListModal({
         contentContainerStyle={{ gap: 8, flexGrow: 0 }}
       >
         {ingredients.map((ingredient, index) => (
-          <View
+          <SkinBox
             key={`${ingredient.name}-${index}`}
             className="flex-row items-center justify-between rounded-control px-3 py-2.5"
             style={{ backgroundColor: theme.colors.background.ink5 }}
@@ -116,7 +117,7 @@ export function IngredientListModal({
                 </Text>
               </View>
             </View>
-          </View>
+          </SkinBox>
         ))}
       </ScrollView>
     </CenteredModal>

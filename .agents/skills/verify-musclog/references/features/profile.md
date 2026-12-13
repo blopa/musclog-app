@@ -15,6 +15,7 @@ sources:
   - components/modals/EditPersonalInfoModal.tsx
   - components/modals/EditFitnessDetailsModal.tsx
   - components/EditPersonalInfoBody.tsx
+  - components/AvatarSelector.tsx
   - components/EditFitnessDetailsBody.tsx
   - components/EditPhysicalStatsBody.tsx
   - components/BirthdayNotes.tsx
@@ -54,7 +55,7 @@ The Profile tab shows who the person is in the app and their current body figure
 - `log-weight`: the Weight card shows "Log weight" and opens the add-entry sheet on Weight, prefilled with the latest weigh-in.
 - `history`: "History" button opens the body metrics history sheet ([body-metrics](body-metrics.md)).
 - `weight-prediction`: card titled "Weight prediction" with the predicted weight and its unit.
-- `edit-personal-info`: "Edit personal info" (name, email, birthday, gender, handedness, avatar, colour, cycle tracking question).
+- `edit-personal-info`: "Edit personal info" (name, email, birthday, gender, handedness, avatar, colour, cycle tracking question). Colour choices have localized accessibility labels and expose which choice is selected.
 - `edit-fitness-details`: "Edit fitness details" (units, body stats, fitness goal, eating phase, activity level, lifting experience).
 - `update-with-ai`: "Update with AI" opens the AI setup flow started from the profile.
 - `app-preferences`: "App preferences" opens Settings.
@@ -73,7 +74,7 @@ The Profile tab shows who the person is in the app and their current body figure
 
 1. Change name and avatar. Profile → edit icon → Edit personal info → change "Full name" or tap "Choose avatar" / "Choose color" → "Save changes". The name and avatar update on the card.
 2. Add or clear a birthday. In the personal sheet tap "Date of birth" (placeholder "MM/DD/YYYY") and pick a date; "Clear" or leaving it unset keeps it empty. Age appears in Current stats only when a birthday is stored. A birthday that implies an age under 16 shows the birthday notes and can still be saved.
-3. Change handedness. "Handedness" offers "Right", "Left" and "Both"; "Save changes" stores it.
+3. Change handedness. "Handedness" offers "Right", "Left" and "Both"; "Save changes" stores it. "Left" moves the voice button of a live workout to the left side and mirrors the rest game.
 4. Track the menstrual cycle. The personal sheet asks "Track menstrual cycle?" with the description "Sync your performance and nutrition with your hormonal phases." Turning it on with no cycle set up opens cycle setup; turning it off pauses tracking; turning it back on resumes it.
 5. Edit body stats. Profile → Management → "Edit fitness details" → Units ("Imperial" or "Metric") → Body stats: "Current weight", "Height", "Body fat percentage" ("Not set, tap to enter") → "Save changes". Values are stored in metric and shown in the chosen units. Profile stat cards update.
 6. Edit goals and strategy in the same sheet. "Fitness goal" (Hypertrophy, Strength, Endurance, Weight loss, General fitness), "Eating phase" (Cut, Maintain, Bulk), "Activity level" (Sedentary to Super active) and "Lifting experience" are saved with the same button.

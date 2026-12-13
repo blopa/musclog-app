@@ -1,10 +1,13 @@
 import { Fragment, ReactNode, useState } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import { PlatedList } from '@/components/skin/PlatedList';
+import { FLAT_SWITCH_WIDTH, PLATED_TRACK_WIDTH, Switch } from '@/components/theme/Switch';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { insetWidth, layoutToggleRow } from '@/utils/fitText';
+import { isPlated } from '@/utils/skin';
 
 type ToggleItem = {
   key: string;
@@ -21,7 +24,6 @@ type TogglableSettingsProps = {
   header?: ReactNode;
 };
 
-const SWITCH_WIDTH = 52;
 const DEFAULT_ICON_WIDTH = 40;
 const MIN_TEXT_SIZE = 12;
 
@@ -30,8 +32,10 @@ function ToggleRow({ item }: { item: ToggleItem }) {
   const cramped = useIsCramped();
   const { width: rowWidth, fontScale, onLayout: onRowLayout } = useMeasuredWidth();
   const [iconWidth, setIconWidth] = useState(DEFAULT_ICON_WIDTH);
-  const gap = theme.spacing.gap.sm;
-  const rowPadding = theme.spacing.padding.md;
+  const plated = isPlated(theme.skin);
+  const switchWidth = plated ? PLATED_TRACK_WIDTH + theme.skin.plateOffset.sm : FLAT_SWITCH_WIDTH;
+  const gap = plated ? theme.spacing.gap.base : theme.spacing.gap.sm;
+  const rowPadding = plated ? theme.spacing.padding.lg : theme.spacing.padding.md;
 
   const { showIcon, stackSwitch, fontSize } = layoutToggleRow(
     item.subtitle ? [item.label, item.subtitle] : [item.label],
@@ -40,7 +44,7 @@ function ToggleRow({ item }: { item: ToggleItem }) {
       fontSize: theme.typography.fontSize.sm,
       minSize: MIN_TEXT_SIZE,
       iconRoom: item.icon ? iconWidth + gap : 0,
-      switchRoom: SWITCH_WIDTH + gap,
+      switchRoom: switchWidth + gap,
       dropIcon: cramped,
       fontScale,
     }
@@ -59,7 +63,8 @@ function ToggleRow({ item }: { item: ToggleItem }) {
             alignItems: stackSwitch ? 'stretch' : 'center',
             justifyContent: 'space-between',
             gap,
-            padding: rowPadding,
+            paddingHorizontal: rowPadding,
+            paddingVertical: plated ? theme.spacing.padding.base : rowPadding,
             backgroundColor: pressed ? theme.colors.background.tint : undefined,
             opacity: item.disabled ? 0.4 : 1,
           }}
@@ -84,7 +89,9 @@ function ToggleRow({ item }: { item: ToggleItem }) {
                 style={{
                   fontSize,
                   color: theme.colors.text.primary,
-                  fontWeight: theme.typography.fontWeight.medium,
+                  fontWeight: plated
+                    ? theme.typography.fontWeight.semibold
+                    : theme.typography.fontWeight.medium,
                 }}
               >
                 {item.label}
@@ -94,7 +101,7 @@ function ToggleRow({ item }: { item: ToggleItem }) {
                   style={{
                     fontSize,
                     color: theme.colors.text.secondary,
-                    marginTop: theme.spacing.padding.xsHalf,
+                    marginTop: plated ? theme.spacing.padding.xs : theme.spacing.padding.xsHalf,
                   }}
                 >
                   {item.subtitle}
@@ -108,11 +115,6 @@ function ToggleRow({ item }: { item: ToggleItem }) {
               disabled={item.disabled}
               value={item.value}
               onValueChange={item.onValueChange}
-              trackColor={{
-                false: theme.colors.background.hairline,
-                true: theme.colors.accent.primary,
-              }}
-              thumbColor={theme.colors.background.alwaysWhite}
             />
           </View>
         </View>
@@ -125,6 +127,16 @@ export function ToggleInput(props: TogglableSettingsProps) {
   const theme = useTheme();
   const items: ToggleItem[] = props.items;
   const hasHeader = !!props.header;
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedList header={props.header} style={{ marginBottom: theme.spacing.padding.base }}>
+        {items.map((it) => (
+          <ToggleRow key={it.key} item={it} />
+        ))}
+      </PlatedList>
+    );
+  }
 
   return (
     <View

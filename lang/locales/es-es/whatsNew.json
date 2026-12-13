@@ -495,6 +495,13 @@
             "description": "Más adelante lo encontrarás en Ajustes, en Ayuda y comentarios."
           }
         }
+      },
+      "v2_20_2": {
+        "retro": {
+          "title": "Conoce Retro Dark",
+          "description": "Colores vivos, contornos gruesos y formas divertidas. Activa el interruptor para probarlo ahora mismo y desactívalo cuando quieras volver atrás.",
+          "toggle": "Probar el tema Retro Dark"
+        }
       }
     }
   }

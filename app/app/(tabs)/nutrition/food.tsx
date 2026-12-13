@@ -64,6 +64,7 @@ import {
   resolveDiarySelection,
 } from '@/components/nutrition/foodDiarySelection';
 import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
+import { foodReviewCardSlot } from '@/components/nutrition/foodReviewCardSlot';
 import {
   mealFoodsFromEntries,
   type MealGroup,
@@ -73,6 +74,7 @@ import {
 } from '@/components/nutrition/foodTypes';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { MenuButton } from '@/components/theme/MenuButton';
@@ -639,8 +641,13 @@ export default function FoodScreen() {
   });
   const showTrackedDayContent = !hasNoFood;
   const reviewStatus = useWeeklyReviewStatus();
-  const showReviewCard =
-    !!reviewStatus?.ready || !resolvedMacros || !showTrackedDayContent || isFastedDayView;
+  const reviewCardSlot = foodReviewCardSlot({
+    isScreenLoading,
+    isReviewDue: !!reviewStatus?.ready,
+    nutritionGoal,
+    hasNoFood,
+    isFastedDay: isFastedDayView,
+  });
   const showCopyDayPrompt = !isScreenLoading && showTrackedDayContent && logs.length === 0;
 
   const handleSendMealGroupToPhone = () => {
@@ -1341,7 +1348,7 @@ export default function FoodScreen() {
             <View className="gap-6 px-4 pt-6">
               {isScreenLoading ? (
                 <>
-                  <View
+                  <SkinBox
                     className="rounded-card border bg-bg-card p-5"
                     style={{ borderColor: theme.colors.background.ink5 }}
                   >
@@ -1374,10 +1381,10 @@ export default function FoodScreen() {
                         borderRadius={theme.borderRadius.sm}
                       />
                     </View>
-                  </View>
+                  </SkinBox>
 
                   {[1, 2, 3].map((i) => (
-                    <View
+                    <SkinBox
                       key={i}
                       className="flex-row items-center justify-between rounded-card border bg-bg-card p-4"
                       style={{ borderColor: theme.colors.background.ink5 }}
@@ -1394,14 +1401,12 @@ export default function FoodScreen() {
                         </View>
                       </View>
                       <SkeletonLoader width={theme.size['12']} height={theme.size['4']} />
-                    </View>
+                    </SkinBox>
                   ))}
                 </>
               ) : null}
 
-              {showReviewCard && (isScreenLoading || !showTrackedDayContent || isFastedDayView) ? (
-                <WeeklyReviewCard compact />
-              ) : null}
+              {reviewCardSlot === 'top' ? <WeeklyReviewCard compact /> : null}
 
               {!isScreenLoading && hasNoFood ? (
                 <EmptyStateCard
@@ -1466,7 +1471,7 @@ export default function FoodScreen() {
                       }
                     />
 
-                    {showReviewCard ? <WeeklyReviewCard compact /> : null}
+                    {reviewCardSlot === 'belowSummary' ? <WeeklyReviewCard compact /> : null}
 
                     {showCopyDayPrompt ? <CopyDayPromptCard onPress={openWholeCopyDay} /> : null}
 

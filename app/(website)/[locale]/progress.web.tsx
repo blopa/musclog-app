@@ -145,8 +145,9 @@ function PresetPill({
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
-      className="rounded-full border px-3 py-2 text-xs font-bold transition-colors"
+      className="site-key rounded-full border px-3 py-2 text-xs font-bold transition-colors"
       style={{
         backgroundColor: active ? BRAND_GREEN : ink(0.04),
         borderColor: active ? BRAND_GREEN : ink(0.1),
@@ -171,7 +172,7 @@ function SectionCard({
 }) {
   return (
     <section
-      className="rounded-[28px] border p-6 md:p-7"
+      className="site-card rounded-[28px] border p-6 md:p-7"
       style={{ background: CARD_BG, borderColor: CARD_BORDER }}
     >
       <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -207,7 +208,7 @@ function StatCard({
 }) {
   return (
     <div
-      className="rounded-sheet border p-5"
+      className="site-card rounded-sheet border p-5"
       style={{
         backgroundColor: ink(0.035),
         borderColor: CARD_BORDER,
@@ -215,7 +216,7 @@ function StatCard({
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <div
-          className="flex h-11 w-11 items-center justify-center rounded-card"
+          className="site-tile site-tone-cyan flex h-11 w-11 items-center justify-center rounded-card"
           style={{ backgroundColor: `${accent}22`, color: accent }}
         >
           {icon}
@@ -254,7 +255,7 @@ function MiniLineChart({
 
   if (points.length < 2) {
     return (
-      <div className="rounded-card border p-4" style={{ borderColor: ink(0.08) }}>
+      <div className="site-card rounded-card border p-4" style={{ borderColor: ink(0.08) }}>
         <p className="text-sm" style={{ color: SOFT_TEXT }}>
           {labels.title}
         </p>
@@ -270,7 +271,7 @@ function MiniLineChart({
   const maxValue = Math.max(...values);
 
   return (
-    <div className="rounded-card border p-4" style={{ borderColor: ink(0.08) }}>
+    <div className="site-card rounded-card border p-4" style={{ borderColor: ink(0.08) }}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-text-primary">{labels.title}</p>
         <p className="text-xs" style={{ color: SOFT_TEXT }}>
@@ -324,7 +325,7 @@ function VerticalBarChart({
         return (
           <div
             key={item.label}
-            className="rounded-card border p-4"
+            className="site-card rounded-card border p-4"
             style={{ borderColor: ink(0.08) }}
           >
             <div className="mb-4 flex items-start justify-between gap-3">
@@ -405,7 +406,7 @@ function ScatterCard({
 
   if (points.length === 0) {
     return (
-      <div className="rounded-card border p-5" style={{ borderColor: ink(0.08) }}>
+      <div className="site-card rounded-card border p-5" style={{ borderColor: ink(0.08) }}>
         <p className="text-sm" style={{ color: SOFT_TEXT }}>
           No data
         </p>
@@ -421,7 +422,7 @@ function ScatterCard({
   const yRange = yMax - yMin || 1;
 
   return (
-    <div className="rounded-card border p-5" style={{ borderColor: ink(0.08) }}>
+    <div className="site-card rounded-card border p-5" style={{ borderColor: ink(0.08) }}>
       <svg viewBox={`0 0 ${width} ${height}`} className="h-64 w-full">
         <line
           x1={padding}
@@ -548,10 +549,10 @@ function EmptyState({
               ].map((item) => (
                 <div
                   key={item.title}
-                  className="rounded-sheet border p-5"
+                  className="site-card rounded-sheet border p-5"
                   style={{ borderColor: CARD_BORDER, backgroundColor: ink(0.03) }}
                 >
-                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-card bg-ink/[0.05] text-accent-bright">
+                  <div className="site-tile site-tone-cyan mb-3 flex h-11 w-11 items-center justify-center rounded-card bg-ink/[0.05] text-accent-bright">
                     {item.icon}
                   </div>
                   <div className="text-base font-bold text-text-primary">{item.title}</div>
@@ -564,7 +565,7 @@ function EmptyState({
           </div>
 
           <div
-            className="rounded-[32px] border p-6 md:p-8"
+            className="site-card rounded-[32px] border p-6 md:p-8"
             style={{
               borderColor: ink(0.12),
               backgroundColor: surface(0.92),
@@ -579,7 +580,7 @@ function EmptyState({
                   {t('website.progress.importCard.title')}
                 </h2>
               </div>
-              <div className="flex h-14 w-14 items-center justify-center rounded-sheet bg-ink/[0.05] text-accent-bright">
+              <div className="site-tile site-tone-yellow flex h-14 w-14 items-center justify-center rounded-sheet bg-ink/[0.05] text-accent-bright">
                 <Upload className="h-7 w-7" />
               </div>
             </div>
@@ -609,7 +610,7 @@ function EmptyState({
               type="button"
               onClick={onImport}
               disabled={isImporting}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-card px-5 py-4 text-sm font-bold transition-transform disabled:cursor-wait disabled:opacity-70"
+              className="site-key site-tone-primary mt-5 inline-flex w-full items-center justify-center gap-2 rounded-card px-5 py-4 text-sm font-bold transition-transform disabled:cursor-wait disabled:opacity-70"
               style={{ backgroundColor: BRAND_GREEN, color: ON_BRAND }}
             >
               {isImporting ? (
@@ -630,7 +631,7 @@ function EmptyState({
 
             {error ? (
               <div
-                className="mt-4 rounded-card border px-4 py-3 text-sm"
+                className="site-card site-tone-pink mt-4 rounded-card border px-4 py-3 text-sm"
                 style={{
                   borderColor: hue('rose', 0.3),
                   backgroundColor: hue('rose', 0.08),
@@ -642,7 +643,7 @@ function EmptyState({
             ) : null}
 
             <div
-              className="mt-8 rounded-sheet border p-5"
+              className="site-card mt-8 rounded-sheet border p-5"
               style={{
                 borderColor: ink(0.08),
                 backgroundColor: ink(0.025),
@@ -885,7 +886,7 @@ export default function ProgressWebsitePage() {
     return (
       <main className="flex min-h-[70vh] items-center justify-center px-4 pt-24">
         <div
-          className="inline-flex items-center gap-3 rounded-full border px-5 py-3 text-sm text-text-primary"
+          className="site-card inline-flex items-center gap-3 rounded-full border px-5 py-3 text-sm text-text-primary"
           style={{ borderColor: CARD_BORDER, backgroundColor: ink(0.04) }}
         >
           <LoaderCircle className="h-4 w-4 animate-spin text-accent-bright" />
@@ -934,7 +935,7 @@ export default function ProgressWebsitePage() {
       <main className="relative overflow-hidden pb-24 pt-24 md:pt-28">
         <div className="container relative z-10 mx-auto max-w-7xl space-y-8 px-4">
           <section
-            className="rounded-[32px] border p-6 md:p-8"
+            className="site-card rounded-[32px] border p-6 md:p-8"
             style={{
               borderColor: CARD_BORDER,
               backgroundColor: surface(0.9),
@@ -954,7 +955,7 @@ export default function ProgressWebsitePage() {
                 <button
                   type="button"
                   onClick={handleImportClick}
-                  className="inline-flex items-center justify-center gap-2 rounded-card px-5 py-4 text-sm font-bold"
+                  className="site-key site-tone-primary inline-flex items-center justify-center gap-2 rounded-card px-5 py-4 text-sm font-bold"
                   style={{ backgroundColor: BRAND_GREEN, color: ON_BRAND }}
                 >
                   {isImporting ? (
@@ -965,7 +966,7 @@ export default function ProgressWebsitePage() {
                   {t('website.progress.dashboard.replaceData')}
                 </button>
                 <div
-                  className="rounded-card border px-5 py-4 text-sm"
+                  className="site-card rounded-card border px-5 py-4 text-sm"
                   style={{ borderColor: ink(0.08), color: SOFT_TEXT }}
                 >
                   {selectedFileName
@@ -989,7 +990,7 @@ export default function ProgressWebsitePage() {
 
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label
-                  className="flex items-center gap-3 rounded-full border px-4 py-2 text-sm text-text-primary"
+                  className="site-card flex items-center gap-3 rounded-full border px-4 py-2 text-sm text-text-primary"
                   style={{
                     borderColor: ink(0.08),
                     backgroundColor: ink(0.03),
@@ -1044,7 +1045,7 @@ export default function ProgressWebsitePage() {
           {isLoading ? (
             <div className="flex min-h-[40vh] items-center justify-center">
               <div
-                className="inline-flex items-center gap-3 rounded-full border px-5 py-3 text-sm text-text-primary"
+                className="site-card inline-flex items-center gap-3 rounded-full border px-5 py-3 text-sm text-text-primary"
                 style={{ borderColor: CARD_BORDER, backgroundColor: ink(0.04) }}
               >
                 <LoaderCircle className="h-4 w-4 animate-spin text-accent-bright" />
@@ -1159,7 +1160,10 @@ export default function ProgressWebsitePage() {
                       locale={locale}
                       formatter={(value) => `${formatCompactNumber(locale, value)} kcal`}
                     />
-                    <div className="rounded-card border p-5" style={{ borderColor: ink(0.08) }}>
+                    <div
+                      className="site-card rounded-card border p-5"
+                      style={{ borderColor: ink(0.08) }}
+                    >
                       <div className="mb-4 text-sm font-semibold text-text-primary">
                         {t('website.progress.sections.nutrition.macroSplit')}
                       </div>
@@ -1190,14 +1194,20 @@ export default function ProgressWebsitePage() {
                   subtitle={t('website.progress.sections.training.description')}
                 >
                   <div className="space-y-6">
-                    <div className="rounded-card border p-5" style={{ borderColor: ink(0.08) }}>
+                    <div
+                      className="site-card rounded-card border p-5"
+                      style={{ borderColor: ink(0.08) }}
+                    >
                       <div className="mb-4 text-sm font-semibold text-text-primary">
                         {t('progress.workoutVolume')}
                       </div>
                       <VerticalBarChart items={workoutBars} color={INDIGO} locale={locale} />
                     </div>
                     {muscleGroupItems.length > 0 ? (
-                      <div className="rounded-card border p-5" style={{ borderColor: ink(0.08) }}>
+                      <div
+                        className="site-card rounded-card border p-5"
+                        style={{ borderColor: ink(0.08) }}
+                      >
                         <div className="mb-4 text-sm font-semibold text-text-primary">
                           {t('progress.setsPerMuscleGroup')}
                         </div>
@@ -1263,12 +1273,15 @@ export default function ProgressWebsitePage() {
                       }}
                       locale={locale}
                     />
-                    <div className="rounded-card border p-5" style={{ borderColor: ink(0.08) }}>
+                    <div
+                      className="site-card rounded-card border p-5"
+                      style={{ borderColor: ink(0.08) }}
+                    >
                       <div className="mb-4 text-sm font-semibold text-text-primary">
                         {t('website.progress.sections.mood.summaryTitle')}
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="rounded-card bg-ink/[0.03] p-4">
+                        <div className="site-card rounded-card bg-ink/[0.03] p-4">
                           <div className="text-xs" style={{ color: SOFT_TEXT }}>
                             {t('website.progress.sections.mood.totalEntries')}
                           </div>
@@ -1276,7 +1289,7 @@ export default function ProgressWebsitePage() {
                             {formatNumber(locale, summaryCounts.moodEntries, 0)}
                           </div>
                         </div>
-                        <div className="rounded-card bg-ink/[0.03] p-4">
+                        <div className="site-card rounded-card bg-ink/[0.03] p-4">
                           <div className="text-xs" style={{ color: SOFT_TEXT }}>
                             {t('website.progress.sections.mood.averageScore')}
                           </div>
@@ -1326,7 +1339,7 @@ export default function ProgressWebsitePage() {
                     </div>
                   ) : (
                     <div
-                      className="rounded-card border p-5 text-sm"
+                      className="site-card rounded-card border p-5 text-sm"
                       style={{ borderColor: ink(0.08), color: SOFT_TEXT }}
                     >
                       {t('website.progress.sections.measurements.empty')}

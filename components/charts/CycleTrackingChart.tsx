@@ -2,7 +2,10 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
+
+import { chartSkinStyle } from './chartConstants';
 
 export type CycleSegmentConfig = {
   width: number;
@@ -33,6 +36,7 @@ export function CycleTrackingChart({
   className,
 }: CycleTrackingChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { t } = useTranslation();
   const defaultSegments = useMemo<CycleSegmentConfig[]>(
     () => [
@@ -63,7 +67,16 @@ export function CycleTrackingChart({
     ],
     [theme, t]
   );
-  const resolvedSegments = segments ?? defaultSegments;
+  const flatSegments = segments ?? defaultSegments;
+  const resolvedSegments = chartSkin
+    ? flatSegments.map((segment, index) => ({
+        ...segment,
+        color:
+          chartSkin.semanticColors.get(segment.color) ??
+          chartSkin.palette[index % chartSkin.palette.length],
+        opacity: 1,
+      }))
+    : flatSegments;
 
   return (
     <View className={className}>
@@ -103,7 +116,7 @@ export function CycleTrackingChart({
           ) : null}
         </View>
         {badge != null ? (
-          <View
+          <SkinBox
             className="mt-4 rounded-card border border-border-default px-5 py-2 md:mt-0"
             style={{
               backgroundColor: theme.colors.background.primary,
@@ -119,7 +132,7 @@ export function CycleTrackingChart({
             >
               {badge.value}
             </Text>
-          </View>
+          </SkinBox>
         ) : null}
       </View>
 
@@ -139,6 +152,9 @@ export function CycleTrackingChart({
                 width: `${seg.width * 100}%`,
                 height: '100%',
                 backgroundColor: seg.color,
+                ...(chartSkin
+                  ? { borderWidth: chartSkin.outlineWidth, borderColor: chartSkin.outlineColor }
+                  : {}),
                 opacity: seg.opacity ?? 1,
                 borderTopLeftRadius: i === 0 ? barHeight / 2 : 0,
                 borderBottomLeftRadius: i === 0 ? barHeight / 2 : 0,

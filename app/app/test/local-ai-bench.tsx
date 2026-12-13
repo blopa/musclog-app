@@ -8,10 +8,10 @@
  * RAM, battery and temperature by hand (Xcode Instruments, `adb shell dumpsys meminfo`).
  */
 import { useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Share, Text, View } from 'react-native';
 
+import { BackButton } from '@/components/theme/BackButton';
 import { Button } from '@/components/theme/Button';
 import scenariosFile from '@/data/localAiBench/scenarios.json';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
@@ -125,13 +125,7 @@ export default function LocalAiBenchScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background.primary }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 56, gap: 12 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          onPress={() => router.back()}
-        >
-          <ArrowLeft size={24} color={theme.colors.text.primary} />
-        </Pressable>
+        <BackButton onPress={() => router.back()} />
         <Text style={{ color: theme.colors.text.primary, fontSize: 22, fontWeight: '700' }}>
           On-device AI bench
         </Text>

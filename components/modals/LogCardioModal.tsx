@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FilterTabs } from '@/components/FilterTabs';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -280,7 +281,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
           />
         </View>
 
-        <View
+        <SkinBox
           className="gap-2 rounded-card p-4"
           style={{ backgroundColor: theme.colors.background.ink5 }}
           testID="cardio-preview"
@@ -302,7 +303,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
           <Text className="text-xs" style={{ color: theme.colors.text.tertiary }}>
             {bodyMassKg > 0 ? t('cardio.estimateHint') : t('cardio.estimateNoWeight')}
           </Text>
-        </View>
+        </SkinBox>
 
         <View className="gap-1">
           <StepperInput

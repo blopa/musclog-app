@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
@@ -288,7 +289,7 @@ export function HeightPickerModal({
           </Text>
         </View>
 
-        <View
+        <SkinBox
           className="w-full"
           style={{ backgroundColor: cardBg, borderRadius: 24, overflow: 'hidden' }}
         >
@@ -339,7 +340,7 @@ export function HeightPickerModal({
               suffix=" in"
             />
           </View>
-        </View>
+        </SkinBox>
       </View>
     </FullScreenModal>
   );

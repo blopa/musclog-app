@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import type { TemplateRecommendation } from '@/database/services/WorkoutProgressionService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -39,7 +40,7 @@ function RecommendationRow({ row }: { row: TemplateRecommendation }) {
   const hint = message ?? (hintKey ? t(hintKey) : null);
 
   return (
-    <View className="gap-2.5 rounded-control border border-border-light bg-bg-primary p-3">
+    <SkinBox className="gap-2.5 rounded-control border border-border-light bg-bg-primary p-3">
       <View className="gap-1.5">
         <Text className="text-base font-semibold text-text-primary" numberOfLines={2}>
           {row.exercise.name}
@@ -70,7 +71,7 @@ function RecommendationRow({ row }: { row: TemplateRecommendation }) {
         </Text>
       ) : null}
       {hint ? <Text className="text-sm leading-5 text-text-secondary">{hint}</Text> : null}
-    </View>
+    </SkinBox>
   );
 }
 

@@ -9,6 +9,10 @@ name: Build Android AAB
 #
 # It builds, checks the signature and uploads the .aab as a run artifact. It never bumps the version.
 #
+# On the main branch, a successful run also tags the built commit with the app version, unless that
+# tag already exists. It creates no GitHub release. Only the tag job can write to the repository.
+# utils/__tests__/androidAabTagWorkflow.test.ts pins these rules.
+#
 # Google Play: only when "Also submit to Play internal testing" is ticked, and only to the INTERNAL
 # track (the track is written in the step, not an input, so this workflow cannot reach production;
 # promoting stays `scripts/release-android.sh promote`, run by hand). It goes through the same
@@ -33,6 +37,8 @@ jobs:
     name: Production AAB
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Check required secrets
         env:
@@ -66,6 +72,7 @@ jobs:
             echo "::error::Could not read versionName/versionCode from android/app/build.gradle."
             exit 1
           fi
+          echo "version=$name" >> "$GITHUB_OUTPUT"
           echo "file=musclog-${name}-${code}.aab" >> "$GITHUB_OUTPUT"
           echo "Building ${name} (versionCode ${code})"
 
@@ -154,3 +161,29 @@ jobs:
       - name: Remove the Play key
         if: always() && inputs.submit_to_internal
         run: rm -rf "$HOME/keys/musclog-play-service-account.json" "$HOME/.gplay"
+
+  tag:
+    name: Tag the version
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # Tags are the bare version ("2.18.8"), as "Release Android APK" expects.
+      - name: Create the tag if it is missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          found="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$VERSION" \
+            --jq "map(select(.ref == \"refs/tags/$VERSION\")) | length")"
+          if [ "$found" != "0" ]; then
+            echo "::notice::Tag $VERSION already exists. Leaving it where it is."
+            exit 0
+          fi
+
+          gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" >/dev/null
+          echo "::notice::Created tag $VERSION on $GITHUB_SHA."

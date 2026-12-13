@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FilterTabs } from '@/components/FilterTabs';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import type { MealType } from '@/database/models';
@@ -46,6 +47,7 @@ export function MoveCopyMealModal({
   allowKeepMealTypes = false,
 }: MoveCopyMealModalProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
   const offersKeep = allowKeepMealTypes && mode !== 'split';
   const initialMealType: MealTypeTarget = offersKeep ? KEEP_MEAL_TYPES : sourceMealType;
@@ -174,7 +176,8 @@ export function MoveCopyMealModal({
             </View>
             <View className="flex-row gap-2">
               {SPLIT_PRESETS.map((preset) => (
-                <Pressable
+                <SkinPressable
+                  tone={splitPercentage === preset ? 'primary' : 'neutral'}
                   key={preset}
                   className="flex-1 items-center justify-center rounded-control border py-2"
                   style={{
@@ -194,14 +197,14 @@ export function MoveCopyMealModal({
                     style={{
                       color:
                         splitPercentage === preset
-                          ? theme.colors.accent.primary
+                          ? (primaryInk ?? theme.colors.accent.primary)
                           : theme.colors.text.secondary,
                       fontSize: theme.typography.fontSize.sm,
                     }}
                   >
                     {preset}%
                   </Text>
-                </Pressable>
+                </SkinPressable>
               ))}
             </View>
             <Slider

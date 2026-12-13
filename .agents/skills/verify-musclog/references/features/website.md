@@ -31,6 +31,8 @@ sources:
   - components/website/alternatives/competitors.ts
   - components/website/WebsiteWrapper.web.tsx
   - components/website/WebsitePreferences.tsx
+  - components/website/retroSkinCss.ts
+  - public/images/themes/*.webp
   - components/website/useWebsiteHref.ts
   - components/website/websiteMetadata.ts
   - components/website/exerciseSearchParam.ts
@@ -51,7 +53,7 @@ tests:
   - components/website/alternatives/__tests__/
   - components/__tests__/deslopGuards.test.ts
 related: [premium, sharing-and-transfer, exercise-library, workout-library, appearance, settings, notes]
-runtime: []
+runtime: [web]
 ---
 
 # Public website
@@ -74,7 +76,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - `home`: hero, screenshot showcase, feature grid (`#features`), a paragraph about Loggy, themes and a call to action.
 - `features`: the homepage feature grid and the header link to it.
 - `download`: Google Play and TestFlight store buttons.
-- `faq`, `contact`, `privacy`, `terms`: static copy pages.
+- `faq`, `contact`, `privacy`, `terms`: static copy pages. The FAQ's General category explains that Musclog is pronounced “Muscle Log” and tells the story behind the name.
 - `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
 - `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`.
 - `tools`: twelve calculators and printable logs under `/tools/<slug>`.
@@ -104,6 +106,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 8. Switch language: open the language picker and choose another language. The page reloads in that language at its own URL. On the blog, the switch changes only the chrome and shows a short English-only notice.
 9. Open a shared plan: a link such as `https://musclog.app/open#workout=…` is handed to the bridge page, which counts down and then opens the app (or shows a button when the browser refuses the launch).
 10. Accept or reject cookies: the banner appears once; Reject keeps analytics off.
+11. Turn the site Retro style on: press Preferences in the header (inside the menu on a narrow screen), open the Theme tab and pick "Retro Dark" or "Retro Light". Outlines, hard shadows, cut corners and the italic headings appear at once, and `<html>` carries `data-skin="memphis"`; both themes share that skin, while other themes set `flat` and draw the plain site. The home hero screenshot follows the selected theme, including Retro Light.
 
 ## Programmatic interaction
 
@@ -133,6 +136,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Metadata: `components/website/websiteMetadata.ts` (`metadataForPage`, canonical and `hreflang`).
 - Exercise search: `components/website/exerciseSearchParam.ts`.
 - Layout shell: `app/(website)/_layout.web.tsx` (language read from the address, forwarding of old addresses in development).
+- Both Retro themes on the website: `components/website/retroSkinCss.ts` (inlined by `app/+html.tsx`) styles the `site-*` classes; `data-skin` is set before paint by `utils/themePrepaint.ts` and then by `context/ThemeContext.tsx`.
 - Open bridge: `app/(website)/open.web.tsx`.
 
 ## Gotchas
@@ -141,7 +145,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Intended: internal links must go through `useWebsiteHref()`. A hard-coded `href` fails `websiteHrefs.test.ts`.
 - Intended: a stored language preference never redirects a prefixed address. Only an unprefixed address reads it.
 - Intended: `/premium` is noindex until launch and is not linked from the navigation.
-- Intended: the website has no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero.
+- Intended: the website has no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero. The Retro themes' hard shadows come from their shared stylesheet, and their static squiggles sit only on the home hero and closing block.
 - Intended: the homepage carries no invented statistics or testimonials.
 - Intended: a link to another website page is a plain anchor, not expo-router's `Link`, so the page paints at once.
 - Observed: the Home hero's "Open web demo" link goes to `/app`, but no app route file for the bare `/app` address was found; I could not confirm where it resolves. Check in a browser before relying on it.
@@ -153,4 +157,4 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 
 - Source: inspected for the registries, the layout shell, the home page link, the tools, programs and competitor data.
 - Tests: the guards in `components/website/__tests__/`, `components/website/tools/__tests__/` and `components/__tests__/deslopGuards.test.ts` exist; no test drives the pages in a browser.
-- Runtime: not exercised.
+- Runtime: 2026-12-12, selected Retro Light in website preferences on a fresh web export and verified the checked radio and `data-skin="memphis"` with the selected theme id through reload.

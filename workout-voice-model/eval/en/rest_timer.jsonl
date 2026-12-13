@@ -1,0 +1,10 @@
+{"text":"start a 2 minute rest","label":"rest_timer"}
+{"text":"rest for 75 seconds","label":"rest_timer"}
+{"text":"skip the rest","label":"rest_timer"}
+{"text":"stop rest timer","label":"rest_timer"}
+{"text":"add twenty seconds","label":"rest_timer"}
+{"text":"minus 30 seconds","label":"rest_timer"}
+{"text":"begin rest","label":"rest_timer"}
+{"text":"ninety seconds on the clock","label":"rest_timer"}
+{"text":"finish rest early","label":"rest_timer"}
+{"text":"extend rest by one minute","label":"rest_timer"}

@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -28,6 +29,7 @@ type ChatMealCardProps = {
 
 export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
   const theme = useTheme();
+  const successInk = useSkinInk('success');
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { intuitiveEatingMode } = useSettings();
@@ -52,7 +54,7 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
   );
 
   return (
-    <View
+    <SkinBox
       className="overflow-hidden rounded-card rounded-bl-tag"
       style={{
         backgroundColor: theme.colors.background.card,
@@ -104,7 +106,8 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
               </Text>
             </View>
 
-            <View
+            <SkinBox
+              nested
               className="mb-3 flex-row items-center justify-between rounded-control p-2"
               style={{ backgroundColor: theme.colors.background.primary }}
             >
@@ -171,10 +174,12 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
                   })}
                 </Text>
               </View>
-            </View>
+            </SkinBox>
 
             {meal.wasTracked ? (
-              <View
+              <SkinBox
+                tone="success"
+                nested
                 className="flex-row items-center justify-center gap-1.5 rounded-control py-1.5"
                 style={{
                   borderWidth: theme.borderWidth.thin,
@@ -182,14 +187,14 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
                   opacity: 0.6,
                 }}
               >
-                <Check size={12} color={theme.colors.accent.primary} />
+                <Check size={12} color={successInk ?? theme.colors.accent.primary} />
                 <Text
                   className="text-xs font-semibold"
-                  style={{ color: theme.colors.accent.primary }}
+                  style={{ color: successInk ?? theme.colors.accent.primary }}
                 >
                   {t('meals.chatMealCard.tracked')}
                 </Text>
-              </View>
+              </SkinBox>
             ) : (
               <Button
                 label={getViewMealLabel(meal.mealType)}
@@ -205,6 +210,6 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
           </View>
         </View>
       ))}
-    </View>
+    </SkinBox>
   );
 }

@@ -40,8 +40,28 @@ if (webTarget) {
   ];
 }
 
+// Only the website reads these: its copy, and RevenueCat's web SDK, which react-native-purchases
+// requires statically.
+const WEB_ONLY_MODULES = [
+  /\/locales\/[a-z-]+\/website[A-Za-z]*\.json$/,
+  /^@revenuecat\/purchases-js-hybrid-mappings($|\/)/,
+];
+
+// expo-router's Android and iOS require.context also matches `*.web.tsx` routes, which native
+// never renders.
+const WEB_ROUTE_FILE = new RegExp(
+  `^${path.join(__dirname, 'app').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/].*\\.web\\.[tj]sx?$`
+);
+
 // Sharp is a Node-only native module; stub it so Metro never tries to load it.
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (platform !== 'web' && WEB_ONLY_MODULES.some((pattern) => pattern.test(moduleName))) {
+    return {
+      filePath: path.resolve(__dirname, 'native-empty-stub.js'),
+      type: 'sourceFile',
+    };
+  }
+
   if (moduleName === 'sharp' || moduleName.startsWith('sharp/')) {
     return {
       filePath: path.resolve(__dirname, 'sharp-stub.js'),
@@ -89,7 +109,20 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     };
   }
 
-  return context.resolveRequest(context, moduleName, platform);
+  const resolution = context.resolveRequest(context, moduleName, platform);
+
+  if (
+    platform !== 'web' &&
+    resolution.type === 'sourceFile' &&
+    WEB_ROUTE_FILE.test(resolution.filePath)
+  ) {
+    return {
+      filePath: path.resolve(__dirname, 'web-route-stub.js'),
+      type: 'sourceFile',
+    };
+  }
+
+  return resolution;
 };
 
 module.exports = withNativeWind(config, { input: './global.css' });

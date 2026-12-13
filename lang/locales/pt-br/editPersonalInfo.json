@@ -17,6 +17,16 @@
     "other": "Outro",
     "chooseAvatar": "Escolher Avatar",
     "chooseColor": "Escolher Cor",
+    "colors": {
+      "emerald": "Esmeralda",
+      "blue": "Azul",
+      "purple": "Roxo",
+      "pink": "Rosa",
+      "orange": "Laranja",
+      "teal": "Verde-azulado",
+      "yellow": "Amarelo",
+      "indigo": "Índigo"
+    },
     "saveChanges": "Salvar Alterações"
   }
 }

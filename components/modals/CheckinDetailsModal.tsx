@@ -5,6 +5,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { BarChart, type BarChartDataPoint } from '@/components/charts/BarChart';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { EatingPhase } from '@/database/models';
@@ -47,6 +48,7 @@ type CheckinModalProps = {
 export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
+  const warningInk = useSkinInk('warning');
   const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { goal: currentGoal } = useCurrentNutritionGoal();
@@ -283,17 +285,18 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
         </View>
 
         {!hasEnoughData ? (
-          <View
+          <SkinBox
+            tone="warning"
             className="mb-8 flex-row items-center gap-3 rounded-card border p-4"
             style={{
               backgroundColor: theme.colors.status.amber10,
               borderColor: theme.colors.status.amber,
             }}
           >
-            <AlertCircle size={20} color={theme.colors.status.amber} />
+            <AlertCircle size={20} color={warningInk ?? theme.colors.status.amber} />
             <Text
               className="flex-1 text-sm font-medium"
-              style={{ color: theme.colors.status.amber }}
+              style={{ color: warningInk ?? theme.colors.status.amber }}
             >
               {t(
                 hasTrendData
@@ -301,7 +304,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
                   : 'nutrition.checkin.notEnoughDataWarning'
               )}
             </Text>
-          </View>
+          </SkinBox>
         ) : null}
 
         <GenericCard
@@ -436,7 +439,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
           </Text>
 
           <View className="mt-8 flex-row gap-4">
-            <View
+            <SkinBox
               className="flex-1 rounded-card p-4"
               style={{
                 borderWidth: 1,
@@ -454,8 +457,8 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
                 {intuitiveEatingMode ? '0' : formatEnergy(avgCalories)}{' '}
                 <Text className="text-xs font-medium text-text-tertiary">{unitLabel}</Text>
               </Text>
-            </View>
-            <View
+            </SkinBox>
+            <SkinBox
               className="flex-1 rounded-card p-4"
               style={{
                 borderWidth: 1,
@@ -472,11 +475,11 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
                   {t('nutrition.checkin.rate')}
                 </Text>
               </Text>
-            </View>
+            </SkinBox>
           </View>
 
           <View className="mt-4 flex-row gap-4">
-            <View
+            <SkinBox
               className="flex-1 rounded-card p-4"
               style={{
                 borderWidth: 1,
@@ -497,8 +500,8 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
                     })
                   : null}
               </Text>
-            </View>
-            <View
+            </SkinBox>
+            <SkinBox
               className="flex-1 rounded-card p-4"
               style={{
                 borderWidth: 1,
@@ -528,7 +531,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
                   })}
                 </Text>
               ) : null}
-            </View>
+            </SkinBox>
           </View>
         </GenericCard>
         <View pointerEvents="none" style={{ height: theme.spacing.margin['3xl'] }} />

@@ -186,9 +186,9 @@ const SHARE_LINK_FIXTURE_ENVELOPE: MealShareEnvelope = {
 const SHARE_LINK_FIXTURE = { key: 1, text: JSON.stringify(SHARE_LINK_FIXTURE_ENVELOPE) };
 
 const MEAL_PHOTO_FIXTURE_URIS = [
-  require('@/assets/nutrition-tracking.png'),
-  require('@/assets/app-screenshot.png'),
   require('@/assets/camera-widget.png'),
+  require('@/assets/exercise-fallback.webp'),
+  require('@/assets/musclog-icon-fallback.webp'),
 ].flatMap((asset: unknown) => {
   // Web bundles an image as a URL (or {uri}); native needs resolveAssetSource.
   if (typeof asset === 'string') {
@@ -295,6 +295,8 @@ export default function ModalsTestScreen() {
   const [isAddFoodItemToMealVisible, setIsAddFoodItemToMealVisible] = useState(false);
 
   const [isCenteredModalVisible, setIsCenteredModalVisible] = useState(false);
+  const [isLongCenteredVisible, setIsLongCenteredVisible] = useState(false);
+  const [isLongConfirmationVisible, setIsLongConfirmationVisible] = useState(false);
 
   const [isCoachModalVisible, setIsCoachModalVisible] = useState(false);
 
@@ -579,6 +581,10 @@ export default function ModalsTestScreen() {
                 }}
               />
             </View>
+            <Button
+              label="Open Long Confirmation"
+              onPress={() => setIsLongConfirmationVisible(true)}
+            />
           </View>
 
           <View className="mb-6">
@@ -1184,6 +1190,10 @@ export default function ModalsTestScreen() {
               variant="accent"
               width="full"
               onPress={() => setIsCenteredModalVisible(true)}
+            />
+            <Button
+              label="Open Long Centered Modal"
+              onPress={() => setIsLongCenteredVisible(true)}
             />
           </View>
 
@@ -1945,6 +1955,15 @@ export default function ModalsTestScreen() {
         cancelLabel="Cancel"
         variant={confirmationVariant}
       />
+      <ConfirmationModal
+        visible={isLongConfirmationVisible}
+        onClose={() => setIsLongConfirmationVisible(false)}
+        onConfirm={() => {}}
+        title="Long confirmation"
+        message={'Long message. '.repeat(200)}
+        confirmLabel="Confirm long"
+        scrollable
+      />
 
       <EndWorkoutModal
         visible={isEndWorkoutVisible}
@@ -2308,6 +2327,15 @@ export default function ModalsTestScreen() {
         footer={<Text>Footer content here</Text>}
       >
         <Text>Centered modal content goes here.</Text>
+      </CenteredModal>
+      <CenteredModal
+        visible={isLongCenteredVisible}
+        onClose={() => setIsLongCenteredVisible(false)}
+        title="Long centered"
+        footer={<Text>Long footer</Text>}
+        scrollable
+      >
+        <Text>{'Long content. '.repeat(200)}</Text>
       </CenteredModal>
 
       <CoachModal

@@ -2,6 +2,7 @@ import { BluetoothOff, Lock } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useStatusAnnouncement } from '@/hooks/useStatusAnnouncement';
 import { useTheme } from '@/hooks/useTheme';
@@ -15,6 +16,7 @@ type BluetoothNoticeProps = {
 export function BluetoothNotice({ blockedBy }: BluetoothNoticeProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const infoInk = useSkinInk('info');
   const isOff = blockedBy === 'poweredOff';
   const canTurnOn = canTurnOnBluetooth();
   const title = isOff ? t('devices.bluetoothOff.title') : t('devices.access.blockedTitle');
@@ -33,9 +35,9 @@ export function BluetoothNotice({ blockedBy }: BluetoothNoticeProps) {
   };
 
   return (
-    <View className="gap-3 rounded-card border border-border-light bg-bg-tint p-4">
+    <SkinBox tone="info" className="gap-3 rounded-card border border-border-light bg-bg-tint p-4">
       <View className="flex-row gap-3">
-        <Icon size={theme.iconSize.md} color={theme.colors.status.warning} />
+        <Icon size={theme.iconSize.md} color={infoInk ?? theme.colors.status.warning} />
         <View accessibilityLiveRegion="polite" className="min-w-0 flex-1 gap-1">
           <Text className="text-base font-semibold text-text-primary">{title}</Text>
           <Text className="text-sm text-text-secondary">{body}</Text>
@@ -49,6 +51,6 @@ export function BluetoothNotice({ blockedBy }: BluetoothNoticeProps) {
           onPress={run}
         />
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

@@ -1,16 +1,9 @@
-import { LucideIcon } from 'lucide-react-native';
-import { isValidElement, ReactNode, useState } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  Text,
-  TextStyle,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, Text, TextStyle, View, ViewStyle } from 'react-native';
 
+import { type ButtonIcon, renderButtonIcon } from '@/components/theme/buttonIcon';
 import {
+  BUTTON_WIDTH_CLASSES,
   type ButtonSize,
   type ButtonVariant,
   getButtonBorder,
@@ -19,8 +12,10 @@ import {
   getButtonInk,
   getButtonMetrics,
 } from '@/components/theme/buttonMetrics';
+import { SkinButton } from '@/components/theme/SkinButton';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 type ThemeButtonWidth = 'full' | 'flex-1' | 'flex-2' | 'auto';
 
@@ -30,7 +25,7 @@ type ThemeButtonProps = {
   onPress?: () => void;
   iconBgColor?: string;
   iconColor?: string;
-  icon?: LucideIcon | ReactNode | ((props: { size?: number; color?: string }) => ReactNode);
+  icon?: ButtonIcon;
   iconPosition?: 'left' | 'right';
   size?: ButtonSize;
   width?: ThemeButtonWidth;
@@ -43,47 +38,7 @@ type ThemeButtonProps = {
   accessibilityLabel?: string;
 };
 
-const widthClasses = {
-  full: 'w-full',
-  'flex-1': 'flex-1',
-  'flex-2': 'flex-[2]',
-  auto: '',
-};
-
-function renderIcon(
-  Icon: ThemeButtonProps['icon'],
-  size: number,
-  color: string,
-  iconBgColor: string | undefined,
-  loading: boolean
-): ReactNode {
-  let glyph: ReactNode = null;
-  if (loading) {
-    glyph = <ActivityIndicator size="small" color={color} />;
-  } else if (isValidElement(Icon)) {
-    return Icon;
-  } else if (typeof Icon === 'function' || (typeof Icon === 'object' && (Icon as any)?.render)) {
-    const Comp = Icon as any;
-    glyph = <Comp size={size} color={color} />;
-  } else if (Icon) {
-    return Icon as ReactNode;
-  }
-
-  if (glyph && iconBgColor) {
-    return (
-      <View
-        className="h-8 w-8 items-center justify-center rounded-full"
-        style={{ backgroundColor: iconBgColor }}
-      >
-        {glyph}
-      </View>
-    );
-  }
-
-  return glyph;
-}
-
-export function Button({
+function FlatButton({
   label,
   labelAccessory,
   onPress,
@@ -108,7 +63,7 @@ export function Button({
 
   const ink = getButtonInk(theme, variant, isDisabled);
   const iconSize = iconBgColor ? theme.iconSize.sm : metrics.iconSize;
-  const iconElement = renderIcon(
+  const iconElement = renderButtonIcon(
     icon,
     iconSize,
     customIconColor ?? getButtonIconInk(theme, variant, isDisabled),
@@ -197,7 +152,7 @@ export function Button({
   if (isDisabled) {
     return (
       <View
-        className={widthClasses[width]}
+        className={BUTTON_WIDTH_CLASSES[width]}
         style={buttonStyle}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -214,7 +169,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       testID={testID}
-      className={widthClasses[width]}
+      className={BUTTON_WIDTH_CLASSES[width]}
       style={buttonStyle}
       onPress={onPress}
       onPressIn={() => setIsPressed(true)}
@@ -228,4 +183,10 @@ export function Button({
       {content}
     </Pressable>
   );
+}
+
+export function Button(props: ThemeButtonProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <SkinButton {...props} /> : <FlatButton {...props} />;
 }

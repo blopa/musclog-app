@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -14,7 +15,7 @@ export function ResumeDraftCard({ onContinue, onStartOver }: ResumeDraftCardProp
   const { t } = useTranslation();
 
   return (
-    <View
+    <SkinBox
       className="gap-3 rounded-card p-4"
       style={{ backgroundColor: theme.colors.background.card }}
     >
@@ -47,6 +48,6 @@ export function ResumeDraftCard({ onContinue, onStartOver }: ResumeDraftCardProp
           onPress={onContinue}
         />
       </View>
-    </View>
+    </SkinBox>
   );
 }

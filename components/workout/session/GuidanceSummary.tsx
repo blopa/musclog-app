@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Trans, useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
@@ -10,6 +11,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
 import type { SetAdjustment } from '@/utils/setAdjustment';
+import { isPlated } from '@/utils/skin';
 
 import { GUIDANCE_STATE_KEYS, PROGRESSION_METHOD_KEYS } from './sessionModel';
 
@@ -82,6 +84,7 @@ export function GuidanceSummary({
   const { t } = useTranslation();
   const theme = useTheme();
   const message = useAdjustmentMessage(adjustment, units);
+  const boxed = !flat || isPlated(theme.skin);
   let hint = message;
   if (!hint && rule) {
     hint = t('progression.followRule');
@@ -90,9 +93,10 @@ export function GuidanceSummary({
   }
 
   return (
-    <View
+    <SkinBox
+      nested
       className={
-        flat ? 'gap-1' : 'gap-2 rounded-control border border-border-light bg-bg-primary p-3'
+        boxed ? 'gap-2 rounded-control border border-border-light bg-bg-primary p-3' : 'gap-1'
       }
     >
       <Pressable
@@ -122,6 +126,6 @@ export function GuidanceSummary({
           testID="set-adjustment-revert"
         />
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

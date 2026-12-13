@@ -120,6 +120,8 @@ export const VOICE_ROUTER_MODEL: LocalModelManifest = {
   ],
 };
 
+export const VOICE_ROUTER_SELECTION = { withProjector: false } as const;
+
 export const LOCAL_MODELS: readonly LocalModelManifest[] = [LFM_VL_450M, LFM_12B];
 
 export const DEFAULT_LOCAL_MODEL = LFM_VL_450M;

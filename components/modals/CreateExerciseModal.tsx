@@ -4,6 +4,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
@@ -55,6 +56,7 @@ export default function CreateExerciseModal({
   onCreated,
 }: CreateExerciseModalProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
   const [exerciseName, setExerciseName] = useKeyedState<string>(
     () => (visible ? (initialNameProp ?? '') : ''),
@@ -210,7 +212,7 @@ export default function CreateExerciseModal({
                   <Text className="ml-1 text-sm font-medium text-text-secondary">
                     {t('exercises.createExercise.primaryMuscleGroup')}
                   </Text>
-                  <View
+                  <SkinBox
                     className="h-14 w-full flex-row items-center justify-between rounded-control border bg-bg-card px-4"
                     style={{ borderColor: theme.colors.background.ink10 }}
                   >
@@ -225,7 +227,7 @@ export default function CreateExerciseModal({
                       {primaryMuscleLabel}
                     </Text>
                     <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                  </View>
+                  </SkinBox>
                 </View>
               </Pressable>
               <FieldError message={errors.primaryMuscle} />
@@ -239,7 +241,8 @@ export default function CreateExerciseModal({
                 {SECONDARY_MUSCLES.map((muscle) => {
                   const isSelected = secondaryMuscles.includes(muscle.value);
                   return (
-                    <Pressable
+                    <SkinPressable
+                      tone={isSelected ? 'primary' : 'neutral'}
                       key={muscle.value}
                       onPress={() => toggleSecondaryMuscle(muscle.value)}
                       className="rounded-full border px-4 py-2"
@@ -256,14 +259,14 @@ export default function CreateExerciseModal({
                         className="text-sm font-medium"
                         style={{
                           color: isSelected
-                            ? theme.colors.accent.primary
+                            ? (primaryInk ?? theme.colors.accent.primary)
                             : theme.colors.text.primary,
                           fontWeight: isSelected ? '600' : '500',
                         }}
                       >
                         {muscle.label}
                       </Text>
-                    </Pressable>
+                    </SkinPressable>
                   );
                 })}
               </View>
@@ -287,7 +290,8 @@ export default function CreateExerciseModal({
               {t('exercises.createExercise.addVisuals')}
             </Text>
             <View className="flex-row gap-4">
-              <Pressable
+              <SkinPressable
+                tone={imageUri ? 'primary' : 'neutral'}
                 onPress={handleUploadImage}
                 className="flex-1 flex-col items-center justify-center gap-2 rounded-control border-2 border-dashed p-4"
                 style={{
@@ -311,15 +315,18 @@ export default function CreateExerciseModal({
                 <Text
                   className="text-xs font-medium"
                   style={{
-                    color: imageUri ? theme.colors.accent.primary : theme.colors.text.secondary,
+                    color: imageUri
+                      ? (primaryInk ?? theme.colors.accent.primary)
+                      : theme.colors.text.secondary,
                   }}
                 >
                   {imageUri
                     ? t('exercises.createExercise.imageSelected')
                     : t('exercises.createExercise.uploadImage')}
                 </Text>
-              </Pressable>
-              <Pressable
+              </SkinPressable>
+              <SkinPressable
+                tone={videoUrl ? 'primary' : 'neutral'}
                 onPress={handleVideoURL}
                 className="flex-1 flex-col items-center justify-center gap-2 rounded-control border-2 border-dashed p-4"
                 style={{
@@ -332,21 +339,26 @@ export default function CreateExerciseModal({
                 }}
               >
                 {videoUrl ? (
-                  <Check size={theme.iconSize.xl} color={theme.colors.accent.primary} />
+                  <Check
+                    size={theme.iconSize.xl}
+                    color={primaryInk ?? theme.colors.accent.primary}
+                  />
                 ) : (
                   <Link size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
                 )}
                 <Text
                   className="text-xs font-medium"
                   style={{
-                    color: videoUrl ? theme.colors.accent.primary : theme.colors.text.secondary,
+                    color: videoUrl
+                      ? (primaryInk ?? theme.colors.accent.primary)
+                      : theme.colors.text.secondary,
                   }}
                 >
                   {videoUrl
                     ? t('exercises.createExercise.videoURLSet')
                     : t('exercises.createExercise.videoURL')}
                 </Text>
-              </Pressable>
+              </SkinPressable>
             </View>
             {showVideoInput ? (
               <TextInput

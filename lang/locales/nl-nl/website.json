@@ -1169,6 +1169,10 @@
               "answer": "Musclog is een fitness-app voor het bijhouden van trainingen, voeding en lichaamssamenstelling. Je gegevens worden lokaal op je apparaat opgeslagen. De app gebruikt het internet voor voedselzoeken, oefenfoto's, optionele AI-functies, controles van Musclog Iron, modeldownloads en crashrapporten. Die staan standaard aan en kunnen worden uitgezet."
             },
             {
+              "question": "Hoe spreek je Musclog uit?",
+              "answer": "Je spreekt het uit als “Muscle Log”. De naam komt van “muscle log”: een app om je trainingen en spiervorderingen bij te houden. Toen merkte ik dat mensen het lazen als “mus-clog”, en ik wilde absoluut niet dat de naam aan “clog” deed denken. Daarom ging ik terug naar het oorspronkelijke idee: zeg “Muscle Log”. Zo hoor je het ook in ons marketingmateriaal."
+            },
+            {
               "question": "Werkt de app zonder internetverbinding?",
               "answer": "Ja. Alle kernfuncties — trainingen loggen, maaltijden bijhouden, voortgang bekijken en de voedingscalculator gebruiken — werken volledig offline. Een internetverbinding is alleen nodig voor optionele AI-functies (maaltijdherkenning, AI-coach), voedingsdatabase-zoekopdrachten van externe bronnen, en Health Connect / HealthKit-synchronisatie."
             },

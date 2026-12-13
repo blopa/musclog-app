@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { handleError } from '@/utils/handleError';
 import {
   isWhatsNewSettingValue,
   WHATS_NEW_SETTINGS,
@@ -17,7 +18,10 @@ export function useWhatsNewChoiceValues(active: boolean) {
   const revisions = useRef<Partial<Record<WhatsNewSetting, number>>>({});
   const generation = useRef(0);
   const [reload, setReload] = useState(0);
-  const refresh = useCallback(() => setReload((n) => n + 1), []);
+  const refresh = useCallback(() => {
+    setErrors({});
+    setReload((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     const run = ++generation.current;
@@ -42,7 +46,8 @@ export function useWhatsNewChoiceValues(active: boolean) {
           setValues(current.current);
           setErrors((previous) => ({ ...previous, [setting]: false }));
         })
-        .catch(() => {
+        .catch((error) => {
+          handleError(error, 'useWhatsNewChoiceValues.read', { showSnackbar: false });
           if (generation.current === run) {
             setErrors((previous) => ({ ...previous, [setting]: true }));
           }
@@ -73,7 +78,8 @@ export function useWhatsNewChoiceValues(active: boolean) {
     setErrors((state) => ({ ...state, [setting]: false }));
     try {
       await writeWhatsNewSetting(setting, value);
-    } catch {
+    } catch (error) {
+      handleError(error, 'useWhatsNewChoiceValues.write', { showSnackbar: false });
       current.current = { ...current.current, [setting]: previous };
       if (generation.current === run) {
         setValues(current.current);

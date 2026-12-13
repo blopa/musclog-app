@@ -9,6 +9,7 @@ import {
   WeeklyReviewService,
   type WeeklyReviewStatus,
 } from '@/database/services/WeeklyReviewService';
+import { handleError } from '@/utils/handleError';
 import { hasWeeklyActivity } from '@/utils/weeklyReviewEmptyState';
 
 export async function weekHadActivity(start: number, end: number): Promise<boolean> {
@@ -21,10 +22,16 @@ export function useWeeklyReviewStatus() {
     await waitForDbReady();
     setStatus(await WeeklyReviewService.loadStatus(new Date()));
   }, []);
+  const refresh = useCallback(() => {
+    reload().catch((error) => {
+      handleError(error, 'useWeeklyReviewStatus.load', { showSnackbar: false });
+      setStatus(null);
+    });
+  }, [reload]);
   useFocusEffect(
     useCallback(() => {
-      reload().catch(() => setStatus(null));
-    }, [reload])
+      refresh();
+    }, [refresh])
   );
   useEffect(() => {
     let live = true;
@@ -47,20 +54,21 @@ export function useWeeklyReviewStatus() {
               .observeWithColumns([...columns])
               .subscribe({
                 next: () => {
-                  reload().catch(() => setStatus(null));
+                  refresh();
                 },
               })
           );
         }
       })
-      .catch(() => {
+      .catch((error) => {
+        handleError(error, 'useWeeklyReviewStatus.subscribe', { showSnackbar: false });
         if (live) {
           setStatus(null);
         }
       });
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        reload().catch(() => setStatus(null));
+        refresh();
       }
     });
     return () => {
@@ -68,6 +76,6 @@ export function useWeeklyReviewStatus() {
       subscriptions.forEach((subscription) => subscription.unsubscribe());
       appState.remove();
     };
-  }, [reload]);
+  }, [refresh]);
   return status;
 }

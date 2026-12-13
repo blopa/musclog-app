@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BarLineChart } from '@/components/charts/BarLineChart';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { MoodCaloriesPoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -35,7 +36,9 @@ export function MoodCaloriesChart({ allData }: MoodCaloriesChartProps) {
   const aggregationToggle = (
     <View className="mb-4 flex-row flex-wrap items-center gap-2">
       {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-        <TouchableOpacity
+        <SkinPressable
+          as="touchable"
+          tone={aggregation === agg ? 'primary' : 'neutral'}
           key={agg}
           onPress={() => setAggregation(agg)}
           className={`rounded-control px-3 py-1.5 ${
@@ -47,7 +50,7 @@ export function MoodCaloriesChart({ allData }: MoodCaloriesChartProps) {
           >
             {t(`common.time.${agg}`)}
           </Text>
-        </TouchableOpacity>
+        </SkinPressable>
       ))}
     </View>
   );

@@ -1,18 +1,21 @@
-import { ArrowLeft, Calendar, Clock, Search, User } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Calendar, Clock, Search, User } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MacroInput } from '@/components/MacroInput';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { Accordion } from '@/components/theme/Accordion';
+import { BackButton } from '@/components/theme/BackButton';
 import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
 import { IconPicker } from '@/components/theme/IconPicker';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { NumericInput } from '@/components/theme/NumericInput';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import { PickerButton } from '@/components/theme/PickerButton';
+import { navigateBack } from '@/components/theme/screenHeaderForm';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { Slider } from '@/components/theme/Slider';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
@@ -24,6 +27,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { TestSection } from './components/TestSection';
 
 export default function InputsTestScreen() {
+  const router = useRouter();
   const theme = useTheme();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('alex@musclog.fit');
@@ -90,10 +94,8 @@ export default function InputsTestScreen() {
   return (
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
       <View className="flex-row items-center justify-between bg-bg-primary/90 px-4 pb-2 pt-4">
-        <Pressable className="h-12 w-12 shrink-0 items-center justify-center rounded-full active:bg-ink/10">
-          <ArrowLeft size={theme.iconSize.xl} color={theme.colors.text.primary} />
-        </Pressable>
-        <Text className="flex-1 pr-12 text-center text-lg font-semibold leading-tight text-text-primary">
+        <BackButton onPress={() => navigateBack(router)} />
+        <Text className="flex-1 pr-11 text-center text-lg font-semibold leading-tight text-text-primary">
           Design System
         </Text>
       </View>

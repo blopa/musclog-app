@@ -128,7 +128,7 @@ function WebSelect<T extends string | number>({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`${buttonClassName} flex items-center justify-between gap-3 text-left`}
+        className={`site-key ${buttonClassName} flex items-center justify-between gap-3 text-left`}
         style={buttonStyle}
       >
         <span className="truncate">{selected?.label}</span>
@@ -140,7 +140,7 @@ function WebSelect<T extends string | number>({
 
       {open ? (
         <div
-          className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-control border p-1"
+          className="site-card absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-control border p-1"
           style={{
             backgroundColor: surface(0.96),
             borderColor: brandBright(0.22),
@@ -161,7 +161,7 @@ function WebSelect<T extends string | number>({
                     onChange(option.value);
                     setOpen(false);
                   }}
-                  className="flex w-full items-center rounded-control px-3 py-2.5 text-sm transition-colors"
+                  className="site-option flex w-full items-center rounded-control px-3 py-2.5 text-sm transition-colors"
                   style={{
                     backgroundColor: active ? brand(0.22) : 'transparent',
                     color: active ? HEADING_TEXT : BODY_TEXT,
@@ -269,12 +269,12 @@ export default function Calculator() {
 
           <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
             <div
-              className="rounded-card border p-6 md:p-8"
+              className="site-card rounded-card border p-6 md:p-8"
               style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
             >
               <div className="mb-6 flex items-center gap-2">
                 <div
-                  className="flex h-7 w-7 items-center justify-center rounded-inner border"
+                  className="site-tile site-tone-cyan flex h-7 w-7 items-center justify-center rounded-inner border"
                   style={{
                     backgroundColor: brandBright(0.12),
                     borderColor: brandBright(0.3),
@@ -319,8 +319,9 @@ export default function Calculator() {
                       <button
                         key={g}
                         type="button"
+                        aria-pressed={form.gender === g}
                         onClick={() => set({ gender: g })}
-                        className="rounded-control border py-2 text-xs font-semibold transition-colors"
+                        className="site-key rounded-control border py-2 text-xs font-semibold transition-colors"
                         style={toggleStyle(form.gender === g)}
                       >
                         {t(`form.${g}`)}
@@ -452,8 +453,9 @@ export default function Calculator() {
                     <button
                       key={goal}
                       type="button"
+                      aria-pressed={form.weightGoal === goal}
                       onClick={() => set({ weightGoal: goal })}
-                      className="rounded-control border py-2.5 text-sm font-semibold transition-colors"
+                      className="site-key rounded-control border py-2.5 text-sm font-semibold transition-colors"
                       style={toggleStyle(form.weightGoal === goal)}
                     >
                       {t(`form.${key}`)}
@@ -477,8 +479,9 @@ export default function Calculator() {
                       <button
                         key={goal}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => set({ fitnessGoal: goal })}
-                        className={`rounded-control border p-3 text-left transition-colors${isLast ? 'col-span-2' : ''}`}
+                        className={`site-key rounded-control border p-3 text-left transition-colors${isLast ? 'col-span-2' : ''}`}
                         style={{
                           backgroundColor: active ? brandBright(0.08) : INPUT_BG,
                           borderColor: active ? brandBright(0.4) : INPUT_BORDER,
@@ -500,7 +503,7 @@ export default function Calculator() {
               </div>
 
               <div
-                className="flex items-center justify-center gap-2 rounded-control py-3"
+                className="site-card site-tone-primary flex items-center justify-center gap-2 rounded-control py-3"
                 style={{
                   backgroundColor: brandBright(0.7),
                 }}
@@ -524,7 +527,7 @@ export default function Calculator() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div
-                  className="rounded-card border p-4"
+                  className="site-card rounded-card border p-4"
                   style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
                 >
                   <p
@@ -539,11 +542,11 @@ export default function Calculator() {
                   </p>
                 </div>
                 <div
-                  className="relative rounded-card border p-4"
+                  className="site-card relative rounded-card border p-4"
                   style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
                 >
                   <div
-                    className="absolute right-3 top-3 rounded-full px-2 py-0.5 text-[9px] font-bold tracking-widest"
+                    className="site-chip absolute right-3 top-3 rounded-full px-2 py-0.5 text-[9px] font-bold tracking-widest"
                     style={{
                       backgroundColor: brandBright(0.15),
                       border: `1px solid ${brandBright(0.3)}`,
@@ -569,7 +572,7 @@ export default function Calculator() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div
-                  className="rounded-card border p-4"
+                  className="site-card rounded-card border p-4"
                   style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
                 >
                   <p
@@ -584,7 +587,7 @@ export default function Calculator() {
                   </p>
                 </div>
                 <div
-                  className="rounded-card border p-4"
+                  className="site-card rounded-card border p-4"
                   style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
                 >
                   <p
@@ -603,7 +606,7 @@ export default function Calculator() {
               </div>
 
               <div
-                className="rounded-card border p-5"
+                className="site-card rounded-card border p-5"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
               >
                 <div className="mb-4 flex items-center justify-between">
@@ -611,7 +614,7 @@ export default function Calculator() {
                     {t('results.macroProfile')}
                   </p>
                   <span
-                    className="rounded-full px-2 py-0.5 text-[9px] font-bold tracking-widest"
+                    className="site-chip rounded-full px-2 py-0.5 text-[9px] font-bold tracking-widest"
                     style={{
                       backgroundColor: brandBright(0.1),
                       border: `1px solid ${brandBright(0.2)}`,
@@ -670,12 +673,12 @@ export default function Calculator() {
               </div>
 
               <div
-                className="rounded-card border p-4"
+                className="site-card rounded-card border p-4"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control border"
+                    className="site-tile site-tone-yellow flex h-8 w-8 shrink-0 items-center justify-center rounded-control border"
                     style={{
                       backgroundColor: brandBright(0.1),
                       borderColor: brandBright(0.2),
@@ -696,7 +699,7 @@ export default function Calculator() {
               </div>
 
               <div
-                className="rounded-card border p-4"
+                className="site-card rounded-card border p-4"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
               >
                 <p

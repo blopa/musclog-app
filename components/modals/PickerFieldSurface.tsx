@@ -2,6 +2,7 @@ import { Edit, SquarePen } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 type PickerFieldSurfaceProps = {
@@ -36,6 +37,7 @@ export function PickerFieldSurface({
   children,
 }: PickerFieldSurfaceProps) {
   const theme = useTheme();
+  const Surface = embedded ? View : SkinBox;
   const padding = paddingFor(embedded, isCompact);
   const surfaceClasses = embedded
     ? 'min-w-0 overflow-hidden rounded-control bg-transparent'
@@ -50,7 +52,7 @@ export function PickerFieldSurface({
   );
 
   return (
-    <View className={`${surfaceClasses} flex-row items-center`}>
+    <Surface className={`${surfaceClasses} flex-row items-center`}>
       <Pressable
         accessibilityRole="button"
         className={`min-w-0 flex-1 flex-row items-center ${clear ? padding.start : padding.all}`}
@@ -73,6 +75,6 @@ export function PickerFieldSurface({
           <Text className="text-sm font-medium text-accent-primary">{clear.label}</Text>
         </Pressable>
       ) : null}
-    </View>
+    </Surface>
   );
 }

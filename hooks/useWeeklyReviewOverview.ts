@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
+import { handleError } from '@/utils/handleError';
 
 type Overview = Awaited<ReturnType<typeof WeeklyReviewService.overview>>;
 
@@ -13,6 +14,7 @@ export function useWeeklyReviewOverview(reviewId?: string, day?: string) {
     Awaited<ReturnType<typeof NutritionCheckinService.getPastHistory>>
   >([]);
   const [failedKey, setFailedKey] = useState<string | null>(null);
+  const [isRetrying, setIsRetrying] = useState(false);
   const request = useRef(0);
   const reload = useCallback(async () => {
     const id = ++request.current;
@@ -31,12 +33,18 @@ export function useWeeklyReviewOverview(reviewId?: string, day?: string) {
       setLoaded({ key, overview });
       setLegacy(history);
       setFailedKey(null);
-    } catch {
+    } catch (error) {
+      handleError(error, 'useWeeklyReviewOverview.load', { showSnackbar: false });
       if (request.current === id) {
         setFailedKey(key);
       }
     }
   }, [reviewId, day, key]);
+  const retry = useCallback(async () => {
+    setIsRetrying(true);
+    await reload();
+    setIsRetrying(false);
+  }, [reload]);
   useFocusEffect(
     useCallback(() => {
       void reload();
@@ -49,6 +57,8 @@ export function useWeeklyReviewOverview(reviewId?: string, day?: string) {
     data: loaded?.key === key ? loaded.overview : null,
     legacy,
     loadError: failedKey === key,
+    isRetrying,
     reload,
+    retry,
   };
 }

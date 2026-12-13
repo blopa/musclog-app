@@ -2,8 +2,14 @@ import { Check, LucideIcon } from 'lucide-react-native';
 import { ComponentType, memo, ReactElement, useCallback, useMemo } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from '@/components/skin/PlatedOptionRow';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export type SelectorOption<T extends string | number> = {
   id: T;
@@ -26,11 +32,13 @@ type OptionsSelectorProps<T extends string | number> = {
 const OptionItem = memo(
   <T extends string | number>({
     option,
+    index,
     isSelected,
     onSelect,
     disabled,
   }: {
     option: SelectorOption<T>;
+    index: number;
     isSelected: boolean;
     onSelect: (id: T) => void;
     disabled?: boolean;
@@ -42,6 +50,51 @@ const OptionItem = memo(
     const handlePress = useCallback(() => {
       onSelect(option.id);
     }, [option.id, onSelect]);
+
+    if (isPlated(theme.skin)) {
+      return (
+        <PlatedOptionCard
+          index={index}
+          selected={isSelected}
+          onPress={handlePress}
+          disabled={disabled}
+          accessibilityRole="radio"
+          accessibilityLabel={option.label}
+          accessibilityState={{ checked: isSelected, disabled }}
+          aria-checked={isSelected}
+          aria-disabled={disabled}
+        >
+          {({ ink, inkSoft }) => (
+            <>
+              {showTile ? (
+                <PlatedOptionTile index={index} icon={option.icon} imageUrl={option.imageUrl} />
+              ) : null}
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text
+                  style={{
+                    fontSize: theme.typography.fontSize.base,
+                    fontWeight: theme.typography.fontWeight.bold,
+                    color: ink,
+                  }}
+                >
+                  {option.label}
+                </Text>
+                <Text
+                  style={{
+                    fontSize: theme.typography.fontSize.xs,
+                    color: inkSoft,
+                    marginTop: theme.spacing.padding.xsHalf,
+                  }}
+                >
+                  {option.description}
+                </Text>
+              </View>
+              <PlatedOptionIndicator selected={isSelected} round />
+            </>
+          )}
+        </PlatedOptionCard>
+      );
+    }
 
     return (
       <Pressable
@@ -151,6 +204,7 @@ const OptionItem = memo(
   }
 ) as <T extends string | number>(props: {
   option: SelectorOption<T>;
+  index: number;
   isSelected: boolean;
   onSelect: (id: T) => void;
   disabled?: boolean;
@@ -173,10 +227,11 @@ export function OptionsSelector<T extends string | number>({
 
   const optionItems = useMemo(
     () =>
-      options.map((option) => (
+      options.map((option, index) => (
         <OptionItem
           key={option.id}
           option={option}
+          index={index}
           isSelected={selectedId === option.id}
           onSelect={stableOnSelect}
           disabled={disabled}

@@ -66,13 +66,15 @@ function inertStore(
 }
 
 const simulated = createSimulatedModelStore(DEFAULT_LOCAL_MODEL);
+const simulatedRouter = createSimulatedModelStore(VOICE_ROUTER_MODEL, { persists: false });
 
 export const localModelStore: LocalModelStore =
   simulated ?? inertStore(DEFAULT_LOCAL_MODEL, snapshot);
 
 export const localTextModelStore: LocalModelStore = inertStore(LOCAL_TEXT_MODEL, optionalSnapshot);
 
-export const localRouterStore: LocalModelStore = inertStore(VOICE_ROUTER_MODEL, routerSnapshot);
+export const localRouterStore: LocalModelStore =
+  simulatedRouter ?? inertStore(VOICE_ROUTER_MODEL, routerSnapshot);
 
 export const localSpeechModelStores = Object.fromEntries(
   SPEECH_MODEL_IDS.map((id) => [id, inertStore(SPEECH_MODELS[id], optionalSnapshot)])

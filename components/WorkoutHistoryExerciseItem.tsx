@@ -2,6 +2,7 @@ import { Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import Exercise from '@/database/models/Exercise';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
@@ -84,7 +85,7 @@ export function ExerciseItem({
       </View>
 
       <View className={isCramped ? '' : 'ml-5 pl-8'}>
-        <View
+        <SkinBox
           className="overflow-hidden rounded-control border"
           style={{
             backgroundColor: theme.colors.background.card,
@@ -186,7 +187,7 @@ export function ExerciseItem({
               })}
             </View>
           ) : null}
-        </View>
+        </SkinBox>
       </View>
     </View>
   );

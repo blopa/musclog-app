@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { VictoryPie } from 'victory';
 
+import { chartSkinStyle } from '@/components/charts/chartConstants';
 import { useTheme } from '@/hooks/useTheme';
 import { Theme } from '@/theme';
 
@@ -36,20 +37,43 @@ export function MacrosPizzaChart({
   insightMessage,
 }: MacrosPizzaChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { t } = useTranslation();
   const sizeFinal = size || theme.size['48'];
 
   const data: MacroDatum[] = [
-    { x: 'P', value: protein, color: theme.colors.macros.protein.bg as MacroColor },
-    { x: 'C', value: carbs, color: theme.colors.macros.carbs.bg as MacroColor },
-    { x: 'F', value: fats, color: theme.colors.macros.fat.bg as MacroColor },
+    {
+      x: 'P',
+      value: protein,
+      color: (chartSkin?.palette[5] ?? theme.colors.macros.protein.bg) as MacroColor,
+    },
+    {
+      x: 'C',
+      value: carbs,
+      color: (chartSkin?.palette[0] ?? theme.colors.macros.carbs.bg) as MacroColor,
+    },
+    {
+      x: 'F',
+      value: fats,
+      color: (chartSkin?.palette[4] ?? theme.colors.macros.fat.bg) as MacroColor,
+    },
     ...(fiber > 0
-      ? [{ x: 'f', value: fiber, color: theme.colors.macros.fiber.bg as MacroColor }]
+      ? [
+          {
+            x: 'f',
+            value: fiber,
+            color: (chartSkin?.palette[1] ?? theme.colors.macros.fiber.bg) as MacroColor,
+          },
+        ]
       : []),
   ].filter((d) => d.value > 0);
 
   if (data.length === 0) {
-    data.push({ x: 'empty', value: 1, color: theme.colors.macros.protein.bg as MacroColor });
+    data.push({
+      x: 'empty',
+      value: 1,
+      color: (chartSkin?.palette[5] ?? theme.colors.macros.protein.bg) as MacroColor,
+    });
   }
 
   return (
@@ -70,8 +94,8 @@ export function MacrosPizzaChart({
         colorScale={data.map((d) => d.color)}
         style={{
           data: {
-            stroke: 'transparent',
-            strokeWidth: theme.strokeWidth.none,
+            stroke: chartSkin?.outlineColor ?? 'transparent',
+            strokeWidth: chartSkin?.outlineWidth ?? theme.strokeWidth.none,
           },
         }}
       />

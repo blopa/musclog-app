@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
@@ -53,7 +54,11 @@ export function MealReviewFoodList({
           ];
 
           return (
-            <View key={`${food.name}-${index}`} className="rounded-control bg-bg-tint px-3 py-2">
+            <SkinBox
+              nested
+              key={`${food.name}-${index}`}
+              className="rounded-control bg-bg-tint px-3 py-2"
+            >
               <View className="flex-row flex-wrap items-center gap-x-3">
                 <View className="min-w-0 grow basis-[160px]">
                   <Text className="text-sm font-semibold text-text-primary">{food.name}</Text>
@@ -73,7 +78,7 @@ export function MealReviewFoodList({
                   />
                 </View>
               </View>
-            </View>
+            </SkinBox>
           );
         })}
       </View>

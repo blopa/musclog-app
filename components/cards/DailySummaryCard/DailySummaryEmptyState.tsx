@@ -22,7 +22,7 @@ export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({ onSetG
             className="font-medium"
             style={{
               fontSize: theme.typography.fontSize.xs,
-              color: theme.colors.text.secondary,
+              color: theme.colors.colorfulCard.inkSecondary,
             }}
           >
             {t('dailySummaryCard.dailySummary')}
@@ -32,7 +32,7 @@ export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({ onSetG
         <View className="flex flex-1 flex-col items-center justify-center gap-4 py-1">
           <Text
             className="text-center text-sm font-medium"
-            style={{ color: theme.colors.text.secondary }}
+            style={{ color: theme.colors.colorfulCard.inkSecondary }}
           >
             {t('dailySummaryCard.setGoalsToTrack')}
           </Text>

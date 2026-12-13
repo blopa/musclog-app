@@ -2,17 +2,26 @@ import { ChevronUp, Lock, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { OverlayHint, SwipeDownToCancelHint } from '@/components/navigation/NavOverlayFrame';
+import {
+  NavOverlayTarget,
+  OverlayHint,
+  SwipeDownToCancelHint,
+} from '@/components/navigation/NavOverlayFrame';
 import { VoiceWaveform } from '@/components/navigation/VoiceWaveform';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { IconButton } from '@/components/theme/IconButton';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import type { HoldToTranscribePhase } from '@/hooks/useHoldToTranscribe';
 import { useTheme } from '@/hooks/useTheme';
 import type { CenterDrag } from '@/utils/centerButtonGesture';
+import { isPlated } from '@/utils/skin';
 import { voiceCaption, type VoiceCaptionSize, voiceCaptionSize } from '@/utils/voiceInput';
 import type { VoiceLevelMeter } from '@/utils/voiceLevel';
 
 const MAX_CAPTION_FONT_SCALE = 1.2;
+
+const LOCK_TARGET_SIZE = 56;
 
 const CAPTION_FONT_SIZE = {
   large: '3xl',
@@ -35,9 +44,9 @@ type VoiceListeningOverlayProps = {
 /**
  * What a hold that records looks like, inside `NavOverlayFrame`: the middle shows what is being
  * heard over a live waveform, and above the button it says where to slide. A locked hold shows a
- * cancel button instead, and the microphone below it has become the send button. The waveform and
- * the lock target take the theme's accent, like the microphone. The sideways hint gives its line to
- * the words once there are some, or a long dictation runs into the lock on a small screen.
+ * cancel button instead, and the microphone below it has become the send button. The sideways hint
+ * gives its line to the words once there are some, or a long dictation runs into the lock on a small
+ * screen.
  */
 export function VoiceListeningOverlay({
   phase,
@@ -51,12 +60,45 @@ export function VoiceListeningOverlay({
   canSwitchToCamera,
 }: VoiceListeningOverlayProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const insets = useAppSafeAreaInsets();
   const caption = voiceCaption(liveText);
   const fontSize = theme.typography.fontSize[CAPTION_FONT_SIZE[voiceCaptionSize(caption)]];
   const finishing = phase === 'finishing';
   const hintGap = theme.spacing.padding.base;
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const captionInk = plated ? skin.tones.dark.ink : theme.colors.text.alwaysWhite;
+  const idleInk = plated ? skin.tones.cyan.fill : theme.colors.overlay.alwaysWhite70;
+  const lockHighlighted = drag.up >= 0.5;
+  const voiceDisplay = (
+    <>
+      <View className="w-full items-center" style={{ opacity: finishing ? 0.35 : 1 }}>
+        <VoiceWaveform
+          level={level}
+          running={!finishing}
+          color={plated ? skin.tones.cyan.fill : theme.colors.accent.primary}
+          squared={plated}
+        />
+      </View>
+      <Text
+        accessibilityLiveRegion="polite"
+        maxFontSizeMultiplier={MAX_CAPTION_FONT_SCALE}
+        className={plated && !caption ? 'text-center' : 'text-center font-semibold'}
+        style={[
+          {
+            fontSize,
+            lineHeight: Math.round(fontSize * theme.typography.lineHeight.tight),
+            color: caption ? captionInk : idleInk,
+          },
+          !caption && displayFont,
+        ]}
+      >
+        {caption || t('voiceInput.listening')}
+      </Text>
+    </>
+  );
 
   return (
     <View className="flex-1">
@@ -64,21 +106,21 @@ export function VoiceListeningOverlay({
         className="flex-1 items-center justify-center gap-8 px-6"
         style={{ paddingTop: insets.top + hintGap }}
       >
-        <View className="w-full items-center" style={{ opacity: finishing ? 0.35 : 1 }}>
-          <VoiceWaveform level={level} running={!finishing} color={theme.colors.accent.primary} />
-        </View>
-        <Text
-          accessibilityLiveRegion="polite"
-          maxFontSizeMultiplier={MAX_CAPTION_FONT_SCALE}
-          className="text-center font-semibold"
-          style={{
-            fontSize,
-            lineHeight: Math.round(fontSize * theme.typography.lineHeight.tight),
-            color: caption ? theme.colors.text.alwaysWhite : theme.colors.overlay.alwaysWhite70,
-          }}
-        >
-          {caption || t('voiceInput.listening')}
-        </Text>
+        {plated ? (
+          <SkinSurface
+            tone="dark"
+            plateTone="pink"
+            outline="strong"
+            outlineColor={skin.tones.cyan.fill}
+            tier="slab"
+            className="w-full max-w-md"
+            faceClassName="items-center gap-3 px-4 py-4"
+          >
+            {voiceDisplay}
+          </SkinSurface>
+        ) : (
+          voiceDisplay
+        )}
       </View>
       <View
         className="items-center gap-4 px-6"
@@ -114,16 +156,15 @@ export function VoiceListeningOverlay({
         {!finishing && !locked ? (
           <View pointerEvents="none" className="items-center gap-4">
             <View className="items-center gap-2" style={{ opacity: 1 - drag.down }}>
-              <View
-                className="h-14 w-14 items-center justify-center rounded-full"
-                style={{
-                  backgroundColor:
-                    drag.up >= 0.5 ? theme.colors.accent.primary : theme.colors.overlay.scrim60,
-                  transform: [{ scale: 1 + drag.up * 0.3 }],
-                }}
-              >
-                <Lock size={theme.iconSize.lg} color={theme.colors.text.alwaysWhite} />
-              </View>
+              <NavOverlayTarget
+                icon={Lock}
+                size={LOCK_TARGET_SIZE}
+                iconSize={theme.iconSize.lg}
+                progress={drag.up}
+                highlighted={lockHighlighted}
+                tone={lockHighlighted ? 'primary' : 'lilac'}
+                flatIconColor={theme.colors.text.alwaysWhite}
+              />
               <ChevronUp size={theme.iconSize.md} color={theme.colors.overlay.alwaysWhite70} />
               <OverlayHint text={t('voiceInput.overlay.slideUpToLock')} />
             </View>

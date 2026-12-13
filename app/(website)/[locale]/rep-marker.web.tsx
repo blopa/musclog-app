@@ -247,7 +247,7 @@ export default function RepMarkerPage() {
             <div className="flex flex-col gap-4">
               <div className="grid gap-4 lg:grid-cols-2">
                 <div
-                  className="self-start overflow-hidden rounded-card border"
+                  className="site-card self-start overflow-hidden rounded-card border"
                   style={{ backgroundColor: scrim(1), borderColor: CARD_BORDER }}
                 >
                   <video
@@ -291,13 +291,13 @@ export default function RepMarkerPage() {
               </div>
 
               <div
-                className="flex flex-wrap items-center gap-2 rounded-card border px-5 py-4"
+                className="site-card flex flex-wrap items-center gap-2 rounded-card border px-5 py-4"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
               >
                 <button
                   type="button"
                   onClick={triggerMarkStart}
-                  className="flex items-center gap-2 rounded-control px-4 py-2.5 text-sm font-bold transition-colors"
+                  className="site-key flex items-center gap-2 rounded-control px-4 py-2.5 text-sm font-bold transition-colors"
                   style={{
                     backgroundColor:
                       markState === 'waitingEnd' ? hue('amber', 0.2) : brandBright(0.15),
@@ -313,7 +313,7 @@ export default function RepMarkerPage() {
                   type="button"
                   onClick={triggerMarkEnd}
                   disabled={markState !== 'waitingEnd'}
-                  className="flex items-center gap-2 rounded-control px-4 py-2.5 text-sm font-bold transition-colors"
+                  className="site-key flex items-center gap-2 rounded-control px-4 py-2.5 text-sm font-bold transition-colors"
                   style={{
                     backgroundColor: markState === 'waitingEnd' ? brand(0.2) : INPUT_BG,
                     border: `1px solid ${markState === 'waitingEnd' ? BRAND_GREEN : INPUT_BORDER}`,
@@ -336,7 +336,7 @@ export default function RepMarkerPage() {
                     type="button"
                     onClick={handleUndo}
                     disabled={markerCount === 0}
-                    className="flex items-center gap-1.5 rounded-control px-3 py-2 text-xs font-semibold transition-colors"
+                    className="site-key flex items-center gap-1.5 rounded-control px-3 py-2 text-xs font-semibold transition-colors"
                     style={{
                       backgroundColor: INPUT_BG,
                       border: `1px solid ${INPUT_BORDER}`,
@@ -352,7 +352,7 @@ export default function RepMarkerPage() {
                     type="button"
                     onClick={handleClearAll}
                     disabled={markerCount === 0}
-                    className="flex items-center gap-1.5 rounded-control px-3 py-2 text-xs font-semibold transition-colors"
+                    className="site-key flex items-center gap-1.5 rounded-control px-3 py-2 text-xs font-semibold transition-colors"
                     style={{
                       backgroundColor: markerCount > 0 ? hue('error', 0.12) : INPUT_BG,
                       border: `1px solid ${markerCount > 0 ? hue('error', 0.4) : INPUT_BORDER}`,
@@ -371,7 +371,7 @@ export default function RepMarkerPage() {
               </p>
 
               <div
-                className="overflow-hidden rounded-card border"
+                className="site-card overflow-hidden rounded-card border"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
               >
                 <div
@@ -385,7 +385,7 @@ export default function RepMarkerPage() {
                     type="button"
                     onClick={handleDownload}
                     disabled={markerCount === 0}
-                    className="flex items-center gap-2 rounded-control px-4 py-2 text-sm font-bold transition-colors"
+                    className="site-key flex items-center gap-2 rounded-control px-4 py-2 text-sm font-bold transition-colors"
                     style={{
                       backgroundColor: markerCount > 0 ? brandBright(0.15) : INPUT_BG,
                       border: `1px solid ${markerCount > 0 ? BRAND_GREEN_BRIGHT : INPUT_BORDER}`,

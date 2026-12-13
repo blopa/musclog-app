@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 
+import { FieldSurface } from '@/components/skin/FieldSurface';
 import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 import { CenteredModal } from './CenteredModal';
 
@@ -65,25 +67,43 @@ export function MealInsightsModal({
             >
               {t('food.mealInsights.contextInputLabel')}
             </Text>
-            <TextInput
-              value={remarks}
-              onChangeText={setRemarks}
-              placeholder={t('food.mealInsights.contextInputPlaceholder')}
-              placeholderTextColor={theme.colors.text.tertiary}
-              multiline
-              numberOfLines={3}
-              style={{
-                backgroundColor: theme.colors.background.tint,
-                borderColor: theme.colors.border.dark,
-                borderWidth: theme.borderWidth.thin,
-                borderRadius: theme.borderRadius.md,
-                color: theme.colors.text.primary,
-                fontSize: theme.typography.fontSize.sm,
-                padding: theme.spacing.padding.md,
-                minHeight: 80,
-                textAlignVertical: 'top',
-              }}
-            />
+            {isPlated(theme.skin) ? (
+              <FieldSurface faceStyle={{ padding: theme.spacing.padding.md, minHeight: 80 }}>
+                <TextInput
+                  value={remarks}
+                  onChangeText={setRemarks}
+                  placeholder={t('food.mealInsights.contextInputPlaceholder')}
+                  placeholderTextColor={theme.colors.text.tertiary}
+                  multiline
+                  numberOfLines={3}
+                  style={{
+                    color: theme.colors.text.primary,
+                    fontSize: theme.typography.fontSize.sm,
+                    textAlignVertical: 'top',
+                  }}
+                />
+              </FieldSurface>
+            ) : (
+              <TextInput
+                value={remarks}
+                onChangeText={setRemarks}
+                placeholder={t('food.mealInsights.contextInputPlaceholder')}
+                placeholderTextColor={theme.colors.text.tertiary}
+                multiline
+                numberOfLines={3}
+                style={{
+                  backgroundColor: theme.colors.background.tint,
+                  borderColor: theme.colors.border.dark,
+                  borderWidth: theme.borderWidth.thin,
+                  borderRadius: theme.borderRadius.md,
+                  color: theme.colors.text.primary,
+                  fontSize: theme.typography.fontSize.sm,
+                  padding: theme.spacing.padding.md,
+                  minHeight: 80,
+                  textAlignVertical: 'top',
+                }}
+              />
+            )}
           </View>
           <Button
             label={t('food.mealInsights.submitButton')}

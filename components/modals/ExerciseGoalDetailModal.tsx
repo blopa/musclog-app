@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
@@ -39,6 +40,10 @@ export function ExerciseGoalDetailModal({
 }: ExerciseGoalDetailModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const successInk = useSkinInk('success');
+  const infoInk = useSkinInk('info');
+  const warningInk = useSkinInk('warning');
+  const errorInk = useSkinInk('error');
   const { units } = useSettings();
   const { locale, formatRoundedDecimal } = useFormatAppNumber();
   const weightUnitKey = getWeightUnitI18nKey(units);
@@ -86,8 +91,11 @@ export function ExerciseGoalDetailModal({
   const renderProjectionStatus = () => {
     if (projection?.status === 'achieved') {
       return (
-        <View className="rounded-card bg-status-success/10 p-4">
-          <Text className="text-center font-bold" style={{ color: theme.colors.status.success }}>
+        <SkinBox tone="success" className="rounded-card bg-status-success/10 p-4">
+          <Text
+            className="text-center font-bold"
+            style={{ color: successInk ?? theme.colors.status.success }}
+          >
             {projection.achievedDate
               ? t('exerciseGoals.card.achieved', {
                   date: new Date(projection.achievedDate).toLocaleDateString(locale, {
@@ -98,46 +106,46 @@ export function ExerciseGoalDetailModal({
                 })
               : t('exerciseGoals.card.achieved')}
           </Text>
-        </View>
+        </SkinBox>
       );
     }
 
     if (projection?.status === 'ready_to_achieve') {
       return (
-        <View className="rounded-card bg-accent-primary/10 p-4">
+        <SkinBox tone="info" className="rounded-card bg-accent-primary/10 p-4">
           <Text
             className="text-center text-sm font-medium"
-            style={{ color: theme.colors.accent.primary }}
+            style={{ color: infoInk ?? theme.colors.accent.primary }}
           >
             {t('exerciseGoals.card.readyToAchieve')}
           </Text>
-        </View>
+        </SkinBox>
       );
     }
 
     if (projection?.status === 'stalling') {
       return (
-        <View className="rounded-card bg-status-warning/10 p-4">
+        <SkinBox tone="warning" className="rounded-card bg-status-warning/10 p-4">
           <Text
             className="text-center text-sm font-medium"
-            style={{ color: theme.colors.status.warning }}
+            style={{ color: warningInk ?? theme.colors.status.warning }}
           >
             {t('exerciseGoals.card.stalling')}
           </Text>
-        </View>
+        </SkinBox>
       );
     }
 
     if (projection?.status === 'declining') {
       return (
-        <View className="rounded-card bg-status-error/10 p-4">
+        <SkinBox tone="error" className="rounded-card bg-status-error/10 p-4">
           <Text
             className="text-center text-sm font-medium"
-            style={{ color: theme.colors.status.error }}
+            style={{ color: errorInk ?? theme.colors.status.error }}
           >
             {t('exerciseGoals.card.declining')}
           </Text>
-        </View>
+        </SkinBox>
       );
     }
 
@@ -159,7 +167,7 @@ export function ExerciseGoalDetailModal({
 
     if (projection?.projectedWeeks && projection?.projectedDate) {
       return (
-        <View className="rounded-card bg-accent-primary/10 p-4">
+        <SkinBox tone="info" className="rounded-card bg-accent-primary/10 p-4">
           <Text className="text-sm font-semibold text-accent-primary">
             {t('exerciseGoals.card.projectedDate', {
               weeks: Math.ceil(projection.projectedWeeks),
@@ -169,7 +177,7 @@ export function ExerciseGoalDetailModal({
               }),
             })}
           </Text>
-        </View>
+        </SkinBox>
       );
     }
 
@@ -182,7 +190,8 @@ export function ExerciseGoalDetailModal({
         <GenericCard variant="flat">
           <View className="p-4">
             <View className="mb-4 flex-row flex-wrap gap-3">
-              <View
+              <SkinBox
+                nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
                 style={{ backgroundColor: theme.colors.background.ink5 }}
               >
@@ -192,9 +201,10 @@ export function ExerciseGoalDetailModal({
                 <Text className="mt-1 text-lg font-semibold text-text-primary">
                   {targetWeightDisplay} {t(weightUnitKey)}
                 </Text>
-              </View>
+              </SkinBox>
 
-              <View
+              <SkinBox
+                nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
                 style={{ backgroundColor: theme.colors.background.ink5 }}
               >
@@ -206,9 +216,10 @@ export function ExerciseGoalDetailModal({
                     ? `${formatDisplayWeightKg(locale, units, projection.currentEstimated1RM)} ${t(weightUnitKey)}`
                     : `— ${t(weightUnitKey)}`}
                 </Text>
-              </View>
+              </SkinBox>
 
-              <View
+              <SkinBox
+                nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
                 style={{ backgroundColor: theme.colors.background.ink5 }}
               >
@@ -218,9 +229,10 @@ export function ExerciseGoalDetailModal({
                 <Text className="mt-1 text-lg font-semibold text-accent-primary">
                   {projection ? `${formatRoundedDecimal(projection.progressPercent, 2)}%` : '—'}
                 </Text>
-              </View>
+              </SkinBox>
 
-              <View
+              <SkinBox
+                nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
                 style={{ backgroundColor: theme.colors.background.ink5 }}
               >
@@ -230,7 +242,7 @@ export function ExerciseGoalDetailModal({
                 <Text className="mt-1 text-lg font-semibold text-text-primary">
                   {baselineDisplay} {t(weightUnitKey)}
                 </Text>
-              </View>
+              </SkinBox>
             </View>
 
             <View className="mb-1 flex-row justify-between">
@@ -328,7 +340,8 @@ export function ExerciseGoalDetailModal({
         <GenericCard variant="flat">
           <View className="p-4">
             <View className="mb-4 flex-row flex-wrap gap-3">
-              <View
+              <SkinBox
+                nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
                 style={{ backgroundColor: theme.colors.background.ink5 }}
               >
@@ -338,9 +351,10 @@ export function ExerciseGoalDetailModal({
                 <Text className="mt-1 text-lg font-semibold text-text-primary">
                   {goal.targetSessionsPerWeek ?? '—'}
                 </Text>
-              </View>
+              </SkinBox>
 
-              <View
+              <SkinBox
+                nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
                 style={{ backgroundColor: theme.colors.background.ink5 }}
               >
@@ -353,7 +367,7 @@ export function ExerciseGoalDetailModal({
                 <Text className="mt-1 text-lg font-semibold text-text-primary">
                   {sessionsThisWeek}
                 </Text>
-              </View>
+              </SkinBox>
             </View>
           </View>
         </GenericCard>

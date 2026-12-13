@@ -1,7 +1,7 @@
 import { Apple, ChevronRight, Dumbbell, Mic, Settings2 } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import {
   AiHistoryPickers,
@@ -12,6 +12,8 @@ import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
 import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
 import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { IconBadge } from '@/components/theme/IconBadge';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
@@ -107,18 +109,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       value: debouncedDailyNutritionInsights,
       onValueChange: handleChange.bind(null, 'dailyNutritionInsights'),
       icon: (
-        <View
-          style={{
-            width: theme.size['8'],
-            height: theme.size['8'],
-            borderRadius: theme.borderRadius.full / 2,
-            backgroundColor: theme.colors.accent.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Apple size={theme.iconSize.md} color={theme.colors.accent.primary} />
-        </View>
+        <IconBadge
+          icon={Apple}
+          color={theme.colors.accent.primary}
+          backgroundColor={theme.colors.accent.primary20}
+        />
       ),
     },
     {
@@ -128,18 +123,12 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       value: debouncedWorkoutInsights,
       onValueChange: handleChange.bind(null, 'workoutInsights'),
       icon: (
-        <View
-          style={{
-            width: theme.size['8'],
-            height: theme.size['8'],
-            borderRadius: theme.borderRadius.full / 2,
-            backgroundColor: theme.colors.status.warning10,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Dumbbell size={theme.iconSize.md} color={theme.colors.status.warning} />
-        </View>
+        <IconBadge
+          icon={Dumbbell}
+          color={theme.colors.status.warning}
+          backgroundColor={theme.colors.status.warning10}
+          tone="orange"
+        />
       ),
     },
   ];
@@ -169,7 +158,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             {t('settings.aiSettings.memorySettings')}
           </SectionLabel>
           <View className="gap-3">
-            <View
+            <SkinBox
               className="rounded-card border bg-bg-card p-4"
               style={{
                 borderColor: theme.colors.border.light,
@@ -185,7 +174,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
               <Text className="mt-3 text-xs text-text-secondary">
                 {t('settings.aiSettings.maxAiMemoriesSubtitle')}
               </Text>
-            </View>
+            </SkinBox>
             <AiHistoryPickers
               nutritionLogHistoryDays={debouncedNutritionLogHistoryDays ?? 'none'}
               onNutritionLogHistoryDaysChange={handleChange.bind(null, 'nutritionLogHistoryDays')}
@@ -267,7 +256,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
         {showSpeechSetup ? (
           <View>
             <SectionLabel className="mb-2 px-1">{t('voiceInput.tools.sectionTitle')}</SectionLabel>
-            <Pressable
+            <SkinPressable
               accessibilityRole="button"
               onPress={() => setIsSpeechSettingsVisible(true)}
               className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
@@ -278,19 +267,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             >
               <View className="flex-row items-center justify-between p-4">
                 <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                  <View
-                    style={{
-                      width: theme.size['8'],
-                      height: theme.size['8'],
-                      borderRadius: theme.borderRadius.full / 2,
-                      backgroundColor: theme.colors.accent.primary20,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Mic size={theme.iconSize.md} color={theme.colors.accent.primary} />
-                  </View>
+                  <IconBadge
+                    icon={Mic}
+                    color={theme.colors.accent.primary}
+                    backgroundColor={theme.colors.accent.primary20}
+                  />
                   <View className="min-w-0 flex-1">
                     <Text className="text-sm font-medium text-text-primary">
                       {t('speechRecognition.row.setupTitle')}
@@ -304,7 +285,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                   <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
                 </View>
               </View>
-            </Pressable>
+            </SkinPressable>
           </View>
         ) : null}
 
@@ -313,7 +294,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             <SectionLabel className="mb-2 px-1">{t('voiceInput.tools.sectionTitle')}</SectionLabel>
             <View className="gap-4">
               {isAiConfigured ? (
-                <Pressable
+                <SkinPressable
                   accessibilityRole="button"
                   onPress={() => setIsVoiceToolsVisible(true)}
                   className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
@@ -324,19 +305,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                 >
                   <View className="flex-row items-center justify-between p-4">
                     <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                      <View
-                        style={{
-                          width: theme.size['8'],
-                          height: theme.size['8'],
-                          borderRadius: theme.borderRadius.full / 2,
-                          backgroundColor: theme.colors.accent.primary20,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Mic size={theme.iconSize.md} color={theme.colors.accent.primary} />
-                      </View>
+                      <IconBadge
+                        icon={Mic}
+                        color={theme.colors.accent.primary}
+                        backgroundColor={theme.colors.accent.primary20}
+                      />
                       <View className="min-w-0 flex-1">
                         <Text className="text-sm font-medium text-text-primary">
                           {t('voiceInput.tools.rowTitle')}
@@ -350,7 +323,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                       <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
                     </View>
                   </View>
-                </Pressable>
+                </SkinPressable>
               ) : null}
               <VoiceAutoSendPicker parentVisible={visible} />
             </View>
@@ -361,7 +334,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.customPrompts')}
           </SectionLabel>
-          <Pressable
+          <SkinPressable
             onPress={() => setIsCustomPromptsVisible(true)}
             className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
             style={{
@@ -371,19 +344,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           >
             <View className="flex-row items-center justify-between p-4">
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                <View
-                  style={{
-                    width: theme.size['8'],
-                    height: theme.size['8'],
-                    borderRadius: theme.borderRadius.full / 2,
-                    backgroundColor: theme.colors.accent.primary20,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Settings2 size={theme.iconSize.md} color={theme.colors.accent.primary} />
-                </View>
+                <IconBadge
+                  icon={Settings2}
+                  color={theme.colors.accent.primary}
+                  backgroundColor={theme.colors.accent.primary20}
+                />
                 <View className="min-w-0 flex-1">
                   <Text className="text-sm font-medium text-text-primary">
                     {t('settings.aiSettings.manageCustomPrompts')}
@@ -397,7 +362,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                 <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
               </View>
             </View>
-          </Pressable>
+          </SkinPressable>
         </View>
       </View>
 

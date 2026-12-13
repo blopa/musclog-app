@@ -301,7 +301,7 @@ export default function CardsTestScreen() {
               itemOne: { value: 80, icon: Dumbbell },
               itemTwo: { value: 10, icon: Repeat },
               itemThree: { value: '3x8', icon: ChevronRight },
-              media: require('../../../assets/musclog-icon-fallback.png'),
+              media: require('../../../assets/musclog-icon-fallback.webp'),
             }}
             onPress={() => console.log('Exercise pressed')}
           />
@@ -683,9 +683,17 @@ export default function CardsTestScreen() {
           <View className="mt-4">
             <GenericCard variant="hero">
               <View className="p-4">
-                <Text className="text-lg font-semibold text-text-primary">Hero</Text>
-                <Text className="mt-2 text-sm text-text-secondary">
-                  The colorfulCard gradient. Reserved for DailySummaryCard — do not add a second
+                <Text
+                  className="text-lg font-semibold"
+                  style={{ color: theme.colors.colorfulCard.ink }}
+                >
+                  Hero
+                </Text>
+                <Text
+                  className="mt-2 text-sm"
+                  style={{ color: theme.colors.colorfulCard.inkSecondary }}
+                >
+                  The colorfulCard fill. Reserved for DailySummaryCard — do not add a second
                   consumer without updating docs/DESIGN.md.
                 </Text>
               </View>

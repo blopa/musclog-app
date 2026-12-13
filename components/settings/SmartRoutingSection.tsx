@@ -1,29 +1,25 @@
-import * as Device from 'expo-device';
-import { Platform } from 'react-native';
-
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
-import { VOICE_ROUTER_MODEL } from '@/constants/localModels';
+import { canRunSmartRouting } from '@/components/localModels/useSmartRoutingAddOn';
+import { VOICE_ROUTER_SELECTION } from '@/constants/localModels';
 import { useLocalModel } from '@/hooks/useLocalModel';
 import { localRouterStore } from '@/services/localModels/modelStore';
-import { evaluateLocalModelDevice } from '@/utils/localModels/deviceGate';
-import type { LocalModelSelection } from '@/utils/localModels/install';
-
-const SELECTION: LocalModelSelection = { withProjector: false };
 
 export function SmartRoutingSection() {
   const routerModel = useLocalModel(localRouterStore);
-  const deviceOk = evaluateLocalModelDevice({
-    platform: Platform.OS,
-    totalMemoryBytes: Device.totalMemory,
-    cpuArchitectures: Device.supportedCpuArchitectures,
-    minRamBytes: VOICE_ROUTER_MODEL.minRamBytes,
-  }).ok;
 
-  if (!routerModel.supported || !(deviceOk || routerModel.state.kind !== 'notInstalled')) {
+  if (
+    !routerModel.supported ||
+    !(canRunSmartRouting() || routerModel.state.kind !== 'notInstalled')
+  ) {
     return null;
   }
 
   return (
-    <LocalModelCard store={localRouterStore} variant="router" selection={SELECTION} allowDelete />
+    <LocalModelCard
+      store={localRouterStore}
+      variant="router"
+      selection={VOICE_ROUTER_SELECTION}
+      allowDelete
+    />
   );
 }

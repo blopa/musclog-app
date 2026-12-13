@@ -58,7 +58,7 @@ export function BlogTagsPage({ tags }: { tags: BlogTagSummary[] }) {
                   <a
                     href={href(blogTagPath(tag))}
                     title={countLabel}
-                    className={`${TAG_SIZE_CLASSES[Math.min(level, TAG_CLOUD_LEVELS - 1)]} font-bold leading-tight text-text-primary transition-colors hover:text-accent-bright`}
+                    className={`site-link ${TAG_SIZE_CLASSES[Math.min(level, TAG_CLOUD_LEVELS - 1)]} font-bold leading-tight text-text-primary transition-colors hover:text-accent-bright`}
                   >
                     {label}
                     <span className="ml-1 text-xs font-semibold" style={{ color: BODY_TEXT_SOFT }}>

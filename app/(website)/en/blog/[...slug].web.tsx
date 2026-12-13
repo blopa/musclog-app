@@ -101,7 +101,10 @@ export default function BlogPostPage() {
             </h1>
 
             {post.tags.length > 0 ? (
-              <div className="mt-7 flex flex-wrap items-center gap-2" aria-label={t('tagsLabel')}>
+              <div
+                className="site-chips mt-7 flex flex-wrap items-center gap-2"
+                aria-label={t('tagsLabel')}
+              >
                 <Tags className="mr-1 h-4 w-4" color={BODY_TEXT_SOFT} />
                 {post.tags.map((tag) => (
                   <BlogTagChip key={tag} tag={tag} className="px-3" />
@@ -113,7 +116,7 @@ export default function BlogPostPage() {
           {!isEnglish ? (
             <p
               role="note"
-              className="mt-10 flex items-center gap-3 rounded-control border px-4 py-3 text-sm font-medium"
+              className="site-card site-tone-cyan mt-10 flex items-center gap-3 rounded-control border px-4 py-3 text-sm font-medium"
               style={{
                 backgroundColor: hue('amber', 0.08),
                 borderColor: hue('amber', 0.24),

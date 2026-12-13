@@ -3,8 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
+import { Sticker } from '@/components/skin/Sticker';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 type FoodNotFoundModalProps = {
   visible: boolean;
@@ -27,6 +31,38 @@ export function FoodNotFoundModal({
   const { t } = useTranslation();
   const isCramped = useIsCramped();
   const showIcons = !isCramped;
+  const plated = isPlated(theme.skin);
+  const displayFont = useDisplayFont();
+  const platedOptions = [
+    ...(isAiEnabled
+      ? [
+          {
+            key: 'ai',
+            icon: Camera,
+            title: t('nutrition.tryAICamera'),
+            description: t('nutrition.tryAICameraDesc'),
+            action: onTryAiScan,
+            featured: true,
+          },
+        ]
+      : []),
+    {
+      key: 'search',
+      icon: Search,
+      title: t('nutrition.searchAgain'),
+      description: t('nutrition.searchAgainDesc'),
+      action: onSearchAgain,
+      featured: false,
+    },
+    {
+      key: 'custom',
+      icon: Edit,
+      title: t('nutrition.createCustom'),
+      description: t('nutrition.createCustomDesc'),
+      action: onCreateCustom,
+      featured: false,
+    },
+  ];
 
   return (
     <BottomPopUpMenu
@@ -38,93 +74,131 @@ export function FoodNotFoundModal({
         "We couldn't find this item in our database. What would you like to do?"
       )}
       headerIcon={
-        <View className="size-16 items-center justify-center rounded-full bg-status-warning/10">
-          <AlertTriangle size={theme.iconSize['2xl']} color={theme.colors.status.warning} />
-        </View>
+        plated ? (
+          <Sticker tone="orange" tilt={-6} size={56}>
+            {(ink) => <AlertTriangle size={theme.iconSize.xl} color={ink} />}
+          </Sticker>
+        ) : (
+          <View className="size-16 items-center justify-center rounded-full bg-status-warning/10">
+            <AlertTriangle size={theme.iconSize['2xl']} color={theme.colors.status.warning} />
+          </View>
+        )
       }
       maxHeight="60%"
     >
-      <View className="gap-3 p-2">
-        {isAiEnabled ? (
-          <Pressable
-            onPress={() => {
-              onTryAiScan?.();
-              onClose();
-            }}
-            className="overflow-hidden rounded-card"
-          >
-            <View
-              style={{
-                backgroundColor: theme.colors.accent.primary,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 16,
-                padding: 16,
+      {plated ? (
+        <View className="gap-3 p-2">
+          {platedOptions.map((option, index) => (
+            <PlatedOptionCard
+              key={option.key}
+              index={index}
+              selected={option.featured}
+              accessibilityRole="button"
+              onPress={() => {
+                option.action?.();
+                onClose();
               }}
             >
-              {showIcons ? (
-                <View className="h-12 w-12 items-center justify-center rounded-control bg-text-always-white/20">
-                  <Camera size={theme.iconSize.xl} color={theme.colors.text.onAccent} />
+              {({ ink, inkSoft }) => (
+                <>
+                  {showIcons ? <PlatedOptionTile index={index} icon={option.icon} /> : null}
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
+                      {option.title}
+                    </Text>
+                    <Text className="text-xs" style={{ color: inkSoft }}>
+                      {option.description}
+                    </Text>
+                  </View>
+                  <ChevronRight size={theme.iconSize.md} color={ink} />
+                </>
+              )}
+            </PlatedOptionCard>
+          ))}
+        </View>
+      ) : (
+        <View className="gap-3 p-2">
+          {isAiEnabled ? (
+            <Pressable
+              onPress={() => {
+                onTryAiScan?.();
+                onClose();
+              }}
+              className="overflow-hidden rounded-card"
+            >
+              <View
+                style={{
+                  backgroundColor: theme.colors.accent.primary,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 16,
+                  padding: 16,
+                }}
+              >
+                {showIcons ? (
+                  <View className="h-12 w-12 items-center justify-center rounded-control bg-text-always-white/20">
+                    <Camera size={theme.iconSize.xl} color={theme.colors.text.onAccent} />
+                  </View>
+                ) : null}
+                <View className="min-w-0 flex-1">
+                  <Text
+                    className="text-lg font-semibold"
+                    style={{ color: theme.colors.text.onAccent }}
+                  >
+                    {t('nutrition.tryAICamera')}
+                  </Text>
+                  <Text className="text-xs" style={{ color: theme.colors.text.onAccent }}>
+                    {t('nutrition.tryAICameraDesc')}
+                  </Text>
                 </View>
-              ) : null}
-              <View className="min-w-0 flex-1">
-                <Text
-                  className="text-lg font-semibold"
-                  style={{ color: theme.colors.text.onAccent }}
-                >
-                  {t('nutrition.tryAICamera')}
-                </Text>
-                <Text className="text-xs" style={{ color: theme.colors.text.onAccent }}>
-                  {t('nutrition.tryAICameraDesc')}
-                </Text>
+                <ChevronRight size={theme.iconSize.md} color={theme.colors.text.onAccent} />
               </View>
-              <ChevronRight size={theme.iconSize.md} color={theme.colors.text.onAccent} />
+            </Pressable>
+          ) : null}
+
+          <Pressable
+            onPress={() => {
+              onSearchAgain?.();
+              onClose();
+            }}
+            className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
+          >
+            {showIcons ? (
+              <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">
+                <Search size={theme.iconSize.md} color={theme.colors.accent.primary} />
+              </View>
+            ) : null}
+            <View className="min-w-0 flex-1">
+              <Text className="text-lg font-semibold text-text-primary">
+                {t('nutrition.searchAgain')}
+              </Text>
+              <Text className="text-xs text-text-secondary">{t('nutrition.searchAgainDesc')}</Text>
             </View>
+            <ChevronRight size={theme.iconSize.md} color={theme.colors.text.secondary} />
           </Pressable>
-        ) : null}
 
-        <Pressable
-          onPress={() => {
-            onSearchAgain?.();
-            onClose();
-          }}
-          className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
-        >
-          {showIcons ? (
-            <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">
-              <Search size={theme.iconSize.md} color={theme.colors.accent.primary} />
+          <Pressable
+            onPress={() => {
+              onCreateCustom?.();
+              onClose();
+            }}
+            className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
+          >
+            {showIcons ? (
+              <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">
+                <Edit size={theme.iconSize.md} color={theme.colors.accent.primary} />
+              </View>
+            ) : null}
+            <View className="min-w-0 flex-1">
+              <Text className="text-lg font-semibold text-text-primary">
+                {t('nutrition.createCustom')}
+              </Text>
+              <Text className="text-xs text-text-secondary">{t('nutrition.createCustomDesc')}</Text>
             </View>
-          ) : null}
-          <View className="min-w-0 flex-1">
-            <Text className="text-lg font-semibold text-text-primary">
-              {t('nutrition.searchAgain')}
-            </Text>
-            <Text className="text-xs text-text-secondary">{t('nutrition.searchAgainDesc')}</Text>
-          </View>
-          <ChevronRight size={theme.iconSize.md} color={theme.colors.text.secondary} />
-        </Pressable>
-
-        <Pressable
-          onPress={() => {
-            onCreateCustom?.();
-            onClose();
-          }}
-          className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
-        >
-          {showIcons ? (
-            <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">
-              <Edit size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </View>
-          ) : null}
-          <View className="min-w-0 flex-1">
-            <Text className="text-lg font-semibold text-text-primary">
-              {t('nutrition.createCustom')}
-            </Text>
-            <Text className="text-xs text-text-secondary">{t('nutrition.createCustomDesc')}</Text>
-          </View>
-          <ChevronRight size={theme.iconSize.md} color={theme.colors.text.secondary} />
-        </Pressable>
-      </View>
+            <ChevronRight size={theme.iconSize.md} color={theme.colors.text.secondary} />
+          </Pressable>
+        </View>
+      )}
     </BottomPopUpMenu>
   );
 }

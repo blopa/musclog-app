@@ -1,8 +1,8 @@
 import { Apple, ScanText } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import { HistoryPickerField } from '@/components/modals/aiHistorySettings';
+import { IconBadge } from '@/components/theme/IconBadge';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import type { NutritionLogHistoryDays, WorkoutHistoryDays } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
@@ -70,18 +70,11 @@ export function AiOcrAndFoundationToggles({
             onValueChange: onUseOcrBeforeAiChange,
             disabled: isOnDevice,
             icon: (
-              <View
-                style={{
-                  width: theme.size['8'],
-                  height: theme.size['8'],
-                  borderRadius: theme.borderRadius.full / 2,
-                  backgroundColor: theme.colors.status.success20,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <ScanText size={theme.iconSize.md} color={theme.colors.status.success} />
-              </View>
+              <IconBadge
+                icon={ScanText}
+                color={theme.colors.status.success}
+                backgroundColor={theme.colors.status.success20}
+              />
             ),
           },
         ]),
@@ -95,18 +88,11 @@ export function AiOcrAndFoundationToggles({
       onValueChange: onSendFoundationFoodsToLlmChange,
       disabled: isOnDevice,
       icon: (
-        <View
-          style={{
-            width: theme.size['8'],
-            height: theme.size['8'],
-            borderRadius: theme.borderRadius.full / 2,
-            backgroundColor: theme.colors.accent.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Apple size={theme.iconSize.md} color={theme.colors.accent.primary} />
-        </View>
+        <IconBadge
+          icon={Apple}
+          color={theme.colors.accent.primary}
+          backgroundColor={theme.colors.accent.primary20}
+        />
       ),
     },
   ];

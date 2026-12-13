@@ -20,6 +20,7 @@ sources:
   - components/modals/useBarcodeCameraModal.tsx
   - components/SmartCameraModePicker.tsx
   - components/SmartCameraFrame.tsx
+  - components/SmartCameraActions.tsx
   - components/camera/
   - context/SmartCameraContext.tsx
   - utils/galleryImagePicker.ts

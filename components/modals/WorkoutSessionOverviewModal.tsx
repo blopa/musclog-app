@@ -30,7 +30,7 @@ import {
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
 
-const FALLBACK_EXERCISE_IMAGE = require('../../assets/exercise-fallback.png');
+const FALLBACK_EXERCISE_IMAGE = require('../../assets/exercise-fallback.webp');
 
 type ExerciseStatus = 'completed' | 'in-progress' | 'pending' | 'skipped';
 

@@ -145,6 +145,7 @@ gameboy
 # Training sentences for the voice command router. The app never reads them.
 tiny-decision-model
 coach-context-model
+workout-voice-model
 
 # Standalone feasibility spikes (docs/plans/musclog-premium.md), never part of the app.
 spikes
@@ -165,7 +166,7 @@ jest.setup.jsdom.js
 
 # Exercise images (~64 MB) are fetched from GitHub raw content at runtime
 # (see utils/exerciseImage.ts). The fallback image lives at
-# assets/exercise-fallback.png (outside this dir), so it still ships.
+# assets/exercise-fallback.webp (outside this dir), so it still ships.
 assets/exercises
 assets/workouts
 

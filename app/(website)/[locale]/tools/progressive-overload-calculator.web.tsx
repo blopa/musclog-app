@@ -149,7 +149,10 @@ export default function ProgressiveOverloadToolPage() {
               onChange={setReserve}
               invalid={problem === 'reserve'}
             />
-            <details className="rounded-control border p-3" style={{ borderColor: INPUT_BORDER }}>
+            <details
+              className="site-card rounded-control border p-3"
+              style={{ borderColor: INPUT_BORDER }}
+            >
               <summary
                 className="cursor-pointer text-sm font-semibold"
                 style={{ color: BODY_TEXT }}

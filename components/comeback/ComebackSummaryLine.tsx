@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { ComebackService } from '@/database/services/ComebackService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { handleError } from '@/utils/handleError';
@@ -25,7 +26,7 @@ export function ComebackSummaryLine() {
   }
 
   return (
-    <View
+    <SkinBox
       className="rounded-control border border-border-light bg-bg-card p-3"
       testID="comeback-summary-line"
     >
@@ -34,6 +35,6 @@ export function ComebackSummaryLine() {
           ? t('comeback.summary.graduated')
           : t('comeback.summary.week', { week, total: rampWeeks })}
       </Text>
-    </View>
+    </SkinBox>
   );
 }

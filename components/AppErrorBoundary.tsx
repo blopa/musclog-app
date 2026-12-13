@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 import { ErrorFallbackScreen } from '@/components/ErrorFallbackScreen';
+import { reloadApp } from '@/utils/app';
 import { captureException } from '@/utils/sentry';
 
 type AppErrorBoundaryProps = { children: ReactNode };
@@ -26,13 +27,13 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
     } catch {}
   }
 
-  private resetError = (): void => {
-    this.setState({ error: null, hasError: false });
+  private restart = (): void => {
+    reloadApp().catch(() => this.setState({ error: null, hasError: false }));
   };
 
   render(): ReactNode {
     if (this.state.hasError) {
-      return <ErrorFallbackScreen error={this.state.error} resetError={this.resetError} />;
+      return <ErrorFallbackScreen error={this.state.error} resetError={this.restart} />;
     }
 
     return this.props.children;

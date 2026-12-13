@@ -3,7 +3,8 @@ import type { ThemeMirror } from '@/utils/themeMirror';
 export function themePrepainter(
   storageKey: string,
   fallbacks: { dark: Record<string, string>; light: Record<string, string> },
-  fallbackIds: { dark: string; light: string }
+  fallbackIds: { dark: string; light: string },
+  skins: Record<string, string>
 ) {
   let mirrored: ThemeMirror | null = null;
   try {
@@ -28,5 +29,6 @@ export function themePrepainter(
     }
 
     document.documentElement.setAttribute('data-theme-id', themeId);
+    document.documentElement.setAttribute('data-skin', skins[themeId] || 'flat');
   } catch {}
 }

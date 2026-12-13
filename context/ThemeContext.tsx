@@ -13,6 +13,7 @@ import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { useSettings } from '@/hooks/useSettings';
 import { type Theme, THEMES } from '@/theme';
+import { skinIdOf } from '@/theme.registry';
 import { themeCssVariables, themeNativeCssVariables } from '@/theme.tokens';
 import {
   getServerThemeMirror,
@@ -45,6 +46,8 @@ const THEME_VARIABLES = Object.fromEntries(
     vars(variableMap as CssVariableMap),
   ])
 ) as Record<ThemeId, ReturnType<typeof vars>>;
+
+const SERVER_COLOR_SCHEME = 'light';
 
 const subscribeToNothing = () => () => {};
 
@@ -79,7 +82,10 @@ export function ThemeProvider({
 
   const themePreference =
     mirror && (isLoading || preferMirror) ? mirror.preference : storedPreference;
-  const themeId = resolveThemeId(themePreference, systemColorScheme);
+  const themeId = resolveThemeId(
+    themePreference,
+    hydrated ? systemColorScheme : SERVER_COLOR_SCHEME
+  );
   const value = useMemo(() => valueForTheme(themeId, themePreference), [themeId, themePreference]);
 
   useEffect(() => {
@@ -95,11 +101,15 @@ export function ThemeProvider({
   }, [themeId]);
 
   useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+
     colorScheme.set(
       Platform.OS === 'web' || themePreference !== 'system' ? value.themeMode : 'system'
     );
     return () => colorScheme.set('system');
-  }, [themePreference, value.themeMode]);
+  }, [hydrated, themePreference, value.themeMode]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined' || !hydrated) {
@@ -112,6 +122,7 @@ export function ThemeProvider({
     }
 
     document.documentElement.setAttribute('data-theme-id', themeId);
+    document.documentElement.setAttribute('data-skin', skinIdOf(themeId));
   }, [hydrated, themeId]);
 
   return (
@@ -133,11 +144,19 @@ export function ThemeProvider({
   );
 }
 
-export function ThemeScope({ children, themeId }: { children: ReactNode; themeId: ThemeId }) {
+export function ThemeScope({
+  children,
+  themeId,
+  fill = true,
+}: {
+  children: ReactNode;
+  themeId: ThemeId;
+  fill?: boolean;
+}) {
   const value = useMemo(() => valueForTheme(themeId, themeId), [themeId]);
   return (
     <ThemeContext.Provider value={value}>
-      <View style={[{ flex: 1 }, THEME_VARIABLES[themeId]]}>{children}</View>
+      <View style={[fill && { flex: 1 }, THEME_VARIABLES[themeId]]}>{children}</View>
     </ThemeContext.Provider>
   );
 }

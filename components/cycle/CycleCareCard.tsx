@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Linking, Text, View } from 'react-native';
+import { Linking, Text } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { CARE_TOPIC_LABEL_KEYS, careTopics, CYCLE_EDUCATION } from '@/utils/cycle/careGuidance';
@@ -15,7 +16,7 @@ export function CycleCareCard({ day, onAppointment }: { day: number; onAppointme
     contextAt(contexts, day)?.lifeStage ?? 'regular'
   );
   return (
-    <View className="mb-6 gap-2 rounded-card bg-bg-tint p-5">
+    <SkinBox className="mb-6 gap-2 rounded-card bg-bg-tint p-5">
       <Text className="text-base font-semibold text-text-primary">
         {t('cycle.complete.careTitle')}
       </Text>
@@ -35,6 +36,6 @@ export function CycleCareCard({ day, onAppointment }: { day: number; onAppointme
         />
       ))}
       <TextButton label={t('cycle.settings.summaryCreate')} onPress={onAppointment} />
-    </View>
+    </SkinBox>
   );
 }

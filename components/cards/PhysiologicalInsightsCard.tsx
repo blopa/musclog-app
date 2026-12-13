@@ -1,6 +1,7 @@
 import { Dna, Flame, Minus, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 type PhysiologicalInsightsCardProps = {
@@ -42,7 +43,7 @@ export function PhysiologicalInsightsCard({
   };
 
   return (
-    <View className="flex-1 rounded-card border-2 border-ink/5 bg-bg-card p-5">
+    <SkinBox className="flex-1 rounded-card border-2 border-ink/5 bg-bg-card p-5">
       <View className="mb-4 flex-row items-center justify-between">
         <Text className="text-xs font-semibold text-text-tertiary">{label}</Text>
         {getIcon()}
@@ -51,6 +52,6 @@ export function PhysiologicalInsightsCard({
         <Text className="text-xl font-bold capitalize text-text-primary">{value}</Text>
         {getTrendIcon()}
       </View>
-    </View>
+    </SkinBox>
   );
 }

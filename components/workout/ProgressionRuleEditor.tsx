@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
@@ -152,7 +153,7 @@ export function ProgressionRuleFields({
           value.trainingMaxKg == null
         ) {
           return (
-            <View key={field} className="gap-2 rounded-control bg-bg-tint p-3">
+            <SkinBox nested key={field} className="gap-2 rounded-control bg-bg-tint p-3">
               <Text className="text-sm text-text-secondary">{t('progression.tmEstimated')}</Text>
               <Button
                 label={t('progression.enterTm')}
@@ -160,7 +161,7 @@ export function ProgressionRuleFields({
                 size="sm"
                 onPress={() => onChange({ ...value, trainingMaxKg: suggestedTrainingMax() })}
               />
-            </View>
+            </SkinBox>
           );
         }
 
@@ -191,7 +192,7 @@ export function ProgressionRuleFields({
       {(['automatic', ...PROGRESSION_RULE_TYPES] as const).map((type) => {
         const isSelected = type === selected;
         return (
-          <View
+          <SkinBox
             key={type}
             className={`overflow-hidden rounded-control border ${isSelected ? 'border-accent-primary bg-accent-primary/10' : 'border-border-light bg-bg-card'}`}
           >
@@ -218,7 +219,7 @@ export function ProgressionRuleFields({
               </View>
             </Pressable>
             {isSelected && fields ? <View className="gap-3 px-3 pb-3">{fields}</View> : null}
-          </View>
+          </SkinBox>
         );
       })}
       {value?.type === 'percentage' && value.trainingMaxKg != null ? (

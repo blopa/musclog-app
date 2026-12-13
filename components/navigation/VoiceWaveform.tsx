@@ -10,6 +10,8 @@ import {
 
 export const VOICE_WAVEFORM_HEIGHT = 88;
 
+const SQUARE_WAVEFORM_HEIGHT = 56;
+
 const BAR_REST_HEIGHT = 6;
 
 const BAR_GAP = 4;
@@ -20,10 +22,12 @@ type VoiceWaveformProps = {
   level: VoiceLevelMeter;
   running: boolean;
   color: string;
+  squared?: boolean;
 };
 
-export function VoiceWaveform({ level, running, color }: VoiceWaveformProps) {
+export function VoiceWaveform({ level, running, color, squared = false }: VoiceWaveformProps) {
   const [bars, setBars] = useState(silentWaveform);
+  const height = squared ? SQUARE_WAVEFORM_HEIGHT : VOICE_WAVEFORM_HEIGHT;
 
   useEffect(() => {
     if (!running) {
@@ -42,14 +46,14 @@ export function VoiceWaveform({ level, running, color }: VoiceWaveformProps) {
       accessible={false}
       importantForAccessibility="no-hide-descendants"
       className="w-full flex-row items-center"
-      style={{ maxWidth: MAX_WIDTH, height: VOICE_WAVEFORM_HEIGHT, gap: BAR_GAP }}
+      style={{ maxWidth: MAX_WIDTH, height, gap: BAR_GAP }}
     >
       {bars.map((value, index) => (
         <View
           key={index}
-          className="flex-1 rounded-full"
+          className={squared ? 'flex-1' : 'flex-1 rounded-full'}
           style={{
-            height: BAR_REST_HEIGHT + value * (VOICE_WAVEFORM_HEIGHT - BAR_REST_HEIGHT),
+            height: BAR_REST_HEIGHT + value * (height - BAR_REST_HEIGHT),
             backgroundColor: color,
           }}
         />

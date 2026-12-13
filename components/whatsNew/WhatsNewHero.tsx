@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import type { WhatsNewHeroCopy } from '@/utils/whatsNew/schema';
 
@@ -65,7 +66,9 @@ export function WhatsNewHero({
           {copy.items.map((item) => {
             const Icon = whatsNewIcons[item.icon];
             return (
-              <View
+              <SkinBox
+                tone="info"
+                nested
                 key={item.id}
                 className="flex-row items-center gap-3 rounded-card bg-accent-primary/10 p-3"
               >
@@ -82,7 +85,7 @@ export function WhatsNewHero({
                 >
                   {t(item.labelKey)}
                 </WhatsNewText>
-              </View>
+              </SkinBox>
             );
           })}
         </View>

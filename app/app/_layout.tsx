@@ -132,7 +132,7 @@ function RootLayout() {
     <GestureHandlerRootView
       style={Platform.OS === 'web' ? { flex: 1, minHeight: '100%', width: '100%' } : { flex: 1 }}
     >
-      <KeyboardProvider>
+      <KeyboardProvider preload={false}>
         <WebModalShellProvider>
           <QueryClientProvider client={queryClient}>
             <SafeAreaProvider>

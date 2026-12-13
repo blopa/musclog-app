@@ -15,6 +15,7 @@ const mockSnackbar = jest.fn();
 const mockStartPeriod = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: mockNavigate }) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ cycleQuickLogRaw: '', units: 'metric' }),
 }));

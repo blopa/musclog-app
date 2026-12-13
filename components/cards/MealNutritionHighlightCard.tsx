@@ -3,6 +3,7 @@ import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -44,6 +45,9 @@ export function MealNutritionHighlightCard({
 }: MealNutritionHighlightCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const featureInk = useSkinInk('feature');
+  const primaryInk = useSkinInk('primary');
+  const highlightInk = useSkinInk('highlight');
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const { width: windowWidth } = useWindowDimensions();
@@ -90,7 +94,8 @@ export function MealNutritionHighlightCard({
             ) : null}
 
             <View className={`flex-row gap-2 ${statsMarginTop}`}>
-              <View
+              <SkinBox
+                nested
                 className="flex-1 flex-col items-center rounded-control p-2"
                 style={{
                   backgroundColor: theme.colors.background.ink5,
@@ -117,9 +122,11 @@ export function MealNutritionHighlightCard({
                 <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
                   {unitLabel}
                 </Text>
-              </View>
+              </SkinBox>
 
-              <View
+              <SkinBox
+                tone="feature"
+                nested
                 className="flex-1 flex-col items-center rounded-control p-2"
                 style={{
                   backgroundColor: theme.colors.background.ink5,
@@ -128,25 +135,30 @@ export function MealNutritionHighlightCard({
               >
                 <Text
                   className="mb-1 text-xs font-medium"
-                  style={{ color: theme.colors.text.secondary }}
+                  style={{ color: featureInk ?? theme.colors.text.secondary }}
                 >
                   {narrow ? t('food.macros.proteinShort') : t('food.macros.protein')}
                 </Text>
                 <Text
                   className="text-lg font-semibold"
                   style={[
-                    { color: theme.colors.accent.primary },
+                    { color: featureInk ?? theme.colors.accent.primary },
                     intuitiveMode ? blurFilter(4) : undefined,
                   ]}
                 >
                   {intuitiveMode ? '0' : formatRoundedDecimal(protein, 1, numberOptions)}
                 </Text>
-                <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
+                <Text
+                  className="text-xs"
+                  style={{ color: featureInk ?? theme.colors.text.secondary }}
+                >
                   {t('common.units.g')}
                 </Text>
-              </View>
+              </SkinBox>
 
-              <View
+              <SkinBox
+                tone="primary"
+                nested
                 className="flex-1 flex-col items-center rounded-control p-2"
                 style={{
                   backgroundColor: theme.colors.background.ink5,
@@ -155,25 +167,30 @@ export function MealNutritionHighlightCard({
               >
                 <Text
                   className="mb-1 text-xs font-medium"
-                  style={{ color: theme.colors.text.secondary }}
+                  style={{ color: primaryInk ?? theme.colors.text.secondary }}
                 >
                   {narrow ? t('food.macros.carbsShort') : t('food.macros.carbs')}
                 </Text>
                 <Text
                   className="text-lg font-semibold"
                   style={[
-                    { color: theme.colors.status.info },
+                    { color: primaryInk ?? theme.colors.status.info },
                     intuitiveMode ? blurFilter(4) : undefined,
                   ]}
                 >
                   {intuitiveMode ? '0' : formatRoundedDecimal(carbs, 1, numberOptions)}
                 </Text>
-                <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
+                <Text
+                  className="text-xs"
+                  style={{ color: primaryInk ?? theme.colors.text.secondary }}
+                >
                   {t('common.units.g')}
                 </Text>
-              </View>
+              </SkinBox>
 
-              <View
+              <SkinBox
+                tone="highlight"
+                nested
                 className="flex-1 flex-col items-center rounded-control p-2"
                 style={{
                   backgroundColor: theme.colors.background.ink5,
@@ -182,23 +199,26 @@ export function MealNutritionHighlightCard({
               >
                 <Text
                   className="mb-1 text-xs font-medium"
-                  style={{ color: theme.colors.text.secondary }}
+                  style={{ color: highlightInk ?? theme.colors.text.secondary }}
                 >
                   {narrow ? t('food.macros.fatShort') : t('food.macros.fat')}
                 </Text>
                 <Text
                   className="text-lg font-semibold"
                   style={[
-                    { color: theme.colors.status.amber },
+                    { color: highlightInk ?? theme.colors.status.amber },
                     intuitiveMode ? blurFilter(4) : undefined,
                   ]}
                 >
                   {intuitiveMode ? '0' : formatRoundedDecimal(fat, 1, numberOptions)}
                 </Text>
-                <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
+                <Text
+                  className="text-xs"
+                  style={{ color: highlightInk ?? theme.colors.text.secondary }}
+                >
                   {t('common.units.g')}
                 </Text>
-              </View>
+              </SkinBox>
             </View>
 
             {fiber != null && fiber > 0.05 ? (

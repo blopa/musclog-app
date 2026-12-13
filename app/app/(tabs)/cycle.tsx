@@ -29,6 +29,7 @@ import { CycleSettingsModal } from '@/components/modals/CycleSettingsModal';
 import { EditPeriodModal } from '@/components/modals/EditPeriodModal';
 import { PeriodLogModal } from '@/components/modals/PeriodLogModal';
 import { PhaseWheel } from '@/components/PhaseWheel';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
@@ -60,6 +61,7 @@ type Panel =
 
 export default function CycleScreen() {
   const theme = useTheme();
+  const errorInk = useSkinInk('error');
   const { t } = useTranslation();
   const router = useRouter();
   const { reminder } = useLocalSearchParams<{ reminder?: string }>();
@@ -211,7 +213,7 @@ export default function CycleScreen() {
           <AnimatedContent>
             <View className="px-4 pb-8 pt-6">
               {!cycle ? (
-                <View className="mb-8 items-center rounded-card bg-bg-tint p-8">
+                <SkinBox className="mb-8 items-center rounded-card bg-bg-tint p-8">
                   <CalendarHeart size={40} color={theme.colors.text.secondary} />
                   <Text className="mt-4 text-center text-lg font-semibold text-text-primary">
                     {pausedCycle ? t('cycle.noData.pausedTitle') : t('cycle.noData.title')}
@@ -233,27 +235,28 @@ export default function CycleScreen() {
                       width="full"
                     />
                   </View>
-                </View>
+                </SkinBox>
               ) : (
                 <>
                   {guidance.hidePeriodActions ? null : (
                     <View className="mb-6 gap-3">
                       {activePeriod ? (
                         <>
-                          <View
+                          <SkinBox
+                            tone="error"
                             className="flex-row items-center gap-3 rounded-card px-4 py-3"
                             style={{ backgroundColor: theme.colors.rose.brand10 }}
                           >
-                            <CircleDot size={16} color={theme.colors.rose.brand} />
+                            <CircleDot size={16} color={errorInk ?? theme.colors.rose.brand} />
                             <Text
                               className="text-sm font-semibold"
-                              style={{ color: theme.colors.rose.brand }}
+                              style={{ color: errorInk ?? theme.colors.rose.brand }}
                             >
                               {cycleDay != null
                                 ? t('cycle.periodActive', { day: formatInteger(cycleDay) })
                                 : t('cycle.periodActiveGeneric')}
                             </Text>
-                          </View>
+                          </SkinBox>
                           <Button
                             label={t('cycle.actions.periodEnded')}
                             icon={CheckCircle}

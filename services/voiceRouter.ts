@@ -18,7 +18,7 @@ function runtime(): typeof import('@/services/localModels/llamaRuntime') {
 
 let referenceMatches: boolean | null = null;
 
-export async function routeVoiceSentence(sentence: string): Promise<VoiceRoute | null> {
+export async function embedVoiceSentence(sentence: string): Promise<number[] | null> {
   if (referenceMatches === false) {
     return null;
   }
@@ -44,12 +44,18 @@ export async function routeVoiceSentence(sentence: string): Promise<VoiceRoute |
       }
     }
 
-    return routeFromEmbedding(embedding);
+    return embedding;
   } catch (error) {
     handleError(error, 'voiceRouter.route', { showSnackbar: false });
 
     return null;
   }
+}
+
+export async function routeVoiceSentence(sentence: string): Promise<VoiceRoute | null> {
+  const embedding = await embedVoiceSentence(sentence);
+
+  return embedding ? routeFromEmbedding(embedding) : null;
 }
 
 export function resetVoiceRouterForTests() {

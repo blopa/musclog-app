@@ -5,7 +5,9 @@ import { Linking, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { ImportModelSheet } from '@/components/localModels/ImportModelSheet';
+import { SmartRoutingCheckbox } from '@/components/localModels/SmartRoutingCheckbox';
 import { useLocalModelSpace } from '@/components/localModels/useLocalModelSpace';
+import type { SmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
@@ -101,6 +103,7 @@ type LocalModelCardProps = {
   hideDownloadButton?: boolean;
   /** One line about this particular model, shown under its size. */
   note?: string;
+  smartRouting?: SmartRoutingAddOn;
 };
 
 export function LocalModelCard({
@@ -111,6 +114,7 @@ export function LocalModelCard({
   allowDelete = false,
   hideDownloadButton = false,
   note,
+  smartRouting,
 }: LocalModelCardProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -151,6 +155,7 @@ export function LocalModelCard({
     ? downloadFraction(transfer.receivedBytes, transfer.totalBytes) * 100
     : 0;
   const total = totalDownloadBytes(manifest, selection);
+  const downloadTotal = total + (smartRouting?.addedBytes ?? 0);
   const { freeBytes, space } = useLocalModelSpace(store, selection, state.kind);
   const idle = state.kind === 'notInstalled' || state.kind === 'failed';
   const canImport = !hideDownloadButton && model.supported;
@@ -251,7 +256,7 @@ export function LocalModelCard({
 
         {idle && onCellular ? (
           <Text className="tabular-nums" style={textSecondary}>
-            {t('onDeviceAi.model.mobileData', { size: formatSize(total) })}
+            {t('onDeviceAi.model.mobileData', { size: formatSize(downloadTotal) })}
           </Text>
         ) : null}
 
@@ -363,6 +368,8 @@ export function LocalModelCard({
           </View>
         ) : null}
 
+        {idle && smartRouting ? <SmartRoutingCheckbox addOn={smartRouting} /> : null}
+
         {idle && !hideDownloadButton ? (
           <View className="flex-row flex-wrap gap-2">
             <View className="grow basis-[140px]">
@@ -372,12 +379,15 @@ export function LocalModelCard({
                   state.kind === 'failed'
                     ? 'onDeviceAi.model.actions.retry'
                     : 'onDeviceAi.model.actions.download',
-                  { size: formatSize(total) }
+                  { size: formatSize(downloadTotal) }
                 )}
                 variant="accent"
                 width="full"
                 disabled={!space.enough}
-                onPress={() => void store.start(selection)}
+                onPress={() => {
+                  void store.start(selection);
+                  smartRouting?.download();
+                }}
               />
             </View>
             {canImport ? (

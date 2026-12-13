@@ -78,6 +78,10 @@
       "delete": {
         "title": "Supprimer le routage intelligent ?",
         "message": "Les commandes vocales fonctionnent comme avant. Tes données ne sont pas touchées."
+      },
+      "addOn": {
+        "label": "Télécharger aussi le routage intelligent",
+        "hint": "{{size}}. Recommandé pour l’IA sur ce téléphone : il comprend l’intention d’une demande, ce qui améliore les commandes vocales et les questions sur les données."
       }
     },
     "textModel": {

@@ -15,6 +15,7 @@ import {
 } from '@/utils/chartUtils';
 
 import {
+  chartSkinStyle,
   STACKED_BAR_TOOLTIP_HEIGHT as TOOLTIP_HEIGHT,
   STACKED_BAR_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
@@ -68,6 +69,7 @@ export function StackedBarChart({
   tooltipFormatter,
 }: StackedBarChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
 
   const DEFAULT_COLORS = [
     theme.colors.status.info,
@@ -88,13 +90,30 @@ export function StackedBarChart({
     return null;
   }
 
-  const colors: string[] = [
+  const flatColors: string[] = [
     stackColors?.[0] ?? (theme.colors.accent?.primary as string) ?? DEFAULT_COLORS[0],
     stackColors?.[1] ?? DEFAULT_COLORS[1],
     stackColors?.[2] ?? DEFAULT_COLORS[2],
     stackColors?.[3] ?? DEFAULT_COLORS[3],
   ];
 
+  const macroTones = chartSkin
+    ? new Map([
+        [theme.colors.macros.protein.bg, chartSkin.palette[5]],
+        [theme.colors.macros.carbs.bg, chartSkin.palette[0]],
+        [theme.colors.macros.fat.bg, chartSkin.palette[4]],
+        [theme.colors.macros.fiber.bg, chartSkin.palette[1]],
+      ])
+    : null;
+  const colors = chartSkin
+    ? flatColors.map((color, index) =>
+        stackColors?.[index]
+          ? (macroTones?.get(color) ??
+            chartSkin.semanticColors.get(color) ??
+            chartSkin.palette[index])
+          : chartSkin.palette[index]
+      )
+    : flatColors;
   const xMin = xDomain?.[0] ?? Math.min(...data.map((d) => d.x));
   const xMax = xDomain?.[1] ?? Math.max(...data.map((d) => d.x));
   const maxTotal = Math.max(
@@ -174,7 +193,14 @@ export function StackedBarChart({
                 y="y"
                 barRatio={1 - innerPadding}
                 cornerRadius={{ top: i === 3 ? 4 : 0 }}
-                style={{ data: { fill: colors[i] } }}
+                style={{
+                  data: {
+                    fill: colors[i],
+                    ...(chartSkin
+                      ? { stroke: chartSkin.outlineColor, strokeWidth: chartSkin.outlineWidth }
+                      : {}),
+                  },
+                }}
               />
             ))}
           </VictoryStack>

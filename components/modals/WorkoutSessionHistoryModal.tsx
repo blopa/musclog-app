@@ -3,6 +3,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { WorkoutRecommendationList } from '@/components/workout/WorkoutRecommendationList';
 import { ExerciseData, ExerciseItem } from '@/components/WorkoutHistoryExerciseItem';
@@ -504,7 +505,8 @@ export function WorkoutSessionHistoryModal({
           </View>
 
           <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-2">
-            <View
+            <SkinBox
+              nested
               className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
               style={{ backgroundColor: theme.colors.status.info20 }}
             >
@@ -512,9 +514,10 @@ export function WorkoutSessionHistoryModal({
               <Text className="text-sm font-semibold" style={{ color: theme.colors.status.info }}>
                 {totalVolumeDisplay} {t(weightUnitKey)} {t('workoutHistory.volume')}
               </Text>
-            </View>
+            </SkinBox>
             {!isPreview ? (
-              <View
+              <SkinBox
+                nested
                 className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
                 style={{ backgroundColor: theme.colors.background.ink5 }}
               >
@@ -522,7 +525,7 @@ export function WorkoutSessionHistoryModal({
                 <Text className="text-sm font-semibold text-text-secondary">
                   {completedSetsCount} {t('workoutHistory.setsDone')}
                 </Text>
-              </View>
+              </SkinBox>
             ) : null}
           </View>
         </View>

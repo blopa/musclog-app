@@ -1,10 +1,11 @@
 import { ChevronRight, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { LoadableContent } from '@/components/LoadableContent';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
@@ -48,6 +49,7 @@ export default function CreateWorkoutModal({
   initialTitle,
 }: CreateWorkoutModalProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
   const { unitsFor } = useExerciseUserSettings();
   const { t } = useTranslation();
   const { isAiConfigured } = useSettings();
@@ -236,7 +238,7 @@ export default function CreateWorkoutModal({
             {t('createWorkout.exercises')}
           </Text>
 
-          <View
+          <SkinBox
             style={{
               backgroundColor: theme.colors.background.card,
               borderRadius: theme.borderRadius.lg,
@@ -299,11 +301,11 @@ export default function CreateWorkoutModal({
                 </>
               )}
             </LoadableContent>
-          </View>
+          </SkinBox>
         </View>
 
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
-          <View
+          <SkinBox
             style={{
               marginTop: theme.spacing.gap.base,
               backgroundColor: theme.colors.background.card,
@@ -330,7 +332,8 @@ export default function CreateWorkoutModal({
               {WORKOUT_TYPES.filter((t) => t !== 'free').map((type) => {
                 const isSelected = workoutType === type;
                 return (
-                  <Pressable
+                  <SkinPressable
+                    tone={isSelected ? 'primary' : 'neutral'}
                     key={type}
                     onPress={() => setWorkoutType(type as WorkoutType)}
                     style={{
@@ -347,19 +350,19 @@ export default function CreateWorkoutModal({
                         fontSize: theme.typography.fontSize.sm,
                         fontWeight: theme.typography.fontWeight.medium,
                         color: isSelected
-                          ? theme.colors.text.onAccent
+                          ? (primaryInk ?? theme.colors.text.onAccent)
                           : theme.colors.text.secondary,
                       }}
                     >
                       {t(`createWorkout.types.${type}`)}
                     </Text>
-                  </Pressable>
+                  </SkinPressable>
                 );
               })}
             </View>
-          </View>
+          </SkinBox>
 
-          <View
+          <SkinBox
             style={{
               marginTop: theme.spacing.gap.base,
               backgroundColor: theme.colors.background.card,
@@ -384,7 +387,8 @@ export default function CreateWorkoutModal({
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: theme.spacing.gap.sm }}
             >
-              <Pressable
+              <SkinPressable
+                tone={icon === undefined ? 'primary' : 'neutral'}
                 onPress={() => setIcon(undefined)}
                 style={{
                   width: 48,
@@ -401,17 +405,19 @@ export default function CreateWorkoutModal({
                     fontSize: theme.typography.fontSize.xs,
                     fontWeight: theme.typography.fontWeight.medium,
                     color:
-                      icon === undefined ? theme.colors.text.onAccent : theme.colors.text.tertiary,
+                      icon === undefined
+                        ? (primaryInk ?? theme.colors.text.onAccent)
+                        : theme.colors.text.tertiary,
                   }}
                 >
                   {t('common.none')}
                 </Text>
-              </Pressable>
+              </SkinPressable>
               {WORKOUT_ICON_OPTIONS.map((option) => {
                 const IconComponent = getWorkoutIcon(option.value);
                 const isSelected = icon === option.value;
                 return (
-                  <Pressable
+                  <SkinPressable
                     key={option.value}
                     onPress={() => setIcon(option.value)}
                     style={{
@@ -429,11 +435,11 @@ export default function CreateWorkoutModal({
                       size={theme.iconSize.md}
                       color={isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary}
                     />
-                  </Pressable>
+                  </SkinPressable>
                 );
               })}
             </ScrollView>
-          </View>
+          </SkinBox>
         </View>
 
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
@@ -449,7 +455,7 @@ export default function CreateWorkoutModal({
             {t('createWorkout.intelligence')}
           </Text>
 
-          <View
+          <SkinBox
             style={{
               backgroundColor: theme.colors.background.card,
               borderRadius: theme.borderRadius.lg,
@@ -485,7 +491,7 @@ export default function CreateWorkoutModal({
             >
               {t('createWorkout.workoutInsight.description')}
             </Text>
-          </View>
+          </SkinBox>
         </View>
 
         <View>
@@ -501,7 +507,7 @@ export default function CreateWorkoutModal({
             {t('createWorkout.routine')}
           </Text>
 
-          <View
+          <SkinBox
             style={{
               backgroundColor: theme.colors.background.card,
               borderRadius: theme.borderRadius.lg,
@@ -510,7 +516,8 @@ export default function CreateWorkoutModal({
               borderColor: theme.colors.border.light,
             }}
           >
-            <Pressable
+            <SkinPressable
+              nested
               onPress={() => planAssignment.openPicker()}
               className="mb-4 flex-row items-center justify-between rounded-card border border-border-light bg-bg-primary p-4"
             >
@@ -528,7 +535,7 @@ export default function CreateWorkoutModal({
                 </Text>
               </View>
               <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
-            </Pressable>
+            </SkinPressable>
 
             {selectedPlanIds.length === 0 ? (
               <>
@@ -574,7 +581,7 @@ export default function CreateWorkoutModal({
                 {t('createWorkout.plan.scheduleHint')}
               </Text>
             )}
-          </View>
+          </SkinBox>
         </View>
       </KeyboardAwareScrollView>
       {addExerciseVisible ? (

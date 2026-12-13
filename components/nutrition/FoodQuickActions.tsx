@@ -3,14 +3,9 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 
+import { quickActionBasis } from '@/components/nutrition/quickActionBasis';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
-
-export const QUICK_ACTION_MIN_WIDTH = 160;
-
-export function quickActionBasis(fontScale: number): number {
-  return Math.round(QUICK_ACTION_MIN_WIDTH * Math.max(1, fontScale));
-}
 
 type FoodQuickActionsProps = {
   onScanBarcode?: () => void;

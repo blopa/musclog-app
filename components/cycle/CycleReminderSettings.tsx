@@ -1,15 +1,17 @@
 import { BellOff, BellRing } from 'lucide-react-native';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Switch, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { StepperInput } from '@/components/theme/StepperInput';
+import { Switch } from '@/components/theme/Switch';
 import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { CYCLE_NOTIFICATION_STYLES, type CycleNotificationStyle } from '@/constants/settings';
@@ -281,6 +283,7 @@ export function CycleReminderSettings() {
   const statusLine =
     statusLines[reminderStatusKind({ delivery, paused, hasUpcoming: !!upcoming })]();
   const blocked = isDeliveryBlocked(delivery);
+  const statusInk = useSkinInk(blocked ? 'warning' : 'neutral');
 
   const renderPicker = () => {
     // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
@@ -331,7 +334,8 @@ export function CycleReminderSettings() {
 
   return (
     <View className="gap-5">
-      <View
+      <SkinBox
+        tone={blocked ? 'warning' : 'neutral'}
         className="gap-3 rounded-card p-4"
         style={{
           backgroundColor: blocked ? theme.colors.status.warning10 : theme.colors.background.tint,
@@ -339,9 +343,9 @@ export function CycleReminderSettings() {
       >
         <View className="flex-row items-center gap-3">
           {delivery === 'ok' && !paused ? (
-            <BellRing size={theme.iconSize.md} color={theme.colors.accent.primary} />
+            <BellRing size={theme.iconSize.md} color={statusInk ?? theme.colors.accent.primary} />
           ) : (
-            <BellOff size={theme.iconSize.md} color={theme.colors.text.secondary} />
+            <BellOff size={theme.iconSize.md} color={statusInk ?? theme.colors.text.secondary} />
           )}
           <Text className="flex-1 text-sm text-text-primary">{statusLine}</Text>
         </View>
@@ -368,7 +372,7 @@ export function CycleReminderSettings() {
             }
           />
         ) : null}
-      </View>
+      </SkinBox>
 
       <View className="gap-2">
         <Text className="text-sm font-semibold text-text-primary">
@@ -449,7 +453,7 @@ export function CycleReminderSettings() {
         onDecrement={() => save({ leadDays: Math.max(0, prefs.leadDays - 1) })}
       />
 
-      <View className="gap-3 rounded-card border border-border-light p-4">
+      <SkinBox className="gap-3 rounded-card border border-border-light p-4">
         <Row
           label={t('cycle.reminders.pill.label')}
           detail={[
@@ -502,7 +506,7 @@ export function CycleReminderSettings() {
             <Text className="text-xs text-text-secondary">{t('cycle.reminders.pill.hint')}</Text>
           </>
         ) : null}
-      </View>
+      </SkinBox>
 
       <StepperInput
         label={t('cycle.complete.backupDays')}
@@ -540,14 +544,14 @@ export function CycleReminderSettings() {
           {t('cycle.reminders.preview')}
         </Text>
         {previews.map((content) => (
-          <View
+          <SkinBox
             key={`${content.title}|${content.body}`}
             className="gap-1 rounded-card border border-border-light bg-bg-card p-3"
             accessibilityLabel={`${content.title}. ${content.body}`}
           >
             <Text className="text-xs font-semibold text-text-secondary">{content.title}</Text>
             <Text className="text-sm text-text-primary">{content.body}</Text>
-          </View>
+          </SkinBox>
         ))}
         {Platform.OS === 'android' ? (
           <Text className="text-xs text-text-secondary">{t('cycle.reminders.lockScreenHint')}</Text>

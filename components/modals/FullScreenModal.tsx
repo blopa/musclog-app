@@ -1,7 +1,5 @@
-import { ArrowLeft } from 'lucide-react-native';
 import { ReactNode, RefObject, useLayoutEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, type ScrollViewInstance, Text, View } from 'react-native';
+import { Platform, type ScrollViewInstance, Text, View } from 'react-native';
 import {
   KeyboardAwareScrollView,
   KeyboardAwareScrollViewRef,
@@ -12,9 +10,12 @@ import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { footerClearance, scrollCueBottom } from '@/components/modals/footerClearance';
 import { SwipeToReturnWrapper } from '@/components/SwipeToReturnWrapper';
+import { BackButton } from '@/components/theme/BackButton';
 import { Modal } from '@/components/theme/Modal';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 const HEADER_TITLE_BASIS = 140;
@@ -56,8 +57,13 @@ export function FullScreenModal({
   scrollCue = 'subtle',
   overlay,
 }: FullScreenModalProps) {
-  const { t } = useTranslation();
   const theme = useTheme();
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const displayFont = useDisplayFont();
+  const rule = plated
+    ? { borderColor: skin.tones.dark.outline, borderWidth: skin.outline.strong }
+    : undefined;
   const ownScrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const bodyRef = scrollViewRef ?? ownScrollRef;
   const { scrollProps, FadeIndicator } = useScrollFade(
@@ -82,11 +88,9 @@ export function FullScreenModal({
     wasVisibleRef.current = visible;
   }, [visible]);
 
-  // Web-specific ScrollView styles to prevent browser gestures
   const webScrollViewStyle =
     Platform.OS === 'web'
       ? ({
-          // Allow vertical scrolling but prevent horizontal browser gestures
           touchAction: 'pan-y',
         } as any)
       : {};
@@ -113,7 +117,14 @@ export function FullScreenModal({
           pointerEvents="auto"
         >
           {showHeader ? (
-            <View className="border-b border-border-light bg-bg-primary">
+            <View
+              className="border-b border-border-light bg-bg-primary"
+              style={
+                rule
+                  ? { borderBottomWidth: rule.borderWidth, borderColor: rule.borderColor }
+                  : undefined
+              }
+            >
               <View
                 style={{
                   flexDirection: 'row',
@@ -126,22 +137,14 @@ export function FullScreenModal({
                   paddingVertical: theme.spacing.padding.sm,
                 }}
               >
-                {closable ? (
-                  <Pressable
-                    accessibilityLabel={t('common.back')}
-                    accessibilityRole="button"
-                    style={{
-                      padding: theme.spacing.padding.md,
-                      borderRadius: theme.borderRadius.full,
-                    }}
-                    onPress={onClose}
-                    hitSlop={4}
-                  >
-                    <ArrowLeft size={theme.iconSize.md} color={theme.colors.text.primary} />
-                  </Pressable>
-                ) : null}
+                {closable ? <BackButton onPress={onClose} /> : null}
                 <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: HEADER_TITLE_BASIS }}>
-                  <Text className="text-lg font-semibold text-text-primary">{title}</Text>
+                  <Text
+                    className="text-lg font-semibold text-text-primary"
+                    {...(plated ? { style: displayFont } : {})}
+                  >
+                    {title}
+                  </Text>
                   {subtitle ? (
                     <Text className="mt-0.5 text-sm font-normal text-text-secondary">
                       {subtitle}
@@ -196,8 +199,17 @@ export function FullScreenModal({
 
             {footer ? (
               <BottomButtonWrapper onHeightChange={setFooterHeight}>
-                {footer}
-                <View style={{ height: theme.spacing.margin.base }} />
+                {rule ? (
+                  <View style={{ borderTopWidth: rule.borderWidth, borderColor: rule.borderColor }}>
+                    {footer}
+                    <View style={{ height: theme.spacing.margin.base }} />
+                  </View>
+                ) : (
+                  <>
+                    {footer}
+                    <View style={{ height: theme.spacing.margin.base }} />
+                  </>
+                )}
               </BottomButtonWrapper>
             ) : null}
 

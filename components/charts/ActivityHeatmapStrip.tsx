@@ -13,6 +13,8 @@ import {
   buildActivityStrip,
 } from '@/utils/activityHeatmap';
 
+import { chartSkinStyle } from './chartConstants';
+
 const CELL_HEIGHT = 20;
 const CELL_GAP = 2;
 const LABEL_ICON_WIDTH = 16;
@@ -42,6 +44,7 @@ export function ActivityHeatmapStrip({
   className,
 }: ActivityHeatmapStripProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
@@ -142,10 +145,12 @@ export function ActivityHeatmapStrip({
                         height: CELL_HEIGHT,
                         borderRadius: theme.borderRadius.tag,
                         backgroundColor:
-                          level === 0 ? theme.colors.background.ink10 : theme.colors.accent.primary,
+                          level === 0
+                            ? theme.colors.background.ink10
+                            : (chartSkin?.palette[0] ?? theme.colors.accent.primary),
                         opacity: ACTIVITY_LEVEL_OPACITY[level],
-                        borderWidth: isSelected ? 2 : 0,
-                        borderColor: theme.colors.text.primary,
+                        borderWidth: isSelected ? 2 : (chartSkin?.outlineWidth ?? 0),
+                        borderColor: chartSkin?.outlineColor ?? theme.colors.text.primary,
                       }}
                     />
                   );

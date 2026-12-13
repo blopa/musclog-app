@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { CycleTrendChart } from '@/components/cycle/CycleTrendChart';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
@@ -82,7 +83,7 @@ export function CycleTrends({ onSelectDay }: { onSelectDay: (day: number) => voi
   };
 
   return (
-    <View className="gap-4 rounded-card bg-bg-tint p-4">
+    <SkinBox className="gap-4 rounded-card bg-bg-tint p-4">
       <Text className="text-lg font-semibold text-text-primary">{t('cycle.complete.trends')}</Text>
       <Text className="text-sm text-text-secondary">{t('cycle.complete.trendsHint')}</Text>
       <View className="flex-row flex-wrap gap-2">
@@ -173,6 +174,6 @@ export function CycleTrends({ onSelectDay }: { onSelectDay: (day: number) => voi
       {!found.length ? (
         <Text className="text-sm text-text-secondary">{t('cycle.complete.noObservations')}</Text>
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

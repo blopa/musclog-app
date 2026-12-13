@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
-import { blurFilter } from '@/utils/blurFilter';
 
+import { AdditionalNutritionCard } from './AdditionalNutritionCard';
 import { FoodInfoCard } from './FoodInfoCard';
 import { InfoCard } from './InfoCard';
 import { IngredientListModal, MealIngredient } from './IngredientListModal';
@@ -99,6 +100,7 @@ export function FoodNutritionSectionCard({
   useQualityAccordion = true,
 }: FoodNutritionSectionProps) {
   const theme = useTheme();
+  const warningInk = useSkinInk('warning');
   const surfaceColor = useSurfaceColor();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
@@ -118,16 +120,52 @@ export function FoodNutritionSectionCard({
   const highProtein = resolvedLabels?.highProtein === true;
   const highFiber = resolvedLabels?.highFiber === true;
 
-  const showAdditionalNutrition =
-    mode !== 'meal' &&
-    ((nutritionalData.fiber ?? 0) > 0 ||
-      (nutritionalData.sugar ?? 0) > 0 ||
-      (nutritionalData.saturatedFat ?? 0) > 0 ||
-      (nutritionalData.sodium ?? 0) > 0 ||
-      (nutritionalData.alcohol ?? 0) > 0 ||
-      (nutritionalData.potassium ?? 0) > 0 ||
-      (nutritionalData.magnesium ?? 0) > 0 ||
-      (nutritionalData.zinc ?? 0) > 0);
+  const additionalRows = [
+    { key: 'fiber', label: t('food.macros.fiber'), value: nutritionalData.fiber },
+    { key: 'sugar', label: t('food.foodDetails.sugars'), value: nutritionalData.sugar },
+    {
+      key: 'saturatedFat',
+      label: t('food.foodDetails.saturatedFat'),
+      value: nutritionalData.saturatedFat,
+    },
+    { key: 'sodium', label: t('food.foodDetails.salt'), value: nutritionalData.sodium },
+    { key: 'alcohol', label: t('food.macros.alcohol'), value: nutritionalData.alcohol },
+    {
+      key: 'potassium',
+      label: t('food.foodDetails.potassium'),
+      value: nutritionalData.potassium,
+      unit: 'mg',
+    },
+    {
+      key: 'magnesium',
+      label: t('food.foodDetails.magnesium'),
+      value: nutritionalData.magnesium,
+      unit: 'mg',
+    },
+    {
+      key: 'zinc',
+      label: t('food.foodDetails.zinc'),
+      value: nutritionalData.zinc,
+      unit: 'mg',
+      decimals: 2,
+    },
+  ].flatMap(({ key, label, value = 0, unit = 'g', decimals = 1 }) => {
+    if (!(value > 0)) {
+      return [];
+    }
+
+    const scaled = value * scaleFactor * (unit === 'mg' ? 1000 : 1);
+
+    return [
+      {
+        key,
+        label,
+        value: `${intuitiveMode ? '0' : formatRoundedDecimal(scaled, decimals)}${unit}`,
+      },
+    ];
+  });
+
+  const showAdditionalNutrition = mode !== 'meal' && additionalRows.length > 0;
   const hasQualityData =
     (nutritionQuality != null &&
       hasNutritionQualityData({
@@ -138,18 +176,8 @@ export function FoodNutritionSectionCard({
     highFiber;
   const hasExpandableNutritionContent = showAdditionalNutrition || hasQualityData;
 
-  const microCount = [
-    nutritionalData.fiber > 0,
-    (nutritionalData.sugar ?? 0) > 0,
-    nutritionalData.saturatedFat > 0,
-    nutritionalData.sodium > 0,
-    (nutritionalData.alcohol ?? 0) > 0,
-    (nutritionalData.potassium ?? 0) > 0,
-    (nutritionalData.magnesium ?? 0) > 0,
-    (nutritionalData.zinc ?? 0) > 0,
-  ].filter(Boolean).length;
-
-  const effectivelyUseAccordion = useQualityAccordion && (hasQualityData || microCount > 2);
+  const effectivelyUseAccordion =
+    useQualityAccordion && (hasQualityData || additionalRows.length > 2);
 
   const showLoadingOnly = isLoadingDetails && (mode === 'externalProduct' || mode === null);
 
@@ -216,7 +244,7 @@ export function FoodNutritionSectionCard({
           }
         />
         {canEdit && mode !== 'meal' && onEditPress ? (
-          <Pressable
+          <SkinPressable
             accessibilityRole="button"
             accessibilityLabel={t('common.edit')}
             onPress={onEditPress}
@@ -230,7 +258,7 @@ export function FoodNutritionSectionCard({
             }}
           >
             <Edit3 size={theme.iconSize.sm} color={theme.colors.text.secondary} />
-          </Pressable>
+          </SkinPressable>
         ) : null}
       </View>
 
@@ -244,18 +272,22 @@ export function FoodNutritionSectionCard({
       ) : null}
 
       {showIncompleteWarning ? (
-        <View
+        <SkinBox
+          tone="warning"
           className="mt-3 flex-row items-center gap-2 rounded-control border px-3 py-2"
           style={{
             borderColor: theme.colors.status.warning50,
             backgroundColor: theme.colors.status.warning10,
           }}
         >
-          <AlertTriangle size={theme.iconSize.sm} color={theme.colors.status.warning} />
+          <AlertTriangle
+            size={theme.iconSize.sm}
+            color={warningInk ?? theme.colors.status.warning}
+          />
           <Text className="flex-1 text-xs text-text-secondary">
             {t('food.foodDetails.incompleteNutritionWarning')}
           </Text>
-        </View>
+        </SkinBox>
       ) : null}
 
       {renderSourceStatus()}
@@ -300,162 +332,16 @@ export function FoodNutritionSectionCard({
           ) : null}
 
           {showAdditionalNutrition ? (
-            <View className="mt-4 rounded-card border border-border-light bg-bg-tint p-4">
-              <Text className="mb-3 text-sm font-semibold text-text-secondary">
-                {t('food.foodDetails.additionalNutrition')}
-              </Text>
-              <View className="gap-2">
-                {nutritionalData.fiber > 0 ? (
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-text-secondary">{t('food.macros.fiber')}</Text>
-                    <Text
-                      className="text-sm font-medium text-text-primary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {intuitiveMode
-                        ? '0'
-                        : formatRoundedDecimal(nutritionalData.fiber * scaleFactor, 1)}
-                      {'g'}
-                    </Text>
-                  </View>
-                ) : null}
-                {(nutritionalData.sugar ?? 0) > 0 ? (
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-text-secondary">
-                      {t('food.foodDetails.sugars')}
-                    </Text>
-                    <Text
-                      className="text-sm font-medium text-text-primary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {intuitiveMode
-                        ? '0'
-                        : formatRoundedDecimal((nutritionalData.sugar ?? 0) * scaleFactor, 1)}
-                      {'g'}
-                    </Text>
-                  </View>
-                ) : null}
-                {nutritionalData.saturatedFat > 0 ? (
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-text-secondary">
-                      {t('food.foodDetails.saturatedFat')}
-                    </Text>
-                    <Text
-                      className="text-sm font-medium text-text-primary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {intuitiveMode
-                        ? '0'
-                        : formatRoundedDecimal(nutritionalData.saturatedFat * scaleFactor, 1)}
-                      {'g'}
-                    </Text>
-                  </View>
-                ) : null}
-                {nutritionalData.sodium > 0 ? (
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-text-secondary">
-                      {t('food.foodDetails.salt')}
-                    </Text>
-                    <Text
-                      className="text-sm font-medium text-text-primary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {intuitiveMode
-                        ? '0'
-                        : formatRoundedDecimal(nutritionalData.sodium * scaleFactor, 1)}
-                      {'g'}
-                    </Text>
-                  </View>
-                ) : null}
-                {(nutritionalData.alcohol ?? 0) > 0 ? (
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-text-secondary">{t('food.macros.alcohol')}</Text>
-                    <Text
-                      className="text-sm font-medium text-text-primary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {intuitiveMode
-                        ? '0'
-                        : formatRoundedDecimal((nutritionalData.alcohol ?? 0) * scaleFactor, 1)}
-                      {'g'}
-                    </Text>
-                  </View>
-                ) : null}
-                {(nutritionalData.potassium ?? 0) > 0 ? (
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-text-secondary">
-                      {t('food.foodDetails.potassium')}
-                    </Text>
-                    <Text
-                      className="text-sm font-medium text-text-primary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {intuitiveMode
-                        ? '0'
-                        : formatRoundedDecimal(
-                            (nutritionalData.potassium ?? 0) * scaleFactor * 1000,
-                            1
-                          )}
-                      {'mg'}
-                    </Text>
-                  </View>
-                ) : null}
-                {(nutritionalData.magnesium ?? 0) > 0 ? (
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-text-secondary">
-                      {t('food.foodDetails.magnesium')}
-                    </Text>
-                    <Text
-                      className="text-sm font-medium text-text-primary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {intuitiveMode
-                        ? '0'
-                        : formatRoundedDecimal(
-                            (nutritionalData.magnesium ?? 0) * scaleFactor * 1000,
-                            1
-                          )}
-                      {'mg'}
-                    </Text>
-                  </View>
-                ) : null}
-                {(nutritionalData.zinc ?? 0) > 0 ? (
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-text-secondary">
-                      {t('food.foodDetails.zinc')}
-                    </Text>
-                    <Text
-                      className="text-sm font-medium text-text-primary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {intuitiveMode
-                        ? '0'
-                        : formatRoundedDecimal((nutritionalData.zinc ?? 0) * scaleFactor * 1000, 2)}
-                      {'mg'}
-                    </Text>
-                  </View>
-                ) : null}
-                {isLoadingDetails ? (
-                  <View className="mt-2 flex-row items-center justify-center gap-2">
-                    <ActivityIndicator size="small" color={theme.colors.accent.primary} />
-                    <Text className="text-xs text-text-secondary">
-                      {t('food.foodDetails.loadingMoreDetails')}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            </View>
+            <AdditionalNutritionCard
+              title={t('food.foodDetails.additionalNutrition')}
+              rows={additionalRows}
+              blurValues={intuitiveMode}
+              loadingLabel={isLoadingDetails ? t('food.foodDetails.loadingMoreDetails') : undefined}
+            />
           ) : null}
 
           {!showAdditionalNutrition && showLoadingOnly ? (
-            <View className="mt-4 rounded-card border border-border-light bg-bg-tint p-4">
-              <View className="flex-row items-center justify-center gap-2">
-                <ActivityIndicator size="small" color={theme.colors.accent.primary} />
-                <Text className="text-xs text-text-secondary">
-                  {t('food.foodDetails.loadingDetails')}
-                </Text>
-              </View>
-            </View>
+            <AdditionalNutritionCard loadingLabel={t('food.foodDetails.loadingDetails')} />
           ) : null}
         </View>
 

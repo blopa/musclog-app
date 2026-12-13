@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { MEAL_TYPES } from '@/components/nutrition/foodTypes';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models/NutritionLog';
 import { type RecentLoggedDay, useCopyDaySource } from '@/hooks/useCopyDaySource';
@@ -62,6 +63,8 @@ export function CopyDayFromHistoryModal({
   targetMealType,
 }: CopyDayFromHistoryModalProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary');
+  const warningInk = useSkinInk('warning');
   const { t } = useTranslation();
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
@@ -135,7 +138,8 @@ export function CopyDayFromHistoryModal({
     const isSelected = sourceDate !== null && utcDayKeyFromLocalDate(sourceDate) === day.dayKey;
 
     return (
-      <Pressable
+      <SkinPressable
+        tone={isSelected ? 'primary' : 'neutral'}
         key={day.dayKey}
         className="flex-row items-center justify-between rounded-control border px-4 py-3"
         style={{
@@ -149,21 +153,26 @@ export function CopyDayFromHistoryModal({
         <Text
           className="font-semibold"
           style={{
-            color: isSelected ? theme.colors.accent.primary : theme.colors.text.primary,
+            color: isSelected
+              ? (primaryInk ?? theme.colors.accent.primary)
+              : theme.colors.text.primary,
             fontSize: theme.typography.fontSize.sm,
           }}
         >
           {formatUtcNormalizedDayWithWeekdayIntl(day.dayKey, locale)}
         </Text>
         <Text
-          style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.xs }}
+          style={{
+            color: isSelected && primaryInk ? primaryInk : theme.colors.text.secondary,
+            fontSize: theme.typography.fontSize.xs,
+          }}
         >
           {t('food.actions.copyDayRecentDaySummary', {
             count: day.itemCount,
             calories: formatEnergyWithUnit(day.calories),
           })}
         </Text>
-      </Pressable>
+      </SkinPressable>
     );
   };
 
@@ -324,21 +333,22 @@ export function CopyDayFromHistoryModal({
         style={{ opacity: isBusy ? 0.65 : 1 }}
       >
         {targetDayItemCount > 0 ? (
-          <View
+          <SkinBox
+            tone="warning"
             className="flex-row items-center gap-3 rounded-control px-4 py-3"
             style={{ backgroundColor: theme.colors.status.info10 }}
           >
-            <CalendarDays size={theme.iconSize.sm} color={theme.colors.status.info} />
+            <CalendarDays size={theme.iconSize.sm} color={warningInk ?? theme.colors.status.info} />
             <Text
               className="flex-1"
               style={{
-                color: theme.colors.text.secondary,
+                color: warningInk ?? theme.colors.text.secondary,
                 fontSize: theme.typography.fontSize.xs,
               }}
             >
               {t('food.actions.copyDayTargetNotEmpty', { count: targetDayItemCount })}
             </Text>
-          </View>
+          </SkinBox>
         ) : null}
 
         {targetMealType === undefined ? null : (

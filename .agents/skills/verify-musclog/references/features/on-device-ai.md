@@ -15,6 +15,10 @@ sources:
   - components/settings/OnDeviceAiSection.tsx
   - components/settings/SmartRoutingSection.tsx
   - components/localModels/LocalModelCard.tsx
+  - components/localModels/SmartRoutingCheckbox.tsx
+  - components/localModels/useSmartRoutingAddOn.ts
+  - app/app/onboarding/on-device-ai-options.tsx
+  - components/modals/AINotConfiguredModal.tsx
   - services/onDeviceAiSetup.ts
   - services/localModels/modelStore.ts
   - services/localModels/modelStore.web.ts
@@ -35,6 +39,7 @@ tests:
   - services/localModels/__tests__/modelStore.test.ts
   - services/localModels/__tests__/llamaRuntime.test.ts
   - components/settings/__tests__/OnDeviceAiSection.dom.test.tsx
+  - components/localModels/__tests__/LocalModelCard.dom.test.tsx
   - utils/__tests__/painMention.test.ts
 related: [ai-providers, ai-coach, voice-commands, smart-camera, settings]
 runtime: []
@@ -68,6 +73,7 @@ On-device AI answers the coach and reads meal photos on the phone. Nothing is se
 - `import-from-files`: "Import from files" copies model files you already have into place. Files are matched to the pinned model and checked (size, then SHA-256). The import page links the Hugging Face download page.
 - `text-model`: optional 1.2B chat model, once downloaded, is used for chat, voice and text; photos still use the default model.
 - `smart-routing`: "Recommended: Smart routing" (`SmartRoutingSection`).
+- `smart-routing-add-on`: an "Also download Smart routing" checkbox, checked by default, wherever the on-device AI is set up: the onboarding "Choose how it runs" step (both engines), the model card in AI providers and the "Download the model" sheet. The shown download size includes it while checked. Not offered when Smart routing is already installed or downloading, or the phone cannot run it.
 - `delete`: "Delete the model" or "Delete the chat model" or "Delete Smart routing", each with a confirm sheet. Your data is not affected.
 - `update`: "Update the model" when a newer version is pinned.
 

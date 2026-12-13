@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
+import { DecorLayer } from '@/components/skin/DecorLayer';
+import type { DecorPlacement } from '@/components/skin/decorTypes';
 import { localeStaticParams } from '@/components/website/localeStaticParams';
 import { StoreButtons } from '@/components/website/StoreButtons';
 import {
@@ -40,34 +42,51 @@ type ThemeShowcaseId = ThemeId;
 
 const SECTION_RULE = { borderColor: ink(0.08) };
 
+const HERO_DECOR: DecorPlacement[] = [
+  { shape: 'triangle', tone: 'cyan', anchor: 'topLeft', x: 20, y: 24, rotate: -20, size: 40 },
+  { shape: 'sparks', tone: 'yellow', anchor: 'topRight', x: 20, y: 20, size: 44 },
+  { shape: 'squiggle', tone: 'pink', anchor: 'topLeft', x: 28, y: 84, size: 72 },
+];
+
+const CTA_DECOR: DecorPlacement[] = [
+  { shape: 'sparks', tone: 'pink', anchor: 'topRight', x: 16, y: 14, size: 40 },
+  { shape: 'squiggle', tone: 'yellow', anchor: 'topRight', x: 72, y: 24, size: 72 },
+  { shape: 'triangle', tone: 'cyan', anchor: 'topRight', x: 160, y: 12, rotate: 25, size: 32 },
+];
+
 export function CTA() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.cta' });
 
   return (
-    <section className="border-t py-16 md:py-20" style={SECTION_RULE}>
-      <div className="container mx-auto flex flex-col gap-8 px-4 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-xl">
-          <h2 className="text-balance text-3xl font-semibold text-text-primary md:text-4xl">
-            {t('title')}
-          </h2>
-          <p className="mt-3 text-base md:text-lg" style={{ color: BODY_TEXT }}>
-            {t('description')}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <DownloadModal>
-            <Download className="h-4 w-4" />
-            {t('download')}
-          </DownloadModal>
-          <a
-            href={GITHUB_REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-control border border-ink/25 px-5 py-3 font-semibold text-text-primary transition-colors hover:bg-ink/10"
-          >
-            <Code2 className="h-4 w-4" />
-            {t('sourceCode')}
-          </a>
+    <section className="site-section border-t py-16 md:py-20" style={SECTION_RULE}>
+      <div className="container mx-auto px-4">
+        <div className="site-card site-tone-primary site-plate-pink site-slab relative">
+          <DecorLayer placements={CTA_DECOR} />
+          <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-xl">
+              <h2 className="text-balance text-3xl font-semibold text-text-primary md:text-4xl">
+                {t('title')}
+              </h2>
+              <p className="mt-3 text-base md:text-lg" style={{ color: BODY_TEXT }}>
+                {t('description')}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <DownloadModal className="site-key site-tone-yellow">
+                <Download className="h-4 w-4" />
+                {t('download')}
+              </DownloadModal>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="site-key site-tone-paper inline-flex items-center justify-center gap-2 rounded-control border border-ink/25 px-5 py-3 font-semibold text-text-primary transition-colors hover:bg-ink/10"
+              >
+                <Code2 className="h-4 w-4" />
+                {t('sourceCode')}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -89,10 +108,10 @@ export function FeatureGrid() {
   ] as const;
 
   return (
-    <section id="features" className="border-t py-16 md:py-20" style={SECTION_RULE}>
+    <section id="features" className="site-section border-t py-16 md:py-20" style={SECTION_RULE}>
       <div className="container mx-auto px-4">
         <div className="mb-10 max-w-2xl md:mb-12">
-          <h2 className="text-balance text-3xl font-semibold text-text-primary md:text-4xl">
+          <h2 className="site-bar text-balance text-3xl font-semibold text-text-primary md:text-4xl">
             {t('title')}
           </h2>
           <p className="mt-3 text-base md:text-lg" style={{ color: BODY_TEXT }}>
@@ -100,7 +119,7 @@ export function FeatureGrid() {
           </p>
         </div>
 
-        <dl className="grid gap-x-12 md:grid-cols-2">
+        <dl className="site-mosaic grid gap-x-12 md:grid-cols-2">
           {items.map((key) => (
             <div key={key} className="border-t py-5" style={SECTION_RULE}>
               <dt className="text-lg font-bold text-text-primary">{t(`items.${key}.title`)}</dt>
@@ -119,10 +138,10 @@ export function MeetLoggy() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.loggy' });
 
   return (
-    <section className="border-t py-16 md:py-20" style={SECTION_RULE}>
+    <section className="site-section border-t py-16 md:py-20" style={SECTION_RULE}>
       <div className="container mx-auto flex flex-col gap-8 px-4 md:flex-row md:items-center md:justify-between md:gap-16">
         <div className="max-w-xl">
-          <h2 className="text-balance text-3xl font-semibold text-text-primary md:text-4xl">
+          <h2 className="site-bar text-balance text-3xl font-semibold text-text-primary md:text-4xl">
             {t('title')}
           </h2>
           <p className="mt-3 text-base md:text-lg" style={{ color: BODY_TEXT }}>
@@ -132,10 +151,9 @@ export function MeetLoggy() {
             {t('setting')}
           </p>
         </div>
-        <WebsiteLoggy
-          pose="wave"
-          className="order-first h-40 w-auto self-start md:order-last md:h-56 md:shrink-0 md:self-auto"
-        />
+        <div className="site-card site-sticker site-tone-cyan order-first self-start md:order-last md:shrink-0 md:self-auto">
+          <WebsiteLoggy pose="wave" className="h-40 w-auto md:h-56" />
+        </div>
       </div>
     </section>
   );
@@ -241,10 +259,13 @@ export function ScreenshotShowcase() {
   }, [activeModalIndex, slides.length]);
 
   return (
-    <section className="overflow-hidden border-t py-16 md:py-20" style={{ borderColor: ink(0.08) }}>
+    <section
+      className="site-section overflow-hidden border-t py-16 md:py-20"
+      style={{ borderColor: ink(0.08) }}
+    >
       <div className="container relative z-10 mx-auto px-4">
         <div className="mb-10 max-w-2xl md:mb-12">
-          <h2 className="text-balance text-3xl font-semibold text-text-primary md:text-4xl">
+          <h2 className="site-bar text-balance text-3xl font-semibold text-text-primary md:text-4xl">
             {t('title')}
           </h2>
           <p className="mt-3 text-base md:text-lg" style={{ color: BODY_TEXT }}>
@@ -264,7 +285,7 @@ export function ScreenshotShowcase() {
               aria-label={`${t('openSlide')} ${slide.title}`}
               className="group flex w-[180px] shrink-0 snap-start flex-col text-left sm:w-[200px] md:w-[220px]"
             >
-              <div className="rounded-sheet border border-ink/10 bg-bg-card p-1 transition-colors group-hover:border-ink/30">
+              <div className="site-card rounded-sheet border border-ink/10 bg-bg-card p-1 transition-colors group-hover:border-ink/30">
                 <div className="overflow-hidden rounded-card bg-bg-primary">
                   <img
                     src={slide.src}
@@ -303,7 +324,7 @@ export function ScreenshotShowcase() {
                   type="button"
                   onClick={() => setActiveModalIndex(null)}
                   aria-label={t('close')}
-                  className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-control border border-ink/10 bg-scrim-base/60 text-text-primary"
+                  className="site-key absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-control border border-ink/10 bg-scrim-base/60 text-text-primary"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -329,7 +350,7 @@ export function ScreenshotShowcase() {
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('modalAriaLabel')}
-                className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-4xl flex-col overflow-hidden rounded-sheet border border-ink/10 bg-bg-primary"
+                className="site-card site-popover relative flex max-h-[calc(100dvh-2rem)] w-full max-w-4xl flex-col overflow-hidden rounded-sheet border border-ink/10 bg-bg-primary"
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-4 border-b border-ink/10 p-4 md:p-5">
@@ -346,7 +367,7 @@ export function ScreenshotShowcase() {
                     type="button"
                     onClick={() => setActiveModalIndex(null)}
                     aria-label={t('close')}
-                    className="flex h-10 w-10 items-center justify-center rounded-control border border-ink/10 text-text-primary transition-colors hover:bg-ink/10"
+                    className="site-key flex h-10 w-10 items-center justify-center rounded-control border border-ink/10 text-text-primary transition-colors hover:bg-ink/10"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -365,7 +386,7 @@ export function ScreenshotShowcase() {
                           )
                         }
                         aria-label={t('previous')}
-                        className="flex h-11 w-11 items-center justify-center rounded-control border border-ink/10 text-text-primary transition-colors hover:bg-ink/10"
+                        className="site-key flex h-11 w-11 items-center justify-center rounded-control border border-ink/10 text-text-primary transition-colors hover:bg-ink/10"
                       >
                         <ArrowRight className="h-4 w-4 rotate-180" />
                       </button>
@@ -385,7 +406,7 @@ export function ScreenshotShowcase() {
                           )
                         }
                         aria-label={t('next')}
-                        className="flex h-11 w-11 items-center justify-center rounded-control border border-ink/10 text-text-primary transition-colors hover:bg-ink/10"
+                        className="site-key flex h-11 w-11 items-center justify-center rounded-control border border-ink/10 text-text-primary transition-colors hover:bg-ink/10"
                       >
                         <ArrowRight className="h-4 w-4" />
                       </button>
@@ -455,10 +476,14 @@ export function Themes() {
     THEME_SHOWCASE.find((theme) => theme.id === activeThemeId) ?? THEME_SHOWCASE[0];
 
   return (
-    <section id="themes" className="border-t py-16 md:py-20" style={{ borderColor: ink(0.08) }}>
+    <section
+      id="themes"
+      className="site-section border-t py-16 md:py-20"
+      style={{ borderColor: ink(0.08) }}
+    >
       <div className="container mx-auto px-4">
         <div className="mb-10 max-w-2xl md:mb-12">
-          <h2 className="text-balance text-3xl font-semibold text-text-primary md:text-4xl">
+          <h2 className="site-bar text-balance text-3xl font-semibold text-text-primary md:text-4xl">
             {t('website.themes.title')}
           </h2>
           <p className="mt-3 text-base md:text-lg" style={{ color: BODY_TEXT }}>
@@ -476,7 +501,7 @@ export function Themes() {
                 type="button"
                 onClick={() => setActiveThemeId(theme.id)}
                 aria-pressed={isActive}
-                className="flex items-center gap-2 rounded-control border px-4 py-2 text-sm font-semibold transition-colors"
+                className="site-key flex items-center gap-2 rounded-control border px-4 py-2 text-sm font-semibold transition-colors"
                 style={{
                   backgroundColor: isActive ? ink(0.08) : 'transparent',
                   borderColor: isActive ? theme.accent : ink(0.12),
@@ -497,7 +522,7 @@ export function Themes() {
         <div className="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-16">
           <div className="flex justify-center md:justify-start">
             <div
-              className="w-full max-w-[20rem] overflow-hidden rounded-sheet border"
+              className="site-card w-full max-w-[20rem] overflow-hidden rounded-sheet border"
               style={{ borderColor: ink(0.12) }}
             >
               <img
@@ -543,7 +568,7 @@ function HeroPhone({
 }) {
   return (
     <div
-      className={`absolute rounded-sheet border p-1.5 ${className}`}
+      className={`site-card site-outline-black absolute rounded-sheet border p-1.5 ${className}`}
       style={{
         backgroundColor: surface(),
         borderColor: ink(0.14),
@@ -605,9 +630,10 @@ export function Hero() {
           </div>
 
           <div
-            className="relative h-[460px] overflow-hidden rounded-t-sheet sm:h-[560px] lg:h-[660px]"
+            className="site-card site-tone-primary site-plate-pink relative h-[460px] overflow-hidden rounded-t-sheet sm:h-[560px] lg:h-[660px]"
             style={{ backgroundColor: BRAND_GREEN }}
           >
+            <DecorLayer placements={HERO_DECOR} />
             <HeroPhone
               src={PHONE_SCREENSHOT('screenshot-2.png')}
               alt={tSlides('today.alt')}

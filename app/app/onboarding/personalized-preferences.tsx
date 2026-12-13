@@ -6,16 +6,24 @@ import { Pressable, Text, View } from 'react-native';
 
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from '@/components/skin/PlatedOptionRow';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
+import { isPlated } from '@/utils/skin';
 
 type Units = 'metric' | 'imperial';
 
@@ -23,6 +31,8 @@ export default function PersonalizedPreferencesScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const plated = isPlated(theme.skin);
+  const displayFont = useDisplayFont();
 
   const [units, setUnits] = useState<Units>('metric');
   const [gender, setGender] = useState<Gender>('male');
@@ -155,7 +165,8 @@ export default function PersonalizedPreferencesScreen() {
             {t('onboarding.quickPreferences.gender').toUpperCase()}
           </Text>
 
-          <View
+          <SkinBox
+            tone="info"
             className="rounded-control p-3"
             style={{ backgroundColor: theme.colors.background.cardElevated }}
           >
@@ -168,10 +179,41 @@ export default function PersonalizedPreferencesScreen() {
             >
               {t('onboarding.quickPreferences.genderNote')}
             </Text>
-          </View>
+          </SkinBox>
 
-          {genderOptions.map((opt) => {
+          {genderOptions.map((opt, index) => {
             const isSelected = gender === opt.value;
+            if (plated) {
+              return (
+                <PlatedOptionCard
+                  key={opt.value}
+                  index={index}
+                  selected={isSelected}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: isSelected }}
+                  onPress={() => setGender(opt.value)}
+                >
+                  {({ ink }) => (
+                    <>
+                      <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                        <PlatedOptionTile
+                          index={index}
+                          icon={opt.value === 'other' ? Users : User}
+                        />
+                        <Text
+                          className="min-w-0 shrink text-lg font-bold"
+                          style={[displayFont, { color: ink }]}
+                        >
+                          {opt.label}
+                        </Text>
+                      </View>
+                      <PlatedOptionIndicator selected={isSelected} round />
+                    </>
+                  )}
+                </PlatedOptionCard>
+              );
+            }
+
             return (
               <Pressable
                 key={opt.value}

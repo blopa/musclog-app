@@ -27,18 +27,30 @@ sources:
   - components/modals/VoiceTranscriptModal.tsx
   - services/voiceCommand.ts
   - services/voiceRouter.ts
+  - services/workoutVoiceRouter.ts
   - utils/voiceCommand/
+  - utils/workoutVoice/
+  - data/workoutVoiceHead.json
+  - components/workout/session/WorkoutVoiceControl.tsx
+  - components/workout/session/VoiceLogSetSheet.tsx
   - components/settings/VoiceToolsSheet.tsx
   - components/settings/VoiceAutoSendPicker.tsx
 tests:
   - components/navigation/__tests__/CenterNavControl.dom.test.tsx
+  - components/workout/session/__tests__/WorkoutVoiceControl.dom.test.tsx
+  - components/workout/session/__tests__/VoiceLogSetSheet.dom.test.tsx
   - utils/__tests__/centerButtonGesture.test.ts
   - hooks/__tests__/useHoldToTranscribe.test.ts
   - hooks/__tests__/useSpeechAvailability.test.ts
   - services/__tests__/voiceCommand.test.ts
   - services/__tests__/voiceRouter.test.ts
+  - services/__tests__/workoutVoiceRouter.test.ts
   - utils/voiceCommand/__tests__/resolve.test.ts
   - utils/voiceCommand/__tests__/nativeTools.test.ts
+  - utils/workoutVoice/__tests__/head.test.ts
+  - utils/workoutVoice/__tests__/spokenWorkout.test.ts
+  - utils/workoutVoice/__tests__/sessionAction.test.ts
+  - utils/workoutVoice/__tests__/workoutVoiceData.test.ts
 settings: [nav_center_action, voice_command_tools, voice_auto_send_seconds, speech_engine, speech_local_model]
 related: [ai-coach, ai-providers, on-device-ai, notes, navigation, cardio, body-metrics, workout-session, food-logging]
 runtime: []
@@ -61,12 +73,14 @@ Voice input turns speech into text while the person holds the big centre button 
 ## Sub-features
 
 - `hold-to-talk`: press and hold the centre button, speak, let go. Lets you record only when the button is set to voice.
+- `recording-display`: Retro Dark frames the live caption and square level bars in a dark slab and gives the swipe targets coloured plates.
 - `camera-or-voice`: the centre button is either the camera or the microphone (setting `nav_center_action`). Holding the camera button shows a small menu: "Record what you say" and a switch to the microphone.
 - `gestures`: swipe up to lock a recording so you can keep talking (in camera mode you swipe up to speak), swipe down to cancel, swipe sideways to switch the button between camera and voice.
 - `auto-send`: a locked recording can send itself after a pause; the wait is `voice_auto_send_seconds` (off, 2, 3, 5, 10 or 15 seconds, default 2).
 - `voice-command`: the AI picks one of the enabled tools and the app performs it (table below).
 - `voice-tools`: choose which of the 12 tools the AI may use, in the order you pick, with a limit note on how many it chooses between at once.
 - `offline-speech`: the system recognizer, or the Whisper model set-up under Settings → Speech recognition.
+- `workout-session-voice`: during a live workout session (`WorkoutVoiceControl`), a hold-to-talk control sits beside "Complete set" (Guided) or above the rest bar (Inline). The control is drawn only when the Smart routing model is installed and the workout head is trained. When a trained workout head (`data/workoutVoiceHead.json`) and the on-device encoder are present, it classifies one of five in-session commands (`log_set`, `skip_set`, `next_exercise`, `rest_timer`, `session_note`) locally with deterministic slot parsing and no LLM or AI provider required. Otherwise it falls back on the same embedding to the general voice command flow with mid-workout exclusions (`start_workout`, `log_cardio`, `open_camera`, `add_note`). Nothing writes a workout record without a tap (`rest_timer` runs directly; `log_set`, `skip_set`, `next_exercise` with unresolved sets, and `session_note` confirm first).
 
 Tools (labels from `voiceInput.command.tool.*`; the effect says what happens after the AI picks one):
 
@@ -125,7 +139,8 @@ Tools (labels from `voiceInput.command.tool.*`; the effect says what happens aft
 
 - Centre button and gestures: `components/navigation/CenterNavControl.tsx`, `utils/centerButtonGesture.ts` (thresholds: hold 300 ms, lock 80, cancel 36, side switch 72).
 - Recognizer client: `hooks/useHoldToTranscribe.ts`. Speech availability: `utils/speechAvailability.ts`, `hooks/useSpeechAvailability.ts`, `services/speech/`.
-- Command flow: `context/VoiceCommandContext.tsx` (submit, perform, confirm states), `services/voiceCommand.ts` (`interpretVoiceCommand`), `services/voiceRouter.ts`.
+- Command flow: `context/VoiceCommandContext.tsx` (submit, perform, confirm states), `services/voiceCommand.ts` (`interpretVoiceCommand`), `services/voiceRouter.ts`, `services/workoutVoiceRouter.ts`.
+- Workout session voice: `components/workout/session/WorkoutVoiceControl.tsx`, `components/workout/session/VoiceLogSetSheet.tsx`, `utils/workoutVoice/` (`types.ts`, `head.ts`, `spokenWorkout.ts`, `sessionAction.ts`), `data/workoutVoiceHead.json`, `data/rules/training.json` (`workoutVoice.confidenceThreshold`).
 - Tools: `utils/voiceCommand/tools.ts` (`VOICE_TOOLS`), `utils/voiceCommand/toolSelection.ts` (default order and selection), `utils/voiceCommand/resolve.ts`, `utils/voiceCommand/parse.ts`.
 - Sheets: `components/modals/VoiceCommandModal.tsx`, `components/modals/VoiceTranscriptModal.tsx`, `components/modals/VoiceConfirmSheet.tsx`, `components/navigation/VoiceListeningOverlay.tsx`.
 - Settings: `components/settings/VoiceToolsSheet.tsx`, `components/settings/VoiceAutoSendPicker.tsx`, `components/modals/SpeechRecognitionSettingsModal.tsx`, `components/speech/SpeechSetupDialog.tsx`.

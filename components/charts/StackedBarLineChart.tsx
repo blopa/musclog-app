@@ -5,6 +5,9 @@ import { CartesianChart, Line, Scatter, StackedBar } from 'victory-native';
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
+import { isPlated } from '@/utils/skin';
+
+import { chartSkinStyle } from './chartConstants';
 
 export type StackedBarLineChartDatum = {
   x: number;
@@ -64,6 +67,7 @@ export function StackedBarLineChart({
   className,
 }: StackedBarLineChartProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
 
   const DEFAULT_STACK_COLORS = [
     theme.colors.status.info,
@@ -85,13 +89,36 @@ export function StackedBarLineChart({
     return () => unregisterChart(chartId);
   }, [chartId, registerChart, unregisterChart]);
 
-  const colors: string[] = [
+  const flatColors: string[] = [
     stackColors?.[0] ?? theme.colors.accent.primary ?? DEFAULT_STACK_COLORS[0],
     stackColors?.[1] ?? DEFAULT_STACK_COLORS[1],
     stackColors?.[2] ?? DEFAULT_STACK_COLORS[2],
     stackColors?.[3] ?? DEFAULT_STACK_COLORS[3],
   ];
-  const lineColorResolved = lineColor ?? theme.colors.text.primary;
+
+  const macroTones = chartSkin
+    ? new Map([
+        [theme.colors.macros.protein.bg, chartSkin.palette[5]],
+        [theme.colors.macros.carbs.bg, chartSkin.palette[0]],
+        [theme.colors.macros.fat.bg, chartSkin.palette[4]],
+        [theme.colors.macros.fiber.bg, chartSkin.palette[1]],
+      ])
+    : null;
+  const colors = chartSkin
+    ? flatColors.map((color, index) =>
+        stackColors?.[index]
+          ? (macroTones?.get(color) ??
+            chartSkin.semanticColors.get(color) ??
+            chartSkin.palette[index])
+          : chartSkin.palette[index]
+      )
+    : flatColors;
+  const lineColorResolved = chartSkin
+    ? (chartSkin.semanticColors.get(lineColor ?? '') ?? chartSkin.palette[4])
+    : (lineColor ?? theme.colors.text.primary);
+  const lineInk = isPlated(theme.skin)
+    ? Object.values(theme.skin.tones).find((tone) => tone.fill === lineColorResolved)!.ink
+    : theme.colors.background.card;
 
   if (data.length === 0) {
     return null;
@@ -282,6 +309,14 @@ export function StackedBarLineChart({
                   strokeWidth={2.5}
                   strokeCap="round"
                 />
+                {chartSkin ? (
+                  <Scatter
+                    points={points.lineValue}
+                    radius={4 + chartSkin.outlineWidth}
+                    color={chartSkin.outlineColor}
+                    style="fill"
+                  />
+                ) : null}
                 <Scatter
                   points={points.lineValue}
                   radius={4}
@@ -318,7 +353,7 @@ export function StackedBarLineChart({
                 <View style={[tooltipPillStyle, { backgroundColor: lineColorResolved }]}>
                   <Text
                     style={{
-                      color: theme.colors.background.card,
+                      color: lineInk,
                       fontSize: theme.typography.fontSize.xs,
                       fontWeight: '700',
                     }}

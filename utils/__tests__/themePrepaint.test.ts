@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { DEFAULT_THEME_BY_MODE } from '@/theme.registry';
+import { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_IDS } from '@/theme.registry';
 import { themeCssVariables } from '@/theme.tokens';
 import { THEME_MIRROR_STORAGE_KEY, type ThemeMirror } from '@/utils/themeMirror';
 import { themePrepainter } from '@/utils/themePrepaint';
@@ -12,11 +12,12 @@ const fallbacks = {
   light: themeCssVariables[DEFAULT_THEME_BY_MODE.light] as Record<string, string>,
 };
 const fallbackIds = { dark: DEFAULT_THEME_BY_MODE.dark, light: DEFAULT_THEME_BY_MODE.light };
+const skins = Object.fromEntries(THEME_IDS.map((id) => [id, skinIdOf(id)]));
 
 let prefersLight = false;
 
 function prepaint() {
-  themePrepainter(THEME_MIRROR_STORAGE_KEY, fallbacks, fallbackIds);
+  themePrepainter(THEME_MIRROR_STORAGE_KEY, fallbacks, fallbackIds, skins);
 }
 
 function painted() {
@@ -24,6 +25,10 @@ function painted() {
     background: document.documentElement.style.getPropertyValue('--c-bg-primary'),
     themeId: document.documentElement.getAttribute('data-theme-id'),
   };
+}
+
+function paintedSkin() {
+  return document.documentElement.getAttribute('data-skin');
 }
 
 function storeMirror(mirror: ThemeMirror) {
@@ -35,6 +40,7 @@ describe('themePrepainter', () => {
     localStorage.clear();
     document.documentElement.removeAttribute('style');
     document.documentElement.removeAttribute('data-theme-id');
+    document.documentElement.removeAttribute('data-skin');
     prefersLight = false;
     window.matchMedia = ((query: string) => ({
       matches: query === '(prefers-color-scheme: light)' && prefersLight,
@@ -54,6 +60,21 @@ describe('themePrepainter', () => {
       background: themeCssVariables['kinetic-volt']['--c-bg-primary'],
       themeId: 'kinetic-volt',
     });
+  });
+
+  it.each([
+    ['kinetic-retro', 'memphis'],
+    ['kinetic-volt', 'flat'],
+  ] as const)('names the skin of %s before the first paint', (themeId, skin) => {
+    storeMirror({
+      preference: themeId,
+      themeId,
+      variables: themeCssVariables[themeId] as Record<string, string>,
+    });
+
+    prepaint();
+
+    expect(paintedSkin()).toBe(skin);
   });
 
   it('follows the OS scheme for a first visit', () => {
@@ -113,7 +134,7 @@ describe('themePrepainter', () => {
     new Function(
       `(${themePrepainter.toString()})(${JSON.stringify(THEME_MIRROR_STORAGE_KEY)}, ${JSON.stringify(
         fallbacks
-      )}, ${JSON.stringify(fallbackIds)});`
+      )}, ${JSON.stringify(fallbackIds)}, ${JSON.stringify(skins)});`
     )();
 
     expect(painted().themeId).toBe('kinetic-shock');

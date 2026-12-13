@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, View, type ViewStyle } from 'react-native';
 
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
 import { useTheme } from '@/hooks/useTheme';
@@ -232,7 +233,7 @@ export function DatePickerModal({
           </View>
 
           <View className="px-4">
-            <View
+            <SkinBox
               className="rounded-card border bg-bg-card p-5"
               style={{ borderColor: theme.colors.background.ink5 }}
             >
@@ -357,7 +358,7 @@ export function DatePickerModal({
                   ))}
                 </View>
               ) : null}
-            </View>
+            </SkinBox>
 
             <ScrollView
               horizontal
@@ -444,105 +445,109 @@ export function DatePickerModal({
             style={[{ backgroundColor: theme.colors.overlay.scrim60 }, webMonthYearLayerStyle]}
             onPress={() => setIsMonthYearPickerVisible(false)}
           >
-            <Pressable
-              className="w-full max-w-sm rounded-card border bg-bg-card p-6"
-              style={{ borderColor: theme.colors.background.ink10 }}
-              onPress={(e) => e.stopPropagation()}
-            >
-              <Text className="mb-4 text-lg font-semibold text-text-primary">
-                {t('datePicker.selectMonthYear')}
-              </Text>
-
-              <View className="mb-6">
-                <Text className="mb-3 text-sm font-semibold text-text-secondary">
-                  {t('datePicker.month')}
+            <Pressable className="w-full max-w-sm" onPress={(e) => e.stopPropagation()}>
+              <SkinBox
+                className="rounded-card border bg-bg-card p-6"
+                style={{ borderColor: theme.colors.background.ink10 }}
+              >
+                <Text className="mb-4 text-lg font-semibold text-text-primary">
+                  {t('datePicker.selectMonthYear')}
                 </Text>
-                <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.sm }}>
-                  {monthNames.map((month, index) => (
-                    <Pressable
-                      key={index}
-                      className={`flex-1 rounded-control border px-3 py-2 ${
-                        selectedMonthIndex === index
-                          ? 'border-accent-primary bg-accent-primary/10'
-                          : ''
-                      }`}
-                      style={{
-                        borderColor:
+
+                <View className="mb-6">
+                  <Text className="mb-3 text-sm font-semibold text-text-secondary">
+                    {t('datePicker.month')}
+                  </Text>
+                  <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.sm }}>
+                    {monthNames.map((month, index) => (
+                      <SkinPressable
+                        tone={selectedMonthIndex === index ? 'primary' : 'neutral'}
+                        key={index}
+                        className={`flex-1 rounded-control border px-3 py-2 ${
                           selectedMonthIndex === index
-                            ? theme.colors.accent.primary
-                            : theme.colors.background.ink10,
-                        backgroundColor:
-                          selectedMonthIndex === index
-                            ? theme.colors.accent.primary10
-                            : theme.colors.background.ink5,
-                        minWidth: '30%',
-                        maxWidth: '30%',
-                      }}
-                      onPress={() => setSelectedMonthIndex(index)}
-                    >
-                      <Text
-                        className={`text-center text-sm font-medium ${
-                          selectedMonthIndex === index ? 'text-accent-primary' : 'text-text-primary'
+                            ? 'border-accent-primary bg-accent-primary/10'
+                            : ''
                         }`}
+                        style={{
+                          borderColor:
+                            selectedMonthIndex === index
+                              ? theme.colors.accent.primary
+                              : theme.colors.background.ink10,
+                          backgroundColor:
+                            selectedMonthIndex === index
+                              ? theme.colors.accent.primary10
+                              : theme.colors.background.ink5,
+                          minWidth: '30%',
+                          maxWidth: '30%',
+                        }}
+                        onPress={() => setSelectedMonthIndex(index)}
                       >
-                        {month.substring(0, 3)}
-                      </Text>
-                    </Pressable>
-                  ))}
+                        <Text
+                          className={`text-center text-sm font-medium ${
+                            selectedMonthIndex === index
+                              ? 'text-accent-primary'
+                              : 'text-text-primary'
+                          }`}
+                        >
+                          {month.substring(0, 3)}
+                        </Text>
+                      </SkinPressable>
+                    ))}
+                  </View>
                 </View>
-              </View>
 
-              <View>
-                <Text className="mb-3 text-sm font-semibold text-text-secondary">
-                  {t('datePicker.year')}
-                </Text>
-                <ScrollView
-                  className="max-h-48 rounded-control border"
-                  style={{
-                    borderColor: theme.colors.background.ink10,
-                    backgroundColor: theme.colors.background.ink5,
-                  }}
-                  showsVerticalScrollIndicator={false}
-                >
-                  {years.map((year) => (
-                    <Pressable
-                      key={year}
-                      className={`border-b px-4 py-3 ${
-                        selectedYear === year ? 'bg-accent-primary/10' : ''
-                      }`}
-                      style={{
-                        borderBottomColor: theme.colors.background.ink5,
-                      }}
-                      onPress={() => setSelectedYear(year)}
-                    >
-                      <Text
-                        className={`text-base font-medium ${
-                          selectedYear === year ? 'text-accent-primary' : 'text-text-primary'
+                <View>
+                  <Text className="mb-3 text-sm font-semibold text-text-secondary">
+                    {t('datePicker.year')}
+                  </Text>
+                  <ScrollView
+                    className="max-h-48 rounded-control border"
+                    style={{
+                      borderColor: theme.colors.background.ink10,
+                      backgroundColor: theme.colors.background.ink5,
+                    }}
+                    showsVerticalScrollIndicator={false}
+                  >
+                    {years.map((year) => (
+                      <Pressable
+                        key={year}
+                        className={`border-b px-4 py-3 ${
+                          selectedYear === year ? 'bg-accent-primary/10' : ''
                         }`}
+                        style={{
+                          borderBottomColor: theme.colors.background.ink5,
+                        }}
+                        onPress={() => setSelectedYear(year)}
                       >
-                        {year}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              </View>
+                        <Text
+                          className={`text-base font-medium ${
+                            selectedYear === year ? 'text-accent-primary' : 'text-text-primary'
+                          }`}
+                        >
+                          {year}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                </View>
 
-              <View className="mt-6 flex-row items-stretch gap-3">
-                <Button
-                  label={t('datePicker.cancel')}
-                  variant="outline"
-                  size="sm"
-                  width="flex-1"
-                  onPress={() => setIsMonthYearPickerVisible(false)}
-                />
-                <Button
-                  label={t('datePicker.confirm')}
-                  variant="gradientCta"
-                  size="sm"
-                  width="flex-1"
-                  onPress={handleMonthYearSelect}
-                />
-              </View>
+                <View className="mt-6 flex-row items-stretch gap-3">
+                  <Button
+                    label={t('datePicker.cancel')}
+                    variant="outline"
+                    size="sm"
+                    width="flex-1"
+                    onPress={() => setIsMonthYearPickerVisible(false)}
+                  />
+                  <Button
+                    label={t('datePicker.confirm')}
+                    variant="gradientCta"
+                    size="sm"
+                    width="flex-1"
+                    onPress={handleMonthYearSelect}
+                  />
+                </View>
+              </SkinBox>
             </Pressable>
           </Pressable>
         </Modal>

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 
+jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'en-US' } }),
 }));

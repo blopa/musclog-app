@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
+import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import {

@@ -78,6 +78,10 @@
       "delete": {
         "title": "Usunąć inteligentne kierowanie?",
         "message": "Polecenia głosowe działają jak dotąd. Twoje dane nie zostaną zmienione."
+      },
+      "addOn": {
+        "label": "Pobierz też inteligentne kierowanie",
+        "hint": "{{size}}. Zalecane dla AI na tym telefonie: rozumie, o co chodzi w pytaniu, dzięki czemu polecenia głosowe i pytania o dane działają lepiej."
       }
     },
     "textModel": {

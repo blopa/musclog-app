@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -8,7 +9,7 @@ export function WorkoutLibrarySkeleton() {
 
   return (
     <>
-      <View
+      <SkinBox
         className="rounded-card border bg-bg-card p-5"
         style={{ borderColor: theme.colors.background.ink5 }}
       >
@@ -36,9 +37,9 @@ export function WorkoutLibrarySkeleton() {
             borderRadius={theme.borderRadius.md}
           />
         </View>
-      </View>
+      </SkinBox>
       {[1, 2, 3].map((index) => (
-        <View
+        <SkinBox
           key={index}
           className="rounded-card border bg-bg-card p-4"
           style={{ borderColor: theme.colors.background.ink5 }}
@@ -66,7 +67,7 @@ export function WorkoutLibrarySkeleton() {
               borderRadius={theme.borderRadius.lg}
             />
           </View>
-        </View>
+        </SkinBox>
       ))}
     </>
   );

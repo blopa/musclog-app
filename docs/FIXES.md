@@ -3,6 +3,73 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The keyboard preload hung iOS just after launch (2026-12-12)
+
+An iPhone reported a 5 to 6 second app hang a few seconds after launch (`WORKOUT-NE`, 2.19.7). The
+main thread was inside `preloadKeyboardIfNeeded`, which `react-native-keyboard-controller`'s
+`KeyboardProvider` runs by default: it adds a hidden `UITextField`, focuses it and blurs it to warm
+up the keyboard. That is synchronous UIKit work on the main thread while the app is still starting,
+and upstream reports the same hang
+([#1202](https://github.com/kirillzyusko/react-native-keyboard-controller/issues/1202)).
+
+The provider is now mounted with `preload={false}`, so iOS builds the keyboard when a field is first
+focused; that first focus can be slower, above all soon after a restart. Android and web never
+preloaded. Upstream [#1754](https://github.com/kirillzyusko/react-native-keyboard-controller/pull/1754)
+moves the wait for the keyboard service off the main thread and was still open; turning the preload
+back on needs a release that has it and a device run. Not reproduced here (it needs an iPhone).
+Pinned by `components/__tests__/keyboardPreloadGuard.test.ts`.
+
+## Dark-mode visitors saw the light app screenshot on the home page (2026-12-12)
+
+The static export renders with the light scheme, since a server has no system setting.
+`react-native-web`'s `useColorScheme` already answers `dark` on the browser's first render, so for a
+`system` visitor in dark mode the hydration render computed Depth while the DOM held the light
+capture. React does not patch a mismatched attribute, and later renders computed the same value, so
+`src` stayed light until the theme changed. `ThemeProvider` now resolves the hydration render with
+the server's scheme and switches to the system's right after, which React patches. It also leaves
+NativeWind alone until then. Pinned by `hooks/__tests__/useTheme.test.ts`.
+
+## Retro stretched plates over the whole screen on Android (2026-12-12)
+
+The bottom bar's selected item, the camera's gallery and search buttons and chat bubbles each filled
+the screen's height. React Native's default Yoga rules (kept for backwards compatibility) stretch a
+box that has no set height to all the room available as soon as one child has `flexGrow`; browsers do
+not, so the web build, the skin tests and the screenshots all looked right. The plate is built from
+`flexGrow` layers.
+
+`FlexRules` (`components/skin/FlexRules.tsx`, React Native's `experimental_LayoutConformance`) gives
+the plate's own layers browser rules and leaves whatever holds content on the usual ones, so content
+lays out as it does in the flat theme. A surface its parent bounds (`constrainContent`, the bottom
+sheets) keeps the usual rules throughout, because its body fills it.
+
+The same day's sweep found a second, older fault: a sheet with its own scroller (`scrollable={false}`,
+Replace exercise) gets an explicit height on a phone, and its plate only hugged the content, leaving
+the `flex-1` body with no room. The plate now grows with such a sheet. Plates also publish their fill
+through `SurfaceColorProvider`, so an edge fade inside a sheet no longer ends in a darker box.
+
+A third fault hit the padded slab plates (dialogs, pickers, search fields): the outline stopped short
+of the box, so list rows and field icons sat outside it. It was drawn with `width="100%"` on an
+absolute layer, and under the same default rules that percentage is of the box minus its padding. The
+layer now takes the measured size.
+
+A web-only check cannot see any of this: look at the Retro theme on a phone after changing a plate.
+
+## Retro squashed card contents and let sheets outgrow the screen (2026-12-12)
+
+Retro wraps a surface in extra views (plate, moving layer, face), and two things that worked on the
+single view of the flat skin broke there.
+
+- **Bottom sheets did not scroll.** The extra views do not shrink by default, so a long sheet grew
+  past its bounded height instead of scrolling. `SkinSurface` takes `constrainContent` for a surface
+  whose height is bounded by its parent.
+- **`GenericCard`'s `containerStyle` landed on the outer wrapper.** `alignItems` shrank the face to
+  its text inside a wide plate, `padding` never reached the content and a border outlined the plate.
+  `SkinCard` now splits the style with `splitSkinStyle`: placement stays outside, layout goes to the
+  face, a one-sided accent border stays and full borders and fills give way to the skin.
+
+`tests/centered-scroll.spec.ts` covers the scrolling, `GenericCard.skin.dom.test.tsx` the card. The
+layout audit does not see either: it runs the default theme and treats a scroller as never clipped.
+
 ## A menu row lit up when tapped and did nothing (2026-12-07)
 
 **Symptom**: in a bottom sheet (the food diary's ⋮ menu, the day summary menu) a row showed its press
@@ -519,6 +586,29 @@ library and tries the next variant. Pinned by `plugins/__tests__/withLlamaRn.tes
   feature, and a new Android version still ships on cores without dot product.
 - **Dropping `v8_2_dotprod` too** would save about 4 MB more and make 2018-2022 phones run the slower
   plain `v8` build.
+
+### The generic library was dead weight (2026-12-12)
+
+`RNLlama.loadNative` called `System.loadLibrary("rnllama")` after whichever variant it had loaded. No
+ABI we ship uses that generic build: each JNI wrapper links its own core, and 32-bit phones return
+early. It cost about 4 MB of download and 10 MB installed. `patches/llama.rn+0.13.0.patch` removes the
+call and the plugin excludes `librnllama.so` and `librnllama_jni.so`.
+
+## Android builds took about 50 minutes (2026-12-12)
+
+`llama.rn` 0.13.0 published its `android/gradle.properties` with `rnllamaBuildFromSource=true`, meant
+to last until new prebuilts shipped. They had shipped with the release, so every build compiled
+llama.cpp once per CPU variant and ABI for nothing: one arm64 variant alone took 5 minutes at 2 compile
+jobs, while linking all seven against the prebuilts took 79 seconds. The patch removes the line.
+Because a missing prebuilt is otherwise skipped silently (the app would build without on-device AI),
+`preBuild` now fails when the downloaded libraries are absent.
+
+Two other things made local and GitHub builds slow. The limits chosen for the free EAS worker
+(`org.gradle.workers.max=2`, 2 compiles per module) applied on every machine, and no compiler cache
+kept the C++ between builds: a local EAS build runs in a new directory each time, so `ccache` also needs
+`CCACHE_BASEDIR` and `CCACHE_NOHASHDIR` to hit. Reanimated, Worklets and `expo-modules-core` compile
+with precompiled headers, which `ccache` refuses (534 compiles on a warm rebuild) without
+`CCACHE_SLOPPINESS=pch_defines,time_macros,…`.
 
 ## AI settings said "Checking Musclog Iron…" forever after a subscription lapsed (2026-11-22)
 
@@ -2170,7 +2260,7 @@ After the SDK 58 migration (which also bumped `@shopify/react-native-skia` 2.6.2
 
 Measured locally: Skia's `RNSkManager.cpp` peaks at ~3.5 GB and ~75 s per ABI on a 16-core machine (`RNSkPictureView.cpp` and `ViewProperty.cpp` are next at ~30 s). With `-g0` it is ~2.9 GB, ~30% faster and 7x smaller. `plugins/withNativeBuildJobPools.js` now:
 
-- adds ninja job pools to every Android CMake module from the root `android/build.gradle`, with Skia at 1 compile at a time;
+- adds ninja job pools to every Android CMake module from the root `android/build.gradle`, with Skia at half the compile jobs of the others (1 by default; the Gradle property `musclogNativeCompileJobs` raises them);
 - builds release C/C++ without debug info (`CMAKE_{C,CXX}_FLAGS_RELWITHDEBINFO=-O2 -g0 -DNDEBUG`). The NDK puts its own `-g` earlier on the command line, so the flag must be in the per-config flags. Debug builds keep symbols. Native frames in crash reports lose line numbers.
 
 The block must sit above `apply plugin: "com.facebook.react.rootproject"`, which evaluates `:app` immediately.
@@ -2477,3 +2567,21 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 **Fix:** the bar is laid out in flow under the screen and the spacer is gone. The screen's height is whatever the bar leaves, at any inset, text size or button size. Never float a bar over content and reserve a constant for it.
 
 **Guard:** `components/__tests__/bottomBarLayout.test.ts`.
+
+## Weekly Review showed "Something went wrong" on development builds (2026-12-12)
+
+**Symptom:** on a phone running a development build, the Weekly Review screen showed "Something went wrong" and Try again changed nothing. Release builds and the web were fine, and the tests passed.
+
+**Root cause:** `WeeklyReviewService.weekActivity` called `fetchCount()` on queries holding `Q.take(1)`. WatermelonDB's SQLite adapter refuses that with an invariant that runs only outside production, and the LokiJS adapter the tests and the web use accepts it. `useWeeklyReviewOverview` then caught the error without reporting it, and a retry that failed again left the same card on screen.
+
+**Fix:** count without a limit. The hook reports the error and exposes `retry`/`isRetrying`. The same "retry that looks dead" shape was fixed in the workout session, whose Try again now subscribes again and clears the error, and the app-wide error screen's Reload now restarts the app instead of drawing the same tree again.
+
+**Guard:** the `no-restricted-syntax` entry for `fetchCount`/`observeCount` with `Q.take`/`Q.skip` in `eslint.config.js`, the encoder case in `database/services/__tests__/weeklyReview.integration.test.ts`, `hooks/__tests__/useWeeklyReviewOverview.test.ts`, `hooks/__tests__/useWorkoutSessionState.test.ts`.
+
+## A resumed model download failed its checksum on Android (2.20.5)
+
+**Symptom:** Sentry WORKOUT-N9, `local-model-checksum-mismatch`, `origin: download`, for the voice router encoder on Android. Both published copies (Hugging Face and the R2 mirror) match the pinned hash, so the file was damaged on the phone. The event does not say whether that download had been paused; what follows is the way found in the code.
+
+**Root cause:** `expo-file-system`'s Android resumable download appends to the destination and asks for `Range: bytes=<resumeData>-`, never comparing that number with the file. We passed the offset saved at the last pause. That record stays until the file finishes, so a resumed download that died (app killed, both sources failing) left a longer file, and the next Resume wrote the overlap twice. `pauseAsync` also reads the length right after cancelling, while the writer may still be flushing its buffer. A saved record with no file left wrote only the tail, and the body of an HTTP error stayed on disk as if it were downloaded bytes.
+
+**Guard:** on Android the offset is the size of the file on disk at the moment of resuming (none when the file is missing, empty or already too long), and a response with an error status deletes the destination. iOS keeps its own resume data (`services/localModels/__tests__/modelStore.test.ts`).

@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
@@ -179,18 +180,18 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
                   <View className="p-4">
                     <View className="flex-row items-center justify-between gap-3">
                       <View className="flex-1 flex-row items-center gap-3">
-                        <View
-                          style={{
-                            width: theme.size['12'],
-                            height: theme.size['12'],
+                        <Sticker
+                          size={48}
+                          tone="yellow"
+                          tilt={-4}
+                          flatStyle={{
                             borderRadius: theme.borderRadius['2xl'],
                             backgroundColor: theme.colors.accent.primary20,
-                            alignItems: 'center',
-                            justifyContent: 'center',
                           }}
+                          flatInk={theme.colors.accent.primary}
                         >
-                          <Pill size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-                        </View>
+                          {(ink) => <Pill size={theme.iconSize.xl} color={ink} />}
+                        </Sticker>
                         <View className="flex-1">
                           <Text className="text-base font-semibold text-text-primary">
                             {supplement.name}

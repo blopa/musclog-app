@@ -141,7 +141,7 @@ export function ChartPanel({
 
   return (
     <div
-      className="flex flex-col rounded-card border p-3"
+      className="site-card flex flex-col rounded-card border p-3"
       style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
     >
       <div className="mb-1 flex items-baseline gap-2">
@@ -156,7 +156,7 @@ export function ChartPanel({
             key={ch}
             type="button"
             onClick={() => setVisible((prev) => ({ ...prev, [ch]: !prev[ch] }))}
-            className="flex items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold transition-opacity"
+            className="site-key flex items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold transition-opacity"
             style={{
               color: visible[ch] ? CHART_COLORS[ch] : MUTED,
               opacity: visible[ch] ? 1 : 0.4,

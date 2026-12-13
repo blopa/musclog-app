@@ -1,16 +1,19 @@
 import { ReactNode } from 'react';
 import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
 
+import type { DecorPlacement } from '@/components/skin/decorTypes';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 import { CardVariant, resolveCardSurface } from './cardSurface';
+import { SkinCard } from './SkinCard';
 
 export type { CardVariant };
 
 const LONG_PRESS_DELAY_MS = 350;
 
-type GenericCardProps = {
+export type GenericCardProps = {
   children: ReactNode;
   onPress?: () => void;
   onLongPress?: () => void;
@@ -20,9 +23,10 @@ type GenericCardProps = {
   accessibilityRole?: 'button';
   fill?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
+  decor?: DecorPlacement[];
 };
 
-export function GenericCard({
+function FlatCard({
   children,
   onPress,
   onLongPress,
@@ -65,4 +69,10 @@ export function GenericCard({
   }
 
   return <View style={[cardStyle, containerStyle]}>{content}</View>;
+}
+
+export function GenericCard(props: GenericCardProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <SkinCard {...props} /> : <FlatCard {...props} />;
 }

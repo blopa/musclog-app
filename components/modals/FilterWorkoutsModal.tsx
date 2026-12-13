@@ -1,9 +1,10 @@
 import { Check, Dumbbell, LucideFootprints, PersonStanding } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import { type MuscleGroup } from '@/database/models';
@@ -256,7 +257,8 @@ export function FilterWorkoutsModal({
             {targetMuscles.map((muscle) => {
               const isSelected = selectedMuscles.includes(muscle.id);
               return (
-                <Pressable
+                <SkinPressable
+                  tone={isSelected ? 'primary' : 'neutral'}
                   key={muscle.id}
                   onPress={() => toggleMuscle(muscle.id)}
                   className="flex-row items-center gap-2 rounded-full border px-4 py-2 active:scale-95"
@@ -286,7 +288,7 @@ export function FilterWorkoutsModal({
                       strokeWidth={theme.strokeWidth.thick}
                     />
                   ) : null}
-                </Pressable>
+                </SkinPressable>
               );
             })}
           </View>
@@ -322,7 +324,7 @@ export function FilterWorkoutsModal({
               {t('workouts.filterWorkouts.upTo', { duration: formatDurationLabel(duration) })}
             </Text>
           </View>
-          <View
+          <SkinBox
             style={{
               backgroundColor: theme.colors.background.card,
               padding: theme.spacing.padding['6'],
@@ -363,7 +365,7 @@ export function FilterWorkoutsModal({
                 </Text>
               ))}
             </View>
-          </View>
+          </SkinBox>
         </View>
       </View>
     </FullScreenModal>

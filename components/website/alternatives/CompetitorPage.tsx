@@ -54,7 +54,7 @@ export function CompetitorPage({ id }: { id: CompetitorId }) {
               {t('shared.checked', { name, date: checkedOn })}
             </p>
 
-            <div className="overflow-x-auto">
+            <div className="site-card overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead>
                   <tr style={{ color: BODY_TEXT_SOFT }}>
@@ -113,7 +113,10 @@ export function CompetitorPage({ id }: { id: CompetitorId }) {
           </section>
         ) : null}
 
-        <section className="mt-10 max-w-3xl border-t pt-8" style={{ borderColor: ink(0.08) }}>
+        <section
+          className="site-section mt-10 max-w-3xl border-t pt-8"
+          style={{ borderColor: ink(0.08) }}
+        >
           <h2 className="mb-2 text-2xl font-bold text-text-primary">{layoutT('ctaTitle')}</h2>
           <p className="mb-5 text-base leading-relaxed" style={{ color: BODY_TEXT }}>
             {layoutT('ctaBody')}

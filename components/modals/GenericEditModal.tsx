@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -246,13 +247,13 @@ export function GenericEditModal({
                   </Text>
                 </Pressable>
               </View>
-              <View className="rounded-control border border-border-default bg-bg-tint px-4 py-3">
+              <SkinBox className="rounded-control border border-border-default bg-bg-tint px-4 py-3">
                 <Text className="text-base text-text-tertiary">
                   {numberField.unsetPlaceholder
                     ? t(numberField.unsetPlaceholder, numberField.unsetPlaceholder)
                     : t('exerciseGoals.creation.notSet')}
                 </Text>
-              </View>
+              </SkinBox>
             </View>
           );
         }
@@ -360,7 +361,7 @@ export function GenericEditModal({
         return (
           <View key={field.key} className="gap-2">
             <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text>
-            <Pressable
+            <SkinPressable
               onPress={() => {
                 setCurrentSelectFieldKey(field.key);
                 setSelectMenuVisible(true);
@@ -373,7 +374,7 @@ export function GenericEditModal({
                   <ChevronDown size={theme.iconSize.md} color={theme.colors.text.secondary} />
                 </View>
               </View>
-            </Pressable>
+            </SkinPressable>
             <BottomPopUpMenu
               visible={selectMenuVisible ? currentSelectFieldKey === field.key : false}
               onClose={() => {

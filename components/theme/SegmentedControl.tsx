@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, type PressableProps, Text, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { labelsFitEvenly } from '@/utils/fitText';
+import { isPlated } from '@/utils/skin';
 
 type Option = {
   label: string;
@@ -22,27 +25,27 @@ type TestSegmentedControlProps = {
   fullWidth?: boolean;
 };
 
+type SegmentOptionProps = PressableProps & {
+  option: Option;
+  isSelected: boolean;
+  onValueChange: (value: string) => void;
+};
+
 const PILL_TRACK_PADDING = 8;
 const PILL_OPTION_GAP = 4;
 const PILL_OPTION_PADDING = 24;
 const PILL_ICON_ROOM = 22;
 
-export function SegmentedControl({
-  options,
-  value,
-  onValueChange,
-  variant = 'elevated',
-  fullWidth = false,
-}: TestSegmentedControlProps) {
+function usePillFit(options: Option[], fullWidth: boolean, plateRoom: number) {
   const theme = useTheme();
-  const { width: trackWidth, fontScale, onLayout: onTrackLayout } = useMeasuredWidth();
+  const { width: trackWidth, fontScale, onLayout } = useMeasuredWidth();
+  const iconRoom = options.some((option) => Boolean(option.icon)) ? PILL_ICON_ROOM : 0;
   const sharesEvenly = labelsFitEvenly(
     options.map((option) => option.label),
     trackWidth === null ? null : trackWidth - PILL_TRACK_PADDING,
     {
       fontSize: theme.typography.fontSize.sm,
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
-      chrome: PILL_OPTION_PADDING + (options.some((option) => option.icon) ? PILL_ICON_ROOM : 0),
+      chrome: PILL_OPTION_PADDING + plateRoom + iconRoom,
       gap: PILL_OPTION_GAP,
       fontScale,
     }
@@ -51,6 +54,67 @@ export function SegmentedControl({
   if (fullWidth) {
     fitClass = sharesEvenly ? 'flex-1 justify-center' : 'flex-auto justify-center';
   }
+
+  return { fitClass, onLayout };
+}
+
+export function SegmentedControl(props: TestSegmentedControlProps) {
+  const theme = useTheme();
+
+  if (isPlated(theme.skin)) {
+    return <PlatedSegmentedControl {...props} />;
+  }
+
+  return <FlatSegmentedControl {...props} />;
+}
+
+function SegmentOption({
+  option,
+  isSelected,
+  onValueChange,
+  children,
+  ...pressable
+}: SegmentOptionProps) {
+  return (
+    <Pressable
+      {...pressable}
+      accessibilityRole="radio"
+      accessibilityLabel={option.label}
+      accessibilityState={{ selected: isSelected, checked: isSelected }}
+      onPress={() => onValueChange(option.value)}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+function SegmentBadge({ badge }: { badge: number }) {
+  const theme = useTheme();
+
+  return (
+    <View
+      className="absolute -right-1 -top-1 h-4 items-center justify-center rounded-full px-1"
+      style={{
+        backgroundColor: theme.colors.status.notificationBadge,
+        minWidth: theme.size['4'],
+      }}
+    >
+      <Text className="text-[10px] font-semibold leading-none text-text-always-white">
+        {badge > 9 ? '9+' : badge}
+      </Text>
+    </View>
+  );
+}
+
+function FlatSegmentedControl({
+  options,
+  value,
+  onValueChange,
+  variant = 'elevated',
+  fullWidth = false,
+}: TestSegmentedControlProps) {
+  const theme = useTheme();
+  const { fitClass, onLayout: onTrackLayout } = usePillFit(options, fullWidth, 0);
 
   const containerBase = 'flex-row rounded-control';
   const segmentBorderRadius = theme.borderRadius.xs;
@@ -72,8 +136,6 @@ export function SegmentedControl({
 
   const containerClass = getContainerClass(variant);
   const labelSize = variant === 'gradient' ? 'text-xs' : 'text-sm';
-  const renderIcon = (option: Option, isSelected: boolean) =>
-    typeof option.icon === 'function' ? option.icon(isSelected) : option.icon;
 
   if (variant === 'pill') {
     return (
@@ -81,16 +143,15 @@ export function SegmentedControl({
         {options.map((option) => {
           const isSelected = value === option.value;
           return (
-            <Pressable
+            <SegmentOption
               key={option.value}
-              accessibilityRole="radio"
-              accessibilityLabel={option.label}
-              accessibilityState={{ selected: isSelected, checked: isSelected }}
-              onPress={() => onValueChange(option.value)}
+              option={option}
+              isSelected={isSelected}
+              onValueChange={onValueChange}
               hitSlop={{ top: 4, bottom: 4 }}
               className={`min-h-9 min-w-0 flex-row items-center gap-1.5 rounded-inner px-3 py-2 ${fitClass} ${isSelected ? 'bg-accent-primary' : ''}`}
             >
-              {renderIcon(option, isSelected)}
+              {renderSegmentIcon(option, isSelected)}
               <Text
                 // Android pads the glyph box asymmetrically, which sat the label below the icon.
                 style={{ includeFontPadding: false, textAlignVertical: 'center' }}
@@ -98,7 +159,7 @@ export function SegmentedControl({
               >
                 {option.label}
               </Text>
-            </Pressable>
+            </SegmentOption>
           );
         })}
       </View>
@@ -120,15 +181,14 @@ export function SegmentedControl({
         const isSelected = value === option.value;
 
         return (
-          <Pressable
+          <SegmentOption
             key={option.value}
-            accessibilityRole="radio"
-            accessibilityLabel={option.label}
-            accessibilityState={{ selected: isSelected, checked: isSelected }}
+            option={option}
+            isSelected={isSelected}
+            onValueChange={onValueChange}
             className="min-w-0 flex-auto justify-center self-stretch"
             hitSlop={{ top: 4, bottom: 4 }}
             style={{ borderRadius: segmentBorderRadius, minHeight: theme.size['10'] }}
-            onPress={() => onValueChange(option.value)}
             {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
           >
             {isSelected ? (
@@ -144,7 +204,7 @@ export function SegmentedControl({
                 }}
               >
                 <View className="min-w-0 flex-row items-center justify-center gap-1.5 self-stretch">
-                  {renderIcon(option, isSelected)}
+                  {renderSegmentIcon(option, isSelected)}
                   <Text
                     className={`min-w-0 shrink text-center ${labelSize} font-semibold text-text-on-accent`}
                   >
@@ -154,7 +214,7 @@ export function SegmentedControl({
               </View>
             ) : (
               <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
-                {renderIcon(option, isSelected)}
+                {renderSegmentIcon(option, isSelected)}
                 <Text
                   className={`min-w-0 shrink text-center ${labelSize} font-medium text-text-secondary`}
                 >
@@ -162,22 +222,110 @@ export function SegmentedControl({
                 </Text>
               </View>
             )}
-            {option.badge ? (
-              <View
-                className="absolute -right-1 -top-1 h-4 items-center justify-center rounded-full px-1"
-                style={{
-                  backgroundColor: theme.colors.status.notificationBadge,
-                  minWidth: theme.size['4'],
-                }}
-              >
-                <Text className="text-[10px] font-semibold leading-none text-text-always-white">
-                  {option.badge > 9 ? '9+' : option.badge}
-                </Text>
-              </View>
-            ) : null}
-          </Pressable>
+            {option.badge ? <SegmentBadge badge={option.badge} /> : null}
+          </SegmentOption>
         );
       })}
     </View>
   );
+}
+
+function PlatedSegmentedControl({
+  options,
+  value,
+  onValueChange,
+  variant,
+  fullWidth = false,
+}: TestSegmentedControlProps) {
+  const theme = useTheme();
+  const skin = usePlatedSkin();
+  const plateOffset = skin.plateOffset.sm;
+  const isPill = variant === 'pill';
+  const { fitClass, onLayout } = usePillFit(options, fullWidth, plateOffset);
+  const optionClass = isPill
+    ? `min-w-0 justify-center ${fitClass}`
+    : 'min-w-0 flex-auto justify-center self-stretch';
+  let alignSelf: 'stretch' | 'flex-start' | undefined;
+  if (isPill) {
+    alignSelf = fullWidth ? 'stretch' : 'flex-start';
+  }
+
+  const selectedInk = skin.tones.primary.ink;
+
+  return (
+    <View accessibilityRole="radiogroup" onLayout={onLayout} style={{ alignSelf }}>
+      <SkinSurface
+        tone="dark"
+        plate="none"
+        outline="regular"
+        tier="rect"
+        radius={theme.borderRadius.control}
+        faceStyle={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          minHeight: isPill ? undefined : theme.size['12'],
+          padding: theme.spacing.padding.xs,
+          gap: theme.spacing.gap.xs,
+        }}
+      >
+        {options.map((option) => {
+          const isSelected = value === option.value;
+
+          return (
+            <SegmentOption
+              key={option.value}
+              option={option}
+              isSelected={isSelected}
+              onValueChange={onValueChange}
+              className={optionClass}
+              hitSlop={{ top: 4, bottom: 4 }}
+              style={{
+                borderRadius: theme.borderRadius.inner,
+                minHeight: theme.size[isPill ? '8' : '10'],
+                ...(isSelected ? null : { paddingRight: plateOffset, paddingBottom: plateOffset }),
+              }}
+              {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+            >
+              {isSelected ? (
+                <SkinSurface
+                  tone="primary"
+                  plate="sm"
+                  tier="rect"
+                  radius={theme.borderRadius.inner}
+                  faceStyle={{
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: theme.spacing.padding.sm,
+                    paddingVertical: theme.spacing.padding['1half'],
+                  }}
+                >
+                  <View className="min-w-0 flex-row items-center justify-center gap-1.5">
+                    {renderSegmentIcon(option, isSelected)}
+                    <Text
+                      className="min-w-0 shrink text-center text-sm font-semibold"
+                      style={{ color: selectedInk }}
+                    >
+                      {option.label}
+                    </Text>
+                  </View>
+                </SkinSurface>
+              ) : (
+                <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
+                  {renderSegmentIcon(option, isSelected)}
+                  <Text className="min-w-0 shrink text-center text-sm font-medium text-text-secondary">
+                    {option.label}
+                  </Text>
+                </View>
+              )}
+              {option.badge ? <SegmentBadge badge={option.badge} /> : null}
+            </SegmentOption>
+          );
+        })}
+      </SkinSurface>
+    </View>
+  );
+}
+
+function renderSegmentIcon(option: Option, isSelected: boolean) {
+  return typeof option.icon === 'function' ? option.icon(isSelected) : option.icon;
 }

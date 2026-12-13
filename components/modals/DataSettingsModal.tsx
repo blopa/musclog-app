@@ -27,6 +27,7 @@ import { Text, View } from 'react-native';
 
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { SettingsCard } from '@/components/cards/SettingsCard';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
 import { ListGroup } from '@/components/theme/ListGroup';
@@ -73,6 +74,7 @@ type AdvancedDataModalProps = {
 
 export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) {
   const theme = useTheme();
+  const errorInk = useSkinInk('error');
   const { t } = useTranslation();
 
   const {
@@ -678,7 +680,8 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
         }
       >
         <View className="gap-4">
-          <View
+          <SkinBox
+            tone="error"
             style={{
               flexDirection: 'row',
               alignItems: 'flex-start',
@@ -688,18 +691,18 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
               borderRadius: theme.borderRadius.md,
             }}
           >
-            <AlertTriangle size={theme.iconSize.lg} color={theme.colors.status.error} />
+            <AlertTriangle size={theme.iconSize.lg} color={errorInk ?? theme.colors.status.error} />
             <Text
               style={{
                 flex: 1,
-                color: theme.colors.status.error,
+                color: errorInk ?? theme.colors.status.error,
                 fontSize: theme.typography.fontSize.sm,
                 lineHeight: theme.typography.fontSize.sm * 1.4,
               }}
             >
               {t('settings.advancedSettings.disableEncryptionWarning')}
             </Text>
-          </View>
+          </SkinBox>
           <TextInput
             label={t('settings.advancedSettings.disableEncryptionInputLabel')}
             value={disableEncryptionConfirmText}

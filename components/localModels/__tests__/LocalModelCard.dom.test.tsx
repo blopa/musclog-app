@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
+import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
 import { localRouterStore, localTextModelStore } from '@/services/localModels/modelStore';
 
 let mockModel: Record<string, unknown> = {};
@@ -9,6 +10,9 @@ const mockPause = jest.fn();
 const mockCancel = jest.fn();
 const mockFreeBytes = jest.fn();
 
+jest.mock('@/services/localModels/webSimulation', () => ({
+  isLocalModelSimulated: () => true,
+}));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@react-native-community/netinfo', () => ({
   __esModule: true,
@@ -110,6 +114,13 @@ jest.mock('react-i18next', () => ({
 }));
 
 const selection = { withProjector: true };
+const routerSelection = { withProjector: false };
+
+function CardWithSmartRouting() {
+  const smartRouting = useSmartRoutingAddOn();
+
+  return <LocalModelCard selection={selection} smartRouting={smartRouting} />;
+}
 
 describe('LocalModelCard', () => {
   beforeEach(() => {
@@ -136,6 +147,36 @@ describe('LocalModelCard', () => {
     render(<LocalModelCard selection={selection} />);
     fireEvent.click(await screen.findByText('onDeviceAi.model.actions.download'));
     expect(mockStart).toHaveBeenCalledWith(selection);
+  });
+
+  it('downloads Smart routing with the model, with its box already checked', async () => {
+    mockRouterModel = { ...mockRouterModel, supported: true };
+    render(<CardWithSmartRouting />);
+
+    expect(screen.getByRole('checkbox').getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(await screen.findByText('onDeviceAi.model.actions.download'));
+
+    expect(mockStart.mock.calls).toEqual([[selection], [routerSelection]]);
+  });
+
+  it('downloads only the model once the Smart routing box is unchecked', async () => {
+    mockRouterModel = { ...mockRouterModel, supported: true };
+    render(<CardWithSmartRouting />);
+
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(await screen.findByText('onDeviceAi.model.actions.download'));
+
+    expect(mockStart.mock.calls).toEqual([[selection]]);
+  });
+
+  it('offers no box when Smart routing is already installed', async () => {
+    mockRouterModel = { ...mockRouterModel, supported: true, state: { kind: 'ready' } };
+    render(<CardWithSmartRouting />);
+
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    fireEvent.click(await screen.findByText('onDeviceAi.model.actions.download'));
+
+    expect(mockStart.mock.calls).toEqual([[selection]]);
   });
 
   it('disables the download when the phone has no room', async () => {

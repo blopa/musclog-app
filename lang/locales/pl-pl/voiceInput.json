@@ -147,6 +147,36 @@
       "notUsed": "Nie używane przez tę AI",
       "useRecommended": "Użyj zalecanej kolejności"
     },
+    "workout": {
+      "holdToSpeak": "Przytrzymaj, aby wypowiedzieć polecenie treningowe",
+      "buttonLabel": "Przytrzymaj, aby mówić",
+      "couldNotParse": "Nie udało się zrozumieć tego polecenia. Nic nie zmieniono.",
+      "noUnresolvedSet": "Wszystkie serie dla tego ćwiczenia są już ukończone.",
+      "lastExercise": "Jesteś już przy ostatnim ćwiczeniu.",
+      "noActiveRest": "Żaden timer odpoczynku nie jest włączony.",
+      "restStarted": "Timer odpoczynku ustawiony na {{duration}}.",
+      "restAdjusted": "Timer odpoczynku zaktualizowany na {{duration}}.",
+      "restSkipped": "Pominięto timer odpoczynku.",
+      "logSet": {
+        "title": "Zapisz serię",
+        "save": "Zapisz serię",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "Pominąć tę serię?",
+        "message": "Pominąć {{set}} w ćwiczeniu {{exercise}}?",
+        "confirm": "Pomiń serię"
+      },
+      "nextExercise": {
+        "title": "Przejść do następnego ćwiczenia?",
+        "message_one": "{{exercise}} ma jeszcze {{count}} serię. Przejść mimo to do ćwiczenia {{nextExercise}}?",
+        "message_few": "{{exercise}} ma jeszcze {{count}} serie. Przejść mimo to do ćwiczenia {{nextExercise}}?",
+        "message_many": "{{exercise}} ma jeszcze {{count}} serii. Przejść mimo to do ćwiczenia {{nextExercise}}?",
+        "message_other": "{{exercise}} ma jeszcze {{count}} serii. Przejść mimo to do ćwiczenia {{nextExercise}}?",
+        "confirm": "Następne ćwiczenie",
+        "moved": "Przełączono na ćwiczenie {{exercise}}."
+      }
+    },
     "allow": "Zezwól",
     "notNow": "Nie teraz"
   }

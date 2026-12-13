@@ -53,6 +53,7 @@ import { ChatMealPlanCarousel } from '@/components/chat/ChatMealPlanCarousel';
 import { CoachContextSheet } from '@/components/coach/CoachContextSheet';
 import { COACH_INTENTIONS, intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
@@ -93,6 +94,7 @@ import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated } from '@/utils/skin';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
@@ -145,15 +147,14 @@ const getConversationContextIcon = (
 };
 
 const renderMessageText = (props: any, theme: Theme) => {
+  const ownInk = isPlated(theme.skin) ? theme.skin.tones.primary.ink : theme.colors.text.onAccent;
+
   return (
     <Text
       style={{
         fontSize: theme.typography.fontSize.sm,
         lineHeight: theme.typography.lineHeight.normal * theme.typography.fontSize.sm,
-        color:
-          props.currentMessage?.user._id === 1
-            ? theme.colors.text.onAccent
-            : theme.colors.text.primary,
+        color: props.currentMessage?.user._id === 1 ? ownInk : theme.colors.text.primary,
       }}
     >
       {props.currentMessage?.text}
@@ -297,9 +298,12 @@ const renderBubble = (
       >
         {!!currentMessage?.image ? <MessageImage props={props} theme={theme} /> : null}
         {!!currentMessage?.text ? (
-          <View className="rounded-card rounded-br-tag bg-accent-primary px-[16px] py-[12px]">
+          <SkinBox
+            tone="success"
+            className="rounded-card rounded-br-tag bg-accent-primary px-[16px] py-[12px]"
+          >
             {renderMessageText(props, theme)}
-          </View>
+          </SkinBox>
         ) : null}
         {!!currentMessage?.workout ? renderCustomView(props) : null}
         {!!currentMessage?.createdAt ? (
@@ -324,12 +328,13 @@ const renderBubble = (
         </Text>
         {!!currentMessage?.image ? <MessageImage props={props} theme={theme} /> : null}
         {!!currentMessage?.text && !currentMessage?.workoutCompleted ? (
-          <View className="max-w-[85%] rounded-card rounded-bl-tag bg-bg-cardElevated px-[16px] py-[12px]">
+          <SkinBox className="max-w-[85%] rounded-card rounded-bl-tag bg-bg-cardElevated px-[16px] py-[12px]">
             {renderMessageText(props, theme)}
-          </View>
+          </SkinBox>
         ) : null}
         {currentMessage?.showSettingsButton && onGoToSettings ? (
-          <Pressable
+          <SkinPressable
+            tone="primary"
             onPress={onGoToSettings}
             className="mt-2 rounded-full px-4 py-2 active:opacity-70"
             style={{ backgroundColor: theme.colors.accent.primary, alignSelf: 'flex-start' }}
@@ -343,7 +348,7 @@ const renderBubble = (
             >
               {goToSettingsLabel}
             </Text>
-          </Pressable>
+          </SkinPressable>
         ) : null}
         {currentMessage?.workoutCompleted ||
         currentMessage?.workout ||
@@ -511,7 +516,10 @@ function SeededComposer({
   };
 
   return (
-    <View className="flex-1 flex-row items-center rounded-card border border-border-light bg-bg-card pl-[4px]">
+    <SkinBox
+      nested
+      className="flex-1 flex-row items-center rounded-card border border-border-light bg-bg-card pl-[4px]"
+    >
       {isImageAttachmentEnabled ? (
         <Pressable
           accessibilityRole="button"
@@ -537,7 +545,7 @@ function SeededComposer({
           multiline: true,
         }}
       />
-    </View>
+    </SkinBox>
   );
 }
 
@@ -1245,7 +1253,8 @@ export function CoachModal({
           const isArmed = pendingIntention === intention;
 
           return (
-            <Pressable
+            <SkinPressable
+              tone={isArmed ? 'primary' : 'neutral'}
               key={intention}
               disabled={photoSendInProgress}
               onPress={() => void toggleIntention(intention)}
@@ -1260,7 +1269,7 @@ export function CoachModal({
             >
               <Icon size={theme.iconSize.md} color={iconColor(theme)} />
               <Text className="text-sm font-medium text-text-primary">{t(labelKey)}</Text>
-            </Pressable>
+            </SkinPressable>
           );
         })}
       </ScrollView>

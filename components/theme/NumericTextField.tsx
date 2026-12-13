@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
-import type { TextInputInstance } from 'react-native';
+import type { TextInputInstance, ViewStyle } from 'react-native';
 import { Platform, Text, TextInput, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export type NumericTextFieldSize = 'hero' | 'field' | 'cell';
 
@@ -48,6 +50,7 @@ export function NumericTextField({
   testID,
 }: NumericTextFieldProps) {
   const theme = useTheme();
+  const { skin } = theme;
   const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
 
@@ -59,6 +62,86 @@ export function NumericTextField({
   const weight =
     size === 'hero' ? theme.typography.fontWeight.bold : theme.typography.fontWeight.semibold;
   const showPlaceholder = placeholder != null && value === '' && !focused;
+  const accent = isPlated(skin) ? skin.tones.primary.fill : theme.colors.accent.primary;
+
+  const field = (
+    <>
+      <TextInput
+        ref={inputRef}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        testID={testID}
+        value={value}
+        editable={editable}
+        onChangeText={onChangeText}
+        keyboardType={integer ? 'number-pad' : 'decimal-pad'}
+        inputMode={integer ? 'numeric' : 'decimal'}
+        // Android's native select-on-focus is unreliable; select explicitly instead, as the theme
+        // `TextInput` does.
+        selectTextOnFocus={Platform.OS === 'ios'}
+        onFocus={() => {
+          setFocused(true);
+          if (Platform.OS === 'android' && value) {
+            inputRef.current?.setSelection(0, value.length);
+          }
+        }}
+        onBlur={() => setFocused(false)}
+        style={{
+          minHeight: metrics.minHeight,
+          padding: 0,
+          color: marked ? accent : theme.colors.text.primary,
+          fontSize: metrics.fontSize,
+          fontWeight: weight,
+          fontVariant: ['tabular-nums'],
+          textAlign: 'center',
+        }}
+      />
+      {showPlaceholder ? (
+        <View
+          pointerEvents="none"
+          className="absolute inset-0 items-center justify-center"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Text
+            style={{
+              color: theme.colors.text.tertiary,
+              fontSize: metrics.fontSize,
+              fontWeight: weight,
+              fontVariant: ['tabular-nums'],
+            }}
+          >
+            {placeholder}
+          </Text>
+        </View>
+      ) : null}
+    </>
+  );
+
+  if (isPlated(skin)) {
+    let faceStyle: ViewStyle = {};
+    if (!surface) {
+      faceStyle = { backgroundColor: 'transparent', borderWidth: 0 };
+    } else if (invalid) {
+      faceStyle = { borderColor: theme.colors.status.error, borderWidth: skin.outline.strong };
+    } else if (focused) {
+      faceStyle = { borderColor: accent, borderWidth: skin.outline.strong };
+    }
+
+    return (
+      <SkinSurface
+        tone="dark"
+        plate="none"
+        outline={surface ? 'regular' : 'none'}
+        tier="rect"
+        radius={theme.borderRadius.control}
+        style={{ width: width ?? '100%' }}
+        faceStyle={[{ minHeight: metrics.minHeight, justifyContent: 'center' }, faceStyle]}
+      >
+        {field}
+      </SkinSurface>
+    );
+  }
 
   let borderColor = surface ? theme.colors.background.ink10 : 'transparent';
   if (invalid) {
@@ -86,55 +169,7 @@ export function NumericTextField({
         borderBottomColor: marked && !invalid ? theme.colors.accent.primary : borderColor,
       }}
     >
-      <TextInput
-        ref={inputRef}
-        accessibilityLabel={accessibilityLabel}
-        accessibilityHint={accessibilityHint}
-        testID={testID}
-        value={value}
-        editable={editable}
-        onChangeText={onChangeText}
-        keyboardType={integer ? 'number-pad' : 'decimal-pad'}
-        inputMode={integer ? 'numeric' : 'decimal'}
-        // Android's native select-on-focus is unreliable; select explicitly instead, as the theme
-        // `TextInput` does.
-        selectTextOnFocus={Platform.OS === 'ios'}
-        onFocus={() => {
-          setFocused(true);
-          if (Platform.OS === 'android' && value) {
-            inputRef.current?.setSelection(0, value.length);
-          }
-        }}
-        onBlur={() => setFocused(false)}
-        style={{
-          minHeight: metrics.minHeight,
-          padding: 0,
-          color: marked ? theme.colors.accent.primary : theme.colors.text.primary,
-          fontSize: metrics.fontSize,
-          fontWeight: weight,
-          fontVariant: ['tabular-nums'],
-          textAlign: 'center',
-        }}
-      />
-      {showPlaceholder ? (
-        <View
-          pointerEvents="none"
-          className="absolute inset-0 items-center justify-center"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Text
-            style={{
-              color: theme.colors.text.tertiary,
-              fontSize: metrics.fontSize,
-              fontWeight: weight,
-              fontVariant: ['tabular-nums'],
-            }}
-          >
-            {placeholder}
-          </Text>
-        </View>
-      ) : null}
+      {field}
     </View>
   );
 }

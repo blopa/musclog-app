@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 
+import { NavOverlayTarget } from '@/components/navigation/NavOverlayFrame';
 import { useTheme } from '@/hooks/useTheme';
 
 const TARGET_SIZE = 48;
@@ -24,23 +25,21 @@ type SwitchTargetsProps = {
 export function SwitchTargets({ icon: Icon, side, spot }: SwitchTargetsProps) {
   const theme = useTheme();
   const clearance = spot.radius + BUTTON_GAP;
-  const target = (progress: number) => (
-    <View
-      className="items-center justify-center rounded-full"
-      style={{
-        width: TARGET_SIZE,
-        height: TARGET_SIZE,
-        backgroundColor:
-          progress >= 0.5 ? theme.colors.accent.primary : theme.colors.overlay.scrim60,
-        transform: [{ scale: 1 + progress * 0.3 }],
-      }}
-    >
-      <Icon
-        size={theme.iconSize.lg}
-        color={progress >= 0.5 ? theme.colors.text.onAccent : theme.colors.text.alwaysWhite}
+  const target = (progress: number) => {
+    const highlighted = progress >= 0.5;
+
+    return (
+      <NavOverlayTarget
+        icon={Icon}
+        size={TARGET_SIZE}
+        iconSize={theme.iconSize.lg}
+        progress={progress}
+        highlighted={highlighted}
+        tone={highlighted ? 'yellow' : 'paper'}
+        flatIconColor={highlighted ? theme.colors.text.onAccent : theme.colors.text.alwaysWhite}
       />
-    </View>
-  );
+    );
+  };
 
   return (
     <View

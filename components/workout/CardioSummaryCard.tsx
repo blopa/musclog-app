@@ -2,6 +2,7 @@ import { Footprints, Zap } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import type { CardioActivity } from '@/utils/cardioEnergy';
 
@@ -17,7 +18,7 @@ export function CardioSummaryCard({ activity, distance, pace }: CardioSummaryCar
   const Icon = activity === 'run' ? Zap : Footprints;
 
   return (
-    <View
+    <SkinBox
       className="flex-row items-center gap-4 rounded-card p-4"
       style={{ backgroundColor: theme.colors.background.ink5 }}
       testID="cardio-summary"
@@ -40,6 +41,6 @@ export function CardioSummaryCard({ activity, distance, pace }: CardioSummaryCar
           </View>
         ) : null}
       </View>
-    </View>
+    </SkinBox>
   );
 }

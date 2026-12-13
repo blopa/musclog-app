@@ -2,8 +2,10 @@ import { ReactNode, useRef, useState } from 'react';
 import type { TextInputInstance } from 'react-native';
 import { Platform, Text, TextInput as RNTextInput, View } from 'react-native';
 
+import { FieldSurface } from '@/components/skin/FieldSurface';
 import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
+import { isPlated } from '@/utils/skin';
 
 type MacroInputVariant = 'default' | 'success' | 'warning' | 'error' | 'info' | 'accent';
 type MacroInputSize = 'full' | 'half';
@@ -73,17 +75,8 @@ export function MacroInput({
   const borderColor = variantBorderColors[variant];
   const config = sizeConfig[size];
 
-  return (
-    <View
-      className="overflow-hidden rounded-control border border-ink/10 bg-bg-card"
-      style={
-        {
-          width: size === 'half' ? '47%' : '100%',
-          padding: config.padding,
-          borderColor: isFocused ? borderColor : theme.colors.background.ink10,
-        } as any
-      }
-    >
+  const content = (
+    <>
       <View className="mb-1 flex-row items-start justify-between">
         <Text className="text-xs font-semibold text-text-secondary">{label}</Text>
         {topRightElement}
@@ -114,6 +107,33 @@ export function MacroInput({
           style={{ backgroundColor: highlightColor }}
         />
       ) : null}
+    </>
+  );
+
+  if (isPlated(theme.skin)) {
+    return (
+      <FieldSurface
+        focused={isFocused}
+        style={{ width: size === 'half' ? '47%' : '100%' }}
+        faceStyle={{ padding: config.padding }}
+      >
+        {content}
+      </FieldSurface>
+    );
+  }
+
+  return (
+    <View
+      className="overflow-hidden rounded-control border border-ink/10 bg-bg-card"
+      style={
+        {
+          width: size === 'half' ? '47%' : '100%',
+          padding: config.padding,
+          borderColor: isFocused ? borderColor : theme.colors.background.ink10,
+        } as any
+      }
+    >
+      {content}
     </View>
   );
 }

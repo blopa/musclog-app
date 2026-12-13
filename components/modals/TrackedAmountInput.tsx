@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextButton } from '@/components/theme/TextButton';
 import type Food from '@/database/models/Food';
@@ -40,7 +41,7 @@ function ServingsInput({ value, onChange, unitLabel }: ServingsAmount) {
   const { t } = useTranslation();
 
   return (
-    <View className="rounded-card border border-border-light bg-bg-card p-4">
+    <SkinBox className="rounded-card border border-border-light bg-bg-card p-4">
       <StepperInput
         label={t('food.foodDetails.servings')}
         value={value}
@@ -51,7 +52,7 @@ function ServingsInput({ value, onChange, unitLabel }: ServingsAmount) {
         onChangeValue={onChange}
         unit={unitLabel || t('food.foodDetails.serving')}
       />
-    </View>
+    </SkinBox>
   );
 }
 
@@ -90,7 +91,7 @@ function FoodGramsInput({
   return (
     <View className="gap-3">
       {food && amountEntry.mode === 'volume' ? (
-        <View className="rounded-card border border-border-light bg-bg-card p-4">
+        <SkinBox className="rounded-card border border-border-light bg-bg-card p-4">
           <FoodAmountInput
             label={t('food.addFoodItemToMeal.amount')}
             foodName={food.name ?? foodName}
@@ -100,7 +101,7 @@ function FoodGramsInput({
             onChange={onVolumeChange}
             testID="food-details-amount"
           />
-        </View>
+        </SkinBox>
       ) : (
         <ServingSizeSelector
           value={value}

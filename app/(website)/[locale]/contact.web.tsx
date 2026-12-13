@@ -83,7 +83,7 @@ export default function Contact() {
 
           <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
             <div
-              className="rounded-card border p-6 md:p-8"
+              className="site-card rounded-card border p-6 md:p-8"
               style={{
                 backgroundColor: ink(0.03),
                 borderColor: ink(0.1),
@@ -178,7 +178,7 @@ export default function Contact() {
                 {!submitted ? (
                   <button
                     type="submit"
-                    className="flex w-full items-center justify-center gap-2 rounded-control px-6 py-3 text-sm font-semibold text-text-primary transition-opacity hover:opacity-90 active:opacity-80"
+                    className="site-key site-tone-primary flex w-full items-center justify-center gap-2 rounded-control px-6 py-3 text-sm font-semibold text-text-primary transition-opacity hover:opacity-90 active:opacity-80"
                     style={{ backgroundColor: BRAND_GREEN }}
                   >
                     <Send className="h-4 w-4" color="white" />
@@ -188,7 +188,7 @@ export default function Contact() {
                   <div className="space-y-4">
                     <a
                       href={mailtoUrl}
-                      className="flex w-full items-center justify-center gap-2 rounded-control px-6 py-3 text-sm font-semibold text-text-primary transition-opacity hover:opacity-90 active:opacity-80"
+                      className="site-key flex w-full items-center justify-center gap-2 rounded-control px-6 py-3 text-sm font-semibold text-text-primary transition-opacity hover:opacity-90 active:opacity-80"
                       style={{ backgroundColor: BRAND_GREEN }}
                     >
                       <Mail className="h-4 w-4" color="white" />
@@ -215,7 +215,7 @@ export default function Contact() {
 
             <div className="flex flex-col gap-4">
               <div
-                className="rounded-card border p-6"
+                className="site-card rounded-card border p-6"
                 style={{
                   backgroundColor: ink(0.03),
                   borderColor: ink(0.1),
@@ -228,7 +228,7 @@ export default function Contact() {
                   {connectLinks.map(({ description, href, icon: Icon, title }) => (
                     <a key={title} href={href} className="group flex items-start gap-4">
                       <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border transition-colors"
+                        className="site-tile site-tone-cyan flex h-9 w-9 shrink-0 items-center justify-center rounded-control border transition-colors"
                         style={{
                           backgroundColor: ink(0.04),
                           borderColor: ink(0.1),
@@ -257,7 +257,7 @@ export default function Contact() {
                     <a
                       href="#"
                       aria-label="YouTube"
-                      className="flex h-9 w-9 items-center justify-center rounded-control border transition-colors hover:border-accent-primary/40 hover:text-text-primary"
+                      className="site-key flex h-9 w-9 items-center justify-center rounded-control border transition-colors hover:border-accent-primary/40 hover:text-text-primary"
                       style={{
                         backgroundColor: ink(0.04),
                         borderColor: ink(0.1),
@@ -271,7 +271,7 @@ export default function Contact() {
                     <a
                       href="#"
                       aria-label="X (Twitter)"
-                      className="flex h-9 w-9 items-center justify-center rounded-control border transition-colors hover:border-accent-primary/40 hover:text-text-primary"
+                      className="site-key flex h-9 w-9 items-center justify-center rounded-control border transition-colors hover:border-accent-primary/40 hover:text-text-primary"
                       style={{
                         backgroundColor: ink(0.04),
                         borderColor: ink(0.1),
@@ -287,14 +287,14 @@ export default function Contact() {
               </div>
 
               <div
-                className="flex items-start gap-4 rounded-card border p-5"
+                className="site-card site-tone-cyan flex items-start gap-4 rounded-card border p-5"
                 style={{
                   backgroundColor: brandBright(0.04),
                   borderColor: brandBright(0.2),
                 }}
               >
                 <div
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border"
+                  className="site-tile site-tone-yellow flex h-9 w-9 shrink-0 items-center justify-center rounded-control border"
                   style={{
                     backgroundColor: brandBright(0.1),
                     borderColor: brandBright(0.2),

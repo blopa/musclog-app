@@ -13,6 +13,7 @@ import { useLastUsedLabel } from '@/components/devices/useLastUsedLabel';
 import { MasterLayout } from '@/components/MasterLayout';
 import { BleDevicePreviewModal } from '@/components/modals/BleDevicePreviewModal';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Accordion } from '@/components/theme/Accordion';
 import { Button } from '@/components/theme/Button';
 import { ListGroup } from '@/components/theme/ListGroup';
@@ -187,7 +188,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
   return (
     <View className="gap-4">
       {blockedBy ? <BluetoothNotice blockedBy={blockedBy} /> : null}
-      <View className="gap-3 rounded-card border border-border-light bg-bg-tint p-4">
+      <SkinBox className="gap-3 rounded-card border border-border-light bg-bg-tint p-4">
         <DeviceStatusLabel status={status} receiving={receiving} />
         <Text className="text-sm text-text-secondary">
           {[battery, lastUsed]
@@ -204,7 +205,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
           onPress={isConnectedOrTrying ? sensorLink.disconnect : connect}
           testID="device-connect"
         />
-      </View>
+      </SkinBox>
 
       <ListGroup>
         <ListRow

@@ -2,6 +2,7 @@ import { AlertCircle, Check, ChevronDown, ChevronUp, MinusCircle } from 'lucide-
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -74,7 +75,10 @@ export function ImportReviewRow({
 
   if (!choice) {
     return (
-      <View className="mx-4 mb-3 gap-3 rounded-card border border-border-light bg-bg-card p-4">
+      <SkinBox
+        nested
+        className="mx-4 mb-3 gap-3 rounded-card border border-border-light bg-bg-card p-4"
+      >
         <View className="flex-row items-start gap-3">
           <AlertCircle size={theme.iconSize.md} color={theme.colors.status.warning} />
           <View className="min-w-0 flex-1">
@@ -85,7 +89,7 @@ export function ImportReviewRow({
           </View>
         </View>
         {actions}
-      </View>
+      </SkinBox>
     );
   }
 

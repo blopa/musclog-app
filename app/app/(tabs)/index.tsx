@@ -38,6 +38,8 @@ import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryMod
 import { UserMenuModal } from '@/components/modals/UserMenuModal';
 import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
 import ShowMoreButton from '@/components/ShowMoreButton';
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
@@ -54,6 +56,7 @@ import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
@@ -63,12 +66,14 @@ import { useUser } from '@/hooks/useUser';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { refreshDailyStepsIfStale } from '@/services/dailyStepsRefresh';
 import { isProduction } from '@/utils/app';
+import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { runEntryOnboardingRedirect } from '@/utils/entryOnboardingRedirect';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
+import { isPlated } from '@/utils/skin';
 
 declare global {
   var __PENDING_WIDGET_ACTION: string | undefined;
@@ -100,6 +105,9 @@ type GoalsManagementTab = (typeof GOALS_MANAGEMENT_TAB)[keyof typeof GOALS_MANAG
 export default function HomeScreen() {
   const [widgetCameraLaunch] = useState(() => global.__PENDING_WIDGET_ACTION === 'open-camera');
   const theme = useTheme();
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  const displayFont = useDisplayFont();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { user: dbUser, isLoading: isLoadingUser } = useUser();
@@ -389,37 +397,82 @@ export default function HomeScreen() {
             {isLoadingUser ? (
               <SkeletonLoader width={44} height={44} borderRadius={22} />
             ) : (
-              <AnimatedContent>
-                <View
-                  className="h-11 w-11 items-center justify-center overflow-hidden rounded-full border"
-                  style={{
-                    borderColor: avatar ? avatar.color : theme.colors.accent.primary,
-                    backgroundColor: avatar
-                      ? avatar.backgroundColor
-                      : theme.colors.background.imageLight,
-                  }}
-                >
-                  {avatar ? (
-                    createElement(avatar.IconComponent, {
-                      size: theme.iconSize.lg,
-                      color: avatar.color,
-                    })
-                  ) : (
-                    <Text className="text-base font-semibold text-text-primary">
-                      {dbUser?.fullName?.charAt(0).toUpperCase() || 'G'}
-                    </Text>
-                  )}
-                </View>
-              </AnimatedContent>
+              <>
+                {plated ? (
+                  <Sticker size={44} tone={getAvatarStickerTone(dbUser?.avatarColor)} tilt={-4}>
+                    {(ink) =>
+                      avatar ? (
+                        createElement(avatar.IconComponent, { size: theme.iconSize.lg, color: ink })
+                      ) : (
+                        <Text style={[displayFont, { color: ink, fontSize: 20 }]}>
+                          {dbUser?.fullName?.charAt(0).toUpperCase() || 'G'}
+                        </Text>
+                      )
+                    }
+                  </Sticker>
+                ) : null}
+                {!plated ? (
+                  <AnimatedContent>
+                    <View
+                      className="h-11 w-11 items-center justify-center overflow-hidden rounded-full border"
+                      style={{
+                        borderColor: avatar ? avatar.color : theme.colors.accent.primary,
+                        backgroundColor: avatar
+                          ? avatar.backgroundColor
+                          : theme.colors.background.imageLight,
+                      }}
+                    >
+                      {avatar ? (
+                        createElement(avatar.IconComponent, {
+                          size: theme.iconSize.lg,
+                          color: avatar.color,
+                        })
+                      ) : (
+                        <Text className="text-base font-semibold text-text-primary">
+                          {dbUser?.fullName?.charAt(0).toUpperCase() || 'G'}
+                        </Text>
+                      )}
+                    </View>
+                  </AnimatedContent>
+                ) : null}
+              </>
             )}
           </Pressable>
-          <Text
-            accessibilityRole="header"
-            className="min-w-0 flex-1 text-right text-2xl font-bold text-text-primary"
-            numberOfLines={1}
-          >
-            {headerDate}
-          </Text>
+          {plated ? (
+            <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end' }}>
+              <SkinSurface
+                tone="yellow"
+                plate="sm"
+                tier="slab"
+                seed="home-date"
+                style={{ maxWidth: '100%' }}
+                faceStyle={{ paddingHorizontal: 12, paddingVertical: 7 }}
+              >
+                <Text
+                  accessibilityRole="header"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[
+                    displayFont,
+                    {
+                      color: skin.tones.yellow.ink,
+                      fontSize: 20,
+                    },
+                  ]}
+                >
+                  {headerDate}
+                </Text>
+              </SkinSurface>
+            </View>
+          ) : (
+            <Text
+              accessibilityRole="header"
+              className="min-w-0 flex-1 text-right text-2xl font-bold text-text-primary"
+              numberOfLines={1}
+            >
+              {headerDate}
+            </Text>
+          )}
           {SHOW_NOTIFICATIONS ? (
             <Pressable
               accessibilityRole="button"

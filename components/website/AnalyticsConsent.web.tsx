@@ -81,7 +81,7 @@ export function AnalyticsConsent() {
       <div
         role="dialog"
         aria-label={t('ariaLabel')}
-        className="pointer-events-auto flex w-full max-w-2xl flex-col items-start gap-4 rounded-card border p-5 sm:flex-row sm:items-center"
+        className="site-card site-tone-cyan pointer-events-auto flex w-full max-w-2xl flex-col items-start gap-4 rounded-card border p-5 sm:flex-row sm:items-center"
         style={{
           backgroundColor: surface(),
           borderColor: ink(0.08),
@@ -89,7 +89,7 @@ export function AnalyticsConsent() {
       >
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <div
-            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-control border"
+            className="site-tile site-tone-yellow mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-control border"
             style={{
               backgroundColor: brand(0.1),
               borderColor: brand(0.24),
@@ -111,7 +111,7 @@ export function AnalyticsConsent() {
           <button
             type="button"
             onClick={reject}
-            className="flex-1 rounded-control border px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:bg-ink/10 sm:flex-none"
+            className="site-key flex-1 rounded-control border px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:bg-ink/10 sm:flex-none"
             style={{ borderColor: ink(0.16) }}
           >
             {t('reject')}
@@ -119,7 +119,7 @@ export function AnalyticsConsent() {
           <button
             type="button"
             onClick={accept}
-            className="flex-1 rounded-control px-4 py-2 text-sm font-semibold text-text-on-accent transition-colors hover:brightness-95 sm:flex-none"
+            className="site-key site-tone-primary flex-1 rounded-control px-4 py-2 text-sm font-semibold text-text-on-accent transition-colors hover:brightness-95 sm:flex-none"
             style={{ backgroundColor: BRAND_GREEN }}
           >
             {t('accept')}

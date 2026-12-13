@@ -78,6 +78,10 @@
       "delete": {
         "title": "Eliminare l’instradamento intelligente?",
         "message": "I comandi vocali funzionano come prima. I tuoi dati non cambiano."
+      },
+      "addOn": {
+        "label": "Scarica anche l’instradamento intelligente",
+        "hint": "{{size}}. Consigliato per l’IA su questo telefono: capisce l’intenzione di una richiesta, così i comandi vocali e le domande sui dati funzionano meglio."
       }
     },
     "textModel": {

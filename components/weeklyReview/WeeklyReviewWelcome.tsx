@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -42,9 +43,13 @@ export function WeeklyReviewWelcome({
         ) : null}
         {POINTS.map(({ key, icon: Icon, textKey }) => (
           <View key={key} className="flex-row items-start gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10">
-              <Icon size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </View>
+            <Sticker
+              size={theme.size['10']}
+              flatClassName="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10"
+              flatInk={theme.colors.accent.primary}
+            >
+              {(ink) => <Icon size={theme.iconSize.md} color={ink} />}
+            </Sticker>
             <Text className="flex-1 text-sm text-text-secondary">
               {t(textKey, { weekday: weekdayLabel })}
             </Text>

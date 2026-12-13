@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { AreaChart } from '@/components/charts/AreaChart';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { MacroMusclePoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -30,7 +31,9 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
       <ProgressChartSection title={t('progress.correlationView.macroMuscle')}>
         <View className="mb-4 flex-row flex-wrap items-center gap-2">
           {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-            <TouchableOpacity
+            <SkinPressable
+              as="touchable"
+              tone={aggregation === agg ? 'primary' : 'neutral'}
               key={agg}
               onPress={() => setAggregation(agg)}
               className={`rounded-control px-3 py-1.5 ${
@@ -42,7 +45,7 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
               >
                 {t(`common.time.${agg}`)}
               </Text>
-            </TouchableOpacity>
+            </SkinPressable>
           ))}
         </View>
         <View className="items-center justify-center py-10">
@@ -75,7 +78,9 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
     <ProgressChartSection title={t('progress.correlationView.macroMuscle')}>
       <View className="mb-4 flex-row flex-wrap items-center gap-2">
         {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-          <TouchableOpacity
+          <SkinPressable
+            as="touchable"
+            tone={aggregation === agg ? 'primary' : 'neutral'}
             key={agg}
             onPress={() => setAggregation(agg)}
             className={`rounded-control px-3 py-1.5 ${
@@ -87,7 +92,7 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
             >
               {t(`common.time.${agg}`)}
             </Text>
-          </TouchableOpacity>
+          </SkinPressable>
         ))}
       </View>
       <View>

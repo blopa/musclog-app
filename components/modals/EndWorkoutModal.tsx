@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -48,7 +49,7 @@ export function EndWorkoutModal({
           onPress={(e) => e.stopPropagation()}
           style={{ width: '100%', maxWidth: theme.size['384'] }}
         >
-          <View
+          <SkinBox
             style={{
               backgroundColor: theme.colors.background.cardElevated,
               borderRadius: theme.borderRadius['3xl'],
@@ -81,7 +82,7 @@ export function EndWorkoutModal({
                     {t('endWorkout.title')}
                   </Text>
                 </View>
-                <Pressable
+                <SkinPressable
                   accessibilityRole="button"
                   accessibilityLabel={t('common.close')}
                   className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-tint active:bg-bg-cardElevated"
@@ -89,7 +90,7 @@ export function EndWorkoutModal({
                   disabled={isBusy}
                 >
                   <X size={theme.iconSize.md} color={theme.colors.text.secondary} />
-                </Pressable>
+                </SkinPressable>
               </View>
             </View>
 
@@ -145,7 +146,7 @@ export function EndWorkoutModal({
                 disabled={isSaving || isDiscarding}
               />
             </View>
-          </View>
+          </SkinBox>
         </Pressable>
       </Pressable>
     </Modal>

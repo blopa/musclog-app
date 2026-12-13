@@ -3,6 +3,7 @@ import { type PropsWithChildren } from 'react';
 
 import { WEBSITE_LOCALES } from '@/components/website/localeRoutes';
 import { qrCodeSvgData } from '@/components/website/qrCodeSvg';
+import { retroSkinCss } from '@/components/website/retroSkinCss';
 import { WEBSITE_GOOGLE_PLAY_URL } from '@/components/website/storeLinks';
 import { websiteLoggyCss } from '@/components/website/websiteLoggyAssets';
 import deDeWebsite from '@/lang/locales/de-de/website.json';
@@ -15,7 +16,7 @@ import plPlWebsite from '@/lang/locales/pl-pl/website.json';
 import ptBrWebsite from '@/lang/locales/pt-br/website.json';
 import ruRuWebsite from '@/lang/locales/ru-ru/website.json';
 import trTrWebsite from '@/lang/locales/tr-tr/website.json';
-import { DEFAULT_THEME_BY_MODE } from '@/theme.registry';
+import { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_IDS } from '@/theme.registry';
 import { darkColors, themeCssVariables } from '@/theme.tokens';
 import { THEME_MIRROR_STORAGE_KEY } from '@/utils/themeMirror';
 import { themePrepainter } from '@/utils/themePrepaint';
@@ -83,9 +84,10 @@ const THEME_PREPAINT_SCRIPT = `(${themePrepainter.toString()})(${JSON.stringify(
 })}, ${JSON.stringify({
   dark: DEFAULT_THEME_BY_MODE.dark,
   light: DEFAULT_THEME_BY_MODE.light,
-})});`;
+})}, ${JSON.stringify(Object.fromEntries(THEME_IDS.map((id) => [id, skinIdOf(id)])))});`;
 
 const LOGGY_CSS = websiteLoggyCss(process.env.EXPO_BASE_URL);
+const RETRO_SKIN_CSS = retroSkinCss();
 
 function phoneFrameScaler(naturalH: number) {
   try {
@@ -188,6 +190,7 @@ export default function Root({ children }: PropsWithChildren) {
           }
         `}</style>
         <style dangerouslySetInnerHTML={{ __html: LOGGY_CSS }} />
+        <style dangerouslySetInnerHTML={{ __html: RETRO_SKIN_CSS }} />
         {headNodes}
       </head>
       <body

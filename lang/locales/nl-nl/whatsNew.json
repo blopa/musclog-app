@@ -495,6 +495,13 @@
             "description": "Later vind je dit in Instellingen, onder Hulp en feedback."
           }
         }
+      },
+      "v2_20_2": {
+        "retro": {
+          "title": "Ontdek Retro Dark",
+          "description": "Heldere kleuren, dikke contouren en speelse vormen. Zet de schakelaar om en probeer het meteen. Je kunt altijd weer terugschakelen.",
+          "toggle": "Probeer het Retro Dark-thema"
+        }
       }
     }
   }

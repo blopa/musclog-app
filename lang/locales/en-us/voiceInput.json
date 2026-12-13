@@ -147,6 +147,36 @@
       "notUsed": "Not used with this AI",
       "useRecommended": "Use the recommended order"
     },
+    "workout": {
+      "holdToSpeak": "Hold to speak a workout command",
+      "buttonLabel": "Hold to speak",
+      "couldNotParse": "Could not understand that command. Nothing was changed.",
+      "noUnresolvedSet": "All sets for this exercise are already done.",
+      "lastExercise": "You're already on the last exercise.",
+      "noActiveRest": "No rest timer is running.",
+      "restStarted": "Rest timer set to {{duration}}.",
+      "restAdjusted": "Rest timer updated to {{duration}}.",
+      "restSkipped": "Rest timer skipped.",
+      "logSet": {
+        "title": "Log set",
+        "save": "Save set",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "Skip this set?",
+        "message": "Skip {{set}} of {{exercise}}?",
+        "confirm": "Skip set"
+      },
+      "nextExercise": {
+        "title": "Move to next exercise?",
+        "message_one": "{{exercise}} still has {{count}} set left. Move to {{nextExercise}} anyway?",
+        "message_few": "{{exercise}} still has {{count}} sets left. Move to {{nextExercise}} anyway?",
+        "message_many": "{{exercise}} still has {{count}} sets left. Move to {{nextExercise}} anyway?",
+        "message_other": "{{exercise}} still has {{count}} sets left. Move to {{nextExercise}} anyway?",
+        "confirm": "Next exercise",
+        "moved": "Moved to {{exercise}}."
+      }
+    },
     "allow": "Allow",
     "notNow": "Not now"
   }

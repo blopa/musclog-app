@@ -1,0 +1,112 @@
+import { fireEvent, render } from '@testing-library/react';
+import type { ReactNode } from 'react';
+
+import { Button } from '@/components/theme/Button';
+import { getButtonSkinLook } from '@/components/theme/buttonMetrics';
+import { useTheme } from '@/hooks/useTheme';
+import { THEMES } from '@/theme';
+
+jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+jest.mock('@/components/decorativeSvgProps', () => ({
+  DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
+}));
+jest.mock('react-native-svg', () => {
+  const host =
+    (tag: string) =>
+    ({ children, ...props }: { children?: ReactNode } & Record<string, unknown>) =>
+      require('react').createElement(tag, props, children);
+
+  return { __esModule: true, default: host('svg'), Path: host('path') };
+});
+
+const mockedTheme = jest.mocked(useTheme);
+const retro = THEMES['kinetic-retro'];
+const depth = THEMES['kinetic-depth'];
+
+describe('Button on the flat skin', () => {
+  it('draws no plate and keeps its role, label and press', () => {
+    mockedTheme.mockReturnValue(depth);
+    const onPress = jest.fn();
+    const { container, getByRole } = render(
+      <Button label="Save" onPress={onPress} testID="save" />
+    );
+
+    expect(container.querySelector('svg')).toBeNull();
+    const button = getByRole('button');
+    expect(button.textContent).toBe('Save');
+    fireEvent.click(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Button on the memphis skin', () => {
+  it('prints the label in the primary tone ink on its fill and keeps role and press', () => {
+    mockedTheme.mockReturnValue(retro);
+    const onPress = jest.fn();
+    const { getByRole, getByText } = render(<Button label="Save" onPress={onPress} />);
+
+    const button = getByRole('button');
+    fireEvent.click(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(getByText('Save')).toBeTruthy();
+    const label = getByText('Save') as HTMLElement;
+    expect(label.style.color).not.toBe('');
+  });
+
+  it('pads the wrapper by the plate and keeps a disabled button plate-free and unpressable', () => {
+    mockedTheme.mockReturnValue(retro);
+    const onPress = jest.fn();
+    const { container, getByRole } = render(
+      <Button label="Save" size="md" disabled onPress={onPress} testID="save" />
+    );
+
+    const button = getByRole('button');
+    fireEvent.click(button);
+    expect(onPress).not.toHaveBeenCalled();
+    const padded = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
+    );
+    expect(padded).toHaveLength(0);
+  });
+
+  it('draws the plate for an enabled button', () => {
+    mockedTheme.mockReturnValue(retro);
+    const { container } = render(<Button label="Save" size="md" />);
+
+    const padded = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
+    );
+    expect(padded.length).toBeGreaterThan(0);
+  });
+});
+
+describe('getButtonSkinLook', () => {
+  it('gives the accent button the primary tone, a slab only when large', () => {
+    expect(getButtonSkinLook('accent', 'md', false)).toEqual({
+      tone: 'primary',
+      plate: 'sm',
+      tier: 'rect',
+    });
+    expect(getButtonSkinLook('accent', 'xl', false)).toEqual({
+      tone: 'primary',
+      plate: 'md',
+      tier: 'slab',
+    });
+  });
+
+  it('draws no plate on outline or disabled buttons', () => {
+    expect(getButtonSkinLook('outline', 'lg', false).plate).toBe('none');
+    expect(getButtonSkinLook('roseOutline', 'lg', false).plate).toBe('none');
+    expect(getButtonSkinLook('accent', 'lg', true)).toEqual({
+      tone: 'dark',
+      plate: 'none',
+      tier: 'rect',
+    });
+  });
+
+  it('maps the rose and gradient variants onto pink and yellow', () => {
+    expect(getButtonSkinLook('rose', 'md', false).tone).toBe('pink');
+    expect(getButtonSkinLook('discard', 'md', false).tone).toBe('pink');
+    expect(getButtonSkinLook('gradientCta', 'md', false).tone).toBe('yellow');
+  });
+});

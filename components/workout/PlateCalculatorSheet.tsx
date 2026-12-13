@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinBox } from '@/components/skin/SkinBox';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -106,7 +107,8 @@ export function PlateCalculatorSheet({
             </View>
             <View className="gap-2">
               {load.platesPerSide.map((plate) => (
-                <View
+                <SkinBox
+                  nested
                   key={plate.weightKg}
                   className="flex-row items-center justify-between rounded-control px-4 py-3"
                   style={{ backgroundColor: theme.colors.background.card }}
@@ -123,13 +125,14 @@ export function PlateCalculatorSheet({
                   <Text className="text-lg" style={{ color: theme.colors.text.secondary }}>
                     × {plate.count}
                   </Text>
-                </View>
+                </SkinBox>
               ))}
             </View>
           </View>
         ) : null}
 
-        <View
+        <SkinBox
+          nested
           className="flex-row items-center justify-between rounded-control px-4 py-3"
           style={{ backgroundColor: theme.colors.background.card }}
         >
@@ -139,7 +142,7 @@ export function PlateCalculatorSheet({
           <Text className="font-bold" style={{ color: theme.colors.text.primary }}>
             {show(loading.barWeightKg)} {unit}
           </Text>
-        </View>
+        </SkinBox>
 
         {load.belowBar ? null : (
           <Text

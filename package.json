@@ -1,6 +1,6 @@
 {
   "name": "musclog",
-  "version": "2.20.1",
+  "version": "2.20.6",
   "engines": {
     "node": "26.x"
   },
@@ -8,6 +8,7 @@
     "playwright-runner": "node tests/run-tests.js",
     "generate-workout-log": "node scripts/generate-workout-log.js",
     "coach:sentences": "node scripts/coach-sentences.js",
+    "workout-voice:sentences": "node scripts/workout-voice-sentences.js",
     "generate-nutrition-log": "node scripts/generate-nutrition-log.js",
     "generate-open-source-notices": "node scripts/generate-open-source-notices.js",
     "screenshots:build": "node scripts/web-build.js ensure",
@@ -151,6 +152,7 @@
     "test:upgrade:web": "node tests/run-tests.js --grep \"SDK 58 compatibility\" --project portrait-6.7"
   },
   "optionalDependencies": {
+    "fontkit": "^2.0.4",
     "pdfkit": "^0.20.2",
     "sharp": "^0.35.6"
   },

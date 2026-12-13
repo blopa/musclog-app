@@ -1,23 +1,27 @@
 import { ChevronRight } from 'lucide-react-native';
-import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { cloneElement, isValidElement, type ReactElement, type ReactNode, useContext } from 'react';
+import { Pressable, type PressableProps, Text, View } from 'react-native';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
+import { usePressTravel } from '@/components/skin/usePressTravel';
+import { ListGroupContext } from '@/components/theme/ListGroup';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
+import type { Theme } from '@/theme';
 import { insetWidth, layoutIconRow } from '@/utils/fitText';
+import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
 
 const MIN_TITLE_SIZE = 14;
+const STICKER_SIZE = 36;
+const CHIP_SIZE = 28;
+const ROW_MIN_HEIGHT = 72;
+const PLATED_SUBTITLE_LINES = 2;
+const STICKER_TONES: ToneName[] = ['primary', 'cyan', 'pink', 'orange', 'lilac'];
 
-export function SettingsCard({
-  icon,
-  title,
-  subtitle,
-  subtitleLines = 1,
-  onPress,
-  rightIcon,
-  titleColor,
-}: {
+type SettingsCardProps = {
   icon: ReactNode;
   title: string;
   subtitle: string;
@@ -25,34 +29,113 @@ export function SettingsCard({
   onPress: () => void;
   rightIcon?: ReactNode;
   titleColor?: string;
-}) {
-  const theme = useTheme();
+};
+
+type RowLayout = { icon: number; trailing: number; gap: number; padding: number };
+
+function useSettingsRow(theme: Theme, title: string, row: RowLayout) {
   const cramped = useIsCramped();
   const { width: rowWidth, fontScale, onLayout } = useMeasuredWidth();
-  const gap = theme.spacing.gap.md;
-  const rowPadding = theme.spacing.padding.base;
+  const { gap, padding: rowPadding } = row;
   const { showIcon, fontSize } = layoutIconRow([title], insetWidth(rowWidth, rowPadding), {
     fontSize: theme.typography.fontSize.base,
     minSize: MIN_TITLE_SIZE,
-    iconRoom: theme.size['6'] + gap,
-    trailingRoom: theme.iconSize.sm + gap,
+    iconRoom: row.icon + gap,
+    trailingRoom: row.trailing + gap,
     dropIcon: cramped,
     fontScale,
   });
-  const neutralIcon = isValidElement(icon)
-    ? cloneElement(icon as ReactElement<{ size?: number; color?: string }>, {
-        size: theme.iconSize.md,
-        color: theme.colors.text.secondary,
-      })
+
+  return { gap, rowPadding, showIcon, fontSize, onLayout };
+}
+
+function withIconStyle(icon: ReactNode, size: number, color: string): ReactNode {
+  return isValidElement(icon)
+    ? cloneElement(icon as ReactElement<{ size?: number; color?: string }>, { size, color })
     : icon;
+}
+
+function settingsPressProps(
+  { title, subtitle, onPress }: Pick<SettingsCardProps, 'title' | 'subtitle' | 'onPress'>,
+  rippleColor: string
+): PressableProps {
+  return {
+    accessibilityRole: 'button',
+    accessibilityLabel: title,
+    accessibilityHint: subtitle,
+    onPress,
+    android_ripple: { color: rippleColor },
+  };
+}
+
+function SettingsRowText({
+  title,
+  subtitle,
+  titleSize,
+  titleColor,
+  subtitleLines,
+  gap,
+}: {
+  title: string;
+  subtitle: string;
+  titleSize: number;
+  titleColor?: string;
+  subtitleLines: number;
+  gap?: number;
+}) {
+  const theme = useTheme();
+
+  return (
+    <View style={{ flex: 1, flexShrink: 1, gap, minWidth: 0 }}>
+      <Text
+        style={{
+          fontSize: titleSize,
+          fontWeight: theme.typography.fontWeight.semibold,
+          color: titleColor || theme.colors.text.primary,
+        }}
+      >
+        {title}
+      </Text>
+      <Text
+        style={{
+          fontSize: theme.typography.fontSize.sm,
+          color: theme.colors.text.secondary,
+        }}
+        numberOfLines={subtitleLines}
+      >
+        {subtitle}
+      </Text>
+    </View>
+  );
+}
+
+export function SettingsCard(props: SettingsCardProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <PlatedSettingsCard {...props} /> : <FlatSettingsCard {...props} />;
+}
+
+function FlatSettingsCard({
+  icon,
+  title,
+  subtitle,
+  subtitleLines = 1,
+  onPress,
+  rightIcon,
+  titleColor,
+}: SettingsCardProps) {
+  const theme = useTheme();
+  const { gap, rowPadding, showIcon, fontSize, onLayout } = useSettingsRow(theme, title, {
+    icon: theme.size['6'],
+    trailing: theme.iconSize.sm,
+    gap: theme.spacing.gap.md,
+    padding: theme.spacing.padding.base,
+  });
+  const neutralIcon = withIconStyle(icon, theme.iconSize.md, theme.colors.text.secondary);
 
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityHint={subtitle}
-      onPress={onPress}
-      android_ripple={{ color: theme.colors.background.ink10 }}
+      {...settingsPressProps({ title, subtitle, onPress }, theme.colors.background.ink10)}
       onLayout={onLayout}
       className="min-h-[52px] flex-row items-center py-3 active:opacity-80"
       style={{ paddingHorizontal: rowPadding, gap }}
@@ -62,30 +145,99 @@ export function SettingsCard({
           {neutralIcon}
         </View>
       ) : null}
-      <View style={{ flex: 1, flexShrink: 1, minWidth: 0 }}>
-        <Text
-          style={{
-            fontSize,
-            fontWeight: theme.typography.fontWeight.semibold,
-            color: titleColor || theme.colors.text.primary,
-          }}
-        >
-          {title}
-        </Text>
-        <Text
-          style={{
-            fontSize: theme.typography.fontSize.sm,
-            color: theme.colors.text.secondary,
-          }}
-          numberOfLines={subtitleLines}
-        >
-          {subtitle}
-        </Text>
-      </View>
+      <SettingsRowText
+        title={title}
+        subtitle={subtitle}
+        titleSize={fontSize}
+        titleColor={titleColor}
+        subtitleLines={subtitleLines}
+      />
       {rightIcon === undefined ? (
         <ChevronRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
       ) : (
         rightIcon
+      )}
+    </Pressable>
+  );
+}
+
+function PlatedSettingsCard({
+  icon,
+  title,
+  subtitle,
+  subtitleLines = 1,
+  onPress,
+  rightIcon,
+  titleColor,
+}: SettingsCardProps) {
+  const press = usePressTravel();
+  const { index } = useContext(ListGroupContext);
+  const theme = useTheme();
+  const { iconSize, colors } = theme;
+  const skin = usePlatedSkin();
+  const plate = skin.plateOffset.sm;
+  const { gap, rowPadding, showIcon, fontSize, onLayout } = useSettingsRow(theme, title, {
+    icon: STICKER_SIZE + plate,
+    trailing: CHIP_SIZE + plate,
+    gap: theme.spacing.gap.base,
+    padding: theme.spacing.padding.lg,
+  });
+  const tone = STICKER_TONES[index % STICKER_TONES.length];
+  const tilt = tiltFor(index);
+
+  return (
+    <Pressable
+      {...settingsPressProps({ title, subtitle, onPress }, colors.background.ink10)}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      onLayout={onLayout}
+    >
+      {({ pressed }) => (
+        <View
+          style={{
+            alignItems: 'center',
+            backgroundColor: pressed ? colors.background.ink10 : undefined,
+            flexDirection: 'row',
+            gap,
+            minHeight: ROW_MIN_HEIGHT,
+            paddingHorizontal: rowPadding,
+            paddingVertical: theme.spacing.padding.base,
+          }}
+        >
+          {showIcon ? (
+            <Sticker size={STICKER_SIZE} tone={tone} tilt={tilt}>
+              {(ink) => withIconStyle(icon, iconSize.md, ink)}
+            </Sticker>
+          ) : null}
+          <SettingsRowText
+            title={title}
+            subtitle={subtitle}
+            titleSize={fontSize}
+            titleColor={titleColor}
+            subtitleLines={Math.max(subtitleLines, PLATED_SUBTITLE_LINES)}
+            gap={theme.spacing.gap.xs}
+          />
+          {rightIcon === undefined ? (
+            <SkinSurface
+              tone="yellow"
+              plate="sm"
+              outline="regular"
+              tier="rect"
+              radius={theme.borderRadius.inner}
+              press={press.progress}
+              faceStyle={{
+                alignItems: 'center',
+                height: CHIP_SIZE,
+                justifyContent: 'center',
+                width: CHIP_SIZE,
+              }}
+            >
+              <ChevronRight size={iconSize.md} color={skin.tones.yellow.ink} strokeWidth={3} />
+            </SkinSurface>
+          ) : (
+            rightIcon
+          )}
+        </View>
       )}
     </Pressable>
   );

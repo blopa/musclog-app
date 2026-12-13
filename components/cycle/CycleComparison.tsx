@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
@@ -66,7 +67,7 @@ export function CycleComparison({ onSelectDay }: { onSelectDay: (date: number) =
   };
 
   return (
-    <View className="gap-4 rounded-card bg-bg-card p-4">
+    <SkinBox className="gap-4 rounded-card bg-bg-card p-4">
       <Text className="text-base font-semibold text-text-primary">
         {t('cycle.comparison.title')}
       </Text>
@@ -143,6 +144,6 @@ export function CycleComparison({ onSelectDay }: { onSelectDay: (date: number) =
         </ScrollView>
       )}
       <Text className="text-xs text-text-secondary">{t('cycle.comparison.limitHint')}</Text>
-    </View>
+    </SkinBox>
   );
 }

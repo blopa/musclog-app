@@ -8,6 +8,7 @@ import { HealthCategoryCard } from '@/components/cards/HealthCategoryCard';
 import { MasterLayout } from '@/components/MasterLayout';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useHealthConnectPermissions } from '@/hooks/useHealthConnectPermissions';
 import { useScrollFade } from '@/hooks/useScrollFade';
@@ -16,6 +17,7 @@ import { useTheme } from '@/hooks/useTheme';
 
 export default function HealthConnectScreen() {
   const theme = useTheme();
+  const errorInk = useSkinInk('error');
   const { t } = useTranslation();
   const router = useRouter();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -166,19 +168,20 @@ export default function HealthConnectScreen() {
           </View>
           <View className="px-6 pb-6">
             {hcError || syncError ? (
-              <View
+              <SkinBox
+                tone="error"
                 className="mb-4 rounded-control p-3"
                 style={{ backgroundColor: theme.colors.status.error10 }}
               >
                 <Text
                   style={{
                     fontSize: theme.typography.fontSize.sm,
-                    color: theme.colors.status.error,
+                    color: errorInk ?? theme.colors.status.error,
                   }}
                 >
                   {hcError?.getUserMessage() || syncError?.getUserMessage()}
                 </Text>
-              </View>
+              </SkinBox>
             ) : null}
 
             {hasAnyPermission ? (

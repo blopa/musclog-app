@@ -64,7 +64,9 @@ export function useActiveWorkout(workoutLogId?: string) {
     isLoading: sessionLoading,
     error: sessionError,
     refresh,
+    retry: retrySession,
   } = sessionState;
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (workoutLogId) {
@@ -84,7 +86,13 @@ export function useActiveWorkout(workoutLogId?: string) {
         setResolvedLogId(null);
         setNoActiveError(err instanceof Error ? err.message : 'Failed to get active workout');
       });
-  }, [setNoActiveError, setResolvedLogId, workoutLogId]);
+  }, [attempt, setNoActiveError, setResolvedLogId, workoutLogId]);
+
+  const retry = useCallback(() => {
+    setNoActiveError(null);
+    setAttempt((previous) => previous + 1);
+    retrySession();
+  }, [retrySession, setNoActiveError]);
 
   const isLoading =
     workoutLogId !== undefined || resolvedLogId !== undefined ? sessionLoading : true;
@@ -198,6 +206,7 @@ export function useActiveWorkout(workoutLogId?: string) {
     progress,
     isLoading,
     error,
+    retry,
     getCurrentSet,
     getNextSet,
     isWorkoutComplete,

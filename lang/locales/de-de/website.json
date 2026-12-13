@@ -1169,6 +1169,10 @@
               "answer": "Musclog ist eine Fitness-App zum Erfassen von Trainings, Ernährung und Körperzusammensetzung. Deine Einträge werden auf deinem Gerät gespeichert. Die App nutzt das Internet für die Lebensmittelsuche, Übungsbilder, optionale KI-Funktionen, Prüfungen für Musclog Iron, Modell-Downloads und Absturzberichte. Diese sind standardmäßig aktiviert und lassen sich ausschalten."
             },
             {
+              "question": "Wie spricht man Musclog aus?",
+              "answer": "Man spricht es „Muscle Log“ aus. Der Name entstand aus „muscle log“: einer App, mit der du deine Trainings und deinen Muskelaufbau festhältst. Dann fiel mir auf, dass die Leute ihn als „mus-clog“ lasen, und ich wollte auf keinen Fall, dass der Name an „clog“ erinnert. Also bin ich zur ursprünglichen Idee zurückgekehrt: Sag einfach „Muscle Log“. So hörst du den Namen auch in unseren Werbematerialien."
+            },
+            {
               "question": "Funktioniert die App ohne Internetverbindung?",
               "answer": "Ja. Alle Kernfunktionen — Trainings erfassen, Mahlzeiten verfolgen, Fortschritt ansehen und den Ernährungsrechner nutzen — funktionieren vollständig offline. Eine Internetverbindung braucht es nur für die optionalen KI-Funktionen (Mahlzeitenerkennung, KI-Coach), Lebensmittelsuchen in externen Datenbanken und die Synchronisation mit Health Connect / HealthKit."
             },

@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { SkinBox } from '@/components/skin/SkinBox';
+import { Switch } from '@/components/theme/Switch';
 import { TextButton } from '@/components/theme/TextButton';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
-import { useTheme } from '@/hooks/useTheme';
 import { evaluatePredictions } from '@/utils/cycle/historyAnalysis';
 import { handleError } from '@/utils/handleError';
 
@@ -16,7 +17,6 @@ type PredictionDetailsSheetProps = {
 
 export function PredictionDetailsSheet({ visible, onClose }: PredictionDetailsSheetProps) {
   const { t, i18n } = useTranslation();
-  const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
   const { predictionStats: stats, history, periods, config, updatePeriod } = useMenstrualCycle();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -87,7 +87,8 @@ export function PredictionDetailsSheet({ visible, onClose }: PredictionDetailsSh
           const canToggle = period != null && (row.status === 'used' || userExcluded);
 
           return (
-            <View
+            <SkinBox
+              nested
               key={row.start}
               className="flex-row items-center justify-between gap-3 rounded-control bg-bg-card p-3"
             >
@@ -142,10 +143,9 @@ export function PredictionDetailsSheet({ visible, onClose }: PredictionDetailsSh
                   value={row.status === 'used'}
                   onValueChange={(use) => void toggle(row.start, use)}
                   accessibilityLabel={t('cycle.prediction.useForPredictions')}
-                  trackColor={{ true: theme.colors.accent.primary }}
                 />
               ) : null}
-            </View>
+            </SkinBox>
           );
         })}
         <Text className="text-xs text-text-tertiary">{t('cycle.prediction.evidenceNote')}</Text>

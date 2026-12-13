@@ -76,7 +76,7 @@ export default function ToolsIndexPage() {
         {TOOL_GROUPS.map((group) => (
           <section
             key={group}
-            className="grid gap-x-12 gap-y-2 border-t py-8 md:grid-cols-[1fr_2fr]"
+            className="site-section grid gap-x-12 gap-y-2 border-t py-8 md:grid-cols-[1fr_2fr]"
             style={{ borderColor: ink(0.08) }}
           >
             <div>
@@ -85,7 +85,7 @@ export default function ToolsIndexPage() {
                 {t(GROUP_COPY[group].body)}
               </p>
             </div>
-            <ul className="border-t md:border-t-0" style={{ borderColor: ink(0.08) }}>
+            <ul className="site-list border-t md:border-t-0" style={{ borderColor: ink(0.08) }}>
               {TOOLS.filter((tool) => tool.group === group).map(({ key, routeKey }) => {
                 const seo = fixedPageSeo(routeKey, language);
                 return (
@@ -108,7 +108,10 @@ export default function ToolsIndexPage() {
           </section>
         ))}
 
-        <section className="mt-4 max-w-3xl border-t pt-10" style={{ borderColor: ink(0.08) }}>
+        <section
+          className="site-section mt-4 max-w-3xl border-t pt-10"
+          style={{ borderColor: ink(0.08) }}
+        >
           <h2 className="mb-2 text-2xl font-bold text-text-primary">{t('layout.ctaTitle')}</h2>
           <p className="mb-5 text-base leading-relaxed" style={{ color: BODY_TEXT }}>
             {t('layout.ctaBody')}

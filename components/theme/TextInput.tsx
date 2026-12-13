@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import type { LucideIcon } from 'lucide-react-native';
-import { forwardRef, ReactNode, useImperativeHandle, useRef } from 'react';
+import { forwardRef, ReactNode, useImperativeHandle, useRef, useState } from 'react';
 import {
   type InputModeOptions,
   Platform,
@@ -16,7 +16,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { FieldSurface } from '@/components/skin/FieldSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 import { FieldError } from './FieldError';
 import { IconButton } from './IconButton';
@@ -78,7 +80,9 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
     ref
   ) => {
     const theme = useTheme();
+    const { skin } = theme;
     const inputRef = useRef<TextInputInstance>(null);
+    const [focused, setFocused] = useState(false);
 
     useImperativeHandle(ref, () => inputRef.current!);
 
@@ -96,6 +100,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
     }));
 
     const handleFocus = () => {
+      setFocused(true);
       focus.set(withTiming(1, { duration: ANIMATION_DURATION }));
       onFocus?.();
       if (Platform.OS === 'android' && selectTextOnFocus) {
@@ -104,6 +109,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
     };
 
     const handleBlur = () => {
+      setFocused(false);
       focus.set(withTiming(0, { duration: ANIMATION_DURATION }));
       onBlur?.();
     };
@@ -176,34 +182,61 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       </>
     );
 
+    let labelNode: ReactNode;
+    if (Platform.OS === 'web' || isPlated(skin)) {
+      labelNode = <Text className="text-sm font-medium text-text-secondary">{label}</Text>;
+    } else {
+      labelNode = (
+        <Animated.Text className="text-sm font-medium" style={labelStyle}>
+          {label}
+        </Animated.Text>
+      );
+    }
+
+    let box: ReactNode;
+    if (isPlated(skin)) {
+      box = (
+        <FieldSurface
+          focused={focused}
+          invalid={Boolean(error)}
+          faceClassName={classNames(
+            'w-full flex-row px-4',
+            multiline ? 'min-h-12 items-start py-3' : 'h-12 items-center'
+          )}
+        >
+          {field}
+        </FieldSurface>
+      );
+    } else if (Platform.OS === 'web') {
+      box = (
+        <View
+          className={classNames(
+            containerClassName,
+            error ? 'border-status-error' : 'border-ink/10 focus-within:border-accent-primary'
+          )}
+        >
+          {field}
+        </View>
+      );
+    } else {
+      box = (
+        <Animated.View className={containerClassName} style={borderStyle}>
+          {field}
+        </Animated.View>
+      );
+    }
+
     return (
       <View className="flex-col gap-1.5">
         <View className="flex-row items-center">
-          {Platform.OS === 'web' ? (
-            <Text className="text-sm font-medium text-text-secondary">{label}</Text>
-          ) : (
-            <Animated.Text className="text-sm font-medium" style={labelStyle}>
-              {label}
-            </Animated.Text>
-          )}
+          {labelNode}
           {required ? <Text className="ml-1 text-sm font-medium text-status-error">*</Text> : null}
         </View>
-        {Platform.OS === 'web' ? (
-          <View
-            className={classNames(
-              containerClassName,
-              error ? 'border-status-error' : 'border-ink/10 focus-within:border-accent-primary'
-            )}
-          >
-            {field}
-          </View>
-        ) : (
-          <Animated.View className={containerClassName} style={borderStyle}>
-            {field}
-          </Animated.View>
-        )}
+        {box}
         <FieldError message={error} />
       </View>
     );
   }
 );
+
+TextInput.displayName = 'TextInput';

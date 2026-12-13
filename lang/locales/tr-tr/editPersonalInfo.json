@@ -17,6 +17,16 @@
     "other": "Diğer",
     "chooseAvatar": "Avatar seç",
     "chooseColor": "Renk seç",
+    "colors": {
+      "emerald": "Zümrüt yeşili",
+      "blue": "Mavi",
+      "purple": "Mor",
+      "pink": "Pembe",
+      "orange": "Turuncu",
+      "teal": "Deniz yeşili",
+      "yellow": "Sarı",
+      "indigo": "Çivit mavisi"
+    },
     "saveChanges": "Değişiklikleri kaydet"
   }
 }

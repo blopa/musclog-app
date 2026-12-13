@@ -66,6 +66,23 @@ const BANNED_MEMBERS = [
     allow: [],
   },
   {
+    module: 'react-native',
+    names: ['Switch'],
+    message: 'Use Switch from components/theme/Switch.tsx, which follows the theme skin.',
+    allow: ['components/theme/Switch.tsx'],
+  },
+  {
+    module: 'lucide-react-native',
+    names: ['ArrowLeft'],
+    message: 'A back button is components/theme/BackButton.tsx, so every one follows the theme.',
+    allow: [
+      'components/theme/BackButton.tsx',
+      'components/website/**',
+      'app/(website)/**',
+      'app/app/test/**',
+    ],
+  },
+  {
     module: '@sentry/react-native',
     namespace: 'Sentry',
     names: ['ErrorBoundary', 'withErrorBoundary'],
@@ -92,6 +109,13 @@ const RESTRICTED_SYNTAX = [
       "VariableDeclarator[id.name=/^(isMounted|mounted)(Ref)?$/i] > CallExpression[callee.name='useRef']",
     message:
       'An isMounted ref guards against work that should have been cancelled. Cancel it in the effect cleanup instead (a cancelled flag, an AbortController or an unsubscribe).',
+    allow: [],
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name=/^(fetchCount|observeCount)$/] CallExpression[callee.object.name='Q'][callee.property.name=/^(take|skip)$/]",
+    message:
+      'The phone database refuses to count a query with Q.take or Q.skip (the test one accepts it). Count without them.',
     allow: [],
   },
 ];
@@ -273,7 +297,17 @@ module.exports = defineConfig([
       'react-hooks/purity': 'error',
       'react-hooks/refs': 'error',
       'react-hooks/static-components': 'error',
-      'tailwindcss/no-custom-classname': ['error', { whitelist: ['expo-web-landing-logo'] }],
+      'tailwindcss/no-custom-classname': [
+        'error',
+        {
+          whitelist: [
+            'expo-web-landing-logo',
+            'site-(bar|bare|card|chip|chips|display|field|footer|header|key|link|list|mosaic|option)',
+            'site-(outline-black|plate-pink|popover|section|slab|sticker|tile)',
+            'site-tone-(primary|cyan|pink|orange|yellow|lilac|paper)',
+          ],
+        },
+      ],
       'tailwindcss/no-contradicting-classname': 'error',
       'react/jsx-no-target-blank': 'error',
       'react/jsx-no-script-url': 'error',

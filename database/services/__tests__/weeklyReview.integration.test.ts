@@ -1,5 +1,8 @@
 import './weeklyProgressionMocks';
 
+import { Query } from '@nozbe/watermelondb';
+import encodeQuery from '@nozbe/watermelondb/adapters/sqlite/encodeQuery';
+
 import { database } from '@/database/database-instance';
 import NutritionTargetPeriod from '@/database/models/NutritionTargetPeriod';
 import WeeklyReview from '@/database/models/WeeklyReview';
@@ -327,6 +330,20 @@ it('loadStatus is ready for an unreviewed week with activity, and reviewed once 
   expect(after.reviewed).toBe(true);
   expect(after.start).toBe(period.start);
   expect(after.end).toBe(period.end);
+});
+
+it('counts the week with queries the phone database accepts, not only the test one', async () => {
+  const period = weeklyReviewPeriod();
+  const counted = jest.spyOn(Query.prototype, 'fetchCount');
+
+  await WeeklyReviewService.weekActivity(period.start, period.end);
+
+  expect(counted.mock.contexts.length).toBeGreaterThan(0);
+  for (const query of counted.mock.contexts as Query<never>[]) {
+    expect(() => encodeQuery(query.serialize(), true)).not.toThrow();
+  }
+
+  counted.mockRestore();
 });
 
 it('reports what the week holds and whether the user has ever logged', async () => {

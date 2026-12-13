@@ -495,6 +495,13 @@
             "description": "Later, you'll find it in Settings, under Help & feedback."
           }
         }
+      },
+      "v2_20_2": {
+        "retro": {
+          "title": "Meet Retro Dark",
+          "description": "Bright colours, chunky outlines and playful shapes. Flip the switch to try it right now, and flip it back whenever you like.",
+          "toggle": "Try the Retro Dark theme"
+        }
       }
     }
   }

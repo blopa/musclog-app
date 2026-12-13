@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
@@ -74,7 +75,7 @@ export function ComebackDeficitOffer({ state }: { state: ComebackState }) {
     });
 
   return (
-    <View
+    <SkinBox
       className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
       testID="comeback-deficit-offer"
     >
@@ -112,6 +113,6 @@ export function ComebackDeficitOffer({ state }: { state: ComebackState }) {
           testID="comeback-deficit-decline"
         />
       </View>
-    </View>
+    </SkinBox>
   );
 }

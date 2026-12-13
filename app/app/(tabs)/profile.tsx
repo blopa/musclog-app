@@ -16,7 +16,7 @@ import {
 } from 'lucide-react-native';
 import { createElement, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { StatCard } from '@/components/cards/StatCard';
@@ -32,6 +32,8 @@ import {
 import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
 import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
 import ShowMoreButton from '@/components/ShowMoreButton';
+import { SkinPressable } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { IconButton } from '@/components/theme/IconButton';
@@ -51,6 +53,7 @@ import { useUser } from '@/hooks/useUser';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
 import { useWeightPrediction } from '@/hooks/useWeightPrediction';
 import { asBirthday } from '@/utils/ageGate';
+import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { calculateBMIWithStatus } from '@/utils/bmiHelper';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
@@ -58,6 +61,7 @@ import { resolveTrackingToggle } from '@/utils/cycle/trackingToggle';
 import { persistFitnessDetails } from '@/utils/fitnessProfilePersistence';
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
+import { isPlated } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 
 const getGenderKey = (gender: string): string => {
@@ -365,36 +369,52 @@ export default function ProfileScreen() {
             <AnimatedContent style={{ alignItems: 'center' }}>
               <>
                 <View className="relative mb-3">
-                  <View
-                    className="h-24 w-24 overflow-hidden rounded-full border-2"
-                    style={{
-                      borderColor: dbUser
-                        ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor).color
-                        : theme.colors.accent.primary,
-                      backgroundColor: dbUser
-                        ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
-                            .backgroundColor
-                        : theme.colors.accent.primary20,
-                    }}
-                  >
-                    {dbUser?.avatarIcon ? (
-                      <View className="h-full w-full items-center justify-center rounded-full">
-                        {createElement(
-                          getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
-                            .IconComponent,
-                          {
-                            size: 32,
-                            color: getAvatarDisplayProps(
-                              theme,
-                              dbUser.avatarIcon,
-                              dbUser.avatarColor
-                            ).color,
-                          }
-                        )}
-                      </View>
-                    ) : null}
-                  </View>
-                  <Pressable
+                  {isPlated(theme.skin) ? (
+                    <Sticker size={96} tone={getAvatarStickerTone(dbUser?.avatarColor)} tilt={-4}>
+                      {(ink) =>
+                        dbUser?.avatarIcon
+                          ? createElement(
+                              getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
+                                .IconComponent,
+                              { size: 40, color: ink }
+                            )
+                          : null
+                      }
+                    </Sticker>
+                  ) : (
+                    <View
+                      className="h-24 w-24 overflow-hidden rounded-full border-2"
+                      style={{
+                        borderColor: dbUser
+                          ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
+                              .color
+                          : theme.colors.accent.primary,
+                        backgroundColor: dbUser
+                          ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
+                              .backgroundColor
+                          : theme.colors.accent.primary20,
+                      }}
+                    >
+                      {dbUser?.avatarIcon ? (
+                        <View className="h-full w-full items-center justify-center rounded-full">
+                          {createElement(
+                            getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
+                              .IconComponent,
+                            {
+                              size: 32,
+                              color: getAvatarDisplayProps(
+                                theme,
+                                dbUser.avatarIcon,
+                                dbUser.avatarColor
+                              ).color,
+                            }
+                          )}
+                        </View>
+                      ) : null}
+                    </View>
+                  )}
+                  <SkinPressable
+                    tone="primary"
                     accessibilityRole="button"
                     accessibilityLabel={t('common.a11y.editProfile')}
                     className="absolute -bottom-1 -right-1 h-9 w-9 items-center justify-center rounded-full border-2 border-bg-primary"
@@ -402,7 +422,7 @@ export default function ProfileScreen() {
                     onPress={() => setIsEditPersonalVisible(true)}
                   >
                     <Edit size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
-                  </Pressable>
+                  </SkinPressable>
                 </View>
                 <View className="mb-1 flex-row flex-wrap items-center justify-center gap-2 px-4">
                   <Text className="shrink text-center text-xl font-semibold text-text-primary">

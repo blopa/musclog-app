@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { FilterTabs } from '@/components/FilterTabs';
 import { Button } from '@/components/theme/Button';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
@@ -17,6 +18,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated } from '@/utils/skin';
 
 import { CreateFoodPortionModal } from './CreateFoodPortionModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -39,6 +41,19 @@ type UnderlineTabsProps = {
 
 function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
   const theme = useTheme();
+
+  if (isPlated(theme.skin)) {
+    return (
+      <FilterTabs
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabChange={onTabChange}
+        containerClassName="py-2"
+        scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.base }}
+        revealActiveTab
+      />
+    );
+  }
 
   return (
     <ScrollView

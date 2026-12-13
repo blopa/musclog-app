@@ -1,0 +1,120 @@
+import { Dumbbell, Flame, Trophy, Zap } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { useWindowDimensions, View } from 'react-native';
+
+import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
+import type { DecorPlacement } from '@/components/skin/decorTypes';
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
+import { StickerText } from '@/components/skin/StickerText';
+import { ToggleInput } from '@/components/theme/ToggleInput';
+import { ThemeScope } from '@/context/ThemeContext';
+import { useTheme } from '@/hooks/useTheme';
+import type { useThemePreview } from '@/hooks/useThemePreview';
+import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
+
+import { WhatsNewText } from './WhatsNewText';
+
+type ThemeBlock = Extract<WhatsNewBlock, { type: 'theme' }>;
+
+const HEADLINE_SIZE = 56;
+const STICKER_SIZE = 48;
+const POSE_HEIGHT_SHARE = 0.18;
+const POSE_MIN_HEIGHT = 96;
+const POSE_MAX_HEIGHT = 168;
+
+const DECOR: DecorPlacement[] = [
+  { shape: 'squiggle', tone: 'cyan', anchor: 'topLeft', x: 10, y: 16 },
+  { shape: 'triangle', tone: 'pink', anchor: 'topRight', x: 14, y: 14 },
+  { shape: 'halftone', tone: 'pink', anchor: 'topRight', x: 12, y: 60 },
+  { shape: 'sparks', tone: 'lilac', anchor: 'bottomLeft', x: 12, y: 72 },
+  { shape: 'stairs', tone: 'cyan', anchor: 'bottomRight', x: 10, y: 72 },
+];
+
+const STICKERS = [
+  { Icon: Dumbbell, tone: 'cyan', tilt: -8 },
+  { Icon: Flame, tone: 'pink', tilt: 7 },
+  { Icon: Trophy, tone: 'primary', tilt: -6 },
+  { Icon: Zap, tone: 'lilac', tilt: 8 },
+] as const;
+
+function ThemePoster({ block }: { block: ThemeBlock }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const loggyVisible = useLoggyVisible();
+  const { height: windowHeight } = useWindowDimensions();
+  const poseHeight = Math.round(
+    Math.min(POSE_MAX_HEIGHT, Math.max(POSE_MIN_HEIGHT, windowHeight * POSE_HEIGHT_SHARE))
+  );
+
+  return (
+    <SkinSurface
+      tone="yellow"
+      plate="lg"
+      outline="strong"
+      decor={DECOR}
+      faceStyle={{
+        alignItems: 'center',
+        gap: theme.spacing.gap.md,
+        padding: theme.spacing.padding.lg,
+      }}
+    >
+      <StickerText size={HEADLINE_SIZE}>
+        {t(`settings.theme.options.${block.themeId}.label`)}
+      </StickerText>
+      {block.pose && loggyVisible ? <LoggyPose pose={block.pose} height={poseHeight} /> : null}
+      <View className="flex-row flex-wrap justify-center gap-3">
+        {STICKERS.map(({ Icon, tone, tilt }) => (
+          <Sticker key={tone} tone={tone} tilt={tilt} size={STICKER_SIZE}>
+            {(ink) => <Icon size={theme.iconSize.lg} color={ink} />}
+          </Sticker>
+        ))}
+      </View>
+    </SkinSurface>
+  );
+}
+
+export function WhatsNewThemePreview({
+  block,
+  themePreview,
+  disabled,
+}: {
+  block: ThemeBlock;
+  themePreview: ReturnType<typeof useThemePreview>;
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <View className="gap-6">
+      <View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={t(block.titleKey)}
+        pointerEvents="none"
+      >
+        <ThemeScope themeId={block.themeId} fill={false}>
+          <ThemePoster block={block} />
+        </ThemeScope>
+      </View>
+      <ToggleInput
+        items={[
+          {
+            key: block.id,
+            label: t(block.toggleLabelKey),
+            value: themePreview.preference === block.themeId,
+            disabled,
+            onValueChange: (next) => void themePreview.setEnabled(block.themeId, next),
+          },
+        ]}
+      />
+      <WhatsNewText
+        size={18}
+        minSize={16}
+        className="text-center text-lg leading-7 text-text-secondary"
+      >
+        {t(block.descriptionKey)}
+      </WhatsNewText>
+    </View>
+  );
+}

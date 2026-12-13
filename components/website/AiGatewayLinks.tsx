@@ -18,7 +18,7 @@ export function AiGatewayLinks() {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium hover:underline"
+            className="site-link font-medium hover:underline"
             style={{ color: BRAND_GREEN_BRIGHT }}
           >
             {t(link.labelKey)}

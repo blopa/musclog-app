@@ -1,7 +1,7 @@
 import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Pressable, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
@@ -9,11 +9,14 @@ import { FilterTabs } from '@/components/FilterTabs';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { StepperInput } from '@/components/theme/StepperInput';
+import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';
@@ -687,7 +690,7 @@ export function CreateMealModal({
                 <View className="relative h-48 w-full overflow-hidden rounded-card">
                   <Image source={{ uri: imageUrl }} className="h-full w-full" resizeMode="cover" />
                   <View className="absolute bottom-2 right-2 flex-row gap-2">
-                    <Pressable
+                    <SkinPressable
                       accessibilityRole="button"
                       accessibilityLabel={t('common.a11y.choosePhoto')}
                       onPress={handlePickImage}
@@ -703,8 +706,8 @@ export function CreateMealModal({
                       }}
                     >
                       <Camera size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-                    </Pressable>
-                    <Pressable
+                    </SkinPressable>
+                    <SkinPressable
                       accessibilityRole="button"
                       accessibilityLabel={t('common.a11y.removeImage')}
                       onPress={handleRemoveImage}
@@ -720,11 +723,11 @@ export function CreateMealModal({
                       }}
                     >
                       <Trash2 size={theme.iconSize.sm} color={theme.colors.status.error} />
-                    </Pressable>
+                    </SkinPressable>
                   </View>
                 </View>
               ) : (
-                <Pressable
+                <SkinPressable
                   onPress={handlePickImage}
                   className="h-32 w-full flex-col items-center justify-center rounded-card border-2 border-dashed border-ink/10 bg-ink/5"
                 >
@@ -732,7 +735,7 @@ export function CreateMealModal({
                   <Text className="mt-2 text-sm text-text-tertiary">
                     {t('food.createMeal.addPhoto')}
                   </Text>
-                </Pressable>
+                </SkinPressable>
               )}
             </View>
 
@@ -859,7 +862,7 @@ export function CreateMealModal({
               </View>
             ) : (
               ingredients.map((item) => (
-                <View
+                <SkinBox
                   key={item.localId}
                   style={{
                     flexDirection: 'row',
@@ -871,24 +874,29 @@ export function CreateMealModal({
                     borderColor: theme.colors.border.light,
                   }}
                 >
-                  <View
-                    style={{
-                      width: theme.iconSize['5xl'],
-                      height: theme.iconSize['5xl'],
-                      borderRadius: theme.spacing.padding['2half'],
-                      backgroundColor: theme.colors.background.card,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderWidth: theme.borderWidth.thin,
-                      borderColor: theme.colors.border.light,
-                      marginRight: theme.spacing.padding.md,
-                    }}
-                  >
-                    {item.kind === 'subrecipe' ? (
-                      <BookOpen size={theme.iconSize.lg} color={theme.colors.accent.primary} />
-                    ) : (
-                      <Apple size={theme.iconSize.lg} color={theme.colors.text.secondary} />
-                    )}
+                  <View style={{ marginRight: theme.spacing.padding.md }}>
+                    <Sticker
+                      size={theme.iconSize['5xl']}
+                      flatInk={
+                        item.kind === 'subrecipe'
+                          ? theme.colors.accent.primary
+                          : theme.colors.text.secondary
+                      }
+                      flatStyle={{
+                        borderRadius: theme.spacing.padding['2half'],
+                        backgroundColor: theme.colors.background.card,
+                        borderWidth: theme.borderWidth.thin,
+                        borderColor: theme.colors.border.light,
+                      }}
+                    >
+                      {(tint) =>
+                        item.kind === 'subrecipe' ? (
+                          <BookOpen size={theme.iconSize.lg} color={tint} />
+                        ) : (
+                          <Apple size={theme.iconSize.lg} color={tint} />
+                        )
+                      }
+                    </Sticker>
                   </View>
                   <Pressable
                     accessibilityRole="button"
@@ -966,7 +974,7 @@ export function CreateMealModal({
                   >
                     <Trash2 size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
                   </Pressable>
-                </View>
+                </SkinBox>
               ))
             )}
 
@@ -1068,7 +1076,7 @@ export function CreateMealModal({
               />
             </View>
 
-            <View
+            <SkinBox
               className="mb-6"
               style={{
                 flexDirection: 'row',
@@ -1102,20 +1110,14 @@ export function CreateMealModal({
                 </Text>
               </View>
               <Switch
+                accessibilityLabel={t('food.quickTrackMeal.saveToMyMeals')}
                 value={saveToMyMeals}
                 onValueChange={(value) => {
                   setSaveToMyMeals(value);
                   clearError('name');
                 }}
-                trackColor={{
-                  false: theme.colors.background.ink10,
-                  true: theme.colors.accent.primary40,
-                }}
-                thumbColor={
-                  saveToMyMeals ? theme.colors.accent.primary : theme.colors.text.tertiary
-                }
               />
-            </View>
+            </SkinBox>
 
             {saveToMyMeals ? (
               <View className="mb-6">

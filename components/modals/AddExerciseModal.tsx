@@ -1,12 +1,14 @@
 import { ChevronDown, Dumbbell, Flame, PlusCircle, Repeat2 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { SelectedExerciseCard } from '@/components/cards/SelectedExerciseCard';
+import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
+import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
 import {
   ProgressionRuleRow,
@@ -253,7 +255,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           </View>
         )}
 
-        <View
+        <SkinBox
           className="rounded-card border bg-bg-card p-5"
           style={{ borderColor: theme.colors.background.ink5 }}
         >
@@ -279,13 +281,9 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
                 {t('workouts.addExercise.bodyweight')}
               </Text>
               <Switch
+                accessibilityLabel={t('workouts.addExercise.bodyweight')}
                 value={isBodyweight}
                 onValueChange={setIsBodyweight}
-                trackColor={{
-                  false: theme.colors.background.hairline,
-                  true: theme.colors.accent.primary,
-                }}
-                thumbColor={theme.colors.text.primary}
               />
             </View>
           </View>
@@ -371,7 +369,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               >
                 {t('workouts.addExercise.setType.label')}
               </Text>
-              <Pressable
+              <SkinPressable
                 onPress={() => setIsSetTypePickerVisible(true)}
                 className="overflow-hidden rounded-control border border-border-default bg-bg-tint active:opacity-70"
               >
@@ -386,10 +384,10 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
                     <ChevronDown size={theme.iconSize.md} color={theme.colors.text.secondary} />
                   </View>
                 </View>
-              </Pressable>
+              </SkinPressable>
             </View>
           </View>
-        </View>
+        </SkinBox>
 
         <BottomPopUpMenu
           visible={isSetTypePickerVisible}

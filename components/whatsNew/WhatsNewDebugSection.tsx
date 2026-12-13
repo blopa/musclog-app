@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import { WHATS_NEW_SEEN_THROUGH_KEY } from '@/constants/whatsNew';
@@ -50,7 +51,7 @@ export function WhatsNewDebugSection() {
   };
 
   return (
-    <View className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
+    <SkinBox className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
       <Text accessibilityRole="header" className="text-xl font-bold text-text-primary">
         {t('whatsNew.debug.title')}
       </Text>
@@ -101,6 +102,6 @@ export function WhatsNewDebugSection() {
           onNavigate={(route) => router.navigate(route)}
         />
       ) : null}
-    </View>
+    </SkinBox>
   );
 }

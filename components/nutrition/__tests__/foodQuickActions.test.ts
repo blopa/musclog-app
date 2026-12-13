@@ -1,4 +1,4 @@
-import { QUICK_ACTION_MIN_WIDTH, quickActionBasis } from '@/components/nutrition/FoodQuickActions';
+import { QUICK_ACTION_MIN_WIDTH, quickActionBasis } from '@/components/nutrition/quickActionBasis';
 
 describe('quickActionBasis', () => {
   it('is the minimum width at the default text size', () => {

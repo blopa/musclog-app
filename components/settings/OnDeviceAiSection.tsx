@@ -6,6 +6,8 @@ import { Platform, Text, View } from 'react-native';
 
 import { AppleIntelligenceStatus } from '@/components/localModels/AppleIntelligenceStatus';
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
+import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
+import { IconBadge } from '@/components/theme/IconBadge';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { LOCAL_TEXT_MODEL } from '@/constants/localModels';
@@ -37,6 +39,7 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
   const [selection, setSelection] = useState<LocalModelSelection>(DEFAULT_LOCAL_MODEL_SELECTION);
   const mainModel = useLocalModel();
   const textModel = useLocalModel(localTextModelStore);
+  const smartRouting = useSmartRoutingAddOn();
   const enabled =
     optimistic && optimistic.base === useOnDeviceAi ? optimistic.value : useOnDeviceAi;
 
@@ -86,18 +89,11 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
             value: enabled,
             onValueChange: handleToggle,
             icon: (
-              <View
-                style={{
-                  width: theme.size['8'],
-                  height: theme.size['8'],
-                  borderRadius: theme.borderRadius.full / 2,
-                  backgroundColor: theme.colors.status.success20,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Cpu size={theme.iconSize.md} color={theme.colors.status.success} />
-              </View>
+              <IconBadge
+                icon={Cpu}
+                color={theme.colors.status.success}
+                backgroundColor={theme.colors.status.success20}
+              />
             ),
           },
         ]}
@@ -126,7 +122,12 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
       {usesApple ? (
         <AppleIntelligenceStatus appleState={status.appleState} tone="note" className="px-1" />
       ) : (
-        <LocalModelCard selection={selection} onSelectionChange={setSelection} allowDelete />
+        <LocalModelCard
+          selection={selection}
+          onSelectionChange={setSelection}
+          smartRouting={smartRouting}
+          allowDelete
+        />
       )}
 
       {showTextModel ? (

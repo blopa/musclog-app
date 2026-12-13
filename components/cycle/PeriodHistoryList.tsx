@@ -1,7 +1,8 @@
 import { CalendarHeart } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -61,7 +62,7 @@ export function PeriodHistoryList({ periods, history, onEdit, onLogPast }: Perio
         }
 
         return (
-          <Pressable
+          <SkinPressable
             key={period.id}
             onPress={() => onEdit(period)}
             accessibilityRole="button"
@@ -97,7 +98,7 @@ export function PeriodHistoryList({ periods, history, onEdit, onLogPast }: Perio
             {period.note ? (
               <Text className="mt-2 text-xs text-text-secondary">{period.note}</Text>
             ) : null}
-          </Pressable>
+          </SkinPressable>
         );
       })}
     </View>

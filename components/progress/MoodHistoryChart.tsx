@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { LineChart } from '@/components/charts/LineChart';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { MoodPoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -34,7 +35,9 @@ export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
     <ProgressChartSection title={t('progress.correlationView.moodHistory')}>
       <View className="mb-4 flex-row flex-wrap items-center gap-2">
         {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-          <TouchableOpacity
+          <SkinPressable
+            as="touchable"
+            tone={aggregation === agg ? 'primary' : 'neutral'}
             key={agg}
             onPress={() => setAggregation(agg)}
             className={`rounded-control px-3 py-1.5 ${
@@ -46,7 +49,7 @@ export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
             >
               {t(`common.time.${agg}`)}
             </Text>
-          </TouchableOpacity>
+          </SkinPressable>
         ))}
       </View>
       <View className="items-center justify-center py-10">
@@ -78,7 +81,9 @@ export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
     >
       <View className="mb-4 flex-row flex-wrap items-center gap-2">
         {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-          <TouchableOpacity
+          <SkinPressable
+            as="touchable"
+            tone={aggregation === agg ? 'primary' : 'neutral'}
             key={agg}
             onPress={() => setAggregation(agg)}
             className={`rounded-control px-3 py-1.5 ${
@@ -90,7 +95,7 @@ export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
             >
               {t(`common.time.${agg}`)}
             </Text>
-          </TouchableOpacity>
+          </SkinPressable>
         ))}
       </View>
       <LineChart

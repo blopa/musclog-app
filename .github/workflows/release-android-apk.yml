@@ -2,13 +2,13 @@ name: Release Android APK
 
 # Manual only: Actions -> "Release Android APK" -> Run workflow, on the main branch.
 #
-# Reads the version from package.json. When a tag with that name already exists the run ends there,
-# successfully, and nothing is built. Otherwise it builds a release-signed APK with `eas build --local`
-# (profile `production-apk`, the same secrets as "Build Android AAB") and publishes a GitHub release
-# for the new tag with the APK attached.
+# Reads the version from package.json. If a release already exists for its tag, the run ends there.
+# Otherwise it builds a release-signed APK with `eas build --local` (profile `production-apk`, the
+# same secrets as "Build Android AAB") and publishes a GitHub release with the APK attached. If the
+# tag already exists without a release, that tag is checked out, built and given the release.
 #
-# The tag is created by publishing that release, after the build: a failed build leaves no tag behind,
-# so running the workflow again simply retries. Only the last job can write to the repository.
+# If no tag exists, it is created by publishing the release, after the build. Only the last job can
+# write to the repository.
 # utils/__tests__/androidApkReleaseWorkflow.test.ts pins these rules.
 on:
   workflow_dispatch:
@@ -30,6 +30,7 @@ jobs:
       code: ${{ steps.version.outputs.code }}
       build_number: ${{ steps.version.outputs.build_number }}
       tag_exists: ${{ steps.tag.outputs.tag_exists }}
+      release_exists: ${{ steps.tag.outputs.release_exists }}
     steps:
       - name: Refuse any branch but main
         if: github.ref != 'refs/heads/main'
@@ -58,18 +59,16 @@ jobs:
       # failure stops the run, so a network error is never read as "not released yet".
       - name: Look for the version's tag
         id: tag
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           status=0
           git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null || status=$?
           case "$status" in
             0)
-              echo "tag_exists=true" >> "$GITHUB_OUTPUT"
-              echo "::notice::Tag $VERSION already exists. Nothing to release."
+              tag_exists=true
+              echo "Tag $VERSION exists."
               ;;
             2)
-              echo "tag_exists=false" >> "$GITHUB_OUTPUT"
+              tag_exists=false
               echo "No tag $VERSION yet: building it."
               ;;
             *)
@@ -78,10 +77,35 @@ jobs:
               ;;
           esac
 
+          release_exists=false
+          if [ "$tag_exists" = true ]; then
+            api_status=0
+            response="$(gh api --include "repos/$GH_REPO/releases/tags/$VERSION" 2>&1)" || api_status=$?
+            if grep -Eq '^HTTP/[0-9.]+ 200([[:space:]]|$)' <<<"$response"; then
+              release_exists=true
+              echo "::notice::A release for tag $VERSION already exists. Nothing to build."
+            elif ! grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)' <<<"$response"; then
+              echo "::error::Could not check for a release for tag $VERSION (gh exit $api_status)."
+              printf '%s\n' "$response"
+              exit 1
+            else
+              echo "Tag $VERSION has no release yet: building it."
+            fi
+          fi
+
+          {
+            echo "tag_exists=$tag_exists"
+            echo "release_exists=$release_exists"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
   build:
     name: Production APK
     needs: version
-    if: needs.version.outputs.tag_exists == 'false'
+    if: needs.version.outputs.release_exists != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -96,10 +120,25 @@ jobs:
             exit 1
           fi
 
+      # An existing tag without a release is built as tagged, so the APK matches what the tag says;
+      # otherwise the commit this run started on.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.version.outputs.tag_exists == 'true' && format('refs/tags/{0}', needs.version.outputs.version) || github.sha }}
           persist-credentials: false
+
+      - name: Check the checkout matches the version
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          VERSION_CODE: ${{ needs.version.outputs.code }}
+        run: |
+          built="$(jq -r '.version' package.json)"
+          code="$(jq -r '.expo.android.versionCode' app.json)"
+          if [ "$built" != "$VERSION" ] || [ "$code" != "$VERSION_CODE" ]; then
+            echo "::error::The checkout has version $built (code $code), expected $VERSION (code $VERSION_CODE)."
+            exit 1
+          fi
 
       # Free disk space, Node, Java, `npm ci` and the version check: .github/actions/setup-android-build.
       - name: Set up the build
@@ -160,6 +199,7 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       VERSION_CODE: ${{ needs.version.outputs.code }}
       BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
+      TAG_EXISTS: ${{ needs.version.outputs.tag_exists }}
       APK: musclog-${{ needs.version.outputs.version }}-${{ needs.version.outputs.code }}.apk
     steps:
       - name: Download the APK
@@ -177,11 +217,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # The tag may have been created while the APK was building.
-          found="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$VERSION" \
-            --jq "map(select(.ref == \"refs/tags/$VERSION\")) | length")"
-          if [ "$found" != "0" ]; then
-            echo "::error::Tag $VERSION was created while this run was building; not publishing over it."
+          if [ "$TAG_EXISTS" != "true" ]; then
+            # A tag may have been created while the APK was building ("Build Android AAB" tags too).
+            # On the commit that was built it is the same release; anywhere else it is not.
+            tagged="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$VERSION" \
+              --jq "map(select(.ref == \"refs/tags/$VERSION\")) | .[].object.sha")"
+            if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+              echo "::error::Tag $VERSION was created on another commit while this run was building; not publishing over it."
+              exit 1
+            fi
+          fi
+
+          api_status=0
+          response="$(gh api --include "repos/$GH_REPO/releases/tags/$VERSION" 2>&1)" || api_status=$?
+          if grep -Eq '^HTTP/[0-9.]+ 200([[:space:]]|$)' <<<"$response"; then
+            echo "::notice::A release for tag $VERSION was created while this run was building. Nothing to publish."
+            exit 0
+          elif ! grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)' <<<"$response"; then
+            echo "::error::Could not check for a release for tag $VERSION (gh exit $api_status)."
+            printf '%s\n' "$response"
             exit 1
           fi
 

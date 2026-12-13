@@ -185,11 +185,11 @@ export class WeeklyReviewService {
         .fetchCount(),
       database
         .get('workout_logs')
-        .query(Q.where('completed_at', Q.notEq(null)), Q.where('deleted_at', Q.eq(null)), Q.take(1))
+        .query(Q.where('completed_at', Q.notEq(null)), Q.where('deleted_at', Q.eq(null)))
         .fetchCount(),
       database
         .get('nutrition_logs')
-        .query(Q.where('deleted_at', Q.eq(null)), Q.take(1))
+        .query(Q.where('deleted_at', Q.eq(null)))
         .fetchCount(),
     ]);
     return {

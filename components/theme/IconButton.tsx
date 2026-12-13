@@ -1,7 +1,10 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { type AccessibilityState, Pressable } from 'react-native';
 
+import { PlatedKey } from '@/components/skin/PlatedKey';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export type IconButtonSize = 'sm' | 'md' | 'lg';
 
@@ -20,9 +23,9 @@ type IconButtonProps = {
 };
 
 const SIZE = {
-  sm: { box: 'h-9 w-9', icon: 'sm', hitSlop: 4 },
-  md: { box: 'h-11 w-11', icon: 'md', hitSlop: 0 },
-  lg: { box: 'h-12 w-12', icon: 'lg', hitSlop: 0 },
+  sm: { box: 'h-9 w-9', side: 36, icon: 'sm', hitSlop: 4 },
+  md: { box: 'h-11 w-11', side: 44, icon: 'md', hitSlop: 0 },
+  lg: { box: 'h-12 w-12', side: 48, icon: 'lg', hitSlop: 0 },
 } as const;
 
 const SURFACE: Record<IconButtonVariant, string> = {
@@ -32,7 +35,50 @@ const SURFACE: Record<IconButtonVariant, string> = {
   media: 'rounded-full',
 };
 
-export function IconButton({
+export function IconButton(props: IconButtonProps) {
+  const theme = useTheme();
+
+  if (props.variant !== 'ghost' && isPlated(theme.skin)) {
+    return <PlatedIconButton {...props} />;
+  }
+
+  return <FlatIconButton {...props} />;
+}
+
+function PlatedIconButton({
+  icon: Icon,
+  accessibilityLabel,
+  onPress,
+  size = 'md',
+  variant = 'filled',
+  disabled = false,
+  color,
+  accessibilityState,
+  testID,
+}: IconButtonProps) {
+  const theme = useTheme();
+  const skin = usePlatedSkin();
+  const config = SIZE[size];
+
+  return (
+    <PlatedKey
+      face={config.side - skin.plateOffset.sm}
+      tone={variant === 'media' ? 'paper' : 'dark'}
+      radius={theme.borderRadius.control}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ ...accessibilityState, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      hitSlop={config.hitSlop}
+      testID={testID}
+      style={disabled ? { opacity: theme.colors.opacity.medium } : undefined}
+    >
+      {(ink) => <Icon size={theme.iconSize[config.icon]} color={color ?? ink} />}
+    </PlatedKey>
+  );
+}
+
+function FlatIconButton({
   icon: Icon,
   accessibilityLabel,
   onPress,

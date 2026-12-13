@@ -11,6 +11,8 @@ import {
   buildActivityStrip,
 } from '@/utils/activityHeatmap';
 
+import { chartSkinStyle } from './chartConstants';
+
 const CELL_GAP = 3;
 const MAX_CELL = 18;
 
@@ -36,6 +38,7 @@ export function ActivityDayGrid({
   className,
 }: ActivityDayGridProps) {
   const theme = useTheme();
+  const chartSkin = chartSkinStyle(theme);
   const { i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
@@ -115,10 +118,12 @@ export function ActivityDayGrid({
                     height: cell,
                     borderRadius: theme.borderRadius.tag,
                     backgroundColor:
-                      day.level === 0 ? theme.colors.background.ink10 : theme.colors.accent.primary,
+                      day.level === 0
+                        ? theme.colors.background.ink10
+                        : (chartSkin?.palette[0] ?? theme.colors.accent.primary),
                     opacity: ACTIVITY_LEVEL_OPACITY[day.level],
-                    borderWidth: isSelected ? 2 : 0,
-                    borderColor: theme.colors.text.primary,
+                    borderWidth: isSelected ? 2 : (chartSkin?.outlineWidth ?? 0),
+                    borderColor: chartSkin?.outlineColor ?? theme.colors.text.primary,
                   }}
                 />
               );

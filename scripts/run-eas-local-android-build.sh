@@ -95,4 +95,33 @@ export EAS_LOCAL_BUILD_WORKINGDIR="$working_dir"
 # if EAS exits before registering its own cleanup handler.
 trap 'rmdir "$working_dir" 2>/dev/null || true' EXIT
 
+# The committed Gradle settings fit the small free EAS worker. EAS passes this shell's environment
+# to Gradle, so a bigger machine can compile more at once.
+cores="$(nproc 2>/dev/null || echo 0)"
+memory_gb="$(awk '/^MemTotal/ { print int($2 / 1048576) }' /proc/meminfo 2>/dev/null || echo 0)"
+if [[ "${cores:-0}" -ge 8 && "${memory_gb:-0}" -ge 32 ]]; then
+  default_workers=3
+  default_compile_jobs=4
+else
+  default_workers=2
+  default_compile_jobs=2
+fi
+workers="${MUSCLOG_GRADLE_WORKERS:-$default_workers}"
+compile_jobs="${MUSCLOG_NATIVE_COMPILE_JOBS:-$default_compile_jobs}"
+export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.workers.max=$workers"
+export ORG_GRADLE_PROJECT_musclogNativeCompileJobs="$compile_jobs"
+echo "Using $workers Gradle workers with $compile_jobs C++ compile jobs each"
+
+# Each build runs in a new directory, so ccache has to ignore where the sources are.
+if command -v ccache >/dev/null 2>&1; then
+  export CMAKE_C_COMPILER_LAUNCHER=ccache
+  export CMAKE_CXX_COMPILER_LAUNCHER=ccache
+  export CCACHE_BASEDIR="$working_dir"
+  export CCACHE_NOHASHDIR=true
+  export CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime
+  echo "Using ccache for native code"
+else
+  echo "warning: ccache is not installed, so all native code compiles from scratch." >&2
+fi
+
 eas build --platform android --profile "$profile" --local "$@"

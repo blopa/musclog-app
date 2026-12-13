@@ -3,9 +3,13 @@ import { CalendarCheck, CalendarClock, ChevronRight } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
+import { isPlated } from '@/utils/skin';
 
 type WeeklyReviewCardProps = {
   compact?: boolean;
@@ -26,34 +30,41 @@ export function WeeklyReviewCard({
   const ready = !!status?.ready;
 
   let detail = '';
-  if (status) {
-    detail = ready
-      ? t('weeklyReview.cardWeek', { start: day(status.start), end: day(status.end - 1) })
-      : t('weeklyReview.next', {
-          date: new Intl.DateTimeFormat(locale, {
-            weekday: 'short',
-            month: 'short',
-            day: 'numeric',
-          }).format(status.next),
-        });
+  let statusLabel = '';
+  if (status?.ready) {
+    detail = t('weeklyReview.cardWeek', { start: day(status.start), end: day(status.end - 1) });
+    statusLabel = t('weeklyReview.ready');
+  } else if (status) {
+    detail = t('weeklyReview.next', {
+      date: new Intl.DateTimeFormat(locale, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      }).format(status.next),
+    });
+    statusLabel = status.reviewed ? t('weeklyReview.reviewed') : t('weeklyReview.upcoming');
   }
 
-  let statusLabel = t('weeklyReview.upcoming');
-  if (ready) {
-    statusLabel = t('weeklyReview.ready');
-  } else if (status?.reviewed) {
-    statusLabel = t('weeklyReview.reviewed');
-  }
+  const accessibilityLabel = [t('weeklyReview.title'), statusLabel].filter(Boolean).join(', ');
 
   const Icon = ready ? CalendarCheck : CalendarClock;
+  const { skin } = theme;
+  const plated = isPlated(skin);
+  let surfaceClass = 'active:opacity-70';
+  if (!plated) {
+    surfaceClass = ready
+      ? 'border active:opacity-70 border-accent-primary bg-accent-primary/10'
+      : 'border active:opacity-70 border-border-light bg-bg-card';
+  }
 
   if (quietUntilReady && !ready) {
     return (
-      <Pressable
+      <SkinPressable
         accessibilityRole="button"
-        accessibilityLabel={`${t('weeklyReview.title')}, ${statusLabel}`}
+        accessibilityLabel={accessibilityLabel}
         onPress={() => router.push(WEEKLY_REVIEW_ROUTE)}
         className="min-h-11 flex-row items-center gap-3 active:opacity-70"
+        platedClassName="min-h-12 flex-row items-center gap-3 px-3 py-2"
         testID="weekly-review-entry"
       >
         <Icon size={theme.iconSize.md} color={theme.colors.text.secondary} />
@@ -66,41 +77,43 @@ export function WeeklyReviewCard({
           <View className="flex-1" />
         )}
         <ChevronRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
-      </Pressable>
+      </SkinPressable>
     );
   }
 
-  return (
+  const card = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${t('weeklyReview.title')}, ${statusLabel}`}
+      accessibilityLabel={accessibilityLabel}
       onPress={() => router.push(WEEKLY_REVIEW_ROUTE)}
-      className={`flex-row items-center gap-3 rounded-card border active:opacity-70 ${ready ? 'border-accent-primary bg-accent-primary/10' : 'border-border-light bg-bg-card'} ${compact ? 'min-h-14 px-3 py-2' : 'p-4'}`}
+      className={`flex-row items-center gap-3 rounded-card ${surfaceClass} ${compact ? 'min-h-14 px-3 py-2' : 'p-4'}`}
       testID="weekly-review-entry"
     >
-      <View
-        className={`items-center justify-center rounded-control ${ready ? 'bg-accent-primary' : 'bg-bg-tint'} ${compact ? 'h-9 w-9' : 'h-11 w-11'}`}
+      <Sticker
+        size={compact ? theme.size['8'] : theme.size['10']}
+        tone={ready ? 'primary' : 'lilac'}
+        flatClassName={`items-center justify-center rounded-control ${ready ? 'bg-accent-primary' : 'bg-bg-tint'} ${compact ? 'h-9 w-9' : 'h-11 w-11'}`}
+        flatInk={ready ? theme.colors.text.onAccent : theme.colors.text.secondary}
       >
-        <Icon
-          size={compact ? theme.iconSize.sm : theme.iconSize.md}
-          color={ready ? theme.colors.text.onAccent : theme.colors.text.secondary}
-        />
-      </View>
+        {(ink) => <Icon size={compact ? theme.iconSize.sm : theme.iconSize.md} color={ink} />}
+      </Sticker>
       <View className="min-w-0 flex-1 gap-1">
         <Text className={`font-semibold text-text-primary ${compact ? 'text-sm' : 'text-base'}`}>
           {t('weeklyReview.title')}
         </Text>
-        <View className="flex-row flex-wrap items-center" style={{ gap: 6 }}>
-          <View
-            className={`flex-row items-center rounded-tag px-2 py-0.5 ${ready ? 'bg-accent-primary' : 'bg-bg-tint'}`}
-            style={{ gap: 4 }}
-          >
-            <Text
-              className={`text-xs font-semibold ${ready ? 'text-text-on-accent' : 'text-text-secondary'}`}
+        <View className="min-h-5 flex-row flex-wrap items-center" style={{ gap: 6 }}>
+          {statusLabel ? (
+            <View
+              className={`flex-row items-center rounded-tag px-2 py-0.5 ${ready ? 'bg-accent-primary' : 'bg-bg-tint'}`}
+              style={{ gap: 4 }}
             >
-              {statusLabel}
-            </Text>
-          </View>
+              <Text
+                className={`text-xs font-semibold ${ready ? 'text-text-on-accent' : 'text-text-secondary'}`}
+              >
+                {statusLabel}
+              </Text>
+            </View>
+          ) : null}
           {detail ? (
             <Text className="text-xs text-text-secondary" numberOfLines={1}>
               {detail}
@@ -113,5 +126,19 @@ export function WeeklyReviewCard({
       </View>
       <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
     </Pressable>
+  );
+
+  return plated ? (
+    <SkinSurface
+      tone="dark"
+      plate="sm"
+      outline="regular"
+      faceStyle={ready && plated ? { borderColor: skin.tones.primary.fill } : undefined}
+      decor={[{ shape: 'sparks', tone: 'primary', anchor: 'topRight', size: 22 }]}
+    >
+      {card}
+    </SkinSurface>
+  ) : (
+    card
   );
 }

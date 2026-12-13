@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView as RNScrollView, Text, View } from 'react-native';
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
+import { SkinBox } from '@/components/skin/SkinBox';
 import type { FoodLabels } from '@/database/models/Food';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -53,7 +54,7 @@ function ScoreCard({ label, score }: { label: string; score: NutritionQualitySco
   const colors = GRADE_COLORS[score.toLowerCase()] ?? { bg: '#6B8070', text: '#ffffff' };
 
   return (
-    <View
+    <SkinBox
       className="flex-1 items-center rounded-card py-4"
       style={{
         backgroundColor: theme.colors.background.cardElevated,
@@ -80,7 +81,7 @@ function ScoreCard({ label, score }: { label: string; score: NutritionQualitySco
           {score.toUpperCase()}
         </Text>
       </View>
-    </View>
+    </SkinBox>
   );
 }
 
@@ -90,7 +91,7 @@ function NovaRow({ group, description }: { group: number; description: string })
   const colors = NOVA_COLORS[group] ?? { bg: '#6B8070', text: '#ffffff' };
 
   return (
-    <View
+    <SkinBox
       className="flex-row items-center gap-3 rounded-card px-4 py-3"
       style={{
         backgroundColor: theme.colors.background.cardElevated,
@@ -130,7 +131,7 @@ function NovaRow({ group, description }: { group: number; description: string })
       <Text className="flex-1 text-base font-medium text-text-primary" numberOfLines={2}>
         {description}
       </Text>
-    </View>
+    </SkinBox>
   );
 }
 
@@ -139,7 +140,7 @@ function LabelsRow({ activeLabels }: { activeLabels: typeof LABEL_KEYS }) {
   const { t } = useTranslation();
 
   return (
-    <View
+    <SkinBox
       className="flex-row items-center gap-3 rounded-card px-4 py-3"
       style={{
         backgroundColor: theme.colors.background.cardElevated,
@@ -179,7 +180,7 @@ function LabelsRow({ activeLabels }: { activeLabels: typeof LABEL_KEYS }) {
           </View>
         ))}
       </ScrollView>
-    </View>
+    </SkinBox>
   );
 }
 

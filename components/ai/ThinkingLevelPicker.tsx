@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { useThinkingLevelChange } from '@/components/ai/useThinkingLevelChange';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import { IconBadge } from '@/components/theme/IconBadge';
 import { ListRow } from '@/components/theme/ListRow';
 import type { AiProviderKind } from '@/constants/ai';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -141,18 +142,12 @@ export function ThinkingLevelPicker({
         onPress={() => setSheetOpen(true)}
         testID="thinking-level-row"
         leading={
-          <View
-            style={{
-              width: theme.size['8'],
-              height: theme.size['8'],
-              borderRadius: theme.borderRadius.full / 2,
-              backgroundColor: theme.colors.status.indigo10,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Cpu size={theme.iconSize.md} color={theme.colors.status.indigo} />
-          </View>
+          <IconBadge
+            icon={Cpu}
+            color={theme.colors.status.indigo}
+            backgroundColor={theme.colors.status.indigo10}
+            tone="lilac"
+          />
         }
       />
       {panel}

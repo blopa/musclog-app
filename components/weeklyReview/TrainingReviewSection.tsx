@@ -12,6 +12,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { SkinBox } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { StatStrip } from '@/components/StatStrip';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
@@ -67,9 +69,13 @@ export function ReviewSectionHeader({
   const theme = useTheme();
   return (
     <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
-      <View className="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10">
-        <Icon size={theme.iconSize.md} color={theme.colors.accent.primary} />
-      </View>
+      <Sticker
+        size={theme.size['10']}
+        flatClassName="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10"
+        flatInk={theme.colors.accent.primary}
+      >
+        {(ink) => <Icon size={theme.iconSize.md} color={ink} />}
+      </Sticker>
       <Text className="shrink grow text-xl font-bold text-text-primary">{title}</Text>
       {done == null ? null : (
         <View
@@ -134,7 +140,7 @@ export function TrainingReviewSection({
     );
 
   return (
-    <View
+    <SkinBox
       className="gap-4 rounded-card border border-border-light bg-bg-card p-4"
       testID="review-training"
     >
@@ -215,7 +221,8 @@ export function TrainingReviewSection({
             {t('weeklyReview.records')}
           </Text>
           {(showAllRecords ? recordRows : recordRows.slice(0, VISIBLE_RECORDS)).map((record) => (
-            <View
+            <SkinBox
+              nested
               key={record.exerciseId}
               className="flex-row items-center gap-3 rounded-control bg-bg-tint px-3 py-2.5"
             >
@@ -236,7 +243,7 @@ export function TrainingReviewSection({
               <Text className="text-sm font-semibold text-text-primary">
                 {`${formatDisplayWeightKg(locale, units, record.best.weight)} ${weightUnit} × ${formatInteger(record.best.reps)}`}
               </Text>
-            </View>
+            </SkinBox>
           ))}
           {recordRows.length > VISIBLE_RECORDS ? (
             <TextButton
@@ -253,7 +260,7 @@ export function TrainingReviewSection({
       ) : null}
 
       {training.next ? (
-        <View className="gap-3 rounded-control border border-border-light p-3">
+        <SkinBox nested className="gap-3 rounded-control border border-border-light p-3">
           <Text className="text-xs font-semibold text-text-secondary">
             {t('weeklyReview.nextUp')}
           </Text>
@@ -292,7 +299,7 @@ export function TrainingReviewSection({
               ) : null}
             </>
           ) : null}
-        </View>
+        </SkinBox>
       ) : null}
       {!training.next && state !== 'first' ? (
         <Text className="text-sm text-text-secondary">{t('weeklyReview.noWorkout')}</Text>
@@ -339,7 +346,11 @@ export function TrainingReviewSection({
       ) : null}
 
       {decided ? (
-        <View className="gap-1 rounded-control bg-bg-tint p-3" testID="review-training-decided">
+        <SkinBox
+          nested
+          className="gap-1 rounded-control bg-bg-tint p-3"
+          testID="review-training-decided"
+        >
           <Text className="text-xs font-semibold text-text-secondary">
             {t('weeklyReview.trainingDecision.title')}
           </Text>
@@ -351,7 +362,7 @@ export function TrainingReviewSection({
               {t('weeklyReview.trainingDecision.until', { date: weekday(decided.window.until) })}
             </Text>
           )}
-        </View>
+        </SkinBox>
       ) : null}
 
       {training.canDecide && !decided && training.comebackCheckin ? (
@@ -413,7 +424,7 @@ export function TrainingReviewSection({
           />
         </View>
       ) : null}
-    </View>
+    </SkinBox>
   );
 }
 
@@ -434,7 +445,7 @@ function GoalVerdictRow({
       : ONE_RM_STATUS_KEYS[verdict.status]
   );
   return (
-    <View className="flex-row items-center gap-3 rounded-control bg-bg-tint px-3 py-2.5">
+    <SkinBox nested className="flex-row items-center gap-3 rounded-control bg-bg-tint px-3 py-2.5">
       <View className="min-w-0 flex-1">
         <Text className="text-sm font-semibold text-text-primary" numberOfLines={1}>
           {verdict.kind === 'consistency'
@@ -463,6 +474,6 @@ function GoalVerdictRow({
           {label}
         </Text>
       </View>
-    </View>
+    </SkinBox>
   );
 }
