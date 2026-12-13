@@ -42,7 +42,6 @@ tests:
   - components/workout/session/__tests__/sessionModel.test.ts
   - components/workout/session/__tests__/setDraft.test.ts
   - components/workout/session/__tests__/RestGame.dom.test.tsx
-  - components/workout/session/__tests__/RetroSessionButton.skin.dom.test.tsx
 testIds: [session-rest-timer, session-work-timer, session-voice-button, voice-log-set-sheet, voice-log-set-save, set-adjustment-notice, set-adjustment-revert, replace-now, replace-reason-step, progression-why, guidance-why, rest-timer-settings, exercise-actions-more]
 settings: [workout_autonomy, auto_start_rest_timer, rest_timer_haptics, rest_game, workout_view, default_rest_seconds]
 tables: [workout_logs, workout_log_exercises, workout_log_sets]
