@@ -13,18 +13,25 @@ import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { NavItemKey } from '@/constants/settings';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
 import { newBottomBarId, showBottomBar } from '@/utils/bottomBarInset';
+import { fitLabelFontSize, insetWidth } from '@/utils/fitText';
 import { isPlated } from '@/utils/skin';
 import { isSpeechReady } from '@/utils/speechAvailability';
 import { canSwitchCenterAction, resolveNavCenterAction } from '@/utils/voiceInput';
 
 const ACTIVE_CHIP_MIN_WIDTH = 56;
+const PLATED_CHIP_PADDING = 1;
+const PLATED_LABEL_SIZE = 12;
+const PLATED_LABEL_MIN_SIZE = 9;
+const PLATED_LABEL_INSET = 2;
 
 type NavigationMenuProps = {
   onCoachPress: () => void;
@@ -81,12 +88,19 @@ function FlatNavSlotButton({
   );
 }
 
-function NavSlotButton(props: NavSlotButtonProps) {
-  const { skin, colors } = useTheme();
-
-  if (!isPlated(skin)) {
-    return <FlatNavSlotButton {...props} />;
-  }
+function PlatedNavSlotButton(props: NavSlotButtonProps) {
+  const { colors } = useTheme();
+  const skin = usePlatedSkin();
+  const { width, fontScale, onLayout } = useMeasuredWidth();
+  const labelRoom = insetWidth(
+    width === null ? null : width - skin.plateOffset.sm,
+    skin.outline.regular + PLATED_LABEL_INSET
+  );
+  const fontSize = fitLabelFontSize(props.label, labelRoom, {
+    maxSize: PLATED_LABEL_SIZE,
+    minSize: PLATED_LABEL_MIN_SIZE,
+    fontScale: Math.min(fontScale, MAX_CHROME_FONT_SCALE),
+  });
 
   const content = (
     <>
@@ -104,7 +118,7 @@ function NavSlotButton(props: NavSlotButtonProps) {
         maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
         numberOfLines={1}
         className="max-w-full text-center text-xs font-medium"
-        style={{ color: props.active ? skin.tones.primary.ink : colors.text.secondary }}
+        style={{ color: props.active ? skin.tones.primary.ink : colors.text.secondary, fontSize }}
       >
         {props.label}
       </Text>
@@ -113,7 +127,7 @@ function NavSlotButton(props: NavSlotButtonProps) {
   const faceStyle = {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    paddingHorizontal: 8,
+    paddingHorizontal: PLATED_CHIP_PADDING,
     paddingVertical: 7,
   };
 
@@ -124,6 +138,7 @@ function NavSlotButton(props: NavSlotButtonProps) {
       accessibilityState={{ selected: props.active }}
       className="min-w-0 flex-1 items-center justify-center"
       style={{ minHeight: 44 }}
+      onLayout={onLayout}
       onPress={props.onPress}
       onPressIn={props.onPressIn}
     >
@@ -146,6 +161,9 @@ function NavSlotButton(props: NavSlotButtonProps) {
             borderWidth: skin.outline.regular,
             borderColor: colors.background.card,
             ...faceStyle,
+            borderLeftWidth: 0,
+            borderRightWidth: 0,
+            paddingHorizontal: 0,
           }}
         >
           {content}
@@ -153,6 +171,12 @@ function NavSlotButton(props: NavSlotButtonProps) {
       )}
     </Pressable>
   );
+}
+
+function NavSlotButton(props: NavSlotButtonProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <PlatedNavSlotButton {...props} /> : <FlatNavSlotButton {...props} />;
 }
 
 type NavSlotConfig = {
@@ -326,7 +350,7 @@ export const NavigationMenu = memo(function NavigationMenu({
           : {}),
       }}
     >
-      <View className="relative flex-row items-stretch px-4 py-2">
+      <View className={`relative flex-row items-stretch py-2 ${plated ? 'px-0.5' : 'px-4'}`}>
         <NavSlotButton
           active={homeActive}
           label={t('home.navigation.home')}

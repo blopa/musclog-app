@@ -12,8 +12,8 @@ import {
 } from 'react-native';
 
 import { DialogSurface } from '@/components/modals/DialogSurface';
-import { PlatedKey } from '@/components/skin/PlatedKey';
 import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
+import { PlatedKey } from '@/components/skin/PlatedKey';
 import { Modal } from '@/components/theme/Modal';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';

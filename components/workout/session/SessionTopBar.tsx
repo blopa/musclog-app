@@ -110,7 +110,12 @@ export function SessionTopBar({
           className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-tint"
           style={
             plated
-              ? { height: 10, borderWidth: 2, borderColor: skin.tones.dark.outline, borderRadius: 2 }
+              ? {
+                  height: 10,
+                  borderWidth: 2,
+                  borderColor: skin.tones.dark.outline,
+                  borderRadius: 2,
+                }
               : undefined
           }
         >

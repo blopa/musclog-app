@@ -30,11 +30,11 @@
       "home": "Accueil",
       "profile": "Profil",
       "workouts": "Séances",
-      "food": "Alimentation",
-      "coach": "Discussion",
+      "food": "Repas",
+      "coach": "Coach",
       "focus": "Focus",
       "cycle": "Cycle",
-      "checkin": "Bilan hebdomadaire"
+      "checkin": "Bilan"
     },
     "dailyStats": {
       "steps": "Pas",

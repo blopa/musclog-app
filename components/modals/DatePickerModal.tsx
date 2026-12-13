@@ -23,10 +23,10 @@ import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import i18n, { DEFAULT_LANG, LanguageKeys, LOCALE_MAP } from '@/lang/lang';
 import { localCalendarDayDate, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { monthGridDays } from '@/utils/monthGrid';
+import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 import { FullScreenModal } from './FullScreenModal';
