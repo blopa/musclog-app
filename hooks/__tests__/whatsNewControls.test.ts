@@ -7,7 +7,10 @@ import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ i18n: { language: 'en-US' } }) }));
+jest.mock('react-i18next', () => ({
+  initReactI18next: { type: '3rdParty', init: () => undefined },
+  useTranslation: () => ({ i18n: { language: 'en-US' } }),
+}));
 test('exposes the selected enum choice to web accessibility and blocks disabled taps', () => {
   const onSelect = jest.fn();
   const props = {

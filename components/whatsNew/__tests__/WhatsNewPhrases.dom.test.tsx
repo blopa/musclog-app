@@ -15,7 +15,10 @@ jest.mock('@/components/LoggyPose', () => ({
 jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
 jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => mockCramped }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('react-i18next', () => ({
+  initReactI18next: { type: '3rdParty', init: () => undefined },
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 
 const block: Extract<WhatsNewBlock, { type: 'phrases' }> = {
   id: 'phrases',
