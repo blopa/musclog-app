@@ -60,6 +60,8 @@ jest.mock('react-native-reanimated', () => {
     },
     useAnimatedStyle: () => ({}),
     useReducedMotion: () => false,
+    FadeIn: { duration: () => undefined },
+    FadeOut: { duration: () => undefined },
     withRepeat: identity,
     withSpring: identity,
     withTiming: identity,

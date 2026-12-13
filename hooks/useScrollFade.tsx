@@ -4,6 +4,7 @@ import { type RefObject, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
 import { TouchableOpacity } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
@@ -14,6 +15,8 @@ import { isPlated } from '@/utils/skin';
 import { useTheme } from './useTheme';
 
 export type ScrollCueVariant = 'full' | 'subtle';
+
+export const SCROLL_CUE_FADE_MS = 200;
 
 const CUE_LOOK: Record<
   ScrollCueVariant,
@@ -72,7 +75,12 @@ export function useScrollFade(
 
   const FadeIndicator =
     isScrollable && !isAtBottom ? (
-      <>
+      <Animated.View
+        entering={FadeIn.duration(SCROLL_CUE_FADE_MS)}
+        exiting={FadeOut.duration(SCROLL_CUE_FADE_MS)}
+        pointerEvents="box-none"
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: look.fade }}
+      >
         <LinearGradient
           colors={[addOpacityToHex(surface, 0), surface]}
           style={{
@@ -130,7 +138,7 @@ export function useScrollFade(
             <ChevronDown size={look.icon} color={theme.colors.text.primary} strokeWidth={2} />
           )}
         </TouchableOpacity>
-      </>
+      </Animated.View>
     ) : null;
 
   return { scrollProps, FadeIndicator, scrollRef };
