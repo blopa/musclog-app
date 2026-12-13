@@ -1472,7 +1472,7 @@ export function CoachModal({
       showConfetti={showConfetti}
       confettiWithLoggy={false}
     >
-      <View className="flex-1 bg-bg-primary">
+      <View className="flex-1">
         <Animated.View
           style={{
             backgroundColor: getConversationContextBackgroundColor(conversationContext, theme),

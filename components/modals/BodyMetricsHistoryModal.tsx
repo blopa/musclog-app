@@ -492,8 +492,6 @@ export default function BodyMetricsHistoryModal({
       <FlatList
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        style={{ backgroundColor: theme.colors.background.primary }}
-        contentContainerStyle={{ backgroundColor: theme.colors.background.primary }}
         scrollEnabled={isScrollEnabled}
         data={isLoading ? EMPTY_ENTRIES : historyEntries}
         keyExtractor={keyExtractor}
