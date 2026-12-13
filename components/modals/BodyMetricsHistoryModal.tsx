@@ -8,12 +8,15 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { LoadableContent } from '@/components/LoadableContent';
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
+import { SectionLabel } from '@/components/theme/SectionLabel';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -29,6 +32,7 @@ import {
 import { getXAxisLabels } from '@/utils/chartUtils';
 import { formatMetricEntryDate } from '@/utils/formatDateLabels';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated } from '@/utils/skin';
 import { kgToDisplay, storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 
 import AddUserMetricEntryModal from './AddUserMetricEntryModal';
@@ -39,6 +43,7 @@ import { FullScreenModal } from './FullScreenModal';
 type UiMetricType = 'weight' | 'bodyFat' | 'bmi' | 'ffmi';
 type TimePeriod = '30D' | '3M' | '6M' | '1Y';
 
+const TIME_PERIODS: TimePeriod[] = ['30D', '3M', '6M', '1Y'];
 const EMPTY_ENTRIES: HistoryEntry[] = [];
 
 type HistoryEntry = {
@@ -52,6 +57,7 @@ type HistoryEntry = {
   iconColor: string;
   iconBg: string;
   opacity?: number;
+  isBaseline?: boolean;
 };
 
 type MetricData = {
@@ -70,6 +76,9 @@ export default function BodyMetricsHistoryModal({
   onClose,
 }: BodyMetricsHistoryModalProps) {
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
+  const displayFont = useDisplayFont();
+  const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const { units } = useSettings();
@@ -84,6 +93,9 @@ export default function BodyMetricsHistoryModal({
   const isFilterActive =
     activeFilters.sortOrder !== DEFAULT_FILTERS.sortOrder ||
     activeFilters.trend !== DEFAULT_FILTERS.trend;
+  const filterInk = isFilterActive
+    ? (primaryInk ?? theme.colors.text.primary)
+    : theme.colors.text.primary;
 
   const metricOptions = [
     { label: t('bodyMetrics.metrics.weight'), value: 'weight' },
@@ -298,6 +310,7 @@ export default function BodyMetricsHistoryModal({
           iconColor: index === 0 ? theme.colors.text.primary : theme.colors.text.secondary,
           iconBg: index === 0 ? theme.colors.status.indigo : theme.colors.border.light,
           opacity: index === metrics.length - 1 ? 0.7 : 1,
+          isBaseline: index === metrics.length - 1,
         });
       });
 
@@ -465,9 +478,9 @@ export default function BodyMetricsHistoryModal({
   const keyExtractor = useCallback((entry: HistoryEntry) => entry.id, []);
 
   const renderEntry = useCallback(
-    ({ item }: { item: HistoryEntry }) => (
+    ({ item, index }: { item: HistoryEntry; index: number }) => (
       <View className="mb-3 px-4">
-        <HistoryBodyMetricCard entry={item} />
+        <HistoryBodyMetricCard entry={item} index={index} />
       </View>
     ),
     []
@@ -611,113 +624,115 @@ export default function BodyMetricsHistoryModal({
                             {`${t('bodyMetrics.current.label')} ${metric.label}`}
                           </Text>
                           <View className="flex-row items-baseline gap-1">
-                            <Text className="text-3xl font-bold tabular-nums text-text-primary">
+                            <Text
+                              className="text-3xl font-bold tabular-nums text-text-primary"
+                              style={displayFont}
+                            >
                               {metric.current}
                             </Text>
                             {metric.unit && metric.unit.length > 0 ? (
-                              <Text className="ml-1 text-lg font-medium text-text-tertiary">
+                              <Text
+                                className="ml-1 text-lg font-medium text-text-tertiary"
+                                style={displayFont}
+                              >
                                 {metric.unit}
                               </Text>
                             ) : null}
                           </View>
                         </View>
-                        <View
-                          className="shrink-0 flex-row rounded-control p-1"
-                          style={{ backgroundColor: theme.colors.background.raised50 }}
-                        >
-                          <SkinPressable
-                            tone={selectedPeriod === '30D' ? 'primary' : 'neutral'}
-                            nested
-                            onPress={() => setSelectedPeriod('30D')}
-                            className="rounded-inner px-3 py-1"
-                            style={
-                              selectedPeriod === '30D'
-                                ? {
-                                    backgroundColor: theme.colors.accent.primary10,
-                                  }
-                                : {}
-                            }
+                        {plated ? (
+                          <SkinSurface
+                            tone="dark"
+                            plate="none"
+                            outline="regular"
+                            tier="rect"
+                            radius={theme.borderRadius.control}
+                            faceStyle={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              padding: theme.spacing.padding.xs,
+                              gap: theme.spacing.gap.xs,
+                            }}
                           >
-                            <Text
-                              className={`text-[10px] font-bold ${
-                                selectedPeriod === '30D'
-                                  ? 'text-accent-primary'
-                                  : 'text-text-tertiary'
-                              }`}
-                            >
-                              30D
-                            </Text>
-                          </SkinPressable>
-                          <SkinPressable
-                            tone={selectedPeriod === '3M' ? 'primary' : 'neutral'}
-                            nested
-                            onPress={() => setSelectedPeriod('3M')}
-                            className="rounded-inner px-3 py-1"
-                            style={
-                              selectedPeriod === '3M'
-                                ? {
-                                    backgroundColor: theme.colors.accent.primary10,
-                                  }
-                                : {}
-                            }
+                            {TIME_PERIODS.map((period) => {
+                              const isSelected = selectedPeriod === period;
+
+                              return (
+                                <Pressable
+                                  key={period}
+                                  accessibilityRole="radio"
+                                  accessibilityLabel={period}
+                                  accessibilityState={{ selected: isSelected, checked: isSelected }}
+                                  onPress={() => setSelectedPeriod(period)}
+                                >
+                                  {isSelected ? (
+                                    <SkinSurface
+                                      tone="primary"
+                                      plate="sm"
+                                      tier="rect"
+                                      radius={theme.borderRadius.inner}
+                                      faceClassName="px-2.5 py-1"
+                                    >
+                                      <Text
+                                        className="text-[10px] font-bold"
+                                        style={[
+                                          displayFont,
+                                          primaryInk ? { color: primaryInk } : undefined,
+                                        ]}
+                                      >
+                                        {period}
+                                      </Text>
+                                    </SkinSurface>
+                                  ) : (
+                                    <View className="px-2.5 py-1">
+                                      <Text
+                                        className="text-[10px] font-bold text-text-secondary"
+                                        style={displayFont}
+                                      >
+                                        {period}
+                                      </Text>
+                                    </View>
+                                  )}
+                                </Pressable>
+                              );
+                            })}
+                          </SkinSurface>
+                        ) : (
+                          <View
+                            className="shrink-0 flex-row rounded-control p-1"
+                            style={{ backgroundColor: theme.colors.background.raised50 }}
                           >
-                            <Text
-                              className={`text-[10px] font-bold ${
-                                selectedPeriod === '3M'
-                                  ? 'text-accent-primary'
-                                  : 'text-text-tertiary'
-                              }`}
-                            >
-                              3M
-                            </Text>
-                          </SkinPressable>
-                          <SkinPressable
-                            tone={selectedPeriod === '6M' ? 'primary' : 'neutral'}
-                            nested
-                            onPress={() => setSelectedPeriod('6M')}
-                            className="rounded-inner px-3 py-1"
-                            style={
-                              selectedPeriod === '6M'
-                                ? {
-                                    backgroundColor: theme.colors.accent.primary10,
+                            {TIME_PERIODS.map((period) => {
+                              const isSelected = selectedPeriod === period;
+
+                              return (
+                                <Pressable
+                                  key={period}
+                                  accessibilityRole="radio"
+                                  accessibilityLabel={period}
+                                  accessibilityState={{ selected: isSelected, checked: isSelected }}
+                                  onPress={() => setSelectedPeriod(period)}
+                                  className="rounded-inner px-3 py-1"
+                                  style={
+                                    isSelected
+                                      ? {
+                                          backgroundColor: theme.colors.accent.primary10,
+                                        }
+                                      : undefined
                                   }
-                                : {}
-                            }
-                          >
-                            <Text
-                              className={`text-[10px] font-bold ${
-                                selectedPeriod === '6M'
-                                  ? 'text-accent-primary'
-                                  : 'text-text-tertiary'
-                              }`}
-                            >
-                              6M
-                            </Text>
-                          </SkinPressable>
-                          <SkinPressable
-                            tone={selectedPeriod === '1Y' ? 'primary' : 'neutral'}
-                            nested
-                            onPress={() => setSelectedPeriod('1Y')}
-                            className="rounded-inner px-3 py-1"
-                            style={
-                              selectedPeriod === '1Y'
-                                ? {
-                                    backgroundColor: theme.colors.accent.primary10,
-                                  }
-                                : {}
-                            }
-                          >
-                            <Text
-                              className={`text-[10px] font-bold ${
-                                selectedPeriod === '1Y'
-                                  ? 'text-accent-primary'
-                                  : 'text-text-tertiary'
-                              }`}
-                            >
-                              1Y
-                            </Text>
-                          </SkinPressable>
-                        </View>
+                                >
+                                  <Text
+                                    className={`text-[10px] font-bold ${
+                                      isSelected ? 'text-accent-primary' : 'text-text-tertiary'
+                                    }`}
+                                  >
+                                    {period}
+                                  </Text>
+                                </Pressable>
+                              );
+                            })}
+                          </View>
+                        )}
                       </View>
 
                       <LineChart
@@ -735,36 +750,53 @@ export default function BodyMetricsHistoryModal({
 
             <View className="mb-6">
               <View className="mb-4 flex-row items-center justify-between px-1">
-                <Text className="text-lg font-semibold text-text-primary">
+                <SectionLabel size="question" textStyle={plated ? displayFont : undefined}>
                   {t('bodyMetrics.history.title')}
-                </Text>
-                <Pressable
-                  className="flex-row items-center gap-1"
-                  onPress={() => setIsFilterMenuVisible(true)}
-                >
-                  <SlidersHorizontal
-                    size={theme.iconSize.sm}
-                    color={
-                      isFilterActive ? theme.colors.accent.primary : theme.colors.text.tertiary
-                    }
-                  />
-                  <Text
-                    className="text-xs font-semibold"
-                    style={{
-                      color: isFilterActive
-                        ? theme.colors.accent.primary
-                        : theme.colors.text.tertiary,
-                    }}
+                </SectionLabel>
+                {plated ? (
+                  <SkinPressable
+                    accessibilityRole="button"
+                    tone={isFilterActive ? 'primary' : 'neutral'}
+                    onPress={() => setIsFilterMenuVisible(true)}
+                    className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
                   >
-                    {t('bodyMetrics.history.filter')}
-                  </Text>
-                  {isFilterActive ? (
-                    <View
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: theme.colors.accent.primary }}
+                    <SlidersHorizontal size={theme.iconSize.sm} color={filterInk} />
+                    <Text
+                      className="text-xs font-semibold"
+                      style={[displayFont, { color: filterInk }]}
+                    >
+                      {t('bodyMetrics.history.filter')}
+                    </Text>
+                  </SkinPressable>
+                ) : (
+                  <Pressable
+                    className="flex-row items-center gap-1"
+                    onPress={() => setIsFilterMenuVisible(true)}
+                  >
+                    <SlidersHorizontal
+                      size={theme.iconSize.sm}
+                      color={
+                        isFilterActive ? theme.colors.accent.primary : theme.colors.text.tertiary
+                      }
                     />
-                  ) : null}
-                </Pressable>
+                    <Text
+                      className="text-xs font-semibold"
+                      style={{
+                        color: isFilterActive
+                          ? theme.colors.accent.primary
+                          : theme.colors.text.tertiary,
+                      }}
+                    >
+                      {t('bodyMetrics.history.filter')}
+                    </Text>
+                    {isFilterActive ? (
+                      <View
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: theme.colors.accent.primary }}
+                      />
+                    ) : null}
+                  </Pressable>
+                )}
               </View>
             </View>
           </View>

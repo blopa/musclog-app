@@ -2,11 +2,16 @@ import { TrendingDown, TrendingUp } from 'lucide-react-native';
 import { ComponentType } from 'react';
 import { Text, View } from 'react-native';
 
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
+import { SkinTag } from '@/components/theme/SkinTag';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
 
-type HistoryEntry = {
+export type HistoryEntry = {
   id: string;
   date: string;
   value: string;
@@ -17,58 +22,144 @@ type HistoryEntry = {
   iconColor: string;
   iconBg: string;
   opacity?: number;
+  isBaseline?: boolean;
 };
 
-export function HistoryBodyMetricCard({ entry }: { entry: HistoryEntry }) {
+const STICKER_TONES = ['cyan', 'yellow', 'pink'] as const;
+
+function stickerToneFor(index: number, isBaseline?: boolean): ToneName {
+  if (index === 0) {
+    return 'lilac';
+  }
+
+  if (isBaseline) {
+    return 'dark';
+  }
+
+  return STICKER_TONES[Math.max(0, index - 1) % STICKER_TONES.length];
+}
+
+export function HistoryBodyMetricCard({
+  entry,
+  index = 0,
+}: {
+  entry: HistoryEntry;
+  index?: number;
+}) {
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
+  const displayFont = useDisplayFont();
+  const changeTone = entry.changeType === 'down' ? 'primary' : 'warning';
+  const changeInk = useSkinInk(changeTone);
+  const fallbackChangeColor =
+    entry.changeType === 'down' ? theme.colors.accent.primary : theme.colors.status.warning;
+  const changeColor = changeInk ?? fallbackChangeColor;
   const IconComponent = entry.icon;
 
+  const renderChangeBadge = () => {
+    if (!entry.change) {
+      return null;
+    }
+
+    if (plated) {
+      return (
+        <SkinBox tone={changeTone} className="flex-row items-center gap-1 rounded-tag px-2.5 py-1">
+          {entry.changeType === 'down' ? (
+            <TrendingDown size={14} color={changeColor} />
+          ) : (
+            <TrendingUp size={14} color={changeColor} />
+          )}
+          <Text
+            className="text-xs font-semibold tabular-nums"
+            style={[displayFont, { color: changeColor }]}
+          >
+            {entry.change}
+          </Text>
+        </SkinBox>
+      );
+    }
+
+    return (
+      <View
+        className="flex-row items-center rounded-tag px-2.5 py-1"
+        style={{
+          backgroundColor:
+            entry.changeType === 'down'
+              ? theme.colors.accent.primary20
+              : theme.colors.status.warning10,
+        }}
+      >
+        {entry.changeType === 'down' ? (
+          <TrendingDown size={14} color={theme.colors.accent.primary} />
+        ) : (
+          <TrendingUp size={14} color={theme.colors.status.warning} />
+        )}
+        <Text
+          className="ml-1 text-xs font-semibold"
+          style={{
+            color:
+              entry.changeType === 'down'
+                ? theme.colors.accent.primary
+                : theme.colors.status.warning,
+          }}
+        >
+          {entry.change}
+        </Text>
+      </View>
+    );
+  };
+
+  const renderNote = () => {
+    if (!plated) {
+      return <Text className="text-[10px] font-medium text-text-tertiary">{entry.note}</Text>;
+    }
+
+    if (entry.change) {
+      return (
+        <Text className="text-[10px] font-semibold text-text-secondary" style={displayFont}>
+          {entry.note}
+        </Text>
+      );
+    }
+
+    return (
+      <SkinTag
+        label={entry.note}
+        tone={entry.isBaseline ? 'neutral' : 'info'}
+        className="rounded-tag px-2 py-0.5"
+        textClassName="text-[10px] font-bold"
+      />
+    );
+  };
+
   return (
-    <View style={{ opacity: entry.opacity || 1 }}>
+    <View style={{ opacity: plated ? 1 : entry.opacity || 1 }}>
       <GenericCard variant="flat">
         <View className="flex-row items-center justify-between p-5">
           <View className="flex-1 flex-row items-center gap-4">
-            <View
-              className="h-10 w-10 items-center justify-center rounded-full"
-              style={{ backgroundColor: entry.iconBg }}
+            <Sticker
+              size={40}
+              tilt={tiltFor(index)}
+              tone={stickerToneFor(index, entry.isBaseline)}
+              flatClassName="h-10 w-10 items-center justify-center rounded-full"
+              flatStyle={{ backgroundColor: entry.iconBg }}
+              flatInk={entry.iconColor}
             >
-              <IconComponent size={theme.iconSize.xl} color={entry.iconColor} />
-            </View>
+              {(ink) => <IconComponent size={theme.iconSize.xl} color={ink} />}
+            </Sticker>
             <View className="flex-1">
               <Text className="mb-1 text-xs font-medium text-text-secondary">{entry.date}</Text>
-              <Text className="text-xl font-bold text-text-primary">{entry.value}</Text>
+              <Text
+                className="text-xl font-bold tabular-nums text-text-primary"
+                style={displayFont}
+              >
+                {entry.value}
+              </Text>
             </View>
           </View>
           <View className="items-end gap-1">
-            {entry.change ? (
-              <View
-                className="flex-row items-center rounded-tag px-2.5 py-1"
-                style={{
-                  backgroundColor:
-                    entry.changeType === 'down'
-                      ? theme.colors.accent.primary20
-                      : theme.colors.status.warning10,
-                }}
-              >
-                {entry.changeType === 'down' ? (
-                  <TrendingDown size={14} color={theme.colors.accent.primary} />
-                ) : (
-                  <TrendingUp size={14} color={theme.colors.status.warning} />
-                )}
-                <Text
-                  className="ml-1 text-xs font-semibold"
-                  style={{
-                    color:
-                      entry.changeType === 'down'
-                        ? theme.colors.accent.primary
-                        : theme.colors.status.warning,
-                  }}
-                >
-                  {entry.change}
-                </Text>
-              </View>
-            ) : null}
-            <Text className="text-[10px] font-medium text-text-tertiary">{entry.note}</Text>
+            {renderChangeBadge()}
+            {renderNote()}
           </View>
         </View>
       </GenericCard>
