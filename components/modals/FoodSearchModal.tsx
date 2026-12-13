@@ -59,8 +59,8 @@ import { PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { PlatedResultRow } from '@/components/skin/PlatedResultRow';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
-import { TextButton } from '@/components/theme/TextButton';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
@@ -1302,7 +1302,7 @@ export function FoodSearchModal({
   };
 
   const headerRight = onCreatePress ? (
-    <TextButton
+    <HeaderCreateButton
       label={t('foodSearch.createFood')}
       onPress={() => onCreatePress(searchQuery.trim() || undefined)}
     />

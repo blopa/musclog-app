@@ -507,8 +507,10 @@ Choose by what is being created, not by which screen you are on. Take the first 
 
 - ⋮ holds edit, duplicate, share and delete. It is never the only way to create
   (`createOnlyMenuGuard.test.ts` fails on a bottom-sheet menu whose items only create). A header
-  "+ New {thing}" is `HeaderCreateButton` (`components/theme/HeaderCreateButton.tsx`: plus icon and a
-  visible label, never an icon alone), passed as the screen's or modal's `headerRight`.
+  "+ New {thing}" is `HeaderCreateButton` (`components/theme/HeaderCreateButton.tsx`: a plus icon and a
+  visible label in the accent text style, never an icon alone and never a filled button, so the
+  action does not compete with the content), passed as the screen's or modal's `headerRight` or
+  `ScreenHeader` `actions`. Every header create action uses it, Create food included.
 - Every empty state has a button that creates the first item.
 - A search with no result offers to create what was typed.
 - Defaults come from context, then history, then the clock. Show the destination beside the commit
@@ -562,7 +564,7 @@ A screen that shows the bottom bar passes its `destination` and the header picks
 user's slots (`resolveScreenHeaderForm`), since the same screen can be a tab for one person and a
 pushed screen for another. A screen that hides the bar (Progress, Settings) passes none and is
 always pushed. Trailing actions are ghost `IconButton`s or `MenuButton`s with an accessible label;
-a list screen's create button is the exception, a labelled small `accent` button.
+a list screen's create button is the exception, a labelled accent text button (`HeaderCreateButton`).
 `subtitle` is one line on where in the screen's content you are (Cycle's phase, the reviewed
 week); `center` replaces the title with a control that already says that (Food's day navigator),
 while the title stays the screen-reader heading. The header sits outside `AreaLockGate`, so back
