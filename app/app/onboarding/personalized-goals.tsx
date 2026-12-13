@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { FITNESS_OPTIONS, WEIGHT_OPTIONS } from '@/components/onboarding/onboardingOptions';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
+import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import {
   PlatedOptionCard,
@@ -119,9 +120,7 @@ export default function PersonalizedGoalsScreen() {
         </Text>
 
         <View className="mb-8 gap-3">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-            {t('onboarding.quickGoals.fitnessFocus').toUpperCase()}
-          </Text>
+          <QuestionLabel>{t('onboarding.quickGoals.fitnessFocus')}</QuestionLabel>
 
           <View className="flex-row flex-wrap gap-3" onLayout={onGridLayout}>
             {FITNESS_OPTIONS.map((opt, index) => {
@@ -214,12 +213,7 @@ export default function PersonalizedGoalsScreen() {
         </View>
 
         <View className="gap-3">
-          <View className="flex-row items-center gap-1">
-            <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-              {t('onboarding.quickGoals.weightGoal').toUpperCase()}
-            </Text>
-            <Text style={{ color: theme.colors.status.error, fontSize: 12 }}>*</Text>
-          </View>
+          <QuestionLabel required>{t('onboarding.quickGoals.weightGoal')}</QuestionLabel>
 
           <View className={plated ? 'gap-3' : 'flex-row gap-3'}>
             {WEIGHT_OPTIONS.map((opt, index) => {

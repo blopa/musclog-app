@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
+import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import {
   PlatedOptionCard,
@@ -133,9 +134,7 @@ export default function PersonalizedPreferencesScreen() {
         </Text>
 
         <View className="mb-8 gap-3">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-            {t('onboarding.personalizedPreferences.nameLabel')}
-          </Text>
+          <QuestionLabel>{t('onboarding.personalizedPreferences.nameLabel')}</QuestionLabel>
           <TextInput
             label=""
             value={fullName}
@@ -146,9 +145,7 @@ export default function PersonalizedPreferencesScreen() {
         </View>
 
         <View className="mb-8 gap-3">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-            {t('onboarding.quickPreferences.unitSystem').toUpperCase()}
-          </Text>
+          <QuestionLabel>{t('onboarding.quickPreferences.unitSystem')}</QuestionLabel>
           <SegmentedControl
             options={[
               { label: t('onboarding.quickPreferences.metric'), value: 'metric' },
@@ -161,9 +158,7 @@ export default function PersonalizedPreferencesScreen() {
         </View>
 
         <View className="gap-3">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-            {t('onboarding.quickPreferences.gender').toUpperCase()}
-          </Text>
+          <QuestionLabel>{t('onboarding.quickPreferences.gender')}</QuestionLabel>
 
           <SkinBox
             tone="info"

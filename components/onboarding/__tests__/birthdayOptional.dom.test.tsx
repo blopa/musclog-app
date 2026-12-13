@@ -11,6 +11,7 @@ const mockReadBodyStatsDraft = jest.fn(async (): Promise<{ birthDate?: string }>
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({}) }));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').enUS,
 }));

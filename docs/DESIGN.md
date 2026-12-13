@@ -302,7 +302,9 @@ are guarded.
 
 **Labels are sentence case.** A small heading above a group of content is `SectionLabel`
 (`text-sm font-semibold text-text-secondary`, optional `tone="accent"` for the one live-state label
-on a screen, optional icon). Tracked all-caps is reserved for unit and weekday abbreviations;
+on a screen, optional icon). An onboarding question over a set of options is `QuestionLabel`
+(`SectionLabel size="question"`: large, bold, primary ink, the display font on a skin that has one),
+so it is not outranked by the cards under it. Tracked all-caps is reserved for unit and weekday abbreviations;
 everything else — eyebrows, column headers, badges, button labels, menu titles — is sentence case
 with no letter-spacing, in the copy as well as the classes (`"DATA PORTABILITY"` is now
 `"Data portability"`). Units are lowercase: `kcal`, not `Kcal` or `KCAL`. Sentence-case labels are
