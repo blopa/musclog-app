@@ -83,6 +83,7 @@ export function GuidanceSummary({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
   const message = useAdjustmentMessage(adjustment, units);
   const boxed = !flat || isPlated(theme.skin);
   let hint = message;
@@ -94,7 +95,8 @@ export function GuidanceSummary({
 
   return (
     <SkinBox
-      nested
+      nested={!plated}
+      tone={plated ? 'info' : 'neutral'}
       className={
         boxed ? 'gap-2 rounded-control border border-border-light bg-bg-primary p-3' : 'gap-1'
       }
@@ -111,7 +113,10 @@ export function GuidanceSummary({
           <Text className="text-sm font-semibold text-accent-primary">
             {t('trainingFlow.actions.guidance')}
           </Text>
-          <ChevronRight size={theme.iconSize.sm} color={theme.colors.accent.primary} />
+          <ChevronRight
+            size={theme.iconSize.sm}
+            color={isPlated(theme.skin) ? theme.skin.tones.cyan.ink : theme.colors.accent.primary}
+          />
         </View>
       </Pressable>
       {hint ? (
@@ -119,7 +124,19 @@ export function GuidanceSummary({
           {hint}
         </Text>
       ) : null}
-      {canRevert && onRevert ? (
+      {canRevert && onRevert && plated ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onRevert}
+          testID="set-adjustment-revert"
+          className="min-h-11 justify-center self-start active:opacity-70"
+        >
+          <Text className="text-sm font-semibold text-text-primary">
+            {t('workoutSession.adjustment.usePlan')}
+          </Text>
+        </Pressable>
+      ) : null}
+      {canRevert && onRevert && !plated ? (
         <TextButton
           label={t('workoutSession.adjustment.usePlan')}
           onPress={onRevert}
