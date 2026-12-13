@@ -86,6 +86,7 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
 - **Camera controls are stickers.** Close, torch, gallery, energy unit and note are square plated keys, the mode picker is a paper bar with a green chip, and the shutter is a yellow coin like the bottom bar's camera button. Each is opaque with its own ink, so it stays legible over the preview.
 - **A slider has a square knob.** Plated, `Slider` draws an outlined track and a yellow knob on a hard plate over the native slider, which stays barely visible to keep touch and accessibility; `thumbColor` and `trackColor` apply to flat themes only.
 - **The calorie target is a hero slab.** `CalorieTargetCard` is a primary-tone slab with a pink plate, display-font figure, plated plus and minus keys and a tilted chip for deficit, surplus or maintenance.
+- **The first-workout plan preview is a hero slab over stickers.** `PlanPreviewCard` (`components/onboarding/PlanPreviewCard.tsx`) puts the plan name and tilted stat chips on a primary-tone slab with a pink plate, then gives each day its own row on a cycling plate, never boxes inside a box.
 - **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
   warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
   `Sticker` for the icon, which gives way when the layout is cramped. A callout that can expand presses into its plate.
