@@ -1,10 +1,11 @@
-import { Dumbbell, Flame, Timer, TrendingUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { StyleProp, View, ViewStyle } from 'react-native';
+import { StyleProp, Text, View, ViewStyle } from 'react-native';
 
-import { WorkoutSummaryStatRow } from '@/components/WorkoutSummaryStatRow';
+import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { splitDurationLabel } from '@/utils/workout';
 
 import { GenericCard } from './GenericCard';
@@ -12,59 +13,89 @@ import { GenericCard } from './GenericCard';
 type WorkoutSummaryStatsCardProps = {
   totalTime: string;
   volume: string;
+  volumeUnit: string;
   personalRecords: number;
   caloriesBurned?: number;
   containerStyle?: StyleProp<ViewStyle>;
 };
 
+type StatCell = { key: string; label: string; value: string; unit?: string };
+
 export function WorkoutSummaryStatsCard({
   totalTime,
   volume,
+  volumeUnit,
   personalRecords,
   caloriesBurned,
   containerStyle,
 }: WorkoutSummaryStatsCardProps) {
-  const theme = useTheme();
+  const { skin } = useTheme();
   const { t } = useTranslation();
-  const { toDisplay, unitLabel } = useEnergyUnit();
+  const { formatEnergy, unitLabel } = useEnergyUnit();
+  const { formatInteger } = useFormatAppNumber();
+  const duration = splitDurationLabel(totalTime);
+  const energy = caloriesBurned && caloriesBurned > 0 ? formatEnergy(caloriesBurned) : undefined;
+  const records = personalRecords > 0 ? formatInteger(personalRecords) : undefined;
+
+  if (isPlated(skin)) {
+    return (
+      <View className="w-full" style={containerStyle}>
+        <PlatedWorkoutSummary
+          duration={duration}
+          volume={volume}
+          volumeUnit={volumeUnit}
+          energy={energy}
+          energyUnit={unitLabel}
+          records={records}
+        />
+      </View>
+    );
+  }
+
+  const cells: StatCell[] = [
+    { key: 'volume', label: t('workoutDetail.volume'), value: volume, unit: volumeUnit },
+    ...(energy === undefined
+      ? []
+      : [{ key: 'calories', label: t('workoutDetail.calories'), value: energy, unit: unitLabel }]),
+    ...(records === undefined
+      ? []
+      : [{ key: 'records', label: t('workoutSummary.personalRecords'), value: records }]),
+  ];
+
   return (
     <GenericCard variant="raised" containerStyle={containerStyle}>
-      <View className="gap-6 p-6">
-        <WorkoutSummaryStatRow
-          icon={Timer}
-          label={t('workoutSummary.totalTime')}
-          value={splitDurationLabel(totalTime).value}
-          valueSuffix={splitDurationLabel(totalTime).suffix}
-          iconBgColor={theme.colors.status.info10}
-          iconColor={theme.colors.status.info}
-        />
-        <WorkoutSummaryStatRow
-          icon={Dumbbell}
-          label={t('workoutSummary.volume')}
-          value={volume.replace(/\s*(kg|g|lbs?)/i, '').trim()}
-          valueSuffix={volume.match(/\s*(kg|g|lbs?)/i)?.[1] || 'kg'}
-          iconBgColor={theme.colors.accent.primary10}
-          iconColor={theme.colors.status.brandBright}
-        />
-        {caloriesBurned && caloriesBurned > 0 ? (
-          <WorkoutSummaryStatRow
-            icon={Flame}
-            label={t('workoutSummary.caloriesBurned')}
-            value={Math.round(toDisplay(caloriesBurned))}
-            valueSuffix={unitLabel}
-            iconBgColor={theme.colors.status.error10}
-            iconColor={theme.colors.status.error}
-          />
-        ) : null}
-        <WorkoutSummaryStatRow
-          icon={TrendingUp}
-          label={t('workoutSummary.personalRecords')}
-          value={personalRecords}
-          iconBgColor={theme.colors.status.amber10}
-          iconColor={theme.colors.status.amber}
-          showDivider={false}
-          showStarIcon={true}
-        />
+      <View className="items-center px-4 pb-4 pt-5">
+        <Text className="text-sm font-medium text-text-secondary">
+          {t('workoutSummary.totalTime')}
+        </Text>
+        <View className="flex-row flex-wrap items-baseline justify-center gap-x-1">
+          <Text className="text-5xl font-bold tabular-nums text-text-primary">
+            {duration.value}
+          </Text>
+          {duration.suffix ? (
+            <Text className="text-base font-medium text-text-tertiary">{duration.suffix}</Text>
+          ) : null}
+        </View>
+      </View>
+      <View className="flex-row border-t border-ink/5">
+        {cells.map((cell, index) => (
+          <View
+            key={cell.key}
+            className={`min-w-0 flex-1 items-center px-2 py-4 ${index ? 'border-l border-ink/5' : ''}`}
+          >
+            <View className="flex-row flex-wrap items-baseline justify-center gap-x-1">
+              <Text className="text-2xl font-bold tabular-nums text-text-primary">
+                {cell.value}
+              </Text>
+              {cell.unit ? (
+                <Text className="text-xs font-medium text-text-tertiary">{cell.unit}</Text>
+              ) : null}
+            </View>
+            <Text className="mt-1 text-center text-xs font-medium text-text-secondary">
+              {cell.label}
+            </Text>
+          </View>
+        ))}
       </View>
     </GenericCard>
   );

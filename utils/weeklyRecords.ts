@@ -1,6 +1,14 @@
+import type { TFunction } from 'i18next';
+
 import type { PersonalRecord } from '@/database/services/WorkoutAnalytics';
 
 const TYPE_ORDER: PersonalRecord['type'][] = ['weight', 'reps', 'volume'];
+
+const RECORD_TYPE_KEYS = {
+  weight: 'weeklyReview.prTypes.weight',
+  reps: 'weeklyReview.prTypes.reps',
+  volume: 'weeklyReview.prTypes.volume',
+} as const;
 
 export type WeeklyRecordRow = {
   exerciseId: string;
@@ -8,6 +16,12 @@ export type WeeklyRecordRow = {
   types: PersonalRecord['type'][];
   best: PersonalRecord['newRecord'];
 };
+
+export function joinRecordTypes(types: PersonalRecord['type'][], t: TFunction): string {
+  return types
+    .map((type) => t(RECORD_TYPE_KEYS[type]))
+    .reduce((first, second) => (first ? t('common.joinDot', { first, second }) : second), '');
+}
 
 export function summarizeWeeklyRecords(records: PersonalRecord[]): WeeklyRecordRow[] {
   const rows = new Map<string, WeeklyRecordRow>();

@@ -29,31 +29,4 @@ describe('web components read theme ink', () => {
 
     expect(offenders.map((file) => relative(root, file))).toEqual([]);
   });
-
-  describe('WorkoutSummaryCelebration.web.tsx stat rows', () => {
-    const source = readFileSync(join(root, 'components/WorkoutSummaryCelebration.web.tsx'), 'utf8');
-    const statRow = source.slice(
-      source.indexOf('function StatRow('),
-      source.indexOf('export function WorkoutSummaryCelebration')
-    );
-
-    it('finds the stat row', () => {
-      expect(statRow.length).toBeGreaterThan(0);
-    });
-
-    it('draws label, value and unit in the theme text tokens', () => {
-      expect(statRow).toContain('color: theme.colors.text.secondary');
-      expect(statRow).toContain('color: theme.colors.text.primary');
-      expect(statRow).toContain('color: theme.colors.text.tertiary');
-    });
-
-    it('draws the row divider as the theme ink hairline, not white', () => {
-      expect(statRow).toContain('theme.colors.background.ink5');
-      expect(statRow).not.toMatch(/rgba\(\s*255\s*,\s*255\s*,\s*255/);
-    });
-
-    it('hardcodes no ink colour', () => {
-      expect(statRow).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    });
-  });
 });

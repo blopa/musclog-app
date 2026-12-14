@@ -89,6 +89,10 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
 - **The calorie target is a hero slab.** `CalorieTargetCard` is a primary-tone slab with a pink plate, display-font figure, plated plus and minus keys and a tilted chip for deficit, surplus or maintenance.
 - **The first-workout plan preview is a hero slab over stickers.** `PlanPreviewCard` (`components/onboarding/PlanPreviewCard.tsx`) puts the plan name and tilted stat chips on a primary-tone slab with a pink plate, then gives each day its own row on a cycling plate, never boxes inside a box.
 - **A titled section is a band card.** `PlatedBandCard` (`components/skin/PlatedBandCard.tsx`) is a plated card with its title in the display face on a coloured band, and optional sticker, subtitle and square keys, which drop under the title when it needs the room. Past workout details uses it for the volume trend, the muscles worked and every exercise (tones cycle down the list, with the plate matching); above them the total time is a primary-tone hero slab over two `PlatedStatTile`s, and a best set is a yellow sticker row.
+- **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
+  and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
+  one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.
+
 - **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
   warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
   `Sticker` for the icon, which gives way when the layout is cramped. A callout that can expand presses into its plate.

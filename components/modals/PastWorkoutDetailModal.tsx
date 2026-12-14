@@ -7,12 +7,12 @@ import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { MenuButton } from '@/components/theme/MenuButton';
-import { SkinTag } from '@/components/theme/SkinTag';
 import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
 import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary';
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
@@ -559,13 +559,7 @@ function ExercisesSection({ exercises, onEdit, onInfo }: ExercisesSectionProps) 
   return (
     <View className="flex-col gap-4">
       {plated ? (
-        <SkinTag
-          label={heading}
-          tone="highlight"
-          className="self-start rounded-tag px-3 py-1.5"
-          textClassName="pr-1 text-sm font-semibold"
-          style={{ transform: [{ rotate: `${tiltFor(1) - 4}deg` }] }}
-        />
+        <PlatedHeadingTag label={heading} />
       ) : (
         <Text className="px-1 text-xs font-semibold text-text-tertiary">{heading}</Text>
       )}

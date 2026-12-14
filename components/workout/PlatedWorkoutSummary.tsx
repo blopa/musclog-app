@@ -21,8 +21,9 @@ type PlatedWorkoutSummaryProps = {
   duration: { value: string; suffix?: string };
   volume: string;
   volumeUnit: string;
-  energy: string;
+  energy?: string;
   energyUnit: string;
+  records?: string;
   onEditTime?: () => void;
   onEdit?: () => void;
 };
@@ -33,6 +34,7 @@ export function PlatedWorkoutSummary({
   volumeUnit,
   energy,
   energyUnit,
+  records,
   onEditTime,
   onEdit,
 }: PlatedWorkoutSummaryProps) {
@@ -94,12 +96,21 @@ export function PlatedWorkoutSummary({
           value={volume}
           detail={volumeUnit}
         />
-        <PlatedStatTile
-          tone="orange"
-          label={t('workoutDetail.calories')}
-          value={energy}
-          detail={energyUnit}
-        />
+        {energy === undefined ? null : (
+          <PlatedStatTile
+            tone="orange"
+            label={t('workoutDetail.calories')}
+            value={energy}
+            detail={energyUnit}
+          />
+        )}
+        {records === undefined ? null : (
+          <PlatedStatTile
+            tone="lilac"
+            label={t('workoutSummary.personalRecords')}
+            value={records}
+          />
+        )}
       </View>
     </View>
   );

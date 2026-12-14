@@ -12,7 +12,6 @@ const MAY_RENDER_LOGGY: Record<string, string> = {
   'components/ConfettiOverlay.web.tsx': 'the once-ever firsts bring him with the confetti',
   'components/LoggyCameo.tsx': 'the timed pop-in-and-leave for those firsts',
   'components/WorkoutSummaryCelebration.tsx': 'the finished workout, in place of the trophy',
-  'components/WorkoutSummaryCelebration.web.tsx': 'the finished workout, in place of the trophy',
   'components/comeback/ComebackCard.tsx': 'the offer after a long break only, never the ramp',
   'components/home/YearInReviewCard.tsx': 'the season offer of the year story',
   'components/modals/SupporterModal.tsx':

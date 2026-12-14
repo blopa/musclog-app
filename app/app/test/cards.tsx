@@ -412,7 +412,12 @@ export default function CardsTestScreen() {
         </TestSection>
 
         <TestSection title="Workout Summary Stats" subtitle="Post-workout statistics">
-          <WorkoutSummaryStatsCard totalTime="45 min" volume="2,400 kg" personalRecords={3} />
+          <WorkoutSummaryStatsCard
+            totalTime="45 min"
+            volume="2,400"
+            volumeUnit="kg"
+            personalRecords={3}
+          />
         </TestSection>
 
         <TestSection title="Stat Card" subtitle="General statistics display">

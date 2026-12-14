@@ -88,7 +88,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `overview`: the "View overview" recovery action opens `WorkoutSessionOverviewModal`, titled "Workout in progress".
 - `finish`: "Finish workout" → End workout sheet → "Finish and save" or "Finish and discard"; then the summary.
 - `voice-commands`: hold-to-talk control (`WorkoutVoiceControl`, `session-voice-button`) beside "Complete set" in Guided view and above the rest bar in Inline view (on the right, or on the left when the profile's handedness is "Left"), shown only when the Smart routing model is installed and `data/workoutVoiceHead.json` holds a trained head, supporting in-session commands (`log_set` via `VoiceLogSetSheet`, `skip_set`, `next_exercise`, `rest_timer`, `session_note`) with fallback to general voice commands (see [voice-commands](voice-commands.md)).
-- `summary`: `workout-summary` shows the result, the progression changes for next time, and a feedback sheet (`SessionFeedbackModal`: "Session feedback", "Submit feedback").
+- `summary`: `workout-summary` shows the total time with volume, calories and the record count, goal progress, one card per exercise with a personal record, the progression changes for next time, and at the end "Session feedback" (`SessionFeedbackModal`, "Submit feedback"), "Get AI feedback" (only while AI is set up), "Go home" and "Share summary". Phone and web draw the same component (`components/WorkoutSummaryCelebration.tsx`).
 
 ## User navigation
 

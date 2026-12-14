@@ -1,17 +1,20 @@
-import { Home, MessageCircle, Trophy } from 'lucide-react-native';
+import { Home, Share2, Trophy } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
+import { GenericCard } from '@/components/cards/GenericCard';
+import { WorkoutSummaryStatsCard } from '@/components/cards/WorkoutSummaryStatsCard';
+import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
+import { Button } from '@/components/theme/Button';
+import { TextButton } from '@/components/theme/TextButton';
+import { WorkoutSummaryHeader } from '@/components/WorkoutSummaryHeader';
+import { SUMMARY_POSE_HEIGHT, summaryPoseFor } from '@/components/workoutSummaryPose';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 
-import { GenericCard } from './cards/GenericCard';
-import { WorkoutSummaryStatsCard } from './cards/WorkoutSummaryStatsCard';
-import { LoggyPose, useLoggyVisible } from './LoggyPose';
-import { Button } from './theme/Button';
-import { WorkoutSummaryHeader } from './WorkoutSummaryHeader';
-import { SUMMARY_POSE_HEIGHT, summaryPoseFor } from './workoutSummaryPose';
+type GoalProgress = { exerciseName: string; current: number; target: number; unit: string };
 
 type WorkoutSummaryCelebrationProps = {
   children?: ReactNode;
@@ -19,12 +22,47 @@ type WorkoutSummaryCelebrationProps = {
   onShareSummary?: () => void;
   onGetFeedback?: () => void;
   isGetFeedbackLoading?: boolean;
-  totalTime?: string;
-  volume?: string;
-  personalRecords?: number;
+  sessionFeedback?: ReactNode;
+  totalTime: string;
+  volume: string;
+  volumeUnit: string;
+  personalRecords: number;
   caloriesBurned?: number;
-  goalProgress?: { exerciseName: string; current: number; target: number; unit: string }[];
+  goalProgress?: GoalProgress[];
 };
+
+function GoalProgressCard({ exerciseName, current, target, unit }: GoalProgress) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { formatDecimal, formatInteger } = useFormatAppNumber();
+  const percent = Math.min(100, Math.round((current / target) * 100));
+
+  return (
+    <GenericCard variant="flat">
+      <View className="p-4">
+        <View className="mb-3 flex-row items-center gap-3">
+          <Trophy size={theme.iconSize.lg} color={theme.colors.accent.primary} />
+          <View className="min-w-0 flex-1">
+            <Text className="font-bold text-text-primary">
+              {t('workoutSummary.goalTitle', { name: exerciseName })}
+            </Text>
+            <Text className="text-xs text-text-secondary">
+              {`${formatDecimal(current, 1)} / ${formatDecimal(target, 1)} ${unit}`}
+            </Text>
+          </View>
+        </View>
+        <View className="h-2 w-full overflow-hidden rounded-full bg-bg-tint">
+          <View className="h-full bg-accent-primary" style={{ width: `${percent}%` }} />
+        </View>
+        <Text className="mt-2 text-center text-xs font-semibold text-accent-primary">
+          {percent === 100
+            ? t('exerciseGoals.card.congratulations')
+            : t('workoutSummary.goalProgress', { percent: formatInteger(percent) })}
+        </Text>
+      </View>
+    </GenericCard>
+  );
+}
 
 export function WorkoutSummaryCelebration({
   children,
@@ -32,9 +70,11 @@ export function WorkoutSummaryCelebration({
   onShareSummary,
   onGetFeedback,
   isGetFeedbackLoading = false,
-  totalTime = '45m',
-  volume = '12,450 kg',
-  personalRecords = 2,
+  sessionFeedback,
+  totalTime,
+  volume,
+  volumeUnit,
+  personalRecords,
   caloriesBurned,
   goalProgress = [],
 }: WorkoutSummaryCelebrationProps) {
@@ -43,111 +83,64 @@ export function WorkoutSummaryCelebration({
   const showLoggy = useLoggyVisible();
   const insets = useAppSafeAreaInsets();
 
-  const webModalStyle =
-    Platform.OS === 'web'
-      ? ({
-          position: 'fixed' as const,
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          width: '100vw',
-          height: '100dvh',
-        } as any)
-      : {};
-
   return (
     <ScrollView
-      className="flex-1"
+      className="flex-1 bg-bg-primary"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ flexGrow: 1 }}
     >
       <View
-        className="flex-1 bg-bg-primary"
-        style={[
-          webModalStyle,
-          {
-            paddingTop: Platform.OS !== 'web' ? insets.top : 0,
-            paddingBottom:
-              Platform.OS !== 'web' ? Math.max(insets.bottom, theme.spacing.padding.base) : 0,
-          },
-        ]}
+        className="w-full flex-1 justify-center gap-6 px-6"
+        style={{
+          paddingTop: insets.top + theme.spacing.padding['2xl'],
+          paddingBottom: insets.bottom + theme.spacing.padding.xl,
+        }}
       >
-        <View className="flex-1 items-center justify-center px-6 py-8">
+        <View className="items-center gap-4">
           {showLoggy ? (
-            <View className="mb-6">
-              <LoggyPose pose={summaryPoseFor(personalRecords)} height={SUMMARY_POSE_HEIGHT} />
-            </View>
+            <LoggyPose pose={summaryPoseFor(personalRecords)} height={SUMMARY_POSE_HEIGHT} />
           ) : null}
           <WorkoutSummaryHeader />
-          <WorkoutSummaryStatsCard
-            totalTime={totalTime}
-            volume={volume}
-            personalRecords={personalRecords}
-            caloriesBurned={caloriesBurned}
-            containerStyle={{ marginBottom: theme.spacing.margin['2xl'] }}
-          />
+        </View>
 
-          {goalProgress.length > 0 ? (
-            <View className="mt-6 w-full gap-4">
-              {goalProgress.map((item, index) => {
-                const progress = Math.min(100, Math.round((item.current / item.target) * 100));
-                return (
-                  <GenericCard key={index} variant="flat">
-                    <View className="p-4">
-                      <View className="mb-3 flex-row items-center gap-3">
-                        <View
-                          className="rounded-control p-2"
-                          style={{ backgroundColor: theme.colors.accent.primary10 }}
-                        >
-                          <Trophy size={20} color={theme.colors.accent.primary} />
-                        </View>
-                        <View>
-                          <Text className="font-bold text-text-primary">
-                            {item.exerciseName} Goal
-                          </Text>
-                          <Text className="text-xs text-text-secondary">
-                            {item.current} / {item.target} {item.unit}
-                          </Text>
-                        </View>
-                      </View>
-                      <View className="h-2 w-full overflow-hidden rounded-full bg-bg-tint">
-                        <View
-                          className="h-full bg-accent-primary"
-                          style={{ width: `${progress}%` }}
-                        />
-                      </View>
-                      <Text className="mt-2 text-center text-xs font-semibold text-accent-primary">
-                        {progress === 100
-                          ? t('exerciseGoals.card.congratulations')
-                          : `${progress}% to Goal`}
-                      </Text>
-                    </View>
-                  </GenericCard>
-                );
-              })}
+        <WorkoutSummaryStatsCard
+          totalTime={totalTime}
+          volume={volume}
+          volumeUnit={volumeUnit}
+          personalRecords={personalRecords}
+          caloriesBurned={caloriesBurned}
+        />
+
+        {goalProgress.map((goal) => (
+          <GoalProgressCard key={`${goal.exerciseName}-${goal.target}`} {...goal} />
+        ))}
+
+        {children}
+
+        <View className="gap-3">
+          {sessionFeedback || onGetFeedback ? (
+            <View className="flex-row flex-wrap gap-3">
+              {sessionFeedback ? (
+                <View className="grow basis-[150px]">{sessionFeedback}</View>
+              ) : null}
+              {onGetFeedback ? (
+                <View className="grow basis-[150px]">
+                  <Button
+                    label={
+                      isGetFeedbackLoading
+                        ? t('workoutSummary.gettingFeedback')
+                        : t('workoutSummary.getFeedback')
+                    }
+                    variant="outline"
+                    size="sm"
+                    width="full"
+                    onPress={onGetFeedback}
+                    disabled={isGetFeedbackLoading}
+                    loading={isGetFeedbackLoading}
+                  />
+                </View>
+              ) : null}
             </View>
-          ) : null}
-
-          <View className="flex-1" />
-
-          {children}
-          {onGetFeedback ? (
-            <Button
-              label={
-                isGetFeedbackLoading
-                  ? t('workoutSummary.gettingFeedback')
-                  : t('workoutSummary.getFeedback')
-              }
-              icon={MessageCircle}
-              variant="secondary"
-              size="md"
-              width="full"
-              onPress={onGetFeedback}
-              disabled={isGetFeedbackLoading}
-              loading={isGetFeedbackLoading}
-              style={{ marginBottom: theme.spacing.padding.base }}
-            />
           ) : null}
 
           <Button
@@ -157,14 +150,17 @@ export function WorkoutSummaryCelebration({
             size="md"
             width="full"
             onPress={onGoHome}
-            style={{ marginBottom: theme.spacing.padding.base }}
           />
 
-          <Pressable onPress={onShareSummary}>
-            <Text className="text-center text-xs font-medium text-text-tertiary">
-              {t('workoutSummary.shareSummary')}
-            </Text>
-          </Pressable>
+          {onShareSummary ? (
+            <TextButton
+              icon={Share2}
+              tone="muted"
+              align="center"
+              label={t('workoutSummary.shareSummary')}
+              onPress={onShareSummary}
+            />
+          ) : null}
         </View>
       </View>
     </ScrollView>

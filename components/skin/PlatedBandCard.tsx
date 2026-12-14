@@ -45,7 +45,7 @@ export function PlatedBandCard({
           <View className="min-w-0 grow basis-[150px]">
             <Text
               accessibilityRole="header"
-              className="pr-1 text-base font-bold"
+              className="pr-1 text-base font-semibold"
               style={[
                 { color: ink, textDecorationLine: titleStruck ? 'line-through' : 'none' },
                 displayFont,

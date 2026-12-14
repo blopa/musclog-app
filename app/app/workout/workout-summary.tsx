@@ -52,12 +52,13 @@ export default function WorkoutSummaryScreen() {
   const workoutLogId = params.workoutLogId;
   const { setUnreadCount } = useUnreadChat();
   const { openCoach } = useCoach();
-  const { units } = useSettings();
+  const { units, isAiConfigured } = useSettings();
   const { shareText } = useNativeShareText();
   const processedWorkoutRef = useRef<string | null>(null);
 
   const [totalTime, setTotalTime] = useState<string>('0m');
   const [volume, setVolume] = useState<string>('');
+  const [volumeUnit, setVolumeUnit] = useState<string>('');
   const [caloriesBurned, setCaloriesBurned] = useState<number>(0);
   const [personalRecords, setPersonalRecords] = useState<number>(0);
   const [goalProgress, setGoalProgress] = useState<
@@ -148,18 +149,17 @@ export default function WorkoutSummaryScreen() {
 
         const weightUnitKey = getWeightUnitI18nKey(units);
         const weightUnit = t(weightUnitKey);
-        let volumeStr = `0 ${weightUnit}`;
-        if (completedWorkout.totalVolume) {
-          const locale = i18n.resolvedLanguage ?? i18n.language;
-          const formattedVolume = formatDisplayWeightKg(
-            locale,
-            units,
-            completedWorkout.totalVolume
-          );
-          volumeStr = `${formattedVolume} ${weightUnit}`;
-        }
+        const formattedVolume = completedWorkout.totalVolume
+          ? formatDisplayWeightKg(
+              i18n.resolvedLanguage ?? i18n.language,
+              units,
+              completedWorkout.totalVolume
+            )
+          : '0';
+        const volumeStr = `${formattedVolume} ${weightUnit}`;
 
-        setVolume(volumeStr);
+        setVolume(formattedVolume);
+        setVolumeUnit(weightUnit);
 
         if (completedWorkout.caloriesBurned && completedWorkout.caloriesBurned > 0) {
           setCaloriesBurned(completedWorkout.caloriesBurned);
@@ -263,7 +263,7 @@ export default function WorkoutSummaryScreen() {
       t('workoutSummary.shareText'),
       '',
       `${t('workoutSummary.duration')}: ${totalTime}`,
-      `${t('workoutSummary.volume')}: ${volume}`,
+      `${t('workoutSummary.volume')}: ${volume} ${volumeUnit}`,
       ...(caloriesBurned > 0
         ? [
             `${t('workoutSummary.caloriesBurned')}: ${t('common.amount_kcal', {
@@ -348,22 +348,25 @@ export default function WorkoutSummaryScreen() {
       <WorkoutSummaryCelebration
         onGoHome={handleGoHome}
         onShareSummary={handleShareSummary}
-        onGetFeedback={handleGetFeedback}
+        onGetFeedback={isAiConfigured ? handleGetFeedback : undefined}
         isGetFeedbackLoading={isFeedbackLoading}
+        sessionFeedback={
+          workoutLogId ? (
+            <WorkoutSessionFeedback
+              logId={workoutLogId}
+              initiallyOpen={params.showSessionFeedback === '1'}
+            />
+          ) : null
+        }
         totalTime={totalTime}
         volume={volume}
+        volumeUnit={volumeUnit}
         personalRecords={personalRecords}
         caloriesBurned={caloriesBurned}
         goalProgress={goalProgress}
       >
         <ComebackSummaryLine />
         {workoutLogId ? <WorkoutSummaryProgression logId={workoutLogId} /> : null}
-        {workoutLogId ? (
-          <WorkoutSessionFeedback
-            logId={workoutLogId}
-            initiallyOpen={params.showSessionFeedback === '1'}
-          />
-        ) : null}
       </WorkoutSummaryCelebration>
       {showConfetti ? <ConfettiOverlay withLoggy={false} /> : null}
       <ConfirmationModal

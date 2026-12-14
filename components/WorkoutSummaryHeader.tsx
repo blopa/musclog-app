@@ -1,28 +1,34 @@
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 
 export function WorkoutSummaryHeader() {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
+
   return (
-    <>
+    <View className="items-center gap-2">
       <Text
-        style={{
-          color: theme.colors.text.primary,
-          fontSize: theme.typography.fontSize['4xl'],
-          fontWeight: theme.typography.fontWeight.bold,
-          textAlign: 'center',
-          marginBottom: theme.spacing.padding.sm,
-        }}
+        style={[
+          {
+            color: theme.colors.text.primary,
+            fontSize: theme.typography.fontSize['4xl'],
+            fontWeight: theme.typography.fontWeight.bold,
+            textAlign: 'center',
+            paddingHorizontal: theme.spacing.padding.sm,
+          },
+          displayFont,
+        ]}
       >
         {t('workoutSummary.youCrushedIt')}
       </Text>
 
-      <Text className="mb-10 text-center text-sm font-medium text-text-secondary">
+      <Text className="text-center text-sm font-medium text-text-secondary">
         {t('workoutSummary.workoutSaved')}
       </Text>
-    </>
+    </View>
   );
 }
