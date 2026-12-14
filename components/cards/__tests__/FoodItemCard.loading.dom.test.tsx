@@ -1,0 +1,102 @@
+import { render } from '@testing-library/react';
+
+import { FoodItemCard } from '@/components/cards/FoodItemCard';
+import { useTheme } from '@/hooks/useTheme';
+import { THEMES } from '@/theme';
+
+jest.mock('@/lang/lang', () => ({
+  __esModule: true,
+  default: { t: (key: string) => key, language: 'en-US' },
+}));
+jest.mock('lucide-react-native', () => ({
+  Apple: () => null,
+  Coffee: () => null,
+  Droplet: () => null,
+  EggFried: () => null,
+  Flame: () => null,
+  LucideScale: () => null,
+  Soup: () => null,
+  UtensilsCrossed: () => null,
+  Wheat: () => null,
+  Zap: () => null,
+}));
+jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' }) }));
+jest.mock('@/hooks/useEnergyUnit', () => ({
+  useEnergyUnit: () => ({ toDisplay: (value: number) => value, unitLabel: 'kcal' }),
+}));
+jest.mock('@/hooks/useFormatAppNumber', () => ({
+  useFormatAppNumber: () => ({
+    formatInteger: (value: number) => String(value),
+    formatRoundedDecimal: (value: number) => String(value),
+  }),
+}));
+jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
+jest.mock('@/components/theme/MenuButton', () => ({
+  MenuButton: ({ testID }: { testID?: string }) => <button data-testid={testID} />,
+}));
+jest.mock('@/components/ZoomableThumbnail', () => ({
+  ZoomableThumbnail: ({ children }: { children: unknown }) => <div>{children as never}</div>,
+}));
+jest.mock('@/components/cards/GenericCard', () => ({
+  GenericCard: ({ children }: { children: unknown }) => <div>{children as never}</div>,
+}));
+jest.mock('@/components/cards/CardSelectionCheck', () => ({
+  CardSelectionCheck: () => null,
+}));
+
+const baseProps = {
+  name: 'Oats',
+  calories: 300,
+  portion: 80,
+  protein: 10,
+  carbs: 50,
+  fat: 5,
+};
+
+describe('FoodItemCard loading', () => {
+  beforeEach(() => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+  });
+
+  it('is hidden from assistive tech as a whole', () => {
+    const { container } = render(<FoodItemCard {...baseProps} isLoading />);
+    const root = container.firstChild as HTMLElement;
+
+    expect(root.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('draws no menu button even when onMorePress is passed', () => {
+    const { queryByTestId } = render(
+      <FoodItemCard {...baseProps} isLoading onMorePress={jest.fn()} />
+    );
+
+    expect(queryByTestId('food-item-menu')).toBeNull();
+  });
+
+  it('draws no image even when an image source is passed', () => {
+    const { container } = render(<FoodItemCard {...baseProps} isLoading image={{ uri: 'x' }} />);
+
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('puts the name inside its own hidden bar, not only inside the card', () => {
+    const { container, getByText } = render(<FoodItemCard {...baseProps} isLoading />);
+    const card = container.firstChild as HTMLElement;
+    const bar = getByText('Oats').closest('[aria-hidden="true"]');
+
+    expect(bar).not.toBeNull();
+    expect(bar).not.toBe(card);
+  });
+
+  it('is not hidden and shows the name when not loading', () => {
+    const { container, getByText, queryByTestId } = render(
+      <FoodItemCard {...baseProps} onMorePress={jest.fn()} />
+    );
+
+    expect((container.firstChild as HTMLElement).getAttribute('aria-hidden')).toBeNull();
+    expect(getByText('Oats')).toBeTruthy();
+    expect(queryByTestId('food-item-menu')).not.toBeNull();
+  });
+});

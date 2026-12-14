@@ -2,20 +2,11 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DailySummaryCard } from '@/components/cards/DailySummaryCard/DailySummaryCard';
+import { DailySummaryCardSkeleton } from '@/components/cards/DailySummaryCard/DailySummaryCardSkeleton';
 import { DailySummaryEmptyState } from '@/components/cards/DailySummaryCard/DailySummaryEmptyState';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import type { DailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
-
-const PLACEHOLDER_MACRO = { value: 100, goal: 200 };
-const PLACEHOLDER_MACROS = {
-  protein: PLACEHOLDER_MACRO,
-  carbs: PLACEHOLDER_MACRO,
-  fats: PLACEHOLDER_MACRO,
-  fiber: PLACEHOLDER_MACRO,
-};
-const PLACEHOLDER_CALORIES = { consumed: 1000, goal: 2000 };
-const PLACEHOLDER_AVERAGES = { calories: 1000, protein: 100, carbs: 100, fats: 100, fiber: 10 };
 
 type DailyHomeSummaryProps = {
   date: Date;
@@ -59,15 +50,7 @@ export function DailyHomeSummary({
   });
 
   if (isLoadingNutritionSummary) {
-    return (
-      <DailySummaryCard
-        isLoading
-        calories={PLACEHOLDER_CALORIES}
-        macros={PLACEHOLDER_MACROS}
-        nutritionDisplay={nutritionDisplay}
-        weeklyAverages={PLACEHOLDER_AVERAGES}
-      />
-    );
+    return <DailySummaryCardSkeleton nutritionDisplay={nutritionDisplay} withWeeklyAverages />;
   }
 
   if (!nutritionGoal) {
