@@ -10,7 +10,6 @@ type ScreenLayoutProps = {
   onLayout?: ViewProps['onLayout'];
 };
 
-// Import this directly on screens without navigation so Metro can skip the menu and its providers.
 export function ScreenLayout({ children, bottomBar, onLayout }: ScreenLayoutProps) {
   const insets = useAppSafeAreaInsets();
 
