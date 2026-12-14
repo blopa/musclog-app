@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
@@ -14,6 +14,7 @@ type AINutritionTrackingContextModalProps = {
   describeLabel?: string;
   placeholder?: string;
   applyLabel?: string;
+  attachments?: ReactNode;
   initialDescription?: string;
   initialTags?: string[];
   onDraftChange?: (context: { description: string; tags: string[] }) => void;
@@ -27,6 +28,7 @@ export function AINutritionTrackingContextModal({
   describeLabel,
   placeholder,
   applyLabel,
+  attachments,
   initialDescription = '',
   initialTags = [],
   onDraftChange,
@@ -51,6 +53,8 @@ export function AINutritionTrackingContextModal({
       title={title ?? t('food.aiNutritionContext.title')}
       applyLabel={applyLabel}
     >
+      {attachments}
+
       <MealContextFields
         description={mealDescription}
         onDescriptionChange={(text) => {

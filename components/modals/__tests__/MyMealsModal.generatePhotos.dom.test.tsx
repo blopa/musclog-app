@@ -1,0 +1,349 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+
+import MyMealsModal from '@/components/modals/MyMealsModal';
+
+const mockUseMeals = jest.fn();
+const mockRefresh = jest.fn(() => Promise.resolve());
+const mockArchiveMeal = jest.fn((_id: string) => Promise.resolve());
+const mockUnarchiveMeal = jest.fn((_id: string) => Promise.resolve());
+const mockShowSnackbar = jest.fn();
+const mockEstimateFromPhotos = jest.fn();
+const mockTrackMeal = jest.fn();
+const mockCreateMeal = jest.fn();
+
+jest.mock('lucide-react-native', () => {
+  const icon = () => null;
+  return new Proxy(
+    { __esModule: true },
+    {
+      get: (_target, prop) => (prop === '__esModule' ? true : icon),
+    }
+  );
+});
+
+const mockT = (key: string) => key;
+const mockFormatRoundedDecimal = (v: number) => String(v);
+
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: mockT }),
+}));
+
+jest.mock('@/lang/lang', () => ({
+  __esModule: true,
+  default: { t: (key: string) => key },
+}));
+
+jest.mock('@/hooks/useTheme', () => ({
+  useTheme: () => require('@/theme').darkTheme,
+}));
+
+jest.mock('@/hooks/useMeals', () => ({
+  useMeals: (...args: unknown[]) => mockUseMeals(...args),
+}));
+
+jest.mock('@/database/services/MealService', () => ({
+  MealService: {
+    archiveMeal: (id: string) => mockArchiveMeal(id),
+    unarchiveMeal: (id: string) => mockUnarchiveMeal(id),
+    deleteMeal: jest.fn(() => Promise.resolve()),
+    getMealWithFoods: jest.fn(),
+    createMealFromFoods: (...args: unknown[]) => mockCreateMeal(...args),
+  },
+}));
+
+jest.mock('@/database/services/FoodService', () => ({ FoodService: {} }));
+jest.mock('@/database/services/NutritionService', () => ({
+  NutritionService: { normalizeAiMealIngredients: async (items: unknown[]) => items },
+}));
+jest.mock('@/database/services/mealResolution', () => ({
+  resolveMeals: jest.fn(async () => new Map()),
+  withMealTotals: jest.fn(
+    async (meals: { id: string; name?: string; description?: string; imageUrl?: string }[]) =>
+      meals.map((meal) => ({
+        meal,
+        totals: { calories: 400, protein: 30, carbs: 40, fat: 12, fiber: 4 },
+      }))
+  ),
+}));
+jest.mock('@/database/database-instance', () => ({ database: {} }));
+jest.mock('@/database/models/Meal', () => ({ __esModule: true, default: class {} }));
+jest.mock('@/utils/coachAI', () => ({ reportAiError: jest.fn() }));
+
+jest.mock('@/utils/snackbarService', () => ({
+  showSnackbar: (...args: unknown[]) => mockShowSnackbar(...args),
+}));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/utils/inBackground', () => ({ inBackground: jest.fn() }));
+
+jest.mock('@/context/SnackbarContext', () => ({
+  useSnackbar: () => ({ showSnackbar: jest.fn() }),
+}));
+jest.mock('@/context/ConfettiInteractionsContext', () => ({
+  ConfettiActivity: {
+    FIRST_MEAL_CREATED: 'FIRST_MEAL_CREATED',
+    FIRST_NUTRITION_LOG: 'FIRST_NUTRITION_LOG',
+  },
+}));
+jest.mock('@/hooks/useConfettiTrigger', () => ({
+  useConfettiTrigger: () => ({ triggerConfetti: jest.fn(), showConfetti: false }),
+}));
+jest.mock('@/hooks/useFoodMass', () => ({
+  useFoodMass: () => ({ formatMass: (g: number) => `${g}g` }),
+}));
+jest.mock('@/hooks/useFormatAppNumber', () => ({
+  useFormatAppNumber: () => ({ formatRoundedDecimal: mockFormatRoundedDecimal }),
+}));
+jest.mock('@/hooks/useKeepScreenAwake', () => ({ useKeepScreenAwake: jest.fn() }));
+jest.mock('@/hooks/useNativeShareText', () => ({
+  useNativeShareText: () => ({ shareText: jest.fn() }),
+}));
+jest.mock('@/hooks/useNestedModalGuard', () => ({
+  NestedModalScope: ({ children }: { children: ReactNode }) => <>{children}</>,
+  useCloseAfterNestedModals: (onClose: () => void) => ({ closeAfterNested: onClose }),
+}));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ isAiConfigured: true, isAiMealPhotoEnabled: true }),
+}));
+jest.mock('@/hooks/useShareLink', () => ({
+  useShareLink: () => ({ shareLinkLines: jest.fn(async () => []) }),
+}));
+jest.mock('@/components/CameraView', () => ({ useHasCamera: () => false }));
+jest.mock('@/services/AiService', () => ({
+  __esModule: true,
+  default: { getAiConfig: async () => ({ provider: 'gemini' }) },
+}));
+jest.mock('@/utils/coachMealEstimate', () => ({
+  estimateNutritionFromPhoto: (...args: unknown[]) => mockEstimateFromPhotos(...args),
+  trackMeal: (...args: unknown[]) => mockTrackMeal(...args),
+}));
+jest.mock('@/utils/file', () => ({
+  readFileAsStringAsync: async (uri: string) => `base64:${uri}`,
+  copyImageToDocumentDirectory: async (uri: string) => `saved:${uri}`,
+  deleteFoodImage: jest.fn(),
+}));
+jest.mock('@/components/nutrition/MealPhotoAttachments', () => ({
+  MealPhotoAttachments: ({
+    photos,
+    onAdd,
+  }: {
+    photos: string[];
+    onAdd: (uri: string, limit: number) => void;
+  }) => (
+    <button type="button" onClick={() => onAdd(`photo-${photos.length + 1}`, 5)}>
+      {`add-photo:${photos.length}`}
+    </button>
+  ),
+}));
+
+jest.mock('@/components/FilterTabs', () => ({
+  FilterTabs: ({
+    tabs,
+    activeTab,
+    onTabChange,
+  }: {
+    tabs: { id: string; label: string }[];
+    activeTab: string;
+    onTabChange: (id: string) => void;
+  }) => (
+    <div>
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === tab.id}
+          onClick={() => onTabChange(tab.id)}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+
+jest.mock('@/components/cards/MealItemCard', () => ({
+  MealItemCard: ({ title, onMenuPress }: { title: string; onMenuPress: () => void }) => (
+    <div>
+      <span>{title}</span>
+      <button type="button" onClick={onMenuPress}>
+        {`menu:${title}`}
+      </button>
+    </div>
+  ),
+}));
+
+jest.mock('@/components/BottomPopUpMenu', () => ({
+  BottomPopUpMenu: ({
+    visible,
+    title,
+    items,
+  }: {
+    visible: boolean;
+    title: string;
+    items?: { title: string; description?: string; onPress: () => void }[];
+  }) =>
+    visible ? (
+      <div role="dialog" aria-label={title}>
+        {items?.map((item) => (
+          <button key={item.title} type="button" onClick={item.onPress}>
+            <span>{item.title}</span>
+            {item.description ? <span>{item.description}</span> : null}
+          </button>
+        ))}
+      </div>
+    ) : null,
+}));
+
+jest.mock('@/components/theme/EmptyStateCard', () => ({
+  EmptyStateCard: ({ title, description }: { title: string; description: string }) => (
+    <div>
+      <span>{title}</span>
+      <span>{description}</span>
+    </div>
+  ),
+}));
+jest.mock('@/components/theme/HeaderCreateButton', () => ({
+  HeaderCreateButton: ({ onPress }: { onPress: () => void }) => (
+    <button type="button" onClick={onPress}>
+      new-meal
+    </button>
+  ),
+}));
+jest.mock('@/components/theme/ListAddButton', () => ({ ListAddButton: () => null }));
+jest.mock('@/components/theme/TextInput', () => ({
+  TextInput: ({
+    value,
+    onChangeText,
+    placeholder,
+  }: {
+    value: string;
+    onChangeText: (text: string) => void;
+    placeholder?: string;
+  }) => (
+    <input
+      aria-label={placeholder ?? 'search'}
+      value={value}
+      onChange={(event) => onChangeText(event.target.value)}
+    />
+  ),
+}));
+
+jest.mock('@/components/modals/FullScreenModal', () => ({
+  FullScreenModal: ({
+    visible,
+    headerRight,
+    children,
+  }: {
+    visible: boolean;
+    headerRight: ReactNode;
+    children: ReactNode;
+  }) =>
+    visible ? (
+      <div>
+        {headerRight}
+        {children}
+      </div>
+    ) : null,
+}));
+jest.mock('@/components/modals/AddMealModal', () => ({
+  AddMealModal: ({ onGenerateMealAI }: { onGenerateMealAI: () => void }) => (
+    <button type="button" onClick={onGenerateMealAI}>
+      generate
+    </button>
+  ),
+}));
+jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
+  AINutritionTrackingContextModal: ({
+    attachments,
+    onApply,
+  }: {
+    attachments: ReactNode;
+    onApply: (context: { description: string; tags: string[] }) => void;
+  }) => (
+    <div>
+      {attachments}
+      <button type="button" onClick={() => onApply({ description: '', tags: [] })}>
+        apply
+      </button>
+    </div>
+  ),
+}));
+jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
+jest.mock('@/components/modals/CreateMealModal', () => ({ CreateMealModal: () => null }));
+jest.mock('@/components/modals/DynamicMealCreatorModal', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
+  FoodMealTrackingDetailsModal: () => null,
+}));
+jest.mock('@/components/modals/OpticalReceiveModal', () => ({ OpticalReceiveModal: () => null }));
+jest.mock('@/components/modals/ShareOpticalSendModal', () => ({
+  ShareOpticalSendModal: () => null,
+}));
+
+const MEALS = [{ id: 'meal-1', name: 'Chicken Bowl', description: '' }];
+
+const openGenerator = async () => {
+  render(<MyMealsModal visible onClose={jest.fn()} />);
+  fireEvent.click(await screen.findByText('new-meal'));
+  fireEvent.click(screen.getByText('generate'));
+
+  return screen.findByText('apply');
+};
+
+describe('MyMealsModal AI meal generation with photos', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUseMeals.mockReturnValue({
+      meals: MEALS,
+      isLoading: false,
+      isLoadingMore: false,
+      hasMore: false,
+      loadMore: jest.fn(),
+      refresh: mockRefresh,
+    });
+    mockEstimateFromPhotos.mockResolvedValue({
+      meals: [{ mealName: 'Chicken and rice', ingredients: [{ foodId: 'f1', grams: 150 }] }],
+    });
+  });
+
+  it('estimates from every attached photo and saves the meal with the first one', async () => {
+    await openGenerator();
+    fireEvent.click(screen.getByText('add-photo:0'));
+    fireEvent.click(screen.getByText('add-photo:1'));
+    fireEvent.click(screen.getByText('apply'));
+
+    await waitFor(() => expect(mockCreateMeal).toHaveBeenCalled());
+    expect(mockEstimateFromPhotos.mock.calls[0][1]).toEqual(['base64:photo-1', 'base64:photo-2']);
+    expect(mockTrackMeal).not.toHaveBeenCalled();
+    expect(mockCreateMeal).toHaveBeenCalledWith(
+      'Chicken and rice',
+      [{ foodId: 'f1', amount: 150 }],
+      '',
+      true,
+      undefined,
+      { imageUrl: 'saved:photo-1' }
+    );
+  });
+
+  it('brings the sheet back with its photos when the estimate fails', async () => {
+    mockEstimateFromPhotos.mockResolvedValue(null);
+    await openGenerator();
+    fireEvent.click(screen.getByText('add-photo:0'));
+    fireEvent.click(screen.getByText('apply'));
+
+    expect(await screen.findByText('add-photo:1')).toBeTruthy();
+    expect(mockCreateMeal).not.toHaveBeenCalled();
+  });
+
+  it('works from the text alone without photos', async () => {
+    mockTrackMeal.mockResolvedValue(null);
+    await openGenerator();
+    fireEvent.click(screen.getByText('apply'));
+
+    await waitFor(() => expect(mockTrackMeal).toHaveBeenCalled());
+    expect(mockEstimateFromPhotos).not.toHaveBeenCalled();
+  });
+});

@@ -143,6 +143,12 @@ jest.mock('@/components/cards/MealItemCard', () => ({
   ),
 }));
 
+jest.mock('@/components/nutrition/MealPhotoAttachments', () => ({
+  MealPhotoAttachments: () => null,
+}));
+
+jest.mock('@/utils/file', () => ({}));
+
 jest.mock('@/components/BottomPopUpMenu', () => ({
   BottomPopUpMenu: ({
     visible,

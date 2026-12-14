@@ -15,6 +15,9 @@ sources:
   - components/modals/TrackSavedForLaterFoodMealModal.tsx
   - components/ZoomableImageModal.tsx
   - components/modals/MyMealsModal.tsx
+  - components/nutrition/MealPhotoAttachments.tsx
+  - components/modals/MealPhotoCaptureModal.tsx
+  - components/modals/AINutritionTrackingContextModal.tsx
   - components/modals/CreateMealModal.tsx
   - hooks/useEditMealIngredients.ts
   - utils/mealIngredients.ts
@@ -41,6 +44,7 @@ tests:
   - database/services/__tests__/FoodMealTrackingActionService.test.ts
   - components/modals/__tests__/CreateMealModal.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
+  - components/modals/__tests__/MyMealsModal.generatePhotos.dom.test.tsx
   - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
@@ -74,6 +78,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - `combine`: select several diary items and combine them into one meal ("Combine into meal").
 - `save-for-later`: move a meal or a percentage of it out of the diary into "Saved for later", with an optional note. Track it again from the same sheet.
 - `ai-meal`: an AI-generated meal (`Generate meals with AI`) and the AI estimate review (`LogMealModal`, shown with "From your food database", "Saved estimate" or "New food").
+- `ai-meal-photos`: the "Generate meals with AI" sheet takes up to five photos of one meal (fewer where the AI provider allows fewer) while the AI can read photos (`isAiMealPhotoEnabled`). The "+" tile opens the camera (shutter or gallery; the system gallery picker alone on a device with no camera) and each picture is cropped. With photos, the text and tags describe that meal and the estimate is the AI meal camera's photo estimate; one meal is saved with the first photo as its picture. A failed estimate reopens the sheet with everything still in it, and the draft stays while My meals is open until a meal is saved from it. Without photos the sheet works from the text alone.
 - `dynamic-meal-creator`: build a meal step by step by searching or scanning foods.
 
 ## User navigation

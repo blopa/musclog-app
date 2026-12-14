@@ -16,6 +16,7 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
 import { MealItemCard } from '@/components/cards/MealItemCard';
 import { FilterTabs } from '@/components/FilterTabs';
+import { MealPhotoAttachments } from '@/components/nutrition/MealPhotoAttachments';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -44,8 +45,9 @@ import AiService from '@/services/AiService';
 import { describeAiError } from '@/utils/aiErrors';
 import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
 import { reportAiError } from '@/utils/coachAI';
-import { trackMeal } from '@/utils/coachMealEstimate';
+import { estimateNutritionFromPhoto, trackMeal } from '@/utils/coachMealEstimate';
 import type { MacroGrams } from '@/utils/dominantMacro';
+import { copyImageToDocumentDirectory, deleteFoodImage, readFileAsStringAsync } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -53,6 +55,7 @@ import {
   type MealEstimateProgressLine,
   mealEstimateProgressLine,
 } from '@/utils/mealEstimateProgress';
+import { EMPTY_MEAL_PHOTO_DRAFT, mealPhotoDraftReducer } from '@/utils/mealPhotoDraft';
 import { formatRecipeLines } from '@/utils/recipeShareText';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { runWithUndo } from '@/utils/undoSnackbar';
@@ -141,6 +144,21 @@ type MyMealsModalProps = {
 
 const EMPTY_MEALS: never[] = [];
 
+async function estimateMealFromPhotos(
+  config: Parameters<typeof estimateNutritionFromPhoto>[0],
+  photos: readonly string[],
+  context: { description: string; tags: string[] },
+  onProgress: Parameters<typeof estimateNutritionFromPhoto>[3]
+) {
+  const images = await Promise.all(
+    photos.map((uri) =>
+      readFileAsStringAsync(uri, { encoding: 'base64' } as { encoding: 'base64' })
+    )
+  );
+
+  return estimateNutritionFromPhoto(config, images, context, onProgress);
+}
+
 function MealSeparator() {
   return <View className="h-3" />;
 }
@@ -156,7 +174,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   const { formatMass } = useFoodMass();
   const { shareText } = useNativeShareText();
   const { shareLinkLines } = useShareLink();
-  const { isAiConfigured } = useSettings();
+  const { isAiConfigured, isAiMealPhotoEnabled } = useSettings();
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [createMealName, setCreateMealName] = useState<string | undefined>(undefined);
@@ -184,6 +202,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   const [mealProgress, setMealProgress] = useState<MealEstimateProgressLine | null>(null);
   const [generateMealContextVisible, setGenerateMealContextVisible] =
     useSubModalVisibility(visible);
+  const [generateDraft, setGenerateDraft] = useSubModalState(visible, EMPTY_MEAL_PHOTO_DRAFT);
   const [sendMealId, setSendMealId] = useSubModalState<string | null>(visible, null);
   const [importVisible, setImportVisible] = useSubModalVisibility(visible);
   const hasCamera = useHasCamera();
@@ -313,6 +332,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
       setIsGeneratingMealAI(true);
       setMealProgress(null);
+      const photos = isAiMealPhotoEnabled ? generateDraft.photos : [];
       try {
         const userContent = [
           context.description.trim(),
@@ -323,11 +343,15 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           .filter(Boolean)
           .join('. ');
 
-        const result = await trackMeal(aiConfig, userContent, undefined, (progress) =>
-          setMealProgress(mealEstimateProgressLine(progress))
-        );
+        const onProgress = (progress: Parameters<typeof mealEstimateProgressLine>[0]) =>
+          setMealProgress(mealEstimateProgressLine(progress));
+        const result =
+          photos.length > 0
+            ? await estimateMealFromPhotos(aiConfig, photos, context, onProgress)
+            : await trackMeal(aiConfig, userContent, undefined, onProgress);
         if (!result || result.meals.length === 0) {
           showSnackbar('error', t('meals.generateAI.errorMessage'));
+          setGenerateMealContextVisible(photos.length > 0);
           return;
         }
 
@@ -352,25 +376,55 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           })
         );
 
-        const mealName = context.description.trim() || context.tags.join(', ');
-        await MealService.createMealFromFoods(
-          mealName,
-          foodItems,
-          context.description.trim(),
-          true
-        );
+        const mealName =
+          context.description.trim() ||
+          (photos.length > 0 ? result.meals[0].mealName : undefined) ||
+          context.tags.join(', ') ||
+          t('meals.customMeal');
+        const imageUrl =
+          photos.length > 0
+            ? await copyImageToDocumentDirectory(photos[0]).catch(() => undefined)
+            : undefined;
+        try {
+          await MealService.createMealFromFoods(
+            mealName,
+            foodItems,
+            context.description.trim(),
+            true,
+            undefined,
+            { imageUrl }
+          );
+        } catch (error) {
+          if (imageUrl) {
+            await deleteFoodImage(imageUrl);
+          }
+
+          throw error;
+        }
+
+        setGenerateDraft(EMPTY_MEAL_PHOTO_DRAFT);
 
         triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED);
         await refresh();
       } catch (error) {
         reportAiError(error, 'MyMealsModal.handleGenerateMealAIWithContext');
         showSnackbar('error', describeAiError(error, t) ?? t('meals.generateAI.errorMessage'));
+        setGenerateMealContextVisible(photos.length > 0);
       } finally {
         setIsGeneratingMealAI(false);
         setMealProgress(null);
       }
     },
-    [refresh, showSnackbar, t, triggerConfetti]
+    [
+      generateDraft.photos,
+      isAiMealPhotoEnabled,
+      refresh,
+      setGenerateDraft,
+      setGenerateMealContextVisible,
+      showSnackbar,
+      t,
+      triggerConfetti,
+    ]
   );
 
   const handleSearchChange = (query: string) => {
@@ -728,9 +782,39 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
               onClose={() => setGenerateMealContextVisible(false)}
               onApply={handleGenerateMealAIWithContext}
               title={t('meals.generateAI.title')}
-              describeLabel={t('meals.generateAI.describeLabel')}
-              placeholder={t('meals.generateAI.placeholder')}
+              describeLabel={t(
+                generateDraft.photos.length > 0
+                  ? 'food.mealPhotos.descriptionLabel'
+                  : 'meals.generateAI.describeLabel'
+              )}
+              placeholder={t(
+                generateDraft.photos.length > 0
+                  ? 'food.mealPhotos.descriptionPlaceholder'
+                  : 'meals.generateAI.placeholder'
+              )}
               applyLabel={t('meals.generateAI.applyLabel')}
+              initialDescription={generateDraft.description}
+              initialTags={generateDraft.tags}
+              onDraftChange={({ description, tags }) =>
+                setGenerateDraft((draft) => ({ ...draft, description, tags }))
+              }
+              attachments={
+                isAiMealPhotoEnabled ? (
+                  <MealPhotoAttachments
+                    photos={generateDraft.photos}
+                    onAdd={(uri, limit) =>
+                      setGenerateDraft((draft) =>
+                        mealPhotoDraftReducer(draft, { type: 'addPhoto', uri, limit })
+                      )
+                    }
+                    onRemove={(index) =>
+                      setGenerateDraft((draft) =>
+                        mealPhotoDraftReducer(draft, { type: 'removePhoto', index })
+                      )
+                    }
+                  />
+                ) : undefined
+              }
             />
           ) : null}
           {dynamicMealCreatorVisible ? (
