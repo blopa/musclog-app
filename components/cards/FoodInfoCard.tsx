@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import { PlatedMacroTile } from '@/components/skin/PlatedMacroTile';
+import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { MacrosPizzaChart } from '@/components/theme/MacrosPizzaChart';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -72,7 +72,9 @@ function MacroTile({ macro, label, value, blurred }: MacroTileProps) {
   const blur = blurred ? blurFilter(4) : undefined;
 
   if (isPlated(theme.skin)) {
-    return <PlatedMacroTile macro={macro} label={label} value={value} blurred={blurred} />;
+    return (
+      <PlatedStatTile tone={MACRO_TONES[macro]} label={label} value={value} blurred={blurred} />
+    );
   }
 
   return (

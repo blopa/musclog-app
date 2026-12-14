@@ -3,8 +3,11 @@ import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart } from '@/components/charts/LineChart';
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { SkinTag } from '@/components/theme/SkinTag';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import type { VolumeTrend } from '@/utils/volumeTrend';
 
 type VolumeTrendCardProps = {
@@ -21,39 +24,52 @@ export function VolumeTrendCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
+  const title = t('workoutDetail.volumeTrend');
+  const change = t('workoutDetail.volumeTrendPercentage', {
+    percentage: formatInteger(percentage, { signDisplay: 'exceptZero' }),
+  });
+  const chart = (
+    <LineChart
+      data={data}
+      height={128}
+      chartWidth={400}
+      chartHeight={100}
+      xDomain={[0, Math.max(data.length - 1, 1)]}
+      lineColor={theme.colors.accent.primary}
+      areaColor={theme.colors.accent.primary30}
+      xAxisLabels={labels}
+      marginTop={8}
+      marginBottom={8}
+      onInteractionStart={onInteractionStart}
+      onInteractionEnd={onInteractionEnd}
+    />
+  );
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedBandCard
+        tone="cyan"
+        title={title}
+        trailing={<SkinTag tone="highlight" label={change} />}
+      >
+        <View style={{ padding: theme.spacing.padding.base }}>{chart}</View>
+      </PlatedBandCard>
+    );
+  }
 
   return (
     <GenericCard variant="flat">
       <View style={{ padding: theme.spacing.padding.base }}>
         <View className="mb-4 flex-row items-center justify-between">
-          <Text className="text-sm font-semibold text-text-primary">
-            {t('workoutDetail.volumeTrend')}
-          </Text>
+          <Text className="text-sm font-semibold text-text-primary">{title}</Text>
           <View
             className="rounded-tag px-2 py-0.5"
             style={{ backgroundColor: theme.colors.accent.primary10 }}
           >
-            <Text className="text-xs font-semibold text-accent-primary">
-              {t('workoutDetail.volumeTrendPercentage', {
-                percentage: formatInteger(percentage, { signDisplay: 'exceptZero' }),
-              })}
-            </Text>
+            <Text className="text-xs font-semibold text-accent-primary">{change}</Text>
           </View>
         </View>
-        <LineChart
-          data={data}
-          height={128}
-          chartWidth={400}
-          chartHeight={100}
-          xDomain={[0, Math.max(data.length - 1, 1)]}
-          lineColor={theme.colors.accent.primary}
-          areaColor={theme.colors.accent.primary30}
-          xAxisLabels={labels}
-          marginTop={8}
-          marginBottom={8}
-          onInteractionStart={onInteractionStart}
-          onInteractionEnd={onInteractionEnd}
-        />
+        {chart}
       </View>
     </GenericCard>
   );

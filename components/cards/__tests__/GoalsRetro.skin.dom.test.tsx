@@ -160,7 +160,7 @@ describe('CurrentGoalsCard skin', () => {
     bmi: 23.2,
   };
 
-  it('keeps flat skin without PlatedMacroTile or retro plates', () => {
+  it('keeps flat skin without PlatedStatTile or retro plates', () => {
     mockedTheme.mockReturnValue(depth);
     const { container } = render(<CurrentGoalsCard goal={goal} />);
 
@@ -175,7 +175,7 @@ describe('CurrentGoalsCard skin', () => {
     ).toBe(false);
   });
 
-  it('renders PlatedMacroTile, info SkinBox icon ink, and displayFont metrics on retro', () => {
+  it('renders PlatedStatTile, info SkinBox icon ink, and displayFont metrics on retro', () => {
     mockedTheme.mockReturnValue(retro);
     const { container } = render(<CurrentGoalsCard goal={goal} />);
     const tones = retro.skin.tones!;

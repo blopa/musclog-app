@@ -7,12 +7,12 @@ import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { fitFontSize, longestWord, WORD_GLYPH_RATIO } from '@/utils/fitText';
-import { MACRO_TONES } from '@/utils/skin';
+import type { ToneName } from '@/utils/skin';
 
 const DISPLAY_GLYPH_RATIO = 0.66;
 
-type PlatedMacroTileProps = {
-  macro: keyof typeof MACRO_TONES;
+type PlatedStatTileProps = {
+  tone: ToneName;
   label: string;
   value: string;
   detail?: string;
@@ -20,20 +20,20 @@ type PlatedMacroTileProps = {
   blurred?: boolean;
 };
 
-export function PlatedMacroTile({
-  macro,
+export function PlatedStatTile({
+  tone,
   label,
   value,
   detail,
   centered = false,
   blurred = false,
-}: PlatedMacroTileProps) {
+}: PlatedStatTileProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
   const displayFont = useDisplayFont();
   const { width, fontScale, onLayout } = useMeasuredWidth();
-  const tone = skin.tones[MACRO_TONES[macro]];
-  const ink = tone.ink;
+  const palette = skin.tones[tone];
+  const ink = palette.ink;
   const room = width === null ? null : width / fontScale;
   const maxSize = theme.typography.fontSize.xl;
   const fontSize = room === null ? maxSize : fitFontSize(value, room, maxSize, DISPLAY_GLYPH_RATIO);
@@ -46,7 +46,7 @@ export function PlatedMacroTile({
 
   return (
     <SkinSurface
-      tone={MACRO_TONES[macro]}
+      tone={tone}
       plate="sm"
       outline="regular"
       tier="rect"
@@ -69,7 +69,7 @@ export function PlatedMacroTile({
           {value}
         </Text>
         {detail ? (
-          <Text className={`text-xs font-semibold ${align}`} style={{ color: tone.inkSoft }}>
+          <Text className={`text-xs font-semibold ${align}`} style={{ color: palette.inkSoft }}>
             {detail}
           </Text>
         ) : null}

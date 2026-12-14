@@ -13,7 +13,7 @@ import { Text, useWindowDimensions, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { EatingPhaseBadge } from '@/components/EatingPhaseBadge';
-import { PlatedMacroTile } from '@/components/skin/PlatedMacroTile';
+import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -24,7 +24,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { isPlated } from '@/utils/skin';
+import { isPlated, MACRO_TONES } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GenericCard } from './GenericCard';
@@ -175,9 +175,9 @@ export function CurrentGoalsCard({
         {plated ? (
           <View className="flex-row gap-3">
             {macros.map(({ macro, label, value }) => (
-              <PlatedMacroTile
+              <PlatedStatTile
                 key={macro}
-                macro={macro}
+                tone={MACRO_TONES[macro]}
                 label={label}
                 value={`${value}${t('currentGoalsCard.g')}`}
               />
