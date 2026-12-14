@@ -92,6 +92,7 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
 - **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
   and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
   one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.
+- **A logged food is a summary too.** `PlatedFoodLogSummary` puts the name and the date and time on a primary slab, then meal type and portion as two `PlatedStatTile`s (orange and cyan, clear of the macro tiles below) with a sticker icon; flat themes keep one card.
 
 - **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
   warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
