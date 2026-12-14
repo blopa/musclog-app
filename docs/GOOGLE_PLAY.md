@@ -211,16 +211,19 @@ Prompt for a browser agent (step 2):
 ```
 In Google Play Console, app Musclog (com.werules.logger), create two custom store listings. Do not
 change the main store listing, any release, track, price or other setting.
-Path: Grow users > Store presence > Store listings > Create store listing > Duplicate an existing
-listing (the main one).
-1. Name "Theme experiment: classic", targeting by unique store listing URL, parameter theme-classic.
-2. Name "Theme experiment: retro", targeting by unique store listing URL, parameter theme-retro.
+Path: Grow users > Store presence > Store listings > Create custom listing > Duplicate an existing
+listing ("Default store listing").
+1. Name "Theme experiment: classic", audience URL, unique URL parameter theme-classic.
+2. Name "Theme experiment: retro", audience URL, unique URL parameter theme-retro.
+Set Listing rollout to 100% (it is preset to 50%, which would show half of the visitors the default
+listing, and it cannot be lowered after publishing), keep no end date and finish with Save as draft.
 In each, keep every text exactly as in the main listing, and make sure all of en-US, es-ES, nl-NL,
 pt-BR, ru-RU, de-DE, fr-FR, it-IT, pl-PL and tr-TR are present (add any that was not copied, with the
 main listing's text; translations are never automatic).
 Replace the images with the files in android/play/experiments/retro-theme/<classic|retro>/: for every
 language its featureGraphic.png and phoneScreenshots in numbered order; for en-US also icon.png,
 sevenInchScreenshots and tenInchScreenshots. No image of the main listing may remain.
+Remove the promo video from every language in both listings: it shows the default theme.
 Save. If a step asks to send for review or publish, stop and ask first. If anything differs from this
 description, stop and ask. Report the two URLs, each listing's status, and any language whose images
 or texts differ from what is described here.
