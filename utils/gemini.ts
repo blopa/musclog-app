@@ -126,10 +126,10 @@ export interface GeminiTextResult {
 /**
  * The answer text of a Gemini response. A thinking model returns several parts — thought summaries
  * (`thought: true`) and the answer — so the first part is not the answer. The SDK's `response.text`
- * getter skips thoughts, but when EVERY part is a thought it returns `undefined`, and the old
- * `response.text ?? parts[0].text` fell through to the thought text and parsed it as the answer.
- * This reads the parts itself, and falls back to `response.text` only when there are no parts at
- * all (mocks, and the gateway's flattened shape).
+ * getter skips thoughts, but when EVERY part is a thought it returns `undefined`, so
+ * `response.text ?? parts[0].text` would parse a thought as the answer. This reads the parts
+ * itself, and falls back to `response.text` only when there are no parts at all (mocks, and the
+ * gateway's flattened shape).
  */
 export function extractGeminiText(response: any): GeminiTextResult {
   const candidate = response?.candidates?.[0];
@@ -175,7 +175,7 @@ type ThinkingCapability =
  * re-check this table against https://ai.google.dev/gemini-api/docs/thinking when adding a model.
  */
 export const GEMINI_MODEL_CAPABILITIES: Record<GeminiModelFamily, ThinkingCapability> = {
-  // Gemini 4 and 3.1 Pro list only low / medium / high.
+  // Gemini 4 and 3.1 Pro never take `minimal`.
   'gemini-4': { kind: 'level', structured: ThinkingLevel.LOW },
   'gemini-3-pro': { kind: 'level', structured: ThinkingLevel.LOW },
   // 3 Flash preview, 3.5 and 3.6 (Flash and Flash-Lite) accept `minimal`.

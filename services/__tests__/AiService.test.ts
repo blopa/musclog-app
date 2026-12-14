@@ -100,10 +100,10 @@ describe('AiService.getAiConfig stored models', () => {
     setSettings({
       getEnableOpenAi: true,
       getOpenAiApiKey: 'o',
-      getOpenAiModel: OPENAI_MODELS.GPT_6_ASTRA.value,
+      getOpenAiModel: OPENAI_MODELS.GPT_6_3_ASTRA.value,
     });
     mockSettings.setOpenAiModel = jest.fn();
-    await expect(AiService.getAiConfig()).resolves.toMatchObject({ model: 'gpt-6-astra' });
+    await expect(AiService.getAiConfig()).resolves.toMatchObject({ model: 'gpt-6.3-astra' });
     expect(mockSettings.setOpenAiModel).not.toHaveBeenCalled();
   });
 

@@ -9,7 +9,10 @@ import {
 jest.mock('../sentry', () => ({ reportMessage: jest.fn() }));
 
 const ALL_MODELS = [
-  'gemini-4-argon',
+  'gemini-4-carbon',
+  'gemini-4-neon',
+  'gemini-4-hydrogen',
+  'gemini-3.5-flash-lite',
   'gemini-3-pro-preview',
   'gemini-3.1-pro-preview',
   'gemini-3-flash-preview',
@@ -22,7 +25,9 @@ const ALL_MODELS = [
 
 describe('geminiModelFamily', () => {
   it.each([
-    ['gemini-4-argon', 'gemini-4'],
+    ['gemini-4-carbon', 'gemini-4'],
+    ['gemini-4-neon', 'gemini-4'],
+    ['gemini-4-hydrogen', 'gemini-4'],
     ['gemini-3-pro-preview', 'gemini-3-pro'],
     ['gemini-3.1-pro-preview', 'gemini-3-pro'],
     ['gemini-3-flash-preview', 'gemini-3-flash'],
@@ -59,7 +64,13 @@ describe('buildGeminiGenerationConfig', () => {
   });
 
   it('never sends MINIMAL to a model whose levels start at low', () => {
-    for (const model of ['gemini-3.8-flash', 'gemini-4-argon', 'gemini-3.1-pro-preview']) {
+    for (const model of [
+      'gemini-4-carbon',
+      'gemini-4-neon',
+      'gemini-4-hydrogen',
+      'gemini-3.8-flash',
+      'gemini-3.1-pro-preview',
+    ]) {
       expect(buildGeminiGenerationConfig(model, { effort: 'minimal' }).thinkingConfig).toEqual({
         thinkingLevel: ThinkingLevel.LOW,
       });
@@ -129,7 +140,7 @@ describe('buildGeminiGenerationConfig', () => {
 
   it('leaves thinking to the model for high effort, even on a level family', () => {
     expect(
-      buildGeminiGenerationConfig('gemini-4-argon', { effort: 'high' }).thinkingConfig
+      buildGeminiGenerationConfig('gemini-4-hydrogen', { effort: 'high' }).thinkingConfig
     ).toBeUndefined();
     expect(
       buildGeminiGenerationConfig('gemini-2.5-flash', { effort: 'high' }).thinkingConfig
@@ -137,9 +148,9 @@ describe('buildGeminiGenerationConfig', () => {
   });
 
   it('asks for HIGH on a level family and a dynamic budget on a budget family for max effort', () => {
-    expect(buildGeminiGenerationConfig('gemini-4-argon', { effort: 'max' }).thinkingConfig).toEqual(
-      { thinkingLevel: ThinkingLevel.HIGH }
-    );
+    expect(
+      buildGeminiGenerationConfig('gemini-4-hydrogen', { effort: 'max' }).thinkingConfig
+    ).toEqual({ thinkingLevel: ThinkingLevel.HIGH });
     expect(
       buildGeminiGenerationConfig('gemini-2.5-flash', { effort: 'max' }).thinkingConfig
     ).toEqual({ thinkingBudget: -1 });
