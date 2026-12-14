@@ -101,6 +101,21 @@ it('skips resolution and renders nothing without favorites', async () => {
   expect(screen.queryByRole('button')).toBeNull();
 });
 
+it('lists favorites by name, whatever order they were saved in', async () => {
+  const named = (id: string, name: string) => ({ ...recipe, meal: { ...meal, id, name } });
+  const saved = [named('z', 'Ziti'), named('a', 'Apple pie'), named('m', 'Miso soup')];
+  (MealService.getFavoriteMeals as jest.Mock).mockResolvedValue(saved.map((item) => item.meal));
+  (resolveMeals as jest.Mock).mockImplementation(
+    async (ids: string[]) =>
+      new Map(ids.map((id) => [id, saved.find((item) => item.meal.id === id)]))
+  );
+  render(<FavoriteMealShortcuts {...props} />);
+  await screen.findByText('Ziti');
+  expect(
+    screen.getAllByText(/^(Ziti|Apple pie|Miso soup)$/).map((node) => node.textContent)
+  ).toEqual(['Apple pie', 'Miso soup', 'Ziti']);
+});
+
 it('opens the editor for the chosen meal without logging or showing calories in intuitive mode', async () => {
   mockIntuitive = true;
   render(<FavoriteMealShortcuts {...props} />);

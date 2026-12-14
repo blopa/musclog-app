@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import MyMealsModal from '@/components/modals/MyMealsModal';
+import { withMealTotals } from '@/database/services/mealResolution';
 
 const mockToggleFavorite = jest.fn();
 const mockUseMeals = jest.fn();
@@ -265,6 +266,27 @@ describe('MyMealsModal archive and unarchive', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'meals.filters.archived' }));
     await screen.findByText(ARCHIVED_MEAL.name);
     expect(screen.queryByText('Bookmark')).toBeNull();
+  });
+
+  it('keeps the cards on screen while it re-reads a changed meal', async () => {
+    const onClose = jest.fn();
+    const { rerender } = render(<MyMealsModal visible onClose={onClose} />);
+    await screen.findByText('Chicken Bowl');
+
+    jest.mocked(withMealTotals).mockReturnValueOnce(new Promise(() => {}));
+    const reread = [ACTIVE_MEAL];
+    mockUseMeals.mockImplementation(() => ({
+      meals: reread,
+      isLoading: false,
+      isLoadingMore: false,
+      hasMore: false,
+      loadMore: jest.fn(() => Promise.resolve()),
+      refresh: mockRefresh,
+    }));
+    await act(async () => rerender(<MyMealsModal visible onClose={onClose} />));
+
+    expect(screen.getByText('Chicken Bowl')).toBeTruthy();
+    expect(screen.queryByText('meals.loadingMeals')).toBeNull();
   });
 
   it('renders the Archived tab and switches useMeals scope between active and archived', async () => {

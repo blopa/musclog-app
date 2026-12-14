@@ -16,18 +16,18 @@ import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useFoodMass } from '@/hooks/useFoodMass';
 import { useImageFailed } from '@/hooks/useImageFailed';
+import { useIsCramped } from '@/hooks/useIsCramped';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { combineLocalDateAndTime } from '@/utils/calendarDate';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
-import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { computeMealScaleFactor, defaultMealAmount } from '@/utils/mealPortion';
 import { showUndoSnackbar } from '@/utils/undoSnackbar';
-import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { getMealTypeOptions } from './mealTypeOptions';
 
@@ -39,6 +39,9 @@ export type FavoriteMealActions = {
 };
 
 type Props = FavoriteMealActions & { mealType: MealType; onClose: () => void };
+
+const NEXT_CARD_PEEK = 20;
+const MIN_PAIRED_CARD_WIDTH = 140;
 
 function FavoriteCard({
   recipe,
@@ -54,8 +57,8 @@ function FavoriteCard({
   loading: boolean;
 }) {
   const { t } = useTranslation();
-  const { locale } = useFormatAppNumber();
-  const { units, intuitiveEatingMode } = useSettings();
+  const { formatMass } = useFoodMass();
+  const { intuitiveEatingMode } = useSettings();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const theme = useTheme();
   const { meal, totalNutrients } = recipe;
@@ -67,7 +70,7 @@ function FavoriteCard({
   if (meal.resolvedNutritionBasis === 'per_serving') {
     portion = t('food.newCustomFood.oneServing');
   } else if (grams > 0) {
-    portion = `${formatDisplayGrams(locale, units, grams * scale)} ${getMassUnitLabel(units)}`;
+    portion = formatMass(grams * scale);
   }
 
   const canAdd =
@@ -89,7 +92,7 @@ function FavoriteCard({
             ) : (
               <MealMacroIcon macros={totalNutrients} size={theme.size[10]} />
             )}
-            <Text className="flex-1 font-semibold text-text-primary" numberOfLines={2}>
+            <Text className="flex-1 text-sm font-semibold text-text-primary" numberOfLines={2}>
               {name}
             </Text>
           </View>
@@ -135,6 +138,8 @@ export function FavoriteMealShortcuts({
   const [expanded, setExpanded] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
   const pending = useRef(false);
+  const isCramped = useIsCramped();
+  const { width, fontScale, onLayout } = useMeasuredWidth();
 
   useEffect(() => {
     let cancelled = false;
@@ -144,7 +149,8 @@ export function FavoriteMealShortcuts({
         return;
       }
 
-      const recipes = await resolveMeals(meals.map((meal) => meal.id));
+      const byName = [...meals].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
+      const recipes = await resolveMeals(byName.map((meal) => meal.id));
       if (!cancelled) {
         setFavorites([...recipes.values()]);
       }
@@ -208,9 +214,20 @@ export function FavoriteMealShortcuts({
     confirmHaptic();
   }
 
-  const stacked = expanded || favorites.length === 1;
+  const canExpand = favorites.length > 1 && !isCramped;
+  const stacked = expanded || !canExpand;
+  let cardWidth: number = theme.size[40];
+  if (width !== null) {
+    const paired = (width - NEXT_CARD_PEEK) / 2;
+    cardWidth = paired >= MIN_PAIRED_CARD_WIDTH * fontScale ? paired : width - NEXT_CARD_PEEK;
+  }
+
   const cards = favorites.map((recipe) => (
-    <View className={stacked ? 'w-full' : 'w-40'} key={recipe.meal.id}>
+    <View
+      className={stacked ? 'w-full' : undefined}
+      style={stacked ? undefined : { width: cardWidth }}
+      key={recipe.meal.id}
+    >
       <FavoriteCard
         recipe={recipe}
         busy={adding !== null}
@@ -225,12 +242,12 @@ export function FavoriteMealShortcuts({
   ));
 
   return (
-    <View className="gap-2">
+    <View className="gap-2" onLayout={onLayout}>
       <View className="flex-row flex-wrap items-center justify-between gap-2">
         <SectionLabel>
           {t('common.joinBullet', { first: t('foodSearch.filters.favorites'), second: day })}
         </SectionLabel>
-        {favorites.length > 1 ? (
+        {canExpand ? (
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded }}
@@ -246,12 +263,8 @@ export function FavoriteMealShortcuts({
       {stacked ? (
         <View className="gap-2">{cards}</View>
       ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: theme.spacing.gap.md }}
-        >
-          {cards}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6">
+          <View className="flex-row gap-3 px-6">{cards}</View>
         </ScrollView>
       )}
     </View>

@@ -145,10 +145,11 @@ export function AddFoodModal({
       maxHeight="92%"
     >
       <ScrollView
+        className="-mx-6"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: theme.spacing.padding.xl }}
       >
-        <View className="gap-8">
+        <View className="gap-8 px-6">
           <View>
             <SectionLabel className="mb-3">{t('food.addFoodModal.trackByMealType')}</SectionLabel>
             <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.md }}>

@@ -544,7 +544,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
   (`hooks/useAddFoodSheet.ts`, which takes the visibility and holds one `panel` with the chosen
   meal) and renders `AddFoodSheetModals`, which draws only that panel's modal, so Home and the diary
   offer the same follow-up rows; a row is drawn
-  only when its handler exists. In `AddFoodModal`, active favorite meals appear between the meal chips and tracking methods.
+  only when its handler exists. In `AddFoodModal`, active favorite meals appear by name between the meal chips and tracking methods.
   The card opens the portion editor. Its Add button logs the displayed default for the selected day
   and meal, with Undo scoped to the records returned by that write. The chip is preselected from the meal
   the person started from (`preselectedMealType`), otherwise from the clock (`mealTypeForHour`),

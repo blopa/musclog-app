@@ -35,6 +35,7 @@ import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
@@ -247,7 +248,10 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     visible,
   }) as UseMealsResultBasic;
 
-  const [mealCardsData, setMealCardsData] = useState<MealCardData[]>([]);
+  const [mealCardsData, setMealCardsData] = useKeyedState<MealCardData[]>(
+    (previous) => (isLoading ? [] : (previous?.value ?? [])),
+    [isLoading]
+  );
   const [isTransforming, setIsTransforming] = useState(false);
 
   const mealsMap = useMemo(() => {
@@ -259,9 +263,11 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   }, [meals]);
 
   useEffect(() => {
+    let cancelled = false;
     const transformMeals = async () => {
       if (meals.length === 0) {
         setMealCardsData([]);
+        setIsTransforming(false);
         return;
       }
 
@@ -293,18 +299,26 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             };
           }
         );
-        setMealCardsData(transformedMeals);
+        if (!cancelled) {
+          setMealCardsData(transformedMeals);
+        }
       } catch (error) {
         handleError(error, 'MyMealsModal.transformMeals', {
           showSnackbar: false,
         });
       } finally {
-        setIsTransforming(false);
+        if (!cancelled) {
+          setIsTransforming(false);
+        }
       }
     };
 
     void transformMeals();
-  }, [meals, t, formatRoundedDecimal]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [meals, t, formatRoundedDecimal, setMealCardsData]);
 
   const filteredMeals = useMemo(() => {
     let filtered = mealCardsData;
@@ -617,7 +631,8 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     [closeAfterNested, refresh, setLogMealModalVisible, setSelectedMealForLogging]
   );
 
-  const showLoading = isLoading || isTransforming || isGeneratingMealAI;
+  const showLoading =
+    isLoading || isGeneratingMealAI || (isTransforming && mealCardsData.length === 0);
   const generatingText = mealProgress
     ? t(mealProgress.key, mealProgress.options ?? {})
     : t('meals.generateAI.generating');

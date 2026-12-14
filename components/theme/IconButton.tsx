@@ -18,6 +18,7 @@ type IconButtonProps = {
   variant?: IconButtonVariant;
   disabled?: boolean;
   color?: string;
+  filled?: boolean;
   accessibilityState?: AccessibilityState;
   testID?: string;
 };
@@ -53,6 +54,7 @@ function PlatedIconButton({
   variant = 'filled',
   disabled = false,
   color,
+  filled = false,
   accessibilityState,
   testID,
 }: IconButtonProps) {
@@ -73,7 +75,13 @@ function PlatedIconButton({
       testID={testID}
       style={disabled ? { opacity: theme.colors.opacity.medium } : undefined}
     >
-      {(ink) => <Icon size={theme.iconSize[config.icon]} color={color ?? ink} />}
+      {(ink) => (
+        <Icon
+          size={theme.iconSize[config.icon]}
+          color={color ?? ink}
+          fill={filled ? (color ?? ink) : 'none'}
+        />
+      )}
     </PlatedKey>
   );
 }
@@ -86,6 +94,7 @@ function FlatIconButton({
   variant = 'filled',
   disabled = false,
   color,
+  filled = false,
   accessibilityState,
   testID,
 }: IconButtonProps) {
@@ -109,7 +118,7 @@ function FlatIconButton({
       className={`items-center justify-center active:opacity-70 ${config.box} ${SURFACE[variant]}`}
       style={isMedia ? { backgroundColor: theme.colors.overlay.scrim60 } : undefined}
     >
-      <Icon size={theme.iconSize[config.icon]} color={ink} />
+      <Icon size={theme.iconSize[config.icon]} color={ink} fill={filled ? ink : 'none'} />
     </Pressable>
   );
 }

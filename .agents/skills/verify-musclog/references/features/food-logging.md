@@ -85,7 +85,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - `scan-barcode`: camera barcode scan; a text barcode search sheet is the fallback for a code typed by hand.
 - `ai-photo`: meal photo or label scan through the AI camera (see [smart-camera](smart-camera.md)).
 - `create-custom-food`: a food the person defines (name, portion, macros); saved as a food for later use.
-- `favorite-meals` shows active bookmarked meals between the meal chips and the tracking methods. The row is hidden when empty. "See all" expands it and "Show less" restores horizontal scrolling. The Favorites tab in food search still lists individual foods.
+- `favorite-meals` shows active bookmarked meals, sorted by name, between the meal chips and the tracking methods. The row is hidden when empty. It scrolls sideways with part of the next card showing; "See all" stacks the cards and "Show less" restores the row. At large text the cards are always stacked. The Favorites tab in food search still lists individual foods.
 - `quick-track-meal`: builds one meal from ingredients and logs it now; optionally saves it to My Meals.
 - `track-from-saved`: logs a meal saved earlier under "Saved for later".
 - `external-ai-log`: a ChatGPT or Claude hand-off; the reply, pasted back, is reviewed before anything is saved.

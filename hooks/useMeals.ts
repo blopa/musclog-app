@@ -1,5 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
@@ -81,6 +81,8 @@ export function useMeals({
       }
     | undefined
   >();
+  const loadedListRef = useRef<string | null>(null);
+  const loadedCountRef = useRef(initialLimit);
 
   const loadInitialMeals = useCallback(async () => {
     if (!visible || mode === 'with-foods') {
@@ -91,8 +93,12 @@ export function useMeals({
       return;
     }
 
-    setIsLoading(true);
-    setCurrentOffset(0);
+    const list = JSON.stringify([mode, searchTerm, initialLimit, getAll, scope]);
+    if (loadedListRef.current !== list) {
+      loadedCountRef.current = initialLimit;
+      setIsLoading(true);
+      setCurrentOffset(0);
+    }
 
     try {
       let mealsList: Meal[];
@@ -111,13 +117,15 @@ export function useMeals({
           setHasMore(false);
         } else {
           const allMeals = await MealService.getAllMeals(scope);
-          mealsList = allMeals.slice(0, initialLimit);
-          setHasMore(allMeals.length > initialLimit);
-          setCurrentOffset(initialLimit);
+          const limit = loadedCountRef.current;
+          mealsList = allMeals.slice(0, limit);
+          setHasMore(allMeals.length > limit);
+          setCurrentOffset(limit);
         }
       }
 
       setMeals(mealsList);
+      loadedListRef.current = list;
 
       if (mode === 'list') {
         const allMeals = await MealService.getAllMeals(scope);
@@ -199,6 +207,7 @@ export function useMeals({
       setMeals((prev) => [...prev, ...moreMeals]);
 
       const newOffset = currentOffset + moreMeals.length;
+      loadedCountRef.current = newOffset;
       setCurrentOffset(newOffset);
 
       if (moreMeals.length < batchSize) {
@@ -235,6 +244,8 @@ export function useMeals({
         };
 
         run();
+      } else {
+        loadedListRef.current = null;
       }
 
       return;

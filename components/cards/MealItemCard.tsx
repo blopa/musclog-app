@@ -1,8 +1,9 @@
 import { Bookmark } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
+import { IconButton } from '@/components/theme/IconButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -124,6 +125,27 @@ export function MealItemCard({
               {intuitiveEatingMode ? '0' : formatRoundedDecimal(toDisplay(calories), 2)} {unitLabel}
             </Text>
           </View>
+          {onToggleFavorite ? (
+            <View
+              className="absolute"
+              style={{ top: theme.offset.badge, left: theme.offset.badge }}
+            >
+              <IconButton
+                icon={Bookmark}
+                filled={isFavorite}
+                variant="media"
+                size="sm"
+                accessibilityLabel={t('common.joinBullet', {
+                  first: isFavorite
+                    ? t('food.meals.manageMealData.removeFromFavorites')
+                    : t('food.meals.manageMealData.addToFavorites'),
+                  second: title,
+                })}
+                accessibilityState={{ selected: isFavorite }}
+                onPress={onToggleFavorite}
+              />
+            </View>
+          ) : null}
         </View>
         <View className="flex-1">
           <View className="flex-row items-start justify-between gap-x-1">
@@ -150,26 +172,6 @@ export function MealItemCard({
                 )}
               </Text>
             </View>
-            {onToggleFavorite ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('common.joinBullet', {
-                  first: isFavorite
-                    ? t('food.meals.manageMealData.removeFromFavorites')
-                    : t('food.meals.manageMealData.addToFavorites'),
-                  second: title,
-                })}
-                accessibilityState={{ selected: isFavorite }}
-                className="mr-2 h-11 w-11 items-center justify-center"
-                onPress={onToggleFavorite}
-              >
-                <Bookmark
-                  size={theme.iconSize.md}
-                  color={theme.colors.accent.primary}
-                  fill={isFavorite ? theme.colors.accent.primary : 'none'}
-                />
-              </Pressable>
-            ) : null}
             <MenuButton
               accessibilityLabel={t('common.a11y.moreOptions')}
               size="sm"
