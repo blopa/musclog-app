@@ -10,9 +10,9 @@ import { sensorTitle } from '@/components/devices/deviceCopy';
 import { DeviceStatusLabel } from '@/components/devices/DeviceStatusLabel';
 import { TroubleshootingTips } from '@/components/devices/SetupResults';
 import { useLastUsedLabel } from '@/components/devices/useLastUsedLabel';
-import { MasterLayout } from '@/components/MasterLayout';
 import { BleDevicePreviewModal } from '@/components/modals/BleDevicePreviewModal';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Accordion } from '@/components/theme/Accordion';
 import { Button } from '@/components/theme/Button';
@@ -59,12 +59,12 @@ export default function DeviceScreen() {
   };
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <ScreenHeader title={device ? sensorTitle(device, t) : t('devices.title')} />
       <ScrollView keyboardShouldPersistTaps="handled">
         <View className="p-4 pb-10">{renderContent()}</View>
       </ScrollView>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }
 

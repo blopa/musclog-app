@@ -7,13 +7,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
-import { MasterLayout } from '@/components/MasterLayout';
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
 import { scrollCueBottom } from '@/components/modals/footerClearance';
 import { PremiumModal } from '@/components/modals/PremiumModal';
 import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { AiChoiceFixtureContext } from '@/components/onboarding/aiChoiceFixture';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
@@ -180,7 +180,7 @@ export default function MusclogApiScreen() {
   };
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         {quickStepNum != null ? (
           <QuickSetupProgressBar current={quickStepNum} total={quickTotalNum} />
@@ -334,6 +334,6 @@ export default function MusclogApiScreen() {
         <AISettingsModal visible={aiSettingsOpen} onClose={() => setAiSettingsOpen(false)} />
         <PremiumModal visible={premiumVisible} onClose={() => setPremiumRequested(false)} />
       </SafeAreaView>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

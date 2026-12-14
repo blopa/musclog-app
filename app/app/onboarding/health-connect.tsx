@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
 
 import { HealthCategoryCard } from '@/components/cards/HealthCategoryCard';
-import { MasterLayout } from '@/components/MasterLayout';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useHealthConnectPermissions } from '@/hooks/useHealthConnectPermissions';
@@ -96,7 +96,7 @@ export default function HealthConnectScreen() {
       .join(', ') ?? '';
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <View style={{ flex: 1 }}>
         {quickStepNum != null ? (
           <QuickSetupProgressBar current={quickStepNum} total={quickTotalNum} />
@@ -342,6 +342,6 @@ export default function HealthConnectScreen() {
         </ScrollView>
         {FadeIndicator}
       </View>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

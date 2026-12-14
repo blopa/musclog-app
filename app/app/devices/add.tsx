@@ -6,7 +6,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { SetupFlow } from '@/components/devices/SetupFlow';
 import { SetupMessage } from '@/components/devices/SetupMessage';
-import { MasterLayout } from '@/components/MasterLayout';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { useBluetoothSupport } from '@/hooks/useBluetoothSupport';
 import { useIsWorkoutUsingSensor } from '@/hooks/useSensorLink';
@@ -36,11 +36,11 @@ export default function AddDeviceScreen() {
   };
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <ScreenHeader title={t('devices.setup.title')} />
       <KeyboardAwareScrollView bottomOffset={16} keyboardShouldPersistTaps="handled">
         <View className="p-5 pb-10">{renderContent()}</View>
       </KeyboardAwareScrollView>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

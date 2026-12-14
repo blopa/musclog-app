@@ -34,8 +34,8 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 'record-1' }),
   useFocusEffect: () => undefined,
 }));
-jest.mock('@/components/MasterLayout', () => ({
-  MasterLayout: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+jest.mock('@/components/ScreenLayout', () => ({
+  ScreenLayout: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 jest.mock('@/components/theme/ScreenHeader', () => ({
   ScreenHeader: ({ title }: { title: string }) => <h1>{title}</h1>,

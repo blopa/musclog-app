@@ -8,7 +8,6 @@ import { HelpAndFeedbackCard } from '@/components/cards/HelpAndFeedbackCard';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { SettingsCard } from '@/components/cards/SettingsCard';
 import { WhatsNewCard } from '@/components/cards/WhatsNewCard';
-import { MasterLayout } from '@/components/MasterLayout';
 import { AdvancedSettingsModal } from '@/components/modals/AdvancedSettingsModal';
 import { AIBehaviorSettingsModal } from '@/components/modals/AIBehaviorSettingsModal';
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
@@ -20,6 +19,7 @@ import { NotificationsSettingsModal } from '@/components/modals/NotificationsSet
 import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
@@ -76,7 +76,7 @@ export default function SettingsScreen() {
   );
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <ScreenHeader title={t('settings.title')} />
       <ScrollView
         style={{
@@ -241,6 +241,6 @@ export default function SettingsScreen() {
         visible={isNotificationsSettingsVisible}
         onClose={() => setNotificationsSettingsVisible(false)}
       />
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

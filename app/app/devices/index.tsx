@@ -6,7 +6,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { BluetoothNotice } from '@/components/devices/BluetoothNotice';
 import { DeviceRow } from '@/components/devices/DeviceRow';
 import { SetupMessage } from '@/components/devices/SetupMessage';
-import { MasterLayout } from '@/components/MasterLayout';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { ListGroup } from '@/components/theme/ListGroup';
@@ -98,11 +98,11 @@ export default function DevicesScreen() {
   };
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <ScreenHeader title={t('devices.title')} />
       <ScrollView>
         <View className="p-4 pb-10">{renderContent()}</View>
       </ScrollView>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

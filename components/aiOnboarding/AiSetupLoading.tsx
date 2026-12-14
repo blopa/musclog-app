@@ -1,16 +1,16 @@
 import { ActivityIndicator, View } from 'react-native';
 
-import { MasterLayout } from '@/components/MasterLayout';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { useTheme } from '@/hooks/useTheme';
 
 export function AiSetupLoading() {
   const theme = useTheme();
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <View className="flex-1 items-center justify-center">
         <ActivityIndicator color={theme.colors.accent.primary} />
       </View>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

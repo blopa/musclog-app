@@ -18,11 +18,13 @@ function sources(directory: string): string[] {
 const FLAT_FILL = /className="(?=[^"]*\bflex-1\b)[^"]*\bbg-bg-primary\b[^"]*"/;
 
 describe('screen background', () => {
-  it('leaves the fill to MasterLayout and FullScreenModal, so the Retro pattern shows', () => {
+  it('leaves the fill to the screen layout and FullScreenModal, so the Retro pattern shows', () => {
     const offenders = [...sources('app/app'), ...sources('components')].filter((file) => {
       const source = readFileSync(join(root, file), 'utf8');
 
-      return /<(MasterLayout|FullScreenModal)\b/.test(source) && FLAT_FILL.test(source);
+      return (
+        /<(MasterLayout|ScreenLayout|FullScreenModal)\b/.test(source) && FLAT_FILL.test(source)
+      );
     });
 
     expect(offenders.map((file) => relative(root, join(root, file)))).toEqual([]);

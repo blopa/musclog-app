@@ -14,10 +14,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useHasCamera } from '@/components/CameraView';
-import { MasterLayout } from '@/components/MasterLayout';
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
 import { LandingHero } from '@/components/onboarding/LandingHero';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
@@ -239,7 +239,7 @@ export default function LandingScreen() {
   }, [decryptionPhrase, router, showSnackbar, t]);
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="flex-1">
           <ScrollView
@@ -466,6 +466,6 @@ export default function LandingScreen() {
         onClose={() => setOpticalImportVisible(false)}
         visible={opticalImportVisible}
       />
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

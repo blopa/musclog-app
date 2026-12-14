@@ -6,7 +6,7 @@ import { ActivityIndicator, type LayoutChangeEvent, Pressable, Text, View } from
 
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { LOGGY_FAILURE_POSE, LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
-import { MasterLayout } from '@/components/MasterLayout';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
@@ -64,7 +64,7 @@ export default function YearInReviewScreen() {
   }, []);
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <ScreenHeader
         title={t('yearInReview.title')}
         subtitle={String(year)}
@@ -203,7 +203,7 @@ export default function YearInReviewScreen() {
           />
         ) : null}
       </AreaLockGate>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }
 
