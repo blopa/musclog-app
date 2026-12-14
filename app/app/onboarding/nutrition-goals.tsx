@@ -5,9 +5,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { MasterLayout } from '@/components/MasterLayout';
 import { NutritionGoals, NutritionGoalsBody } from '@/components/NutritionGoalsBody';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import { TEMP_NUTRITION_PLAN } from '@/constants/misc';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
@@ -228,11 +228,11 @@ export default function NutritionGoalsScreen() {
 
   if (isLoading || isLoadingDefaults) {
     return (
-      <MasterLayout showNavigationMenu={false}>
+      <ScreenLayout>
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
-      </MasterLayout>
+      </ScreenLayout>
     );
   }
 

@@ -7,8 +7,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
-import { MasterLayout } from '@/components/MasterLayout';
 import { footerClearance, scrollCueBottom } from '@/components/modals/footerClearance';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { useScrollFade } from '@/hooks/useScrollFade';
 
 const GAP_ABOVE_FOOTER = 24;
@@ -94,7 +94,7 @@ export function OnboardingScrollScaffold({
   );
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       {safeArea ? (
         <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
           {screen}
@@ -102,6 +102,6 @@ export function OnboardingScrollScaffold({
       ) : (
         screen
       )}
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

@@ -7,11 +7,11 @@ import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { LoggyPose } from '@/components/LoggyPose';
-import { MasterLayout } from '@/components/MasterLayout';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { PlanPreviewCard } from '@/components/onboarding/PlanPreviewCard';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import {
@@ -206,11 +206,11 @@ export default function FirstWorkoutScreen() {
 
   if (isLoading || !setup) {
     return (
-      <MasterLayout showNavigationMenu={false}>
+      <ScreenLayout>
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={theme.colors.accent.primary} />
         </View>
-      </MasterLayout>
+      </ScreenLayout>
     );
   }
 

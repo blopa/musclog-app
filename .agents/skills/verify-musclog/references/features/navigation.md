@@ -20,6 +20,7 @@ sources:
   - components/navigation/
   - components/modals/UserMenuModal.tsx
   - components/MasterLayout.tsx
+  - components/ScreenLayout.tsx
   - components/theme/ScreenHeader.tsx
   - hooks/useNavigationItems.ts
   - app/app/(tabs)/_layout.tsx
@@ -32,6 +33,7 @@ sources:
 tests:
   - components/navigation/__tests__/destinationNavigation.test.ts
   - components/navigation/__tests__/CenterNavControl.dom.test.tsx
+  - components/__tests__/ScreenLayout.dom.test.tsx
   - hooks/__tests__/useNavigationItems.test.ts
   - utils/__tests__/navigationReachability.test.ts
   - utils/__tests__/tabKeepAlive.test.ts
@@ -61,7 +63,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 - `bottom-bar`: Home, the center button and up to three configurable slots. In Retro Dark a label too long for its slot shrinks instead of being cut.
 - `center-button`: camera (default) or voice, set in Settings. In Retro Dark, holding the camera shows a paper title slab and outlined swipe targets.
 - `account-menu`: the user menu sheet (`UserMenuModal`) with every destination.
-- `screen-background`: `MasterLayout` and `FullScreenModal` draw the Retro Memphis texture behind their content on both Retro Dark and Retro Light, leaving headers, footers, the bottom bar and opaque surfaces unchanged (see [appearance](appearance.md)).
+- `screen-background`: `ScreenLayout` and `FullScreenModal` draw the Retro Memphis texture behind their content on both Retro Dark and Retro Light, leaving headers, footers, the bottom bar and opaque surfaces unchanged (see [appearance](appearance.md)).
 - `screen-header`: `ScreenHeader` for pushed screens, with back.
 - `deep-links`: notification and widget taps and the Open link route, handled by `app/+native-intent.tsx`.
 
@@ -103,6 +105,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 ## Implementation references
 
+- Screens without a bottom bar use `components/ScreenLayout.tsx` directly. `components/MasterLayout.tsx` supplies the bottom bar and its camera and coach actions.
 - `components/NavigationMenu.tsx`: bar rendering, slots and `NavSlotButton`.
 - `components/navigation/navDestinations.ts`: destination icons, labels and routes (`NAV_DESTINATIONS`, `HOME_ROUTE`).
 - `components/navigation/singleTabsRouter.ts`: keeps a tap from a pushed screen from mounting a second tab navigator.

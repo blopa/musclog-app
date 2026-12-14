@@ -30,8 +30,8 @@ jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/MasterLayout', () => ({
-  MasterLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+jest.mock('@/components/ScreenLayout', () => ({
+  ScreenLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/BottomButtonWrapper', () => ({
   BottomButtonWrapper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

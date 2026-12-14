@@ -10,12 +10,12 @@ import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
-import { MasterLayout } from '@/components/MasterLayout';
 import { CalorieResultSummary } from '@/components/nutrition/CalorieResultSummary';
 import { MacroResult, MacroResultTiles, MacroSplitBar } from '@/components/onboarding/MacroResults';
 import { ManualTipsCard } from '@/components/onboarding/ManualTipsCard';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import {
   CURRENT_ONBOARDING_VERSION,
@@ -437,11 +437,11 @@ export default function NutritionGoalsResults() {
 
   if (!aiGenerated && isLoadingGoal) {
     return (
-      <MasterLayout showNavigationMenu={false}>
+      <ScreenLayout>
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
-      </MasterLayout>
+      </ScreenLayout>
     );
   }
 

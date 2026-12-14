@@ -551,9 +551,9 @@ Choose by what is being created, not by which screen you are on. Take the first 
 
 ### Screen headers
 
-Every screen header is `components/theme/ScreenHeader.tsx`, rendered inside `MasterLayout` (which
-owns the top inset) and above the screen's scroll view, so the way back never scrolls away. It has
-two forms:
+Place `components/theme/ScreenHeader.tsx` above the scroll view so the way back never scrolls away.
+`ScreenLayout` owns the top inset. Use it directly on screens without a bottom bar and through
+`MasterLayout` on screens with a bar. The header has two forms.
 
 - **root**: a large (`2xl`, bold) title with trailing actions, for a screen that is one of the bottom
   bar's slots right now. The highlighted tab already says where you are.

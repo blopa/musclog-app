@@ -9,8 +9,8 @@ import { ChatTranscript } from '@/components/aiOnboarding/ChatTranscript';
 import { PROVIDER_NAME_KEYS } from '@/components/aiOnboarding/providerNames';
 import { QuickReplyChips } from '@/components/aiOnboarding/QuickReplyChips';
 import type { RecoveryAction } from '@/components/aiOnboarding/recoveryActions';
-import { MasterLayout } from '@/components/MasterLayout';
 import { PremiumModal } from '@/components/modals/PremiumModal';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { useAiOnboardingChat } from '@/hooks/useAiOnboardingChat';
@@ -76,7 +76,7 @@ function ChatBody({ session, draftApi }: { session: AiSetupSession; draftApi: Lo
   };
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <ScreenHeader
         title={t('aiOnboarding.chat.title')}
         subtitle={draft.provider ? t(PROVIDER_NAME_KEYS[draft.provider]) : undefined}
@@ -111,6 +111,6 @@ function ChatBody({ session, draftApi }: { session: AiSetupSession; draftApi: Lo
         sending={sending}
       />
       <PremiumModal visible={premiumVisible} onClose={() => setPremiumVisible(false)} />
-    </MasterLayout>
+    </ScreenLayout>
   );
 }
