@@ -1,6 +1,8 @@
+import type { ComponentType } from 'react';
 import { Text, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
@@ -16,6 +18,7 @@ type PlatedStatTileProps = {
   label: string;
   value: string;
   detail?: string;
+  icon?: ComponentType<{ size: number; color: string; strokeWidth?: number }>;
   centered?: boolean;
   blurred?: boolean;
 };
@@ -25,6 +28,7 @@ export function PlatedStatTile({
   label,
   value,
   detail,
+  icon: Icon,
   centered = false,
   blurred = false,
 }: PlatedStatTileProps) {
@@ -58,6 +62,15 @@ export function PlatedStatTile({
       }}
     >
       <View onLayout={onLayout}>
+        {Icon ? (
+          <View className="mb-2 self-start">
+            <Sticker size={theme.size['8']} tone="paper" tilt={-4}>
+              {(stickerInk) => (
+                <Icon size={theme.iconSize.md} color={stickerInk} strokeWidth={2.5} />
+              )}
+            </Sticker>
+          </View>
+        ) : null}
         <Text className={`mb-1 font-semibold ${align}`} style={{ color: ink, fontSize: labelSize }}>
           {label}
         </Text>

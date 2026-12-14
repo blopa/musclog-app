@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { PlatedFoodLogSummary } from '@/components/nutrition/PlatedFoodLogSummary';
 import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models';
 import Food, { type MicrosData } from '@/database/models/Food';
@@ -24,6 +25,7 @@ import {
 } from '@/utils/calendarDate';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { isPlated } from '@/utils/skin';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
@@ -189,51 +191,60 @@ export function FoodMealDetailsModal({
       }
     >
       <View style={{ padding: theme.spacing.padding.base }}>
-        <GenericCard variant="raised">
-          <View className="p-5">
-            <Text className="mb-5 text-xl font-semibold text-text-primary">{displayName}</Text>
+        {isPlated(theme.skin) ? (
+          <PlatedFoodLogSummary
+            name={displayName}
+            mealType={getMealTypeLabel(mealType, t)}
+            portion={`${formattedGrams} ${massUnit}`}
+            dateTime={dateTimeLabel}
+          />
+        ) : (
+          <GenericCard variant="raised">
+            <View className="p-5">
+              <Text className="mb-5 text-xl font-semibold text-text-primary">{displayName}</Text>
 
-            <View className="mb-4 flex-row gap-4">
-              <View className="flex-1">
+              <View className="mb-4 flex-row gap-4">
+                <View className="flex-1">
+                  <Text className="mb-1 text-xs font-medium text-text-secondary">
+                    {t('food.logDetails.mealType')}
+                  </Text>
+                  <View className="flex-row items-center gap-2">
+                    <Utensils size={theme.iconSize.md} color={theme.colors.text.primary} />
+                    <Text className="text-xl font-bold text-text-primary">
+                      {getMealTypeLabel(mealType, t)}
+                    </Text>
+                  </View>
+                </View>
+
+                <View
+                  className="w-px self-stretch"
+                  style={{ backgroundColor: theme.colors.border.light }}
+                />
+
+                <View className="flex-1">
+                  <Text className="mb-1 text-xs font-medium text-text-secondary">
+                    {t('food.foodDetails.portionSize')}
+                  </Text>
+                  <View className="flex-row items-baseline gap-1">
+                    <LucideScale size={theme.iconSize.md} color={theme.colors.text.primary} />
+                    <Text className="text-xl font-bold text-text-primary">{formattedGrams}</Text>
+                    <Text className="text-sm text-text-secondary">{massUnit}</Text>
+                  </View>
+                </View>
+              </View>
+
+              <View>
                 <Text className="mb-1 text-xs font-medium text-text-secondary">
-                  {t('food.logDetails.mealType')}
+                  {t('food.logDetails.dateAndTime')}
                 </Text>
                 <View className="flex-row items-center gap-2">
-                  <Utensils size={theme.iconSize.md} color={theme.colors.text.primary} />
-                  <Text className="text-xl font-bold text-text-primary">
-                    {getMealTypeLabel(mealType, t)}
-                  </Text>
-                </View>
-              </View>
-
-              <View
-                className="w-px self-stretch"
-                style={{ backgroundColor: theme.colors.border.light }}
-              />
-
-              <View className="flex-1">
-                <Text className="mb-1 text-xs font-medium text-text-secondary">
-                  {t('food.foodDetails.portionSize')}
-                </Text>
-                <View className="flex-row items-baseline gap-1">
-                  <LucideScale size={theme.iconSize.md} color={theme.colors.text.primary} />
-                  <Text className="text-xl font-bold text-text-primary">{formattedGrams}</Text>
-                  <Text className="text-sm text-text-secondary">{massUnit}</Text>
+                  <Text className="text-lg font-semibold text-text-primary">{dateTimeLabel}</Text>
+                  <Clock size={theme.iconSize.sm} color={theme.colors.text.secondary} />
                 </View>
               </View>
             </View>
-
-            <View>
-              <Text className="mb-1 text-xs font-medium text-text-secondary">
-                {t('food.logDetails.dateAndTime')}
-              </Text>
-              <View className="flex-row items-center gap-2">
-                <Text className="text-lg font-semibold text-text-primary">{dateTimeLabel}</Text>
-                <Clock size={theme.iconSize.sm} color={theme.colors.text.secondary} />
-              </View>
-            </View>
-          </View>
-        </GenericCard>
+          </GenericCard>
+        )}
 
         <FoodNutritionSectionCard
           food={foodData}
