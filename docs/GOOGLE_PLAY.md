@@ -189,13 +189,13 @@ The question: does the Retro look (theme, icon, screenshots, feature graphic) ge
 
 ### Assets
 
-`android/play/experiments/retro-theme/{classic,retro}/<locale>/images/`, built by `npm run promo -- screenshots:google-play-experiment` with both arms taken from one build and day. `scripts/play.sh` reads only `android/play/metadata/`, so nothing here uploads by itself. Use the `classic` files for arm A rather than the live listing's: the live images come from an older build, so the arms would differ in more than the theme.
+`android/play/experiments/retro-theme/{classic,retro}/<locale>/images/`, built by `npm run promo -- screenshots:google-play-experiment` with both arms taken from one build and day. `scripts/play.sh` reads only `android/play/metadata/`, so nothing here uploads by itself. Use the `classic` files for arm A rather than the live listing's: the live images come from an older build, so the arms would differ in more than the theme. As launched on 2026-12-14 the `theme-classic` listing still carries the live listing's images, so read the result with that difference in mind.
 
 ### Launching
 
 1. Release a version with this feature to production at 100%. An older build installed from `theme-retro` opens in the default theme.
-2. Create the two listings in Play Console (`gplay` has no custom store listing commands). The prompt below does it.
-3. On an Android phone without Musclog, open each listing URL with its referrer, install from Play and check that the listing shows that arm's images and that the app opens in Retro for `theme-retro` and in the default theme for `theme-classic`. Google does not document `&referrer=` together with `&listing=`, so this check decides whether the experiment can run.
+2. Create the two listings in Play Console (`gplay` has no custom store listing commands). The prompt below does it. Images can reach the Console's asset library without touching the live listing: `gplay images upload` them into a new edit, never commit it, pick them in the Console, then delete the edit (worked on 2026-12-14). After saving, reload both listings and check that each shows 100% rollout: one came back at 50%.
+3. On an Android phone without Musclog (uninstalling deletes the app's data, so use a spare phone or export a backup first), open each listing URL with its referrer, install from Play and check that the listing shows that arm's images and that the app opens in Retro for `theme-retro` and in the default theme for `theme-classic`. Google does not document `&referrer=` together with `&listing=`, so this check decides whether the experiment can run.
 4. Set `EXPERIMENT_ACTIVE = true` in `public/get.html` and deploy the website.
 5. Share `https://musclog.app/get` wherever the split should apply. The website's Play buttons link straight to Play; pointing them at `/get` puts website visitors in the experiment and replaces their campaign referrer.
 
