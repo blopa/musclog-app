@@ -166,6 +166,7 @@ function CreateMealForm({
     setField('mealName', value);
     clearError('name');
   };
+
   const isQuickTrack = mode === 'quickTrack';
   const quickLogDate = visible && isQuickTrack && logDate ? logDate : undefined;
   const [isAddFoodVisible, setIsAddFoodVisible] = useState(false);
