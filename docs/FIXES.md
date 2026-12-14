@@ -71,6 +71,13 @@ layer now takes the measured size.
 
 A web-only check cannot see any of this: look at the Retro theme on a phone after changing a plate.
 
+It came back the next day. `SkinButton` got `flexGrow: 1` on its plate (so buttons in a row share a
+height) without switching its own box to browser rules, and the test named only `SkinBox` and
+`SkinPressable`. Nothing showed while buttons sat in scrollers, which leave the height unbounded;
+the time picker's "Now" button, in a fixed body, became a column down the whole screen.
+`flexRules.dom.test.tsx` now walks every box of each rendered button, box and card, and
+`grownPlatesGuard.test.ts` fails when a file grows a plate that it does not list.
+
 ## Retro squashed card contents and let sheets outgrow the screen (2026-12-12)
 
 Retro wraps a surface in extra views (plate, moving layer, face), and two things that worked on the

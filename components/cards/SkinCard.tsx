@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
 
 import type { GenericCardProps } from '@/components/cards/GenericCard';
+import { FlexRules } from '@/components/skin/FlexRules';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
@@ -52,18 +53,20 @@ export function SkinCard({
 
   if (isPressable) {
     return (
-      <Pressable
-        onPress={onPress}
-        onLongPress={onLongPress}
-        delayLongPress={LONG_PRESS_DELAY_MS}
-        onPressIn={press.onPressIn}
-        onPressOut={press.onPressOut}
-        accessibilityRole={accessibilityRole}
-        accessibilityState={onLongPress ? { selected } : undefined}
-        style={[size, styles.outer]}
-      >
-        {surface}
-      </Pressable>
+      <FlexRules mode="strict">
+        <Pressable
+          onPress={onPress}
+          onLongPress={onLongPress}
+          delayLongPress={LONG_PRESS_DELAY_MS}
+          onPressIn={press.onPressIn}
+          onPressOut={press.onPressOut}
+          accessibilityRole={accessibilityRole}
+          accessibilityState={onLongPress ? { selected } : undefined}
+          style={[size, styles.outer]}
+        >
+          {surface}
+        </Pressable>
+      </FlexRules>
     );
   }
 
