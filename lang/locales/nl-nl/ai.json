@@ -31,6 +31,7 @@
     "outputNotice": {
       "chat": "De coach is een AI, geen mens, en maakt vaak fouten. De antwoorden zijn geen medisch advies.",
       "estimate": "AI-schatting: kan ver naast de werkelijkheid zitten. Controleer de voedingsmiddelen en hoeveelheden voordat je het registreert.",
+      "mealSave": "AI-schatting: kan ver naast de werkelijkheid zitten. Controleer de voedingsmiddelen en hoeveelheden voordat je de maaltijd opslaat.",
       "plan": "Geschreven door AI: controleer of het bij je past voordat je ermee traint.",
       "insight": "Geschreven door AI en kan onjuist zijn. Geen medisch, voedings- of trainingsadvies.",
       "import": "Gelezen door AI: controleer elke waarde voordat je opslaat.",

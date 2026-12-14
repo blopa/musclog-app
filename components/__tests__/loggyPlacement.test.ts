@@ -14,6 +14,8 @@ const MAY_RENDER_LOGGY: Record<string, string> = {
   'components/WorkoutSummaryCelebration.tsx': 'the finished workout, in place of the trophy',
   'components/comeback/ComebackCard.tsx': 'the offer after a long break only, never the ramp',
   'components/home/YearInReviewCard.tsx': 'the season offer of the year story',
+  'components/modals/GeneratedMealModal.tsx':
+    'the wait while AI builds a meal on My Meals, thinking; the review that follows has no Loggy',
   'components/modals/SupporterModal.tsx':
     'the thank-you moment, once a supporter purchase or restore goes through',
   'components/theme/EmptyStateCard.tsx': 'whole-screen first use only (the `bare` form)',

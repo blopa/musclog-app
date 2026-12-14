@@ -74,7 +74,17 @@
       "applyLabel": "Generate meals",
       "errorMessage": "Couldn't generate meals. Please try again.",
       "aiNotConfigured": "AI features are not configured. Please add a Gemini or OpenAI API key in Settings.",
-      "generating": "Generating meals..."
+      "generating": "Generating meals...",
+      "generatingTitle": "Building your meal",
+      "reviewTitle": "Review your meal",
+      "youAsked": "You asked for",
+      "foodCount_one": "{{count}} food",
+      "foodCount_few": "{{count}} foods",
+      "foodCount_many": "{{count}} foods",
+      "foodCount_other": "{{count}} foods",
+      "save": "Save meal",
+      "regenerate": "Regenerate",
+      "saveError": "Couldn't save the meal. Please try again."
     },
     "dynamicCreator": {
       "title": "Dynamic meal creator",

@@ -74,7 +74,17 @@
       "applyLabel": "Gerar Refeições",
       "errorMessage": "Não foi possível gerar refeições. Por favor, tente novamente.",
       "aiNotConfigured": "Os recursos de IA não estão configurados. Adicione uma chave de API do Gemini ou OpenAI nas Configurações.",
-      "generating": "Gerando refeições..."
+      "generating": "Gerando refeições...",
+      "generatingTitle": "Criando sua refeição",
+      "reviewTitle": "Revise sua refeição",
+      "youAsked": "Você pediu",
+      "foodCount_one": "{{count}} alimento",
+      "foodCount_few": "{{count}} alimentos",
+      "foodCount_many": "{{count}} alimentos",
+      "foodCount_other": "{{count}} alimentos",
+      "save": "Salvar refeição",
+      "regenerate": "Gerar novamente",
+      "saveError": "Não foi possível salvar a refeição. Tente novamente."
     },
     "dynamicCreator": {
       "title": "Criador Dinâmico de Refeições",

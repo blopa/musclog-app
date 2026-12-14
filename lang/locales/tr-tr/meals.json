@@ -74,7 +74,17 @@
       "applyLabel": "Öğün oluştur",
       "errorMessage": "Öğünler oluşturulamadı. Lütfen tekrar dene.",
       "aiNotConfigured": "Yapay zekâ özellikleri ayarlanmamış. Lütfen Ayarlar'a bir Gemini ya da OpenAI API anahtarı ekle.",
-      "generating": "Öğünler oluşturuluyor..."
+      "generating": "Öğünler oluşturuluyor...",
+      "generatingTitle": "Öğünün hazırlanıyor",
+      "reviewTitle": "Öğününü kontrol et",
+      "youAsked": "İstediğin",
+      "foodCount_one": "{{count}} besin",
+      "foodCount_few": "{{count}} besin",
+      "foodCount_many": "{{count}} besin",
+      "foodCount_other": "{{count}} besin",
+      "save": "Öğünü kaydet",
+      "regenerate": "Yeniden oluştur",
+      "saveError": "Öğün kaydedilemedi. Lütfen tekrar dene."
     },
     "dynamicCreator": {
       "title": "Dinamik öğün oluşturucu",

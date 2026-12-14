@@ -288,6 +288,38 @@ jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
   ),
 }));
 jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
+jest.mock('@/components/modals/GeneratedMealModal', () => ({
+  GeneratedMealModal: ({
+    session,
+    onSave,
+    onCancel,
+    onRegenerate,
+  }: {
+    session: { steps: unknown; review: { name: string; ingredients: unknown[] } | null };
+    onSave: (ingredients: unknown[]) => void;
+    onCancel: () => void;
+    onRegenerate: () => void;
+  }) => (
+    <div>
+      {session.steps || !session.review ? (
+        <span>generating</span>
+      ) : (
+        <>
+          <span>{`review:${session.review.name}`}</span>
+          <button type="button" onClick={() => onSave(session.review?.ingredients ?? [])}>
+            save
+          </button>
+          <button type="button" onClick={onRegenerate}>
+            regenerate
+          </button>
+        </>
+      )}
+      <button type="button" onClick={onCancel}>
+        cancel
+      </button>
+    </div>
+  ),
+}));
 jest.mock('@/components/modals/CreateMealModal', () => ({ CreateMealModal: () => null }));
 jest.mock('@/components/modals/DynamicMealCreatorModal', () => ({
   __esModule: true,
@@ -302,6 +334,13 @@ jest.mock('@/components/modals/ShareOpticalSendModal', () => ({
 }));
 
 const MEALS = [{ id: 'meal-1', name: 'Chicken Bowl', description: '' }];
+
+const generateFromPhoto = async () => {
+  await openGenerator();
+  fireEvent.click(screen.getByText('add-photo:0'));
+  fireEvent.click(screen.getByText('apply'));
+  await screen.findByText('review:Chicken and rice');
+};
 
 const openGenerator = async () => {
   render(<MyMealsModal visible onClose={jest.fn()} />);
@@ -328,23 +367,72 @@ describe('MyMealsModal AI meal generation with photos', () => {
     });
   });
 
-  it('estimates from every attached photo and saves the meal with the first one', async () => {
+  it('estimates from every attached photo and saves nothing until Save', async () => {
     await openGenerator();
     fireEvent.click(screen.getByText('add-photo:0'));
     fireEvent.click(screen.getByText('add-photo:1'));
     fireEvent.click(screen.getByText('apply'));
 
-    await waitFor(() => expect(mockCreateMeal).toHaveBeenCalled());
+    await screen.findByText('review:Chicken and rice');
     expect(mockEstimateFromPhotos.mock.calls[0][1]).toEqual(['base64:photo-1', 'base64:photo-2']);
     expect(mockTrackMeal).not.toHaveBeenCalled();
-    expect(mockCreateMeal).toHaveBeenCalledWith(
-      'Chicken and rice',
-      [{ foodId: 'f1', amount: 150 }],
-      '',
-      true,
-      undefined,
-      { imageUrl: 'saved:photo-1' }
+    expect(mockCreateMeal).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('save'));
+
+    await waitFor(() =>
+      expect(mockCreateMeal).toHaveBeenCalledWith(
+        'Chicken and rice',
+        [{ foodId: 'f1', amount: 150 }],
+        '',
+        true,
+        undefined,
+        { imageUrl: 'saved:photo-1' }
+      )
     );
+    await waitFor(() => expect(screen.queryByText('save')).toBeNull());
+  });
+
+  it('discards the result on Cancel and writes nothing', async () => {
+    await generateFromPhoto();
+    fireEvent.click(screen.getByText('cancel'));
+
+    expect(screen.queryByText('review:Chicken and rice')).toBeNull();
+    expect(mockCreateMeal).not.toHaveBeenCalled();
+  });
+
+  it('asks again with the same request on Regenerate', async () => {
+    await generateFromPhoto();
+    mockEstimateFromPhotos.mockResolvedValue({
+      meals: [{ mealName: 'Rice bowl', ingredients: [{ foodId: 'f2', grams: 200 }] }],
+    });
+    fireEvent.click(screen.getByText('regenerate'));
+
+    await screen.findByText('review:Rice bowl');
+    expect(mockEstimateFromPhotos.mock.calls[1][1]).toEqual('base64:photo-1');
+    expect(mockCreateMeal).not.toHaveBeenCalled();
+  });
+
+  it('keeps the previous result when regenerating fails', async () => {
+    await generateFromPhoto();
+    mockEstimateFromPhotos.mockResolvedValue(null);
+    fireEvent.click(screen.getByText('regenerate'));
+
+    await waitFor(() => expect(mockEstimateFromPhotos).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText('review:Chicken and rice')).toBeTruthy();
+  });
+
+  it('aborts the request on Cancel while generating and brings the sheet back', async () => {
+    mockEstimateFromPhotos.mockReturnValue(new Promise(() => {}));
+    await openGenerator();
+    fireEvent.click(screen.getByText('add-photo:0'));
+    fireEvent.click(screen.getByText('apply'));
+
+    await waitFor(() => expect(mockEstimateFromPhotos).toHaveBeenCalled());
+    fireEvent.click(screen.getByText('cancel'));
+
+    expect(mockEstimateFromPhotos.mock.calls[0][0].signal.aborted).toBe(true);
+    expect(await screen.findByText('add-photo:1')).toBeTruthy();
   });
 
   it('brings the sheet back with its photos when the estimate fails', async () => {
@@ -373,9 +461,8 @@ describe('MyMealsModal AI meal generation with photos', () => {
   });
 
   it('forgets the photos once the meal is saved', async () => {
-    await openGenerator();
-    fireEvent.click(screen.getByText('add-photo:0'));
-    fireEvent.click(screen.getByText('apply'));
+    await generateFromPhoto();
+    fireEvent.click(screen.getByText('save'));
 
     await waitFor(() => expect(mockCreateMeal).toHaveBeenCalled());
     await waitFor(() => expect(mockDrafts.has('generatedMeal')).toBe(false));

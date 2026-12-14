@@ -1,10 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { MealReviewEdit } from '@/components/modals/LogMealModal';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { FoodService } from '@/database/services/FoodService';
-import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useFormDraft } from '@/hooks/useFormDraft';
@@ -12,26 +11,72 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import i18n from '@/lang/lang';
 import AiService from '@/services/AiService';
+import { saveGeneratedMeal } from '@/services/generatedMealSaving';
 import { describeAiError } from '@/utils/aiErrors';
-import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
-import { reportAiError } from '@/utils/coachAI';
+import { type CoachAIConfig, reportAiError, type TrackMealIngredient } from '@/utils/coachAI';
 import { estimateNutritionFromPhoto, trackMeal } from '@/utils/coachMealEstimate';
 import { mealPhotoDraftSchema } from '@/utils/drafts/schemas';
 import { fromStoredPhotoDraft, toStoredPhotoDraft } from '@/utils/drafts/storedPhotoDraft';
-import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
+import { handleError } from '@/utils/handleError';
 import {
+  appendProgressLine,
   type MealEstimateProgressLine,
   mealEstimateProgressLine,
+  type MealEstimateProgressListener,
 } from '@/utils/mealEstimateProgress';
 import { EMPTY_MEAL_PHOTO_DRAFT, hasDraftInput, type MealPhotoDraft } from '@/utils/mealPhotoDraft';
 import { readMealPhotosAsBase64 } from '@/utils/mealPhotoFiles';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+
+const SHEET_CLOSE_MS = 300;
+
+export type GeneratedMealRequest = {
+  description: string;
+  tags: string[];
+  photos: string[];
+};
+
+export type GeneratedMeal = {
+  ingredients: TrackMealIngredient[];
+  name: string;
+  suggestedName: string;
+  edit: MealReviewEdit;
+};
+
+export type MealGenerationSession = {
+  request: GeneratedMealRequest;
+  review: GeneratedMeal | null;
+  steps: MealEstimateProgressLine[] | null;
+};
 
 type UseGenerateMealFromAiOptions = {
   visible: boolean;
   refresh: () => Promise<unknown>;
   closeAddMealSheet: () => void;
 };
+
+async function estimateRequest(
+  config: CoachAIConfig,
+  { description, tags, photos }: GeneratedMealRequest,
+  onProgress: MealEstimateProgressListener
+) {
+  if (photos.length > 0) {
+    return estimateNutritionFromPhoto(
+      config,
+      await readMealPhotosAsBase64(photos),
+      { description, tags },
+      onProgress
+    );
+  }
+
+  const userContent = [
+    description.trim(),
+    tags.length > 0 ? `${i18n.t('meals.generateAI.preferencesLabel')}: ${tags.join(', ')}` : '',
+  ]
+    .filter(Boolean)
+    .join('. ');
+
+  return trackMeal(config, userContent, undefined, onProgress);
+}
 
 export function useGenerateMealFromAi({
   visible,
@@ -42,8 +87,9 @@ export function useGenerateMealFromAi({
   const { showSnackbar } = useSnackbar();
   const { triggerConfetti } = useConfettiTrigger();
   const { isAiMealPhotoEnabled } = useSettings();
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [progress, setProgress] = useState<MealEstimateProgressLine | null>(null);
+  const [session, setSession] = useSubModalState<MealGenerationSession | null>(visible, null);
+  const [isSaving, setIsSaving] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
   const [contextVisible, setContextVisible] = useSubModalVisibility(visible);
   const [draft, setDraft] = useSubModalState<MealPhotoDraft>(visible, EMPTY_MEAL_PHOTO_DRAFT);
   const saved = useFormDraft({
@@ -56,143 +102,200 @@ export function useGenerateMealFromAi({
   });
   const { complete: completeGeneration, startOver: dropSavedDraft } = saved;
 
+  const abort = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+  }, []);
+
+  useEffect(() => (visible ? abort : undefined), [visible, abort]);
+
   const startOver = () => {
     dropSavedDraft();
     setDraft(EMPTY_MEAL_PHOTO_DRAFT);
   };
 
-  const progressText = progress
-    ? t(progress.key, progress.options ?? {})
-    : t('meals.generateAI.generating');
+  const reopenContext = () => {
+    setTimeout(() => setContextVisible(true), SHEET_CLOSE_MS);
+  };
 
-  const openContext = useCallback(() => {
-    if (isGenerating) {
+  const openContext = () => {
+    if (session) {
       return;
     }
 
     closeAddMealSheet();
-    setTimeout(() => setContextVisible(true), 300);
-  }, [closeAddMealSheet, isGenerating, setContextVisible]);
+    reopenContext();
+  };
 
-  const applyContext = useCallback(
-    async (context: { description: string; tags: string[] }) => {
-      const aiConfig = await AiService.getAiConfig();
-      if (!aiConfig) {
-        showSnackbar('error', t('meals.generateAI.aiNotConfigured'));
+  const generate = async (request: GeneratedMealRequest, previous: GeneratedMeal | null) => {
+    if (abortRef.current) {
+      return;
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setSession({ request, review: previous, steps: [] });
+
+    const fail = (message: string) => {
+      showSnackbar('error', message);
+      if (previous) {
+        setSession({ request, review: previous, steps: null });
+
         return;
       }
 
-      setIsGenerating(true);
-      setProgress(null);
-      const photos = isAiMealPhotoEnabled ? draft.photos : [];
-      try {
-        const userContent = [
-          context.description.trim(),
-          context.tags.length > 0
-            ? `${i18n.t('meals.generateAI.preferencesLabel')}: ${context.tags.join(', ')}`
-            : '',
-        ]
-          .filter(Boolean)
-          .join('. ');
+      setSession(null);
+      reopenContext();
+    };
 
-        const onProgress = (line: Parameters<typeof mealEstimateProgressLine>[0]) =>
-          setProgress(mealEstimateProgressLine(line));
-        const result =
-          photos.length > 0
-            ? await estimateNutritionFromPhoto(
-                aiConfig,
-                await readMealPhotosAsBase64(photos),
-                context,
-                onProgress
-              )
-            : await trackMeal(aiConfig, userContent, undefined, onProgress);
-        if (!result || result.meals.length === 0) {
-          showSnackbar('error', t('meals.generateAI.errorMessage'));
-          setContextVisible(photos.length > 0);
-          return;
-        }
-
-        const allIngredients = result.meals.flatMap((m) => m.ingredients);
-        const normalized = await NutritionService.normalizeAiMealIngredients(allIngredients);
-
-        const foodItems = await Promise.all(
-          normalized.map(async (ingredient) => {
-            if (ingredient.foodId) {
-              return { foodId: ingredient.foodId, amount: ingredient.grams };
-            }
-
-            const macros = aiIngredientMacrosPer100g(ingredient);
-            const food = await FoodService.createCustomFood(ingredient.name, {
-              calories: roundToDecimalPlaces(macros.calories),
-              protein: roundToDecimalPlaces(macros.protein),
-              carbs: roundToDecimalPlaces(macros.carbs),
-              fat: roundToDecimalPlaces(macros.fat),
-              fiber: roundToDecimalPlaces(macros.fiber),
-            });
-            return { foodId: food.id, amount: ingredient.grams };
-          })
-        );
-
-        const mealName =
-          context.description.trim() ||
-          (photos.length > 0 ? result.meals[0].mealName : undefined) ||
-          context.tags.join(', ') ||
-          t('meals.customMeal');
-        const imageUrl =
-          photos.length > 0
-            ? await copyImageToDocumentDirectory(photos[0]).catch(() => undefined)
-            : undefined;
-        try {
-          await MealService.createMealFromFoods(
-            mealName,
-            foodItems,
-            context.description.trim(),
-            true,
-            undefined,
-            { imageUrl }
-          );
-        } catch (error) {
-          if (imageUrl) {
-            await deleteFoodImage(imageUrl);
-          }
-
-          throw error;
-        }
-
-        completeGeneration();
-        setDraft(EMPTY_MEAL_PHOTO_DRAFT);
-
-        triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED);
-        await refresh();
-      } catch (error) {
-        reportAiError(error, 'MyMealsModal.handleGenerateMealAIWithContext');
-        showSnackbar('error', describeAiError(error, t) ?? t('meals.generateAI.errorMessage'));
-        setContextVisible(draft.photos.length > 0);
-      } finally {
-        setIsGenerating(false);
-        setProgress(null);
+    const onProgress: MealEstimateProgressListener = (progress) => {
+      if (controller.signal.aborted) {
+        return;
       }
-    },
-    [
-      completeGeneration,
-      draft.photos,
-      isAiMealPhotoEnabled,
-      refresh,
-      setDraft,
-      setContextVisible,
-      showSnackbar,
-      t,
-      triggerConfetti,
-    ]
-  );
+
+      const line = mealEstimateProgressLine(progress);
+      setSession((current) =>
+        current?.steps ? { ...current, steps: appendProgressLine(current.steps, line) } : current
+      );
+    };
+
+    try {
+      const config = await AiService.getAiConfig();
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      if (!config) {
+        fail(t('meals.generateAI.aiNotConfigured'));
+
+        return;
+      }
+
+      const result = await estimateRequest(
+        { ...config, signal: controller.signal },
+        request,
+        onProgress
+      );
+      const estimated = result?.meals.flatMap((meal) => meal.ingredients) ?? [];
+      const ingredients =
+        estimated.length > 0
+          ? await NutritionService.normalizeAiMealIngredients(estimated)
+          : estimated;
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      if (ingredients.length === 0) {
+        fail(t('meals.generateAI.errorMessage'));
+
+        return;
+      }
+
+      const suggestedName =
+        result?.meals[0]?.mealName?.trim() ||
+        request.description.trim() ||
+        request.tags.join(', ') ||
+        t('meals.customMeal');
+
+      setSession({
+        request,
+        steps: null,
+        review: { ingredients, name: suggestedName, suggestedName, edit: {} },
+      });
+    } catch (error) {
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      reportAiError(error, 'MyMealsModal.generateMeal');
+      fail(describeAiError(error, t) ?? t('meals.generateAI.errorMessage'));
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+    }
+  };
+
+  const applyContext = async (context: { description: string; tags: string[] }) => {
+    const photos = isAiMealPhotoEnabled ? draft.photos : [];
+    await new Promise((resolve) => setTimeout(resolve, SHEET_CLOSE_MS));
+    await generate({ ...context, photos }, null);
+  };
+
+  const regenerate = async () => {
+    if (session?.review) {
+      await generate(session.request, session.review);
+    }
+  };
+
+  const cancel = () => {
+    abort();
+    if (!session?.steps) {
+      setSession(null);
+
+      return;
+    }
+
+    if (session.review) {
+      setSession({ ...session, steps: null });
+
+      return;
+    }
+
+    setSession(null);
+    reopenContext();
+  };
+
+  const updateReview = (patch: Partial<Pick<GeneratedMeal, 'name' | 'edit'>>) => {
+    setSession((current) =>
+      current?.review ? { ...current, review: { ...current.review, ...patch } } : current
+    );
+  };
+
+  const save = async (ingredients: TrackMealIngredient[]): Promise<boolean> => {
+    if (!session?.review || isSaving) {
+      return false;
+    }
+
+    setIsSaving(true);
+    try {
+      await saveGeneratedMeal({
+        name: session.review.name.trim() || session.review.suggestedName,
+        description: session.request.description.trim(),
+        ingredients,
+        photoUri: session.request.photos[0],
+      });
+    } catch (error) {
+      handleError(error, 'useGenerateMealFromAi.save', {
+        snackbarMessage: t('meals.generateAI.saveError'),
+      });
+
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+
+    completeGeneration();
+    setDraft(EMPTY_MEAL_PHOTO_DRAFT);
+    setSession(null);
+    triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED);
+    await refresh();
+
+    return true;
+  };
 
   return {
-    isGenerating,
-    progressText,
+    session,
+    isGenerating: Boolean(session?.steps),
+    isSaving,
     contextVisible,
     closeContext: () => setContextVisible(false),
     openContext,
     applyContext,
+    regenerate,
+    cancel,
+    updateReview,
+    save,
     draft,
     setDraft,
     restored: saved.restored,

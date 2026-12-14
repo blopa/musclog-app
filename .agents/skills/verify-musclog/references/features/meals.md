@@ -19,6 +19,8 @@ sources:
   - hooks/useMeals.ts
   - hooks/useMealCards.ts
   - hooks/useGenerateMealFromAi.ts
+  - components/modals/GeneratedMealModal.tsx
+  - services/generatedMealSaving.ts
   - utils/mealPhotoFiles.ts
   - hooks/useGalleryCaptureFlow.ts
   - components/nutrition/MealPhotoAttachments.tsx
@@ -53,6 +55,8 @@ tests:
   - components/modals/__tests__/CreateMealModal.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
   - components/modals/__tests__/MyMealsModal.generatePhotos.dom.test.tsx
+  - components/modals/__tests__/GeneratedMealModal.dom.test.tsx
+  - services/__tests__/generatedMealSaving.test.ts
   - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
@@ -86,7 +90,8 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - `combine`: select several diary items and combine them into one meal ("Combine into meal").
 - `save-for-later`: move a meal or a percentage of it out of the diary into "Saved for later", with an optional note. Track it again from the same sheet.
 - `ai-meal`: an AI-generated meal (`Generate meals with AI`) and the AI estimate review (`LogMealModal`, shown with "From your food database", "Saved estimate" or "New food").
-- `ai-meal-photos`: the "Generate meals with AI" sheet takes up to five photos of one meal (fewer where the AI provider allows fewer) while the AI can read photos (`isAiMealPhotoEnabled`). The "+" tile opens the camera (shutter or gallery; the system gallery picker alone on a device with no camera) and each picture is cropped. With photos, the text and tags describe that meal and the estimate is the AI meal camera's photo estimate; one meal is saved with the first photo as its picture. A failed estimate reopens the sheet with everything still in it, and the draft stays while My meals is open until a meal is saved from it. Without photos the sheet works from the text alone.
+- `ai-meal-photos`: the "Generate meals with AI" sheet takes up to five photos of one meal (fewer where the AI provider allows fewer) while the AI can read photos (`isAiMealPhotoEnabled`). The "+" tile opens the camera (shutter or gallery; the system gallery picker alone on a device with no camera) and each picture is cropped. With photos, the text and tags describe that meal and the estimate is the AI meal camera's photo estimate; one meal is saved with the first photo as its picture. The draft stays until a meal is saved from it. Without photos the sheet works from the text alone.
+- `ai-meal-review`: "Building your meal" shows each real step, then "Review your meal" shows the editable name, totals and foods ("Change"), with "Save meal", "Cancel" and "Regenerate". Nothing is saved before "Save meal". A failed or cancelled first estimate reopens the filled input sheet; a failed or cancelled regenerate keeps the previous result.
 - `dynamic-meal-creator`: build a meal step by step by searching or scanning foods.
 
 ## User navigation
@@ -114,6 +119,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 11. Empty state. My meals with no items shows "No meals yet", "Create your first meal to get started" and a "New meal" button. A search with no match shows "No meals found" and a `Create "{name}"` button that opens the new-meal form with the name filled in; a filter with no match only shows the message.
 12. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open. A failed archive or unarchive shows "Failed to archive meal" or "Failed to unarchive meal".
 13. Tap the bookmark on the picture of an active meal in "My meals". Check the list stays where it is (no loading state, pages already scrolled in remain), `meals.is_favorite` changes without a new diary entry, then open "Track food" on Home and find it in Favorites. Removing the bookmark or archiving the meal hides the shortcut. See [food logging](food-logging.md) for logging and Undo.
+14. AI generated meal. My meals → "New meal" → "Generate meal with AI" → describe or add photos → "Generate meals" → check the review → "Save meal". Closing a renamed or changed review asks "Discard your changes?".
 
 ## Programmatic interaction
 

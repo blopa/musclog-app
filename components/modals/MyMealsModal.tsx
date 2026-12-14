@@ -58,6 +58,7 @@ import { CreateMealModal } from './CreateMealModal';
 import DynamicMealCreatorModal from './DynamicMealCreatorModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
+import { GeneratedMealModal } from './GeneratedMealModal';
 import { OpticalReceiveModal } from './OpticalReceiveModal';
 import { ShareOpticalSendModal } from './ShareOpticalSendModal';
 
@@ -128,8 +129,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     refresh,
     closeAddMealSheet: () => setAddMealModalVisible(false),
   });
-  const isGeneratingMealAI = generation.isGenerating;
-  useKeepScreenAwake('my-meals-ai-generation', visible && isGeneratingMealAI);
+  useKeepScreenAwake('my-meals-ai-generation', visible && generation.isGenerating);
 
   const mealsMap = useMemo(() => {
     const map = new Map<string, Meal>();
@@ -334,8 +334,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     [closeAfterNested, refresh, setLogMealModalVisible, setSelectedMealForLogging]
   );
 
-  const showLoading =
-    isLoading || isGeneratingMealAI || (isTransforming && mealCardsData.length === 0);
+  const showLoading = isLoading || (isTransforming && mealCardsData.length === 0);
 
   const getEmptyStateTitle = () => {
     if (searchQuery.trim()) {
@@ -473,7 +472,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       title={t('meals.title')}
       scrollable={false}
       showConfetti={showConfetti}
-      closable={!isGeneratingMealAI}
       headerRight={
         <HeaderCreateButton
           label={t('meals.newMeal')}
@@ -488,7 +486,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             value={searchQuery}
             onChangeText={handleSearchChange}
             placeholder={t('meals.searchPlaceholder')}
-            editable={!isGeneratingMealAI}
             icon={<Search size={theme.iconSize.md} color={theme.colors.text.secondary} />}
           />
         </View>
@@ -497,7 +494,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           <FilterTabs
             tabs={FILTER_TABS}
             activeTab={activeFilter}
-            onTabChange={isGeneratingMealAI ? () => {} : setActiveFilter}
+            onTabChange={setActiveFilter}
             scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.xl }}
           />
         </View>
@@ -522,7 +519,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                     fontSize: theme.typography.fontSize.sm,
                   }}
                 >
-                  {isGeneratingMealAI ? generation.progressText : t('meals.loadingMeals')}
+                  {t('meals.loadingMeals')}
                 </Text>
               </View>
             ) : (
@@ -600,6 +597,16 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                   />
                 ) : undefined
               }
+            />
+          ) : null}
+          {generation.session ? (
+            <GeneratedMealModal
+              session={generation.session}
+              isSaving={generation.isSaving}
+              onCancel={generation.cancel}
+              onRegenerate={() => void generation.regenerate()}
+              onChange={generation.updateReview}
+              onSave={generation.save}
             />
           ) : null}
           {dynamicMealCreatorVisible ? (

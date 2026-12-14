@@ -74,7 +74,17 @@
       "applyLabel": "Создать приёмы пищи",
       "errorMessage": "Не удалось создать приёмы пищи. Попробуйте снова.",
       "aiNotConfigured": "Функции ИИ не настроены. Добавьте API-ключ Gemini или OpenAI в Настройках.",
-      "generating": "Создание приёмов пищи..."
+      "generating": "Создание приёмов пищи...",
+      "generatingTitle": "Создаём ваше блюдо",
+      "reviewTitle": "Проверьте блюдо",
+      "youAsked": "Вы запросили",
+      "foodCount_one": "{{count}} продукт",
+      "foodCount_few": "{{count}} продукта",
+      "foodCount_many": "{{count}} продуктов",
+      "foodCount_other": "{{count}} продукта",
+      "save": "Сохранить блюдо",
+      "regenerate": "Сгенерировать заново",
+      "saveError": "Не удалось сохранить блюдо. Попробуйте ещё раз."
     },
     "dynamicCreator": {
       "title": "Динамический конструктор блюд",

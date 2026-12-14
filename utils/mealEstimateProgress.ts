@@ -29,6 +29,15 @@ export type MealEstimateProgressLine = {
   options?: { count: number; matched?: number; index?: number };
 };
 
+export function appendProgressLine(
+  lines: readonly MealEstimateProgressLine[],
+  line: MealEstimateProgressLine
+): MealEstimateProgressLine[] {
+  const previous = lines.at(-1);
+
+  return [...(previous?.key === line.key ? lines.slice(0, -1) : lines), line];
+}
+
 export function mealEstimateProgressLine(progress: MealEstimateProgress): MealEstimateProgressLine {
   switch (progress.step) {
     case 'reading':

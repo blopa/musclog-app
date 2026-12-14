@@ -29,6 +29,7 @@ type FoodInfoCardProps = {
   };
   intuitiveMode?: boolean;
   showName?: boolean;
+  showChart?: boolean;
   onInfoPress?: () => void;
 };
 
@@ -114,6 +115,7 @@ export function FoodInfoCard({
   food,
   intuitiveMode = false,
   showName = true,
+  showChart = true,
   onInfoPress,
 }: FoodInfoCardProps) {
   const theme = useTheme();
@@ -135,6 +137,29 @@ export function FoodInfoCard({
     t('common.weightFormatG', {
       value: intuitiveMode ? 0 : formatRoundedDecimal(value, 1),
     });
+
+  const macroTiles = (
+    <>
+      <MacroTile
+        macro="protein"
+        label={t(windowWidth < 380 ? 'food.macros.proteinShort' : 'food.macros.protein')}
+        value={macroGrams(food.protein)}
+        blurred={intuitiveMode}
+      />
+      <MacroTile
+        macro="carbs"
+        label={t(windowWidth < 380 ? 'food.macros.carbsShort' : 'food.macros.carbs')}
+        value={macroGrams(food.carbs)}
+        blurred={intuitiveMode}
+      />
+      <MacroTile
+        macro="fat"
+        label={t(windowWidth < 380 ? 'food.macros.fatShort' : 'food.macros.fat')}
+        value={macroGrams(food.fat)}
+        blurred={intuitiveMode}
+      />
+    </>
+  );
 
   return (
     <GenericCard variant="raised">
@@ -183,156 +208,143 @@ export function FoodInfoCard({
           </View>
         </View>
 
-        <ScrollView
-          ref={scrollViewRef}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onLayout={(e) => {
-            const width = e.nativeEvent.layout.width;
-            if (width > 0 && width !== scrollViewWidth) {
-              setScrollViewWidth(width);
-            }
-          }}
-          onMomentumScrollEnd={(e) => {
-            const pageWidth = e.nativeEvent.layoutMeasurement.width;
-            const offsetX = e.nativeEvent.contentOffset.x;
-            const index = Math.round(offsetX / pageWidth);
-            setMacroViewIndex(index);
-          }}
-          onScroll={(e) => {
-            const pageWidth = e.nativeEvent.layoutMeasurement.width;
-            const offsetX = e.nativeEvent.contentOffset.x;
-            const index = Math.round(offsetX / pageWidth);
-            if (index !== macroViewIndex && index >= 0 && index <= 1) {
-              setMacroViewIndex(index);
-            }
-          }}
-          scrollEventThrottle={16}
-          className="mb-4"
-        >
-          <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
-            <View className="mb-2 flex-row gap-3">
-              <MacroTile
-                macro="protein"
-                label={t(windowWidth < 380 ? 'food.macros.proteinShort' : 'food.macros.protein')}
-                value={macroGrams(food.protein)}
-                blurred={intuitiveMode}
+        {showChart ? (
+          <>
+            <ScrollView
+              ref={scrollViewRef}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onLayout={(e) => {
+                const width = e.nativeEvent.layout.width;
+                if (width > 0 && width !== scrollViewWidth) {
+                  setScrollViewWidth(width);
+                }
+              }}
+              onMomentumScrollEnd={(e) => {
+                const pageWidth = e.nativeEvent.layoutMeasurement.width;
+                const offsetX = e.nativeEvent.contentOffset.x;
+                const index = Math.round(offsetX / pageWidth);
+                setMacroViewIndex(index);
+              }}
+              onScroll={(e) => {
+                const pageWidth = e.nativeEvent.layoutMeasurement.width;
+                const offsetX = e.nativeEvent.contentOffset.x;
+                const index = Math.round(offsetX / pageWidth);
+                if (index !== macroViewIndex && index >= 0 && index <= 1) {
+                  setMacroViewIndex(index);
+                }
+              }}
+              scrollEventThrottle={16}
+              className="mb-4"
+            >
+              <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
+                <View className="mb-2 flex-row gap-3">{macroTiles}</View>
+              </View>
+
+              <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
+                <SkinBox
+                  nested
+                  className="flex-row items-center gap-4 rounded-control border border-ink/5 bg-ink/5 p-3"
+                  style={{ marginLeft: 2 }}
+                >
+                  <View className="h-24 w-24 flex-none">
+                    <MacrosPizzaChart
+                      protein={food.protein}
+                      carbs={food.carbs}
+                      fats={food.fat}
+                      size={theme.size['20']}
+                      showInsight={false}
+                    />
+                  </View>
+                  <View className="flex-1 gap-2">
+                    <View className="flex-row items-center justify-between">
+                      <View className="flex-row items-center gap-2">
+                        <MacroDot macro="protein" />
+                        <Text
+                          className="text-xs text-text-secondary"
+                          style={intuitiveMode ? blurFilter(4) : undefined}
+                        >
+                          {t('food.macros.protein')} (
+                          {intuitiveMode ? '0' : formatInteger(Math.round(proteinPercent))}%)
+                        </Text>
+                      </View>
+                      <Text
+                        className="text-xs font-semibold text-text-primary"
+                        style={intuitiveMode ? blurFilter(4) : undefined}
+                      >
+                        {t('common.weightFormatG', {
+                          value: intuitiveMode ? 0 : formatRoundedDecimal(food.protein, 1),
+                        })}
+                      </Text>
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                      <View className="flex-row items-center gap-2">
+                        <MacroDot macro="fat" />
+                        <Text
+                          className="text-xs text-text-secondary"
+                          style={intuitiveMode ? blurFilter(4) : undefined}
+                        >
+                          {t('food.macros.fat')} (
+                          {intuitiveMode ? '0' : formatInteger(Math.round(fatPercent))}%)
+                        </Text>
+                      </View>
+                      <Text
+                        className="text-xs font-semibold text-text-primary"
+                        style={intuitiveMode ? blurFilter(4) : undefined}
+                      >
+                        {t('common.weightFormatG', {
+                          value: intuitiveMode ? 0 : formatRoundedDecimal(food.fat, 1),
+                        })}
+                      </Text>
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                      <View className="flex-row items-center gap-2">
+                        <MacroDot macro="carbs" />
+                        <Text
+                          className="text-xs text-text-secondary"
+                          style={intuitiveMode ? blurFilter(4) : undefined}
+                        >
+                          {t('food.macros.carbs')} (
+                          {intuitiveMode ? '0' : formatInteger(Math.round(carbsPercent))}%)
+                        </Text>
+                      </View>
+                      <Text
+                        className="text-xs font-semibold text-text-primary"
+                        style={intuitiveMode ? blurFilter(4) : undefined}
+                      >
+                        {t('common.weightFormatG', {
+                          value: intuitiveMode ? 0 : formatRoundedDecimal(food.carbs, 1),
+                        })}
+                      </Text>
+                    </View>
+                  </View>
+                </SkinBox>
+              </View>
+            </ScrollView>
+
+            <View className="flex-row justify-center gap-1.5">
+              <View
+                className="h-1.5 rounded-full"
+                style={{
+                  width: theme.spacing.padding['1half'],
+                  backgroundColor:
+                    macroViewIndex === 0 ? theme.colors.text.primary : theme.colors.text.primary20,
+                }}
               />
-              <MacroTile
-                macro="carbs"
-                label={t(windowWidth < 380 ? 'food.macros.carbsShort' : 'food.macros.carbs')}
-                value={macroGrams(food.carbs)}
-                blurred={intuitiveMode}
-              />
-              <MacroTile
-                macro="fat"
-                label={t(windowWidth < 380 ? 'food.macros.fatShort' : 'food.macros.fat')}
-                value={macroGrams(food.fat)}
-                blurred={intuitiveMode}
+              <View
+                className="h-1.5 rounded-full"
+                style={{
+                  width: theme.spacing.padding['1half'],
+                  backgroundColor:
+                    macroViewIndex === 1 ? theme.colors.text.primary : theme.colors.text.primary20,
+                }}
               />
             </View>
-          </View>
-
-          <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
-            <SkinBox
-              nested
-              className="flex-row items-center gap-4 rounded-control border border-ink/5 bg-ink/5 p-3"
-              style={{ marginLeft: 2 }}
-            >
-              <View className="h-24 w-24 flex-none">
-                <MacrosPizzaChart
-                  protein={food.protein}
-                  carbs={food.carbs}
-                  fats={food.fat}
-                  size={theme.size['20']}
-                  showInsight={false}
-                />
-              </View>
-              <View className="flex-1 gap-2">
-                <View className="flex-row items-center justify-between">
-                  <View className="flex-row items-center gap-2">
-                    <MacroDot macro="protein" />
-                    <Text
-                      className="text-xs text-text-secondary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {t('food.macros.protein')} (
-                      {intuitiveMode ? '0' : formatInteger(Math.round(proteinPercent))}%)
-                    </Text>
-                  </View>
-                  <Text
-                    className="text-xs font-semibold text-text-primary"
-                    style={intuitiveMode ? blurFilter(4) : undefined}
-                  >
-                    {t('common.weightFormatG', {
-                      value: intuitiveMode ? 0 : formatRoundedDecimal(food.protein, 1),
-                    })}
-                  </Text>
-                </View>
-                <View className="flex-row items-center justify-between">
-                  <View className="flex-row items-center gap-2">
-                    <MacroDot macro="fat" />
-                    <Text
-                      className="text-xs text-text-secondary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {t('food.macros.fat')} (
-                      {intuitiveMode ? '0' : formatInteger(Math.round(fatPercent))}%)
-                    </Text>
-                  </View>
-                  <Text
-                    className="text-xs font-semibold text-text-primary"
-                    style={intuitiveMode ? blurFilter(4) : undefined}
-                  >
-                    {t('common.weightFormatG', {
-                      value: intuitiveMode ? 0 : formatRoundedDecimal(food.fat, 1),
-                    })}
-                  </Text>
-                </View>
-                <View className="flex-row items-center justify-between">
-                  <View className="flex-row items-center gap-2">
-                    <MacroDot macro="carbs" />
-                    <Text
-                      className="text-xs text-text-secondary"
-                      style={intuitiveMode ? blurFilter(4) : undefined}
-                    >
-                      {t('food.macros.carbs')} (
-                      {intuitiveMode ? '0' : formatInteger(Math.round(carbsPercent))}%)
-                    </Text>
-                  </View>
-                  <Text
-                    className="text-xs font-semibold text-text-primary"
-                    style={intuitiveMode ? blurFilter(4) : undefined}
-                  >
-                    {t('common.weightFormatG', {
-                      value: intuitiveMode ? 0 : formatRoundedDecimal(food.carbs, 1),
-                    })}
-                  </Text>
-                </View>
-              </View>
-            </SkinBox>
-          </View>
-        </ScrollView>
-
-        <View className="flex-row justify-center gap-1.5">
-          <View
-            className="h-1.5 rounded-full"
-            style={{
-              width: theme.spacing.padding['1half'],
-              backgroundColor:
-                macroViewIndex === 0 ? theme.colors.text.primary : theme.colors.text.primary20,
-            }}
-          />
-          <View
-            className="h-1.5 rounded-full"
-            style={{
-              width: theme.spacing.padding['1half'],
-              backgroundColor:
-                macroViewIndex === 1 ? theme.colors.text.primary : theme.colors.text.primary20,
-            }}
-          />
-        </View>
+          </>
+        ) : (
+          <View className="flex-row gap-3">{macroTiles}</View>
+        )}
       </View>
     </GenericCard>
   );

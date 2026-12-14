@@ -74,7 +74,17 @@
       "applyLabel": "Mahlzeiten erstellen",
       "errorMessage": "Mahlzeiten konnten nicht erstellt werden. Bitte versuche es noch einmal.",
       "aiNotConfigured": "KI-Funktionen sind nicht eingerichtet. Füge in den Einstellungen einen Gemini- oder OpenAI-Schlüssel hinzu.",
-      "generating": "Mahlzeiten werden erstellt …"
+      "generating": "Mahlzeiten werden erstellt …",
+      "generatingTitle": "Deine Mahlzeit wird erstellt",
+      "reviewTitle": "Deine Mahlzeit prüfen",
+      "youAsked": "Du hast angefragt",
+      "foodCount_one": "{{count}} Lebensmittel",
+      "foodCount_few": "{{count}} Lebensmittel",
+      "foodCount_many": "{{count}} Lebensmittel",
+      "foodCount_other": "{{count}} Lebensmittel",
+      "save": "Mahlzeit speichern",
+      "regenerate": "Neu erstellen",
+      "saveError": "Mahlzeit konnte nicht gespeichert werden. Bitte versuche es noch einmal."
     },
     "dynamicCreator": {
       "title": "Mahlzeiten-Baukasten",

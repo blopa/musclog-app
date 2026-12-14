@@ -1,0 +1,64 @@
+import { saveGeneratedMeal } from '@/services/generatedMealSaving';
+
+const mockCreateFood = jest.fn();
+const mockCreateMeal = jest.fn();
+const mockDeleteImage = jest.fn();
+
+jest.mock('@/database/services/FoodService', () => ({
+  FoodService: { createCustomFood: (...args: unknown[]) => mockCreateFood(...args) },
+}));
+jest.mock('@/database/services/MealService', () => ({
+  MealService: { createMealFromFoods: (...args: unknown[]) => mockCreateMeal(...args) },
+}));
+jest.mock('@/utils/file', () => ({
+  copyImageToDocumentDirectory: async (uri: string) => `saved:${uri}`,
+  deleteFoodImage: (uri: string) => mockDeleteImage(uri),
+}));
+
+const known = { name: 'Rice', foodId: 'f1', grams: 150, kcal: 0, protein: 0, carbs: 0, fat: 0 };
+const estimated = { name: 'Sauce', grams: 50, kcal: 60, protein: 1, carbs: 5, fat: 4, fiber: 1 };
+
+describe('saveGeneratedMeal', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockCreateFood.mockResolvedValue({ id: 'new-food' });
+  });
+
+  it('creates a food only for an ingredient the phone does not have', async () => {
+    await saveGeneratedMeal({
+      name: 'Bowl',
+      description: 'a bowl',
+      ingredients: [known, estimated],
+      photoUri: 'photo-1',
+    });
+
+    expect(mockCreateFood).toHaveBeenCalledTimes(1);
+    expect(mockCreateFood).toHaveBeenCalledWith('Sauce', {
+      calories: 120,
+      protein: 2,
+      carbs: 12,
+      fat: 8,
+      fiber: 2,
+    });
+    expect(mockCreateMeal).toHaveBeenCalledWith(
+      'Bowl',
+      [
+        { foodId: 'f1', amount: 150 },
+        { foodId: 'new-food', amount: 50 },
+      ],
+      'a bowl',
+      true,
+      undefined,
+      { imageUrl: 'saved:photo-1' }
+    );
+  });
+
+  it('removes the copied photo when the meal cannot be written', async () => {
+    mockCreateMeal.mockRejectedValue(new Error('full'));
+
+    await expect(
+      saveGeneratedMeal({ name: 'Bowl', description: '', ingredients: [known], photoUri: 'p' })
+    ).rejects.toThrow('full');
+    expect(mockDeleteImage).toHaveBeenCalledWith('saved:p');
+  });
+});

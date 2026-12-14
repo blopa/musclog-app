@@ -74,7 +74,17 @@
       "applyLabel": "Wygeneruj posiłki",
       "errorMessage": "Nie udało się wygenerować posiłków. Spróbuj ponownie.",
       "aiNotConfigured": "Funkcje AI nie są skonfigurowane. Dodaj klucz API Gemini lub OpenAI w ustawieniach.",
-      "generating": "Generowanie posiłków..."
+      "generating": "Generowanie posiłków...",
+      "generatingTitle": "Tworzenie posiłku",
+      "reviewTitle": "Sprawdź posiłek",
+      "youAsked": "Twoja prośba",
+      "foodCount_one": "{{count}} produkt",
+      "foodCount_few": "{{count}} produkty",
+      "foodCount_many": "{{count}} produktów",
+      "foodCount_other": "{{count}} produktu",
+      "save": "Zapisz posiłek",
+      "regenerate": "Wygeneruj ponownie",
+      "saveError": "Nie udało się zapisać posiłku. Spróbuj ponownie."
     },
     "dynamicCreator": {
       "title": "Kreator posiłku",

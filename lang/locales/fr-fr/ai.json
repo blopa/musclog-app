@@ -31,6 +31,7 @@
     "outputNotice": {
       "chat": "Le coach est une IA, pas une personne, et il fait souvent des erreurs. Ses réponses ne sont pas des conseils médicaux.",
       "estimate": "Estimation de l'IA : elle peut être très éloignée. Vérifie les aliments et les quantités avant de l'enregistrer.",
+      "mealSave": "Estimation de l'IA : elle peut être très éloignée. Vérifie les aliments et les quantités avant d'enregistrer le repas.",
       "plan": "Rédigé par l'IA : vérifie qu'il te convient avant de t'entraîner avec.",
       "insight": "Rédigé par l'IA, et il peut être faux. Ce ne sont pas des conseils médicaux, nutritionnels ou d'entraînement.",
       "import": "Lu par l'IA : vérifie chaque valeur avant de l'enregistrer.",

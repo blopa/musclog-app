@@ -1,8 +1,10 @@
-export type AiOutputKind = 'chat' | 'estimate' | 'plan' | 'insight' | 'import' | 'settings';
+export type AiOutputKind =
+  'chat' | 'estimate' | 'mealSave' | 'plan' | 'insight' | 'import' | 'settings';
 
 export const AI_OUTPUT_NOTICE_KEYS: Record<AiOutputKind, string> = {
   chat: 'ai.outputNotice.chat',
   estimate: 'ai.outputNotice.estimate',
+  mealSave: 'ai.outputNotice.mealSave',
   plan: 'ai.outputNotice.plan',
   insight: 'ai.outputNotice.insight',
   import: 'ai.outputNotice.import',

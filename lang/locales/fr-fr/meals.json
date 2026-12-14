@@ -74,7 +74,17 @@
       "applyLabel": "Générer des repas",
       "errorMessage": "Impossible de générer les repas. Réessaie.",
       "aiNotConfigured": "Les fonctions IA ne sont pas configurées. Ajoute une clé API Gemini ou OpenAI dans les Réglages.",
-      "generating": "Génération des repas..."
+      "generating": "Génération des repas...",
+      "generatingTitle": "Création de votre repas",
+      "reviewTitle": "Vérifiez votre repas",
+      "youAsked": "Vous avez demandé",
+      "foodCount_one": "{{count}} aliment",
+      "foodCount_few": "{{count}} aliments",
+      "foodCount_many": "{{count}} aliments",
+      "foodCount_other": "{{count}} aliments",
+      "save": "Enregistrer le repas",
+      "regenerate": "Régénérer",
+      "saveError": "Impossible d'enregistrer le repas. Veuillez réessayer."
     },
     "dynamicCreator": {
       "title": "Créateur de repas dynamique",

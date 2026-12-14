@@ -225,6 +225,7 @@ jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
 }));
 jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
 jest.mock('@/components/modals/CreateMealModal', () => ({ CreateMealModal: () => null }));
+jest.mock('@/components/modals/GeneratedMealModal', () => ({ GeneratedMealModal: () => null }));
 jest.mock('@/components/modals/DynamicMealCreatorModal', () => ({
   __esModule: true,
   default: () => null,
