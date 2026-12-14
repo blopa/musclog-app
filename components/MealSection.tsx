@@ -8,6 +8,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 
 import { ListAddButton } from './theme/ListAddButton';
+import { useSkeletonMask } from './theme/SkeletonLoader';
 
 type MealSectionProps = {
   title: string;
@@ -45,6 +46,7 @@ export type MealSectionHeaderProps = {
   menuButton?: ReactNode;
   intuitiveMode?: boolean;
   compact?: boolean;
+  isLoading?: boolean;
 };
 
 export const MealSectionHeader = memo(function MealSectionHeader({
@@ -56,65 +58,76 @@ export const MealSectionHeader = memo(function MealSectionHeader({
   menuButton,
   intuitiveMode = false,
   compact = false,
+  isLoading = false,
 }: MealSectionHeaderProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
+  const mask = useSkeletonMask(isLoading, theme.colors.background.ink10);
 
   return (
     <View
       className={`flex-row items-center justify-between gap-3 ${compact ? 'mb-1 mt-3' : 'mb-2 mt-5'}`}
     >
-      <Text className="shrink-0 text-lg font-semibold text-text-primary">{title}</Text>
+      {mask(
+        <Text className="shrink-0 text-lg font-semibold text-text-primary">{title}</Text>,
+        'shrink-0'
+      )}
       <View className="min-w-0 shrink flex-row items-center gap-1">
         <View className="min-w-0 shrink items-end">
-          <Text
-            className="text-sm font-semibold tabular-nums text-text-primary"
-            style={intuitiveMode ? blurFilter(5) : undefined}
-          >
-            {intuitiveMode
-              ? `0 ${unitLabel}`
-              : `${formatEnergy(totalCalories, { useGrouping: false })} ${unitLabel}`}
-          </Text>
-          {totalProtein > 0 || totalCarbs > 0 || totalFat > 0 ? (
-            <View
-              className="flex-row flex-wrap items-center justify-end"
-              style={intuitiveMode ? blurFilter(4) : undefined}
+          {mask(
+            <Text
+              className="text-sm font-semibold tabular-nums text-text-primary"
+              style={intuitiveMode ? blurFilter(5) : undefined}
             >
-              <Text className="text-xs tabular-nums">
-                <Trans
-                  i18nKey="common.macroSummaryRich"
-                  values={{
-                    protein: t('common.labelColonValue', {
-                      label: t('food.macros.proteinShort'),
-                      value: t('common.weightFormatG', {
-                        value: intuitiveMode ? 0 : formatInteger(Math.round(totalProtein)),
-                      }),
-                    }),
-                    carbs: t('common.labelColonValue', {
-                      label: t('food.macros.carbsShort'),
-                      value: t('common.weightFormatG', {
-                        value: intuitiveMode ? 0 : formatInteger(Math.round(totalCarbs)),
-                      }),
-                    }),
-                    fat: t('common.labelColonValue', {
-                      label: t('food.macros.fatShort'),
-                      value: t('common.weightFormatG', {
-                        value: intuitiveMode ? 0 : formatInteger(Math.round(totalFat)),
-                      }),
-                    }),
-                  }}
-                  components={{
-                    protein: <Text style={{ color: theme.colors.macros.protein.text }} />,
-                    carbs: <Text style={{ color: theme.colors.macros.carbs.text }} />,
-                    fat: <Text style={{ color: theme.colors.macros.fat.text }} />,
-                    separator: <Text className="text-text-tertiary" />,
-                  }}
-                />
-              </Text>
-            </View>
-          ) : null}
+              {intuitiveMode
+                ? `0 ${unitLabel}`
+                : `${formatEnergy(totalCalories, { useGrouping: false })} ${unitLabel}`}
+            </Text>,
+            'self-end'
+          )}
+          {totalProtein > 0 || totalCarbs > 0 || totalFat > 0
+            ? mask(
+                <View
+                  className="flex-row flex-wrap items-center justify-end"
+                  style={intuitiveMode ? blurFilter(4) : undefined}
+                >
+                  <Text className="text-xs tabular-nums">
+                    <Trans
+                      i18nKey="common.macroSummaryRich"
+                      values={{
+                        protein: t('common.labelColonValue', {
+                          label: t('food.macros.proteinShort'),
+                          value: t('common.weightFormatG', {
+                            value: intuitiveMode ? 0 : formatInteger(Math.round(totalProtein)),
+                          }),
+                        }),
+                        carbs: t('common.labelColonValue', {
+                          label: t('food.macros.carbsShort'),
+                          value: t('common.weightFormatG', {
+                            value: intuitiveMode ? 0 : formatInteger(Math.round(totalCarbs)),
+                          }),
+                        }),
+                        fat: t('common.labelColonValue', {
+                          label: t('food.macros.fatShort'),
+                          value: t('common.weightFormatG', {
+                            value: intuitiveMode ? 0 : formatInteger(Math.round(totalFat)),
+                          }),
+                        }),
+                      }}
+                      components={{
+                        protein: <Text style={{ color: theme.colors.macros.protein.text }} />,
+                        carbs: <Text style={{ color: theme.colors.macros.carbs.text }} />,
+                        fat: <Text style={{ color: theme.colors.macros.fat.text }} />,
+                        separator: <Text className="text-text-tertiary" />,
+                      }}
+                    />
+                  </Text>
+                </View>,
+                'self-end'
+              )
+            : null}
         </View>
         {menuButton}
       </View>

@@ -17,6 +17,15 @@ export type MacroDailyData = {
   fiber: MacroValue;
 };
 
+export function toWholeMacros({ protein, carbs, fats, fiber }: MacroDailyData): MacroDailyData {
+  const whole = ({ value, goal }: MacroValue) => ({
+    value: Math.round(value),
+    goal: Math.round(goal),
+  });
+
+  return { protein: whole(protein), carbs: whole(carbs), fats: whole(fats), fiber: whole(fiber) };
+}
+
 export function getGoalStatus(consumed: number, goal: number): GoalStatus {
   if (consumed < goal) {
     return 'not-reached';
@@ -132,7 +141,6 @@ export function isNarrowLayout(
 export function calculateDailySummaryMetrics(
   calories: {
     consumed: number;
-    remaining: number;
     goal: number;
   },
   macros: MacroDailyData | undefined

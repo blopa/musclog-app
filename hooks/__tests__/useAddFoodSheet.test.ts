@@ -4,6 +4,7 @@
 
 import { act, renderHook, waitFor } from '@testing-library/react';
 
+import type Meal from '@/database/models/Meal';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
 import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
 import { handleError } from '@/utils/handleError';
@@ -21,7 +22,7 @@ describe('useAddFoodSheet', () => {
     hasAnyGroups.mockResolvedValue(false);
   });
 
-  it('hands every screen the same four rows', () => {
+  it('hands every screen the same sheet actions', () => {
     const { result } = renderHook(() => useAddFoodSheet(false));
 
     expect(Object.keys(result.current.rows).sort()).toEqual([
@@ -36,6 +37,10 @@ describe('useAddFoodSheet', () => {
     const { result } = renderHook(() => useAddFoodSheet(false));
 
     expect(result.current.panel).toBeNull();
+
+    const meal = { id: 'm1' } as Meal;
+    act(() => result.current.openFavoriteMeal(meal, 'dinner'));
+    expect(result.current.panel).toEqual({ kind: 'favorite', meal, mealType: 'dinner' });
 
     act(() => result.current.rows.onQuickTrackMealPress('lunch'));
     expect(result.current.panel).toEqual({ kind: 'quickTrack', mealType: 'lunch' });

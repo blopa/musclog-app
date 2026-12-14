@@ -40,10 +40,40 @@ const typeNote = (text: string) =>
 
 describe('the AI context sheet of the meal photo', () => {
   it('asks about the meal and offers no label energy unit', () => {
-    render(<AINutritionTrackingContextModal visible onClose={jest.fn()} />);
+    render(
+      <AINutritionTrackingContextModal
+        visible
+        onClose={jest.fn()}
+        value={{ description: '', tags: [] }}
+        onChange={jest.fn()}
+      />
+    );
 
     expect(screen.getByText('meal-context-fields', { exact: false })).toBeTruthy();
     expect(screen.queryByText('common.energyUnit.kj')).toBeNull();
+  });
+});
+
+describe('a context sheet with an unmet requirement', () => {
+  it('says what is missing and does not apply', () => {
+    const onApply = jest.fn();
+    const onClose = jest.fn();
+    render(
+      <AINutritionTrackingContextModal
+        visible
+        onClose={onClose}
+        onApply={onApply}
+        requirement="more text needed"
+        value={{ description: '', tags: [] }}
+        onChange={jest.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByText('food.aiNutritionContext.applyContext'));
+
+    expect(screen.getByText('more text needed')).toBeTruthy();
+    expect(onApply).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
 

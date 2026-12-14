@@ -35,6 +35,10 @@
       "discard": "Verwerfen",
       "keepEditing": "Weiter bearbeiten"
     },
+    "draft": {
+      "restored": "Entwurf wiederhergestellt",
+      "startOver": "Neu beginnen"
+    },
     "tryAgain": "Erneut versuchen",
     "photo": "Foto",
     "loading": "Wird geladen...",

@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Favorita",
+    "favoriteLogged": "{{name}} adicionado a {{meal}} · {{day}}",
+    "wholeRecipe": "Receita inteira",
+    "showLess": "Mostrar menos",
     "title": "Minhas Refeições",
     "filters": {
       "all": "Todas",
@@ -67,10 +71,22 @@
       "describeLabel": "Descreva suas preferências",
       "preferencesLabel": "Preferências",
       "placeholder": "ex: Refeições ricas em proteína para ganho muscular, prefiro frango e arroz, sem laticínios...",
+      "requirement": "Escreva pelo menos {{count}} caracteres para continuar.",
+      "requirementWithPhotos": "Escreva pelo menos {{count}} caracteres ou adicione uma foto para continuar.",
       "applyLabel": "Gerar Refeições",
       "errorMessage": "Não foi possível gerar refeições. Por favor, tente novamente.",
       "aiNotConfigured": "Os recursos de IA não estão configurados. Adicione uma chave de API do Gemini ou OpenAI nas Configurações.",
-      "generating": "Gerando refeições..."
+      "generating": "Gerando refeições...",
+      "generatingTitle": "Criando sua refeição",
+      "reviewTitle": "Revise sua refeição",
+      "youAsked": "Você pediu",
+      "foodCount_one": "{{count}} alimento",
+      "foodCount_few": "{{count}} alimentos",
+      "foodCount_many": "{{count}} alimentos",
+      "foodCount_other": "{{count}} alimentos",
+      "save": "Salvar refeição",
+      "regenerate": "Gerar novamente",
+      "saveError": "Não foi possível salvar a refeição. Tente novamente."
     },
     "dynamicCreator": {
       "title": "Criador Dinâmico de Refeições",

@@ -72,7 +72,9 @@ describe('gallery picker architecture', () => {
   });
 
   it('keeps the camera flow on the instrumented low-level picker and crop steps', () => {
-    const hookSource = source('hooks/useCameraCaptureFlow.ts');
+    const hookSource = source('hooks/useGalleryCaptureFlow.ts');
+
+    expect(source('hooks/useCameraCaptureFlow.ts')).toContain('useGalleryCaptureFlow({');
 
     expect(hookSource).toContain(
       "import { pickImagesFromGallery } from '@/utils/galleryImagePicker';"

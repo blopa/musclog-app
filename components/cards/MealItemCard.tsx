@@ -1,7 +1,9 @@
+import { Bookmark } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
+import { IconButton } from '@/components/theme/IconButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -57,6 +59,8 @@ type MealItemCardProps = {
   };
   imageUrl?: string;
   macroGrams: MacroGrams;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
   onMenuPress: () => void;
 };
 
@@ -67,6 +71,8 @@ export function MealItemCard({
   macros,
   imageUrl,
   macroGrams,
+  isFavorite,
+  onToggleFavorite,
   onMenuPress,
 }: MealItemCardProps) {
   const theme = useTheme();
@@ -119,6 +125,27 @@ export function MealItemCard({
               {intuitiveEatingMode ? '0' : formatRoundedDecimal(toDisplay(calories), 2)} {unitLabel}
             </Text>
           </View>
+          {onToggleFavorite ? (
+            <View
+              className="absolute"
+              style={{ top: theme.offset.badge, left: theme.offset.badge }}
+            >
+              <IconButton
+                icon={Bookmark}
+                filled={isFavorite}
+                variant="media"
+                size="sm"
+                accessibilityLabel={t('common.joinBullet', {
+                  first: isFavorite
+                    ? t('food.meals.manageMealData.removeFromFavorites')
+                    : t('food.meals.manageMealData.addToFavorites'),
+                  second: title,
+                })}
+                accessibilityState={{ selected: isFavorite }}
+                onPress={onToggleFavorite}
+              />
+            </View>
+          ) : null}
         </View>
         <View className="flex-1">
           <View className="flex-row items-start justify-between gap-x-1">

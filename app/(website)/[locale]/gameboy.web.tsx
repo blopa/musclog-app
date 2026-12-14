@@ -348,7 +348,7 @@ export default function GameBoy() {
             <a
               href={MANUAL_URL}
               download="musclog-manual.pdf"
-              className="site-key inline-flex items-center gap-2 rounded-full border border-ink/20 bg-ink/5 px-6 py-2 text-sm font-bold text-text-primary transition-transform hover:-translate-y-0.5"
+              className="site-key site-solid inline-flex items-center gap-2 rounded-full border border-ink/20 bg-ink/5 px-6 py-2 text-sm font-bold text-text-primary transition-transform hover:-translate-y-0.5"
             >
               {t('downloadManual')}
             </a>

@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { MEAL_ESTIMATE_PROGRESS_KEYS, mealEstimateProgressLine } from '../mealEstimateProgress';
+import {
+  appendProgressLine,
+  MEAL_ESTIMATE_PROGRESS_KEYS,
+  mealEstimateProgressLine,
+} from '../mealEstimateProgress';
 
 const FOOD_JSON = path.join(__dirname, '../../lang/locales/en-us/food.json');
 
@@ -135,5 +139,17 @@ describe('MEAL_ESTIMATE_PROGRESS_KEYS', () => {
         expect(typeof aiProgress[leaf]).toBe('string');
       }
     }
+  });
+});
+
+describe('appendProgressLine', () => {
+  it('adds a new step and updates the running one in place', () => {
+    const reading = mealEstimateProgressLine({ step: 'reading', photo: false });
+    const first = mealEstimateProgressLine({ step: 'identifying', index: 1, count: 2 });
+    const second = mealEstimateProgressLine({ step: 'identifying', index: 2, count: 2 });
+
+    const lines = appendProgressLine(appendProgressLine([reading], first), second);
+
+    expect(lines).toEqual([reading, second]);
   });
 });

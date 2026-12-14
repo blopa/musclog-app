@@ -272,6 +272,7 @@
       "preferencesLabel": "Twoje preferencje",
       "preferencesPlaceholder": "Np. chcę zbudować mięśnie, mogę trenować 4 dni w tygodniu, mam dostęp do pełnej siłowni, jestem średniozaawansowany...",
       "generateButton": "Generuj plan",
+      "requirement": "Wpisz co najmniej {{count}} znaków, aby kontynuować.",
       "errorMessage": "Nie udało się wygenerować planu. Spróbuj ponownie.",
       "aiNotConfigured": "Funkcje AI nie są skonfigurowane. Dodaj klucz API Gemini lub OpenAI w Ustawieniach.",
       "reviewIntro": "Przeczytaj plan i sprawdź, czy Ci odpowiada. Nic nie zostanie zapisane, dopóki nie dotkniesz „Zapisz plan”.",

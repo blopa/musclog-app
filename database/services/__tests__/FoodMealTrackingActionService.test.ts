@@ -226,3 +226,28 @@ describe('FoodMealTrackingActionService Canadian Nutrient File', () => {
     );
   });
 });
+
+it('logs the scaled ingredient rows together and returns exactly those records for Undo', async () => {
+  const logged = [{ id: 'a' }, { id: 'b' }];
+  const consumed = new Date(2026, 8, 3, 9, 15);
+  const recipe = {
+    meal: { id: 'm', name: 'Oats' },
+    lines: [
+      { foodId: 'oats', amount: 200 },
+      { foodId: 'milk', amount: 4, portionId: 'cup' },
+    ],
+  } as Parameters<typeof FoodMealTrackingActionService.logResolvedMeal>[0];
+  (NutritionService.logFoods as jest.Mock).mockResolvedValueOnce(logged);
+  const result = await FoodMealTrackingActionService.logResolvedMeal(
+    recipe,
+    'breakfast',
+    0.25,
+    consumed
+  );
+  const common = { groupId: 'm', loggedMealName: 'Oats', date: consumed, mealType: 'breakfast' };
+  expect(NutritionService.logFoods).toHaveBeenLastCalledWith([
+    { ...common, foodId: 'oats', amount: 50 },
+    { ...common, foodId: 'milk', amount: 1, portionId: 'cup' },
+  ]);
+  expect(result).toBe(logged);
+});

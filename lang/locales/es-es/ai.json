@@ -31,6 +31,7 @@
     "outputNotice": {
       "chat": "El entrenador es una IA, no una persona, y a menudo se equivoca. Sus respuestas no son consejo médico.",
       "estimate": "Estimación de la IA: puede estar muy desviada. Comprueba los alimentos y las cantidades antes de registrarla.",
+      "mealSave": "Estimación de la IA: puede estar muy desviada. Comprueba los alimentos y las cantidades antes de guardarla.",
       "plan": "Escrito por la IA: comprueba que te convenga antes de entrenar con él.",
       "insight": "Escrito por la IA y puede ser erróneo. No es consejo médico, nutricional ni de entrenamiento.",
       "import": "Leído por la IA: revisa cada valor antes de guardarlo.",

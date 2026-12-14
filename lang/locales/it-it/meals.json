@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Preferito",
+    "favoriteLogged": "{{name}} aggiunto a {{meal}} · {{day}}",
+    "wholeRecipe": "Ricetta intera",
+    "showLess": "Mostra meno",
     "title": "I miei pasti",
     "filters": {
       "all": "Tutti",
@@ -67,10 +71,22 @@
       "describeLabel": "Descrivi le tue preferenze",
       "preferencesLabel": "Preferenze",
       "placeholder": "es. Pasti ricchi di proteine per la crescita muscolare, preferisco pollo e riso, evita i latticini...",
+      "requirement": "Scrivi almeno {{count}} caratteri per continuare.",
+      "requirementWithPhotos": "Scrivi almeno {{count}} caratteri o aggiungi una foto per continuare.",
       "applyLabel": "Genera pasti",
       "errorMessage": "Impossibile generare i pasti. Riprova.",
       "aiNotConfigured": "Le funzioni IA non sono configurate. Aggiungi una chiave API di Gemini o OpenAI nelle Impostazioni.",
-      "generating": "Generazione dei pasti..."
+      "generating": "Generazione dei pasti...",
+      "generatingTitle": "Creazione del tuo pasto",
+      "reviewTitle": "Controlla il tuo pasto",
+      "youAsked": "Hai chiesto",
+      "foodCount_one": "{{count}} alimento",
+      "foodCount_few": "{{count}} alimenti",
+      "foodCount_many": "{{count}} alimenti",
+      "foodCount_other": "{{count}} alimenti",
+      "save": "Salva pasto",
+      "regenerate": "Rigenera",
+      "saveError": "Impossibile salvare il pasto. Riprova."
     },
     "dynamicCreator": {
       "title": "Creatore di pasti dinamico",

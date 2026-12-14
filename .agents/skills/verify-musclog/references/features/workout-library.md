@@ -78,7 +78,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `search`: free-text search of workout names ("Search workouts...").
 - `plans`: plan sections above the library, "Workout plans", with "Unplanned" and "Unscheduled" groups; a flat layout is used when plans are not shown.
 - `create-from-scratch`: "Create from empty template" opens the workout form, with Exercises directly under the name and description.
-- `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only).
+- `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only). "Generate plan" stays disabled, with a line saying why, until the preferences have at least 10 characters (`data/rules/training.json` → `planGeneration`).
 - `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; "Create workouts" turns a program into one workout per day.
 - `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back.
 - `assistant-files`: "Assistant can't open web links?" opens "Files for the assistant": "Share exercise list", "Share plan format", "Copy plan format".
@@ -157,7 +157,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: `savePlan` replaces the whole membership in one write, so changing schedule type without clearing weekdays is impossible.
 - Intended: deleting a plan keeps its workouts; deleting a workout removes it from its plans.
 - Intended: a workout in a weekly plan takes its weekdays from the plan. A standalone schedule is ignored for a workout that belongs to any plan.
-- Intended: closing `CreateWorkoutModal` (create and edit a workout) after a change opens "Discard your changes?" ("Keep editing" / "Discard"); edit compares against the template as loaded, and saving never asks.
+- Intended: a changed workout edit (`CreateWorkoutModal`) asks "Discard your changes?" ("Keep editing" / "Discard") against the template as loaded; saving never asks. A new workout keeps a draft instead ("Draft restored · Start over"), deleted on save; a titled one keeps none and asks.
 - Intended: "Generate with AI" never saves before the review's "Save plan".
 - Intended: the external plan from ChatGPT or Claude is not filtered by the restricted-exercise list (it is checked at session start instead).
 - Intended: the instructions link to the exercise list and plan format on musclog.app instead of carrying them, so those files must be deployed before an app that links to them is released.

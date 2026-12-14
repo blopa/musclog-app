@@ -21,24 +21,27 @@ jest.mock('@/database/services/ExerciseService', () => ({
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/galleryImagePicker', () => ({ pickAndCropImageFromGallery: jest.fn() }));
-jest.mock('@/utils/file', () => ({ saveExerciseImage: jest.fn() }));
+jest.mock('@/utils/file', () => ({
+  deleteExerciseImage: jest.fn(),
+  saveExerciseImage: jest.fn(),
+}));
+const mockDrafts = new Map<string, unknown>();
+jest.mock('@/utils/drafts/draftStore', () => ({
+  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  writeDraft: jest.fn(async (kind: string, data: unknown) => {
+    mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
+  }),
+  deleteDraft: jest.fn(async (kind: string) => {
+    mockDrafts.delete(kind);
+  }),
+}));
+jest.mock('@/utils/drafts/draftImages', () => ({
+  toStoredImage: (uri?: string) => uri || undefined,
+  fromStoredImage: (uri?: string) => uri,
+}));
 jest.mock('@/components/modals/DiscardChangesModal', () => ({
-  DiscardChangesModal: ({
-    visible,
-    onClose,
-    onConfirm,
-  }: {
-    visible: boolean;
-    onClose: () => void;
-    onConfirm: () => void;
-  }) =>
-    visible ? (
-      <div>
-        <p>common.discardChanges.title</p>
-        <button onClick={onConfirm}>common.discardChanges.discard</button>
-        <button onClick={onClose}>common.discardChanges.keepEditing</button>
-      </div>
-    ) : null,
+  DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>confirm-discard</button> : null,
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
@@ -83,6 +86,11 @@ const createExercise = ExerciseService.createExercise as jest.Mock;
 const nameLabel = 'exercises.createExercise.exerciseName';
 const nameRequired = 'exercises.createExercise.nameRequired';
 const primaryRequired = 'exercises.createExercise.primaryMuscleRequired';
+const nameValue = () => (screen.getByLabelText(nameLabel) as HTMLInputElement).value;
+
+beforeEach(() => {
+  mockDrafts.clear();
+});
 
 describe('CreateExerciseModal validation', () => {
   beforeEach(() => {
@@ -163,61 +171,95 @@ describe('CreateExerciseModal from the session picker', () => {
   });
 });
 
-describe('CreateExerciseModal discard guard', () => {
+describe('CreateExerciseModal draft', () => {
   beforeEach(() => {
     createExercise.mockReset();
   });
 
-  it('closes at once when nothing was typed', () => {
+  const openForm = async (initialName?: string) => {
     const onClose = jest.fn();
-    render(<CreateExerciseModal visible onClose={onClose} />);
+    const view = render(
+      <CreateExerciseModal visible onClose={onClose} initialName={initialName} />
+    );
+    await act(async () => {});
 
-    fireEvent.click(screen.getByText('modal-close'));
+    return { ...view, onClose };
+  };
 
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('common.discardChanges.title')).toBeNull();
-  });
+  const pickChest = () => {
+    fireEvent.click(screen.getByText('exercises.createExercise.selectPrimaryMuscle'));
+    fireEvent.click(screen.getByText('exercises.createExercise.muscleGroups.primary.chest'));
+  };
 
-  it('asks before closing once a field was changed', () => {
-    const onClose = jest.fn();
-    render(<CreateExerciseModal visible onClose={onClose} />);
+  it('closes without asking and refills the form next time', async () => {
+    const first = await openForm();
     fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Row' } });
-
+    pickChest();
     fireEvent.click(screen.getByText('modal-close'));
 
-    expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByText('common.discardChanges.title')).toBeTruthy();
+    expect(first.onClose).toHaveBeenCalledTimes(1);
+    first.unmount();
+    await openForm();
+
+    expect(nameValue()).toBe('Row');
+    expect(screen.getByText('exercises.createExercise.muscleGroups.primary.chest')).toBeTruthy();
+    expect(screen.getByText('common.draft.restored')).toBeTruthy();
   });
 
-  it('stays open when the user keeps editing', () => {
-    const onClose = jest.fn();
-    render(<CreateExerciseModal visible onClose={onClose} />);
+  it('empties the form and forgets the draft on start over', async () => {
+    const first = await openForm();
     fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Row' } });
-    fireEvent.click(screen.getByText('modal-close'));
+    first.unmount();
+    await openForm();
 
-    fireEvent.click(screen.getByText('common.discardChanges.keepEditing'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.startOver'));
+    });
 
-    expect(onClose).not.toHaveBeenCalled();
+    expect(nameValue()).toBe('');
+    expect(screen.queryByText('common.draft.restored')).toBeNull();
+    expect(mockDrafts.has('exercise')).toBe(false);
   });
 
-  it('closes when the user confirms the discard', () => {
-    const onClose = jest.fn();
-    render(<CreateExerciseModal visible onClose={onClose} />);
+  it('does not restore into a form opened with a searched name', async () => {
+    const first = await openForm();
     fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Row' } });
-    fireEvent.click(screen.getByText('modal-close'));
+    first.unmount();
 
-    fireEvent.click(screen.getByText('common.discardChanges.discard'));
+    await openForm('Cable Crunch');
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(nameValue()).toBe('Cable Crunch');
+    expect(screen.queryByText('common.draft.restored')).toBeNull();
+    expect(mockDrafts.has('exercise')).toBe(true);
   });
 
-  it('does not treat a name pre-filled from initialName as a change', () => {
-    const onClose = jest.fn();
-    render(<CreateExerciseModal visible initialName="Cable Crunch" onClose={onClose} />);
+  it('leaves the unfinished draft alone and asks before closing a searched name', async () => {
+    const stored = { name: 'Unfinished' };
+    mockDrafts.set('exercise', stored);
+    const view = await openForm('Cable Crunch');
 
+    pickChest();
     fireEvent.click(screen.getByText('modal-close'));
+    expect(view.onClose).not.toHaveBeenCalled();
 
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('common.discardChanges.title')).toBeNull();
+    fireEvent.click(screen.getByText('confirm-discard'));
+    expect(view.onClose).toHaveBeenCalledTimes(1);
+    view.unmount();
+    await act(async () => {});
+
+    expect(mockDrafts.get('exercise')).toEqual(stored);
+  });
+
+  it('forgets the draft once the exercise is created', async () => {
+    createExercise.mockResolvedValue({ id: 'fx-new', name: 'Row' });
+    await openForm();
+    fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Row' } });
+    pickChest();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('exercises.createExercise.createButton'));
+    });
+
+    expect(mockDrafts.has('exercise')).toBe(false);
   });
 });

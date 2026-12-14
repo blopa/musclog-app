@@ -192,6 +192,7 @@ function surfaceRules(): string[] {
       ...CUT_CONTROL,
     ]),
     site(['input', 'textarea', 'select'], [`accent-color:${lightGreen}`]),
+    site(['.site-solid'], ['background-color:rgb(var(--c-bg-primary)) !important']),
     site(['.site-bare'], ['border:0 !important', 'background-color:transparent !important']),
   ];
 }

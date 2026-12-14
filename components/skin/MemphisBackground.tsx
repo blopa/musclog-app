@@ -1,15 +1,16 @@
 import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
+import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
 const TILE_SIZE = 96;
+const ART_WIDTH = 360;
+const ART_HEIGHT = 760;
+const WRAPPED_COLUMNS = [-ART_WIDTH, 0, ART_WIDTH];
 
-// A small, deterministic stipple tile approximates print grain without a bitmap,
-// an SVG noise filter, or hundreds of native views.
 function grainPath(seed: number, count: number): string {
   let state = seed;
   const next = () => {
@@ -27,12 +28,12 @@ function grainPath(seed: number, count: number): string {
 const LIGHT_GRAIN = grainPath(19, 650);
 const TINT_GRAIN = grainPath(73, 450);
 
-// Deliberately stationary and behind the screen's children. Keep cards, headers
-// and navigation opaque, and never capture touches or accessibility focus.
-export function MemphisBackground() {
+export function MemphisBackground({ repeat = false }: { repeat?: boolean }) {
   const { skin, colors } = useTheme();
   const mode = useThemeMode();
-  const patternId = `memphis-grain-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const grainId = `memphis-grain-${id}`;
+  const artId = `memphis-art-${id}`;
 
   if (!isPlated(skin)) {
     return null;
@@ -69,6 +70,43 @@ export function MemphisBackground() {
         dotsOpacity: 0.6,
       };
 
+  const art = (
+    <>
+      <Path
+        d="M75 26l12 -13 14 8 12 -14 14 7 11 -12 M270 492l12 -13 14 8 12 -14"
+        fill="none"
+        stroke={palette.zigzag}
+        strokeWidth={2.5}
+        strokeOpacity={palette.zigzagOpacity}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M-12 312l38 8 -25 28z M22 682l29 8 -23 20z"
+        fill="none"
+        stroke={palette.triangle}
+        strokeWidth={2}
+        strokeOpacity={palette.triangleOpacity}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M300 177a70 70 0 0 1 70 -70 M294 663a84 84 0 0 1 84 -84"
+        fill="none"
+        stroke={palette.arc}
+        strokeWidth={6}
+        strokeOpacity={palette.arcOpacity}
+      />
+      <Path
+        d="M304 56h0.5 M314 56h0.5 M324 56h0.5 M334 56h0.5 M344 56h0.5 M309 66h0.5 M319 66h0.5 M329 66h0.5 M339 66h0.5 M314 76h0.5 M324 76h0.5 M334 76h0.5 M319 86h0.5 M329 86h0.5 M324 96h0.5 M4 545h0.5 M14 545h0.5 M24 545h0.5 M9 555h0.5 M19 555h0.5 M14 565h0.5"
+        fill="none"
+        stroke={palette.dots}
+        strokeWidth={2.4}
+        strokeOpacity={palette.dotsOpacity}
+        strokeLinecap="round"
+      />
+    </>
+  );
+
   return (
     <View
       pointerEvents="none"
@@ -82,16 +120,12 @@ export function MemphisBackground() {
         pointerEvents="none"
         width="100%"
         height="100%"
-        viewBox="0 0 360 760"
-        preserveAspectRatio="xMidYMid slice"
+        {...(repeat
+          ? null
+          : { viewBox: `0 0 ${ART_WIDTH} ${ART_HEIGHT}`, preserveAspectRatio: 'xMidYMid slice' })}
       >
         <Defs>
-          <Pattern
-            id={patternId}
-            width={TILE_SIZE}
-            height={TILE_SIZE}
-            patternUnits="userSpaceOnUse"
-          >
+          <Pattern id={grainId} width={TILE_SIZE} height={TILE_SIZE} patternUnits="userSpaceOnUse">
             <Path
               d={LIGHT_GRAIN}
               stroke={palette.grainInk}
@@ -107,41 +141,18 @@ export function MemphisBackground() {
               strokeLinecap="round"
             />
           </Pattern>
+          {repeat ? (
+            <Pattern id={artId} width={ART_WIDTH} height={ART_HEIGHT} patternUnits="userSpaceOnUse">
+              {WRAPPED_COLUMNS.map((x) => (
+                <G key={x} transform={`translate(${x} 0)`}>
+                  {art}
+                </G>
+              ))}
+            </Pattern>
+          ) : null}
         </Defs>
-        <Rect width={360} height={760} fill={`url(#${patternId})`} />
-
-        <Path
-          d="M75 26l12 -13 14 8 12 -14 14 7 11 -12 M270 492l12 -13 14 8 12 -14"
-          fill="none"
-          stroke={palette.zigzag}
-          strokeWidth={2.5}
-          strokeOpacity={palette.zigzagOpacity}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <Path
-          d="M-12 312l38 8 -25 28z M22 682l29 8 -23 20z"
-          fill="none"
-          stroke={palette.triangle}
-          strokeWidth={2}
-          strokeOpacity={palette.triangleOpacity}
-          strokeLinejoin="round"
-        />
-        <Path
-          d="M300 177a70 70 0 0 1 70 -70 M294 663a84 84 0 0 1 84 -84"
-          fill="none"
-          stroke={palette.arc}
-          strokeWidth={6}
-          strokeOpacity={palette.arcOpacity}
-        />
-        <Path
-          d="M304 56h0.5 M314 56h0.5 M324 56h0.5 M334 56h0.5 M344 56h0.5 M309 66h0.5 M319 66h0.5 M329 66h0.5 M339 66h0.5 M314 76h0.5 M324 76h0.5 M334 76h0.5 M319 86h0.5 M329 86h0.5 M324 96h0.5 M4 545h0.5 M14 545h0.5 M24 545h0.5 M9 555h0.5 M19 555h0.5 M14 565h0.5"
-          fill="none"
-          stroke={palette.dots}
-          strokeWidth={2.4}
-          strokeOpacity={palette.dotsOpacity}
-          strokeLinecap="round"
-        />
+        <Rect width="100%" height="100%" fill={`url(#${grainId})`} />
+        {repeat ? <Rect width="100%" height="100%" fill={`url(#${artId})`} /> : art}
       </Svg>
     </View>
   );

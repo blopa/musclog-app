@@ -475,6 +475,75 @@ describe('MealService', () => {
     });
   });
 
+  describe('favourite flag on save', () => {
+    const SAVE_FIELDS = {
+      name: 'Oats',
+      description: '',
+      nutritionBasis: 'per_recipe' as const,
+      recipeServingsCount: 1,
+    };
+    const FOOD_INGREDIENT = [{ kind: 'food' as const, foodId: 'food-1', amount: 100 }];
+
+    it('creates a meal as a favourite when asked', async () => {
+      const { meals } = wire();
+
+      await MealService.saveMeal(null, { ...SAVE_FIELDS, isFavorite: true }, FOOD_INGREDIENT);
+
+      expect(meals.created[0]).toMatchObject({ name: 'Oats', isFavorite: true });
+    });
+
+    it('creates a meal as not a favourite when the flag is left out', async () => {
+      const { meals } = wire();
+
+      await MealService.saveMeal(null, SAVE_FIELDS, FOOD_INGREDIENT);
+
+      expect(meals.created[0].isFavorite).toBe(false);
+    });
+
+    it('marks an existing meal as a favourite and clears it again', async () => {
+      const meal = stubMeal({ isFavorite: false });
+      meal.prepareUpdate = jest.fn((mutator: (r: any) => void) => {
+        mutator(meal);
+        return meal;
+      });
+      wire({ mealFind: meal });
+
+      await MealService.saveMeal('meal-1', { ...SAVE_FIELDS, isFavorite: true }, FOOD_INGREDIENT);
+      expect(meal.isFavorite).toBe(true);
+
+      await MealService.saveMeal('meal-1', { ...SAVE_FIELDS, isFavorite: false }, FOOD_INGREDIENT);
+      expect(meal.isFavorite).toBe(false);
+    });
+
+    it('keeps the stored favourite flag when an edit does not send one', async () => {
+      const meal = stubMeal({ isFavorite: true });
+      meal.prepareUpdate = jest.fn((mutator: (r: any) => void) => {
+        mutator(meal);
+        return meal;
+      });
+      wire({ mealFind: meal });
+
+      await MealService.saveMeal('meal-1', SAVE_FIELDS, FOOD_INGREDIENT);
+
+      expect(meal.isFavorite).toBe(true);
+    });
+
+    it('forwards the favourite flag from createMealFromFoods options', async () => {
+      const { meals } = wire({ mealFind: stubMeal({}, [{}]) });
+
+      await MealService.createMealFromFoods(
+        'Oats',
+        [{ foodId: 'food-1', amount: 100 }],
+        undefined,
+        false,
+        undefined,
+        { isFavorite: true }
+      );
+
+      expect(meals.created[0].isFavorite).toBe(true);
+    });
+  });
+
   describe('duplicateMeal', () => {
     it('uses the active language for the default name', async () => {
       const { meals } = wire({ mealFind: stubMeal({}, []) });

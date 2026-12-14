@@ -35,17 +35,23 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     children,
     footer,
+    onClose,
   }: {
     children?: React.ReactNode;
     footer?: React.ReactNode;
+    onClose: () => void;
   }) => (
     <div>
+      <button onClick={onClose}>modal-close</button>
       {children}
       {footer}
     </div>
   ),
 }));
-jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
+jest.mock('@/components/modals/ConfirmationModal', () => ({
+  ConfirmationModal: ({ visible, title }: { visible: boolean; title: string }) =>
+    visible ? <div>{title}</div> : null,
+}));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -80,5 +86,28 @@ describe('CreateEditPlanModal validation', () => {
     });
 
     expect(screen.queryByText(nameRequired)).toBeNull();
+  });
+
+  it('asks before discarding typed work and keeps the form open when the user keeps editing', () => {
+    const onClose = jest.fn();
+    render(<CreateEditPlanModal visible onClose={onClose} />);
+
+    fireEvent.change(screen.getByLabelText('workouts.plans.nameLabel'), {
+      target: { value: 'Push' },
+    });
+    fireEvent.click(screen.getByText('modal-close'));
+
+    expect(screen.getByText('common.discardChanges.title')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('closes an untouched plan without asking', () => {
+    const onClose = jest.fn();
+    render(<CreateEditPlanModal visible onClose={onClose} />);
+
+    fireEvent.click(screen.getByText('modal-close'));
+
+    expect(screen.queryByText('common.discardChanges.title')).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

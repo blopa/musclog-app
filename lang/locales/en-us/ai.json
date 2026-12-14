@@ -31,6 +31,7 @@
     "outputNotice": {
       "chat": "The coach is an AI, not a person, and it often makes mistakes. Its replies are not medical advice.",
       "estimate": "AI estimate: it can be far off. Check the foods and amounts before you log it.",
+      "mealSave": "AI estimate: it can be far off. Check the foods and amounts before you save it.",
       "plan": "Written by AI: check that it suits you before you train with it.",
       "insight": "Written by AI and it can be wrong. Not medical, nutrition or training advice.",
       "import": "Read by AI: check every value before you save it.",

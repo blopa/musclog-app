@@ -16,6 +16,11 @@ import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Text, useWindowDimensions, View } from 'react-native';
 
 import { MenuButton } from '@/components/theme/MenuButton';
+import {
+  SKELETON_HIDDEN_PROPS,
+  SkeletonLoader,
+  useSkeletonMask,
+} from '@/components/theme/SkeletonLoader';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -46,6 +51,7 @@ type FoodItemCardProps = {
   variant?: 'default' | 'compact';
   intuitiveMode?: boolean;
   timeLabel?: string;
+  isLoading?: boolean;
 };
 
 const MacroItem = ({
@@ -120,6 +126,7 @@ export const FoodItemCard = memo(function FoodItemCard({
   variant = 'default',
   intuitiveMode = false,
   timeLabel,
+  isLoading = false,
 }: FoodItemCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -151,13 +158,24 @@ export const FoodItemCard = memo(function FoodItemCard({
   const g = gramsToDisplay(portion ?? 0, units);
   const massUnit = getMassUnitLabel(units);
   const macroUnit = t('common.units.g');
+  const mask = useSkeletonMask(isLoading, theme.colors.background.ink10);
 
   const handleImageError = () => {
     setImageError(true);
   };
 
   let trailingControl = null;
-  if (selectionMode) {
+  if (isLoading) {
+    trailingControl = (
+      <View className="h-8 w-8 flex-shrink-0 items-center justify-center">
+        <SkeletonLoader
+          width={theme.size['1']}
+          height={theme.size['5']}
+          color={theme.colors.background.ink10}
+        />
+      </View>
+    );
+  } else if (selectionMode) {
     trailingControl = <CardSelectionCheck selected={selected} />;
   } else if (onMorePress) {
     trailingControl = (
@@ -171,7 +189,26 @@ export const FoodItemCard = memo(function FoodItemCard({
     );
   }
 
-  return (
+  let thumbnail = null;
+  if (!isLoading) {
+    thumbnail =
+      !image || imageError ? (
+        <View className="flex-1 items-center justify-center">
+          <MealIcon size={theme.iconSize.lg} color={theme.colors.text.secondary} />
+        </View>
+      ) : (
+        <ZoomableThumbnail uri={imageUri} style={{ width: '100%', height: '100%' }}>
+          <Image
+            source={image}
+            className="h-full w-full"
+            resizeMode="cover"
+            onError={handleImageError}
+          />
+        </ZoomableThumbnail>
+      );
+  }
+
+  const card = (
     <GenericCard
       variant="flat"
       isPressable={!!onPress}
@@ -186,79 +223,79 @@ export const FoodItemCard = memo(function FoodItemCard({
           className={`flex-shrink-0 overflow-hidden rounded-control ${
             variant === 'compact' ? 'h-10 w-10' : 'h-12 w-12'
           }`}
-          style={{ backgroundColor: theme.colors.background.hairline }}
+          style={{
+            backgroundColor: isLoading
+              ? theme.colors.background.ink10
+              : theme.colors.background.hairline,
+          }}
         >
-          {!image || imageError ? (
-            <View className="flex-1 items-center justify-center">
-              <MealIcon size={theme.iconSize.lg} color={theme.colors.text.secondary} />
-            </View>
-          ) : (
-            <ZoomableThumbnail uri={imageUri} style={{ width: '100%', height: '100%' }}>
-              <Image
-                source={image}
-                className="h-full w-full"
-                resizeMode="cover"
-                onError={handleImageError}
-              />
-            </ZoomableThumbnail>
-          )}
+          {thumbnail}
         </View>
         <View className="min-w-0 flex-1">
-          <Text
-            className="mb-0.5 text-base font-medium text-text-primary"
-            numberOfLines={variant === 'compact' ? 1 : 2}
-          >
-            {name}
-          </Text>
+          {mask(
+            <Text
+              className="mb-0.5 text-base font-medium text-text-primary"
+              numberOfLines={variant === 'compact' ? 1 : 2}
+            >
+              {name}
+            </Text>,
+            'w-2/5'
+          )}
           {description && variant === 'default' ? (
             <Text className="mb-1 truncate text-sm text-text-secondary">{description}</Text>
           ) : null}
-          <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
-            {timeLabel ? (
-              <Text className="text-xs font-semibold tabular-nums text-text-primary">
-                {timeLabel}
-              </Text>
-            ) : null}
-            <MacroItem icon={LucideScale} value={g} unit={massUnit} />
-            <MacroItem
-              icon={Flame}
-              value={toDisplay(calories)}
-              label={unitLabel}
-              valueMode="integer"
-              intuitiveMode={intuitiveMode}
-            />
-          </View>
-          {variant === 'default' ? (
+          {mask(
             <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
+              {timeLabel ? (
+                <Text className="text-xs font-semibold tabular-nums text-text-primary">
+                  {timeLabel}
+                </Text>
+              ) : null}
+              <MacroItem icon={LucideScale} value={g} unit={massUnit} />
               <MacroItem
-                icon={Zap}
-                value={p}
-                label={t('food.macros.protein')}
-                shortLabel={t('food.macros.proteinShort')}
-                unit={macroUnit}
-                intuitiveMode={intuitiveMode}
-              />
-              <MacroItem
-                icon={Wheat}
-                value={c}
-                label={t('food.macros.carbs')}
-                shortLabel={t('food.macros.carbsShort')}
-                unit={macroUnit}
-                intuitiveMode={intuitiveMode}
-              />
-              <MacroItem
-                icon={Droplet}
-                value={f}
-                label={t('food.macros.fat')}
-                shortLabel={t('food.macros.fatShort')}
-                unit={macroUnit}
+                icon={Flame}
+                value={toDisplay(calories)}
+                label={unitLabel}
+                valueMode="integer"
                 intuitiveMode={intuitiveMode}
               />
             </View>
-          ) : null}
+          )}
+          {variant === 'default'
+            ? mask(
+                <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <MacroItem
+                    icon={Zap}
+                    value={p}
+                    label={t('food.macros.protein')}
+                    shortLabel={t('food.macros.proteinShort')}
+                    unit={macroUnit}
+                    intuitiveMode={intuitiveMode}
+                  />
+                  <MacroItem
+                    icon={Wheat}
+                    value={c}
+                    label={t('food.macros.carbs')}
+                    shortLabel={t('food.macros.carbsShort')}
+                    unit={macroUnit}
+                    intuitiveMode={intuitiveMode}
+                  />
+                  <MacroItem
+                    icon={Droplet}
+                    value={f}
+                    label={t('food.macros.fat')}
+                    shortLabel={t('food.macros.fatShort')}
+                    unit={macroUnit}
+                    intuitiveMode={intuitiveMode}
+                  />
+                </View>
+              )
+            : null}
         </View>
         {trailingControl}
       </View>
     </GenericCard>
   );
+
+  return isLoading ? <View {...SKELETON_HIDDEN_PROPS}>{card}</View> : card;
 });

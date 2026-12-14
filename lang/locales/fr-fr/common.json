@@ -35,6 +35,10 @@
       "discard": "Abandonner",
       "keepEditing": "Continuer à modifier"
     },
+    "draft": {
+      "restored": "Brouillon restauré",
+      "startOver": "Recommencer"
+    },
     "tryAgain": "Réessayer",
     "photo": "Photo",
     "loading": "Chargement...",

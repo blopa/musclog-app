@@ -174,7 +174,7 @@ describe('isNarrowLayout', () => {
 });
 
 describe('calculateDailySummaryMetrics', () => {
-  const calories = { consumed: 1500, remaining: 500, goal: 2000 };
+  const calories = { consumed: 1500, goal: 2000 };
 
   it('derives progress and status for calories and every macro', () => {
     const result = calculateDailySummaryMetrics(
@@ -217,10 +217,7 @@ describe('calculateDailySummaryMetrics', () => {
   });
 
   it('propagates the zero-goal infinity so an unset calorie goal is visibly wrong', () => {
-    const result = calculateDailySummaryMetrics(
-      { consumed: 1500, remaining: 0, goal: 0 },
-      undefined
-    );
+    const result = calculateDailySummaryMetrics({ consumed: 1500, goal: 0 }, undefined);
 
     expect(result.calorieProgress).toBe(Number.POSITIVE_INFINITY);
     expect(result.calorieStatus).toBe('exceeded');

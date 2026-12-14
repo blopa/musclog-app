@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Ulubione",
+    "favoriteLogged": "Dodano {{name}} do posiłku {{meal}} · {{day}}",
+    "wholeRecipe": "Cały przepis",
+    "showLess": "Pokaż mniej",
     "title": "Moje posiłki",
     "filters": {
       "all": "Wszystkie",
@@ -67,10 +71,22 @@
       "describeLabel": "Opisz swoje preferencje",
       "preferencesLabel": "Preferencje",
       "placeholder": "np. posiłki bogate w białko na masę, lubię kurczaka i ryż, unikam nabiału...",
+      "requirement": "Wpisz co najmniej {{count}} znaków, aby kontynuować.",
+      "requirementWithPhotos": "Wpisz co najmniej {{count}} znaków lub dodaj zdjęcie, aby kontynuować.",
       "applyLabel": "Wygeneruj posiłki",
       "errorMessage": "Nie udało się wygenerować posiłków. Spróbuj ponownie.",
       "aiNotConfigured": "Funkcje AI nie są skonfigurowane. Dodaj klucz API Gemini lub OpenAI w ustawieniach.",
-      "generating": "Generowanie posiłków..."
+      "generating": "Generowanie posiłków...",
+      "generatingTitle": "Tworzenie posiłku",
+      "reviewTitle": "Sprawdź posiłek",
+      "youAsked": "Twoja prośba",
+      "foodCount_one": "{{count}} produkt",
+      "foodCount_few": "{{count}} produkty",
+      "foodCount_many": "{{count}} produktów",
+      "foodCount_other": "{{count}} produktu",
+      "save": "Zapisz posiłek",
+      "regenerate": "Wygeneruj ponownie",
+      "saveError": "Nie udało się zapisać posiłku. Spróbuj ponownie."
     },
     "dynamicCreator": {
       "title": "Kreator posiłku",

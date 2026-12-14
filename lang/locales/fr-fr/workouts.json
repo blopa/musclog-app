@@ -272,6 +272,7 @@
       "preferencesLabel": "Tes préférences",
       "preferencesPlaceholder": "Ex. je veux prendre du muscle, je peux m’entraîner 4 jours par semaine, j’ai accès à une salle complète, je suis un pratiquant intermédiaire...",
       "generateButton": "Générer le plan",
+      "requirement": "Saisissez au moins {{count}} caractères pour continuer.",
       "errorMessage": "Impossible de générer un plan. Réessaie.",
       "aiNotConfigured": "Les fonctions IA ne sont pas configurées. Ajoute une clé API Gemini ou OpenAI dans les réglages.",
       "reviewIntro": "Lis le programme et vérifie qu'il te convient. Rien n'est enregistré tant que tu n'appuies pas sur Enregistrer le programme.",

@@ -92,6 +92,7 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
 - **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
   and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
   one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.
+- **A logged food is a summary too.** `PlatedFoodLogSummary` puts the name and the date and time on a primary slab, then meal type and portion as two `PlatedStatTile`s (orange and cyan, clear of the macro tiles below) with a sticker icon; flat themes keep one card.
 
 - **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
   warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
@@ -111,8 +112,10 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
   skin's own tones (`scripts/theme-icon-memphis.js`): the cut slab on its plate, sticker lettering and a little decoration.
 - Radii and border widths stay the global ones. The public website draws the same skin when Retro is picked, from one
   stylesheet (`components/website/retroSkinCss.ts`) keyed on `<html data-skin="memphis">`: pages name their blocks with
-  inert `site-*` classes and carry no Retro styles of their own. Static decoration is limited to the home page's hero
-  and closing block, and every other theme keeps the plain website.
+  inert `site-*` classes and carry no Retro styles of their own. Behind every page `WebsiteWrapper` draws the app's
+  `MemphisBackground`, repeated at its own 360 by 760 size (stretched over a desktop window it would grow about five
+  times), so an outlined control with no solid fill of its own takes `site-solid` to stay opaque. Shapes are limited to
+  the home page's hero and closing block, and every other theme keeps the plain website.
 
 ### Surfaces that do not follow the theme
 
@@ -476,11 +479,14 @@ lists the screens that have been moved onto them.
 separated by hairlines, with an optional `SectionLabel` title above and footer text below; the rows
 draw no surface of their own. A row's icon is naked (20px, `text.secondary`): no tinted square or
 circle behind it, and no per-row color — the rainbow of chips the menus used to carry encoded
-nothing. The icon turns `accent.primary` only on the picked choice of a picker (`selected`), and
+nothing. The picked choice of a picker (`selected`) is loud: a light `accent.primary` fill, a
+semibold title, the icon in `accent.primary` and a solid check badge. Plated, the row fills with the
+primary tone, its sticker and round check turn yellow, and the other choices' stickers go neutral
+(the dark tone) so only the pick carries colour. The icon turns `accent.primary` only there, and
 `status.error` on a destructive row, which also moves to the end of the list. **A chevron means the
 row pushes a screen or opens a sheet with more choices** (`showChevron` on a `BottomPopUpMenu`
 item); a row that acts immediately (Delete, Duplicate, Share) has none, and a picker row shows a
-check on its current choice instead. A row that shows its current value ("Unrated") passes it as
+check badge on its current choice instead. A row that shows its current value ("Unrated") passes it as
 `ListRow`'s `value`, which sits before the chevron; `trailing` replaces the chevron, and a value in
 its place reads as a label (the workout's "Effort and details" row did exactly that). `BottomPopUpMenu` renders its items this way, `SettingsCard`
 is a row (stack it inside a `ListGroup`), and Settings, the Profile management list, the account
@@ -524,7 +530,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
   names a logging action ("Track food", "Track meal", "Save entry") keeps it, and the save button
   carries no icon. A full-screen form passes `FormFooter` (`components/theme/FormFooter.tsx`: one
   full-width `gradientCta` button with `loading` and `disabled`) as its `footer`; a sheet pins its
-  Cancel and Save row in the sheet's `footer`. It asks before
+  Cancel and Save row in the sheet's `footer`. A form without a draft asks before
   discarding changes: take `useDiscardGuard({ visible, isDirty, onDiscard })` (`hooks/useDiscardGuard.ts`),
   send every way out (the X, back, Cancel) through its `requestClose`, and render
   `<DiscardChangesModal {...guard.confirmationProps} />` inside the form. `isDirty` comes from
@@ -533,12 +539,14 @@ Choose by what is being created, not by which screen you are on. Take the first 
   (`utils/formDirty.ts`), so a name carried over from "Create '{query}'" is not a change and the
   starting values are never written out twice. A form owned by a screen
   that unmounts it (it uses `useCloseAfterNestedModals`) passes `nested.closeAfterNested` as
-  `onDiscard` and puts the dialog inside its `NestedModalScope`. Saving never asks.
+  `onDiscard` and puts the dialog inside its `NestedModalScope`. Saving never asks. A new meal, food, workout, exercise, meal photo set or AI estimate is kept as a draft instead: back and the X close at once, reopening refills it with one "Draft restored · Start over" line at the top (`DraftRestoredNotice`), and `useFormDraft` (`hooks/useFormDraft.ts`) does the saving. Asking is for editing something that exists and for short forms with no draft. The draft is encrypted under `formDraft.<kind>` (`utils/drafts/`, tolerant zod schemas, no expiry, never in backups; a new meal, Quick track meal, My Meals' generator and the camera each have their own). Keep the typed fields in one object (`useFormFields`), so restoring and Start over are one assignment, and pass it as `data`, or `null` while nothing was typed. Call `draft.complete()` after a successful save, never remount a visible modal to reset, and keep a hidden form pristine on each open (`useOpenSession`). A form opened with its own content (a searched name, a template, pre-filled foods) passes `enabled: false`, so it never reads or overwrites the unfinished draft, and asks before closing. Photos are copied to `documents/drafts/` (web keeps text only) and boot removes orphans. Editing an existing record, API keys and cycle data get no draft. In a guarded form, blank values are equal while `0` and `false` are values, and the baseline hook comes after the form's state hooks.
 - A control that can open the Add food sheet gets its rows from `useAddFoodSheet`
   (`hooks/useAddFoodSheet.ts`, which takes the visibility and holds one `panel` with the chosen
   meal) and renders `AddFoodSheetModals`, which draws only that panel's modal, so Home and the diary
   offer the same follow-up rows; a row is drawn
-  only when its handler exists. The sheet is one row of meal chips over one list of methods (`AddFoodModal`). The chip is preselected from the meal
+  only when its handler exists. In `AddFoodModal`, active favorite meals appear by name between the meal chips and tracking methods.
+  The card opens the portion editor. Its Add button logs the displayed default for the selected day
+  and meal, with Undo scoped to the records returned by that write. The chip is preselected from the meal
   the person started from (`preselectedMealType`), otherwise from the clock (`mealTypeForHour`),
   never from the last choice, and every method handler receives the chosen meal.
 - Picking an exercise is one search, one set of muscle tabs, one paged list and one "Create '{query}'"
@@ -694,6 +702,9 @@ subtitle.
     `wave`, `flex` or `default`, or, when a release brings its own intro, its `pose`: `celebrating` over 2.18.15's voice headline, drawn larger as a banner when the intro makes its own promises, as 2.17.5's `iron` Musclog Iron page does; a later page keeps its icon unless it names a
     `pose` — the 2.16.0 pages do, each the page's own subject: `running`, `writing`, `trophy`, `flex`, `magnify`, sized
     from the window height in `WhatsNewPicture`; the 2.18.15 voice page, where he acts out whichever sentence is tapped, one pose at a time; the 2.19.0 supporter screen, a `hero` block where he is `lifting` under "Spot me?"; the 2.20.2 Retro page, where he is `celebrating` on the theme poster) and the one-time Weekly Review welcome (`pointing`, at the board that explains the ritual).
+  - **Waiting for AI to build something** (`thinking`): the wait on My Meals while AI builds a meal,
+    above the list of steps the estimate has really done. The review that follows has no Loggy, and
+    with him turned off the steps (and their spinner) carry the screen alone.
   - **The supporter thank-you** (`celebrating`): on the Support Musclog sheet, only once a purchase
     or restore goes through, in place of the heart mark. The sheet otherwise shows the mark, and
     the supporter badge (heart on a white disc plus the word "Supporter", the same colours in every
@@ -850,7 +861,7 @@ next section's hairline. The front screen is the active theme's home capture; th
 are carousel captures taken in the default dark palette only, so in any other theme they are drawn
 in greys (`grayscale`) rather than in a green that contradicts the stage. Dot or grid backgrounds
 stay out (`deslopGuards.test.ts`); if the stage needs more, capture more real screens per theme. Retro alone adds the
-skin's static squiggles to this stage and to the closing block.
+skin's static squiggles to this stage and to the closing block, and its background pattern behind the page.
 
 **Loggy on the website** is a short list, held by `components/__tests__/loggyPlacement.test.ts`
 like the app's: the homepage's "Meet Loggy" introduction (`wave`, the only place the homepage

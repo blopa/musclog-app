@@ -35,6 +35,10 @@
       "discard": "Scarta",
       "keepEditing": "Continua a modificare"
     },
+    "draft": {
+      "restored": "Bozza ripristinata",
+      "startOver": "Ricomincia"
+    },
     "tryAgain": "Riprova",
     "photo": "Foto",
     "loading": "Caricamento...",

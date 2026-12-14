@@ -17,6 +17,8 @@ export const AI_ONBOARDING_DRAFT = 'aiOnboardingDraft';
 
 export const PERSONALIZED_BODY_DRAFT = 'personalizedBodyDraft';
 
+export const FORM_DRAFT_KEY_PREFIX = 'formDraft.';
+
 export const CURRENT_USER_SYNC_ID = 'currentUserSyncId';
 
 export const UNREAD_CHAT_MESSAGES_COUNT = 'unreadChatMessages';

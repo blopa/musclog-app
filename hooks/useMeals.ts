@@ -1,5 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
@@ -7,6 +7,8 @@ import Meal from '@/database/models/Meal';
 import MealFood from '@/database/models/MealFood';
 import { withMealTotals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
+import { useKeyedState } from '@/hooks/useKeyedState';
+import { useOpenSession } from '@/hooks/useOpenSession';
 import { handleError } from '@/utils/handleError';
 
 export interface UseMealsParams {
@@ -26,7 +28,6 @@ export interface UseMealsParams {
 export type UseMealsResultBasic = {
   meals: Meal[];
   isLoading: boolean;
-  isLoadingMore: boolean;
   hasMore: boolean;
   loadMore: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -49,6 +50,57 @@ export type UseMealsResultWithFoods = {
 
 export type UseMealsResult = UseMealsResultBasic | UseMealsResultWithFoods;
 
+type LoadedMeals = { key: string; meals: Meal[] };
+
+const NO_MEALS: Meal[] = [];
+
+function fetchMealList(
+  mode: NonNullable<UseMealsParams['mode']>,
+  searchTerm: string | undefined,
+  scope: NonNullable<UseMealsParams['scope']>
+): Promise<Meal[]> {
+  if (mode === 'search' && searchTerm) {
+    return MealService.searchMeals(searchTerm);
+  }
+
+  if (mode === 'favorites') {
+    return MealService.getFavoriteMeals();
+  }
+
+  return MealService.getAllMeals(scope);
+}
+
+function observeMeals(
+  mode: NonNullable<UseMealsParams['mode']>,
+  scope: NonNullable<UseMealsParams['scope']>,
+  sortBy: NonNullable<UseMealsParams['sortBy']>,
+  sortOrder: NonNullable<UseMealsParams['sortOrder']>,
+  onChange: () => Promise<void>
+) {
+  let query = database
+    .get<Meal>('meals')
+    .query(
+      Q.where('deleted_at', Q.eq(null)),
+      scope === 'archived'
+        ? Q.where('is_archived', Q.eq(true))
+        : Q.or(Q.where('is_archived', Q.eq(false)), Q.where('is_archived', Q.eq(null))),
+      Q.sortBy(sortBy, sortOrder === 'asc' ? Q.asc : Q.desc)
+    );
+
+  if (mode === 'favorites') {
+    query = query.extend(Q.where('is_favorite', true));
+  }
+
+  return query.observeWithColumns(['is_archived', 'updated_at']).subscribe({
+    next: () => {
+      void onChange();
+    },
+    error: (err) => {
+      console.error('Error observing meals:', err);
+    },
+  });
+}
+
 export function useMeals({
   mode = 'list',
   searchTerm,
@@ -62,12 +114,20 @@ export function useMeals({
   mealId,
   scope = 'active',
 }: UseMealsParams = {}): UseMealsResult {
-  const [meals, setMeals] = useState<Meal[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  const [currentOffset, setCurrentOffset] = useState(0);
-  const [totalCount, setTotalCount] = useState<number | undefined>();
+  const session = useOpenSession(visible);
+  const listKey = JSON.stringify([
+    session,
+    mode,
+    searchTerm,
+    initialLimit,
+    getAll,
+    scope,
+    sortBy,
+    sortOrder,
+  ]);
+  const [limit, setLimit] = useKeyedState<number>(() => initialLimit, [listKey]);
+  const [loaded, setLoaded] = useState<LoadedMeals>();
+  const [isLoadingMeals, setIsLoadingMeals] = useState(true);
 
   const [meal, setMeal] = useState<Meal | null>(null);
   const [foods, setFoods] = useState<MealFood[]>([]);
@@ -82,67 +142,38 @@ export function useMeals({
     | undefined
   >();
 
-  const loadInitialMeals = useCallback(async () => {
-    if (!visible || mode === 'with-foods') {
-      if (mode !== 'with-foods') {
-        setIsLoading(false);
-      }
+  const isPaged = !getAll && mode !== 'favorites' && !(mode === 'search' && searchTerm);
+  const full = loaded?.meals ?? NO_MEALS;
+  const hasMore = isPaged && full.length > limit;
+  const meals = useMemo(() => (isPaged ? full.slice(0, limit) : full), [isPaged, full, limit]);
+  const latestRequest = useRef(0);
+  const totalCount = mode === 'list' && loaded ? loaded.meals.length : undefined;
+  const isLoading = mode === 'with-foods' ? isLoadingMeals : visible && loaded?.key !== listKey;
 
-      return;
-    }
-
-    setIsLoading(true);
-    setCurrentOffset(0);
-
+  const loadList = useCallback(async () => {
+    const request = ++latestRequest.current;
+    let list: Meal[] = NO_MEALS;
     try {
-      let mealsList: Meal[];
-
-      if (mode === 'search' && searchTerm) {
-        mealsList = await MealService.searchMeals(searchTerm);
-        setHasMore(false);
-        setCurrentOffset(mealsList.length);
-      } else if (mode === 'favorites') {
-        mealsList = await MealService.getFavoriteMeals();
-        setHasMore(false);
-        setCurrentOffset(mealsList.length);
-      } else {
-        if (getAll) {
-          mealsList = await MealService.getAllMeals(scope);
-          setHasMore(false);
-        } else {
-          const allMeals = await MealService.getAllMeals(scope);
-          mealsList = allMeals.slice(0, initialLimit);
-          setHasMore(allMeals.length > initialLimit);
-          setCurrentOffset(initialLimit);
-        }
-      }
-
-      setMeals(mealsList);
-
-      if (mode === 'list') {
-        const allMeals = await MealService.getAllMeals(scope);
-        setTotalCount(allMeals.length);
-      }
+      list = await fetchMealList(mode, searchTerm, scope);
     } catch (err) {
       handleError(err, 'useMeals.loadMeals');
-      console.error('Error loading meals:', err);
-      setMeals([]);
-      setHasMore(false);
-    } finally {
-      setIsLoading(false);
     }
-  }, [visible, mode, searchTerm, initialLimit, getAll, scope]);
+
+    if (request === latestRequest.current) {
+      setLoaded({ key: listKey, meals: list });
+    }
+  }, [mode, searchTerm, scope, listKey]);
 
   const loadMealWithFoods = useCallback(async () => {
     if (!visible || mode !== 'with-foods' || !mealId) {
       if (mode === 'with-foods' && !mealId) {
-        setIsLoading(false);
+        setIsLoadingMeals(false);
       }
 
       return;
     }
 
-    setIsLoading(true);
+    setIsLoadingMeals(true);
 
     try {
       const result = await MealService.getMealWithFoods(mealId);
@@ -165,103 +196,34 @@ export function useMeals({
       setFoods([]);
       setTotalNutrients(undefined);
     } finally {
-      setIsLoading(false);
+      setIsLoadingMeals(false);
     }
   }, [visible, mode, mealId]);
 
   const loadMore = useCallback(async () => {
-    if (
-      isLoadingMore ||
-      !hasMore ||
-      !visible ||
-      getAll ||
-      mode === 'search' ||
-      mode === 'favorites' ||
-      mode === 'with-foods'
-    ) {
+    if (!isPaged || !hasMore || !visible) {
       return;
     }
 
-    setIsLoadingMore(true);
-
-    await new Promise<void>((resolve) => setTimeout(resolve, 1));
-
-    try {
-      const allMeals = await MealService.getAllMeals(scope);
-      const moreMeals = allMeals.slice(currentOffset, currentOffset + batchSize);
-
-      if (moreMeals.length === 0) {
-        setHasMore(false);
-        setIsLoadingMore(false);
-        return;
-      }
-
-      setMeals((prev) => [...prev, ...moreMeals]);
-
-      const newOffset = currentOffset + moreMeals.length;
-      setCurrentOffset(newOffset);
-
-      if (moreMeals.length < batchSize) {
-        setHasMore(false);
-      } else {
-        setHasMore(newOffset < allMeals.length);
-      }
-    } catch (err) {
-      handleError(err, 'useMeals.loadMoreMeals');
-      console.error('Error loading more meals:', err);
-      setHasMore(false);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, mode, getAll, scope]);
+    setLimit((current) => current + batchSize);
+  }, [isPaged, hasMore, visible, batchSize, setLimit]);
 
   const refresh = useCallback(async () => {
     if (mode === 'with-foods') {
       await loadMealWithFoods();
-    } else {
-      await loadInitialMeals();
+    } else if (visible) {
+      await loadList();
     }
-  }, [mode, loadInitialMeals, loadMealWithFoods]);
+  }, [mode, visible, loadList, loadMealWithFoods]);
 
   useEffect(() => {
-    if (!enableReactivity || !visible) {
-      if (visible) {
-        const run = () => {
-          if (mode === 'with-foods') {
-            void loadMealWithFoods();
-          } else {
-            void loadInitialMeals();
-          }
-        };
-
-        run();
-      }
-
+    if (!visible) {
       return;
     }
 
-    let query = database
-      .get<Meal>('meals')
-      .query(
-        Q.where('deleted_at', Q.eq(null)),
-        scope === 'archived'
-          ? Q.where('is_archived', Q.eq(true))
-          : Q.or(Q.where('is_archived', Q.eq(false)), Q.where('is_archived', Q.eq(null))),
-        Q.sortBy(sortBy, sortOrder === 'asc' ? Q.asc : Q.desc)
-      );
-
-    if (mode === 'favorites') {
-      query = query.extend(Q.where('is_favorite', true));
-    }
-
-    const subscription = query.observeWithColumns(['is_archived', 'updated_at']).subscribe({
-      next: () => {
-        void refresh();
-      },
-      error: (err) => {
-        console.error('Error observing meals:', err);
-      },
-    });
+    const subscription = enableReactivity
+      ? observeMeals(mode, scope, sortBy, sortOrder, refresh)
+      : null;
 
     const runInit = () => {
       void refresh();
@@ -269,30 +231,19 @@ export function useMeals({
 
     runInit();
 
-    return () => subscription.unsubscribe();
-  }, [
-    enableReactivity,
-    visible,
-    mode,
-    scope,
-    sortBy,
-    sortOrder,
-    refresh,
-    loadMealWithFoods,
-    loadInitialMeals,
-  ]);
+    return () => subscription?.unsubscribe();
+  }, [enableReactivity, visible, mode, scope, sortBy, sortOrder, refresh]);
 
   const basicResult = useMemo(
     () => ({
       meals,
       isLoading,
-      isLoadingMore,
       hasMore,
       loadMore,
       refresh,
       totalCount,
     }),
-    [meals, isLoading, isLoadingMore, hasMore, loadMore, refresh, totalCount]
+    [meals, isLoading, hasMore, loadMore, refresh, totalCount]
   );
 
   const withFoodsResult = useMemo(

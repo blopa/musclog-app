@@ -177,9 +177,20 @@ Data safety: nothing new to declare. Purchase history and Device or other IDs ar
 
 ## Retro theme experiment
 
-The question: does the Retro look (theme, icon, screenshots, feature graphic) get more installs than the default one, with the app opening in the look the person saw? Nothing is live yet: `public/get.html` has `EXPERIMENT_ACTIVE = false` and no listing exists in the Console.
+The question: does the Retro look (theme, icon, screenshots, feature graphic) get more installs than the default one?
 
-**Why not a Play store listing experiment.** It swaps assets on one listing and tells the app nothing about the variant a person saw (no install referrer, no API), so the app cannot match it. A custom store listing has its own URL, and a link we build can carry an install referrer the app reads on first run. We randomise the split on our own link.
+### What runs
+
+A native Play store listing experiment, "Retro theme", submitted for review on 2026-12-14 (it starts once approved). It was chosen over the link split below because installs come mostly from organic Play traffic, which only a native experiment reaches. Its limit: the app cannot tell which page a person saw, so everyone opens in the default theme.
+
+- Default store listing, graphics experiment on the default language (English, and every language without graphics of its own). One variant at 50%, unique user install clicks, 6% minimum detectable effect, 90% confidence, assets not labelled as AI.
+- The variant has the `retro/en-US` icon, feature graphic and screenshots, and no video. The control is the live listing, whose images are from an older build. Leave the live English graphics alone while it runs.
+- At the current traffic it is not expected to reach a result before Play stops it after 6 months, so read the numbers as a hint. If Retro wins, make it the app's default theme and move its images to the main listing.
+- In the Console, start an experiment with "Set up" in the Experiments column of Store listings. Images sent with `gplay images upload` show in the asset library as "image", with no file name.
+
+### The link split (on)
+
+A Play store listing experiment swaps assets on one listing and tells the app nothing about the variant a person saw (no install referrer, no API). A custom store listing has its own URL, and a link we build can carry an install referrer the app reads on first run, so this route can match the app to the page. Both custom listings are published and `public/get.html` has `EXPERIMENT_ACTIVE = true` (live once the website is deployed). It runs beside the native experiment without mixing with it: that one is on the default listing, and `/get` sends its Android visitors to the custom ones. The phone check in Launching step 3 had not been run when the split was turned on.
 
 ### How it works
 
@@ -189,13 +200,13 @@ The question: does the Retro look (theme, icon, screenshots, feature graphic) ge
 
 ### Assets
 
-`android/play/experiments/retro-theme/{classic,retro}/<locale>/images/`, built by `npm run promo -- screenshots:google-play-experiment` with both arms taken from one build and day. `scripts/play.sh` reads only `android/play/metadata/`, so nothing here uploads by itself. Use the `classic` files for arm A rather than the live listing's: the live images come from an older build, so the arms would differ in more than the theme.
+`android/play/experiments/retro-theme/{classic,retro}/<locale>/images/`, built by `npm run promo -- screenshots:google-play-experiment` with both arms taken from one build and day. `scripts/play.sh` reads only `android/play/metadata/`, so nothing here uploads by itself. Use the `classic` files for arm A rather than the live listing's: the live images come from an older build, so the arms would differ in more than the theme. As launched on 2026-12-14 the `theme-classic` listing still carries the live listing's images, so read the result with that difference in mind.
 
 ### Launching
 
 1. Release a version with this feature to production at 100%. An older build installed from `theme-retro` opens in the default theme.
-2. Create the two listings in Play Console (`gplay` has no custom store listing commands). The prompt below does it.
-3. On an Android phone without Musclog, open each listing URL with its referrer, install from Play and check that the listing shows that arm's images and that the app opens in Retro for `theme-retro` and in the default theme for `theme-classic`. Google does not document `&referrer=` together with `&listing=`, so this check decides whether the experiment can run.
+2. Create the two listings in Play Console (`gplay` has no custom store listing commands). The prompt below does it. Images can reach the Console's asset library without touching the live listing: `gplay images upload` them into a new edit, never commit it, pick them in the Console, then delete the edit (worked on 2026-12-14). After saving, reload both listings and check that each shows 100% rollout: one came back at 50%.
+3. On an Android phone without Musclog (uninstalling deletes the app's data, so use a spare phone or export a backup first), open each listing URL with its referrer, install from Play and check that the listing shows that arm's images and that the app opens in Retro for `theme-retro` and in the default theme for `theme-classic`. Google does not document `&referrer=` together with `&listing=`, so this check decides whether the experiment can run.
 4. Set `EXPERIMENT_ACTIVE = true` in `public/get.html` and deploy the website.
 5. Share `https://musclog.app/get` wherever the split should apply. The website's Play buttons link straight to Play; pointing them at `/get` puts website visitors in the experiment and replaces their campaign referrer.
 
@@ -211,16 +222,19 @@ Prompt for a browser agent (step 2):
 ```
 In Google Play Console, app Musclog (com.werules.logger), create two custom store listings. Do not
 change the main store listing, any release, track, price or other setting.
-Path: Grow users > Store presence > Store listings > Create store listing > Duplicate an existing
-listing (the main one).
-1. Name "Theme experiment: classic", targeting by unique store listing URL, parameter theme-classic.
-2. Name "Theme experiment: retro", targeting by unique store listing URL, parameter theme-retro.
+Path: Grow users > Store presence > Store listings > Create custom listing > Duplicate an existing
+listing ("Default store listing").
+1. Name "Theme experiment: classic", audience URL, unique URL parameter theme-classic.
+2. Name "Theme experiment: retro", audience URL, unique URL parameter theme-retro.
+Set Listing rollout to 100% (it is preset to 50%, which would show half of the visitors the default
+listing, and it cannot be lowered after publishing), keep no end date and finish with Save as draft.
 In each, keep every text exactly as in the main listing, and make sure all of en-US, es-ES, nl-NL,
 pt-BR, ru-RU, de-DE, fr-FR, it-IT, pl-PL and tr-TR are present (add any that was not copied, with the
 main listing's text; translations are never automatic).
 Replace the images with the files in android/play/experiments/retro-theme/<classic|retro>/: for every
 language its featureGraphic.png and phoneScreenshots in numbered order; for en-US also icon.png,
 sevenInchScreenshots and tenInchScreenshots. No image of the main listing may remain.
+Remove the promo video from every language in both listings: it shows the default theme.
 Save. If a step asks to send for review or publish, stop and ask first. If anything differs from this
 description, stop and ask. Report the two URLs, each listing's status, and any language whose images
 or texts differ from what is described here.
@@ -239,7 +253,7 @@ Set `EXPERIMENT_ACTIVE` back to `false` and deploy: `/get` sends everyone to the
 - Only traffic through `/get` is split. Organic Play search and browse, and any other link, reach the main listing, carry no experiment referrer, open in the default theme and are not part of the result.
 - Android only. Desktop and iOS visitors of `/get` are not split.
 - The split is not sticky: someone who opens `/get` twice may be shown both.
-- A native store listing experiment would measure organic traffic but could not match the app's theme to what the person saw. Choosing it instead is a product decision, never something to approximate with a random theme inside the app.
+- The native experiment above measures organic traffic but cannot match the app's theme to what the person saw. Never approximate that with a random theme inside the app.
 
 ## ASO research
 

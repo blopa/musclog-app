@@ -184,6 +184,13 @@ export function TimePickerModal({
     onTimeSelect(newTime);
   };
 
+  const handleNow = () => {
+    const now = new Date();
+    const newTime = new Date(selectedTime);
+    newTime.setHours(now.getHours(), now.getMinutes(), 0, 0);
+    onTimeSelect(newTime);
+  };
+
   const displayHour = h12.toString().padStart(2, '0');
   const displayMinute = selectedMinuteIndex.toString().padStart(2, '0');
   const amPmLabel = isPm ? 'PM' : 'AM';
@@ -264,6 +271,13 @@ export function TimePickerModal({
           >
             {t('timePicker.selectedStartTime')}
           </Text>
+          <Button
+            label={t('timePicker.now')}
+            onPress={handleNow}
+            size="sm"
+            variant="secondary"
+            width="auto"
+          />
         </View>
 
         <SkinBox

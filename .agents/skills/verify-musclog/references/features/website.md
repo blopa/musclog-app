@@ -32,6 +32,7 @@ sources:
   - components/website/WebsiteWrapper.web.tsx
   - components/website/WebsitePreferences.tsx
   - components/website/retroSkinCss.ts
+  - components/skin/MemphisBackground.tsx
   - public/images/themes/*.webp
   - components/website/useWebsiteHref.ts
   - components/website/websiteMetadata.ts
@@ -106,7 +107,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 8. Switch language: open the language picker and choose another language. The page reloads in that language at its own URL. On the blog, the switch changes only the chrome and shows a short English-only notice.
 9. Open a shared plan: a link such as `https://musclog.app/open#workout=…` is handed to the bridge page, which counts down and then opens the app (or shows a button when the browser refuses the launch).
 10. Accept or reject cookies: the banner appears once; Reject keeps analytics off.
-11. Turn the site Retro style on: press Preferences in the header (inside the menu on a narrow screen), open the Theme tab and pick "Retro Dark" or "Retro Light". Outlines, hard shadows, cut corners and the italic headings appear at once, and `<html>` carries `data-skin="memphis"`; both themes share that skin, while other themes set `flat` and draw the plain site. The home hero screenshot follows the selected theme, including Retro Light.
+11. Turn the site Retro style on: press Preferences in the header (inside the menu on a narrow screen), open the Theme tab and pick "Retro Dark" or "Retro Light". Outlines, hard shadows, cut corners and the italic headings appear at once, with the app's faint background pattern (grain, zigzags, triangles, arcs and dots, repeating across wide windows) behind the page, and `<html>` carries `data-skin="memphis"`; both themes share that skin, while other themes set `flat` and draw the plain site. The home hero screenshot follows the selected theme, including Retro Light.
 
 ## Programmatic interaction
 
@@ -145,7 +146,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Intended: internal links must go through `useWebsiteHref()`. A hard-coded `href` fails `websiteHrefs.test.ts`.
 - Intended: a stored language preference never redirects a prefixed address. Only an unprefixed address reads it.
 - Intended: `/premium` is noindex until launch and is not linked from the navigation.
-- Intended: the website has no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero. The Retro themes' hard shadows come from their shared stylesheet, and their static squiggles sit only on the home hero and closing block.
+- Intended: outside the Retro themes the website has no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero. The Retro themes' hard shadows come from their shared stylesheet, their static squiggles sit only on the home hero and closing block, and their background pattern is the app's, behind every page.
 - Intended: the homepage carries no invented statistics or testimonials.
 - Intended: a link to another website page is a plain anchor, not expo-router's `Link`, so the page paints at once.
 - Observed: the Home hero's "Open web demo" link goes to `/app`, but no app route file for the bare `/app` address was found; I could not confirm where it resolves. Check in a browser before relying on it.

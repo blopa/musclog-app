@@ -36,6 +36,9 @@
     "minDaysWithNutrition": 7,
     "minWeightEntries": 2
   },
+  "mealGeneration": {
+    "minDescriptionLength": 10
+  },
   "frequentFoods": {
     "lookbackDays": 90
   },

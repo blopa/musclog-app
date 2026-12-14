@@ -1,17 +1,16 @@
-import { Plus, X } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { MealContextFields } from '@/components/camera/MealContextFields';
+import { MealPhotoStrip } from '@/components/camera/MealPhotoStrip';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
-import { IconButton } from '@/components/theme/IconButton';
 import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
-import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
@@ -23,8 +22,6 @@ import {
   type MealPhotoDraft,
   type MealPhotoDraftAction,
 } from '@/utils/mealPhotoDraft';
-
-const TILE_SIZE = 112;
 
 const ORIGIN_KEYS: Record<MealOrigin, string> = {
   home: 'food.mealPhotos.origin.home',
@@ -48,6 +45,7 @@ type MealPhotoDetailsModalProps = {
   onEstimate: () => void;
   onDiscard: () => void;
   errorMessage?: string | null;
+  notice?: ReactNode;
 };
 
 function FieldLabel({ children }: { children: string }) {
@@ -63,12 +61,11 @@ export function MealPhotoDetailsModal({
   onEstimate,
   onDiscard,
   errorMessage,
+  notice,
 }: MealPhotoDetailsModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [confirmDiscard, setConfirmDiscard] = useSubModalVisibility(visible);
-
-  const canAdd = draft.photos.length < photoLimit;
 
   const requestClose = () => {
     if (hasDraftInput(draft)) {
@@ -104,6 +101,7 @@ export function MealPhotoDetailsModal({
       }
     >
       <View style={{ gap: theme.spacing.gap.lg, paddingTop: theme.spacing.padding.base }}>
+        {notice ? <View className="px-4">{notice}</View> : null}
         {errorMessage ? (
           <SkinBox
             tone="error"
@@ -114,58 +112,13 @@ export function MealPhotoDetailsModal({
           </SkinBox>
         ) : null}
 
-        <View style={{ gap: theme.spacing.gap.sm }}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingHorizontal: theme.spacing.padding.base,
-              gap: theme.spacing.gap.sm,
-            }}
-          >
-            {draft.photos.map((uri, index) => (
-              <View key={uri} style={{ width: TILE_SIZE, height: TILE_SIZE }}>
-                <ZoomableThumbnail uri={uri} style={{ width: TILE_SIZE, height: TILE_SIZE }}>
-                  <Image
-                    source={{ uri }}
-                    resizeMode="cover"
-                    style={{
-                      width: TILE_SIZE,
-                      height: TILE_SIZE,
-                      borderRadius: theme.borderRadius.card,
-                    }}
-                  />
-                </ZoomableThumbnail>
-                <View style={{ position: 'absolute', top: 2, right: 2 }}>
-                  <IconButton
-                    icon={X}
-                    size="sm"
-                    variant="media"
-                    accessibilityLabel={t('food.mealPhotos.removePhoto', { index: index + 1 })}
-                    onPress={() => dispatch({ type: 'removePhoto', index })}
-                  />
-                </View>
-              </View>
-            ))}
-            {canAdd ? (
-              <SkinPressable
-                accessibilityRole="button"
-                accessibilityLabel={t('food.mealPhotos.addPhoto')}
-                onPress={onAddPhoto}
-                className="items-center justify-center rounded-card border-2 border-dashed border-border-default bg-bg-card active:opacity-70"
-                style={{ width: TILE_SIZE, height: TILE_SIZE }}
-              >
-                <Plus size={theme.iconSize.xl} color={theme.colors.text.secondary} />
-              </SkinPressable>
-            ) : null}
-          </ScrollView>
-          <Text className="px-4 text-sm tabular-nums text-text-secondary">
-            {t('food.mealPhotos.photoCount', {
-              count: draft.photos.length,
-              max: photoLimit,
-            })}
-          </Text>
-        </View>
+        <MealPhotoStrip
+          photos={draft.photos}
+          limit={photoLimit}
+          onAdd={onAddPhoto}
+          onRemove={(index) => dispatch({ type: 'removePhoto', index })}
+          inset={theme.spacing.padding.base}
+        />
 
         <Text className="px-4 text-sm text-text-secondary">
           {t('food.mealPhotos.optionalHint')}

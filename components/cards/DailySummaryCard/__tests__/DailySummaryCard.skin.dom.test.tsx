@@ -19,6 +19,13 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String, formatDecimal: String }),
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/components/theme/MenuButton', () => ({
+  MenuButton: ({ color, onPress }: { color: string; onPress: () => void }) => (
+    <button style={{ color }} onClick={onPress}>
+      menu
+    </button>
+  ),
+}));
 jest.mock('react-native-svg', () => {
   const host =
     (tag: string) =>
@@ -39,7 +46,7 @@ describe('DailySummaryCard skin', () => {
     const theme = THEMES[name];
     jest.mocked(useTheme).mockReturnValue(theme);
     const { container, getByText } = render(
-      <DailySummaryCard calories={{ consumed: 500, remaining: 1500, goal: 2000 }} />
+      <DailySummaryCard calories={{ consumed: 500, goal: 2000 }} />
     );
     expect(getByText('500')).toBeTruthy();
     const padded = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
@@ -56,11 +63,49 @@ describe('DailySummaryCard skin', () => {
   });
 });
 
+describe('DailySummaryCard menu', () => {
+  it.each(['kinetic-depth', 'kinetic-retro'] as const)('uses the card ink on %s', (name) => {
+    const theme = THEMES[name];
+    jest.mocked(useTheme).mockReturnValue(theme);
+    const { getByRole } = render(
+      <DailySummaryCard
+        calories={{ consumed: 500, goal: 2000 }}
+        menu={{ onPress: jest.fn(), accessibilityLabel: 'menu' }}
+      />
+    );
+    const expected = document.createElement('span');
+    expected.style.color = theme.colors.colorfulCard.ink;
+
+    expect((getByRole('button') as HTMLElement).style.color).toBe(expected.style.color);
+  });
+});
+
+describe('DailySummaryCard figures', () => {
+  it('shows whole numbers, with the remaining energy taken from the rounded total', () => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+    const zero = { value: 0, goal: 10 };
+    const { getByText, queryByText } = render(
+      <DailySummaryCard
+        calories={{ consumed: 1150.5, goal: 2781 }}
+        macros={{ protein: { value: 51.4, goal: 160 }, carbs: zero, fats: zero, fiber: zero }}
+        secondaryNutrients={{ alcohol: 0.3 }}
+        weeklyAverages={{ calories: 2000, protein: 120.6, carbs: 0, fats: 0, fiber: 0 }}
+      />
+    );
+
+    expect(getByText('1151')).toBeTruthy();
+    expect(getByText('1630 dailySummaryCard.remaining')).toBeTruthy();
+    expect(getByText('51')).toBeTruthy();
+    expect(getByText('121')).toBeTruthy();
+    expect(queryByText('dailySummaryCard.alcoholLabel')).toBeNull();
+  });
+});
+
 describe('DailySummaryCard loading', () => {
   it('keeps the card layout, hidden from assistive tech, with a bar over each figure', () => {
     jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
     const { container, getByText } = render(
-      <DailySummaryCard isLoading calories={{ consumed: 500, remaining: 1500, goal: 2000 }} />
+      <DailySummaryCard isLoading calories={{ consumed: 500, goal: 2000 }} />
     );
     const card = container.firstChild as HTMLElement;
 

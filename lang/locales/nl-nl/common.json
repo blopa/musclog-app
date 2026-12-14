@@ -35,6 +35,10 @@
       "discard": "Weggooien",
       "keepEditing": "Verder bewerken"
     },
+    "draft": {
+      "restored": "Concept hersteld",
+      "startOver": "Opnieuw beginnen"
+    },
     "tryAgain": "Opnieuw proberen",
     "photo": "Foto",
     "loading": "Laden...",

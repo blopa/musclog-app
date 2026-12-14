@@ -1,8 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import MyMealsModal from '@/components/modals/MyMealsModal';
+import { withMealTotals } from '@/database/services/mealResolution';
 
+const mockToggleFavorite = jest.fn();
 const mockUseMeals = jest.fn();
 const mockRefresh = jest.fn(() => Promise.resolve());
 const mockArchiveMeal = jest.fn((_id: string) => Promise.resolve());
@@ -41,6 +43,7 @@ jest.mock('@/hooks/useMeals', () => ({
 
 jest.mock('@/database/services/MealService', () => ({
   MealService: {
+    toggleMealFavorite: (id: string) => mockToggleFavorite(id),
     archiveMeal: (id: string) => mockArchiveMeal(id),
     unarchiveMeal: (id: string) => mockUnarchiveMeal(id),
     deleteMeal: jest.fn(() => Promise.resolve()),
@@ -133,15 +136,34 @@ jest.mock('@/components/FilterTabs', () => ({
 }));
 
 jest.mock('@/components/cards/MealItemCard', () => ({
-  MealItemCard: ({ title, onMenuPress }: { title: string; onMenuPress: () => void }) => (
+  MealItemCard: ({
+    title,
+    onMenuPress,
+    onToggleFavorite,
+  }: {
+    title: string;
+    onMenuPress: () => void;
+    onToggleFavorite?: () => void;
+  }) => (
     <div>
       <span>{title}</span>
+      {onToggleFavorite ? (
+        <button type="button" onClick={onToggleFavorite}>
+          Bookmark
+        </button>
+      ) : null}
       <button type="button" onClick={onMenuPress}>
         {`menu:${title}`}
       </button>
     </div>
   ),
 }));
+
+jest.mock('@/components/nutrition/MealPhotoAttachments', () => ({
+  MealPhotoAttachments: () => null,
+}));
+
+jest.mock('@/utils/file', () => ({}));
 
 jest.mock('@/components/BottomPopUpMenu', () => ({
   BottomPopUpMenu: ({
@@ -203,6 +225,7 @@ jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
 }));
 jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
 jest.mock('@/components/modals/CreateMealModal', () => ({ CreateMealModal: () => null }));
+jest.mock('@/components/modals/GeneratedMealModal', () => ({ GeneratedMealModal: () => null }));
 jest.mock('@/components/modals/DynamicMealCreatorModal', () => ({
   __esModule: true,
   default: () => null,
@@ -235,6 +258,36 @@ describe('MyMealsModal archive and unarchive', () => {
       loadMore: jest.fn(() => Promise.resolve()),
       refresh: mockRefresh,
     }));
+  });
+
+  it('toggles a bookmark without tracking and hides the control on archived meals', async () => {
+    render(<MyMealsModal visible onClose={jest.fn()} />);
+    fireEvent.click(await screen.findByText('Bookmark'));
+    expect(mockToggleFavorite).toHaveBeenCalledWith(ACTIVE_MEAL.id);
+    fireEvent.click(screen.getByRole('tab', { name: 'meals.filters.archived' }));
+    await screen.findByText(ARCHIVED_MEAL.name);
+    expect(screen.queryByText('Bookmark')).toBeNull();
+  });
+
+  it('keeps the cards on screen while it re-reads a changed meal', async () => {
+    const onClose = jest.fn();
+    const { rerender } = render(<MyMealsModal visible onClose={onClose} />);
+    await screen.findByText('Chicken Bowl');
+
+    jest.mocked(withMealTotals).mockReturnValueOnce(new Promise(() => {}));
+    const reread = [ACTIVE_MEAL];
+    mockUseMeals.mockImplementation(() => ({
+      meals: reread,
+      isLoading: false,
+      isLoadingMore: false,
+      hasMore: false,
+      loadMore: jest.fn(() => Promise.resolve()),
+      refresh: mockRefresh,
+    }));
+    await act(async () => rerender(<MyMealsModal visible onClose={onClose} />));
+
+    expect(screen.getByText('Chicken Bowl')).toBeTruthy();
+    expect(screen.queryByText('meals.loadingMeals')).toBeNull();
   });
 
   it('renders the Archived tab and switches useMeals scope between active and archived', async () => {
@@ -354,5 +407,71 @@ describe('MyMealsModal archive and unarchive', () => {
       expect(mockArchiveMeal).toHaveBeenCalledWith('meal-archived-1');
     });
     expect(mockRefresh).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('MyMealsModal favourite from the meal options menu', () => {
+  const ADD_FAVORITE = 'food.meals.manageMealData.addToFavorites';
+  const REMOVE_FAVORITE = 'food.meals.manageMealData.removeFromFavorites';
+  const FAVORITE_MEAL = {
+    id: 'meal-fav-1',
+    name: 'Protein Oats',
+    description: '',
+    isFavorite: true,
+  };
+
+  beforeEach(() => {
+    mockToggleFavorite.mockClear();
+    mockRefresh.mockClear();
+    mockUseMeals.mockImplementation((params?: { scope?: 'active' | 'archived' }) => ({
+      meals: params?.scope === 'archived' ? ARCHIVED_MEALS : [ACTIVE_MEAL, FAVORITE_MEAL],
+      isLoading: false,
+      isLoadingMore: false,
+      hasMore: false,
+      loadMore: jest.fn(() => Promise.resolve()),
+      refresh: mockRefresh,
+    }));
+  });
+
+  it('offers Add to favourites for a meal that is not a favourite and toggles it', async () => {
+    render(<MyMealsModal visible onClose={jest.fn()} />);
+
+    fireEvent.click(await screen.findByText('menu:Chicken Bowl'));
+
+    expect(screen.getByText(ADD_FAVORITE)).toBeTruthy();
+    expect(screen.queryByText(REMOVE_FAVORITE)).toBeNull();
+
+    fireEvent.click(screen.getByText(ADD_FAVORITE));
+
+    expect(mockToggleFavorite).toHaveBeenCalledTimes(1);
+    expect(mockToggleFavorite).toHaveBeenCalledWith(ACTIVE_MEAL.id);
+    expect(screen.queryByText(ADD_FAVORITE)).toBeNull();
+  });
+
+  it('offers Remove from favourites for a favourite meal and toggles it', async () => {
+    render(<MyMealsModal visible onClose={jest.fn()} />);
+
+    fireEvent.click(await screen.findByText('menu:Protein Oats'));
+
+    expect(screen.getByText(REMOVE_FAVORITE)).toBeTruthy();
+    expect(screen.queryByText(ADD_FAVORITE)).toBeNull();
+
+    fireEvent.click(screen.getByText(REMOVE_FAVORITE));
+
+    expect(mockToggleFavorite).toHaveBeenCalledTimes(1);
+    expect(mockToggleFavorite).toHaveBeenCalledWith(FAVORITE_MEAL.id);
+  });
+
+  it('leaves the favourite item out of the Archived tab menu', async () => {
+    render(<MyMealsModal visible onClose={jest.fn()} />);
+    await screen.findByText('menu:Chicken Bowl');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'meals.filters.archived' }));
+    fireEvent.click(await screen.findByText('menu:Old Oats'));
+
+    expect(screen.getByText('meals.unarchive')).toBeTruthy();
+    expect(screen.queryByText(ADD_FAVORITE)).toBeNull();
+    expect(screen.queryByText(REMOVE_FAVORITE)).toBeNull();
+    expect(mockToggleFavorite).not.toHaveBeenCalled();
   });
 });

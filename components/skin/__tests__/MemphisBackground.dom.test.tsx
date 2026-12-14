@@ -19,6 +19,7 @@ jest.mock('react-native-svg', () => {
     __esModule: true,
     default: host('svg'),
     Defs: host('defs'),
+    G: host('g'),
     Path: host('path'),
     Pattern: host('pattern'),
     Rect: host('rect'),
@@ -100,5 +101,39 @@ describe('MemphisBackground', () => {
         p.getAttribute('d')
       )
     ).toEqual(paths);
+  });
+
+  it('scales one drawing to the screen, or repeats it at its own size for wide pages', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+    mockedMode.mockReturnValue('dark');
+    const { container, rerender } = render(<MemphisBackground />);
+    const screen = container.querySelector('svg')!;
+    const shapes = Array.from(screen.querySelectorAll(':scope > path')).map((p) =>
+      p.getAttribute('d')
+    );
+    expect(screen.getAttribute('viewBox')).toBe('0 0 360 760');
+    expect(shapes).toHaveLength(4);
+
+    rerender(<MemphisBackground repeat />);
+    const page = container.querySelector('svg')!;
+    const [grain, art] = Array.from(page.querySelectorAll('pattern'));
+    expect(page.hasAttribute('viewBox')).toBe(false);
+    expect(art.getAttribute('width')).toBe('360');
+    expect(art.getAttribute('height')).toBe('760');
+    expect(
+      Array.from(page.querySelectorAll(':scope > rect')).map((r) => r.getAttribute('fill'))
+    ).toEqual([`url(#${grain.id})`, `url(#${art.id})`]);
+
+    const columns = Array.from(art.querySelectorAll('g'));
+    expect(columns.map((column) => column.getAttribute('transform'))).toEqual([
+      'translate(-360 0)',
+      'translate(0 0)',
+      'translate(360 0)',
+    ]);
+    for (const column of columns) {
+      expect(Array.from(column.querySelectorAll('path')).map((p) => p.getAttribute('d'))).toEqual(
+        shapes
+      );
+    }
   });
 });

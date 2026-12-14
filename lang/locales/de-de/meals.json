@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Favorit",
+    "favoriteLogged": "{{name}} zu {{meal}} hinzugefügt · {{day}}",
+    "wholeRecipe": "Ganzes Rezept",
+    "showLess": "Weniger anzeigen",
     "title": "Meine Mahlzeiten",
     "filters": {
       "all": "Alle",
@@ -67,10 +71,22 @@
       "describeLabel": "Beschreibe deine Vorlieben",
       "preferencesLabel": "Vorlieben",
       "placeholder": "z. B. Proteinreiche Mahlzeiten für Muskelaufbau, ich mag Hähnchen und Reis, ohne Milchprodukte …",
+      "requirement": "Gib mindestens {{count}} Zeichen ein, um fortzufahren.",
+      "requirementWithPhotos": "Gib mindestens {{count}} Zeichen ein oder füge ein Foto hinzu, um fortzufahren.",
       "applyLabel": "Mahlzeiten erstellen",
       "errorMessage": "Mahlzeiten konnten nicht erstellt werden. Bitte versuche es noch einmal.",
       "aiNotConfigured": "KI-Funktionen sind nicht eingerichtet. Füge in den Einstellungen einen Gemini- oder OpenAI-Schlüssel hinzu.",
-      "generating": "Mahlzeiten werden erstellt …"
+      "generating": "Mahlzeiten werden erstellt …",
+      "generatingTitle": "Deine Mahlzeit wird erstellt",
+      "reviewTitle": "Deine Mahlzeit prüfen",
+      "youAsked": "Du hast angefragt",
+      "foodCount_one": "{{count}} Lebensmittel",
+      "foodCount_few": "{{count}} Lebensmittel",
+      "foodCount_many": "{{count}} Lebensmittel",
+      "foodCount_other": "{{count}} Lebensmittel",
+      "save": "Mahlzeit speichern",
+      "regenerate": "Neu erstellen",
+      "saveError": "Mahlzeit konnte nicht gespeichert werden. Bitte versuche es noch einmal."
     },
     "dynamicCreator": {
       "title": "Mahlzeiten-Baukasten",

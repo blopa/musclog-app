@@ -1,0 +1,65 @@
+import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+
+import { PlatedFoodLogSummary } from '@/components/nutrition/PlatedFoodLogSummary';
+import { THEMES } from '@/theme';
+
+jest.mock('@/hooks/useTheme', () => ({
+  useTheme: () => require('@/theme').THEMES['kinetic-retro'],
+}));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('react-i18next', () => ({
+  ...jest.requireActual('react-i18next'),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+jest.mock('@/components/decorativeSvgProps', () => ({
+  DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
+}));
+jest.mock('react-native-svg', () => {
+  const host =
+    (tag: string) =>
+    ({ children, ...props }: { children?: ReactNode } & Record<string, unknown>) =>
+      require('react').createElement(tag, props, children);
+
+  return {
+    __esModule: true,
+    default: host('svg'),
+    Circle: host('circle'),
+    G: host('g'),
+    Path: host('path'),
+    Polygon: host('polygon'),
+    Rect: host('rect'),
+  };
+});
+jest.mock('lucide-react-native', () => ({
+  Clock: () => null,
+  LucideScale: () => null,
+  Utensils: () => null,
+}));
+
+function cssColor(color: string) {
+  const probe = document.createElement('div');
+  probe.style.color = color;
+  return probe.style.color;
+}
+
+describe('PlatedFoodLogSummary', () => {
+  it('shows the logged food on the slab and its meal type and portion on two tiles', () => {
+    render(
+      <PlatedFoodLogSummary
+        name="Penne Gorgonzola"
+        mealType="Lunch"
+        portion="400 g"
+        dateTime="Today, 4:34 PM"
+      />
+    );
+
+    const tones = THEMES['kinetic-retro'].skin.tones!;
+
+    expect(screen.getByText('Penne Gorgonzola').style.color).toBe(cssColor(tones.primary.ink));
+    expect(screen.getByText('Today, 4:34 PM')).toBeTruthy();
+    expect(screen.getByText('food.logDetails.mealType')).toBeTruthy();
+    expect(screen.getByText('Lunch').style.color).toBe(cssColor(tones.orange.ink));
+    expect(screen.getByText('400 g').style.color).toBe(cssColor(tones.cyan.ink));
+  });
+});

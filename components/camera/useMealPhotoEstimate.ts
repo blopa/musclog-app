@@ -7,9 +7,9 @@ import {
 } from '@/components/camera/mealEstimateReview';
 import type { CameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { estimateNutritionFromPhoto } from '@/utils/coachMealEstimate';
-import { readFileAsStringAsync } from '@/utils/file';
 import { mealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import type { MealPhotoContext } from '@/utils/mealPhotoContext';
+import { readMealPhotosAsBase64 } from '@/utils/mealPhotoFiles';
 
 export type MealReview = MealEstimateReview & {
   photoUri: string;
@@ -43,22 +43,15 @@ export function useMealPhotoEstimate({ run, setProgress }: CameraAiProcessing) {
           }
         },
         task: async ({ signal, config, timer }) => {
-          const images = await Promise.all(
-            photos.map((uri) =>
-              readFileAsStringAsync(uri, { encoding: 'base64' } as { encoding: 'base64' })
-            )
-          );
+          const images = await readMealPhotosAsBase64(photos);
 
           timer.mark('images-read');
           if (signal.aborted) {
             return null;
           }
 
-          const result = await estimateNutritionFromPhoto(
-            config,
-            images.length === 1 ? images[0] : images,
-            context,
-            (progress) => setProgress(mealEstimateProgressLine(progress))
+          const result = await estimateNutritionFromPhoto(config, images, context, (progress) =>
+            setProgress(mealEstimateProgressLine(progress))
           );
           timer.mark('request');
           if (signal.aborted) {

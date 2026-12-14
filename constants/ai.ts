@@ -1,27 +1,23 @@
 // Documentation: https://ai.google.dev/gemini-api/docs/models
 // Shutdown dates: https://ai.google.dev/gemini-api/docs/deprecations
-// The 2.5 models are not shut down but only stay available to projects that already used them, so
-// they are no longer offered. Anything a user has stored that is not listed here is replaced by the
-// default (see `utils/aiModels.ts`), so removing a model from this list retires it for everyone.
+// Anything a user has stored that is not listed here is replaced by the default (see
+// `utils/aiModels.ts`), so removing a model from this list retires it for everyone.
+// Carbon and Neon need a paid-tier key, so the default has to work on a free-tier one.
 export const GEMINI_MODELS = {
-  GEMINI_4_ARGON: { model: 'gemini-4-argon', value: 'gemini-4-argon' },
+  GEMINI_4_CARBON: { model: 'gemini-4-carbon', value: 'gemini-4-carbon' },
+  GEMINI_4_NEON: { model: 'gemini-4-neon', value: 'gemini-4-neon' },
+  GEMINI_4_HYDROGEN: { model: 'gemini-4-hydrogen', value: 'gemini-4-hydrogen' },
 
-  GEMINI_3_8_FLASH: { model: 'gemini-3.8-flash', value: 'gemini-3.8-flash' },
-  GEMINI_3_6_FLASH: { model: 'gemini-3.6-flash', value: 'gemini-3.6-flash' },
   GEMINI_3_5_FLASH_LITE: { model: 'gemini-3.5-flash-lite', value: 'gemini-3.5-flash-lite' },
-
-  GEMINI_3_1_PRO: { model: 'gemini-3.1-pro-preview', value: 'gemini-3.1-pro-preview' },
 } as const;
 
-export const DEFAULT_GEMINI_MODEL = GEMINI_MODELS.GEMINI_3_8_FLASH.value;
+export const DEFAULT_GEMINI_MODEL = GEMINI_MODELS.GEMINI_4_HYDROGEN.value;
 
 // https://developers.openai.com/api/docs/models
 // Shutdown dates: https://developers.openai.com/api/docs/deprecations
-// Older families (gpt-4o / gpt-4.1 shut down 2027-01-14, o3 2026-12-11, gpt-5.1 2027-04-01) are
-// not offered.
 export const OPENAI_MODELS = {
-  GPT_6_ASTRA: { model: 'gpt-6-astra', value: 'gpt-6-astra' },
-  GPT_6_1_SOL: { model: 'gpt-6.1-sol', value: 'gpt-6.1-sol' },
+  GPT_6_3_ASTRA: { model: 'gpt-6.3-astra', value: 'gpt-6.3-astra' },
+  GPT_6_2_SOL: { model: 'gpt-6.2-sol', value: 'gpt-6.2-sol' },
   GPT_6_1_TERRA: { model: 'gpt-6.1-terra', value: 'gpt-6.1-terra' },
   GPT_6_LUNA: { model: 'gpt-6-luna', value: 'gpt-6-luna' },
 } as const;

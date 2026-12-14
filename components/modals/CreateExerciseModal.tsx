@@ -4,6 +4,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -15,10 +16,14 @@ import { ExerciseService } from '@/database/services/ExerciseService';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
-import { useKeyedState } from '@/hooks/useKeyedState';
-import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { useFormFields } from '@/hooks/useFormFields';
+import { useOpenSession } from '@/hooks/useOpenSession';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { saveExerciseImage } from '@/utils/file';
+import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
+import { type ExerciseDraft, exerciseDraftSchema } from '@/utils/drafts/schemas';
+import { deleteExerciseImage, saveExerciseImage } from '@/utils/file';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 
@@ -42,6 +47,17 @@ const SECONDARY_MUSCLES_KEYS: (MuscleGroup | 'abs' | 'forearms' | 'traps' | 'glu
   'glutes',
 ];
 
+type ExerciseFields = Omit<ExerciseDraft, 'image'> & { imageUri: string | undefined };
+
+const BLANK_EXERCISE: ExerciseFields = {
+  name: '',
+  primaryMuscle: null,
+  secondaryMuscles: [],
+  isBodyweightOnly: false,
+  imageUri: undefined,
+  videoUrl: '',
+};
+
 type CreateExerciseModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -49,7 +65,13 @@ type CreateExerciseModalProps = {
   onCreated?: (exercise: Exercise) => void;
 };
 
-export default function CreateExerciseModal({
+export default function CreateExerciseModal(props: CreateExerciseModalProps) {
+  const session = useOpenSession(props.visible);
+
+  return <CreateExerciseForm key={session} {...props} />;
+}
+
+function CreateExerciseForm({
   visible,
   onClose,
   initialName: initialNameProp,
@@ -58,25 +80,52 @@ export default function CreateExerciseModal({
   const theme = useTheme();
   const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
-  const [exerciseName, setExerciseName] = useKeyedState<string>(
-    () => (visible ? (initialNameProp ?? '') : ''),
-    [visible]
-  );
   const { errors, validate, clearError } = useFieldErrors<'name' | 'primaryMuscle'>(visible);
-  const [primaryMuscle, setPrimaryMuscle] = useSubModalState<string | null>(visible, null);
-  const [secondaryMuscles, setSecondaryMuscles] = useSubModalState<string[]>(visible, []);
-  const [isBodyweightOnly, setIsBodyweightOnly] = useSubModalVisibility(visible);
   const [isPickerVisible, setIsPickerVisible] = useSubModalVisibility(visible);
   const [isCreating, setIsCreating] = useSubModalVisibility(visible);
-  const [imageUri, setImageUri] = useSubModalState<string | undefined>(visible, undefined);
-  const [videoUrl, setVideoUrl] = useSubModalState(visible, '');
   const [showVideoInput, setShowVideoInput] = useSubModalVisibility(visible);
+  const [form, setField, setForm] = useFormFields<ExerciseFields>(() => ({
+    ...BLANK_EXERCISE,
+    name: initialNameProp ?? '',
+  }));
+  const {
+    name: exerciseName,
+    primaryMuscle,
+    secondaryMuscles,
+    isBodyweightOnly,
+    imageUri,
+    videoUrl,
+  } = form;
+  const isDirty = useFormBaseline(form, { resetKeys: [] });
+  const draftEnabled = !initialNameProp;
+  const discardGuard = useDiscardGuard({
+    visible,
+    isDirty: isDirty && !draftEnabled,
+    onDiscard: onClose,
+  });
 
-  const isDirty = useFormBaseline(
-    { name: exerciseName, primaryMuscle, secondaryMuscles, isBodyweightOnly, imageUri, videoUrl },
-    { resetKeys: [visible] }
-  );
-  const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
+  const restoreDraft = ({ image, ...saved }: ExerciseDraft) => {
+    setForm({ ...saved, imageUri: fromStoredImage(image) });
+  };
+
+  const { imageUri: draftImageUri, ...typedFields } = form;
+  const draft = useFormDraft({
+    kind: 'exercise',
+    schema: exerciseDraftSchema,
+    visible,
+    enabled: draftEnabled,
+    data: isDirty ? { ...typedFields, image: toStoredImage(draftImageUri) } : null,
+    onRestore: restoreDraft,
+  });
+
+  const handleStartOver = async () => {
+    draft.startOver();
+    setForm(BLANK_EXERCISE);
+    setShowVideoInput(false);
+    if (imageUri) {
+      await deleteExerciseImage(imageUri);
+    }
+  };
 
   const PRIMARY_MUSCLES = PRIMARY_MUSCLES_KEYS.map((value) => ({
     value,
@@ -109,6 +158,7 @@ export default function CreateExerciseModal({
         1.0,
         imageUri
       );
+      draft.complete();
       onCreated?.(exercise);
       onClose();
     } catch (error) {
@@ -128,7 +178,7 @@ export default function CreateExerciseModal({
       }
 
       const permanentUri = await saveExerciseImage(croppedPath, imageUri);
-      setImageUri(permanentUri);
+      setField('imageUri', permanentUri);
     } catch (err) {
       handleError(err, 'CreateExerciseModal.handleUploadImage', {
         snackbarMessage: t('exercises.createExercise.createError'),
@@ -141,13 +191,13 @@ export default function CreateExerciseModal({
   };
 
   const toggleSecondaryMuscle = (muscle: string) => {
-    setSecondaryMuscles((prev) =>
-      prev.includes(muscle) ? prev.filter((m) => m !== muscle) : [...prev, muscle]
+    setField('secondaryMuscles', (previous) =>
+      previous.includes(muscle) ? previous.filter((m) => m !== muscle) : [...previous, muscle]
     );
   };
 
   const handleSelectPrimaryMuscle = (muscle: string) => {
-    setPrimaryMuscle(muscle);
+    setField('primaryMuscle', muscle);
     clearError('primaryMuscle');
     setIsPickerVisible(false);
   };
@@ -167,7 +217,7 @@ export default function CreateExerciseModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={guard.requestClose}
+      onClose={discardGuard.requestClose}
       title={t('exercises.createExercise.title')}
       scrollable={false}
       footer={
@@ -188,12 +238,13 @@ export default function CreateExerciseModal({
           className="px-4 pt-2"
           style={{ gap: theme.spacing.gap.xl, paddingBottom: theme.spacing.padding['4xl'] }}
         >
+          {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
           <View>
             <TextInput
               label={t('exercises.createExercise.exerciseName')}
               value={exerciseName}
               onChangeText={(value) => {
-                setExerciseName(value);
+                setField('name', value);
                 clearError('name');
               }}
               error={errors.name}
@@ -280,7 +331,7 @@ export default function CreateExerciseModal({
                 label: t('exercises.createExercise.bodyweightOnly'),
                 subtitle: t('exercises.createExercise.bodyweightOnlySubtitle'),
                 value: isBodyweightOnly,
-                onValueChange: setIsBodyweightOnly,
+                onValueChange: (value) => setField('isBodyweightOnly', value),
               },
             ]}
           />
@@ -364,7 +415,7 @@ export default function CreateExerciseModal({
               <TextInput
                 label={t('exercises.createExercise.videoURL')}
                 value={videoUrl}
-                onChangeText={setVideoUrl}
+                onChangeText={(value) => setField('videoUrl', value)}
                 placeholder="https://youtube.com/..."
                 icon={<Link size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
               />
@@ -379,7 +430,7 @@ export default function CreateExerciseModal({
         title={t('exercises.createExercise.primaryMuscleGroup')}
         items={pickerMenuItems}
       />
-      <DiscardChangesModal {...guard.confirmationProps} />
+      <DiscardChangesModal {...discardGuard.confirmationProps} />
     </FullScreenModal>
   );
 }

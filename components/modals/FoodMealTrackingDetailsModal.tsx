@@ -96,6 +96,7 @@ import {
   toFiniteMacro,
 } from '@/utils/inferCaloriesFromMacros';
 import { getDecimalSeparator } from '@/utils/localizedDecimalInput';
+import { computeMealScaleFactor, defaultMealPortion } from '@/utils/mealPortion';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
@@ -111,38 +112,6 @@ import { FullScreenModal } from './FullScreenModal';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
 import { useBarcodeCameraModal } from './useBarcodeCameraModal';
-
-function computeMealScaleFactor(
-  meal:
-    | {
-        resolvedNutritionBasis: 'per_recipe' | 'per_serving' | 'per_gram';
-        recipeServingsCount?: number;
-        servingGrams?: number;
-      }
-    | null
-    | undefined,
-  mealAmountGrams: number,
-  effectiveMealAmountGrams: number,
-  totalMealGrams: number
-): number {
-  if (!meal) {
-    return 1;
-  }
-
-  const clamped = Math.max(0.01, mealAmountGrams);
-
-  if (meal.resolvedNutritionBasis === 'per_serving') {
-    return clamped / Math.max(1, meal.recipeServingsCount ?? 1);
-  }
-
-  if (meal.resolvedNutritionBasis === 'per_gram') {
-    return totalMealGrams > 0
-      ? (clamped * Math.max(1, meal.servingGrams ?? 1)) / totalMealGrams
-      : 1;
-  }
-
-  return totalMealGrams > 0 ? Math.max(0.01, effectiveMealAmountGrams) / totalMealGrams : 1;
-}
 
 function formatTimezoneLabel(timezone?: string): string | undefined {
   return timezone ? `UTC${timezone}` : undefined;
@@ -672,13 +641,9 @@ export function FoodMealTrackingDetailsModal({
               })
             ),
           ]);
-          const referenceGrams = Math.round(meal.preparedWeightGrams ?? rawGrams);
-          setTotalMealGrams(referenceGrams);
-          if (meal.resolvedNutritionBasis === 'per_recipe') {
-            setMealAmountGrams(referenceGrams > 0 ? referenceGrams : 100);
-          } else {
-            setMealAmountGrams(1);
-          }
+          const portion = defaultMealPortion(meal, rawGrams);
+          setTotalMealGrams(portion.totalGrams);
+          setMealAmountGrams(portion.amount);
         } else {
           setMealIngredientLabels([]);
           setTotalMealGrams(0);
@@ -1400,13 +1365,7 @@ export function FoodMealTrackingDetailsModal({
     };
   }, [meal, foodLog, food, localFood, t, units]);
 
-  const effectiveMealAmountGrams = Math.max(1, mealAmountGrams);
-  const mealScaleFactor = computeMealScaleFactor(
-    meal,
-    mealAmountGrams,
-    effectiveMealAmountGrams,
-    totalMealGrams
-  );
+  const mealScaleFactor = computeMealScaleFactor(meal, mealAmountGrams, totalMealGrams);
 
   const getScaledNutrition = useCallback(() => {
     if (meal && mealNutrients) {
@@ -1682,6 +1641,13 @@ export function FoodMealTrackingDetailsModal({
         scrollViewRef={scrollViewRef}
         headerRight={
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: isFavorite }}
+            accessibilityLabel={
+              isFavorite && meal
+                ? t('food.meals.manageMealData.removeFromFavorites')
+                : t('food.foodDetails.addFavorite')
+            }
             onPress={() => setIsFavorite(!isFavorite)}
             className="flex-row items-center gap-1"
           >
@@ -1691,7 +1657,7 @@ export function FoodMealTrackingDetailsModal({
               fill={isFavorite ? theme.colors.accent.primary : 'none'}
             />
             <Text className="text-sm font-medium text-accent-primary">
-              {t('food.foodDetails.addFavorite')}
+              {isFavorite && meal ? t('meals.favorited') : t('food.foodDetails.addFavorite')}
             </Text>
           </Pressable>
         }

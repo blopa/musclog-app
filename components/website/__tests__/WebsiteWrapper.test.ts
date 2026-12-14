@@ -178,3 +178,12 @@ describe('links between website pages', () => {
     expect(text).not.toMatch(/<Link[\s>]/);
   });
 });
+
+describe('website background', () => {
+  it('repeats the app Retro pattern behind every page', () => {
+    const wrapper = source.slice(source.indexOf('export function WebsiteWrapper'));
+
+    expect(wrapper).toContain('relative isolate');
+    expect(wrapper).toMatch(/fixed inset-0 -z-10">\s*<MemphisBackground repeat \/>/);
+  });
+});

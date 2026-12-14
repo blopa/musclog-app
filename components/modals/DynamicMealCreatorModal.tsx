@@ -6,6 +6,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
 import { FilterTabs } from '@/components/FilterTabs';
+import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { StepperInput } from '@/components/theme/StepperInput';
@@ -14,9 +15,12 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import Food from '@/database/models/Food';
 import { MealService } from '@/database/services/MealService';
 import { syncMealPortionFromForm } from '@/database/services/syncMealPortionFromForm';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -24,6 +28,7 @@ import { handleError } from '@/utils/handleError';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { AddFoodItemToMealModal } from './AddFoodItemToMealModal';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type Ingredient = {
@@ -116,6 +121,7 @@ export default function DynamicMealCreatorModal({
 
   const [mealName, setMealName] = useState('');
   const [mealDescription, setMealDescription] = useState('');
+  const [isFavorite, setIsFavorite] = useState(false);
   const [preparedWeightGrams, setPreparedWeightGrams] = useState<number | undefined>(undefined);
   const [nutritionBasis, setNutritionBasis] = useState<'per_recipe' | 'per_serving' | 'per_gram'>(
     'per_recipe'
@@ -125,6 +131,17 @@ export default function DynamicMealCreatorModal({
   const [defaultPortionName, setDefaultPortionName] = useState('');
   const [mealNameError, setMealNameError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const isDirty = useFormBaseline(
+    {
+      ingredients: ingredients.map(({ food, amount }) => `${food.id}:${amount}`).join('|'),
+      mealName,
+      mealDescription,
+    },
+    { resetKeys: [visible] }
+  );
+  const nested = useCloseAfterNestedModals(onClose);
+  const guard = useDiscardGuard({ visible, isDirty, onDiscard: nested.closeAfterNested });
 
   const massUnit = getMassUnitLabel(units);
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
@@ -230,6 +247,7 @@ export default function DynamicMealCreatorModal({
           defaultPortionName:
             nutritionBasis === 'per_recipe' ? undefined : defaultPortionName.trim() || undefined,
           servingGrams: nutritionBasis === 'per_gram' ? Math.max(1, servingGrams) : undefined,
+          isFavorite,
         }
       );
 
@@ -248,6 +266,7 @@ export default function DynamicMealCreatorModal({
     mealName,
     ingredients,
     mealDescription,
+    isFavorite,
     preparedWeightGrams,
     nutritionBasis,
     recipeServingsCount,
@@ -260,13 +279,13 @@ export default function DynamicMealCreatorModal({
     onSaved,
   ]);
 
-  const handleClose = useCallback(() => {
+  const requestBuilderClose = useCallback(() => {
     if (step === 'save') {
       setStep('builder');
     } else {
-      onClose();
+      guard.requestClose();
     }
-  }, [step, onClose]);
+  }, [step, guard]);
 
   const handleMealNameChange = useCallback((text: string) => {
     setMealName(text);
@@ -293,7 +312,7 @@ export default function DynamicMealCreatorModal({
     <>
       <FullScreenModal
         visible={visible}
-        onClose={handleClose}
+        onClose={requestBuilderClose}
         scrollable={false}
         title={
           step === 'save'
@@ -435,6 +454,8 @@ export default function DynamicMealCreatorModal({
               multiline
             />
 
+            <MealFavoriteToggle value={isFavorite} onValueChange={setIsFavorite} />
+
             <View className="gap-4">
               <Text className="text-sm font-medium text-text-secondary">
                 {t('food.foodDetails.serving')}
@@ -524,6 +545,9 @@ export default function DynamicMealCreatorModal({
             }}
           />
         ) : null}
+        <NestedModalScope closer={nested}>
+          <DiscardChangesModal {...guard.confirmationProps} />
+        </NestedModalScope>
       </FullScreenModal>
     </>
   );

@@ -5,6 +5,7 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 
 import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { SnackbarHost } from '@/components/SnackbarHost';
+import { SkipExitingOnClose } from '@/components/theme/SkipExitingOnClose';
 import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import { useModalPresentationWatchdog } from '@/hooks/useModalPresentationWatchdog';
 import { NestedModalContext, useNestedModalGuard } from '@/hooks/useNestedModalGuard';
@@ -46,15 +47,17 @@ export function Modal({
             native scroll gestures (e.g. Gesture.Simultaneous + Gesture.Native).
           - SafeAreaProvider: needed so SafeAreaView/useSafeAreaInsets returns
             real insets instead of zero, preventing content behind the status bar. */}
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-          <NestedModalContext.Provider value={tracker}>
-            {transparent ? children : <ThemeTransitionHost>{children}</ThemeTransitionHost>}
-            <SnackbarHost />
-            <AppLockOverlay />
-          </NestedModalContext.Provider>
-        </SafeAreaProvider>
-      </GestureHandlerRootView>
+      <SkipExitingOnClose>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+            <NestedModalContext.Provider value={tracker}>
+              {transparent ? children : <ThemeTransitionHost>{children}</ThemeTransitionHost>}
+              <SnackbarHost />
+              <AppLockOverlay />
+            </NestedModalContext.Provider>
+          </SafeAreaProvider>
+        </GestureHandlerRootView>
+      </SkipExitingOnClose>
     </RNModal>
   );
 }

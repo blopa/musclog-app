@@ -31,6 +31,7 @@
     "outputNotice": {
       "chat": "O treinador é uma IA, não uma pessoa, e costuma errar. Suas respostas não são consultoria médica.",
       "estimate": "Estimativa da IA: pode estar muito fora do real. Confira os alimentos e as quantidades antes de registrar.",
+      "mealSave": "Estimativa da IA: pode estar muito fora do real. Confira os alimentos e as quantidades antes de salvar a refeição.",
       "plan": "Escrito pela IA: confira se é adequado para você antes de treinar com ele.",
       "insight": "Escrito pela IA e pode estar errado. Não é consultoria médica, nutricional ou de treinamento.",
       "import": "Lido pela IA: confira cada valor antes de salvar.",

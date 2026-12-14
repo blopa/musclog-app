@@ -13,9 +13,6 @@ The workout screen in Musclog now has its own microphone button that takes exact
 ![The Guided workout view for Barbell Bench Press - Medium Grip with the circular microphone button beside Complete set](/images/blog/2026/12/workout-voice-guided.webp 'Guided view: the microphone sits next to Complete set.')
 ![The Inline workout view for Barbell Bench Press - Medium Grip with the Hold to speak button above the rest timer](/images/blog/2026/12/workout-voice-inline.webp 'Inline view: Hold to speak sits above the rest timer.')
 
-![The Guided workout view for Barbell Bench Press - Medium Grip with the circular microphone button beside Complete set](/images/blog/2026/12/workout-voice-guided.png 'Guided view: the microphone sits next to Complete set.')
-![The Inline workout view for Barbell Bench Press - Medium Grip with the Hold to speak button above the rest timer](/images/blog/2026/12/workout-voice-inline.png 'Inline view: Hold to speak sits above the rest timer.')
-
 ## Log a set
 
 Say what you did, in the order that comes naturally. Musclog opens a short form for the set you are on, with what it heard already filled in:
@@ -29,9 +26,6 @@ You check it and tap save. From there it works like completing the set by hand, 
 
 ![Holding the workout microphone button dims the screen, animates a waveform and displays the live transcript: 12 reps of 86 kilos, 3 in reserve](/images/blog/2026/12/workout-voice-listening.webp 'Hold the microphone and say what you did; words appear live as you speak.')
 ![The Log set confirmation sheet for Barbell Bench Press - Medium Grip, Set 1, prefilled with 86 kg, 12 reps and 3 RIR and a Save set button](/images/blog/2026/12/workout-voice-log-set.webp 'The Log set sheet opens with weight, reps and RIR filled in, ready to check and save.')
-
-![Holding the workout microphone button dims the screen, animates a waveform and displays the live transcript: 12 reps of 86 kilos, 3 in reserve](/images/blog/2026/12/workout-voice-listening.png 'Hold the microphone and say what you did; words appear live as you speak.')
-![The Log set confirmation sheet for Barbell Bench Press - Medium Grip, Set 1, prefilled with 86 kg, 12 reps and 3 RIR and a Save set button](/images/blog/2026/12/workout-voice-log-set.png 'The Log set sheet opens with weight, reps and RIR filled in, ready to check and save.')
 
 If you say "kilos" or "pounds", that unit is used. If you don't, Musclog uses the unit you already have for that exercise.
 
@@ -48,11 +42,6 @@ A set is only one of the things that happen in a workout:
 ![The Move to next exercise confirmation dialog noting Barbell Bench Press - Medium Grip still has 1 set left before moving to Overhead Press](/images/blog/2026/12/workout-voice-next-exercise.webp '"Next exercise" asks first when sets are still left.')
 ![The workout screen with the rest timer counting down from 1:30 and a confirmation bar reading Rest timer set to 1:30.](/images/blog/2026/12/workout-voice-rest-timer.webp '"Start a 90 second rest" starts the timer straight away.')
 ![The Notes sheet for Barbell Bench Press - Medium Grip with left shoulder felt tight on the last set prefilled under This workout](/images/blog/2026/12/workout-voice-note.webp '"Note: ..." opens the exercise notes with your words filled in.')
-
-![The Skip this set confirmation dialog asking whether to skip Set 1 of Barbell Bench Press - Medium Grip](/images/blog/2026/12/workout-voice-skip-set.png '"Skip this set" asks before skipping.')
-![The Move to next exercise confirmation dialog noting Barbell Bench Press - Medium Grip still has 1 set left before moving to Overhead Press](/images/blog/2026/12/workout-voice-next-exercise.png '"Next exercise" asks first when sets are still left.')
-![The workout screen with the rest timer counting down from 1:30 and a confirmation bar reading Rest timer set to 1:30.](/images/blog/2026/12/workout-voice-rest-timer.png '"Start a 90 second rest" starts the timer straight away.')
-![The Notes sheet for Barbell Bench Press - Medium Grip with left shoulder felt tight on the last set prefilled under This workout](/images/blog/2026/12/workout-voice-note.png '"Note: ..." opens the exercise notes with your words filled in.')
 
 And you can still ask for other things from the same button. If a sentence is not one of the workout commands, such as "how much protein do I need?" or "I weigh 82 kilos", it goes to the [voice commands you know from the rest of the app](/blog/2026/11/talk-to-musclog-to-get-things-done), as long as you have AI set up. Without AI, Musclog shows you the words it heard.
 

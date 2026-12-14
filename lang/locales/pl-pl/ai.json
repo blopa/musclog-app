@@ -31,6 +31,7 @@
     "outputNotice": {
       "chat": "Trener to AI, a nie człowiek, i często popełnia błędy. Jego odpowiedzi nie są poradą medyczną.",
       "estimate": "Szacunek AI: może znacznie odbiegać od prawdy. Sprawdź produkty i ilości, zanim go zapiszesz.",
+      "mealSave": "Szacunek AI: może znacznie odbiegać od prawdy. Sprawdź produkty i ilości, zanim zapiszesz posiłek.",
       "plan": "Napisane przez AI: sprawdź, czy pasuje do Ciebie, zanim zaczniesz według niego trenować.",
       "insight": "Napisane przez AI i może być błędne. Nie jest poradą medyczną, dietetyczną ani treningową.",
       "import": "Odczytane przez AI: sprawdź każdą wartość, zanim ją zapiszesz.",

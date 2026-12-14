@@ -90,7 +90,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 6. Thinking level. AI behavior → "Thinking level" → pick Off, Medium, High or Tokenmaxxing. High or Tokenmaxxing with Musclog Iron asks "Use High thinking?" or "Use Tokenmaxxing?" first; Tokenmaxxing may ask you to confirm it is you.
 7. Photo quality. AI behavior → Image processing → Photo quality → Low, Medium, High or Max. Changing it changes only what is sent.
 8. Meal camera flow. AI behavior → "AI meal camera" → Detailed or Quick.
-9. Custom prompt. AI behavior → "Manage custom prompts" → "Add prompt" → name, context, content, Active → save. "Delete prompt" asks "Are you sure you want to delete this prompt?".
+9. Custom prompt. AI behavior → "Manage custom prompts" → "Add prompt" → name, context, content, Active → save. "Delete prompt" asks "Are you sure you want to delete this prompt?". Closing the editor after a change asks "Discard your changes?".
 10. Error paths. A wrong key shows a failed test result; a network failure in "Test key" is reported as a connection problem, not a rejected key.
 
 ## Programmatic interaction

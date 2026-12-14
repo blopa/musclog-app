@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Q } from '@nozbe/watermelondb';
+import { type SetStateAction, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
@@ -6,11 +7,16 @@ import type { WorkoutType } from '@/constants/workoutTypes';
 import { DEFAULT_WORKOUT_TYPE, isWorkoutType } from '@/constants/workoutTypes';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { database } from '@/database';
+import { findLiveIds } from '@/database/findLiveIds';
 import Exercise from '@/database/models/Exercise';
+import { fetchByIds } from '@/database/queryByIds';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
+import { useFormFields } from '@/hooks/useFormFields';
+import type { WorkoutDraft } from '@/utils/drafts/schemas';
 import { handleError } from '@/utils/handleError';
+import { toProgressionRule } from '@/utils/progressionRuleSchema';
 import {
   createExerciseOption,
   type ExerciseMetadata,
@@ -25,6 +31,7 @@ import {
 import {
   DEFAULT_WORKOUT_INSIGHTS_TYPE,
   parseWorkoutInsightsType,
+  type WorkoutInsightsType,
 } from '@/utils/workoutInsightsType';
 
 import { useSettings } from './useSettings';
@@ -48,6 +55,27 @@ export interface AddExerciseData {
   notes?: string;
 }
 
+type WorkoutFields = Omit<WorkoutDraft, 'exercises' | 'insights' | 'type'> & {
+  insights: WorkoutInsightsType;
+  type: WorkoutType;
+  exercises: SelectorOption<string>[];
+  metadata: Map<string, ExerciseMetadata>;
+};
+
+function blankWorkout(title: string): WorkoutFields {
+  return {
+    title,
+    description: '',
+    insights: DEFAULT_WORKOUT_INSIGHTS_TYPE,
+    type: DEFAULT_WORKOUT_TYPE,
+    icon: undefined,
+    days: [],
+    planIds: [],
+    exercises: [],
+    metadata: new Map(),
+  };
+}
+
 export function useWorkoutForm({
   templateId,
   onSaveSuccess,
@@ -59,23 +87,58 @@ export function useWorkoutForm({
   const theme = useTheme();
   const isEditMode = !!templateId;
 
-  const [workoutTitle, setWorkoutTitle] = useState(initialTitle ?? '');
+  const [form, setField, setForm] = useFormFields<WorkoutFields>(() =>
+    blankWorkout(initialTitle ?? '')
+  );
+  const {
+    title: workoutTitle,
+    description,
+    insights: workoutInsights,
+    type: workoutType,
+    icon,
+    days: selectedDays,
+    planIds: selectedPlanIds,
+    exercises,
+    metadata: exerciseMetadata,
+  } = form;
   const [titleError, setTitleError] = useState<string | null>(null);
-  const [description, setDescription] = useState('');
-  const [workoutInsights, setWorkoutInsights] = useState(DEFAULT_WORKOUT_INSIGHTS_TYPE);
-  const [workoutType, setWorkoutType] = useState<WorkoutType>(DEFAULT_WORKOUT_TYPE);
-  const [icon, setIcon] = useState<string | undefined>(undefined);
-  const [selectedDays, setSelectedDays] = useState<number[]>([]);
-  const [selectedPlanIds, setSelectedPlanIds] = useState<string[]>([]);
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(isEditMode);
   const [isSaving, setIsSaving] = useState(false);
-
   const [selectedExercises, setSelectedExercises] = useState<string[]>([]);
-  const [exercises, setExercises] = useState<SelectorOption<string>[]>([]);
-  const [exerciseMetadata, setExerciseMetadata] = useState<Map<string, ExerciseMetadata>>(
-    new Map()
+
+  const setDescription = useCallback((value: string) => setField('description', value), [setField]);
+  const setWorkoutInsights = useCallback(
+    (value: WorkoutInsightsType) => setField('insights', value),
+    [setField]
   );
+  const setWorkoutType = useCallback((value: WorkoutType) => setField('type', value), [setField]);
+  const setIcon = useCallback((value: string | undefined) => setField('icon', value), [setField]);
+  const setSelectedPlanIds = useCallback(
+    (value: SetStateAction<string[]>) => setField('planIds', value),
+    [setField]
+  );
+  const setExercises = useCallback(
+    (value: SetStateAction<SelectorOption<string>[]>) => setField('exercises', value),
+    [setField]
+  );
+  const setExerciseMetadata = useCallback(
+    (value: SetStateAction<Map<string, ExerciseMetadata>>) => setField('metadata', value),
+    [setField]
+  );
+
+  const draftValue = useMemo<WorkoutDraft>(() => {
+    const { exercises: options, metadata, ...fields } = form;
+
+    return {
+      ...fields,
+      exercises: options.flatMap(({ id }) => {
+        const details = metadata.get(id);
+
+        return details ? [{ id, ...details }] : [];
+      }),
+    };
+  }, [form]);
 
   const loadTemplate = useCallback(async () => {
     if (!isEditMode || !templateId) {
@@ -89,29 +152,28 @@ export function useWorkoutForm({
         WorkoutPlanRepository.getMembershipsForTemplate(templateId).fetch(),
       ]);
 
-      setWorkoutTitle(template.name ?? '');
-      setDescription(template.description || '');
-      setWorkoutInsights(parseWorkoutInsightsType(template.workoutInsightsType));
-      setWorkoutType(isWorkoutType(template.type) ? template.type : DEFAULT_WORKOUT_TYPE);
-      setIcon(template.icon ?? undefined);
-
       const standaloneDays = transformScheduleDays(schedule);
-      setSelectedDays(standaloneDays.length > 0 ? standaloneDays : (template.weekDaysJson ?? []));
-      setSelectedPlanIds(planMemberships.map((membership) => membership.planId));
+      setForm((current) => ({
+        ...current,
+        title: template.name ?? '',
+        description: template.description || '',
+        insights: parseWorkoutInsightsType(template.workoutInsightsType),
+        type: isWorkoutType(template.type) ? template.type : DEFAULT_WORKOUT_TYPE,
+        icon: template.icon ?? undefined,
+        days: standaloneDays.length > 0 ? standaloneDays : (template.weekDaysJson ?? []),
+        planIds: planMemberships.map((membership) => membership.planId),
+      }));
 
       const exercisesInWorkout = await WorkoutTemplateService.convertTemplateExercisesToUI(
         templateExercises,
         sets
       );
 
-      const exerciseOptions = transformExercisesToOptions(exercisesInWorkout, units);
-      setExercises(exerciseOptions);
-
-      const metadataMap = new Map<string, ExerciseMetadata>();
-      exercisesInWorkout.forEach((ex) => {
-        metadataMap.set(ex.id, extractExerciseMetadata(ex));
-      });
-      setExerciseMetadata(metadataMap);
+      setForm((current) => ({
+        ...current,
+        exercises: transformExercisesToOptions(exercisesInWorkout, units),
+        metadata: new Map(exercisesInWorkout.map((ex) => [ex.id, extractExerciseMetadata(ex)])),
+      }));
     } catch (error) {
       handleError(error, 'useWorkoutForm.loadTemplate', {
         snackbarMessage: t('createWorkout.loadError'),
@@ -120,7 +182,7 @@ export function useWorkoutForm({
     } finally {
       setIsLoading(false);
     }
-  }, [isEditMode, templateId, t, units]);
+  }, [isEditMode, templateId, t, units, setForm]);
 
   useEffect(() => {
     if (!isEditMode) {
@@ -134,20 +196,22 @@ export function useWorkoutForm({
     runLoad();
   }, [isEditMode, loadTemplate]);
 
-  const updateWorkoutTitle = useCallback((value: string) => {
-    setWorkoutTitle(value);
-    setTitleError(null);
-  }, []);
+  const updateWorkoutTitle = useCallback(
+    (value: string) => {
+      setField('title', value);
+      setTitleError(null);
+    },
+    [setField]
+  );
 
-  const toggleDay = useCallback((index: number) => {
-    setSelectedDays((prevDays) => {
-      if (prevDays.includes(index)) {
-        return prevDays.filter((d) => d !== index);
-      } else {
-        return [...prevDays, index].sort();
-      }
-    });
-  }, []);
+  const toggleDay = useCallback(
+    (index: number) => {
+      setField('days', (days) =>
+        days.includes(index) ? days.filter((d) => d !== index) : [...days, index].sort()
+      );
+    },
+    [setField]
+  );
 
   const handleAddExerciseWithMetadata = useCallback(
     async (exerciseData: AddExerciseData) => {
@@ -188,7 +252,7 @@ export function useWorkoutForm({
         });
       }
     },
-    [theme, units, t]
+    [theme, units, t, setExerciseMetadata, setExercises]
   );
 
   const handleSave = useCallback(async () => {
@@ -244,22 +308,28 @@ export function useWorkoutForm({
     triggerConfetti,
   ]);
 
-  const handleExerciseOrderChange = useCallback((reorderedExercises: SelectorOption<string>[]) => {
-    setExercises(reorderedExercises);
-    setExerciseMetadata((prev) => updateMetadataWithGroupIds(prev, reorderedExercises));
-  }, []);
+  const handleExerciseOrderChange = useCallback(
+    (reorderedExercises: SelectorOption<string>[]) => {
+      setExercises(reorderedExercises);
+      setExerciseMetadata((prev) => updateMetadataWithGroupIds(prev, reorderedExercises));
+    },
+    [setExercises, setExerciseMetadata]
+  );
 
-  const handleDeleteExercises = useCallback((exerciseIds: string[]) => {
-    setExercises((prev) => prev.filter((exercise) => !exerciseIds.includes(exercise.id)));
+  const handleDeleteExercises = useCallback(
+    (exerciseIds: string[]) => {
+      setExercises((prev) => prev.filter((exercise) => !exerciseIds.includes(exercise.id)));
 
-    setExerciseMetadata((prev) => {
-      const updated = new Map(prev);
-      exerciseIds.forEach((id) => updated.delete(id));
-      return updated;
-    });
+      setExerciseMetadata((prev) => {
+        const updated = new Map(prev);
+        exerciseIds.forEach((id) => updated.delete(id));
+        return updated;
+      });
 
-    setSelectedExercises([]);
-  }, []);
+      setSelectedExercises([]);
+    },
+    [setExercises, setExerciseMetadata]
+  );
 
   const handleUpdateExerciseNotes = useCallback(
     (exerciseId: string, notes: string | undefined) => {
@@ -304,10 +374,56 @@ export function useWorkoutForm({
         })
       );
     },
-    [exerciseMetadata, units]
+    [exerciseMetadata, units, setExerciseMetadata, setExercises]
   );
 
+  const restoreForm = useCallback(
+    async (saved: WorkoutDraft) => {
+      const [records, planIds] = await Promise.all([
+        fetchByIds<Exercise>(
+          'exercises',
+          'id',
+          saved.exercises.map((item) => item.id),
+          Q.where('deleted_at', Q.eq(null))
+        ),
+        findLiveIds('workout_plans', saved.planIds),
+      ]);
+      const recordsById = new Map(records.map((record) => [record.id, record]));
+      const restored = saved.exercises.flatMap(({ id, progression, ...rest }) => {
+        const exercise = recordsById.get(id);
+        const metadata: ExerciseMetadata = {
+          ...rest,
+          progression: toProgressionRule(progression),
+        };
+
+        return exercise ? [{ exercise, metadata }] : [];
+      });
+
+      setForm({
+        ...saved,
+        insights: parseWorkoutInsightsType(saved.insights),
+        type: isWorkoutType(saved.type) ? saved.type : DEFAULT_WORKOUT_TYPE,
+        planIds: saved.planIds.filter((id) => planIds.has(id)),
+        exercises: restored.map(({ exercise, metadata }) => ({
+          ...createExerciseOption(theme, { exercise, ...metadata, units }),
+          hasNotes: Boolean(metadata.notes),
+        })),
+        metadata: new Map(restored.map(({ exercise, metadata }) => [exercise.id, metadata])),
+      });
+    },
+    [theme, units, setForm]
+  );
+
+  const resetForm = useCallback(() => {
+    setForm(blankWorkout(initialTitle ?? ''));
+    setTitleError(null);
+    setSelectedExercises([]);
+  }, [initialTitle, setForm]);
+
   return {
+    draftValue,
+    restoreForm,
+    resetForm,
     workoutTitle,
     description,
     workoutInsights,

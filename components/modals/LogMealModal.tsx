@@ -1,5 +1,5 @@
 import { Check, Repeat } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -48,6 +48,16 @@ type LogMealModalProps = {
   initialMealType?: MealType;
   initialDate?: Date;
   onLogMeal: (data: LogMealData) => void | Promise<void>;
+  notice?: ReactNode;
+} & (
+  | { edit: MealReviewEdit; onEdit: (patch: MealReviewEdit) => void }
+  | { edit?: never; onEdit?: never }
+);
+
+export type MealReviewEdit = {
+  ingredients?: TrackMealIngredient[];
+  changedRows?: number[];
+  portionGrams?: number;
 };
 
 export type LogMealData = {
@@ -83,10 +93,27 @@ export function LogMealModal({
   initialMealType,
   initialDate,
   onLogMeal,
+  edit: ownerEdit,
+  onEdit,
+  notice,
 }: LogMealModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { intuitiveEatingMode } = useSettings();
+  const [localEdit, setLocalEdit] = useKeyedState<MealReviewEdit>(() => ({}), [ingredients]);
+  const edit = ownerEdit ?? localEdit;
+  const applyEdit = useCallback(
+    (patch: MealReviewEdit) => {
+      if (onEdit) {
+        onEdit(patch);
+
+        return;
+      }
+
+      setLocalEdit((current) => ({ ...current, ...patch }));
+    },
+    [onEdit, setLocalEdit]
+  );
   const {
     foods,
     items,
@@ -96,7 +123,7 @@ export function LogMealModal({
     cancelChange,
     replace,
     rememberChanged,
-  } = useMealReviewFoods(ingredients, visible);
+  } = useMealReviewFoods({ ingredients, edit, onEdit: applyEdit, visible });
   const syncKeyDeps = [visible, initialDate, initialMealType];
   const [selectedDate, setSelectedDate] = useKeyedState<Date>(
     (previous) =>
@@ -122,10 +149,7 @@ export function LogMealModal({
 
   const referenceGrams = useMemo(() => Math.max(meal.grams ?? 100, 1), [meal.grams]);
 
-  const [portionGrams, setPortionGrams] = useKeyedState<number>(
-    (previous) => (previous === undefined || visible ? referenceGrams : previous.value),
-    [visible ? referenceGrams : undefined]
-  );
+  const portionGrams = edit.portionGrams ?? referenceGrams;
 
   const portionScale = portionGrams / referenceGrams;
 
@@ -156,10 +180,8 @@ export function LogMealModal({
   }
 
   const handlePortionGramsChange = useCallback(
-    (g: number) => {
-      setPortionGrams(clampPortionGrams(g));
-    },
-    [setPortionGrams]
+    (g: number) => applyEdit({ portionGrams: clampPortionGrams(g) }),
+    [applyEdit]
   );
 
   const handleLogMeal = useCallback(async () => {
@@ -215,6 +237,7 @@ export function LogMealModal({
       closable={!isLogging}
     >
       <View className="mb-6 mt-6 gap-6 px-4">
+        {notice}
         <FoodNutritionSectionCard
           food={{
             name: singleFood ? singleFood.name : meal.name,

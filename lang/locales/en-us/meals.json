@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Favorited",
+    "favoriteLogged": "{{name}} added to {{meal}} · {{day}}",
+    "wholeRecipe": "Whole recipe",
+    "showLess": "Show less",
     "title": "My meals",
     "filters": {
       "all": "All",
@@ -67,10 +71,22 @@
       "describeLabel": "Describe your preferences",
       "preferencesLabel": "Preferences",
       "placeholder": "e.g. High protein meals for muscle building, I prefer chicken and rice, avoid dairy...",
+      "requirement": "Write at least {{count}} characters to continue.",
+      "requirementWithPhotos": "Write at least {{count}} characters or add a photo to continue.",
       "applyLabel": "Generate meals",
       "errorMessage": "Couldn't generate meals. Please try again.",
       "aiNotConfigured": "AI features are not configured. Please add a Gemini or OpenAI API key in Settings.",
-      "generating": "Generating meals..."
+      "generating": "Generating meals...",
+      "generatingTitle": "Building your meal",
+      "reviewTitle": "Review your meal",
+      "youAsked": "You asked for",
+      "foodCount_one": "{{count}} food",
+      "foodCount_few": "{{count}} foods",
+      "foodCount_many": "{{count}} foods",
+      "foodCount_other": "{{count}} foods",
+      "save": "Save meal",
+      "regenerate": "Regenerate",
+      "saveError": "Couldn't save the meal. Please try again."
     },
     "dynamicCreator": {
       "title": "Dynamic meal creator",

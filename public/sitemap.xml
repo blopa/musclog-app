@@ -6480,6 +6480,9 @@
     <loc>https://musclog.app/en/blog/tag/musclog/page/7</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/musclog/page/8</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/musclog-iron</loc>
   </url>
   <url>
@@ -6918,6 +6921,9 @@
     <loc>https://musclog.app/en/blog/2026/12/adding-a-motion-sensor-no-longer-feels-like-a-developer-tool</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/12/archive-meals-and-workouts-without-deleting-them</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers</loc>
   </url>
   <url>
@@ -6928,6 +6934,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/how-musclogs-coach-decides-which-data-to-read</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/how-to-make-convincing-loading-skeletons-in-react-native</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/i-checked-every-add-button-in-musclog</loc>

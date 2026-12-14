@@ -24,10 +24,20 @@ sources:
   - components/camera/
   - context/SmartCameraContext.tsx
   - utils/galleryImagePicker.ts
+  - hooks/useCameraCaptureFlow.ts
+  - hooks/useGalleryCaptureFlow.ts
+  - utils/mealPhotoDraft.ts
+  - utils/mealPhotoFiles.ts
   - utils/aiLabelProduct.ts
   - utils/labelEnergy.ts
   - utils/cameraAvailability.ts
   - app/+native-intent.tsx
+  - hooks/useFormDraft.ts
+  - hooks/useOpenSession.ts
+  - hooks/useMealReviewFoods.ts
+  - utils/drafts/
+  - components/DraftRestoredNotice.tsx
+  - database/findLiveIds.ts
 tests:
   - components/camera/__tests__/MealPhotoDetailsModal.dom.test.tsx
   - components/camera/__tests__/useMealCameraSession.dom.test.tsx
@@ -48,6 +58,8 @@ tests:
   - components/__tests__/cameraShutter.test.ts
   - components/__tests__/cameraWarmUp.test.ts
   - components/__tests__/CameraErrorBoundary.dom.test.tsx
+  - hooks/__tests__/useFormDraft.test.ts
+  - utils/drafts/__tests__/draftStore.test.ts
 settings: [ai_meal_camera_flow, ai_image_quality, label_energy_unit]
 testIds: [camera-cancel-processing]
 related: [food-logging, food-diary, ai-providers, on-device-ai, home, widgets, devices-bluetooth]
@@ -86,9 +98,9 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Entry 2: the navigation bar's centre button opens the camera when its setting `nav_center_action` is `camera` (the other value is `voice`); The choice is listed in Visual settings (`VisualSettingsModal`, camera or voice; the default is camera).
 - Entry 3: Home quick actions "scan_barcode" and "ai_photo" open the camera (home screen actions, see [home](home.md)).
 - Entry 4: home screen widget (Android and iOS) with `open-camera`: opens barcode scan on Home (`app/+native-intent.tsx` stores the action; `app/app/(tabs)/index.tsx` drains it).
-- Mode picker labels at the top of the sheet: "Barcode", "AI label", "AI meal" (`food.aiCamera.modes`). The mode picker is hidden while a meal draft is open.
+- Mode picker labels at the top of the sheet: "Barcode", "AI label", "AI meal" (`food.aiCamera.modes`). The mode picker is hidden while a meal draft is open, except for a draft restored from an earlier visit.
 - Titles per mode: "Snap your meal" (hint "Macros estimated by AI"), "Scan a label", "Scan a barcode" (hint "Detected automatically"). Sheet title "Camera".
-- Leave: the close control. With a meal draft open, closing reopens the draft sheet instead of closing the camera, unless an estimate is running.
+- Leave: the close control. Closing the camera keeps the meal draft, photos included; only on the web, where photos cannot be kept, does closing with a draft open reopen the draft sheet instead, unless an estimate is running.
 - Permission: "Camera permission is required to use this feature" with "Grant permission".
 
 - The camera offers the context button in every AI non-barcode mode (meal and label) while no photo draft exists. In meal mode it opens `AINutritionTrackingContextModal` ("Add context for AI": description and quick tags), which My meals opens too; in label mode it opens `AILabelContextModal`.
@@ -133,6 +145,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 
 ## Gotchas
 
+- Intended: the meal photos, name, note, origin, added fat and tags, and an estimate still waiting for review (with replaced foods and portion), are autosaved. Reopening the camera in AI meal mode restores the photos (on the draft button) or reopens the review, each with "Draft restored · Start over"; logging or Start over clears them. Barcode and label modes never restore.
 - Intended: barcode scanning has no shutter, and every still capture is cropped before it is processed.
 - Intended: the first photo is the one saved with the meal; the other photos only inform the estimate.
 - Intended: the Apple on-device model cannot read meal photos, so the AI meal mode is not offered with it.

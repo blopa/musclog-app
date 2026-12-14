@@ -2,8 +2,10 @@ import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
+import { GenericCard } from '@/components/cards/GenericCard';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Button } from '@/components/theme/Button';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
@@ -18,6 +20,23 @@ jest.mock('react-native', () => ({
 const mockedTheme = jest.mocked(useTheme);
 const rulesOf = (element: Element) =>
   element.closest('[data-layout]')?.getAttribute('data-layout') ?? null;
+
+const grows = (element: Element) => Number(getComputedStyle(element).flexGrow) > 0;
+
+function holderOf(element: Element): Element | null {
+  let holder = element.parentElement;
+  while (holder?.hasAttribute('data-layout')) {
+    holder = holder.parentElement;
+  }
+
+  return holder;
+}
+
+const boxesStretchedOnPhones = (container: Element) =>
+  Array.from(container.querySelectorAll('*'))
+    .filter((element) => !element.hasAttribute('data-layout') && grows(element))
+    .map(holderOf)
+    .filter((holder) => holder !== null && holder !== container && rulesOf(holder) === null);
 
 // Android and iOS stretch a plate over the whole screen under their default rules, because its
 // layers use `flexGrow`; the browser rules do not.
@@ -51,6 +70,26 @@ describe('plated layout rules', () => {
     expect(rulesOf(screen.getByTestId('box'))).toBe('strict');
     expect(rulesOf(holder)).toBe('compatibility');
     expect(rulesOf(face)).toBe('strict');
+  });
+
+  it.each([
+    ['an auto width Button', <Button label="Now" width="auto" />],
+    ['a full width Button', <Button label="Now" width="full" />],
+    ['a sharing Button', <Button label="Now" width="flex-1" />],
+    ['a disabled Button', <Button label="Now" width="auto" disabled />],
+    ['a SkinBox', <SkinBox>Content</SkinBox>],
+    ['a SkinPressable', <SkinPressable>Content</SkinPressable>],
+    [
+      'a filling pressable card',
+      <GenericCard isPressable fill onPress={jest.fn()}>
+        <Text>Content</Text>
+      </GenericCard>,
+    ],
+  ])('leaves no box of %s to stretch over the screen', (_name, element) => {
+    const { container } = render(element);
+
+    expect(Array.from(container.querySelectorAll('*')).some(grows)).toBe(true);
+    expect(boxesStretchedOnPhones(container)).toEqual([]);
   });
 
   it('keeps the usual rules for a surface its parent bounds, whose body fills it', () => {

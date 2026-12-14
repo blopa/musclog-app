@@ -2,6 +2,7 @@ import { Check, CheckCircle2, ChevronRight, Circle } from 'lucide-react-native';
 import { type ComponentProps, type ComponentType, type ReactNode, useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { PlatedOptionIndicator } from '@/components/skin/PlatedOptionRow';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { ListGroupContext } from '@/components/theme/ListGroup';
@@ -57,11 +58,14 @@ export function ListRow(props: ListRowProps) {
 
 function PlatedListRow(props: ListRowProps) {
   const cramped = useIsCramped();
+  const choiceTone: ToneName = props.selected ? 'yellow' : 'dark';
+  const isGroupedChoice = props.variant === 'grouped' && props.selected !== undefined;
+  const stickerTone = isGroupedChoice ? choiceTone : (props.stickerTone ?? 'primary');
   const decorate = (renderIcon: (color: string) => ReactNode, color: string) =>
     cramped ? (
       renderIcon(color)
     ) : (
-      <Sticker tone={props.stickerTone ?? 'primary'} tilt={props.stickerTilt ?? 0}>
+      <Sticker tone={stickerTone} tilt={props.stickerTilt ?? 0}>
         {renderIcon}
       </Sticker>
     );
@@ -94,7 +98,10 @@ function ListRowBody({
   const isGrouped = variant === 'grouped';
   const { flush } = useContext(ListGroupContext);
   const boxed = plated && !isGrouped;
-  const tone: SkinBoxTone = boxed && selected ? 'primary' : 'neutral';
+  const picked = isGrouped && selected === true;
+  const tone: SkinBoxTone = plated && selected ? 'primary' : 'neutral';
+  const pickedFill =
+    picked && plated && isPlated(theme.skin) ? theme.skin.tones.primary.fill : null;
   const skinInk = useSkinInk(tone);
   const accent = skinInk ?? theme.colors.accent.primary;
   const faint = skinInk ?? theme.colors.text.tertiary;
@@ -102,7 +109,7 @@ function ListRowBody({
   if (variant === 'card') {
     surface = 'rounded-control border border-border-light bg-bg-card';
   } else if (isGrouped) {
-    surface = '';
+    surface = picked && !plated ? 'bg-accent-primary/10' : '';
   }
 
   let choiceBorder = '';
@@ -111,8 +118,16 @@ function ListRowBody({
   }
 
   let defaultTrailing: ReactNode = <ChevronRight size={theme.iconSize.sm} color={faint} />;
-  if (isChoice && isGrouped) {
-    defaultTrailing = selected ? <Check size={theme.iconSize.md} color={accent} /> : null;
+  if (picked) {
+    defaultTrailing = plated ? (
+      <PlatedOptionIndicator selected round />
+    ) : (
+      <View className="h-6 w-6 items-center justify-center rounded-full bg-accent-primary">
+        <Check size={theme.iconSize.sm} color={theme.colors.text.onAccent} strokeWidth={3} />
+      </View>
+    );
+  } else if (isChoice && isGrouped) {
+    defaultTrailing = null;
   } else if (isChoice) {
     defaultTrailing = selected ? (
       <CheckCircle2 size={theme.iconSize.md} color={accent} />
@@ -120,6 +135,9 @@ function ListRowBody({
       <Circle size={theme.iconSize.md} color={faint} />
     );
   }
+
+  const titleInk = skinInk ?? titleColor;
+  const titleStyle = titleInk ? { color: titleInk } : undefined;
 
   const rowProps: ComponentProps<typeof Pressable> = {
     accessibilityRole: isChoice ? 'radio' : 'button',
@@ -130,6 +148,7 @@ function ListRowBody({
     onPress,
     testID,
     android_ripple: isGrouped ? { color: theme.colors.background.ink10 } : undefined,
+    style: pickedFill ? { backgroundColor: pickedFill } : undefined,
     className: `flex-row items-center gap-3 py-3 ${
       flush && isGrouped ? 'min-h-14 px-6 active:bg-ink/5' : 'px-4 active:opacity-80'
     } ${isGrouped && !flush ? 'min-h-[52px]' : 'min-h-14'} ${surface} ${choiceBorder}`,
@@ -144,7 +163,7 @@ function ListRowBody({
               decorateIcon,
               skinInk ??
                 iconColor ??
-                (isGrouped ? theme.colors.text.secondary : theme.colors.accent.primary)
+                (isGrouped && !picked ? theme.colors.text.secondary : theme.colors.accent.primary)
             )
           : null)}
       <View className="min-w-0 flex-1">
@@ -152,19 +171,20 @@ function ListRowBody({
           <Text className="text-xs font-medium text-text-secondary">{overline}</Text>
         ) : null}
         <Text
-          className="text-base font-medium text-text-primary"
-          style={
-            plated && variant === 'card'
-              ? [displayFont, titleColor ? { color: titleColor } : undefined]
-              : titleColor
-                ? { color: titleColor }
-                : undefined
-          }
+          className={`text-base text-text-primary ${picked ? 'font-semibold' : 'font-medium'}`}
+          style={plated && variant === 'card' ? [displayFont, titleStyle] : titleStyle}
           numberOfLines={2}
         >
           {title}
         </Text>
-        {subtitle ? <Text className="text-xs text-text-secondary">{subtitle}</Text> : null}
+        {subtitle ? (
+          <Text
+            className="text-xs text-text-secondary"
+            style={skinInk ? { color: skinInk } : undefined}
+          >
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
       {value ? (
         <Text className="shrink-0 text-sm text-text-secondary" numberOfLines={1}>

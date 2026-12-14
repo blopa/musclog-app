@@ -63,6 +63,7 @@ import {
   diaryLogKey,
   resolveDiarySelection,
 } from '@/components/nutrition/foodDiarySelection';
+import { FoodDiarySkeleton } from '@/components/nutrition/FoodDiarySkeleton';
 import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
 import { foodReviewCardSlot } from '@/components/nutrition/foodReviewCardSlot';
 import {
@@ -74,12 +75,9 @@ import {
 } from '@/components/nutrition/foodTypes';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
-import { SkinBox } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { targetModeSummary } from '@/components/weeklyReview/targetModeLabel';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import type { CameraMode } from '@/constants/camera';
@@ -1327,6 +1325,12 @@ export default function FoodScreen() {
     );
   }
 
+  const foodLogCallbacks = {
+    logDate: selectedDate,
+    onLogged: () => inBackground(refresh(), 'FoodScreen.refresh'),
+    onFirstNutritionLog: () => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG),
+  };
+
   return (
     <MasterLayout>
       <ScreenHeader
@@ -1347,63 +1351,13 @@ export default function FoodScreen() {
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
             <View className="gap-6 px-4 pt-6">
               {isScreenLoading ? (
-                <>
-                  <SkinBox
-                    className="rounded-card border bg-bg-card p-5"
-                    style={{ borderColor: theme.colors.background.ink5 }}
-                  >
-                    <View className="mb-4 flex-row items-center justify-between">
-                      <View className="gap-2">
-                        <SkeletonLoader width={theme.size['120']} height={theme.size['4']} />
-                        <SkeletonLoader width={theme.size['20']} height={theme.size['8']} />
-                      </View>
-                      <SkeletonLoader width={theme.size['60']} height={theme.size['6']} />
-                    </View>
-                    <SkeletonLoader
-                      width="100%"
-                      height={theme.size['2']}
-                      borderRadius={theme.borderRadius.xs}
-                    />
-                    <View className="mt-4 flex-row gap-2">
-                      <SkeletonLoader
-                        width="33%"
-                        height={theme.size['60']}
-                        borderRadius={theme.borderRadius.sm}
-                      />
-                      <SkeletonLoader
-                        width="33%"
-                        height={theme.size['60']}
-                        borderRadius={theme.borderRadius.sm}
-                      />
-                      <SkeletonLoader
-                        width="33%"
-                        height={theme.size['60']}
-                        borderRadius={theme.borderRadius.sm}
-                      />
-                    </View>
-                  </SkinBox>
-
-                  {[1, 2, 3].map((i) => (
-                    <SkinBox
-                      key={i}
-                      className="flex-row items-center justify-between rounded-card border bg-bg-card p-4"
-                      style={{ borderColor: theme.colors.background.ink5 }}
-                    >
-                      <View className="flex-row items-center gap-3">
-                        <SkeletonLoader
-                          width={theme.size['10']}
-                          height={theme.size['10']}
-                          borderRadius={theme.borderRadius.xl}
-                        />
-                        <View className="gap-1">
-                          <SkeletonLoader width={theme.size['96']} height={theme.size['4']} />
-                          <SkeletonLoader width={theme.size['16']} height={theme.size['3']} />
-                        </View>
-                      </View>
-                      <SkeletonLoader width={theme.size['12']} height={theme.size['4']} />
-                    </SkinBox>
-                  ))}
-                </>
+                <FoodDiarySkeleton
+                  nutritionDisplay={nutritionDisplay}
+                  compact={foodDiaryCompact}
+                  grouping={foodDiaryGrouping}
+                  showReviewCard={!!reviewStatus?.ready}
+                  onScanBarcode={handleQuickScan}
+                />
               ) : null}
 
               {reviewCardSlot === 'top' ? <WeeklyReviewCard compact /> : null}
@@ -1436,7 +1390,6 @@ export default function FoodScreen() {
                     <DailySummaryCard
                       calories={{
                         consumed: caloriesData.consumed,
-                        remaining: caloriesData.total - caloriesData.consumed,
                         goal: caloriesData.total,
                       }}
                       macros={{
@@ -1460,15 +1413,11 @@ export default function FoodScreen() {
                       secondaryNutrients={secondaryNutrients}
                       intuitiveMode={intuitiveEatingMode}
                       nutritionDisplay={nutritionDisplay}
-                      menuButton={
-                        <MenuButton
-                          onPress={screenModals.dailySummaryMenu.open}
-                          accessibilityLabel={t('dailySummaryCard.dailySummary')}
-                          testID="daily-summary-menu"
-                          size="sm"
-                          color={theme.colors.text.primary}
-                        />
-                      }
+                      menu={{
+                        onPress: screenModals.dailySummaryMenu.open,
+                        accessibilityLabel: t('dailySummaryCard.dailySummary'),
+                        testID: 'daily-summary-menu',
+                      }}
                     />
 
                     {reviewCardSlot === 'belowSummary' ? <WeeklyReviewCard compact /> : null}
@@ -1553,6 +1502,10 @@ export default function FoodScreen() {
           visible={isAddFoodModalVisible}
           preselectedMealType={addFoodModalPreselectedMealType}
           {...addFoodSheet.rows}
+          favorites={{
+            ...foodLogCallbacks,
+            onFavoriteMealPress: addFoodSheet.openFavoriteMeal,
+          }}
           onClose={closeAddFoodModal}
           onAiCameraPress={handleAddFoodAiCamera}
           onScanBarcodePress={handleAddFoodBarcode}
@@ -1572,11 +1525,9 @@ export default function FoodScreen() {
 
         <AddFoodSheetModals
           sheet={addFoodSheet}
-          logDate={selectedDate}
           incomingFoodLog={incomingFoodLog}
           onExternalLogClosed={clearIncomingFoodLog}
-          onLogged={() => inBackground(refresh(), 'FoodScreen.refresh')}
-          onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
+          {...foodLogCallbacks}
           onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
         />
 

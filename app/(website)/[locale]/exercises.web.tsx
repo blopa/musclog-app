@@ -376,7 +376,7 @@ export default function ExercisesPage() {
                 type="button"
                 aria-pressed={!muscleGroup}
                 onClick={() => setMuscleGroup('')}
-                className="site-key rounded-full px-3 py-1 text-xs font-semibold transition-all"
+                className="site-key site-solid rounded-full px-3 py-1 text-xs font-semibold transition-all"
                 style={
                   !muscleGroup
                     ? { backgroundColor: BRAND_GREEN, color: ON_BRAND }
@@ -399,7 +399,7 @@ export default function ExercisesPage() {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setMuscleGroup(isActive ? '' : mg)}
-                    className="site-key rounded-full px-3 py-1 text-xs font-semibold transition-all"
+                    className="site-key site-solid rounded-full px-3 py-1 text-xs font-semibold transition-all"
                     style={
                       isActive
                         ? {
@@ -433,7 +433,7 @@ export default function ExercisesPage() {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setMechanic(isActive ? '' : m)}
-                    className="site-key rounded-full px-3 py-1 text-xs font-semibold transition-all"
+                    className="site-key site-solid rounded-full px-3 py-1 text-xs font-semibold transition-all"
                     style={
                       isActive
                         ? {
@@ -456,7 +456,7 @@ export default function ExercisesPage() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="site-key ml-1 rounded-full px-3 py-1 text-xs font-semibold transition-all"
+                  className="site-key site-solid ml-1 rounded-full px-3 py-1 text-xs font-semibold transition-all"
                   style={{
                     color: hue('error'),
                     backgroundColor: hue('error', 0.08),

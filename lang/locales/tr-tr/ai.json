@@ -31,6 +31,7 @@
     "outputNotice": {
       "chat": "Koç bir insan değil, bir yapay zekâdır ve sık sık hata yapar. Yanıtları tıbbi tavsiye değildir.",
       "estimate": "Yapay zekâ tahmini: çok uzak olabilir. Kaydetmeden önce yiyecekleri ve miktarları kontrol et.",
+      "mealSave": "Yapay zekâ tahmini: çok uzak olabilir. Öğünü kaydetmeden önce yiyecekleri ve miktarları kontrol et.",
       "plan": "Yapay zekâ tarafından yazıldı: bununla antrenman yapmadan önce sana uygun olup olmadığını kontrol et.",
       "insight": "Yapay zekâ tarafından yazıldı ve hatalı olabilir. Tıbbi, beslenme veya antrenman tavsiyesi değildir.",
       "import": "Yapay zekâ tarafından okundu: kaydetmeden önce her değeri kontrol et.",

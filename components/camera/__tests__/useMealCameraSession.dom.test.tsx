@@ -1,5 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 
+import type { CameraMode } from '@/constants/camera';
+import { findLiveIds } from '@/database/findLiveIds';
 import { logTrackedMeal } from '@/services/trackedMealLogging';
 import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
 
@@ -17,6 +19,24 @@ jest.mock('@/hooks/useMealPhotoLimit', () => ({ useMealPhotoLimit: () => 5 }));
 jest.mock('../useMealPhotoEstimate', () => ({
   useMealPhotoEstimate: () => mockEstimate,
 }));
+const mockDrafts = new Map<string, unknown>();
+jest.mock('@/utils/drafts/draftStore', () => ({
+  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  writeDraft: jest.fn(async (kind: string, data: unknown) => {
+    mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
+  }),
+  deleteDraft: jest.fn(async (kind: string) => {
+    mockDrafts.delete(kind);
+  }),
+}));
+jest.mock('@/utils/drafts/draftImages', () => ({
+  keepDraftPhoto: (folder: string, uri: string) =>
+    `file:///drafts/${folder}/${uri.split('/').pop()}`,
+  toStoredImage: (uri?: string) => uri || undefined,
+  fromStoredImage: (uri?: string) => uri,
+}));
+jest.mock('@/database/findLiveIds', () => ({ findLiveIds: jest.fn() }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/services/trackedMealLogging', () => ({ logTrackedMeal: jest.fn() }));
 jest.mock('@/utils/file', () => ({
   copyImageToDocumentDirectory: jest.fn(),
@@ -43,10 +63,19 @@ const ai = {
   isBusy: () => false,
 } as unknown as CameraAiProcessing;
 
-const render = () =>
-  renderHook(({ visible }) => useMealCameraSession({ visible, cameraMode: 'ai-meal-photo', ai }), {
+const render = (cameraMode: CameraMode = 'ai-meal-photo') =>
+  renderHook(({ visible }) => useMealCameraSession({ visible, cameraMode, ai }), {
     initialProps: { visible: true },
   });
+
+const keptReview = { ...review, photoUri: 'file:///drafts/mealEstimate/crop.jpg', edit: {} };
+
+async function reopen(cameraMode?: CameraMode) {
+  const hook = render(cameraMode);
+  await act(async () => {});
+
+  return hook;
+}
 
 async function reviewing() {
   mockEstimate.mockImplementation(async ({ onEstimate }) => onEstimate(review));
@@ -58,7 +87,9 @@ async function reviewing() {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockDrafts.clear();
   mockFlow = 'quick';
+  jest.mocked(findLiveIds).mockResolvedValue(new Set(['food-live']));
   jest.mocked(copyImageToDocumentDirectory).mockResolvedValue('file:///documents/food.jpg');
   jest.mocked(logTrackedMeal).mockResolvedValue(undefined);
 });
@@ -70,7 +101,7 @@ describe('the quick flow', () => {
     expect(mockEstimate).toHaveBeenCalledWith(
       expect.objectContaining({ photos: [review.photoUri] })
     );
-    expect(hook.result.current.review).toBe(review);
+    expect(hook.result.current.review).toEqual(keptReview);
     expect(hook.result.current.isSheetVisible).toBe(false);
   });
 });
@@ -86,23 +117,46 @@ describe('the detailed flow', () => {
 
     expect(mockEstimate).not.toHaveBeenCalled();
     expect(hook.result.current.isSheetVisible).toBe(true);
-    expect(hook.result.current.draft.photos).toEqual(['file:///a.jpg']);
+    expect(hook.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/a.jpg']);
 
     act(() => hook.result.current.estimateDraft());
 
     expect(mockEstimate).toHaveBeenCalledWith(
-      expect.objectContaining({ photos: ['file:///a.jpg'] })
+      expect.objectContaining({ photos: ['file:///drafts/cameraMeal/a.jpg'] })
     );
     expect(hook.result.current.isSheetVisible).toBe(false);
   });
 
-  it('forgets the draft when the camera closes', async () => {
+  it('keeps the photos for the next time the camera opens', async () => {
     const hook = render();
     await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
     await act(async () => hook.rerender({ visible: false }));
-
     expect(hook.result.current.draft.photos).toEqual([]);
-    expect(hook.result.current.isSheetVisible).toBe(false);
+    hook.unmount();
+
+    const next = await reopen();
+
+    expect(next.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/a.jpg']);
+    expect(next.result.current.photoDraftRestored).toBe(true);
+    expect(next.result.current.isSheetVisible).toBe(false);
+  });
+
+  it('does not bring the photos back into barcode scanning', async () => {
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
+    hook.unmount();
+
+    const next = await reopen('barcode-scan');
+
+    expect(next.result.current.draft.photos).toEqual([]);
+  });
+
+  it('forgets the photos once they are discarded', async () => {
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
+    await act(async () => hook.result.current.discardDraft());
+
+    expect(mockDrafts.has('cameraMeal')).toBe(false);
   });
 });
 
@@ -131,6 +185,47 @@ describe('logging the review', () => {
     });
 
     expect(deleteFoodImage).toHaveBeenCalledWith('file:///documents/food.jpg');
-    expect(hook.result.current.review).toBe(review);
+    expect(hook.result.current.review).toEqual(keptReview);
+  });
+});
+
+describe('an estimate waiting for review', () => {
+  it('comes back with the edits after the camera was closed', async () => {
+    const hook = await reviewing();
+    await act(async () =>
+      hook.result.current.editReview({
+        ingredients: [{ ...loggedIngredients[0], foodId: 'food-gone' }],
+        changedRows: [0],
+        portionGrams: 80,
+      })
+    );
+    await act(async () => hook.result.current.dismissReview());
+    expect(hook.result.current.review).toBeNull();
+    hook.unmount();
+
+    const next = await reopen();
+
+    expect(next.result.current.review).toEqual({
+      ...keptReview,
+      ingredients: loggedIngredients,
+      edit: { changedRows: [0], portionGrams: 80 },
+    });
+    expect(next.result.current.reviewRestored).toBe(true);
+    expect(mockEstimate).toHaveBeenCalledTimes(1);
+  });
+
+  it('is forgotten on start over', async () => {
+    const hook = await reviewing();
+    await act(async () => hook.result.current.startOverReview());
+
+    expect(hook.result.current.review).toBeNull();
+    expect(mockDrafts.has('mealEstimate')).toBe(false);
+  });
+
+  it('is forgotten once the meal is logged', async () => {
+    const hook = await reviewing();
+    await act(async () => hook.result.current.logReview(when));
+
+    expect(mockDrafts.has('mealEstimate')).toBe(false);
   });
 });

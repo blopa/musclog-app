@@ -643,7 +643,6 @@ export function FoodSearchModal({
   const {
     meals,
     isLoading: isLoadingMeals,
-    isLoadingMore: isLoadingMoreMeals,
     hasMore: hasMoreMeals,
     loadMore: loadMoreMeals,
     totalCount: mealsTotalCount,
@@ -1046,7 +1045,7 @@ export function FoodSearchModal({
       all: mealCardsData,
       filtered: filteredMealCardsData,
       isLoading: isLoadingMeals,
-      paging: { hasMore: hasMoreMeals, isLoadingMore: isLoadingMoreMeals },
+      paging: { hasMore: hasMoreMeals, isLoadingMore: false },
     },
     recent: recentFoods,
     canCreate: !!onCreatePress,
@@ -1070,7 +1069,7 @@ export function FoodSearchModal({
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
     favorites: { load: loadMoreFavoriteFoods, isLoadingMore: isLoadingMoreFavorites },
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
-    meals: { load: loadMoreMeals, isLoadingMore: isLoadingMoreMeals },
+    meals: { load: loadMoreMeals, isLoadingMore: false },
   };
 
   const handleEndReached = () => {

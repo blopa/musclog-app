@@ -1,11 +1,13 @@
 import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { type SetStateAction, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
+import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
+import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
@@ -19,6 +21,7 @@ import { StepperInput } from '@/components/theme/StepperInput';
 import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { findLiveIds } from '@/database/findLiveIds';
 import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import Meal from '@/database/models/Meal';
@@ -36,13 +39,18 @@ import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { useFormFields } from '@/hooks/useFormFields';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useOpenSession } from '@/hooks/useOpenSession';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
+import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
+import { type MealDraft, mealDraftSchema } from '@/utils/drafts/schemas';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
@@ -58,6 +66,7 @@ import {
   sumIngredientMacros,
   toSaveIngredients,
 } from '@/utils/mealIngredients';
+import { computeMealScaleFactor } from '@/utils/mealPortion';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import type { MealNutritionBasis } from '@/utils/recipeGraph';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
@@ -85,7 +94,36 @@ type CreateMealModalProps = {
   onFirstMealCreated?: () => void;
 };
 
-export function CreateMealModal({
+export function CreateMealModal(props: CreateMealModalProps) {
+  const session = useOpenSession(props.visible);
+
+  return <CreateMealForm key={session} {...props} />;
+}
+
+type MealFields = Omit<MealDraft, 'image' | 'ingredients' | 'amount'> & {
+  imageUrl: string | undefined;
+};
+
+function mealFields(meal?: Meal, initialName?: string): MealFields {
+  return {
+    mealName: meal?.name ?? initialName ?? '',
+    mealDescription: meal?.description ?? '',
+    imageUrl: meal?.imageUrl ?? undefined,
+    preparedWeightGrams: meal?.preparedWeightGrams ?? undefined,
+    nutritionBasis: meal?.nutritionBasis ?? 'per_recipe',
+    recipeServingsCount: meal?.recipeServingsCount ?? 1,
+    defaultPortionName: meal?.defaultPortionName ?? '',
+    servingGrams: meal?.servingGrams ?? 100,
+    saveToMyMeals: false,
+    isFavorite: meal?.isFavorite ?? false,
+  };
+}
+
+function mealAmountKey(basis: MealNutritionBasis, referenceGrams: number): string {
+  return `${basis}:${referenceGrams}`;
+}
+
+function CreateMealForm({
   visible,
   onClose,
   onSave,
@@ -102,7 +140,7 @@ export function CreateMealModal({
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
-  const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
+  const { formatRoundedDecimal } = useFormatAppNumber();
   const { formatMass } = useFoodMass();
   const { units, intuitiveEatingMode } = useSettings();
   const { toDisplay, unitLabel } = useEnergyUnit();
@@ -110,24 +148,28 @@ export function CreateMealModal({
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
   const stepAmount = units === 'imperial' ? displayToGrams(0.5, units) : 10;
   const { showSnackbar } = useSnackbar();
-  const [mealName, setMealNameValue] = useKeyedState<string>(
-    () => meal?.name ?? initialName ?? '',
+  const [form, setField, setForm] = useFormFields(
+    () => mealFields(meal, initialName),
     [meal, initialName]
   );
+  const {
+    mealName,
+    mealDescription,
+    imageUrl,
+    preparedWeightGrams,
+    nutritionBasis,
+    recipeServingsCount,
+    defaultPortionName,
+    servingGrams,
+    saveToMyMeals,
+    isFavorite,
+  } = form;
   const { errors, validate, clearError } = useFieldErrors<'name' | 'ingredients'>(visible);
   const setMealName = (value: string) => {
-    setMealNameValue(value);
+    setField('mealName', value);
     clearError('name');
   };
 
-  const [mealDescription, setMealDescription] = useKeyedState<string>(
-    () => meal?.description ?? '',
-    [meal]
-  );
-  const [imageUrl, setImageUrl] = useKeyedState<string | undefined>(
-    () => meal?.imageUrl ?? undefined,
-    [meal]
-  );
   const isQuickTrack = mode === 'quickTrack';
   const quickLogDate = visible && isQuickTrack && logDate ? logDate : undefined;
   const [isAddFoodVisible, setIsAddFoodVisible] = useState(false);
@@ -161,28 +203,6 @@ export function CreateMealModal({
         : previous.value,
     [visible, initialMealType]
   );
-  const [saveToMyMeals, setSaveToMyMeals] = useState(false);
-  const [preparedWeightGrams, setPreparedWeightGrams] = useKeyedState<number | undefined>(
-    () => meal?.preparedWeightGrams ?? undefined,
-    [meal]
-  );
-  const [nutritionBasis, setNutritionBasis] = useKeyedState<MealNutritionBasis>(
-    () => meal?.nutritionBasis ?? 'per_recipe',
-    [meal]
-  );
-  const [recipeServingsCount, setRecipeServingsCount] = useKeyedState<number>(
-    () => meal?.recipeServingsCount ?? 1,
-    [meal]
-  );
-  const [defaultPortionName, setDefaultPortionName] = useKeyedState<string>(
-    () => meal?.defaultPortionName ?? '',
-    [meal]
-  );
-  const [servingGrams, setServingGrams] = useKeyedState<number>(
-    () => meal?.servingGrams ?? 100,
-    [meal]
-  );
-
   const {
     ingredients,
     setIngredients,
@@ -236,64 +256,31 @@ export function CreateMealModal({
 
   const referenceMealGrams = preparedWeightGrams ?? totalMealGrams;
 
-  const quickTrackMealKey = isQuickTrack ? `${nutritionBasis}:${referenceMealGrams}` : undefined;
-  const [mealAmountGrams, setMealAmountGrams] = useKeyedState<number>(
-    (previous) => {
-      if (previous === undefined) {
-        if (mode !== 'quickTrack') {
-          return 0;
-        }
-
-        return (meal?.nutritionBasis ?? 'per_recipe') === 'per_recipe'
-          ? (meal?.preparedWeightGrams ?? 0)
-          : 1;
-      }
-
-      if (quickTrackMealKey === undefined) {
-        return previous.value;
-      }
-
-      return nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
-    },
-    [quickTrackMealKey]
+  const amountKey = isQuickTrack ? mealAmountKey(nutritionBasis, referenceMealGrams) : undefined;
+  const defaultAmount =
+    amountKey === undefined ? 0 : nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
+  const [typedAmount, setTypedAmount] = useKeyedState<{ key?: string; value: number } | null>(
+    (previous) => (previous?.value?.key === amountKey ? (previous?.value ?? null) : null),
+    [amountKey]
   );
+  const mealAmountGrams =
+    typedAmount && typedAmount.key === amountKey ? typedAmount.value : defaultAmount;
+  const setMealAmountGrams = (action: SetStateAction<number>) =>
+    setTypedAmount((current) => {
+      const base = current && current.key === amountKey ? current.value : defaultAmount;
 
-  const quickTrackScale = useMemo(() => {
-    if (!isQuickTrack) {
-      return 1;
-    }
-
-    if (nutritionBasis === 'per_serving') {
-      return Math.max(0.01, mealAmountGrams) / Math.max(1, recipeServingsCount);
-    }
-
-    if (nutritionBasis === 'per_gram') {
-      return referenceMealGrams > 0
-        ? (Math.max(0.01, mealAmountGrams) * Math.max(1, servingGrams)) / referenceMealGrams
-        : 1;
-    }
-
-    return referenceMealGrams > 0 ? mealAmountGrams / referenceMealGrams : 1;
-  }, [
-    isQuickTrack,
-    mealAmountGrams,
-    nutritionBasis,
-    recipeServingsCount,
-    referenceMealGrams,
-    servingGrams,
-  ]);
-
+      return { key: amountKey, value: typeof action === 'function' ? action(base) : action };
+    });
+  const quickTrackScale = isQuickTrack
+    ? computeMealScaleFactor(
+        { resolvedNutritionBasis: nutritionBasis, recipeServingsCount, servingGrams },
+        mealAmountGrams,
+        referenceMealGrams
+      )
+    : 1;
   const isDirty = useFormBaseline(
     {
-      mealName,
-      mealDescription,
-      imageUrl,
-      preparedWeightGrams,
-      nutritionBasis,
-      recipeServingsCount,
-      defaultPortionName,
-      servingGrams,
-      saveToMyMeals,
+      ...form,
       selectedMealType,
       selectedDate: selectedDate.getTime(),
       mealAmountGrams: isQuickTrack ? mealAmountGrams : 0,
@@ -304,11 +291,66 @@ export function CreateMealModal({
       resetKeys: [visible, meal, initialName, initialMealType, quickLogDate],
     }
   );
+  const draftEnabled = !meal && !initialName && !initialFoods?.length;
+
+  const restoreDraft = async ({ image, amount, ingredients: stored, ...fields }: MealDraft) => {
+    const [foodIds, recipeIds] = await Promise.all([
+      findLiveIds(
+        'foods',
+        stored.flatMap((item) => (item.kind === 'food' ? [item.foodId] : []))
+      ),
+      findLiveIds(
+        'meals',
+        stored.flatMap((item) => (item.kind === 'subrecipe' ? [item.subrecipeMealId] : []))
+      ),
+    ]);
+    const kept = stored.filter((item) =>
+      item.kind === 'food' ? foodIds.has(item.foodId) : recipeIds.has(item.subrecipeMealId)
+    );
+    const referenceGrams =
+      fields.preparedWeightGrams ?? kept.reduce((sum, item) => sum + item.referenceGrams, 0);
+
+    setForm({ ...fields, imageUrl: fromStoredImage(image) });
+    setIngredients(kept);
+    setTypedAmount({ key: mealAmountKey(fields.nutritionBasis, referenceGrams), value: amount });
+  };
+
+  const { imageUrl: draftImageUrl, ...typedFields } = form;
+  const draft = useFormDraft({
+    kind: isQuickTrack ? 'quickMeal' : 'meal',
+    schema: mealDraftSchema,
+    visible,
+    enabled: draftEnabled,
+    ready: ingredientsSeeded,
+    data: isDirty
+      ? {
+          ...typedFields,
+          image: toStoredImage(draftImageUrl),
+          amount: mealAmountGrams,
+          ingredients,
+        }
+      : null,
+    onRestore: restoreDraft,
+  });
   const discardGuard = useDiscardGuard({
     visible,
-    isDirty,
+    isDirty: isDirty && !draftEnabled,
     onDiscard: nested.closeAfterNested,
   });
+
+  const deleteUnsavedImage = async (uri: string | undefined) => {
+    if (uri && uri !== meal?.imageUrl) {
+      await deleteMealImage(uri);
+    }
+  };
+
+  const handleStartOver = async () => {
+    draft.startOver();
+    setForm(mealFields());
+    setIngredients([]);
+    setTypedAmount(null);
+    await deleteUnsavedImage(imageUrl);
+  };
 
   const displayedMealTotals = useMemo(
     () => sumIngredientMacros(ingredients, isQuickTrack ? quickTrackScale : 1),
@@ -439,6 +481,7 @@ export function CreateMealModal({
           {
             name: mealName.trim(),
             description: mealDescription.trim(),
+            isFavorite,
             nutritionBasis,
             recipeServingsCount,
             defaultPortionName:
@@ -469,6 +512,7 @@ export function CreateMealModal({
               : { gramsPerMl: ing.gramsPerMl },
         }));
       await NutritionService.logFoods(foodEntries);
+      draft.complete();
 
       onTracked?.();
       onFirstNutritionLog?.();
@@ -494,8 +538,9 @@ export function CreateMealModal({
         return;
       }
 
-      const permanentUri = await saveMealImage(croppedPath, imageUrl);
-      setImageUrl(permanentUri);
+      const permanentUri = await saveMealImage(croppedPath);
+      setField('imageUrl', permanentUri);
+      await deleteUnsavedImage(imageUrl);
     } catch (error) {
       handleError(error, 'CreateMealModal.handlePickImage', {
         snackbarMessage: t('errors.somethingWentWrong'),
@@ -504,11 +549,8 @@ export function CreateMealModal({
   };
 
   const handleRemoveImage = async () => {
-    if (imageUrl) {
-      await deleteMealImage(imageUrl);
-    }
-
-    setImageUrl(undefined);
+    await deleteUnsavedImage(imageUrl);
+    setField('imageUrl', undefined);
   };
 
   const handleSave = async () => {
@@ -522,6 +564,7 @@ export function CreateMealModal({
 
     setIsSaving(true);
     try {
+      const previousImageUrl = meal?.imageUrl;
       const { items, densities } = toSaveIngredients(ingredients);
       const savedMeal = await MealService.saveMeal(
         meal?.id ?? null,
@@ -529,6 +572,7 @@ export function CreateMealModal({
           name: mealName.trim(),
           description: mealDescription.trim(),
           imageUrl: imageUrl || null,
+          isFavorite,
           preparedWeightGrams: preparedWeightGrams || null,
           nutritionBasis,
           recipeServingsCount,
@@ -538,6 +582,10 @@ export function CreateMealModal({
         items,
         densities
       );
+      draft.complete();
+      if (previousImageUrl && previousImageUrl !== imageUrl) {
+        await deleteMealImage(previousImageUrl);
+      }
 
       await syncMealPortion(savedMeal);
 
@@ -672,6 +720,11 @@ export function CreateMealModal({
       }
     >
       <View className="flex-1 px-4 py-6">
+        {draft.restored ? (
+          <View className="mb-4">
+            <DraftRestoredNotice onStartOver={handleStartOver} />
+          </View>
+        ) : null}
         {!isQuickTrack ? (
           <View className="mb-6">
             <TextInput
@@ -743,13 +796,22 @@ export function CreateMealModal({
               <TextInput
                 label={t('common.description')}
                 value={mealDescription}
-                onChangeText={setMealDescription}
+                onChangeText={(value) => setField('mealDescription', value)}
                 placeholder={t('food.createMeal.mealDescriptionPlaceholder')}
                 multiline
                 numberOfLines={4}
                 selectTextOnFocus={false}
               />
             </View>
+
+            {meal?.isArchived ? null : (
+              <View style={{ marginTop: theme.spacing.margin.lg }}>
+                <MealFavoriteToggle
+                  value={isFavorite}
+                  onValueChange={(value) => setField('isFavorite', value)}
+                />
+              </View>
+            )}
           </View>
         ) : null}
 
@@ -784,7 +846,7 @@ export function CreateMealModal({
               },
             ]}
             activeTab={nutritionBasis}
-            onTabChange={(id) => setNutritionBasis(id as MealNutritionBasis)}
+            onTabChange={(id) => setField('nutritionBasis', id as MealNutritionBasis)}
             showContainer={false}
           />
           {nutritionBasis === 'per_serving' || nutritionBasis === 'per_gram' ? (
@@ -792,7 +854,7 @@ export function CreateMealModal({
               <TextInput
                 label={t('food.foodDetails.servingName')}
                 value={defaultPortionName}
-                onChangeText={setDefaultPortionName}
+                onChangeText={(value) => setField('defaultPortionName', value)}
                 placeholder={t('food.foodDetails.servingNamePlaceholder')}
               />
               {nutritionBasis === 'per_serving' ? (
@@ -800,9 +862,13 @@ export function CreateMealModal({
                   label={t('food.foodDetails.recipeServings')}
                   value={recipeServingsCount}
                   maxFractionDigits={0}
-                  onIncrement={() => setRecipeServingsCount((prev) => prev + 1)}
-                  onDecrement={() => setRecipeServingsCount((prev) => Math.max(1, prev - 1))}
-                  onChangeValue={(value) => setRecipeServingsCount(Math.max(1, Math.round(value)))}
+                  onIncrement={() => setField('recipeServingsCount', (prev) => prev + 1)}
+                  onDecrement={() =>
+                    setField('recipeServingsCount', (prev) => Math.max(1, prev - 1))
+                  }
+                  onChangeValue={(value) =>
+                    setField('recipeServingsCount', Math.max(1, Math.round(value)))
+                  }
                 />
               ) : (
                 <StepperInput
@@ -811,13 +877,16 @@ export function CreateMealModal({
                   })}
                   value={gramsToDisplay(servingGrams, units)}
                   onIncrement={() =>
-                    setServingGrams((prev) => Math.max(1, Math.round(prev + stepAmount)))
+                    setField('servingGrams', (prev) => Math.max(1, Math.round(prev + stepAmount)))
                   }
                   onDecrement={() =>
-                    setServingGrams((prev) => Math.max(1, Math.round(prev - stepAmount)))
+                    setField('servingGrams', (prev) => Math.max(1, Math.round(prev - stepAmount)))
                   }
                   onChangeValue={(displayVal) =>
-                    setServingGrams(Math.max(1, Math.round(displayToGrams(displayVal, units))))
+                    setField(
+                      'servingGrams',
+                      Math.max(1, Math.round(displayToGrams(displayVal, units)))
+                    )
                   }
                   unit={massUnit}
                   step={stepDisplay}
@@ -1000,16 +1069,16 @@ export function CreateMealModal({
               onIncrement={() => {
                 const current = preparedWeightGrams ?? totalMealGrams;
                 const next = Math.round(current + stepAmount);
-                setPreparedWeightGrams(next > 0 ? next : undefined);
+                setField('preparedWeightGrams', next > 0 ? next : undefined);
               }}
               onDecrement={() => {
                 const current = preparedWeightGrams ?? totalMealGrams;
                 const next = Math.round(current - stepAmount);
-                setPreparedWeightGrams(next > 0 ? next : undefined);
+                setField('preparedWeightGrams', next > 0 ? next : undefined);
               }}
               onChangeValue={(displayVal) => {
                 const grams = Math.round(displayToGrams(displayVal, units));
-                setPreparedWeightGrams(grams > 0 ? grams : undefined);
+                setField('preparedWeightGrams', grams > 0 ? grams : undefined);
               }}
               unit={massUnit}
               step={stepDisplay}
@@ -1113,7 +1182,7 @@ export function CreateMealModal({
                 accessibilityLabel={t('food.quickTrackMeal.saveToMyMeals')}
                 value={saveToMyMeals}
                 onValueChange={(value) => {
-                  setSaveToMyMeals(value);
+                  setField('saveToMyMeals', value);
                   clearError('name');
                 }}
               />
@@ -1132,11 +1201,17 @@ export function CreateMealModal({
                   <TextInput
                     label={t('common.description')}
                     value={mealDescription}
-                    onChangeText={setMealDescription}
+                    onChangeText={(value) => setField('mealDescription', value)}
                     placeholder={t('food.createMeal.mealDescriptionPlaceholder')}
                     multiline
                     numberOfLines={4}
                     selectTextOnFocus={false}
+                  />
+                </View>
+                <View style={{ marginTop: theme.spacing.margin.lg }}>
+                  <MealFavoriteToggle
+                    value={isFavorite}
+                    onValueChange={(value) => setField('isFavorite', value)}
                   />
                 </View>
               </View>

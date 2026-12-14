@@ -322,6 +322,9 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/PremiumModal.tsx': { fixture: 'Open Premium Modal (Loading)' },
   'components/modals/SupporterModal.tsx': { fixture: 'Open Supporter Modal (Loading)' },
   'components/camera/MealPhotoDetailsModal.tsx': { fixture: 'Open Meal Photo Details Modal' },
+  'components/modals/MealPhotoCaptureModal.tsx': {
+    unaudited: 'not scripted yet: My meals → New meal → Generate meals with AI → the + photo tile',
+  },
   'components/coach/CoachContextSheet.tsx': {
     unaudited: 'not scripted yet: the coach → the info icon under a reply',
   },
@@ -438,6 +441,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/FoodMealTrackingDetailsModal.tsx': { flow: 'diary (saved meal)' },
   'components/modals/FoodNotFoundModal.tsx': { fixture: 'Open Food Not Found Modal' },
   'components/modals/FoodSearchModal.tsx': { fixture: 'Open Food Search Modal' },
+  'components/modals/GeneratedMealModal.tsx': {
+    unaudited:
+      'not scripted yet: My meals → New meal → Generate meal with AI → generate meals and review the result',
+  },
   'components/modals/FreeSessionExerciseCompleteModal.tsx': {
     fixture: 'Open Free Session Exercise Complete Modal',
   },

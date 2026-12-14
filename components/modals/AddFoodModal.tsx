@@ -13,6 +13,10 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import {
+  type FavoriteMealActions,
+  FavoriteMealShortcuts,
+} from '@/components/nutrition/FavoriteMealShortcuts';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { Chip } from '@/components/theme/Chip';
 import { ListGroup } from '@/components/theme/ListGroup';
@@ -26,6 +30,7 @@ import { mealTypeForHour } from '@/utils/mealTypeForHour';
 type AddFoodModalProps = {
   visible: boolean;
   onClose: () => void;
+  favorites?: FavoriteMealActions;
   onAiCameraPress?: (mealType: MealType) => void;
   onScanBarcodePress?: (mealType: MealType) => void;
   onSearchFoodPress?: (mealType: MealType) => void;
@@ -53,6 +58,7 @@ export function AddFoodModal({
   preselectedMealType,
   hasSavedMeals = false,
   onTrackFromSavedPress,
+  favorites,
 }: AddFoodModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -137,10 +143,11 @@ export function AddFoodModal({
       maxHeight="92%"
     >
       <ScrollView
+        className="-mx-6"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: theme.spacing.padding.xl }}
       >
-        <View className="gap-8">
+        <View className="gap-8 px-6">
           <View>
             <SectionLabel className="mb-3">{t('food.addFoodModal.trackByMealType')}</SectionLabel>
             <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.md }}>
@@ -154,6 +161,17 @@ export function AddFoodModal({
               ))}
             </View>
           </View>
+
+          {visible && favorites ? (
+            <FavoriteMealShortcuts
+              mealType={selectedMeal}
+              logDate={favorites.logDate}
+              onFavoriteMealPress={favorites.onFavoriteMealPress}
+              onLogged={favorites.onLogged}
+              onFirstNutritionLog={favorites.onFirstNutritionLog}
+              onClose={onClose}
+            />
+          ) : null}
 
           <View>
             <SectionLabel className="mb-3">{t('food.addFoodModal.trackingMethod')}</SectionLabel>

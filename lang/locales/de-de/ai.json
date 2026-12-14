@@ -31,6 +31,7 @@
     "outputNotice": {
       "chat": "Der Coach ist eine KI, keine Person, und er macht oft Fehler. Seine Antworten sind keine medizinische Beratung.",
       "estimate": "KI-Schätzung: Sie kann stark danebenliegen. Prüfe Lebensmittel und Mengen, bevor du sie protokollierst.",
+      "mealSave": "KI-Schätzung: Sie kann stark danebenliegen. Prüfe Lebensmittel und Mengen, bevor du die Mahlzeit speicherst.",
       "plan": "Von KI erstellt: Prüfe, ob er zu dir passt, bevor du danach trainierst.",
       "insight": "Von KI geschrieben, und sie kann falsch sein. Keine medizinische, ernährungsbezogene oder trainingsbezogene Beratung.",
       "import": "Von KI gelesen: Prüfe jeden Wert, bevor du ihn speicherst.",

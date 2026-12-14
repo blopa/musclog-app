@@ -81,7 +81,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 - `search`: searches enabled text-search sources and local foods in one list (`FoodSearchModal`). Canadian Nutrient File results form their own "Canadian Nutrient File (n)" section and filter tab, shown first on devices whose region is Canada.
 - `cnf-dataset`: the Canadian Nutrient File download, update and removal (`CnfDatasetControls`). Foods carry external id `cnf:<food code>`; a food's details show its household servings (for example "1 medium") and the credit line.
-- `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting. Closing it after a change asks "Discard your changes?"; a name carried from `Create "{query}"` alone closes at once.
+- `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting. Closing it never asks: what was typed is kept as a draft and restored the next time it opens without a carried name ("Draft restored · Start over"); saving clears it. Opened with a carried name it keeps no draft and asks before closing after a change.
 - `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Data → Advanced "Manage portions data" and picked in `PortionSizesPickerModal`.
 - `serving-size`: `ServingSizeSelector` shows a food's amount in grams or ounces, or as a portion count.
 - `quality-badges`: Nutri-Score, NOVA group and Eco-Score when the source provides them. A food without them shows no badge.

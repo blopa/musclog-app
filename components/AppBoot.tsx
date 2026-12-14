@@ -31,6 +31,8 @@ import { getActiveWorkoutLogId, pruneWorkoutInsights } from '@/utils/activeWorko
 import { captureBootException } from '@/utils/bootErrorReporting';
 import { configureDailyTasks } from '@/utils/configureDailyTasks';
 import { setCurrentRoute } from '@/utils/currentRoute';
+import { removeOrphanDraftPhotos } from '@/utils/drafts/draftStore';
+import { inBackground } from '@/utils/inBackground';
 import {
   addNotificationResponseReceivedListener,
   getLastNotificationResponseAsync,
@@ -55,6 +57,12 @@ export function AppBoot() {
   useEffect(() => {
     setCurrentRoute(segments);
   }, [segments]);
+
+  useEffect(() => {
+    if (!isStaticExport) {
+      inBackground(removeOrphanDraftPhotos(), 'AppBoot.removeOrphanDraftPhotos');
+    }
+  }, []);
 
   useEffect(() => {
     if (isStaticExport) {

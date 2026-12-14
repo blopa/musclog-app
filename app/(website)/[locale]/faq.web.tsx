@@ -313,7 +313,7 @@ export default function Faq() {
                   type="button"
                   onClick={() => handleCategoryChange(cat.id as CategoryId)}
                   aria-pressed={isActive}
-                  className={`site-key ${isActive ? CATEGORY_VISUAL_CONFIG[cat.id as CategoryId].tone : ''} inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all`}
+                  className={`site-key site-solid ${isActive ? CATEGORY_VISUAL_CONFIG[cat.id as CategoryId].tone : ''} inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all`}
                   style={{
                     backgroundColor: isActive ? cat.bgColor : 'transparent',
                     borderColor: isActive ? cat.borderColor : ink(0.1),

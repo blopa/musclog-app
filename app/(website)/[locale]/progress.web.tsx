@@ -147,7 +147,7 @@ function PresetPill({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className="site-key rounded-full border px-3 py-2 text-xs font-bold transition-colors"
+      className="site-key site-solid rounded-full border px-3 py-2 text-xs font-bold transition-colors"
       style={{
         backgroundColor: active ? BRAND_GREEN : ink(0.04),
         borderColor: active ? BRAND_GREEN : ink(0.1),

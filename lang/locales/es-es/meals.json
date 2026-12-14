@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Favorita",
+    "favoriteLogged": "Se añadió {{name}} a {{meal}} · {{day}}",
+    "wholeRecipe": "Receta completa",
+    "showLess": "Ver menos",
     "title": "Mis Comidas",
     "filters": {
       "all": "Todas",
@@ -67,10 +71,22 @@
       "describeLabel": "Describe tus preferencias",
       "preferencesLabel": "Preferencias",
       "placeholder": "ej. Comidas ricas en proteínas para ganar músculo, prefiero pollo y arroz, evitar lácteos...",
+      "requirement": "Escribe al menos {{count}} caracteres para continuar.",
+      "requirementWithPhotos": "Escribe al menos {{count}} caracteres o añade una foto para continuar.",
       "applyLabel": "Generar Comidas",
       "errorMessage": "No se pudieron generar las comidas. Por favor, inténtalo de nuevo.",
       "aiNotConfigured": "Las funciones de IA no están configuradas. Por favor, añade una clave API de Gemini o OpenAI en Ajustes.",
-      "generating": "Generando comidas..."
+      "generating": "Generando comidas...",
+      "generatingTitle": "Creando tu comida",
+      "reviewTitle": "Revisa tu comida",
+      "youAsked": "Pediste",
+      "foodCount_one": "{{count}} alimento",
+      "foodCount_few": "{{count}} alimentos",
+      "foodCount_many": "{{count}} alimentos",
+      "foodCount_other": "{{count}} alimentos",
+      "save": "Guardar comida",
+      "regenerate": "Regenerar",
+      "saveError": "No se pudo guardar la comida. Inténtalo de nuevo."
     },
     "dynamicCreator": {
       "title": "Creador Dinámico de Comidas",

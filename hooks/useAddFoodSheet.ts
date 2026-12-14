@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
 import { handleError } from '@/utils/handleError';
 
-export type AddFoodFollowUp = {
-  kind: 'quickTrack' | 'externalLog' | 'savedForLater';
-  mealType?: MealType;
-};
+export type AddFoodFollowUp =
+  | { kind: 'favorite'; meal: Meal; mealType: MealType }
+  | {
+      kind: 'quickTrack' | 'externalLog' | 'savedForLater';
+      mealType?: MealType;
+    };
 
 async function readHasSavedMeals(): Promise<boolean | null> {
   try {
@@ -49,6 +52,10 @@ export function useAddFoodSheet(sheetVisible: boolean) {
     };
   }, [sheetVisible]);
 
+  const openFavoriteMeal = useCallback(
+    (meal: Meal, mealType: MealType) => setPanel({ kind: 'favorite', meal, mealType }),
+    []
+  );
   const openQuickTrack = useCallback(
     (mealType: MealType) => setPanel({ kind: 'quickTrack', mealType }),
     []
@@ -65,6 +72,7 @@ export function useAddFoodSheet(sheetVisible: boolean) {
   const closePanel = useCallback(() => setPanel(null), []);
 
   return {
+    openFavoriteMeal,
     rows: {
       hasSavedMeals,
       onTrackFromSavedPress: openSavedForLater,

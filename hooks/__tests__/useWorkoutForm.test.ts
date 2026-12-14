@@ -6,7 +6,9 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { Alert } from 'react-native';
 
 import { database } from '@/database';
+import { findLiveIds } from '@/database/findLiveIds';
 import Exercise from '@/database/models/Exercise';
+import { fetchByIds } from '@/database/queryByIds';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { type AddExerciseData, useWorkoutForm } from '@/hooks/useWorkoutForm';
@@ -59,6 +61,9 @@ jest.mock('../../database', () => ({
     batch: jest.fn().mockResolvedValue(undefined),
   },
 }));
+
+jest.mock('@/database/queryByIds', () => ({ fetchByIds: jest.fn() }));
+jest.mock('@/database/findLiveIds', () => ({ findLiveIds: jest.fn() }));
 
 jest.mock('../../database/services/WorkoutTemplateService', () => ({
   WorkoutTemplateService: {
@@ -782,6 +787,63 @@ describe('hooks/useWorkoutForm', () => {
       });
 
       expect(result.current.selectedExercises).toEqual(['ex-1', 'ex-2']);
+    });
+  });
+
+  describe('restoreForm', () => {
+    const exercise = (id: string) => ({
+      id,
+      sets: 3,
+      reps: 10,
+      weight: 40,
+      isBodyweight: false,
+      notes: 'slow',
+    });
+
+    const saved = {
+      title: 'Push day',
+      description: 'Heavy',
+      insights: 'none',
+      type: 'strength',
+      days: [1, 3],
+      planIds: ['plan-live', 'plan-gone'],
+      exercises: [exercise('ex-gone'), exercise('ex-1')],
+    };
+
+    beforeEach(() => {
+      (fetchByIds as jest.Mock).mockResolvedValue([mockExercise]);
+      (findLiveIds as jest.Mock).mockResolvedValue(new Set(['plan-live']));
+    });
+
+    it('brings the form back without what was deleted since', async () => {
+      const { result } = renderHook(() => useWorkoutForm());
+
+      await act(async () => {
+        await result.current.restoreForm(saved);
+      });
+
+      expect(result.current.workoutTitle).toBe('Push day');
+      expect(result.current.selectedDays).toEqual([1, 3]);
+      expect(result.current.selectedPlanIds).toEqual(['plan-live']);
+      expect(result.current.exercises).toEqual([{ ...mockExerciseOption, hasNotes: true }]);
+      expect([...result.current.exerciseMetadata.keys()]).toEqual(['ex-1']);
+      expect(result.current.exerciseMetadata.get('ex-1')).toMatchObject({ weight: 40 });
+    });
+
+    it('empties everything on reset', async () => {
+      const { result } = renderHook(() => useWorkoutForm());
+      await act(async () => {
+        await result.current.restoreForm(saved);
+      });
+
+      act(() => {
+        result.current.resetForm();
+      });
+
+      expect(result.current.workoutTitle).toBe('');
+      expect(result.current.exercises).toEqual([]);
+      expect(result.current.exerciseMetadata.size).toBe(0);
+      expect(result.current.selectedDays).toEqual([]);
     });
   });
 });

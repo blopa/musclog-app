@@ -6,6 +6,7 @@ import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { StatStrip } from '@/components/StatStrip';
+import { MenuButton } from '@/components/theme/MenuButton';
 import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -20,6 +21,7 @@ import {
   getStatusLabel,
   isNarrowLayout,
   MacroValue,
+  toWholeMacros,
 } from './utils';
 
 export type WeeklyAverages = {
@@ -33,7 +35,6 @@ export type WeeklyAverages = {
 type DailySummaryCardProps = {
   calories: {
     consumed: number;
-    remaining: number;
     goal: number;
   };
   macros?: {
@@ -46,7 +47,11 @@ type DailySummaryCardProps = {
     alcohol?: number;
   };
   highlightThresholdStyle?: 'default' | 'none' | 'simple';
-  menuButton?: React.ReactNode;
+  menu?: {
+    onPress: () => void;
+    accessibilityLabel: string;
+    testID?: string;
+  };
   intuitiveMode?: boolean;
   nutritionDisplay?: string;
   weeklyAverages?: WeeklyAverages;
@@ -55,10 +60,10 @@ type DailySummaryCardProps = {
 
 export function DailySummaryCard({
   calories,
-  macros,
+  macros: loggedMacros,
   secondaryNutrients,
   highlightThresholdStyle = 'none',
-  menuButton,
+  menu,
   intuitiveMode = false,
   nutritionDisplay = '11111',
   weeklyAverages,
@@ -74,13 +79,18 @@ export function DailySummaryCard({
   const displayFont = useDisplayFont();
   const plated = isPlated(theme.skin);
   const { t } = useTranslation();
-  const { formatInteger, formatDecimal } = useFormatAppNumber();
+  const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
   const mask = useSkeletonMask(isLoading, theme.colors.colorfulCard.track);
 
   const [pageWidth, setPageWidth] = useState(windowWidth);
   const [currentPage, setCurrentPage] = useState(0);
   const hasWeeklyData = weeklyAverages != null;
+
+  const consumed = Math.round(calories.consumed);
+  const remaining = calories.goal - consumed;
+  const macros = loggedMacros && toWholeMacros(loggedMacros);
+  const alcohol = Math.round(secondaryNutrients?.alcohol ?? 0);
 
   const enabledMacrosCount = [showCarbs, showProtein, showFats, showFiber].filter(Boolean).length;
 
@@ -120,7 +130,7 @@ export function DailySummaryCard({
     fatsStatus,
     fiberProgress,
     fiberStatus,
-  } = calculateDailySummaryMetrics(calories, macros);
+  } = calculateDailySummaryMetrics({ consumed, goal: calories.goal }, macros);
 
   const dailyMacroItems = macros
     ? [
@@ -223,12 +233,12 @@ export function DailySummaryCard({
         ]
       : [];
 
-  const remainingLabel = t(
-    calories.remaining >= 0 ? 'dailySummaryCard.remaining' : 'dailySummaryCard.over'
-  );
-  const remainingValue =
-    calories.remaining >= 0 ? calories.remaining : Math.abs(calories.remaining);
+  const remainingLabel = t(remaining >= 0 ? 'dailySummaryCard.remaining' : 'dailySummaryCard.over');
+  const remainingValue = Math.abs(remaining);
   const remainingText = `${formatEnergy(remainingValue)} ${remainingLabel}`;
+  const menuButton = menu ? (
+    <MenuButton {...menu} size="sm" color={theme.colors.colorfulCard.ink} />
+  ) : null;
   const card = (
     <GenericCard
       variant="hero"
@@ -279,7 +289,7 @@ export function DailySummaryCard({
                         ...(intuitiveMode ? blurFilter(8) : {}),
                       }}
                     >
-                      {intuitiveMode ? '00' : formatEnergy(calories.consumed)}
+                      {intuitiveMode ? '00' : formatEnergy(consumed)}
                     </Text>
                   )}
 
@@ -315,7 +325,7 @@ export function DailySummaryCard({
                 {highlightThresholds && calorieStatus === 'exceeded' ? (
                   <AlertCircle size={24} color={theme.colors.status.warning} strokeWidth={2.5} />
                 ) : null}
-                {menuButton ? menuButton : null}
+                {menuButton}
               </View>
 
               <View className="gap-1.5">
@@ -433,7 +443,7 @@ export function DailySummaryCard({
                                   ...(intuitiveMode ? blurFilter(4) : {}),
                                 }}
                               >
-                                {intuitiveMode ? '0' : formatDecimal(macro.value, 1)}
+                                {intuitiveMode ? '0' : formatInteger(macro.value)}
                               </Text>
                               <Text
                                 className="text-xs font-normal"
@@ -443,7 +453,7 @@ export function DailySummaryCard({
                                     : theme.colors.colorfulCard.ink,
                                 }}
                               >
-                                {`/${t('common.weightFormatG', { value: formatInteger(Math.round(macro.goal)) })}`}
+                                {`/${t('common.weightFormatG', { value: formatInteger(macro.goal) })}`}
                               </Text>
                             </View>
                           )
@@ -469,7 +479,7 @@ export function DailySummaryCard({
               </View>
             ) : null}
 
-            {showAlcohol && secondaryNutrients && (secondaryNutrients.alcohol ?? 0) > 0 ? (
+            {showAlcohol && alcohol > 0 ? (
               <View
                 className="flex-row items-center justify-start pt-2"
                 style={{
@@ -497,7 +507,7 @@ export function DailySummaryCard({
                 >
                   {t('dailySummaryCard.alcohol')}{' '}
                   {t('common.weightFormatG', {
-                    value: intuitiveMode ? 0 : formatDecimal(secondaryNutrients.alcohol ?? 0, 1),
+                    value: intuitiveMode ? 0 : formatInteger(alcohol),
                   })}
                 </Text>
               </View>
@@ -543,13 +553,13 @@ export function DailySummaryCard({
                     </Text>
                   </View>
                 </View>
-                {menuButton ? menuButton : null}
+                {menuButton}
               </View>
 
               <StatStrip
                 items={weeklyMacroItems.map((macro) => ({
                   key: macro.label,
-                  value: intuitiveMode ? '0' : formatDecimal(macro.value, 1),
+                  value: intuitiveMode ? '0' : formatInteger(Math.round(macro.value)),
                   unit: 'g',
                   label: macro.label,
                   valueColor: theme.colors.colorfulCard.ink,

@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { Pressable, Text, type TextStyle, View, type ViewStyle } from 'react-native';
 
+import { FlexRules } from '@/components/skin/FlexRules';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
 import { usePressTravel } from '@/components/skin/usePressTravel';
@@ -180,36 +181,36 @@ export function SkinButton({
     ...style,
   };
 
-  if (isDisabled) {
-    return (
-      <View
-        className={BUTTON_WIDTH_CLASSES[width]}
-        style={containerStyle}
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityState={{ disabled: true, busy: loading }}
-        testID={testID}
-      >
-        {face}
-      </View>
-    );
-  }
-
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      testID={testID}
-      className={BUTTON_WIDTH_CLASSES[width]}
-      style={({ pressed }) => [
-        containerStyle,
-        pressed && look.plate === 'none' ? { opacity: theme.colors.opacity.strong } : null,
-      ]}
-      onPress={onPress}
-      onPressIn={press.onPressIn}
-      onPressOut={press.onPressOut}
-    >
-      {face}
-    </Pressable>
+    <FlexRules mode="strict">
+      {isDisabled ? (
+        <View
+          className={BUTTON_WIDTH_CLASSES[width]}
+          style={containerStyle}
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          accessibilityState={{ disabled: true, busy: loading }}
+          testID={testID}
+        >
+          {face}
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          testID={testID}
+          className={BUTTON_WIDTH_CLASSES[width]}
+          style={({ pressed }) => [
+            containerStyle,
+            pressed && look.plate === 'none' ? { opacity: theme.colors.opacity.strong } : null,
+          ]}
+          onPress={onPress}
+          onPressIn={press.onPressIn}
+          onPressOut={press.onPressOut}
+        >
+          {face}
+        </Pressable>
+      )}
+    </FlexRules>
   );
 }

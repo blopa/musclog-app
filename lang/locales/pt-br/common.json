@@ -35,6 +35,10 @@
       "discard": "Descartar",
       "keepEditing": "Continuar editando"
     },
+    "draft": {
+      "restored": "Rascunho recuperado",
+      "startOver": "Começar do zero"
+    },
     "tryAgain": "Tentar Novamente",
     "photo": "Foto",
     "loading": "Carregando...",

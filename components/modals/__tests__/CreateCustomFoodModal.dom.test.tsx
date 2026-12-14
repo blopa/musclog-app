@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
 
@@ -67,6 +67,10 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       </div>
     ) : null,
 }));
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>confirm-discard</button> : null,
+}));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
@@ -95,23 +99,22 @@ jest.mock('react-native-keyboard-controller', () => {
   const { ScrollView } = jest.requireActual('react-native');
   return { KeyboardAwareScrollView: ScrollView };
 });
-jest.mock('@/components/modals/DiscardChangesModal', () => ({
-  DiscardChangesModal: ({
-    visible,
-    onClose,
-    onConfirm,
-  }: {
-    visible: boolean;
-    onClose: () => void;
-    onConfirm: () => void;
-  }) =>
-    visible ? (
-      <div>
-        <p>common.discardChanges.title</p>
-        <button onClick={onConfirm}>common.discardChanges.discard</button>
-        <button onClick={onClose}>common.discardChanges.keepEditing</button>
-      </div>
-    ) : null,
+const mockDrafts = new Map<string, unknown>();
+jest.mock('@/utils/drafts/draftStore', () => ({
+  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  writeDraft: jest.fn(async (kind: string, data: unknown) => {
+    mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
+  }),
+  deleteDraft: jest.fn(async (kind: string) => {
+    mockDrafts.delete(kind);
+  }),
+}));
+jest.mock('@/utils/drafts/draftImages', () => ({
+  toStoredImage: (uri?: string) => uri || undefined,
+  fromStoredImage: (uri?: string) => uri,
+}));
+jest.mock('@/database/findLiveIds', () => ({
+  findLiveIds: jest.fn(async (_table: string, ids: string[]) => new Set(ids)),
 }));
 jest.mock('@/components/BarcodeInput', () => ({ BarcodeInput: () => null }));
 jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
@@ -129,6 +132,10 @@ jest.mock('@/utils/galleryImagePicker', () => ({ pickAndCropImageFromGallery: je
 
 const nameField = () => screen.getByLabelText('food.newCustomFood.foodName') as HTMLInputElement;
 const brandField = () => screen.getByLabelText('food.newCustomFood.brand') as HTMLInputElement;
+
+beforeEach(() => {
+  mockDrafts.clear();
+});
 
 describe('CreateCustomFoodModal initialName', () => {
   it('opens with the initial name in the food name field', () => {
@@ -159,73 +166,111 @@ describe('CreateCustomFoodModal initialName', () => {
     expect(brandField().value).toBe('');
   });
 
-  it('keeps a typed draft when reopened without an initial name', () => {
+  it('keeps a typed draft when reopened without an initial name', async () => {
     const onClose = jest.fn();
     const { rerender } = render(<CreateCustomFoodModal visible onClose={onClose} />);
     fireEvent.change(nameField(), { target: { value: 'Typed draft' } });
 
     rerender(<CreateCustomFoodModal visible={false} onClose={onClose} />);
-    rerender(<CreateCustomFoodModal visible onClose={onClose} />);
+    await act(async () => {
+      rerender(<CreateCustomFoodModal visible onClose={onClose} />);
+    });
 
     expect(nameField().value).toBe('Typed draft');
   });
 });
 
-const DISCARD_TITLE = 'common.discardChanges.title';
-
-describe('CreateCustomFoodModal discard guard', () => {
-  it('closes at once when nothing was typed', () => {
+describe('CreateCustomFoodModal draft', () => {
+  const openForm = async (initialName?: string) => {
     const onClose = jest.fn();
-    render(<CreateCustomFoodModal visible onClose={onClose} />);
+    const view = render(
+      <CreateCustomFoodModal visible onClose={onClose} initialName={initialName} />
+    );
+    await act(async () => {});
 
-    fireEvent.click(screen.getByText('screen-close'));
+    return { ...view, onClose };
+  };
 
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
-  });
-
-  it('asks before closing after a field changed', () => {
-    const onClose = jest.fn();
-    render(<CreateCustomFoodModal visible onClose={onClose} />);
+  it('closes without asking and refills the form next time', async () => {
+    const first = await openForm();
     fireEvent.change(nameField(), { target: { value: 'Typed name' } });
-
+    fireEvent.change(brandField(), { target: { value: 'Typed brand' } });
     fireEvent.click(screen.getByText('screen-close'));
 
-    expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByText(DISCARD_TITLE)).toBeTruthy();
-  });
+    expect(first.onClose).toHaveBeenCalledTimes(1);
+    first.unmount();
+    await openForm();
 
-  it('closes when the discard is confirmed', () => {
-    const onClose = jest.fn();
-    render(<CreateCustomFoodModal visible onClose={onClose} />);
-    fireEvent.change(nameField(), { target: { value: 'Typed name' } });
-    fireEvent.click(screen.getByText('screen-close'));
-
-    fireEvent.click(screen.getByText('common.discardChanges.discard'));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('stays open when the person keeps editing', () => {
-    const onClose = jest.fn();
-    render(<CreateCustomFoodModal visible onClose={onClose} />);
-    fireEvent.change(nameField(), { target: { value: 'Typed name' } });
-    fireEvent.click(screen.getByText('screen-close'));
-
-    fireEvent.click(screen.getByText('common.discardChanges.keepEditing'));
-
-    expect(onClose).not.toHaveBeenCalled();
-    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
     expect(nameField().value).toBe('Typed name');
+    expect(brandField().value).toBe('Typed brand');
+    expect(screen.getByText('common.draft.restored')).toBeTruthy();
   });
 
-  it('does not treat a pre-filled initial name as a change', () => {
+  it('empties the form and forgets the draft on start over', async () => {
+    const first = await openForm();
+    fireEvent.change(nameField(), { target: { value: 'Typed name' } });
+    first.unmount();
+    await openForm();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.startOver'));
+    });
+
+    expect(nameField().value).toBe('');
+    expect(screen.queryByText('common.draft.restored')).toBeNull();
+    expect(mockDrafts.has('food')).toBe(false);
+  });
+
+  it('does not restore into a form opened with a searched name', async () => {
+    const first = await openForm();
+    fireEvent.change(brandField(), { target: { value: 'Typed brand' } });
+    first.unmount();
+
+    await openForm('Zorb bar');
+
+    expect(brandField().value).toBe('');
+    expect(screen.queryByText('common.draft.restored')).toBeNull();
+    expect(mockDrafts.has('food')).toBe(true);
+  });
+});
+
+describe('CreateCustomFoodModal opened with a name of its own', () => {
+  const stored = { foodName: 'Unfinished', brand: 'Old brand' };
+
+  it('leaves the unfinished draft alone while the person types', async () => {
+    mockDrafts.set('food', stored);
+    const view = render(
+      <CreateCustomFoodModal visible onClose={jest.fn()} initialName="Zorb bar" />
+    );
+    await act(async () => {});
+
+    fireEvent.change(brandField(), { target: { value: 'Typed brand' } });
+    view.unmount();
+    await act(async () => {});
+
+    expect(mockDrafts.get('food')).toEqual(stored);
+  });
+
+  it('asks before throwing away what was typed', async () => {
     const onClose = jest.fn();
     render(<CreateCustomFoodModal visible onClose={onClose} initialName="Zorb bar" />);
+    await act(async () => {});
+    fireEvent.change(brandField(), { target: { value: 'Typed brand' } });
+
+    fireEvent.click(screen.getByText('screen-close'));
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('confirm-discard'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes at once when nothing was typed', async () => {
+    const onClose = jest.fn();
+    render(<CreateCustomFoodModal visible onClose={onClose} initialName="Zorb bar" />);
+    await act(async () => {});
 
     fireEvent.click(screen.getByText('screen-close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
   });
 });

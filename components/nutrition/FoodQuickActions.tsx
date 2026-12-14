@@ -5,6 +5,8 @@ import { useWindowDimensions, View } from 'react-native';
 
 import { quickActionBasis } from '@/components/nutrition/quickActionBasis';
 import { Button } from '@/components/theme/Button';
+import { SkeletonControl } from '@/components/theme/SkeletonControl';
+import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useTheme } from '@/hooks/useTheme';
 
 type FoodQuickActionsProps = {
@@ -12,6 +14,7 @@ type FoodQuickActionsProps = {
   onSearchFood: () => void;
   onMyMeals: () => void;
   onMoreOptions: () => void;
+  isLoading?: boolean;
 };
 
 export function FoodQuickActions({
@@ -19,6 +22,7 @@ export function FoodQuickActions({
   onSearchFood,
   onMyMeals,
   onMoreOptions,
+  isLoading = false,
 }: FoodQuickActionsProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -27,7 +31,22 @@ export function FoodQuickActions({
 
   const slot = (key: string, button: ReactNode) => (
     <View key={key} style={{ flexGrow: 1, flexBasis: basis }}>
-      {button}
+      {isLoading ? (
+        <SkeletonControl sizedBy={button}>
+          <SkeletonLoader
+            width={theme.size['4']}
+            height={theme.size['4']}
+            color={theme.colors.background.ink10}
+          />
+          <SkeletonLoader
+            width={theme.size['20']}
+            height={theme.size['3']}
+            color={theme.colors.background.ink10}
+          />
+        </SkeletonControl>
+      ) : (
+        button
+      )}
     </View>
   );
 

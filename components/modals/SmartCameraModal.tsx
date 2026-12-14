@@ -12,6 +12,7 @@ import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { CameraView, type CameraViewRef } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
+import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import { SkinBox } from '@/components/skin/SkinBox';
 import {
@@ -213,7 +214,7 @@ export default function SmartCameraModal({
   }, [isSearchingBarcodeRef, closeAfterNested]);
 
   const handleShellClose = () => {
-    if (meal.controls.addingToDraft && !ai.processing) {
+    if (meal.controls.closeReturnsToSheet && !ai.processing) {
       meal.openSheet();
 
       return;
@@ -419,9 +420,8 @@ export default function SmartCameraModal({
               visible={true}
               onClose={closeOverlay}
               onApply={meal.applyNote}
-              initialDescription={meal.typedNote.description}
-              initialTags={meal.typedNote.tags}
-              onDraftChange={meal.setTypedNote}
+              value={meal.typedNote}
+              onChange={meal.setTypedNote}
             />
           ),
         };
@@ -452,7 +452,7 @@ export default function SmartCameraModal({
   }
 
   const barcodeNotice = isBarcodeScanning ? opticalOffer.notice : null;
-  const showModePicker = !hideCameraModePicker && !meal.controls.addingToDraft;
+  const showModePicker = !hideCameraModePicker && meal.controls.canChangeMode;
 
   return (
     <>
@@ -530,6 +530,11 @@ export default function SmartCameraModal({
               onEstimate={meal.estimateDraft}
               onDiscard={meal.discardDraft}
               errorMessage={meal.error}
+              notice={
+                meal.photoDraftRestored ? (
+                  <DraftRestoredNotice onStartOver={meal.discardDraft} />
+                ) : null
+              }
             />
           ) : null}
 
@@ -634,6 +639,13 @@ export default function SmartCameraModal({
               meal={meal.review.meal}
               ingredients={meal.review.ingredients}
               onLogMeal={handleLogMeal}
+              edit={meal.review.edit}
+              onEdit={meal.editReview}
+              notice={
+                meal.reviewRestored ? (
+                  <DraftRestoredNotice onStartOver={meal.startOverReview} />
+                ) : null
+              }
               initialDate={logDate}
               initialMealType={mealTypeForLog}
             />

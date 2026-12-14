@@ -158,3 +158,41 @@ it('a grouped row is left to the list around it, which already draws the plate',
 
   expect(plates(getByRole('button'))).toBe(0);
 });
+
+describe('a picked row in a grouped picker', () => {
+  const renderPicker = () =>
+    render(
+      <>
+        <ListRow variant="grouped" title="Chosen" icon={Star} selected onPress={jest.fn()} />
+        <ListRow variant="grouped" title="Other" icon={Star} selected={false} onPress={jest.fn()} />
+      </>
+    ).getAllByRole('radio');
+  const iconColor = (row: Element) => row.querySelector('[data-icon]')?.getAttribute('data-color');
+
+  beforeEach(() => mockedCramped.mockReturnValue(false));
+
+  it('fills the row on the memphis skin and leaves the other stickers neutral', () => {
+    const retro = THEMES['kinetic-retro'];
+    mockedTheme.mockReturnValue(retro);
+    const [chosen, other] = renderPicker();
+    const { tones } = retro.skin;
+
+    expect((chosen as HTMLElement).style.backgroundColor).not.toBe('');
+    expect((other as HTMLElement).style.backgroundColor).toBe('');
+    expect(iconColor(chosen)).toBe(tones?.yellow.ink);
+    expect(iconColor(other)).toBe(tones?.dark.ink);
+    expect(chosen.querySelectorAll('[data-icon]').length).toBe(2);
+    expect(other.querySelectorAll('[data-icon]').length).toBe(1);
+  });
+
+  it('colours its icon and adds a check badge on the flat skin', () => {
+    const flat = THEMES['kinetic-depth'];
+    mockedTheme.mockReturnValue(flat);
+    const [chosen, other] = renderPicker();
+
+    expect(iconColor(chosen)).toBe(flat.colors.accent.primary);
+    expect(iconColor(other)).toBe(flat.colors.text.secondary);
+    expect(chosen.querySelectorAll('[data-icon]').length).toBe(2);
+    expect(other.querySelectorAll('[data-icon]').length).toBe(1);
+  });
+});

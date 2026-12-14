@@ -3,6 +3,23 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Closing a modal flashed a blank screen (2026-12-14)
+
+Closing a full-screen modal (Android Back or its own button) removed all of its content at once and
+left an empty window holding only the "more below" chevron, until the window finally slid away. Since
+`f00fb73a1` (in the 2.20.8 tag) the cue has a Reanimated `exiting` animation. When a removed subtree
+holds one, Reanimated deletes everything else at once and keeps the exiting view **and every
+ancestor, the modal's native window included**, until the animation ends. Any `exiting` animation on
+screen inside a closing modal does this, not just the cue.
+
+The themed `Modal` (`Modal.tsx`, `Modal.ios.tsx`) wraps its content in `SkipExitingOnClose`:
+`LayoutAnimationConfig skipExiting` around a `View` with `collapsable={false}` (a flattened view has
+no native tag for Reanimated to check). It skips exit animations only when that whole content
+unmounts, so the cue still fades as you scroll. Jest has no native views, so
+`components/__tests__/modalExitAnimations.test.ts` only pins the wrapper. Reproduced and verified on
+an Android 36 emulator with `adb shell screenrecord` (about 0.2 s blank before the fix); not run on
+iOS.
+
 ## The keyboard preload hung iOS just after launch (2026-12-12)
 
 An iPhone reported a 5 to 6 second app hang a few seconds after launch (`WORKOUT-NE`, 2.19.7). The
@@ -53,6 +70,13 @@ absolute layer, and under the same default rules that percentage is of the box m
 layer now takes the measured size.
 
 A web-only check cannot see any of this: look at the Retro theme on a phone after changing a plate.
+
+It came back the next day. `SkinButton` got `flexGrow: 1` on its plate (so buttons in a row share a
+height) without switching its own box to browser rules, and the test named only `SkinBox` and
+`SkinPressable`. Nothing showed while buttons sat in scrollers, which leave the height unbounded;
+the time picker's "Now" button, in a fixed body, became a column down the whole screen.
+`flexRules.dom.test.tsx` now walks every box of each rendered button, box and card, and
+`grownPlatesGuard.test.ts` fails when a file grows a plate that it does not list.
 
 ## Retro squashed card contents and let sheets outgrow the screen (2026-12-12)
 

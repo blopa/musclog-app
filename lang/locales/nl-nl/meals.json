@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Favoriet",
+    "favoriteLogged": "{{name}} toegevoegd aan {{meal}} · {{day}}",
+    "wholeRecipe": "Hele recept",
+    "showLess": "Minder tonen",
     "title": "Mijn maaltijden",
     "filters": {
       "all": "Alle",
@@ -67,10 +71,22 @@
       "describeLabel": "Beschrijf je voorkeuren",
       "preferencesLabel": "Voorkeuren",
       "placeholder": "bijv. Eiwitrijke maaltijden voor spieropbouw, ik heb voorkeur voor kip en rijst, vermijd zuivel...",
+      "requirement": "Typ minstens {{count}} tekens om verder te gaan.",
+      "requirementWithPhotos": "Typ minstens {{count}} tekens of voeg een foto toe om verder te gaan.",
       "applyLabel": "Maaltijden genereren",
       "errorMessage": "Kon geen maaltijden genereren. Probeer het opnieuw.",
       "aiNotConfigured": "AI-functies zijn niet geconfigureerd. Voeg een Gemini- of OpenAI API-sleutel toe bij de instellingen.",
-      "generating": "Maaltijden genereren..."
+      "generating": "Maaltijden genereren...",
+      "generatingTitle": "Je maaltijd wordt gemaakt",
+      "reviewTitle": "Controleer je maaltijd",
+      "youAsked": "Je vroeg om",
+      "foodCount_one": "{{count}} voedingsmiddel",
+      "foodCount_few": "{{count}} voedingsmiddelen",
+      "foodCount_many": "{{count}} voedingsmiddelen",
+      "foodCount_other": "{{count}} voedingsmiddelen",
+      "save": "Maaltijd opslaan",
+      "regenerate": "Opnieuw maken",
+      "saveError": "De maaltijd kon niet worden opgeslagen. Probeer het opnieuw."
     },
     "dynamicCreator": {
       "title": "Dynamische Maaltijdmaker",

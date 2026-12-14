@@ -17,7 +17,15 @@ describe('resolveGeminiModel', () => {
   });
 
   it('replaces an empty, unknown or retired model with the default', () => {
-    for (const stored of [undefined, null, '', '   ', 'gemini-3-pro-preview', 'gemini-2.5-flash']) {
+    for (const stored of [
+      undefined,
+      null,
+      '',
+      '   ',
+      'gemini-4-argon',
+      'gemini-3.8-flash',
+      'gemini-2.5-flash',
+    ]) {
       expect(resolveGeminiModel(stored)).toBe(DEFAULT_GEMINI_MODEL);
     }
   });
@@ -35,7 +43,7 @@ describe('resolveOpenAiModel', () => {
   });
 
   it('replaces an empty, unknown or retired model with the default', () => {
-    for (const stored of [undefined, null, '', 'o1', 'o1-pro', 'gpt-4o', 'gpt-5.1']) {
+    for (const stored of [undefined, null, '', 'o1', 'gpt-4o', 'gpt-6-astra', 'gpt-6.1-sol']) {
       expect(resolveOpenAiModel(stored)).toBe(DEFAULT_OPENAI_MODEL);
     }
   });
