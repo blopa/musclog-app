@@ -203,6 +203,13 @@ export function TimePickerModal({
     onClose();
   }, [hourIndex, minuteIndex, amPm, buildDate, onTimeSelect, onClose]);
 
+  const handleNow = () => {
+    const now = new Date();
+    setHourIndex(toHour12(now) - 1);
+    setMinuteIndex(now.getMinutes());
+    setAmPm(toPeriod(now));
+  };
+
   const accentColor = theme.colors.accent.primary;
   const cardBg = theme.colors.background.card;
   const highlightBg = theme.colors.background.ink12;
@@ -241,7 +248,7 @@ export function TimePickerModal({
       visible={visible}
     >
       <View className="flex-1 items-center px-5 pt-8">
-        <View className="mb-8 items-center">
+        <View className="mb-5 items-center">
           <View className="flex-row items-end">
             <Text
               style={[
@@ -280,6 +287,15 @@ export function TimePickerModal({
           >
             {t('timePicker.selectedStartTime')}
           </Text>
+          <View className="mt-3">
+            <Button
+              label={t('timePicker.now')}
+              onPress={handleNow}
+              size="sm"
+              variant="secondary"
+              width="auto"
+            />
+          </View>
         </View>
 
         <SkinBox

@@ -51,6 +51,7 @@ jest.mock('react-native-reanimated', () => {
     cancelAnimation: () => {},
     Easing: { ease: identity, inOut: identity },
     interpolateColor: (value, input, output) => output[0],
+    LayoutAnimationConfig: ({ children }) => children,
     ReduceMotion: { Always: 'always', Never: 'never', System: 'system' },
     useSharedValue: (initial) => {
       const [shared] = React.useState(() => ({
