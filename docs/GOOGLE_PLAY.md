@@ -177,9 +177,20 @@ Data safety: nothing new to declare. Purchase history and Device or other IDs ar
 
 ## Retro theme experiment
 
-The question: does the Retro look (theme, icon, screenshots, feature graphic) get more installs than the default one, with the app opening in the look the person saw? Nothing is live yet: `public/get.html` has `EXPERIMENT_ACTIVE = false` and no listing exists in the Console.
+The question: does the Retro look (theme, icon, screenshots, feature graphic) get more installs than the default one?
 
-**Why not a Play store listing experiment.** It swaps assets on one listing and tells the app nothing about the variant a person saw (no install referrer, no API), so the app cannot match it. A custom store listing has its own URL, and a link we build can carry an install referrer the app reads on first run. We randomise the split on our own link.
+### What runs
+
+A native Play store listing experiment, "Retro theme", submitted for review on 2026-12-14 (it starts once approved). It was chosen over the link split below because installs come mostly from organic Play traffic, which only a native experiment reaches. Its limit: the app cannot tell which page a person saw, so everyone opens in the default theme.
+
+- Default store listing, graphics experiment on the default language (English, and every language without graphics of its own). One variant at 50%, unique user install clicks, 6% minimum detectable effect, 90% confidence, assets not labelled as AI.
+- The variant has the `retro/en-US` icon, feature graphic and screenshots, and no video. The control is the live listing, whose images are from an older build. Leave the live English graphics alone while it runs.
+- At the current traffic it is not expected to reach a result before Play stops it after 6 months, so read the numbers as a hint. If Retro wins, make it the app's default theme and move its images to the main listing.
+- In the Console, start an experiment with "Set up" in the Experiments column of Store listings. Images sent with `gplay images upload` show in the asset library as "image", with no file name.
+
+### The link split (on)
+
+A Play store listing experiment swaps assets on one listing and tells the app nothing about the variant a person saw (no install referrer, no API). A custom store listing has its own URL, and a link we build can carry an install referrer the app reads on first run, so this route can match the app to the page. Both custom listings are published and `public/get.html` has `EXPERIMENT_ACTIVE = true` (live once the website is deployed). It runs beside the native experiment without mixing with it: that one is on the default listing, and `/get` sends its Android visitors to the custom ones. The phone check in Launching step 3 had not been run when the split was turned on.
 
 ### How it works
 
@@ -242,7 +253,7 @@ Set `EXPERIMENT_ACTIVE` back to `false` and deploy: `/get` sends everyone to the
 - Only traffic through `/get` is split. Organic Play search and browse, and any other link, reach the main listing, carry no experiment referrer, open in the default theme and are not part of the result.
 - Android only. Desktop and iOS visitors of `/get` are not split.
 - The split is not sticky: someone who opens `/get` twice may be shown both.
-- A native store listing experiment would measure organic traffic but could not match the app's theme to what the person saw. Choosing it instead is a product decision, never something to approximate with a random theme inside the app.
+- The native experiment above measures organic traffic but cannot match the app's theme to what the person saw. Never approximate that with a random theme inside the app.
 
 ## ASO research
 
