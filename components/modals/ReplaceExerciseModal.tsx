@@ -12,7 +12,7 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
@@ -23,6 +23,7 @@ import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import {
@@ -430,7 +431,7 @@ export function ReplaceExerciseModal({
           >
             {showSpinner ? (
               <View className="items-center justify-center py-8">
-                <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+                <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
               </View>
             ) : null}
             {showEmpty ? (

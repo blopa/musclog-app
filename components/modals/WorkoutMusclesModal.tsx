@@ -1,11 +1,12 @@
 import { Download, Share2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Dimensions, Platform, Text, View } from 'react-native';
+import { Dimensions, Platform, Text, View } from 'react-native';
 
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
 import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import { useChartCapture } from '@/hooks/useChartCapture';
@@ -102,7 +103,9 @@ export function WorkoutMusclesModal({
 
   function renderRepContent() {
     if (charts === null) {
-      return <ActivityIndicator color={theme.colors.accent.primary} style={{ marginTop: 16 }} />;
+      return (
+        <ThemedActivityIndicator color={theme.colors.accent.primary} style={{ marginTop: 16 }} />
+      );
     }
 
     if (!setsWithData.length) {

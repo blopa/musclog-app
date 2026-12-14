@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { TextButton } from '@/components/theme/TextButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -187,7 +188,7 @@ function ChoiceBlock({ block, choices, description, disabled }: ChoiceBlockProps
             <TextButton label={t('whatsNew.retry')} onPress={choices.refresh} />
           </>
         ) : (
-          <ActivityIndicator color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator color={theme.colors.accent.primary} />
         )}
       </View>
     );

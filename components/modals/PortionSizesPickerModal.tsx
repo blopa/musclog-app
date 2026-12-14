@@ -1,13 +1,14 @@
 import { Search, X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { FilterTabs } from '@/components/FilterTabs';
 import { Button } from '@/components/theme/Button';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { useFoodMass } from '@/hooks/useFoodMass';
@@ -367,7 +368,7 @@ export function PortionSizesPickerModal({
 
           {isLoading ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+              <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
             </View>
           ) : (
             <View

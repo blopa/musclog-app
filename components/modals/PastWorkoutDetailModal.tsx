@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { Download, Edit, Info, RefreshCw, Share2, Trophy } from 'lucide-react-native';
 import { type ComponentProps, createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
@@ -13,6 +13,7 @@ import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { MenuButton } from '@/components/theme/MenuButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
 import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary';
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
@@ -841,7 +842,7 @@ export default function PastWorkoutDetailModal({
       <FullScreenModal visible={visible} onClose={onClose} title="" scrollable={false}>
         <View className="flex-1 items-center justify-center">
           {isLoading || !workoutId ? (
-            <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+            <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
           ) : (
             <Text className="text-text-secondary">{t('common.error')}</Text>
           )}

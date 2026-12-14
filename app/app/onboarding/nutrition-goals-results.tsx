@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
-import { ActivityIndicator, Platform, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart } from '@/components/charts/LineChart';
@@ -17,6 +17,7 @@ import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScro
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import {
   CURRENT_ONBOARDING_VERSION,
   TEMP_NUTRITION_PLAN,
@@ -439,7 +440,7 @@ export default function NutritionGoalsResults() {
     return (
       <ScreenLayout>
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
       </ScreenLayout>
     );

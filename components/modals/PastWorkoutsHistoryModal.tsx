@@ -1,7 +1,7 @@
 import { Search, SlidersHorizontal, Trophy } from 'lucide-react-native';
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, SectionList, Text, View } from 'react-native';
+import { SectionList, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
@@ -9,6 +9,7 @@ import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { type MuscleGroup } from '@/database/models';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -330,7 +331,7 @@ function LoadingMoreFooter({ isLoadingMore }: { isLoadingMore: boolean }) {
 
   return (
     <View className="items-center py-6">
-      {isLoadingMore ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
+      {isLoadingMore ? <ThemedActivityIndicator color={theme.colors.accent.primary} /> : null}
     </View>
   );
 }

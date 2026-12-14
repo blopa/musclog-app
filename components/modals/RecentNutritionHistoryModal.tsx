@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ImageSourcePropType, ScrollView, Text, View } from 'react-native';
+import { ImageSourcePropType, ScrollView, Text, View } from 'react-native';
 
 import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { MealType } from '@/database/models';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { type UseMealsResultBasic } from '@/hooks/useMeals';
@@ -106,7 +107,7 @@ export function RecentNutritionHistoryModal({
     if (isLoading) {
       return (
         <View className="items-center justify-center py-8">
-          <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="small" color={theme.colors.accent.primary} />
         </View>
       );
     }

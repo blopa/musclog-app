@@ -2,11 +2,12 @@ import { format } from 'date-fns';
 import { Target } from 'lucide-react-native';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { CurrentGoalsCard } from '@/components/cards/CurrentGoalsCard';
 import { GoalHistoryCard } from '@/components/cards/GoalHistoryCard';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import NutritionGoal from '@/database/models/NutritionGoal';
 import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
@@ -130,7 +131,7 @@ export function NutritionGoalsTabContent({
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center py-20">
-        <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+        <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
       </View>
     );
   }

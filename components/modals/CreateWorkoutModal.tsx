@@ -1,7 +1,7 @@
 import { ChevronRight, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
@@ -12,6 +12,7 @@ import { ListAddButton } from '@/components/theme/ListAddButton';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import {
   ProgressionRuleSheet,
@@ -281,7 +282,7 @@ function CreateWorkoutForm({
               isLoading={isLoading}
               loading={
                 <View className="items-center justify-center py-8">
-                  <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+                  <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
                 </View>
               }
               content={exercises.length > 0 ? exercises : null}

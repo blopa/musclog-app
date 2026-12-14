@@ -1,12 +1,13 @@
 import { CalendarDays } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { MEAL_TYPES } from '@/components/nutrition/foodTypes';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { CheckBoxIndicator } from '@/components/theme/CheckRadioBox';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import type { MealType } from '@/database/models/NutritionLog';
 import { type RecentLoggedDay, useCopyDaySource } from '@/hooks/useCopyDaySource';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -219,7 +220,7 @@ export function CopyDayFromHistoryModal({
     if (isLoadingPreview) {
       return (
         <View className="items-center py-6">
-          <ActivityIndicator color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator color={theme.colors.accent.primary} />
         </View>
       );
     }
@@ -370,7 +371,7 @@ export function CopyDayFromHistoryModal({
 
           {isLoadingRecentDays ? (
             <View className="items-center py-4">
-              <ActivityIndicator color={theme.colors.accent.primary} />
+              <ThemedActivityIndicator color={theme.colors.accent.primary} />
             </View>
           ) : (
             <View className="gap-2">

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { Button } from '@/components/theme/Button';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -45,7 +46,7 @@ export function MealInsightsModal({
     >
       {isLoading ? (
         <View className="items-center gap-4 py-4">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
           <Text
             style={{
               color: theme.colors.text.secondary,

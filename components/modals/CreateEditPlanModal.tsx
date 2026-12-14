@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, X } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
@@ -10,6 +10,7 @@ import { FormFooter } from '@/components/theme/FormFooter';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import type { WorkoutPlanCycleType } from '@/constants/workoutPlans';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
@@ -259,7 +260,7 @@ export function CreateEditPlanModal({
     >
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
       ) : (
         <KeyboardAwareScrollView className="flex-1" bottomOffset={16}>

@@ -1,12 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -17,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex, type Theme } from '@/theme';
 
@@ -219,7 +214,7 @@ export function SmartCameraFrame({ isCapturing = false, variant }: SmartCameraFr
 
       {isCapturing ? (
         <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-          <ActivityIndicator
+          <ThemedActivityIndicator
             size="large"
             color={theme.colors.text.alwaysWhite}
             style={{ transform: [{ scale: 1.6 }] }}

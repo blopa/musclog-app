@@ -3,12 +3,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { NutritionGoals, NutritionGoalsBody } from '@/components/NutritionGoalsBody';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { TEMP_NUTRITION_PLAN } from '@/constants/misc';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { EatingPhase } from '@/database/models';
@@ -230,7 +231,7 @@ export default function NutritionGoalsScreen() {
     return (
       <ScreenLayout>
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
       </ScreenLayout>
     );

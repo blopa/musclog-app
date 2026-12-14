@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Chip } from '@/components/theme/Chip';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useTheme } from '@/hooks/useTheme';
 import { CYCLE_TRACKING_CHOICES, type CycleTrackingMode } from '@/utils/cycle/trackingMode';
@@ -65,7 +66,7 @@ export function CycleTrackingModeSettings({ onClose }: { onClose: () => void }) 
           <Text className="text-xs text-text-secondary">{t(hintKey)}</Text>
         </View>
       ))}
-      {busy ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
+      {busy ? <ThemedActivityIndicator color={theme.colors.accent.primary} /> : null}
       {pausedCycle ? (
         <Text className="text-xs text-text-secondary">{t('cycle.settings.pauseHint')}</Text>
       ) : null}

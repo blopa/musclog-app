@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, type LayoutChangeEvent, Text, View } from 'react-native';
+import { type LayoutChangeEvent, Text, View } from 'react-native';
 
 import { SessionSensorBar } from '@/components/devices/SessionSensorBar';
 import { SessionSensorPanel } from '@/components/devices/SessionSensorPanel';
@@ -16,6 +16,7 @@ import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverv
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ExerciseNotesSheet } from '@/components/workout/ExerciseNotesSheet';
 import { PlateCalculatorSheet } from '@/components/workout/PlateCalculatorSheet';
 import { RestAlertsPrompt } from '@/components/workout/RestAlertsPrompt';
@@ -796,7 +797,7 @@ export default function WorkoutSessionScreen() {
   if (session.isLoading) {
     content = (
       <View className="flex-1 items-center justify-center">
-        <ActivityIndicator color={theme.colors.accent.primary} />
+        <ThemedActivityIndicator color={theme.colors.accent.primary} />
       </View>
     );
   } else if (session.error || !workoutLog) {

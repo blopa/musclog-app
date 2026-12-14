@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ListPlus, PenLine, TrendingUp } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { LoggyPose } from '@/components/LoggyPose';
@@ -14,6 +14,7 @@ import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import {
   HEALTH_CONNECT_PROMPT_PENDING,
   PERSONALIZED_SETUP_DATA,
@@ -208,7 +209,7 @@ export default function FirstWorkoutScreen() {
     return (
       <ScreenLayout>
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator color={theme.colors.accent.primary} />
         </View>
       </ScreenLayout>
     );

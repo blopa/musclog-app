@@ -2,7 +2,7 @@ import { useIsFocused, useRouter } from 'expo-router';
 import { Ban, Bluetooth, BluetoothOff, CircleAlert, CircleCheck, Lock } from 'lucide-react-native';
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, Platform, Text, View } from 'react-native';
+import { Linking, Platform, Text, View } from 'react-native';
 
 import {
   ACCESS_BLOCKED_COPY,
@@ -17,6 +17,7 @@ import { TiltCheck } from '@/components/devices/TiltCheck';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import type BleDevice from '@/database/models/BleDevice';
 import { BleDeviceService } from '@/database/services/BleDeviceService';
 import { canStartScan, useDeviceDiscovery } from '@/hooks/useDeviceDiscovery';
@@ -271,7 +272,7 @@ export function SetupFlow({ replaceId }: { replaceId?: string }) {
 
       return (
         <View accessibilityLiveRegion="polite" className="items-center gap-4 py-12">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
           <Text className="text-center text-lg font-semibold text-text-primary">
             {isPreparing
               ? t('devices.setup.preparing')

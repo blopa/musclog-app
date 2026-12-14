@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Activity, Ban } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { BluetoothNotice } from '@/components/devices/BluetoothNotice';
 import { DeviceRow } from '@/components/devices/DeviceRow';
@@ -12,6 +12,7 @@ import { ListAddButton } from '@/components/theme/ListAddButton';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SectionLabel } from '@/components/theme/SectionLabel';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { DEVICE_ADD_ROUTE, deviceDetailRoute } from '@/constants/devicesRoute';
 import { useBluetoothSupport } from '@/hooks/useBluetoothSupport';
@@ -37,7 +38,7 @@ export default function DevicesScreen() {
 
   const renderContent = () => {
     if (supported === null || isLoading) {
-      return <ActivityIndicator color={theme.colors.accent.primary} />;
+      return <ThemedActivityIndicator color={theme.colors.accent.primary} />;
     }
 
     if (!supported) {

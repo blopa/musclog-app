@@ -3,7 +3,6 @@ import { Bot, Download, type LucideIcon, ScanLine, Settings2, Zap } from 'lucide
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   Linking,
   ScrollView,
   Text,
@@ -21,6 +20,7 @@ import { ScreenLayout } from '@/components/ScreenLayout';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { seedDevData } from '@/database/seeders/dev';
 import { seedProductionData } from '@/database/seeders/prod';
@@ -289,7 +289,7 @@ export default function LandingScreen() {
                         {t('onboarding.landing.migratingPreamble')}
                       </Text>
                     ) : null}
-                    <ActivityIndicator size="large" color={theme.colors.text.primary} />
+                    <ThemedActivityIndicator size="large" color={theme.colors.text.primary} />
                     <View className="items-center gap-1">
                       {initPhase === 'migrating' &&
                       initStep &&

@@ -1,7 +1,7 @@
 import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
 import { type SetStateAction, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
@@ -20,6 +20,7 @@ import { MenuButton } from '@/components/theme/MenuButton';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { findLiveIds } from '@/database/findLiveIds';
 import type { MealType } from '@/database/models';
@@ -713,7 +714,7 @@ function CreateMealForm({
                 top: theme.spacing.padding.lg,
               }}
             >
-              <ActivityIndicator size="small" color={theme.colors.text.onAccent} />
+              <ThemedActivityIndicator size="small" color={theme.colors.text.onAccent} />
             </View>
           ) : null}
         </View>

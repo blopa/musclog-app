@@ -1,7 +1,7 @@
 import { TriangleAlert } from 'lucide-react-native';
 import { type ComponentProps, type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { type AnswerFormatters, REVIEW_SECTIONS } from '@/components/aiOnboarding/fieldChoices';
@@ -12,6 +12,7 @@ import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextButton } from '@/components/theme/TextButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import type { LoadedAiDraftApi } from '@/hooks/useAiOnboardingDraft';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
@@ -138,7 +139,7 @@ export function ReviewScaffold({
 
         <AiOutputNotice kind="import" />
 
-        {loading ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
+        {loading ? <ThemedActivityIndicator color={theme.colors.accent.primary} /> : null}
 
         {REVIEW_SECTIONS.map((section) => {
           const fields = section.fields.filter(isVisible);

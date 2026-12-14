@@ -1,6 +1,6 @@
 import { Bot, ExternalLink } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ResumeDraftCard } from '@/components/aiOnboarding/ResumeDraftCard';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
@@ -8,6 +8,7 @@ import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextButton } from '@/components/theme/TextButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useAiSetupSession } from '@/hooks/useAiSetupSession';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -39,7 +40,7 @@ export default function AiSetupScreen() {
           {t(copy.hubIntroKey)}
         </Text>
 
-        {loading ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
+        {loading ? <ThemedActivityIndicator color={theme.colors.accent.primary} /> : null}
 
         {hasSaved ? (
           <ResumeDraftCard onContinue={resume} onStartOver={() => void startOver()} />

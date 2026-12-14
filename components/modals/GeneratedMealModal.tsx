@@ -1,6 +1,6 @@
 import { Check, RefreshCw } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Text, useWindowDimensions, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
@@ -9,6 +9,7 @@ import { LoggyPose } from '@/components/LoggyPose';
 import { Button } from '@/components/theme/Button';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFoodMass } from '@/hooks/useFoodMass';
@@ -59,7 +60,7 @@ function GenerationSteps({ steps }: { steps: readonly MealEstimateProgressLine[]
           <View key={index} className="flex-row items-center gap-3">
             <View className="w-6 shrink-0 items-center">
               {isCurrent ? (
-                <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+                <ThemedActivityIndicator size="small" color={theme.colors.accent.primary} />
               ) : (
                 <Check size={theme.iconSize.md} color={theme.colors.accent.primary} />
               )}

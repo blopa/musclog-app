@@ -21,7 +21,6 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   Image,
   type ImageSourcePropType,
   Keyboard,
@@ -56,6 +55,7 @@ import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import {
   CHAT_INTENTIONS,
@@ -456,7 +456,7 @@ const renderSend = (
         }}
       >
         {isSending ? (
-          <ActivityIndicator size="small" color={theme.colors.text.tertiary} />
+          <ThemedActivityIndicator size="small" color={theme.colors.text.tertiary} />
         ) : (
           <SendIcon
             size={theme.iconSize.lg}
@@ -1624,7 +1624,7 @@ export function CoachModal({
                     className="mb-4 items-center py-2"
                   >
                     {isLoadingMore ? (
-                      <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+                      <ThemedActivityIndicator size="small" color={theme.colors.accent.primary} />
                     ) : (
                       <Text
                         className="text-sm font-medium"

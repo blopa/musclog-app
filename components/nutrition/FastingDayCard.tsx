@@ -1,8 +1,9 @@
 import { Coffee } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text } from 'react-native';
+import { Text } from 'react-native';
 
 import { ListRow } from '@/components/theme/ListRow';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useTheme } from '@/hooks/useTheme';
 
 type FastingDayCardProps = {
@@ -23,7 +24,7 @@ export function FastingDayCard({
 
   let trailing;
   if (loading) {
-    trailing = <ActivityIndicator size="small" color={theme.colors.text.tertiary} />;
+    trailing = <ThemedActivityIndicator size="small" color={theme.colors.text.tertiary} />;
   } else if (isFasted) {
     // A label, not a TextButton: the row is already the button, and a nested one is invalid on web.
     trailing = (

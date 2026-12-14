@@ -2,7 +2,7 @@ import { format, subMonths, subYears } from 'date-fns';
 import { Calendar, Clock, SlidersHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard';
@@ -14,6 +14,7 @@ import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -547,7 +548,7 @@ export default function BodyMetricsHistoryModal({
         }
         ListFooterComponent={
           <View className="h-24 items-center justify-start pt-4">
-            {isLoadingMore ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
+            {isLoadingMore ? <ThemedActivityIndicator color={theme.colors.accent.primary} /> : null}
           </View>
         }
         ListHeaderComponent={

@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, Platform, Text, View } from 'react-native';
+import { Linking, Platform, Text, View } from 'react-native';
 
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
@@ -18,6 +18,7 @@ import { formatRenewalDate, PremiumUsageBar } from '@/components/premium/Premium
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { AI_GATEWAY_LINKS } from '@/constants/aiGatewayLinks';
 import { useCloudAiBlockedForAge } from '@/hooks/useCloudAiAge';
@@ -190,7 +191,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
       >
-        <ActivityIndicator color={theme.colors.accent.primary} />
+        <ThemedActivityIndicator color={theme.colors.accent.primary} />
         <Text
           className="min-w-0 flex-1"
           style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
@@ -214,7 +215,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
         accessibilityLiveRegion="polite"
         style={{ backgroundColor: theme.colors.background.card }}
       >
-        <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+        <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
         <Text
           className="text-center"
           style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.sm }}
@@ -374,7 +375,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
       case 'loading':
         return (
           <View className="flex-row items-center gap-3">
-            <ActivityIndicator color={theme.colors.accent.primary} />
+            <ThemedActivityIndicator color={theme.colors.accent.primary} />
             <Text
               style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
             >

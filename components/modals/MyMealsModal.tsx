@@ -12,7 +12,7 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
@@ -24,6 +24,7 @@ import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';
@@ -515,7 +516,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           ListEmptyComponent={
             showLoading ? (
               <View className="items-center justify-center py-12">
-                <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+                <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
                 <Text
                   className="mt-4 font-medium"
                   style={{

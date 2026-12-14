@@ -1,11 +1,12 @@
 import { Search } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { FilterTabs } from '@/components/FilterTabs';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -31,7 +32,7 @@ export function ExercisePickerBrowse({
     if (picker.isLoading && picker.options.length === 0) {
       return (
         <View className="items-center justify-center py-12">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
       );
     }

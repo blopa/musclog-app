@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Dumbbell, Moon, RefreshCw, Scale, UtensilsCrossed } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { HealthCategoryCard } from '@/components/cards/HealthCategoryCard';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
@@ -10,6 +10,7 @@ import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useHealthConnectPermissions } from '@/hooks/useHealthConnectPermissions';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
@@ -250,7 +251,7 @@ export default function HealthConnectScreen() {
 
             {isInitializing || isSyncing || isProcessing ? (
               <View className="mb-4 flex-row items-center justify-center gap-2">
-                <ActivityIndicator size="small" color={theme.colors.status.brandBright} />
+                <ThemedActivityIndicator size="small" color={theme.colors.status.brandBright} />
                 <Text
                   style={{
                     fontSize: theme.typography.fontSize.sm,

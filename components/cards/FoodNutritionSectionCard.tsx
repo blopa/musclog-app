@@ -2,9 +2,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { AlertCircle, AlertTriangle, Edit3 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -190,7 +191,7 @@ export function FoodNutritionSectionCard({
       return (
         <View className="mt-3 items-center justify-center py-14">
           <View style={{ transform: [{ scale: 2.25 }] }}>
-            <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+            <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
           </View>
         </View>
       );

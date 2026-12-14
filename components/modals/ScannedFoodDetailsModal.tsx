@@ -11,7 +11,7 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { BarcodeInput } from '@/components/BarcodeInput';
 import { BottomPopUp } from '@/components/BottomPopUp';
@@ -29,6 +29,7 @@ import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import type { MicrosData } from '@/database/models';
 import type Food from '@/database/models/Food';
 import { FoodMealTrackingActionService } from '@/database/services/FoodMealTrackingActionService';
@@ -535,7 +536,7 @@ export function ScannedFoodDetailsModal({
     if (isLoading && !refetchedProductDetails) {
       return (
         <View className="flex-1 items-center justify-center py-8">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
           <Text
             style={{
               marginTop: theme.spacing.padding.md,

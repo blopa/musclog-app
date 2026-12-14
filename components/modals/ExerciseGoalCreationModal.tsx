@@ -3,13 +3,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Dumbbell, Lightbulb, Minus, Plus, TrendingUp } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 
 import { SelectedExerciseCard } from '@/components/cards/SelectedExerciseCard';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import type Exercise from '@/database/models/Exercise';
 import type { MuscleGroup } from '@/database/models/Exercise';
 import { type ExerciseGoalType } from '@/database/models/ExerciseGoal';
@@ -398,7 +399,7 @@ export default function ExerciseGoalCreationModal({
             onChange={() => setSelectedExercise(null)}
           />
           {isLoadingHistory ? (
-            <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+            <ThemedActivityIndicator size="small" color={theme.colors.accent.primary} />
           ) : null}
           {!isLoadingHistory ? (
             <SkinBox className="rounded-card bg-bg-tint p-4">

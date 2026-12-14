@@ -1,6 +1,6 @@
 import { ChevronUp, Lock, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import {
   NavOverlayTarget,
@@ -10,6 +10,7 @@ import {
 import { VoiceWaveform } from '@/components/navigation/VoiceWaveform';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { IconButton } from '@/components/theme/IconButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import type { HoldToTranscribePhase } from '@/hooks/useHoldToTranscribe';
@@ -128,7 +129,7 @@ export function VoiceListeningOverlay({
       >
         {finishing ? (
           <View className="flex-row items-center justify-center gap-2">
-            <ActivityIndicator size="small" color={theme.colors.overlay.alwaysWhite70} />
+            <ThemedActivityIndicator size="small" color={theme.colors.overlay.alwaysWhite70} />
             <OverlayHint text={t('voiceInput.overlay.finishing')} />
           </View>
         ) : null}

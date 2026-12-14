@@ -1,6 +1,7 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { PlatedList } from '@/components/skin/PlatedList';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
@@ -49,7 +50,7 @@ export function AdditionalNutritionCard({
       key="loading"
       className={plated ? 'flex-row items-center justify-center gap-2 px-4 py-3' : flatLoadingClass}
     >
-      <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+      <ThemedActivityIndicator size="small" color={theme.colors.accent.primary} />
       <Text className="text-xs text-text-secondary">{loadingLabel}</Text>
     </View>
   ) : null;

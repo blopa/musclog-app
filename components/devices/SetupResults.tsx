@@ -1,12 +1,13 @@
 import { SearchX } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { DEVICE_ERROR_COPY } from '@/components/devices/deviceCopy';
 import { SetupMessage } from '@/components/devices/SetupMessage';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useTheme } from '@/hooks/useTheme';
 import { ANDROID_NEARBY_DEVICES_API } from '@/utils/devices/bluetoothReadiness';
 import type { DeviceErrorCode } from '@/utils/devices/deviceErrors';
@@ -92,7 +93,7 @@ export function SetupResults({
     <View className="gap-4">
       {ended ? null : (
         <View accessibilityLiveRegion="polite" className="flex-row items-center gap-3">
-          <ActivityIndicator color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator color={theme.colors.accent.primary} />
           <Text className="min-w-0 flex-1 text-lg font-semibold text-text-primary">
             {t('devices.setup.searching')}
           </Text>

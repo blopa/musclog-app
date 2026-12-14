@@ -9,7 +9,7 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { InfoCard } from '@/components/cards/InfoCard';
@@ -19,6 +19,7 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { type EatingPhase } from '@/database/models';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -701,7 +702,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
     >
       {isLoadingWeight ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
       ) : (
         <KeyboardAwareScrollView

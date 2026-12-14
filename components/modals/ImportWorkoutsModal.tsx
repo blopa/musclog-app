@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
@@ -163,7 +164,7 @@ export function ImportWorkoutsModal({
         >
           {isProcessing ? (
             <View className="flex-row items-center justify-center gap-2">
-              <ActivityIndicator color={primaryInk} size="small" />
+              <ThemedActivityIndicator color={primaryInk} size="small" />
               <Text className="font-semibold" style={{ color: primaryInk }}>
                 {t('workout.import.processing')}
               </Text>

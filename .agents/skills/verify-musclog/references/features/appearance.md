@@ -27,6 +27,7 @@ sources:
   - utils/themeTransition.web.ts
   - components/theme/ThemeTransitionHost.tsx
   - components/theme/ThemeTransitionHost.web.tsx
+  - components/theme/ThemedActivityIndicator.tsx
   - services/installTheme.ts
   - utils/installReferrerTheme.ts
   - public/get.html
@@ -38,6 +39,7 @@ tests:
   - utils/__tests__/installReferrerTheme.test.ts
   - database/seeders/__tests__/prodInstallTheme.test.ts
   - components/website/__tests__/playSplitPage.test.ts
+  - components/theme/__tests__/ThemedActivityIndicator.dom.test.tsx
 settings: [theme, show_loggy, animated_loggy, language, unit_system]
 related: [settings, navigation, onboarding, website, whats-new]
 runtime: [android, web]
@@ -59,7 +61,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Sub-features
 
-- Retro styling: Both Retro themes use sticker icons in date/time fields, a yellow calendar selection, outlined time-wheel highlights and italic clock numbers, plus accented fullscreen modal headings and plated close keys in centered dialogs. These are visual treatments only.
+- Retro styling: In Retro Light and Retro Dark, in-app spinners show a butterfly. A square traces its wings every 12 seconds. With reduced motion the butterfly stays still. Other themes keep the standard spinner. Both Retro themes use sticker icons in date/time fields, a yellow calendar selection, outlined time-wheel highlights and italic clock numbers, plus accented fullscreen modal headings and plated close keys in centered dialogs. These are visual treatments only.
 
 - Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia, Scope, Retro Dark and Retro Light (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
 - Both Retro themes add a stationary, low-contrast background with fine grain, pink zigzags, yellow triangles and halftone dots, and cyan/blue arcs (tuned to dark or light surfaces) behind the content in `ScreenLayout` and `FullScreenModal`, and behind every page of the public website, where it repeats at phone size. Flat skins retain their plain background.

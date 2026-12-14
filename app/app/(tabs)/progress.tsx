@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { RefreshCw, Ruler, Scale, Utensils } from 'lucide-react-native';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { CaloriesBurnedCard } from '@/components/cards/CaloriesBurnedCard';
@@ -32,6 +32,7 @@ import { ScreenLayout } from '@/components/ScreenLayout';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipContext';
 import { useAiEnabled } from '@/hooks/useAiEnabled';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
@@ -246,7 +247,7 @@ function ProgressScreenContent({
 
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
       ) : (
         <ScrollView

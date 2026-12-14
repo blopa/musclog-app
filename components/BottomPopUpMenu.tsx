@@ -1,9 +1,10 @@
 import { ChevronRight } from 'lucide-react-native';
 import { ComponentType, ReactNode } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useTheme } from '@/hooks/useTheme';
 
 import { BottomPopUp } from './BottomPopUp';
@@ -86,7 +87,7 @@ export function BottomPopUpMenu({
     >
       {isLoading ? (
         <View className="items-center justify-center p-12">
-          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
           {loadingTitle ? (
             <Text className="mt-4 text-center text-lg font-semibold text-text-primary">
               {loadingTitle}

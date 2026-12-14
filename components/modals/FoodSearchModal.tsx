@@ -38,7 +38,6 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   FlatList,
   Image,
   ImageSourcePropType,
@@ -61,6 +60,7 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
@@ -1212,7 +1212,7 @@ export function FoodSearchModal({
                 : t(CNF_NOTICE_KEYS[row.status])}
             </Text>
             {row.status === 'downloading' ? (
-              <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+              <ThemedActivityIndicator size="small" color={theme.colors.accent.primary} />
             ) : (
               <View className="shrink-0">
                 <Button
@@ -1237,7 +1237,7 @@ export function FoodSearchModal({
           <View
             className={`flex items-center justify-center ${row.size === 'large' ? 'py-12' : 'py-4'}`}
           >
-            <ActivityIndicator size={row.size} color={theme.colors.accent.primary} />
+            <ThemedActivityIndicator size={row.size} color={theme.colors.accent.primary} />
             {row.label ? (
               <Text className="mt-2 text-sm text-text-secondary">{row.label}</Text>
             ) : null}
@@ -1286,7 +1286,7 @@ export function FoodSearchModal({
       case 'loadingMore':
         return (
           <View className="items-center py-4">
-            <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+            <ThemedActivityIndicator size="small" color={theme.colors.accent.primary} />
           </View>
         );
       case 'yesterday':

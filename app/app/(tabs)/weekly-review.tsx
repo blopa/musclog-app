@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CheckCircle2, ChevronLeft, Circle } from 'lucide-react-native';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import {
@@ -22,6 +22,7 @@ import { Chip } from '@/components/theme/Chip';
 import { ListRow } from '@/components/theme/ListRow';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextButton } from '@/components/theme/TextButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
 import { NutritionReviewSection } from '@/components/weeklyReview/NutritionReviewSection';
@@ -397,7 +398,9 @@ export default function WeeklyReviewScreen() {
                 }}
               />
             )}
-            {!data && !loadError ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
+            {!data && !loadError ? (
+              <ThemedActivityIndicator color={theme.colors.accent.primary} />
+            ) : null}
             {error || loadError ? (
               <SkinBox
                 tone="error"

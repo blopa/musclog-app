@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
@@ -9,6 +9,7 @@ import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { SupporterMark } from '@/components/supporter/SupporterMark';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SUPPORT_EMAIL } from '@/constants/misc';
 import { SUPPORTER_PRODUCT_IDS } from '@/constants/supporter';
@@ -129,7 +130,7 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
     if (offer.status === 'loading') {
       return (
         <View className="flex-row items-center justify-center gap-3 py-3">
-          <ActivityIndicator color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator color={theme.colors.accent.primary} />
           <Text style={secondary}>{t('supporter.loading')}</Text>
         </View>
       );
@@ -241,7 +242,7 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
               role="status"
               accessibilityLiveRegion="polite"
             >
-              <ActivityIndicator color={theme.colors.accent.primary} />
+              <ThemedActivityIndicator color={theme.colors.accent.primary} />
               <Text className="min-w-0 shrink" style={secondary}>
                 {t(WORKING_KEYS[working])}
               </Text>

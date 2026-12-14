@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { BirthdayNotes } from '@/components/BirthdayNotes';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
@@ -14,6 +14,7 @@ import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { getHealthBodyMetricsPrefill } from '@/hooks/useHealthBodyMetricsPrefill';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -147,7 +148,7 @@ export default function PersonalizedBodyStatsScreen() {
   const footer = (
     <>
       {isSaving ? (
-        <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+        <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
       ) : (
         <Button
           label={t('onboarding.quickBodyStats.continue')}

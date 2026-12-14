@@ -309,6 +309,7 @@ const ANIMATED_LOOP_ALLOWLIST = [
   'components/SmartCameraFrame.tsx',
   'components/loggy/useLoggyClock.ts',
   'components/theme/SkeletonLoader.tsx',
+  'components/theme/ThemedActivityIndicator.tsx',
 ];
 
 describe('Phase 6: empty states, illustrations and decorative motion', () => {

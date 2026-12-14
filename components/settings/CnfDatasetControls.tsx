@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useCnfStoreState } from '@/hooks/useCnfCatalogue';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -50,7 +51,7 @@ export function CnfDatasetControls() {
     <View className="gap-2 px-5 pb-2" testID="cnf-dataset-controls">
       <View className="flex-row items-center gap-2">
         {downloading ? (
-          <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator size="small" color={theme.colors.accent.primary} />
         ) : null}
         <Text className="min-w-0 flex-1 text-sm text-text-secondary">{status}</Text>
       </View>

@@ -2,15 +2,7 @@ import { useRouter } from 'expo-router';
 import { Bug, Route, X } from 'lucide-react-native';
 import { createElement, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  Image,
-  ImageSourcePropType,
-  Platform,
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
+import { Image, ImageSourcePropType, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
@@ -20,6 +12,7 @@ import { Sticker } from '@/components/skin/Sticker';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import { Modal } from '@/components/theme/Modal';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { type NavItemKey, type NavItemKeyList } from '@/constants/settings';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
@@ -88,7 +81,7 @@ export function UserMenuModal({
   const isInNav = (item: string) =>
     rawSlots[1] === item || rawSlots[2] === item || rawSlots[3] === item;
 
-  const spinner = <ActivityIndicator size="small" color={theme.colors.accent.primary} />;
+  const spinner = <ThemedActivityIndicator size="small" color={theme.colors.accent.primary} />;
 
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'fullscreen' });
 

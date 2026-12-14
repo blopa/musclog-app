@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { BluetoothNotice } from '@/components/devices/BluetoothNotice';
@@ -21,6 +21,7 @@ import { ListRow } from '@/components/theme/ListRow';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { deviceSetUpAgainRoute } from '@/constants/devicesRoute';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type BleDevice from '@/database/models/BleDevice';
@@ -52,7 +53,7 @@ export default function DeviceScreen() {
     }
 
     return isLoading ? (
-      <ActivityIndicator color={theme.colors.accent.primary} />
+      <ThemedActivityIndicator color={theme.colors.accent.primary} />
     ) : (
       <Text className="text-base text-text-secondary">{t('devices.detail.missing')}</Text>
     );

@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
+import { ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
 
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useTheme } from '@/hooks/useTheme';
 import type { ChatMessage } from '@/utils/aiOnboarding/chatState';
 
@@ -36,7 +37,7 @@ export function ChatTranscript({ messages, sending }: ChatTranscriptProps) {
       ))}
       {sending ? (
         <View className="flex-row items-center gap-2 px-1">
-          <ActivityIndicator size="small" color={theme.colors.text.secondary} />
+          <ThemedActivityIndicator size="small" color={theme.colors.text.secondary} />
           <Text style={{ color: theme.colors.text.secondary }}>
             {t('aiOnboarding.chat.thinking')}
           </Text>

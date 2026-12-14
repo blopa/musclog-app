@@ -1,7 +1,7 @@
 import { PlusCircle, ScanLine } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { EmptyResultsState } from '@/components/nutrition/mealPicker/EmptyResultsState';
@@ -21,6 +21,7 @@ import {
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
 import { resolveMeals } from '@/database/services/mealResolution';
@@ -199,7 +200,7 @@ export function AddFoodItemToMealModal({
           paddingVertical: theme.spacing.padding['4xl'],
         }}
       >
-        <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+        <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
         <Text
           style={{
             marginTop: theme.spacing.padding.md,

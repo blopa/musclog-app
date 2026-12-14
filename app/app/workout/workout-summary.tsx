@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { WifiOff } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useCoach } from '@/components/CoachContext';
 import { ComebackSummaryLine } from '@/components/comeback/ComebackSummaryLine';
@@ -12,6 +12,7 @@ import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { HOME_ROUTE } from '@/components/navigation/navDestinations';
 import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { WorkoutSessionFeedback } from '@/components/workout/WorkoutSessionFeedback';
 import { WorkoutSummaryProgression } from '@/components/workout/WorkoutSummaryProgression';
 import { WorkoutSummaryCelebration } from '@/components/WorkoutSummaryCelebration';
@@ -324,7 +325,7 @@ export default function WorkoutSummaryScreen() {
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-bg-primary">
-        <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+        <ThemedActivityIndicator size="large" color={theme.colors.accent.primary} />
       </View>
     );
   }

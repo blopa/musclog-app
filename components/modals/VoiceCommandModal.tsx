@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { MealEstimateReview } from '@/components/camera/mealEstimateReview';
 import { CenteredModal } from '@/components/modals/CenteredModal';
@@ -11,6 +11,7 @@ import { VoiceMeasurementSheet } from '@/components/modals/VoiceMeasurementSheet
 import { VoiceWeightSheet } from '@/components/modals/VoiceWeightSheet';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
@@ -135,7 +136,7 @@ export function VoiceCommandModal({
           {state?.transcript}
         </Text>
         {state?.kind === 'working' || state?.kind === 'estimating' ? (
-          <ActivityIndicator color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator color={theme.colors.accent.primary} />
         ) : null}
         {state?.kind === 'estimating' && progress ? (
           <Text

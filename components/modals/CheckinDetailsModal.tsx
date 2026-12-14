@@ -1,12 +1,13 @@
 import { AlertCircle } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { BarChart, type BarChartDataPoint } from '@/components/charts/BarChart';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { EatingPhase } from '@/database/models';
 import type NutritionCheckin from '@/database/models/NutritionCheckin';
@@ -188,7 +189,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
     return (
       <FullScreenModal visible={visible} onClose={onClose} title={t('nutrition.checkin.title')}>
         <View className="items-center justify-center" style={{ paddingVertical: 80 }}>
-          <ActivityIndicator color={theme.colors.accent.primary} />
+          <ThemedActivityIndicator color={theme.colors.accent.primary} />
         </View>
         <NestedModalScope closer={nested}>
           <NutritionGoalsModal

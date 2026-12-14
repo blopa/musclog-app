@@ -1,6 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { isValidElement, type ReactNode } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 
 export type ButtonIcon =
   LucideIcon | ReactNode | ((props: { size?: number; color?: string }) => ReactNode);
@@ -14,7 +16,7 @@ export function renderButtonIcon(
 ): ReactNode {
   let glyph: ReactNode = null;
   if (loading) {
-    glyph = <ActivityIndicator size="small" color={color} />;
+    glyph = <ThemedActivityIndicator size="small" color={color} />;
   } else if (isValidElement(Icon)) {
     return Icon;
   } else if (typeof Icon === 'function' || (typeof Icon === 'object' && (Icon as any)?.render)) {

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useTheme } from '@/hooks/useTheme';
 
 type ProgressIndicatorProps = {
@@ -42,7 +43,7 @@ export function ProgressIndicator({ message, size = 'large' }: ProgressIndicator
               width: theme.size['18'],
             }}
           >
-            <ActivityIndicator
+            <ThemedActivityIndicator
               color={theme.colors.accent.primary}
               size={size === 'large' ? 'large' : 'small'}
               style={{ transform: [{ scale: size === 'large' ? 1.4 : 1 }] }}

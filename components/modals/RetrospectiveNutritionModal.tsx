@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { ThemedActivityIndicator } from '@/components/theme/ThemedActivityIndicator';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
@@ -172,7 +173,7 @@ export function RetrospectiveNutritionModal({
         >
           {isProcessing ? (
             <View className="flex-row items-center justify-center gap-2">
-              <ActivityIndicator color={primaryInk} size="small" />
+              <ThemedActivityIndicator color={primaryInk} size="small" />
               <Text className="font-semibold" style={{ color: primaryInk }}>
                 {t('nutrition.processing')}
               </Text>
