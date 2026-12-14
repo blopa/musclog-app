@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Favorilerde",
+    "favoriteLogged": "{{name}}, {{meal}} öğününe eklendi · {{day}}",
+    "wholeRecipe": "Tarifin tamamı",
+    "showLess": "Daha az göster",
     "title": "Öğünlerim",
     "filters": {
       "all": "Tümü",

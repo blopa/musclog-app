@@ -13,6 +13,10 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import {
+  type FavoriteMealActions,
+  FavoriteMealShortcuts,
+} from '@/components/nutrition/FavoriteMealShortcuts';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { Chip } from '@/components/theme/Chip';
 import { ListGroup } from '@/components/theme/ListGroup';
@@ -23,7 +27,7 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 
-type AddFoodModalProps = {
+type AddFoodModalProps = Partial<FavoriteMealActions> & {
   visible: boolean;
   onClose: () => void;
   onAiCameraPress?: (mealType: MealType) => void;
@@ -53,6 +57,10 @@ export function AddFoodModal({
   preselectedMealType,
   hasSavedMeals = false,
   onTrackFromSavedPress,
+  onFavoriteMealPress,
+  onLogged,
+  onFirstNutritionLog,
+  logDate,
 }: AddFoodModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -154,6 +162,17 @@ export function AddFoodModal({
               ))}
             </View>
           </View>
+
+          {visible && onFavoriteMealPress && onLogged && onFirstNutritionLog ? (
+            <FavoriteMealShortcuts
+              mealType={selectedMeal}
+              logDate={logDate}
+              onFavoriteMealPress={onFavoriteMealPress}
+              onLogged={onLogged}
+              onFirstNutritionLog={onFirstNutritionLog}
+              onClose={onClose}
+            />
+          ) : null}
 
           <View>
             <SectionLabel className="mb-3">{t('food.addFoodModal.trackingMethod')}</SectionLabel>

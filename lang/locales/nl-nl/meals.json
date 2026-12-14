@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Favoriet",
+    "favoriteLogged": "{{name}} toegevoegd aan {{meal}} · {{day}}",
+    "wholeRecipe": "Hele recept",
+    "showLess": "Minder tonen",
     "title": "Mijn maaltijden",
     "filters": {
       "all": "Alle",

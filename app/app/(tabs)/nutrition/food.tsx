@@ -1327,6 +1327,12 @@ export default function FoodScreen() {
     );
   }
 
+  const foodLogCallbacks = {
+    logDate: selectedDate,
+    onLogged: () => inBackground(refresh(), 'FoodScreen.refresh'),
+    onFirstNutritionLog: () => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG),
+  };
+
   return (
     <MasterLayout>
       <ScreenHeader
@@ -1553,6 +1559,7 @@ export default function FoodScreen() {
           visible={isAddFoodModalVisible}
           preselectedMealType={addFoodModalPreselectedMealType}
           {...addFoodSheet.rows}
+          {...foodLogCallbacks}
           onClose={closeAddFoodModal}
           onAiCameraPress={handleAddFoodAiCamera}
           onScanBarcodePress={handleAddFoodBarcode}
@@ -1572,11 +1579,9 @@ export default function FoodScreen() {
 
         <AddFoodSheetModals
           sheet={addFoodSheet}
-          logDate={selectedDate}
           incomingFoodLog={incomingFoodLog}
           onExternalLogClosed={clearIncomingFoodLog}
-          onLogged={() => inBackground(refresh(), 'FoodScreen.refresh')}
-          onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
+          {...foodLogCallbacks}
           onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
         />
 

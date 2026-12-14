@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { CreateMealModal } from '@/components/modals/CreateMealModal';
 import { ExternalFoodLogModal } from '@/components/modals/ExternalFoodLogModal';
+import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { SavedForLaterModal } from '@/components/modals/SavedForLaterModal';
 import type { AddFoodSheetState } from '@/hooks/useAddFoodSheet';
 import { useLocalToday } from '@/hooks/useLocalToday';
@@ -36,6 +37,18 @@ export function AddFoodSheetModals({
   }
 
   switch (panel.kind) {
+    case 'favorite':
+      return (
+        <FoodMealTrackingDetailsModal
+          visible
+          meal={panel.meal}
+          initialMealType={panel.mealType}
+          initialDate={logDate ?? today}
+          onClose={sheet.closePanel}
+          onFoodTracked={onLogged}
+          onNutritionLogTracked={onFirstNutritionLog}
+        />
+      );
     case 'externalLog':
       return (
         <ExternalFoodLogModal

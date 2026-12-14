@@ -21,6 +21,7 @@ import { extractLabelsFromOFFProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
 
 import { FoodService } from './FoodService';
+import type { ResolvedMeal } from './mealResolution';
 import { MealService } from './MealService';
 import { NutritionService } from './NutritionService';
 
@@ -206,22 +207,36 @@ export class FoodMealTrackingActionService {
       throw new Error('Failed to get meal foods');
     }
 
-    const mealGroupName = meal.name ?? undefined;
-    await NutritionService.logFoods(
-      resolved.lines.map((line) => ({
-        foodId: line.foodId,
-        date: loggedDateTime,
-        mealType: selection.selectedMeal,
-        amount: line.amount * selection.mealScaleFactor,
-        portionId: line.portionId,
-        groupId: meal.id,
-        loggedMealName: mealGroupName,
-      }))
+    await this.logResolvedMeal(
+      resolved,
+      selection.selectedMeal,
+      selection.mealScaleFactor,
+      loggedDateTime
     );
 
     if (selection.isFavorite !== Boolean(meal.isFavorite)) {
       await MealService.toggleMealFavorite(meal.id);
     }
+  }
+
+  static async logResolvedMeal(
+    resolved: ResolvedMeal,
+    mealType: MealType,
+    scale: number,
+    loggedDateTime: Date
+  ): Promise<NutritionLog[]> {
+    const { meal } = resolved;
+    return NutritionService.logFoods(
+      resolved.lines.map((line) => ({
+        foodId: line.foodId,
+        date: loggedDateTime,
+        mealType,
+        amount: line.amount * scale,
+        portionId: line.portionId,
+        groupId: meal.id,
+        loggedMealName: meal.name ?? undefined,
+      }))
+    );
   }
 
   private static async updateFoodLog(

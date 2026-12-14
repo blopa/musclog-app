@@ -23,6 +23,8 @@ sources:
   - components/modals/CreateCustomFoodModal.tsx
   - hooks/useAddFoodSheet.ts
   - components/nutrition/AddFoodSheetModals.tsx
+  - components/nutrition/FavoriteMealShortcuts.tsx
+  - utils/mealPortion.ts
   - components/modals/ScannedFoodDetailsModal.tsx
   - components/modals/FoodMealTrackingDetailsModal.tsx
   - components/modals/FoodMealDetailsModal.tsx
@@ -36,6 +38,8 @@ sources:
   - database/services/NutritionService.ts
   - hooks/useMealUi.ts
 tests:
+  - components/nutrition/__tests__/FavoriteMealShortcuts.dom.test.tsx
+  - utils/__tests__/mealPortion.test.ts
   - services/__tests__/externalFoodLog.integration.test.ts
   - utils/aiFoodLog/__tests__/aiFoodLog.test.ts
   - database/services/__tests__/FoodAliasService.integration.test.ts
@@ -57,7 +61,7 @@ tests:
 settings: [food_search_source, ai_meal_camera_flow, always_allow_food_editing]
 tables: [nutrition_logs, foods, food_aliases, meals]
 related: [food-diary, food-database, smart-camera, meals, ai-coach, ai-providers, voice-commands, sharing-and-transfer]
-runtime: []
+runtime: [web]
 ---
 
 # Food logging
@@ -81,6 +85,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - `scan-barcode`: camera barcode scan; a text barcode search sheet is the fallback for a code typed by hand.
 - `ai-photo`: meal photo or label scan through the AI camera (see [smart-camera](smart-camera.md)).
 - `create-custom-food`: a food the person defines (name, portion, macros); saved as a food for later use.
+- `favorite-meals` shows active bookmarked meals between the meal chips and the tracking methods. The row is hidden when empty. "See all" expands it and "Show less" restores horizontal scrolling. The Favorites tab in food search still lists individual foods.
 - `quick-track-meal`: builds one meal from ingredients and logs it now; optionally saves it to My Meals.
 - `track-from-saved`: logs a meal saved earlier under "Saved for later".
 - `external-ai-log`: a ChatGPT or Claude hand-off; the reply, pasted back, is reviewed before anything is saved.
@@ -111,6 +116,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 6. ChatGPT or Claude hand-off. Add food → Track with ChatGPT or Claude → copy the instructions, paste them into the AI app, then paste its JSON or the "Open in Musclog" link into "Paste food JSON" (or import the file). The review ("What you ate", "Total") lists the foods; nothing is saved until the "Log food" button. Leaving the step saves nothing.
 7. Edit a logged entry. Tap a card → details sheet → change amount, meal type, date or time → save. The diary updates in place.
 8. Error. A failed save shows a snackbar ("Failed to track food. Please try again.") and keeps the sheet open with the draft.
+9. Bookmark a meal in [My meals](meals.md). On a past date, tap "Add food to Dinner" and use "Add" on that favorite. Check the displayed portion appears under Dinner on the selected date. Repeat and tap "Undo". Only the new ingredient rows should disappear. Tap the card itself to open the amount editor without logging. In intuitive eating mode check that no energy amount appears on the card.
 
 ## Programmatic interaction
 
@@ -159,4 +165,4 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 - Source: inspected the add-food sheet, search, quick actions, detail sheets, the review modal and the external-log contract and service.
 - Tests: service, contract and review rules are unit or integration tested; no test drives the sheet.
-- Runtime: not exercised.
+- Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, used Add from the diary and opened the editor from Home. Checked the date, meal and Undo in `nutrition_logs` and expanded Favorites in Retro Dark.

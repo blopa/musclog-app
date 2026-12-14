@@ -28,7 +28,7 @@ settings: [home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layou
 tables: [nutrition_logs, workout_logs, supplements]
 gates: [isAiConfigured]
 related: [navigation, onboarding, food-diary, workout-library, weekly-review, comeback-mode, year-in-review, widgets, whats-new]
-runtime: []
+runtime: [web]
 ---
 
 # Home
@@ -99,6 +99,7 @@ Home shows what matters today in one screen: how much has been eaten against the
 - Summary and strip: `components/home/DailyHomeSummary.tsx`, `components/home/WeeklyHomeSummary.tsx`, `components/home/DailyHomeFooter.tsx`, `components/home/dailyHomeStats.ts`.
 - Actions: `constants/homeActions.ts` (`HOME_ACTION_KEYS`, reconciliation), `components/home/homeActions.ts` (labels and availability), `components/home/HomeActionsRow.tsx`, `components/home/HomeActionsPicker.tsx`.
 - Heatmaps: `components/home/HomeHeatmaps.tsx`.
+- "Track food" shows [favorite meals](food-logging.md) when available. Tap "Add" to log the displayed portion for today or the card to adjust the amount.
 - Add food sheet extras: `hooks/useAddFoodSheet.ts` and `components/nutrition/AddFoodSheetModals.tsx`, shared with the Food diary.
 - Recent sections: `components/home/HomeRecentFoods.tsx`, `components/home/HomeRecentWorkouts.tsx`.
 - Streak: `utils/macroStreak.ts`.
@@ -118,4 +119,4 @@ Home shows what matters today in one screen: how much has been eaten against the
 
 - Source: read for the screen, the cards and the action table.
 - Tests: action, stat, heatmap and ownership tests exist; no test drives the screen end to end.
-- Runtime: not exercised.
+- Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, opened Track food, selected a bookmarked card and verified the editor opened for today without writing to `nutrition_logs`.

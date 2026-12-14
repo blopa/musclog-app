@@ -1,5 +1,6 @@
+import { Bookmark } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Image, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { MenuButton } from '@/components/theme/MenuButton';
@@ -57,6 +58,8 @@ type MealItemCardProps = {
   };
   imageUrl?: string;
   macroGrams: MacroGrams;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
   onMenuPress: () => void;
 };
 
@@ -67,6 +70,8 @@ export function MealItemCard({
   macros,
   imageUrl,
   macroGrams,
+  isFavorite,
+  onToggleFavorite,
   onMenuPress,
 }: MealItemCardProps) {
   const theme = useTheme();
@@ -145,6 +150,26 @@ export function MealItemCard({
                 )}
               </Text>
             </View>
+            {onToggleFavorite ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('common.joinBullet', {
+                  first: isFavorite
+                    ? t('food.meals.manageMealData.removeFromFavorites')
+                    : t('food.meals.manageMealData.addToFavorites'),
+                  second: title,
+                })}
+                accessibilityState={{ selected: isFavorite }}
+                className="mr-2 h-11 w-11 items-center justify-center"
+                onPress={onToggleFavorite}
+              >
+                <Bookmark
+                  size={theme.iconSize.md}
+                  color={theme.colors.accent.primary}
+                  fill={isFavorite ? theme.colors.accent.primary : 'none'}
+                />
+              </Pressable>
+            ) : null}
             <MenuButton
               accessibilityLabel={t('common.a11y.moreOptions')}
               size="sm"

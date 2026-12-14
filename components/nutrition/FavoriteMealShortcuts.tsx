@@ -1,0 +1,259 @@
+import { Plus } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+
+import { GenericCard } from '@/components/cards/GenericCard';
+import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
+import { Button } from '@/components/theme/Button';
+import { SectionLabel } from '@/components/theme/SectionLabel';
+import type Meal from '@/database/models/Meal';
+import type NutritionLog from '@/database/models/NutritionLog';
+import type { MealType } from '@/database/models/NutritionLog';
+import { FoodMealTrackingActionService } from '@/database/services/FoodMealTrackingActionService';
+import { type ResolvedMeal, resolveMeals } from '@/database/services/mealResolution';
+import { MealService } from '@/database/services/MealService';
+import { NutritionService } from '@/database/services/NutritionService';
+import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
+import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useImageFailed } from '@/hooks/useImageFailed';
+import { useSettings } from '@/hooks/useSettings';
+import { useTheme } from '@/hooks/useTheme';
+import { combineLocalDateAndTime } from '@/utils/calendarDate';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
+import { formatRelativeDay } from '@/utils/formatDateLabels';
+import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
+import { handleError } from '@/utils/handleError';
+import { computeMealScaleFactor, defaultMealAmount } from '@/utils/mealPortion';
+import { showUndoSnackbar } from '@/utils/undoSnackbar';
+import { getMassUnitLabel } from '@/utils/unitConversion';
+
+import { getMealTypeOptions } from './mealTypeOptions';
+
+export type FavoriteMealActions = {
+  onFavoriteMealPress: (meal: Meal, mealType: MealType) => void;
+  onLogged: () => void;
+  onFirstNutritionLog: () => void;
+  logDate?: Date;
+};
+
+type Props = FavoriteMealActions & { mealType: MealType; onClose: () => void };
+
+function FavoriteCard({
+  recipe,
+  onEdit,
+  onAdd,
+  busy,
+  loading,
+}: {
+  recipe: ResolvedMeal;
+  onEdit: () => void;
+  onAdd: (scale: number) => void;
+  busy: boolean;
+  loading: boolean;
+}) {
+  const { t } = useTranslation();
+  const { locale } = useFormatAppNumber();
+  const { units, intuitiveEatingMode } = useSettings();
+  const { formatEnergyWithUnit } = useEnergyUnit();
+  const theme = useTheme();
+  const { meal, totalNutrients } = recipe;
+  const { failed, onError } = useImageFailed(meal.imageUrl);
+  const grams = Math.round(meal.preparedWeightGrams ?? recipe.rawGrams);
+  const scale = computeMealScaleFactor(meal, defaultMealAmount(meal, grams), grams);
+  const name = meal.name || t('meals.untitledMeal');
+  let portion = t('meals.wholeRecipe');
+  if (meal.resolvedNutritionBasis === 'per_serving') {
+    portion = t('food.newCustomFood.oneServing');
+  } else if (grams > 0) {
+    portion = `${formatDisplayGrams(locale, units, grams * scale)} ${getMassUnitLabel(units)}`;
+  }
+
+  const canAdd =
+    recipe.lines.length > 0 &&
+    !recipe.issues.length &&
+    (meal.resolvedNutritionBasis !== 'per_gram' || grams > 0);
+
+  return (
+    <GenericCard variant="flat">
+      <View className="gap-2 p-3">
+        <Pressable accessibilityRole="button" disabled={busy} onPress={onEdit} className="gap-1">
+          <View className="flex-row items-center gap-2">
+            {meal.imageUrl && !failed ? (
+              <Image
+                className="h-10 w-10 rounded-control"
+                source={{ uri: meal.imageUrl }}
+                onError={onError}
+              />
+            ) : (
+              <MealMacroIcon macros={totalNutrients} size={theme.size[10]} />
+            )}
+            <Text className="flex-1 font-semibold text-text-primary" numberOfLines={2}>
+              {name}
+            </Text>
+          </View>
+          <Text className="text-xs text-text-secondary">
+            {intuitiveEatingMode
+              ? portion
+              : t('common.joinBullet', {
+                  first: portion,
+                  second: formatEnergyWithUnit(totalNutrients.calories * scale, {
+                    maximumFractionDigits: 0,
+                  }),
+                })}
+          </Text>
+        </Pressable>
+        <Button
+          label={t('common.a11y.add')}
+          accessibilityLabel={t('common.joinBullet', { first: t('common.a11y.add'), second: name })}
+          icon={Plus}
+          size="sm"
+          width="full"
+          variant="secondaryGradient"
+          disabled={busy || !canAdd}
+          loading={loading}
+          onPress={() => onAdd(scale)}
+        />
+      </View>
+    </GenericCard>
+  );
+}
+
+export function FavoriteMealShortcuts({
+  mealType,
+  logDate,
+  onClose,
+  onFavoriteMealPress,
+  onLogged,
+  onFirstNutritionLog,
+}: Props) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const dateLocale = useDateFnsLocale();
+  const [favorites, setFavorites] = useState<ResolvedMeal[]>([]);
+  const [expanded, setExpanded] = useState(false);
+  const [adding, setAdding] = useState<string | null>(null);
+  const pending = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      const meals = await MealService.getFavoriteMeals();
+      if (cancelled || !meals.length) {
+        return;
+      }
+
+      const recipes = await resolveMeals(meals.map((meal) => meal.id));
+      if (!cancelled) {
+        setFavorites([...recipes.values()]);
+      }
+    }
+
+    void load().catch((error) =>
+      handleError(error, 'FavoriteMealShortcuts.load', { showSnackbar: false })
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!favorites.length) {
+    return null;
+  }
+
+  const day = formatRelativeDay((logDate ?? new Date()).getTime(), t, dateLocale);
+  const destination = getMealTypeOptions(theme, t).find((option) => option.id === mealType)?.label;
+
+  async function add(recipe: ResolvedMeal, scale: number) {
+    if (pending.current) {
+      return;
+    }
+
+    pending.current = true;
+    setAdding(recipe.meal.id);
+    const now = new Date();
+    let logs: NutritionLog[];
+    try {
+      logs = await FoodMealTrackingActionService.logResolvedMeal(
+        recipe,
+        mealType,
+        scale,
+        combineLocalDateAndTime(logDate ?? now, now)
+      );
+    } catch (error) {
+      pending.current = false;
+      setAdding(null);
+      handleError(error, 'FavoriteMealShortcuts.add', {
+        snackbarMessage: t('food.foodDetails.errorMessage'),
+      });
+      return;
+    }
+
+    showUndoSnackbar({
+      message: t('meals.favoriteLogged', {
+        name: recipe.meal.name || t('meals.untitledMeal'),
+        meal: destination,
+        day,
+      }),
+      context: 'FavoriteMealShortcuts.undo',
+      undo: async () => {
+        await NutritionService.deleteNutritionLogsBatch(logs);
+        onLogged();
+      },
+    });
+    onClose();
+    onLogged();
+    onFirstNutritionLog();
+    confirmHaptic();
+  }
+
+  const stacked = expanded || favorites.length === 1;
+  const cards = favorites.map((recipe) => (
+    <View className={stacked ? 'w-full' : 'w-40'} key={recipe.meal.id}>
+      <FavoriteCard
+        recipe={recipe}
+        busy={adding !== null}
+        loading={adding === recipe.meal.id}
+        onEdit={() => {
+          onFavoriteMealPress(recipe.meal, mealType);
+          onClose();
+        }}
+        onAdd={(scale) => void add(recipe, scale)}
+      />
+    </View>
+  ));
+
+  return (
+    <View className="gap-2">
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <SectionLabel>
+          {t('common.joinBullet', { first: t('foodSearch.filters.favorites'), second: day })}
+        </SectionLabel>
+        {favorites.length > 1 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded }}
+            hitSlop={8}
+            onPress={() => setExpanded(!expanded)}
+          >
+            <Text className="font-semibold text-accent-primary">
+              {expanded ? t('meals.showLess') : t('common.seeAll')}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {stacked ? (
+        <View className="gap-2">{cards}</View>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: theme.spacing.gap.md }}
+        >
+          {cards}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
