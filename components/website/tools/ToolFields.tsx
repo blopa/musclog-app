@@ -118,7 +118,7 @@ export function ChoiceField<T extends string | number>({
               role="radio"
               aria-checked={active}
               onClick={() => onChange(option.value)}
-              className="site-key min-h-11 grow basis-[96px] rounded-control border px-3 py-2 text-sm font-semibold transition-colors"
+              className="site-key site-solid min-h-11 grow basis-[96px] rounded-control border px-3 py-2 text-sm font-semibold transition-colors"
               style={
                 active
                   ? { backgroundColor: BRAND_GREEN, borderColor: BRAND_GREEN, color: ON_BRAND }

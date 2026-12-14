@@ -111,8 +111,10 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
   skin's own tones (`scripts/theme-icon-memphis.js`): the cut slab on its plate, sticker lettering and a little decoration.
 - Radii and border widths stay the global ones. The public website draws the same skin when Retro is picked, from one
   stylesheet (`components/website/retroSkinCss.ts`) keyed on `<html data-skin="memphis">`: pages name their blocks with
-  inert `site-*` classes and carry no Retro styles of their own. Static decoration is limited to the home page's hero
-  and closing block, and every other theme keeps the plain website.
+  inert `site-*` classes and carry no Retro styles of their own. Behind every page `WebsiteWrapper` draws the app's
+  `MemphisBackground`, repeated at its own 360 by 760 size (stretched over a desktop window it would grow about five
+  times), so an outlined control with no solid fill of its own takes `site-solid` to stay opaque. Shapes are limited to
+  the home page's hero and closing block, and every other theme keeps the plain website.
 
 ### Surfaces that do not follow the theme
 
@@ -850,7 +852,7 @@ next section's hairline. The front screen is the active theme's home capture; th
 are carousel captures taken in the default dark palette only, so in any other theme they are drawn
 in greys (`grayscale`) rather than in a green that contradicts the stage. Dot or grid backgrounds
 stay out (`deslopGuards.test.ts`); if the stage needs more, capture more real screens per theme. Retro alone adds the
-skin's static squiggles to this stage and to the closing block.
+skin's static squiggles to this stage and to the closing block, and its background pattern behind the page.
 
 **Loggy on the website** is a short list, held by `components/__tests__/loggyPlacement.test.ts`
 like the app's: the homepage's "Meet Loggy" introduction (`wave`, the only place the homepage

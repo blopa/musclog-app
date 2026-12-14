@@ -35,10 +35,10 @@ function formatPostDate(date: string, locale: string): string {
 }
 
 const paginationLinkClass =
-  'site-key inline-flex min-w-32 items-center justify-center gap-2 rounded-full border border-accent-bright/25 bg-accent-bright/[0.08] px-5 py-3 text-sm font-bold transition hover:border-accent-bright/50 hover:bg-accent-bright/[0.14] hover:text-accent-pale';
+  'site-key site-solid inline-flex min-w-32 items-center justify-center gap-2 rounded-full border border-accent-bright/25 bg-accent-bright/[0.08] px-5 py-3 text-sm font-bold transition hover:border-accent-bright/50 hover:bg-accent-bright/[0.14] hover:text-accent-pale';
 
 const disabledPaginationClass =
-  'site-key inline-flex min-w-32 items-center justify-center gap-2 rounded-full border border-ink/10 px-5 py-3 text-sm font-bold opacity-40';
+  'site-key site-solid inline-flex min-w-32 items-center justify-center gap-2 rounded-full border border-ink/10 px-5 py-3 text-sm font-bold opacity-40';
 
 function PaginationStep({
   href,
@@ -287,7 +287,7 @@ export function BlogPostListing({
                     key={item}
                     href={pagePath(item)}
                     aria-label={t('pageLabel', { page: item })}
-                    className="site-key inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-ink/10 px-3 text-sm font-bold transition hover:border-accent-bright/50 hover:bg-accent-bright/[0.12] hover:text-accent-pale"
+                    className="site-key site-solid inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-ink/10 px-3 text-sm font-bold transition hover:border-accent-bright/50 hover:bg-accent-bright/[0.12] hover:text-accent-pale"
                     style={{ color: BODY_TEXT }}
                   >
                     {item}

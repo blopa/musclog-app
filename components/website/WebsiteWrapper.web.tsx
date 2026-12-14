@@ -3,6 +3,7 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
+import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { computePopoverTop } from '@/components/website/popoverPlacement';
 import { StoreButtons } from '@/components/website/StoreButtons';
 import { useWebsiteHref } from '@/components/website/useWebsiteHref';
@@ -563,7 +564,10 @@ export function WebsiteWrapper({ children }: { children: ReactNode }) {
   useDisplayFont();
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-secondary">
+    <div className="relative isolate min-h-screen bg-bg-primary text-text-secondary">
+      <div className="pointer-events-none fixed inset-0 -z-10">
+        <MemphisBackground repeat />
+      </div>
       <Header />
       {children}
       <Footer />

@@ -501,7 +501,7 @@ export function Themes() {
                 type="button"
                 onClick={() => setActiveThemeId(theme.id)}
                 aria-pressed={isActive}
-                className="site-key flex items-center gap-2 rounded-control border px-4 py-2 text-sm font-semibold transition-colors"
+                className="site-key site-solid flex items-center gap-2 rounded-control border px-4 py-2 text-sm font-semibold transition-colors"
                 style={{
                   backgroundColor: isActive ? ink(0.08) : 'transparent',
                   borderColor: isActive ? theme.accent : ink(0.12),

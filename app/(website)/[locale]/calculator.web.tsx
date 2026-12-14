@@ -128,7 +128,7 @@ function WebSelect<T extends string | number>({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`site-key ${buttonClassName} flex items-center justify-between gap-3 text-left`}
+        className={`site-key site-solid ${buttonClassName} flex items-center justify-between gap-3 text-left`}
         style={buttonStyle}
       >
         <span className="truncate">{selected?.label}</span>
@@ -321,7 +321,7 @@ export default function Calculator() {
                         type="button"
                         aria-pressed={form.gender === g}
                         onClick={() => set({ gender: g })}
-                        className="site-key rounded-control border py-2 text-xs font-semibold transition-colors"
+                        className="site-key site-solid rounded-control border py-2 text-xs font-semibold transition-colors"
                         style={toggleStyle(form.gender === g)}
                       >
                         {t(`form.${g}`)}
@@ -455,7 +455,7 @@ export default function Calculator() {
                       type="button"
                       aria-pressed={form.weightGoal === goal}
                       onClick={() => set({ weightGoal: goal })}
-                      className="site-key rounded-control border py-2.5 text-sm font-semibold transition-colors"
+                      className="site-key site-solid rounded-control border py-2.5 text-sm font-semibold transition-colors"
                       style={toggleStyle(form.weightGoal === goal)}
                     >
                       {t(`form.${key}`)}
@@ -481,7 +481,7 @@ export default function Calculator() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => set({ fitnessGoal: goal })}
-                        className={`site-key rounded-control border p-3 text-left transition-colors${isLast ? 'col-span-2' : ''}`}
+                        className={`site-key site-solid rounded-control border p-3 text-left transition-colors${isLast ? 'col-span-2' : ''}`}
                         style={{
                           backgroundColor: active ? brandBright(0.08) : INPUT_BG,
                           borderColor: active ? brandBright(0.4) : INPUT_BORDER,

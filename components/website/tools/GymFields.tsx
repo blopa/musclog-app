@@ -60,7 +60,7 @@ export function GymFields({
           <button
             type="button"
             onClick={reset}
-            className="site-key min-h-11 rounded-control border px-4 py-2 text-sm font-semibold"
+            className="site-key site-solid min-h-11 rounded-control border px-4 py-2 text-sm font-semibold"
             style={{ borderColor: INPUT_BORDER, color: BODY_TEXT }}
           >
             {t('reset')}
