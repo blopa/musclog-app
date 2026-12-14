@@ -91,6 +91,7 @@ function ScrollPicker({
         ref={scrollRef}
         contentContainerStyle={{ paddingVertical: ITEM_HEIGHT }}
         decelerationRate="fast"
+        nestedScrollEnabled
         onMomentumScrollEnd={handleScrollEnd}
         onScrollEndDrag={handleScrollEnd}
         scrollEventThrottle={16}
@@ -242,12 +243,11 @@ export function TimePickerModal({
         </View>
       }
       onClose={onClose}
-      scrollable={false}
       showHeader
       title={title}
       visible={visible}
     >
-      <View className="flex-1 items-center px-5 pt-8">
+      <View className="items-center px-5 pt-8">
         <View className="mb-5 items-center">
           <View className="flex-row items-end">
             <Text

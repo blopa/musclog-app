@@ -4,6 +4,20 @@ import type { ReactNode } from 'react';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
 import { TimePickerModal as WebTimePickerModal } from '@/components/modals/TimePickerModal.web';
 
+let mockModalScrolls: boolean | undefined;
+
+jest.mock('react-native', () => {
+  const { createElement, forwardRef } = jest.requireActual('react');
+  const ScrollView = forwardRef(
+    (
+      { children, nestedScrollEnabled }: { children: ReactNode; nestedScrollEnabled?: boolean },
+      _ref: unknown
+    ) =>
+      createElement('div', { 'data-testid': 'wheel', 'data-nested': nestedScrollEnabled }, children)
+  );
+
+  return { ...jest.requireActual('react-native'), ScrollView };
+});
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -30,12 +44,24 @@ jest.mock('@/hooks/useTheme', () => ({
   }),
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
-  FullScreenModal: ({ children, footer }: { children: ReactNode; footer: ReactNode }) => (
-    <>
-      {children}
-      {footer}
-    </>
-  ),
+  FullScreenModal: ({
+    children,
+    footer,
+    scrollable = true,
+  }: {
+    children: ReactNode;
+    footer: ReactNode;
+    scrollable?: boolean;
+  }) => {
+    mockModalScrolls = scrollable;
+
+    return (
+      <>
+        {children}
+        {footer}
+      </>
+    );
+  },
 }));
 jest.mock('@/components/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -82,4 +108,22 @@ describe.each([
 
     expect(onTimeSelect).toHaveBeenCalledWith(new Date(2020, 0, 15, 16, 34));
   });
+});
+
+it('scrolls on a screen too short for it, wheels included', () => {
+  render(
+    <TimePickerModal
+      visible
+      title="time"
+      selectedTime={selected}
+      onClose={jest.fn()}
+      onTimeSelect={jest.fn()}
+    />
+  );
+
+  expect(mockModalScrolls).toBe(true);
+  expect(screen.getAllByTestId('wheel').map((wheel) => wheel.dataset.nested)).toEqual([
+    'true',
+    'true',
+  ]);
 });
