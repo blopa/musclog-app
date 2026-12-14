@@ -19,6 +19,8 @@
     "completedMessage": "Du hast das Training {{workoutName}} abgeschlossen",
     "completedSummary": "Training abgeschlossen: {{workoutName}}",
     "caloriesBurned": "Verbrannte Kalorien",
-    "workoutSaved": "Training gespeichert. Hier steht, was sich beim nächsten Mal ändert."
+    "workoutSaved": "Training gespeichert. Hier steht, was sich beim nächsten Mal ändert.",
+    "goalTitle": "Ziel für {{name}}",
+    "goalProgress": "{{percent}} % geschafft"
   }
 }

@@ -5,7 +5,8 @@
       "all": "All",
       "highProtein": "High protein",
       "breakfast": "Breakfast",
-      "lunch": "Lunch"
+      "lunch": "Lunch",
+      "archived": "Archived"
     },
     "tags": {
       "highProtein": "High protein",
@@ -35,6 +36,16 @@
     "newMeal": "New meal",
     "createFirstMeal": "Create your first meal to get started",
     "tryDifferentFilter": "Try a different filter",
+    "archive": "Archive meal",
+    "archiveDescription": "Hide from your active meals",
+    "archiveSuccess": "Meal archived",
+    "archiveError": "Failed to archive meal",
+    "unarchive": "Unarchive meal",
+    "unarchiveDescription": "Restore to your active meals",
+    "unarchiveSuccess": "Meal unarchived",
+    "unarchiveError": "Failed to unarchive meal",
+    "noArchivedMeals": "No archived meals",
+    "noArchivedMealsDescription": "Archived meals will appear here",
     "loadingMore": "Loading more...",
     "loadMore": "Load more",
     "customMeal": "Custom meal",

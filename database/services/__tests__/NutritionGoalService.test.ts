@@ -7,6 +7,7 @@ jest.mock('@nozbe/watermelondb', () => ({
   Q: {
     where: jest.fn((field: string, condition: any) => ({ field, condition })),
     eq: jest.fn((value: any) => value),
+    or: jest.fn((...clauses: any[]) => ({ or: clauses })),
     desc: 'desc' as const,
     take: jest.fn((count: number) => count),
     sortBy: jest.fn((field: string, direction: any) => ({ field, direction })),

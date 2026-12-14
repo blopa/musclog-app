@@ -175,6 +175,72 @@ Data safety: nothing new to declare. Purchase history and Device or other IDs ar
 
 `eas build --profile premium-harness` (extends `production`, sets `EXPO_PUBLIC_PREMIUM_HARNESS=1`) makes the build that runs the RevenueCat sandbox matrix (`docs/PREMIUM_WORKER.md` → Running G2 and G9). Upload it to a Play **internal testing** track only: never to production, and never `release-android.sh upload --track production` or a `promote` of it. The app links `react-native-purchases` (the Play Billing library and the `BILLING` permission come with it), so the Data safety form must disclose the RevenueCat SDK before a production release that contains it.
 
+## Retro theme experiment
+
+The question: does the Retro look (theme, icon, screenshots, feature graphic) get more installs than the default one, with the app opening in the look the person saw? Nothing is live yet: `public/get.html` has `EXPERIMENT_ACTIVE = false` and no listing exists in the Console.
+
+**Why not a Play store listing experiment.** It swaps assets on one listing and tells the app nothing about the variant a person saw (no install referrer, no API), so the app cannot match it. A custom store listing has its own URL, and a link we build can carry an install referrer the app reads on first run. We randomise the split on our own link.
+
+### How it works
+
+- Arm A is a custom store listing with the URL parameter `theme-classic`, arm B one with `theme-retro`. Same text; only the icon, feature graphic and screenshots differ.
+- `https://musclog.app/get` (`public/get.html`, noindex, linked from nowhere) sends an Android visitor to one of the two at random while the experiment is active, with `referrer=utm_source=musclog&utm_medium=experiment&utm_campaign=retro_theme&utm_content=classic|retro`. Everyone else, and everyone while it is inactive, goes to the ordinary listing.
+- The app reads the referrer once, on Android, before onboarding (`services/installTheme.ts`; rules in `utils/installReferrerTheme.ts`). Experiments are configured in `INSTALL_THEME_EXPERIMENTS` (`utils/installReferrerTheme.ts`), mapping each `utm_campaign` and `utm_content` to either a fixed theme ID or a `{ dark, light }` pair that follows the device's light or dark setting (defaulting to `dark`). Currently only `retro_theme` with `retro` is configured, picking `kinetic-retro-light` in light mode and `kinetic-retro` otherwise. Anything else, a sideload, no Google Play or a referrer that does not answer in 3 seconds keeps the default. It is written only when no theme setting exists, so it never overrides anyone, and it can be changed like any other. The launcher icon and the splash screen stay the default ones.
+
+### Assets
+
+`android/play/experiments/retro-theme/{classic,retro}/<locale>/images/`, built by `npm run promo -- screenshots:google-play-experiment` with both arms taken from one build and day. `scripts/play.sh` reads only `android/play/metadata/`, so nothing here uploads by itself. Use the `classic` files for arm A rather than the live listing's: the live images come from an older build, so the arms would differ in more than the theme.
+
+### Launching
+
+1. Release a version with this feature to production at 100%. An older build installed from `theme-retro` opens in the default theme.
+2. Create the two listings in Play Console (`gplay` has no custom store listing commands). The prompt below does it.
+3. On an Android phone without Musclog, open each listing URL with its referrer, install from Play and check that the listing shows that arm's images and that the app opens in Retro for `theme-retro` and in the default theme for `theme-classic`. Google does not document `&referrer=` together with `&listing=`, so this check decides whether the experiment can run.
+4. Set `EXPERIMENT_ACTIVE = true` in `public/get.html` and deploy the website.
+5. Share `https://musclog.app/get` wherever the split should apply. The website's Play buttons link straight to Play; pointing them at `/get` puts website visitors in the experiment and replaces their campaign referrer.
+
+The two test URLs for step 3:
+
+```
+https://play.google.com/store/apps/details?id=com.werules.logger&listing=theme-classic&referrer=utm_source%3Dmusclog%26utm_medium%3Dexperiment%26utm_campaign%3Dretro_theme%26utm_content%3Dclassic
+https://play.google.com/store/apps/details?id=com.werules.logger&listing=theme-retro&referrer=utm_source%3Dmusclog%26utm_medium%3Dexperiment%26utm_campaign%3Dretro_theme%26utm_content%3Dretro
+```
+
+Prompt for a browser agent (step 2):
+
+```
+In Google Play Console, app Musclog (com.werules.logger), create two custom store listings. Do not
+change the main store listing, any release, track, price or other setting.
+Path: Grow users > Store presence > Store listings > Create store listing > Duplicate an existing
+listing (the main one).
+1. Name "Theme experiment: classic", targeting by unique store listing URL, parameter theme-classic.
+2. Name "Theme experiment: retro", targeting by unique store listing URL, parameter theme-retro.
+In each, keep every text exactly as in the main listing, and make sure all of en-US, es-ES, nl-NL,
+pt-BR, ru-RU, de-DE, fr-FR, it-IT, pl-PL and tr-TR are present (add any that was not copied, with the
+main listing's text; translations are never automatic).
+Replace the images with the files in android/play/experiments/retro-theme/<classic|retro>/: for every
+language its featureGraphic.png and phoneScreenshots in numbered order; for en-US also icon.png,
+sevenInchScreenshots and tenInchScreenshots. No image of the main listing may remain.
+Save. If a step asks to send for review or publish, stop and ask first. If anything differs from this
+description, stop and ask. Report the two URLs, each listing's status, and any language whose images
+or texts differ from what is described here.
+```
+
+### Reading the results
+
+Compare the two listings' visitors and acquisitions in the store listing performance report (conversion is acquisitions divided by visitors). Play shows a listing's breakdown only after it has enough impressions, so a quiet listing may show nothing. Decide the sample before looking: telling 50% from 60% conversion (80% power, 5% significance) takes about 385 visitors per arm, and 50% from 55% about 1,560. The app reports nothing about the arm, so retention per arm is not measured.
+
+### Ending
+
+Set `EXPERIMENT_ACTIVE` back to `false` and deploy: `/get` sends everyone to the ordinary listing again, and people keep the theme they have. If Retro wins and its images move to the main listing, organic installs still open in the default theme, so the listing and the app match only if the app's default theme changes too. Delete the two custom listings afterwards.
+
+### Limits
+
+- Only traffic through `/get` is split. Organic Play search and browse, and any other link, reach the main listing, carry no experiment referrer, open in the default theme and are not part of the result.
+- Android only. Desktop and iOS visitors of `/get` are not split.
+- The split is not sticky: someone who opens `/get` twice may be shown both.
+- A native store listing experiment would measure organic traffic but could not match the app's theme to what the person saw. Choosing it instead is a product decision, never something to approximate with a random theme inside the app.
+
 ## ASO research
 
 Keyword, rank, competitor and listing research is done from the private `../musclog-promotions` checkout

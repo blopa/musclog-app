@@ -16,6 +16,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String }),
 }));
 jest.mock('@/components/skin/SkinBox', () => ({
+  ...jest.requireActual('@/components/skin/SkinBox'),
   SkinBox: ({ children, className }: { children: ReactNode; className?: string }) => (
     <div data-testid="guidance-box" data-classes={className}>
       {children}

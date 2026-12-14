@@ -8,8 +8,14 @@ import { EQUIPMENT_TYPES } from '@/utils/gym';
 export const TRAINING_LOCATIONS = ['gym', 'home', 'minimal'] as const;
 export type TrainingLocation = (typeof TRAINING_LOCATIONS)[number];
 
-export const TRAINING_DAYS_OPTIONS = [2, 3, 4, 5] as const;
+export const TRAINING_DAYS_OPTIONS = [1, 2, 3, 4] as const;
 export const DEFAULT_TRAINING_DAYS = 3;
+
+export const clampTrainingDays = (days: number): number =>
+  Math.min(
+    TRAINING_DAYS_OPTIONS[TRAINING_DAYS_OPTIONS.length - 1],
+    Math.max(TRAINING_DAYS_OPTIONS[0], Math.round(days))
+  );
 
 export type TrainingSetupData = {
   location: TrainingLocation;
@@ -21,6 +27,7 @@ export type TrainingSetupData = {
 
 const isLocation = (value: unknown): value is TrainingLocation =>
   TRAINING_LOCATIONS.includes(value as TrainingLocation);
+
 const isExperience = (value: unknown): value is LiftingExperience =>
   value === 'beginner' || value === 'intermediate' || value === 'advanced';
 
@@ -30,6 +37,7 @@ const BREAK_LENGTH_VALUES = [
   '3to6m',
   'over6m',
 ] as const satisfies readonly BreakLength[];
+
 export const isBreakLength = (value: unknown): value is BreakLength =>
   (BREAK_LENGTH_VALUES as readonly unknown[]).includes(value);
 
@@ -48,9 +56,7 @@ export function parseTrainingSetup(raw: string | null | undefined): TrainingSetu
     return {
       location: parsed.location,
       experience: isExperience(parsed.experience) ? parsed.experience : undefined,
-      daysPerWeek: Number.isFinite(days)
-        ? Math.min(5, Math.max(2, Math.round(days)))
-        : DEFAULT_TRAINING_DAYS,
+      daysPerWeek: Number.isFinite(days) ? clampTrainingDays(days) : DEFAULT_TRAINING_DAYS,
       autonomy: parsed.autonomy === 'manual' ? 'manual' : 'suggest',
       ...(isBreakLength(parsed.comingBack?.breakLength)
         ? { comingBack: { breakLength: parsed.comingBack.breakLength } }
@@ -88,13 +94,11 @@ const FULL_BODY_2 = '2-Day Full Body (A/B)';
 const FULL_BODY_3 = 'Full Body (3-Day)';
 const STRENGTH_3 = '3-Day Strength Builder';
 const UPPER_LOWER_4 = 'Upper/Lower 4-Day Split';
-const PPL = 'Push Pull Legs (PPL)';
-const HYPERTROPHY_5 = '5-Day Hypertrophy Split';
 
 export const STARTER_PLAN_TITLES: Record<LiftingExperience, Record<number, string>> = {
-  beginner: { 2: FULL_BODY_2, 3: FULL_BODY_3, 4: FULL_BODY_3, 5: FULL_BODY_3 },
-  intermediate: { 2: FULL_BODY_2, 3: FULL_BODY_3, 4: UPPER_LOWER_4, 5: PPL },
-  advanced: { 2: FULL_BODY_2, 3: STRENGTH_3, 4: UPPER_LOWER_4, 5: HYPERTROPHY_5 },
+  beginner: { 1: FULL_BODY_2, 2: FULL_BODY_2, 3: FULL_BODY_3, 4: FULL_BODY_3 },
+  intermediate: { 1: FULL_BODY_2, 2: FULL_BODY_2, 3: FULL_BODY_3, 4: UPPER_LOWER_4 },
+  advanced: { 1: FULL_BODY_2, 2: FULL_BODY_2, 3: STRENGTH_3, 4: UPPER_LOWER_4 },
 };
 
 export const SHORT_PLAN_TITLES: Record<TrainingLocation, string> = {
@@ -120,7 +124,7 @@ export function pickStarterTemplateIndex(
     return shortPlanTemplateIndex(location);
   }
 
-  const days = Math.min(5, Math.max(2, Math.round(daysPerWeek)));
+  const days = clampTrainingDays(daysPerWeek);
   const title = STARTER_PLAN_TITLES[experience][days];
   const index = (workoutTemplatesData as { __title?: string }[]).findIndex(
     (template) => template.__title === title

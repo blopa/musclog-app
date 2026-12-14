@@ -4,7 +4,9 @@ import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { EatingPhaseBadge } from '@/components/EatingPhaseBadge';
+import { Sticker } from '@/components/skin/Sticker';
 import { MenuButton } from '@/components/theme/MenuButton';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -12,6 +14,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { isPlated, tiltFor } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GenericCard } from './GenericCard';
@@ -31,6 +34,7 @@ interface GoalHistoryItem {
 
 interface GoalHistoryCardProps {
   goal: GoalHistoryItem;
+  index?: number;
   isLast?: boolean;
   onEdit?: () => void;
   onRegenerateCheckins?: () => void;
@@ -40,6 +44,7 @@ interface GoalHistoryCardProps {
 
 export function GoalHistoryCard({
   goal,
+  index,
   isLast = false,
   onEdit,
   onRegenerateCheckins,
@@ -47,6 +52,8 @@ export function GoalHistoryCard({
   isRegenerating = false,
 }: GoalHistoryCardProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const plated = isPlated(theme.skin);
   const { t } = useTranslation();
   const { formatInteger, formatRoundedDecimal, locale } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -109,6 +116,19 @@ export function GoalHistoryCard({
       : []),
   ];
 
+  const historySticker = (
+    <Sticker
+      tone="lilac"
+      size={40}
+      tilt={tiltFor(index ?? 0)}
+      flatClassName="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-bg-card"
+      flatStyle={{ borderColor: theme.colors.border.brand }}
+      flatInk={theme.colors.text.secondary}
+    >
+      {(ink) => <History size={theme.iconSize.lg} color={ink} />}
+    </Sticker>
+  );
+
   return (
     <View className="relative mb-6 flex-row gap-4">
       {!isLast ? (
@@ -116,18 +136,15 @@ export function GoalHistoryCard({
           className="absolute left-[19px] top-10"
           style={{
             bottom: -24,
-            width: 0.5,
-            backgroundColor: theme.colors.border.brand,
+            width: isPlated(theme.skin) ? theme.skin.outline.regular : 0.5,
+            backgroundColor: isPlated(theme.skin)
+              ? theme.skin.tones.dark.plate
+              : theme.colors.border.brand,
           }}
         />
       ) : null}
 
-      <View
-        className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-bg-card"
-        style={{ borderColor: theme.colors.border.brand }}
-      >
-        <History size={theme.iconSize.lg} color={theme.colors.text.secondary} />
-      </View>
+      {plated ? <View className="relative z-10 shrink-0">{historySticker}</View> : historySticker}
 
       <View className="flex-1 pb-2">
         <View className="mb-1 flex-row items-center justify-between">
@@ -160,12 +177,12 @@ export function GoalHistoryCard({
             <View className="flex-row items-center justify-between">
               <View className="flex-col">
                 {goal.isDynamic ? (
-                  <Text className="text-lg font-semibold text-text-primary">
+                  <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
                     {t('goalHistoryCard.dynamic')}
                   </Text>
                 ) : (
                   <>
-                    <Text className="text-lg font-semibold text-text-primary">
+                    <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
                       {formatEnergy(goal.calories)}{' '}
                       <Text
                         className="font-normal text-text-secondary"
@@ -189,7 +206,7 @@ export function GoalHistoryCard({
               </View>
               <View className="items-end">
                 {weightDisplay != null ? (
-                  <Text className="text-xs font-semibold text-text-secondary">
+                  <Text className="text-xs font-semibold text-text-secondary" style={displayFont}>
                     {weightDisplay} {t(weightUnitKey)}
                   </Text>
                 ) : null}

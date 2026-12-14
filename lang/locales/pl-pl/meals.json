@@ -5,7 +5,8 @@
       "all": "Wszystkie",
       "highProtein": "Dużo białka",
       "breakfast": "Śniadanie",
-      "lunch": "Obiad"
+      "lunch": "Obiad",
+      "archived": "Zarchiwizowane"
     },
     "tags": {
       "highProtein": "Dużo białka",
@@ -35,6 +36,16 @@
     "newMeal": "Nowy posiłek",
     "createFirstMeal": "Utwórz pierwszy posiłek, żeby zacząć",
     "tryDifferentFilter": "Spróbuj innego filtra",
+    "archive": "Archiwizuj posiłek",
+    "archiveDescription": "Ukryj z aktywnych posiłków",
+    "archiveSuccess": "Posiłek zarchiwizowany",
+    "archiveError": "Nie udało się zarchiwizować posiłku",
+    "unarchive": "Przywróć posiłek",
+    "unarchiveDescription": "Przywróć do aktywnych posiłków",
+    "unarchiveSuccess": "Posiłek przywrócony",
+    "unarchiveError": "Nie udało się przywrócić posiłku",
+    "noArchivedMeals": "Brak zarchiwizowanych posiłków",
+    "noArchivedMealsDescription": "Zarchiwizowane posiłki pojawią się tutaj",
     "loadingMore": "Wczytywanie kolejnych...",
     "loadMore": "Wczytaj więcej",
     "customMeal": "Własny posiłek",

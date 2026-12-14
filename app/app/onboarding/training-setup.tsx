@@ -14,6 +14,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
+import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import {
   PlatedOptionCard,
@@ -275,11 +276,7 @@ export default function TrainingSetupScreen() {
     </View>
   );
 
-  const sectionLabel = (key: string) => (
-    <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-      {t(key).toUpperCase()}
-    </Text>
-  );
+  const sectionLabel = (key: string) => <QuestionLabel>{t(key)}</QuestionLabel>;
 
   const footer = (
     <>

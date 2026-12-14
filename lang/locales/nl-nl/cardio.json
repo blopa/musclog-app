@@ -26,6 +26,8 @@
     "failed": "Opslaan is mislukt. Probeer het opnieuw.",
     "needsDistanceAndTime": "Vul een afstand en een duur in om op te slaan.",
     "futureError": "Dat ligt in de toekomst. Kies wanneer je klaar was.",
-    "noPace": "—"
+    "noPace": "—",
+    "exportToHealth": "Exporteren naar {{app}}",
+    "exportToHealthSubtitle": "Zet uit om deze sessie buiten {{app}} te houden, bijvoorbeeld als je horloge hem al heeft vastgelegd."
   }
 }

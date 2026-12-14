@@ -5,7 +5,8 @@
       "all": "Tutti",
       "highProtein": "Ricco di proteine",
       "breakfast": "Colazione",
-      "lunch": "Pranzo"
+      "lunch": "Pranzo",
+      "archived": "Archiviati"
     },
     "tags": {
       "highProtein": "Ricco di proteine",
@@ -35,6 +36,16 @@
     "newMeal": "Nuovo pasto",
     "createFirstMeal": "Crea il tuo primo pasto per iniziare",
     "tryDifferentFilter": "Prova un filtro diverso",
+    "archive": "Archivia pasto",
+    "archiveDescription": "Nascondi dai tuoi pasti attivi",
+    "archiveSuccess": "Pasto archiviato",
+    "archiveError": "Impossibile archiviare il pasto",
+    "unarchive": "Ripristina pasto",
+    "unarchiveDescription": "Ripristina nei tuoi pasti attivi",
+    "unarchiveSuccess": "Pasto ripristinato",
+    "unarchiveError": "Impossibile ripristinare il pasto",
+    "noArchivedMeals": "Nessun pasto archiviato",
+    "noArchivedMealsDescription": "I pasti archiviati appariranno qui",
     "loadingMore": "Caricamento di altri...",
     "loadMore": "Carica altri",
     "customMeal": "Pasto personalizzato",

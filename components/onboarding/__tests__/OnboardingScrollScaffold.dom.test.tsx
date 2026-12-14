@@ -8,9 +8,9 @@ const mockUseScrollFade = jest.fn();
 jest.mock('@/hooks/useScrollFade', () => ({
   useScrollFade: (...args: unknown[]) => mockUseScrollFade(...args),
 }));
-jest.mock('@/components/MasterLayout', () => ({
-  MasterLayout: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="master-layout">{children}</div>
+jest.mock('@/components/ScreenLayout', () => ({
+  ScreenLayout: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="screen-layout">{children}</div>
   ),
 }));
 jest.mock('@/components/BottomButtonWrapper', () => ({

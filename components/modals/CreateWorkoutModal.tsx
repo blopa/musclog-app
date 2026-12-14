@@ -125,11 +125,8 @@ export default function CreateWorkoutModal({
           {
             label: t('createWorkout.workoutInsight.ai'),
             value: 'ai',
-            icon: (selected: boolean) => (
-              <Sparkles
-                size={theme.iconSize.xs}
-                color={selected ? theme.colors.text.onAccent : theme.colors.text.secondary}
-              />
+            icon: (_selected: boolean, color: string) => (
+              <Sparkles size={theme.iconSize.xs} color={color} />
             ),
           },
         ]

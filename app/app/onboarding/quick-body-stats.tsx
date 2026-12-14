@@ -10,6 +10,7 @@ import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { HeightPickerInput } from '@/components/modals/HeightPickerInput';
 import { HeightPickerModal } from '@/components/modals/HeightPickerModal';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
+import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
@@ -337,9 +338,7 @@ export default function QuickBodyStatsScreen() {
         </View>
 
         <View className="gap-2">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-            {t('onboarding.quickBodyStats.birthday').toUpperCase()}
-          </Text>
+          <QuestionLabel>{t('onboarding.quickBodyStats.birthday')}</QuestionLabel>
           <DatePickerInput
             hideLabel
             selectedDate={birthdayPickerDate(birthday)}
@@ -359,9 +358,7 @@ export default function QuickBodyStatsScreen() {
         </View>
 
         <View className="gap-3">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
-            {t('onboarding.quickBodyStats.bodyFat').toUpperCase()}
-          </Text>
+          <QuestionLabel>{t('onboarding.quickBodyStats.bodyFat')}</QuestionLabel>
           <Text
             style={{
               color: theme.colors.text.tertiary,

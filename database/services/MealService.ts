@@ -24,6 +24,11 @@ import {
 import { withRepair } from './DatabaseRepairService';
 
 const MEAL_SUGGESTION_LOOKBACK_MS = 60 * 24 * 60 * 60 * 1000;
+const NOT_ARCHIVED_CLAUSE = Q.or(
+  Q.where('is_archived', Q.eq(false)),
+  Q.where('is_archived', Q.eq(null))
+);
+const ARCHIVED_CLAUSE = Q.where('is_archived', Q.eq(true));
 
 export type SaveMealFields = {
   name: string;
@@ -79,6 +84,7 @@ function applyMealFields(
   if (isCreate) {
     record.isAiGenerated = fields.isAiGenerated ?? false;
     record.isFavorite = false;
+    record.isArchived = false;
     record.createdAt = now;
   }
 
@@ -182,11 +188,14 @@ function reconcileRows<
 }
 
 export class MealService {
-  static async getAllMeals(): Promise<Meal[]> {
+  static async getAllMeals(scope: 'active' | 'archived' = 'active'): Promise<Meal[]> {
     return withRepair(REPAIR_DESCRIPTORS.meals, async () => {
       return await database
         .get<Meal>('meals')
-        .query(Q.where('deleted_at', Q.eq(null)))
+        .query(
+          Q.where('deleted_at', Q.eq(null)),
+          scope === 'archived' ? ARCHIVED_CLAUSE : NOT_ARCHIVED_CLAUSE
+        )
         .fetch();
     });
   }
@@ -210,14 +219,18 @@ export class MealService {
   static async getFavoriteMeals(): Promise<Meal[]> {
     return await database
       .get<Meal>('meals')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.where('is_favorite', true))
+      .query(Q.where('deleted_at', Q.eq(null)), Q.where('is_favorite', true), NOT_ARCHIVED_CLAUSE)
       .fetch();
   }
 
   static async searchMeals(searchTerm: string): Promise<Meal[]> {
     return await database
       .get<Meal>('meals')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.where('name', Q.like(`%${searchTerm}%`)))
+      .query(
+        Q.where('deleted_at', Q.eq(null)),
+        Q.where('name', Q.like(`%${searchTerm}%`)),
+        NOT_ARCHIVED_CLAUSE
+      )
       .fetch();
   }
 
@@ -259,7 +272,7 @@ export class MealService {
 
   static async updateMealDetails(
     mealId: string,
-    details: { name?: string; description?: string }
+    details: { name?: string; description?: string; isArchived?: boolean }
   ): Promise<void> {
     await database.write(async () => {
       const meal = await database.get<Meal>('meals').find(mealId);
@@ -271,9 +284,22 @@ export class MealService {
       await meal.update((record) => {
         record.name = details.name ?? record.name;
         record.description = details.description ?? record.description;
+        if (details.isArchived !== undefined) {
+          record.isArchived = details.isArchived;
+        }
         record.updatedAt = Date.now();
       });
     });
+  }
+
+  static async archiveMeal(mealId: string): Promise<void> {
+    const meal = await database.get<Meal>('meals').find(mealId);
+    await meal.archive();
+  }
+
+  static async unarchiveMeal(mealId: string): Promise<void> {
+    const meal = await database.get<Meal>('meals').find(mealId);
+    await meal.unarchive();
   }
 
   static async deleteMeal(mealId: string): Promise<void> {

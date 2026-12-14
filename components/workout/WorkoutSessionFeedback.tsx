@@ -20,6 +20,7 @@ export function WorkoutSessionFeedback({
       <Button
         label={t('sessionFeedback.title')}
         variant="outline"
+        size="sm"
         width="full"
         onPress={() => setOpen(true)}
       />

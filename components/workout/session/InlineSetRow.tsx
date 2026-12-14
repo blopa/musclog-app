@@ -3,14 +3,17 @@ import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
+import { PlatedKey } from '@/components/skin/PlatedKey';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { TextButton } from '@/components/theme/TextButton';
 import type { Units } from '@/constants/settings';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { adjustedFields } from '@/utils/setAdjustment';
+import { isPlated } from '@/utils/skin';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { RirQuickPick } from './RirQuickPick';
@@ -88,6 +91,9 @@ export function InlineSetRow({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const { locale, formatInteger } = useFormatAppNumber();
   const compact = useCompactSetTable();
   const { set, workingNumber, prescription } = row;
@@ -154,7 +160,27 @@ export function InlineSetRow({
       </Text>
     );
 
-  const checkButton = (
+  const checkButton = plated ? (
+    <PlatedKey
+      face={40}
+      tone={done ? 'primary' : skipped ? 'dark' : isCurrent ? 'yellow' : 'dark'}
+      radius={theme.borderRadius.tag}
+      accessibilityLabel={done ? t('trainingFlow.reopen') : t('trainingFlow.complete')}
+      accessibilityState={{ disabled: busy, checked: done }}
+      disabled={busy}
+      onPress={onComplete}
+      testID={`set-${set.id}-complete`}
+      style={{ width: SET_TABLE_COLUMNS.check, alignItems: 'center', opacity: busy ? 0.5 : 1 }}
+    >
+      {(ink) =>
+        skipped ? (
+          <SkipForward size={theme.iconSize.md} color={ink} />
+        ) : (
+          <Check size={theme.iconSize.md} strokeWidth={3} color={ink} />
+        )
+      }
+    </PlatedKey>
+  ) : (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={done ? t('trainingFlow.reopen') : t('trainingFlow.complete')}
@@ -186,7 +212,15 @@ export function InlineSetRow({
   };
 
   return (
-    <View className={`rounded-control border px-1 py-1 ${surface}`} testID={`set-${set.id}`}>
+    <View
+      className={`rounded-control border px-1 py-1 ${surface}`}
+      style={
+        plated && isCurrent && editable
+          ? { borderColor: skin.tones.yellow.fill, borderWidth: skin.outline.regular }
+          : undefined
+      }
+      testID={`set-${set.id}`}
+    >
       <View className="flex-row items-center gap-2">
         <Pressable
           accessibilityRole="button"
@@ -198,6 +232,7 @@ export function InlineSetRow({
         >
           <Text
             className={`text-base font-semibold tabular-nums ${workingNumber == null ? 'text-text-secondary' : 'text-text-primary'}`}
+            style={displayFont}
           >
             {setLabel}
           </Text>

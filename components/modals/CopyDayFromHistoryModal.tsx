@@ -1,4 +1,4 @@
-import { CalendarDays, Check } from 'lucide-react-native';
+import { CalendarDays } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
@@ -6,8 +6,10 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { MEAL_TYPES } from '@/components/nutrition/foodTypes';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { CheckBoxIndicator } from '@/components/theme/CheckRadioBox';
 import type { MealType } from '@/database/models/NutritionLog';
 import { type RecentLoggedDay, useCopyDaySource } from '@/hooks/useCopyDaySource';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -63,6 +65,7 @@ export function CopyDayFromHistoryModal({
   targetMealType,
 }: CopyDayFromHistoryModalProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const primaryInk = useSkinInk('primary');
   const warningInk = useSkinInk('warning');
   const { t } = useTranslation();
@@ -152,12 +155,15 @@ export function CopyDayFromHistoryModal({
       >
         <Text
           className="font-semibold"
-          style={{
-            color: isSelected
-              ? (primaryInk ?? theme.colors.accent.primary)
-              : theme.colors.text.primary,
-            fontSize: theme.typography.fontSize.sm,
-          }}
+          style={[
+            displayFont,
+            {
+              color: isSelected
+                ? (primaryInk ?? theme.colors.accent.primary)
+                : theme.colors.text.primary,
+              fontSize: theme.typography.fontSize.sm,
+            },
+          ]}
         >
           {formatUtcNormalizedDayWithWeekdayIntl(day.dayKey, locale)}
         </Text>
@@ -185,17 +191,7 @@ export function CopyDayFromHistoryModal({
         className="flex-row items-center gap-3 py-2"
         onPress={() => toggleItem(item.id)}
       >
-        <View
-          className="h-5 w-5 items-center justify-center rounded-inner border"
-          style={{
-            borderColor: isSelected ? theme.colors.accent.primary : theme.colors.background.ink20,
-            backgroundColor: isSelected ? theme.colors.accent.primary10 : 'transparent',
-          }}
-        >
-          {isSelected ? (
-            <Check size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-          ) : null}
-        </View>
+        <CheckBoxIndicator checked={isSelected} size="sm" accentFlat />
         <Text
           className="flex-1"
           numberOfLines={1}
@@ -365,7 +361,10 @@ export function CopyDayFromHistoryModal({
         )}
 
         <View className="gap-2">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
+          <Text
+            className="text-xs font-semibold"
+            style={[displayFont, { color: theme.colors.text.secondary }]}
+          >
             {t('food.actions.copyDayRecentDays')}
           </Text>
 

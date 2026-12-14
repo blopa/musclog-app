@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { Pressable, Text, type TextStyle, View, type ViewStyle } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { type ButtonIcon, renderButtonIcon } from '@/components/theme/buttonIcon';
 import {
@@ -12,8 +13,9 @@ import {
   getButtonSkinLook,
 } from '@/components/theme/buttonMetrics';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 export type SkinButtonProps = {
   label: string;
@@ -26,6 +28,8 @@ export type SkinButtonProps = {
   size?: ButtonSize;
   width?: keyof typeof BUTTON_WIDTH_CLASSES;
   variant?: ButtonVariant;
+  platedTone?: Exclude<ToneName, 'dark'>;
+  stickerTone?: Exclude<ToneName, 'dark'>;
   disabled?: boolean;
   loading?: boolean;
   style?: ViewStyle;
@@ -44,6 +48,8 @@ export function SkinButton({
   size = 'md',
   width = 'auto',
   variant = 'accent',
+  platedTone,
+  stickerTone,
   disabled = false,
   loading = false,
   style,
@@ -51,29 +57,50 @@ export function SkinButton({
   accessibilityLabel,
 }: SkinButtonProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const metrics = getButtonMetrics(theme)[size];
   const press = usePressTravel();
   const isDisabled = disabled || loading;
-  const look = getButtonSkinLook(variant, size, isDisabled);
+  const baseLook = getButtonSkinLook(variant, size, isDisabled);
+  const look =
+    platedTone && !isDisabled
+      ? {
+          tone: platedTone,
+          plate: size === 'sm' ? ('sm' as const) : ('md' as const),
+          tier: stickerTone ? ('slab' as const) : baseLook.tier,
+        }
+      : stickerTone
+        ? { ...baseLook, tier: 'slab' as const }
+        : baseLook;
   const { skin } = theme;
 
   let ink = isPlated(skin) ? skin.tones[look.tone].ink : theme.colors.text.primary;
   if (isDisabled) {
     ink = theme.colors.text.primary30;
-  } else if (variant === 'roseOutline') {
+  } else if (!platedTone && variant === 'roseOutline') {
     ink = theme.colors.rose.brand;
   }
 
+  const useStickerIcon = Boolean(stickerTone) && !isDisabled && !loading && icon != null;
+  const stickerSize = theme.iconSize.lg;
   const iconSize = iconBgColor ? theme.iconSize.sm : metrics.iconSize;
-  const iconElement: ReactNode = renderButtonIcon(
-    icon,
-    iconSize,
-    customIconColor ?? ink,
-    iconBgColor,
-    loading
+  const iconElement: ReactNode = useStickerIcon ? (
+    <Sticker tone={stickerTone} size={stickerSize} tilt={-6}>
+      {(stickerInk) => renderButtonIcon(icon, theme.iconSize.sm, stickerInk, undefined, false)}
+    </Sticker>
+  ) : (
+    renderButtonIcon(
+      icon,
+      iconSize,
+      platedTone ? ink : (customIconColor ?? ink),
+      iconBgColor,
+      loading
+    )
   );
   const hasIcon = iconElement != null;
   const showBalanceSpacer = hasIcon && width !== 'auto';
+  const spacerWidth =
+    useStickerIcon && isPlated(skin) ? stickerSize + skin.plateOffset.sm : iconSize;
 
   const accessoryTextStyle: TextStyle = {
     color: ink,
@@ -95,7 +122,7 @@ export function SkinButton({
       cutScale={0.5}
       radius={metrics.borderRadius}
       press={press.progress}
-      style={isDisabled ? { opacity: theme.colors.opacity.strong } : undefined}
+      style={{ flexGrow: 1, ...(isDisabled ? { opacity: theme.colors.opacity.strong } : {}) }}
       faceStyle={{
         alignItems: 'center',
         flexDirection: 'row',
@@ -104,12 +131,13 @@ export function SkinButton({
         minHeight: metrics.minHeight,
         paddingHorizontal: metrics.paddingHorizontal,
         paddingVertical: metrics.paddingVertical,
+        ...(isDisabled ? { borderStyle: 'dashed' } : null),
         ...(width === 'auto' ? null : { width: '100%' }),
       }}
     >
       {iconPosition === 'left' ? iconChild : null}
       {showBalanceSpacer && iconPosition === 'right' ? (
-        <View style={{ width: iconSize, flexShrink: 0 }} />
+        <View style={{ width: spacerWidth, flexShrink: 0 }} />
       ) : null}
       <View
         style={{
@@ -121,13 +149,16 @@ export function SkinButton({
         }}
       >
         <Text
-          style={{
-            color: ink,
-            flexShrink: 1,
-            fontSize: metrics.fontSize,
-            fontWeight: theme.typography.fontWeight.bold,
-            textAlign: 'center',
-          }}
+          style={[
+            displayFont,
+            {
+              color: ink,
+              flexShrink: 1,
+              fontSize: metrics.fontSize,
+              fontWeight: theme.typography.fontWeight.bold,
+              textAlign: 'center',
+            },
+          ]}
           maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
           numberOfLines={2}
           ellipsizeMode="tail"
@@ -137,7 +168,7 @@ export function SkinButton({
         </Text>
       </View>
       {showBalanceSpacer && iconPosition === 'left' ? (
-        <View style={{ width: iconSize, flexShrink: 0 }} />
+        <View style={{ width: spacerWidth, flexShrink: 0 }} />
       ) : null}
       {iconPosition === 'right' ? iconChild : null}
     </SkinSurface>

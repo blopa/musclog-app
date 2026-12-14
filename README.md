@@ -253,7 +253,8 @@ npm start
 ```bash
 npm run android   # Android emulator or device
 npm run ios       # iOS simulator (macOS only)
-npm run web       # Web browser
+npm run web       # App and website with static rendering
+npm run web:app:fast  # App only, with one upfront browser bundle for faster navigation
 ```
 
 ### Environment Variables

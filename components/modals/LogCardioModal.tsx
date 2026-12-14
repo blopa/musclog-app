@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { FilterTabs } from '@/components/FilterTabs';
 import { SkinBox } from '@/components/skin/SkinBox';
@@ -52,7 +52,7 @@ const MAX_WATCH_CALORIES = 20000;
 export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardioModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { units } = useSettings();
+  const { units, connectHealthData, writeHealthWorkouts } = useSettings();
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { showSnackbar } = useSnackbar();
@@ -61,6 +61,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
     initial ? initial.activity : 'run'
   );
   const [treadmill, setTreadmill] = useState(false);
+  const [exportToHealth, setExportToHealth] = useState<boolean | null>(null);
   const [distance, setDistance] = useState(() => {
     if (!initial) {
       return DEFAULT_DISTANCE;
@@ -123,6 +124,14 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
     [activity, bodyMassKg, draft]
   );
 
+  const healthApp = t(
+    Platform.OS === 'ios'
+      ? 'settings.basicSettings.healthSync.appIos'
+      : 'settings.basicSettings.healthSync.appAndroid'
+  );
+  const showHealthExport = connectHealthData && Platform.OS !== 'web';
+  const exportToHealthValue = exportToHealth ?? writeHealthWorkouts;
+
   const handleSave = async () => {
     if (!draft.isValid) {
       setError(t('cardio.needsDistanceAndTime'));
@@ -146,6 +155,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
         workoutName: t(CARDIO_ACTIVITY_LABEL_KEYS[activity]),
         treadmill,
         caloriesOverride: watchCalories > 0 ? watchCalories : undefined,
+        exportToHealth: showHealthExport ? exportToHealthValue : undefined,
       });
       showSnackbar(
         'success',
@@ -217,6 +227,17 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
               value: treadmill,
               onValueChange: setTreadmill,
             },
+            ...(showHealthExport
+              ? [
+                  {
+                    key: 'exportToHealth',
+                    label: t('cardio.exportToHealth', { app: healthApp }),
+                    subtitle: t('cardio.exportToHealthSubtitle', { app: healthApp }),
+                    value: exportToHealthValue,
+                    onValueChange: setExportToHealth,
+                  },
+                ]
+              : []),
           ]}
         />
 

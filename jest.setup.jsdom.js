@@ -23,6 +23,13 @@ jest.mock('@/components/theme/ThemeTransitionHost', () => ({
   ThemeTransitionHost: ({ children }) => children,
 }));
 
+// `expo-font` needs the Expo native module core, which jsdom lacks, and every modal reaches it
+// through `useDisplayFont`. A suite that drives font loading overrides this.
+jest.mock('expo-font', () => ({
+  isLoaded: () => false,
+  loadAsync: () => Promise.resolve(),
+}));
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
@@ -60,6 +67,8 @@ jest.mock('react-native-reanimated', () => {
     },
     useAnimatedStyle: () => ({}),
     useReducedMotion: () => false,
+    FadeIn: { duration: () => undefined },
+    FadeOut: { duration: () => undefined },
     withRepeat: identity,
     withSpring: identity,
     withTiming: identity,

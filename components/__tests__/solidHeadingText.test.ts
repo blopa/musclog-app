@@ -6,15 +6,13 @@ const root = join(__dirname, '..', '..');
 const headings = [
   ['app/app/onboarding/health-connect.tsx', 'onboarding.healthConnect.health'],
   ['components/WorkoutSummaryHeader.tsx', 'workoutSummary.youCrushedIt'],
-  ['components/WorkoutSummaryCelebration.web.tsx', 'workoutSummary.youCrushedIt'],
 ];
 
 describe('solid app heading text', () => {
   it.each(headings)('%s uses readable theme ink for %s', (path, key) => {
     const source = readFileSync(join(root, path), 'utf8');
-    const tag = path.endsWith('.web.tsx') ? 'span' : 'Text';
     const element = source.match(
-      new RegExp(`<${tag}\\b[^>]*>\\s*\\{t\\('${key.replace(/\./g, '\\.')}'\\)\\}\\s*</${tag}>`)
+      new RegExp(`<Text\\b[^>]*>\\s*\\{t\\('${key.replace(/\./g, '\\.')}'\\)\\}\\s*</Text>`)
     )?.[0];
 
     expect(element).toBeDefined();

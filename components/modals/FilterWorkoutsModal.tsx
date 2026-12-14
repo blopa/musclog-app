@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import { type MuscleGroup } from '@/database/models';
@@ -35,6 +35,7 @@ export function FilterWorkoutsModal({
   onClearFilters,
 }: FilterWorkoutsModalProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const [selectedWorkoutType, setSelectedWorkoutType] = useState<WorkoutType | undefined>(
@@ -284,7 +285,7 @@ export function FilterWorkoutsModal({
                   {isSelected ? (
                     <Check
                       size={theme.iconSize.xs}
-                      color={theme.colors.text.onAccent}
+                      color={primaryInk}
                       strokeWidth={theme.strokeWidth.thick}
                     />
                   ) : null}

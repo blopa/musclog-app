@@ -495,7 +495,8 @@ export function GenericEditModal({
           style={{ flex: 1 }}
           contentContainerStyle={{
             paddingHorizontal: theme.spacing.padding.base,
-            paddingVertical: theme.spacing.padding['6'],
+            paddingTop: theme.spacing.padding['6'],
+            paddingBottom: theme.spacing.padding['4xl'],
           }}
           bottomOffset={16}
         >

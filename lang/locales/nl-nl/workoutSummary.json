@@ -19,6 +19,8 @@
     "completedMessage": "Je hebt de {{workoutName}} workout voltooid",
     "completedSummary": "Workout voltooid: {{workoutName}}",
     "caloriesBurned": "Verbrande calorieën",
-    "workoutSaved": "Training opgeslagen. Dit verandert er de volgende keer."
+    "workoutSaved": "Training opgeslagen. Dit verandert er de volgende keer.",
+    "goalTitle": "Doel voor {{name}}",
+    "goalProgress": "{{percent}}% van de weg"
   }
 }

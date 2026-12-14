@@ -19,6 +19,8 @@
     "completedMessage": "{{workoutName}} antrenmanını tamamladın",
     "completedSummary": "Antrenman tamamlandı: {{workoutName}}",
     "caloriesBurned": "Yakılan kalori",
-    "workoutSaved": "Antrenman kaydedildi. Sonraki sefer neyin değiştiğini aşağıda görebilirsin."
+    "workoutSaved": "Antrenman kaydedildi. Sonraki sefer neyin değiştiğini aşağıda görebilirsin.",
+    "goalTitle": "{{name}} hedefi",
+    "goalProgress": "%{{percent}} tamamlandı"
   }
 }

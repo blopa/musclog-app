@@ -84,8 +84,15 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
 - **Food search results are stickers too.** `FoodSearchItemCard` and the saved-meal rows of the food search draw through `components/skin/PlatedResultRow.tsx`: the option row's cycling plates and tilted tile, plus a square primary-tone add key. A tile is never blank; a food with no photo, or one that fails to load, shows its icon.
 - **Macro tiles wear their chart colour.** The tiles on Food details are lilac, green and yellow slabs for protein, carbs and fat (`MACRO_TONES` in `utils/skin.ts`, the mapping the charts use), with the figure in the display face, sized from the measured tile. The "Additional nutrition" box under them (`AdditionalNutritionCard`) is a plated list like a settings list, with its title on a cyan band in the display face.
 - **Camera controls are stickers.** Close, torch, gallery, energy unit and note are square plated keys, the mode picker is a paper bar with a green chip, and the shutter is a yellow coin like the bottom bar's camera button. Each is opaque with its own ink, so it stays legible over the preview.
+- **A bar label gets its whole slot.** In a plated skin the camera coin takes its own width, the chip and the labels have next to no side padding, and a label that is still too long shrinks (`fitLabelFontSize`, never below 9). Keep a bar label (`home.navigation.*`) to one short word.
 - **A slider has a square knob.** Plated, `Slider` draws an outlined track and a yellow knob on a hard plate over the native slider, which stays barely visible to keep touch and accessibility; `thumbColor` and `trackColor` apply to flat themes only.
 - **The calorie target is a hero slab.** `CalorieTargetCard` is a primary-tone slab with a pink plate, display-font figure, plated plus and minus keys and a tilted chip for deficit, surplus or maintenance.
+- **The first-workout plan preview is a hero slab over stickers.** `PlanPreviewCard` (`components/onboarding/PlanPreviewCard.tsx`) puts the plan name and tilted stat chips on a primary-tone slab with a pink plate, then gives each day its own row on a cycling plate, never boxes inside a box.
+- **A titled section is a band card.** `PlatedBandCard` (`components/skin/PlatedBandCard.tsx`) is a plated card with its title in the display face on a coloured band, and optional sticker, subtitle and square keys, which drop under the title when it needs the room. Past workout details uses it for the volume trend, the muscles worked and every exercise (tones cycle down the list, with the plate matching); above them the total time is a primary-tone hero slab over two `PlatedStatTile`s, and a best set is a yellow sticker row.
+- **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
+  and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
+  one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.
+
 - **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
   warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
   `Sticker` for the icon, which gives way when the layout is cramped. A callout that can expand presses into its plate.
@@ -302,7 +309,9 @@ are guarded.
 
 **Labels are sentence case.** A small heading above a group of content is `SectionLabel`
 (`text-sm font-semibold text-text-secondary`, optional `tone="accent"` for the one live-state label
-on a screen, optional icon). Tracked all-caps is reserved for unit and weekday abbreviations;
+on a screen, optional icon). An onboarding question over a set of options is `QuestionLabel`
+(`SectionLabel size="question"`: large, bold, primary ink, the display font on a skin that has one),
+so it is not outranked by the cards under it. Tracked all-caps is reserved for unit and weekday abbreviations;
 everything else — eyebrows, column headers, badges, button labels, menu titles — is sentence case
 with no letter-spacing, in the copy as well as the classes (`"DATA PORTABILITY"` is now
 `"Data portability"`). Units are lowercase: `kcal`, not `Kcal` or `KCAL`. Sentence-case labels are
@@ -503,8 +512,10 @@ Choose by what is being created, not by which screen you are on. Take the first 
 
 - ⋮ holds edit, duplicate, share and delete. It is never the only way to create
   (`createOnlyMenuGuard.test.ts` fails on a bottom-sheet menu whose items only create). A header
-  "+ New {thing}" is `HeaderCreateButton` (`components/theme/HeaderCreateButton.tsx`: plus icon and a
-  visible label, never an icon alone), passed as the screen's or modal's `headerRight`.
+  "+ New {thing}" is `HeaderCreateButton` (`components/theme/HeaderCreateButton.tsx`: a plus icon and a
+  visible label in the accent text style, never an icon alone and never a filled button, so the
+  action does not compete with the content), passed as the screen's or modal's `headerRight` or
+  `ScreenHeader` `actions`. Every header create action uses it, Create food included.
 - Every empty state has a button that creates the first item.
 - A search with no result offers to create what was typed.
 - Defaults come from context, then history, then the clock. Show the destination beside the commit
@@ -545,9 +556,9 @@ Choose by what is being created, not by which screen you are on. Take the first 
 
 ### Screen headers
 
-Every screen header is `components/theme/ScreenHeader.tsx`, rendered inside `MasterLayout` (which
-owns the top inset) and above the screen's scroll view, so the way back never scrolls away. It has
-two forms:
+Place `components/theme/ScreenHeader.tsx` above the scroll view so the way back never scrolls away.
+`ScreenLayout` owns the top inset. Use it directly on screens without a bottom bar and through
+`MasterLayout` on screens with a bar. The header has two forms.
 
 - **root**: a large (`2xl`, bold) title with trailing actions, for a screen that is one of the bottom
   bar's slots right now. The highlighted tab already says where you are.
@@ -558,7 +569,7 @@ A screen that shows the bottom bar passes its `destination` and the header picks
 user's slots (`resolveScreenHeaderForm`), since the same screen can be a tab for one person and a
 pushed screen for another. A screen that hides the bar (Progress, Settings) passes none and is
 always pushed. Trailing actions are ghost `IconButton`s or `MenuButton`s with an accessible label;
-a list screen's create button is the exception, a labelled small `accent` button.
+a list screen's create button is the exception, a labelled accent text button (`HeaderCreateButton`).
 `subtitle` is one line on where in the screen's content you are (Cycle's phase, the reviewed
 week); `center` replaces the title with a control that already says that (Food's day navigator),
 while the title stays the screen-reader heading. The header sits outside `AreaLockGate`, so back

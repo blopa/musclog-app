@@ -3,9 +3,10 @@ import { Pressable, Text } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 export type ChipVariant = 'outline' | 'solid' | 'speech';
 
@@ -18,6 +19,7 @@ type ChipProps = {
   variant?: ChipVariant;
   role?: ChipRole;
   icon?: LucideIcon;
+  platedTone?: Exclude<ToneName, 'dark'>;
   disabled?: boolean;
   accessibilityLabel?: string;
   testID?: string;
@@ -102,17 +104,19 @@ function PlatedChip({
   variant = 'outline',
   role = 'radio',
   icon: Icon,
+  platedTone,
   disabled = false,
   accessibilityLabel,
   testID,
 }: ChipProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
+  const displayFont = useDisplayFont();
   const press = usePressTravel();
   const isSpeech = variant === 'speech';
-  const drawsPlate = selected && !disabled;
-  const tone = drawsPlate ? 'primary' : 'dark';
-  const ink = disabled ? theme.colors.text.tertiary : skin.tones[tone].ink;
+  const drawsPlate = (selected || Boolean(platedTone)) && !disabled;
+  const tone: ToneName = platedTone ?? (drawsPlate ? 'primary' : 'dark');
+  const ink = disabled && !platedTone ? theme.colors.text.tertiary : skin.tones[tone].ink;
   const checked = role === 'button' ? undefined : selected;
 
   return (
@@ -128,7 +132,8 @@ function PlatedChip({
       onPressOut={drawsPlate ? press.onPressOut : undefined}
       testID={testID}
       hitSlop={4}
-      className="min-h-9 min-w-9 flex-row items-center justify-center"
+      className={`${platedTone ? 'min-h-11' : 'min-h-9'} min-w-9 flex-row items-center justify-center`}
+      style={disabled && platedTone ? { opacity: 0.5 } : undefined}
     >
       <SkinSurface
         tone={tone}
@@ -137,13 +142,16 @@ function PlatedChip({
         radius={isSpeech ? theme.borderRadius.card : theme.borderRadius.control}
         press={drawsPlate ? press.progress : undefined}
         testID={testID ? `${testID}-surface` : undefined}
-        faceClassName={`min-h-9 flex-row items-center justify-center px-3 ${
+        faceClassName={`${platedTone ? 'min-h-11' : 'min-h-9'} flex-row items-center justify-center px-3 ${
           isSpeech ? 'max-w-full gap-2 py-2' : 'gap-1.5'
         }`}
         faceStyle={isSpeech ? { borderBottomLeftRadius: theme.borderRadius.tag } : undefined}
       >
         {Icon ? <Icon size={theme.iconSize.sm} color={ink} /> : null}
-        <Text className={`text-sm font-medium ${isSpeech ? 'shrink' : ''}`} style={{ color: ink }}>
+        <Text
+          className={`text-sm ${platedTone ? 'font-semibold' : 'font-medium'} ${isSpeech ? 'shrink' : ''}`}
+          style={[platedTone ? displayFont : undefined, { color: ink }]}
+        >
           {label}
         </Text>
       </SkinSurface>

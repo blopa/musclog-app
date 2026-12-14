@@ -69,7 +69,10 @@ export const TURN_PATCH_FIELDS = {
     enum: CONTRACT_ENUMS.trainingLocation,
     description: 'Where they train.',
   },
-  trainingDaysPerWeek: { type: 'integer', description: 'Training days per week: 2, 3, 4 or 5.' },
+  trainingDaysPerWeek: {
+    type: 'integer',
+    description: 'Training days per week: 1, 2, 3 or 4 (4 means four or more).',
+  },
   trainingAutonomy: {
     type: 'string',
     enum: CONTRACT_ENUMS.trainingAutonomy,

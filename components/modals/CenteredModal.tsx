@@ -13,8 +13,11 @@ import {
 
 import { DialogSurface } from '@/components/modals/DialogSurface';
 import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
+import { PlatedKey } from '@/components/skin/PlatedKey';
 import { Modal } from '@/components/theme/Modal';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 type CenteredModalProps = {
   visible: boolean;
@@ -41,6 +44,9 @@ export function CenteredModal({
 }: CenteredModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const { height: windowHeight } = useWindowDimensions();
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'layer' });
   const body = <View className="p-5">{children}</View>;
@@ -49,26 +55,42 @@ export function CenteredModal({
     <>
       <View
         style={{
-          borderBottomWidth: theme.borderWidth.thin,
-          borderBottomColor: theme.colors.border.dark,
+          borderBottomWidth: plated ? skin.outline.regular : theme.borderWidth.thin,
+          borderBottomColor: plated ? skin.tones.dark.outline : theme.colors.border.dark,
         }}
       >
         <View className="flex-row items-center justify-between py-3 pl-5 pr-2">
           <View className="flex-1">
-            <Text className="text-lg font-semibold text-text-primary">{title}</Text>
+            <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
+              {title}
+            </Text>
             {subtitle ? (
               <Text className="mt-0.5 text-sm text-text-secondary">{subtitle}</Text>
             ) : null}
           </View>
-          <Pressable
-            accessibilityLabel={t('common.close')}
-            accessibilityRole="button"
-            className="h-11 w-11 items-center justify-center"
-            onPress={isLoading ? undefined : onClose}
-            disabled={isLoading}
-          >
-            <X size={theme.iconSize.sm} color={theme.colors.text.secondary} />
-          </Pressable>
+          {plated ? (
+            <PlatedKey
+              face={44 - skin.plateOffset.sm}
+              tone="yellow"
+              radius={theme.borderRadius.tag}
+              accessibilityLabel={t('common.close')}
+              onPress={isLoading ? undefined : onClose}
+              disabled={isLoading}
+              style={isLoading ? { opacity: theme.colors.opacity.medium } : undefined}
+            >
+              {(ink) => <X size={theme.iconSize.sm} color={ink} />}
+            </PlatedKey>
+          ) : (
+            <Pressable
+              accessibilityLabel={t('common.close')}
+              accessibilityRole="button"
+              className="h-11 w-11 items-center justify-center"
+              onPress={isLoading ? undefined : onClose}
+              disabled={isLoading}
+            >
+              <X size={theme.iconSize.sm} color={theme.colors.text.secondary} />
+            </Pressable>
+          )}
         </View>
       </View>
 

@@ -17,6 +17,8 @@ export function CopyDayPromptCard({ onPress }: CopyDayPromptCardProps) {
       variant="card"
       icon={CalendarPlus}
       iconColor={theme.colors.status.info}
+      stickerTone="cyan"
+      stickerTilt={-3}
       title={t('food.actions.copyDayFromHistory')}
       subtitle={t('food.actions.copyDayPromptDescription')}
       onPress={onPress}

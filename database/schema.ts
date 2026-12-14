@@ -289,6 +289,7 @@ export const schema = appSchema({
         { name: 'description', type: 'string', isOptional: true },
         { name: 'image_url', type: 'string', isOptional: true },
         { name: 'is_favorite', type: 'boolean' },
+        { name: 'is_archived', type: 'boolean', isOptional: true },
         { name: 'prepared_weight_grams', type: 'number', isOptional: true },
         { name: 'nutrition_basis', type: 'string', isOptional: true },
         { name: 'recipe_servings_count', type: 'number', isOptional: true },

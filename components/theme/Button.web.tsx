@@ -13,7 +13,7 @@ import {
 } from '@/components/theme/buttonMetrics';
 import { SkinButton } from '@/components/theme/SkinButton';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 type ThemeButtonWidth = 'full' | 'flex-1' | 'flex-2' | 'auto';
 
@@ -27,6 +27,8 @@ type ThemeButtonProps = {
   size?: ButtonSize;
   width?: ThemeButtonWidth;
   variant?: ButtonVariant;
+  platedTone?: Exclude<ToneName, 'dark'>;
+  stickerTone?: Exclude<ToneName, 'dark'>;
   disabled?: boolean;
   loading?: boolean;
   className?: string;

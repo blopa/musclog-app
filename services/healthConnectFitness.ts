@@ -25,6 +25,7 @@ import {
   MetricType,
   TimestampConverter,
 } from './healthDataTransform';
+import { isHealthScopeEnabled } from './healthSyncScopes';
 
 export interface FitnessSyncCounts {
   totalRead: number;
@@ -68,7 +69,8 @@ async function isWriteSyncEnabled(): Promise<boolean> {
   try {
     return (
       (await isSettingEnabled(CONNECT_HEALTH_DATA_SETTING_TYPE)) &&
-      (await isSettingEnabled(WRITE_HEALTH_DATA_SETTING_TYPE))
+      (await isSettingEnabled(WRITE_HEALTH_DATA_SETTING_TYPE)) &&
+      (await isHealthScopeEnabled('writeHealthBodyMetrics'))
     );
   } catch {
     return false;
@@ -177,6 +179,8 @@ export async function writeUserMetricToHealthConnect(
   }
 }
 
+const BODY_METRIC_HC_TYPES = new Set<RecordType>(['Height', 'Weight', 'BodyFat', 'LeanBodyMass']);
+
 const FITNESS_METRIC_TYPES: {
   hcType: RecordType;
   transformer: (record: any) => Omit<TransformedMetric, 'externalId'>;
@@ -212,8 +216,15 @@ export async function syncFitnessMetrics(
     skipped: 0,
   };
 
+  const readBodyMetrics = await isHealthScopeEnabled('readHealthBodyMetrics');
+
   for (const { hcType, transformer } of FITNESS_METRIC_TYPES) {
     try {
+      if (!readBodyMetrics && BODY_METRIC_HC_TYPES.has(hcType)) {
+        totals.skipped += 1;
+        continue;
+      }
+
       const hasPermission = await healthConnectService.hasPermissionForRecordType(hcType, 'read');
       if (!hasPermission) {
         totals.skipped += 1;

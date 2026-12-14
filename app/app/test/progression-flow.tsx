@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { MasterLayout } from '@/components/MasterLayout';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import { seedProgressionFlow } from '@/database/seeders/progressionFlow';
 
@@ -12,7 +12,7 @@ export default function ProgressionFlowFixtureScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <View className="gap-4 p-6">
         <Text className="text-text-primary">Development progression fixtures</Text>
         <Button
@@ -36,6 +36,6 @@ export default function ProgressionFlowFixtureScreen() {
         />
         {error ? <Text accessibilityRole="alert">{error}</Text> : null}
       </View>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

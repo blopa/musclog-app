@@ -141,14 +141,13 @@ export function RecentNutritionHistoryModal({
       title={t('foodSearch.recentHistory')}
       scrollable={false}
     >
-      <View className="flex-1 bg-bg-primary">
+      <View className="flex-1">
         <ScrollView
           className="flex-1"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             padding: theme.spacing.padding.base,
             paddingBottom: theme.size['20'],
-            backgroundColor: theme.colors.background.primary,
           }}
         >
           <View className="gap-1.5">{renderRecentFoods()}</View>

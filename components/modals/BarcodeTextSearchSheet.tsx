@@ -4,7 +4,7 @@ import { Text, TextInput as RNTextInput, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FieldSurface } from '@/components/skin/FieldSurface';
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -24,6 +24,7 @@ export function BarcodeTextSearchSheet({
   onSubmit,
 }: BarcodeTextSearchSheetProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const sanitizedValue = value.replace(/\D/g, '');
   const input = (
@@ -89,10 +90,10 @@ export function BarcodeTextSearchSheet({
           style={{ backgroundColor: theme.colors.accent.primary }}
         >
           <View className="flex-row items-center justify-center gap-2">
-            <Text className="text-sm font-semibold" style={{ color: theme.colors.text.onAccent }}>
+            <Text className="text-sm font-semibold" style={{ color: primaryInk }}>
               {t('food.aiCamera.barcodeTextSearchSubmit')}
             </Text>
-            <Search size={theme.iconSize.md} color={theme.colors.text.onAccent} />
+            <Search size={theme.iconSize.md} color={primaryInk} />
           </View>
         </SkinPressable>
       </View>

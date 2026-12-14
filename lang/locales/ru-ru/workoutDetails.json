@@ -9,6 +9,10 @@
     "duplicateDescription": "Создать копию тренировки",
     "share": "Поделиться",
     "shareDescription": "Отправить или скопировать как JSON",
+    "archive": "Архивировать",
+    "archiveDescription": "Скрыть из активных тренировок",
+    "unarchive": "Восстановить из архива",
+    "unarchiveDescription": "Вернуть в активные тренировки",
     "delete": "Удалить",
     "deleteDescription": "Безвозвратно удалить тренировку"
   }

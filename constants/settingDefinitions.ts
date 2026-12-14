@@ -78,7 +78,9 @@ import {
   parseVoiceAutoSendSeconds,
   parseWorkoutAutonomy,
   PREMIUM_CONSENT_VERSION_SETTING_TYPE,
+  READ_HEALTH_BODY_METRICS_SETTING_TYPE,
   READ_HEALTH_DATA_SETTING_TYPE,
+  READ_HEALTH_NUTRITION_SETTING_TYPE,
   REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE,
   REST_ALERT_SOUND_SETTING_TYPE,
   REST_GAME_SETTING_TYPE,
@@ -114,7 +116,10 @@ import {
   WORKOUT_AUTONOMY_SETTING_TYPE,
   WORKOUT_VIEW_SETTING_TYPE,
   type WorkoutAutonomy,
+  WRITE_HEALTH_BODY_METRICS_SETTING_TYPE,
   WRITE_HEALTH_DATA_SETTING_TYPE,
+  WRITE_HEALTH_NUTRITION_SETTING_TYPE,
+  WRITE_HEALTH_WORKOUTS_SETTING_TYPE,
   YEAR_REVIEW_DISMISSED_YEAR_SETTING_TYPE,
 } from '@/constants/settings';
 import { type AiConsentRecords, parseAiConsentRecords } from '@/utils/aiConsent';
@@ -164,6 +169,11 @@ export const SETTINGS = {
   connectHealthData: booleanSetting(CONNECT_HEALTH_DATA_SETTING_TYPE, false),
   readHealthData: booleanSetting(READ_HEALTH_DATA_SETTING_TYPE, false),
   writeHealthData: booleanSetting(WRITE_HEALTH_DATA_SETTING_TYPE, false),
+  readHealthBodyMetrics: booleanSetting(READ_HEALTH_BODY_METRICS_SETTING_TYPE, true),
+  writeHealthBodyMetrics: booleanSetting(WRITE_HEALTH_BODY_METRICS_SETTING_TYPE, true),
+  readHealthNutrition: booleanSetting(READ_HEALTH_NUTRITION_SETTING_TYPE, true),
+  writeHealthNutrition: booleanSetting(WRITE_HEALTH_NUTRITION_SETTING_TYPE, true),
+  writeHealthWorkouts: booleanSetting(WRITE_HEALTH_WORKOUTS_SETTING_TYPE, true),
   notificationsWorkoutReminders: booleanSetting(
     NOTIFICATIONS_WORKOUT_REMINDERS_SETTING_TYPE,
     false

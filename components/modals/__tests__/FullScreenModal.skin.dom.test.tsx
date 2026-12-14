@@ -33,6 +33,9 @@ jest.mock('@/components/BottomButtonWrapper', () => ({
   BottomButtonWrapper: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 jest.mock('@/components/ConfettiOverlay', () => () => null);
+jest.mock('@/components/skin/MemphisBackground', () => ({
+  MemphisBackground: () => <div data-testid="memphis-background" />,
+}));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
@@ -53,10 +56,13 @@ describe('FullScreenModal skin', () => {
     expect(screen.getByText('Body')).toBeTruthy();
     expect(screen.getByText('Footer')).toBeTruthy();
     expect(container.querySelector('svg')).toBeNull();
+    expect(screen.getByTestId('memphis-background').parentElement?.textContent).toContain('Body');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onClose).toHaveBeenCalledTimes(1);
     if (theme === retro) {
       expect(title.style.fontStyle).toBe('italic');
+      expect(title.nextElementSibling).not.toBeNull();
+      expect((title.nextElementSibling as HTMLElement).style.width).toBe('32px');
       expect(title.parentElement?.parentElement?.parentElement?.style.borderBottomWidth).toBe(
         `${retro.skin.outline.strong}px`
       );
@@ -65,6 +71,7 @@ describe('FullScreenModal skin', () => {
       );
     } else {
       expect(title.style.fontStyle).toBe('');
+      expect(title.nextElementSibling).toBeNull();
     }
   });
 });

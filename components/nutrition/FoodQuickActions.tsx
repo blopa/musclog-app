@@ -41,6 +41,7 @@ export function FoodQuickActions({
                 label={t('food.actions.scanBarcode')}
                 icon={ScanLine}
                 variant="secondary"
+                platedTone="cyan"
                 size="sm"
                 width="full"
                 onPress={onScanBarcode}
@@ -54,6 +55,7 @@ export function FoodQuickActions({
             icon={Search}
             iconColor={theme.colors.accent.primary}
             variant="secondaryGradient"
+            platedTone="primary"
             size="sm"
             width="full"
             onPress={onSearchFood}
@@ -67,8 +69,10 @@ export function FoodQuickActions({
             label={t('food.actions.myMeals')}
             icon={UtensilsCrossed}
             variant="secondary"
+            platedTone="yellow"
             size="sm"
             width="full"
+            style={{ flexGrow: 1, justifyContent: 'center' }}
             onPress={onMyMeals}
           />
         )}
@@ -78,8 +82,10 @@ export function FoodQuickActions({
             label={t('food.actions.moreFoodOptions')}
             icon={ListPlus}
             variant="secondaryGradient"
+            platedTone="lilac"
             size="sm"
             width="full"
+            style={{ flexGrow: 1, justifyContent: 'center' }}
             onPress={onMoreOptions}
           />
         )}

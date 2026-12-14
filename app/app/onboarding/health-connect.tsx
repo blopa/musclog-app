@@ -5,15 +5,16 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
 
 import { HealthCategoryCard } from '@/components/cards/HealthCategoryCard';
-import { MasterLayout } from '@/components/MasterLayout';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useHealthConnectPermissions } from '@/hooks/useHealthConnectPermissions';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
+import { openHealthConnectInstall } from '@/utils/healthConnectInstall';
 
 export default function HealthConnectScreen() {
   const theme = useTheme();
@@ -43,6 +44,8 @@ export default function HealthConnectScreen() {
     requestPermissions,
     openSettings,
     openDataManagement,
+    permissionPromptLocked,
+    needsHealthConnectInstall,
     error: hcError,
   } = useHealthConnectPermissions();
 
@@ -51,6 +54,10 @@ export default function HealthConnectScreen() {
   let primaryLabel = t('onboarding.healthConnect.allowHealthAccess');
   if (isUnsupportedPlatform || hasAllPermissions) {
     primaryLabel = t('onboarding.healthConnect.continue');
+  } else if (needsHealthConnectInstall) {
+    primaryLabel = t('onboarding.healthConnect.installHealthConnect');
+  } else if (permissionPromptLocked) {
+    primaryLabel = t('onboarding.healthConnect.openHealthConnectSettings');
   } else if (permissionsRequested || hasAnyPermission) {
     primaryLabel = t('onboarding.healthConnect.reviewHealthAccess');
   }
@@ -89,7 +96,7 @@ export default function HealthConnectScreen() {
       .join(', ') ?? '';
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <View style={{ flex: 1 }}>
         {quickStepNum != null ? (
           <QuickSetupProgressBar current={quickStepNum} total={quickTotalNum} />
@@ -184,6 +191,24 @@ export default function HealthConnectScreen() {
               </SkinBox>
             ) : null}
 
+            {isUnsupportedPlatform ? null : (
+              <Text
+                className="mb-4 text-center"
+                style={{
+                  fontSize: theme.typography.fontSize.sm,
+                  color: theme.colors.text.secondary,
+                }}
+              >
+                {permissionPromptLocked
+                  ? t('onboarding.healthConnect.promptLocked')
+                  : t(
+                      Platform.OS === 'ios'
+                        ? 'onboarding.healthConnect.primingIos'
+                        : 'onboarding.healthConnect.primingAndroid'
+                    )}
+              </Text>
+            )}
+
             {hasAnyPermission ? (
               <>
                 <Text
@@ -249,6 +274,11 @@ export default function HealthConnectScreen() {
                     return;
                   }
 
+                  if (needsHealthConnectInstall) {
+                    await openHealthConnectInstall();
+                    return;
+                  }
+
                   if (!isAvailable) {
                     await openSettings();
                     return;
@@ -257,6 +287,13 @@ export default function HealthConnectScreen() {
                   if (hasAllPermissions) {
                     await enableSync();
                     router.navigate(resolvedNextRoute as any);
+                    return;
+                  }
+
+                  if (permissionPromptLocked) {
+                    // Android ignores the permission sheet after two dismissals, so send the
+                    // person to Health Connect itself instead of a request that does nothing.
+                    await openSettings();
                     return;
                   }
 
@@ -305,6 +342,6 @@ export default function HealthConnectScreen() {
         </ScrollView>
         {FadeIndicator}
       </View>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

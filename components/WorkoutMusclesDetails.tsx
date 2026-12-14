@@ -5,13 +5,18 @@ import { ScrollView, Text, View } from 'react-native';
 
 import BodyHighlighter from '@/components/BodyHighlighter';
 import { SpiderChart } from '@/components/charts/SpiderChart';
+import { SkinTag } from '@/components/theme/SkinTag';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { buildSlugIntensityMap, MuscleSlug } from '@/utils/muscleGroupMapping';
 
 type WorkoutMusclesDetailsProps = {
   muscleGroups: (string | null | undefined)[];
   captureRef?: RefObject<ViewInstance | null>;
+  embedded?: boolean;
 };
+
+const SPIDER_CHART_SIZE = 260;
 
 const SPIDER_REGIONS: { key: string; slugs: MuscleSlug[] }[] = [
   { key: 'chest', slugs: ['chest'] },
@@ -22,9 +27,16 @@ const SPIDER_REGIONS: { key: string; slugs: MuscleSlug[] }[] = [
   { key: 'legs', slugs: ['quadriceps', 'hamstring', 'gluteal', 'calves', 'adductors'] },
 ];
 
-export function WorkoutMusclesDetails({ muscleGroups, captureRef }: WorkoutMusclesDetailsProps) {
+export function WorkoutMusclesDetails({
+  muscleGroups,
+  captureRef,
+  embedded = false,
+}: WorkoutMusclesDetailsProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { width: chartRoom, onLayout: onChartRoomLayout } = useMeasuredWidth();
+  const chartSize =
+    embedded && chartRoom ? Math.min(SPIDER_CHART_SIZE, chartRoom) : SPIDER_CHART_SIZE;
 
   const intensityMap = buildSlugIntensityMap(muscleGroups);
   const hasData = intensityMap.size > 0;
@@ -49,40 +61,51 @@ export function WorkoutMusclesDetails({ muscleGroups, captureRef }: WorkoutMuscl
 
   const totalMuscles = intensityMap.size;
 
+  const details = (
+    <View ref={captureRef} collapsable={false} className="p-4">
+      {hasData ? (
+        <>
+          <Text className="mb-1 text-center text-xs font-semibold text-text-tertiary">
+            {t('workoutDetail.muscleBalance')}
+          </Text>
+          <View pointerEvents="none" style={{ height: theme.spacing.padding.base }} />
+          <View onLayout={onChartRoomLayout}>
+            <SpiderChart
+              axes={spiderAxes}
+              values={spiderValues}
+              primaryFocus={primaryFocus}
+              areaToImprove={areaToImprove}
+              size={chartSize}
+              className="mb-2"
+              secondaryLabel={t('workoutDetail.secondaryFocus')}
+            />
+          </View>
+          <View className="mb-4 items-center">
+            <SkinTag
+              tone="highlight"
+              label={t('workoutDetail.musclesTargeted', { count: totalMuscles })}
+              className="rounded-tag bg-bg-tint px-4 py-1.5"
+              textClassName="text-xs font-semibold text-text-secondary"
+            />
+          </View>
+          <View className="mb-4 h-px bg-border-default" />
+        </>
+      ) : null}
+      <BodyHighlighter muscleGroups={muscleGroups} />
+    </View>
+  );
+
+  if (embedded) {
+    return details;
+  }
+
   return (
     <ScrollView
       className="flex-1"
       contentContainerStyle={{ flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
     >
-      <View ref={captureRef} collapsable={false} className="p-4">
-        {hasData ? (
-          <>
-            <Text className="mb-1 text-center text-xs font-semibold text-text-tertiary">
-              {t('workoutDetail.muscleBalance')}
-            </Text>
-            <View pointerEvents="none" style={{ height: theme.spacing.padding.base }} />
-            <SpiderChart
-              axes={spiderAxes}
-              values={spiderValues}
-              primaryFocus={primaryFocus}
-              areaToImprove={areaToImprove}
-              size={260}
-              className="mb-2"
-              secondaryLabel={t('workoutDetail.secondaryFocus')}
-            />
-            <View className="mb-4 items-center">
-              <View className="rounded-tag bg-bg-tint px-4 py-1.5">
-                <Text className="text-xs font-semibold text-text-secondary">
-                  {t('workoutDetail.musclesTargeted', { count: totalMuscles })}
-                </Text>
-              </View>
-            </View>
-            <View className="mb-4 h-px bg-border-default" />
-          </>
-        ) : null}
-        <BodyHighlighter muscleGroups={muscleGroups} />
-      </View>
+      {details}
     </ScrollView>
   );
 }

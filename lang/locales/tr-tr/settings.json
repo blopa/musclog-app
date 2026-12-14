@@ -65,7 +65,52 @@
       "energyUnit": "Enerji birimi",
       "energyUnitKcal": "Kilokalori",
       "energyUnitKj": "Kilojul",
-      "energyUnitHint": "Enerjinin nasıl gösterildiğini ve girildiğini değiştirir. Verilerin kilokalori olarak saklanmaya devam eder."
+      "energyUnitHint": "Enerjinin nasıl gösterildiğini ve girildiğini değiştirir. Verilerin kilokalori olarak saklanmaya devam eder.",
+      "healthSync": {
+        "appIos": "Apple Health",
+        "appAndroid": "Health Connect",
+        "lastSynced": "Son eşitleme {{time}}",
+        "neverSynced": "Henüz eşitlenmedi",
+        "staleHint": "Son eşitleme bir günden uzun süre önce yapıldı. Yetişmek için Şimdi eşitle’ye dokunun.",
+        "batteryTip": "Uygulama kapalıyken eşitleme duruyorsa, telefon ayarlarında Musclog ve Health Connect için pil kullanımını “Kısıtlanmamış” yapın.",
+        "scopesHint": "İçe aktarma verileri Musclog’a getirir; dışa aktarma Musclog’da kaydettiklerinizi {{app}} uygulamasına gönderir. Bir tartı veya saat uygulaması bir türü zaten {{app}} içine yazıyorsa, çift kaydedilmemesi için onun dışa aktarmasını burada kapalı bırakın.",
+        "readBodyMetrics": "Vücut ölçülerini içe aktar",
+        "readBodyMetricsSubtitle": "Kilo, boy, vücut yağı ve yağsız kütle",
+        "writeBodyMetrics": "Vücut ölçülerini dışa aktar",
+        "writeBodyMetricsSubtitle": "Burada kaydettiğiniz tartılar ve ölçüler",
+        "readNutrition": "Beslenmeyi içe aktar",
+        "readNutritionSubtitle": "Diğer uygulamaların {{app}} içine yazdığı öğünler",
+        "writeNutrition": "Beslenmeyi dışa aktar",
+        "writeNutritionSubtitle": "Burada kaydettiğiniz öğünler",
+        "writeWorkouts": "Antrenmanları dışa aktar",
+        "writeWorkoutsSubtitle": "Kaydettiğiniz yürüyüşler ve koşular. Her kardiyo kaydının kendi anahtarı da vardır ve her antrenman kendi menüsünden kaydedilebilir.",
+        "manageAccess": "Erişimi yönet",
+        "manageAccessSubtitleIos": "Musclog’un Apple Health’te neyi okuyabileceğini nasıl değiştirirsiniz",
+        "manageAccessSubtitleAndroid": "Musclog’un neyi kullanabileceğini değiştirmek için Health Connect’i açın",
+        "doubleCounting": "Çift saymayı düzelt",
+        "doubleCountingSubtitle": "İki kaynaktan gelen adımlar veya kaloriler iki kez toplanabilir",
+        "pauseVsRevokeIos": "Eşitlemeyi kapatmak yalnızca Musclog’u duraklatır. Siz oradaki kategorilerini kapatana kadar {{app}} Musclog’u izinli olarak listelemeye devam eder ve daha önce yazılanlar siz silene kadar {{app}} içinde kalır (Sağlık uygulaması > Profil > Gizlilik > Uygulamalar > Musclog > Musclog Verilerinin Tümünü Sil).",
+        "pauseVsRevokeAndroid": "Eşitlemeyi kapatmak yalnızca Musclog’u duraklatır. Siz erişimini orada kaldırana kadar Musclog {{app}} içinde izinli kalır ve daha önce yazılanlar siz silene kadar durur (erişimi kaldırırken “Musclog verilerini de sil” seçeneğini seçin).",
+        "missingAccess": "Bazı veri türleri Musclog ile paylaşılmıyor. Değiştirmek için Erişimi yönet’i açın.",
+        "promptLocked": "Android, izin ekranı iki kez kapatıldıktan sonra onu göstermeyi bıraktı. Health Connect’te erişime izin vermek için Erişimi yönet’i açın.",
+        "installHealthConnect": "Health Connect’i yükle",
+        "installBody": "Health Connect bu telefonda yüklü değil veya güncellenmesi gerekiyor.",
+        "iosEmptyHint": "Apple Health, Musclog’a hangi verilere izin verdiğinizi bildirmez; bu yüzden boş bir sonuç hiçbir şeyin kaydedilmediği veya erişimin kapalı olduğu anlamına gelebilir. Kontrol etmek için Ayarlar > Gizlilik ve Güvenlik > Sağlık > Musclog’u veya Sağlık uygulaması > Profil > Gizlilik > Uygulamalar > Musclog’u açın.",
+        "limitedHistory": "Apple Health geçmişinizin yalnızca bir kısmını Musclog ile paylaşıyor ({{date}} tarihinden itibaren), bu yüzden eski grafikler boş görünür. Daha fazlasını paylaşmak için Sağlık uygulaması > Profil > Gizlilik > Uygulamalar > Musclog’u açın.",
+        "help": {
+          "manage": {
+            "title": "Apple Health’te erişimi değiştir",
+            "bodyIos": "Apple, uygulamaların Sağlık izin ekranını açmasına izin vermez; oraya kendiniz gidin.\n\nSağlık uygulamasını açın, profil resminize dokunun, ardından Gizlilik > Uygulamalar > Musclog’a gidin. Ya da Ayarlar > Gizlilik ve Güvenlik > Sağlık > Musclog’u açın.\n\nVeri türlerini orada açıp kapatın ya da erişimi kaldırmak için Tümünü Kapat’ı seçin. Musclog’un yazdıklarını silmek için aynı ekrandaki Musclog Verilerinin Tümünü Sil’i kullanın."
+          },
+          "doubleCounting": {
+            "title": "Çift saymayı düzelt",
+            "bodyIos": "İki kaynak aynı adımları veya kalorileri kaydettiğinde (örneğin telefonunuz ve bir saat), Apple Health sıralamada daha üstte olanı kullanır.\n\nSırayı değiştirmek için Sağlık uygulaması > Göz At > kategoriyi seçin (örneğin Adımlar) > Veri Kaynakları ve Erişim > Düzenle’yi açın ve kaynakları sürükleyin. Yeni bağlanan bir uygulama en üste eklenir, bu yüzden bağladıktan sonra sırayı kontrol edin.",
+            "bodyAndroid": "İki kaynak aynı adımları veya uykuyu kaydettiğinde, Health Connect sıralamada daha üstte olanı kullanır.\n\nSırayı değiştirmek için Health Connect > Verileri yönet > Veri kaynakları ve öncelik’i açın, kategoriyi seçin ve kaynakları sürükleyin. Bir uygulamayı listeden kaldırmak onu yalnızca toplamların dışında bırakır; erişimini kaldırana kadar veri yazmaya devam edebilir.\n\nKalp atış hızı, beslenme ve antrenmanlar önceliğe göre birleştirilmez; bu yüzden her birini yalnızca tek bir uygulamanın yazmasına izin verin."
+          },
+          "confirmIos": "Ayarları aç",
+          "confirmAndroid": "Health Connect’i aç"
+        }
+      }
     },
     "migration": {
       "title": "Veri geçişi",

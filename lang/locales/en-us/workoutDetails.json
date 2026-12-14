@@ -9,6 +9,10 @@
     "duplicateDescription": "Create a copy of this workout",
     "share": "Share",
     "shareDescription": "Send it, or copy it as JSON",
+    "archive": "Archive",
+    "archiveDescription": "Hide from your active workouts",
+    "unarchive": "Unarchive",
+    "unarchiveDescription": "Restore to your active workouts",
     "delete": "Delete",
     "deleteDescription": "Permanently remove this workout"
   }

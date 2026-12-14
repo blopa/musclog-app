@@ -2,21 +2,36 @@ import { ChevronRight } from 'lucide-react-native';
 import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import { Sticker } from '@/components/skin/Sticker';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
+import { type ToneName } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
 
 type NewWorkoutCardProps = {
-  icon: ReactNode;
+  icon: ReactNode | ((color: string) => ReactNode);
+  flatIconColor?: string;
+  stickerTone?: ToneName;
+  stickerTilt?: number;
   title: string;
   subtitle?: string;
   onPress: () => void;
 };
 
-export function NewWorkoutCard({ icon, title, subtitle, onPress }: NewWorkoutCardProps) {
+export function NewWorkoutCard({
+  icon,
+  flatIconColor,
+  stickerTone = 'primary',
+  stickerTilt = -2,
+  title,
+  subtitle,
+  onPress,
+}: NewWorkoutCardProps) {
   const theme = useTheme();
   const isCramped = useIsCramped();
+  const displayFont = useDisplayFont();
 
   return (
     <GenericCard onPress={onPress} isPressable={true} variant="flat">
@@ -29,28 +44,35 @@ export function NewWorkoutCard({ icon, title, subtitle, onPress }: NewWorkoutCar
         }}
       >
         {isCramped ? null : (
-          <View
-            style={{
+          <Sticker
+            tone={stickerTone}
+            size={theme.size['12']}
+            tilt={stickerTilt}
+            flatStyle={{
               width: theme.size['12'],
               height: theme.size['12'],
-              borderRadius: theme.borderRadius.full,
+              borderRadius: theme.borderRadius.lg,
+              backgroundColor: theme.colors.background.tint,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: theme.colors.background.ink5,
               borderWidth: theme.borderWidth.thin,
               borderColor: theme.colors.background.ink5,
             }}
+            flatInk={flatIconColor ?? theme.colors.text.secondary}
           >
-            {icon}
-          </View>
+            {(ink) => (typeof icon === 'function' ? icon(ink) : icon)}
+          </Sticker>
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text
-            style={{
-              fontSize: theme.typography.fontSize.lg,
-              fontWeight: theme.typography.fontWeight.bold,
-              color: theme.colors.text.primary,
-            }}
+            style={[
+              {
+                fontSize: theme.typography.fontSize.lg,
+                fontWeight: theme.typography.fontWeight.bold,
+                color: theme.colors.text.primary,
+              },
+              displayFont,
+            ]}
           >
             {title}
           </Text>

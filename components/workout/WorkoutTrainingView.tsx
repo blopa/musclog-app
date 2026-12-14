@@ -310,6 +310,8 @@ export function WorkoutTrainingView({
       onPress={onFinish}
       disabled={controller.busy}
       variant={allResolved ? 'gradientCta' : 'outline'}
+      platedTone={allResolved ? undefined : 'lilac'}
+      stickerTone={allResolved ? undefined : 'primary'}
       size="lg"
       width="full"
     />

@@ -1,4 +1,13 @@
-import { Copy, Eye, FolderPlus, Pencil, Share2, Trash2 } from 'lucide-react-native';
+import {
+  Archive,
+  ArchiveRestore,
+  Copy,
+  Eye,
+  FolderPlus,
+  Pencil,
+  Share2,
+  Trash2,
+} from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/hooks/useTheme';
@@ -12,6 +21,8 @@ type WorkoutDetailsMenuProps = {
   onEdit?: () => void;
   onDuplicate?: () => void;
   onShare?: () => void;
+  onArchive?: () => void;
+  onUnarchive?: () => void;
   onDelete?: () => void;
   onPreview?: () => void;
   onAddToPlan?: () => void;
@@ -24,12 +35,32 @@ export function WorkoutDetailsMenu({
   onEdit,
   onDuplicate,
   onShare,
+  onArchive,
+  onUnarchive,
   onDelete,
   onPreview,
   onAddToPlan,
 }: WorkoutDetailsMenuProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+
+  const archiveItem: BottomPopUpMenuItem | null = onUnarchive
+    ? {
+        icon: ArchiveRestore,
+        iconColor: theme.colors.text.primary,
+        title: t('workoutDetails.unarchive'),
+        description: t('workoutDetails.unarchiveDescription'),
+        onPress: () => onUnarchive(),
+      }
+    : onArchive
+      ? {
+          icon: Archive,
+          iconColor: theme.colors.text.primary,
+          title: t('workoutDetails.archive'),
+          description: t('workoutDetails.archiveDescription'),
+          onPress: () => onArchive(),
+        }
+      : null;
 
   const items: BottomPopUpMenuItem[] = [
     {
@@ -67,6 +98,7 @@ export function WorkoutDetailsMenu({
       description: t('workoutDetails.shareDescription'),
       onPress: () => onShare?.(),
     },
+    ...(archiveItem ? [archiveItem] : []),
     {
       icon: Trash2,
       iconColor: theme.colors.status.error,

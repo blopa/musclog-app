@@ -20,7 +20,8 @@ export interface CompletedWorkoutPayload {
 }
 
 export async function writeWorkoutToHealthConnect(
-  _payload: CompletedWorkoutPayload
+  _payload: CompletedWorkoutPayload,
+  _options: { manual?: boolean } = {}
 ): Promise<string | undefined> {
   return undefined;
 }

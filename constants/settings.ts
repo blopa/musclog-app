@@ -14,6 +14,31 @@ export const READ_HEALTH_DATA_SETTING_TYPE = 'read_health_data';
 
 export const WRITE_HEALTH_DATA_SETTING_TYPE = 'write_health_data';
 
+/**
+ * Per-category switches under the master Read/Write health data toggles. They default to on, so a
+ * missing row means "allowed"; only an explicit `false` stops that category.
+ */
+export const READ_HEALTH_BODY_METRICS_SETTING_TYPE = 'read_health_body_metrics';
+export const WRITE_HEALTH_BODY_METRICS_SETTING_TYPE = 'write_health_body_metrics';
+export const READ_HEALTH_NUTRITION_SETTING_TYPE = 'read_health_nutrition';
+export const WRITE_HEALTH_NUTRITION_SETTING_TYPE = 'write_health_nutrition';
+export const WRITE_HEALTH_WORKOUTS_SETTING_TYPE = 'write_health_workouts';
+
+export type HealthSyncScope =
+  | 'readHealthBodyMetrics'
+  | 'writeHealthBodyMetrics'
+  | 'readHealthNutrition'
+  | 'writeHealthNutrition'
+  | 'writeHealthWorkouts';
+
+export const HEALTH_SYNC_SCOPE_SETTING_TYPES: Record<HealthSyncScope, string> = {
+  readHealthBodyMetrics: READ_HEALTH_BODY_METRICS_SETTING_TYPE,
+  writeHealthBodyMetrics: WRITE_HEALTH_BODY_METRICS_SETTING_TYPE,
+  readHealthNutrition: READ_HEALTH_NUTRITION_SETTING_TYPE,
+  writeHealthNutrition: WRITE_HEALTH_NUTRITION_SETTING_TYPE,
+  writeHealthWorkouts: WRITE_HEALTH_WORKOUTS_SETTING_TYPE,
+};
+
 export const ANONYMOUS_BUG_REPORT_SETTING_TYPE = 'anonymous_bug_report';
 
 export const GOOGLE_GEMINI_API_KEY_SETTING_TYPE = 'google_gemini_api_key';

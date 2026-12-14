@@ -13,8 +13,10 @@ import { Text, useWindowDimensions, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { EatingPhaseBadge } from '@/components/EatingPhaseBadge';
-import { SkinBox } from '@/components/skin/SkinBox';
+import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -22,6 +24,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { isPlated, MACRO_TONES } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GenericCard } from './GenericCard';
@@ -56,6 +59,9 @@ export function CurrentGoalsCard({
   isRegenerating = false,
 }: CurrentGoalsCardProps) {
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
+  const infoInk = useSkinInk('info');
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const { formatInteger, formatRoundedDecimal, locale } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -80,6 +86,24 @@ export function CurrentGoalsCard({
   );
 
   const hasMenu = onEdit != null || onDelete != null;
+  const shortLabels = windowWidth < 380;
+  const macros = [
+    {
+      macro: 'protein',
+      label: shortLabels ? t('currentGoalsCard.proteinShort') : t('currentGoalsCard.protein'),
+      value: formatInteger(goal.protein),
+    },
+    {
+      macro: 'carbs',
+      label: shortLabels ? t('currentGoalsCard.carbsShort') : t('currentGoalsCard.carbs'),
+      value: formatInteger(goal.carbs),
+    },
+    {
+      macro: 'fat',
+      label: shortLabels ? t('currentGoalsCard.fatsShort') : t('currentGoalsCard.fats'),
+      value: formatInteger(goal.fat),
+    },
+  ] as const;
 
   const menuItems: BottomPopUpMenuItem[] = [
     ...(onEdit
@@ -130,7 +154,7 @@ export function CurrentGoalsCard({
             {t('currentGoalsCard.dailyTarget')}
           </Text>
           <View className="flex-row items-baseline gap-1">
-            <Text className="text-4xl font-bold tabular-nums text-text-primary">
+            <Text className="text-4xl font-bold tabular-nums text-text-primary" style={displayFont}>
               {formatEnergy(goal.calories)}
             </Text>
             <Text className="text-sm font-semibold text-accent-primary">{unitLabel}</Text>
@@ -148,61 +172,40 @@ export function CurrentGoalsCard({
           ) : null}
         </View>
 
-        <View className="flex-row gap-4 border-t border-border-default pt-4">
-          <View className="flex-1">
-            <Text
-              className="font-bold text-text-secondary"
-              style={{ fontSize: theme.typography.fontSize.xxs }}
-            >
-              {windowWidth < 380
-                ? t('currentGoalsCard.proteinShort')
-                : t('currentGoalsCard.protein')}
-            </Text>
-            <Text className="font-bold text-text-primary">
-              {formatInteger(goal.protein)}
-              <Text
-                className="ml-0.5 text-text-secondary"
-                style={{ fontSize: theme.typography.fontSize.xs }}
-              >
-                {t('currentGoalsCard.g')}
-              </Text>
-            </Text>
+        {plated ? (
+          <View className="flex-row gap-3">
+            {macros.map(({ macro, label, value }) => (
+              <PlatedStatTile
+                key={macro}
+                tone={MACRO_TONES[macro]}
+                label={label}
+                value={`${value}${t('currentGoalsCard.g')}`}
+              />
+            ))}
           </View>
-          <View className="flex-1">
-            <Text
-              className="font-bold text-text-secondary"
-              style={{ fontSize: theme.typography.fontSize.xxs }}
-            >
-              {windowWidth < 380 ? t('currentGoalsCard.carbsShort') : t('currentGoalsCard.carbs')}
-            </Text>
-            <Text className="font-bold text-text-primary">
-              {formatInteger(goal.carbs)}
-              <Text
-                className="ml-0.5 text-text-secondary"
-                style={{ fontSize: theme.typography.fontSize.xs }}
-              >
-                {t('currentGoalsCard.g')}
-              </Text>
-            </Text>
+        ) : (
+          <View className="flex-row gap-4 border-t border-border-default pt-4">
+            {macros.map(({ macro, label, value }) => (
+              <View key={macro} className="flex-1">
+                <Text
+                  className="font-bold text-text-secondary"
+                  style={{ fontSize: theme.typography.fontSize.xxs }}
+                >
+                  {label}
+                </Text>
+                <Text className="font-bold text-text-primary">
+                  {value}
+                  <Text
+                    className="ml-0.5 text-text-secondary"
+                    style={{ fontSize: theme.typography.fontSize.xs }}
+                  >
+                    {t('currentGoalsCard.g')}
+                  </Text>
+                </Text>
+              </View>
+            ))}
           </View>
-          <View className="flex-1">
-            <Text
-              className="font-bold text-text-secondary"
-              style={{ fontSize: theme.typography.fontSize.xxs }}
-            >
-              {windowWidth < 380 ? t('currentGoalsCard.fatsShort') : t('currentGoalsCard.fats')}
-            </Text>
-            <Text className="font-bold text-text-primary">
-              {formatInteger(goal.fat)}
-              <Text
-                className="ml-0.5 text-text-secondary"
-                style={{ fontSize: theme.typography.fontSize.xs }}
-              >
-                {t('currentGoalsCard.g')}
-              </Text>
-            </Text>
-          </View>
-        </View>
+        )}
 
         {goal.goalDate ? (
           <View className="mt-4">
@@ -218,13 +221,19 @@ export function CurrentGoalsCard({
         goal.ffmi != null ||
         goal.bmi != null ? (
           <SkinBox
+            tone={plated ? 'info' : 'neutral'}
             nested
             className="mt-4 flex-row flex-wrap gap-4 rounded-control p-3"
             style={{ backgroundColor: theme.colors.background.brandWash }}
           >
             {targetWeightDisplay != null ? (
               <View className="min-w-[45%] flex-1 flex-row items-center gap-3">
-                <Scale size={theme.iconSize.lg} color={theme.colors.accent.primary} />
+                <Scale
+                  size={theme.iconSize.lg}
+                  color={
+                    plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary
+                  }
+                />
                 <View>
                   <Text
                     className="font-bold text-text-secondary"
@@ -232,7 +241,7 @@ export function CurrentGoalsCard({
                   >
                     {t('currentGoalsCard.targetWeight')}
                   </Text>
-                  <Text className="text-sm font-semibold text-text-primary">
+                  <Text className="text-sm font-semibold text-text-primary" style={displayFont}>
                     {targetWeightDisplay}{' '}
                     <Text
                       className="text-text-secondary"
@@ -246,7 +255,12 @@ export function CurrentGoalsCard({
             ) : null}
             {goal.bodyFat != null ? (
               <View className="min-w-[45%] flex-1 flex-row items-center gap-3">
-                <Percent size={theme.iconSize.lg} color={theme.colors.accent.primary} />
+                <Percent
+                  size={theme.iconSize.lg}
+                  color={
+                    plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary
+                  }
+                />
                 <View>
                   <Text
                     className="font-bold text-text-secondary"
@@ -254,7 +268,7 @@ export function CurrentGoalsCard({
                   >
                     {t('currentGoalsCard.bodyFat')}
                   </Text>
-                  <Text className="text-sm font-semibold text-text-primary">
+                  <Text className="text-sm font-semibold text-text-primary" style={displayFont}>
                     {formatRoundedDecimal(goal.bodyFat!, 1)}{' '}
                     <Text
                       className="text-text-secondary"
@@ -268,7 +282,12 @@ export function CurrentGoalsCard({
             ) : null}
             {goal.ffmi != null ? (
               <View className="min-w-[45%] flex-1 flex-row items-center gap-3">
-                <Activity size={theme.iconSize.lg} color={theme.colors.accent.primary} />
+                <Activity
+                  size={theme.iconSize.lg}
+                  color={
+                    plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary
+                  }
+                />
                 <View>
                   <Text
                     className="font-bold text-text-secondary"
@@ -276,7 +295,7 @@ export function CurrentGoalsCard({
                   >
                     {t('currentGoalsCard.ffmi')}
                   </Text>
-                  <Text className="text-sm font-semibold text-text-primary">
+                  <Text className="text-sm font-semibold text-text-primary" style={displayFont}>
                     {formatRoundedDecimal(goal.ffmi!, 1)}
                   </Text>
                 </View>
@@ -284,7 +303,12 @@ export function CurrentGoalsCard({
             ) : null}
             {goal.bmi != null ? (
               <View className="min-w-[45%] flex-1 flex-row items-center gap-3">
-                <Calculator size={theme.iconSize.lg} color={theme.colors.accent.primary} />
+                <Calculator
+                  size={theme.iconSize.lg}
+                  color={
+                    plated ? (infoInk ?? theme.colors.accent.primary) : theme.colors.accent.primary
+                  }
+                />
                 <View>
                   <Text
                     className="font-bold text-text-secondary"
@@ -292,7 +316,7 @@ export function CurrentGoalsCard({
                   >
                     {t('currentGoalsCard.bmi')}
                   </Text>
-                  <Text className="text-sm font-semibold text-text-primary">
+                  <Text className="text-sm font-semibold text-text-primary" style={displayFont}>
                     {formatRoundedDecimal(goal.bmi!, 1)}
                   </Text>
                 </View>

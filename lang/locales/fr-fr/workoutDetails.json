@@ -9,6 +9,10 @@
     "duplicateDescription": "Créer une copie de cette séance",
     "share": "Partager",
     "shareDescription": "Envoie-le, ou copie-le en JSON",
+    "archive": "Archiver",
+    "archiveDescription": "Masquer de tes séances actives",
+    "unarchive": "Désarchiver",
+    "unarchiveDescription": "Restaurer dans tes séances actives",
     "delete": "Supprimer",
     "deleteDescription": "Supprimer définitivement cette séance"
   }

@@ -38,9 +38,12 @@ describe('BottomPopUp skin', () => {
     fireEvent.click(screen.getByRole('button'));
     expect(onClose).toHaveBeenCalledTimes(1);
     const surface = screen.queryByTestId('sheet-surface');
+    const titleEl = screen.getByText('Title') as HTMLElement;
     if (theme === depth) {
       expect(surface).toBeNull();
+      expect(titleEl.style.fontStyle).toBe('');
     } else {
+      expect(titleEl.style.fontStyle).toBe('italic');
       expect(surface?.style.paddingBottom).toBe('0px');
       const face = surface?.firstElementChild?.firstElementChild as HTMLElement;
       const color = document.createElement('div');

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
+import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { type PersonalRecord, WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
@@ -16,15 +17,11 @@ import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
+import { joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
 
 import { WorkoutRecommendationList } from './WorkoutRecommendationList';
-
-const PR_TYPE_KEYS = {
-  weight: 'weeklyReview.prTypes.weight',
-  reps: 'weeklyReview.prTypes.reps',
-  volume: 'weeklyReview.prTypes.volume',
-} as const;
 
 export function WorkoutSummaryProgression({ logId }: { logId: string }) {
   const { t } = useTranslation();
@@ -52,36 +49,48 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
       .then(load)
       .catch(() => setError(true));
   }, [load]);
+  const recordRows = summarizeWeeklyRecords(records);
+
+  const renderHeading = (label: string) =>
+    isPlated(theme.skin) ? (
+      <PlatedHeadingTag label={label} />
+    ) : (
+      <Text className="text-xl font-bold text-text-primary">{label}</Text>
+    );
+
   return (
-    <View className="w-full gap-4 py-4">
+    <View className="w-full gap-6">
       {error ? (
         <Text accessibilityRole="alert" className="text-status-error">
           {t('errors.somethingWentWrong')}
         </Text>
       ) : null}
-      {records.length ? (
-        <View className="gap-2">
-          {records.map((record, index) => {
+      {recordRows.length ? (
+        <View className="gap-3">
+          {renderHeading(t('workoutSummary.personalRecords'))}
+          {recordRows.map((record) => {
             const units = unitsFor(record.exerciseId);
             return (
               <SkinBox
                 tone="success"
-                key={`${record.exerciseId}-${index}`}
+                key={record.exerciseId}
                 className="flex-row items-center gap-3 rounded-card border border-accent-primary bg-accent-primary/10 p-3"
               >
                 <Trophy
                   size={theme.iconSize.lg}
                   color={successInk ?? theme.colors.accent.primary}
                 />
-                <View className="min-w-0 flex-1">
-                  <Text className="text-xs font-semibold text-accent-primary">
-                    {t('trainingFlow.newRecord', { type: t(PR_TYPE_KEYS[record.type]) })}
-                  </Text>
-                  <Text className="text-base font-semibold text-text-primary" numberOfLines={1}>
-                    {record.exerciseName}
-                  </Text>
-                  <Text className="text-sm text-text-secondary">
-                    {`${formatDisplayWeightKg(locale, units, record.newRecord.weight)} ${t(getWeightUnitI18nKey(units))} × ${formatInteger(record.newRecord.reps)}`}
+                <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-3">
+                  <View className="min-w-0 grow basis-[140px]">
+                    <Text className="text-base font-semibold text-text-primary" numberOfLines={2}>
+                      {record.exerciseName}
+                    </Text>
+                    <Text className="text-xs font-semibold text-accent-primary">
+                      {joinRecordTypes(record.types, t)}
+                    </Text>
+                  </View>
+                  <Text className="ml-auto shrink-0 text-sm font-semibold tabular-nums text-text-primary">
+                    {`${formatDisplayWeightKg(locale, units, record.best.weight)} ${t(getWeightUnitI18nKey(units))} × ${formatInteger(record.best.reps)}`}
                   </Text>
                 </View>
               </SkinBox>
@@ -91,7 +100,7 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
       ) : null}
       {recommendations.length ? (
         <View className="gap-3">
-          <Text className="text-xl font-bold text-text-primary">{t('trainingFlow.nextTime')}</Text>
+          {renderHeading(t('trainingFlow.nextTime'))}
           <WorkoutRecommendationList recommendations={recommendations} />
         </View>
       ) : null}

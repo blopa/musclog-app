@@ -1,0 +1,104 @@
+import { render } from '@testing-library/react';
+import type { ReactNode } from 'react';
+
+import { MemphisBackground } from '@/components/skin/MemphisBackground';
+import { useTheme, useThemeMode } from '@/hooks/useTheme';
+import { THEMES } from '@/theme';
+
+jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeMode: jest.fn() }));
+jest.mock('@/components/decorativeSvgProps', () => ({
+  DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
+}));
+jest.mock('react-native-svg', () => {
+  const host =
+    (tag: string) =>
+    ({ children, ...props }: { children?: ReactNode } & Record<string, unknown>) =>
+      require('react').createElement(tag, props, children);
+
+  return {
+    __esModule: true,
+    default: host('svg'),
+    Defs: host('defs'),
+    Path: host('path'),
+    Pattern: host('pattern'),
+    Rect: host('rect'),
+  };
+});
+
+const mockedTheme = jest.mocked(useTheme);
+const mockedMode = jest.mocked(useThemeMode);
+
+describe('MemphisBackground', () => {
+  it('draws the texture on both dark and light Memphis skins and removes it on flat themes', () => {
+    const retroDark = THEMES['kinetic-retro'];
+    const retroLight = THEMES['kinetic-retro-light'];
+
+    mockedTheme.mockReturnValue(retroDark);
+    mockedMode.mockReturnValue('dark');
+    const { container, rerender } = render(<MemphisBackground />);
+    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('svg')?.getAttribute('pointer-events')).toBe('none');
+    const darkStrokes = Array.from(container.querySelectorAll('path')).map((p) =>
+      p.getAttribute('stroke')
+    );
+    expect(darkStrokes).toContain(retroDark.skin.swatches!.lightCyan);
+
+    mockedTheme.mockReturnValue(retroLight);
+    mockedMode.mockReturnValue('light');
+    rerender(<MemphisBackground />);
+    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('svg')?.getAttribute('pointer-events')).toBe('none');
+    const lightStrokes = Array.from(container.querySelectorAll('path')).map((p) =>
+      p.getAttribute('stroke')
+    );
+    expect(lightStrokes).toContain(retroLight.skin.swatches!.blue);
+    expect(lightStrokes).toContain(retroLight.skin.swatches!.purple);
+
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+    mockedMode.mockReturnValue('dark');
+    rerender(<MemphisBackground />);
+    expect(container.firstChild).toBeNull();
+
+    mockedTheme.mockReturnValue(THEMES['kinetic-light']);
+    mockedMode.mockReturnValue('light');
+    rerender(<MemphisBackground />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('uses stable grain and distinct pattern ids for simultaneously mounted screens', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+    mockedMode.mockReturnValue('dark');
+    const { container, rerender } = render(
+      <>
+        <MemphisBackground />
+        <MemphisBackground />
+      </>
+    );
+    const patterns = Array.from(container.querySelectorAll('pattern'));
+    const ids = patterns.map((pattern) => pattern.id);
+    const fills = Array.from(container.querySelectorAll('rect')).map((rect) =>
+      rect.getAttribute('fill')
+    );
+    const paths = Array.from(patterns[0].querySelectorAll('path')).map((p) => p.getAttribute('d'));
+
+    expect(patterns).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    expect(fills).toEqual(ids.map((id) => `url(#${id})`));
+    expect(paths[0]).toBeTruthy();
+
+    rerender(
+      <>
+        <MemphisBackground />
+        <MemphisBackground />
+      </>
+    );
+    expect(Array.from(container.querySelectorAll('pattern')).map((pattern) => pattern.id)).toEqual(
+      ids
+    );
+    expect(
+      Array.from(container.querySelectorAll('pattern')[0].querySelectorAll('path')).map((p) =>
+        p.getAttribute('d')
+      )
+    ).toEqual(paths);
+  });
+});

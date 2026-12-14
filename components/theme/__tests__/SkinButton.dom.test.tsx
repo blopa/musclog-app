@@ -1,5 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import { getButtonSkinLook } from '@/components/theme/buttonMetrics';
@@ -37,6 +38,28 @@ describe('Button on the flat skin', () => {
     fireEvent.click(button);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it('ignores platedTone and stickerTone on the flat skin', () => {
+    mockedTheme.mockReturnValue(depth);
+    const onPress = jest.fn();
+    const { container, getByRole, getByTestId } = render(
+      <Button
+        label="Finish workout"
+        variant="outline"
+        platedTone="lilac"
+        stickerTone="primary"
+        icon={() => <View testID="action-icon" />}
+        onPress={onPress}
+      />
+    );
+
+    expect(container.querySelector('svg')).toBeNull();
+    expect(getByTestId('action-icon')).toBeTruthy();
+    const button = getByRole('button');
+    expect(button.textContent).toBe('Finish workout');
+    fireEvent.click(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('Button on the memphis skin', () => {
@@ -53,10 +76,10 @@ describe('Button on the memphis skin', () => {
     expect(label.style.color).not.toBe('');
   });
 
-  it('pads the wrapper by the plate and keeps a disabled button plate-free and unpressable', () => {
+  it('pads the wrapper by the plate and keeps a disabled button plate-free, dashed and unpressable', () => {
     mockedTheme.mockReturnValue(retro);
     const onPress = jest.fn();
-    const { container, getByRole } = render(
+    const { container, getByRole, getByText } = render(
       <Button label="Save" size="md" disabled onPress={onPress} testID="save" />
     );
 
@@ -67,9 +90,14 @@ describe('Button on the memphis skin', () => {
       (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
     );
     expect(padded).toHaveLength(0);
+    const dashed = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) => node.style.borderTopStyle === 'dashed'
+    );
+    expect(dashed.length).toBeGreaterThan(0);
+    expect((getByText('Save') as HTMLElement).style.fontStyle).toBe('italic');
   });
 
-  it('draws the plate for an enabled button', () => {
+  it('draws the plate for an enabled button including outline', () => {
     mockedTheme.mockReturnValue(retro);
     const { container } = render(<Button label="Save" size="md" />);
 
@@ -77,6 +105,76 @@ describe('Button on the memphis skin', () => {
       (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
     );
     expect(padded.length).toBeGreaterThan(0);
+
+    const outline = render(<Button label="Cancel" variant="outline" size="md" />);
+    const outlinePadded = Array.from(outline.container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
+    );
+    expect(outlinePadded.length).toBeGreaterThan(0);
+  });
+
+  it('renders a sticker and plated slab when platedTone and stickerTone are enabled', () => {
+    mockedTheme.mockReturnValue(retro);
+    const onPress = jest.fn();
+    const { container, getByRole, getByTestId } = render(
+      <Button
+        label="Finish workout"
+        variant="outline"
+        platedTone="lilac"
+        stickerTone="primary"
+        size="md"
+        icon={() => <View testID="action-icon" />}
+        onPress={onPress}
+      />
+    );
+
+    const slabPadded = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) => node.style.paddingRight === `${retro.skin.plateOffset.md}px`
+    );
+    expect(slabPadded.length).toBeGreaterThan(0);
+
+    const stickerPadded = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) => node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
+    );
+    expect(stickerPadded.length).toBeGreaterThan(0);
+    expect(getByTestId('action-icon')).toBeTruthy();
+
+    fireEvent.click(getByRole('button'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the plate and shows a dashed disabled border when platedTone and stickerTone are disabled', () => {
+    mockedTheme.mockReturnValue(retro);
+    const onPress = jest.fn();
+    const { container, getByRole, getByTestId } = render(
+      <Button
+        label="Finish workout"
+        variant="outline"
+        platedTone="lilac"
+        stickerTone="primary"
+        size="md"
+        icon={() => <View testID="action-icon" />}
+        disabled
+        onPress={onPress}
+      />
+    );
+
+    const plated = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) =>
+        node.style.paddingRight === `${retro.skin.plateOffset.md}px` ||
+        node.style.paddingRight === `${retro.skin.plateOffset.sm}px`
+    );
+    expect(plated).toHaveLength(0);
+
+    const dashed = Array.from(container.querySelectorAll<HTMLElement>('div')).filter(
+      (node) => node.style.borderTopStyle === 'dashed'
+    );
+    expect(dashed.length).toBeGreaterThan(0);
+    expect(getByTestId('action-icon')).toBeTruthy();
+
+    const button = getByRole('button');
+    fireEvent.click(button);
+    expect(onPress).not.toHaveBeenCalled();
   });
 });
 
@@ -94,9 +192,17 @@ describe('getButtonSkinLook', () => {
     });
   });
 
-  it('draws no plate on outline or disabled buttons', () => {
-    expect(getButtonSkinLook('outline', 'lg', false).plate).toBe('none');
-    expect(getButtonSkinLook('roseOutline', 'lg', false).plate).toBe('none');
+  it('gives outline buttons a small dark plate when enabled and no plate when disabled', () => {
+    expect(getButtonSkinLook('outline', 'lg', false)).toEqual({
+      tone: 'dark',
+      plate: 'sm',
+      tier: 'rect',
+    });
+    expect(getButtonSkinLook('roseOutline', 'lg', false)).toEqual({
+      tone: 'dark',
+      plate: 'sm',
+      tier: 'rect',
+    });
     expect(getButtonSkinLook('accent', 'lg', true)).toEqual({
       tone: 'dark',
       plate: 'none',

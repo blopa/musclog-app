@@ -20,6 +20,7 @@ sources:
   - components/navigation/
   - components/modals/UserMenuModal.tsx
   - components/MasterLayout.tsx
+  - components/ScreenLayout.tsx
   - components/theme/ScreenHeader.tsx
   - hooks/useNavigationItems.ts
   - app/app/(tabs)/_layout.tsx
@@ -32,6 +33,7 @@ sources:
 tests:
   - components/navigation/__tests__/destinationNavigation.test.ts
   - components/navigation/__tests__/CenterNavControl.dom.test.tsx
+  - components/__tests__/ScreenLayout.dom.test.tsx
   - hooks/__tests__/useNavigationItems.test.ts
   - utils/__tests__/navigationReachability.test.ts
   - utils/__tests__/tabKeepAlive.test.ts
@@ -58,15 +60,16 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 ## Sub-features
 
 - `launch`: the native launch image hands off to an animated Loggy loading screen. The artwork stays still with system reduced motion enabled.
-- `bottom-bar`: Home, the center button and up to three configurable slots.
+- `bottom-bar`: Home, the center button and up to three configurable slots. In Retro Dark a label too long for its slot shrinks instead of being cut.
 - `center-button`: camera (default) or voice, set in Settings. In Retro Dark, holding the camera shows a paper title slab and outlined swipe targets.
 - `account-menu`: the user menu sheet (`UserMenuModal`) with every destination.
+- `screen-background`: `ScreenLayout` and `FullScreenModal` draw the Retro Memphis texture behind their content on both Retro Dark and Retro Light, leaving headers, footers, the bottom bar and opaque surfaces unchanged (see [appearance](appearance.md)).
 - `screen-header`: `ScreenHeader` for pushed screens, with back.
 - `deep-links`: notification and widget taps and the Open link route, handled by `app/+native-intent.tsx`.
 
 ## User navigation
 
-- Bottom bar: Home (the house), up to three shortcut slots, and the center button. Accessibility labels are the destination label, plus "Weekly Review" ready text on the check-in slot when a review is due.
+- Bottom bar: Home (the house), up to three shortcut slots, and the center button. Accessibility labels are the destination label ("Review" for the check-in slot, which the account menu calls "Weekly Review"), plus the ready text when a review is due.
 - Account menu: opened from the account button on Home (test id `home-account-menu`). It lists only the destinations that are not already on the bottom bar. Labels are in `lang/locales/en-us/userMenu.json`: "Profile", "Progress", "Cycle" (only while cycle tracking is on), "Workouts", "Food", "Coach", "Weekly Review", "Notes", "Settings". With the default bar (Workouts, Food, Chat) the menu shows Profile, Progress, Cycle, Weekly Review, Notes and Settings.
 - Shortcut slots are chosen in Settings → Basic settings → "Navigation bar" (section title "Navigation bar").
 - Back: tabs go back to Home (`backBehavior="initialRoute"`); from Home the back gesture leaves the app. Pushed screens go back to where they were opened.
@@ -102,6 +105,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 ## Implementation references
 
+- Screens without a bottom bar use `components/ScreenLayout.tsx` directly. `components/MasterLayout.tsx` supplies the bottom bar and its camera and coach actions.
 - `components/NavigationMenu.tsx`: bar rendering, slots and `NavSlotButton`.
 - `components/navigation/navDestinations.ts`: destination icons, labels and routes (`NAV_DESTINATIONS`, `HOME_ROUTE`).
 - `components/navigation/singleTabsRouter.ts`: keeps a tap from a pushed screen from mounting a second tab navigator.

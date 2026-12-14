@@ -5,10 +5,12 @@ import { SkinSurface } from '@/components/skin/SkinSurface';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
+import type { ToneName } from '@/utils/skin';
 
 type PlatedListProps = {
   children: ReactNode;
   header?: ReactNode;
+  plateTone?: ToneName;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
@@ -26,7 +28,7 @@ function PlatedDivider() {
   );
 }
 
-export function PlatedList({ children, header, style, testID }: PlatedListProps) {
+export function PlatedList({ children, header, plateTone, style, testID }: PlatedListProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
   const rows = Children.toArray(children).filter((child) => isValidElement(child));
@@ -36,6 +38,7 @@ export function PlatedList({ children, header, style, testID }: PlatedListProps)
     <SkinSurface
       tone="dark"
       plate="md"
+      plateTone={plateTone}
       outline="regular"
       tier="rect"
       radius={theme.borderRadius.card}

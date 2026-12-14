@@ -20,6 +20,7 @@ export default class Meal extends Model {
   @field('description') description?: string;
   @field('image_url') imageUrl?: string;
   @field('is_favorite') declare isFavorite: boolean;
+  @field('is_archived') isArchived?: boolean;
   @field('prepared_weight_grams') preparedWeightGrams?: number;
   @field('nutrition_basis') nutritionBasis?: MealNutritionBasis;
   @field('recipe_servings_count') recipeServingsCount?: number;
@@ -73,6 +74,22 @@ export default class Meal extends Model {
   async updateDescription(description?: string): Promise<void> {
     await this.update((record) => {
       record.description = description ?? '';
+      record.updatedAt = Date.now();
+    });
+  }
+
+  @writer
+  async archive(): Promise<void> {
+    await this.update((record) => {
+      record.isArchived = true;
+      record.updatedAt = Date.now();
+    });
+  }
+
+  @writer
+  async unarchive(): Promise<void> {
+    await this.update((record) => {
+      record.isArchived = false;
       record.updatedAt = Date.now();
     });
   }

@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react-native';
 
-import { Button } from '@/components/theme/Button';
+import { TextButton } from '@/components/theme/TextButton';
 
 type HeaderCreateButtonProps = {
   label: string;
@@ -10,12 +10,11 @@ type HeaderCreateButtonProps = {
 
 export function HeaderCreateButton({ label, onPress, testID }: HeaderCreateButtonProps) {
   return (
-    <Button
+    <TextButton
       label={label}
       icon={Plus}
       iconPosition="left"
-      variant="accent"
-      size="sm"
+      align="center"
       onPress={onPress}
       testID={testID}
     />

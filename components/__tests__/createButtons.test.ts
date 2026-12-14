@@ -71,6 +71,17 @@ describe('visible create buttons', () => {
     expect(labelsIn(source)).toEqual(['bodyMetrics.header.newMetric']);
   });
 
+  it('food search has its create-food action in the header as the shared header create button', () => {
+    const source = read('components/modals/FoodSearchModal.tsx');
+    expect(labelsIn(source)).toEqual(['foodSearch.createFood']);
+  });
+
+  it('the shared header create button is a text button, not a filled one', () => {
+    const source = read('components/theme/HeaderCreateButton.tsx');
+    expect(source).toContain("from '@/components/theme/TextButton'");
+    expect(source).not.toContain("from '@/components/theme/Button'");
+  });
+
   it('data log modal shows its one create action in the header, with no create menu', () => {
     const source = read('components/modals/DataLogModal.tsx');
     expect(source).toContain('<HeaderCreateButton label={createAction.title}');

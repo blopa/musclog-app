@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Trans, useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
@@ -83,6 +83,8 @@ export function GuidanceSummary({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
+  const infoInk = useSkinInk('info', theme.colors.accent.primary);
   const message = useAdjustmentMessage(adjustment, units);
   const boxed = !flat || isPlated(theme.skin);
   let hint = message;
@@ -94,7 +96,8 @@ export function GuidanceSummary({
 
   return (
     <SkinBox
-      nested
+      nested={!plated}
+      tone={plated ? 'info' : 'neutral'}
       className={
         boxed ? 'gap-2 rounded-control border border-border-light bg-bg-primary p-3' : 'gap-1'
       }
@@ -111,7 +114,7 @@ export function GuidanceSummary({
           <Text className="text-sm font-semibold text-accent-primary">
             {t('trainingFlow.actions.guidance')}
           </Text>
-          <ChevronRight size={theme.iconSize.sm} color={theme.colors.accent.primary} />
+          <ChevronRight size={theme.iconSize.sm} color={infoInk} />
         </View>
       </Pressable>
       {hint ? (
@@ -123,6 +126,7 @@ export function GuidanceSummary({
         <TextButton
           label={t('workoutSession.adjustment.usePlan')}
           onPress={onRevert}
+          tone={plated ? 'inherit' : 'accent'}
           testID="set-adjustment-revert"
         />
       ) : null}

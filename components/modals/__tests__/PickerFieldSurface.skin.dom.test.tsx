@@ -18,8 +18,15 @@ jest.mock('react-native-svg', () => {
 
 const mockedTheme = jest.mocked(useTheme);
 
-const plated = (root: Element) =>
-  Array.from(root.querySelectorAll('div')).some((d) => d.style.paddingBottom === '4px');
+const fieldIsPlated = (button: HTMLElement) => {
+  for (let node = button.parentElement; node; node = node.parentElement) {
+    if (node.style.paddingBottom === '4px') {
+      return true;
+    }
+  }
+
+  return false;
+};
 
 const field = (embedded: boolean, onPress = jest.fn()) => (
   <PickerFieldSurface onPress={onPress} disabled={false} embedded={embedded} isCompact={false}>
@@ -34,9 +41,9 @@ it.each([
 ] as const)('on %s with embedded=%s draws a plate: %s', (theme, embedded, expected) => {
   mockedTheme.mockReturnValue(THEMES[theme]);
   const onPress = jest.fn();
-  const { container, getByRole } = render(field(embedded, onPress));
+  const { getByRole } = render(field(embedded, onPress));
 
-  expect(plated(container)).toBe(expected);
+  expect(fieldIsPlated(getByRole('button'))).toBe(expected);
   fireEvent.click(getByRole('button'));
   expect(onPress).toHaveBeenCalledTimes(1);
 });

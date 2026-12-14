@@ -33,7 +33,7 @@ import {
 } from '@/utils/trainingWeekDecision';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
-import { summarizeWeeklyRecords } from '@/utils/weeklyRecords';
+import { joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
 import { hasWeeklyActivity, trainingHalfState } from '@/utils/weeklyReviewEmptyState';
 
 import {
@@ -49,12 +49,6 @@ type Overview = Awaited<ReturnType<typeof WeeklyReviewService.overview>>;
 const VISIBLE_RECORDS = 3;
 
 const FEELS: ComebackFeel[] = ['easy', 'right', 'hard'];
-
-const PR_TYPE_KEYS = {
-  weight: 'weeklyReview.prTypes.weight',
-  reps: 'weeklyReview.prTypes.reps',
-  volume: 'weeklyReview.prTypes.volume',
-} as const;
 
 export function ReviewSectionHeader({
   title,
@@ -232,12 +226,7 @@ export function TrainingReviewSection({
                   {record.exerciseName}
                 </Text>
                 <Text className="text-xs text-text-secondary">
-                  {record.types
-                    .map((type) => t(PR_TYPE_KEYS[type]))
-                    .reduce(
-                      (first, second) => (first ? t('common.joinDot', { first, second }) : second),
-                      ''
-                    )}
+                  {joinRecordTypes(record.types, t)}
                 </Text>
               </View>
               <Text className="text-sm font-semibold text-text-primary">

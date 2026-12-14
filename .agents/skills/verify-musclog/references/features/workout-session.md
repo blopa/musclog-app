@@ -65,6 +65,8 @@ The live screen where a person does a workout: for each exercise they see the pl
 
 ## Sub-features
 
+- Retro styling: In both Retro themes the session header has an outlined pink progress meter, exercise headings use the display face, set progress is plated and the current set is outlined in yellow; completion buttons are tactile plated keys and guided set badges are yellow slabs. Work-timer numerals also use the display face. The guidance panel uses a colored slab and the exercise actions use plated keys. Secondary session buttons ("Finish workout" mid-session and "Reopen set for correction") render as plated colored slabs with tilted icon stickers and the display face.
+
 - `inline` view: every exercise is a card with a row per set. Type weight and reps, tap the check to log. "Last time" repeats the previous numbers. Setting `workout_view`; labels "Inline" and "Guided".
 - `guided` view: one exercise at a time with large steppers and "Complete set" (`GuidedCompleteButton`).
 - `rest-timer`: starts after each completed set when `auto_start_rest_timer` is on, otherwise "Start rest" is offered. Shows "Skip rest" and a heads-up before it ends.
@@ -86,7 +88,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `overview`: the "View overview" recovery action opens `WorkoutSessionOverviewModal`, titled "Workout in progress".
 - `finish`: "Finish workout" → End workout sheet → "Finish and save" or "Finish and discard"; then the summary.
 - `voice-commands`: hold-to-talk control (`WorkoutVoiceControl`, `session-voice-button`) beside "Complete set" in Guided view and above the rest bar in Inline view (on the right, or on the left when the profile's handedness is "Left"), shown only when the Smart routing model is installed and `data/workoutVoiceHead.json` holds a trained head, supporting in-session commands (`log_set` via `VoiceLogSetSheet`, `skip_set`, `next_exercise`, `rest_timer`, `session_note`) with fallback to general voice commands (see [voice-commands](voice-commands.md)).
-- `summary`: `workout-summary` shows the result, the progression changes for next time, and a feedback sheet (`SessionFeedbackModal`: "Session feedback", "Submit feedback").
+- `summary`: `workout-summary` shows the total time with volume, calories and the record count, goal progress, one card per exercise with a personal record, the progression changes for next time, and at the end "Session feedback" (`SessionFeedbackModal`, "Submit feedback"), "Get AI feedback" (only while AI is set up), "Go home" and "Share summary". Phone and web draw the same component (`components/WorkoutSummaryCelebration.tsx`).
 
 ## User navigation
 

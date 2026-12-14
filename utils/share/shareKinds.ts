@@ -111,6 +111,7 @@ export const MEAL_SHARE_SPEC: RootedShareKindSpec = {
       'description',
       'image_url',
       'is_favorite',
+      'is_archived',
       'prepared_weight_grams',
       'nutrition_basis',
       'recipe_servings_count',
@@ -128,7 +129,7 @@ export const MEAL_SHARE_SPEC: RootedShareKindSpec = {
   forcedColumns: {
     food_portions: { source: 'custom' },
     foods: { is_favorite: false },
-    meals: { is_favorite: false },
+    meals: { is_archived: false, is_favorite: false },
   },
   foreignKeys: {
     food_food_portions: {

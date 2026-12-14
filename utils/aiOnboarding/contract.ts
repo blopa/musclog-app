@@ -9,6 +9,7 @@ import { BREAK_LENGTHS, type BreakLength } from '@/utils/comeback/comebackState'
 import { isRecord } from '@/utils/isRecord';
 import { BODY_FAT_MAX, BODY_FAT_MIN } from '@/utils/nutritionCalculator';
 import {
+  clampTrainingDays,
   TRAINING_DAYS_OPTIONS,
   TRAINING_LOCATIONS,
   type TrainingLocation,
@@ -160,6 +161,7 @@ const heightSchema = z.union([
     unit: z.literal('ft_in'),
   }),
 ]);
+
 const weightSchema = z.strictObject({ value: z.number(), unit: z.enum(['kg', 'lb']) });
 const comingBackSchema = z.strictObject({ breakLength: answerSchemas.breakLength });
 const trainingSchema = z.strictObject({
@@ -218,6 +220,7 @@ function readField<S extends z.ZodType>(schema: S, value: unknown): FieldRead<z.
   const crossedBound = result.error.issues.every(
     (issue) => issue.code === 'too_small' || issue.code === 'too_big'
   );
+
   return { ok: false, code: crossedBound ? 'outOfRange' : 'invalid' };
 }
 
@@ -339,6 +342,7 @@ export function normalizeAnswers(
           ? displayToCm(height.feet * 12 + height.inches, 'imperial')
           : displayToCm(height.value, height.unit === 'in' ? 'imperial' : 'metric')
       );
+
       if (cm >= HEIGHT_CM_RANGE[0] && cm <= HEIGHT_CM_RANGE[1]) {
         draft.heightCm = cm;
       } else {
@@ -355,6 +359,7 @@ export function normalizeAnswers(
       const kg = round1(
         displayToKg(parsed.data.value, parsed.data.unit === 'lb' ? 'imperial' : 'metric')
       );
+
       if (kg >= WEIGHT_KG_RANGE[0] && kg <= WEIGHT_KG_RANGE[1]) {
         draft.weightKg = kg;
       } else {
@@ -372,13 +377,18 @@ export function normalizeAnswers(
     const training = source.training;
     take('trainingLocation', answerSchemas.trainingLocation, training.location);
     take('trainingAutonomy', answerSchemas.trainingAutonomy, training.autonomy);
-    take('trainingDaysPerWeek', answerSchemas.trainingDaysPerWeek, training.daysPerWeek);
+    take(
+      'trainingDaysPerWeek',
+      answerSchemas.trainingDaysPerWeek,
+      training.daysPerWeek === 5 ? clampTrainingDays(training.daysPerWeek) : training.daysPerWeek
+    );
 
     if (present(training.comingBack)) {
       const length = readField(
         answerSchemas.breakLength,
         isRecord(training.comingBack) ? training.comingBack.breakLength : undefined
       );
+
       if (length.ok) {
         draft.breakLength = length.value;
       } else {

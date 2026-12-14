@@ -9,6 +9,7 @@ import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseGoals } from '@/hooks/useExerciseGoals';
 
 import { ConfirmationModal } from './ConfirmationModal';
@@ -21,6 +22,7 @@ interface FitnessGoalsTabContentProps {
 
 export function FitnessGoalsTabContent({ visible, onNewGoal }: FitnessGoalsTabContentProps) {
   const { t } = useTranslation();
+  const displayFont = useDisplayFont();
   const [detailGoal, setDetailGoal] = useState<ExerciseGoal | null>(null);
   const [goalToDelete, setGoalToDelete] = useState<string | null>(null);
   const [isDeletingGoal, setIsDeletingGoal] = useState(false);
@@ -65,7 +67,7 @@ export function FitnessGoalsTabContent({ visible, onNewGoal }: FitnessGoalsTabCo
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
       <View className="flex-1 px-4 pb-32 pt-6">
         <View className="mb-6 flex-row items-center justify-between">
-          <Text className="text-xs font-semibold text-text-secondary">
+          <Text className="text-xs font-semibold text-text-secondary" style={displayFont}>
             {t('exerciseGoals.currentGoals')}
           </Text>
         </View>
@@ -95,7 +97,7 @@ export function FitnessGoalsTabContent({ visible, onNewGoal }: FitnessGoalsTabCo
 
         {historyGoals.length > 0 ? (
           <View>
-            <Text className="mb-6 text-xs font-semibold text-text-secondary">
+            <Text className="mb-6 text-xs font-semibold text-text-secondary" style={displayFont}>
               {t('exerciseGoals.history')}
             </Text>
             {historyGoals.map((goal, index) => (

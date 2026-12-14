@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { PlatedMacroTile } from '@/components/skin/PlatedMacroTile';
+import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
@@ -47,7 +47,15 @@ function MacroResultTile({ macro, label, grams, pct }: MacroResult) {
   const share = `${formatInteger(pct)}%`;
 
   if (isPlated(theme.skin)) {
-    return <PlatedMacroTile centered macro={macro} label={label} value={value} detail={share} />;
+    return (
+      <PlatedStatTile
+        centered
+        tone={MACRO_TONES[macro]}
+        label={label}
+        value={value}
+        detail={share}
+      />
+    );
   }
 
   return (

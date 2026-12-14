@@ -19,6 +19,8 @@
     "completedMessage": "Tu as terminé la séance {{workoutName}}",
     "completedSummary": "Séance terminée : {{workoutName}}",
     "caloriesBurned": "Calories brûlées",
-    "workoutSaved": "Séance enregistrée. Voici ce qui changera la prochaine fois."
+    "workoutSaved": "Séance enregistrée. Voici ce qui changera la prochaine fois.",
+    "goalTitle": "Objectif : {{name}}",
+    "goalProgress": "{{percent}} % du chemin parcouru"
   }
 }

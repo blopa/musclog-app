@@ -1,8 +1,23 @@
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
 
+import { SkinTag } from '@/components/theme/SkinTag';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
+import { type SkinBoxTone } from '@/utils/skinBox';
+
+function getPhaseTone(phase: EatingPhaseUI): SkinBoxTone {
+  switch (phase) {
+    case 'cutting':
+      return 'highlight';
+    case 'maintenance':
+      return 'feature';
+    case 'bulking':
+      return 'info';
+    case 'lean-bulk':
+    default:
+      return 'primary';
+  }
+}
 
 function getPhaseColors(phase: EatingPhaseUI, theme: ReturnType<typeof useTheme>) {
   // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
@@ -52,22 +67,19 @@ export function EatingPhaseBadge({
   const paddingY = variant === 'compact' ? theme.spacing.padding.xsHalf : theme.spacing.padding.xs;
 
   const label = t(`eatingPhaseBadge.${phase}`);
-
-  const phaseColors = getPhaseColors(phase, theme);
-  const { backgroundColor, borderColor, textColor } = phaseColors;
+  const { backgroundColor, borderColor, textColor } = getPhaseColors(phase, theme);
 
   return (
-    <View
-      className={`rounded-tag px-2 ${showBorder ? 'border' : ''}`}
-      style={{
-        backgroundColor,
-        paddingVertical: paddingY,
-        ...(showBorder && { borderColor }),
-      }}
-    >
-      <Text className="font-bold" style={{ color: textColor, fontSize }}>
-        {label}
-      </Text>
-    </View>
+    <SkinTag
+      label={label}
+      tone={getPhaseTone(phase)}
+      className="rounded-tag px-2"
+      textClassName="font-bold"
+      style={{ paddingVertical: paddingY }}
+      textStyle={{ fontSize }}
+      flatClassName={`rounded-tag px-2 ${showBorder ? 'border' : ''}`}
+      flatStyle={{ backgroundColor, borderColor: showBorder ? borderColor : 'transparent' }}
+      flatTextStyle={{ color: textColor }}
+    />
   );
 }

@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { ImageBackground, Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -21,6 +22,7 @@ import { NumericTextField } from '@/components/theme/NumericTextField';
 import { TextButton } from '@/components/theme/TextButton';
 import type { Units } from '@/constants/settings';
 import type Exercise from '@/database/models/Exercise';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -28,6 +30,7 @@ import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import { adjustedFields } from '@/utils/setAdjustment';
+import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
@@ -176,6 +179,9 @@ export function GuidedExerciseView({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const { locale, formatInteger } = useFormatAppNumber();
   const image = useExerciseImageSource(exercise.imageUrl);
   const category = useExerciseCategory(exercise);
@@ -206,7 +212,7 @@ export function GuidedExerciseView({
         <View className="gap-2 px-4 pb-2">
           <Text
             className="font-bold text-text-primary"
-            style={{ fontSize: theme.typography.fontSize['3xl'], lineHeight: 36 }}
+            style={[{ fontSize: theme.typography.fontSize['3xl'], lineHeight: 36 }, displayFont]}
             numberOfLines={2}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
@@ -214,16 +220,38 @@ export function GuidedExerciseView({
             {exercise.name}
           </Text>
           <View className="flex-row flex-wrap items-center gap-2">
-            <View className="rounded-tag bg-accent-primary px-3.5 py-1.5">
-              <Text className="text-sm font-semibold text-text-on-accent">
-                {workingNumber == null
-                  ? t('workoutSession.warmup.badge')
-                  : t('workoutSession.setOf', {
-                      current: formatInteger(workingNumber),
-                      total: formatInteger(block.workingCount),
-                    })}
-              </Text>
-            </View>
+            {plated ? (
+              <SkinSurface
+                tone="yellow"
+                plate="sm"
+                tier="slab"
+                cutScale={0.45}
+                faceStyle={{ paddingHorizontal: 12, paddingVertical: 6 }}
+              >
+                <Text
+                  className="text-sm font-semibold"
+                  style={[displayFont, { color: skin.tones.yellow.ink }]}
+                >
+                  {workingNumber == null
+                    ? t('workoutSession.warmup.badge')
+                    : t('workoutSession.setOf', {
+                        current: formatInteger(workingNumber),
+                        total: formatInteger(block.workingCount),
+                      })}
+                </Text>
+              </SkinSurface>
+            ) : (
+              <View className="rounded-tag bg-accent-primary px-3.5 py-1.5">
+                <Text className="text-sm font-semibold text-text-on-accent">
+                  {workingNumber == null
+                    ? t('workoutSession.warmup.badge')
+                    : t('workoutSession.setOf', {
+                        current: formatInteger(workingNumber),
+                        total: formatInteger(block.workingCount),
+                      })}
+                </Text>
+              </View>
+            )}
             {isLastWorkingSet ? (
               <Text className="text-sm font-semibold text-accent-primary">
                 {t('workoutSession.lastSetForExercise')}
@@ -373,6 +401,8 @@ export function GuidedCompleteButton({
       label={t('trainingFlow.reopen')}
       icon={RotateCcw}
       variant="outline"
+      platedTone="orange"
+      stickerTone="cyan"
       size="lg"
       width="full"
       disabled={busy}

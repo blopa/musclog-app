@@ -85,6 +85,32 @@ describe('ListRow on the memphis skin', () => {
     expect(getByRole('button').textContent).toContain('Units');
     expect(cramped).toBe(2);
   });
+
+  it('forwards stickerTone and stickerTilt and applies display font on card titles', () => {
+    const retro = THEMES['kinetic-retro'];
+    mockedTheme.mockReturnValue(retro);
+    mockedCramped.mockReturnValue(false);
+    const { getByRole, getByText } = render(
+      <ListRow
+        variant="card"
+        title="Copy a previous day"
+        icon={Star}
+        stickerTone="cyan"
+        stickerTilt={-3}
+        onPress={jest.fn()}
+      />
+    );
+
+    const row = getByRole('button');
+    expect(row.querySelector('[data-icon]')?.getAttribute('data-color')).toBe(
+      retro.skin.tones?.cyan.ink
+    );
+    const tilted = Array.from(row.querySelectorAll<HTMLElement>('div')).some((d) =>
+      d.style.transform.includes('rotate(-3deg)')
+    );
+    expect(tilted).toBe(true);
+    expect((getByText('Copy a previous day') as HTMLElement).style.fontStyle).toBe('italic');
+  });
 });
 
 const plates = (root: Element) =>

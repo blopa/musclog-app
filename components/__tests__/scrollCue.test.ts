@@ -99,7 +99,7 @@ describe('the "more below" scroll cue', () => {
     expect(fill).toBeGreaterThan(-1);
     expect(fill).toBeLessThan(modal.indexOf('<BottomButtonWrapper'));
     expect(modal).toMatch(
-      /FadeIndicator && footer \? \([^<]*<View pointerEvents="none"[^>]*bottom: 0, height: scrollCueBottom\(footerHeight\), backgroundColor: theme\.colors\.background\.primary/
+      /FadeIndicator && footer \? \([^<]*<Animated\.View[^>]*pointerEvents="none"[^>]*bottom: 0, height: scrollCueBottom\(footerHeight\), backgroundColor: theme\.colors\.background\.primary/
     );
   });
 });

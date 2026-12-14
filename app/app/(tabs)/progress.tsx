@@ -8,7 +8,6 @@ import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMe
 import { CaloriesBurnedCard } from '@/components/cards/CaloriesBurnedCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
-import { MasterLayout } from '@/components/MasterLayout';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { AdherenceHistoryChart } from '@/components/progress/AdherenceHistoryChart';
 import { BodyCompProteinChart } from '@/components/progress/BodyCompProteinChart';
@@ -29,6 +28,7 @@ import { StrengthLevelsCard } from '@/components/progress/StrengthLevelsCard';
 import { VolumeCaloriesChart } from '@/components/progress/VolumeCaloriesChart';
 import { WeeklyMuscleSetsCard } from '@/components/progress/WeeklyMuscleSetsCard';
 import { WorkoutCharts } from '@/components/progress/WorkoutCharts';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
@@ -155,7 +155,7 @@ export default function ProgressScreen() {
   ];
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <ScreenHeader
         title={t('progress.title')}
         lockArea="progress"
@@ -192,7 +192,7 @@ export default function ProgressScreen() {
           />
         </ChartTooltipProvider>
       </AreaLockGate>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }
 
@@ -234,7 +234,7 @@ function ProgressScreenContent({
   ).map(([supplementId, supplementName]) => ({ supplementId, supplementName }));
 
   return (
-    <View className="flex-1 bg-bg-primary" style={{ paddingTop: 8 }}>
+    <View className="flex-1" style={{ paddingTop: 8 }}>
       <ProgressDateFilter
         activePreset={preset}
         onPresetChange={changePreset}

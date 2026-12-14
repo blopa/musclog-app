@@ -9,6 +9,10 @@
     "duplicateDescription": "Eine Kopie dieses Trainings erstellen",
     "share": "Teilen",
     "shareDescription": "Senden oder als JSON kopieren",
+    "archive": "Archivieren",
+    "archiveDescription": "Aus deinen aktiven Trainings ausblenden",
+    "unarchive": "Dearchivieren",
+    "unarchiveDescription": "In deinen aktiven Trainings wiederherstellen",
     "delete": "Löschen",
     "deleteDescription": "Dieses Training dauerhaft entfernen"
   }

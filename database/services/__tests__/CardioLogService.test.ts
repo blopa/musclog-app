@@ -216,5 +216,25 @@ describe('CardioLogService', () => {
         activity: 'run',
       });
     });
+
+    it('skips the health write when exportToHealth is false', async () => {
+      captureCreates();
+
+      await CardioLogService.logCardioSession({ ...base, exportToHealth: false });
+
+      expect(writeWorkoutToHealthConnect).not.toHaveBeenCalled();
+    });
+
+    it('passes manual override when exportToHealth is true', async () => {
+      captureCreates();
+      writeWorkoutToHealthConnect.mockResolvedValueOnce('hc-2');
+
+      await CardioLogService.logCardioSession({ ...base, exportToHealth: true });
+
+      expect(writeWorkoutToHealthConnect).toHaveBeenCalledWith(
+        expect.objectContaining({ activity: 'run', distanceM: 5000, workoutType: 'cardio' }),
+        { manual: true }
+      );
+    });
   });
 });

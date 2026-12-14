@@ -175,11 +175,20 @@ export function SpiderChart({
               strokeWidth={theme.borderWidth.thin}
             />
           ))}
+          {chartSkin ? (
+            <Polygon
+              points={dataPointsStr}
+              fill="none"
+              stroke={chartSkin.outlineColor}
+              strokeWidth={chartSkin.outlineWidth * 3}
+              strokeLinejoin="round"
+            />
+          ) : null}
           <Polygon
             points={dataPointsStr}
             fill={dataColorResolved}
             fillOpacity={dataFillOpacity}
-            stroke={chartSkin?.outlineColor ?? dataColorResolved}
+            stroke={dataColorResolved}
             strokeWidth={chartSkin?.outlineWidth ?? theme.borderWidth.medium}
             strokeLinejoin="round"
           />

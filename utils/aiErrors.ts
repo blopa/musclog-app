@@ -6,6 +6,8 @@
  * user for a malformed request. Hence the key signal is read from the message and error details,
  * and a bare 400 stays an ordinary error.
  */
+import { APIConnectionError as OpenAIConnectionError } from 'openai/core/error';
+
 import type { CoachAIProvider } from './coachAI';
 import { formatMediumDate } from './formatMediumDate';
 import { HOSTED_KINDS, HostedAiError, hostedErrorKindOf } from './hostedAiError';
@@ -191,17 +193,11 @@ export function isAiTimeoutError(error: unknown): boolean {
  * Gemini SDK lets through: expo/fetch's `fetch failed: …` and RN's `Network request failed`.
  */
 export function isAiConnectionError(error: unknown): boolean {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const openAiModule = require('openai');
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const anthropicModule = require('@anthropic-ai/sdk');
-  const connectionClasses = [
-    (openAiModule?.default ?? openAiModule)?.APIConnectionError,
-    (anthropicModule?.default ?? anthropicModule)?.APIConnectionError,
-  ].filter(
-    (candidate): candidate is new (...args: never[]) => Error => typeof candidate === 'function'
-  );
-  if (connectionClasses.some((connectionClass) => error instanceof connectionClass)) {
+  // Metro pins Anthropic to CommonJS. Match that build so instanceof uses the same class.
+  const claude =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('@anthropic-ai/sdk/core/error') as typeof import('@anthropic-ai/sdk/core/error');
+  if (error instanceof OpenAIConnectionError || error instanceof claude.APIConnectionError) {
     return true;
   }
 

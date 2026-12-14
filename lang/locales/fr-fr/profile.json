@@ -9,7 +9,7 @@
     "management": "Gestion",
     "loading": "Chargement...",
     "syncing": {
-      "healthKit": "Synchronisation avec HealthKit..."
+      "healthKit": "Synchronisation avec Apple Health..."
     },
     "bmiStatus": {
       "underweight": "Insuffisance pondérale",

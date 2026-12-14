@@ -1,5 +1,12 @@
+import type { TFunction } from 'i18next';
+
 import type { PersonalRecord } from '@/database/services/WorkoutAnalytics';
-import { summarizeWeeklyRecords } from '@/utils/weeklyRecords';
+import { joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
+
+const t = ((key: string, options?: { first?: string; second?: string }) =>
+  key === 'common.joinDot'
+    ? `${options?.first} · ${options?.second}`
+    : key) as unknown as TFunction;
 
 const pr = (
   exerciseId: string,
@@ -49,5 +56,27 @@ describe('summarizeWeeklyRecords', () => {
       pr('squat', 'volume', 120, 5),
     ]);
     expect(rows.map((row) => row.exerciseId)).toEqual(['squat', 'bench']);
+  });
+});
+
+describe('joinRecordTypes', () => {
+  it('returns a single record type label unchanged', () => {
+    expect(joinRecordTypes(['reps'], t)).toBe('weeklyReview.prTypes.reps');
+  });
+
+  it('joins two record types with the dot separator', () => {
+    expect(joinRecordTypes(['weight', 'volume'], t)).toBe(
+      'weeklyReview.prTypes.weight · weeklyReview.prTypes.volume'
+    );
+  });
+
+  it('joins three record types in order', () => {
+    expect(joinRecordTypes(['weight', 'reps', 'volume'], t)).toBe(
+      'weeklyReview.prTypes.weight · weeklyReview.prTypes.reps · weeklyReview.prTypes.volume'
+    );
+  });
+
+  it('returns an empty string for no types', () => {
+    expect(joinRecordTypes([], t)).toBe('');
   });
 });

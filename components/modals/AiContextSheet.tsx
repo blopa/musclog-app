@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 type AiContextSheetProps = {
@@ -25,6 +25,7 @@ export function AiContextSheet({
   children,
 }: AiContextSheetProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
 
   const handleApply = () => {
@@ -71,12 +72,12 @@ export function AiContextSheet({
             <View className="flex-row items-center justify-center gap-2">
               <Text
                 className="min-w-0 shrink text-center text-sm font-semibold"
-                style={{ color: theme.colors.text.onAccent }}
+                style={{ color: primaryInk }}
               >
                 {applyLabel ?? t('food.aiNutritionContext.applyContext')}
               </Text>
               <View className="shrink-0">
-                <CheckCircle size={theme.iconSize.md} color={theme.colors.text.onAccent} />
+                <CheckCircle size={theme.iconSize.md} color={primaryInk} />
               </View>
             </View>
           </SkinPressable>

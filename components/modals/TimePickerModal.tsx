@@ -13,6 +13,7 @@ import {
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -42,6 +43,10 @@ function ScrollPicker({
   textMutedColor,
   highlightBgColor,
 }: ScrollPickerProps) {
+  const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [displayIndex, setDisplayIndex] = useState(initialIndex);
 
@@ -70,7 +75,10 @@ function ScrollPicker({
         pointerEvents="none"
         style={{
           backgroundColor: highlightBgColor,
-          borderRadius: 12,
+          borderRadius: plated ? theme.borderRadius.tag : 12,
+          ...(plated
+            ? { borderWidth: skin.outline.regular, borderColor: skin.tones.yellow.fill }
+            : null),
           bottom: ITEM_HEIGHT,
           left: 0,
           position: 'absolute',
@@ -111,12 +119,15 @@ function ScrollPicker({
               style={{ alignItems: 'center', height: ITEM_HEIGHT, justifyContent: 'center' }}
             >
               <Text
-                style={{
-                  color: isSelected ? textPrimaryColor : textMutedColor,
-                  fontSize: 30,
-                  fontWeight: '600',
-                  opacity,
-                }}
+                style={[
+                  {
+                    color: isSelected ? textPrimaryColor : textMutedColor,
+                    fontSize: 30,
+                    fontWeight: '600',
+                    opacity,
+                  },
+                  isSelected ? displayFont : undefined,
+                ]}
               >
                 {item}
               </Text>
@@ -152,6 +163,7 @@ export function TimePickerModal({
   title,
 }: TimePickerModalProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
 
   const timeKey = [visible ? selectedTime : null];
@@ -228,17 +240,20 @@ export function TimePickerModal({
       title={title}
       visible={visible}
     >
-      <View className="flex-1 items-center bg-bg-primary px-5 pt-8">
+      <View className="flex-1 items-center px-5 pt-8">
         <View className="mb-8 items-center">
           <View className="flex-row items-end">
             <Text
-              style={{
-                color: textPrimary,
-                fontSize: 80,
-                fontWeight: '300',
-                letterSpacing: -2,
-                lineHeight: 88,
-              }}
+              style={[
+                {
+                  color: textPrimary,
+                  fontSize: 80,
+                  fontWeight: isPlated(theme.skin) ? '800' : '300',
+                  letterSpacing: -2,
+                  lineHeight: 88,
+                },
+                displayFont,
+              ]}
             >
               {displayHour}:{displayMinute}
             </Text>

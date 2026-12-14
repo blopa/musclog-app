@@ -3,7 +3,7 @@ import { ArrowRight, Dumbbell, Flame } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -30,6 +30,7 @@ export function ChatWorkoutCard({
   onStartWorkout,
 }: ChatWorkoutCardProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -77,10 +78,10 @@ export function ChatWorkoutCard({
           style={{ backgroundColor: theme.colors.accent.primary }}
           onPress={onStartWorkout}
         >
-          <Text className="font-bold" style={{ color: theme.colors.text.onAccent }}>
+          <Text className="font-bold" style={{ color: primaryInk }}>
             {t('startWorkout.label')}
           </Text>
-          <ArrowRight size={theme.iconSize.md} color={theme.colors.text.onAccent} />
+          <ArrowRight size={theme.iconSize.md} color={primaryInk} />
         </SkinPressable>
       </View>
     </GenericCard>

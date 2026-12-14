@@ -1,16 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Clock, Dumbbell, Layers, ListPlus, PenLine, TrendingUp } from 'lucide-react-native';
+import { ListPlus, PenLine, TrendingUp } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { LoggyPose } from '@/components/LoggyPose';
-import { MasterLayout } from '@/components/MasterLayout';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
+import { PlanPreviewCard } from '@/components/onboarding/PlanPreviewCard';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import {
@@ -22,7 +23,6 @@ import { getWorkoutTemplates, type RawWorkoutTemplate } from '@/data/workoutTemp
 import type { LiftingExperience } from '@/database/models/User';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
 import { personalizedTotalFromParam } from '@/utils/onboardingRoutes';
@@ -74,7 +74,6 @@ function totalStepsForMode(
 export default function FirstWorkoutScreen() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
-  const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
   const { mode, quickTotal } = useLocalSearchParams<{ mode?: string; quickTotal?: string }>();
   const totalSteps = totalStepsForMode(mode, quickTotal);
@@ -207,25 +206,13 @@ export default function FirstWorkoutScreen() {
 
   if (isLoading || !setup) {
     return (
-      <MasterLayout showNavigationMenu={false}>
+      <ScreenLayout>
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={theme.colors.accent.primary} />
         </View>
-      </MasterLayout>
+      </ScreenLayout>
     );
   }
-
-  const chip = (icon: React.ReactNode, label: string) => (
-    <View
-      className="flex-row items-center gap-1.5 rounded-tag px-3 py-1.5"
-      style={{ backgroundColor: theme.colors.background.cardElevated }}
-    >
-      {icon}
-      <Text style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.xs }}>
-        {label}
-      </Text>
-    </View>
-  );
 
   const footer = (
     <>
@@ -289,90 +276,14 @@ export default function FirstWorkoutScreen() {
         <HealthDisclaimer className="mb-4" />
 
         {template ? (
-          <SkinBox
-            className="gap-4 p-5"
-            style={{
-              backgroundColor: theme.colors.background.cardElevated,
-              borderRadius: theme.borderRadius.xl,
-              borderWidth: 1.5,
-              borderColor: theme.colors.accent.primary,
-            }}
-          >
-            <Text
-              className="font-bold"
-              style={{
-                color: theme.colors.text.primary,
-                fontSize: theme.typography.fontSize.xl,
-              }}
-            >
-              {template.title}
-            </Text>
-            {template.description ? (
-              <Text
-                style={{
-                  color: theme.colors.text.secondary,
-                  fontSize: theme.typography.fontSize.sm,
-                }}
-              >
-                {template.description}
-              </Text>
-            ) : null}
-            <View className="flex-row flex-wrap gap-2">
-              {chip(
-                <Layers size={14} color={theme.colors.text.secondary} />,
-                t('onboarding.firstWorkout.days', { count: stats.dayCount })
-              )}
-              {chip(
-                <Dumbbell size={14} color={theme.colors.text.secondary} />,
-                t('onboarding.firstWorkout.exercises', { count: stats.exerciseCount })
-              )}
-              {template.duration
-                ? chip(
-                    <Clock size={14} color={theme.colors.text.secondary} />,
-                    t('onboarding.firstWorkout.minutes', { count: Number(template.duration) })
-                  )
-                : null}
-            </View>
-            <View className="gap-2">
-              {stats.days.map(([day, count]) => (
-                <SkinBox
-                  nested
-                  key={day}
-                  className="flex-row items-center justify-between px-4 py-3"
-                  style={{
-                    backgroundColor: theme.colors.background.card,
-                    borderRadius: theme.borderRadius.lg,
-                  }}
-                >
-                  <Text
-                    className="font-semibold"
-                    style={{
-                      color: theme.colors.text.primary,
-                      fontSize: theme.typography.fontSize.base,
-                    }}
-                  >
-                    {t('onboarding.firstWorkout.dayLabel', { day: formatInteger(day) })}
-                  </Text>
-                  <Text
-                    style={{
-                      color: theme.colors.text.secondary,
-                      fontSize: theme.typography.fontSize.sm,
-                    }}
-                  >
-                    {t('onboarding.firstWorkout.dayExercises', { count })}
-                  </Text>
-                </SkinBox>
-              ))}
-            </View>
-            <Text
-              style={{
-                color: theme.colors.text.tertiary,
-                fontSize: theme.typography.fontSize.xs,
-              }}
-            >
-              {t('onboarding.firstWorkout.editHint')}
-            </Text>
-          </SkinBox>
+          <PlanPreviewCard
+            title={template.title}
+            description={template.description}
+            dayCount={stats.dayCount}
+            exerciseCount={stats.exerciseCount}
+            minutes={template.duration ? Number(template.duration) : null}
+            days={stats.days}
+          />
         ) : (
           <SkinBox
             className="gap-2 p-5"

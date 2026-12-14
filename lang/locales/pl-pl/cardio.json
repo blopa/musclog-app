@@ -26,6 +26,8 @@
     "failed": "Nie udało się zapisać. Spróbuj ponownie.",
     "needsDistanceAndTime": "Wpisz dystans i czas trwania, aby zapisać.",
     "futureError": "To jest w przyszłości. Wybierz, kiedy skończyłeś.",
-    "noPace": "—"
+    "noPace": "—",
+    "exportToHealth": "Eksportuj do {{app}}",
+    "exportToHealthSubtitle": "Wyłącz, aby ta sesja nie trafiła do {{app}}, np. gdy zegarek już ją zapisał."
   }
 }

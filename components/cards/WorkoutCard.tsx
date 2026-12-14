@@ -1,10 +1,12 @@
-import { Archive, Clock, Dumbbell } from 'lucide-react-native';
+import { Archive, ArchiveRestore, Clock, Dumbbell } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { Sticker } from '@/components/skin/Sticker';
 import { StartWorkoutButton } from '@/components/StartWorkoutButton';
 import { Button } from '@/components/theme/Button';
 import { MenuButton } from '@/components/theme/MenuButton';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { WORKOUT_ICON_MAP, type WorkoutIconName } from '@/utils/workoutIconUtils';
 
@@ -21,6 +23,7 @@ type FeaturedWorkoutCardProps = {
   onPress?: () => void;
   onMore?: () => void;
   onArchive?: () => void;
+  onUnarchive?: () => void;
   variant?: 'featured' | 'standard';
 };
 
@@ -35,9 +38,11 @@ export function WorkoutCard({
   onPress,
   onMore,
   onArchive,
+  onUnarchive,
   variant = 'featured',
 }: FeaturedWorkoutCardProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const IconComponent =
     icon && Object.hasOwn(WORKOUT_ICON_MAP, icon)
@@ -84,14 +89,22 @@ export function WorkoutCard({
           className="mb-3 flex-row items-center gap-3"
           testID="workout-card-preview"
         >
-          <View
-            className="h-10 w-10 items-center justify-center rounded-control"
-            style={{ backgroundColor: theme.colors.background.tint }}
+          <Sticker
+            tone="primary"
+            size={40}
+            tilt={-3}
+            flatClassName="h-10 w-10 items-center justify-center rounded-control"
+            flatStyle={{ backgroundColor: theme.colors.background.tint }}
+            flatInk={theme.colors.text.secondary}
           >
-            <IconComponent size={theme.iconSize.md} color={theme.colors.text.secondary} />
-          </View>
+            {(ink) => <IconComponent size={theme.iconSize.md} color={ink} />}
+          </Sticker>
           <View className="min-w-0 flex-1">
-            <Text className="text-base font-semibold text-text-primary" numberOfLines={2}>
+            <Text
+              className="text-base font-semibold text-text-primary"
+              style={displayFont}
+              numberOfLines={2}
+            >
               {name}
             </Text>
             <View className="mt-0.5 flex-row flex-wrap items-center gap-x-1.5">
@@ -125,7 +138,16 @@ export function WorkoutCard({
           </View>
         ) : (
           <View className="flex-row flex-wrap gap-2">
-            {onArchive ? (
+            {onUnarchive ? (
+              <Button
+                label={t('workouts.unarchive')}
+                icon={ArchiveRestore}
+                variant="secondary"
+                size="sm"
+                width="auto"
+                onPress={onUnarchive}
+              />
+            ) : onArchive ? (
               <Button
                 label={t('workouts.archive')}
                 icon={Archive}

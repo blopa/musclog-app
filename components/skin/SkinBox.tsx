@@ -29,11 +29,13 @@ import {
   splitSkinStyle,
 } from '@/utils/skinBox';
 
-export function useSkinInk(tone: SkinBoxTone): string | null {
+export function useSkinInk(tone: SkinBoxTone): string | null;
+export function useSkinInk(tone: SkinBoxTone, fallback: string): string;
+export function useSkinInk(tone: SkinBoxTone, fallback?: string): string | null {
   const { skin } = useTheme();
 
   if (!isPlated(skin) || tone === 'neutral') {
-    return null;
+    return fallback ?? null;
   }
 
   return skin.tones[SKIN_BOX_TONES[tone]].ink;

@@ -65,7 +65,52 @@
       "energyUnit": "Energie-eenheid",
       "energyUnitKcal": "Kilocalorieën",
       "energyUnitKj": "Kilojoules",
-      "energyUnitHint": "Wijzigt hoe energie wordt getoond en ingevoerd. Je gegevens blijven opgeslagen in kilocalorieën."
+      "energyUnitHint": "Wijzigt hoe energie wordt getoond en ingevoerd. Je gegevens blijven opgeslagen in kilocalorieën.",
+      "healthSync": {
+        "appIos": "Apple Health",
+        "appAndroid": "Health Connect",
+        "lastSynced": "Laatst gesynchroniseerd {{time}}",
+        "neverSynced": "Nog niet gesynchroniseerd",
+        "staleHint": "De laatste synchronisatie was meer dan een dag geleden. Tik op Nu synchroniseren om bij te werken.",
+        "batteryTip": "Als synchroniseren stopt terwijl de app gesloten is, zet je het batterijgebruik van Musclog en Health Connect in de telefooninstellingen op Onbeperkt.",
+        "scopesHint": "Importeren haalt gegevens naar Musclog; exporteren stuurt wat je in Musclog vastlegt naar {{app}}. Schrijft een weegschaal- of horloge-app al een type naar {{app}}, laat de export daarvan hier dan uit staan, zodat het niet dubbel wordt vastgelegd.",
+        "readBodyMetrics": "Lichaamsmaten importeren",
+        "readBodyMetricsSubtitle": "Gewicht, lengte, vetpercentage en vetvrije massa",
+        "writeBodyMetrics": "Lichaamsmaten exporteren",
+        "writeBodyMetricsSubtitle": "Weegmomenten en maten die je hier vastlegt",
+        "readNutrition": "Voeding importeren",
+        "readNutritionSubtitle": "Maaltijden die andere apps naar {{app}} schreven",
+        "writeNutrition": "Voeding exporteren",
+        "writeNutritionSubtitle": "Maaltijden die je hier vastlegt",
+        "writeWorkouts": "Workouts exporteren",
+        "writeWorkoutsSubtitle": "Wandelingen en hardloopsessies die je vastlegt. Elke cardiolog heeft ook een eigen schakelaar en elke workout kun je via het menu opslaan.",
+        "manageAccess": "Toegang beheren",
+        "manageAccessSubtitleIos": "Zo wijzig je wat Musclog in Apple Health mag lezen",
+        "manageAccessSubtitleAndroid": "Open Health Connect om te wijzigen wat Musclog mag gebruiken",
+        "doubleCounting": "Dubbel tellen oplossen",
+        "doubleCountingSubtitle": "Stappen of calorieën uit twee bronnen kunnen dubbel meetellen",
+        "pauseVsRevokeIos": "Synchronisatie uitzetten pauzeert alleen Musclog. {{app}} blijft Musclog als toegestaan tonen tot je de categorieën daar uitzet, en wat al is geschreven blijft in {{app}} staan tot je het verwijdert (Gezondheid-app > Profiel > Privacy > Apps > Musclog > Verwijder alle gegevens van Musclog).",
+        "pauseVsRevokeAndroid": "Synchronisatie uitzetten pauzeert alleen Musclog. Musclog blijft toegestaan in {{app}} tot je de toegang daar intrekt, en wat al is geschreven blijft staan tot je het verwijdert (kies ‘Verwijder ook Musclog-gegevens’ bij het intrekken van toegang).",
+        "missingAccess": "Sommige gegevenstypen worden niet met Musclog gedeeld. Open Toegang beheren om dat te wijzigen.",
+        "promptLocked": "Android toont het toestemmingsscherm niet meer nadat het twee keer is weggedrukt. Open Toegang beheren om toegang te geven in Health Connect.",
+        "installHealthConnect": "Health Connect installeren",
+        "installBody": "Health Connect is niet geïnstalleerd of moet worden bijgewerkt op deze telefoon.",
+        "iosEmptyHint": "Apple Health vertelt Musclog niet welke gegevens je hebt toegestaan, dus een leeg resultaat kan betekenen dat er niets is vastgelegd of dat toegang uit staat. Controleer dit via Instellingen > Privacy en beveiliging > Gezondheid > Musclog, of de Gezondheid-app > Profiel > Privacy > Apps > Musclog.",
+        "limitedHistory": "Apple Health deelt maar een deel van je geschiedenis met Musclog (vanaf {{date}}), dus oudere grafieken lijken leeg. Open voor meer de Gezondheid-app > Profiel > Privacy > Apps > Musclog.",
+        "help": {
+          "manage": {
+            "title": "Toegang wijzigen in Apple Health",
+            "bodyIos": "Apple laat apps het toestemmingsscherm van Gezondheid niet openen, dus ga er zelf heen.\n\nOpen de Gezondheid-app, tik op je profielfoto en dan op Privacy > Apps > Musclog. Of open Instellingen > Privacy en beveiliging > Gezondheid > Musclog.\n\nZet daar gegevenstypen aan of uit, of kies Zet alles uit om toegang in te trekken. Om te verwijderen wat Musclog heeft geschreven, gebruik je op hetzelfde scherm Verwijder alle gegevens van Musclog."
+          },
+          "doubleCounting": {
+            "title": "Dubbel tellen oplossen",
+            "bodyIos": "Als twee bronnen dezelfde stappen of calorieën vastleggen (bijvoorbeeld je telefoon en een horloge), gebruikt Apple Health de bron die hoger staat.\n\nOm de volgorde te wijzigen open je de Gezondheid-app > Blader > kies de categorie (zoals Stappen) > Gegevensbronnen en toegang > Wijzig en sleep de bronnen. Een nieuw gekoppelde app komt bovenaan, controleer de volgorde dus na het koppelen.",
+            "bodyAndroid": "Als twee bronnen dezelfde stappen of slaap vastleggen, gebruikt Health Connect de bron die hoger staat.\n\nOm de volgorde te wijzigen open je Health Connect > Gegevens beheren > Gegevensbronnen en prioriteit, kies de categorie en sleep de bronnen. Een app uit de lijst halen sluit hem alleen uit van de totalen; hij kan nog gegevens schrijven tot je zijn toegang intrekt.\n\nHartslag, voeding en workouts worden niet op prioriteit samengevoegd, laat daarom per type maar één app schrijven."
+          },
+          "confirmIos": "Instellingen openen",
+          "confirmAndroid": "Health Connect openen"
+        }
+      }
     },
     "migration": {
       "title": "Gegevensmigratie",

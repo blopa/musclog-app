@@ -4,16 +4,18 @@ import {
   KeyboardAwareScrollView,
   KeyboardAwareScrollViewRef,
 } from 'react-native-keyboard-controller';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { footerClearance, scrollCueBottom } from '@/components/modals/footerClearance';
+import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { SwipeToReturnWrapper } from '@/components/SwipeToReturnWrapper';
 import { BackButton } from '@/components/theme/BackButton';
 import { Modal } from '@/components/theme/Modal';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
+import { SCROLL_CUE_FADE_MS, type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
@@ -145,6 +147,17 @@ export function FullScreenModal({
                   >
                     {title}
                   </Text>
+                  {plated && title ? (
+                    <View
+                      pointerEvents="none"
+                      style={{
+                        backgroundColor: skin.tones.yellow.fill,
+                        width: 32,
+                        height: skin.outline.strong,
+                        marginTop: 4,
+                      }}
+                    />
+                  ) : null}
                   {subtitle ? (
                     <Text className="mt-0.5 text-sm font-normal text-text-secondary">
                       {subtitle}
@@ -157,6 +170,7 @@ export function FullScreenModal({
           ) : null}
 
           <View className="flex-1" pointerEvents="box-none">
+            <MemphisBackground />
             {scrollable ? (
               <KeyboardAwareScrollView
                 ref={bodyRef}
@@ -184,7 +198,9 @@ export function FullScreenModal({
             )}
 
             {showsScrollCue && FadeIndicator && footer ? (
-              <View
+              <Animated.View
+                entering={FadeIn.duration(SCROLL_CUE_FADE_MS)}
+                exiting={FadeOut.duration(SCROLL_CUE_FADE_MS)}
                 pointerEvents="none"
                 style={{
                   position: 'absolute',

@@ -13,6 +13,7 @@ import {
   getExerciseTypeTranslationKey,
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
+import type { ToneName } from '@/utils/skin';
 
 import { hidesContentToTheRight } from './scrollOverflow';
 
@@ -78,16 +79,30 @@ export function ExerciseActionChips({
     action: SessionExerciseAction;
     label: string;
     icon: typeof Flame;
+    platedTone: Exclude<ToneName, 'dark'>;
     enabled: boolean;
   }[] = [
     {
       action: 'warmup',
       label: t(warmup === 'remove' ? 'trainingFlow.removeWarmups' : 'trainingFlow.actions.warmup'),
       icon: Flame,
+      platedTone: 'yellow',
       enabled: warmup != null,
     },
-    { action: 'swap', label: t('trainingFlow.actions.swap'), icon: Repeat, enabled: canSwap },
-    { action: 'notes', label: t('trainingFlow.actions.notes'), icon: NotebookPen, enabled: true },
+    {
+      action: 'swap',
+      label: t('trainingFlow.actions.swap'),
+      icon: Repeat,
+      platedTone: 'cyan',
+      enabled: canSwap,
+    },
+    {
+      action: 'notes',
+      label: t('trainingFlow.actions.notes'),
+      icon: NotebookPen,
+      platedTone: 'lilac',
+      enabled: true,
+    },
   ];
   return (
     <View>
@@ -101,8 +116,9 @@ export function ExerciseActionChips({
         onScroll={(event) => setOffsetX(event.nativeEvent.contentOffset.x)}
         scrollEventThrottle={32}
       >
-        {chips.map(({ action, label, icon: Icon, enabled }) => {
+        {chips.map(({ action, label, icon: Icon, platedTone, enabled }) => {
           const isDisabled = disabled || !enabled;
+
           return (
             <Chip
               key={action}
@@ -110,6 +126,7 @@ export function ExerciseActionChips({
               role="button"
               icon={Icon}
               label={label}
+              platedTone={platedTone}
               disabled={isDisabled}
               onPress={() => onAction(action)}
             />

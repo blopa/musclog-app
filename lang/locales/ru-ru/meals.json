@@ -5,7 +5,8 @@
       "all": "Все",
       "highProtein": "Высокобелковые",
       "breakfast": "Завтрак",
-      "lunch": "Обед"
+      "lunch": "Обед",
+      "archived": "Архив"
     },
     "tags": {
       "highProtein": "Высокобелковый",
@@ -35,6 +36,16 @@
     "newMeal": "Новый приём пищи",
     "createFirstMeal": "Создайте первый приём пищи для начала работы",
     "tryDifferentFilter": "Попробуйте другой фильтр",
+    "archive": "Архивировать приём пищи",
+    "archiveDescription": "Скрыть из активных приёмов пищи",
+    "archiveSuccess": "Приём пищи в архиве",
+    "archiveError": "Не удалось архивировать приём пищи",
+    "unarchive": "Восстановить приём пищи",
+    "unarchiveDescription": "Вернуть в активные приёмы пищи",
+    "unarchiveSuccess": "Приём пищи восстановлен",
+    "unarchiveError": "Не удалось восстановить приём пищи",
+    "noArchivedMeals": "Нет архивных приёмов пищи",
+    "noArchivedMealsDescription": "Архивные приёмы пищи появятся здесь",
     "loadingMore": "Загрузка ещё...",
     "loadMore": "Загрузить ещё",
     "customMeal": "Пользовательский приём пищи",

@@ -38,6 +38,8 @@ export function FastingDayCard({
       variant="card"
       icon={Coffee}
       iconColor={theme.colors.status.brandBright}
+      stickerTone="yellow"
+      stickerTilt={3}
       title={isFasted ? t('food.fastingDay.fastedTitle') : t('food.fastingDay.markButton')}
       subtitle={
         isFasted ? t('food.fastingDay.fastedDescription') : t('food.fastingDay.markDescription')

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Text, View } from 'react-native';
+import { Text, type TextStyle, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -7,6 +7,9 @@ import { isPlated } from '@/utils/skin';
 type SectionLabelProps = {
   children: string;
   tone?: 'default' | 'accent';
+  size?: 'default' | 'question';
+  required?: boolean;
+  textStyle?: TextStyle;
   icon?: LucideIcon;
   className?: string;
 };
@@ -14,15 +17,25 @@ type SectionLabelProps = {
 export function SectionLabel({
   children,
   tone = 'default',
+  size = 'default',
+  required,
+  textStyle,
   icon: Icon,
   className,
 }: SectionLabelProps) {
   const theme = useTheme();
   const { skin } = theme;
-  const color = tone === 'accent' ? theme.colors.accent.primary : theme.colors.text.secondary;
+  const isQuestion = size === 'question';
+  const restingColor = isQuestion ? theme.colors.text.primary : theme.colors.text.secondary;
+  const color = tone === 'accent' ? theme.colors.accent.primary : restingColor;
   const label = (
-    <Text accessibilityRole="header" className="text-sm font-semibold" style={{ color }}>
+    <Text
+      accessibilityRole="header"
+      className={isQuestion ? 'text-lg font-bold' : 'text-sm font-semibold'}
+      style={[textStyle, { color }]}
+    >
       {children}
+      {required ? <Text style={{ color: theme.colors.status.error }}> *</Text> : null}
     </Text>
   );
 
@@ -39,7 +52,7 @@ export function SectionLabel({
             style={{
               backgroundColor: skin.tones.primary.fill,
               height: skin.outline.strong,
-              width: 24,
+              width: isQuestion ? 40 : 24,
             }}
           />
         </View>

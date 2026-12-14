@@ -1,6 +1,6 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { Content, Part } from '@google/genai';
-import OpenAI from 'openai';
+import type Anthropic from '@anthropic-ai/sdk';
+import type { Content, Part } from '@google/genai';
+import type OpenAI from 'openai';
 
 import { MUSCLOG_GATEWAY_MAX_TOKENS, MUSCLOG_GATEWAY_PROVIDER } from '@/constants/gateway';
 import { SETTINGS } from '@/constants/settingDefinitions';
@@ -39,15 +39,6 @@ import { getChatReviewInstruction, getInsightFactCheckInstruction } from './aiRe
 import { reportAiEvent } from './aiTelemetry';
 import { effectiveThinkingLevel, THINKING_PIPELINE, type ThinkingLevel } from './aiThinkingLevel';
 import {
-  buildClaudeClient,
-  buildClaudeMessages,
-  CLAUDE_MAX_TOKENS,
-  CLAUDE_STREAM_MAX_TOKENS,
-  claudeEffort,
-  claudeStreamDelta,
-  extractClaudeText,
-} from './claude';
-import {
   type HistoryTurn,
   streamableReplyText,
   stripLeadingTimeTags,
@@ -56,7 +47,6 @@ import {
 } from './coachHistory';
 import { createCopyGate, isCopiedReply } from './copiedReply';
 import { withGatewayProviderPin } from './gatewayRouting';
-import { buildGeminiGenerationConfig, configureBasicGenAI, extractGeminiText } from './gemini';
 import { handleError } from './handleError';
 import { readJsonStringField } from './jsonStringFieldStream';
 import { withLlmRetry } from './llmRetry';
@@ -240,7 +230,8 @@ async function openAiReasoning(
   return reasoning ? { reasoning_effort: reasoning } : {};
 }
 
-function buildOpenAIClient(config: CoachAIConfig): OpenAI {
+async function buildOpenAIClient(config: CoachAIConfig): Promise<OpenAI> {
+  const { default: OpenAI } = await import('openai');
   // OpenRouter answers browser CORS preflights, so no proxy is needed.
   const pinFetch: typeof fetch | undefined =
     config.provider === 'gateway' && MUSCLOG_GATEWAY_PROVIDER
@@ -345,6 +336,7 @@ function createStreamSink(stream: CoachStream, mode: 'plain' | 'coachJson'): Str
 type ClaudeParams = Anthropic.MessageCreateParamsNonStreaming;
 
 async function buildClaudeParams(
+  { CLAUDE_MAX_TOKENS, claudeEffort }: typeof import('./claude'),
   config: CoachAIConfig,
   system: string,
   messages: Anthropic.MessageParam[],
@@ -404,6 +396,8 @@ async function prepareGeminiCall(
   config: CoachAIConfig,
   request: CompletionRequest
 ): Promise<PreparedCall> {
+  const { buildGeminiGenerationConfig, configureBasicGenAI, extractGeminiText } =
+    await import('./gemini');
   const { system, schema } = request;
   const systemParts: Part[] = [{ text: system }];
   const genModel = await configureBasicGenAI(
@@ -423,7 +417,12 @@ async function prepareGeminiCall(
     payload: { model: config.model, contents, systemPrompt: system, schema: schema?.body },
     once: async (signal) => {
       const result = await genModel.generateContent({ contents, abortSignal: signal });
-      const { text, finishReason } = extractGeminiReply(result);
+      const { text, finishReason, blockReason, thoughtOnly } = extractGeminiText(result);
+      if (!text.trim()) {
+        console.warn(
+          `[coachAI] Gemini returned no answer text (finishReason=${finishReason ?? 'none'}, blockReason=${blockReason ?? 'none'}, thoughtOnly=${thoughtOnly})`
+        );
+      }
 
       return {
         text,
@@ -453,7 +452,7 @@ async function prepareOpenAiCall(
   request: CompletionRequest
 ): Promise<PreparedCall> {
   const { schema } = request;
-  const client = buildOpenAIClient(config);
+  const client = await buildOpenAIClient(config);
   const images = request.images ?? [];
   const payload: OpenAI.Chat.ChatCompletionCreateParamsNonStreaming = {
     model: config.model,
@@ -519,9 +518,19 @@ async function prepareClaudeCall(
   config: CoachAIConfig,
   request: CompletionRequest
 ): Promise<PreparedCall> {
+  // Load the adapter so Metro keeps its CommonJS resolution for the Anthropic SDK.
+  const claude = await import('./claude');
+  const {
+    buildClaudeClient,
+    buildClaudeMessages,
+    extractClaudeText,
+    CLAUDE_STREAM_MAX_TOKENS,
+    claudeStreamDelta,
+  } = claude;
   const client = buildClaudeClient(config.apiKey, 0);
   const images = request.images ?? [];
   const params = await buildClaudeParams(
+    claude,
     config,
     request.system,
     buildClaudeMessages(
@@ -892,17 +901,6 @@ export function truncateHistoryByBudget(
   }
 
   return truncated;
-}
-
-function extractGeminiReply(response: any): { text: string; finishReason?: string } {
-  const { text, finishReason, blockReason, thoughtOnly } = extractGeminiText(response);
-  if (!text.trim()) {
-    console.warn(
-      `[coachAI] Gemini returned no answer text (finishReason=${finishReason ?? 'none'}, blockReason=${blockReason ?? 'none'}, thoughtOnly=${thoughtOnly})`
-    );
-  }
-
-  return { text, finishReason };
 }
 
 function parseCoachResponse(raw: string): CoachResponse {

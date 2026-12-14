@@ -142,7 +142,12 @@
       "initializing": "Инициализация Health Connect...",
       "syncing": "Синхронизация данных о здоровье...",
       "processing": "Обработка...",
-      "continue": "Продолжить"
+      "continue": "Продолжить",
+      "primingIos": "Apple Health спросит, какие данные передавать. Когда он спросит, за какой период, выберите всю историю, чтобы старые тренды не были пустыми.",
+      "primingAndroid": "Health Connect спросит, какие данные передавать. Musclog использует их для веса, питания, шагов и тренировок, и вы можете изменить это в любой момент.",
+      "installHealthConnect": "Установить Health Connect",
+      "openHealthConnectSettings": "Открыть настройки Health Connect",
+      "promptLocked": "Android перестал показывать экран разрешений после того, как его закрыли дважды. Откройте настройки Health Connect, чтобы разрешить доступ."
     },
     "landing": {
       "getStarted": "Начать",

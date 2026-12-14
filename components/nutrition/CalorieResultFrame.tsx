@@ -7,8 +7,14 @@ import { Sticker } from '@/components/skin/Sticker';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
-export function CalorieResultFrame({ children }: { children: ReactNode }) {
+export function CalorieResultFrame({
+  children,
+}: {
+  children: ReactNode | ((ink: string) => ReactNode);
+}) {
   const theme = useTheme();
+  const ink = isPlated(theme.skin) ? theme.skin.tones.primary.ink : theme.colors.text.onAccent;
+  const content = typeof children === 'function' ? children(ink) : children;
 
   if (isPlated(theme.skin)) {
     return (
@@ -28,10 +34,12 @@ export function CalorieResultFrame({ children }: { children: ReactNode }) {
       >
         <View className="absolute -top-4 right-3">
           <Sticker tone="yellow" size={52} tilt={8}>
-            {(ink) => <MaterialIcons name="bolt" size={theme.iconSize.xl} color={ink} />}
+            {(stickerInk) => (
+              <MaterialIcons name="bolt" size={theme.iconSize.xl} color={stickerInk} />
+            )}
           </Sticker>
         </View>
-        {children}
+        {content}
       </SkinSurface>
     );
   }
@@ -64,7 +72,7 @@ export function CalorieResultFrame({ children }: { children: ReactNode }) {
           style={{ opacity: 0.2 }}
         />
       </View>
-      <View className="relative z-10">{children}</View>
+      <View className="relative z-10">{content}</View>
     </View>
   );
 }

@@ -5,7 +5,8 @@
       "all": "Tümü",
       "highProtein": "Yüksek protein",
       "breakfast": "Kahvaltı",
-      "lunch": "Öğle yemeği"
+      "lunch": "Öğle yemeği",
+      "archived": "Arşivlenmiş"
     },
     "tags": {
       "highProtein": "Yüksek protein",
@@ -35,6 +36,16 @@
     "newMeal": "Yeni öğün",
     "createFirstMeal": "Başlamak için ilk öğününü oluştur",
     "tryDifferentFilter": "Farklı bir filtre dene",
+    "archive": "Öğünü arşivle",
+    "archiveDescription": "Aktif öğünlerinden gizle",
+    "archiveSuccess": "Öğün arşivlendi",
+    "archiveError": "Öğün arşivlenemedi",
+    "unarchive": "Öğünü arşivden çıkar",
+    "unarchiveDescription": "Aktif öğünlerine geri yükle",
+    "unarchiveSuccess": "Öğün arşivden çıkarıldı",
+    "unarchiveError": "Öğün arşivden çıkarılamadı",
+    "noArchivedMeals": "Arşivlenmiş öğün yok",
+    "noArchivedMealsDescription": "Arşivlenmiş öğünler burada görünecek",
     "loadingMore": "Daha fazlası yükleniyor...",
     "loadMore": "Daha fazla yükle",
     "customMeal": "Özel öğün",

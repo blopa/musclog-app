@@ -13,6 +13,7 @@ import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { healthConnectService, HealthConnectStatus } from './healthConnect';
+import { isHealthScopeEnabled } from './healthSyncScopes';
 
 export interface SegmentItem {
   exerciseName: string;
@@ -115,10 +116,19 @@ function formatSegmentBreakdown(
     .join('; ');
 }
 
+/**
+ * `manual` is a person choosing "Save to Health Connect" for one workout; it ignores the
+ * "Export workouts" category switch, which only stops the automatic writes (cardio sessions).
+ */
 export async function writeWorkoutToHealthConnect(
-  payload: CompletedWorkoutPayload
+  payload: CompletedWorkoutPayload,
+  options: { manual?: boolean } = {}
 ): Promise<string | undefined> {
   if (Platform.OS !== 'android') {
+    return undefined;
+  }
+
+  if (!options.manual && !(await isHealthScopeEnabled('writeHealthWorkouts'))) {
     return undefined;
   }
 

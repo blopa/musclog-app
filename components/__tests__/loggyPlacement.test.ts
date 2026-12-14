@@ -5,14 +5,13 @@ const root = join(__dirname, '..', '..');
 
 const MAY_RENDER_LOGGY: Record<string, string> = {
   'app/app/onboarding/first-workout.tsx': 'the last step of setup, ready to train',
-  'app/app/onboarding/landing.tsx':
+  'components/onboarding/LandingHero.tsx':
     'setup opens with him in his default pose; the splash showed the mark',
   'app/app/year-in-review.tsx': 'the year story had nothing to tell, or failed to load',
   'components/ConfettiOverlay.tsx': 'the once-ever firsts bring him with the confetti',
   'components/ConfettiOverlay.web.tsx': 'the once-ever firsts bring him with the confetti',
   'components/LoggyCameo.tsx': 'the timed pop-in-and-leave for those firsts',
   'components/WorkoutSummaryCelebration.tsx': 'the finished workout, in place of the trophy',
-  'components/WorkoutSummaryCelebration.web.tsx': 'the finished workout, in place of the trophy',
   'components/comeback/ComebackCard.tsx': 'the offer after a long break only, never the ramp',
   'components/home/YearInReviewCard.tsx': 'the season offer of the year story',
   'components/modals/SupporterModal.tsx':

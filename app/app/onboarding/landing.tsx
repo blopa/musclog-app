@@ -1,13 +1,5 @@
 import { useRouter } from 'expo-router';
-import {
-  Bot,
-  Download,
-  Lock,
-  type LucideIcon,
-  ScanLine,
-  Settings2,
-  Zap,
-} from 'lucide-react-native';
+import { Bot, Download, type LucideIcon, ScanLine, Settings2, Zap } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -22,10 +14,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useHasCamera } from '@/components/CameraView';
-import { LoggyPose } from '@/components/LoggyPose';
-import { MasterLayout } from '@/components/MasterLayout';
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
+import { LandingHero } from '@/components/onboarding/LandingHero';
+import { ScreenLayout } from '@/components/ScreenLayout';
+import { PlatedKey } from '@/components/skin/PlatedKey';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -46,11 +39,63 @@ import {
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
+import { isPlated, type ToneName } from '@/utils/skin';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
 const LANDING_POSE_MAX_HEIGHT = 152;
-const LANDING_POSE_MIN_HEIGHT = 88;
 const LANDING_RESERVED_HEIGHT = 672;
+const LANDING_KEY_FACE = 36;
+
+type LandingActionKeyProps = {
+  icon: LucideIcon;
+  tone: ToneName;
+  accessibilityLabel: string;
+  disabled: boolean;
+  onPress: () => void;
+};
+
+function LandingActionKey({
+  icon: Icon,
+  tone,
+  accessibilityLabel,
+  disabled,
+  onPress,
+}: LandingActionKeyProps) {
+  const theme = useTheme();
+  const opacity = disabled ? theme.colors.opacity.medium : theme.colors.opacity.full;
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedKey
+        face={LANDING_KEY_FACE}
+        tone={tone}
+        radius={theme.borderRadius.control}
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityLabel={accessibilityLabel}
+        style={{ opacity }}
+      >
+        {(ink) => <Icon size={20} color={ink} />}
+      </PlatedKey>
+    );
+  }
+
+  return (
+    <TouchableOpacity
+      className="rounded-control p-2"
+      style={{
+        backgroundColor: theme.colors.background.scrim30,
+        opacity,
+      }}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+    >
+      <Icon size={20} color={theme.colors.text.primary} />
+    </TouchableOpacity>
+  );
+}
 
 type SetupOptionProps = {
   label: string;
@@ -78,7 +123,10 @@ function SetupOption({ label, labelAccessory, note, icon, variant, onPress }: Se
       />
       <Text
         className="text-center"
-        style={{ color: theme.colors.text.tertiary, fontSize: theme.typography.fontSize.xs }}
+        style={{
+          color: isPlated(theme.skin) ? theme.colors.text.secondary : theme.colors.text.tertiary,
+          fontSize: theme.typography.fontSize.xs,
+        }}
       >
         {note}
       </Text>
@@ -88,6 +136,7 @@ function SetupOption({ label, labelAccessory, note, icon, variant, onPress }: Se
 
 export default function LandingScreen() {
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
@@ -190,18 +239,7 @@ export default function LandingScreen() {
   }, [decryptionPhrase, router, showSnackbar, t]);
 
   return (
-    <MasterLayout showNavigationMenu={false}>
-      <View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: theme.colors.background.primary,
-        }}
-      />
-
+    <ScreenLayout>
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="flex-1">
           <ScrollView
@@ -215,106 +253,25 @@ export default function LandingScreen() {
                 className="flex-row items-center justify-end gap-2"
                 style={{ height: theme.size['12'] }}
               >
-                <TouchableOpacity
-                  className="rounded-control p-2"
-                  style={{
-                    backgroundColor: theme.colors.background.scrim30,
-                    opacity: isInitializing
-                      ? theme.colors.opacity.medium
-                      : theme.colors.opacity.full,
-                  }}
+                <LandingActionKey
+                  icon={Download}
+                  tone="cyan"
                   onPress={() => setImportModalVisible(true)}
                   disabled={isInitializing}
                   accessibilityLabel={t('onboarding.landing.importData')}
-                  accessibilityRole="button"
-                >
-                  <Download size={20} color={theme.colors.text.primary} />
-                </TouchableOpacity>
+                />
                 {hasCamera ? (
-                  <TouchableOpacity
-                    className="rounded-control p-2"
-                    style={{
-                      backgroundColor: theme.colors.background.scrim30,
-                      opacity: isInitializing
-                        ? theme.colors.opacity.medium
-                        : theme.colors.opacity.full,
-                    }}
+                  <LandingActionKey
+                    icon={ScanLine}
+                    tone="lilac"
                     onPress={() => setOpticalImportVisible(true)}
                     disabled={isInitializing}
                     accessibilityLabel={t('onboarding.landing.importOptically')}
-                    accessibilityRole="button"
-                  >
-                    <ScanLine size={20} color={theme.colors.text.primary} />
-                  </TouchableOpacity>
+                  />
                 ) : null}
               </View>
 
-              <View className="grow items-center justify-center gap-8 py-6">
-                {poseHeight >= LANDING_POSE_MIN_HEIGHT ? (
-                  <LoggyPose pose="default" height={poseHeight} />
-                ) : null}
-
-                <View className="mt-4 items-center gap-2">
-                  <Text
-                    className="font-bold leading-none"
-                    style={{
-                      color: theme.colors.text.primary,
-                      fontSize: theme.typography.fontSize['4xl'],
-                      lineHeight: theme.typography.fontSize['4xl'] * 1.1,
-                    }}
-                  >
-                    {t('onboarding.landing.appName')}
-                  </Text>
-
-                  <Text
-                    className="font-bold"
-                    style={{
-                      color: theme.colors.accent.primary,
-                      fontSize: theme.typography.fontSize.lg,
-                    }}
-                  >
-                    {t('onboarding.landing.tagline')}
-                  </Text>
-
-                  <Text
-                    className="mt-2 text-center"
-                    style={{
-                      color: theme.colors.text.tertiary,
-                      fontSize: theme.typography.fontSize.sm,
-                      maxWidth: theme.maxWidth.md,
-                      lineHeight: theme.typography.fontSize.sm * 1.5,
-                    }}
-                  >
-                    {t('onboarding.landing.description')}
-                  </Text>
-
-                  <View className="mt-3 flex-row items-center gap-2">
-                    <Lock size={14} color={theme.colors.text.secondary} />
-                    <Text
-                      style={{
-                        color: theme.colors.text.secondary,
-                        fontSize: theme.typography.fontSize.xs,
-                      }}
-                    >
-                      {t('onboarding.landing.storedLocally')}
-                    </Text>
-                  </View>
-
-                  <Text
-                    className="text-center"
-                    style={{
-                      color: theme.colors.text.secondary,
-                      fontSize: theme.typography.fontSize.xs,
-                      maxWidth: theme.maxWidth.md,
-                    }}
-                  >
-                    {t('onboarding.landing.crashReports', {
-                      settings: t('settings.title'),
-                      section: t('settings.appBehaviorSettings.title'),
-                    })}
-                  </Text>
-                </View>
-              </View>
+              <LandingHero poseHeight={poseHeight} />
 
               <View className="gap-3 pb-8 pt-4">
                 {isInitializing ? (
@@ -412,6 +369,7 @@ export default function LandingScreen() {
                         style={{
                           color: theme.colors.accent.primary,
                           fontSize: theme.typography.fontSize.xs,
+                          fontWeight: plated ? theme.typography.fontWeight.semibold : undefined,
                           textDecorationLine: 'underline',
                         }}
                       >
@@ -432,6 +390,7 @@ export default function LandingScreen() {
                         style={{
                           color: theme.colors.accent.primary,
                           fontSize: theme.typography.fontSize.xs,
+                          fontWeight: plated ? theme.typography.fontWeight.semibold : undefined,
                           textDecorationLine: 'underline',
                         }}
                       >
@@ -507,6 +466,6 @@ export default function LandingScreen() {
         onClose={() => setOpticalImportVisible(false)}
         visible={opticalImportVisible}
       />
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

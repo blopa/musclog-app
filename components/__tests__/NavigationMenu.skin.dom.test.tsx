@@ -34,7 +34,10 @@ jest.mock('expo-haptics', () => ({
 }));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t: (key: string) => mockLabels[key] ?? key }),
+}));
+jest.mock('@/hooks/useMeasuredWidth', () => ({
+  useMeasuredWidth: () => ({ width: 69, fontScale: 1, onLayout: jest.fn() }),
 }));
 jest.mock('@/components/CameraView', () => ({ useHasCamera: () => false }));
 jest.mock('@/components/CoachUnreadBadgeIcon', () => ({ CoachUnreadBadgeIcon: () => null }));
@@ -61,10 +64,14 @@ jest.mock('@/utils/voiceInput', () => ({
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 
 const mockNavigate = jest.fn();
+let mockLabels: Record<string, string> = {};
 const theme = jest.mocked(useTheme);
 
 describe('NavigationMenu skin', () => {
-  beforeEach(() => mockNavigate.mockClear());
+  beforeEach(() => {
+    mockNavigate.mockClear();
+    mockLabels = {};
+  });
 
   it('keeps flat destinations and navigation', () => {
     theme.mockReturnValue(THEMES['kinetic-depth']);
@@ -94,5 +101,33 @@ describe('NavigationMenu skin', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'home.navigation.workouts' }));
     expect(mockNavigate).toHaveBeenCalled();
+  });
+
+  it('shrinks a plated label to its slot and keeps the side padding off it', () => {
+    theme.mockReturnValue(THEMES['kinetic-retro']);
+    mockLabels = {
+      'home.navigation.home': 'Workouts',
+      'home.navigation.workouts': 'Тренировки',
+      'home.navigation.food': 'Food',
+    };
+    render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
+
+    const long = screen.getByText('Тренировки');
+    expect(long.style.fontSize).toBe('10px');
+    expect(screen.getByText('Workouts').style.fontSize).toBe('12px');
+    expect(screen.getByText('Food').style.fontSize).toBe('12px');
+    expect((screen.getByText('Workouts').parentElement as HTMLElement).style.minWidth).toBe('62px');
+
+    const inactive = long.parentElement as HTMLElement;
+    expect(inactive.style.paddingLeft).toBe('0px');
+    expect(inactive.style.borderLeftWidth).toBe('0px');
+  });
+
+  it('leaves the flat labels at their class size', () => {
+    theme.mockReturnValue(THEMES['kinetic-depth']);
+    mockLabels = { 'home.navigation.workouts': 'Тренировки' };
+    render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
+
+    expect(screen.getByText('Тренировки').style.fontSize).toBe('');
   });
 });

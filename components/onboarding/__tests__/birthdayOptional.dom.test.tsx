@@ -11,6 +11,7 @@ const mockReadBodyStatsDraft = jest.fn(async (): Promise<{ birthDate?: string }>
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({}) }));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').enUS,
 }));
@@ -29,8 +30,8 @@ jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/MasterLayout', () => ({
-  MasterLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+jest.mock('@/components/ScreenLayout', () => ({
+  ScreenLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/BottomButtonWrapper', () => ({
   BottomButtonWrapper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

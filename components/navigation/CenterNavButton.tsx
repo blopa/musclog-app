@@ -168,7 +168,7 @@ function SkinCenterNavButton({
       onAccessibilityAction={onAccessibilityAction}
       className="z-10 select-none items-center justify-center gap-1"
       style={[
-        width < 350 ? { width: '20%' } : { flex: 1 },
+        { width: diameter },
         followsFinger && Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null,
       ]}
       pressRetentionOffset={followsFinger ? KEEP_TOUCH : undefined}

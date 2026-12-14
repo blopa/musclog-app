@@ -1,15 +1,20 @@
 import { format } from 'date-fns';
 import { Download, Edit, Info, RefreshCw, Share2, Trophy } from 'lucide-react-native';
-import { createElement, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentProps, createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
+import { PlatedKey } from '@/components/skin/PlatedKey';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
+import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary';
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
 import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import type { Units } from '@/constants/settings';
@@ -25,6 +30,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useExerciseVolumeTrend } from '@/hooks/useExerciseVolumeTrend';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { usePastWorkoutDetail } from '@/hooks/usePastWorkoutDetail';
@@ -38,6 +44,7 @@ import { layoutTableColumns } from '@/utils/fitText';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -62,7 +69,7 @@ type WorkoutSummaryCardProps = {
   onEdit?: () => void;
 };
 
-function WorkoutSummaryCard({
+function FlatWorkoutSummaryCard({
   totalTime,
   volume,
   calories,
@@ -155,6 +162,29 @@ function WorkoutSummaryCard({
   );
 }
 
+function WorkoutSummaryCard(props: WorkoutSummaryCardProps) {
+  const { skin } = useTheme();
+  const { t } = useTranslation();
+  const { locale } = useFormatAppNumber();
+  const { formatEnergy, unitLabel } = useEnergyUnit();
+
+  if (!isPlated(skin)) {
+    return <FlatWorkoutSummaryCard {...props} />;
+  }
+
+  return (
+    <PlatedWorkoutSummary
+      duration={formatWorkoutDuration(props.totalTime)}
+      volume={formatDisplayWeightKg(locale, props.units, props.volume)}
+      volumeUnit={t(props.weightUnitKey)}
+      energy={formatEnergy(props.calories)}
+      energyUnit={unitLabel}
+      onEditTime={props.onEditTime}
+      onEdit={props.onEdit}
+    />
+  );
+}
+
 function tableColumnStyle(basis: number) {
   return { flexBasis: basis, flexGrow: 1, flexShrink: 1, minWidth: 0 } as const;
 }
@@ -168,29 +198,38 @@ function SetRow({ set, columns }: SetRowProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const textDecorationLine = set.isSkipped ? ('line-through' as const) : ('none' as const);
-  const valueColor = set.isSkipped ? theme.colors.text.tertiary : theme.colors.text.primary;
+  const highlighted = set.isHighlighted && !set.isSkipped;
+  const { skin } = theme;
+  const sticker = highlighted && isPlated(skin) ? skin.tones.yellow : null;
+  const restingColor = set.isSkipped ? theme.colors.text.tertiary : theme.colors.text.primary;
+  const valueColor = sticker?.ink ?? restingColor;
+  const numberColor = set.isHighlighted ? theme.colors.accent.primary : theme.colors.text.tertiary;
+  const rowSurface = sticker
+    ? {
+        backgroundColor: sticker.fill,
+        borderColor: sticker.outline,
+        borderRadius: theme.borderRadius.tag,
+        borderWidth: skin.outline.regular,
+        marginVertical: theme.spacing.gap.xs,
+      }
+    : {
+        backgroundColor: highlighted ? theme.colors.accent.primary5 : 'transparent',
+        borderBottomColor: theme.colors.background.ink5,
+      };
 
   return (
     <View
-      className="flex-row items-center border-b"
-      style={{
-        backgroundColor:
-          set.isHighlighted && !set.isSkipped ? theme.colors.accent.primary5 : 'transparent',
-        borderBottomColor: theme.colors.background.ink5,
-        opacity: set.isSkipped ? 0.6 : 1,
-      }}
+      className={sticker ? 'flex-row items-center' : 'flex-row items-center border-b'}
+      style={[rowSurface, { opacity: set.isSkipped ? 0.6 : 1 }]}
     >
       <View className="items-center py-3" style={tableColumnStyle(columns[0])}>
         <View className="flex-row items-center gap-1">
-          {set.isHighlighted && !set.isSkipped ? (
-            <Trophy size={12} color={theme.colors.accent.primary} />
+          {highlighted ? (
+            <Trophy size={12} color={sticker?.ink ?? theme.colors.accent.primary} />
           ) : null}
           <Text
             className="font-bold"
-            style={{
-              color: set.isHighlighted ? theme.colors.accent.primary : theme.colors.text.tertiary,
-              textDecorationLine,
-            }}
+            style={{ color: sticker?.ink ?? numberColor, textDecorationLine }}
           >
             {set.isWarmup ? 'W' : set.setNumber}
           </Text>
@@ -246,12 +285,20 @@ function SetsTable({ sets }: SetsTableProps) {
       fontScale,
     }
   );
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const headerStyle = {
     fontSize,
     fontWeight: theme.typography.fontWeight.semibold,
-    color: theme.colors.text.tertiary,
+    color: plated ? theme.colors.text.primary : theme.colors.text.tertiary,
     textAlign: 'center',
   } as const;
+  const headerRule = plated
+    ? { borderBottomColor: skin.tones.dark.outline, borderBottomWidth: skin.outline.regular }
+    : {
+        backgroundColor: theme.colors.background.ink5,
+        borderBottomColor: theme.colors.background.ink5,
+      };
 
   return (
     <View
@@ -262,13 +309,7 @@ function SetsTable({ sets }: SetsTableProps) {
         paddingBottom: theme.spacing.padding.base,
       }}
     >
-      <View
-        className="flex-row border-b"
-        style={{
-          backgroundColor: theme.colors.background.ink5,
-          borderBottomColor: theme.colors.background.ink5,
-        }}
-      >
+      <View className="flex-row border-b" style={headerRule}>
         <View className="items-center py-2" style={tableColumnStyle(bases[0])}>
           <Text style={headerStyle}>{headers[0]}</Text>
         </View>
@@ -306,10 +347,74 @@ type ExerciseCardProps = {
   exercise: WorkoutExercise;
   onEdit?: (exerciseId?: string) => void;
   onInfo?: (exerciseId: string) => void;
-  onClose?: () => void;
 };
 
-function ExerciseCard({ exercise, onEdit, onInfo, onClose }: ExerciseCardProps) {
+const EXERCISE_TONES: ToneName[] = ['cyan', 'pink', 'orange', 'lilac'];
+const EXERCISE_STICKER_SIZE = 32;
+const EXERCISE_KEY_FACE = 34;
+
+function PlatedExerciseCard({
+  exercise,
+  index,
+  onEdit,
+  onInfo,
+}: ExerciseCardProps & { index: number }) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const isCramped = useIsCramped();
+  const tone = EXERCISE_TONES[index % EXERCISE_TONES.length];
+
+  return (
+    <View style={{ opacity: exercise.isSkipped ? 0.7 : 1 }}>
+      <PlatedBandCard
+        tone={tone}
+        plateTone={tone}
+        title={exercise.name}
+        titleStruck={exercise.isSkipped}
+        subtitle={
+          exercise.isSkipped
+            ? t('workout.skipped')
+            : t('workoutDetail.minsSpent', { minutes: exercise.timeSpent })
+        }
+        leading={
+          isCramped ? null : (
+            <Sticker size={EXERCISE_STICKER_SIZE} tone="paper" tilt={tiltFor(index)}>
+              {(ink) => createElement(exercise.icon, { size: theme.iconSize.sm, color: ink })}
+            </Sticker>
+          )
+        }
+        trailing={
+          <>
+            <PlatedKey
+              face={EXERCISE_KEY_FACE}
+              tone="paper"
+              radius={theme.borderRadius.inner}
+              accessibilityLabel={t('common.a11y.moreInfo')}
+              hitSlop={4}
+              onPress={() => onInfo?.(exercise.id)}
+            >
+              {(ink) => <Info size={theme.iconSize.sm} color={ink} strokeWidth={2.5} />}
+            </PlatedKey>
+            <PlatedKey
+              face={EXERCISE_KEY_FACE}
+              tone="paper"
+              radius={theme.borderRadius.inner}
+              accessibilityLabel={t('common.edit')}
+              hitSlop={4}
+              onPress={() => onEdit?.(exercise.id)}
+            >
+              {(ink) => <Edit size={theme.iconSize.sm} color={ink} strokeWidth={2.5} />}
+            </PlatedKey>
+          </>
+        }
+      >
+        <SetsTable sets={exercise.sets} />
+      </PlatedBandCard>
+    </View>
+  );
+}
+
+function ExerciseCard({ exercise, onEdit, onInfo }: ExerciseCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -376,31 +481,102 @@ function ExerciseCard({ exercise, onEdit, onInfo, onClose }: ExerciseCardProps) 
   );
 }
 
+type MusclesWorkedSectionProps = {
+  muscleGroups: string[];
+  captureRef: ComponentProps<typeof WorkoutMusclesDetails>['captureRef'];
+  isCapturing: boolean;
+  onShare: () => void;
+};
+
+function MusclesWorkedSection({
+  muscleGroups,
+  captureRef,
+  isCapturing,
+  onShare,
+}: MusclesWorkedSectionProps) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const title = t('workoutDetail.musclesWorked');
+  const ShareIcon = Platform.OS === 'web' ? Download : Share2;
+  const shareLabel =
+    Platform.OS === 'web' ? t('common.a11y.downloadImage') : t('common.a11y.shareImage');
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedBandCard
+        tone="lilac"
+        title={title}
+        trailing={
+          <PlatedKey
+            face={EXERCISE_KEY_FACE}
+            tone="paper"
+            radius={theme.borderRadius.inner}
+            accessibilityLabel={shareLabel}
+            disabled={isCapturing}
+            hitSlop={6}
+            onPress={onShare}
+          >
+            {(ink) => <ShareIcon size={theme.iconSize.sm} color={ink} strokeWidth={2.5} />}
+          </PlatedKey>
+        }
+      >
+        <WorkoutMusclesDetails muscleGroups={muscleGroups} captureRef={captureRef} embedded />
+      </PlatedBandCard>
+    );
+  }
+
+  return (
+    <View>
+      <View className="mb-2 flex-row items-center justify-between px-1">
+        <Text className="text-xs font-semibold text-text-tertiary">{title}</Text>
+        {!isCapturing ? (
+          <MenuButton
+            accessibilityLabel={shareLabel}
+            icon={ShareIcon}
+            size="sm"
+            color={theme.colors.text.tertiary}
+            onPress={onShare}
+          />
+        ) : null}
+      </View>
+      <WorkoutMusclesDetails muscleGroups={muscleGroups} captureRef={captureRef} />
+    </View>
+  );
+}
+
 type ExercisesSectionProps = {
   exercises: WorkoutExercise[];
   onEdit?: (exerciseId?: string) => void;
   onInfo?: (exerciseId: string) => void;
-  onClose?: () => void;
 };
 
-function ExercisesSection({ exercises, onEdit, onInfo, onClose }: ExercisesSectionProps) {
+function ExercisesSection({ exercises, onEdit, onInfo }: ExercisesSectionProps) {
   const { t } = useTranslation();
+  const { skin } = useTheme();
+  const plated = isPlated(skin);
+  const heading = t('workoutDetail.exercisesCount', { count: exercises.length });
 
   return (
     <View className="flex-col gap-4">
-      <Text className="px-1 text-xs font-semibold text-text-tertiary">
-        {t('workoutDetail.exercisesCount', { count: exercises.length })}
-      </Text>
+      {plated ? (
+        <PlatedHeadingTag label={heading} />
+      ) : (
+        <Text className="px-1 text-xs font-semibold text-text-tertiary">{heading}</Text>
+      )}
 
-      {exercises.map((exercise) => (
-        <ExerciseCard
-          key={exercise.id}
-          exercise={exercise}
-          onEdit={onEdit}
-          onInfo={onInfo}
-          onClose={onClose}
-        />
-      ))}
+      {exercises.map((exercise, index) =>
+        plated ? (
+          <PlatedExerciseCard
+            key={exercise.id}
+            exercise={exercise}
+            index={index}
+            onEdit={onEdit}
+            onInfo={onInfo}
+          />
+        ) : (
+          <ExerciseCard key={exercise.id} exercise={exercise} onEdit={onEdit} onInfo={onInfo} />
+        )
+      )}
 
       <View className="h-8" />
     </View>
@@ -617,15 +793,18 @@ export default function PastWorkoutDetailModal({
           sets: exerciseSets.map((s) => ({ reps: s.reps ?? 0, weight: s.weight ?? 0 })),
         }));
 
-      const hcRecordId = await writeWorkoutToHealthConnect({
-        workoutName: log.workoutName,
-        startedAt: log.startedAt,
-        completedAt: log.completedAt!,
-        totalVolume: log.totalVolume ?? undefined,
-        caloriesBurned: log.caloriesBurned ?? undefined,
-        workoutType: log.type ?? undefined,
-        segmentItems,
-      });
+      const hcRecordId = await writeWorkoutToHealthConnect(
+        {
+          workoutName: log.workoutName,
+          startedAt: log.startedAt,
+          completedAt: log.completedAt!,
+          totalVolume: log.totalVolume ?? undefined,
+          caloriesBurned: log.caloriesBurned ?? undefined,
+          workoutType: log.type ?? undefined,
+          segmentItems,
+        },
+        { manual: true }
+      );
 
       if (hcRecordId) {
         await database.write(async () => {
@@ -716,6 +895,7 @@ export default function PastWorkoutDetailModal({
 
         {workout.notes ? (
           <SkinBox
+            tone="highlight"
             className="gap-1 rounded-card p-4"
             style={{ backgroundColor: theme.colors.background.ink5 }}
             testID="workout-notes"
@@ -750,30 +930,12 @@ export default function PastWorkoutDetailModal({
         ) : null}
 
         {allWorkoutMuscles.length > 0 ? (
-          <View>
-            <View className="mb-2 flex-row items-center justify-between px-1">
-              <Text className="text-xs font-semibold text-text-tertiary">
-                {t('workoutDetail.musclesWorked')}
-              </Text>
-              {!isMusclesCapturing ? (
-                <MenuButton
-                  accessibilityLabel={
-                    Platform.OS === 'web'
-                      ? t('common.a11y.downloadImage')
-                      : t('common.a11y.shareImage')
-                  }
-                  icon={Platform.OS === 'web' ? Download : Share2}
-                  size="sm"
-                  color={theme.colors.text.tertiary}
-                  onPress={() => shareMuscles(t('workoutDetail.musclesWorked'))}
-                />
-              ) : null}
-            </View>
-            <WorkoutMusclesDetails
-              muscleGroups={allWorkoutMuscles}
-              captureRef={musclesCaptureRef}
-            />
-          </View>
+          <MusclesWorkedSection
+            muscleGroups={allWorkoutMuscles}
+            captureRef={musclesCaptureRef}
+            isCapturing={isMusclesCapturing}
+            onShare={() => shareMuscles(t('workoutDetail.musclesWorked'))}
+          />
         ) : null}
 
         <ExercisesSection
@@ -787,7 +949,6 @@ export default function PastWorkoutDetailModal({
             setIsEditModalVisible(true);
           }}
           onInfo={setInfoExerciseId}
-          onClose={onClose}
         />
       </View>
 

@@ -48,7 +48,7 @@ describe('onboardingTraining', () => {
 
   it('keeps beginners on full-body plans and clamps odd day counts', () => {
     const fullBody = titles.indexOf('Full Body (3-Day)');
-    expect(pickStarterTemplateIndex('gym', 'beginner', 5)).toBe(fullBody);
+    expect(pickStarterTemplateIndex('gym', 'beginner', 4)).toBe(fullBody);
     expect(pickStarterTemplateIndex('gym', 'beginner', 99)).toBe(fullBody);
     expect(pickStarterTemplateIndex('gym', 'beginner', 0)).toBe(
       titles.indexOf('2-Day Full Body (A/B)')

@@ -64,13 +64,13 @@ describe('toTrainingSetup', () => {
     expect(
       toTrainingSetup({
         trainingLocation: 'gym',
-        trainingDaysPerWeek: 5,
+        trainingDaysPerWeek: 4,
         trainingAutonomy: 'manual',
         breakLength: '3to6m',
       })
     ).toEqual({
       location: 'gym',
-      daysPerWeek: 5,
+      daysPerWeek: 4,
       autonomy: 'manual',
       comingBack: { breakLength: '3to6m' },
     });

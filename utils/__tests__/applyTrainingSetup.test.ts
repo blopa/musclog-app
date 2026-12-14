@@ -61,7 +61,7 @@ describe('applyTrainingSetup', () => {
   describe('when the person is coming back', () => {
     const setup = {
       location: 'home' as const,
-      daysPerWeek: 5,
+      daysPerWeek: 4,
       autonomy: 'suggest' as const,
       comingBack: { breakLength: '3to6m' as const },
     };

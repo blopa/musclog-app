@@ -26,6 +26,8 @@
     "failed": "Das konnte nicht gespeichert werden. Bitte versuche es erneut.",
     "needsDistanceAndTime": "Gib eine Distanz und eine Dauer ein, um zu speichern.",
     "futureError": "Das liegt in der Zukunft. Wähle, wann du fertig warst.",
-    "noPace": "—"
+    "noPace": "—",
+    "exportToHealth": "In {{app}} exportieren",
+    "exportToHealthSubtitle": "Ausschalten, um diese Einheit nicht an {{app}} zu senden, zum Beispiel wenn deine Uhr sie schon aufgezeichnet hat."
   }
 }

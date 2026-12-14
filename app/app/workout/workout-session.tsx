@@ -6,7 +6,6 @@ import { ActivityIndicator, type LayoutChangeEvent, Text, View } from 'react-nat
 import { SessionSensorBar } from '@/components/devices/SessionSensorBar';
 import { SessionSensorPanel } from '@/components/devices/SessionSensorPanel';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
-import { MasterLayout } from '@/components/MasterLayout';
 import { AddExerciseToSessionModal } from '@/components/modals/AddExerciseToSessionModal';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import CreateWorkoutModal from '@/components/modals/CreateWorkoutModal';
@@ -15,6 +14,7 @@ import { ReplaceExerciseModal } from '@/components/modals/ReplaceExerciseModal';
 import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import { ExerciseNotesSheet } from '@/components/workout/ExerciseNotesSheet';
 import { PlateCalculatorSheet } from '@/components/workout/PlateCalculatorSheet';
@@ -814,6 +814,10 @@ export default function WorkoutSessionScreen() {
         <Button
           label={t('trainingFlow.finish')}
           variant="outline"
+          platedTone="lilac"
+          stickerTone="primary"
+          size="md"
+          width="auto"
           onPress={() => setPanel('end')}
         />
       </View>
@@ -856,7 +860,7 @@ export default function WorkoutSessionScreen() {
   }
 
   return (
-    <MasterLayout showNavigationMenu={false}>
+    <ScreenLayout>
       <AreaLockGate area="workout">
         <View className="flex-1" onLayout={handleSessionFrameLayout}>
           <SessionTopBar
@@ -874,6 +878,6 @@ export default function WorkoutSessionScreen() {
         {modal}
         <RestAlertsPrompt hasCompletedSet={done > 0} />
       </AreaLockGate>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

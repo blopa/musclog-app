@@ -59,8 +59,8 @@ import { PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { PlatedResultRow } from '@/components/skin/PlatedResultRow';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
-import { TextButton } from '@/components/theme/TextButton';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
@@ -1302,7 +1302,7 @@ export function FoodSearchModal({
   };
 
   const headerRight = onCreatePress ? (
-    <TextButton
+    <HeaderCreateButton
       label={t('foodSearch.createFood')}
       onPress={() => onCreatePress(searchQuery.trim() || undefined)}
     />
@@ -1322,7 +1322,7 @@ export function FoodSearchModal({
         scrollable={false}
       >
         <View className="h-4" />
-        <View className="flex-1 bg-bg-primary">
+        <View className="flex-1">
           <View className="border-b border-border-light bg-bg-primary px-4 pb-2">
             <View className="relative">
               <View
@@ -1392,10 +1392,9 @@ export function FoodSearchModal({
             onEndReached={handleEndReached}
             onEndReachedThreshold={0.5}
             keyboardShouldPersistTaps="handled"
-            className="flex-1 bg-bg-primary"
+            className="flex-1"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              backgroundColor: theme.colors.background.primary,
               padding: theme.spacing.padding.base,
               paddingBottom: theme.spacing.padding['80'],
             }}

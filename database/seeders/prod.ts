@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 
 import { COACH_WELCOME_KEYS, COACH_WELCOME_PAYLOAD_JSON } from '@/constants/coachWelcome';
 import { ENCRYPTION_KEY, SEEDING_COMPLETE_KEY } from '@/constants/database';
-import { SUPPORTER_DEVICE_STATE } from '@/constants/misc';
+import { INSTALL_THEME_KEY, SUPPORTER_DEVICE_STATE } from '@/constants/misc';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { defaultFoodSearchSourceForRegion } from '@/constants/settings';
 import {
@@ -33,6 +33,7 @@ import {
 import { MuscleService } from '@/database/services/MuscleService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n, { AVAILABLE_LANGUAGES, EN_US } from '@/lang/lang';
+import { persistInstallTheme } from '@/services/installTheme';
 import { getEncryptionKey } from '@/utils/encryption';
 import { foundationFoodDensity } from '@/utils/foodDensity';
 import { parseFoundationFoodSeed } from '@/utils/foundationFoodSeed';
@@ -50,7 +51,7 @@ export interface SeedProductionDataOptions {
 }
 const clearAsyncStorage = async () => {
   try {
-    await clearAppAsyncStorage([ENCRYPTION_KEY, SUPPORTER_DEVICE_STATE]);
+    await clearAppAsyncStorage([ENCRYPTION_KEY, SUPPORTER_DEVICE_STATE, INSTALL_THEME_KEY]);
     console.log('AsyncStorage has been cleared successfully.');
   } catch (error) {
     console.error('Error clearing AsyncStorage:', error);
@@ -338,6 +339,7 @@ async function runSeedProductionData(options?: SeedProductionDataOptions): Promi
     const seedingComplete = await AsyncStorage.getItem(SEEDING_COMPLETE_KEY);
     if (seedingComplete === 'true') {
       console.log('Production data seeding already completed, skipping');
+      await persistInstallTheme();
       markDbReady();
       return true;
     }
@@ -381,6 +383,7 @@ async function runSeedProductionData(options?: SeedProductionDataOptions): Promi
     await AsyncStorage.setItem(CONFETTI_INTERACTIONS_KEY, JSON.stringify(ALL_CONFETTI_ACTIVITIES));
 
     await seedDatabaseContents(new MigrationService(), onProgress);
+    await persistInstallTheme();
 
     await AsyncStorage.setItem(SEEDING_COMPLETE_KEY, 'true');
     console.log('Production data seeding completed successfully');

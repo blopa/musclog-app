@@ -65,7 +65,52 @@
       "energyUnit": "Energieeinheit",
       "energyUnitKcal": "Kilokalorien",
       "energyUnitKj": "Kilojoule",
-      "energyUnitHint": "Ändert, wie Energie angezeigt und eingegeben wird. Deine Daten bleiben in Kilokalorien gespeichert."
+      "energyUnitHint": "Ändert, wie Energie angezeigt und eingegeben wird. Deine Daten bleiben in Kilokalorien gespeichert.",
+      "healthSync": {
+        "appIos": "Apple Health",
+        "appAndroid": "Health Connect",
+        "lastSynced": "Zuletzt synchronisiert {{time}}",
+        "neverSynced": "Noch nicht synchronisiert",
+        "staleHint": "Die letzte Synchronisierung ist über einen Tag her. Tippe auf „Jetzt synchronisieren“, um aufzuholen.",
+        "batteryTip": "Wenn die Synchronisierung bei geschlossener App stoppt, stelle die Akkunutzung für Musclog und Health Connect in den Telefoneinstellungen auf „Unbeschränkt“.",
+        "scopesHint": "Import holt Daten in Musclog; Export sendet, was du in Musclog erfasst, an {{app}}. Wenn eine Waagen- oder Uhren-App einen Typ bereits in {{app}} schreibt, lass den Export hier aus, damit er nicht doppelt erfasst wird.",
+        "readBodyMetrics": "Körpermaße importieren",
+        "readBodyMetricsSubtitle": "Gewicht, Größe, Körperfett und fettfreie Masse",
+        "writeBodyMetrics": "Körpermaße exportieren",
+        "writeBodyMetricsSubtitle": "Wiegungen und Maße, die du hier erfasst",
+        "readNutrition": "Ernährung importieren",
+        "readNutritionSubtitle": "Mahlzeiten, die andere Apps in {{app}} geschrieben haben",
+        "writeNutrition": "Ernährung exportieren",
+        "writeNutritionSubtitle": "Mahlzeiten, die du hier erfasst",
+        "writeWorkouts": "Workouts exportieren",
+        "writeWorkoutsSubtitle": "Spaziergänge und Läufe, die du erfasst. Jedes Cardio-Protokoll hat auch einen eigenen Schalter, und jedes Workout lässt sich über sein Menü speichern.",
+        "manageAccess": "Zugriff verwalten",
+        "manageAccessSubtitleIos": "So änderst du, was Musclog in Apple Health lesen darf",
+        "manageAccessSubtitleAndroid": "Health Connect öffnen, um zu ändern, was Musclog nutzen darf",
+        "doubleCounting": "Doppelte Zählung beheben",
+        "doubleCountingSubtitle": "Schritte oder Kalorien aus zwei Quellen können sich doppelt addieren",
+        "pauseVsRevokeIos": "Wenn du die Synchronisierung ausschaltest, pausiert nur Musclog. {{app}} führt Musclog weiter als erlaubt, bis du dort die Kategorien ausschaltest, und bereits geschriebene Daten bleiben in {{app}}, bis du sie löschst (Health-App > Profil > Datenschutz > Apps > Musclog > Alle Daten von Musclog löschen).",
+        "pauseVsRevokeAndroid": "Wenn du die Synchronisierung ausschaltest, pausiert nur Musclog. Musclog bleibt in {{app}} erlaubt, bis du dort den Zugriff entfernst, und bereits geschriebene Daten bleiben, bis du sie löschst („Auch Musclog-Daten löschen“ beim Entfernen des Zugriffs wählen).",
+        "missingAccess": "Einige Datentypen werden nicht mit Musclog geteilt. Öffne „Zugriff verwalten“, um das zu ändern.",
+        "promptLocked": "Android zeigt den Berechtigungsdialog nicht mehr an, nachdem er zweimal abgelehnt wurde. Öffne „Zugriff verwalten“, um den Zugriff in Health Connect zu erlauben.",
+        "installHealthConnect": "Health Connect installieren",
+        "installBody": "Health Connect ist auf diesem Telefon nicht installiert oder muss aktualisiert werden.",
+        "iosEmptyHint": "Apple Health teilt Musclog nicht mit, welche Daten du erlaubt hast. Ein leeres Ergebnis kann also bedeuten, dass nichts aufgezeichnet wurde oder der Zugriff aus ist. Prüfe es unter Einstellungen > Datenschutz & Sicherheit > Health > Musclog oder in der Health-App > Profil > Datenschutz > Apps > Musclog.",
+        "limitedHistory": "Apple Health teilt nur einen Teil deines Verlaufs mit Musclog (ab {{date}}), deshalb wirken ältere Diagramme leer. Um mehr zu teilen, öffne die Health-App > Profil > Datenschutz > Apps > Musclog.",
+        "help": {
+          "manage": {
+            "title": "Zugriff in Apple Health ändern",
+            "bodyIos": "Apple erlaubt Apps nicht, die Health-Berechtigungen direkt zu öffnen, also geh selbst dorthin.\n\nÖffne die Health-App, tippe auf dein Profilbild und dann auf Datenschutz > Apps > Musclog. Oder öffne Einstellungen > Datenschutz & Sicherheit > Health > Musclog.\n\nSchalte dort Datentypen ein oder aus oder wähle „Alle ausschalten“, um den Zugriff zu entfernen. Um zu löschen, was Musclog geschrieben hat, nutze auf demselben Bildschirm „Alle Daten von Musclog löschen“."
+          },
+          "doubleCounting": {
+            "title": "Doppelte Zählung beheben",
+            "bodyIos": "Wenn zwei Quellen dieselben Schritte oder Kalorien aufzeichnen (zum Beispiel dein Telefon und eine Uhr), verwendet Apple Health die höher eingestufte.\n\nUm die Reihenfolge zu ändern, öffne die Health-App > Entdecken > wähle die Kategorie (z. B. Schritte) > Datenquellen & Zugriff > Bearbeiten und ziehe die Quellen. Eine neu verbundene App wird oben eingefügt, prüfe die Reihenfolge also nach dem Verbinden.",
+            "bodyAndroid": "Wenn zwei Quellen dieselben Schritte oder denselben Schlaf aufzeichnen, verwendet Health Connect die höher eingestufte.\n\nUm die Reihenfolge zu ändern, öffne Health Connect > Daten verwalten > Datenquellen und Priorität, wähle die Kategorie und ziehe die Quellen. Das Entfernen einer App aus der Liste schließt sie nur aus den Summen aus; sie kann weiter Daten schreiben, bis du ihren Zugriff entfernst.\n\nHerzfrequenz, Ernährung und Workouts werden nicht nach Priorität zusammengeführt, lass daher pro Typ nur eine App schreiben."
+          },
+          "confirmIos": "Einstellungen öffnen",
+          "confirmAndroid": "Health Connect öffnen"
+        }
+      }
     },
     "migration": {
       "title": "Datenmigration",

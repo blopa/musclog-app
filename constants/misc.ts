@@ -53,10 +53,14 @@ export const TRAINING_SETUP_DATA = 'trainingSetupData';
 
 export const HEALTH_CONNECT_PROMPT_PENDING = 'healthConnectPromptPending';
 
+export const HEALTH_CONNECT_PERMISSION_DISMISSALS = 'healthConnectPermissionDismissals';
+
 export const REVIEW_PROMPT_STATE = 'reviewPromptState';
 
 export const PREMIUM_DEVICE_STATE = 'premiumDeviceState';
 
 export const SUPPORTER_DEVICE_STATE = 'supporterDeviceState';
+
+export const INSTALL_THEME_KEY = 'musclog_install_theme';
 
 export const WORKOUT_FIRST_TIP_SEEN = 'workoutFirstTipSeen';

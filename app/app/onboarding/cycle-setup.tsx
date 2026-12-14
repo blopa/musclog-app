@@ -7,6 +7,7 @@ import { Text, View } from 'react-native';
 import { type CycleSetupData, EditCycleSetupData } from '@/components/EditCycleSetupData';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
+import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
@@ -194,9 +195,7 @@ export default function CycleSetup() {
 
         {!isSymptomOnly ? (
           <View className="mt-8 gap-3">
-            <Text className="text-base font-semibold text-text-secondary">
-              {t('onboarding.cycleSetup.pastPeriods.title')}
-            </Text>
+            <QuestionLabel>{t('onboarding.cycleSetup.pastPeriods.title')}</QuestionLabel>
             <Text className="text-sm text-text-secondary">
               {t('onboarding.cycleSetup.pastPeriods.description')}
             </Text>

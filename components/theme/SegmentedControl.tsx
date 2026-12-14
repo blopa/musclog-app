@@ -11,7 +11,7 @@ import { isPlated } from '@/utils/skin';
 type Option = {
   label: string;
   value: string;
-  icon?: ReactNode | ((selected: boolean) => ReactNode);
+  icon?: ReactNode | ((selected: boolean, color: string) => ReactNode);
   badge?: number;
 };
 
@@ -151,7 +151,11 @@ function FlatSegmentedControl({
               hitSlop={{ top: 4, bottom: 4 }}
               className={`min-h-9 min-w-0 flex-row items-center gap-1.5 rounded-inner px-3 py-2 ${fitClass} ${isSelected ? 'bg-accent-primary' : ''}`}
             >
-              {renderSegmentIcon(option, isSelected)}
+              {renderSegmentIcon(
+                option,
+                isSelected,
+                isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary
+              )}
               <Text
                 // Android pads the glyph box asymmetrically, which sat the label below the icon.
                 style={{ includeFontPadding: false, textAlignVertical: 'center' }}
@@ -204,7 +208,11 @@ function FlatSegmentedControl({
                 }}
               >
                 <View className="min-w-0 flex-row items-center justify-center gap-1.5 self-stretch">
-                  {renderSegmentIcon(option, isSelected)}
+                  {renderSegmentIcon(
+                    option,
+                    isSelected,
+                    isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary
+                  )}
                   <Text
                     className={`min-w-0 shrink text-center ${labelSize} font-semibold text-text-on-accent`}
                   >
@@ -214,7 +222,11 @@ function FlatSegmentedControl({
               </View>
             ) : (
               <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
-                {renderSegmentIcon(option, isSelected)}
+                {renderSegmentIcon(
+                  option,
+                  isSelected,
+                  isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary
+                )}
                 <Text
                   className={`min-w-0 shrink text-center ${labelSize} font-medium text-text-secondary`}
                 >
@@ -300,7 +312,11 @@ function PlatedSegmentedControl({
                   }}
                 >
                   <View className="min-w-0 flex-row items-center justify-center gap-1.5">
-                    {renderSegmentIcon(option, isSelected)}
+                    {renderSegmentIcon(
+                      option,
+                      isSelected,
+                      isSelected ? selectedInk : theme.colors.text.secondary
+                    )}
                     <Text
                       className="min-w-0 shrink text-center text-sm font-semibold"
                       style={{ color: selectedInk }}
@@ -311,7 +327,11 @@ function PlatedSegmentedControl({
                 </SkinSurface>
               ) : (
                 <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
-                  {renderSegmentIcon(option, isSelected)}
+                  {renderSegmentIcon(
+                    option,
+                    isSelected,
+                    isSelected ? selectedInk : theme.colors.text.secondary
+                  )}
                   <Text className="min-w-0 shrink text-center text-sm font-medium text-text-secondary">
                     {option.label}
                   </Text>
@@ -326,6 +346,6 @@ function PlatedSegmentedControl({
   );
 }
 
-function renderSegmentIcon(option: Option, isSelected: boolean) {
-  return typeof option.icon === 'function' ? option.icon(isSelected) : option.icon;
+function renderSegmentIcon(option: Option, isSelected: boolean, color: string) {
+  return typeof option.icon === 'function' ? option.icon(isSelected, color) : option.icon;
 }
