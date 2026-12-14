@@ -1559,7 +1559,10 @@ export default function FoodScreen() {
           visible={isAddFoodModalVisible}
           preselectedMealType={addFoodModalPreselectedMealType}
           {...addFoodSheet.rows}
-          {...foodLogCallbacks}
+          favorites={{
+            ...foodLogCallbacks,
+            onFavoriteMealPress: addFoodSheet.openFavoriteMeal,
+          }}
           onClose={closeAddFoodModal}
           onAiCameraPress={handleAddFoodAiCamera}
           onScanBarcodePress={handleAddFoodBarcode}

@@ -2,6 +2,14 @@ import type Meal from '@/database/models/Meal';
 
 type Portion = Pick<Meal, 'resolvedNutritionBasis' | 'recipeServingsCount' | 'servingGrams'>;
 
+export function defaultMealPortion(
+  meal: Portion & Pick<Meal, 'preparedWeightGrams'>,
+  rawGrams: number
+): { totalGrams: number; amount: number } {
+  const totalGrams = Math.round(meal.preparedWeightGrams ?? rawGrams);
+  return { totalGrams, amount: defaultMealAmount(meal, totalGrams) };
+}
+
 export function defaultMealAmount(meal: Portion, totalGrams: number): number {
   if (meal.resolvedNutritionBasis !== 'per_recipe') {
     return 1;

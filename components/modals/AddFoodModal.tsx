@@ -27,9 +27,10 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 
-type AddFoodModalProps = Partial<FavoriteMealActions> & {
+type AddFoodModalProps = {
   visible: boolean;
   onClose: () => void;
+  favorites?: FavoriteMealActions;
   onAiCameraPress?: (mealType: MealType) => void;
   onScanBarcodePress?: (mealType: MealType) => void;
   onSearchFoodPress?: (mealType: MealType) => void;
@@ -57,10 +58,7 @@ export function AddFoodModal({
   preselectedMealType,
   hasSavedMeals = false,
   onTrackFromSavedPress,
-  onFavoriteMealPress,
-  onLogged,
-  onFirstNutritionLog,
-  logDate,
+  favorites,
 }: AddFoodModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -164,13 +162,13 @@ export function AddFoodModal({
             </View>
           </View>
 
-          {visible && onFavoriteMealPress && onLogged && onFirstNutritionLog ? (
+          {visible && favorites ? (
             <FavoriteMealShortcuts
               mealType={selectedMeal}
-              logDate={logDate}
-              onFavoriteMealPress={onFavoriteMealPress}
-              onLogged={onLogged}
-              onFirstNutritionLog={onFirstNutritionLog}
+              logDate={favorites.logDate}
+              onFavoriteMealPress={favorites.onFavoriteMealPress}
+              onLogged={favorites.onLogged}
+              onFirstNutritionLog={favorites.onFirstNutritionLog}
               onClose={onClose}
             />
           ) : null}

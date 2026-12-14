@@ -24,7 +24,6 @@ const schema = z.object({ name: z.string() });
 type Props = {
   visible?: boolean;
   enabled?: boolean;
-  restore?: boolean;
   name?: string;
   onRestore?: (data: { name: string }) => void;
 };
@@ -33,15 +32,13 @@ function renderDraft(initial: Props = {}) {
   const onRestore = initial.onRestore ?? jest.fn();
 
   return renderHook(
-    ({ visible = true, enabled = true, restore = true, name = '' }: Props) =>
+    ({ visible = true, enabled = true, name = '' }: Props) =>
       useFormDraft({
         kind: 'food',
         schema,
         visible,
         enabled,
-        restore,
-        isDirty: name !== '',
-        data: { name },
+        data: name === '' ? null : { name },
         onRestore,
       }),
     { initialProps: initial }
@@ -122,21 +119,8 @@ describe('useFormDraft', () => {
     expect(result.current.restored).toBe(false);
   });
 
-  it('leaves the stored draft alone for a form that opens with its own content', async () => {
-    read.mockResolvedValue({ name: 'Oats' });
-    const onRestore = jest.fn();
-    const { rerender, result } = renderDraft({ restore: false, onRestore });
-    await flush();
-
-    act(() => result.current.complete());
-    rerender({ restore: false, visible: false });
-
-    expect(read).not.toHaveBeenCalled();
-    expect(remove).not.toHaveBeenCalled();
-    expect(write).not.toHaveBeenCalled();
-  });
-
   it('touches nothing while drafts are off for the form', async () => {
+    read.mockResolvedValue({ name: 'Oats' });
     const { rerender, result } = renderDraft({ enabled: false });
     await flush();
 

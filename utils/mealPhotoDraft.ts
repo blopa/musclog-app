@@ -102,6 +102,8 @@ export type MealCameraControls = {
   addingToDraft: boolean;
   gallerySelectionLimit: number;
   canAddPhoto: boolean;
+  closeReturnsToSheet: boolean;
+  canChangeMode: boolean;
 };
 
 export function mealCameraControls({
@@ -109,22 +111,35 @@ export function mealCameraControls({
   isMealPhotoMode,
   draft,
   limit,
+  photosSurviveClose,
+  restored,
 }: {
   detailedFlow: boolean;
   isMealPhotoMode: boolean;
   draft: MealPhotoDraft;
   limit: number;
+  photosSurviveClose: boolean;
+  restored: boolean;
 }): MealCameraControls {
   if (!detailedFlow || !isMealPhotoMode) {
-    return { addingToDraft: false, gallerySelectionLimit: 1, canAddPhoto: true };
+    return {
+      addingToDraft: false,
+      gallerySelectionLimit: 1,
+      canAddPhoto: true,
+      closeReturnsToSheet: false,
+      canChangeMode: true,
+    };
   }
 
   const remaining = Math.min(limit, MAX_MEAL_PHOTOS) - draft.photos.length;
+  const addingToDraft = hasDraftInput(draft);
 
   return {
-    addingToDraft: hasDraftInput(draft),
+    addingToDraft,
     gallerySelectionLimit: Math.max(1, remaining),
     canAddPhoto: remaining > 0,
+    closeReturnsToSheet: addingToDraft && !photosSurviveClose,
+    canChangeMode: !addingToDraft || restored,
   };
 }
 

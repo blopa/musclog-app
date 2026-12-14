@@ -8,7 +8,7 @@ import {
   Trash2,
   Utensils,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 
@@ -26,16 +26,14 @@ import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
-import { FoodService } from '@/database/services/FoodService';
-import { resolveMeals, withMealTotals } from '@/database/services/mealResolution';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
-import { NutritionService } from '@/database/services/NutritionService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useFormDraft } from '@/hooks/useFormDraft';
+import { useGenerateMealFromAi } from '@/hooks/useGenerateMealFromAi';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
-import { useKeyedState } from '@/hooks/useKeyedState';
+import { type MealTagId, useMealCards } from '@/hooks/useMealCards';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
@@ -43,31 +41,12 @@ import { useSettings } from '@/hooks/useSettings';
 import { useShareLink } from '@/hooks/useShareLink';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import i18n from '@/lang/lang';
-import AiService from '@/services/AiService';
-import { describeAiError } from '@/utils/aiErrors';
-import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
-import { reportAiError } from '@/utils/coachAI';
-import { estimateNutritionFromPhoto, trackMeal } from '@/utils/coachMealEstimate';
-import type { MacroGrams } from '@/utils/dominantMacro';
 import { keptPhoto } from '@/utils/drafts/keptPhoto';
-import { mealPhotoDraftSchema } from '@/utils/drafts/schemas';
-import { fromStoredPhotoDraft, toStoredPhotoDraft } from '@/utils/drafts/storedPhotoDraft';
-import { copyImageToDocumentDirectory, deleteFoodImage, readFileAsStringAsync } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import {
-  type MealEstimateProgressLine,
-  mealEstimateProgressLine,
-} from '@/utils/mealEstimateProgress';
-import {
-  EMPTY_MEAL_PHOTO_DRAFT,
-  hasDraftInput,
-  mealPhotoDraftReducer,
-} from '@/utils/mealPhotoDraft';
+import { mealPhotoDraftReducer } from '@/utils/mealPhotoDraft';
 import { formatRecipeLines } from '@/utils/recipeShareText';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { runWithUndo } from '@/utils/undoSnackbar';
 
 import { AddMealModal } from './AddMealModal';
@@ -80,73 +59,6 @@ import { FullScreenModal } from './FullScreenModal';
 import { OpticalReceiveModal } from './OpticalReceiveModal';
 import { ShareOpticalSendModal } from './ShareOpticalSendModal';
 
-type MealCardData = {
-  isFavorite: boolean;
-  id: string;
-  title: string;
-  tags: MealTag[];
-  calories: number;
-  macros: {
-    protein: string;
-    carbs: string;
-    fat: string;
-  };
-  imageUrl?: string;
-  macroGrams: MacroGrams;
-};
-
-type MealTag = { id: MealTagId; label: string };
-
-type MealTagId = 'breakfast' | 'dinner' | 'high-protein' | 'keto' | 'lunch' | 'vegetarian';
-
-const MEAL_TAG_LABEL_KEYS: Record<MealTagId, string> = {
-  breakfast: 'meals.tags.breakfast',
-  dinner: 'meals.tags.dinner',
-  'high-protein': 'meals.tags.highProtein',
-  keto: 'meals.tags.ketoFriendly',
-  lunch: 'meals.tags.lunch',
-  vegetarian: 'meals.tags.vegetarian',
-};
-
-const deriveTags = (
-  nutrients: { protein: number; carbs: number; fat: number },
-  name: string,
-  description?: string
-): MealTag[] => {
-  const ids: MealTagId[] = [];
-
-  if (nutrients.protein >= 40) {
-    ids.push('high-protein');
-  }
-
-  if (nutrients.carbs < 20) {
-    ids.push('keto');
-  }
-
-  const fullText = `${name} ${description || ''}`.toLowerCase();
-  if (
-    fullText.includes('vegetarian') ||
-    (fullText.includes('egg') && !fullText.includes('chicken') && !fullText.includes('salmon'))
-  ) {
-    ids.push('vegetarian');
-  }
-
-  const lowerName = name.toLowerCase();
-  if (
-    lowerName.includes('breakfast') ||
-    lowerName.includes('oatmeal') ||
-    lowerName.includes('toast')
-  ) {
-    ids.push('breakfast');
-  } else if (lowerName.includes('lunch') || lowerName.includes('bowl')) {
-    ids.push('lunch');
-  } else if (lowerName.includes('dinner') || lowerName.includes('salad')) {
-    ids.push('dinner');
-  }
-
-  return ids.map((id) => ({ id, label: i18n.t(MEAL_TAG_LABEL_KEYS[id]) }));
-};
-
 type MyMealsModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -154,22 +66,6 @@ type MyMealsModalProps = {
 };
 
 const EMPTY_MEALS: never[] = [];
-
-async function estimateMealFromPhotos(
-  config: Parameters<typeof estimateNutritionFromPhoto>[0],
-  photos: readonly string[],
-  context: { description: string; tags: string[] },
-  onProgress: Parameters<typeof estimateNutritionFromPhoto>[3]
-) {
-  const images = await Promise.all(
-    photos.map((uri) =>
-      readFileAsStringAsync(uri, { encoding: 'base64' } as { encoding: 'base64' })
-    )
-  );
-
-  return estimateNutritionFromPhoto(config, images, context, onProgress);
-}
-
 function MealSeparator() {
   return <View className="h-3" />;
 }
@@ -209,35 +105,11 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   const [editMealId, setEditMealId] = useSubModalState<string | null>(visible, null);
   const [deleteMealId, setDeleteMealId] = useSubModalState<string | null>(visible, null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isGeneratingMealAI, setIsGeneratingMealAI] = useState(false);
-  const [mealProgress, setMealProgress] = useState<MealEstimateProgressLine | null>(null);
-  const [generateMealContextVisible, setGenerateMealContextVisible] =
-    useSubModalVisibility(visible);
-  const [generateDraft, setGenerateDraft] = useSubModalState(visible, EMPTY_MEAL_PHOTO_DRAFT);
-  const [generateResetKey, setGenerateResetKey] = useState(0);
-  const savedGeneration = useFormDraft({
-    kind: 'generatedMeal',
-    schema: mealPhotoDraftSchema,
-    visible,
-    enabled: true,
-    isDirty: hasDraftInput(generateDraft),
-    data: toStoredPhotoDraft(generateDraft),
-    onRestore: (saved) => setGenerateDraft(fromStoredPhotoDraft(saved)),
-  });
-  const completeGeneration = savedGeneration.complete;
-  const handleStartOverGeneration = () => {
-    savedGeneration.startOver();
-    setGenerateDraft(EMPTY_MEAL_PHOTO_DRAFT);
-    setGenerateResetKey((key) => key + 1);
-  };
-
   const [sendMealId, setSendMealId] = useSubModalState<string | null>(visible, null);
   const [importVisible, setImportVisible] = useSubModalVisibility(visible);
   const hasCamera = useHasCamera();
 
-  useKeepScreenAwake('my-meals-ai-generation', visible && isGeneratingMealAI);
-
-  const { meals, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useMeals({
+  const { meals, isLoading, hasMore, loadMore, refresh } = useMeals({
     mode: 'list',
     initialLimit: 10,
     batchSize: 10,
@@ -248,11 +120,14 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     visible,
   }) as UseMealsResultBasic;
 
-  const [mealCardsData, setMealCardsData] = useKeyedState<MealCardData[]>(
-    (previous) => (isLoading ? [] : (previous?.value ?? [])),
-    [isLoading]
-  );
-  const [isTransforming, setIsTransforming] = useState(false);
+  const { mealCardsData, isTransforming } = useMealCards(meals, isLoading);
+  const generation = useGenerateMealFromAi({
+    visible,
+    refresh,
+    closeAddMealSheet: () => setAddMealModalVisible(false),
+  });
+  const isGeneratingMealAI = generation.isGenerating;
+  useKeepScreenAwake('my-meals-ai-generation', visible && isGeneratingMealAI);
 
   const mealsMap = useMemo(() => {
     const map = new Map<string, Meal>();
@@ -261,64 +136,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     });
     return map;
   }, [meals]);
-
-  useEffect(() => {
-    let cancelled = false;
-    const transformMeals = async () => {
-      if (meals.length === 0) {
-        setMealCardsData([]);
-        setIsTransforming(false);
-        return;
-      }
-
-      setIsTransforming(true);
-      try {
-        const transformedMeals = (await withMealTotals(meals)).map(
-          ({ meal, totals: nutrients }) => {
-            const tags = deriveTags(nutrients, meal.name ?? '', meal.description);
-
-            return {
-              id: meal.id,
-              isFavorite: meal.isFavorite,
-              title: meal.name ?? t('meals.untitledMeal'),
-              tags,
-              calories: nutrients.calories,
-              macros: {
-                protein: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.protein, 2),
-                }),
-                carbs: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.carbs, 2),
-                }),
-                fat: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.fat, 2),
-                }),
-              },
-              imageUrl: meal.imageUrl ?? undefined,
-              macroGrams: nutrients,
-            };
-          }
-        );
-        if (!cancelled) {
-          setMealCardsData(transformedMeals);
-        }
-      } catch (error) {
-        handleError(error, 'MyMealsModal.transformMeals', {
-          showSnackbar: false,
-        });
-      } finally {
-        if (!cancelled) {
-          setIsTransforming(false);
-        }
-      }
-    };
-
-    void transformMeals();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [meals, t, formatRoundedDecimal, setMealCardsData]);
 
   const filteredMeals = useMemo(() => {
     let filtered = mealCardsData;
@@ -354,122 +171,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     setAddMealModalVisible(false);
     setTimeout(() => setImportVisible(true), 300);
   };
-
-  const handleGenerateMealAI = useCallback(() => {
-    if (isGeneratingMealAI) {
-      return;
-    }
-
-    setAddMealModalVisible(false);
-    setTimeout(() => setGenerateMealContextVisible(true), 300);
-  }, [isGeneratingMealAI, setAddMealModalVisible, setGenerateMealContextVisible]);
-
-  const handleGenerateMealAIWithContext = useCallback(
-    async (context: { description: string; tags: string[] }) => {
-      const aiConfig = await AiService.getAiConfig();
-      if (!aiConfig) {
-        showSnackbar('error', t('meals.generateAI.aiNotConfigured'));
-        return;
-      }
-
-      setIsGeneratingMealAI(true);
-      setMealProgress(null);
-      const photos = isAiMealPhotoEnabled ? generateDraft.photos : [];
-      try {
-        const userContent = [
-          context.description.trim(),
-          context.tags.length > 0
-            ? `${i18n.t('meals.generateAI.preferencesLabel')}: ${context.tags.join(', ')}`
-            : '',
-        ]
-          .filter(Boolean)
-          .join('. ');
-
-        const onProgress = (progress: Parameters<typeof mealEstimateProgressLine>[0]) =>
-          setMealProgress(mealEstimateProgressLine(progress));
-        const result =
-          photos.length > 0
-            ? await estimateMealFromPhotos(aiConfig, photos, context, onProgress)
-            : await trackMeal(aiConfig, userContent, undefined, onProgress);
-        if (!result || result.meals.length === 0) {
-          showSnackbar('error', t('meals.generateAI.errorMessage'));
-          setGenerateMealContextVisible(photos.length > 0);
-          return;
-        }
-
-        const allIngredients = result.meals.flatMap((m) => m.ingredients);
-        const normalized = await NutritionService.normalizeAiMealIngredients(allIngredients);
-
-        const foodItems = await Promise.all(
-          normalized.map(async (ingredient) => {
-            if (ingredient.foodId) {
-              return { foodId: ingredient.foodId, amount: ingredient.grams };
-            }
-
-            const macros = aiIngredientMacrosPer100g(ingredient);
-            const food = await FoodService.createCustomFood(ingredient.name, {
-              calories: roundToDecimalPlaces(macros.calories),
-              protein: roundToDecimalPlaces(macros.protein),
-              carbs: roundToDecimalPlaces(macros.carbs),
-              fat: roundToDecimalPlaces(macros.fat),
-              fiber: roundToDecimalPlaces(macros.fiber),
-            });
-            return { foodId: food.id, amount: ingredient.grams };
-          })
-        );
-
-        const mealName =
-          context.description.trim() ||
-          (photos.length > 0 ? result.meals[0].mealName : undefined) ||
-          context.tags.join(', ') ||
-          t('meals.customMeal');
-        const imageUrl =
-          photos.length > 0
-            ? await copyImageToDocumentDirectory(photos[0]).catch(() => undefined)
-            : undefined;
-        try {
-          await MealService.createMealFromFoods(
-            mealName,
-            foodItems,
-            context.description.trim(),
-            true,
-            undefined,
-            { imageUrl }
-          );
-        } catch (error) {
-          if (imageUrl) {
-            await deleteFoodImage(imageUrl);
-          }
-
-          throw error;
-        }
-
-        completeGeneration();
-        setGenerateDraft(EMPTY_MEAL_PHOTO_DRAFT);
-
-        triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED);
-        await refresh();
-      } catch (error) {
-        reportAiError(error, 'MyMealsModal.handleGenerateMealAIWithContext');
-        showSnackbar('error', describeAiError(error, t) ?? t('meals.generateAI.errorMessage'));
-        setGenerateMealContextVisible(photos.length > 0);
-      } finally {
-        setIsGeneratingMealAI(false);
-        setMealProgress(null);
-      }
-    },
-    [
-      completeGeneration,
-      generateDraft.photos,
-      isAiMealPhotoEnabled,
-      refresh,
-      setGenerateDraft,
-      setGenerateMealContextVisible,
-      showSnackbar,
-      t,
-      triggerConfetti,
-    ]
-  );
 
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
@@ -633,9 +334,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   const showLoading =
     isLoading || isGeneratingMealAI || (isTransforming && mealCardsData.length === 0);
-  const generatingText = mealProgress
-    ? t(mealProgress.key, mealProgress.options ?? {})
-    : t('meals.generateAI.generating');
 
   const getEmptyStateTitle = () => {
     if (searchQuery.trim()) {
@@ -704,10 +402,10 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   );
 
   const handleEndReached = useCallback(() => {
-    if (hasMore && !isLoadingMore && !isLoading) {
+    if (hasMore && !isLoading) {
       inBackground(loadMore(), 'MyMealsModal.loadMore');
     }
-  }, [hasMore, isLoadingMore, isLoading, loadMore]);
+  }, [hasMore, isLoading, loadMore]);
 
   const renderEmptyList = () => {
     if (!searchQuery.trim() && activeFilter === 'all') {
@@ -815,7 +513,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                     fontSize: theme.typography.fontSize.sm,
                   }}
                 >
-                  {isGeneratingMealAI ? generatingText : t('meals.loadingMeals')}
+                  {isGeneratingMealAI ? generation.progressText : t('meals.loadingMeals')}
                 </Text>
               </View>
             ) : (
@@ -827,7 +525,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
               <View />
             ) : (
               <View className="items-center pt-4">
-                {isLoadingMore ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
                 <View style={{ height: theme.size['120'] }} />
               </View>
             )
@@ -841,51 +538,53 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
               onClose={() => setAddMealModalVisible(false)}
               onCreateMeal={handleCreateMeal}
               onDynamicMealCreator={handleDynamicMealCreator}
-              onGenerateMealAI={handleGenerateMealAI}
+              onGenerateMealAI={generation.openContext}
               onImportFromPhone={hasCamera ? handleImportFromPhone : undefined}
               isAiEnabled={isAiConfigured}
             />
           ) : null}
-          {generateMealContextVisible ? (
+          {generation.contextVisible ? (
             <AINutritionTrackingContextModal
-              visible={generateMealContextVisible}
-              onClose={() => setGenerateMealContextVisible(false)}
-              onApply={handleGenerateMealAIWithContext}
+              visible={generation.contextVisible}
+              onClose={generation.closeContext}
+              onApply={generation.applyContext}
               title={t('meals.generateAI.title')}
               describeLabel={t(
-                generateDraft.photos.length > 0
+                generation.draft.photos.length > 0
                   ? 'food.mealPhotos.descriptionLabel'
                   : 'meals.generateAI.describeLabel'
               )}
               placeholder={t(
-                generateDraft.photos.length > 0
+                generation.draft.photos.length > 0
                   ? 'food.mealPhotos.descriptionPlaceholder'
                   : 'meals.generateAI.placeholder'
               )}
               applyLabel={t('meals.generateAI.applyLabel')}
-              resetKey={generateResetKey}
               notice={
-                savedGeneration.restored ? (
-                  <DraftRestoredNotice onStartOver={handleStartOverGeneration} />
+                generation.restored ? (
+                  <DraftRestoredNotice onStartOver={generation.startOver} />
                 ) : null
               }
-              initialDescription={generateDraft.description}
-              initialTags={generateDraft.tags}
-              onDraftChange={({ description, tags }) =>
-                setGenerateDraft((draft) => ({ ...draft, description, tags }))
+              value={generation.draft}
+              onChange={(value) =>
+                generation.setDraft((draft) => ({
+                  ...draft,
+                  description: value.description,
+                  tags: value.tags,
+                }))
               }
               attachments={
                 isAiMealPhotoEnabled ? (
                   <MealPhotoAttachments
-                    photos={generateDraft.photos}
+                    photos={generation.draft.photos}
                     onAdd={(uri, limit) => {
                       const kept = keptPhoto('generatedMeal', uri);
-                      setGenerateDraft((draft) =>
+                      generation.setDraft((draft) =>
                         mealPhotoDraftReducer(draft, { type: 'addPhoto', uri: kept, limit })
                       );
                     }}
                     onRemove={(index) =>
-                      setGenerateDraft((draft) =>
+                      generation.setDraft((draft) =>
                         mealPhotoDraftReducer(draft, { type: 'removePhoto', index })
                       )
                     }

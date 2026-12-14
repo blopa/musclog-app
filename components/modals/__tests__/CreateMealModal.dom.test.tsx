@@ -97,7 +97,23 @@ jest.mock('@/components/modals/DiscardChangesModal', () => ({
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: () => null,
 }));
-jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
+jest.mock('@/components/FilterTabs', () => ({
+  FilterTabs: ({
+    tabs,
+    onTabChange,
+  }: {
+    tabs: { id: string; label: string }[];
+    onTabChange: (id: string) => void;
+  }) => (
+    <div>
+      {tabs.map((tab) => (
+        <button key={tab.id} onClick={() => onTabChange(tab.id)}>
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
 jest.mock('@/components/OptionsSelector', () => ({ OptionsSelector: () => null }));
 jest.mock('@/components/ServingSizeSelector', () => ({ ServingSizeSelector: () => null }));
 jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => null }));
@@ -332,6 +348,34 @@ describe('CreateMealModal saved photo', () => {
   });
 });
 
+describe('CreateMealModal quick track amount', () => {
+  it('forgets a typed amount once the basis changes', async () => {
+    render(
+      <CreateMealModal
+        visible
+        mode="quickTrack"
+        logDate={new Date(2026, 11, 7)}
+        onClose={jest.fn()}
+        initialFoods={[{ food: oatsFood, amount: 50 }]}
+      />
+    );
+    await act(async () => {});
+    const choose = (basis: string) =>
+      fireEvent.click(screen.getByText(`food.foodDetails.${basis}`));
+    const shows = (amount: string) =>
+      document.body.textContent?.includes(`${amount} food.foodDetails.serving`);
+    choose('perServing');
+    fireEvent.click(screen.getAllByLabelText('common.increaseValue').at(-1)!);
+    expect(shows('1.5')).toBe(true);
+
+    choose('byGrams');
+    choose('perServing');
+
+    expect(shows('1')).toBe(true);
+    expect(shows('1.5')).toBe(false);
+  });
+});
+
 describe('CreateMealModal draft', () => {
   const openMeal = async (props: Partial<React.ComponentProps<typeof CreateMealModal>> = {}) => {
     const onClose = jest.fn();
@@ -393,20 +437,55 @@ describe('CreateMealModal draft', () => {
     expect(mockDrafts.has('meal')).toBe(false);
   });
 
-  it('leaves the draft out of a meal opened with a name from a search', async () => {
+  it('leaves the unfinished draft alone and asks before closing a searched name', async () => {
     const first = await openMeal();
     typeName('Porridge');
     first.unmount();
 
-    await openMeal({ initialName: 'Pancakes' });
+    const second = await openMeal({ initialName: 'Pancakes' });
 
     expect(nameValue()).toBe('Pancakes');
     expect(screen.queryByText('common.draft.restored')).toBeNull();
+
+    await act(async () => {
+      typeName('Waffles');
+    });
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(second.onClose).not.toHaveBeenCalled();
+    expect(screen.getByText(DISCARD_TITLE)).toBeTruthy();
+    expect(mockDrafts.get('meal')).toEqual(expect.objectContaining({ mealName: 'Porridge' }));
   });
 
   it('drops the draft once the meal is saved', async () => {
     saveMeal.mockResolvedValue({ id: 'meal-2' });
-    const view = await openMeal({ initialFoods: [{ food: oatsFood, amount: 50 }] });
+    mockDrafts.set('meal', {
+      mealName: '',
+      mealDescription: '',
+      nutritionBasis: 'per_recipe',
+      recipeServingsCount: 1,
+      defaultPortionName: '',
+      servingGrams: 100,
+      saveToMyMeals: false,
+      amount: 0,
+      ingredients: [
+        {
+          kind: 'food',
+          localId: 'food-oats-1',
+          foodId: 'food-oats',
+          name: 'Oats',
+          amount: 50,
+          referenceGrams: 50,
+          isPerServing: false,
+          calories: 50,
+          protein: 2,
+          carbs: 10,
+          fat: 1,
+          fiber: 1.5,
+        },
+      ],
+    });
+    const view = await openMeal();
     typeName('Porridge');
 
     await act(async () => {

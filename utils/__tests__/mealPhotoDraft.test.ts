@@ -98,70 +98,96 @@ describe('mealCameraControls', () => {
   const photos = (count: number) =>
     Array.from({ length: count }, (_, index) => `file:///photo-${index}.jpg`);
 
+  const controls = (
+    input: Omit<Parameters<typeof mealCameraControls>[0], 'photosSurviveClose' | 'restored'> &
+      Partial<Pick<Parameters<typeof mealCameraControls>[0], 'photosSurviveClose' | 'restored'>>
+  ) => mealCameraControls({ photosSurviveClose: true, restored: false, ...input });
+
+  const started = {
+    detailedFlow: true,
+    isMealPhotoMode: true,
+    draft: { ...E, photos: ['file:///a.jpg'] },
+    limit: 5,
+  };
+
+  it('returns to the sheet on close only where the photos would be lost', () => {
+    expect(controls(started).closeReturnsToSheet).toBe(false);
+    expect(controls({ ...started, photosSurviveClose: false }).closeReturnsToSheet).toBe(true);
+    expect(controls({ ...started, draft: E, photosSurviveClose: false }).closeReturnsToSheet).toBe(
+      false
+    );
+  });
+
+  it('locks the mode while a meal is being collected, unless it was restored', () => {
+    expect(controls(started).canChangeMode).toBe(false);
+    expect(controls({ ...started, restored: true }).canChangeMode).toBe(true);
+    expect(controls({ ...started, draft: E }).canChangeMode).toBe(true);
+  });
+
   it('quick flow is never adding to a draft and picks one image', () => {
     expect(
-      mealCameraControls({
+      controls({
         detailedFlow: false,
         isMealPhotoMode: true,
         draft: { ...E, photos: photos(1) },
         limit: 5,
       })
-    ).toEqual({ addingToDraft: false, gallerySelectionLimit: 1, canAddPhoto: true });
+    ).toMatchObject({ addingToDraft: false, gallerySelectionLimit: 1, canAddPhoto: true });
   });
 
   it('detailed flow in another mode is never adding to a draft and picks one image', () => {
     expect(
-      mealCameraControls({
+      controls({
         detailedFlow: true,
         isMealPhotoMode: false,
         draft: { ...E, photos: photos(1) },
         limit: 5,
       })
-    ).toEqual({ addingToDraft: false, gallerySelectionLimit: 1, canAddPhoto: true });
+    ).toMatchObject({ addingToDraft: false, gallerySelectionLimit: 1, canAddPhoto: true });
   });
 
   it('detailed meal mode with an empty draft offers the full limit but is not adding', () => {
     expect(
-      mealCameraControls({ detailedFlow: true, isMealPhotoMode: true, draft: E, limit: 5 })
-    ).toEqual({ addingToDraft: false, gallerySelectionLimit: 5, canAddPhoto: true });
+      controls({ detailedFlow: true, isMealPhotoMode: true, draft: E, limit: 5 })
+    ).toMatchObject({ addingToDraft: false, gallerySelectionLimit: 5, canAddPhoto: true });
   });
 
   it('one photo in the draft with limit 5 is adding and leaves 4 slots', () => {
     expect(
-      mealCameraControls({
+      controls({
         detailedFlow: true,
         isMealPhotoMode: true,
         draft: { ...E, photos: photos(1) },
         limit: 5,
       })
-    ).toEqual({ addingToDraft: true, gallerySelectionLimit: 4, canAddPhoto: true });
+    ).toMatchObject({ addingToDraft: true, gallerySelectionLimit: 4, canAddPhoto: true });
   });
 
   it('a name alone (no photos) is adding to the draft and leaves all 5 slots', () => {
     expect(
-      mealCameraControls({
+      controls({
         detailedFlow: true,
         isMealPhotoMode: true,
         draft: { ...E, name: 'Oats' },
         limit: 5,
       })
-    ).toEqual({ addingToDraft: true, gallerySelectionLimit: 5, canAddPhoto: true });
+    ).toMatchObject({ addingToDraft: true, gallerySelectionLimit: 5, canAddPhoto: true });
   });
 
   it('a full draft leaves no slots, so the pick is one image and nothing can be added', () => {
     expect(
-      mealCameraControls({
+      controls({
         detailedFlow: true,
         isMealPhotoMode: true,
         draft: { ...E, photos: photos(5) },
         limit: 5,
       })
-    ).toEqual({ addingToDraft: true, gallerySelectionLimit: 1, canAddPhoto: false });
+    ).toMatchObject({ addingToDraft: true, gallerySelectionLimit: 1, canAddPhoto: false });
   });
 
   it('a draft holding the provider limit cannot take another photo', () => {
     expect(
-      mealCameraControls({
+      controls({
         detailedFlow: true,
         isMealPhotoMode: true,
         draft: { ...E, photos: photos(2) },
@@ -172,7 +198,7 @@ describe('mealCameraControls', () => {
 
   it('a draft with room left can take a photo, and outside the detailed meal flow it always can', () => {
     expect(
-      mealCameraControls({
+      controls({
         detailedFlow: true,
         isMealPhotoMode: true,
         draft: { ...E, photos: photos(1) },
@@ -180,7 +206,7 @@ describe('mealCameraControls', () => {
       }).canAddPhoto
     ).toBe(true);
     expect(
-      mealCameraControls({
+      controls({
         detailedFlow: false,
         isMealPhotoMode: true,
         draft: { ...E, photos: photos(5) },
@@ -191,12 +217,12 @@ describe('mealCameraControls', () => {
 
   it('a provider limit of 2 with one photo leaves one slot', () => {
     expect(
-      mealCameraControls({
+      controls({
         detailedFlow: true,
         isMealPhotoMode: true,
         draft: { ...E, photos: photos(1) },
         limit: 2,
       })
-    ).toEqual({ addingToDraft: true, gallerySelectionLimit: 1, canAddPhoto: true });
+    ).toMatchObject({ addingToDraft: true, gallerySelectionLimit: 1, canAddPhoto: true });
   });
 });

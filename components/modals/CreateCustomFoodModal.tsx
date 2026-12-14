@@ -48,11 +48,13 @@ import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
 import { FoodService } from '@/database/services/FoodService';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { useFormFields } from '@/hooks/useFormFields';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useOpenSession } from '@/hooks/useOpenSession';
 import { useSettings } from '@/hooks/useSettings';
@@ -73,6 +75,7 @@ import {
 } from '@/utils/localizedDecimalInput';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { PortionSizesPickerModal } from './PortionSizesPickerModal';
@@ -135,6 +138,31 @@ const BLANK_MICRONUTRIENTS = {
   potassium: '',
 };
 
+type FoodFields = Omit<FoodDraft, 'image' | 'energyUnit' | 'micronutrients'> & {
+  imageUrl: string;
+  micronutrients: typeof BLANK_MICRONUTRIENTS;
+};
+
+type NumericField = 'calories' | 'protein' | 'carbs' | 'fat' | 'fiber';
+
+const BLANK_FOOD: FoodFields = {
+  foodName: '',
+  brand: '',
+  description: '',
+  barcode: '',
+  imageUrl: '',
+  isFavorite: false,
+  calories: '',
+  protein: '',
+  carbs: '',
+  fat: '',
+  fiber: '',
+  micronutrients: BLANK_MICRONUTRIENTS,
+  selectedPortionIds: [],
+  nutritionBasis: 'per_100g',
+  servingName: '',
+};
+
 function CreateCustomFoodForm({
   visible,
   onClose,
@@ -150,46 +178,40 @@ function CreateCustomFoodForm({
   const [isSaving, setIsSaving] = useState(false);
   const [createdFood, setCreatedFood] = useState<Food | null>(null);
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useSubModalVisibility(visible);
-  const [foodName, setFoodName] = useState(initialName ?? '');
-  const [brand, setBrand] = useState('');
-  const [description, setDescription] = useState('');
-  const [barcode, setBarcode] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
-  const [isFavorite, setIsFavorite] = useState(false);
-  const [calories, setCalories] = useState('');
-  const [protein, setProtein] = useState('');
-  const [carbs, setCarbs] = useState('');
-  const [fat, setFat] = useState('');
-  const [fiber, setFiber] = useState('');
-  const [micronutrients, setMicronutrients] = useState(BLANK_MICRONUTRIENTS);
   const [microOpen, setMicroOpen] = useState(false);
   const [showPortionPicker, setShowPortionPicker] = useSubModalVisibility(visible);
-  const [selectedPortionIds, setSelectedPortionIds] = useState<string[]>([]);
-  const [nutritionBasis, setNutritionBasis] = useState<'per_100g' | 'per_serving'>('per_100g');
-  const [servingName, setServingName] = useState('');
+  const [form, setField, setForm] = useFormFields<FoodFields>(() => ({
+    ...BLANK_FOOD,
+    foodName: initialName ?? '',
+  }));
+  const {
+    foodName,
+    brand,
+    description,
+    barcode,
+    imageUrl,
+    isFavorite,
+    calories,
+    protein,
+    carbs,
+    fat,
+    fiber,
+    micronutrients,
+    selectedPortionIds,
+    nutritionBasis,
+    servingName,
+  } = form;
+  const isDirty = useFormBaseline(form, { resetKeys: [] });
+  const draftEnabled = !initialName;
+  const discardGuard = useDiscardGuard({
+    visible,
+    isDirty: isDirty && !draftEnabled,
+    onDiscard: nested.closeAfterNested,
+  });
 
-  const isDirty = useFormBaseline(
-    {
-      foodName,
-      brand,
-      description,
-      barcode,
-      imageUrl,
-      isFavorite,
-      calories,
-      protein,
-      carbs,
-      fat,
-      fiber,
-      micronutrients,
-      selectedPortionIds,
-      nutritionBasis,
-      servingName,
-    },
-    { resetKeys: [] }
+  const { openScanner, scanner } = useBarcodeCameraModal(visible, (code) =>
+    setField('barcode', code)
   );
-
-  const { openScanner, scanner } = useBarcodeCameraModal(visible, setBarcode);
 
   const { t, i18n } = useTranslation();
   const decimalSeparator = useMemo(
@@ -215,80 +237,37 @@ function CreateCustomFoodForm({
       .filter((p): p is FoodPortion => p != null);
   }, [selectedPortionIds, portions]);
 
-  const restoreDraft = async (saved: FoodDraft) => {
+  const restoreDraft = async ({ image, energyUnit: savedUnit, ...saved }: FoodDraft) => {
     const portionIds = await findLiveIds('food_portions', saved.selectedPortionIds);
     const savedCalories = parseLocalizedDecimalString(saved.calories, decimalSeparator);
 
-    setFoodName(saved.foodName);
-    setBrand(saved.brand);
-    setDescription(saved.description);
-    setBarcode(saved.barcode);
-    setImageUrl(fromStoredImage(saved.image) ?? '');
-    setIsFavorite(saved.isFavorite);
-    setCalories(
-      saved.energyUnit === energyUnit || !saved.calories
-        ? saved.calories
-        : String(
-            Math.round(
-              energyToDisplay(displayToEnergyKcal(savedCalories, saved.energyUnit), energyUnit)
-            )
-          )
-    );
-    setProtein(saved.protein);
-    setCarbs(saved.carbs);
-    setFat(saved.fat);
-    setFiber(saved.fiber);
-    setMicronutrients({ ...BLANK_MICRONUTRIENTS, ...saved.micronutrients });
-    setSelectedPortionIds(saved.selectedPortionIds.filter((id) => portionIds.has(id)));
-    setNutritionBasis(saved.nutritionBasis);
-    setServingName(saved.servingName);
+    setForm({
+      ...saved,
+      imageUrl: fromStoredImage(image) ?? '',
+      calories:
+        savedUnit === energyUnit || !saved.calories
+          ? saved.calories
+          : String(
+              Math.round(energyToDisplay(displayToEnergyKcal(savedCalories, savedUnit), energyUnit))
+            ),
+      micronutrients: { ...BLANK_MICRONUTRIENTS, ...saved.micronutrients },
+      selectedPortionIds: saved.selectedPortionIds.filter((id) => portionIds.has(id)),
+    });
   };
 
+  const { imageUrl: draftImageUrl, ...typedFields } = form;
   const draft = useFormDraft({
     kind: 'food',
     schema: foodDraftSchema,
     visible,
-    enabled: true,
-    restore: !initialName,
-    isDirty,
-    data: {
-      foodName,
-      brand,
-      description,
-      barcode,
-      image: toStoredImage(imageUrl),
-      isFavorite,
-      energyUnit,
-      calories,
-      protein,
-      carbs,
-      fat,
-      fiber,
-      micronutrients,
-      selectedPortionIds,
-      nutritionBasis,
-      servingName,
-    },
+    enabled: draftEnabled,
+    data: isDirty ? { ...typedFields, image: toStoredImage(draftImageUrl), energyUnit } : null,
     onRestore: restoreDraft,
   });
 
   const handleStartOver = async () => {
     draft.startOver();
-    setFoodName('');
-    setBrand('');
-    setDescription('');
-    setBarcode('');
-    setImageUrl('');
-    setIsFavorite(false);
-    setCalories('');
-    setProtein('');
-    setCarbs('');
-    setFat('');
-    setFiber('');
-    setMicronutrients(BLANK_MICRONUTRIENTS);
-    setSelectedPortionIds([]);
-    setNutritionBasis('per_100g');
-    setServingName('');
+    setForm(BLANK_FOOD);
     if (imageUrl) {
       await deleteFoodImage(imageUrl);
     }
@@ -297,7 +276,7 @@ function CreateCustomFoodForm({
   const isSaveDisabled = !foodName.trim();
 
   const handleRemovePortion = (portionId: string) => {
-    setSelectedPortionIds((prev) => prev.filter((id) => id !== portionId));
+    setField('selectedPortionIds', (previous) => previous.filter((id) => id !== portionId));
   };
 
   const handleSave = async () => {
@@ -391,13 +370,13 @@ function CreateCustomFoodForm({
     onClose();
   };
 
-  const handleNumericChange = (value: string, setter: (val: string) => void) => {
-    setter(sanitizeLocalizedDecimalInput(value, decimalSeparator, 2));
+  const handleNumericChange = (value: string, field: NumericField) => {
+    setField(field, sanitizeLocalizedDecimalInput(value, decimalSeparator, 2));
   };
 
   const handleMicronutrientChange = (key: keyof typeof micronutrients, value: string) => {
-    setMicronutrients((prev) => ({
-      ...prev,
+    setField('micronutrients', (previous) => ({
+      ...previous,
       [key]: sanitizeLocalizedDecimalInput(value, decimalSeparator, 2),
     }));
   };
@@ -410,7 +389,7 @@ function CreateCustomFoodForm({
       }
 
       const permanentUri = await saveFoodImage(croppedPath, imageUrl || undefined);
-      setImageUrl(permanentUri);
+      setField('imageUrl', permanentUri);
     } catch (error) {
       handleError(error, 'CreateCustomFoodModal.handlePickImage', {
         snackbarMessage: t('food.newCustomFood.errorSaving'),
@@ -423,7 +402,7 @@ function CreateCustomFoodForm({
       await deleteFoodImage(imageUrl);
     }
 
-    setImageUrl('');
+    setField('imageUrl', '');
   };
 
   const micronutrientsData = [
@@ -737,7 +716,7 @@ function CreateCustomFoodForm({
     <>
       <FullScreenModal
         visible={visible}
-        onClose={nested.closeAfterNested}
+        onClose={discardGuard.requestClose}
         scrollable={false}
         title={t('food.newCustomFood.title')}
         footer={
@@ -759,7 +738,7 @@ function CreateCustomFoodForm({
             <TextInput
               label={t('food.newCustomFood.foodName')}
               value={foodName}
-              onChangeText={setFoodName}
+              onChangeText={(value) => setField('foodName', value)}
               placeholder={t('food.newCustomFood.foodNamePlaceholder')}
               icon={<Pencil size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
               required
@@ -768,7 +747,7 @@ function CreateCustomFoodForm({
             <BarcodeInput
               label={t('food.newCustomFood.barcode')}
               value={barcode}
-              onChangeText={setBarcode}
+              onChangeText={(value) => setField('barcode', value)}
               placeholder={t('food.newCustomFood.barcodePlaceholder')}
               onScanPress={openScanner}
             />
@@ -776,7 +755,7 @@ function CreateCustomFoodForm({
             <TextInput
               label={t('food.newCustomFood.brand')}
               value={brand}
-              onChangeText={setBrand}
+              onChangeText={(value) => setField('brand', value)}
               placeholder={t('food.newCustomFood.brandPlaceholder')}
               icon={<Cookie size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
             />
@@ -784,7 +763,7 @@ function CreateCustomFoodForm({
             <TextInput
               label={t('food.newCustomFood.description')}
               value={description}
-              onChangeText={setDescription}
+              onChangeText={(value) => setField('description', value)}
               placeholder={t('food.newCustomFood.descriptionPlaceholder')}
               icon={<AlignLeft size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
               multiline
@@ -864,7 +843,7 @@ function CreateCustomFoodForm({
                     />
                   ),
                   value: isFavorite,
-                  onValueChange: setIsFavorite,
+                  onValueChange: (value) => setField('isFavorite', value),
                 },
               ]}
             />
@@ -882,7 +861,7 @@ function CreateCustomFoodForm({
                   },
                 ]}
                 activeTab={nutritionBasis}
-                onTabChange={(id) => setNutritionBasis(id as 'per_100g' | 'per_serving')}
+                onTabChange={(id) => setField('nutritionBasis', id as FoodFields['nutritionBasis'])}
                 showContainer={false}
               />
             </View>
@@ -891,7 +870,7 @@ function CreateCustomFoodForm({
               <TextInput
                 label={t('food.foodDetails.servingName')}
                 value={servingName}
-                onChangeText={setServingName}
+                onChangeText={(value) => setField('servingName', value)}
                 placeholder={t('food.foodDetails.servingNamePlaceholder')}
               />
             ) : null}
@@ -1019,7 +998,7 @@ function CreateCustomFoodForm({
             <MacroInput
               label={t('food.newCustomFood.calories')}
               value={calories}
-              onChange={(value) => handleNumericChange(value, setCalories)}
+              onChange={(value) => handleNumericChange(value, 'calories')}
               allowDecimals
               topRightElement={
                 <View
@@ -1040,7 +1019,7 @@ function CreateCustomFoodForm({
               <MacroInput
                 label={t('food.newCustomFood.protein')}
                 value={protein}
-                onChange={(value) => handleNumericChange(value, setProtein)}
+                onChange={(value) => handleNumericChange(value, 'protein')}
                 allowDecimals
                 topRightElement={
                   <Dumbbell size={theme.iconSize.sm} color={theme.colors.status.brandBright} />
@@ -1055,7 +1034,7 @@ function CreateCustomFoodForm({
                     : t('food.newCustomFood.carbsNet')
                 }
                 value={carbs}
-                onChange={(value) => handleNumericChange(value, setCarbs)}
+                onChange={(value) => handleNumericChange(value, 'carbs')}
                 allowDecimals
                 topRightElement={
                   <Cookie size={theme.iconSize.sm} color={theme.colors.status.amber} />
@@ -1066,7 +1045,7 @@ function CreateCustomFoodForm({
               <MacroInput
                 label={t('food.newCustomFood.fat')}
                 value={fat}
-                onChange={(value) => handleNumericChange(value, setFat)}
+                onChange={(value) => handleNumericChange(value, 'fat')}
                 allowDecimals
                 topRightElement={
                   <Droplet size={theme.iconSize.sm} color={theme.colors.status.errorLight} />
@@ -1077,7 +1056,7 @@ function CreateCustomFoodForm({
               <MacroInput
                 label={t('food.newCustomFood.fiber')}
                 value={fiber}
-                onChange={(value) => handleNumericChange(value, setFiber)}
+                onChange={(value) => handleNumericChange(value, 'fiber')}
                 allowDecimals
                 topRightElement={
                   <Leaf size={theme.iconSize.sm} color={theme.colors.status.purpleLight} />
@@ -1142,13 +1121,14 @@ function CreateCustomFoodForm({
               initialMealType={initialMealType}
             />
           ) : null}
+          <DiscardChangesModal {...discardGuard.confirmationProps} />
         </NestedModalScope>
         <PortionSizesPickerModal
           visible={showPortionPicker}
           onClose={() => setShowPortionPicker(false)}
           ownerType="food"
           onConfirm={async (selectedIds) => {
-            setSelectedPortionIds(selectedIds);
+            setField('selectedPortionIds', selectedIds);
             await refreshPortions();
             setShowPortionPicker(false);
           }}

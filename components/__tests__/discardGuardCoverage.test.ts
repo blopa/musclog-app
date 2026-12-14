@@ -9,6 +9,8 @@ function source(relativePath: string): string {
 
 const GUARDED_FORMS = [
   'components/modals/CreateWorkoutModal.tsx',
+  'components/modals/CreateExerciseModal.tsx',
+  'components/modals/CreateCustomFoodModal.tsx',
   'components/modals/CreateMealModal.tsx',
   'components/modals/GenericEditModal.tsx',
   'components/modals/EditPastWorkoutDataModal.tsx',
@@ -73,6 +75,7 @@ describe('forms that ask before discarding typed work', () => {
 
   it('keeps a nested form closing through its closer', () => {
     for (const path of [
+      'components/modals/CreateCustomFoodModal.tsx',
       'components/modals/CreateMealModal.tsx',
       'components/modals/DynamicMealCreatorModal.tsx',
     ]) {

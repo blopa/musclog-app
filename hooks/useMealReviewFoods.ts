@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { MealReviewEdit } from '@/components/modals/LogMealModal';
 import type { MealReviewFoodSource } from '@/components/modals/MealReviewFoodList';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { FoodAliasService } from '@/database/services/FoodAliasService';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
@@ -38,23 +38,20 @@ function sourceOf(
   return stored.isAiGenerated ? 'savedEstimate' : 'yours';
 }
 
+const NO_FOODS: TrackMealIngredient[] = [];
+
 type MealReviewFoodsOptions = {
-  initialChangedRows?: readonly number[];
-  onReplaced?: (foods: TrackMealIngredient[], changedRows: number[]) => void;
+  ingredients: TrackMealIngredient[] | undefined;
+  edit: MealReviewEdit;
+  onEdit: (patch: MealReviewEdit) => void;
+  visible: boolean;
 };
 
-export function useMealReviewFoods(
-  ingredients: TrackMealIngredient[] | undefined,
-  visible: boolean,
-  { initialChangedRows, onReplaced }: MealReviewFoodsOptions = {}
-) {
+export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealReviewFoodsOptions) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  const [foods, setFoods] = useKeyedState(() => ingredients ?? [], [ingredients]);
-  const [changedRows, setChangedRows] = useKeyedState<ReadonlySet<number>>(
-    () => new Set(initialChangedRows),
-    [ingredients]
-  );
+  const foods = edit.ingredients ?? ingredients ?? NO_FOODS;
+  const changedRows = useMemo(() => new Set(edit.changedRows), [edit.changedRows]);
   const [changingIndex, setChangingIndex] = useSubModalState<number | null>(visible, null);
   const [isReplacing, setIsReplacing] = useState(false);
   const storedFoods = useStoredFoods(foods);
@@ -84,13 +81,12 @@ export function useMealReviewFoods(
       try {
         const result = await ingredientFromPickedFood(foods[index], picked);
         if (result.ok) {
-          const nextFoods = foods.map((food, position) =>
-            position === index ? result.ingredient : food
-          );
-          const nextRows = new Set(changedRows).add(index);
-          setFoods(nextFoods);
-          setChangedRows(nextRows);
-          onReplaced?.(nextFoods, [...nextRows]);
+          onEdit({
+            ingredients: foods.map((food, position) =>
+              position === index ? result.ingredient : food
+            ),
+            changedRows: [...new Set(changedRows).add(index)],
+          });
         } else {
           showSnackbar('error', t(REFUSED_PICKS[result.reason]));
         }
@@ -101,17 +97,7 @@ export function useMealReviewFoods(
         setIsReplacing(false);
       }
     },
-    [
-      changingIndex,
-      setChangingIndex,
-      foods,
-      changedRows,
-      setFoods,
-      setChangedRows,
-      onReplaced,
-      showSnackbar,
-      t,
-    ]
+    [changingIndex, setChangingIndex, foods, changedRows, onEdit, showSnackbar, t]
   );
 
   const rememberChanged = useCallback(async () => {

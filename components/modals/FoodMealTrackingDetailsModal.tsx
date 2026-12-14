@@ -96,7 +96,7 @@ import {
   toFiniteMacro,
 } from '@/utils/inferCaloriesFromMacros';
 import { getDecimalSeparator } from '@/utils/localizedDecimalInput';
-import { computeMealScaleFactor, defaultMealAmount } from '@/utils/mealPortion';
+import { computeMealScaleFactor, defaultMealPortion } from '@/utils/mealPortion';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
@@ -641,9 +641,9 @@ export function FoodMealTrackingDetailsModal({
               })
             ),
           ]);
-          const referenceGrams = Math.round(meal.preparedWeightGrams ?? rawGrams);
-          setTotalMealGrams(referenceGrams);
-          setMealAmountGrams(defaultMealAmount(meal, referenceGrams));
+          const portion = defaultMealPortion(meal, rawGrams);
+          setTotalMealGrams(portion.totalGrams);
+          setMealAmountGrams(portion.amount);
         } else {
           setMealIngredientLabels([]);
           setTotalMealGrams(0);

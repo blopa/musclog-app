@@ -68,7 +68,7 @@ const render = (cameraMode: CameraMode = 'ai-meal-photo') =>
     initialProps: { visible: true },
   });
 
-const keptReview = { ...review, photoUri: 'file:///drafts/mealEstimate/crop.jpg' };
+const keptReview = { ...review, photoUri: 'file:///drafts/mealEstimate/crop.jpg', edit: {} };
 
 async function reopen(cameraMode?: CameraMode) {
   const hook = render(cameraMode);
@@ -208,8 +208,7 @@ describe('an estimate waiting for review', () => {
     expect(next.result.current.review).toEqual({
       ...keptReview,
       ingredients: loggedIngredients,
-      changedRows: [0],
-      portionGrams: 80,
+      edit: { changedRows: [0], portionGrams: 80 },
     });
     expect(next.result.current.reviewRestored).toBe(true);
     expect(mockEstimate).toHaveBeenCalledTimes(1);

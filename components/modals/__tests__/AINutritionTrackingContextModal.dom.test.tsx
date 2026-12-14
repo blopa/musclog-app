@@ -40,7 +40,14 @@ const typeNote = (text: string) =>
 
 describe('the AI context sheet of the meal photo', () => {
   it('asks about the meal and offers no label energy unit', () => {
-    render(<AINutritionTrackingContextModal visible onClose={jest.fn()} />);
+    render(
+      <AINutritionTrackingContextModal
+        visible
+        onClose={jest.fn()}
+        value={{ description: '', tags: [] }}
+        onChange={jest.fn()}
+      />
+    );
 
     expect(screen.getByText('meal-context-fields', { exact: false })).toBeTruthy();
     expect(screen.queryByText('common.energyUnit.kj')).toBeNull();

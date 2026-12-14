@@ -39,6 +39,10 @@ jest.mock('@/utils/drafts/draftImages', () => ({
   toStoredImage: (uri?: string) => uri || undefined,
   fromStoredImage: (uri?: string) => uri,
 }));
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>confirm-discard</button> : null,
+}));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     children,
@@ -227,6 +231,23 @@ describe('CreateExerciseModal draft', () => {
     expect(nameValue()).toBe('Cable Crunch');
     expect(screen.queryByText('common.draft.restored')).toBeNull();
     expect(mockDrafts.has('exercise')).toBe(true);
+  });
+
+  it('leaves the unfinished draft alone and asks before closing a searched name', async () => {
+    const stored = { name: 'Unfinished' };
+    mockDrafts.set('exercise', stored);
+    const view = await openForm('Cable Crunch');
+
+    pickChest();
+    fireEvent.click(screen.getByText('modal-close'));
+    expect(view.onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('confirm-discard'));
+    expect(view.onClose).toHaveBeenCalledTimes(1);
+    view.unmount();
+    await act(async () => {});
+
+    expect(mockDrafts.get('exercise')).toEqual(stored);
   });
 
   it('forgets the draft once the exercise is created', async () => {

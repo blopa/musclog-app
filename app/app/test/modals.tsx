@@ -17,7 +17,10 @@ import { AiCustomPromptEditModal } from '@/components/modals/AiCustomPromptEditM
 import { AiCustomPromptsModal } from '@/components/modals/AiCustomPromptsModal';
 import { AILabelContextModal } from '@/components/modals/AILabelContextModal';
 import { AINotConfiguredModal } from '@/components/modals/AINotConfiguredModal';
-import { AINutritionTrackingContextModal } from '@/components/modals/AINutritionTrackingContextModal';
+import {
+  AINutritionTrackingContextModal,
+  type NutritionContextValue,
+} from '@/components/modals/AINutritionTrackingContextModal';
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
 import { AssistantFilesSheet } from '@/components/modals/AssistantFilesSheet';
 import { BasicSettingsModal } from '@/components/modals/BasicSettingsModal';
@@ -349,6 +352,10 @@ export default function ModalsTestScreen() {
   const [isRetrospectiveNutritionVisible, setIsRetrospectiveNutritionVisible] = useState(false);
 
   const [isAiNutritionContextVisible, setIsAiNutritionContextVisible] = useState(false);
+  const [aiNutritionContext, setAiNutritionContext] = useState<NutritionContextValue>({
+    description: '',
+    tags: [],
+  });
 
   const [isAiLabelContextVisible, setIsAiLabelContextVisible] = useState(false);
 
@@ -2599,6 +2606,8 @@ export default function ModalsTestScreen() {
       <AINutritionTrackingContextModal
         visible={isAiNutritionContextVisible}
         onClose={() => setIsAiNutritionContextVisible(false)}
+        value={aiNutritionContext}
+        onChange={setAiNutritionContext}
         onApply={(context) => console.log('AI context applied:', context)}
       />
 

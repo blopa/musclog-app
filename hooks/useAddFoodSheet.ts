@@ -72,9 +72,9 @@ export function useAddFoodSheet(sheetVisible: boolean) {
   const closePanel = useCallback(() => setPanel(null), []);
 
   return {
+    openFavoriteMeal,
     rows: {
       hasSavedMeals,
-      onFavoriteMealPress: openFavoriteMeal,
       onTrackFromSavedPress: openSavedForLater,
       onQuickTrackMealPress: openQuickTrack,
       onTrackWithExternalAiPress: openExternalLogForMeal,

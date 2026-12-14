@@ -16,7 +16,13 @@ export type DraftKind =
   | 'generatedMeal'
   | 'mealEstimate';
 
-const PHOTO_KINDS: readonly DraftKind[] = ['cameraMeal', 'generatedMeal', 'mealEstimate'];
+const PHOTO_KINDS = [
+  'cameraMeal',
+  'generatedMeal',
+  'mealEstimate',
+] as const satisfies readonly DraftKind[];
+
+export type PhotoDraftKind = (typeof PHOTO_KINDS)[number];
 
 const queues = new Map<DraftKind, Promise<unknown>>();
 

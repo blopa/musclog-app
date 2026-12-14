@@ -74,6 +74,7 @@ function CreateWorkoutForm({
   };
 
   const {
+    draftValue,
     restoreForm,
     resetForm,
     workoutTitle,
@@ -107,44 +108,18 @@ function CreateWorkoutForm({
     handleDeleteExercises,
     showConfetti,
   } = useWorkoutForm({ templateId, onSaveSuccess: handleSaved, initialTitle });
-  const formSnapshot = {
-    workoutTitle,
-    description,
-    workoutInsights,
-    workoutType,
-    icon,
-    selectedDays,
-    selectedPlanIds,
-    exerciseIds: exercises.map((exercise) => exercise.id),
-    exerciseMetadata: [...exerciseMetadata.entries()],
-  };
-  const isDirty = useFormBaseline(formSnapshot, {
+  const isDirty = useFormBaseline(draftValue, {
     ready: !isLoading,
     resetKeys: [templateId, visible],
   });
-  const draftEnabled = !templateId;
+  const draftEnabled = !templateId && !initialTitle;
   const draft = useFormDraft({
     kind: 'workout',
     schema: workoutDraftSchema,
     visible,
     enabled: draftEnabled,
-    restore: !initialTitle,
     ready: !isLoading,
-    isDirty,
-    data: {
-      title: workoutTitle,
-      description,
-      insights: workoutInsights,
-      type: workoutType,
-      icon,
-      days: selectedDays,
-      planIds: selectedPlanIds,
-      exercises: exercises.flatMap(({ id }) => {
-        const metadata = exerciseMetadata.get(id);
-
-        return metadata ? [{ id, ...metadata }] : [];
-      }),
-    },
+    data: isDirty ? draftValue : null,
     onRestore: restoreForm,
   });
   const guard = useDiscardGuard({

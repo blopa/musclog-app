@@ -27,7 +27,6 @@ describe('useAddFoodSheet', () => {
 
     expect(Object.keys(result.current.rows).sort()).toEqual([
       'hasSavedMeals',
-      'onFavoriteMealPress',
       'onQuickTrackMealPress',
       'onTrackFromSavedPress',
       'onTrackWithExternalAiPress',
@@ -40,7 +39,7 @@ describe('useAddFoodSheet', () => {
     expect(result.current.panel).toBeNull();
 
     const meal = { id: 'm1' } as Meal;
-    act(() => result.current.rows.onFavoriteMealPress(meal, 'dinner'));
+    act(() => result.current.openFavoriteMeal(meal, 'dinner'));
     expect(result.current.panel).toEqual({ kind: 'favorite', meal, mealType: 'dinner' });
 
     act(() => result.current.rows.onQuickTrackMealPress('lunch'));

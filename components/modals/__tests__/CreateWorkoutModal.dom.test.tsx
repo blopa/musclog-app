@@ -122,6 +122,16 @@ jest.mock('@/hooks/useWorkoutForm', () => ({
     }, []);
 
     return {
+      draftValue: {
+        title: workoutTitle,
+        description,
+        insights: workoutInsights,
+        type: workoutType,
+        icon,
+        days: selectedDays,
+        planIds: selectedPlanIds,
+        exercises: [],
+      },
       workoutTitle,
       description,
       workoutInsights,
@@ -266,6 +276,23 @@ describe('CreateWorkoutModal draft', () => {
 
     expect(titleValue()).toBe('');
     expect(mockDrafts.has('workout')).toBe(false);
+  });
+
+  it('leaves the unfinished draft alone and asks before closing a form with its own title', async () => {
+    const stored = { title: 'Unfinished' };
+    mockDrafts.set('workout', stored);
+    const onClose = jest.fn();
+    const view = render(<CreateWorkoutModal visible initialTitle="Push" onClose={onClose} />);
+    await act(async () => {});
+
+    typeTitle();
+    fireEvent.click(screen.getByText('modal-close'));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText(discardTitle)).toBeTruthy();
+    view.unmount();
+    await act(async () => {});
+
+    expect(mockDrafts.get('workout')).toEqual(stored);
   });
 
   it('forgets the draft once the workout is saved', async () => {

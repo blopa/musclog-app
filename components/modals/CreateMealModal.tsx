@@ -1,5 +1,5 @@
 import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { type SetStateAction, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 
@@ -39,6 +39,7 @@ import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { useFormFields } from '@/hooks/useFormFields';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useOpenSession } from '@/hooks/useOpenSession';
@@ -64,6 +65,7 @@ import {
   sumIngredientMacros,
   toSaveIngredients,
 } from '@/utils/mealIngredients';
+import { computeMealScaleFactor } from '@/utils/mealPortion';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import type { MealNutritionBasis } from '@/utils/recipeGraph';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
@@ -97,6 +99,28 @@ export function CreateMealModal(props: CreateMealModalProps) {
   return <CreateMealForm key={session} {...props} />;
 }
 
+type MealFields = Omit<MealDraft, 'image' | 'ingredients' | 'amount'> & {
+  imageUrl: string | undefined;
+};
+
+function mealFields(meal?: Meal, initialName?: string): MealFields {
+  return {
+    mealName: meal?.name ?? initialName ?? '',
+    mealDescription: meal?.description ?? '',
+    imageUrl: meal?.imageUrl ?? undefined,
+    preparedWeightGrams: meal?.preparedWeightGrams ?? undefined,
+    nutritionBasis: meal?.nutritionBasis ?? 'per_recipe',
+    recipeServingsCount: meal?.recipeServingsCount ?? 1,
+    defaultPortionName: meal?.defaultPortionName ?? '',
+    servingGrams: meal?.servingGrams ?? 100,
+    saveToMyMeals: false,
+  };
+}
+
+function mealAmountKey(basis: MealNutritionBasis, referenceGrams: number): string {
+  return `${basis}:${referenceGrams}`;
+}
+
 function CreateMealForm({
   visible,
   onClose,
@@ -122,24 +146,26 @@ function CreateMealForm({
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
   const stepAmount = units === 'imperial' ? displayToGrams(0.5, units) : 10;
   const { showSnackbar } = useSnackbar();
-  const [mealName, setMealNameValue] = useKeyedState<string>(
-    () => meal?.name ?? initialName ?? '',
+  const [form, setField, setForm] = useFormFields(
+    () => mealFields(meal, initialName),
     [meal, initialName]
   );
+  const {
+    mealName,
+    mealDescription,
+    imageUrl,
+    preparedWeightGrams,
+    nutritionBasis,
+    recipeServingsCount,
+    defaultPortionName,
+    servingGrams,
+    saveToMyMeals,
+  } = form;
   const { errors, validate, clearError } = useFieldErrors<'name' | 'ingredients'>(visible);
   const setMealName = (value: string) => {
-    setMealNameValue(value);
+    setField('mealName', value);
     clearError('name');
   };
-
-  const [mealDescription, setMealDescription] = useKeyedState<string>(
-    () => meal?.description ?? '',
-    [meal]
-  );
-  const [imageUrl, setImageUrl] = useKeyedState<string | undefined>(
-    () => meal?.imageUrl ?? undefined,
-    [meal]
-  );
   const isQuickTrack = mode === 'quickTrack';
   const quickLogDate = visible && isQuickTrack && logDate ? logDate : undefined;
   const [isAddFoodVisible, setIsAddFoodVisible] = useState(false);
@@ -173,28 +199,6 @@ function CreateMealForm({
         : previous.value,
     [visible, initialMealType]
   );
-  const [saveToMyMeals, setSaveToMyMeals] = useState(false);
-  const [preparedWeightGrams, setPreparedWeightGrams] = useKeyedState<number | undefined>(
-    () => meal?.preparedWeightGrams ?? undefined,
-    [meal]
-  );
-  const [nutritionBasis, setNutritionBasis] = useKeyedState<MealNutritionBasis>(
-    () => meal?.nutritionBasis ?? 'per_recipe',
-    [meal]
-  );
-  const [recipeServingsCount, setRecipeServingsCount] = useKeyedState<number>(
-    () => meal?.recipeServingsCount ?? 1,
-    [meal]
-  );
-  const [defaultPortionName, setDefaultPortionName] = useKeyedState<string>(
-    () => meal?.defaultPortionName ?? '',
-    [meal]
-  );
-  const [servingGrams, setServingGrams] = useKeyedState<number>(
-    () => meal?.servingGrams ?? 100,
-    [meal]
-  );
-
   const {
     ingredients,
     setIngredients,
@@ -248,69 +252,31 @@ function CreateMealForm({
 
   const referenceMealGrams = preparedWeightGrams ?? totalMealGrams;
 
-  const quickTrackMealKey = isQuickTrack ? `${nutritionBasis}:${referenceMealGrams}` : undefined;
-  const [restoredAmount, setRestoredAmount] = useState<{ key: string; value: number }>();
-  const [mealAmountGrams, setMealAmountGrams] = useKeyedState<number>(
-    (previous) => {
-      if (restoredAmount && restoredAmount.key === quickTrackMealKey) {
-        return restoredAmount.value;
-      }
-
-      if (previous === undefined) {
-        if (mode !== 'quickTrack') {
-          return 0;
-        }
-
-        return (meal?.nutritionBasis ?? 'per_recipe') === 'per_recipe'
-          ? (meal?.preparedWeightGrams ?? 0)
-          : 1;
-      }
-
-      if (quickTrackMealKey === undefined) {
-        return previous.value;
-      }
-
-      return nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
-    },
-    [quickTrackMealKey]
+  const amountKey = isQuickTrack ? mealAmountKey(nutritionBasis, referenceMealGrams) : undefined;
+  const defaultAmount =
+    amountKey === undefined ? 0 : nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
+  const [typedAmount, setTypedAmount] = useKeyedState<{ key?: string; value: number } | null>(
+    (previous) => (previous?.value?.key === amountKey ? (previous?.value ?? null) : null),
+    [amountKey]
   );
+  const mealAmountGrams =
+    typedAmount && typedAmount.key === amountKey ? typedAmount.value : defaultAmount;
+  const setMealAmountGrams = (action: SetStateAction<number>) =>
+    setTypedAmount((current) => {
+      const base = current && current.key === amountKey ? current.value : defaultAmount;
 
-  const quickTrackScale = useMemo(() => {
-    if (!isQuickTrack) {
-      return 1;
-    }
-
-    if (nutritionBasis === 'per_serving') {
-      return Math.max(0.01, mealAmountGrams) / Math.max(1, recipeServingsCount);
-    }
-
-    if (nutritionBasis === 'per_gram') {
-      return referenceMealGrams > 0
-        ? (Math.max(0.01, mealAmountGrams) * Math.max(1, servingGrams)) / referenceMealGrams
-        : 1;
-    }
-
-    return referenceMealGrams > 0 ? mealAmountGrams / referenceMealGrams : 1;
-  }, [
-    isQuickTrack,
-    mealAmountGrams,
-    nutritionBasis,
-    recipeServingsCount,
-    referenceMealGrams,
-    servingGrams,
-  ]);
-
+      return { key: amountKey, value: typeof action === 'function' ? action(base) : action };
+    });
+  const quickTrackScale = isQuickTrack
+    ? computeMealScaleFactor(
+        { resolvedNutritionBasis: nutritionBasis, recipeServingsCount, servingGrams },
+        mealAmountGrams,
+        referenceMealGrams
+      )
+    : 1;
   const isDirty = useFormBaseline(
     {
-      mealName,
-      mealDescription,
-      imageUrl,
-      preparedWeightGrams,
-      nutritionBasis,
-      recipeServingsCount,
-      defaultPortionName,
-      servingGrams,
-      saveToMyMeals,
+      ...form,
       selectedMealType,
       selectedDate: selectedDate.getTime(),
       mealAmountGrams: isQuickTrack ? mealAmountGrams : 0,
@@ -321,62 +287,45 @@ function CreateMealForm({
       resetKeys: [visible, meal, initialName, initialMealType, quickLogDate],
     }
   );
-  const draftEnabled = !meal;
+  const draftEnabled = !meal && !initialName && !initialFoods?.length;
 
-  const restoreDraft = async (saved: MealDraft) => {
+  const restoreDraft = async ({ image, amount, ingredients: stored, ...fields }: MealDraft) => {
     const [foodIds, recipeIds] = await Promise.all([
       findLiveIds(
         'foods',
-        saved.ingredients.flatMap((item) => (item.kind === 'food' ? [item.foodId] : []))
+        stored.flatMap((item) => (item.kind === 'food' ? [item.foodId] : []))
       ),
       findLiveIds(
         'meals',
-        saved.ingredients.flatMap((item) =>
-          item.kind === 'subrecipe' ? [item.subrecipeMealId] : []
-        )
+        stored.flatMap((item) => (item.kind === 'subrecipe' ? [item.subrecipeMealId] : []))
       ),
     ]);
-    const kept = saved.ingredients.filter((item) =>
+    const kept = stored.filter((item) =>
       item.kind === 'food' ? foodIds.has(item.foodId) : recipeIds.has(item.subrecipeMealId)
     );
     const referenceGrams =
-      saved.preparedWeightGrams ?? kept.reduce((sum, item) => sum + item.referenceGrams, 0);
+      fields.preparedWeightGrams ?? kept.reduce((sum, item) => sum + item.referenceGrams, 0);
 
-    setMealNameValue(saved.mealName);
-    setMealDescription(saved.mealDescription);
-    setImageUrl(fromStoredImage(saved.image));
-    setPreparedWeightGrams(saved.preparedWeightGrams);
-    setNutritionBasis(saved.nutritionBasis);
-    setRecipeServingsCount(saved.recipeServingsCount);
-    setDefaultPortionName(saved.defaultPortionName);
-    setServingGrams(saved.servingGrams);
-    setSaveToMyMeals(saved.saveToMyMeals);
+    setForm({ ...fields, imageUrl: fromStoredImage(image) });
     setIngredients(kept);
-    setRestoredAmount({ key: `${saved.nutritionBasis}:${referenceGrams}`, value: saved.amount });
-    setMealAmountGrams(saved.amount);
+    setTypedAmount({ key: mealAmountKey(fields.nutritionBasis, referenceGrams), value: amount });
   };
 
+  const { imageUrl: draftImageUrl, ...typedFields } = form;
   const draft = useFormDraft({
     kind: isQuickTrack ? 'quickMeal' : 'meal',
     schema: mealDraftSchema,
     visible,
     enabled: draftEnabled,
-    restore: !initialName && !initialFoods?.length,
     ready: ingredientsSeeded,
-    isDirty,
-    data: {
-      mealName,
-      mealDescription,
-      image: toStoredImage(imageUrl),
-      preparedWeightGrams,
-      nutritionBasis,
-      recipeServingsCount,
-      defaultPortionName,
-      servingGrams,
-      saveToMyMeals,
-      amount: mealAmountGrams,
-      ingredients,
-    },
+    data: isDirty
+      ? {
+          ...typedFields,
+          image: toStoredImage(draftImageUrl),
+          amount: mealAmountGrams,
+          ingredients,
+        }
+      : null,
     onRestore: restoreDraft,
   });
   const discardGuard = useDiscardGuard({
@@ -393,18 +342,9 @@ function CreateMealForm({
 
   const handleStartOver = async () => {
     draft.startOver();
-    setMealNameValue('');
-    setMealDescription('');
-    setImageUrl(undefined);
-    setPreparedWeightGrams(undefined);
-    setNutritionBasis('per_recipe');
-    setRecipeServingsCount(1);
-    setDefaultPortionName('');
-    setServingGrams(100);
-    setSaveToMyMeals(false);
+    setForm(mealFields());
     setIngredients([]);
-    setRestoredAmount(undefined);
-    setMealAmountGrams(0);
+    setTypedAmount(null);
     await deleteUnsavedImage(imageUrl);
   };
 
@@ -594,7 +534,7 @@ function CreateMealForm({
       }
 
       const permanentUri = await saveMealImage(croppedPath);
-      setImageUrl(permanentUri);
+      setField('imageUrl', permanentUri);
       await deleteUnsavedImage(imageUrl);
     } catch (error) {
       handleError(error, 'CreateMealModal.handlePickImage', {
@@ -605,7 +545,7 @@ function CreateMealForm({
 
   const handleRemoveImage = async () => {
     await deleteUnsavedImage(imageUrl);
-    setImageUrl(undefined);
+    setField('imageUrl', undefined);
   };
 
   const handleSave = async () => {
@@ -850,7 +790,7 @@ function CreateMealForm({
               <TextInput
                 label={t('common.description')}
                 value={mealDescription}
-                onChangeText={setMealDescription}
+                onChangeText={(value) => setField('mealDescription', value)}
                 placeholder={t('food.createMeal.mealDescriptionPlaceholder')}
                 multiline
                 numberOfLines={4}
@@ -891,7 +831,7 @@ function CreateMealForm({
               },
             ]}
             activeTab={nutritionBasis}
-            onTabChange={(id) => setNutritionBasis(id as MealNutritionBasis)}
+            onTabChange={(id) => setField('nutritionBasis', id as MealNutritionBasis)}
             showContainer={false}
           />
           {nutritionBasis === 'per_serving' || nutritionBasis === 'per_gram' ? (
@@ -899,7 +839,7 @@ function CreateMealForm({
               <TextInput
                 label={t('food.foodDetails.servingName')}
                 value={defaultPortionName}
-                onChangeText={setDefaultPortionName}
+                onChangeText={(value) => setField('defaultPortionName', value)}
                 placeholder={t('food.foodDetails.servingNamePlaceholder')}
               />
               {nutritionBasis === 'per_serving' ? (
@@ -907,9 +847,13 @@ function CreateMealForm({
                   label={t('food.foodDetails.recipeServings')}
                   value={recipeServingsCount}
                   maxFractionDigits={0}
-                  onIncrement={() => setRecipeServingsCount((prev) => prev + 1)}
-                  onDecrement={() => setRecipeServingsCount((prev) => Math.max(1, prev - 1))}
-                  onChangeValue={(value) => setRecipeServingsCount(Math.max(1, Math.round(value)))}
+                  onIncrement={() => setField('recipeServingsCount', (prev) => prev + 1)}
+                  onDecrement={() =>
+                    setField('recipeServingsCount', (prev) => Math.max(1, prev - 1))
+                  }
+                  onChangeValue={(value) =>
+                    setField('recipeServingsCount', Math.max(1, Math.round(value)))
+                  }
                 />
               ) : (
                 <StepperInput
@@ -918,13 +862,16 @@ function CreateMealForm({
                   })}
                   value={gramsToDisplay(servingGrams, units)}
                   onIncrement={() =>
-                    setServingGrams((prev) => Math.max(1, Math.round(prev + stepAmount)))
+                    setField('servingGrams', (prev) => Math.max(1, Math.round(prev + stepAmount)))
                   }
                   onDecrement={() =>
-                    setServingGrams((prev) => Math.max(1, Math.round(prev - stepAmount)))
+                    setField('servingGrams', (prev) => Math.max(1, Math.round(prev - stepAmount)))
                   }
                   onChangeValue={(displayVal) =>
-                    setServingGrams(Math.max(1, Math.round(displayToGrams(displayVal, units))))
+                    setField(
+                      'servingGrams',
+                      Math.max(1, Math.round(displayToGrams(displayVal, units)))
+                    )
                   }
                   unit={massUnit}
                   step={stepDisplay}
@@ -1107,16 +1054,16 @@ function CreateMealForm({
               onIncrement={() => {
                 const current = preparedWeightGrams ?? totalMealGrams;
                 const next = Math.round(current + stepAmount);
-                setPreparedWeightGrams(next > 0 ? next : undefined);
+                setField('preparedWeightGrams', next > 0 ? next : undefined);
               }}
               onDecrement={() => {
                 const current = preparedWeightGrams ?? totalMealGrams;
                 const next = Math.round(current - stepAmount);
-                setPreparedWeightGrams(next > 0 ? next : undefined);
+                setField('preparedWeightGrams', next > 0 ? next : undefined);
               }}
               onChangeValue={(displayVal) => {
                 const grams = Math.round(displayToGrams(displayVal, units));
-                setPreparedWeightGrams(grams > 0 ? grams : undefined);
+                setField('preparedWeightGrams', grams > 0 ? grams : undefined);
               }}
               unit={massUnit}
               step={stepDisplay}
@@ -1220,7 +1167,7 @@ function CreateMealForm({
                 accessibilityLabel={t('food.quickTrackMeal.saveToMyMeals')}
                 value={saveToMyMeals}
                 onValueChange={(value) => {
-                  setSaveToMyMeals(value);
+                  setField('saveToMyMeals', value);
                   clearError('name');
                 }}
               />
@@ -1239,7 +1186,7 @@ function CreateMealForm({
                   <TextInput
                     label={t('common.description')}
                     value={mealDescription}
-                    onChangeText={setMealDescription}
+                    onChangeText={(value) => setField('mealDescription', value)}
                     placeholder={t('food.createMeal.mealDescriptionPlaceholder')}
                     multiline
                     numberOfLines={4}

@@ -121,7 +121,7 @@ const FIELDS_ADDED_LATER: Partial<Record<ProgressionRuleType, Record<string, num
   },
 };
 
-function toProgressionRule(value: unknown): ProgressionRule | null {
+export function toProgressionRule(value: unknown): ProgressionRule | null {
   if (!value || typeof value !== 'object') {
     return null;
   }

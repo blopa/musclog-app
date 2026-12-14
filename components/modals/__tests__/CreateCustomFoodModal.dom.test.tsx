@@ -67,6 +67,10 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       </div>
     ) : null,
 }));
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>confirm-discard</button> : null,
+}));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
@@ -227,5 +231,46 @@ describe('CreateCustomFoodModal draft', () => {
     expect(brandField().value).toBe('');
     expect(screen.queryByText('common.draft.restored')).toBeNull();
     expect(mockDrafts.has('food')).toBe(true);
+  });
+});
+
+describe('CreateCustomFoodModal opened with a name of its own', () => {
+  const stored = { foodName: 'Unfinished', brand: 'Old brand' };
+
+  it('leaves the unfinished draft alone while the person types', async () => {
+    mockDrafts.set('food', stored);
+    const view = render(
+      <CreateCustomFoodModal visible onClose={jest.fn()} initialName="Zorb bar" />
+    );
+    await act(async () => {});
+
+    fireEvent.change(brandField(), { target: { value: 'Typed brand' } });
+    view.unmount();
+    await act(async () => {});
+
+    expect(mockDrafts.get('food')).toEqual(stored);
+  });
+
+  it('asks before throwing away what was typed', async () => {
+    const onClose = jest.fn();
+    render(<CreateCustomFoodModal visible onClose={onClose} initialName="Zorb bar" />);
+    await act(async () => {});
+    fireEvent.change(brandField(), { target: { value: 'Typed brand' } });
+
+    fireEvent.click(screen.getByText('screen-close'));
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('confirm-discard'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes at once when nothing was typed', async () => {
+    const onClose = jest.fn();
+    render(<CreateCustomFoodModal visible onClose={onClose} initialName="Zorb bar" />);
+    await act(async () => {});
+
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

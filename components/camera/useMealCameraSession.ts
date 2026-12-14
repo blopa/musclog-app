@@ -11,7 +11,7 @@ import { useMealPhotoLimit } from '@/hooks/useMealPhotoLimit';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { logTrackedMeal } from '@/services/trackedMealLogging';
-import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
+import { DRAFT_KEEPS_PHOTOS, fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
 import { keptPhoto } from '@/utils/drafts/keptPhoto';
 import {
   type MealEstimateDraft,
@@ -30,6 +30,11 @@ import {
 } from '@/utils/mealPhotoDraft';
 
 export type PhotoNote = { description: string; tags: string[] };
+
+type SessionReview = Omit<MealReview, 'photoUri'> & {
+  photoUri?: string;
+  edit: MealReviewEdit;
+};
 
 const EMPTY_NOTE: PhotoNote = { description: '', tags: [] };
 
@@ -57,18 +62,10 @@ export function useMealCameraSession({
   );
   const [isSheetVisible, setIsSheetVisible] = useSubModalVisibility(visible);
   const [error, setError] = useSubModalState<string | null>(visible, null);
-  const [review, setReview] = useSubModalState<MealReview | null>(visible, null);
-  const [reviewEdit, setReviewEdit] = useSubModalState<MealReviewEdit>(visible, {});
+  const [review, setReview] = useSubModalState<SessionReview | null>(visible, null);
   const [isReviewHidden, setIsReviewHidden] = useSubModalVisibility(visible);
   const [note, setNote] = useState<PhotoNote | null>(null);
   const [typedNote, setTypedNote] = useState<PhotoNote>(EMPTY_NOTE);
-
-  const controls = mealCameraControls({
-    detailedFlow: detailed,
-    isMealPhotoMode,
-    draft,
-    limit: photoLimit,
-  });
 
   const photoDraft = useFormDraft({
     kind: 'cameraMeal',
@@ -76,16 +73,20 @@ export function useMealCameraSession({
     visible,
     enabled: detailed,
     ready: isMealPhotoMode,
-    isDirty: hasDraftInput(draft),
-    data: toStoredPhotoDraft(draft),
+    data: hasDraftInput(draft) ? toStoredPhotoDraft(draft) : null,
     onRestore: (saved) => setDraft(fromStoredPhotoDraft(saved)),
   });
 
-  const restoreReview = async (saved: MealEstimateDraft | null) => {
-    if (!saved) {
-      return;
-    }
+  const controls = mealCameraControls({
+    detailedFlow: detailed,
+    isMealPhotoMode,
+    draft,
+    limit: photoLimit,
+    photosSurviveClose: DRAFT_KEEPS_PHOTOS,
+    restored: photoDraft.restored,
+  });
 
+  const restoreReview = async (saved: MealEstimateDraft) => {
     const liveFoods = await findLiveIds(
       'foods',
       saved.ingredients.flatMap((ingredient) => ingredient.foodId ?? [])
@@ -95,25 +96,23 @@ export function useMealCameraSession({
       ingredients: saved.ingredients.map(({ foodId, ...ingredient }) =>
         foodId && liveFoods.has(foodId) ? { ...ingredient, foodId } : ingredient
       ),
-      changedRows: saved.changedRows,
-      portionGrams: saved.portionGrams,
-      photoUri: fromStoredImage(saved.photo) ?? '',
+      photoUri: fromStoredImage(saved.photo),
+      edit: { changedRows: saved.changedRows, portionGrams: saved.portionGrams },
     });
   };
 
-  const reviewDraft = useFormDraft<MealEstimateDraft | null>({
+  const reviewDraft = useFormDraft<MealEstimateDraft>({
     kind: 'mealEstimate',
     schema: mealEstimateDraftSchema,
     visible,
     enabled: true,
     ready: isMealPhotoMode,
-    isDirty: review !== null,
     data: review
       ? {
           meal: review.meal,
-          ingredients: reviewEdit.ingredients ?? review.ingredients,
-          changedRows: reviewEdit.changedRows ?? review.changedRows ?? [],
-          portionGrams: reviewEdit.portionGrams ?? review.portionGrams,
+          ingredients: review.edit.ingredients ?? review.ingredients,
+          changedRows: review.edit.changedRows ?? [],
+          portionGrams: review.edit.portionGrams,
           photo: toStoredImage(review.photoUri),
         }
       : null,
@@ -126,12 +125,11 @@ export function useMealCameraSession({
 
   const showReview = useCallback(
     (next: MealReview) => {
-      setReview({ ...next, photoUri: keptPhoto('mealEstimate', next.photoUri) });
-      setReviewEdit({});
+      setReview({ ...next, photoUri: keptPhoto('mealEstimate', next.photoUri), edit: {} });
       setIsReviewHidden(false);
       dispatch({ type: 'reset' });
     },
-    [dispatch, setReview, setReviewEdit, setIsReviewHidden]
+    [dispatch, setReview, setIsReviewHidden]
   );
 
   const takePhoto = useCallback(
@@ -185,14 +183,14 @@ export function useMealCameraSession({
 
   const dismissReview = useCallback(() => setIsReviewHidden(true), [setIsReviewHidden]);
   const editReview = useCallback(
-    (edit: MealReviewEdit) => setReviewEdit((current) => ({ ...current, ...edit })),
-    [setReviewEdit]
+    (patch: MealReviewEdit) =>
+      setReview((current) => current && { ...current, edit: { ...current.edit, ...patch } }),
+    [setReview]
   );
 
   const startOverReview = () => {
     reviewDraft.startOver();
     setReview(null);
-    setReviewEdit({});
   };
 
   const completeReview = reviewDraft.complete;

@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { MealPhotoStrip } from '@/components/camera/MealPhotoStrip';
-import { type CameraViewRef, useHasCamera } from '@/components/CameraView';
+import { useHasCamera } from '@/components/CameraView';
 import { MealPhotoCaptureModal } from '@/components/modals/MealPhotoCaptureModal';
-import { AI_PHOTO_QUALITY, useCameraCaptureFlow } from '@/hooks/useCameraCaptureFlow';
+import { AI_PHOTO_QUALITY } from '@/hooks/useCameraCaptureFlow';
+import { useGalleryCaptureFlow } from '@/hooks/useGalleryCaptureFlow';
 import { useMealPhotoLimit } from '@/hooks/useMealPhotoLimit';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -24,13 +25,11 @@ export function MealPhotoAttachments({ photos, onAdd, onRemove }: MealPhotoAttac
   const limit = useMealPhotoLimit(true, aiProvider);
   const hasCamera = useHasCamera();
   const [isCapturing, setIsCapturing] = useState(false);
-  const noCameraRef = useRef<CameraViewRef>(null);
 
   const remaining = Math.max(1, limit - photos.length);
   const addPhoto = (uri: string) => onAdd(uri, limit);
 
-  const { pickFromGallery } = useCameraCaptureFlow({
-    cameraRef: noCameraRef,
+  const { pickFromGallery } = useGalleryCaptureFlow({
     quality: AI_PHOTO_QUALITY,
     gallerySelectionLimit: remaining,
     process: async (uri) => addPhoto(uri),

@@ -2,6 +2,8 @@ import { randomUUID } from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { documentDirectory } from 'expo-file-system/legacy';
 
+import type { PhotoDraftKind } from '@/utils/drafts/draftStore';
+
 const ROOT = 'drafts';
 
 export const DRAFT_KEEPS_PHOTOS = true;
@@ -36,7 +38,7 @@ export function fromStoredImage(stored: string | null | undefined): string | und
   }
 }
 
-export function keepDraftPhoto(folder: string, uri: string): string {
+export function keepDraftPhoto(folder: PhotoDraftKind, uri: string): string {
   const directory = new Directory(Paths.document, ROOT, folder);
   if (uri.startsWith(directory.uri)) {
     return uri;

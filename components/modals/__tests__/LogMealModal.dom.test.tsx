@@ -188,6 +188,31 @@ describe('LogMealModal', () => {
     });
   });
 
+  it('shows and logs the edits its owner holds', async () => {
+    const onLogMeal = jest.fn();
+    render(
+      <LogMealModal
+        visible
+        onClose={jest.fn()}
+        onLogMeal={onLogMeal}
+        meal={meal}
+        ingredients={[rice]}
+        edit={{ ingredients: [oats], changedRows: [0], portionGrams: 80 }}
+        onEdit={jest.fn()}
+      />
+    );
+
+    expect(await screen.findByText('Saved Oats')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.logFood' }));
+
+    await waitFor(() =>
+      expect(onLogMeal).toHaveBeenCalledWith(
+        expect.objectContaining({ portionGrams: 80, ingredients: [oats] })
+      )
+    );
+    expect(mockRemember).toHaveBeenCalledWith([{ name: 'Oats', foodId: 'f2' }]);
+  });
+
   it('shows the stored food name for a single ingredient with a foodId', async () => {
     renderModal([rice]);
 

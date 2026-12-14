@@ -24,6 +24,10 @@ sources:
   - components/camera/
   - context/SmartCameraContext.tsx
   - utils/galleryImagePicker.ts
+  - hooks/useCameraCaptureFlow.ts
+  - hooks/useGalleryCaptureFlow.ts
+  - utils/mealPhotoDraft.ts
+  - utils/mealPhotoFiles.ts
   - utils/aiLabelProduct.ts
   - utils/labelEnergy.ts
   - utils/cameraAvailability.ts

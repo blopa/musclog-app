@@ -37,7 +37,6 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import { DRAFT_KEEPS_PHOTOS } from '@/utils/drafts/draftImages';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -215,7 +214,7 @@ export default function SmartCameraModal({
   }, [isSearchingBarcodeRef, closeAfterNested]);
 
   const handleShellClose = () => {
-    if (!DRAFT_KEEPS_PHOTOS && meal.controls.addingToDraft && !ai.processing) {
+    if (meal.controls.closeReturnsToSheet && !ai.processing) {
       meal.openSheet();
 
       return;
@@ -421,9 +420,8 @@ export default function SmartCameraModal({
               visible={true}
               onClose={closeOverlay}
               onApply={meal.applyNote}
-              initialDescription={meal.typedNote.description}
-              initialTags={meal.typedNote.tags}
-              onDraftChange={meal.setTypedNote}
+              value={meal.typedNote}
+              onChange={meal.setTypedNote}
             />
           ),
         };
@@ -454,8 +452,7 @@ export default function SmartCameraModal({
   }
 
   const barcodeNotice = isBarcodeScanning ? opticalOffer.notice : null;
-  const showModePicker =
-    !hideCameraModePicker && (!meal.controls.addingToDraft || meal.photoDraftRestored);
+  const showModePicker = !hideCameraModePicker && meal.controls.canChangeMode;
 
   return (
     <>
@@ -642,8 +639,7 @@ export default function SmartCameraModal({
               meal={meal.review.meal}
               ingredients={meal.review.ingredients}
               onLogMeal={handleLogMeal}
-              initialPortionGrams={meal.review.portionGrams}
-              initialChangedRows={meal.review.changedRows}
+              edit={meal.review.edit}
               onEdit={meal.editReview}
               notice={
                 meal.reviewRestored ? (

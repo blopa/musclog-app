@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -21,15 +21,30 @@ import { useImageFailed } from '@/hooks/useImageFailed';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useSettings } from '@/hooks/useSettings';
+import { useTableQuery } from '@/hooks/useTableQuery';
 import { useTheme } from '@/hooks/useTheme';
 import { combineLocalDateAndTime } from '@/utils/calendarDate';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { handleError } from '@/utils/handleError';
-import { computeMealScaleFactor, defaultMealAmount } from '@/utils/mealPortion';
+import { computeMealScaleFactor, defaultMealPortion } from '@/utils/mealPortion';
 import { showUndoSnackbar } from '@/utils/undoSnackbar';
 
 import { getMealTypeOptions } from './mealTypeOptions';
+
+const NO_FAVORITES: ResolvedMeal[] = [];
+const FAVORITE_MEAL_TABLES = ['meals', 'meal_foods', 'meal_subrecipes', 'foods', 'food_portions'];
+
+async function loadFavoriteMeals(): Promise<ResolvedMeal[]> {
+  const meals = await MealService.getFavoriteMeals();
+  if (!meals.length) {
+    return NO_FAVORITES;
+  }
+
+  const byName = [...meals].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
+  const recipes = await resolveMeals(byName.map((meal) => meal.id));
+  return [...recipes.values()];
+}
 
 export type FavoriteMealActions = {
   onFavoriteMealPress: (meal: Meal, mealType: MealType) => void;
@@ -63,8 +78,8 @@ function FavoriteCard({
   const theme = useTheme();
   const { meal, totalNutrients } = recipe;
   const { failed, onError } = useImageFailed(meal.imageUrl);
-  const grams = Math.round(meal.preparedWeightGrams ?? recipe.rawGrams);
-  const scale = computeMealScaleFactor(meal, defaultMealAmount(meal, grams), grams);
+  const { totalGrams: grams, amount } = defaultMealPortion(meal, recipe.rawGrams);
+  const scale = computeMealScaleFactor(meal, amount, grams);
   const name = meal.name || t('meals.untitledMeal');
   let portion = t('meals.wholeRecipe');
   if (meal.resolvedNutritionBasis === 'per_serving') {
@@ -134,35 +149,18 @@ export function FavoriteMealShortcuts({
   const { t } = useTranslation();
   const theme = useTheme();
   const dateLocale = useDateFnsLocale();
-  const [favorites, setFavorites] = useState<ResolvedMeal[]>([]);
   const [expanded, setExpanded] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
   const pending = useRef(false);
   const isCramped = useIsCramped();
   const { width, fontScale, onLayout } = useMeasuredWidth();
 
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      const meals = await MealService.getFavoriteMeals();
-      if (cancelled || !meals.length) {
-        return;
-      }
-
-      const byName = [...meals].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
-      const recipes = await resolveMeals(byName.map((meal) => meal.id));
-      if (!cancelled) {
-        setFavorites([...recipes.values()]);
-      }
-    }
-
-    void load().catch((error) =>
-      handleError(error, 'FavoriteMealShortcuts.load', { showSnackbar: false })
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data: favorites } = useTableQuery({
+    tables: FAVORITE_MEAL_TABLES,
+    load: loadFavoriteMeals,
+    empty: NO_FAVORITES,
+    scope: 'FavoriteMealShortcuts.load',
+  });
 
   if (!favorites.length) {
     return null;

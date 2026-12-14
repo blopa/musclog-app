@@ -645,7 +645,10 @@ export default function HomeScreen() {
         onCreateCustomFoodPress={handleCreateCustomFoodPress}
         onTrackCustomMealPress={handleTrackCustomMealPress}
         {...addFoodSheet.rows}
-        {...foodLogCallbacks}
+        favorites={{
+          ...foodLogCallbacks,
+          onFavoriteMealPress: addFoodSheet.openFavoriteMeal,
+        }}
         isAiEnabled={isAiConfigured}
       />
 

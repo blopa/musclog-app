@@ -1,3 +1,5 @@
+import type { PhotoDraftKind } from '@/utils/drafts/draftStore';
+
 export const DRAFT_KEEPS_PHOTOS = false;
 
 export function toStoredImage(uri: string | null | undefined): string | undefined {
@@ -8,7 +10,7 @@ export function fromStoredImage(stored: string | null | undefined): string | und
   return stored ?? undefined;
 }
 
-export function keepDraftPhoto(folder: string, uri: string): string {
+export function keepDraftPhoto(folder: PhotoDraftKind, uri: string): string {
   return uri;
 }
 

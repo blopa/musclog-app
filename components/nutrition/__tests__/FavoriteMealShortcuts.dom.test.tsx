@@ -13,6 +13,9 @@ jest.mock('@/lang/lang', () => ({
   LOCALE_MAP: { 'en-US': require('date-fns/locale').enUS },
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
 }));
+jest.mock('@/database/database-instance', () => ({
+  database: { withChangesForTables: () => ({ subscribe: () => ({ unsubscribe: jest.fn() }) }) },
+}));
 jest.mock('@/database/services/FoodMealTrackingActionService', () => ({
   FoodMealTrackingActionService: { logResolvedMeal: jest.fn() },
 }));
@@ -96,7 +99,7 @@ it('skips resolution and renders nothing without favorites', async () => {
   await act(async () => {
     render(<FavoriteMealShortcuts {...props} />);
   });
-  expect(MealService.getFavoriteMeals).toHaveBeenCalled();
+  await waitFor(() => expect(MealService.getFavoriteMeals).toHaveBeenCalled());
   expect(resolveMeals).not.toHaveBeenCalled();
   expect(screen.queryByRole('button')).toBeNull();
 });

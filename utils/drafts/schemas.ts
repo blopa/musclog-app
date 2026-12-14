@@ -1,8 +1,25 @@
 import { z } from 'zod';
 
 import type { TrackMealIngredient } from '@/utils/coachAI';
+import { VOLUME_UNIT_IDS } from '@/utils/foodVolume';
 import type { Ingredient } from '@/utils/mealIngredients';
 import { ADDED_FAT_LEVELS, MEAL_ORIGINS } from '@/utils/mealPhotoDraft';
+
+const optionalNumber = z
+  .number()
+  .nullish()
+  .transform((value) => value ?? undefined)
+  .optional();
+const optionalText = z
+  .string()
+  .nullish()
+  .transform((value) => value ?? undefined)
+  .optional();
+const optionalVolumeUnit = z
+  .enum(VOLUME_UNIT_IDS)
+  .nullish()
+  .transform((value) => value ?? undefined)
+  .optional();
 
 const ingredientBase = {
   localId: z.string(),
@@ -14,25 +31,40 @@ const ingredientBase = {
   carbs: z.number(),
   fat: z.number(),
   fiber: z.number(),
+  sugar: optionalNumber,
+  saturatedFat: optionalNumber,
+  sodium: optionalNumber,
+  alcohol: optionalNumber,
+  potassium: optionalNumber,
+  magnesium: optionalNumber,
+  zinc: optionalNumber,
 };
 
 const ingredientSchema = z.discriminatedUnion('kind', [
   z.looseObject({
     ...ingredientBase,
     kind: z.literal('food'),
+    mealFoodId: optionalText,
     foodId: z.string(),
     isPerServing: z.boolean(),
+    portionId: optionalText,
+    enteredUnit: optionalVolumeUnit,
+    enteredAmount: optionalNumber,
+    foodGramsPerMl: z.number().nullable().optional(),
+    gramsPerMl: optionalNumber,
   }),
   z.looseObject({
     ...ingredientBase,
     kind: z.literal('subrecipe'),
+    subrecipeRowId: optionalText,
     subrecipeMealId: z.string(),
     isDeleted: z.boolean(),
     recipeReferenceGrams: z.number(),
     recipeBasis: z.enum(['per_recipe', 'per_serving', 'per_gram']),
     recipeServingsCount: z.number(),
+    servingGrams: optionalNumber,
   }),
-]) as unknown as z.ZodType<Ingredient>;
+]) satisfies z.ZodType<Ingredient>;
 
 export const mealDraftSchema = z.object({
   mealName: z.string(),

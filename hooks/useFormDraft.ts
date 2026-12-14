@@ -14,10 +14,8 @@ type FormDraftOptions<T> = {
   schema: ZodType<T>;
   visible: boolean;
   enabled: boolean;
-  restore?: boolean;
   ready?: boolean;
-  isDirty: boolean;
-  data: T;
+  data: T | null;
   onRestore: (data: T) => void | Promise<void>;
 };
 
@@ -26,9 +24,7 @@ export function useFormDraft<T>({
   schema,
   visible,
   enabled,
-  restore = true,
   ready = true,
-  isDirty,
   data,
   onRestore,
 }: FormDraftOptions<T>) {
@@ -38,9 +34,9 @@ export function useFormDraft<T>({
   const owns = useRef(false);
   const wasDirty = useRef(false);
   const isSaved = useRef(false);
-  const serialized = JSON.stringify(data);
+  const serialized = data === null ? null : JSON.stringify(data);
 
-  const hasTyped = useEffectEvent(() => isDirty);
+  const hasTyped = useEffectEvent(() => serialized !== null);
   const restoreDraft = useEffectEvent(async (isStale: () => boolean) => {
     const saved = await readDraft(kind, schema);
     if (saved === null || isStale() || hasTyped()) {
@@ -66,6 +62,11 @@ export function useFormDraft<T>({
       inBackground(writeDraft(kind, JSON.parse(json)), 'useFormDraft.save');
     }, DRAFT_SAVE_INTERVAL_MS);
     emitter.current = throttled;
+    let stale = false;
+    inBackground(
+      restoreDraft(() => stale),
+      'useFormDraft.restore'
+    );
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') {
         throttled.flush();
@@ -73,6 +74,7 @@ export function useFormDraft<T>({
     });
 
     return () => {
+      stale = true;
       subscription.remove();
       throttled.flush();
       emitter.current = null;
@@ -80,27 +82,11 @@ export function useFormDraft<T>({
   }, [active, kind]);
 
   useEffect(() => {
-    if (!active || !restore) {
-      return;
-    }
-
-    let stale = false;
-    inBackground(
-      restoreDraft(() => stale),
-      'useFormDraft.restore'
-    );
-
-    return () => {
-      stale = true;
-    };
-  }, [active, restore, kind]);
-
-  useEffect(() => {
     if (!active) {
       return;
     }
 
-    if (isDirty) {
+    if (serialized !== null) {
       if (!isSaved.current) {
         owns.current = true;
         wasDirty.current = true;
@@ -117,7 +103,7 @@ export function useFormDraft<T>({
       emitter.current?.cancel();
       inBackground(deleteDraft(kind), 'useFormDraft.clear');
     }
-  }, [active, isDirty, serialized, kind]);
+  }, [active, serialized, kind]);
 
   const drop = useCallback(() => {
     emitter.current?.cancel();
