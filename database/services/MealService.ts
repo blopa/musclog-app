@@ -287,6 +287,7 @@ export class MealService {
         if (details.isArchived !== undefined) {
           record.isArchived = details.isArchived;
         }
+
         record.updatedAt = Date.now();
       });
     });
