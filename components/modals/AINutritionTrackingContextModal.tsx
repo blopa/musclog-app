@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Text } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { MealContextFields } from '@/components/camera/MealContextFields';
@@ -16,6 +17,7 @@ type AINutritionTrackingContextModalProps = {
   describeLabel?: string;
   placeholder?: string;
   applyLabel?: string;
+  requirement?: string;
   attachments?: ReactNode;
   value: NutritionContextValue;
   onChange: (value: NutritionContextValue) => void;
@@ -30,6 +32,7 @@ export function AINutritionTrackingContextModal({
   describeLabel,
   placeholder,
   applyLabel,
+  requirement,
   attachments,
   value,
   onChange,
@@ -51,6 +54,7 @@ export function AINutritionTrackingContextModal({
       onApply={() => onApply?.({ description: value.description, tags: value.tags })}
       title={title ?? t('food.aiNutritionContext.title')}
       applyLabel={applyLabel}
+      applyDisabled={Boolean(requirement)}
     >
       {notice}
       {attachments}
@@ -67,6 +71,8 @@ export function AINutritionTrackingContextModal({
       />
 
       <AiOutputNotice kind="estimate" />
+
+      {requirement ? <Text className="text-sm text-text-secondary">{requirement}</Text> : null}
     </AiContextSheet>
   );
 }

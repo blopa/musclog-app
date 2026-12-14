@@ -78,7 +78,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `search`: free-text search of workout names ("Search workouts...").
 - `plans`: plan sections above the library, "Workout plans", with "Unplanned" and "Unscheduled" groups; a flat layout is used when plans are not shown.
 - `create-from-scratch`: "Create from empty template" opens the workout form, with Exercises directly under the name and description.
-- `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only).
+- `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only). "Generate plan" stays disabled, with a line saying why, until the preferences have at least 10 characters (`data/rules/training.json` → `planGeneration`).
 - `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; "Create workouts" turns a program into one workout per day.
 - `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back.
 - `assistant-files`: "Assistant can't open web links?" opens "Files for the assistant": "Share exercise list", "Share plan format", "Copy plan format".

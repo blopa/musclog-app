@@ -54,6 +54,29 @@ describe('the AI context sheet of the meal photo', () => {
   });
 });
 
+describe('a context sheet with an unmet requirement', () => {
+  it('says what is missing and does not apply', () => {
+    const onApply = jest.fn();
+    const onClose = jest.fn();
+    render(
+      <AINutritionTrackingContextModal
+        visible
+        onClose={onClose}
+        onApply={onApply}
+        requirement="more text needed"
+        value={{ description: '', tags: [] }}
+        onChange={jest.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByText('food.aiNutritionContext.applyContext'));
+
+    expect(screen.getByText('more text needed')).toBeTruthy();
+    expect(onApply).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
 describe('the AI context sheet of the label scan', () => {
   beforeEach(() => jest.clearAllMocks());
 

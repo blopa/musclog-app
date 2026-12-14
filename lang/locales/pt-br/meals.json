@@ -71,6 +71,8 @@
       "describeLabel": "Descreva suas preferências",
       "preferencesLabel": "Preferências",
       "placeholder": "ex: Refeições ricas em proteína para ganho muscular, prefiro frango e arroz, sem laticínios...",
+      "requirement": "Escreva pelo menos {{count}} caracteres para continuar.",
+      "requirementWithPhotos": "Escreva pelo menos {{count}} caracteres ou adicione uma foto para continuar.",
       "applyLabel": "Gerar Refeições",
       "errorMessage": "Não foi possível gerar refeições. Por favor, tente novamente.",
       "aiNotConfigured": "Os recursos de IA não estão configurados. Adicione uma chave de API do Gemini ou OpenAI nas Configurações.",

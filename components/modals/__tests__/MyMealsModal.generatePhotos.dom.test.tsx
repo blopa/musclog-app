@@ -126,13 +126,20 @@ jest.mock('@/components/nutrition/MealPhotoAttachments', () => ({
   MealPhotoAttachments: ({
     photos,
     onAdd,
+    onRemove,
   }: {
     photos: string[];
     onAdd: (uri: string, limit: number) => void;
+    onRemove: (index: number) => void;
   }) => (
-    <button type="button" onClick={() => onAdd(`photo-${photos.length + 1}`, 5)}>
-      {`add-photo:${photos.length}`}
-    </button>
+    <>
+      <button type="button" onClick={() => onAdd(`photo-${photos.length + 1}`, 5)}>
+        {`add-photo:${photos.length}`}
+      </button>
+      <button type="button" onClick={() => onRemove(0)}>
+        remove-photo
+      </button>
+    </>
   ),
 }));
 
@@ -273,7 +280,13 @@ jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
     attachments,
     notice,
     onApply,
+    onChange,
+    value,
+    requirement,
   }: {
+    onChange: (value: { description: string; tags: string[] }) => void;
+    value: { description: string; tags: string[] };
+    requirement?: string;
     attachments: ReactNode;
     notice: ReactNode;
     onApply: (context: { description: string; tags: string[] }) => void;
@@ -281,7 +294,13 @@ jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
     <div>
       {notice}
       {attachments}
-      <button type="button" onClick={() => onApply({ description: '', tags: [] })}>
+      <input
+        aria-label="description"
+        value={value.description}
+        onChange={(event) => onChange({ ...value, description: event.target.value })}
+      />
+      {requirement ? <span>{requirement}</span> : null}
+      <button type="button" disabled={Boolean(requirement)} onClick={() => onApply(value)}>
         apply
       </button>
     </div>
@@ -471,9 +490,32 @@ describe('MyMealsModal AI meal generation with photos', () => {
   it('works from the text alone without photos', async () => {
     mockTrackMeal.mockResolvedValue(null);
     await openGenerator();
+    fireEvent.change(screen.getByLabelText('description'), {
+      target: { value: 'chicken and rice' },
+    });
     fireEvent.click(screen.getByText('apply'));
 
     await waitFor(() => expect(mockTrackMeal).toHaveBeenCalled());
     expect(mockEstimateFromPhotos).not.toHaveBeenCalled();
+  });
+
+  it('asks for a description or a photo before generating', async () => {
+    await openGenerator();
+    const description = screen.getByLabelText('description');
+    const apply = screen.getByText('apply') as HTMLButtonElement;
+
+    fireEvent.change(description, { target: { value: '  too short   ' } });
+    expect(apply.disabled).toBe(true);
+    expect(screen.getByText('meals.generateAI.requirementWithPhotos')).toBeTruthy();
+
+    fireEvent.change(description, { target: { value: 'ten chars!' } });
+    expect(apply.disabled).toBe(false);
+
+    fireEvent.change(description, { target: { value: '' } });
+    fireEvent.click(screen.getByText('add-photo:0'));
+    expect(apply.disabled).toBe(false);
+
+    fireEvent.click(screen.getByText('remove-photo'));
+    expect(apply.disabled).toBe(true);
   });
 });

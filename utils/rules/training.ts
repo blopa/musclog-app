@@ -18,6 +18,9 @@ const trainingRulesSchema = z.strictObject({
     noGymFineStep: perUnit(z.number().gt(0).max(25)),
     legacyInputStep: z.number().gt(0).max(25),
   }),
+  planGeneration: z.strictObject({
+    minDescriptionLength: z.number().int().min(1).max(100),
+  }),
   bodyweight: z.strictObject({
     defaultRepCeiling: z.number().int().min(1).max(200),
     wholeBodyRepCeiling: z.number().int().min(1).max(200),

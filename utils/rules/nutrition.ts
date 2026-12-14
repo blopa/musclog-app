@@ -54,6 +54,9 @@ const nutritionRulesSchema = z.strictObject({
     maxCalorieShare: z.number().min(0.3).max(0.9),
     minFatCalorieShare: z.number().min(0.1).max(0.4),
   }),
+  mealGeneration: z.strictObject({
+    minDescriptionLength: z.number().int().min(1).max(100),
+  }),
   mealPlausibility: z.strictObject({
     negligibleKcal: z.number().positive(),
     energyToleranceShare: share,

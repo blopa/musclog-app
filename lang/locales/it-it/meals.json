@@ -71,6 +71,8 @@
       "describeLabel": "Descrivi le tue preferenze",
       "preferencesLabel": "Preferenze",
       "placeholder": "es. Pasti ricchi di proteine per la crescita muscolare, preferisco pollo e riso, evita i latticini...",
+      "requirement": "Scrivi almeno {{count}} caratteri per continuare.",
+      "requirementWithPhotos": "Scrivi almeno {{count}} caratteri o aggiungi una foto per continuare.",
       "applyLabel": "Genera pasti",
       "errorMessage": "Impossibile generare i pasti. Riprova.",
       "aiNotConfigured": "Le funzioni IA non sono configurate. Aggiungi una chiave API di Gemini o OpenAI nelle Impostazioni.",

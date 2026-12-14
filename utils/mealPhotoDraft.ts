@@ -1,3 +1,5 @@
+import { nutritionRules } from '@/utils/rules/nutrition';
+
 import { MAX_MEAL_IMAGES } from './mealImages';
 
 export const MAX_MEAL_PHOTOS = MAX_MEAL_IMAGES;
@@ -85,6 +87,12 @@ export function mealPhotoDraftReducer(
     default:
       return draft;
   }
+}
+
+export const MIN_MEAL_DESCRIPTION_LENGTH = nutritionRules.mealGeneration.minDescriptionLength;
+
+export function canGenerateMeal(description: string, photoCount: number): boolean {
+  return photoCount > 0 || description.trim().length >= MIN_MEAL_DESCRIPTION_LENGTH;
 }
 
 export function hasDraftInput(draft: MealPhotoDraft): boolean {

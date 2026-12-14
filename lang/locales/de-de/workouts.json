@@ -272,6 +272,7 @@
       "preferencesLabel": "Deine Vorlieben",
       "preferencesPlaceholder": "Z. B. Ich möchte Muskeln aufbauen, ich kann 4 Tage pro Woche trainieren, ich habe Zugang zu einem voll ausgestatteten Studio, ich bin fortgeschritten …",
       "generateButton": "Plan erstellen",
+      "requirement": "Gib mindestens {{count}} Zeichen ein, um fortzufahren.",
       "errorMessage": "Der Plan konnte nicht erstellt werden. Bitte versuche es erneut.",
       "aiNotConfigured": "KI-Funktionen sind nicht eingerichtet. Füge in den Einstellungen einen Gemini- oder OpenAI-Schlüssel hinzu.",
       "reviewIntro": "Lies den Plan und prüfe, ob er zu dir passt. Nichts wird gespeichert, bis du auf „Plan speichern“ tippst.",

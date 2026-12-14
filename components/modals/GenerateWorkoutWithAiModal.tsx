@@ -18,11 +18,14 @@ import AiService from '@/services/AiService';
 import { type ChatHistoryEntry } from '@/utils/coachAI';
 import { generateWorkoutPlan } from '@/utils/coachFeatures';
 import { handleError } from '@/utils/handleError';
+import { trainingRules } from '@/utils/rules/training';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 import { type PreparedWorkoutPlan, prepareWorkoutPlan, saveWorkoutPlan } from '@/utils/workoutAI';
 
 import { FullScreenModal } from './FullScreenModal';
+
+const { minDescriptionLength } = trainingRules.planGeneration;
 
 type Props = {
   visible: boolean;
@@ -41,6 +44,9 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
   const { units } = useSettings();
   const { formatInteger } = useFormatAppNumber();
 
+  const request = preferences.trim();
+  const isRequestTooShort = request.length < minDescriptionLength;
+
   useKeepScreenAwake('generate-workout-ai', isGenerating);
 
   const handleGenerate = useCallback(async () => {
@@ -54,9 +60,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
     setIsGenerating(true);
     const errorMessage = t('workouts.aiGeneration.errorMessage');
     try {
-      const history: ChatHistoryEntry[] = preferences.trim()
-        ? [{ role: 'user', content: preferences.trim() }]
-        : [];
+      const history: ChatHistoryEntry[] = [{ role: 'user', content: request }];
 
       const result = await generateWorkoutPlan(aiConfig, history, 'exercise');
       if (!result) {
@@ -76,7 +80,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
     } finally {
       setIsGenerating(false);
     }
-  }, [preferences, showSnackbar, t]);
+  }, [request, showSnackbar, t]);
 
   const handleClose = useCallback(() => {
     setDraft(null);
@@ -125,6 +129,11 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
   ) : (
     <View className="gap-2">
       <FieldError message={generateError} />
+      {isRequestTooShort ? (
+        <Text className="text-center text-sm text-text-secondary">
+          {t('workouts.aiGeneration.requirement', { count: minDescriptionLength })}
+        </Text>
+      ) : null}
       <Button
         label={t('workouts.aiGeneration.generateButton')}
         variant="gradientCta"
@@ -133,7 +142,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
         icon={Dumbbell}
         onPress={handleGenerate}
         loading={isGenerating}
-        disabled={isGenerating}
+        disabled={isGenerating || isRequestTooShort}
       />
     </View>
   );

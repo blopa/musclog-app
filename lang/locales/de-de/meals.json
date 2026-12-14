@@ -71,6 +71,8 @@
       "describeLabel": "Beschreibe deine Vorlieben",
       "preferencesLabel": "Vorlieben",
       "placeholder": "z. B. Proteinreiche Mahlzeiten für Muskelaufbau, ich mag Hähnchen und Reis, ohne Milchprodukte …",
+      "requirement": "Gib mindestens {{count}} Zeichen ein, um fortzufahren.",
+      "requirementWithPhotos": "Gib mindestens {{count}} Zeichen ein oder füge ein Foto hinzu, um fortzufahren.",
       "applyLabel": "Mahlzeiten erstellen",
       "errorMessage": "Mahlzeiten konnten nicht erstellt werden. Bitte versuche es noch einmal.",
       "aiNotConfigured": "KI-Funktionen sind nicht eingerichtet. Füge in den Einstellungen einen Gemini- oder OpenAI-Schlüssel hinzu.",

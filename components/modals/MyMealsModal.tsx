@@ -47,7 +47,11 @@ import { keptPhoto } from '@/utils/drafts/keptPhoto';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { mealPhotoDraftReducer } from '@/utils/mealPhotoDraft';
+import {
+  canGenerateMeal,
+  mealPhotoDraftReducer,
+  MIN_MEAL_DESCRIPTION_LENGTH,
+} from '@/utils/mealPhotoDraft';
 import { formatRecipeLines } from '@/utils/recipeShareText';
 import { runWithUndo } from '@/utils/undoSnackbar';
 
@@ -566,6 +570,19 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                   : 'meals.generateAI.placeholder'
               )}
               applyLabel={t('meals.generateAI.applyLabel')}
+              requirement={
+                canGenerateMeal(
+                  generation.draft.description,
+                  isAiMealPhotoEnabled ? generation.draft.photos.length : 0
+                )
+                  ? undefined
+                  : t(
+                      isAiMealPhotoEnabled
+                        ? 'meals.generateAI.requirementWithPhotos'
+                        : 'meals.generateAI.requirement',
+                      { count: MIN_MEAL_DESCRIPTION_LENGTH }
+                    )
+              }
               notice={
                 generation.restored ? (
                   <DraftRestoredNotice onStartOver={generation.startOver} />

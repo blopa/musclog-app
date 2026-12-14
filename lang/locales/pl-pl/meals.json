@@ -71,6 +71,8 @@
       "describeLabel": "Opisz swoje preferencje",
       "preferencesLabel": "Preferencje",
       "placeholder": "np. posiłki bogate w białko na masę, lubię kurczaka i ryż, unikam nabiału...",
+      "requirement": "Wpisz co najmniej {{count}} znaków, aby kontynuować.",
+      "requirementWithPhotos": "Wpisz co najmniej {{count}} znaków lub dodaj zdjęcie, aby kontynuować.",
       "applyLabel": "Wygeneruj posiłki",
       "errorMessage": "Nie udało się wygenerować posiłków. Spróbuj ponownie.",
       "aiNotConfigured": "Funkcje AI nie są skonfigurowane. Dodaj klucz API Gemini lub OpenAI w ustawieniach.",

@@ -272,6 +272,7 @@
       "preferencesLabel": "Suas preferências",
       "preferencesPlaceholder": "Ex: Quero ganhar massa muscular, posso treinar 4 dias por semana, tenho acesso a uma academia completa, sou um praticante intermediário...",
       "generateButton": "Gerar Plano",
+      "requirement": "Escreva pelo menos {{count}} caracteres para continuar.",
       "errorMessage": "Não foi possível gerar um plano. Por favor, tente novamente.",
       "aiNotConfigured": "Os recursos de IA não estão configurados. Adicione uma chave de API do Gemini ou OpenAI nas Configurações.",
       "reviewIntro": "Leia o plano e confira se ele serve para você. Nada é salvo até você tocar em Salvar plano.",

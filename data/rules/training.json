@@ -23,6 +23,9 @@
     },
     "legacyInputStep": 0.5
   },
+  "planGeneration": {
+    "minDescriptionLength": 10
+  },
   "bodyweight": {
     "defaultRepCeiling": 25,
     "wholeBodyRepCeiling": 15,

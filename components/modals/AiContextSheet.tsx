@@ -13,6 +13,7 @@ type AiContextSheetProps = {
   onApply: () => void;
   title: string;
   applyLabel?: string;
+  applyDisabled?: boolean;
   children: ReactNode;
 };
 
@@ -22,6 +23,7 @@ export function AiContextSheet({
   onApply,
   title,
   applyLabel,
+  applyDisabled = false,
   children,
 }: AiContextSheetProps) {
   const theme = useTheme();
@@ -65,7 +67,11 @@ export function AiContextSheet({
           <SkinPressable
             tone="primary"
             onPress={handleApply}
-            className="grow-[2] basis-[150px] rounded-control px-4 py-4 active:scale-[0.98]"
+            disabled={applyDisabled}
+            accessibilityState={{ disabled: applyDisabled }}
+            className={`grow-[2] basis-[150px] rounded-control px-4 py-4 active:scale-[0.98] ${
+              applyDisabled ? 'opacity-50' : ''
+            }`}
             {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
             style={{ backgroundColor: theme.colors.accent.primary }}
           >

@@ -56,8 +56,18 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     ) : null,
 }));
 jest.mock('@/components/theme/Button', () => ({
-  Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <button onClick={onPress}>{label}</button>
+  Button: ({
+    label,
+    onPress,
+    disabled,
+  }: {
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <button onClick={onPress} disabled={disabled}>
+      {label}
+    </button>
   ),
 }));
 jest.mock('@/components/theme/TextInput', () => ({
@@ -80,6 +90,16 @@ jest.mock('@/components/theme/TextInput', () => ({
 const mockGetAiConfig = AiService.getAiConfig as jest.Mock;
 const mockGenerateWorkoutPlan = generateWorkoutPlan as jest.Mock;
 
+const typePreferences = (text: string) =>
+  fireEvent.change(screen.getByLabelText('workouts.aiGeneration.preferencesLabel'), {
+    target: { value: text },
+  });
+
+const generate = () => {
+  typePreferences('three days at home');
+  fireEvent.click(screen.getByText('workouts.aiGeneration.generateButton'));
+};
+
 describe('GenerateWorkoutWithAiModal', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -90,7 +110,7 @@ describe('GenerateWorkoutWithAiModal', () => {
     mockGenerateWorkoutPlan.mockResolvedValue(null);
 
     render(<GenerateWorkoutWithAiModal visible onClose={jest.fn()} />);
-    fireEvent.click(screen.getByText('workouts.aiGeneration.generateButton'));
+    generate();
 
     expect(await screen.findByText('workouts.aiGeneration.errorMessage')).toBeTruthy();
     expect(mockShowSnackbar).not.toHaveBeenCalledWith(
@@ -103,13 +123,26 @@ describe('GenerateWorkoutWithAiModal', () => {
     mockGenerateWorkoutPlan.mockResolvedValue(null);
 
     render(<GenerateWorkoutWithAiModal visible onClose={jest.fn()} />);
-    fireEvent.click(screen.getByText('workouts.aiGeneration.generateButton'));
+    generate();
     await screen.findByText('workouts.aiGeneration.errorMessage');
 
-    fireEvent.change(screen.getByLabelText('workouts.aiGeneration.preferencesLabel'), {
-      target: { value: 'legs' },
-    });
+    typePreferences('legs');
 
     expect(screen.queryByText('workouts.aiGeneration.errorMessage')).toBeNull();
+  });
+
+  it('generates only while the preferences are long enough', () => {
+    render(<GenerateWorkoutWithAiModal visible onClose={jest.fn()} />);
+    const button = screen.getByText('workouts.aiGeneration.generateButton') as HTMLButtonElement;
+
+    expect(button.disabled).toBe(true);
+    typePreferences('   legs      ');
+    expect(button.disabled).toBe(true);
+    typePreferences('ten chars!');
+    expect(button.disabled).toBe(false);
+    typePreferences('');
+    expect(button.disabled).toBe(true);
+    expect(screen.getByText('workouts.aiGeneration.requirement')).toBeTruthy();
+    expect(mockGenerateWorkoutPlan).not.toHaveBeenCalled();
   });
 });

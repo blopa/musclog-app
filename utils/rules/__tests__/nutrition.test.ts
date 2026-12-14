@@ -24,6 +24,7 @@ describe('nutrition rules', () => {
   it('pins the shipped values', () => {
     expect(nutritionRules.minCalories).toEqual({ female: 1200, male: 1500, bmrShare: 0.8 });
     expect(nutritionRules.underweightBmi).toBe(18.5);
+    expect(nutritionRules.mealGeneration).toEqual({ minDescriptionLength: 10 });
     expect(nutritionRules.macroSplits).toEqual({
       weight_loss: { carbsPct: 40, proteinPct: 30, fatsPct: 30 },
       endurance: { carbsPct: 55, proteinPct: 20, fatsPct: 25 },
