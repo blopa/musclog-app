@@ -478,11 +478,14 @@ lists the screens that have been moved onto them.
 separated by hairlines, with an optional `SectionLabel` title above and footer text below; the rows
 draw no surface of their own. A row's icon is naked (20px, `text.secondary`): no tinted square or
 circle behind it, and no per-row color — the rainbow of chips the menus used to carry encoded
-nothing. The icon turns `accent.primary` only on the picked choice of a picker (`selected`), and
+nothing. The picked choice of a picker (`selected`) is loud: a light `accent.primary` fill, a
+semibold title, the icon in `accent.primary` and a solid check badge. Plated, the row fills with the
+primary tone, its sticker and round check turn yellow, and the other choices' stickers go neutral
+(the dark tone) so only the pick carries colour. The icon turns `accent.primary` only there, and
 `status.error` on a destructive row, which also moves to the end of the list. **A chevron means the
 row pushes a screen or opens a sheet with more choices** (`showChevron` on a `BottomPopUpMenu`
 item); a row that acts immediately (Delete, Duplicate, Share) has none, and a picker row shows a
-check on its current choice instead. A row that shows its current value ("Unrated") passes it as
+check badge on its current choice instead. A row that shows its current value ("Unrated") passes it as
 `ListRow`'s `value`, which sits before the chevron; `trailing` replaces the chevron, and a value in
 its place reads as a label (the workout's "Effort and details" row did exactly that). `BottomPopUpMenu` renders its items this way, `SettingsCard`
 is a row (stack it inside a `ListGroup`), and Settings, the Profile management list, the account
