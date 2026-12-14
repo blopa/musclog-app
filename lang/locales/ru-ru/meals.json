@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "В избранном",
+    "favoriteLogged": "Добавлено {{name}} в {{meal}} · {{day}}",
+    "wholeRecipe": "Весь рецепт",
+    "showLess": "Свернуть",
     "title": "Мои приёмы пищи",
     "filters": {
       "all": "Все",

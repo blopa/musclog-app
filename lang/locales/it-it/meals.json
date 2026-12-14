@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Preferito",
+    "favoriteLogged": "{{name}} aggiunto a {{meal}} · {{day}}",
+    "wholeRecipe": "Ricetta intera",
+    "showLess": "Mostra meno",
     "title": "I miei pasti",
     "filters": {
       "all": "Tutti",

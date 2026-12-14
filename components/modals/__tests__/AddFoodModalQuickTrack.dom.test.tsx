@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
 
+jest.mock('@/components/nutrition/FavoriteMealShortcuts', () => ({
+  FavoriteMealShortcuts: () => null,
+}));
 jest.mock('react-i18next', () => {
   const value = { t: (key: string) => key, i18n: { language: 'en-US' } };
   return { useTranslation: () => value };

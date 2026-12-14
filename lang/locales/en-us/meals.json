@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Favorited",
+    "favoriteLogged": "{{name}} added to {{meal}} · {{day}}",
+    "wholeRecipe": "Whole recipe",
+    "showLess": "Show less",
     "title": "My meals",
     "filters": {
       "all": "All",

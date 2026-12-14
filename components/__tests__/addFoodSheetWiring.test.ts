@@ -27,12 +27,13 @@ describe('Add food sheet wiring', () => {
     expect(text).not.toMatch(/hasSavedMeals=/);
   });
 
-  it('AddFoodSheetModals owns the three follow-up modals', () => {
+  it('AddFoodSheetModals owns the follow-up modals', () => {
     const text = source('components/nutrition/AddFoodSheetModals.tsx');
 
     expect(text).toContain('<ExternalFoodLogModal');
     expect(text).toContain('<CreateMealModal');
     expect(text).toContain('<SavedForLaterModal');
+    expect(text).toContain('<FoodMealTrackingDetailsModal');
   });
 
   it('AddFoodSheetModals hands an incoming food link to the external log', () => {

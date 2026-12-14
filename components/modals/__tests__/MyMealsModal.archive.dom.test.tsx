@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import MyMealsModal from '@/components/modals/MyMealsModal';
 
+const mockToggleFavorite = jest.fn();
 const mockUseMeals = jest.fn();
 const mockRefresh = jest.fn(() => Promise.resolve());
 const mockArchiveMeal = jest.fn((_id: string) => Promise.resolve());
@@ -41,6 +42,7 @@ jest.mock('@/hooks/useMeals', () => ({
 
 jest.mock('@/database/services/MealService', () => ({
   MealService: {
+    toggleMealFavorite: (id: string) => mockToggleFavorite(id),
     archiveMeal: (id: string) => mockArchiveMeal(id),
     unarchiveMeal: (id: string) => mockUnarchiveMeal(id),
     deleteMeal: jest.fn(() => Promise.resolve()),
@@ -133,9 +135,22 @@ jest.mock('@/components/FilterTabs', () => ({
 }));
 
 jest.mock('@/components/cards/MealItemCard', () => ({
-  MealItemCard: ({ title, onMenuPress }: { title: string; onMenuPress: () => void }) => (
+  MealItemCard: ({
+    title,
+    onMenuPress,
+    onToggleFavorite,
+  }: {
+    title: string;
+    onMenuPress: () => void;
+    onToggleFavorite?: () => void;
+  }) => (
     <div>
       <span>{title}</span>
+      {onToggleFavorite ? (
+        <button type="button" onClick={onToggleFavorite}>
+          Bookmark
+        </button>
+      ) : null}
       <button type="button" onClick={onMenuPress}>
         {`menu:${title}`}
       </button>
@@ -241,6 +256,15 @@ describe('MyMealsModal archive and unarchive', () => {
       loadMore: jest.fn(() => Promise.resolve()),
       refresh: mockRefresh,
     }));
+  });
+
+  it('toggles a bookmark without tracking and hides the control on archived meals', async () => {
+    render(<MyMealsModal visible onClose={jest.fn()} />);
+    fireEvent.click(await screen.findByText('Bookmark'));
+    expect(mockToggleFavorite).toHaveBeenCalledWith(ACTIVE_MEAL.id);
+    fireEvent.click(screen.getByRole('tab', { name: 'meals.filters.archived' }));
+    await screen.findByText(ARCHIVED_MEAL.name);
+    expect(screen.queryByText('Bookmark')).toBeNull();
   });
 
   it('renders the Archived tab and switches useMeals scope between active and archived', async () => {

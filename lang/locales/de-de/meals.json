@@ -1,5 +1,9 @@
 {
   "meals": {
+    "favorited": "Favorit",
+    "favoriteLogged": "{{name}} zu {{meal}} hinzugefügt · {{day}}",
+    "wholeRecipe": "Ganzes Rezept",
+    "showLess": "Weniger anzeigen",
     "title": "Meine Mahlzeiten",
     "filters": {
       "all": "Alle",

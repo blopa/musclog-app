@@ -381,6 +381,14 @@ export default function HomeScreen() {
     return () => subscription.remove();
   }, [openCamera, router]);
 
+  const foodLogCallbacks = {
+    onLogged: () => {
+      inBackground(refreshRecentNutritionLogs(), 'HomeScreen.refreshRecentNutritionLogs');
+      inBackground(dailySummary.refresh(), 'HomeScreen.refreshDailySummary');
+    },
+    onFirstNutritionLog: () => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG),
+  };
+
   return (
     <MasterLayout>
       <WhatsNewAutoPrompt suppressed={widgetCameraLaunch} />
@@ -637,16 +645,13 @@ export default function HomeScreen() {
         onCreateCustomFoodPress={handleCreateCustomFoodPress}
         onTrackCustomMealPress={handleTrackCustomMealPress}
         {...addFoodSheet.rows}
+        {...foodLogCallbacks}
         isAiEnabled={isAiConfigured}
       />
 
       <AddFoodSheetModals
         sheet={addFoodSheet}
-        onLogged={() => {
-          inBackground(refreshRecentNutritionLogs(), 'HomeScreen.refreshRecentNutritionLogs');
-          inBackground(dailySummary.refresh(), 'HomeScreen.refreshDailySummary');
-        }}
-        onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
+        {...foodLogCallbacks}
         onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
       />
 

@@ -8,7 +8,7 @@ import {
   Trash2,
   Utensils,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 
@@ -71,6 +71,7 @@ import { OpticalReceiveModal } from './OpticalReceiveModal';
 import { ShareOpticalSendModal } from './ShareOpticalSendModal';
 
 type MealCardData = {
+  isFavorite: boolean;
   id: string;
   title: string;
   tags: MealTag[];
@@ -246,6 +247,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
             return {
               id: meal.id,
+              isFavorite: meal.isFavorite,
               title: meal.name ?? t('meals.untitledMeal'),
               tags,
               calories: nutrients.calories,
@@ -618,6 +620,27 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   const mealKeyExtractor = useCallback((meal: { id: string }) => meal.id, []);
 
+  const pendingFavorites = useRef(new Set<string>());
+  const toggleFavorite = useCallback(
+    async (id: string) => {
+      if (pendingFavorites.current.has(id)) {
+        return;
+      }
+
+      pendingFavorites.current.add(id);
+      try {
+        await MealService.toggleMealFavorite(id);
+      } catch (error) {
+        handleError(error, 'MyMealsModal.toggleFavorite', {
+          snackbarMessage: t('errors.somethingWentWrong'),
+        });
+      } finally {
+        pendingFavorites.current.delete(id);
+      }
+    },
+    [t]
+  );
+
   const renderMeal = useCallback(
     ({ item: meal }: { item: (typeof filteredMeals)[number] }) => (
       <MealItemCard
@@ -627,10 +650,14 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         macros={meal.macros}
         imageUrl={meal.imageUrl}
         macroGrams={meal.macroGrams}
+        isFavorite={meal.isFavorite}
+        onToggleFavorite={
+          activeFilter === 'archived' ? undefined : () => void toggleFavorite(meal.id)
+        }
         onMenuPress={() => handleOpenMenu(meal.id)}
       />
     ),
-    [handleOpenMenu]
+    [activeFilter, handleOpenMenu, toggleFavorite]
   );
 
   const handleEndReached = useCallback(() => {

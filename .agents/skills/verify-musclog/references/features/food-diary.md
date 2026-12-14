@@ -56,7 +56,7 @@ testIds: [food-selection-bar, food-selection-actions]
 settings: [food_diary_compact, food_diary_grouping, enable_fasted_day]
 tables: [nutrition_logs, fasted_days]
 related: [food-logging, food-database, meals, nutrition-goals, navigation, smart-camera]
-runtime: []
+runtime: [web]
 ---
 
 # Food diary
@@ -148,6 +148,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.
 - Intended: a copied day is added on top of the target's existing items, never replacing them.
 - Intended: long-pressing a grouped meal selects the whole group, never one member of it.
+- The [favorite meal shortcuts](food-logging.md) in the Add food sheet use the diary date and selected meal. The card opens the portion editor. "Add" logs the displayed amount and offers Undo.
 - Intended: the Add food sheet's extra rows ("Quick track meal", "Track with ChatGPT or Claude", and "Track from saved for later" while something is saved) come from `useAddFoodSheet` and `AddFoodSheetModals`, the same pair Home uses; the diary does not hold that state itself.
 - Intended: Increase portion only adds. Lowering an amount is Edit.
 - Intended: the amount field takes focus 450 ms after the sheet opens, because react-native-web gives focus back to the ⋮ menu as that menu fades out.
@@ -159,4 +160,4 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 - Source: inspected the screen, diary components, selection and fasting hooks, and the coverage and repository files.
 - Tests: pure layout, selection, action and coverage rules, the copy sheet and the Increase portion sheet, rule and write are unit-tested; no test drives the screen.
-- Runtime: not exercised.
+- Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, added Oatmeal & Berries to yesterday’s Dinner, checked the three new `nutrition_logs` rows and confirmed Undo restored the original row IDs.

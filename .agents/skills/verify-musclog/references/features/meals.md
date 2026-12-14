@@ -10,6 +10,7 @@ gates: [isAiConfigured]
 routes: [/app/nutrition/food]
 sources:
   - components/cards/IngredientListModal.tsx
+  - components/cards/MealItemCard.tsx
   - components/modals/IngredientAmountSheet.tsx
   - components/modals/SaveForLaterPortionModal.tsx
   - components/modals/TrackSavedForLaterFoodMealModal.tsx
@@ -38,6 +39,7 @@ sources:
   - services/trackedMealLogging.ts
   - utils/trackedMealTotals.ts
 tests:
+  - components/modals/__tests__/MyMealsModal.archive.dom.test.tsx
   - database/services/__tests__/MealService.test.ts
   - database/services/__tests__/MealRecipes.integration.test.ts
   - database/services/__tests__/SavedForLaterService.test.ts
@@ -51,7 +53,7 @@ tests:
 tables: [meals, meal_foods, meal_food_portions, meal_subrecipes, saved_for_later_groups, saved_for_later_items, nutrition_logs]
 settings: [ai_meal_camera_flow]
 related: [food-logging, food-database, food-diary, ai-coach, notes, nutrition-goals]
-runtime: []
+runtime: [web]
 ---
 
 # Meals
@@ -105,6 +107,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 10. Archive and unarchive a meal. In My meals, open "Meal options" on an active meal → "Archive meal" → "Meal archived" snackbar with Undo. The meal leaves the active list, searches, favourites, suggestions and subrecipe pickers, and appears under the "Archived" filter. Switch to "Archived" (empty state: "No archived meals" / "Archived meals will appear here") and choose "Unarchive meal" → "Meal unarchived" snackbar with Undo; it returns to active lists.
 11. Empty state. My meals with no items shows "No meals yet", "Create your first meal to get started" and a "New meal" button. A search with no match shows "No meals found" and a `Create "{name}"` button that opens the new-meal form with the name filled in; a filter with no match only shows the message.
 12. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open. A failed archive or unarchive shows "Failed to archive meal" or "Failed to unarchive meal".
+13. Tap the bookmark beside an active meal in "My meals". Check `meals.is_favorite` changes without a new diary entry, then open "Track food" on Home and find it in Favorites. Removing the bookmark or archiving the meal hides the shortcut. See [food logging](food-logging.md) for logging and Undo.
 
 ## Programmatic interaction
 
@@ -147,4 +150,4 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 - Source: inspected modals, services and the food screen menu.
 - Tests: service and DOM tests exist for create, log, recipes, save-for-later and the AI review; no test covers unpack or the meal-group serving-size edit end to end.
-- Runtime: not exercised.
+- Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, bookmarked three active meals in My meals and confirmed only those three rows in `meals` had `is_favorite` set.
