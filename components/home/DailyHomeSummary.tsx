@@ -4,10 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { DailySummaryCard } from '@/components/cards/DailySummaryCard/DailySummaryCard';
 import { DailySummaryEmptyState } from '@/components/cards/DailySummaryCard/DailySummaryEmptyState';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { MenuButton } from '@/components/theme/MenuButton';
 import type { DailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
-import { useTheme } from '@/hooks/useTheme';
 
 const PLACEHOLDER_MACRO = { value: 100, goal: 200 };
 const PLACEHOLDER_MACROS = {
@@ -16,7 +14,7 @@ const PLACEHOLDER_MACROS = {
   fats: PLACEHOLDER_MACRO,
   fiber: PLACEHOLDER_MACRO,
 };
-const PLACEHOLDER_CALORIES = { consumed: 1000, remaining: 1000, goal: 2000 };
+const PLACEHOLDER_CALORIES = { consumed: 1000, goal: 2000 };
 const PLACEHOLDER_AVERAGES = { calories: 1000, protein: 100, carbs: 100, fats: 100, fiber: 10 };
 
 type DailyHomeSummaryProps = {
@@ -37,7 +35,6 @@ export function DailyHomeSummary({
   onSetGoals,
 }: DailyHomeSummaryProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const {
     calories: dailyCalories,
     macros: dailyMacros,
@@ -86,7 +83,6 @@ export function DailyHomeSummary({
       <DailySummaryCard
         calories={{
           consumed: dailyCalories.consumed,
-          remaining: dailyCalories.remaining,
           goal: dailyCalories.goal,
         }}
         macros={{
@@ -121,14 +117,7 @@ export function DailyHomeSummary({
               }
             : undefined
         }
-        menuButton={
-          <MenuButton
-            accessibilityLabel={t('common.a11y.moreOptions')}
-            onPress={onOpenMenu}
-            size="sm"
-            color={theme.colors.colorfulCard.ink}
-          />
-        }
+        menu={{ accessibilityLabel: t('common.a11y.moreOptions'), onPress: onOpenMenu }}
       />
     </AnimatedContent>
   );

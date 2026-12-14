@@ -77,7 +77,6 @@ import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { targetModeSummary } from '@/components/weeklyReview/targetModeLabel';
@@ -1442,7 +1441,6 @@ export default function FoodScreen() {
                     <DailySummaryCard
                       calories={{
                         consumed: caloriesData.consumed,
-                        remaining: caloriesData.total - caloriesData.consumed,
                         goal: caloriesData.total,
                       }}
                       macros={{
@@ -1466,15 +1464,11 @@ export default function FoodScreen() {
                       secondaryNutrients={secondaryNutrients}
                       intuitiveMode={intuitiveEatingMode}
                       nutritionDisplay={nutritionDisplay}
-                      menuButton={
-                        <MenuButton
-                          onPress={screenModals.dailySummaryMenu.open}
-                          accessibilityLabel={t('dailySummaryCard.dailySummary')}
-                          testID="daily-summary-menu"
-                          size="sm"
-                          color={theme.colors.text.primary}
-                        />
-                      }
+                      menu={{
+                        onPress: screenModals.dailySummaryMenu.open,
+                        accessibilityLabel: t('dailySummaryCard.dailySummary'),
+                        testID: 'daily-summary-menu',
+                      }}
                     />
 
                     {reviewCardSlot === 'belowSummary' ? <WeeklyReviewCard compact /> : null}

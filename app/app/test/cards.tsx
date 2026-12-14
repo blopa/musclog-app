@@ -112,7 +112,7 @@ export default function CardsTestScreen() {
 
         <TestSection title="Daily Summary" subtitle="Track your daily progress">
           <DailySummaryCard
-            calories={{ consumed: 1800, remaining: 400, goal: 2200 }}
+            calories={{ consumed: 1800, goal: 2200 }}
             macros={{
               protein: { value: 165, goal: 220 },
               carbs: { value: 250, goal: 220 },
