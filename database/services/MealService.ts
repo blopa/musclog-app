@@ -35,6 +35,7 @@ export type SaveMealFields = {
   description: string;
   imageUrl?: string | null;
   isAiGenerated?: boolean;
+  isFavorite?: boolean;
   preparedWeightGrams?: number | null;
   nutritionBasis: MealNutritionBasis;
   recipeServingsCount: number;
@@ -86,6 +87,10 @@ function applyMealFields(
     record.isFavorite = false;
     record.isArchived = false;
     record.createdAt = now;
+  }
+
+  if (fields.isFavorite !== undefined) {
+    record.isFavorite = fields.isFavorite;
   }
 
   record.name = fields.name;
@@ -397,6 +402,7 @@ export class MealService {
       defaultPortionName?: string;
       servingGrams?: number;
       imageUrl?: string;
+      isFavorite?: boolean;
     }
   ): Promise<Meal> {
     if (foodItems.length === 0) {
@@ -410,6 +416,7 @@ export class MealService {
         description: description ?? '',
         imageUrl: options?.imageUrl,
         isAiGenerated,
+        isFavorite: options?.isFavorite,
         preparedWeightGrams,
         nutritionBasis: options?.nutritionBasis ?? 'per_recipe',
         recipeServingsCount: options?.recipeServingsCount ?? 1,

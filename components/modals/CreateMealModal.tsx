@@ -7,6 +7,7 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
+import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
@@ -114,6 +115,7 @@ function mealFields(meal?: Meal, initialName?: string): MealFields {
     defaultPortionName: meal?.defaultPortionName ?? '',
     servingGrams: meal?.servingGrams ?? 100,
     saveToMyMeals: false,
+    isFavorite: meal?.isFavorite ?? false,
   };
 }
 
@@ -160,6 +162,7 @@ function CreateMealForm({
     defaultPortionName,
     servingGrams,
     saveToMyMeals,
+    isFavorite,
   } = form;
   const { errors, validate, clearError } = useFieldErrors<'name' | 'ingredients'>(visible);
   const setMealName = (value: string) => {
@@ -478,6 +481,7 @@ function CreateMealForm({
           {
             name: mealName.trim(),
             description: mealDescription.trim(),
+            isFavorite,
             nutritionBasis,
             recipeServingsCount,
             defaultPortionName:
@@ -568,6 +572,7 @@ function CreateMealForm({
           name: mealName.trim(),
           description: mealDescription.trim(),
           imageUrl: imageUrl || null,
+          isFavorite,
           preparedWeightGrams: preparedWeightGrams || null,
           nutritionBasis,
           recipeServingsCount,
@@ -798,6 +803,15 @@ function CreateMealForm({
                 selectTextOnFocus={false}
               />
             </View>
+
+            {meal?.isArchived ? null : (
+              <View style={{ marginTop: theme.spacing.margin.lg }}>
+                <MealFavoriteToggle
+                  value={isFavorite}
+                  onValueChange={(value) => setField('isFavorite', value)}
+                />
+              </View>
+            )}
           </View>
         ) : null}
 
@@ -1192,6 +1206,12 @@ function CreateMealForm({
                     multiline
                     numberOfLines={4}
                     selectTextOnFocus={false}
+                  />
+                </View>
+                <View style={{ marginTop: theme.spacing.margin.lg }}>
+                  <MealFavoriteToggle
+                    value={isFavorite}
+                    onValueChange={(value) => setField('isFavorite', value)}
                   />
                 </View>
               </View>

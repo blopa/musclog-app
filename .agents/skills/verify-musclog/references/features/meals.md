@@ -25,6 +25,7 @@ sources:
   - components/modals/MealPhotoCaptureModal.tsx
   - components/modals/AINutritionTrackingContextModal.tsx
   - components/modals/CreateMealModal.tsx
+  - components/nutrition/MealFavoriteToggle.tsx
   - hooks/useEditMealIngredients.ts
   - utils/mealIngredients.ts
   - components/nutrition/AddFoodSheetModals.tsx
@@ -79,7 +80,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 - `saved-meals`: "My meals" lists active saved meals with All / High protein / Breakfast / Lunch / Archived filters and a search box; archived meals appear only under the Archived filter and can be archived or unarchived. Tags are derived from macros and meal type.
 - Duplicated meals get a default name using the current app language, unless a name is supplied.
-- `create-meal`: a recipe built from foods, with a name, an optional description and a total. Opened as "Create new meal" (`food.createMeal.title`) or "Create meal" (`addMeal.createMeal`).
+- `create-meal`: a recipe built from foods, with a name, an optional description and a total. Opened as "Create new meal" (`food.createMeal.title`) or "Create meal" (`addMeal.createMeal`). An "Add to favorites" switch (`MealFavoriteToggle`) is on the create and edit form (hidden for an archived meal), on Quick track meal while "Save to My meals" is on, and on the dynamic meal creator's save step; it is saved together with the meal.
 - `log-meal`: logging a saved meal writes its foods to the diary, sharing one group id so the diary shows one card.
 - `meal-group`: a logged meal in the diary. Its details sheet edits the whole group, can scale its total grams ("Adjust meal serving size") and can unpack it into separate foods. Each ingredient row has a + that adds to just that food (Increase portion, see [food-diary](food-diary.md)); the details stay open and their totals update.
 - `combine`: select several diary items and combine them into one meal ("Combine into meal").
@@ -90,7 +91,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 ## User navigation
 
-- Food tab (`/app/nutrition/food`): the meal add menu and the meal section menu. The add menu has "Create meal" and a group's options menu has "Save for later" (and "Get meal insights" when AI is configured). "Create new meal", "Dynamic meal creator" and "Generate meal with AI" (AI only) are the entries of `AddMealModal`, which My meals' "New meal" button opens (in the header, and under the empty list). A meal in My meals has a "Meal options" menu: "Track", "Edit meal", "Share meal as recipe" (the text ends with a link that opens the meal in Musclog, see [sharing-and-transfer](sharing-and-transfer.md)), "Send to another phone", "Archive meal" (on active meals) / "Unarchive meal" (on archived meals, both with an Undo snackbar), and "Delete meal" (confirm: "Are you sure you want to delete this meal? This action cannot be undone."); a meal can be marked favourite (`MealService.toggleMealFavorite`).
+- Food tab (`/app/nutrition/food`): the meal add menu and the meal section menu. The add menu has "Create meal" and a group's options menu has "Save for later" (and "Get meal insights" when AI is configured). "Create new meal", "Dynamic meal creator" and "Generate meal with AI" (AI only) are the entries of `AddMealModal`, which My meals' "New meal" button opens (in the header, and under the empty list). A meal in My meals has a "Meal options" menu: "Track", "Edit meal", "Share meal as recipe" (the text ends with a link that opens the meal in Musclog, see [sharing-and-transfer](sharing-and-transfer.md)), "Send to another phone", "Add to favorites" / "Remove from favorites" (not on archived meals), "Archive meal" (on active meals) / "Unarchive meal" (on archived meals, both with an Undo snackbar), and "Delete meal" (confirm: "Are you sure you want to delete this meal? This action cannot be undone."); the bookmark on the meal picture does the same (`MealService.toggleMealFavorite`).
 - My meals (`MyMealsModal`, title "My meals") opens from the food screen and from Home. Its "Generate meals with AI" entry is shown while AI is configured.
 - Saved for later (`SavedForLaterModal`, title "Saved for later", subtitle "Your temporary meals") opens from the food screen.
 - A logged meal's details open from its diary card: "Unpack meal" and "Save for later" are in the group's options menu.
@@ -134,7 +135,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 ## Implementation references
 
-- Screens and modals: `components/modals/MyMealsModal.tsx`, `CreateMealModal.tsx`, `MealGroupDetailsModal.tsx`, `CombineIntoMealModal.tsx`, `SavedForLaterModal.tsx`, `DynamicMealCreatorModal.tsx`, `LogMealModal.tsx`.
+- Screens and modals: `components/modals/MyMealsModal.tsx`, `CreateMealModal.tsx`, `MealGroupDetailsModal.tsx`, `CombineIntoMealModal.tsx`, `SavedForLaterModal.tsx`, `DynamicMealCreatorModal.tsx`, `LogMealModal.tsx`, and `components/nutrition/MealFavoriteToggle.tsx`.
 - Data: `database/services/MealService.ts`, `mealResolution.ts` (recipe graph resolution), `SavedForLaterService.ts`, `FoodMealTrackingActionService.ts`.
 - Logging of AI meals: `services/trackedMealLogging.ts`, totals in `utils/trackedMealTotals.ts`.
 - Group writers: `NutritionService.groupNutritionLogs` and `ungroupNutritionLogs`.

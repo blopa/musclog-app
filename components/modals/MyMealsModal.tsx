@@ -1,6 +1,8 @@
 import {
   Archive,
   ArchiveRestore,
+  Bookmark,
+  BookmarkMinus,
   Pencil,
   QrCode,
   Search,
@@ -401,6 +403,13 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     [activeFilter, handleOpenMenu, toggleFavorite]
   );
 
+  const handleToggleFavoriteFromMenu = (mealId: string) => {
+    setMenuMealId(null);
+    void toggleFavorite(mealId);
+  };
+
+  const isMenuMealFavorite = menuMealId ? !!mealsMap.get(menuMealId)?.isFavorite : false;
+
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoading) {
       inBackground(loadMore(), 'MyMealsModal.loadMore');
@@ -655,6 +664,25 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                   description: t('food.meals.manageMealData.sendToPhoneDesc'),
                   onPress: () => handleSendMealToPhone(menuMealId),
                 },
+                ...(activeFilter === 'archived'
+                  ? []
+                  : [
+                      {
+                        icon: isMenuMealFavorite ? BookmarkMinus : Bookmark,
+                        iconColor: theme.colors.text.primary,
+                        title: t(
+                          isMenuMealFavorite
+                            ? 'food.meals.manageMealData.removeFromFavorites'
+                            : 'food.meals.manageMealData.addToFavorites'
+                        ),
+                        description: t(
+                          isMenuMealFavorite
+                            ? 'food.meals.manageMealData.removeFromFavoritesDesc'
+                            : 'food.meals.manageMealData.addToFavoritesDesc'
+                        ),
+                        onPress: () => handleToggleFavoriteFromMenu(menuMealId),
+                      },
+                    ]),
                 activeFilter === 'archived'
                   ? {
                       icon: ArchiveRestore,

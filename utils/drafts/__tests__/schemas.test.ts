@@ -8,6 +8,7 @@ const baseDraft = {
   defaultPortionName: 'Serving',
   servingGrams: 250,
   saveToMyMeals: true,
+  isFavorite: false,
   amount: 1,
 };
 
@@ -117,5 +118,19 @@ describe('mealDraftSchema ingredients', () => {
     };
 
     expect(mealDraftSchema.safeParse(draft).success).toBe(false);
+  });
+});
+
+describe('mealDraftSchema favourite flag', () => {
+  it('reads a draft stored before the favourite flag existed as not a favourite', () => {
+    const { isFavorite: _unused, ...legacyDraft } = baseDraft;
+
+    expect(mealDraftSchema.parse({ ...legacyDraft, ingredients: [] }).isFavorite).toBe(false);
+  });
+
+  it('keeps a stored favourite flag', () => {
+    expect(
+      mealDraftSchema.parse({ ...baseDraft, isFavorite: true, ingredients: [] }).isFavorite
+    ).toBe(true);
   });
 });

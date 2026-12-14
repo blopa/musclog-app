@@ -408,3 +408,69 @@ describe('MyMealsModal archive and unarchive', () => {
     expect(mockRefresh).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('MyMealsModal favourite from the meal options menu', () => {
+  const ADD_FAVORITE = 'food.meals.manageMealData.addToFavorites';
+  const REMOVE_FAVORITE = 'food.meals.manageMealData.removeFromFavorites';
+  const FAVORITE_MEAL = {
+    id: 'meal-fav-1',
+    name: 'Protein Oats',
+    description: '',
+    isFavorite: true,
+  };
+
+  beforeEach(() => {
+    mockToggleFavorite.mockClear();
+    mockRefresh.mockClear();
+    mockUseMeals.mockImplementation((params?: { scope?: 'active' | 'archived' }) => ({
+      meals: params?.scope === 'archived' ? ARCHIVED_MEALS : [ACTIVE_MEAL, FAVORITE_MEAL],
+      isLoading: false,
+      isLoadingMore: false,
+      hasMore: false,
+      loadMore: jest.fn(() => Promise.resolve()),
+      refresh: mockRefresh,
+    }));
+  });
+
+  it('offers Add to favourites for a meal that is not a favourite and toggles it', async () => {
+    render(<MyMealsModal visible onClose={jest.fn()} />);
+
+    fireEvent.click(await screen.findByText('menu:Chicken Bowl'));
+
+    expect(screen.getByText(ADD_FAVORITE)).toBeTruthy();
+    expect(screen.queryByText(REMOVE_FAVORITE)).toBeNull();
+
+    fireEvent.click(screen.getByText(ADD_FAVORITE));
+
+    expect(mockToggleFavorite).toHaveBeenCalledTimes(1);
+    expect(mockToggleFavorite).toHaveBeenCalledWith(ACTIVE_MEAL.id);
+    expect(screen.queryByText(ADD_FAVORITE)).toBeNull();
+  });
+
+  it('offers Remove from favourites for a favourite meal and toggles it', async () => {
+    render(<MyMealsModal visible onClose={jest.fn()} />);
+
+    fireEvent.click(await screen.findByText('menu:Protein Oats'));
+
+    expect(screen.getByText(REMOVE_FAVORITE)).toBeTruthy();
+    expect(screen.queryByText(ADD_FAVORITE)).toBeNull();
+
+    fireEvent.click(screen.getByText(REMOVE_FAVORITE));
+
+    expect(mockToggleFavorite).toHaveBeenCalledTimes(1);
+    expect(mockToggleFavorite).toHaveBeenCalledWith(FAVORITE_MEAL.id);
+  });
+
+  it('leaves the favourite item out of the Archived tab menu', async () => {
+    render(<MyMealsModal visible onClose={jest.fn()} />);
+    await screen.findByText('menu:Chicken Bowl');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'meals.filters.archived' }));
+    fireEvent.click(await screen.findByText('menu:Old Oats'));
+
+    expect(screen.getByText('meals.unarchive')).toBeTruthy();
+    expect(screen.queryByText(ADD_FAVORITE)).toBeNull();
+    expect(screen.queryByText(REMOVE_FAVORITE)).toBeNull();
+    expect(mockToggleFavorite).not.toHaveBeenCalled();
+  });
+});

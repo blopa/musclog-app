@@ -76,6 +76,7 @@ export const mealDraftSchema = z.object({
   defaultPortionName: z.string(),
   servingGrams: z.number(),
   saveToMyMeals: z.boolean(),
+  isFavorite: z.boolean().default(false),
   amount: z.number(),
   ingredients: z.array(ingredientSchema),
 });

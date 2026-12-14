@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import DynamicMealCreatorModal from '@/components/modals/DynamicMealCreatorModal';
+import { MealService } from '@/database/services/MealService';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -25,7 +26,10 @@ jest.mock('@/hooks/useFoodMass', () => ({
   useFoodMass: () => ({ formatMass: (val: number) => `${val} g` }),
 }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
-  useFormatAppNumber: () => ({ formatRoundedDecimal: (val: number) => String(val) }),
+  useFormatAppNumber: () => ({
+    formatRoundedDecimal: (val: number) => String(val),
+    formatInteger: (val: number) => String(Math.round(val)),
+  }),
 }));
 jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: jest.fn() }),
@@ -139,5 +143,65 @@ describe('DynamicMealCreatorModal builder footer', () => {
 
     expect(screen.queryByText('common.discardChanges.title')).toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('DynamicMealCreatorModal favourite choice', () => {
+  const FAVORITE_LABEL = 'food.meals.manageMealData.addToFavorites';
+
+  const saveBuiltMeal = async (favorite: boolean) => {
+    const onSaved = jest.fn();
+    render(<DynamicMealCreatorModal visible onClose={jest.fn()} onSaved={onSaved} />);
+
+    fireEvent.click(screen.getByText('meals.dynamicCreator.addFood'));
+    fireEvent.click(screen.getByText('add-rice'));
+    fireEvent.click(screen.getByText('meals.dynamicCreator.finishAndSave'));
+
+    fireEvent.change(screen.getByLabelText('meals.dynamicCreator.mealNameLabel'), {
+      target: { value: 'Rice bowl' },
+    });
+    if (favorite) {
+      fireEvent.click(screen.getByRole('switch', { name: FAVORITE_LABEL }));
+    }
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('meals.dynamicCreator.saveButton'));
+    });
+
+    return { onSaved };
+  };
+
+  beforeEach(() => {
+    jest.mocked(MealService.createMealFromFoods).mockReset();
+    jest.mocked(MealService.createMealFromFoods).mockResolvedValue({
+      id: 'meal-new',
+    } as unknown as Awaited<ReturnType<typeof MealService.createMealFromFoods>>);
+  });
+
+  it('saves the meal as a favourite when the switch is turned on', async () => {
+    const { onSaved } = await saveBuiltMeal(true);
+
+    expect(MealService.createMealFromFoods).toHaveBeenCalledWith(
+      'Rice bowl',
+      [{ foodId: 'rice', amount: 100 }],
+      undefined,
+      false,
+      expect.anything(),
+      expect.objectContaining({ isFavorite: true })
+    );
+    expect(onSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it('saves the meal as not a favourite when the switch is left off', async () => {
+    await saveBuiltMeal(false);
+
+    expect(MealService.createMealFromFoods).toHaveBeenCalledWith(
+      'Rice bowl',
+      expect.any(Array),
+      undefined,
+      false,
+      expect.anything(),
+      expect.objectContaining({ isFavorite: false })
+    );
   });
 });

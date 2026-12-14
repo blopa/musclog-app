@@ -6,6 +6,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
 import { FilterTabs } from '@/components/FilterTabs';
+import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { StepperInput } from '@/components/theme/StepperInput';
@@ -120,6 +121,7 @@ export default function DynamicMealCreatorModal({
 
   const [mealName, setMealName] = useState('');
   const [mealDescription, setMealDescription] = useState('');
+  const [isFavorite, setIsFavorite] = useState(false);
   const [preparedWeightGrams, setPreparedWeightGrams] = useState<number | undefined>(undefined);
   const [nutritionBasis, setNutritionBasis] = useState<'per_recipe' | 'per_serving' | 'per_gram'>(
     'per_recipe'
@@ -245,6 +247,7 @@ export default function DynamicMealCreatorModal({
           defaultPortionName:
             nutritionBasis === 'per_recipe' ? undefined : defaultPortionName.trim() || undefined,
           servingGrams: nutritionBasis === 'per_gram' ? Math.max(1, servingGrams) : undefined,
+          isFavorite,
         }
       );
 
@@ -263,6 +266,7 @@ export default function DynamicMealCreatorModal({
     mealName,
     ingredients,
     mealDescription,
+    isFavorite,
     preparedWeightGrams,
     nutritionBasis,
     recipeServingsCount,
@@ -449,6 +453,8 @@ export default function DynamicMealCreatorModal({
               placeholder={t('meals.dynamicCreator.descriptionPlaceholder')}
               multiline
             />
+
+            <MealFavoriteToggle value={isFavorite} onValueChange={setIsFavorite} />
 
             <View className="gap-4">
               <Text className="text-sm font-medium text-text-secondary">
