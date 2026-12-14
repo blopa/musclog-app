@@ -111,6 +111,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 
 ## Gotchas
 
+- Intended: closing the custom coach persona editor after a change asks "Discard your changes?".
 - Intended: the coach can be wrong, so every AI reply surface shows `AiOutputNotice` and the disclaimer sheet.
 - Intended: an armed intention is removed when the chat is sent; plan intentions are refused on on-device AI.
 - Intended: the coach uses the persona only for wording. Advice and rules do not change with persona.

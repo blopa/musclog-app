@@ -246,6 +246,21 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       </div>
     ) : null,
 }));
+const mockDrafts = new Map<string, unknown>();
+jest.mock('@/utils/drafts/draftStore', () => ({
+  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  writeDraft: jest.fn(async (kind: string, data: unknown) => {
+    mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
+  }),
+  deleteDraft: jest.fn(async (kind: string) => {
+    mockDrafts.delete(kind);
+  }),
+}));
+jest.mock('@/utils/drafts/draftImages', () => ({
+  keepDraftPhoto: (_folder: string, uri: string) => uri,
+  toStoredImage: (uri?: string) => uri || undefined,
+  fromStoredImage: (uri?: string) => uri,
+}));
 jest.mock('@/components/modals/AddMealModal', () => ({
   AddMealModal: ({ onGenerateMealAI }: { onGenerateMealAI: () => void }) => (
     <button type="button" onClick={onGenerateMealAI}>
@@ -256,12 +271,15 @@ jest.mock('@/components/modals/AddMealModal', () => ({
 jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
   AINutritionTrackingContextModal: ({
     attachments,
+    notice,
     onApply,
   }: {
     attachments: ReactNode;
+    notice: ReactNode;
     onApply: (context: { description: string; tags: string[] }) => void;
   }) => (
     <div>
+      {notice}
       {attachments}
       <button type="button" onClick={() => onApply({ description: '', tags: [] })}>
         apply
@@ -296,6 +314,7 @@ const openGenerator = async () => {
 describe('MyMealsModal AI meal generation with photos', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDrafts.clear();
     mockUseMeals.mockReturnValue({
       meals: MEALS,
       isLoading: false,
@@ -336,6 +355,30 @@ describe('MyMealsModal AI meal generation with photos', () => {
 
     expect(await screen.findByText('add-photo:1')).toBeTruthy();
     expect(mockCreateMeal).not.toHaveBeenCalled();
+  });
+
+  it('keeps the attached photos for the next visit', async () => {
+    const first = render(<MyMealsModal visible onClose={jest.fn()} />);
+    fireEvent.click(await screen.findByText('new-meal'));
+    fireEvent.click(screen.getByText('generate'));
+    fireEvent.click(await screen.findByText('add-photo:0'));
+    first.unmount();
+
+    await openGenerator();
+
+    expect(await screen.findByText('add-photo:1')).toBeTruthy();
+    fireEvent.click(screen.getByText('common.draft.startOver'));
+    expect(await screen.findByText('add-photo:0')).toBeTruthy();
+    await waitFor(() => expect(mockDrafts.has('generatedMeal')).toBe(false));
+  });
+
+  it('forgets the photos once the meal is saved', async () => {
+    await openGenerator();
+    fireEvent.click(screen.getByText('add-photo:0'));
+    fireEvent.click(screen.getByText('apply'));
+
+    await waitFor(() => expect(mockCreateMeal).toHaveBeenCalled());
+    await waitFor(() => expect(mockDrafts.has('generatedMeal')).toBe(false));
   });
 
   it('works from the text alone without photos', async () => {

@@ -13,6 +13,8 @@ import { TextInput } from '@/components/theme/TextInput';
 import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import type { WorkoutPlanCycleType } from '@/constants/workoutPlans';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { usePlanDraft } from '@/hooks/usePlanDraft';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
@@ -23,6 +25,7 @@ import { getWeekdayLabels } from '@/utils/workout';
 import { getWorkoutIcon, WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 
 import { ConfirmationModal } from './ConfirmationModal';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 const WORKOUT_PICKER_PAGE_SIZE = 10;
@@ -70,6 +73,11 @@ export function CreateEditPlanModal({
     visible,
     WORKOUT_PICKER_PAGE_SIZE
   );
+  const isDirty = useFormBaseline(
+    { name, description, cycleType, icon, members },
+    { ready: !isLoading, resetKeys: [visible, planId] }
+  );
+  const guard = useDiscardGuard({ visible, isDirty, onDiscard: closeAfterNested });
 
   useEffect(() => {
     if (loadError) {
@@ -237,7 +245,7 @@ export function CreateEditPlanModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={guard.requestClose}
       title={planId ? t('workouts.plans.editTitle') : t('workouts.plans.createTitle')}
       scrollable={false}
       footer={
@@ -414,6 +422,7 @@ export function CreateEditPlanModal({
         </KeyboardAwareScrollView>
       )}
       <NestedModalScope closer={nested}>
+        <DiscardChangesModal {...guard.confirmationProps} />
         <ConfirmationModal
           visible={isCycleConfirmationVisible}
           onClose={() => setIsCycleConfirmationVisible(false)}

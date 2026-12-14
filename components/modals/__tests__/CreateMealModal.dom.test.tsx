@@ -2,8 +2,10 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { CreateMealModal } from '@/components/modals/CreateMealModal';
 import type Food from '@/database/models/Food';
+import type Meal from '@/database/models/Meal';
 import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
+import { deleteMealImage } from '@/utils/file';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -33,6 +35,26 @@ jest.mock('@/database/services/syncMealPortionFromForm', () => ({
   syncMealPortionFromForm: jest.fn(),
 }));
 jest.mock('@/utils/file', () => ({ deleteMealImage: jest.fn(), saveMealImage: jest.fn() }));
+jest.mock('@/database/services/mealResolution', () => ({
+  resolveMeals: jest.fn(async () => new Map()),
+}));
+const mockDrafts = new Map<string, unknown>();
+jest.mock('@/utils/drafts/draftStore', () => ({
+  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  writeDraft: jest.fn(async (kind: string, data: unknown) => {
+    mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
+  }),
+  deleteDraft: jest.fn(async (kind: string) => {
+    mockDrafts.delete(kind);
+  }),
+}));
+jest.mock('@/utils/drafts/draftImages', () => ({
+  toStoredImage: (uri?: string) => uri,
+  fromStoredImage: (uri?: string) => uri,
+}));
+jest.mock('@/database/findLiveIds', () => ({
+  findLiveIds: jest.fn(async (_table: string, ids: string[]) => new Set(ids)),
+}));
 jest.mock('@/utils/galleryImagePicker', () => ({ pickAndCropImageFromGallery: jest.fn() }));
 jest.mock('@/utils/dateFnsLocale', () => ({ getDateFnsLocale: () => undefined }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
@@ -99,6 +121,13 @@ const ingredientsRequired = 'food.createMeal.ingredientsRequired';
 const quickTrackNameLabel = 'food.quickTrackMeal.mealName';
 const quickTrackNameRequired = 'food.quickTrackMeal.mealNameRequired';
 
+const savedMeal = {
+  id: 'meal-1',
+  name: 'Saved oats',
+  imageUrl: 'file:///meals/saved.jpg',
+  preparedWeightGrams: undefined,
+} as unknown as Meal;
+
 const oatsFood = {
   id: 'food-oats',
   name: 'Oats',
@@ -106,6 +135,10 @@ const oatsFood = {
   getNutrientsForAmount: () => ({ calories: 100, protein: 4, carbs: 20, fat: 2, fiber: 3 }),
   getBaseGramWeight: async () => 100,
 } as unknown as Food;
+
+beforeEach(() => {
+  mockDrafts.clear();
+});
 
 describe('CreateMealModal validation', () => {
   beforeEach(() => {
@@ -210,9 +243,10 @@ describe('CreateMealModal discard guard', () => {
     expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
   });
 
-  it('asks before closing after the name was typed', () => {
+  it('asks before closing after the name was typed', async () => {
     const onClose = jest.fn();
-    render(<CreateMealModal visible onClose={onClose} />);
+    render(<CreateMealModal visible meal={savedMeal} onClose={onClose} />);
+    await act(async () => {});
     fireEvent.change(screen.getByLabelText(mealNameLabel), { target: { value: 'Porridge' } });
 
     fireEvent.click(screen.getByText('screen-close'));
@@ -221,9 +255,10 @@ describe('CreateMealModal discard guard', () => {
     expect(screen.getByText(DISCARD_TITLE)).toBeTruthy();
   });
 
-  it('closes when the discard is confirmed', () => {
+  it('closes when the discard is confirmed', async () => {
     const onClose = jest.fn();
-    render(<CreateMealModal visible onClose={onClose} />);
+    render(<CreateMealModal visible meal={savedMeal} onClose={onClose} />);
+    await act(async () => {});
     fireEvent.change(screen.getByLabelText(mealNameLabel), { target: { value: 'Porridge' } });
     fireEvent.click(screen.getByText('screen-close'));
 
@@ -232,9 +267,10 @@ describe('CreateMealModal discard guard', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('stays open when the person keeps editing', () => {
+  it('stays open when the person keeps editing', async () => {
     const onClose = jest.fn();
-    render(<CreateMealModal visible onClose={onClose} />);
+    render(<CreateMealModal visible meal={savedMeal} onClose={onClose} />);
+    await act(async () => {});
     fireEvent.change(screen.getByLabelText(mealNameLabel), { target: { value: 'Porridge' } });
     fireEvent.click(screen.getByText('screen-close'));
 
@@ -268,5 +304,116 @@ describe('CreateMealModal discard guard', () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
+  });
+});
+
+describe('CreateMealModal saved photo', () => {
+  const remove = deleteMealImage as jest.Mock;
+
+  beforeEach(() => {
+    saveMeal.mockReset();
+    remove.mockReset();
+  });
+
+  it('keeps the saved file when the person removes the photo and then discards', async () => {
+    await act(async () => {
+      render(<CreateMealModal visible meal={savedMeal} onClose={jest.fn()} />);
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText('common.a11y.removeImage'));
+    });
+    fireEvent.click(screen.getByText('screen-close'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.discardChanges.discard'));
+    });
+
+    expect(remove).not.toHaveBeenCalledWith('file:///meals/saved.jpg');
+  });
+});
+
+describe('CreateMealModal draft', () => {
+  const openMeal = async (props: Partial<React.ComponentProps<typeof CreateMealModal>> = {}) => {
+    const onClose = jest.fn();
+    const view = render(<CreateMealModal visible onClose={onClose} {...props} />);
+    await act(async () => {});
+
+    return { ...view, onClose };
+  };
+
+  const typeName = (name: string) =>
+    fireEvent.change(screen.getByLabelText(mealNameLabel), { target: { value: name } });
+
+  const nameValue = () => (screen.getByLabelText(mealNameLabel) as HTMLInputElement).value;
+
+  beforeEach(() => {
+    saveMeal.mockReset();
+  });
+
+  it('closes a new meal without asking and refills it next time', async () => {
+    const first = await openMeal();
+    typeName('Porridge');
+    fireEvent.click(screen.getByText('screen-close'));
+
+    expect(first.onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(DISCARD_TITLE)).toBeNull();
+    first.unmount();
+
+    await openMeal();
+
+    expect(nameValue()).toBe('Porridge');
+    expect(screen.getByText('common.draft.restored')).toBeTruthy();
+  });
+
+  it('refills a form that stayed mounted while closed', async () => {
+    const view = await openMeal();
+    typeName('Porridge');
+
+    view.rerender(<CreateMealModal visible={false} onClose={view.onClose} />);
+    await act(async () => {
+      view.rerender(<CreateMealModal visible onClose={view.onClose} />);
+    });
+
+    expect(nameValue()).toBe('Porridge');
+    expect(screen.getByText('common.draft.restored')).toBeTruthy();
+  });
+
+  it('empties the form and forgets the draft on start over', async () => {
+    const first = await openMeal();
+    typeName('Porridge');
+    first.unmount();
+    await openMeal();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.startOver'));
+    });
+
+    expect(nameValue()).toBe('');
+    expect(screen.queryByText('common.draft.restored')).toBeNull();
+    expect(mockDrafts.has('meal')).toBe(false);
+  });
+
+  it('leaves the draft out of a meal opened with a name from a search', async () => {
+    const first = await openMeal();
+    typeName('Porridge');
+    first.unmount();
+
+    await openMeal({ initialName: 'Pancakes' });
+
+    expect(nameValue()).toBe('Pancakes');
+    expect(screen.queryByText('common.draft.restored')).toBeNull();
+  });
+
+  it('drops the draft once the meal is saved', async () => {
+    saveMeal.mockResolvedValue({ id: 'meal-2' });
+    const view = await openMeal({ initialFoods: [{ food: oatsFood, amount: 50 }] });
+    typeName('Porridge');
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('food.createMeal.saveMeal'));
+    });
+
+    expect(view.onClose).toHaveBeenCalled();
+    expect(mockDrafts.has('meal')).toBe(false);
   });
 });

@@ -55,6 +55,14 @@ describe('captureAsyncStorageDump', () => {
     expect(await captureAsyncStorageDump()).toEqual({ onboardingCompleted: 'true' });
   });
 
+  it('excludes the autosaved form drafts', async () => {
+    await AsyncStorage.setItem('onboardingCompleted', 'true');
+    await AsyncStorage.setItem('formDraft.meal', 'encrypted');
+    await AsyncStorage.setItem('formDraft.food', 'encrypted');
+
+    expect(await captureAsyncStorageDump()).toEqual({ onboardingCompleted: 'true' });
+  });
+
   it('excludes the web recovery-point bookkeeping, not just its payloads', async () => {
     await AsyncStorage.multiSet([
       [`${WEB_BACKUP_DATA_PREFIX}abc`, '{"dump":true}'],

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { LoadableContent } from '@/components/LoadableContent';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -23,10 +24,13 @@ import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { useOpenSession } from '@/hooks/useOpenSession';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutForm } from '@/hooks/useWorkoutForm';
+import { workoutDraftSchema } from '@/utils/drafts/schemas';
 import { getWeekdayLabels } from '@/utils/workout';
 import { getWorkoutIcon, WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
@@ -42,7 +46,13 @@ type CreateWorkoutModalProps = {
   initialTitle?: string;
 };
 
-export default function CreateWorkoutModal({
+export default function CreateWorkoutModal(props: CreateWorkoutModalProps) {
+  const session = useOpenSession(props.visible);
+
+  return <CreateWorkoutForm key={session} {...props} />;
+}
+
+function CreateWorkoutForm({
   visible,
   onClose,
   templateId,
@@ -58,7 +68,14 @@ export default function CreateWorkoutModal({
   const [ruleExerciseId, setRuleExerciseId] = useState<string | null>(null);
   const { formatInteger } = useFormatAppNumber();
 
+  const handleSaved = () => {
+    draft.complete();
+    onClose();
+  };
+
   const {
+    restoreForm,
+    resetForm,
     workoutTitle,
     description,
     workoutInsights,
@@ -89,7 +106,7 @@ export default function CreateWorkoutModal({
     handleExerciseOrderChange,
     handleDeleteExercises,
     showConfetti,
-  } = useWorkoutForm({ templateId, onSaveSuccess: onClose, initialTitle });
+  } = useWorkoutForm({ templateId, onSaveSuccess: handleSaved, initialTitle });
   const formSnapshot = {
     workoutTitle,
     description,
@@ -105,7 +122,43 @@ export default function CreateWorkoutModal({
     ready: !isLoading,
     resetKeys: [templateId, visible],
   });
-  const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
+  const draftEnabled = !templateId;
+  const draft = useFormDraft({
+    kind: 'workout',
+    schema: workoutDraftSchema,
+    visible,
+    enabled: draftEnabled,
+    restore: !initialTitle,
+    ready: !isLoading,
+    isDirty,
+    data: {
+      title: workoutTitle,
+      description,
+      insights: workoutInsights,
+      type: workoutType,
+      icon,
+      days: selectedDays,
+      planIds: selectedPlanIds,
+      exercises: exercises.flatMap(({ id }) => {
+        const metadata = exerciseMetadata.get(id);
+
+        return metadata ? [{ id, ...metadata }] : [];
+      }),
+    },
+    onRestore: restoreForm,
+  });
+  const guard = useDiscardGuard({
+    visible,
+    isDirty: isDirty && !draftEnabled,
+    onDiscard: onClose,
+  });
+
+  const handleStartOver = () => {
+    draft.startOver();
+    setRuleExerciseId(null);
+    resetForm();
+  };
+
   const ruleExercise = ruleExerciseId
     ? exercises.find((exercise) => exercise.id === ruleExerciseId)
     : undefined;
@@ -185,6 +238,11 @@ export default function CreateWorkoutModal({
         }}
         bottomOffset={16}
       >
+        {draft.restored ? (
+          <View style={{ marginBottom: theme.spacing.gap.base }}>
+            <DraftRestoredNotice onStartOver={handleStartOver} />
+          </View>
+        ) : null}
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
           <Text
             style={{

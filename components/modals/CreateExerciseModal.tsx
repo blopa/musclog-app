@@ -4,6 +4,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -12,17 +13,19 @@ import { ToggleInput } from '@/components/theme/ToggleInput';
 import { type MuscleGroup } from '@/database/models';
 import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
-import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useOpenSession } from '@/hooks/useOpenSession';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { saveExerciseImage } from '@/utils/file';
+import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
+import { type ExerciseDraft, exerciseDraftSchema } from '@/utils/drafts/schemas';
+import { deleteExerciseImage, saveExerciseImage } from '@/utils/file';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 
-import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 const PRIMARY_MUSCLES_KEYS: (MuscleGroup | 'legs' | 'arms' | 'core')[] = [
@@ -49,7 +52,13 @@ type CreateExerciseModalProps = {
   onCreated?: (exercise: Exercise) => void;
 };
 
-export default function CreateExerciseModal({
+export default function CreateExerciseModal(props: CreateExerciseModalProps) {
+  const session = useOpenSession(props.visible);
+
+  return <CreateExerciseForm key={session} {...props} />;
+}
+
+function CreateExerciseForm({
   visible,
   onClose,
   initialName: initialNameProp,
@@ -76,7 +85,47 @@ export default function CreateExerciseModal({
     { name: exerciseName, primaryMuscle, secondaryMuscles, isBodyweightOnly, imageUri, videoUrl },
     { resetKeys: [visible] }
   );
-  const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
+
+  const restoreDraft = (saved: ExerciseDraft) => {
+    setExerciseName(saved.name);
+    setPrimaryMuscle(saved.primaryMuscle);
+    setSecondaryMuscles(saved.secondaryMuscles);
+    setIsBodyweightOnly(saved.isBodyweightOnly);
+    setImageUri(fromStoredImage(saved.image));
+    setVideoUrl(saved.videoUrl);
+  };
+
+  const draft = useFormDraft({
+    kind: 'exercise',
+    schema: exerciseDraftSchema,
+    visible,
+    enabled: true,
+    restore: !initialNameProp,
+    isDirty,
+    data: {
+      name: exerciseName,
+      primaryMuscle,
+      secondaryMuscles,
+      isBodyweightOnly,
+      image: toStoredImage(imageUri),
+      videoUrl,
+    },
+    onRestore: restoreDraft,
+  });
+
+  const handleStartOver = async () => {
+    draft.startOver();
+    setExerciseName('');
+    setPrimaryMuscle(null);
+    setSecondaryMuscles([]);
+    setIsBodyweightOnly(false);
+    setImageUri(undefined);
+    setVideoUrl('');
+    setShowVideoInput(false);
+    if (imageUri) {
+      await deleteExerciseImage(imageUri);
+    }
+  };
 
   const PRIMARY_MUSCLES = PRIMARY_MUSCLES_KEYS.map((value) => ({
     value,
@@ -109,6 +158,7 @@ export default function CreateExerciseModal({
         1.0,
         imageUri
       );
+      draft.complete();
       onCreated?.(exercise);
       onClose();
     } catch (error) {
@@ -167,7 +217,7 @@ export default function CreateExerciseModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={guard.requestClose}
+      onClose={onClose}
       title={t('exercises.createExercise.title')}
       scrollable={false}
       footer={
@@ -188,6 +238,7 @@ export default function CreateExerciseModal({
           className="px-4 pt-2"
           style={{ gap: theme.spacing.gap.xl, paddingBottom: theme.spacing.padding['4xl'] }}
         >
+          {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
           <View>
             <TextInput
               label={t('exercises.createExercise.exerciseName')}
@@ -379,7 +430,6 @@ export default function CreateExerciseModal({
         title={t('exercises.createExercise.primaryMuscleGroup')}
         items={pickerMenuItems}
       />
-      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

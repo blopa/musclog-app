@@ -5,7 +5,9 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import AiService from '@/services/AiService';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
@@ -14,6 +16,7 @@ import { handleError } from '@/utils/handleError';
 import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type RetrospectiveNutritionModalProps = {
@@ -33,7 +36,7 @@ export function RetrospectiveNutritionModal({
   const theme = useTheme();
   const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useSubModalState(visible, '');
   const [isProcessing, setIsProcessing] = useState(false);
 
   useKeepScreenAwake('retrospective-nutrition', visible && isProcessing);
@@ -72,17 +75,23 @@ export function RetrospectiveNutritionModal({
     }
   }, [description, targetDate, t, onNutritionEntered, onClose]);
 
-  const handleClose = useCallback(() => {
+  const handleDiscard = useCallback(() => {
     setDescription('');
     onClose();
-  }, [onClose]);
+  }, [onClose, setDescription]);
+
+  const guard = useDiscardGuard({
+    visible,
+    isDirty: description.trim() !== '',
+    onDiscard: handleDiscard,
+  });
 
   const dateString = targetDate.toLocaleDateString();
 
   return (
     <FullScreenModal
       visible={visible}
-      onClose={handleClose}
+      onClose={guard.requestClose}
       title={t('nutrition.logPastDay')}
       scrollable={false}
     >
@@ -176,7 +185,7 @@ export function RetrospectiveNutritionModal({
         </SkinPressable>
 
         <SkinPressable
-          onPress={handleClose}
+          onPress={guard.requestClose}
           disabled={isProcessing}
           className="rounded-control border px-4 py-3"
           style={{
@@ -187,6 +196,7 @@ export function RetrospectiveNutritionModal({
           <Text className="text-center font-semibold text-text-primary">{t('common.cancel')}</Text>
         </SkinPressable>
       </View>
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

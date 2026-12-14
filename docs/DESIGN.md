@@ -530,7 +530,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
   names a logging action ("Track food", "Track meal", "Save entry") keeps it, and the save button
   carries no icon. A full-screen form passes `FormFooter` (`components/theme/FormFooter.tsx`: one
   full-width `gradientCta` button with `loading` and `disabled`) as its `footer`; a sheet pins its
-  Cancel and Save row in the sheet's `footer`. It asks before
+  Cancel and Save row in the sheet's `footer`. A form without a draft asks before
   discarding changes: take `useDiscardGuard({ visible, isDirty, onDiscard })` (`hooks/useDiscardGuard.ts`),
   send every way out (the X, back, Cancel) through its `requestClose`, and render
   `<DiscardChangesModal {...guard.confirmationProps} />` inside the form. `isDirty` comes from
@@ -539,7 +539,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
   (`utils/formDirty.ts`), so a name carried over from "Create '{query}'" is not a change and the
   starting values are never written out twice. A form owned by a screen
   that unmounts it (it uses `useCloseAfterNestedModals`) passes `nested.closeAfterNested` as
-  `onDiscard` and puts the dialog inside its `NestedModalScope`. Saving never asks.
+  `onDiscard` and puts the dialog inside its `NestedModalScope`. Saving never asks. A new meal, food, workout, exercise, meal photo set or AI estimate is kept as a draft instead: back and the X close at once, reopening refills it with one "Draft restored · Start over" line at the top (`DraftRestoredNotice`), and `useFormDraft` (`hooks/useFormDraft.ts`) does the saving. Asking is for editing something that exists and for short forms with no draft. The draft is encrypted under `formDraft.<kind>` (`utils/drafts/`, tolerant zod schemas, no expiry, never in backups; a new meal, Quick track meal, My Meals' generator and the camera each have their own). Call `draft.complete()` after a successful save, reset through setters on Start over (never by remounting a visible modal) and keep a hidden form pristine on each open (`useOpenSession`). A form opened with its own content does not restore. Photos are copied to `documents/drafts/` (web keeps text only) and boot removes orphans. Editing an existing record, API keys and cycle data get no draft. In a guarded form, blank values are equal while `0` and `false` are values, and the baseline hook comes after the form's state hooks.
 - A control that can open the Add food sheet gets its rows from `useAddFoodSheet`
   (`hooks/useAddFoodSheet.ts`, which takes the visibility and holds one `panel` with the chosen
   meal) and renders `AddFoodSheetModals`, which draws only that panel's modal, so Home and the diary

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { DiscardChangesModal } from '@/components/modals/DiscardChangesModal';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
@@ -9,6 +10,8 @@ import { ToggleInput } from '@/components/theme/ToggleInput';
 import { AiCustomPrompt } from '@/database/models';
 import { type AiCustomPromptContext } from '@/database/models/AiCustomPrompt';
 import { useAiCustomPrompts } from '@/hooks/useAiCustomPrompts';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -35,6 +38,12 @@ export function AiCustomPromptEditModal({
   );
   const [isActive, setIsActive] = useKeyedState(() => prompt?.isActive ?? true, [prompt, visible]);
 
+  const isDirty = useFormBaseline(
+    { name, content, context, isActive },
+    { resetKeys: [prompt, visible] }
+  );
+  const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
+
   const handleSave = async () => {
     if (prompt) {
       await updatePrompt(prompt.id, { name, content, context, isActive });
@@ -56,11 +65,16 @@ export function AiCustomPromptEditModal({
   return (
     <BottomPopUp
       visible={visible}
-      onClose={onClose}
+      onClose={guard.requestClose}
       title={prompt ? t('settings.aiSettings.editPrompt') : t('settings.aiSettings.addPrompt')}
       footer={
         <View className="flex-row gap-4">
-          <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
+          <Button
+            label={t('common.cancel')}
+            onPress={guard.requestClose}
+            variant="outline"
+            width="flex-1"
+          />
           <Button
             label={t('settings.aiSettings.savePrompt')}
             onPress={handleSave}
@@ -113,6 +127,7 @@ export function AiCustomPromptEditModal({
           ]}
         />
       </View>
+      <DiscardChangesModal {...guard.confirmationProps} />
     </BottomPopUp>
   );
 }

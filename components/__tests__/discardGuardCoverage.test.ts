@@ -9,12 +9,35 @@ function source(relativePath: string): string {
 
 const GUARDED_FORMS = [
   'components/modals/CreateWorkoutModal.tsx',
-  'components/modals/CreateExerciseModal.tsx',
-  'components/modals/CreateCustomFoodModal.tsx',
   'components/modals/CreateMealModal.tsx',
   'components/modals/GenericEditModal.tsx',
   'components/modals/EditPastWorkoutDataModal.tsx',
+  'components/modals/CreateEditPlanModal.tsx',
+  'components/modals/RetrospectiveNutritionModal.tsx',
+  'components/modals/DynamicMealCreatorModal.tsx',
 ];
+
+const GUARDED_SHEETS = [
+  'components/modals/CustomCoachPersonaModal.tsx',
+  'components/modals/AiCustomPromptEditModal.tsx',
+];
+
+const DRAFTED_FORMS = [
+  'components/modals/CreateCustomFoodModal.tsx',
+  'components/modals/CreateExerciseModal.tsx',
+  'components/modals/CreateMealModal.tsx',
+  'components/modals/CreateWorkoutModal.tsx',
+];
+
+describe('create forms that keep a draft instead of asking', () => {
+  it.each(DRAFTED_FORMS)('%s autosaves and offers to start over', (path) => {
+    const text = source(path);
+
+    expect(text).toContain('useFormDraft(');
+    expect(text).toContain('<DraftRestoredNotice onStartOver={');
+    expect(text).toContain('draft.complete();');
+  });
+});
 
 describe('forms that ask before discarding typed work', () => {
   it.each(GUARDED_FORMS)('%s uses the shared discard guard', (path) => {
@@ -25,14 +48,33 @@ describe('forms that ask before discarding typed work', () => {
     expect(text).toContain('.requestClose');
   });
 
-  it.each(GUARDED_FORMS)('%s sends the modal close through the guard', (path) => {
-    expect(source(path)).toMatch(/<FullScreenModal[^>]*onClose=\{\w+\.requestClose\}/);
+  it.each(GUARDED_FORMS.filter((path) => !path.endsWith('DynamicMealCreatorModal.tsx')))(
+    '%s sends the modal close through the guard',
+    (path) => {
+      expect(source(path)).toMatch(/<FullScreenModal[^>]*onClose=\{\w+\.requestClose\}/);
+    }
+  );
+
+  it('sends the builder close through the guard unless it is backing out of the save step', () => {
+    const text = source('components/modals/DynamicMealCreatorModal.tsx');
+
+    expect(text).toMatch(/<FullScreenModal[^>]*onClose=\{requestBuilderClose\}/);
+    expect(text).toContain(
+      "if (step === 'save') { setStep('builder'); } else { guard.requestClose(); }"
+    );
+  });
+
+  it.each(GUARDED_SHEETS)('%s sends the sheet close through the guard', (path) => {
+    const text = source(path);
+
+    expect(text).toMatch(/<BottomPopUp[^>]*onClose=\{\w+\.requestClose\}/);
+    expect(text).toMatch(/<DiscardChangesModal \{\.\.\.\w+\.confirmationProps\} \/>/);
   });
 
   it('keeps a nested form closing through its closer', () => {
     for (const path of [
-      'components/modals/CreateCustomFoodModal.tsx',
       'components/modals/CreateMealModal.tsx',
+      'components/modals/DynamicMealCreatorModal.tsx',
     ]) {
       expect(source(path)).toContain('onDiscard: nested.closeAfterNested');
     }

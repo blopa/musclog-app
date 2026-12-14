@@ -15,6 +15,7 @@ import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
 import { MealItemCard } from '@/components/cards/MealItemCard';
+import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealPhotoAttachments } from '@/components/nutrition/MealPhotoAttachments';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
@@ -32,6 +33,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
@@ -47,6 +49,9 @@ import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
 import { reportAiError } from '@/utils/coachAI';
 import { estimateNutritionFromPhoto, trackMeal } from '@/utils/coachMealEstimate';
 import type { MacroGrams } from '@/utils/dominantMacro';
+import { keptPhoto } from '@/utils/drafts/keptPhoto';
+import { mealPhotoDraftSchema } from '@/utils/drafts/schemas';
+import { fromStoredPhotoDraft, toStoredPhotoDraft } from '@/utils/drafts/storedPhotoDraft';
 import { copyImageToDocumentDirectory, deleteFoodImage, readFileAsStringAsync } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
@@ -55,7 +60,11 @@ import {
   type MealEstimateProgressLine,
   mealEstimateProgressLine,
 } from '@/utils/mealEstimateProgress';
-import { EMPTY_MEAL_PHOTO_DRAFT, mealPhotoDraftReducer } from '@/utils/mealPhotoDraft';
+import {
+  EMPTY_MEAL_PHOTO_DRAFT,
+  hasDraftInput,
+  mealPhotoDraftReducer,
+} from '@/utils/mealPhotoDraft';
 import { formatRecipeLines } from '@/utils/recipeShareText';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { runWithUndo } from '@/utils/undoSnackbar';
@@ -203,6 +212,23 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   const [generateMealContextVisible, setGenerateMealContextVisible] =
     useSubModalVisibility(visible);
   const [generateDraft, setGenerateDraft] = useSubModalState(visible, EMPTY_MEAL_PHOTO_DRAFT);
+  const [generateResetKey, setGenerateResetKey] = useState(0);
+  const savedGeneration = useFormDraft({
+    kind: 'generatedMeal',
+    schema: mealPhotoDraftSchema,
+    visible,
+    enabled: true,
+    isDirty: hasDraftInput(generateDraft),
+    data: toStoredPhotoDraft(generateDraft),
+    onRestore: (saved) => setGenerateDraft(fromStoredPhotoDraft(saved)),
+  });
+  const completeGeneration = savedGeneration.complete;
+  const handleStartOverGeneration = () => {
+    savedGeneration.startOver();
+    setGenerateDraft(EMPTY_MEAL_PHOTO_DRAFT);
+    setGenerateResetKey((key) => key + 1);
+  };
+
   const [sendMealId, setSendMealId] = useSubModalState<string | null>(visible, null);
   const [importVisible, setImportVisible] = useSubModalVisibility(visible);
   const hasCamera = useHasCamera();
@@ -402,6 +428,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           throw error;
         }
 
+        completeGeneration();
         setGenerateDraft(EMPTY_MEAL_PHOTO_DRAFT);
 
         triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED);
@@ -416,6 +443,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       }
     },
     [
+      completeGeneration,
       generateDraft.photos,
       isAiMealPhotoEnabled,
       refresh,
@@ -793,6 +821,12 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                   : 'meals.generateAI.placeholder'
               )}
               applyLabel={t('meals.generateAI.applyLabel')}
+              resetKey={generateResetKey}
+              notice={
+                savedGeneration.restored ? (
+                  <DraftRestoredNotice onStartOver={handleStartOverGeneration} />
+                ) : null
+              }
               initialDescription={generateDraft.description}
               initialTags={generateDraft.tags}
               onDraftChange={({ description, tags }) =>
@@ -802,11 +836,12 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                 isAiMealPhotoEnabled ? (
                   <MealPhotoAttachments
                     photos={generateDraft.photos}
-                    onAdd={(uri, limit) =>
+                    onAdd={(uri, limit) => {
+                      const kept = keptPhoto('generatedMeal', uri);
                       setGenerateDraft((draft) =>
-                        mealPhotoDraftReducer(draft, { type: 'addPhoto', uri, limit })
-                      )
-                    }
+                        mealPhotoDraftReducer(draft, { type: 'addPhoto', uri: kept, limit })
+                      );
+                    }}
                     onRemove={(index) =>
                       setGenerateDraft((draft) =>
                         mealPhotoDraftReducer(draft, { type: 'removePhoto', index })

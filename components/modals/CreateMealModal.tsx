@@ -5,6 +5,7 @@ import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
+import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { OptionsSelector } from '@/components/OptionsSelector';
@@ -19,6 +20,7 @@ import { StepperInput } from '@/components/theme/StepperInput';
 import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { findLiveIds } from '@/database/findLiveIds';
 import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import Meal from '@/database/models/Meal';
@@ -36,13 +38,17 @@ import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useOpenSession } from '@/hooks/useOpenSession';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
+import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
+import { type MealDraft, mealDraftSchema } from '@/utils/drafts/schemas';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
@@ -85,7 +91,13 @@ type CreateMealModalProps = {
   onFirstMealCreated?: () => void;
 };
 
-export function CreateMealModal({
+export function CreateMealModal(props: CreateMealModalProps) {
+  const session = useOpenSession(props.visible);
+
+  return <CreateMealForm key={session} {...props} />;
+}
+
+function CreateMealForm({
   visible,
   onClose,
   onSave,
@@ -102,7 +114,7 @@ export function CreateMealModal({
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
-  const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
+  const { formatRoundedDecimal } = useFormatAppNumber();
   const { formatMass } = useFoodMass();
   const { units, intuitiveEatingMode } = useSettings();
   const { toDisplay, unitLabel } = useEnergyUnit();
@@ -237,8 +249,13 @@ export function CreateMealModal({
   const referenceMealGrams = preparedWeightGrams ?? totalMealGrams;
 
   const quickTrackMealKey = isQuickTrack ? `${nutritionBasis}:${referenceMealGrams}` : undefined;
+  const [restoredAmount, setRestoredAmount] = useState<{ key: string; value: number }>();
   const [mealAmountGrams, setMealAmountGrams] = useKeyedState<number>(
     (previous) => {
+      if (restoredAmount && restoredAmount.key === quickTrackMealKey) {
+        return restoredAmount.value;
+      }
+
       if (previous === undefined) {
         if (mode !== 'quickTrack') {
           return 0;
@@ -304,11 +321,92 @@ export function CreateMealModal({
       resetKeys: [visible, meal, initialName, initialMealType, quickLogDate],
     }
   );
+  const draftEnabled = !meal;
+
+  const restoreDraft = async (saved: MealDraft) => {
+    const [foodIds, recipeIds] = await Promise.all([
+      findLiveIds(
+        'foods',
+        saved.ingredients.flatMap((item) => (item.kind === 'food' ? [item.foodId] : []))
+      ),
+      findLiveIds(
+        'meals',
+        saved.ingredients.flatMap((item) =>
+          item.kind === 'subrecipe' ? [item.subrecipeMealId] : []
+        )
+      ),
+    ]);
+    const kept = saved.ingredients.filter((item) =>
+      item.kind === 'food' ? foodIds.has(item.foodId) : recipeIds.has(item.subrecipeMealId)
+    );
+    const referenceGrams =
+      saved.preparedWeightGrams ?? kept.reduce((sum, item) => sum + item.referenceGrams, 0);
+
+    setMealNameValue(saved.mealName);
+    setMealDescription(saved.mealDescription);
+    setImageUrl(fromStoredImage(saved.image));
+    setPreparedWeightGrams(saved.preparedWeightGrams);
+    setNutritionBasis(saved.nutritionBasis);
+    setRecipeServingsCount(saved.recipeServingsCount);
+    setDefaultPortionName(saved.defaultPortionName);
+    setServingGrams(saved.servingGrams);
+    setSaveToMyMeals(saved.saveToMyMeals);
+    setIngredients(kept);
+    setRestoredAmount({ key: `${saved.nutritionBasis}:${referenceGrams}`, value: saved.amount });
+    setMealAmountGrams(saved.amount);
+  };
+
+  const draft = useFormDraft({
+    kind: isQuickTrack ? 'quickMeal' : 'meal',
+    schema: mealDraftSchema,
+    visible,
+    enabled: draftEnabled,
+    restore: !initialName && !initialFoods?.length,
+    ready: ingredientsSeeded,
+    isDirty,
+    data: {
+      mealName,
+      mealDescription,
+      image: toStoredImage(imageUrl),
+      preparedWeightGrams,
+      nutritionBasis,
+      recipeServingsCount,
+      defaultPortionName,
+      servingGrams,
+      saveToMyMeals,
+      amount: mealAmountGrams,
+      ingredients,
+    },
+    onRestore: restoreDraft,
+  });
   const discardGuard = useDiscardGuard({
     visible,
-    isDirty,
+    isDirty: isDirty && !draftEnabled,
     onDiscard: nested.closeAfterNested,
   });
+
+  const deleteUnsavedImage = async (uri: string | undefined) => {
+    if (uri && uri !== meal?.imageUrl) {
+      await deleteMealImage(uri);
+    }
+  };
+
+  const handleStartOver = async () => {
+    draft.startOver();
+    setMealNameValue('');
+    setMealDescription('');
+    setImageUrl(undefined);
+    setPreparedWeightGrams(undefined);
+    setNutritionBasis('per_recipe');
+    setRecipeServingsCount(1);
+    setDefaultPortionName('');
+    setServingGrams(100);
+    setSaveToMyMeals(false);
+    setIngredients([]);
+    setRestoredAmount(undefined);
+    setMealAmountGrams(0);
+    await deleteUnsavedImage(imageUrl);
+  };
 
   const displayedMealTotals = useMemo(
     () => sumIngredientMacros(ingredients, isQuickTrack ? quickTrackScale : 1),
@@ -469,6 +567,7 @@ export function CreateMealModal({
               : { gramsPerMl: ing.gramsPerMl },
         }));
       await NutritionService.logFoods(foodEntries);
+      draft.complete();
 
       onTracked?.();
       onFirstNutritionLog?.();
@@ -494,8 +593,9 @@ export function CreateMealModal({
         return;
       }
 
-      const permanentUri = await saveMealImage(croppedPath, imageUrl);
+      const permanentUri = await saveMealImage(croppedPath);
       setImageUrl(permanentUri);
+      await deleteUnsavedImage(imageUrl);
     } catch (error) {
       handleError(error, 'CreateMealModal.handlePickImage', {
         snackbarMessage: t('errors.somethingWentWrong'),
@@ -504,10 +604,7 @@ export function CreateMealModal({
   };
 
   const handleRemoveImage = async () => {
-    if (imageUrl) {
-      await deleteMealImage(imageUrl);
-    }
-
+    await deleteUnsavedImage(imageUrl);
     setImageUrl(undefined);
   };
 
@@ -522,6 +619,7 @@ export function CreateMealModal({
 
     setIsSaving(true);
     try {
+      const previousImageUrl = meal?.imageUrl;
       const { items, densities } = toSaveIngredients(ingredients);
       const savedMeal = await MealService.saveMeal(
         meal?.id ?? null,
@@ -538,6 +636,10 @@ export function CreateMealModal({
         items,
         densities
       );
+      draft.complete();
+      if (previousImageUrl && previousImageUrl !== imageUrl) {
+        await deleteMealImage(previousImageUrl);
+      }
 
       await syncMealPortion(savedMeal);
 
@@ -672,6 +774,11 @@ export function CreateMealModal({
       }
     >
       <View className="flex-1 px-4 py-6">
+        {draft.restored ? (
+          <View className="mb-4">
+            <DraftRestoredNotice onStartOver={handleStartOver} />
+          </View>
+        ) : null}
         {!isQuickTrack ? (
           <View className="mb-6">
             <TextInput

@@ -38,15 +38,21 @@ function sourceOf(
   return stored.isAiGenerated ? 'savedEstimate' : 'yours';
 }
 
+type MealReviewFoodsOptions = {
+  initialChangedRows?: readonly number[];
+  onReplaced?: (foods: TrackMealIngredient[], changedRows: number[]) => void;
+};
+
 export function useMealReviewFoods(
   ingredients: TrackMealIngredient[] | undefined,
-  visible: boolean
+  visible: boolean,
+  { initialChangedRows, onReplaced }: MealReviewFoodsOptions = {}
 ) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const [foods, setFoods] = useKeyedState(() => ingredients ?? [], [ingredients]);
   const [changedRows, setChangedRows] = useKeyedState<ReadonlySet<number>>(
-    () => new Set(),
+    () => new Set(initialChangedRows),
     [ingredients]
   );
   const [changingIndex, setChangingIndex] = useSubModalState<number | null>(visible, null);
@@ -78,10 +84,13 @@ export function useMealReviewFoods(
       try {
         const result = await ingredientFromPickedFood(foods[index], picked);
         if (result.ok) {
-          setFoods((current) =>
-            current.map((food, position) => (position === index ? result.ingredient : food))
+          const nextFoods = foods.map((food, position) =>
+            position === index ? result.ingredient : food
           );
-          setChangedRows((current) => new Set(current).add(index));
+          const nextRows = new Set(changedRows).add(index);
+          setFoods(nextFoods);
+          setChangedRows(nextRows);
+          onReplaced?.(nextFoods, [...nextRows]);
         } else {
           showSnackbar('error', t(REFUSED_PICKS[result.reason]));
         }
@@ -92,7 +101,17 @@ export function useMealReviewFoods(
         setIsReplacing(false);
       }
     },
-    [changingIndex, setChangingIndex, foods, setFoods, setChangedRows, showSnackbar, t]
+    [
+      changingIndex,
+      setChangingIndex,
+      foods,
+      changedRows,
+      setFoods,
+      setChangedRows,
+      onReplaced,
+      showSnackbar,
+      t,
+    ]
   );
 
   const rememberChanged = useCallback(async () => {

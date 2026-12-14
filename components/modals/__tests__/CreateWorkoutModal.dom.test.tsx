@@ -85,11 +85,21 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     </div>
   ),
 }));
+const mockDrafts = new Map<string, unknown>();
+jest.mock('@/utils/drafts/draftStore', () => ({
+  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  writeDraft: jest.fn(async (kind: string, data: unknown) => {
+    mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
+  }),
+  deleteDraft: jest.fn(async (kind: string) => {
+    mockDrafts.delete(kind);
+  }),
+}));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/hooks/useWorkoutForm', () => ({
-  useWorkoutForm: () => {
+  useWorkoutForm: ({ onSaveSuccess }: { onSaveSuccess: () => void }) => {
     const { useEffect, useState } = require('react');
     const [isLoading, setIsLoading] = useState(mockFormSetup.loadsTemplate);
     const [workoutTitle, setWorkoutTitle] = useState('');
@@ -138,7 +148,9 @@ jest.mock('@/hooks/useWorkoutForm', () => ({
       setSelectedExercises,
       toggleDay: jest.fn(),
       handleAddExerciseWithMetadata: jest.fn(),
-      handleSave: jest.fn(),
+      handleSave: onSaveSuccess,
+      restoreForm: (saved: { title: string }) => setWorkoutTitle(saved.title),
+      resetForm: () => setWorkoutTitle(''),
       handleExerciseOrderChange: jest.fn(),
       handleDeleteExercises: jest.fn(),
       showConfetti: false,
@@ -151,12 +163,23 @@ const discardTitle = 'common.discardChanges.title';
 
 describe('CreateWorkoutModal discard guard', () => {
   beforeEach(() => {
-    mockFormSetup.loadsTemplate = false;
+    mockDrafts.clear();
+    mockFormSetup.loadsTemplate = true;
   });
 
-  it('closes at once when nothing was typed', () => {
+  const renderEdit = () => {
     const onClose = jest.fn();
-    render(<CreateWorkoutModal visible onClose={onClose} />);
+    render(<CreateWorkoutModal visible templateId="tpl-1" onClose={onClose} />);
+
+    return onClose;
+  };
+
+  const editTitle = () => {
+    fireEvent.change(screen.getByLabelText(titleLabel), { target: { value: 'Legs' } });
+  };
+
+  it('does not ask about a template that was only loaded into the form', () => {
+    const onClose = renderEdit();
 
     fireEvent.click(screen.getByText('modal-close'));
 
@@ -164,10 +187,9 @@ describe('CreateWorkoutModal discard guard', () => {
     expect(screen.queryByText(discardTitle)).toBeNull();
   });
 
-  it('asks before closing once the title was typed', () => {
-    const onClose = jest.fn();
-    render(<CreateWorkoutModal visible onClose={onClose} />);
-    fireEvent.change(screen.getByLabelText(titleLabel), { target: { value: 'Legs' } });
+  it('asks before closing once an edited title differs', () => {
+    const onClose = renderEdit();
+    editTitle();
 
     fireEvent.click(screen.getByText('modal-close'));
 
@@ -176,9 +198,8 @@ describe('CreateWorkoutModal discard guard', () => {
   });
 
   it('keeps editing when the user chooses to stay', () => {
-    const onClose = jest.fn();
-    render(<CreateWorkoutModal visible onClose={onClose} />);
-    fireEvent.change(screen.getByLabelText(titleLabel), { target: { value: 'Legs' } });
+    const onClose = renderEdit();
+    editTitle();
     fireEvent.click(screen.getByText('modal-close'));
 
     fireEvent.click(screen.getByText('common.discardChanges.keepEditing'));
@@ -187,9 +208,8 @@ describe('CreateWorkoutModal discard guard', () => {
   });
 
   it('closes when the user confirms the discard', () => {
-    const onClose = jest.fn();
-    render(<CreateWorkoutModal visible onClose={onClose} />);
-    fireEvent.change(screen.getByLabelText(titleLabel), { target: { value: 'Legs' } });
+    const onClose = renderEdit();
+    editTitle();
     fireEvent.click(screen.getByText('modal-close'));
 
     act(() => {
@@ -198,15 +218,64 @@ describe('CreateWorkoutModal discard guard', () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+});
 
-  it('does not ask about a template that was only loaded into the form', () => {
-    mockFormSetup.loadsTemplate = true;
+describe('CreateWorkoutModal draft', () => {
+  beforeEach(() => {
+    mockDrafts.clear();
+    mockFormSetup.loadsTemplate = false;
+  });
+
+  const openForm = async () => {
     const onClose = jest.fn();
-    render(<CreateWorkoutModal visible templateId="tpl-1" onClose={onClose} />);
+    const view = render(<CreateWorkoutModal visible onClose={onClose} />);
+    await act(async () => {});
 
+    return { ...view, onClose };
+  };
+
+  const titleValue = () => (screen.getByLabelText(titleLabel) as HTMLInputElement).value;
+
+  const typeTitle = () => {
+    fireEvent.change(screen.getByLabelText(titleLabel), { target: { value: 'Legs' } });
+  };
+
+  it('closes without asking and refills the form next time', async () => {
+    const first = await openForm();
+    typeTitle();
     fireEvent.click(screen.getByText('modal-close'));
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(first.onClose).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(discardTitle)).toBeNull();
+    first.unmount();
+    await openForm();
+
+    expect(titleValue()).toBe('Legs');
+    expect(screen.getByText('common.draft.restored')).toBeTruthy();
+  });
+
+  it('empties the form and forgets the draft on start over', async () => {
+    const first = await openForm();
+    typeTitle();
+    first.unmount();
+    await openForm();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.startOver'));
+    });
+
+    expect(titleValue()).toBe('');
+    expect(mockDrafts.has('workout')).toBe(false);
+  });
+
+  it('forgets the draft once the workout is saved', async () => {
+    await openForm();
+    typeTitle();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('createWorkout.save'));
+    });
+
+    expect(mockDrafts.has('workout')).toBe(false);
   });
 });

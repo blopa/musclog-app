@@ -13,6 +13,8 @@ import type { MealPhotoContext } from '@/utils/mealPhotoContext';
 
 export type MealReview = MealEstimateReview & {
   photoUri: string;
+  changedRows?: number[];
+  portionGrams?: number;
 };
 
 type Submission = {

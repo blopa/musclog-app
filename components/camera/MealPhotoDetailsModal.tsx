@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -44,6 +45,7 @@ type MealPhotoDetailsModalProps = {
   onEstimate: () => void;
   onDiscard: () => void;
   errorMessage?: string | null;
+  notice?: ReactNode;
 };
 
 function FieldLabel({ children }: { children: string }) {
@@ -59,6 +61,7 @@ export function MealPhotoDetailsModal({
   onEstimate,
   onDiscard,
   errorMessage,
+  notice,
 }: MealPhotoDetailsModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -98,6 +101,7 @@ export function MealPhotoDetailsModal({
       }
     >
       <View style={{ gap: theme.spacing.gap.lg, paddingTop: theme.spacing.padding.base }}>
+        {notice ? <View className="px-4">{notice}</View> : null}
         {errorMessage ? (
           <SkinBox
             tone="error"

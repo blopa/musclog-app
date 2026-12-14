@@ -34,6 +34,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BarcodeInput } from '@/components/BarcodeInput';
+import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MacroInput } from '@/components/MacroInput';
 import { SkinPressable } from '@/components/skin/SkinBox';
@@ -42,21 +43,25 @@ import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { findLiveIds } from '@/database/findLiveIds';
 import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
 import { FoodService } from '@/database/services/FoodService';
-import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
-import { useKeyedState } from '@/hooks/useKeyedState';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useOpenSession } from '@/hooks/useOpenSession';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { manualEntryCarbsConvention, totalCarbsFromSource } from '@/utils/carbsConvention';
+import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
+import { type FoodDraft, foodDraftSchema } from '@/utils/drafts/schemas';
+import { displayToEnergyKcal, energyToDisplay } from '@/utils/energyUnit';
 import { deleteFoodImage, saveFoodImage } from '@/utils/file';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
@@ -68,7 +73,6 @@ import {
 } from '@/utils/localizedDecimalInput';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
-import { DiscardChangesModal } from './DiscardChangesModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { PortionSizesPickerModal } from './PortionSizesPickerModal';
@@ -85,12 +89,9 @@ type NewCustomFoodModalProps = {
 };
 
 export default function CreateCustomFoodModal(props: NewCustomFoodModalProps) {
-  const [formSession] = useKeyedState<number>(
-    (previous) => (previous?.value ?? 0) + (props.visible && props.initialName ? 1 : 0),
-    [props.visible, props.initialName]
-  );
+  const session = useOpenSession(props.visible);
 
-  return <CreateCustomFoodForm key={formSession} {...props} />;
+  return <CreateCustomFoodForm key={session} {...props} />;
 }
 
 const BLANK_MICRONUTRIENTS = {
@@ -187,11 +188,6 @@ function CreateCustomFoodForm({
     },
     { resetKeys: [] }
   );
-  const discardGuard = useDiscardGuard({
-    visible,
-    isDirty,
-    onDiscard: nested.closeAfterNested,
-  });
 
   const { openScanner, scanner } = useBarcodeCameraModal(visible, setBarcode);
 
@@ -218,6 +214,85 @@ function CreateCustomFoodForm({
       .map((id) => portions.find((p) => p.id === id))
       .filter((p): p is FoodPortion => p != null);
   }, [selectedPortionIds, portions]);
+
+  const restoreDraft = async (saved: FoodDraft) => {
+    const portionIds = await findLiveIds('food_portions', saved.selectedPortionIds);
+    const savedCalories = parseLocalizedDecimalString(saved.calories, decimalSeparator);
+
+    setFoodName(saved.foodName);
+    setBrand(saved.brand);
+    setDescription(saved.description);
+    setBarcode(saved.barcode);
+    setImageUrl(fromStoredImage(saved.image) ?? '');
+    setIsFavorite(saved.isFavorite);
+    setCalories(
+      saved.energyUnit === energyUnit || !saved.calories
+        ? saved.calories
+        : String(
+            Math.round(
+              energyToDisplay(displayToEnergyKcal(savedCalories, saved.energyUnit), energyUnit)
+            )
+          )
+    );
+    setProtein(saved.protein);
+    setCarbs(saved.carbs);
+    setFat(saved.fat);
+    setFiber(saved.fiber);
+    setMicronutrients({ ...BLANK_MICRONUTRIENTS, ...saved.micronutrients });
+    setSelectedPortionIds(saved.selectedPortionIds.filter((id) => portionIds.has(id)));
+    setNutritionBasis(saved.nutritionBasis);
+    setServingName(saved.servingName);
+  };
+
+  const draft = useFormDraft({
+    kind: 'food',
+    schema: foodDraftSchema,
+    visible,
+    enabled: true,
+    restore: !initialName,
+    isDirty,
+    data: {
+      foodName,
+      brand,
+      description,
+      barcode,
+      image: toStoredImage(imageUrl),
+      isFavorite,
+      energyUnit,
+      calories,
+      protein,
+      carbs,
+      fat,
+      fiber,
+      micronutrients,
+      selectedPortionIds,
+      nutritionBasis,
+      servingName,
+    },
+    onRestore: restoreDraft,
+  });
+
+  const handleStartOver = async () => {
+    draft.startOver();
+    setFoodName('');
+    setBrand('');
+    setDescription('');
+    setBarcode('');
+    setImageUrl('');
+    setIsFavorite(false);
+    setCalories('');
+    setProtein('');
+    setCarbs('');
+    setFat('');
+    setFiber('');
+    setMicronutrients(BLANK_MICRONUTRIENTS);
+    setSelectedPortionIds([]);
+    setNutritionBasis('per_100g');
+    setServingName('');
+    if (imageUrl) {
+      await deleteFoodImage(imageUrl);
+    }
+  };
 
   const isSaveDisabled = !foodName.trim();
 
@@ -288,6 +363,7 @@ function CreateCustomFoodForm({
             imageUrl: imageUrl || undefined,
           }
         );
+        draft.complete();
 
         setCreatedFood(newFood);
 
@@ -311,6 +387,7 @@ function CreateCustomFoodForm({
       onSave({ ...foodData, nutritionBasis, servingName, selectedPortionIds });
     }
 
+    draft.complete();
     onClose();
   };
 
@@ -660,7 +737,7 @@ function CreateCustomFoodForm({
     <>
       <FullScreenModal
         visible={visible}
-        onClose={discardGuard.requestClose}
+        onClose={nested.closeAfterNested}
         scrollable={false}
         title={t('food.newCustomFood.title')}
         footer={
@@ -678,6 +755,7 @@ function CreateCustomFoodForm({
           bottomOffset={16}
         >
           <View className="gap-6 px-4 pb-40 pt-6">
+            {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
             <TextInput
               label={t('food.newCustomFood.foodName')}
               value={foodName}
@@ -1064,7 +1142,6 @@ function CreateCustomFoodForm({
               initialMealType={initialMealType}
             />
           ) : null}
-          <DiscardChangesModal {...discardGuard.confirmationProps} />
         </NestedModalScope>
         <PortionSizesPickerModal
           visible={showPortionPicker}

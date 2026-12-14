@@ -49,21 +49,57 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     visible,
     children,
     footer,
+    onClose,
   }: {
     visible: boolean;
     children?: React.ReactNode;
     footer?: React.ReactNode;
+    onClose: () => void;
   }) =>
     visible ? (
       <div>
+        <button onClick={onClose}>modal-close</button>
         <div data-testid="modal-body">{children}</div>
         <div data-testid="modal-footer">{footer}</div>
       </div>
     ) : null,
 }));
 jest.mock('@/components/modals/AddFoodItemToMealModal', () => ({
-  AddFoodItemToMealModal: ({ visible }: { visible: boolean }) =>
-    visible ? <div data-testid="add-food-item-modal" /> : null,
+  AddFoodItemToMealModal: ({
+    visible,
+    onAddFoods,
+  }: {
+    visible: boolean;
+    onAddFoods: (foods: { food: object; amount: number }[]) => void;
+  }) =>
+    visible ? (
+      <div data-testid="add-food-item-modal">
+        <button
+          onClick={() =>
+            onAddFoods([
+              {
+                food: {
+                  id: 'rice',
+                  name: 'Rice',
+                  resolvedNutritionBasis: 'per_100g',
+                  calories: 130,
+                  protein: 3,
+                  carbs: 28,
+                  fat: 0,
+                },
+                amount: 100,
+              },
+            ])
+          }
+        >
+          add-rice
+        </button>
+      </div>
+    ) : null,
+}));
+jest.mock('@/components/modals/ConfirmationModal', () => ({
+  ConfirmationModal: ({ visible, title }: { visible: boolean; title: string }) =>
+    visible ? <div>{title}</div> : null,
 }));
 
 describe('DynamicMealCreatorModal builder footer', () => {
@@ -81,5 +117,27 @@ describe('DynamicMealCreatorModal builder footer', () => {
     fireEvent.click(within(footer).getByText('meals.dynamicCreator.addFood'));
 
     expect(screen.getByTestId('add-food-item-modal')).toBeTruthy();
+  });
+
+  it('asks before discarding added ingredients when the builder closes', () => {
+    const onClose = jest.fn();
+    render(<DynamicMealCreatorModal visible onClose={onClose} onSaved={jest.fn()} />);
+
+    fireEvent.click(screen.getByText('meals.dynamicCreator.addFood'));
+    fireEvent.click(screen.getByText('add-rice'));
+    fireEvent.click(screen.getByText('modal-close'));
+
+    expect(screen.getByText('common.discardChanges.title')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('closes an empty builder without asking', () => {
+    const onClose = jest.fn();
+    render(<DynamicMealCreatorModal visible onClose={onClose} onSaved={jest.fn()} />);
+
+    fireEvent.click(screen.getByText('modal-close'));
+
+    expect(screen.queryByText('common.discardChanges.title')).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -26,6 +26,10 @@ jest.mock('@/components/BottomPopUp', () => ({
       </div>
     ) : null,
 }));
+jest.mock('@/components/modals/ConfirmationModal', () => ({
+  ConfirmationModal: ({ visible, title }: { visible: boolean; title: string }) =>
+    visible ? <div>{title}</div> : null,
+}));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/lang/lang', () => ({ DEFAULT_LANG: 'en-US' }));
 jest.mock('react-i18next', () => ({
@@ -59,5 +63,17 @@ describe('AiCustomPromptEditModal footer', () => {
     render(createElement(AiCustomPromptEditModal, { visible: true, onClose }));
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('asks before discarding typed text when closed from Cancel', () => {
+    const onClose = jest.fn();
+    render(createElement(AiCustomPromptEditModal, { visible: true, onClose }));
+    fireEvent.change(screen.getByPlaceholderText('settings.aiSettings.promptNamePlaceholder'), {
+      target: { value: 'Macros' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+
+    expect(screen.getByText('common.discardChanges.title')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

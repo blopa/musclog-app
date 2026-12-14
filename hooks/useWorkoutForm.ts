@@ -1,3 +1,4 @@
+import { Q } from '@nozbe/watermelondb';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -6,11 +7,15 @@ import type { WorkoutType } from '@/constants/workoutTypes';
 import { DEFAULT_WORKOUT_TYPE, isWorkoutType } from '@/constants/workoutTypes';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { database } from '@/database';
+import { findLiveIds } from '@/database/findLiveIds';
 import Exercise from '@/database/models/Exercise';
+import { fetchByIds } from '@/database/queryByIds';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
+import type { WorkoutDraft } from '@/utils/drafts/schemas';
 import { handleError } from '@/utils/handleError';
+import { parseProgressionRule } from '@/utils/progressionRuleSchema';
 import {
   createExerciseOption,
   type ExerciseMetadata,
@@ -307,7 +312,65 @@ export function useWorkoutForm({
     [exerciseMetadata, units]
   );
 
+  const restoreForm = useCallback(
+    async (saved: WorkoutDraft) => {
+      const [records, planIds] = await Promise.all([
+        fetchByIds<Exercise>(
+          'exercises',
+          'id',
+          saved.exercises.map((item) => item.id),
+          Q.where('deleted_at', Q.eq(null))
+        ),
+        findLiveIds('workout_plans', saved.planIds),
+      ]);
+      const recordsById = new Map(records.map((record) => [record.id, record]));
+      const restored = saved.exercises.flatMap(({ id, progression, ...rest }) => {
+        const exercise = recordsById.get(id);
+        const metadata: ExerciseMetadata = {
+          ...rest,
+          progression: parseProgressionRule(JSON.stringify(progression ?? null)),
+        };
+
+        return exercise ? [{ exercise, metadata }] : [];
+      });
+
+      setWorkoutTitle(saved.title);
+      setDescription(saved.description);
+      setWorkoutInsights(parseWorkoutInsightsType(saved.insights));
+      setWorkoutType(isWorkoutType(saved.type) ? saved.type : DEFAULT_WORKOUT_TYPE);
+      setIcon(saved.icon);
+      setSelectedDays(saved.days);
+      setSelectedPlanIds(saved.planIds.filter((id) => planIds.has(id)));
+      setExercises(
+        restored.map(({ exercise, metadata }) => ({
+          ...createExerciseOption(theme, { exercise, ...metadata, units }),
+          hasNotes: Boolean(metadata.notes),
+        }))
+      );
+      setExerciseMetadata(
+        new Map(restored.map(({ exercise, metadata }) => [exercise.id, metadata]))
+      );
+    },
+    [theme, units]
+  );
+
+  const resetForm = useCallback(() => {
+    setWorkoutTitle(initialTitle ?? '');
+    setTitleError(null);
+    setDescription('');
+    setWorkoutInsights(DEFAULT_WORKOUT_INSIGHTS_TYPE);
+    setWorkoutType(DEFAULT_WORKOUT_TYPE);
+    setIcon(undefined);
+    setSelectedDays([]);
+    setSelectedPlanIds([]);
+    setSelectedExercises([]);
+    setExercises([]);
+    setExerciseMetadata(new Map());
+  }, [initialTitle]);
+
   return {
+    restoreForm,
+    resetForm,
     workoutTitle,
     description,
     workoutInsights,

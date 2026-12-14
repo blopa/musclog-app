@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { DiscardChangesModal } from '@/components/modals/DiscardChangesModal';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import {
@@ -12,7 +13,9 @@ import {
   type CustomCoachPersona,
 } from '@/constants/coachPersonas';
 import { useCoachPersonaPicker } from '@/hooks/useCoachPersonaPicker';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { coachAvatarSource } from '@/utils/coachPersonaAvatar';
@@ -31,6 +34,9 @@ export function CustomCoachPersonaModal({ visible, onClose }: CustomCoachPersona
   const [draft, setDraft] = useKeyedState<CustomCoachPersona>(() => persona.custom, [visible]);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  const isDirty = useFormBaseline(draft, { resetKeys: [visible] });
+  const guard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
 
   const isIncomplete = !draft.name.trim() || !draft.voice.trim();
 
@@ -60,11 +66,16 @@ export function CustomCoachPersonaModal({ visible, onClose }: CustomCoachPersona
   return (
     <BottomPopUp
       visible={visible}
-      onClose={onClose}
+      onClose={guard.requestClose}
       title={t('coach.personaPicker.custom.title')}
       footer={
         <View className="flex-row gap-4">
-          <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
+          <Button
+            label={t('common.cancel')}
+            onPress={guard.requestClose}
+            variant="outline"
+            width="flex-1"
+          />
           <Button
             label={t('coach.personaPicker.custom.save')}
             onPress={handleSave}
@@ -84,6 +95,7 @@ export function CustomCoachPersonaModal({ visible, onClose }: CustomCoachPersona
           formatInteger={formatInteger}
         />
       ) : null}
+      <DiscardChangesModal {...guard.confirmationProps} />
     </BottomPopUp>
   );
 }

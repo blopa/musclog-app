@@ -1,8 +1,9 @@
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { MealContextFields } from '@/components/camera/MealContextFields';
+import { useKeyedState } from '@/hooks/useKeyedState';
 
 import { AiContextSheet } from './AiContextSheet';
 
@@ -18,6 +19,8 @@ type AINutritionTrackingContextModalProps = {
   initialDescription?: string;
   initialTags?: string[];
   onDraftChange?: (context: { description: string; tags: string[] }) => void;
+  notice?: ReactNode;
+  resetKey?: number;
 };
 
 export function AINutritionTrackingContextModal({
@@ -32,10 +35,12 @@ export function AINutritionTrackingContextModal({
   initialDescription = '',
   initialTags = [],
   onDraftChange,
+  notice,
+  resetKey = 0,
 }: AINutritionTrackingContextModalProps) {
   const { t } = useTranslation();
-  const [mealDescription, setMealDescription] = useState(initialDescription);
-  const [selectedTags, setSelectedTags] = useState<string[]>(initialTags);
+  const [mealDescription, setMealDescription] = useKeyedState(() => initialDescription, [resetKey]);
+  const [selectedTags, setSelectedTags] = useKeyedState<string[]>(() => initialTags, [resetKey]);
 
   const handleToggleTag = (tag: string) => {
     const newTags = selectedTags.includes(tag)
@@ -53,6 +58,7 @@ export function AINutritionTrackingContextModal({
       title={title ?? t('food.aiNutritionContext.title')}
       applyLabel={applyLabel}
     >
+      {notice}
       {attachments}
 
       <MealContextFields
