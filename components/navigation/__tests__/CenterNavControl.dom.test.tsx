@@ -4,7 +4,7 @@ import { CenterNavControl } from '@/components/navigation/CenterNavControl';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { CENTER_HOLD_MS } from '@/utils/centerButtonGesture';
-import { selectionHaptic } from '@/utils/feedbackHaptics';
+import { lightImpactHaptic, longPressHaptic, selectionHaptic } from '@/utils/feedbackHaptics';
 
 type ButtonProps = {
   accessibilityActions?: { name: string }[];
@@ -90,11 +90,10 @@ jest.mock('@/database/services/SettingsService', () => ({
 jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockHandleError(...args),
 }));
-jest.mock('@/utils/feedbackHaptics', () => ({ selectionHaptic: jest.fn() }));
-jest.mock('expo-haptics', () => ({
-  selectionAsync: jest.fn(() => Promise.resolve()),
-  impactAsync: jest.fn(() => Promise.resolve()),
-  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' },
+jest.mock('@/utils/feedbackHaptics', () => ({
+  lightImpactHaptic: jest.fn(),
+  longPressHaptic: jest.fn(),
+  selectionHaptic: jest.fn(),
 }));
 jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
   useAppSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -176,6 +175,20 @@ describe('CenterNavControl', () => {
     expect(mockHold.onPressIn).not.toHaveBeenCalled();
   });
 
+  it('opens the camera with selection feedback when press arrives before pressOut', () => {
+    const onCameraPress = jest.fn();
+    renderControl({ onCameraPress });
+
+    act(() => {
+      buttonProps().onPressIn?.(point(10, 10));
+      buttonProps().onPress();
+      buttonProps().onPressOut?.(point(10, 10));
+    });
+
+    expect(onCameraPress).toHaveBeenCalledTimes(1);
+    expect(selectionHaptic).toHaveBeenCalledTimes(1);
+  });
+
   it('hands the chosen pause to the recorder', () => {
     renderControl({ autoSendSeconds: 10 });
 
@@ -190,6 +203,7 @@ describe('CenterNavControl', () => {
 
     holdAt(10, 10);
     expect(screen.getByTestId('hold-menu')).toBeTruthy();
+    expect(lightImpactHaptic).toHaveBeenCalledTimes(1);
 
     act(() => {
       buttonProps().onPressOut?.(point(10, 10));
@@ -201,6 +215,7 @@ describe('CenterNavControl', () => {
     expect(onCameraPress).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('hold-menu')).toBeNull();
     expect(selectionHaptic).not.toHaveBeenCalled();
+    expect(longPressHaptic).not.toHaveBeenCalled();
   });
 
   it('starts a locked recording when the held finger moves up', () => {

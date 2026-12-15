@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { Camera, Mic, SendHorizontal } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +34,7 @@ import {
   NO_CENTER_DRAG,
   stepCenterGesture,
 } from '@/utils/centerButtonGesture';
-import { selectionHaptic } from '@/utils/feedbackHaptics';
+import { lightImpactHaptic, longPressHaptic, selectionHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
 const keepHolding = () => {};
@@ -79,6 +78,9 @@ function recordingOf(locked: boolean, idle: boolean): CenterRecording {
   return idle ? 'none' : 'busy';
 }
 
+const needsHoldTimer = (gesture: CenterGesture) =>
+  gesture.stage === 'armed' || (gesture.stage === 'talking' && !gesture.held);
+
 type CenterNavControlProps = {
   mode: ResolvedNavCenterAction;
   /** Speech recognition is ready: a held microphone records. */
@@ -116,8 +118,6 @@ export function CenterNavControl({
   const [gesture, setGesture] = useState<CenterGesture>(IDLE_CENTER_GESTURE);
   const gestureRef = useRef<CenterGesture>(IDLE_CENTER_GESTURE);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pressStartedAt = useRef(0);
-  const shortVoicePress = useRef(false);
   const viaCamera = mode === 'camera';
   const {
     phase,
@@ -166,7 +166,7 @@ export function CenterNavControl({
 
   const switchMode = async () => {
     const next: ResolvedNavCenterAction = viaCamera ? 'voice' : 'camera';
-    Haptics.selectionAsync().catch(() => {});
+    selectionHaptic();
     try {
       await SettingsService.set(SETTINGS.navCenterAction, next);
       showSnackbar('success', t(SWITCHED_MESSAGE[next].messageKey));
@@ -181,10 +181,13 @@ export function CenterNavControl({
         onCameraPress();
         break;
       case 'openMenu':
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        lightImpactHaptic();
         break;
       case 'cancelMenu':
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+        longPressHaptic();
+        break;
+      case 'selectionHaptic':
+        selectionHaptic();
         break;
       case 'pressRecorder':
         pressRecorder();
@@ -214,7 +217,7 @@ export function CenterNavControl({
     });
     gestureRef.current = next.gesture;
     setGesture(next.gesture);
-    if (next.gesture.stage !== 'armed') {
+    if (!needsHoldTimer(next.gesture)) {
       clearHoldTimer();
     }
 
@@ -222,11 +225,9 @@ export function CenterNavControl({
   };
 
   const onButtonPressIn = (event: GestureResponderEvent) => {
-    pressStartedAt.current = Date.now();
-    shortVoicePress.current = false;
     clearHoldTimer();
     dispatch({ type: 'pressIn', point: pointOf(event) });
-    if (gestureRef.current.stage === 'armed') {
+    if (needsHoldTimer(gestureRef.current)) {
       holdTimer.current = setTimeout(() => dispatch({ type: 'holdElapsed' }), CENTER_HOLD_MS);
     }
   };
@@ -342,22 +343,12 @@ export function CenterNavControl({
             return;
           }
 
-          if ((viaCamera && gestureRef.current.stage === 'idle') || shortVoicePress.current) {
-            selectionHaptic();
-          }
-          shortVoicePress.current = false;
           dispatch({ type: 'press' });
         }}
         onPressIn={hasGestures ? onButtonPressIn : undefined}
         onPressOut={
           hasGestures
-            ? (event) => {
-                shortVoicePress.current =
-                  !viaCamera &&
-                  gestureRef.current.stage === 'talking' &&
-                  Date.now() - pressStartedAt.current < CENTER_HOLD_MS;
-                dispatch({ type: 'pressOut', webRelease: isWebRelease(event) });
-              }
+            ? (event) => dispatch({ type: 'pressOut', webRelease: isWebRelease(event) })
             : undefined
         }
         onPressMove={

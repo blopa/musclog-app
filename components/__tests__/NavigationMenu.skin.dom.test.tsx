@@ -28,10 +28,6 @@ jest.mock('expo-router', () => ({
   usePathname: () => '/app',
   useRouter: () => ({ navigate: mockNavigate, prefetch: jest.fn() }),
 }));
-jest.mock('expo-haptics', () => ({
-  impactAsync: jest.fn(() => Promise.resolve()),
-  ImpactFeedbackStyle: { Light: 'light' },
-}));
 jest.mock('@/utils/feedbackHaptics', () => ({ selectionHaptic: jest.fn() }));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),

@@ -302,10 +302,6 @@ async function downloadUntilStopped({
       await removeQuietly(destination);
     }
 
-    if (resumeData !== undefined) {
-      task.resumed = { pausedAppVersion: resume?.appVersion ?? null };
-    }
-
     checkpoint(task);
 
     const sources = modelFileSources(manifest, file, resume?.url);
@@ -315,11 +311,12 @@ async function downloadUntilStopped({
         checkpoint(task);
       }
 
+      const attemptResumeData = index === 0 ? resumeData : undefined;
       try {
         await fetchFile({
           url,
           destination,
-          resumeData: index === 0 ? resumeData : undefined,
+          resumeData: attemptResumeData,
           task,
           onBytes: (written) => {
             const now = Date.now();
@@ -329,6 +326,11 @@ async function downloadUntilStopped({
             }
           },
         });
+
+        if (attemptResumeData !== undefined) {
+          task.resumed = { pausedAppVersion: resume?.appVersion ?? null };
+        }
+
         break;
       } catch (error) {
         checkpoint(task);
@@ -385,19 +387,21 @@ async function fetchFile({
 
   checkpoint(task, true);
 
+  if (!result) {
+    checkpoint(task);
+    throw new DownloadHttpError(0);
+  }
+
   // Android's expo-file-system opens the destination in append mode whenever resumeData is set,
   // so a 200 OK (full body) appends onto the partial file and corrupts it.
   const expectedPartial = Platform.OS === 'android' && resumeData !== undefined;
   const okStatus = expectedPartial
-    ? result?.status === 206
-    : Boolean(result && result.status >= 200 && result.status < 300);
+    ? result.status === 206
+    : result.status >= 200 && result.status < 300;
 
-  if (!result || !okStatus) {
-    if (result) {
-      await removeQuietly(destination);
-    }
-
+  if (!okStatus) {
+    await removeQuietly(destination);
     checkpoint(task);
-    throw new DownloadHttpError(result?.status ?? 0);
+    throw new DownloadHttpError(result.status);
   }
 }

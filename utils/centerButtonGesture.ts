@@ -58,7 +58,9 @@ export type CenterGesture =
   /** The menu's finger lifted; only a following `press` makes it a release, not a cancel. */
   | { stage: 'released' }
   /** A finger is down on a microphone recording it can still steer. */
-  | { stage: 'talking'; origin: CenterPoint; drag: CenterDrag }
+  | { stage: 'talking'; origin: CenterPoint; drag: CenterDrag; held: boolean }
+  /** A short voice press released before the hold threshold, waiting for a confirming `press`. */
+  | { stage: 'shortVoice' }
   /** This touch has done its thing; whatever else it reports is ignored. */
   | { stage: 'spent' };
 
@@ -84,6 +86,7 @@ export type CenterEffect =
   | 'openCamera'
   | 'openMenu'
   | 'cancelMenu'
+  | 'selectionHaptic'
   /** Starts a recording, or sends a locked one. */
   | 'pressRecorder'
   | 'releaseRecorder'
@@ -118,7 +121,10 @@ function onPressIn(point: CenterPoint, { mode, canRecord, recording }: CenterCon
   }
 
   if (mode === 'voice') {
-    return step({ stage: 'talking', origin: point, drag: NO_CENTER_DRAG }, 'pressRecorder');
+    return step(
+      { stage: 'talking', origin: point, drag: NO_CENTER_DRAG, held: false },
+      'pressRecorder'
+    );
   }
 
   return step(canRecord ? { stage: 'armed', origin: point } : IDLE_CENTER_GESTURE);
@@ -203,7 +209,11 @@ function onMove(gesture: CenterGesture, point: CenterPoint, context: CenterConte
  */
 function onPress(gesture: CenterGesture, { mode, recording }: CenterContext): CenterStep {
   if (gesture.stage === 'talking') {
-    return step(gesture);
+    return gesture.held ? step(gesture) : step({ ...gesture, held: true }, 'selectionHaptic');
+  }
+
+  if (gesture.stage === 'shortVoice') {
+    return step(IDLE_CENTER_GESTURE, 'selectionHaptic');
   }
 
   if (gesture.stage === 'spent') {
@@ -214,9 +224,13 @@ function onPress(gesture: CenterGesture, { mode, recording }: CenterContext): Ce
     return step(IDLE_CENTER_GESTURE, 'pressRecorder');
   }
 
-  return mode === 'camera' && recording === 'none'
-    ? step(IDLE_CENTER_GESTURE, 'openCamera')
-    : step(IDLE_CENTER_GESTURE);
+  if (mode === 'camera' && recording === 'none') {
+    return gesture.stage === 'released'
+      ? step(IDLE_CENTER_GESTURE, 'openCamera')
+      : step(IDLE_CENTER_GESTURE, 'selectionHaptic', 'openCamera');
+  }
+
+  return step(IDLE_CENTER_GESTURE);
 }
 
 function onPressOut(gesture: CenterGesture, webRelease: boolean): CenterStep {
@@ -229,7 +243,9 @@ function onPressOut(gesture: CenterGesture, webRelease: boolean): CenterStep {
   }
 
   if (gesture.stage === 'talking') {
-    return step(SPENT, 'releaseRecorder');
+    return gesture.held
+      ? step(SPENT, 'releaseRecorder')
+      : step({ stage: 'shortVoice' }, 'releaseRecorder');
   }
 
   return step(gesture);
@@ -244,9 +260,15 @@ export function stepCenterGesture(
     case 'pressIn':
       return onPressIn(event.point, context);
     case 'holdElapsed':
-      return gesture.stage === 'armed'
-        ? step({ stage: 'menu', origin: gesture.origin, drag: NO_CENTER_DRAG }, 'openMenu')
-        : step(gesture);
+      if (gesture.stage === 'armed') {
+        return step({ stage: 'menu', origin: gesture.origin, drag: NO_CENTER_DRAG }, 'openMenu');
+      }
+
+      if (gesture.stage === 'talking' && !gesture.held) {
+        return step({ ...gesture, held: true });
+      }
+
+      return step(gesture);
     case 'move':
       return onMove(gesture, event.point, context);
     case 'press':

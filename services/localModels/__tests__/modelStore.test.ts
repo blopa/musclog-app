@@ -620,6 +620,43 @@ describe('resuming on Android, where the download appends to the file on disk', 
     expect(localModelStore.getSnapshot().state.kind).toBe('ready');
     expect(mockFs.get(`${FOLDER}/${file.path}`)?.size).toBe(file.bytes);
   });
+
+  it('reports resumed: false when a discarded partial restarts fresh on the mirror and fails checksum', async () => {
+    const fs = jest.requireMock('expo-file-system/legacy');
+    mockFs.set(dest, { dir: false, size: 3000 });
+    mockStorage.set(
+      LOCAL_MODEL_DOWNLOAD_STATE,
+      JSON.stringify({
+        revision: DEFAULT_LOCAL_MODEL.revision,
+        path: file.path,
+        selection: { withProjector: false },
+        resumeData: '3000',
+        appVersion: '2.20.5',
+      })
+    );
+    fs.createDownloadResumable.mockImplementationOnce(
+      (_url: string, to: string, _options: object, _progress: unknown, offset?: string) => ({
+        downloadAsync: async () => {
+          resumeData.push(offset);
+          const kept = offset === undefined ? 0 : (mockFs.get(to)?.size ?? 0);
+          mockFs.set(to, { dir: false, size: kept + file.bytes });
+
+          return { status: 200, uri: to };
+        },
+      })
+    );
+    appendLikeAndroid();
+    mockBadHash = file.path;
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(resumeData).toStrictEqual(['3000', undefined]);
+    expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'checksum' });
+    expect(reportAiEvent).toHaveBeenCalledWith(
+      'local-model-checksum-mismatch',
+      expect.objectContaining({ origin: 'download', resumed: false, pausedBuild: undefined })
+    );
+  });
 });
 
 describe('refresh', () => {
