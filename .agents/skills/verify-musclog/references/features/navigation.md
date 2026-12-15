@@ -23,6 +23,7 @@ sources:
   - components/ScreenLayout.tsx
   - components/theme/ScreenHeader.tsx
   - hooks/useNavigationItems.ts
+  - hooks/useNavCenterAction.ts
   - app/app/(tabs)/_layout.tsx
   - app/app/_layout.tsx
   - app/_layout.tsx
@@ -35,11 +36,12 @@ tests:
   - components/navigation/__tests__/CenterNavControl.dom.test.tsx
   - components/__tests__/ScreenLayout.dom.test.tsx
   - hooks/__tests__/useNavigationItems.test.ts
+  - hooks/__tests__/useNavCenterAction.test.ts
   - utils/__tests__/navigationReachability.test.ts
   - utils/__tests__/tabKeepAlive.test.ts
   - components/__tests__/splashLoading.test.ts
 settings: [nav_slot_1, nav_slot_2, nav_slot_3, nav_center_action]
-related: [home, notes, settings, cycle-tracking, ai-coach, voice-commands, weekly-review, workout-library, food-diary]
+related: [tracking-focus, home, notes, settings, cycle-tracking, ai-coach, voice-commands, weekly-review, workout-library, food-diary]
 runtime: [web, android]
 ---
 
@@ -52,7 +54,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 ## Availability
 
 - Platforms: the bar and account menu render on Android, iOS and web from the same code (`components/NavigationMenu.tsx`).
-- The center button's behavior (camera or voice) is chosen by `nav_center_action` (`camera` default, `voice`). Its gesture code is `components/navigation/CenterNavControl.tsx`; voice input needs a speech engine (see [voice-commands](voice-commands.md)).
+- The center button's behavior is chosen by `nav_center_action` (`auto` default, `camera`, `voice`). `resolveNavCenterAction` (`utils/voiceInput.ts`) resolves `auto` to `voice` on a `workout` focus when `voiceCommandsReady` (`isSpeechReady` + `isAiConfigured`), otherwise `camera` if a camera is present, else `voice` if ready, else hidden (`null`). Explicit `camera` or `voice` picks stay untouched. The Center button picker in Visual settings lists Automatic, Camera and Voice to text, and `useNavCenterAction` (`hooks/useNavCenterAction.ts`) is the one place the bar and that picker resolve the choice. Its gesture code is `components/navigation/CenterNavControl.tsx`; voice input needs a speech engine (see [voice-commands](voice-commands.md)).
 - Cycle is offered in the bar and menu only while cycle tracking is enabled (`isNavItemAvailable` in `hooks/useNavigationItems.ts`).
 - Coach is always listed. Tapping it with no AI provider opens an "AI not configured" sheet instead of the chat.
 - Shortcut slots hold any `NavItemKey` (`workouts`, `food`, `profile`, `coach`, `cycle`, `settings`, `progress`, `checkin`, `notes`); Home and the center button never move.
@@ -61,7 +63,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 - `launch`: the native launch image hands off to an animated Loggy loading screen. The artwork stays still with system reduced motion enabled.
 - `bottom-bar`: Home, the center button and up to three configurable slots. In Retro Dark a label too long for its slot shrinks instead of being cut.
-- `center-button`: camera (default) or voice, set in Settings. In Retro Dark, holding the camera shows a paper title slab and outlined swipe targets.
+- `center-button`: `auto` (default, focus- and capability-aware), `camera`, or `voice`, set in Settings. In Retro Dark, holding the camera shows a paper title slab and outlined swipe targets.
 - `account-menu`: the user menu sheet (`UserMenuModal`) with every destination.
 - `screen-background`: `ScreenLayout` and `FullScreenModal` draw the Retro Memphis texture behind their content on both Retro Dark and Retro Light, leaving headers, footers, the bottom bar and opaque surfaces unchanged (see [appearance](appearance.md)).
 - `screen-header`: `ScreenHeader` for pushed screens, with back.
@@ -70,7 +72,8 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 ## User navigation
 
 - Bottom bar: Home (the house), up to three shortcut slots, and the center button. Accessibility labels are the destination label ("Review" for the check-in slot, which the account menu calls "Weekly Review"), plus the ready text when a review is due.
-- Account menu: opened from the account button on Home (test id `home-account-menu`). It lists only the destinations that are not already on the bottom bar. Labels are in `lang/locales/en-us/userMenu.json`: "Profile", "Progress", "Cycle" (only while cycle tracking is on), "Workouts", "Food", "Coach", "Weekly Review", "Notes", "Settings". With the default bar (Workouts, Food, Chat) the menu shows Profile, Progress, Cycle, Weekly Review, Notes and Settings.
+- On Android and iOS, tapping a bottom bar button gives subtle selection feedback when supported by the device; web does not vibrate.
+- Account menu: opened from the account button on Home (test id `home-account-menu`). It lists only the destinations that are not already on the bottom bar. Labels are in `lang/locales/en-us/userMenu.json`: "Profile", "Progress", "Cycle" (only while cycle tracking is on), "Workouts", "Food", "Coach", "Weekly Review", "Notes", "Settings". With the default `both` focus bar (Workouts, Food, Coach — `FOCUS_PRESETS.both`, where slot 3 is `coach`) the menu shows Profile, Progress, Cycle, Weekly Review, Notes and Settings. Switching tracking focus updates uncustomized slots via presets (see [tracking-focus](tracking-focus.md)); hidden areas stay reachable in the account menu.
 - Shortcut slots are chosen in Settings → Basic settings → "Navigation bar" (section title "Navigation bar").
 - Back: tabs go back to Home (`backBehavior="initialRoute"`); from Home the back gesture leaves the app. Pushed screens go back to where they were opened.
 - Web: the browser back button works the same way.
@@ -97,6 +100,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 - Cold start on Android and iOS: confirm the launch image fades into Loggy flexing in place above the fixed Musclog wordmark, with no position jump.
 - Tapping a bar destination shows that screen and no second copy of the tab stack (switching ten times does not grow the screen count).
+- On a phone, tap Home, a shortcut and the center button and check for subtle feedback, including when Home is already selected.
 - Settings → Navigation bar: a changed slot appears in the bar after returning to Home.
 - The Cycle entry follows the tracking setting; with it off, the bar has no Cycle item.
 - Back from a pushed screen returns to the previous screen; back on Home leaves the app.
@@ -129,4 +133,4 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 - Source: read for the bar, the destinations table, the tab layout and the account menu.
 - Tests: reducer and availability tests exist; no test drives the bar on a device. The splash test compares the native and app loading artwork settings.
-- Runtime: exercised 2026-12-07 on web (screenshot-mode export, demo seed) by `.agents/skills/verify-musclog/scripts/checks/navigation.mjs`: the Food, Workouts and Home slots land on `/app/nutrition/food`, `/app/workout/workouts` and `/app`; the account menu lists exactly the destinations not on the bar; its "Notes" item opens `/app/notes`; browser back returns to Home. On 2026-12-12, a separate Android development build on a phone showed matching artwork positions in the native and app loading frames. The release handoff and a full flex loop were not observed. Not exercised: shortcut customisation, the center button, the Coach sheet with no AI, notification taps, native navigation or iOS.
+- Runtime: exercised 2026-12-07 on web (screenshot-mode export, demo seed) by `.agents/skills/verify-musclog/scripts/checks/navigation.mjs`: the Food, Workouts and Home slots land on `/app/nutrition/food`, `/app/workout/workouts` and `/app`; the account menu lists exactly the destinations not on the bar; its "Notes" item opens `/app/notes`; browser back returns to Home. On 2026-12-12, a separate Android development build on a phone showed matching artwork positions in the native and app loading frames. The release handoff and a full flex loop were not observed. Not exercised: shortcut customisation, the center button (`auto` / focus resolution), focus-seeded nav slots, the Coach sheet with no AI, notification taps, native navigation or iOS.

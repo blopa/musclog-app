@@ -1,4 +1,4 @@
-import { ReactNode, RefObject, useLayoutEffect, useRef, useState } from 'react';
+import { ReactNode, RefObject, useRef, useState } from 'react';
 import { Platform, type ScrollViewInstance, Text, View } from 'react-native';
 import {
   KeyboardAwareScrollView,
@@ -15,6 +15,7 @@ import { SwipeToReturnWrapper } from '@/components/SwipeToReturnWrapper';
 import { BackButton } from '@/components/theme/BackButton';
 import { Modal } from '@/components/theme/Modal';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { SCROLL_CUE_FADE_MS, type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -77,18 +78,12 @@ export function FullScreenModal({
   const webModalStyle = useWebModalLayerStyle({ variant: 'fullscreen' });
   const [footerHeight, setFooterHeight] = useState(0);
 
-  // Force remount of Modal when visibility changes to prevent "ghost" native window
-  // that captures touches. See: https://github.com/facebook/react-native/issues/29455
-  const [modalInstance, setModalInstance] = useState(0);
-  const wasVisibleRef = useRef(visible);
-
-  useLayoutEffect(() => {
-    if (visible && !wasVisibleRef.current) {
-      setModalInstance((current) => current + 1);
-    }
-
-    wasVisibleRef.current = visible;
-  }, [visible]);
+  // A fresh Modal per open avoids a ghost native window that captures touches:
+  // https://github.com/facebook/react-native/issues/29455
+  const [modalInstance] = useKeyedState<number>(
+    (previous) => (previous && visible ? previous.value + 1 : (previous?.value ?? 0)),
+    [visible]
+  );
 
   const webScrollViewStyle =
     Platform.OS === 'web'
@@ -170,7 +165,7 @@ export function FullScreenModal({
           ) : null}
 
           <View className="flex-1" pointerEvents="box-none">
-            <MemphisBackground />
+            <MemphisBackground surface="modal" />
             {scrollable ? (
               <KeyboardAwareScrollView
                 ref={bodyRef}

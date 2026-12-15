@@ -17,6 +17,7 @@ sources:
   - components/cards/WhatsNewCard.tsx
   - components/cards/LegalLinksCard.tsx
   - components/modals/BasicSettingsModal.tsx
+  - components/modals/VisualSettingsModal.tsx
   - components/modals/AdvancedSettingsModal.tsx
   - components/modals/DataSettingsModal.tsx
   - components/modals/WorkoutSettingsModal.tsx
@@ -25,9 +26,10 @@ sources:
 tests:
   - constants/__tests__/settingDefinitions.test.ts
   - utils/__tests__/settingsMirror.test.ts
-settings: [unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode]
+testIds: [visual-settings-tracking-focus]
+settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode]
 tables: [settings]
-related: [appearance, app-lock, navigation, notifications, data-management, ai-providers, devices-bluetooth, cycle-tracking, whats-new, onboarding]
+related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, devices-bluetooth, cycle-tracking, whats-new, onboarding]
 runtime: []
 ---
 
@@ -48,7 +50,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 ## Sub-features
 
 - Group "You": Profile and units (`BasicSettingsModal`).
-- Group "App": Appearance and home (`VisualSettingsModal`), Notifications (`NotificationsSettingsModal`), App lock (`AppLockSettingsModal`, native only).
+- Group "App": Appearance and home (`VisualSettingsModal`, including "What you track" (`tracking_focus`) at the top, hiding "Home summary card" unless focus is `both`, and showing the resolved center-button value), Notifications (`NotificationsSettingsModal`), App lock (`AppLockSettingsModal`, native only).
 - Group "Training": Workout settings (`WorkoutSettingsModal`), a comeback plan (route), the year review row (route), Devices (native only).
 - Group "Nutrition and health": Tracking preferences (`AdvancedSettingsModal`), Cycle settings (`CycleSettingsModal`).
 - Group "AI": AI providers, AI behavior, Speech recognition (modals).
@@ -77,7 +79,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 ## Programmatic interaction
 
 - Route: `/app/settings`, the same route on web and native.
-- The screen has no `testID` values. Locate rows by their visible titles listed above and the modal title as the accessible heading.
+- The screen has no `testID` values; `VisualSettingsModal` exposes `visual-settings-tracking-focus` for the "What you track" picker. Locate other rows by their visible titles listed above and the modal title as the accessible heading.
 - State needed: a seeded database (onboarding complete). See [test data](../verification/test-data.md).
 - Existing automation: `tests/layoutAudit/routes.ts` audits the screen. The layout audit's modal flows for Settings are described in `docs/DESIGN.md`.
 
@@ -85,7 +87,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 
 - A row opens its modal; closing it returns to the same scroll position.
 - A changed setting persists after reload: the `settings` table holds one row per setting `type` with the new `value`.
-- The mirrored first-frame values (theme, language, units, app lock scopes) are read back at launch from AsyncStorage before the database opens (`utils/settingsMirror.ts`). Their table rows stay the authority.
+- The mirrored first-frame values (theme, language, units, app lock scopes, and `trackingFocus`, optional on pre-upgrade mirrors and defaulting to `both`) are read back at launch from AsyncStorage before the database opens (`utils/settingsMirror.ts`). Their table rows stay the authority.
 - Platform differences are in Availability; check the App lock and Devices rows on each platform.
 - Covered by Jest: `constants/__tests__/settingDefinitions.test.ts` (definitions and parsing), `utils/__tests__/settingsMirror.test.ts` (mirror read and write). No test drives this screen.
 
@@ -95,7 +97,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Row component: `components/cards/SettingsCard.tsx`.
 - Stored settings: `constants/settingDefinitions.ts` (`SETTINGS` definitions with key, default, parse and serialize), read and written through `SettingsService`.
 - First-frame values: `utils/settingsMirror.ts`.
-- Modals: `components/modals/BasicSettingsModal.tsx`, `AdvancedSettingsModal.tsx`, `DataSettingsModal.tsx`, `WorkoutSettingsModal.tsx`.
+- Modals: `components/modals/BasicSettingsModal.tsx`, `components/modals/VisualSettingsModal.tsx`, `AdvancedSettingsModal.tsx`, `DataSettingsModal.tsx`, `WorkoutSettingsModal.tsx`.
 
 ## Gotchas
 

@@ -1,12 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinTag } from '@/components/theme/SkinTag';
 import type { TemplateRecommendation } from '@/database/services/WorkoutProgressionService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { counterpartAt } from '@/utils/progressionRules';
+import { isPlated, listCardTone } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GuidanceBadgeLine } from './session/GuidanceSummary';
@@ -23,8 +27,9 @@ function fallbackHintKey(row: TemplateRecommendation) {
   return row.status === 'learning' ? 'progression.learningHint' : null;
 }
 
-function RecommendationRow({ row }: { row: TemplateRecommendation }) {
+function RecommendationRow({ row, index }: { row: TemplateRecommendation; index: number }) {
   const { t } = useTranslation();
+  const { skin } = useTheme();
   const { unitsFor } = useExerciseUserSettings();
   const { locale, formatInteger } = useFormatAppNumber();
   const units = unitsFor(row.exercise.id);
@@ -38,6 +43,47 @@ function RecommendationRow({ row }: { row: TemplateRecommendation }) {
     .filter((set): set is NonNullable<typeof set> => set != null);
   const hintKey = fallbackHintKey(row);
   const hint = message ?? (hintKey ? t(hintKey) : null);
+
+  const lastTime = previous.length ? (
+    <Text className="text-xs text-text-secondary" numberOfLines={2}>
+      {t('trainingFlow.lastTimeList', {
+        sets: previous
+          .map((set) => load(set.weightKg, set.reps))
+          .reduce((first, second) => t('common.joinDot', { first, second })),
+      })}
+    </Text>
+  ) : null;
+  const footnotes = (
+    <>
+      {lastTime}
+      {hint ? <Text className="text-sm leading-5 text-text-secondary">{hint}</Text> : null}
+    </>
+  );
+
+  if (isPlated(skin)) {
+    const tone = listCardTone(index);
+
+    return (
+      <PlatedBandCard tone={tone} plateTone={tone} title={row.exercise.name ?? ''}>
+        <View className="gap-3 p-3">
+          <View className="flex-row">
+            <GuidanceBadgeLine state={row.status} rule={row.rule} />
+          </View>
+          <View className="flex-row flex-wrap items-center gap-2">
+            {row.sets.map((set) => (
+              <SkinTag
+                key={set.id}
+                label={load(set.weight, set.reps)}
+                tone={changed.has(set.id) ? 'primary' : 'neutral'}
+                textClassName="pr-1 text-sm font-semibold tabular-nums text-text-primary"
+              />
+            ))}
+          </View>
+          {footnotes}
+        </View>
+      </PlatedBandCard>
+    );
+  }
 
   return (
     <SkinBox className="gap-2.5 rounded-control border border-border-light bg-bg-primary p-3">
@@ -61,16 +107,7 @@ function RecommendationRow({ row }: { row: TemplateRecommendation }) {
           </View>
         ))}
       </View>
-      {previous.length ? (
-        <Text className="text-xs text-text-secondary" numberOfLines={2}>
-          {t('trainingFlow.lastTimeList', {
-            sets: previous
-              .map((set) => load(set.weightKg, set.reps))
-              .reduce((first, second) => t('common.joinDot', { first, second })),
-          })}
-        </Text>
-      ) : null}
-      {hint ? <Text className="text-sm leading-5 text-text-secondary">{hint}</Text> : null}
+      {footnotes}
     </SkinBox>
   );
 }
@@ -88,8 +125,8 @@ export function WorkoutRecommendationList({
           {t('progression.holdHintList')}
         </Text>
       ) : null}
-      {recommendations.map((row) => (
-        <RecommendationRow key={row.templateExerciseId} row={row} />
+      {recommendations.map((row, index) => (
+        <RecommendationRow key={row.templateExerciseId} row={row} index={index} />
       ))}
     </View>
   );

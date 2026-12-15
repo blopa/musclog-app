@@ -1,32 +1,42 @@
 import fs from 'fs';
 import path from 'path';
 
-import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
+import { onboardingStepCount, routeAfter } from '@/utils/onboardingRoutes';
 
 const read = (file: string) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
 
 describe('onboarding training flow wiring', () => {
   it('sends both setups through the training screen instead of Health Connect', () => {
-    expect(read('app/app/onboarding/quick-preferences.tsx')).toContain(
+    expect(routeAfter('quick', 'both', 'preferences')).toContain(
       '/app/onboarding/training-setup?mode=quick'
     );
-    expect(read('app/app/onboarding/personalized-preferences.tsx')).toContain(
+    expect(routeAfter('personalized', 'both', 'preferences')).toContain(
       '/app/onboarding/training-setup?mode=personalized'
+    );
+    expect(read('app/app/onboarding/quick-preferences.tsx')).toContain(
+      "routeAfter('quick', trackingFocus, 'preferences')"
+    );
+    expect(read('app/app/onboarding/personalized-preferences.tsx')).toContain(
+      "routeAfter('personalized', trackingFocus, 'preferences')"
     );
     expect(read('app/app/onboarding/quick-preferences.tsx')).not.toContain('health-connect');
     expect(read('app/app/onboarding/personalized-preferences.tsx')).not.toContain('health-connect');
   });
 
-  it('keeps the step counts of both setups intact', () => {
-    expect(read('app/app/onboarding/quick-preferences.tsx')).toContain('quickTotal=7');
-    expect(read('app/app/onboarding/personalized-preferences.tsx')).toContain(
-      'quickTotal=${PERSONALIZED_SETUP_STEPS}'
-    );
-    expect(PERSONALIZED_SETUP_STEPS).toBe(11);
+  it('derives step counts per focus instead of hardcoding 7 or 11', () => {
+    expect(onboardingStepCount('quick', 'both')).toBe(7);
+    expect(onboardingStepCount('quick', 'workout')).toBe(5);
+    expect(onboardingStepCount('quick', 'nutrition')).toBe(5);
+    expect(onboardingStepCount('personalized', 'both')).toBe(11);
+    expect(onboardingStepCount('personalized', 'workout')).toBe(9);
+    expect(onboardingStepCount('personalized', 'nutrition')).toBe(9);
   });
 
-  it('keeps every personalized screen on the shared step table, with no step literals left', () => {
+  it('keeps every quick and personalized screen on the shared progress helper, with no step literals left', () => {
     for (const screen of [
+      'quick-preferences',
+      'quick-goals',
+      'quick-body-stats',
       'personalized-preferences',
       'personalized-experience',
       'personalized-goals',
@@ -35,58 +45,67 @@ describe('onboarding training flow wiring', () => {
     ]) {
       const source = read(`app/app/onboarding/${screen}.tsx`);
 
-      expect(source).toContain('total={PERSONALIZED_SETUP_STEPS}');
+      expect(source).toContain('onboardingProgress(');
       expect(source).not.toMatch(/total=\{\d+\}/);
     }
   });
 
-  it('advertises the flow totals on the landing page in every locale', () => {
-    const localesDir = path.join(__dirname, '../../lang/locales');
-    const quickTotal = read('app/app/onboarding/quick-preferences.tsx').match(
-      /quickTotal=(\d+)/
-    )![1];
-    const personalizedTotal = String(PERSONALIZED_SETUP_STEPS);
-
-    for (const locale of fs.readdirSync(localesDir, { withFileTypes: true })) {
-      if (!locale.isDirectory()) {
-        continue;
-      }
-
-      const { onboarding } = JSON.parse(read(`lang/locales/${locale.name}/onboarding.json`));
-      expect(onboarding.landing.quickSetupSteps).toMatch(new RegExp(`^${quickTotal}\\s`));
-      expect(onboarding.landing.personalizedSetupSteps).toMatch(
-        new RegExp(`^${personalizedTotal}\\s`)
-      );
-    }
+  it('shows per-focus step counts on the setup-method screen using onboarding.setupMethod.steps', () => {
+    const setupMethod = read('app/app/onboarding/setup-method.tsx');
+    expect(setupMethod).toContain("onboardingStepCount('personalized', trackingFocus)");
+    expect(setupMethod).toContain("onboardingStepCount('quick', trackingFocus)");
+    expect(setupMethod).toContain("t('onboarding.setupMethod.steps'");
+    expect(setupMethod).not.toContain('labelAccessory');
   });
 
-  it('counts the first workout as the final step of each setup', () => {
-    const results = read('app/app/onboarding/nutrition-goals-results.tsx');
-    expect(results).toContain('current={6} total={7}');
-    expect(results).toMatch(
-      /current=\{personalizedClosingProgress\('results', personalizedTotal\)\.step\}\s+total=\{personalizedTotal\}/
+  it('landing hands the chosen focus to setup-method and has no separate skip button', () => {
+    const landing = read('app/app/onboarding/landing.tsx');
+    expect(landing).toContain("pathname: '/app/onboarding/setup-method'");
+    expect(landing).toContain('params: { focus }');
+    expect(landing).not.toContain('onboarding-focus-skip');
+    expect(landing).not.toContain('skipShowBoth');
+  });
+
+  it('landing lists the focus choices with the default, both, first', () => {
+    const landing = read('app/app/onboarding/landing.tsx');
+    const order = ['both', 'workout', 'nutrition'].map((focus) =>
+      landing.indexOf(`testID: 'onboarding-focus-${focus}'`)
     );
-    expect(results).toContain('personalizedTotalFromParam(params.quickTotal)');
-    expect(results).toContain('total: personalizedTotalFromParam(params.quickTotal)');
-    expect(PERSONALIZED_STEP.results).toBe(PERSONALIZED_STEP.firstWorkout - 1);
-    expect(results).toContain("isPersonalizedSetup ? 'personalized' : 'quick'");
+    expect(order.every((position) => position > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('first-workout finishes onboarding through one once-only helper', () => {
     const firstWorkout = read('app/app/onboarding/first-workout.tsx');
-    expect(firstWorkout).toMatch(
-      /mode === 'personalized'\) \{\s*return personalizedTotalFromParam\(quickTotal\);/
+    expect(firstWorkout.match(/finishOnboarding\(/g)).toHaveLength(1);
+    expect(firstWorkout).toContain('completionPromiseRef.current = finishOnboarding(');
+    expect(firstWorkout.match(/completeOnce\(/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('counts the closing step properly for both results and first-workout', () => {
+    const results = read('app/app/onboarding/nutrition-goals-results.tsx');
+    expect(results).toContain("onboardingProgress(setupMode, trackingFocus, 'results', {");
+    expect(results).toContain(
+      'onboardingTotalFromParam(params.quickTotal, setupMode, trackingFocus)'
     );
-    expect(firstWorkout).toMatch(/mode === 'quick'\) \{\s*return 7;/);
+    expect(results).toContain("isPersonalizedSetup ? 'personalized' : 'quick'");
+    expect(results).toContain(
+      '<QuickSetupProgressBar current={resultsProgress.step} total={resultsProgress.total} />'
+    );
+    const firstWorkout = read('app/app/onboarding/first-workout.tsx');
+    expect(firstWorkout).toContain('onboardingTotalFromParam(quickTotal, mode, focus)');
     expect(firstWorkout).toContain(
       '<QuickSetupProgressBar current={totalSteps} total={totalSteps}'
     );
   });
 
-  it('applies the training answers, then ends on the first workout', () => {
-    const results = read('app/app/onboarding/nutrition-goals-results.tsx');
-    expect(results).toContain('applyTrainingSetup(training)');
-    expect(results).toContain('resolveResultsCompletion');
-    const routes = read('utils/onboardingRoutes.ts');
-    expect(routes).toContain('/app/onboarding/first-workout?mode=');
-    expect(routes).toContain('/app/onboarding/health-connect?nextRoute=/app');
+  it('completes onboarding through finishOnboarding on both results and first-workout', () => {
+    expect(read('app/app/onboarding/nutrition-goals-results.tsx')).toContain('finishOnboarding(');
+    expect(read('app/app/onboarding/first-workout.tsx')).toContain('finishOnboarding(');
+    const completion = read('services/onboardingCompletion.ts');
+    expect(completion).toContain('applyTrainingSetup(training, focus)');
+    expect(completion).toContain('setOnboardingCompleted(CURRENT_ONBOARDING_VERSION)');
+    expect(completion).toContain('resolveResultsCompletion({');
   });
 
   it('keeps a profile update from finishing onboarding or applying training', () => {

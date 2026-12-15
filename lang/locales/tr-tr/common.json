@@ -57,6 +57,7 @@
     "delete": "Sil",
     "error": "Hata",
     "loadMore": "Daha fazla yükle",
+    "showAllTime": "Tüm zamanları göster",
     "goHome": "Ana sayfaya git",
     "increaseValue": "Değeri artır",
     "ok": "Tamam",
@@ -233,6 +234,47 @@
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
     "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
-    "copyName": "{{name}} (Kopya)"
+    "copyName": "{{name}} (Kopya)",
+    "dataLogFilters": {
+      "title": "Filtreler",
+      "apply": "Uygula",
+      "reset": "Sıfırla",
+      "clearFilters": "Filtreleri temizle",
+      "buttonActive": "Filtreler, {{count}} etkin",
+      "removeFilter": "Filtreyi kaldır: {{filter}}",
+      "searchLoadedOnly": "Arama yalnızca zaten yüklenmiş kayıtları kapsar. Daha eskileri dahil etmek için “Daha fazla yükle”ye dokun.",
+      "favoritesOnly": "Yalnızca favoriler",
+      "noResults": {
+        "title": "Sonuç yok",
+        "description": "Aramana ve filtrelerine uyan bir şey yok. Bazılarını kaldırmayı dene."
+      },
+      "sections": {
+        "dateRange": "Tarih aralığı",
+        "mealType": "Öğün türü",
+        "source": "Kaynak",
+        "muscleGroup": "Kas grubu",
+        "equipment": "Ekipman",
+        "workoutType": "Antrenman türü"
+      },
+      "range": {
+        "all": "Tüm zamanlar",
+        "7d": "Son 7 gün",
+        "30d": "Son 30 gün",
+        "90d": "Son 90 gün"
+      },
+      "foodSource": {
+        "user": "Özel",
+        "foundation": "Yerleşik",
+        "openfood": "Open Food Facts",
+        "usda": "USDA",
+        "cnf": "Canadian Nutrient File",
+        "musclog": "Musclog",
+        "ai": "YZ"
+      },
+      "exerciseSource": {
+        "app": "Yerleşik",
+        "user": "Özel"
+      }
+    }
   }
 }

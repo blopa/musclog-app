@@ -10,8 +10,6 @@
       "workoutLogOptions": "Options de la séance",
       "editWorkoutLog": "Modifier la séance",
       "editWorkoutLogDesc": "Modifier les détails de la séance",
-      "duplicateWorkoutLog": "Dupliquer la séance",
-      "duplicateWorkoutLogDesc": "Créer une copie de cette séance",
       "deleteWorkoutLog": "Supprimer la séance",
       "deleteWorkoutLogDesc": "Supprimer ce carnet de séance",
       "detailFormat": "{{status}} • {{volume}}",

@@ -95,6 +95,11 @@
       "yesterday": "Вчера"
     },
     "noDataAvailable": "Данные недоступны",
+    "emptyPeriod": {
+      "title": "Нет записей за этот период",
+      "lastEntry": "Последняя запись: {{value}}, {{date}}",
+      "lastEntryDateOnly": "Последняя запись: {{date}}"
+    },
     "noHistoryDataAvailable": "Исторические данные недоступны",
     "manageMetricData": {
       "title": "История показателей",
@@ -105,8 +110,6 @@
       "metricOptions": "Параметры показателя",
       "editEntry": "Редактировать запись",
       "editEntryDesc": "Изменить значение и дату",
-      "duplicateEntry": "Дублировать запись",
-      "duplicateEntryDesc": "Создать копию с новой датой",
       "deleteEntry": "Удалить запись",
       "deleteEntryDesc": "Удалить эту запись показателя"
     },

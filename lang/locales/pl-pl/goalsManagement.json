@@ -26,8 +26,6 @@
       "goalOptions": "Opcje celu",
       "editGoal": "Edytuj cel",
       "editGoalDesc": "Zmień kalorie, makroskładniki i wartości docelowe",
-      "duplicateGoal": "Powiel cel",
-      "duplicateGoalDesc": "Utwórz kopię, żeby użyć jej jako nowego celu",
       "regenerateCheckins": "Wygeneruj kontrole ponownie",
       "regenerateCheckinsDesc": "Usuń i utwórz od nowa kontrole tego celu",
       "deleteGoal": "Usuń cel",

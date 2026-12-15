@@ -3,12 +3,13 @@ import convert from 'convert';
 
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { database } from '@/database/database-instance';
+import { fetchSearchPage, nameSearch, splitSafeLikeChunks } from '@/database/likeSearch';
 import Food, { type MicrosData } from '@/database/models/Food';
 import FoodAlias from '@/database/models/FoodAlias';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
 import MealFood from '@/database/models/MealFood';
-import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds, MAX_QUERY_IDS } from '@/database/queryByIds';
 import i18n from '@/lang/lang';
 import { ProductV3 } from '@/types/openFoodFacts';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
@@ -20,8 +21,10 @@ import { FoodPortionService } from './FoodPortionService';
 
 const LIKE_WILDCARD_PATTERN = /[\\%_]/;
 
-function splitSafeLikeChunks(term: string): string[] {
-  return term.split(/[\\%_]+/).filter(Boolean);
+export interface FoodListFilters {
+  sources?: readonly string[];
+  favoritesOnly?: boolean;
+  searchTerm?: string;
 }
 
 function buildFieldLikeCondition(field: 'name' | 'description', chunks: readonly string[]) {
@@ -435,22 +438,64 @@ export class FoodService {
       .fetch();
   }
 
-  static async getFoodsPaginated(limit: number, offset: number): Promise<Food[]> {
+  static async getFoodsPaginated(
+    limit: number,
+    offset: number,
+    filters?: FoodListFilters
+  ): Promise<Food[]> {
     if (!database) {
       return [];
     }
 
     let query = database
       .get<Food>('foods')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc));
+      .query(
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy('created_at', Q.desc),
+        Q.sortBy('id', Q.asc)
+      );
 
-    if (offset > 0) {
-      query = query.extend(Q.skip(offset), Q.take(limit));
-    } else {
-      query = query.extend(Q.take(limit));
+    if (filters?.sources?.length) {
+      query = query.extend(Q.where('source', Q.oneOf([...filters.sources])));
     }
 
-    return await query.fetch();
+    if (filters?.favoritesOnly) {
+      query = query.extend(Q.where('is_favorite', true));
+    }
+
+    const term = filters?.searchTerm?.trim() ?? '';
+    const search = nameSearch('name', term);
+    if (!search) {
+      return fetchSearchPage(query, limit, offset);
+    }
+
+    const ids = findFoundationFoodExternalIds(term, { includeDescription: false });
+    const overflow = ids.length > MAX_QUERY_IDS;
+    if (ids.length) {
+      const foundation = Q.where('source', 'foundation');
+      query = query.extend(
+        Q.or(
+          search.condition,
+          overflow ? foundation : Q.and(foundation, Q.where('external_id', Q.oneOf(ids)))
+        )
+      );
+    } else {
+      query = query.extend(search.condition);
+    }
+
+    if (!overflow && !search.needsVerification) {
+      return fetchSearchPage(query, limit, offset);
+    }
+
+    const foundationIds = new Set(ids);
+    return fetchSearchPage(
+      query,
+      limit,
+      offset,
+      (food) =>
+        search.matches(food.name) ||
+        (food.source === 'foundation' && foundationIds.has(food.externalId ?? ''))
+    );
   }
 
   static async getFavoriteFoods(): Promise<Food[]> {

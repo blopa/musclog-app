@@ -571,6 +571,10 @@
         "popupTitle": "Orta düğme",
         "popupSubtitle": "Çubuğun ortasındaki büyük düğmenin ne yapacağını seç. Basılı tutup yana kaydırarak da değiştirebilirsin.",
         "options": {
+          "auto": {
+            "label": "Otomatik",
+            "description": "Senin yerine seçer: yalnızca antrenmanları takip ediyorsan ve hazırsa ses, değilse kamera."
+          },
           "camera": {
             "label": "Kamera",
             "description": "Barkodlar, etiketler ve öğün fotoğrafları için akıllı kamerayı açar. Basılı tut ve konuşmak için yukarı kaydır."
@@ -702,7 +706,11 @@
       "testAlert": "Test dinlenme uyarısı gönder",
       "openSystemSettings": "Sistem bildirim ayarlarını aç",
       "updateInterval": "Antrenman saatini şu sıklıkta güncelle",
-      "updateIntervalOption": "{{seconds}} sn"
+      "updateIntervalOption": "{{seconds}} sn",
+      "hiddenByFocus": {
+        "nutrition": "Beslenmeye odaklandığın için antrenman hatırlatıcıları gizlendi.",
+        "workout": "Antrenmana odaklandığın için beslenme hatırlatıcıları gizlendi."
+      }
     },
     "supportProject": {
       "title": "Projeyi destekle"
@@ -853,6 +861,24 @@
             "label": "Kompakt",
             "description": "Son 30 gün, her biri ince bir satır"
           }
+        }
+      }
+    },
+    "trackingFocus": {
+      "sectionTitle": "Takip ettiklerin",
+      "sectionSubtitle": "Ana ekranı, kısayolları ve hatırlatıcıları şekillendirir. Her şeye menüden ulaşılabilir ve geçmişine dokunulmaz.",
+      "options": {
+        "both": {
+          "label": "Antrenman ve beslenme",
+          "description": "Antrenman ve besin takibi için tam Ana Ekran"
+        },
+        "workout": {
+          "label": "Antrenmanlar",
+          "description": "Bugünün antrenmanı, haftalık ilerleme ve son seanslar"
+        },
+        "nutrition": {
+          "label": "Beslenme",
+          "description": "Günlük kaloriler, makrolar ve son besinler"
         }
       }
     }

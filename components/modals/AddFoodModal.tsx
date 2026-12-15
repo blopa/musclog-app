@@ -27,6 +27,13 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 
+const LOCKED_MEAL_TITLES: Partial<Record<MealType, { titleKey: string }>> = {
+  breakfast: { titleKey: 'food.addFoodModal.titleForMeal.breakfast' },
+  lunch: { titleKey: 'food.addFoodModal.titleForMeal.lunch' },
+  dinner: { titleKey: 'food.addFoodModal.titleForMeal.dinner' },
+  snack: { titleKey: 'food.addFoodModal.titleForMeal.snack' },
+};
+
 type AddFoodModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -40,6 +47,7 @@ type AddFoodModalProps = {
   onTrackWithExternalAiPress?: (mealType: MealType) => void;
   isAiEnabled?: boolean;
   preselectedMealType?: MealType | null;
+  lockMealType?: boolean;
   hasSavedMeals?: boolean;
   onTrackFromSavedPress?: (mealType: MealType) => void;
 };
@@ -56,6 +64,7 @@ export function AddFoodModal({
   onTrackWithExternalAiPress,
   isAiEnabled = true,
   preselectedMealType,
+  lockMealType = false,
   hasSavedMeals = false,
   onTrackFromSavedPress,
   favorites,
@@ -68,6 +77,10 @@ export function AddFoodModal({
     [visible, preselectedMealType]
   );
   const mealTypes = getMealTypeOptions(theme, t);
+  const lockedMeal = lockMealType
+    ? mealTypes.find((meal) => meal.id === preselectedMealType)
+    : undefined;
+  const lockedTitle = lockedMeal ? LOCKED_MEAL_TITLES[lockedMeal.id] : undefined;
 
   const rows: {
     key: string;
@@ -138,8 +151,12 @@ export function AddFoodModal({
     <BottomPopUpMenu
       visible={visible}
       onClose={onClose}
-      title={t('food.addFoodModal.title')}
-      subtitle={t('food.addFoodModal.subtitle')}
+      title={t(lockedTitle?.titleKey ?? 'food.addFoodModal.title')}
+      subtitle={
+        lockedMeal && !lockedTitle
+          ? t('food.meals.addFoodTo', { meal: lockedMeal.label })
+          : t('food.addFoodModal.subtitle')
+      }
       maxHeight="92%"
     >
       <ScrollView
@@ -148,19 +165,21 @@ export function AddFoodModal({
         contentContainerStyle={{ paddingBottom: theme.spacing.padding.xl }}
       >
         <View className="gap-8 px-6">
-          <View>
-            <SectionLabel className="mb-3">{t('food.addFoodModal.trackByMealType')}</SectionLabel>
-            <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.md }}>
-              {mealTypes.map((meal) => (
-                <Chip
-                  key={meal.id}
-                  label={meal.label}
-                  selected={selectedMeal === meal.id}
-                  onPress={() => setSelectedMeal(meal.id)}
-                />
-              ))}
+          {lockedMeal ? null : (
+            <View>
+              <SectionLabel className="mb-3">{t('food.addFoodModal.trackByMealType')}</SectionLabel>
+              <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.md }}>
+                {mealTypes.map((meal) => (
+                  <Chip
+                    key={meal.id}
+                    label={meal.label}
+                    selected={selectedMeal === meal.id}
+                    onPress={() => setSelectedMeal(meal.id)}
+                  />
+                ))}
+              </View>
             </View>
-          </View>
+          )}
 
           {visible && favorites ? (
             <FavoriteMealShortcuts

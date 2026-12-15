@@ -25,6 +25,7 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -64,8 +65,10 @@ export default function WorkoutSummaryScreen() {
   const [goalProgress, setGoalProgress] = useState<
     { exerciseName: string; current: number; target: number; unit: string }[]
   >([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [isLoadingWorkout, setIsLoading] = useKeyedState(() => true, [workoutLogId]);
+  const [loadError, setError] = useKeyedState<string | null>(() => null, [workoutLogId]);
+  const isLoading = workoutLogId ? isLoadingWorkout : false;
+  const error = workoutLogId ? loadError : t('workout.summary.noWorkoutId');
   const [isFeedbackLoading, setIsFeedbackLoading] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showHealthPrompt, setShowHealthPrompt] = useState(false);
@@ -109,8 +112,6 @@ export default function WorkoutSummaryScreen() {
   useEffect(() => {
     const loadWorkoutData = async () => {
       if (!workoutLogId) {
-        setError(t('workout.summary.noWorkoutId'));
-        setIsLoading(false);
         return;
       }
 
@@ -121,9 +122,6 @@ export default function WorkoutSummaryScreen() {
       processedWorkoutRef.current = workoutLogId;
 
       try {
-        setIsLoading(true);
-        setError(null);
-
         const { workoutLog } = await WorkoutService.getWorkoutWithDetails(workoutLogId);
 
         let completedWorkout = workoutLog;
@@ -252,7 +250,16 @@ export default function WorkoutSummaryScreen() {
     };
 
     inBackground(loadWorkoutData(), 'WorkoutSummaryScreen.loadWorkoutData');
-  }, [i18n.language, i18n.resolvedLanguage, setUnreadCount, t, units, workoutLogId]);
+  }, [
+    i18n.language,
+    i18n.resolvedLanguage,
+    setError,
+    setIsLoading,
+    setUnreadCount,
+    t,
+    units,
+    workoutLogId,
+  ]);
 
   const handleGoHome = () => {
     router.navigate(HOME_ROUTE);

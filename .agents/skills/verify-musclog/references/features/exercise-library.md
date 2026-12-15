@@ -11,6 +11,7 @@ routes: [/app/workout/workouts]
 sources:
   - components/modals/ExercisesModal.tsx
   - components/modals/ViewExerciseModal.tsx
+  - components/modals/ExerciseFactChips.tsx
   - components/modals/AddExerciseModal.tsx
   - components/modals/exercisePicker/*.ts*
   - components/modals/CreateExerciseModal.tsx
@@ -91,7 +92,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 
 - Reach it from Workouts (`/app/workout/workouts`). The create-workout flow (`components/modals/CreateWorkoutModal.tsx`) mounts "Add exercise" (`AddExerciseModal`); this page did not confirm which screen opens `ExercisesModal` for a person (only the workout-import and data-log flows and the test fixture were found).
 - The exercise sheet (`ViewExerciseModal`) opens from a picked exercise. Its "Exercise options" lead to "Edit exercise" and "Share".
-- "Manage exercise data" (`DataLogModal`) lists exercises with "Duplicate exercise" and "Edit exercise".
+- "Manage exercise data" (`DataLogModal`) lists exercises newest first with query-backed search (via `exerciseSearchCondition`), muscle group (a chip covers every stored name of its family, so Core finds `abdomen`) / equipment / source filters (`DataLogFilterSheet`), and "Duplicate exercise" and "Edit exercise".
 - Leave the sheets with their close control or the device back action; the library has no separate route of its own.
 
 ## User journeys

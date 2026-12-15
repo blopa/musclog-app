@@ -254,15 +254,9 @@ describe('HealthDataTransformer record transforms', () => {
       energy: { inKilocalories: 2400 },
       startTime,
     } as any);
-    const active = HealthDataTransformer.transformActiveCalories({
-      energy: { inKilocalories: 600 },
-      startTime,
-    } as any);
 
     expect(total).toMatchObject({ type: MetricType.TOTAL_CALORIES, value: 2400, unit: 'kcal' });
     expect(total.date).toBe(Date.parse(startTime));
-    expect(active).toMatchObject({ type: MetricType.ACTIVE_CALORIES, value: 600, unit: 'kcal' });
-    expect(active.date).toBe(Date.parse(startTime));
   });
 
   it('labels BMR per day', () => {

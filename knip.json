@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "project": ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
+  "ignore": [".agents/**", ".claude/**", "services/premium-worker/**"],
+  "metro": {
+    "entry": ["**/*.{ios,android,windows,web,native,default}.{js,jsx,json,ts,tsx}"]
+  }
+}

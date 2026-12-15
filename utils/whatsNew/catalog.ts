@@ -32,6 +32,7 @@ export const WHATS_NEW_ICONS = [
   'database',
   'lock',
   'trash',
+  'utensils',
 ] as const;
 export type WhatsNewIconName = (typeof WHATS_NEW_ICONS)[number];
 
@@ -82,6 +83,7 @@ export const WHATS_NEW_SETTINGS = [
   'animatedLoggy',
   'aiMealCameraFlow',
   'navCenterAction',
+  'trackingFocus',
 ] as const;
 export type WhatsNewSetting = (typeof WHATS_NEW_SETTINGS)[number];
 
@@ -97,6 +99,7 @@ export const WHATS_NEW_SETTING_CATALOG = {
   animatedLoggy: { kind: 'boolean' },
   aiMealCameraFlow: { kind: 'enum', values: ['detailed', 'quick'] },
   navCenterAction: { kind: 'enum', values: ['camera', 'voice'] },
+  trackingFocus: { kind: 'enum', values: ['both', 'workout', 'nutrition'] },
 } as const satisfies Record<WhatsNewSetting, SettingSpec>;
 
 export type WhatsNewSettingValues = {

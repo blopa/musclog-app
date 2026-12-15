@@ -87,8 +87,8 @@ describe('centerDrag', () => {
 
 describe('camera button', () => {
   it('opens the camera on a tap', () => {
-    expect(run(CAMERA, down, press, up).effects).toEqual(['openCamera']);
-    expect(run(CAMERA, down, up, press).effects).toEqual(['openCamera']);
+    expect(run(CAMERA, down, press, up).effects).toEqual(['selectionHaptic', 'openCamera']);
+    expect(run(CAMERA, down, up, press).effects).toEqual(['selectionHaptic', 'openCamera']);
   });
 
   it('opens the camera once when a held menu is let go on a phone', () => {
@@ -169,11 +169,14 @@ describe('camera button', () => {
   it('stays a plain button where nothing can record', () => {
     const plain = { ...CAMERA, canRecord: false, canSwitch: false };
 
-    expect(run(plain, down, hold, move(200, -200), press, up).effects).toEqual(['openCamera']);
+    expect(run(plain, down, hold, move(200, -200), press, up).effects).toEqual([
+      'selectionHaptic',
+      'openCamera',
+    ]);
   });
 
   it('opens the camera for a click that had no touch, as a screen reader sends', () => {
-    expect(run(CAMERA, press).effects).toEqual(['openCamera']);
+    expect(run(CAMERA, press).effects).toEqual(['selectionHaptic', 'openCamera']);
   });
 });
 
@@ -213,6 +216,28 @@ describe('microphone button', () => {
 
   it('does not open the camera on a click', () => {
     expect(run(MIC, press).effects).toEqual([]);
+  });
+
+  it('gives selection feedback on a short tap, regardless of press/release order', () => {
+    expect(run(MIC, down, up, press).effects).toEqual([
+      'pressRecorder',
+      'releaseRecorder',
+      'selectionHaptic',
+    ]);
+    expect(run(MIC, down, press, up).effects).toEqual([
+      'pressRecorder',
+      'selectionHaptic',
+      'releaseRecorder',
+    ]);
+  });
+
+  it('does not give selection feedback when a short voice touch is cancelled without press', () => {
+    expect(run(MIC, down, up).effects).toEqual(['pressRecorder', 'releaseRecorder']);
+  });
+
+  it('does not give selection feedback on a held voice recording', () => {
+    expect(run(MIC, down, hold, up, press).effects).toEqual(['pressRecorder', 'releaseRecorder']);
+    expect(run(MIC, down, hold, press, up).effects).toEqual(['pressRecorder', 'releaseRecorder']);
   });
 });
 

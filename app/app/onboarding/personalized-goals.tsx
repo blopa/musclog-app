@@ -17,10 +17,11 @@ import { Button } from '@/components/theme/Button';
 import { type FitnessGoal, type WeightGoal } from '@/database/models/User';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useOptionColumns } from '@/hooks/useOptionColumns';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
-import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { isPlated } from '@/utils/skin';
 
@@ -40,6 +41,8 @@ export default function PersonalizedGoalsScreen() {
     }
   );
   const router = useRouter();
+  const { trackingFocus } = useSettings();
+  const { step, total } = onboardingProgress('personalized', trackingFocus, 'goals');
 
   const [fitnessGoal, setFitnessGoal] = useState<FitnessGoal>('general');
   const [weightGoal, setWeightGoal] = useState<WeightGoal>('maintain');
@@ -75,7 +78,7 @@ export default function PersonalizedGoalsScreen() {
       await mergePersonalizedSetup({ fitnessGoal, weightGoal });
 
       await setCurrentOnboardingStep('/app/onboarding/personalized-goals');
-      router.navigate('/app/onboarding/personalized-body-stats');
+      router.navigate(toHref(routeAfter('personalized', trackingFocus, 'goals')));
     } catch (e) {
       console.error('Error saving personalized goals:', e);
     } finally {
@@ -100,9 +103,7 @@ export default function PersonalizedGoalsScreen() {
 
   return (
     <OnboardingScrollScaffold
-      header={
-        <QuickSetupProgressBar current={PERSONALIZED_STEP.goals} total={PERSONALIZED_SETUP_STEPS} />
-      }
+      header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
     >
       <View className="px-6 pt-6">

@@ -296,6 +296,12 @@
     "addFoodModal": {
       "title": "Qu'as-tu mangé ?",
       "subtitle": "Choisis une méthode pour saisir ton repas",
+      "titleForMeal": {
+        "breakfast": "Qu'as-tu mangé au petit-déjeuner ?",
+        "lunch": "Qu'as-tu mangé au déjeuner ?",
+        "dinner": "Qu'as-tu mangé au dîner ?",
+        "snack": "Qu'as-tu mangé en collation ?"
+      },
       "trackByMealType": "Repas",
       "trackingMethod": "Méthode de saisie",
       "aiCamera": {

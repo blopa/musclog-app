@@ -57,6 +57,7 @@
     "delete": "Удалить",
     "error": "Ошибка",
     "loadMore": "Загрузить ещё",
+    "showAllTime": "Показать за всё время",
     "goHome": "На главную",
     "increaseValue": "Увеличить значение",
     "ok": "Ок",
@@ -233,6 +234,47 @@
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
     "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
-    "copyName": "{{name}} (Копия)"
+    "copyName": "{{name}} (Копия)",
+    "dataLogFilters": {
+      "title": "Фильтры",
+      "apply": "Применить",
+      "reset": "Сбросить",
+      "clearFilters": "Очистить фильтры",
+      "buttonActive": "Фильтры, активно: {{count}}",
+      "removeFilter": "Убрать фильтр: {{filter}}",
+      "searchLoadedOnly": "Поиск охватывает только уже загруженные записи. Нажмите «Загрузить ещё», чтобы включить более старые.",
+      "favoritesOnly": "Только избранное",
+      "noResults": {
+        "title": "Ничего не найдено",
+        "description": "Ничего не подходит под поиск и фильтры. Попробуйте убрать некоторые."
+      },
+      "sections": {
+        "dateRange": "Период",
+        "mealType": "Приём пищи",
+        "source": "Источник",
+        "muscleGroup": "Группа мышц",
+        "equipment": "Оборудование",
+        "workoutType": "Тип тренировки"
+      },
+      "range": {
+        "all": "За всё время",
+        "7d": "Последние 7 дней",
+        "30d": "Последние 30 дней",
+        "90d": "Последние 90 дней"
+      },
+      "foodSource": {
+        "user": "Свои",
+        "foundation": "Встроенные",
+        "openfood": "Open Food Facts",
+        "usda": "USDA",
+        "cnf": "Canadian Nutrient File",
+        "musclog": "Musclog",
+        "ai": "ИИ"
+      },
+      "exerciseSource": {
+        "app": "Встроенные",
+        "user": "Свои"
+      }
+    }
   }
 }

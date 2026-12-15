@@ -19,7 +19,9 @@ import { QUICK_SETUP_DATA } from '@/constants/misc';
 import { type FitnessGoal, type WeightGoal } from '@/database/models/User';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useOptionColumns } from '@/hooks/useOptionColumns';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
 const PLATED_OPTION_CHROME = 136;
@@ -38,6 +40,8 @@ export default function QuickGoalsScreen() {
     }
   );
   const router = useRouter();
+  const { trackingFocus } = useSettings();
+  const { step, total } = onboardingProgress('quick', trackingFocus, 'goals');
 
   const [fitnessGoal, setFitnessGoal] = useState<FitnessGoal>('general');
   const [weightGoal, setWeightGoal] = useState<WeightGoal>('maintain');
@@ -52,7 +56,7 @@ export default function QuickGoalsScreen() {
         QUICK_SETUP_DATA,
         JSON.stringify({ ...current, fitnessGoal, weightGoal })
       );
-      router.navigate('/app/onboarding/quick-body-stats');
+      router.navigate(toHref(routeAfter('quick', trackingFocus, 'goals')));
     } catch (e) {
       console.error('Error saving quick goals:', e);
     } finally {
@@ -77,7 +81,7 @@ export default function QuickGoalsScreen() {
 
   return (
     <OnboardingScrollScaffold
-      header={<QuickSetupProgressBar current={3} total={7} />}
+      header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
     >
       <View className="px-6 pt-6">

@@ -9,6 +9,7 @@ keywords: [food search, food library, custom food, portion, serving, barcode, nu
 routes: [/app/nutrition/food]
 sources:
   - components/modals/FoodSearchModal.tsx
+  - hooks/useSuggestedFoods.ts
   - components/modals/BasicSettingsModal.tsx
   - components/modals/CreateCustomFoodModal.tsx
   - components/modals/CreateFoodPortionModal.tsx
@@ -55,6 +56,8 @@ tests:
   - constants/__tests__/foodSearchSources.test.ts
   - components/settings/__tests__/CnfDatasetControls.dom.test.tsx
   - components/modals/__tests__/CreateCustomFoodModal.dom.test.tsx
+  - hooks/__tests__/useSuggestedFoods.test.ts
+  - hooks/__tests__/useFoodPortions.test.ts
 tables: [foods, food_portions, food_food_portions, food_aliases]
 settings: [food_search_source, include_fiber_in_carbs]
 related: [food-logging, meals, nutrition-goals, settings, data-management]
@@ -92,7 +95,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 - Food tab (`/app/nutrition/food`) → the food search via the add-food action. The search sheet title is "What did you eat?" (`food.addFoodModal.title`).
 - Create a food: from the search sheet, "Create custom food"; from food search, "Create food" or `Create "{name}"`. Opened with a searched name the form starts blank with that name.
-- Food library and portions: Settings → Data → Advanced → "Manage portions data" (`settings.advancedSettings.managePortionsData`). The food library list is titled "Food library" (`food.manageFoodLibrary.title`).
+- Food library and portions: Settings → Data → Advanced → "Manage portions data" (`settings.advancedSettings.managePortionsData`). The food library list is titled "Food library" (`food.manageFoodLibrary.title`) and supports query-backed name search (including localized foundation foods) and source / favorites filters (`DataLogFilterSheet`).
 - Food search sources: Settings → Basic settings → "Food search sources".
 - Leave a sheet with its Close button or the header back action.
 
@@ -125,6 +128,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 - Search and create: `components/modals/FoodSearchModal.tsx`, `CreateCustomFoodModal.tsx`, `components/cards/FoodSearchItemCard.tsx`.
 - Portions: `database/services/FoodPortionService.ts`, `components/modals/PortionSizesPickerModal.tsx`, `CreateFoodPortionModal.tsx`, `components/ServingSizeSelector.tsx`.
+- The food library in Data management uses `getFoodsPaginated` to match stored names and the English and localized foundation catalogue before paging. See [Data management](data-management.md).
 - Data: `database/services/FoodService.ts` (`searchFoodsByTerms`, `createCustomFood`), `FoodAliasService.ts`, `CatalogueTranslationService.ts`, `FoodDensityBackfill.ts`.
 - Built-in foods: `data/foundationFoodCatalogue.ts` (the one reader of localized foundation foods).
 - Badges: `utils/foodDisplayQuality.ts` (normalized once per source by `utils/openFoodFactsMapper.ts` and `utils/musclogProduct.ts`).

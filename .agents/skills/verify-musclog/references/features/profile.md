@@ -57,7 +57,7 @@ The Profile tab shows who the person is in the app and their current body figure
 - `weight-prediction`: card titled "Weight prediction" with the predicted weight and its unit.
 - `edit-personal-info`: "Edit personal info" (name, email, birthday, gender, handedness, avatar, colour, cycle tracking question). Colour choices have localized accessibility labels and expose which choice is selected.
 - `edit-fitness-details`: "Edit fitness details" (units, body stats, fitness goal, eating phase, activity level, lifting experience).
-- `update-with-ai`: "Update with AI" opens the AI setup flow started from the profile.
+- `update-with-ai`: "Update with AI" opens AI setup. When you choose to recalculate nutrition and accept the plan, Musclog saves the goal and its check-ins and returns to Profile, even with Workouts selected. If saving fails, the plan stays available to retry.
 - `app-preferences`: "App preferences" opens Settings.
 
 ## User navigation

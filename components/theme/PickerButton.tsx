@@ -10,12 +10,14 @@ type TestPickerButtonProps = {
   label: string;
   icon: ReactNode;
   onPress: () => void;
+  testID?: string;
 };
 
-function FlatPickerButton({ label, icon, onPress }: TestPickerButtonProps) {
+function FlatPickerButton({ label, icon, onPress, testID }: TestPickerButtonProps) {
   const theme = useTheme();
   return (
     <Pressable
+      testID={testID}
       className="h-12 w-full overflow-hidden rounded-control border border-ink/10 bg-bg-card active:bg-ink/5"
       onPress={onPress}
     >
@@ -34,11 +36,12 @@ function FlatPickerButton({ label, icon, onPress }: TestPickerButtonProps) {
   );
 }
 
-function PlatedPickerButton({ label, icon, onPress }: TestPickerButtonProps) {
+function PlatedPickerButton({ label, icon, onPress, testID }: TestPickerButtonProps) {
   const theme = useTheme();
   const [pressed, setPressed] = useState(false);
   return (
     <Pressable
+      testID={testID}
       className="w-full"
       onPress={onPress}
       onPressIn={() => setPressed(true)}

@@ -24,6 +24,7 @@ sources:
   - services/healthHistoryLimit.ts
   - services/healthHistoryLimit.ios.ts
   - services/healthSyncScopes.ts
+  - database/services/ImportedActiveCaloriesPurge.ts
   - services/healthBodyMetricsPrefill.android.ts
   - services/healthBodyMetricsPrefill.ios.ts
   - services/nutritionHealthExport.ts
@@ -38,6 +39,7 @@ sources:
   - components/modals/BasicSettingsModal.tsx
   - components/settings/HealthSyncPanel.tsx
 tests:
+  - database/services/__tests__/ImportedActiveCaloriesPurge.integration.test.ts
   - services/__tests__/healthConnectFitnessSync.test.ts
   - services/__tests__/healthConnectFitnessSync.ios.test.ts
   - services/__tests__/healthConnectNutrition.test.ts
@@ -83,7 +85,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 ## Sub-features
 
 - `read-body-metrics`: weight, height, body fat and lean body mass from the health store into `user_metrics`.
-- `read-activity`: total and active calories burned, basal metabolic rate and daily steps (steps feed the Home footer through `hooks/useDailySteps.ts`).
+- `read-activity`: total calories burned, basal metabolic rate and daily steps (steps feed the Home footer through `hooks/useDailySteps.ts`). Active calories burned are deliberately not imported or requested: nothing read them, and a tracker's raw records (hundreds a day) only filled Settings → Data → metrics and every backup.
 - `write-body-metrics`: a weigh-in or body measurement logged in Musclog is written to the health store (weight, height, body fat, lean body mass).
 - `write-workouts`: a finished strength session is written as an exercise session; a logged walk or run writes its distance record (Android `Distance`).
 - `nutrition-mirror`: each logged food entry is written as a nutrition record, and edits, moves and deletes follow it. Local logs win.
@@ -138,6 +140,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - Intended: a local nutrition log is authoritative; a mirror record that disappears never removes it.
 - Intended: an imported record from another app is never overwritten; a corrected copy is written beside it.
 - Intended: the daily steps refresh stamps its clock only on success, so one declined permission does not block retries for a long time.
+- Intended: old imported `active_calories_burned` rows are destroyed at boot by `ImportedActiveCaloriesPurge` (`database/services/ImportedActiveCaloriesPurge.ts`), only rows that carry an `external_id`; rows typed in by hand stay, and a restored old backup is cleaned on the next launch. Cleanup removes attached notes before their imported measurements so the next launch can safely retry an interrupted batch.
 - Intended: scale weigh-ins read from Health are matched against existing weigh-ins and a twin is skipped (`database/services/weighInTwins.ts`).
 - Intended: Android uses the Health Connect TurboModule in a native build. The permissions manifest test checks the declared record permissions; Jest mocks the module and cannot catch native registration or permission-sheet failures.
 - Observed: the "Read health data" and "Write health data" rows only appear while "Connect health data" is on (`BasicSettingsModal.tsx`); what happens to their stored values when it is turned off was not confirmed.

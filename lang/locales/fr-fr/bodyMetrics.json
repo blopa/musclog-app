@@ -95,6 +95,11 @@
       "yesterday": "Hier"
     },
     "noDataAvailable": "Aucune donnée disponible",
+    "emptyPeriod": {
+      "title": "Aucune saisie sur cette période",
+      "lastEntry": "Dernière saisie : {{value}} le {{date}}",
+      "lastEntryDateOnly": "Dernière saisie le {{date}}"
+    },
     "noHistoryDataAvailable": "Aucun historique disponible",
     "manageMetricData": {
       "title": "Historique des mesures",
@@ -105,8 +110,6 @@
       "metricOptions": "Options de la mesure",
       "editEntry": "Modifier la saisie",
       "editEntryDesc": "Modifier la valeur et la date",
-      "duplicateEntry": "Dupliquer la saisie",
-      "duplicateEntryDesc": "Créer une copie avec une nouvelle date",
       "deleteEntry": "Supprimer la saisie",
       "deleteEntryDesc": "Supprimer cette mesure"
     },

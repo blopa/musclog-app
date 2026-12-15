@@ -1,6 +1,7 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { tracksWorkouts } from '@/constants/trackingFocus';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import type NutritionGoal from '@/database/models/NutritionGoal';
@@ -18,7 +19,6 @@ import {
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
 import { checkpointsDue, currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
-import { tracksWorkouts } from '@/utils/comeback/comebackState';
 import { resolveWeeklyRecommendation } from '@/utils/dynamicNutritionTarget';
 import { progressionRules } from '@/utils/rules/progression';
 import { parseSetPrescription } from '@/utils/setPrescription';
@@ -35,7 +35,7 @@ import {
   trendWeightAtOrBefore,
 } from '@/utils/trendWeight';
 import { storedWeightToKg } from '@/utils/unitConversion';
-import { hasWeeklyActivity } from '@/utils/weeklyReviewEmptyState';
+import { hasWeeklyActivity, weeklyReviewHalves } from '@/utils/weeklyReviewEmptyState';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 import {
   consistencySuggestion,
@@ -131,22 +131,29 @@ export type WeeklyReviewStatus = {
 
 export class WeeklyReviewService {
   static async loadStatus(now: Date): Promise<WeeklyReviewStatus> {
-    const [weekday, goal, intuitive, reviews] = await Promise.all([
+    const [weekday, focus, goal, intuitive, reviews] = await Promise.all([
       SettingsService.get(SETTINGS.reviewWeekday),
+      SettingsService.get(SETTINGS.trackingFocus),
       NutritionGoalService.getCurrent(),
       SettingsService.getIntuitiveEatingMode(),
       this.history(),
     ]);
     const period = weeklyReviewPeriod(now, weekday);
     const activity = await this.weekActivity(period.start, period.end);
-    const hadWeek = hasWeeklyActivity(activity);
+    const hadWeek = hasWeeklyActivity(activity, focus);
     const review = reviews.find(
       (row) => row.periodEnd === period.end && (row.nutritionGoalId ?? null) === (goal?.id ?? null)
     );
+    const halves = weeklyReviewHalves(focus, {
+      everWorkout: activity.everWorkout,
+      hasGoal: !!goal,
+      intuitive,
+    });
     const trainingDone =
-      !activity.everWorkout ||
+      !halves.training ||
       reviews.some((row) => row.periodEnd === period.end && !!row.trainingReviewedAt);
-    const reviewed = trainingDone && (!goal || intuitive || !!review?.nutritionReviewedAt);
+    const nutritionDone = !halves.nutrition || !!review?.nutritionReviewedAt;
+    const reviewed = trainingDone && nutritionDone;
     return {
       ready: hadWeek && !reviewed,
       reviewed: hadWeek && reviewed,
@@ -208,7 +215,10 @@ export class WeeklyReviewService {
       .fetch();
   }
   static async overview(reviewId?: string, reviewDay?: Date) {
-    const weekday = await SettingsService.get(SETTINGS.reviewWeekday);
+    const [weekday, focus] = await Promise.all([
+      SettingsService.get(SETTINGS.reviewWeekday),
+      SettingsService.get(SETTINGS.trackingFocus),
+    ]);
     const saved = reviewId
       ? await database.get<WeeklyReview>('weekly_reviews').find(reviewId)
       : undefined;
@@ -258,6 +268,11 @@ export class WeeklyReviewService {
       await Promise.all(workouts.map((workout) => WorkoutAnalytics.detectPersonalRecords(workout)))
     ).flat();
     const hasTrainedBefore = activity.everWorkout;
+    const halves = weeklyReviewHalves(focus, {
+      everWorkout: hasTrainedBefore,
+      hasGoal: !!goal,
+      intuitive,
+    });
     const next = upcoming.find((row) => !row.completedToday);
     const trainingRow = reviews.find((row) => row.periodEnd === period.end && row.trainingDecision);
     const trainingDecision = trainingRow
@@ -279,6 +294,8 @@ export class WeeklyReviewService {
       ? (checkpointsDue(comebackState, localDayStartMs(new Date())).find((week) => week <= 4) ??
         null)
       : null;
+    const trainingOpen =
+      !saved && trainingReviewedAtFor(reviews, period.end) == null && Date.now() < period.next;
     const targets =
       next && !comebackRamp && (trainingDecision?.decision ?? 'progress') === 'progress'
         ? await WorkoutProgressionService.projectTemplate(next.template.id)
@@ -322,18 +339,17 @@ export class WeeklyReviewService {
         targets,
         next,
         decision: trainingDecision,
-        comebackCheckin: comebackWeek === 2 || comebackWeek === 4 ? { week: comebackWeek } : null,
+        comebackCheckin:
+          trainingOpen && (comebackWeek === 2 || comebackWeek === 4)
+            ? { week: comebackWeek }
+            : null,
         proposal: trainingEvidence.proposal,
         consistencySuggestion: trainingEvidence.suggestion,
-        canDecide:
-          !saved &&
-          trainingReviewedAtFor(reviews, period.end) == null &&
-          Date.now() < period.next &&
-          hasTrainedBefore,
+        canDecide: trainingOpen && hasTrainedBefore,
       },
       ready:
-        (hasTrainedBefore && trainingReviewedAtFor(reviews, period.end) == null) ||
-        (!!goal && !intuitive && !review?.nutritionReviewedAt),
+        (halves.training && trainingReviewedAtFor(reviews, period.end) == null) ||
+        (halves.nutrition && !review?.nutritionReviewedAt),
     };
   }
 

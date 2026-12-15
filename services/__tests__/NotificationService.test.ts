@@ -18,6 +18,7 @@ jest.mock('@nozbe/watermelondb', () => ({
   Q: {
     where: jest.fn(),
     eq: jest.fn((value) => value),
+    notEq: jest.fn((value) => value),
     oneOf: jest.fn((values) => values),
     or: jest.fn(),
     between: jest.fn(),
@@ -104,6 +105,7 @@ function installTables(tables: Record<string, any[]>) {
       ({
         query: jest.fn().mockReturnValue({
           fetch: jest.fn().mockResolvedValue(tables[table] ?? []),
+          fetchCount: jest.fn().mockResolvedValue((tables[table] ?? []).length),
         }),
       }) as any
   );

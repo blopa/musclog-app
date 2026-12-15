@@ -93,6 +93,66 @@ describe('detectLapse', () => {
 
     expect(lapse.workoutGapDays).toBe(14);
   });
+
+  it('ignores food lapse and food activity when focus is workout', () => {
+    const lapse = detectLapse(
+      input({
+        lastWorkoutAt: daysAgo(1),
+        lastFoodAt: daysAgo(40),
+        lastWeighInAt: null,
+      }),
+      'workout'
+    );
+
+    expect(lapse.eligible).toBe(false);
+    expect(lapse.suggestedTrack).toBeNull();
+    expect(lapse.foodGapDays).toBeNull();
+    expect(lapse.lastActivityAt).toBe(daysAgo(1));
+
+    const workoutOnlyLapse = detectLapse(
+      input({
+        lastWorkoutAt: daysAgo(40),
+        lastFoodAt: daysAgo(2),
+        lastWeighInAt: null,
+      }),
+      'workout'
+    );
+
+    expect(workoutOnlyLapse.eligible).toBe(true);
+    expect(workoutOnlyLapse.suggestedTrack).toBe('workout');
+    expect(workoutOnlyLapse.foodGapDays).toBeNull();
+    expect(workoutOnlyLapse.lastActivityAt).toBe(daysAgo(40));
+  });
+
+  it('ignores workout lapse and workout activity when focus is nutrition, while keeping weigh-ins', () => {
+    const lapse = detectLapse(
+      input({
+        lastWorkoutAt: daysAgo(40),
+        lastFoodAt: daysAgo(1),
+        lastWeighInAt: null,
+      }),
+      'nutrition'
+    );
+
+    expect(lapse.eligible).toBe(false);
+    expect(lapse.suggestedTrack).toBeNull();
+    expect(lapse.workoutGapDays).toBeNull();
+    expect(lapse.lastActivityAt).toBe(daysAgo(1));
+
+    const nutritionOnlyLapse = detectLapse(
+      input({
+        lastWorkoutAt: daysAgo(2),
+        lastFoodAt: daysAgo(40),
+        lastWeighInAt: daysAgo(5),
+      }),
+      'nutrition'
+    );
+
+    expect(nutritionOnlyLapse.eligible).toBe(true);
+    expect(nutritionOnlyLapse.suggestedTrack).toBe('nutrition');
+    expect(nutritionOnlyLapse.workoutGapDays).toBeNull();
+    expect(nutritionOnlyLapse.lastActivityAt).toBe(daysAgo(5));
+  });
 });
 
 describe('breakLengthForDays', () => {
@@ -163,6 +223,7 @@ describe('isComebackStalled', () => {
   const lapse = (lastActivityAt: number | null) => ({
     ...detectLapse(input({ lastWorkoutAt: lastActivityAt, lastFoodAt: null, everFood: false })),
     lastActivityAt,
+    lastWorkoutAt: lastActivityAt,
   });
 
   it('is not stalled on the day it begins, even though the break it ends was long', () => {
@@ -187,6 +248,16 @@ describe('isComebackStalled', () => {
     const key = `${lastMinimum.getFullYear()}-${String(lastMinimum.getMonth() + 1).padStart(2, '0')}-${String(lastMinimum.getDate()).padStart(2, '0')}`;
 
     expect(isComebackStalled(running({ minimumDays: [key] }), lapse(daysAgo(30)), NOW)).toBe(false);
+  });
+
+  it('judges a stall from the comeback track, not the Home focus', () => {
+    const nutritionFocus = detectLapse(
+      input({ lastWorkoutAt: daysAgo(1), lastFoodAt: daysAgo(40) }),
+      'nutrition'
+    );
+
+    expect(isComebackStalled(running({ track: 'workout' }), nutritionFocus, NOW)).toBe(false);
+    expect(isComebackStalled(running({ track: 'nutrition' }), nutritionFocus, NOW)).toBe(true);
   });
 
   it('is never stalled when no comeback is running', () => {

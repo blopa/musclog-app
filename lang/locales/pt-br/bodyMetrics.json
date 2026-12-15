@@ -95,6 +95,11 @@
       "yesterday": "Ontem"
     },
     "noDataAvailable": "Nenhum dado disponível",
+    "emptyPeriod": {
+      "title": "Nenhuma entrada neste período",
+      "lastEntry": "Última entrada: {{value}} em {{date}}",
+      "lastEntryDateOnly": "Última entrada em {{date}}"
+    },
     "noHistoryDataAvailable": "Nenhum dado de histórico disponível",
     "manageMetricData": {
       "title": "Histórico de Métricas",
@@ -105,8 +110,6 @@
       "metricOptions": "Opções de métrica",
       "editEntry": "Editar entrada",
       "editEntryDesc": "Alterar valor e data",
-      "duplicateEntry": "Duplicar entrada",
-      "duplicateEntryDesc": "Criar uma cópia com uma nova data",
       "deleteEntry": "Excluir entrada",
       "deleteEntryDesc": "Remover esta entrada de métrica"
     },

@@ -4,7 +4,7 @@ import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import type { DecorPlacement } from '@/components/skin/decorTypes';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 import { CardVariant, resolveCardSurface } from './cardSurface';
 import { SkinCard } from './SkinCard';
@@ -24,6 +24,7 @@ export type GenericCardProps = {
   fill?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
   decor?: DecorPlacement[];
+  tone?: ToneName;
 };
 
 function FlatCard({

@@ -2,10 +2,16 @@ import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
+import { MEMPHIS_ART } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeMode: jest.fn() }));
+jest.mock('@/components/skin/memphisArt', () => {
+  const actual = jest.requireActual('@/components/skin/memphisArt');
+  const [first, second, third, fourth] = actual.MEMPHIS_ART;
+  return { ...actual, LAUNCH_ART: { screen: third, modal: second, sheet: fourth } };
+});
 jest.mock('@/components/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
@@ -66,6 +72,36 @@ describe('MemphisBackground', () => {
     expect(container.firstChild).toBeNull();
   });
 
+  it('follows hasBackground, not isPlated', () => {
+    const retro = THEMES['kinetic-retro'];
+    mockedMode.mockReturnValue('dark');
+
+    mockedTheme.mockReturnValue({
+      ...THEMES['kinetic-depth'],
+      skin: { ...THEMES['kinetic-depth'].skin, hasBackground: true, swatches: retro.skin.swatches },
+    });
+    const { container, rerender } = render(<MemphisBackground />);
+    expect(container.querySelector('svg')).not.toBeNull();
+
+    mockedTheme.mockReturnValue({ ...retro, skin: { ...retro.skin, hasBackground: false } });
+    rerender(<MemphisBackground />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('fades the whole background by the theme strength, whatever the mode', () => {
+    const retro = THEMES['kinetic-retro'];
+    mockedTheme.mockReturnValue({ ...retro, skin: { ...retro.skin, backgroundStrength: 0.5 } });
+    mockedMode.mockReturnValue('dark');
+    const { container, rerender } = render(<MemphisBackground />);
+    const opacity = () => (container.firstChild as HTMLElement).style.opacity;
+    expect(opacity()).toBe('0.5');
+
+    mockedTheme.mockReturnValue({ ...retro, skin: { ...retro.skin, backgroundStrength: 0.3 } });
+    mockedMode.mockReturnValue('light');
+    rerender(<MemphisBackground />);
+    expect(opacity()).toBe('0.3');
+  });
+
   it('uses stable grain and distinct pattern ids for simultaneously mounted screens', () => {
     mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
     mockedMode.mockReturnValue('dark');
@@ -103,7 +139,27 @@ describe('MemphisBackground', () => {
     ).toEqual(paths);
   });
 
-  it('scales one drawing to the screen, or repeats it at its own size for wide pages', () => {
+  it('gives each surface its own drawing and takes the top of it for a sheet', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+    mockedMode.mockReturnValue('dark');
+    const { container, rerender } = render(<MemphisBackground />);
+    const drawn = () => {
+      const svg = container.querySelector('svg')!;
+      return [
+        svg.getAttribute('preserveAspectRatio'),
+        ...Array.from(svg.querySelectorAll(':scope > path')).map((p) => p.getAttribute('d')),
+      ];
+    };
+    expect(drawn()).toEqual(['xMidYMid slice', ...Object.values(MEMPHIS_ART[2])]);
+
+    rerender(<MemphisBackground surface="modal" />);
+    expect(drawn()).toEqual(['xMidYMid slice', ...Object.values(MEMPHIS_ART[1])]);
+
+    rerender(<MemphisBackground surface="sheet" />);
+    expect(drawn()).toEqual(['xMidYMin slice', ...Object.values(MEMPHIS_ART[3])]);
+  });
+
+  it("scales this launch's drawing to the screen, and repeats the first one on wide pages", () => {
     mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
     mockedMode.mockReturnValue('dark');
     const { container, rerender } = render(<MemphisBackground />);
@@ -112,7 +168,7 @@ describe('MemphisBackground', () => {
       p.getAttribute('d')
     );
     expect(screen.getAttribute('viewBox')).toBe('0 0 360 760');
-    expect(shapes).toHaveLength(4);
+    expect(shapes).toEqual(Object.values(MEMPHIS_ART[2]));
 
     rerender(<MemphisBackground repeat />);
     const page = container.querySelector('svg')!;
@@ -132,7 +188,7 @@ describe('MemphisBackground', () => {
     ]);
     for (const column of columns) {
       expect(Array.from(column.querySelectorAll('path')).map((p) => p.getAttribute('d'))).toEqual(
-        shapes
+        Object.values(MEMPHIS_ART[0])
       );
     }
   });

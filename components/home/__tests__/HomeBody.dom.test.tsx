@@ -1,0 +1,222 @@
+/**
+ * @jest-environment jsdom
+ */
+
+import { render } from '@testing-library/react';
+
+import { HomeBody, type HomeBodyProps } from '@/components/home/HomeBody';
+import { homeSections } from '@/components/home/homeSections';
+import type { TrackingFocus } from '@/constants/trackingFocus';
+
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({
+    intuitiveEatingMode: false,
+    nutritionDisplay: 'both',
+    homeActions: ['start_workout'],
+  }),
+}));
+jest.mock('@/hooks/useReconciledHomeActions', () => ({
+  useReconciledHomeActions: (selected: string[]) => selected,
+}));
+jest.mock('@/components/cards/HomeMoodPrompt', () => ({
+  HomeMoodPrompt: () => <div data-testid="mood-prompt" />,
+}));
+jest.mock('@/components/cards/HomeSupplementPrompt', () => ({
+  HomeSupplementPrompt: ({
+    blockedByHigherPriorityPrompt,
+  }: {
+    blockedByHigherPriorityPrompt: boolean;
+  }) => (
+    <div data-testid="supplement-prompt" data-blocked={String(blockedByHigherPriorityPrompt)} />
+  ),
+}));
+jest.mock('@/components/cards/HomeWaterPrompt', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+
+  return {
+    HomeWaterPrompt: ({
+      onVisibilityChange,
+    }: {
+      onVisibilityChange: (visible: boolean) => void;
+    }) => {
+      useEffect(() => {
+        onVisibilityChange(true);
+      }, [onVisibilityChange]);
+
+      return <div data-testid="water-prompt" />;
+    },
+  };
+});
+jest.mock('@/components/comeback/ComebackCard', () => ({ ComebackCard: () => null }));
+jest.mock('@/components/home/AppUpdateBanner', () => ({ AppUpdateBanner: () => null }));
+jest.mock('@/components/home/YearInReviewCard', () => ({ YearInReviewCard: () => null }));
+jest.mock('@/components/home/HomeHeatmaps', () => ({
+  HomeHeatmaps: () => <div data-testid="heatmaps" />,
+}));
+jest.mock('@/components/WeeklyReviewCard', () => ({
+  WeeklyReviewCard: () => <div data-testid="weekly-review" />,
+}));
+jest.mock('@/components/ShowMoreButton', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+jest.mock('@/components/home/HomeActionsRow', () => ({
+  HomeActionsRow: () => <div data-testid="actions-row" />,
+}));
+jest.mock('@/components/home/DailyHomeSummary', () => ({
+  DailyHomeSummary: () => <div data-testid="daily-summary" />,
+}));
+jest.mock('@/components/home/WeeklyHomeSummary', () => ({
+  WeeklyHomeSummary: ({ includeFoodStreak }: { includeFoodStreak: boolean }) => (
+    <div data-testid="weekly-summary" data-food-streak={String(includeFoodStreak)} />
+  ),
+}));
+jest.mock('@/components/home/DailyHomeFooter', () => ({
+  DailyHomeFooter: ({
+    cardShowsEaten,
+    consumedKcal,
+  }: {
+    cardShowsEaten: boolean;
+    consumedKcal: number | null;
+  }) => (
+    <div
+      data-testid="footer"
+      data-shows-eaten={String(cardShowsEaten)}
+      data-consumed={String(consumedKcal)}
+    />
+  ),
+}));
+jest.mock('@/components/home/HomeRecentFoods', () => ({
+  HomeRecentFoods: () => <div data-testid="recent-foods" />,
+}));
+jest.mock('@/components/home/HomeRecentWorkouts', () => ({
+  HomeRecentWorkouts: ({ showStartWorkoutLink }: { showStartWorkoutLink: boolean }) => (
+    <div data-testid="recent-workouts" data-start-link={String(showStartWorkoutLink)} />
+  ),
+}));
+jest.mock('@/components/workout/WorkoutTodayCard', () => ({
+  WorkoutTodayCard: ({ activeOnly }: { activeOnly?: boolean }) => (
+    <div data-testid="workout-today" data-active-only={String(!!activeOnly)} />
+  ),
+}));
+jest.mock('@/components/workout/WorkoutTodayModals', () => ({
+  WorkoutTodayModals: () => <div data-testid="workout-today-modals" />,
+}));
+jest.mock('@/components/workout/useWorkoutTodayActions', () => ({
+  useWorkoutTodayActions: () => ({ todayCardProps: {} }),
+}));
+
+const noop = () => undefined;
+
+function props(focus: TrackingFocus, overrides: Partial<HomeBodyProps> = {}): HomeBodyProps {
+  return {
+    sections: homeSections(focus, 'daily_summary', true),
+    today: new Date(2026, 5, 10),
+    currentTdee: 2200,
+    dailySummary: {
+      nutritionGoal: { id: 'goal' },
+      calories: { consumed: 1500 },
+    } as unknown as HomeBodyProps['dailySummary'],
+    recentFoods: { entries: [], isLoading: false },
+    recentWorkouts: { workouts: [], isLoading: false },
+    homeActionHandlers: {} as HomeBodyProps['homeActionHandlers'],
+    triggerConfetti: noop,
+    onOpenDailySummaryMenu: noop,
+    onOpenNutritionGoals: noop,
+    onOpenFitnessGoalsManagement: noop,
+    onOpenAddFood: noop,
+    onSeeAllFoods: noop,
+    onSelectFoodEntry: noop,
+    onOpenWorkoutHistory: noop,
+    onStartWorkout: noop,
+    onSelectWorkout: noop,
+    ...overrides,
+  };
+}
+
+function ids(container: HTMLElement) {
+  return [...container.querySelectorAll('[data-testid]')].map((node) =>
+    node.getAttribute('data-testid')
+  );
+}
+
+describe('HomeBody', () => {
+  it('draws every section for both areas', () => {
+    const { container } = render(<HomeBody {...props('both')} />);
+
+    expect(ids(container)).toEqual([
+      'workout-today',
+      'daily-summary',
+      'footer',
+      'mood-prompt',
+      'water-prompt',
+      'supplement-prompt',
+      'actions-row',
+      'weekly-review',
+      'heatmaps',
+      'recent-foods',
+      'recent-workouts',
+    ]);
+  });
+
+  it('leaves out the water prompt, food and the eaten figure for a workout focus', () => {
+    const { container, getByTestId } = render(<HomeBody {...props('workout')} />);
+
+    expect(ids(container)).toEqual([
+      'workout-today',
+      'workout-today-modals',
+      'weekly-summary',
+      'footer',
+      'mood-prompt',
+      'supplement-prompt',
+      'actions-row',
+      'weekly-review',
+      'heatmaps',
+      'recent-workouts',
+    ]);
+    expect(getByTestId('workout-today').getAttribute('data-active-only')).toBe('false');
+    expect(getByTestId('weekly-summary').getAttribute('data-food-streak')).toBe('false');
+    expect(getByTestId('footer').getAttribute('data-consumed')).toBe('null');
+  });
+
+  it('keeps the today card to a running workout and drops recent workouts for a nutrition focus', () => {
+    const { container, getByTestId } = render(<HomeBody {...props('nutrition')} />);
+
+    expect(getByTestId('workout-today').getAttribute('data-active-only')).toBe('true');
+    expect(ids(container)).toContain('recent-foods');
+    expect(ids(container)).not.toContain('recent-workouts');
+    expect(ids(container)).not.toContain('workout-today-modals');
+  });
+
+  it('swaps the daily summary for the weekly one and hands the eaten figure to the footer', () => {
+    const { getByTestId, queryByTestId } = render(
+      <HomeBody {...props('both', { sections: homeSections('both', 'weekly_streak', true) })} />
+    );
+
+    expect(queryByTestId('daily-summary')).toBeNull();
+    expect(getByTestId('weekly-summary').getAttribute('data-food-streak')).toBe('true');
+    expect(getByTestId('footer').getAttribute('data-shows-eaten')).toBe('false');
+    expect(getByTestId('footer').getAttribute('data-consumed')).toBe('1500');
+  });
+
+  it('stops blocking the supplement prompt when the focus change removes a visible water prompt', () => {
+    const { getByTestId, rerender } = render(<HomeBody {...props('both')} />);
+
+    expect(getByTestId('supplement-prompt').getAttribute('data-blocked')).toBe('true');
+
+    rerender(<HomeBody {...props('workout')} />);
+
+    expect(getByTestId('supplement-prompt').getAttribute('data-blocked')).toBe('false');
+  });
+
+  it('drops the steps footer when steps are off', () => {
+    const { queryByTestId } = render(
+      <HomeBody {...props('both', { sections: homeSections('both', 'daily_summary', false) })} />
+    );
+
+    expect(queryByTestId('footer')).toBeNull();
+  });
+});

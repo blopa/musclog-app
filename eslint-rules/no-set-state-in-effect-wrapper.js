@@ -19,7 +19,7 @@ module.exports = {
     schema: [],
     messages: {
       wrapper:
-        '`{{name}}()` sets state synchronously inside this effect, which react-hooks/set-state-in-effect cannot see through a local function. Derive the value during render, set it in the event handler that causes it, or keep it in useKeyedState; a justified one-off takes an eslint-disable naming the reason.',
+        '`{{name}}()` sets state synchronously inside this effect (for an async function: before its first await), which react-hooks/set-state-in-effect cannot see through a local function. Derive the value during render, set it in the event handler that causes it, or keep it in useKeyedState; a justified one-off takes an eslint-disable naming the reason.',
     },
   },
   create(context) {
@@ -62,15 +62,51 @@ module.exports = {
       return helper && contains(effect, helper) ? helper : null;
     };
 
+    const firstAwaitEnd = (fn) => {
+      if (!fn.async) {
+        return Infinity;
+      }
+
+      let end = Infinity;
+      const step = (node) => {
+        if (!node || typeof node.type !== 'string') {
+          return;
+        }
+
+        if (node.type === 'AwaitExpression') {
+          end = Math.min(end, node.range[1]);
+        }
+
+        if (node !== fn.body && isFunction(node)) {
+          return;
+        }
+
+        for (const key of visitorKeys[node.type] ?? []) {
+          const child = node[key];
+
+          if (Array.isArray(child)) {
+            child.forEach(step);
+          } else if (child) {
+            step(child);
+          }
+        }
+      };
+
+      step(fn.body);
+      return end;
+    };
+
     const setsStateSynchronously = (fn, effect, seen) => {
-      if (fn.async || seen.has(fn)) {
+      if (seen.has(fn)) {
         return false;
       }
 
       seen.add(fn);
 
+      const awaitEnd = firstAwaitEnd(fn);
+
       return ownCalls(fn.body).some((call) => {
-        if (call.callee.type !== 'Identifier') {
+        if (call.callee.type !== 'Identifier' || call.range[1] > awaitEnd) {
           return false;
         }
 

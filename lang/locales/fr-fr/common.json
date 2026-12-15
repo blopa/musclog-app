@@ -57,6 +57,7 @@
     "delete": "Supprimer",
     "error": "Erreur",
     "loadMore": "Charger plus",
+    "showAllTime": "Tout afficher",
     "goHome": "Retour à l'accueil",
     "increaseValue": "Augmenter la valeur",
     "ok": "OK",
@@ -233,6 +234,47 @@
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
     "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
-    "copyName": "{{name}} (Copie)"
+    "copyName": "{{name}} (Copie)",
+    "dataLogFilters": {
+      "title": "Filtres",
+      "apply": "Appliquer",
+      "reset": "Réinitialiser",
+      "clearFilters": "Effacer les filtres",
+      "buttonActive": "Filtres, {{count}} actifs",
+      "removeFilter": "Retirer le filtre : {{filter}}",
+      "searchLoadedOnly": "La recherche ne porte que sur les entrées déjà chargées. Touche « Charger plus » pour inclure les plus anciennes.",
+      "favoritesOnly": "Favoris uniquement",
+      "noResults": {
+        "title": "Aucun résultat",
+        "description": "Rien ne correspond à ta recherche et à tes filtres. Essaie d'en retirer."
+      },
+      "sections": {
+        "dateRange": "Période",
+        "mealType": "Type de repas",
+        "source": "Source",
+        "muscleGroup": "Groupe musculaire",
+        "equipment": "Équipement",
+        "workoutType": "Type d'entraînement"
+      },
+      "range": {
+        "all": "Tout l'historique",
+        "7d": "7 derniers jours",
+        "30d": "30 derniers jours",
+        "90d": "90 derniers jours"
+      },
+      "foodSource": {
+        "user": "Personnalisé",
+        "foundation": "Intégré",
+        "openfood": "Open Food Facts",
+        "usda": "USDA",
+        "cnf": "Fichier canadien sur les éléments nutritifs",
+        "musclog": "Musclog",
+        "ai": "IA"
+      },
+      "exerciseSource": {
+        "app": "Intégré",
+        "user": "Personnalisé"
+      }
+    }
   }
 }

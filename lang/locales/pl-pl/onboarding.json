@@ -130,7 +130,6 @@
         "bodyFat": "Tkanka tłuszczowa",
         "nutrition": "Odżywianie",
         "totalCalories": "Kalorie łącznie",
-        "activeCalories": "Kalorie aktywne",
         "basalMetabolicRate": "Metabolizm podstawowy",
         "exerciseSession": "Treningi",
         "leanBodyMass": "Masa beztłuszczowa",
@@ -182,14 +181,19 @@
       "importData": "Importuj dane",
       "importOptically": "Importuj dane z innego telefonu",
       "personalizedSetup": "Konfiguracja spersonalizowana",
-      "personalizedSetupSteps": "11 kroków",
-      "personalizedSetupSubtitle": "Dokładne TDEE, makroskładniki i spersonalizowane zalecenia",
       "quickSetup": "Szybka konfiguracja",
-      "quickSetupSteps": "7 kroków",
       "quickSetupSubtitle": "Podstawowa konfiguracja, resztę możesz ustawić później",
       "aiSetup": "Konfiguracja z AI",
       "aiSetupSubtitle": "Porozmawiaj z AI albo pozwól, by przeprowadził cię wywiad ChatGPT lub Claude",
-      "viewPrivacy": "Zobacz Politykę prywatności"
+      "viewPrivacy": "Zobacz Politykę prywatności",
+      "focusTitle": "Co chcesz śledzić?",
+      "focusWorkouts": "Treningi",
+      "focusWorkoutsSubtitle": "Plany, sesje na żywo, siła i postępy",
+      "focusNutrition": "Odżywianie",
+      "focusNutritionSubtitle": "Kalorie, makroskładniki, dziennik posiłków i skaner kodów",
+      "focusBoth": "Treningi i odżywianie",
+      "focusBothSubtitle": "Pełne możliwości Musclog",
+      "focusNote": "Możesz to zmienić w dowolnej chwili w Ustawieniach. Twoja historia pozostanie zapisana."
     },
     "quickPreferences": {
       "title": "Zaczynamy",
@@ -383,6 +387,19 @@
       "subtitle": "Kim ma być twój trener AI? Możesz to zmienić w każdej chwili w ustawieniach AI.",
       "continue": "Dalej",
       "keepLoggy": "Zostaw Loggy"
+    },
+    "setupMethod": {
+      "title": "Jak chcesz skonfigurować aplikację?",
+      "subtitle": "Wybierz tempo, które najbardziej Ci odpowiada",
+      "steps_one": "{{count}} krok",
+      "steps_few": "{{count}} kroki",
+      "steps_many": "{{count}} kroków",
+      "steps_other": "{{count}} kroku",
+      "personalizedNote": {
+        "both": "Dokładne TDEE, makroskładniki i zalecenia treningowe",
+        "workout": "Twój trening, doświadczenie i wymiary ciała, dla dopasowanego planu",
+        "nutrition": "Dokładne TDEE, kalorie i makroskładniki"
+      }
     }
   }
 }

@@ -2,10 +2,10 @@ import { Appearance } from 'react-native';
 
 import { THEME_IDS, type ThemeId } from './constants/settings';
 import { SettingsService } from './database/services/SettingsService';
-import { DEFAULT_THEME_BY_MODE, skinIdOf } from './theme.registry';
+import { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS } from './theme.registry';
 import { RADIUS } from './theme.shape';
 import { themeColorsById } from './theme.tokens';
-import { resolveSkin, type Skin, type SkinId } from './utils/skin';
+import { resolveSkin, type Skin } from './utils/skin';
 import { resolveThemeId } from './utils/themeSelection';
 
 export { addOpacityToHex } from './theme.tokens';
@@ -427,7 +427,7 @@ export type Theme = ReturnType<typeof createTheme>;
 export const THEMES = Object.fromEntries(
   THEME_IDS.map((themeId) => {
     const palette = themeColorsById[themeId];
-    const skin = resolveSkin(skinIdOf(themeId) as SkinId, {
+    const skin = resolveSkin(THEME_DEFINITIONS[themeId], {
       card: palette.background.card,
       ink: palette.text.primary,
       inkSecondary: palette.text.secondary,

@@ -10,11 +10,20 @@ function code(...segments: string[]): string {
 }
 
 describe('home heatmaps', () => {
-  it('is mounted once by the home screen, which reads no heatmap setting or data itself', () => {
-    const screen = code('app', 'app', '(tabs)', 'index.tsx');
+  it('is mounted once by HomeBody, which reads no heatmap setting or data itself', () => {
+    const body = code('components', 'home', 'HomeBody.tsx');
 
-    expect([...screen.matchAll(/<HomeHeatmaps\b/g)]).toHaveLength(1);
-    expect(screen).not.toMatch(/homeHeatmap|useActivityHeatmapDays/);
+    expect([...body.matchAll(/<HomeHeatmaps\b/g)]).toHaveLength(1);
+    expect(body).not.toMatch(/homeHeatmap|useActivityHeatmapDays/);
+  });
+
+  it('keeps heatmap setting and data reads out of the home screen and shell', () => {
+    for (const file of [
+      code('app', 'app', '(tabs)', 'index.tsx'),
+      code('components', 'home', 'useHomeShell.tsx'),
+    ]) {
+      expect(file).not.toMatch(/homeHeatmap|useActivityHeatmapDays/);
+    }
   });
 
   it('subscribes only after it has decided to show something', () => {

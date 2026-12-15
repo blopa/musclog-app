@@ -1,6 +1,12 @@
 import { differenceInCalendarDays } from 'date-fns';
 
 import {
+  DEFAULT_TRACKING_FOCUS,
+  type TrackingFocus,
+  tracksNutrition,
+  tracksWorkouts,
+} from '@/constants/trackingFocus';
+import {
   type BreakLength,
   type ComebackState,
   type ComebackTrack,
@@ -27,6 +33,9 @@ export type LapseResult = {
   suggestedTrack: ComebackTrack | null;
   breakLength: BreakLength;
   lastActivityAt: number | null;
+  lastWorkoutAt: number | null;
+  lastFoodAt: number | null;
+  lastWeighInAt: number | null;
   eligible: boolean;
 };
 
@@ -50,9 +59,14 @@ export function breakLengthForDays(days: number): BreakLength {
   return 'over6m';
 }
 
-export function detectLapse(input: LapseInput): LapseResult {
-  const workoutGapDays = input.everWorkout ? gapDays(input.lastWorkoutAt, input.now) : null;
-  const foodGapDays = input.everFood ? gapDays(input.lastFoodAt, input.now) : null;
+export function detectLapse(
+  input: LapseInput,
+  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
+): LapseResult {
+  const workoutGapDays =
+    tracksWorkouts(focus) && input.everWorkout ? gapDays(input.lastWorkoutAt, input.now) : null;
+  const foodGapDays =
+    tracksNutrition(focus) && input.everFood ? gapDays(input.lastFoodAt, input.now) : null;
 
   const workoutLapsed = workoutGapDays !== null && workoutGapDays >= COMEBACK_OFFER_MIN_GAP_DAYS;
   const foodLapsed = foodGapDays !== null && foodGapDays >= COMEBACK_OFFER_MIN_GAP_DAYS;
@@ -66,9 +80,11 @@ export function detectLapse(input: LapseInput): LapseResult {
     suggestedTrack = 'nutrition';
   }
 
-  const activity = [input.lastWorkoutAt, input.lastFoodAt, input.lastWeighInAt].filter(
-    (value): value is number => value !== null
-  );
+  const activity = [
+    tracksWorkouts(focus) ? input.lastWorkoutAt : null,
+    tracksNutrition(focus) ? input.lastFoodAt : null,
+    input.lastWeighInAt,
+  ].filter((value): value is number => value !== null);
   const lastActivityAt = activity.length > 0 ? Math.max(...activity) : null;
 
   const lapsedGaps = [
@@ -83,6 +99,9 @@ export function detectLapse(input: LapseInput): LapseResult {
     suggestedTrack,
     breakLength: breakLengthForDays(longestGap),
     lastActivityAt,
+    lastWorkoutAt: input.lastWorkoutAt,
+    lastFoodAt: input.lastFoodAt,
+    lastWeighInAt: input.lastWeighInAt,
     eligible: suggestedTrack !== null,
   };
 }
@@ -122,7 +141,12 @@ export function isComebackStalled(
   const lastMinimum =
     state.minimumDays.length > 0 ? state.minimumDays[state.minimumDays.length - 1] : null;
   const lastMinimumAt = lastMinimum ? new Date(`${lastMinimum}T00:00:00`).getTime() : 0;
-  const lastShownUp = Math.max(state.startedAt, lapse.lastActivityAt ?? 0, lastMinimumAt);
+  const ownTrackActivityAt = Math.max(
+    tracksWorkouts(state.track) ? (lapse.lastWorkoutAt ?? 0) : 0,
+    tracksNutrition(state.track) ? (lapse.lastFoodAt ?? 0) : 0,
+    lapse.lastWeighInAt ?? 0
+  );
+  const lastShownUp = Math.max(state.startedAt, ownTrackActivityAt, lastMinimumAt);
 
   return differenceInCalendarDays(today, lastShownUp) >= COMEBACK_STALL_DAYS;
 }

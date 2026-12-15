@@ -8,6 +8,7 @@ import type { ToneName } from '@/utils/skin';
 
 type PlatedKeyProps = Pick<
   PressableProps,
+  | 'accessibilityHint'
   | 'accessibilityLabel'
   | 'accessibilityState'
   | 'className'

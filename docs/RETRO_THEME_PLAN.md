@@ -1,7 +1,7 @@
 # Retro theme plan: a Memphis skin for Musclog
 
 Status: P0 to P5 shipped, P6 and P7 in progress (written 2026-12-11, updated 2026-12-12). An active plan (see "Keep documentation in sync" in `AGENTS.md`):
-update the status table as phases ship, fold the lasting rules into `AGENTS.md` (Theme) and `docs/DESIGN.md` (Skins),
+update the status table as phases ship, fold the lasting rules into `AGENTS.md` (Theme) and `docs/DESIGN_SKINS.md`,
 move the library review into `docs/RESEARCH.md`, and delete this file when it is done.
 
 ## Why
@@ -64,7 +64,7 @@ layer.**
 
 ### The codebase
 
-- The theme pipeline is `theme.registry.js` (palette per theme) → `theme.tokens.js` (semantic tree, CSS variables) →
+- The theme pipeline is `theme.registry.js` (merges each `data/themes/<id>.json` palette) → `theme.tokens.js` (semantic tree, CSS variables) →
   `theme.ts` (`createTheme`, `THEMES`) → `ThemeContext` → `useTheme`. Nothing in it describes geometry.
 - The shared seams carry the volume: `GenericCard` (80 importers), `Button` and `Button.web` (240), `TextInput` (79),
   `Chip` (48), `FilterTabs`, `ActionButton`, `NavigationMenu` and `CenterNavButton`, `BottomPopUp` and the four dialog
@@ -79,7 +79,7 @@ layer.**
 
 1. **A theme is a palette plus a skin.** The skin is plain numbers in `theme.skin.js` (CommonJS, like `theme.shape.js`),
    exposed as `useTheme().skin`. Every theme has one; `flat` is today's app with every number zero, and only
-   `kinetic-retro` declares `memphis`. Components read numbers and enums (`isPlated(skin)`), never a theme id, so a
+   a theme file's `isPlated` selects the plated geometry. Components read numbers and enums (`isPlated(skin)`), never a theme id, so a
    second skin later is data.
 2. **No library.** See above. Nothing is added to `package.json` for the skin.
 3. **The plate is a real layer, not a shadow.** A sibling `View` (rect tier) or a path in the same SVG (slab tier),
@@ -116,8 +116,7 @@ layer.**
 - `AGENTS.md` (Theme): the sentence "A theme carries no component-level presentation flags" gives way to the skin rule:
   a theme may carry a skin, which is geometry as numbers; components never branch on a theme id; palette-only themes use
   `flat`; Retro-only literals (the swatches) live in `theme.skin.js`, not in components.
-- `docs/DESIGN.md`: a "Skins" section next to the palettes (the numbers above, the two tiers, the plate rule, decoration
-  and type rules, the website exception).
+- `docs/DESIGN_SKINS.md` covers the numbers above, the two tiers, the plate rule, decoration and type rules, and the website exception.
 - `components/__tests__/deslopGuards.test.ts`: every ceiling stays where it is. Files under `components/skin/` get a
   named, reasoned allowlist for the few things the skin legitimately needs (an outline, an offset layer, the display
   family), and a new guard fails on `themeId ===` or a theme id string in a component.
@@ -130,7 +129,7 @@ layer.**
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `theme.color.js`               | The one copy of the colour helpers (`addOpacityToHex`, `mixHex`, `contrastRatio`, `legibleOn`, `readableInk`) |
 | `theme.skin.js`                | The `flat` and `memphis` skins, `MEMPHIS_SWATCHES`, `MEMPHIS_TONES` (fill, ink, softer ink, plate)            |
-| `theme.registry.js`            | `skin: 'memphis'` on the dark `kinetic-retro`; `skinIdOf(themeId)`                                            |
+| `data/themes/`                 | `isPlated` and `hasBackground` on the Retro theme files; `theme.registry.js` `skinIdOf(themeId)`              |
 | `theme.tokens.js`              | `colorfulCard.ink` and `inkSecondary`                                                                         |
 | `theme.audit.js`               | The summary card checked in its own ink                                                                       |
 | `utils/skin.ts`                | `Skin` type, `resolveSkin`, `isPlated`, `plateOffsetFor`; `Theme.skin` in `theme.ts`                          |
@@ -188,7 +187,7 @@ Screens do not change; only the shared components do, plus decoration presets on
 - [x] `theme.color.js`, `theme.skin.js`, `skinIdOf`, `utils/skin.ts`, `Theme.skin`.
 - [x] The dark Retro palette; the summary card's ink tokens and audit; Loggy's greens; `npm run check-palette` passes.
 - [x] `utils/__tests__/skin.test.ts`.
-- [ ] `AGENTS.md`, `docs/DESIGN.md` and `README.md` for the skin rule and the dark Retro.
+- [ ] `AGENTS.md`, `docs/DESIGN.md`, `docs/DESIGN_SKINS.md` and `README.md` for the skin rule and the dark Retro.
 - [ ] `deslopGuards` scoped allowlist for `components/skin/`, and the theme-id guard.
 - [ ] The ten locale descriptions of Retro (the first draft described a light theme).
 - [ ] Regenerate the Game Boy palette (`npm run gb:gen-themes`).

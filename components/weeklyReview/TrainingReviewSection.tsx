@@ -18,12 +18,12 @@ import { StatStrip } from '@/components/StatStrip';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { TextButton } from '@/components/theme/TextButton';
+import { ComebackCheckinPrompt } from '@/components/weeklyReview/ComebackCheckinPrompt';
 import { WorkoutRecommendationList } from '@/components/workout/WorkoutRecommendationList';
 import type { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { FEEL_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
 import type { ComebackFeel } from '@/utils/comeback/comebackState';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import {
@@ -47,8 +47,6 @@ import {
 type Overview = Awaited<ReturnType<typeof WeeklyReviewService.overview>>;
 
 const VISIBLE_RECORDS = 3;
-
-const FEELS: ComebackFeel[] = ['easy', 'right', 'hard'];
 
 export function ReviewSectionHeader({
   title,
@@ -112,7 +110,7 @@ export function TrainingReviewSection({
 }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const { units } = useSettings();
+  const { units, trackingFocus } = useSettings();
   const { formatInteger } = useFormatAppNumber();
   const [showTargets, setShowTargets] = useState(false);
   const [showAllRecords, setShowAllRecords] = useState(false);
@@ -126,7 +124,7 @@ export function TrainingReviewSection({
   const verdicts = decided?.goals ?? training.proposal.goals;
   const reasons = decided?.reasons ?? training.proposal.reasons;
   const state = trainingHalfState(data.activity);
-  const reviewable = hasWeeklyActivity(data.activity);
+  const reviewable = hasWeeklyActivity(data.activity, trackingFocus);
   const weightUnit = t(getWeightUnitI18nKey(units));
   const weekday = (value: number) =>
     new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric' }).format(
@@ -354,25 +352,12 @@ export function TrainingReviewSection({
         </SkinBox>
       ) : null}
 
-      {training.canDecide && !decided && training.comebackCheckin ? (
-        <View className="gap-3" testID="review-training-comeback">
-          <Text className="text-xs font-semibold text-text-secondary">
-            {t('weeklyReview.comebackCheckin.title')}
-          </Text>
-          <Text className="text-sm text-text-secondary">
-            {t('weeklyReview.comebackCheckin.question', { week: training.comebackCheckin.week })}
-          </Text>
-          <View className="gap-2">
-            {FEELS.map((feel) => (
-              <ListRow
-                key={feel}
-                title={t(FEEL_LABEL_KEYS[feel])}
-                disabled={busy}
-                onPress={() => onComebackCheckin(training.comebackCheckin!.week, feel)}
-              />
-            ))}
-          </View>
-        </View>
+      {!decided && training.comebackCheckin ? (
+        <ComebackCheckinPrompt
+          week={training.comebackCheckin.week}
+          busy={busy}
+          onAnswer={onComebackCheckin}
+        />
       ) : null}
 
       {training.canDecide && !decided && !training.comebackCheckin ? (

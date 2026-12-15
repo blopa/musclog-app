@@ -95,6 +95,11 @@
       "yesterday": "Wczoraj"
     },
     "noDataAvailable": "Brak danych",
+    "emptyPeriod": {
+      "title": "Brak wpisów w tym okresie",
+      "lastEntry": "Ostatni wpis: {{value}}, {{date}}",
+      "lastEntryDateOnly": "Ostatni wpis: {{date}}"
+    },
     "noHistoryDataAvailable": "Brak historii danych",
     "manageMetricData": {
       "title": "Historia pomiarów",
@@ -105,8 +110,6 @@
       "metricOptions": "Opcje pomiaru",
       "editEntry": "Edytuj wpis",
       "editEntryDesc": "Zmień wartość i datę",
-      "duplicateEntry": "Duplikuj wpis",
-      "duplicateEntryDesc": "Utwórz kopię z nową datą",
       "deleteEntry": "Usuń wpis",
       "deleteEntryDesc": "Usuń ten wpis pomiaru"
     },

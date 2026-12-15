@@ -123,7 +123,7 @@ describe('notes screen create param', () => {
   });
 
   it('makes the home add-note action open the editor through the create param', () => {
-    const source = readFileSync(join(root, 'app/app/(tabs)/index.tsx'), 'utf8');
+    const source = readFileSync(join(root, 'components/home/useHomeShell.tsx'), 'utf8');
 
     expect(source).toContain(
       "add_note: () => router.navigate({ pathname: '/app/notes', params: { create: '1' } }),"

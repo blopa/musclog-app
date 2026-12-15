@@ -104,6 +104,7 @@ import {
   SPEECH_LOCAL_MODEL_SETTING_TYPE,
   type SpeechEngineChoice,
   type SpeechLocalModelChoice,
+  TRACKING_FOCUS_SETTING_TYPE,
   USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
   USE_HOSTED_AI_SETTING_TYPE,
   USE_MUSCLOG_FREE_TIER_SETTING_TYPE,
@@ -122,6 +123,7 @@ import {
   WRITE_HEALTH_WORKOUTS_SETTING_TYPE,
   YEAR_REVIEW_DISMISSED_YEAR_SETTING_TYPE,
 } from '@/constants/settings';
+import { parseTrackingFocus, type TrackingFocus } from '@/constants/trackingFocus';
 import { type AiConsentRecords, parseAiConsentRecords } from '@/utils/aiConsent';
 import { type AiImageTier, parseAiImageTier } from '@/utils/aiImagePlan';
 import { parseAiProviderOrder, serializeAiProviderOrder } from '@/utils/aiProviderOrder';
@@ -363,6 +365,7 @@ export const SETTINGS = {
     },
     serialize: (value: number | null) => (value === null ? '' : String(value)),
   } satisfies SettingDefinition<number | null>,
+  trackingFocus: choiceSetting<TrackingFocus>(TRACKING_FOCUS_SETTING_TYPE, parseTrackingFocus),
 } as const;
 
 export type SettingName = keyof typeof SETTINGS;

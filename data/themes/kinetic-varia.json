@@ -1,0 +1,23 @@
+{
+  "mode": "dark",
+  "extends": "dark",
+  "isPlated": false,
+  "hasBackground": false,
+  "backgroundStrength": 0.5,
+  "colorScheme": {
+    "surfaceAccent": "#2b1a0c",
+    "brandPrimary": "#fb923c",
+    "brandBright": "#fdba74",
+    "brandPale": "#fed7aa",
+    "brandDeep": "#ea580c",
+    "brandSurface": "#7c2d12",
+    "statusError": "#f43f5e",
+    "statusRose": "#fb7185",
+    "statusWarning": "#facc15",
+    "statusAmber": "#fde047",
+    "statusInfo": "#38bdf8",
+    "statusIndigo": "#818cf8",
+    "statusPurple": "#c084fc",
+    "statusPink": "#f472b6"
+  }
+}

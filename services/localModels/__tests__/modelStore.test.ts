@@ -287,7 +287,11 @@ describe('starting a download', () => {
     expect([...mockFs.keys()].some((key) => key.includes('/.partial'))).toBe(false);
     expect(reportAiEvent).toHaveBeenCalledWith(
       'local-model-checksum-mismatch',
-      expect.objectContaining({ file: 'LFM2.5-VL-450M-Q4_0.gguf', origin: 'download' })
+      expect.objectContaining({
+        file: 'LFM2.5-VL-450M-Q4_0.gguf',
+        origin: 'download',
+        resumed: false,
+      })
     );
   });
 
@@ -531,6 +535,29 @@ describe('resuming on Android, where the download appends to the file on disk', 
     expect(mockFs.get(`${FOLDER}/${file.path}`)?.size).toBe(file.bytes);
   });
 
+  it('tags a checksum failure with whether the download was resumed and which build paused it', async () => {
+    mockFs.set(dest, { dir: false, size: 3000 });
+    mockStorage.set(
+      LOCAL_MODEL_DOWNLOAD_STATE,
+      JSON.stringify({
+        revision: DEFAULT_LOCAL_MODEL.revision,
+        path: file.path,
+        selection: { withProjector: false },
+        resumeData: '1000',
+        appVersion: '2.20.5',
+      })
+    );
+    appendLikeAndroid();
+    mockBadHash = file.path;
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(reportAiEvent).toHaveBeenCalledWith(
+      'local-model-checksum-mismatch',
+      expect.objectContaining({ origin: 'download', resumed: true, pausedBuild: '2.20.5' })
+    );
+  });
+
   it('starts over when the saved download has no file left', async () => {
     savePause(1000);
     appendLikeAndroid();
@@ -568,6 +595,67 @@ describe('resuming on Android, where the download appends to the file on disk', 
 
     expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'http' });
     expect(mockFs.has(dest)).toBe(false);
+  });
+
+  it('discards the partial and restarts cleanly when a resumed request returns HTTP 200 instead of 206', async () => {
+    const fs = jest.requireMock('expo-file-system/legacy');
+    mockFs.set(dest, { dir: false, size: 3000 });
+    savePause(3000);
+    fs.createDownloadResumable.mockImplementationOnce(
+      (_url: string, to: string, _options: object, _progress: unknown, offset?: string) => ({
+        downloadAsync: async () => {
+          resumeData.push(offset);
+          const kept = offset === undefined ? 0 : (mockFs.get(to)?.size ?? 0);
+          mockFs.set(to, { dir: false, size: kept + file.bytes });
+
+          return { status: 200, uri: to };
+        },
+      })
+    );
+    appendLikeAndroid();
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(resumeData).toStrictEqual(['3000', undefined]);
+    expect(localModelStore.getSnapshot().state.kind).toBe('ready');
+    expect(mockFs.get(`${FOLDER}/${file.path}`)?.size).toBe(file.bytes);
+  });
+
+  it('reports resumed: false when a discarded partial restarts fresh on the mirror and fails checksum', async () => {
+    const fs = jest.requireMock('expo-file-system/legacy');
+    mockFs.set(dest, { dir: false, size: 3000 });
+    mockStorage.set(
+      LOCAL_MODEL_DOWNLOAD_STATE,
+      JSON.stringify({
+        revision: DEFAULT_LOCAL_MODEL.revision,
+        path: file.path,
+        selection: { withProjector: false },
+        resumeData: '3000',
+        appVersion: '2.20.5',
+      })
+    );
+    fs.createDownloadResumable.mockImplementationOnce(
+      (_url: string, to: string, _options: object, _progress: unknown, offset?: string) => ({
+        downloadAsync: async () => {
+          resumeData.push(offset);
+          const kept = offset === undefined ? 0 : (mockFs.get(to)?.size ?? 0);
+          mockFs.set(to, { dir: false, size: kept + file.bytes });
+
+          return { status: 200, uri: to };
+        },
+      })
+    );
+    appendLikeAndroid();
+    mockBadHash = file.path;
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(resumeData).toStrictEqual(['3000', undefined]);
+    expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'checksum' });
+    expect(reportAiEvent).toHaveBeenCalledWith(
+      'local-model-checksum-mismatch',
+      expect.objectContaining({ origin: 'download', resumed: false, pausedBuild: undefined })
+    );
   });
 });
 

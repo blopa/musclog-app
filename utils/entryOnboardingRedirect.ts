@@ -1,6 +1,7 @@
 import type { useRouter } from 'expo-router';
 
 import { handleError } from '@/utils/handleError';
+import { toHref } from '@/utils/onboardingRoutes';
 import { getCurrentOnboardingStep, isOnboardingCompleted } from '@/utils/onboardingService';
 
 type Router = ReturnType<typeof useRouter>;
@@ -15,7 +16,7 @@ function replaceIfNeeded(router: Router, currentPath: string | undefined, target
     return;
   }
 
-  router.replace(targetPath as never);
+  router.replace(toHref(targetPath));
 }
 
 export async function runEntryOnboardingRedirect(

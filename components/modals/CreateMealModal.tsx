@@ -15,8 +15,8 @@ import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
@@ -685,12 +685,7 @@ function CreateMealForm({
       title={getTitle()}
       headerRight={
         !isQuickTrack && meal ? (
-          <MenuButton
-            accessibilityLabel={t('common.a11y.moreOptions')}
-            size="md"
-            className="p-2"
-            onPress={() => setMealOptionsMenuVisible(true)}
-          />
+          <HeaderMenuButton onPress={() => setMealOptionsMenuVisible(true)} />
         ) : undefined
       }
       footer={

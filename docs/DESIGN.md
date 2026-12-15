@@ -10,11 +10,11 @@ describes how to use them.
 Nine named palettes ship. Six are dark: Kinetic Depth (emerald, the default), Kinetic Shock
 (pink), Kinetic Volt (electric yellow), Kinetic Varia (orange), Scope (`kinetic-scope`, lime) and
 Retro Dark (`kinetic-retro`, light green with a dark purple accent surface, drawn with the Memphis skin
-described under Skins). Three are light: Kinetic Light (emerald), Kinetic Blush (raspberry) and
+described in [Skins](DESIGN_SKINS.md)). Three are light: Kinetic Light (emerald), Kinetic Blush (raspberry) and
 Retro Light (`kinetic-retro-light`, deep green with a lilac accent surface and the Memphis skin).
 
 **A theme's identity lives in its brand and status colours, not in its surfaces.** Every theme starts
-from the neutral base of its mode (`DARK_BASE` or `LIGHT_BASE` in `theme.registry.js`): grey
+from the neutral base of its mode (`data/themes/base-dark.json` or `base-light.json`, which each theme file extends): grey
 surfaces and hairline with no cast of any hue, neutral ink, and near-black or near-white contrast
 between them. A theme adds one accent, its shades, its status hues and `surfaceAccent`, the one
 surface that stays tinted. Tinting every surface spreads the brand across the whole screen at low
@@ -38,84 +38,7 @@ preferred access pattern.
 
 ### Skins
 
-A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
-type and press motion. `theme.skin.js` defines them (plain JavaScript, like `theme.shape.js`), `theme.registry.js`
-names each theme's skin and `utils/skin.ts` resolves it into `useTheme().skin`. Seven themes use `flat`, which is the
-app as it has always looked and has every number at zero. Both Retro themes use `memphis`: thick black outlines, hard
-coloured offset plates instead of soft shadows, chamfered and slanted slabs, squiggles, triangles, halftone dots, spark
-dashes and stairs, sticker icons and a heavy italic display face. The plan and its status are in
-`docs/RETRO_THEME_PLAN.md`.
-
-| Skin number                    | flat | memphis          |
-| ------------------------------ | ---- | ---------------- |
-| `outline` regular / strong     | 0    | 2 / 3            |
-| `plateOffset` sm / md / lg     | 0    | 4 / 6 / 8        |
-| `cut` chamfer / slant / jitter | 0    | 12 / 8 / 3       |
-| `pressTravel`                  | 0    | 1                |
-| `decorDensity`                 | 0    | 1                |
-| `displayFont`                  | none | Rubik 800 italic |
-
-- **Components read numbers, never a theme id.** `isPlated(skin)` and the offsets decide what is drawn; a new look is a
-  new skin, not a branch. `deslopGuards.test.ts` fails on a theme id spelled in a component outside the theme picker.
-- **The type says which skin it is.** `Skin` is `FlatSkin | PlatedSkin`, and only a plated one has `tones`, `swatches`
-  and a display face. `isPlated(skin)` narrows to it, so a component drawn under both writes its flat colour in the other
-  arm; a component drawn only when plated calls `usePlatedSkin()` (it throws on a flat skin) and needs no fallback.
-- **A skin's colours are its own.** `MEMPHIS_SWATCHES` (the twelve Memphi colours) and `MEMPHIS_TONES` (a fill, its ink,
-  a softer ink and the plate behind it) live in `theme.skin.js`; ink is black on every swatch except purple, which takes
-  white. Components receive a tone and never write a hex (the guard fails on one under `components/skin/`). Bright
-  surfaces carry their own ink: the Daily Summary card reads `colorfulCard.ink`, which equals the text ink on the flat
-  themes, and `theme.audit.js` checks it.
-- **The plate is a layer, never a shadow.** A sibling `View` or a path in the slab's SVG, offset down and right, with the
-  wrapper padded by the offset so a press (the face moving by `pressTravel` times the offset) never moves the layout.
-  No `shadowColor`, `boxShadow` or `elevation`, so the halo rule stands and Android 8 draws the same thing. Reduced
-  motion makes the press instant and nothing loops.
-- **Two tiers.** `rect` is Views only and is the form for anything repeated in a list; `slab` is one SVG path and is for
-  hero cards, sheets, dialogs and buttons, about a dozen on a screen at most. The flat skin renders today's plain `View`.
-- **A plated surface is three views, so a caller's style has two homes.** Margin, flex and position belong to the
-  outer wrapper; padding, alignment and gap to the face (`splitSkinStyle`). A surface bounded by its parent's height
-  takes `constrainContent`, or its scroller grows instead of scrolling.
-- **Every field shares one face: `FieldSurface`** (`components/skin/FieldSurface.tsx`): the dark tone, no plate, the
-  regular outline (strong and primary-coloured while focused, error-coloured while invalid) and, by default, the slab
-  tier with a small cut (`cutScale` 0.4) so a text input, a drop-down selector, a stepper value and a search field
-  all lean the same way. A field is a slab because forms hold a handful, never a list; a row repeated in a list keeps
-  `tier="rect"`. A new field-like control wraps its box in `FieldSurface` instead of styling a border.
-- **Lists and switches are one plated card.** `PlatedList` (`components/skin/PlatedList.tsx`) is the card behind `ListGroup` (unless `flush`) and `ToggleInput`: dark tone, `md` plate, regular outline and solid dividers as thick as the outline, edge to edge. `ListGroupContext` carries each row's `index`, so `SettingsCard` cycles its sticker tone and tilt down the list and ends in a yellow chevron chip that presses into its plate; a plated subtitle may take two lines rather than be cut off. Rows take `padding.lg` across and `gap.base` between parts, because the plate and outline already use up room. A row's padding and gap go on an inner `View`, never on a `Pressable` style function, which NativeWind drops on web. Every switch is `Switch` (`components/theme/Switch.tsx`), the one file allowed to import React Native's (ESLint enforces it), so no screen can stay flat by accident. Plated, it is a square-cornered track with a hard plate: on is the primary tone with a black outline and a yellow knob carrying a check, off is the dark tone with a light outline and a grey knob, so state never rests on colour alone. A caller-built icon tile inside a `ToggleInput` row is left as the caller drew it.
-- **Selectable rows are stickers.** `OptionsSelector` and `OptionsMultiSelector` draw each row through `components/skin/PlatedOptionRow.tsx`: `sm` plates that cycle through the tones down the list, a tilted framed tile for the icon or photo, and a square checkbox or round radio that turns yellow with a check. A selected row fills with the primary tone. Rect tier only, since these lists are long.
-- **Food search results are stickers too.** `FoodSearchItemCard` and the saved-meal rows of the food search draw through `components/skin/PlatedResultRow.tsx`: the option row's cycling plates and tilted tile, plus a square primary-tone add key. A tile is never blank; a food with no photo, or one that fails to load, shows its icon.
-- **Macro tiles wear their chart colour.** The tiles on Food details are lilac, green and yellow slabs for protein, carbs and fat (`MACRO_TONES` in `utils/skin.ts`, the mapping the charts use), with the figure in the display face, sized from the measured tile. The "Additional nutrition" box under them (`AdditionalNutritionCard`) is a plated list like a settings list, with its title on a cyan band in the display face.
-- **Camera controls are stickers.** Close, torch, gallery, energy unit and note are square plated keys, the mode picker is a paper bar with a green chip, and the shutter is a yellow coin like the bottom bar's camera button. Each is opaque with its own ink, so it stays legible over the preview.
-- **A bar label gets its whole slot.** In a plated skin the camera coin takes its own width, the chip and the labels have next to no side padding, and a label that is still too long shrinks (`fitLabelFontSize`, never below 9). Keep a bar label (`home.navigation.*`) to one short word.
-- **A slider has a square knob.** Plated, `Slider` draws an outlined track and a yellow knob on a hard plate over the native slider, which stays barely visible to keep touch and accessibility; `thumbColor` and `trackColor` apply to flat themes only.
-- **The calorie target is a hero slab.** `CalorieTargetCard` is a primary-tone slab with a pink plate, display-font figure, plated plus and minus keys and a tilted chip for deficit, surplus or maintenance.
-- **The first-workout plan preview is a hero slab over stickers.** `PlanPreviewCard` (`components/onboarding/PlanPreviewCard.tsx`) puts the plan name and tilted stat chips on a primary-tone slab with a pink plate, then gives each day its own row on a cycling plate, never boxes inside a box.
-- **A titled section is a band card.** `PlatedBandCard` (`components/skin/PlatedBandCard.tsx`) is a plated card with its title in the display face on a coloured band, and optional sticker, subtitle and square keys, which drop under the title when it needs the room. Past workout details uses it for the volume trend, the muscles worked and every exercise (tones cycle down the list, with the plate matching); above them the total time is a primary-tone hero slab over two `PlatedStatTile`s, and a best set is a yellow sticker row.
-- **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
-  and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
-  one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.
-- **A logged food is a summary too.** `PlatedFoodLogSummary` puts the name and the date and time on a primary slab, then meal type and portion as two `PlatedStatTile`s (orange and cyan, clear of the macro tiles below) with a sticker icon; flat themes keep one card.
-
-- **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
-  warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
-  `Sticker` for the icon, which gives way when the layout is cramped. A callout that can expand presses into its plate.
-- **A hand-built box or button uses `SkinBox` / `SkinPressable`** (`components/skin/SkinBox.tsx`), never its own border and fill alone. Flat, both render the `View` or `Pressable` they replaced, class for class. Plated, the box becomes an `sm` plate: placement classes stay outside, padding and layout stay on the face, and its own background, border and radius are dropped (`utils/skinBox.ts`). Neither adds an accessibility role, so a card holding its own buttons never becomes a button around them on web; pass the role where it is one. `tone` says what it means: `info` cyan, `success` and `primary` green, `warning` orange, `error` pink, `highlight` yellow, `feature` lilac, none the dark tone. Inside a bright tone every `text-*` class is re-pointed to the box’s ink, and a dark plated surface nested in it gets the theme’s colours back (`RestoredInkContext`). A colour picked in JavaScript (an icon, a `style` colour) is not re-pointed: take `useSkinInk(tone) ?? <the flat colour>`. The on-accent ink (`text-text-on-accent`) in a box that is itself the accent surface (`primary`) resolves to the box’s ink, so a selected label never vanishes into its own fill.
-- **An icon tile or round icon badge is `IconBadge`** (`components/theme/IconBadge.tsx`), or `Sticker` with `flatClassName` when the flat form is built from classes: the tinted circle or tile on a flat theme, an outlined sticker when plated. A boxed `ListRow` (`card`, `filled`) and a date or time field plate themselves.
-- **`components/__tests__/skinnedCardsGuard.test.ts` fails on a rounded card built from a plain `View` or `Pressable`.** A file that draws its own skin branch, or a box that must stay flat (a picture frame, a chart tooltip, the dense set table), is listed there with its count and reason.
-- **The smaller controls have plated forms of their own.** A filled or elevated `IconButton` is a square dark key and a media one a paper key, both in the same footprint; a ghost one stays bare, like a text link. `SegmentedControl` plates its pill form too, `ListAddButton` is a plated row with a plus sticker, `QuoteCallout` is an info box, and underline tabs become `FilterTabs` chips. Hand-built choice cards draw through `PlatedOptionCard`.
-- **One shape, one component.** A small square plated button is `PlatedKey` (`components/skin/PlatedKey.tsx`), the
-  centred dialogs (`CenteredModal`, `ConfirmationModal`, `SelectModal`) take their box from `DialogSurface`
-  (`components/modals/DialogSurface.tsx`) in both skins, and rows that lean in turn take `tiltFor(index)`.
-- **Decoration is furniture.** Static, hidden from assistive technology (`DECORATIVE_SVG_PROPS`), `pointerEvents="none"`,
-  behind the content, and nothing at all when `decorDensity` is 0. A guard checks every file under `components/skin/decor/`.
-- **One display face, for headings and hero numerals.** Rubik ExtraBold Italic, loaded only while the memphis skin is
-  active, with the system bold italic until it arrives; body text, inputs and tabular numbers keep the system font.
-- **The launcher icon follows the skin.** A flat theme recolours the glossy tile; the memphis icon is drawn from the
-  skin's own tones (`scripts/theme-icon-memphis.js`): the cut slab on its plate, sticker lettering and a little decoration.
-- Radii and border widths stay the global ones. The public website draws the same skin when Retro is picked, from one
-  stylesheet (`components/website/retroSkinCss.ts`) keyed on `<html data-skin="memphis">`: pages name their blocks with
-  inert `site-*` classes and carry no Retro styles of their own. Behind every page `WebsiteWrapper` draws the app's
-  `MemphisBackground`, repeated at its own 360 by 760 size (stretched over a desktop window it would grow about five
-  times), so an outlined control with no solid fill of its own takes `site-solid` to stay opaque. Shapes are limited to
-  the home page's hero and closing block, and every other theme keeps the plain website.
+See [Skins](DESIGN_SKINS.md) for the theme file format, plated components, patterned backgrounds and checks for a new theme.
 
 ### Surfaces that do not follow the theme
 
@@ -443,20 +366,20 @@ Use the shared components under `components/theme/` before adding a local button
 Every pressable should cover its visible surface and provide feedback through state, haptics where
 appropriate, or both. Pick by what the control is, not by how it looks today:
 
-| Control                                                                 | Component                                                                  |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Labeled action (primary, secondary, outline, destructive)               | `Button`                                                                   |
-| Text-only secondary action ("Show all", "Edit goal", a quiet "Discard") | `TextButton` (`tone`: `accent` / `danger` / `muted`)                       |
-| Icon-only action (steppers, prev/next, back, more, remove ×)            | `IconButton` (`filled` / `elevated` / `ghost`; `media` over a photo)       |
-| One choice among several, or a compact action pill                      | `Chip` (`outline` for choices, `solid` for actions and the weekday picker) |
-| A row that opens something (history entry, sheet action, rule summary)  | `ListRow` (`card` / `filled`; `grouped` inside a `ListGroup`)              |
-| A list of settings, menu items or destinations                          | `ListGroup` of `ListRow variant="grouped"` (or `SettingsCard` rows)        |
-| A small heading above a group of content                                | `SectionLabel`                                                             |
-| A screen's title, back button and header actions                        | `ScreenHeader` (see Screen headers)                                        |
-| Two to five mutually exclusive options shown side by side               | `SegmentedControl` — one form per screen (see below)                       |
-| A number the user types, kept as their own text                         | `NumericTextField` (`hero` / `field` / `cell`)                             |
-| A number the control owns (portion, plate weight)                       | `StepperInput` / `StepperInlineInput`                                      |
-| A search box or any labeled text field                                  | `TextInput` (`label=""` + a `Search` icon for search); never a raw input   |
+| Control                                                                 | Component                                                                    |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Labeled action (primary, secondary, outline, destructive)               | `Button`                                                                     |
+| Text-only secondary action ("Show all", "Edit goal", a quiet "Discard") | `TextButton` (`tone`: `accent` / `danger` / `muted`)                         |
+| Icon-only action (steppers, prev/next, back, more, remove ×)            | `IconButton` (`filled` / `elevated` / `ghost`; `header`; `media` on a photo) |
+| One choice among several, or a compact action pill                      | `Chip` (`outline` for choices, `solid` for actions and the weekday picker)   |
+| A row that opens something (history entry, sheet action, rule summary)  | `ListRow` (`card` / `filled`; `grouped` inside a `ListGroup`)                |
+| A list of settings, menu items or destinations                          | `ListGroup` of `ListRow variant="grouped"` (or `SettingsCard` rows)          |
+| A small heading above a group of content                                | `SectionLabel`                                                               |
+| A screen's title, back button and header actions                        | `ScreenHeader` (see Screen headers)                                          |
+| Two to five mutually exclusive options shown side by side               | `SegmentedControl` — one form per screen (see below)                         |
+| A number the user types, kept as their own text                         | `NumericTextField` (`hero` / `field` / `cell`)                               |
+| A number the control owns (portion, plate weight)                       | `StepperInput` / `StepperInlineInput`                                        |
+| A search box or any labeled text field                                  | `TextInput` (`label=""` + a `Search` icon for search); never a raw input     |
 
 **`SegmentedControl`: full width or `pill`, never both on one screen.** (`pill` names the compact form; it is drawn on the control radius like the full-width track, not as a capsule.) The full-width variants
 (`elevated`, `outline`, `gradient` differ only in their track) are for a choice that switches what
@@ -541,14 +464,15 @@ Choose by what is being created, not by which screen you are on. Take the first 
   that unmounts it (it uses `useCloseAfterNestedModals`) passes `nested.closeAfterNested` as
   `onDiscard` and puts the dialog inside its `NestedModalScope`. Saving never asks. A new meal, food, workout, exercise, meal photo set or AI estimate is kept as a draft instead: back and the X close at once, reopening refills it with one "Draft restored · Start over" line at the top (`DraftRestoredNotice`), and `useFormDraft` (`hooks/useFormDraft.ts`) does the saving. Asking is for editing something that exists and for short forms with no draft. The draft is encrypted under `formDraft.<kind>` (`utils/drafts/`, tolerant zod schemas, no expiry, never in backups; a new meal, Quick track meal, My Meals' generator and the camera each have their own). Keep the typed fields in one object (`useFormFields`), so restoring and Start over are one assignment, and pass it as `data`, or `null` while nothing was typed. Call `draft.complete()` after a successful save, never remount a visible modal to reset, and keep a hidden form pristine on each open (`useOpenSession`). A form opened with its own content (a searched name, a template, pre-filled foods) passes `enabled: false`, so it never reads or overwrites the unfinished draft, and asks before closing. Photos are copied to `documents/drafts/` (web keeps text only) and boot removes orphans. Editing an existing record, API keys and cycle data get no draft. In a guarded form, blank values are equal while `0` and `false` are values, and the baseline hook comes after the form's state hooks.
 - A control that can open the Add food sheet gets its rows from `useAddFoodSheet`
-  (`hooks/useAddFoodSheet.ts`, which takes the visibility and holds one `panel` with the chosen
+  (`hooks/useAddFoodSheet.ts`, which takes the visibility and a `reopen` callback, and holds one `panel` with the chosen
   meal) and renders `AddFoodSheetModals`, which draws only that panel's modal, so Home and the diary
   offer the same follow-up rows; a row is drawn
-  only when its handler exists. In `AddFoodModal`, active favorite meals appear by name between the meal chips and tracking methods.
+  only when its handler exists. In `AddFoodModal`, active favorite meals appear by name between the meal chips and tracking methods. The chips are shown only while the person still has a meal to choose: an add started from a meal's own "Add food to <meal>" passes `lockMealType` (the diary only), which removes them and puts the meal in the title through one whole sentence per meal (`food.addFoodModal.titleForMeal.*`; a label cannot be spliced into "for dinner" in most languages), with Other falling back to the subtitle "Add food to Other".
   The card opens the portion editor. Its Add button logs the displayed default for the selected day
   and meal, with Undo scoped to the records returned by that write. The chip is preselected from the meal
   the person started from (`preselectedMealType`), otherwise from the clock (`mealTypeForHour`),
   never from the last choice, and every method handler receives the chosen meal.
+  A method opened from a row returns to the sheet when it is closed without finishing: the hook remembers the chosen meal (the panel openers do it themselves, `withReturn` wraps a screen's own modal: search, create custom food, custom meal), `returnToSheet` reopens the sheet on that meal after `ADD_FOOD_SHEET_REOPEN_MS` (iOS has to finish dismissing the first modal), and `stayClosed` ends the chain once something was logged or a food was created (`onFoodTracked`, `onLogged`, `onTracked`, the create form's `onSave`, `completePanel`). A hand-off to the camera ends the chain too (`stayClosed`); the camera rows do not return yet. The reopened sheet keeps the chip through `preselectedMealType` without locking it (`useMealUi.reopenAddFoodModal` and `addFoodModalRestoredMealType` in the diary, local state on Home), so "never from the last choice" holds for every normal open.
 - Picking an exercise is one search, one set of muscle tabs, one paged list and one "Create '{query}'"
   row: `components/modals/exercisePicker/` (`useExercisePicker`, `ExercisePickerBrowse`,
   `ExercisePickerCreate`). A muscle tab filters in the database through `PICKER_MUSCLE_GROUPS`
@@ -576,7 +500,8 @@ Place `components/theme/ScreenHeader.tsx` above the scroll view so the way back 
 A screen that shows the bottom bar passes its `destination` and the header picks the form from the
 user's slots (`resolveScreenHeaderForm`), since the same screen can be a tab for one person and a
 pushed screen for another. A screen that hides the bar (Progress, Settings) passes none and is
-always pushed. Trailing actions are ghost `IconButton`s or `MenuButton`s with an accessible label;
+always pushed. Trailing actions are `IconButton variant="header"` with an accessible label (the three-dot menu is
+`HeaderMenuButton`);
 a list screen's create button is the exception, a labelled accent text button (`HeaderCreateButton`).
 `subtitle` is one line on where in the screen's content you are (Cycle's phase, the reviewed
 week); `center` replaces the title with a control that already says that (Food's day navigator),
@@ -627,6 +552,10 @@ and its sentence-case label under it (`text-xs`, no tracking). The component rea
 second variant of this row. `size="lg"` (`2xl` figures, `sm` labels) is for a strip that is the
 screen's main read: an import's results, where a lift stands against its next level.
 
+The figures along the foot of a list card (a meal's macros, a past workout, a template) are a different
+row, `components/cards/CardStatRow.tsx`: the label first, ruled from the card above it, and read from
+the theme in both skins. A card passes `labelColor` for a figure with its own colour on flat themes.
+
 On the summary card that palette's fill is `colorfulCard.panel`, the one translucent surface that
 sits on the card itself. It washes away from the ink — towards the scrim under light ink, towards
 white under dark ink — so an inset panel can never read worse than the bare card underneath it.
@@ -676,6 +605,21 @@ Each daily-summary figure is stated once: the calorie and macro bars carry no pe
 (under the weekly streak card, which does not, the strip keeps it).
 Cycle shows the cycle day once, inside the wheel, with a one-word title and the phase as its
 subtitle.
+
+#### Tracking focus
+
+Home is one body, `HomeBody` (`components/home/HomeBody.tsx`), driven by the pure `homeSections`
+(`components/home/homeSections.ts`) for the `tracking_focus` (`both` | `workout` | `nutrition`):
+the sections say whether food, workouts, the daily or weekly summary card, steps and the full Today
+workout card exist, so a focus is a row of data and not a component. `useHomeShell`
+(`components/home/useHomeShell.tsx`, no JSX) owns the data subscriptions (gating nutrition and
+workout queries by the sections) and hands `HomeHeader`, `HomeBody` and `HomeModals` their props;
+under `workout` focus the body omits the water prompt and Recent foods, passes
+`includeFoodStreak={false}` to `WeeklyHomeSummary` and `consumedKcal={null}` to `DailyHomeFooter`,
+and draws the full Today card through `useWorkoutTodayActions` + `WorkoutTodayModals`. Switching focus through `setTrackingFocus` (`services/trackingFocus.ts`) runs
+`focusSwitchPatch` against `FOCUS_PRESETS` so uncustomized nav slots, Home actions, and
+`home_heatmaps` move to the new focus's preset while user customizations stay untouched; the other
+domain is only soft-hidden (always reachable from the account menu, with all history preserved).
 
 ### Empty states, decoration and motion
 
@@ -817,6 +761,13 @@ person's accessibility timeout on Android. It is announced to screen readers (`r
 `alert` for an error) and, on the root host, sits above the bottom bar (`utils/bottomBarInset.ts`,
 which the focused `NavigationMenu` registers its height in).
 
+### Loading placeholders
+
+- **Hand the skeleton to the data with `SkeletonCrossfade`** (`components/theme/SkeletonCrossfade.tsx`), never `isLoading ? skeleton : null` next to data that mounts at opacity 0. While loading only the skeleton is mounted; when loading ends the data mounts under it at full opacity and the skeleton fades out as an overlay over `SKELETON_CROSSFADE_MS`, so there is no frame with neither. If loading comes back, the skeleton returns at once. The food diary is the first user; moving the other skeleton gates over is open work.
+- **Never take an animated style off a view that stays mounted.** Reanimated 4 does not revert a detached animated style and copies values captured mid-animation back into React state, so a view whose `useAnimatedStyle` is dropped while it animates keeps that opacity for good. `SkeletonCrossfade` therefore animates only the skeleton overlay, which carries its animated style from mount until it unmounts, and leaves the data in a plain `View`. A fade that has to end by removing its style is a fade on a view that unmounts afterwards (`SkeletonCrossfade.dom.test.tsx` fails on any `Animated.View` that loses its animated style while mounted).
+- **"Loading" is derived in render from what the screen waits for, not set by an effect.** A result is stored with the input it was computed for (`useResolvedDiaryLogs` keeps `settled.source` and compares it with `logs`), so a render with new input reports itself as loading. A flag set from an effect after the data arrives is committed one render late, and that render paints. `local/no-set-state-in-effect-wrapper` reports an async helper that sets state before its first `await`.
+- A placeholder is built from the loaded components (`FoodDiarySkeleton`), so its size and place match what replaces it.
+
 ## Data visualization
 
 - Use the same macro colors everywhere.
@@ -852,7 +803,7 @@ which the focused `NavigationMenu` registers its height in).
 The public website is a normal React web UI using HTML elements and Tailwind classes. It shares the
 brand palette but not the mobile component primitives. Use semantic elements, visible keyboard focus,
 responsive content width, and plain `<a href>` links for website navigation unless a documented
-router exception applies. Under Retro it also shares the skin (see Skins above).
+router exception applies. Under Retro it also shares the skin (see [Skins](DESIGN_SKINS.md)).
 
 **The homepage hero fills its space with the product, not with decoration.** The claim sits on the
 left; the right column is a flat block of the visitor's brand colour (`BRAND_GREEN`, no gradient,

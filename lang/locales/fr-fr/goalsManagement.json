@@ -26,8 +26,6 @@
       "goalOptions": "Options de l'objectif",
       "editGoal": "Modifier l'objectif",
       "editGoalDesc": "Modifier les calories, les macros et les cibles",
-      "duplicateGoal": "Dupliquer l'objectif",
-      "duplicateGoalDesc": "Créer une copie à utiliser comme nouvel objectif",
       "regenerateCheckins": "Recréer les bilans",
       "regenerateCheckinsDesc": "Supprimer et recréer les bilans de cet objectif",
       "deleteGoal": "Supprimer l'objectif",

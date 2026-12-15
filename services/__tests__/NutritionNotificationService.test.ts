@@ -1,0 +1,342 @@
+import * as Notifications from 'expo-notifications';
+
+import { database } from '@/database';
+import { NutritionGoalService } from '@/database/services/NutritionGoalService';
+import { SettingsService } from '@/database/services/SettingsService';
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
+import { NutritionNotificationService } from '@/services/NutritionNotificationService';
+import { DEFAULT_NOTIFICATION_PREFERENCES } from '@/utils/notificationPolicy';
+import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
+
+jest.mock('@nozbe/watermelondb', () => ({
+  Q: {
+    where: jest.fn(),
+    eq: jest.fn((value) => value),
+    notEq: jest.fn((value) => value),
+    or: jest.fn(),
+    between: jest.fn(),
+    gte: jest.fn(),
+  },
+}));
+
+jest.mock('@/database/models/NutritionCheckin', () => ({ __esModule: true, default: class {} }));
+
+jest.mock('expo-notifications', () => ({
+  SchedulableTriggerInputTypes: { WEEKLY: 'weekly', DATE: 'date', TIME_INTERVAL: 'timeInterval' },
+  getAllScheduledNotificationsAsync: jest.fn(),
+  cancelScheduledNotificationAsync: jest.fn(),
+  scheduleNotificationAsync: jest.fn(),
+}));
+
+jest.mock('react-native', () => ({
+  Platform: {
+    OS: 'ios',
+    select: jest.fn((choices) => choices.ios ?? choices.default),
+  },
+}));
+
+jest.mock('@/database', () => ({
+  database: { get: jest.fn() },
+}));
+
+jest.mock('@/database/services/NutritionGoalService', () => ({
+  NutritionGoalService: { getCurrent: jest.fn() },
+}));
+
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: {
+    getNotifications: jest.fn(),
+    getNotificationsNutritionOverview: jest.fn(),
+    getIntuitiveEatingMode: jest.fn(),
+    get: jest.fn(),
+    getNotificationPreferences: jest.fn(),
+  },
+}));
+
+jest.mock('@/lang/lang', () => ({
+  __esModule: true,
+  default: { t: jest.fn((key: string) => key) },
+}));
+
+const mockDatabase = database as jest.Mocked<typeof database>;
+const mockGoalService = NutritionGoalService as jest.Mocked<typeof NutritionGoalService>;
+const mockSettingsService = SettingsService as jest.Mocked<typeof SettingsService>;
+const mockNotifications = Notifications as jest.Mocked<typeof Notifications>;
+
+function installTables(tables: Record<string, any[]>) {
+  mockDatabase.get.mockImplementation(
+    (table: string) =>
+      ({
+        query: jest.fn().mockReturnValue({
+          fetch: jest.fn().mockResolvedValue(tables[table] ?? []),
+          fetchCount: jest.fn().mockResolvedValue((tables[table] ?? []).length),
+        }),
+      }) as any
+  );
+}
+
+describe('NutritionNotificationService', () => {
+  // Monday 2026-10-12 07:00 local; reviewWeekday = 1 => period.end is today 00:00, reminder at 08:00 is still upcoming
+  const now = new Date(2026, 9, 12, 7, 0, 0);
+  const period = weeklyReviewPeriod(now, 1);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.useFakeTimers().setSystemTime(now);
+    mockSettingsService.getNotifications.mockResolvedValue(true);
+    mockSettingsService.getNotificationsNutritionOverview.mockResolvedValue(true);
+    mockSettingsService.getIntuitiveEatingMode.mockResolvedValue(false);
+    mockSettingsService.getNotificationPreferences.mockResolvedValue(
+      DEFAULT_NOTIFICATION_PREFERENCES
+    );
+    mockSettingsService.get.mockImplementation(
+      settingsGetMock({
+        notificationsWeeklyReview: true,
+        reviewWeekday: 1,
+        trackingFocus: 'both',
+      })
+    );
+    mockGoalService.getCurrent.mockResolvedValue({ id: 'goal-1', targetMode: 'daily' } as any);
+    mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([]);
+    mockNotifications.scheduleNotificationAsync.mockResolvedValue('scheduled');
+    mockNotifications.cancelScheduledNotificationAsync.mockResolvedValue(undefined as never);
+    installTables({
+      workout_logs: [],
+      weekly_reviews: [],
+      nutrition_checkins: [],
+    });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const scheduledWeeklyReviewDate = (): Date => {
+    const call = mockNotifications.scheduleNotificationAsync.mock.calls.find(
+      ([req]) => req.content?.data?.type === 'weekly-review'
+    );
+    expect(call).toBeDefined();
+    return (call![0].trigger as { date: Date }).date;
+  };
+
+  describe('scheduleWeeklyReviewNotification', () => {
+    it('moves the reminder to period.next when a user who has never trained finishes their nutrition review', async () => {
+      installTables({
+        workout_logs: [],
+        weekly_reviews: [
+          {
+            id: 'rev-1',
+            periodEnd: period.end,
+            nutritionGoalId: 'goal-1',
+            trainingReviewedAt: null,
+            nutritionReviewedAt: now.getTime() - 1000,
+          },
+        ],
+      });
+
+      await NutritionNotificationService.scheduleWeeklyReviewNotification();
+
+      const expected = new Date(period.next);
+      expected.setHours(8, 0, 0, 0);
+      expect(scheduledWeeklyReviewDate().getTime()).toBe(expected.getTime());
+    });
+
+    it('keeps the reminder on period.end when a user who has trained has not reviewed training yet', async () => {
+      installTables({
+        workout_logs: [{ id: 'w-1', completedAt: period.start + 3600_000 }],
+        weekly_reviews: [
+          {
+            id: 'rev-1',
+            periodEnd: period.end,
+            nutritionGoalId: 'goal-1',
+            trainingReviewedAt: null,
+            nutritionReviewedAt: now.getTime() - 1000,
+          },
+        ],
+      });
+
+      await NutritionNotificationService.scheduleWeeklyReviewNotification();
+
+      const expected = new Date(period.end);
+      expected.setHours(8, 0, 0, 0);
+      expect(scheduledWeeklyReviewDate().getTime()).toBe(expected.getTime());
+    });
+
+    it('with workout focus, ignores an unreviewed nutrition goal once training is reviewed', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          trackingFocus: 'workout',
+        })
+      );
+      installTables({
+        workout_logs: [{ id: 'w-1', completedAt: period.start + 3600_000 }],
+        weekly_reviews: [
+          {
+            id: 'rev-1',
+            periodEnd: period.end,
+            nutritionGoalId: null,
+            trainingReviewedAt: now.getTime() - 1000,
+            nutritionReviewedAt: null,
+          },
+        ],
+      });
+
+      await NutritionNotificationService.scheduleWeeklyReviewNotification();
+
+      const expected = new Date(period.next);
+      expected.setHours(8, 0, 0, 0);
+      expect(scheduledWeeklyReviewDate().getTime()).toBe(expected.getTime());
+    });
+
+    it('with nutrition focus, ignores past workouts once nutrition is reviewed', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          trackingFocus: 'nutrition',
+        })
+      );
+      installTables({
+        workout_logs: [{ id: 'w-1', completedAt: period.start + 3600_000 }],
+        weekly_reviews: [
+          {
+            id: 'rev-1',
+            periodEnd: period.end,
+            nutritionGoalId: 'goal-1',
+            trainingReviewedAt: null,
+            nutritionReviewedAt: now.getTime() - 1000,
+          },
+        ],
+      });
+
+      await NutritionNotificationService.scheduleWeeklyReviewNotification();
+
+      const expected = new Date(period.next);
+      expected.setHours(8, 0, 0, 0);
+      expect(scheduledWeeklyReviewDate().getTime()).toBe(expected.getTime());
+    });
+
+    it('moves to period.next when neither half counts under the active focus', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          trackingFocus: 'workout',
+        })
+      );
+      installTables({
+        workout_logs: [],
+        weekly_reviews: [],
+      });
+
+      await NutritionNotificationService.scheduleWeeklyReviewNotification();
+
+      const expected = new Date(period.next);
+      expected.setHours(8, 0, 0, 0);
+      expect(scheduledWeeklyReviewDate().getTime()).toBe(expected.getTime());
+    });
+  });
+
+  describe('scheduleCheckinNotifications', () => {
+    const tomorrow = new Date(2026, 9, 13, 0, 0, 0);
+
+    it('with workout focus, cancels existing check-ins, skips scheduling new ones, and still schedules weekly review', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          trackingFocus: 'workout',
+        })
+      );
+      mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([
+        { identifier: 'old-checkin', content: { data: { type: 'nutrition-checkin' } } },
+      ] as any);
+      installTables({
+        workout_logs: [],
+        weekly_reviews: [],
+        nutrition_checkins: [
+          { id: 'c-1', checkinDate: tomorrow.getTime(), nutritionGoalId: 'goal-1' },
+        ],
+      });
+
+      const weeklySpy = jest.spyOn(
+        NutritionNotificationService,
+        'scheduleWeeklyReviewNotification'
+      );
+
+      await NutritionNotificationService.scheduleCheckinNotifications({ focus: 'workout' });
+
+      expect(weeklySpy).toHaveBeenCalledWith({ focus: 'workout' });
+      expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+        'old-checkin'
+      );
+      const scheduledTypes = mockNotifications.scheduleNotificationAsync.mock.calls.map(
+        ([req]) => req.content?.data?.type
+      );
+      expect(scheduledTypes).not.toContain('nutrition-checkin');
+      expect(scheduledTypes).toContain('weekly-review');
+
+      weeklySpy.mockRestore();
+    });
+
+    it('with nutrition focus, schedules pending check-ins and passes focus to weekly review', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          trackingFocus: 'nutrition',
+        })
+      );
+      installTables({
+        workout_logs: [],
+        weekly_reviews: [],
+        nutrition_checkins: [
+          { id: 'c-1', checkinDate: tomorrow.getTime(), nutritionGoalId: 'goal-1' },
+        ],
+      });
+
+      const weeklySpy = jest.spyOn(
+        NutritionNotificationService,
+        'scheduleWeeklyReviewNotification'
+      );
+
+      await NutritionNotificationService.scheduleCheckinNotifications({ focus: 'nutrition' });
+
+      expect(weeklySpy).toHaveBeenCalledWith({ focus: 'nutrition' });
+      const scheduledTypes = mockNotifications.scheduleNotificationAsync.mock.calls.map(
+        ([req]) => req.content?.data?.type
+      );
+      expect(scheduledTypes).toContain('nutrition-checkin');
+      expect(scheduledTypes).toContain('weekly-review');
+
+      weeklySpy.mockRestore();
+    });
+
+    it('reads trackingFocus from settings when options.focus is omitted and skips check-ins on workout focus', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          trackingFocus: 'workout',
+        })
+      );
+      installTables({
+        workout_logs: [],
+        weekly_reviews: [],
+        nutrition_checkins: [
+          { id: 'c-1', checkinDate: tomorrow.getTime(), nutritionGoalId: 'goal-1' },
+        ],
+      });
+
+      await NutritionNotificationService.scheduleCheckinNotifications();
+
+      const scheduledTypes = mockNotifications.scheduleNotificationAsync.mock.calls.map(
+        ([req]) => req.content?.data?.type
+      );
+      expect(scheduledTypes).not.toContain('nutrition-checkin');
+      expect(scheduledTypes).toContain('weekly-review');
+    });
+  });
+});

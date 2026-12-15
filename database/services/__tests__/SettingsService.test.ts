@@ -38,6 +38,7 @@ jest.mock('@/database/database-instance', () => ({
   database: {
     get: jest.fn(),
     write: jest.fn(async (callback: () => Promise<void>) => callback()),
+    batch: jest.fn(async () => undefined),
   },
 }));
 
@@ -64,12 +65,14 @@ type SettingRow = {
   updatedAt: number;
   deletedAt: number | null;
   update: (callback: (row: SettingRow) => void) => Promise<void>;
+  prepareUpdate: (callback: (row: SettingRow) => void) => SettingRow;
 };
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
 function installSettingsTable(seed: Partial<SettingRow>[] = []) {
   const rows: SettingRow[] = [];
+  const preparedCreates: SettingRow[] = [];
   let nextId = 1;
 
   const makeRow = (fields: Partial<SettingRow>): SettingRow => {
@@ -82,6 +85,10 @@ function installSettingsTable(seed: Partial<SettingRow>[] = []) {
       deletedAt: fields.deletedAt ?? null,
       update: async (callback) => {
         callback(row);
+      },
+      prepareUpdate: (callback) => {
+        callback(row);
+        return row;
       },
     };
     return row;
@@ -112,7 +119,21 @@ function installSettingsTable(seed: Partial<SettingRow>[] = []) {
       rows.push(row);
       return row;
     },
+    prepareCreate: (callback: (row: SettingRow) => void) => {
+      const row = makeRow({});
+      callback(row);
+      preparedCreates.push(row);
+      return row;
+    },
   };
+
+  mockDatabase.batch.mockImplementation(async (...records: SettingRow[]) => {
+    for (const record of preparedCreates) {
+      if (records.includes(record) && !rows.includes(record)) {
+        rows.push(record);
+      }
+    }
+  });
 
   mockDatabase.get.mockReturnValue(collection as any);
   return rows;
@@ -302,7 +323,7 @@ describe('SettingsService', () => {
 
       expect(await SettingsService.getNavSlot(1)).toBe('workouts');
       expect(await SettingsService.getNavSlot(2)).toBe('food');
-      expect(await SettingsService.getNavSlot(3)).toBe('profile');
+      expect(await SettingsService.getNavSlot(3)).toBe('coach');
     });
 
     it('writes each slot to its own setting type', async () => {

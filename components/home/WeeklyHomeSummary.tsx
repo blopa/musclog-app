@@ -18,15 +18,20 @@ const PLACEHOLDER_STREAK = {
 type WeeklyHomeSummaryProps = {
   date: Date;
   onCreateWorkoutGoalPress: () => void;
+  includeFoodStreak?: boolean;
 };
 
-export function WeeklyHomeSummary({ date, onCreateWorkoutGoalPress }: WeeklyHomeSummaryProps) {
+export function WeeklyHomeSummary({
+  date,
+  onCreateWorkoutGoalPress,
+  includeFoodStreak = true,
+}: WeeklyHomeSummaryProps) {
   const { t } = useTranslation();
   const {
     currentStreak: macroStreak,
     bestStreak: bestMacroStreak,
     isLoading: isLoadingStreak,
-  } = useMacroStreak({ date });
+  } = useMacroStreak({ date, visible: includeFoodStreak });
   const { state: comebackState, phase: comebackPhase, today } = useComebackState();
   const comebackRunning = comebackState.status === 'active' && comebackPhase === 'ramp';
   const [activeDays, setActiveDays] = useState<number | null>(null);
@@ -58,12 +63,15 @@ export function WeeklyHomeSummary({ date, onCreateWorkoutGoalPress }: WeeklyHome
     visible: true,
   });
 
-  if (isLoadingStreak || isLoadingWeeklyWorkoutProgress) {
+  const hideStreak = !includeFoodStreak && !showActiveDays;
+
+  if ((includeFoodStreak && isLoadingStreak) || isLoadingWeeklyWorkoutProgress) {
     return (
       <WeeklyStreakCard
         isLoading
         {...PLACEHOLDER_STREAK}
         bestStreakLabel={t('weeklyStreakCard.bestStreak')}
+        hideStreak={hideStreak}
       />
     );
   }
@@ -77,6 +85,7 @@ export function WeeklyHomeSummary({ date, onCreateWorkoutGoalPress }: WeeklyHome
         bestStreakDays={bestMacroStreak}
         streakLabel={showActiveDays ? t('weeklyStreakCard.activeDays') : undefined}
         hideBestStreak={showActiveDays}
+        hideStreak={hideStreak}
         bestStreakLabel={t('weeklyStreakCard.bestStreak')}
         onCreateWorkoutGoalPress={onCreateWorkoutGoalPress}
       />

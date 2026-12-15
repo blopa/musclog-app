@@ -10,8 +10,6 @@
       "workoutLogOptions": "Workout options",
       "editWorkoutLog": "Edit workout",
       "editWorkoutLogDesc": "Modify workout details",
-      "duplicateWorkoutLog": "Duplicate workout",
-      "duplicateWorkoutLogDesc": "Create a copy of this workout",
       "deleteWorkoutLog": "Delete workout",
       "deleteWorkoutLogDesc": "Remove this workout log",
       "detailFormat": "{{status}} • {{volume}}",

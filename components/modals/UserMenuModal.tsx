@@ -16,7 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import { SkinPressable } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
+import { Sticker, StickerPhoto } from '@/components/skin/Sticker';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import { Modal } from '@/components/theme/Modal';
@@ -164,18 +164,24 @@ export function UserMenuModal({
 
   const renderAvatarSticker = () => (
     <Sticker size={56} tone={getAvatarStickerTone(user.avatarColor)} tilt={-4}>
-      {(ink) =>
-        user.avatarIcon ? (
-          createElement(
+      {(ink) => {
+        if (user.avatarIcon) {
+          return createElement(
             getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).IconComponent,
             { size: theme.iconSize.lg, color: ink }
-          )
-        ) : (
+          );
+        }
+
+        if (user.avatar) {
+          return <StickerPhoto source={user.avatar} />;
+        }
+
+        return (
           <Text style={[displayFont, { color: ink, fontSize: 24 }]}>
             {user.name?.charAt(0).toUpperCase() || 'G'}
           </Text>
-        )
-      }
+        );
+      }}
     </Sticker>
   );
 
@@ -205,7 +211,7 @@ export function UserMenuModal({
             <View className="border-b border-border-dark">
               <View className="flex-row items-center justify-between p-6">
                 <View className="flex-row items-center gap-4">
-                  {isPlated(theme.skin) && (user.avatarIcon || !user.avatar) ? (
+                  {isPlated(theme.skin) ? (
                     renderAvatarSticker()
                   ) : (
                     <View
@@ -225,7 +231,9 @@ export function UserMenuModal({
                   )}
                   <View>
                     <Text className="text-sm text-text-secondary">{t('userMenu.greeting')}</Text>
-                    <Text className="text-xl font-bold text-text-primary">{user.name}</Text>
+                    <Text className="pr-1 text-xl font-bold text-text-primary" style={displayFont}>
+                      {user.name}
+                    </Text>
                   </View>
                 </View>
                 <SkinPressable

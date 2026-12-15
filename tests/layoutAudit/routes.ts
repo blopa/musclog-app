@@ -48,6 +48,7 @@ export const MAIN_ROUTES: AuditRoute[] = [
 
 export const ONBOARDING_ROUTES: AuditRoute[] = [
   { name: 'landing', path: '/onboarding/landing', file: 'onboarding/landing' },
+  { name: 'setup-method', path: '/onboarding/setup-method', file: 'onboarding/setup-method' },
   { name: 'quick-goals', path: '/onboarding/quick-goals', file: 'onboarding/quick-goals' },
   {
     name: 'quick-body-stats',
@@ -411,6 +412,9 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited: 'not scripted yet: cycle settings → export or import cycle data',
   },
   'components/modals/CycleSettingsModal.tsx': { fixture: 'Open Cycle Settings Modal' },
+  'components/modals/DataLogFilterSheet.tsx': {
+    unaudited: 'not scripted yet: Settings → Backups and data → data list → filter',
+  },
   'components/modals/DataLogModal.tsx': { fixture: 'Open Food Data Modal' },
   'components/modals/DataSettingsModal.tsx': { fixture: 'Open Data Settings Modal' },
   'components/modals/DatePickerModal.tsx': { fixture: 'Date (default)' },

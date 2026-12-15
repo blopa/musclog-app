@@ -5,11 +5,17 @@ import { Image, ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { Button } from '@/components/theme/Button';
+import {
+  PlatedExerciseBandCard,
+  PlatedSuccessSticker,
+} from '@/components/workout/PlatedFreeSessionExercise';
 import type { Units } from '@/constants/settings';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { getExerciseIconConfig, isBodyweightExercise } from '@/utils/workout';
@@ -50,15 +56,17 @@ export function FreeSessionExerciseCompleteModal({
   isFinishing = false,
 }: FreeSessionExerciseCompleteModalProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const weightUnitKey = getWeightUnitI18nKey(units);
+  const plated = isPlated(theme.skin);
 
   const iconConfig = useMemo(
     () => getExerciseIconConfig(theme, isBodyweightExercise(equipmentType ?? undefined)),
     [theme, equipmentType]
   );
-  const showImage = Boolean(exerciseImageUrl?.trim());
+  const photo = exerciseImageUrl?.trim() ? { uri: exerciseImageUrl } : null;
 
   const [bodyWeightKg, setBodyWeightKg] = useState(0);
   useEffect(() => {
@@ -116,39 +124,43 @@ export function FreeSessionExerciseCompleteModal({
         </View>
 
         <View className="grow items-center justify-center">
-          <View className="mb-8 items-center justify-center">
-            <View
-              className="absolute rounded-full"
-              style={{
-                width: SUCCESS_ICON_SIZE,
-                height: SUCCESS_ICON_SIZE,
-                borderWidth: 3,
-                borderTopColor: emerald,
-                borderRightColor: indigo,
-                borderBottomColor: emerald20,
-                borderLeftColor: emerald20,
-                transform: [{ rotate: '45deg' }],
-              }}
-            />
-            <View
-              style={{
-                width: SUCCESS_ICON_SIZE - INNER_ICON_OFFSET * 2,
-                height: SUCCESS_ICON_SIZE - INNER_ICON_OFFSET * 2,
-                borderRadius: theme.borderRadius.full,
-                overflow: 'hidden',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: theme.colors.accent.primary,
-              }}
-            >
-              <CheckCircle size={48} color={theme.colors.text.onAccent} strokeWidth={2.5} />
+          {plated ? (
+            <PlatedSuccessSticker />
+          ) : (
+            <View className="mb-8 items-center justify-center">
+              <View
+                className="absolute rounded-full"
+                style={{
+                  width: SUCCESS_ICON_SIZE,
+                  height: SUCCESS_ICON_SIZE,
+                  borderWidth: 3,
+                  borderTopColor: emerald,
+                  borderRightColor: indigo,
+                  borderBottomColor: emerald20,
+                  borderLeftColor: emerald20,
+                  transform: [{ rotate: '45deg' }],
+                }}
+              />
+              <View
+                style={{
+                  width: SUCCESS_ICON_SIZE - INNER_ICON_OFFSET * 2,
+                  height: SUCCESS_ICON_SIZE - INNER_ICON_OFFSET * 2,
+                  borderRadius: theme.borderRadius.full,
+                  overflow: 'hidden',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: theme.colors.accent.primary,
+                }}
+              >
+                <CheckCircle size={48} color={theme.colors.text.onAccent} strokeWidth={2.5} />
+              </View>
             </View>
-          </View>
+          )}
 
           <View className="mb-10 items-center gap-2">
             <Text
-              className="text-center font-bold text-text-primary"
-              style={{ fontSize: theme.typography.fontSize['3xl'] }}
+              className="px-1 text-center font-bold text-text-primary"
+              style={[{ fontSize: theme.typography.fontSize['3xl'] }, displayFont]}
             >
               {t('freeTraining.exerciseComplete.title')}
             </Text>
@@ -160,85 +172,96 @@ export function FreeSessionExerciseCompleteModal({
             </Text>
           </View>
 
-          <GenericCard
-            variant="flat"
-            containerStyle={{ marginBottom: theme.spacing.margin['2xl'] }}
-          >
-            <View
-              className="flex-row items-start gap-4"
-              style={{ padding: theme.spacing.padding.lg }}
+          {plated ? (
+            <PlatedExerciseBandCard
+              exerciseName={exerciseName}
+              photo={photo}
+              icon={iconConfig.icon}
+              displayVolume={displayVolumeStr}
+              weightUnitKey={weightUnitKey}
+              setsCompleted={setsCompleted}
+            />
+          ) : (
+            <GenericCard
+              variant="flat"
+              containerStyle={{ marginBottom: theme.spacing.margin['2xl'] }}
             >
               <View
-                className="shrink-0 items-center justify-center overflow-hidden rounded-control border"
-                style={{
-                  width: CARD_IMAGE_SIZE,
-                  height: CARD_IMAGE_SIZE,
-                  backgroundColor: showImage ? undefined : iconConfig.iconBgColor,
-                  borderColor: borderDark,
-                }}
+                className="flex-row items-start gap-4"
+                style={{ padding: theme.spacing.padding.lg }}
               >
-                {showImage ? (
-                  <Image
-                    source={{ uri: exerciseImageUrl! }}
-                    style={{ width: CARD_IMAGE_SIZE, height: CARD_IMAGE_SIZE }}
-                    resizeMode="cover"
-                  />
-                ) : (
-                  createElement(iconConfig.icon, {
-                    size: theme.iconSize['2xl'],
-                    color: iconConfig.iconColor,
-                  })
-                )}
-              </View>
-              <View className="min-w-0 flex-1">
-                <Text
-                  className="truncate font-bold text-text-primary"
-                  numberOfLines={1}
-                  style={{ fontSize: theme.typography.fontSize.xl }}
+                <View
+                  className="shrink-0 items-center justify-center overflow-hidden rounded-control border"
+                  style={{
+                    width: CARD_IMAGE_SIZE,
+                    height: CARD_IMAGE_SIZE,
+                    backgroundColor: photo ? undefined : iconConfig.iconBgColor,
+                    borderColor: borderDark,
+                  }}
                 >
-                  {exerciseName}
-                </Text>
-                <View className="mb-3 mt-1 flex-row items-center">
-                  <CheckCircle
-                    size={theme.iconSize.sm}
-                    color={emerald}
-                    style={{ marginRight: theme.spacing.margin['1half'] }}
-                  />
-                  <Text
-                    style={{
-                      color: textMuted,
-                      fontSize: theme.typography.fontSize.sm,
-                    }}
-                  >
-                    {t('freeTraining.exerciseComplete.setsCompleted', { count: setsCompleted })}
-                  </Text>
+                  {photo ? (
+                    <Image
+                      source={photo}
+                      style={{ width: CARD_IMAGE_SIZE, height: CARD_IMAGE_SIZE }}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    createElement(iconConfig.icon, {
+                      size: theme.iconSize['2xl'],
+                      color: iconConfig.iconColor,
+                    })
+                  )}
                 </View>
-                <View className="mt-1 border-t pt-3" style={{ borderColor: borderDark }}>
+                <View className="min-w-0 flex-1">
                   <Text
-                    className="mb-1 text-xs font-semibold"
-                    style={{ color: textMuted, fontSize: theme.typography.fontSize.xs }}
+                    className="truncate font-bold text-text-primary"
+                    numberOfLines={1}
+                    style={{ fontSize: theme.typography.fontSize.xl }}
                   >
-                    {t('freeTraining.exerciseComplete.totalVolume')}
+                    {exerciseName}
                   </Text>
-                  <Text
-                    className="font-bold text-text-primary"
-                    style={{ fontSize: theme.typography.fontSize['2xl'] }}
-                  >
-                    {displayVolumeStr}{' '}
+                  <View className="mb-3 mt-1 flex-row items-center">
+                    <CheckCircle
+                      size={theme.iconSize.sm}
+                      color={emerald}
+                      style={{ marginRight: theme.spacing.margin['1half'] }}
+                    />
                     <Text
                       style={{
-                        fontSize: theme.typography.fontSize.sm,
-                        fontWeight: '500',
                         color: textMuted,
+                        fontSize: theme.typography.fontSize.sm,
                       }}
                     >
-                      {t(weightUnitKey)}
+                      {t('freeTraining.exerciseComplete.setsCompleted', { count: setsCompleted })}
                     </Text>
-                  </Text>
+                  </View>
+                  <View className="mt-1 border-t pt-3" style={{ borderColor: borderDark }}>
+                    <Text
+                      className="mb-1 text-xs font-semibold"
+                      style={{ color: textMuted, fontSize: theme.typography.fontSize.xs }}
+                    >
+                      {t('freeTraining.exerciseComplete.totalVolume')}
+                    </Text>
+                    <Text
+                      className="font-bold text-text-primary"
+                      style={{ fontSize: theme.typography.fontSize['2xl'] }}
+                    >
+                      {displayVolumeStr}{' '}
+                      <Text
+                        style={{
+                          fontSize: theme.typography.fontSize.sm,
+                          fontWeight: '500',
+                          color: textMuted,
+                        }}
+                      >
+                        {t(weightUnitKey)}
+                      </Text>
+                    </Text>
+                  </View>
                 </View>
               </View>
-            </View>
-          </GenericCard>
+            </GenericCard>
+          )}
 
           <View className="w-full gap-3">
             <Button

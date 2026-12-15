@@ -20,6 +20,7 @@ import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
@@ -33,11 +34,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { planWeeks } from '@/utils/comeback/comebackPlanSummary';
 import { checkpointsDue } from '@/utils/comeback/comebackProgram';
-import {
-  type ComebackTrackingDepth,
-  tracksNutrition,
-  tracksWorkouts,
-} from '@/utils/comeback/comebackState';
+import type { ComebackTrackingDepth } from '@/utils/comeback/comebackState';
 import { minimumDayKey, rampEndsAt } from '@/utils/comeback/comebackTransitions';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';

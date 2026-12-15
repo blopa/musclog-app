@@ -132,6 +132,39 @@ describe('restoreDatabase AsyncStorage ordering', () => {
   });
 });
 
+describe('restoreDatabase and the local backup list', () => {
+  const LIST_KEY = 'pre_migration_backups_v1';
+  const LIVE_LIST = JSON.stringify([{ uri: 'file:///live-pre-restore.json' }]);
+  const OLD_LIST = JSON.stringify([{ uri: 'file:///old-export.db' }]);
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const keys = await AsyncStorage.getAllKeys();
+    if (keys.length > 0) {
+      await AsyncStorage.multiRemove([...keys]);
+    }
+
+    await AsyncStorage.setItem(LIST_KEY, LIVE_LIST);
+  });
+
+  it('keeps the live list when the backup carries none', async () => {
+    await restoreDatabase(DUMP);
+
+    expect(await AsyncStorage.getItem(LIST_KEY)).toBe(LIVE_LIST);
+  });
+
+  it('keeps the live list over one an older export carried', async () => {
+    await restoreDatabase(
+      JSON.stringify({
+        ...JSON.parse(DUMP),
+        _async_storage_: { ...JSON.parse(DUMP)._async_storage_, [LIST_KEY]: OLD_LIST },
+      })
+    );
+
+    expect(await AsyncStorage.getItem(LIST_KEY)).toBe(LIVE_LIST);
+  });
+});
+
 describe('restoreDatabase and the supporter record', () => {
   const SUPPORTER_KEY = 'supporterDeviceState';
   const LOCAL_SUPPORTER = JSON.stringify({ owned: true, products: ['musclog_supporter_small'] });

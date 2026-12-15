@@ -26,8 +26,6 @@
       "goalOptions": "Параметры цели",
       "editGoal": "Редактировать цель",
       "editGoalDesc": "Изменить калории, макросы и целевые значения",
-      "duplicateGoal": "Дублировать цель",
-      "duplicateGoalDesc": "Создать копию для использования как новую цель",
       "regenerateCheckins": "Пересоздать отметки",
       "regenerateCheckinsDesc": "Удалить и пересоздать отметки для этой цели",
       "deleteGoal": "Удалить цель",

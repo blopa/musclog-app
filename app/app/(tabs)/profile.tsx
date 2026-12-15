@@ -43,6 +43,7 @@ import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { type Gender } from '@/database/models';
 import { UserService } from '@/database/services/UserService';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useSettings } from '@/hooks/useSettings';
@@ -61,7 +62,7 @@ import { resolveTrackingToggle } from '@/utils/cycle/trackingToggle';
 import { persistFitnessDetails } from '@/utils/fitnessProfilePersistence';
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
-import { isPlated } from '@/utils/skin';
+import { isPlated, listCardTone } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 
 const getGenderKey = (gender: string): string => {
@@ -122,6 +123,7 @@ const METRICS_MODALS = {
 
 export default function ProfileScreen() {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const router = useRouter();
@@ -347,7 +349,7 @@ export default function ProfileScreen() {
         actions={
           <IconButton
             icon={Settings}
-            variant="ghost"
+            variant="header"
             accessibilityLabel={t('settings.title')}
             onPress={() => router.navigate('/app/settings')}
           />
@@ -426,7 +428,10 @@ export default function ProfileScreen() {
                   </SkinPressable>
                 </View>
                 <View className="mb-1 flex-row flex-wrap items-center justify-center gap-2 px-4">
-                  <Text className="shrink text-center text-xl font-semibold text-text-primary">
+                  <Text
+                    className="shrink px-1 text-center text-xl font-semibold text-text-primary"
+                    style={displayFont}
+                  >
                     {dbUser?.fullName || t('profile.loading')}
                   </Text>
                   {isSupporter ? <SupporterBadge /> : null}
@@ -446,7 +451,7 @@ export default function ProfileScreen() {
 
         <View className="mb-6 px-4">
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-semibold text-text-primary">
+            <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
               {t('profile.currentStats')}
             </Text>
             <ShowMoreButton
@@ -469,7 +474,7 @@ export default function ProfileScreen() {
                   width: '100%',
                 }}
               >
-                {stats.map((stat) => (
+                {stats.map((stat, index) => (
                   <View key={stat.id} className="mb-3 w-1/2 px-1.5">
                     <StatCard
                       title={t(stat.titleKey)}
@@ -480,6 +485,7 @@ export default function ProfileScreen() {
                       icon={stat.icon}
                       iconColor={stat.iconColor}
                       action={stat.action}
+                      tone={listCardTone(index)}
                     />
                   </View>
                 ))}
@@ -494,12 +500,16 @@ export default function ProfileScreen() {
           <View className="mb-6 px-4">
             <GenericCard variant="raised">
               <View className="flex-row items-center gap-3 p-4">
-                <View
-                  className="h-10 w-10 items-center justify-center rounded-full"
-                  style={{ backgroundColor: theme.colors.status.brandBright10 }}
+                <Sticker
+                  size={40}
+                  tone="lilac"
+                  tilt={-4}
+                  flatClassName="h-10 w-10 items-center justify-center rounded-full"
+                  flatStyle={{ backgroundColor: theme.colors.status.brandBright10 }}
+                  flatInk={theme.colors.status.info}
                 >
-                  <BrainCircuit size={theme.iconSize.md} color={theme.colors.status.info} />
-                </View>
+                  {(ink) => <BrainCircuit size={theme.iconSize.md} color={ink} />}
+                </Sticker>
                 <View className="flex-1">
                   <Text className="text-sm text-text-secondary">
                     {t('profile.weightPrediction.title')}
@@ -522,7 +532,7 @@ export default function ProfileScreen() {
         <RestGameHighscoreCard />
 
         <View className="mb-6 px-4">
-          <Text className="mb-2 text-lg font-semibold text-text-primary">
+          <Text className="mb-2 text-lg font-semibold text-text-primary" style={displayFont}>
             {t('profile.management')}
           </Text>
           <ListGroup>

@@ -75,7 +75,7 @@ export default function YearInReviewScreen() {
               icon={Share2}
               accessibilityLabel={t('yearInReview.shareButton')}
               onPress={openShare}
-              variant="ghost"
+              variant="header"
             />
           ) : null
         }

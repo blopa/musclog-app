@@ -296,6 +296,12 @@
     "addFoodModal": {
       "title": "Was hast du gegessen?",
       "subtitle": "Wähle eine Methode, um deine Mahlzeit zu erfassen",
+      "titleForMeal": {
+        "breakfast": "Was hast du zum Frühstück gegessen?",
+        "lunch": "Was hast du zum Mittagessen gegessen?",
+        "dinner": "Was hast du zum Abendessen gegessen?",
+        "snack": "Was hast du als Snack gegessen?"
+      },
       "trackByMealType": "Mahlzeit",
       "trackingMethod": "Erfassungsmethode",
       "aiCamera": {

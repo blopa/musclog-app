@@ -1,4 +1,4 @@
-import { format, subMonths, subYears } from 'date-fns';
+import { format } from 'date-fns';
 import { Calendar, Clock, SlidersHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard'
 import { LineChart } from '@/components/charts/LineChart';
 import { LoadableContent } from '@/components/LoadableContent';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Button } from '@/components/theme/Button';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
@@ -18,19 +18,23 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import type { UserMetricWithDecrypted } from '@/hooks/useUserMetrics';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
 import { MetricType as AppMetricType } from '@/services/healthDataTransform';
-import {
-  hasTimeOfDay,
-  localDayKeyPlusCalendarDaysFromNow,
-  localDayStartMs,
-} from '@/utils/calendarDate';
+import { hasTimeOfDay } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 import { formatMetricEntryDate } from '@/utils/formatDateLabels';
+import {
+  DEFAULT_HISTORY_PERIOD,
+  HISTORY_PERIODS,
+  type HistoryPeriod,
+  historyPeriodRange,
+  isHistoryPeriod,
+} from '@/utils/historyPeriod';
 import { inBackground } from '@/utils/inBackground';
 import { isPlated } from '@/utils/skin';
 import { kgToDisplay, storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
@@ -41,9 +45,6 @@ import { BodyMetricsHistoryFilterMenu, DEFAULT_FILTERS } from './BodyMetricsHist
 import { FullScreenModal } from './FullScreenModal';
 
 type UiMetricType = 'weight' | 'bodyFat' | 'bmi' | 'ffmi';
-type TimePeriod = '30D' | '3M' | '6M' | '1Y';
-
-const TIME_PERIODS: TimePeriod[] = ['30D', '3M', '6M', '1Y'];
 const EMPTY_ENTRIES: HistoryEntry[] = [];
 
 type HistoryEntry = {
@@ -71,6 +72,57 @@ type BodyMetricsHistoryModalProps = {
   onClose: () => void;
 };
 
+type LatestEntry = {
+  value: number;
+  unit?: string | null;
+  date: number;
+};
+
+const PERIOD_OPTIONS = HISTORY_PERIODS.map((period) => ({ label: period, value: period }));
+
+function PeriodPicker({
+  value,
+  onChange,
+}: {
+  value: HistoryPeriod;
+  onChange: (period: HistoryPeriod) => void;
+}) {
+  return (
+    <SegmentedControl
+      options={PERIOD_OPTIONS}
+      value={value}
+      onValueChange={(next) => {
+        if (isHistoryPeriod(next)) {
+          onChange(next);
+        }
+      }}
+      variant="pill"
+    />
+  );
+}
+
+function mapUiMetricToAppMetric(metric: UiMetricType): AppMetricType {
+  switch (metric) {
+    case 'weight':
+      return AppMetricType.WEIGHT;
+    case 'bodyFat':
+      return AppMetricType.BODY_FAT;
+    case 'bmi':
+    case 'ffmi':
+      return AppMetricType.WEIGHT;
+  }
+}
+
+async function readLatestEntry(metric: UiMetricType): Promise<LatestEntry | null> {
+  const latest = await UserMetricService.getLatest(mapUiMetricToAppMetric(metric));
+  if (!latest) {
+    return null;
+  }
+
+  const dec = await latest.getDecrypted();
+  return { value: dec.value, unit: dec.unit, date: dec.date };
+}
+
 export default function BodyMetricsHistoryModal({
   visible,
   onClose,
@@ -84,7 +136,7 @@ export default function BodyMetricsHistoryModal({
   const { units } = useSettings();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const [selectedMetric, setSelectedMetric] = useState<UiMetricType>('weight');
-  const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('30D');
+  const [selectedPeriod, setSelectedPeriod] = useState<HistoryPeriod>(DEFAULT_HISTORY_PERIOD);
   const [isAddMetricVisible, setIsAddMetricVisible] = useSubModalVisibility(visible);
   const [isFilterMenuVisible, setIsFilterMenuVisible] = useSubModalVisibility(visible);
   const [activeFilters, setActiveFilters] = useState<BodyMetricsHistoryFilters>(DEFAULT_FILTERS);
@@ -141,34 +193,7 @@ export default function BodyMetricsHistoryModal({
     }
   }, [selectedMetric]);
 
-  const mapUiMetricToAppMetric = (m: UiMetricType): AppMetricType => {
-    switch (m) {
-      case 'weight':
-        return AppMetricType.WEIGHT;
-      case 'bodyFat':
-        return AppMetricType.BODY_FAT;
-      case 'bmi':
-      case 'ffmi':
-        return AppMetricType.WEIGHT;
-    }
-  };
-
-  const dateRange = useMemo(() => {
-    const today = new Date();
-    const endDate = today.getTime();
-    let startDate = endDate;
-    if (selectedPeriod === '30D') {
-      startDate = localDayKeyPlusCalendarDaysFromNow(-30);
-    } else if (selectedPeriod === '3M') {
-      startDate = localDayStartMs(subMonths(today, 3));
-    } else if (selectedPeriod === '6M') {
-      startDate = localDayStartMs(subMonths(today, 6));
-    } else if (selectedPeriod === '1Y') {
-      startDate = localDayStartMs(subYears(today, 1));
-    }
-
-    return { startDate, endDate };
-  }, [selectedPeriod]);
+  const dateRange = useMemo(() => historyPeriodRange(selectedPeriod), [selectedPeriod]);
 
   const {
     metrics: paginatedMetrics,
@@ -194,6 +219,16 @@ export default function BodyMetricsHistoryModal({
     enableReactivity: false,
     visible,
   });
+
+  const isWindowEmpty = !isLoading && (!paginatedMetrics || paginatedMetrics.length === 0);
+  const showEmptyPeriodTitle = isWindowEmpty && selectedPeriod !== 'ALL';
+  const needsLatestEntry = visible && showEmptyPeriodTitle;
+  const latestEntry = useKeyedAsync(
+    needsLatestEntry ? selectedMetric : null,
+    readLatestEntry,
+    null,
+    { scope: 'BodyMetricsHistoryModal.latestEntry' }
+  ).value;
 
   const getMetricUnit = useCallback(
     (type: UiMetricType): string => {
@@ -393,6 +428,32 @@ export default function BodyMetricsHistoryModal({
     formatInteger,
   ]);
 
+  const lastEntryHint = useMemo(() => {
+    if (!needsLatestEntry || !latestEntry) {
+      return null;
+    }
+
+    const date = format(new Date(latestEntry.date), 'PP', { locale: dateFnsLocale });
+    const displayValue = getDisplayValue(latestEntry.value, latestEntry.unit);
+    if (displayValue === null) {
+      return t('bodyMetrics.emptyPeriod.lastEntryDateOnly', { date });
+    }
+
+    const unit = getMetricUnit(selectedMetric);
+    const value = `${formatDecimal(displayValue, selectedMetric === 'weight' || selectedMetric === 'bodyFat' ? 1 : 2)}${unit ? ` ${unit}` : ''}`;
+
+    return t('bodyMetrics.emptyPeriod.lastEntry', { value, date });
+  }, [
+    needsLatestEntry,
+    latestEntry,
+    selectedMetric,
+    dateFnsLocale,
+    getDisplayValue,
+    getMetricUnit,
+    formatDecimal,
+    t,
+  ]);
+
   const chartData = useMemo(() => {
     if (!allMetricsForChart || allMetricsForChart.length === 0) {
       return [];
@@ -541,7 +602,9 @@ export default function BodyMetricsHistoryModal({
             </View>
           ) : (
             <Text className="px-4 py-4 text-center text-text-secondary">
-              {t('bodyMetrics.noHistoryDataAvailable')}
+              {showEmptyPeriodTitle
+                ? t('bodyMetrics.emptyPeriod.title')
+                : t('bodyMetrics.noHistoryDataAvailable')}
             </Text>
           )
         }
@@ -607,10 +670,30 @@ export default function BodyMetricsHistoryModal({
                 content={currentMetric ?? null}
                 empty={
                   <GenericCard variant="flat">
-                    <View className="p-5">
-                      <Text className="text-center text-text-secondary">
-                        {t('bodyMetrics.noDataAvailable')}
-                      </Text>
+                    <View className="gap-4 p-5">
+                      <View className="flex-row justify-end">
+                        <PeriodPicker value={selectedPeriod} onChange={setSelectedPeriod} />
+                      </View>
+                      <View className="items-center gap-3 pb-2">
+                        <Text className="text-center text-text-secondary">
+                          {showEmptyPeriodTitle
+                            ? t('bodyMetrics.emptyPeriod.title')
+                            : t('bodyMetrics.noDataAvailable')}
+                        </Text>
+                        {lastEntryHint ? (
+                          <>
+                            <Text className="text-center text-sm text-text-tertiary">
+                              {lastEntryHint}
+                            </Text>
+                            <Button
+                              label={t('common.showAllTime')}
+                              onPress={() => setSelectedPeriod('ALL')}
+                              variant="secondary"
+                              size="sm"
+                            />
+                          </>
+                        ) : null}
+                      </View>
                     </View>
                   </GenericCard>
                 }
@@ -640,99 +723,7 @@ export default function BodyMetricsHistoryModal({
                             ) : null}
                           </View>
                         </View>
-                        {plated ? (
-                          <SkinSurface
-                            tone="dark"
-                            plate="none"
-                            outline="regular"
-                            tier="rect"
-                            radius={theme.borderRadius.control}
-                            faceStyle={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              padding: theme.spacing.padding.xs,
-                              gap: theme.spacing.gap.xs,
-                            }}
-                          >
-                            {TIME_PERIODS.map((period) => {
-                              const isSelected = selectedPeriod === period;
-
-                              return (
-                                <Pressable
-                                  key={period}
-                                  accessibilityRole="radio"
-                                  accessibilityLabel={period}
-                                  accessibilityState={{ selected: isSelected, checked: isSelected }}
-                                  onPress={() => setSelectedPeriod(period)}
-                                >
-                                  {isSelected ? (
-                                    <SkinSurface
-                                      tone="primary"
-                                      plate="sm"
-                                      tier="rect"
-                                      radius={theme.borderRadius.inner}
-                                      faceClassName="px-2.5 py-1"
-                                    >
-                                      <Text
-                                        className="text-[10px] font-bold"
-                                        style={[
-                                          displayFont,
-                                          primaryInk ? { color: primaryInk } : undefined,
-                                        ]}
-                                      >
-                                        {period}
-                                      </Text>
-                                    </SkinSurface>
-                                  ) : (
-                                    <View className="px-2.5 py-1">
-                                      <Text
-                                        className="text-[10px] font-bold text-text-secondary"
-                                        style={displayFont}
-                                      >
-                                        {period}
-                                      </Text>
-                                    </View>
-                                  )}
-                                </Pressable>
-                              );
-                            })}
-                          </SkinSurface>
-                        ) : (
-                          <View
-                            className="shrink-0 flex-row rounded-control p-1"
-                            style={{ backgroundColor: theme.colors.background.raised50 }}
-                          >
-                            {TIME_PERIODS.map((period) => {
-                              const isSelected = selectedPeriod === period;
-
-                              return (
-                                <Pressable
-                                  key={period}
-                                  accessibilityRole="radio"
-                                  accessibilityLabel={period}
-                                  accessibilityState={{ selected: isSelected, checked: isSelected }}
-                                  onPress={() => setSelectedPeriod(period)}
-                                  className="rounded-inner px-3 py-1"
-                                  style={
-                                    isSelected
-                                      ? {
-                                          backgroundColor: theme.colors.accent.primary10,
-                                        }
-                                      : undefined
-                                  }
-                                >
-                                  <Text
-                                    className={`text-[10px] font-bold ${
-                                      isSelected ? 'text-accent-primary' : 'text-text-tertiary'
-                                    }`}
-                                  >
-                                    {period}
-                                  </Text>
-                                </Pressable>
-                              );
-                            })}
-                          </View>
-                        )}
+                        <PeriodPicker value={selectedPeriod} onChange={setSelectedPeriod} />
                       </View>
 
                       <LineChart

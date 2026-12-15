@@ -95,6 +95,11 @@
       "yesterday": "Gestern"
     },
     "noDataAvailable": "Keine Daten verfügbar",
+    "emptyPeriod": {
+      "title": "Keine Einträge in diesem Zeitraum",
+      "lastEntry": "Letzter Eintrag: {{value}} am {{date}}",
+      "lastEntryDateOnly": "Letzter Eintrag am {{date}}"
+    },
     "noHistoryDataAvailable": "Kein Verlauf verfügbar",
     "manageMetricData": {
       "title": "Messwertverlauf",
@@ -105,8 +110,6 @@
       "metricOptions": "Messwert-Optionen",
       "editEntry": "Eintrag bearbeiten",
       "editEntryDesc": "Wert und Datum ändern",
-      "duplicateEntry": "Eintrag duplizieren",
-      "duplicateEntryDesc": "Eine Kopie mit neuem Datum erstellen",
       "deleteEntry": "Eintrag löschen",
       "deleteEntryDesc": "Diesen Messwert entfernen"
     },

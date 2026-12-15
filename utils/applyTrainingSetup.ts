@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { type TrackingFocus } from '@/constants/trackingFocus';
 import { GymService } from '@/database/services/GymService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { localDayStartMs } from '@/utils/calendarDate';
@@ -12,15 +13,21 @@ import {
   type TrainingSetupData,
 } from '@/utils/onboardingTraining';
 
-export async function applyTrainingSetup(data: TrainingSetupData): Promise<void> {
+export async function applyTrainingSetup(
+  data: TrainingSetupData,
+  focus: TrackingFocus
+): Promise<void> {
   await SettingsService.set(SETTINGS.workoutAutonomy, data.autonomy);
   await ensureGymForLocation(data.location);
   if (data.comingBack) {
-    await startOnboardingComeback(data);
+    await startOnboardingComeback(data, focus);
   }
 }
 
-async function startOnboardingComeback(data: TrainingSetupData): Promise<void> {
+async function startOnboardingComeback(
+  data: TrainingSetupData,
+  focus: TrackingFocus
+): Promise<void> {
   const breakLength = data.comingBack?.breakLength;
   const today = localDayStartMs(new Date());
   await SettingsService.updateComebackState((current) =>
@@ -28,7 +35,7 @@ async function startOnboardingComeback(data: TrainingSetupData): Promise<void> {
       ? current
       : {
           ...startedState(current, {
-            track: 'both',
+            track: focus,
             answers: {
               breakLength,
               location: data.location,

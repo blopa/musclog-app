@@ -1,0 +1,31 @@
+{
+  "mode": "light",
+  "colorScheme": {
+    "surfaceBase": "#fcfcfc",
+    "surfaceCard": "#f1f1f1",
+    "surfaceRaised": "#e5e5e5",
+    "surfaceTint": "#ececec",
+    "borderHairline": "#cacaca",
+    "textPrimary": "#0a0a0a",
+    "textSecondary": "#4a4a4a",
+    "textTertiary": "#5e5e5e",
+    "statusError": "#c62222",
+    "statusWarning": "#b4530a",
+    "statusAmber": "#8a6100",
+    "statusInfo": "#1d6fd6",
+    "statusIndigo": "#4f46e5",
+    "statusPurple": "#8626d4",
+    "inkOnAccent": "#ffffff",
+    "scrimBase": "#0a0a0a",
+    "surfacePlaceholder": "#dadada",
+    "alphas": {
+      "borderDefault": 0.34,
+      "borderLight": 0.55,
+      "borderSubtle": 0.26,
+      "hairlineFill": 0.09
+    },
+    "cardWash": 0,
+    "statusRose": "#c0184a",
+    "statusPink": "#c02a72"
+  }
+}

@@ -145,7 +145,7 @@ Three notification items that are designed but not built. Each lists what exists
 ### Sensor follow-ups
 
 - An Android foreground service so a recording survives the screen being off, once a hardware test measures sample loss there (`docs/RESEARCH.md` → Bluetooth sensor link).
-- iOS state restoration and background reconnect, once telemetry (`device-reconnect-gave-up`) shows background reconnect failures.
+- iOS state restoration and background reconnect, once telemetry shows background reconnect failures. `device-reconnect-gave-up` (a workout that ended while the sensor was still reconnecting) is reported only from a development build (`!isProduction()`, sent as `development` and only with `EXPO_PUBLIC_SENTRY_IN_DEV=1`), because from production it was an `info` event nobody acted on; measure with a development build.
 - AccessorySetupKit (iOS) and CompanionDeviceManager (Android) for pairing, if a second device kind or permission friction justifies it, and a device-kind registry for the same reason.
 - A faster set-end save (the recording is rewritten to JSON one sample at a time) if the baseline shows a stall.
 - Scales and other Bluetooth hardware; none is supported today.

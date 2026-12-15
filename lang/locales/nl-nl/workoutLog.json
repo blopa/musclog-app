@@ -10,8 +10,6 @@
       "workoutLogOptions": "Workout-opties",
       "editWorkoutLog": "Workout bewerken",
       "editWorkoutLogDesc": "Workoutgegevens wijzigen",
-      "duplicateWorkoutLog": "Workout dupliceren",
-      "duplicateWorkoutLogDesc": "Maak een kopie van deze workout",
       "deleteWorkoutLog": "Workout verwijderen",
       "deleteWorkoutLogDesc": "Verwijder dit workout-logboek",
       "detailFormat": "{{status}} • {{volume}}",

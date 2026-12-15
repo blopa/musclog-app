@@ -20,7 +20,9 @@ import { QUICK_SETUP_DATA } from '@/constants/misc';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
 type Units = 'metric' | 'imperial';
@@ -31,6 +33,8 @@ export default function QuickPreferencesScreen() {
   const router = useRouter();
   const plated = isPlated(theme.skin);
   const displayFont = useDisplayFont();
+  const { trackingFocus } = useSettings();
+  const { step, total } = onboardingProgress('quick', trackingFocus, 'preferences');
 
   const [units, setUnits] = useState<Units>('metric');
   const [gender, setGender] = useState<Gender>('male');
@@ -51,7 +55,7 @@ export default function QuickPreferencesScreen() {
       const current = existing ? JSON.parse(existing) : {};
       await AsyncStorage.setItem(QUICK_SETUP_DATA, JSON.stringify({ ...current, gender, units }));
 
-      router.navigate(`/app/onboarding/training-setup?mode=quick&quickStep=2&quickTotal=7`);
+      router.navigate(toHref(routeAfter('quick', trackingFocus, 'preferences')));
     } catch (e) {
       console.error('Error saving quick preferences:', e);
     } finally {
@@ -76,7 +80,7 @@ export default function QuickPreferencesScreen() {
 
   return (
     <OnboardingScrollScaffold
-      header={<QuickSetupProgressBar current={1} total={7} />}
+      header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
     >
       <View className="px-6 pt-6">

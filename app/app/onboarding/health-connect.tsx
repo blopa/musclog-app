@@ -77,8 +77,6 @@ export default function HealthConnectScreen() {
             return t('onboarding.healthConnect.permissionTypes.nutrition');
           case 'TotalCaloriesBurned':
             return t('onboarding.healthConnect.permissionTypes.totalCalories');
-          case 'ActiveCaloriesBurned':
-            return t('onboarding.healthConnect.permissionTypes.activeCalories');
           case 'BasalMetabolicRate':
             return t('onboarding.healthConnect.permissionTypes.basalMetabolicRate');
           case 'ExerciseSession':

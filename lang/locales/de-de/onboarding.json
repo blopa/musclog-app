@@ -130,7 +130,6 @@
         "bodyFat": "Körperfett",
         "nutrition": "Ernährung",
         "totalCalories": "Gesamtkalorien",
-        "activeCalories": "Aktivkalorien",
         "basalMetabolicRate": "Grundumsatz",
         "exerciseSession": "Trainings",
         "leanBodyMass": "Magermasse",
@@ -182,14 +181,19 @@
       "importData": "Daten importieren",
       "importOptically": "Daten von einem anderen Handy importieren",
       "personalizedSetup": "Persönliche Einrichtung",
-      "personalizedSetupSteps": "11 Schritte",
-      "personalizedSetupSubtitle": "Genauer Gesamtumsatz, Makros und persönliche Empfehlungen",
       "quickSetup": "Schnelle Einrichtung",
-      "quickSetupSteps": "7 Schritte",
       "quickSetupSubtitle": "Grundeinrichtung, du kannst später alles personalisieren",
       "aiSetup": "Mit KI einrichten",
       "aiSetupSubtitle": "Chatte mit einer KI oder lass dich von ChatGPT oder Claude befragen",
-      "viewPrivacy": "Datenschutzerklärung ansehen"
+      "viewPrivacy": "Datenschutzerklärung ansehen",
+      "focusTitle": "Was möchtest du erfassen?",
+      "focusWorkouts": "Trainings",
+      "focusWorkoutsSubtitle": "Pläne, Live-Einheiten, Kraft & Fortschritt",
+      "focusNutrition": "Ernährung",
+      "focusNutritionSubtitle": "Kalorien, Makros, Ernährungstagebuch & Barcode-Scan",
+      "focusBoth": "Trainings & Ernährung",
+      "focusBothSubtitle": "Das volle Musclog-Erlebnis",
+      "focusNote": "Du kannst das jederzeit in den Einstellungen ändern. Dein Verlauf bleibt gespeichert."
     },
     "quickPreferences": {
       "title": "Los geht's",
@@ -383,6 +387,19 @@
       "subtitle": "Wie soll dein KI-Coach sein? Du kannst das jederzeit in den KI-Einstellungen ändern.",
       "continue": "Weiter",
       "keepLoggy": "Loggy behalten"
+    },
+    "setupMethod": {
+      "title": "Wie möchtest du einrichten?",
+      "subtitle": "Wähle das Tempo, das am besten zu dir passt",
+      "steps_one": "{{count}} Schritt",
+      "steps_few": "{{count}} Schritte",
+      "steps_many": "{{count}} Schritte",
+      "steps_other": "{{count}} Schritte",
+      "personalizedNote": {
+        "both": "Genauer TDEE, Makros und Trainingsempfehlungen",
+        "workout": "Dein Training, deine Erfahrung und Körperdaten, für einen passenden Plan",
+        "nutrition": "Genauer TDEE, Kalorien und Makros"
+      }
     }
   }
 }

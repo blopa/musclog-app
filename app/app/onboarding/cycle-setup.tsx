@@ -21,6 +21,7 @@ import { periodErrorKey } from '@/utils/cycle/periodErrors';
 import type { CycleTrackingMode } from '@/utils/cycle/trackingMode';
 import { getPastPeriodQuickDates } from '@/utils/cycleUtils';
 import { handleError } from '@/utils/handleError';
+import { toHref } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
 
 type PastPeriod = {
@@ -119,7 +120,7 @@ export default function CycleSetup() {
       });
 
       if (nextRoute) {
-        router.navigate(nextRoute as never);
+        router.navigate(toHref(nextRoute));
       } else {
         await setOnboardingCompleted();
         router.navigate('/app');

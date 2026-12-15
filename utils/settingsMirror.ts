@@ -2,6 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { SETTINGS_MIRROR_STORAGE_KEY } from '@/constants/misc';
 import type { ThemeOption, Units } from '@/constants/settings';
+import {
+  DEFAULT_TRACKING_FOCUS,
+  parseTrackingFocus,
+  type TrackingFocus,
+} from '@/constants/trackingFocus';
 import { createListeners } from '@/utils/createListeners';
 import { normalizeThemeOption } from '@/utils/themeSelection';
 
@@ -10,6 +15,7 @@ export type MirroredSettings = {
   language: string;
   units: Units;
   appLockScopesRaw: string;
+  trackingFocus: TrackingFocus;
 };
 
 let snapshot: MirroredSettings | null = null;
@@ -23,7 +29,8 @@ function parseMirror(raw: string): MirroredSettings | null {
     typeof parsed.language !== 'string' ||
     parsed.language === '' ||
     (parsed.units !== 'metric' && parsed.units !== 'imperial') ||
-    typeof parsed.appLockScopesRaw !== 'string'
+    typeof parsed.appLockScopesRaw !== 'string' ||
+    (parsed.trackingFocus !== undefined && typeof parsed.trackingFocus !== 'string')
   ) {
     return null;
   }
@@ -33,6 +40,10 @@ function parseMirror(raw: string): MirroredSettings | null {
     language: parsed.language,
     units: parsed.units,
     appLockScopesRaw: parsed.appLockScopesRaw,
+    trackingFocus:
+      parsed.trackingFocus === undefined
+        ? DEFAULT_TRACKING_FOCUS
+        : parseTrackingFocus(parsed.trackingFocus),
   };
 }
 
@@ -71,7 +82,8 @@ export function recordSettingsMirror(next: MirroredSettings): void {
     snapshot?.theme === next.theme &&
     snapshot.language === next.language &&
     snapshot.units === next.units &&
-    snapshot.appLockScopesRaw === next.appLockScopesRaw
+    snapshot.appLockScopesRaw === next.appLockScopesRaw &&
+    snapshot.trackingFocus === next.trackingFocus
   ) {
     return;
   }

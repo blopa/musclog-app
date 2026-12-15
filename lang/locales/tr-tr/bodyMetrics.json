@@ -95,6 +95,11 @@
       "yesterday": "Dün"
     },
     "noDataAvailable": "Veri yok",
+    "emptyPeriod": {
+      "title": "Bu dönemde kayıt yok",
+      "lastEntry": "Son kayıt: {{value}}, {{date}}",
+      "lastEntryDateOnly": "Son kayıt: {{date}}"
+    },
     "noHistoryDataAvailable": "Geçmiş verisi yok",
     "manageMetricData": {
       "title": "Ölçüm geçmişi",
@@ -105,8 +110,6 @@
       "metricOptions": "Ölçüm seçenekleri",
       "editEntry": "Kaydı düzenle",
       "editEntryDesc": "Değeri ve tarihi değiştir",
-      "duplicateEntry": "Kaydı çoğalt",
-      "duplicateEntryDesc": "Yeni bir tarihle kopyasını oluştur",
       "deleteEntry": "Kaydı sil",
       "deleteEntryDesc": "Bu ölçüm kaydını kaldır"
     },

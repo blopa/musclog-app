@@ -11,6 +11,7 @@ routes: [/app/nutrition/food]
 sources:
   - components/cards/IngredientListModal.tsx
   - components/cards/MealItemCard.tsx
+  - components/cards/CardStatRow.tsx
   - components/modals/IngredientAmountSheet.tsx
   - components/modals/SaveForLaterPortionModal.tsx
   - components/modals/TrackSavedForLaterFoodMealModal.tsx
@@ -18,6 +19,7 @@ sources:
   - components/modals/MyMealsModal.tsx
   - hooks/useMeals.ts
   - hooks/useMealCards.ts
+  - components/modals/mealDetailsLoad.ts
   - hooks/useGenerateMealFromAi.ts
   - components/modals/GeneratedMealModal.tsx
   - services/generatedMealSaving.ts
@@ -96,7 +98,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 ## User navigation
 
-- Food tab (`/app/nutrition/food`): the meal add menu and the meal section menu. The add menu has "Create meal" and a group's options menu has "Save for later" (and "Get meal insights" when AI is configured). "Create new meal", "Dynamic meal creator" and "Generate meal with AI" (AI only) are the entries of `AddMealModal`, which My meals' "New meal" button opens (in the header, and under the empty list). A meal in My meals has a "Meal options" menu: "Track", "Edit meal", "Share meal as recipe" (the text ends with a link that opens the meal in Musclog, see [sharing-and-transfer](sharing-and-transfer.md)), "Send to another phone", "Add to favorites" / "Remove from favorites" (not on archived meals), "Archive meal" (on active meals) / "Unarchive meal" (on archived meals, both with an Undo snackbar), and "Delete meal" (confirm: "Are you sure you want to delete this meal? This action cannot be undone."); the bookmark on the meal picture does the same (`MealService.toggleMealFavorite`).
+- Food tab (`/app/nutrition/food`): the meal add menu and the meal section menu. The add menu has "Create meal" and a group's options menu has "Save for later" (and "Get meal insights" when AI is configured). "Create new meal", "Dynamic meal creator" and "Generate meal with AI" (AI only) are the entries of `AddMealModal`, which My meals' "New meal" button opens (in the header, and under the empty list). A meal in My meals has a "Meal options" menu: "Track", "Edit meal", "Share meal as recipe" (the text ends with a link that opens the meal in Musclog, see [sharing-and-transfer](sharing-and-transfer.md)), "Send to another phone", "Add to favorites" / "Remove from favorites" (not on archived meals), "Archive meal" (on active meals) / "Unarchive meal" (on archived meals, both with an Undo snackbar), and "Delete meal" (confirm: "Are you sure you want to delete this meal? This action cannot be undone."); the bookmark on the meal card does the same (left out on a card too narrow for it) (`MealService.toggleMealFavorite`).
 - My meals (`MyMealsModal`, title "My meals") opens from the food screen and from Home. Its "Generate meals with AI" entry is shown while AI is configured.
 - Saved for later (`SavedForLaterModal`, title "Saved for later", subtitle "Your temporary meals") opens from the food screen.
 - A logged meal's details open from its diary card: "Unpack meal" and "Save for later" are in the group's options menu.
@@ -118,7 +120,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 10. Archive and unarchive a meal. In My meals, open "Meal options" on an active meal → "Archive meal" → "Meal archived" snackbar with Undo. The meal leaves the active list, searches, favourites, suggestions and subrecipe pickers, and appears under the "Archived" filter. Switch to "Archived" (empty state: "No archived meals" / "Archived meals will appear here") and choose "Unarchive meal" → "Meal unarchived" snackbar with Undo; it returns to active lists.
 11. Empty state. My meals with no items shows "No meals yet", "Create your first meal to get started" and a "New meal" button. A search with no match shows "No meals found" and a `Create "{name}"` button that opens the new-meal form with the name filled in; a filter with no match only shows the message.
 12. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open. A failed archive or unarchive shows "Failed to archive meal" or "Failed to unarchive meal".
-13. Tap the bookmark on the picture of an active meal in "My meals". Check the list stays where it is (no loading state, pages already scrolled in remain), `meals.is_favorite` changes without a new diary entry, then open "Track food" on Home and find it in Favorites. Removing the bookmark or archiving the meal hides the shortcut. See [food logging](food-logging.md) for logging and Undo.
+13. Tap the bookmark on the card of an active meal in "My meals". Check the list stays where it is (no loading state, pages already scrolled in remain), `meals.is_favorite` changes without a new diary entry, then open "Track food" on Home and find it in Favorites. Removing the bookmark or archiving the meal hides the shortcut. See [food logging](food-logging.md) for logging and Undo.
 14. AI generated meal. My meals → "New meal" → "Generate meal with AI" → describe or add photos → "Generate meals" → check the review → "Save meal". Closing a renamed or changed review asks "Discard your changes?".
 
 ## Programmatic interaction

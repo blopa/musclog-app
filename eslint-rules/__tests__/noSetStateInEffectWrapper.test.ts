@@ -89,6 +89,35 @@ tester.run('no-set-state-in-effect-wrapper', rule, {
         return () => clearTimeout(timer);
       }, []);
     }`,
+    `function Screen() {
+      const [value, setValue] = useState(0);
+      useEffect(() => {
+        const run = async () => {
+          await load();
+          setValue(1);
+        };
+        void run();
+      }, []);
+    }`,
+    `function Screen() {
+      const [value, setValue] = useState(0);
+      useEffect(() => {
+        const run = async () => {
+          setValue(await load());
+        };
+        void run();
+      }, []);
+    }`,
+    `function Screen() {
+      const [value, setValue] = useState(0);
+      useEffect(() => {
+        const run = async () => {
+          load().then(() => setValue(1));
+          await other();
+        };
+        void run();
+      }, []);
+    }`,
   ],
   invalid: [
     {
@@ -139,6 +168,61 @@ tester.run('no-set-state-in-effect-wrapper', rule, {
           const apply = () => { setValue(1); };
           const sync = () => { apply(); };
           sync();
+        }, []);
+      }`,
+      errors: [ERROR],
+    },
+    {
+      code: `function Screen({ logs }) {
+        const [resolving, setResolving] = useState(false);
+        useEffect(() => {
+          const resolve = async () => {
+            setResolving(true);
+            await load(logs);
+            setResolving(false);
+          };
+          inBackground(resolve(), 'x');
+        }, [logs]);
+      }`,
+      errors: [ERROR],
+    },
+    {
+      code: `function Screen({ logs }) {
+        const [resolving, setResolving] = useState(false);
+        useEffect(() => {
+          async function resolve() {
+            setResolving(true);
+            try {
+              await a();
+            } catch {}
+          }
+          void resolve();
+        }, [logs]);
+      }`,
+      errors: [ERROR],
+    },
+    {
+      code: `function Screen() {
+        const [busy, setBusy] = useState(false);
+        useEffect(() => {
+          const run = async () => {
+            await load(setBusy(true));
+          };
+          void run();
+        }, []);
+      }`,
+      errors: [ERROR],
+    },
+    {
+      code: `function Screen() {
+        const [value, setValue] = useState(0);
+        useEffect(() => {
+          const apply = () => { setValue(1); };
+          const run = async () => {
+            apply();
+            await other();
+          };
+          void run();
         }, []);
       }`,
       errors: [ERROR],

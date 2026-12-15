@@ -108,6 +108,11 @@
     "empiricalTdee": "Эмпирический TDEE",
     "statisticalTdee": "Статистический TDEE",
     "noDataAvailable": "Данные недоступны",
+    "emptyPeriod": {
+      "bodyMetrics": "Нет записей веса и жировой массы за этот период.",
+      "nutrition": "Нет записей о питании за этот период.",
+      "workouts": "Нет тренировок за этот период."
+    },
     "workoutVolume": "Объём тренировок",
     "workoutVolumeSubtitle": "Общий объём за тренировку",
     "setsPerMuscleGroup": "Подходов на группу мышц",

@@ -118,6 +118,12 @@ const RESTRICTED_SYNTAX = [
       'The phone database refuses to count a query with Q.take or Q.skip (the test one accepts it). Count without them.',
     allow: [],
   },
+  {
+    selector: "JSXOpeningElement[name.name='Modal'] > JSXAttribute[name.name='key']",
+    message:
+      'A key on a Modal replaces the native modal. Changed after the render that opens it, it presents the modal, dismisses it and presents it again (a slide up, down and up). FullScreenModal picks a fresh key in the opening render; no other modal needs one (docs/FIXES.md).',
+    allow: ['components/modals/FullScreenModal.tsx'],
+  },
 ];
 
 const RESTRICTED_PROPERTIES = [

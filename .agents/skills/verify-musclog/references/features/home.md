@@ -11,6 +11,14 @@ routes:
 sources:
   - app/app/(tabs)/index.tsx
   - components/home/
+  - components/home/useHomeShell.tsx
+  - components/home/HomeBody.tsx
+  - components/home/HomeHeader.tsx
+  - components/home/HomeModals.tsx
+  - components/home/homeSections.ts
+  - hooks/useReconciledHomeActions.ts
+  - components/cards/WeeklyStreakCard.tsx
+  - components/cards/DetailedItemCard.tsx
   - constants/homeActions.ts
   - utils/macroStreak.ts
   - components/cards/HomeSupplementPrompt.tsx
@@ -20,14 +28,16 @@ tests:
   - components/home/__tests__/dailyHomeStats.test.ts
   - components/home/__tests__/homeHeatmaps.test.ts
   - components/home/__tests__/homeNutritionOwnership.test.ts
+  - components/home/__tests__/HomeBody.dom.test.tsx
+  - components/home/__tests__/homeSections.test.ts
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
   - constants/__tests__/homeActions.test.ts
 testIds: [home-account-menu, year-in-review-card, app-update-banner]
-settings: [home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
+settings: [tracking_focus, home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
 tables: [nutrition_logs, workout_logs, supplements]
 gates: [isAiConfigured]
-related: [navigation, onboarding, food-diary, workout-library, weekly-review, comeback-mode, year-in-review, widgets, whats-new]
+related: [tracking-focus, navigation, onboarding, food-diary, workout-library, weekly-review, comeback-mode, year-in-review, widgets, whats-new]
 runtime: [web]
 ---
 
@@ -35,21 +45,24 @@ runtime: [web]
 
 ## Overview
 
-Home shows what matters today in one screen: how much has been eaten against the goal, the day's steps and energy balance, quick actions to start a workout or log food, the latest foods and workouts, and activity heatmaps. Reminders such as a due Weekly Review, a comeback offer or the year in review appear above the fold when they apply and disappear when they do not.
+Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-focus](tracking-focus.md)) by showing the sections `homeSections` names for the focus in one body, `HomeBody`, fed by `useHomeShell` (`app/app/(tabs)/index.tsx` only composes `HomeHeader`, `HomeBody` and `HomeModals`). It shows today's summary card, steps and energy balance, quick actions, recent activity, activity heatmaps, and due reminders such as Weekly Review, a comeback offer, or the year in review.
 
 ## Availability
 
 - Platforms: Android, iOS and web from the same screen (`app/app/(tabs)/index.tsx`).
 - Hidden on Home by device: the scan barcode action is offered only off the web and with a camera (`components/home/homeActions.ts`); the AI photo action needs an AI provider.
 - Steps and energy balance need the platform health sync and permission; the strip also needs a calorie goal for the energy cells.
-- The daily summary card is replaced by the weekly streak card when `home_summary_card` is `weekly_streak`.
+- The daily summary card is replaced by the weekly streak card when `home_summary_card` is `weekly_streak` (on `both` focus).
+- Under `workout` focus, `WeeklyHomeSummary` runs with `includeFoodStreak={false}`, `DailyHomeFooter` receives `consumedKcal={null}` (steps only), and water prompt + Recent foods are omitted. Under `nutrition` focus, `WorkoutTodayCard` runs `activeOnly` and Recent workouts are omitted.
+- `useHomeShell` (no JSX) owns the shared subscriptions: `useDailyNutritionSummary`, `useNutritionLogs('recent-logs')` (`visible: tracksNutrition(focus)`), and `useWorkoutHistory` (`visible: tracksWorkouts(focus)`).
 - The Home first-run tour and the update banner are separate prompts (see [whats-new](whats-new.md)).
 
 ## Sub-features
 
-- `summary-card`: `daily_summary` (calories and macros for the day) or `weekly_streak` (workouts this week and logging streak).
+- `focus-layouts`: one `HomeBody` whose sections come from `homeSections(focus, card, showHomeSteps)`. `both` shows `WorkoutTodayCard activeOnly`, the summary card chosen by `home_summary_card` and both Recent lists; `workout` shows the full `WorkoutTodayCard` (via `useWorkoutTodayActions` + `WorkoutTodayModals`), `WeeklyHomeSummary` with `includeFoodStreak={false}`, `DailyHomeFooter` with `consumedKcal={null}`, mood + supplement prompts without water, and Recent workouts; `nutrition` shows `WorkoutTodayCard activeOnly`, always `DailyHomeSummary` + `DailyHomeFooter`, mood/water/supplement prompts and Recent foods with no Recent workouts. `HomeActionsRow`, `WeeklyReviewCard` and `HomeHeatmaps` are shown in every focus.
+- `summary-card`: `daily_summary` (calories and macros for the day) or `weekly_streak` (workouts this week and logging streak, on `both` focus).
 - `daily-stat-strip`: steps, burned so far, eaten, and the deficit/surplus balance (`show_home_steps`).
-- `home-actions`: a grid of 2 to 4 quick actions, chosen in Settings → Home actions. Labels: "Start workout", "Track food", "Scan barcode", "AI photo", "My meals", "Add note", "Log walk/run".
+- `home-actions`: a grid of 2 to 4 quick actions, chosen in Settings → Home actions; `reconcileHomeActions` tops up according to focus (e.g. `nutrition` with no camera gets `my_meals`, never `start_workout`). Labels: "Start workout", "Track food", "Scan barcode", "AI photo", "My meals", "Add note", "Log walk/run".
 - `heatmaps`: `home_heatmaps` (off, workouts, nutrition, both) in layouts `full`, `side_by_side` or `compact`.
 - `recent-sections`: "Recent foods" and "Recent workouts", each with "See all". Under "Recent workouts" a "Start workout" link appears only while the "Start workout" quick action is not on Home, so the two never repeat.
 - `prompts`: comeback offer, Weekly Review due card, year in review, today's workout card and the daily mood prompt (`show_daily_mood_prompt`).
@@ -91,14 +104,17 @@ Home shows what matters today in one screen: how much has been eaten against the
 - Changing `home_summary_card` replaces the card immediately without a restart.
 - Heatmap layouts: `full` scrolls horizontally, `compact` draws one short card.
 - With the step sync off, the strip shows only the energy cells that remain.
-- Tests: `homeActions.test.ts` (action availability and reconciliation), `dailyHomeStats.test.ts` (strip cells), `homeHeatmaps.test.ts` (self-gating), `homeNutritionOwnership.test.ts` (one nutrition subscription on Home).
+- Tests: `homeActions.test.ts` (focus-aware action availability and reconciliation), `dailyHomeStats.test.ts` (strip cells), `homeHeatmaps.test.ts` (self-gating), `homeNutritionOwnership.test.ts` (one nutrition subscription on Home), `homeSections.test.ts` (which sections each focus has) and `HomeBody.dom.test.tsx` (the body for `both`, `workout`, `nutrition`).
 
 ## Implementation references
 
-- Screen: `app/app/(tabs)/index.tsx` (composes the cards, prompts and the account menu).
-- Summary and strip: `components/home/DailyHomeSummary.tsx`, `components/home/WeeklyHomeSummary.tsx`, `components/home/DailyHomeFooter.tsx`, `components/home/dailyHomeStats.ts`.
+- Screen and shell: `app/app/(tabs)/index.tsx` (composes `HomeHeader`, `HomeBody` and `HomeModals` from `useHomeShell`), `components/home/useHomeShell.tsx`, `components/home/HomeBody.tsx`, `components/home/HomeHeader.tsx`, `components/home/HomeModals.tsx` (`useHomeModals`), `components/home/homeSections.ts`, `hooks/useReconciledHomeActions.ts`.
+- Today workout reuse: `components/workout/useWorkoutTodayActions.ts` and `components/workout/WorkoutTodayModals.tsx` (used by the full Today card under `workout` focus).
+- Summary and strip: `components/home/DailyHomeSummary.tsx`, `components/home/WeeklyHomeSummary.tsx`, `components/cards/WeeklyStreakCard.tsx`, `components/home/DailyHomeFooter.tsx`, `components/home/dailyHomeStats.ts`.
 - Actions: `constants/homeActions.ts` (`HOME_ACTION_KEYS`, reconciliation), `components/home/homeActions.ts` (labels and availability), `components/home/HomeActionsRow.tsx`, `components/home/HomeActionsPicker.tsx`.
 - Heatmaps: `components/home/HomeHeatmaps.tsx`.
+- `weekly-streak-card` without a weekly goal: the Workouts Home card shows the week's workout count with a "Set goal" text button under it (`weeklyStreakCard.setWeeklyGoal`, `components/cards/WeeklyStreakCard.tsx`) instead of a button alone.
+- `recent-workout-cards`: Recent workouts' cards drop their image tile while the layout is cramped (`useIsCramped`, large text or a narrow screen), so a long date word never breaks (`components/cards/DetailedItemCard.tsx`, used by `components/home/HomeRecentWorkouts.tsx`).
 - "Track food" shows [favorite meals](food-logging.md) when available. Tap "Add" to log the displayed portion for today or the card to adjust the amount.
 - Add food sheet extras: `hooks/useAddFoodSheet.ts` and `components/nutrition/AddFoodSheetModals.tsx`, shared with the Food diary.
 - Recent sections: `components/home/HomeRecentFoods.tsx`, `components/home/HomeRecentWorkouts.tsx`.
@@ -107,6 +123,7 @@ Home shows what matters today in one screen: how much has been eaten against the
 ## Gotchas
 
 - Intended: Home and the Food diary build the Add food sheet's extra rows from the same `useAddFoodSheet`; the saved-for-later row is re-read each time the sheet opens and is hidden while nothing is saved.
+- Intended: a method opened from the Add food sheet on Home and then closed without finishing brings the sheet back on the same meal chip (Home keeps the chip in its own state; `hooks/useAddFoodSheet.ts` schedules the reopen). The camera rows do not return.
 - Intended: "Burned so far" is energy spent up to now, not the whole day's expenditure.
 - Intended: the scan barcode action is hidden on the web and when no camera is present.
 - Intended: `homeActions` stores only a fixed list of 2 to 4 keys; a stored choice that the device cannot offer is dropped at render, not edited in storage.
@@ -118,5 +135,5 @@ Home shows what matters today in one screen: how much has been eaten against the
 ## Verification status
 
 - Source: read for the screen, the cards and the action table.
-- Tests: action, stat, heatmap and ownership tests exist; no test drives the screen end to end.
-- Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, opened Track food, selected a bookmarked card and verified the editor opened for today without writing to `nutrition_logs`.
+- Tests: action, stat, heatmap, ownership, and focus-body dispatch tests exist; no test drives the screen end to end.
+- Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, opened Track food, selected a bookmarked card and verified the editor opened for today without writing to `nutrition_logs`. Not exercised: the `workout` and `nutrition` focus bodies, or switching `tracking_focus`.

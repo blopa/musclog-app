@@ -32,6 +32,7 @@ export type DownloadTask = {
   handoff: boolean;
   completedPaths: Set<string>;
   completedBytes: number;
+  resumed: { pausedAppVersion: string | null } | null;
   done: Promise<void>;
 };
 
@@ -43,6 +44,7 @@ export function createDownloadTask(): DownloadTask {
     handoff: false,
     completedPaths: new Set(),
     completedBytes: 0,
+    resumed: null,
     done: Promise.resolve(),
   };
 }
@@ -77,6 +79,7 @@ export type SavedDownload = {
   selection: LocalModelSelection;
   resumeData: string;
   url?: string;
+  appVersion?: string;
 };
 
 export type SavedDownloadRecord = {
@@ -99,6 +102,7 @@ export function savedDownloadRecord(
           typeof value.path !== 'string' ||
           typeof value.resumeData !== 'string' ||
           (value.url !== undefined && typeof value.url !== 'string') ||
+          (value.appVersion !== undefined && typeof value.appVersion !== 'string') ||
           !value.selection
         ) {
           return null;
@@ -307,11 +311,12 @@ async function downloadUntilStopped({
         checkpoint(task);
       }
 
+      const attemptResumeData = index === 0 ? resumeData : undefined;
       try {
         await fetchFile({
           url,
           destination,
-          resumeData: index === 0 ? resumeData : undefined,
+          resumeData: attemptResumeData,
           task,
           onBytes: (written) => {
             const now = Date.now();
@@ -321,6 +326,11 @@ async function downloadUntilStopped({
             }
           },
         });
+
+        if (attemptResumeData !== undefined) {
+          task.resumed = { pausedAppVersion: resume?.appVersion ?? null };
+        }
+
         break;
       } catch (error) {
         checkpoint(task);
@@ -377,12 +387,21 @@ async function fetchFile({
 
   checkpoint(task, true);
 
-  if (!result || result.status < 200 || result.status >= 300) {
-    if (result) {
-      await removeQuietly(destination);
-    }
-
+  if (!result) {
     checkpoint(task);
-    throw new DownloadHttpError(result?.status ?? 0);
+    throw new DownloadHttpError(0);
+  }
+
+  // Android's expo-file-system opens the destination in append mode whenever resumeData is set,
+  // so a 200 OK (full body) appends onto the partial file and corrupts it.
+  const expectedPartial = Platform.OS === 'android' && resumeData !== undefined;
+  const okStatus = expectedPartial
+    ? result.status === 206
+    : result.status >= 200 && result.status < 300;
+
+  if (!okStatus) {
+    await removeQuietly(destination);
+    checkpoint(task);
+    throw new DownloadHttpError(result.status);
   }
 }

@@ -108,6 +108,11 @@
     "empiricalTdee": "Empirical TDEE",
     "statisticalTdee": "Statistical TDEE",
     "noDataAvailable": "No data available",
+    "emptyPeriod": {
+      "bodyMetrics": "No weigh-ins or body fat entries in this period.",
+      "nutrition": "No food logged in this period.",
+      "workouts": "No workouts logged in this period."
+    },
     "workoutVolume": "Workout volume",
     "workoutVolumeSubtitle": "Total volume per workout",
     "setsPerMuscleGroup": "Sets per muscle group",

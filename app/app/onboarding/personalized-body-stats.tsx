@@ -33,7 +33,7 @@ import {
   readPersonalizedSetup,
   writeBodyStatsDraft,
 } from '@/utils/onboardingDraft';
-import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { cmToDisplay, displayToCm, displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
@@ -44,7 +44,8 @@ export default function PersonalizedBodyStatsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
-  const { useBfForCalculations } = useSettings();
+  const { useBfForCalculations, trackingFocus } = useSettings();
+  const { step, total } = onboardingProgress('personalized', trackingFocus, 'bodyStats');
 
   const [setupData, setSetupData] = useState<PersonalizedSetupData>({});
   const [height, setHeight] = useState('');
@@ -124,7 +125,7 @@ export default function PersonalizedBodyStatsScreen() {
       await writeBodyStatsDraft(pickBodyStats(answers));
       await commitOnboardingProfile(answers, { useBodyFat: useBfForCalculations });
       await setCurrentOnboardingStep('/app/onboarding/personalized-body-stats');
-      router.navigate('/app/onboarding/personalized-cycle');
+      router.navigate(toHref(routeAfter('personalized', trackingFocus, 'bodyStats')));
     } catch (e) {
       console.error('Error in personalized body stats:', e);
     } finally {
@@ -139,6 +140,7 @@ export default function PersonalizedBodyStatsScreen() {
     birthdayEstimated,
     setupData,
     router,
+    trackingFocus,
     useBfForCalculations,
   ]);
 
@@ -165,12 +167,7 @@ export default function PersonalizedBodyStatsScreen() {
   return (
     <OnboardingScrollScaffold
       keyboardAware
-      header={
-        <QuickSetupProgressBar
-          current={PERSONALIZED_STEP.bodyStats}
-          total={PERSONALIZED_SETUP_STEPS}
-        />
-      }
+      header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
       overlays={
         <>

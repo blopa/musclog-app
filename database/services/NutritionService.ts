@@ -1,4 +1,4 @@
-import { Q } from '@nozbe/watermelondb';
+import { Q, type Query } from '@nozbe/watermelondb';
 import { differenceInCalendarDays } from 'date-fns';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
@@ -18,6 +18,7 @@ import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
 import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { retryOnResetError } from '@/database/retryOnResetError';
 import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
@@ -52,6 +53,48 @@ import { widgetEvents } from '@/utils/widgetEvents';
 
 import { withRepair } from './DatabaseRepairService';
 
+export interface NutritionLogListFilters {
+  mealTypes?: readonly string[];
+  dayRange?: { startDayKey: number; endDayKey: number };
+}
+
+function newestNutritionLogsQuery(mealTypes?: readonly string[]): Query<NutritionLog> {
+  const query = database
+    .get<NutritionLog>('nutrition_logs')
+    .query(
+      Q.where('deleted_at', Q.eq(null)),
+      Q.sortBy('date', Q.desc),
+      Q.sortBy('created_at', Q.desc)
+    );
+
+  return mealTypes?.length ? query.extend(Q.where('type', Q.oneOf([...mealTypes]))) : query;
+}
+
+async function readDayRangePage(
+  query: Query<NutritionLog>,
+  { startDayKey, endDayKey }: NonNullable<NutritionLogListFilters['dayRange']>,
+  limit: number,
+  offset: number
+): Promise<NutritionLog[]> {
+  const range = dayKeyRange(startDayKey, endDayKey);
+  const inRange = range.filterRecords(await query.extend(...dayRangeClauses(range)).fetch());
+  const start = Math.max(offset, 0);
+
+  return limit > 0 ? inRange.slice(start, start + limit) : inRange;
+}
+
+function readSqlPage(
+  query: Query<NutritionLog>,
+  limit: number,
+  offset: number
+): Promise<NutritionLog[]> {
+  if (limit <= 0) {
+    return query.fetch();
+  }
+
+  return query.extend(...(offset > 0 ? [Q.skip(offset), Q.take(limit)] : [Q.take(limit)])).fetch();
+}
+
 function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
 }
@@ -77,32 +120,6 @@ function reanchoredOnDay(log: NutritionLog, targetDate: Date) {
   return consumedDateTimeFromDate(
     combineLocalDateAndTime(targetDate, wallClockDateInTimezone(log.date, log.timezone))
   );
-}
-
-async function retryOnResetError<T>(
-  queryFn: () => Promise<T>,
-  maxRetries: number = 3,
-  initialDelay: number = 100
-): Promise<T> {
-  for (let attempt = 0; attempt < maxRetries; attempt++) {
-    try {
-      return await queryFn();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : '';
-      const isResetError =
-        message.includes('database is being reset') || message.includes('underlyingAdapter');
-
-      if (isResetError && attempt < maxRetries - 1) {
-        const delay = initialDelay * Math.pow(2, attempt);
-        await new Promise((resolve) => setTimeout(resolve, delay));
-        continue;
-      }
-
-      throw error;
-    }
-  }
-
-  throw new Error('Max retries exceeded');
 }
 
 export async function scaleMealNutritionLogsToTotalGrams(
@@ -301,24 +318,16 @@ export class NutritionService {
     });
   }
 
-  static async getNutritionLogsPaginated(limit: number, offset: number): Promise<NutritionLog[]> {
-    let query = database
-      .get<NutritionLog>('nutrition_logs')
-      .query(
-        Q.where('deleted_at', Q.eq(null)),
-        Q.sortBy('date', Q.desc),
-        Q.sortBy('created_at', Q.desc)
-      );
+  static async getNutritionLogsPaginated(
+    limit: number,
+    offset: number,
+    filters?: NutritionLogListFilters
+  ): Promise<NutritionLog[]> {
+    const query = newestNutritionLogsQuery(filters?.mealTypes);
 
-    if (limit > 0) {
-      if (offset > 0) {
-        query = query.extend(Q.skip(offset), Q.take(limit));
-      } else {
-        query = query.extend(Q.take(limit));
-      }
-    }
-
-    return await query.fetch();
+    return filters?.dayRange
+      ? readDayRangePage(query, filters.dayRange, limit, offset)
+      : readSqlPage(query, limit, offset);
   }
 
   static async getLatestLogOnOrBefore(maxDate: number): Promise<NutritionLog | null> {

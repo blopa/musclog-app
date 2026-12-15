@@ -13,15 +13,11 @@ import {
 } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { CYCLE_TRACKING_CHOICES, type CycleTrackingMode } from '@/utils/cycle/trackingMode';
 import { readPersonalizedSetup } from '@/utils/onboardingDraft';
-import {
-  PERSONALIZED_SETUP_STEPS,
-  PERSONALIZED_STEP,
-  personalizedCycleRoutes,
-  personalizedCycleSetupRoute,
-} from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfterCycleQuestion, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { isPlated } from '@/utils/skin';
 
@@ -31,6 +27,8 @@ export default function PersonalizedCycleScreen() {
   const router = useRouter();
   const plated = isPlated(theme.skin);
   const displayFont = useDisplayFont();
+  const { trackingFocus } = useSettings();
+  const { step, total } = onboardingProgress('personalized', trackingFocus, 'cycleQuestion');
 
   const [menstruates, setMenstruates] = useState<CycleTrackingMode | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -44,14 +42,11 @@ export default function PersonalizedCycleScreen() {
     try {
       await setCurrentOnboardingStep('/app/onboarding/personalized-cycle');
       const skipMusclogApi = (await readPersonalizedSetup()).skipMusclogApi === true;
-      const routes = personalizedCycleRoutes(skipMusclogApi);
-
-      if (menstruates !== 'skip') {
-        const nextRoute = encodeURIComponent(routes.afterCycle);
-        router.navigate(personalizedCycleSetupRoute(menstruates, nextRoute, skipMusclogApi));
-      } else {
-        router.navigate(routes.direct);
-      }
+      router.navigate(
+        toHref(
+          routeAfterCycleQuestion(trackingFocus, { skipMusclogApi, cycleTracking: menstruates })
+        )
+      );
     } catch (e) {
       console.error('Error in personalized cycle screen:', e);
     } finally {
@@ -83,12 +78,7 @@ export default function PersonalizedCycleScreen() {
 
   return (
     <OnboardingScrollScaffold
-      header={
-        <QuickSetupProgressBar
-          current={PERSONALIZED_STEP.cycleQuestion}
-          total={PERSONALIZED_SETUP_STEPS}
-        />
-      }
+      header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
     >
       <View className="px-6 pt-6">

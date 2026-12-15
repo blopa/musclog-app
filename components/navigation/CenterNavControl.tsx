@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { Camera, Mic, SendHorizontal } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +17,7 @@ import { NavOverlayFrame } from '@/components/navigation/NavOverlayFrame';
 import { SwitchTargets } from '@/components/navigation/SwitchTargets';
 import { VoiceListeningOverlay } from '@/components/navigation/VoiceListeningOverlay';
 import { SETTINGS } from '@/constants/settingDefinitions';
-import type { NavCenterAction } from '@/constants/settings';
+import type { ResolvedNavCenterAction } from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useVoiceCommands } from '@/context/VoiceCommandContext';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -35,6 +34,7 @@ import {
   NO_CENTER_DRAG,
   stepCenterGesture,
 } from '@/utils/centerButtonGesture';
+import { lightImpactHaptic, longPressHaptic, selectionHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
 const keepHolding = () => {};
@@ -51,12 +51,12 @@ const WEB_RELEASE_EVENTS: ReadonlySet<string> = new Set(['mouseup', 'touchend'])
 const SWITCHED_MESSAGE = {
   camera: { messageKey: 'voiceInput.switched.camera' },
   voice: { messageKey: 'voiceInput.switched.voice' },
-} satisfies Record<NavCenterAction, { messageKey: string }>;
+} satisfies Record<ResolvedNavCenterAction, { messageKey: string }>;
 
 const SWITCH_ACTION = {
   camera: { labelKey: 'voiceInput.holdMenu.actionSwitchToVoice' },
   voice: { labelKey: 'voiceInput.holdMenu.actionSwitchToCamera' },
-} satisfies Record<NavCenterAction, { labelKey: string }>;
+} satisfies Record<ResolvedNavCenterAction, { labelKey: string }>;
 
 const pointOf = (event: GestureResponderEvent) => ({
   x: event.nativeEvent.pageX,
@@ -78,8 +78,11 @@ function recordingOf(locked: boolean, idle: boolean): CenterRecording {
   return idle ? 'none' : 'busy';
 }
 
+const needsHoldTimer = (gesture: CenterGesture) =>
+  gesture.stage === 'armed' || (gesture.stage === 'talking' && !gesture.held);
+
 type CenterNavControlProps = {
-  mode: NavCenterAction;
+  mode: ResolvedNavCenterAction;
   /** Speech recognition is ready: a held microphone records. */
   canRecord: boolean;
   canSwitch: boolean;
@@ -162,8 +165,8 @@ export function CenterNavControl({
   );
 
   const switchMode = async () => {
-    const next: NavCenterAction = viaCamera ? 'voice' : 'camera';
-    Haptics.selectionAsync().catch(() => {});
+    const next: ResolvedNavCenterAction = viaCamera ? 'voice' : 'camera';
+    selectionHaptic();
     try {
       await SettingsService.set(SETTINGS.navCenterAction, next);
       showSnackbar('success', t(SWITCHED_MESSAGE[next].messageKey));
@@ -178,10 +181,13 @@ export function CenterNavControl({
         onCameraPress();
         break;
       case 'openMenu':
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        lightImpactHaptic();
         break;
       case 'cancelMenu':
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+        longPressHaptic();
+        break;
+      case 'selectionHaptic':
+        selectionHaptic();
         break;
       case 'pressRecorder':
         pressRecorder();
@@ -211,7 +217,7 @@ export function CenterNavControl({
     });
     gestureRef.current = next.gesture;
     setGesture(next.gesture);
-    if (next.gesture.stage !== 'armed') {
+    if (!needsHoldTimer(next.gesture)) {
       clearHoldTimer();
     }
 
@@ -221,7 +227,7 @@ export function CenterNavControl({
   const onButtonPressIn = (event: GestureResponderEvent) => {
     clearHoldTimer();
     dispatch({ type: 'pressIn', point: pointOf(event) });
-    if (gestureRef.current.stage === 'armed') {
+    if (needsHoldTimer(gestureRef.current)) {
       holdTimer.current = setTimeout(() => dispatch({ type: 'holdElapsed' }), CENTER_HOLD_MS);
     }
   };
@@ -331,7 +337,7 @@ export function CenterNavControl({
         active={listening || menuOpen || (viaCamera && cameraActive)}
         onPress={() => {
           if (micUnavailable) {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+            selectionHaptic();
             onSetupVoice();
 
             return;

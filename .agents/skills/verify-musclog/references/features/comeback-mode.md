@@ -18,6 +18,7 @@ sources:
   - database/services/ComebackNutritionService.ts
   - database/services/ComebackProgressService.ts
   - hooks/useComebackState.ts
+  - hooks/useComebackOffer.ts
   - services/ComebackNotificationService.ts
   - services/comebackSetup.ts
 tests:
@@ -28,14 +29,15 @@ tests:
   - utils/comeback/__tests__/comebackNutrition.test.ts
   - utils/comeback/__tests__/comebackSchedule.test.ts
   - utils/comeback/__tests__/comebackSetupSteps.test.ts
+  - utils/comeback/__tests__/lapse.test.ts
   - hooks/__tests__/useComebackOffer.test.ts
   - database/services/__tests__/ComebackService.test.ts
   - database/services/__tests__/ComebackNutritionService.test.ts
   - database/services/__tests__/ComebackProgressService.test.ts
   - services/__tests__/comebackSetup.test.ts
 testIds: [comeback-card-offer, comeback-offer-start, comeback-offer-dismiss, comeback-card-active, comeback-minimum, comeback-tailor, comeback-card-stalled, comeback-summary-line, comeback-tips, comeback-screen-start, comeback-checkpoint-link, comeback-edit, comeback-deficit-offer, comeback-deficit-accept, comeback-deficit-decline]
-settings: [comeback_state]
-related: [weekly-review, progress-analytics, home, workout-session, nutrition-goals, notifications, food-diary, settings]
+settings: [comeback_state, tracking_focus]
+related: [tracking-focus, weekly-review, progress-analytics, nutrition-goals, workout-session, notifications, food-diary, settings]
 runtime: []
 ---
 
@@ -48,7 +50,9 @@ Someone who has stopped training or logging food for a while is offered a gentle
 ## Availability
 
 - Platforms: Android, iOS and web. The screens and cards have no platform siblings. Local reminders go through `services/ComebackNotificationService.ts`; I did not confirm their web behaviour.
-- The offer appears only after a gap of at least 14 days (`offerMinGapDays`) on a half the person has used before (training, food or both). A half never used is not a lapse.
+- The offer appears only after a gap of at least 14 days (`offerMinGapDays`) on a half the person has used before and tracks under `tracking_focus`. `detectLapse(activity, focus)` ignores the untracked half, `useComebackOffer` passes `trackingFocus`, and `ComebackSetupModal` starts from `trackingFocus` (when no `initialTrack` or `suggestedTrack` is set) while still offering all three tracks. A half never used is not a lapse.
+- Intended: a running comeback is judged "stalled" from its own track's activity (`isComebackStalled` in `utils/comeback/lapse.ts`), not from the Home focus; the offer to start a comeback still follows the focus.
+- Intended: `services/notificationRefresh.ts` reads the back-off context with the focus (`loadComebackContext(focus)`): workout and food activity count only for the tracked activities, weigh-ins always.
 - A dismissed offer re-appears after new activity, or on its own once 30 days have passed since the dismissal (`COMEBACK_OFFER_REMIND_AFTER_DAYS`).
 - Setting: `comeback_state` (one JSON row; `SETTINGS.comebackState`). It is deliberately not in `SettingsState`.
 - The comeback screen is behind the app lock for `workout` and `nutrition` (`COMEBACK_LOCK_AREAS` in `app/app/comeback.tsx`).
@@ -61,7 +65,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 - `tips`: a "comeback-tips" card on the comeback screen with suggestions that follow the setup answers (`ComebackTips`).
 - `reflections`: at weeks 8 and 12 a reflection is shown on the comeback screen only, separate from the Weekly Review check-ins.
 - `limits`: low energy caps week 1 at one working set; a "Too hard" hold shifts the ramp by at most 8 weeks.
-- `track`: workouts, nutrition or both; tracking depth "Just log meals for now" or "Show protein only".
+- `track`: both, workouts or nutrition (the tracking focus choices, in that order); tracking depth "Just log meals for now" or "Show protein only".
 - `active`: "Comeback, week {{week}} of {{total}}", "{{done}} of {{target}} workouts this week", and "I did my minimum today" (a 10-minute walk or one proper meal counts).
 - `checkin`: a check-in at weeks 2 and 4, answered in the Weekly Review with "Too easy", "About right" or "Too hard". Week 2 and 4 check-ins are the only ones surfaced to the person.
 - `deficit-offer`: after week 2, a small calorie deficit is offered with accept and decline buttons; it is never applied without a tap.
@@ -73,7 +77,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 
 - Home: `ComebackCard` shows the offer, the active state or the stalled state. It renders nothing otherwise.
 - Settings → "Start a comeback plan" (row subtitle "Ease back into training and eating, one step at a time") opens `/app/comeback`.
-- Weekly Review: week 2 and 4 check-ins appear in the training half (see [weekly-review](weekly-review.md)).
+- Weekly Review: week 2 and 4 check-ins appear in the training half, or on their own when a Nutrition focus hides that half or the person has not finished a workout yet (see [weekly-review](weekly-review.md)).
 - Workout summary: `ComebackSummaryLine` after a finished workout during a ramp.
 - Route constant: `COMEBACK_ROUTE` = `/app/comeback`. Screen title "Comeback".
 - Back leaves to the previous screen; on web use the browser back button.
@@ -111,9 +115,9 @@ Someone who has stopped training or logging food for a while is offered a gentle
 ## Implementation references
 
 - Screen: `app/app/comeback.tsx`. Cards and sheets: `components/comeback/` (`ComebackCard.tsx`, `ComebackSetupModal.tsx`, `ComebackDeficitOffer.tsx`, `ComebackReflection.tsx`, `ComebackTips.tsx`, `ComebackSummaryLine.tsx`).
-- Rules and pure logic: `utils/comeback/` (`comebackProgram.ts` for the ramp, `lapse.ts` for detection, `comebackState.ts` for the state shape, `comebackTransitions.ts`, `comebackNotifications.ts`).
+- Rules and pure logic: `utils/comeback/` (`comebackProgram.ts` for the ramp, `lapse.ts` for focus-aware lapse detection, `comebackState.ts` for the state shape, `comebackTransitions.ts`, `comebackNotifications.ts`); `tracksWorkouts` / `tracksNutrition` live in `constants/trackingFocus.ts`.
 - Ramp numbers: `data/rules/progression.json` under `comeback` (four weeks, target RIR per week, load step, maximum working sets per week, base load factor per break length).
-- Services: `database/services/ComebackService.ts`, `ComebackNutritionService.ts`, `ComebackProgressService.ts`; notifications `services/ComebackNotificationService.ts`; setup `services/comebackSetup.ts`; state hook `hooks/useComebackState.ts`.
+- Services: `database/services/ComebackService.ts`, `ComebackNutritionService.ts`, `ComebackProgressService.ts`; notifications `services/ComebackNotificationService.ts`; setup `services/comebackSetup.ts`; state and offer hooks `hooks/useComebackState.ts`, `hooks/useComebackOffer.ts`.
 - Precedence with the weekly review: `utils/trainingWeekOverride.ts`, where an active ramp beats a repeat or lighter decision.
 
 ## Gotchas

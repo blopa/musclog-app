@@ -23,6 +23,7 @@ sources:
   - database/services/ProgressService.ts
   - database/repositories/MuscleLoadRepository.ts
   - utils/muscleLoad.ts
+  - utils/progressEmptyPeriod.ts
   - utils/strengthLevel.ts
 tests:
   - utils/__tests__/progress.test.ts
@@ -31,6 +32,8 @@ tests:
   - utils/__tests__/strengthLevel.test.ts
   - components/progress/__tests__/muscleLoadCopy.test.ts
   - components/progress/__tests__/weightTrendChartModel.test.ts
+  - components/progress/__tests__/ProgressEmptyPeriodNotice.dom.test.tsx
+  - utils/__tests__/progressEmptyPeriod.test.ts
   - database/repositories/__tests__/MuscleLoadRepository.integration.test.ts
 settings: [chart_tooltip_position]
 tables: [user_metrics, nutrition_logs, workout_logs]
@@ -53,7 +56,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 ## Sub-features
 
-- `date-range`: presets 7D, 30D, 90D, 6M, 1Y and ALL, plus "Custom" with start and end date. "Weekly averages" averages each week before drawing (`ProgressDateFilter`).
+- `date-range`: presets 7D, 30D, 90D, 6M, 1Y and ALL, plus "Custom" with start and end date. "Weekly averages" averages each week before drawing (`ProgressDateFilter`). When a range other than ALL holds no weigh-ins or body fat, no food, or no workouts, a notice at the top of the scroll names each missing kind (`progress.emptyPeriod.*`) with a "Show all time" button (`ProgressEmptyPeriodNotice`).
 - `weight-trend`: "Weight trend" card with the trend line, "Scale weight", and a seven-day change. Body fat ("Body fat") and FFMI ("FFMI") sit beside it.
 - `calories-burned`: "Calories burned today" card (`CaloriesBurnedCard`) with the energy the body spent so far today.
 - `nutrition-charts`: calories and macros over time, and the combined "Weight/calories" and "Macros/weight" views.
@@ -77,7 +80,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 1. Open Progress from the account menu. A spinner shows while data loads. Then the summary insights appear, then the charts, in three steps: the body metrics first, then nutrition, workout and muscle load, then the correlation charts.
 2. Change the range. Tap "90d" (or another preset). The spinner returns briefly and every card redraws for that range.
-3. Custom range. Choose "Custom", set "Start date" and "End date", tap "Apply". Cards show that range. A range with no data shows "No data available" in the chart.
+3. Custom range. Choose "Custom", set "Start date" and "End date", tap "Apply". Cards show that range. A range with no data shows "No data available" in the chart, and a notice above the cards says which kinds of entry are missing and offers "Show all time" (it picks ALL).
 4. Weekly averages. Turn on "Weekly averages" in the range row. Points become weekly means.
 5. Empty person. With no weigh-ins, the weight card says "Add another weigh-in to start your trend" and the other cards show their empty copy.
 6. Quick action. Header menu → "Manage metrics" opens the body metrics editor; "Manage nutrition" opens the food log.
@@ -95,6 +98,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 - Open the screen with demo data: "Weight trend", "Workout volume", "Recent training load" and "Strength levels" appear in that order as the reveal finishes.
 - Change a preset: the chart x-axis changes and the summary figures match the chosen range.
+- Pick "7d" in a person's database whose last entries are older: the notice appears with one line per empty kind; "Show all time" selects ALL and the notice disappears. ALL reaches back ten years, not unlimited.
 - Add a weigh-in on the body metrics editor, return: the weight trend end point moves. No write happens on the progress screen itself.
 - Locked scope: enabling the progress lock and reopening the screen hides every card behind the cover.
 - Health sync (device only): the menu row changes to "Syncing..." and then the affected cards show new imports.

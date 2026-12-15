@@ -130,7 +130,6 @@
         "bodyFat": "Vücut yağı",
         "nutrition": "Beslenme",
         "totalCalories": "Toplam kalori",
-        "activeCalories": "Aktif kalori",
         "basalMetabolicRate": "Bazal metabolizma",
         "exerciseSession": "Antrenmanlar",
         "leanBodyMass": "Yağsız vücut kütlesi",
@@ -182,14 +181,19 @@
       "importData": "Veri içe aktar",
       "importOptically": "Verileri başka bir telefondan içe aktar",
       "personalizedSetup": "Kişisel kurulum",
-      "personalizedSetupSteps": "11 adım",
-      "personalizedSetupSubtitle": "Doğru TDEE, makrolar ve sana özel öneriler al",
       "quickSetup": "Hızlı kurulum",
-      "quickSetupSteps": "7 adım",
       "quickSetupSubtitle": "Temel kurulum, daha sonra kişiselleştirebilirsin",
       "aiSetup": "Yapay zekâyla kur",
       "aiSetupSubtitle": "Bir yapay zekâyla sohbet et ya da ChatGPT ya da Claude'un seni röportaja alsın",
-      "viewPrivacy": "Gizlilik Politikasını Gör"
+      "viewPrivacy": "Gizlilik Politikasını Gör",
+      "focusTitle": "Neyi takip etmek istersin?",
+      "focusWorkouts": "Antrenmanlar",
+      "focusWorkoutsSubtitle": "Planlar, canlı seanslar, güç ve ilerleme",
+      "focusNutrition": "Beslenme",
+      "focusNutritionSubtitle": "Kalori, makro, besin günlüğü ve barkod tarama",
+      "focusBoth": "Antrenman ve beslenme",
+      "focusBothSubtitle": "Tam Musclog deneyimi",
+      "focusNote": "Bunu istediğin zaman Ayarlar'dan değiştirebilirsin. Geçmişin kayıtlı kalır."
     },
     "quickPreferences": {
       "title": "Hadi başlayalım",
@@ -383,6 +387,19 @@
       "subtitle": "Yapay zekâ koçun kim olsun? Bunu istediğin zaman yapay zekâ ayarlarından değiştirebilirsin.",
       "continue": "Devam et",
       "keepLoggy": "Loggy'de kal"
+    },
+    "setupMethod": {
+      "title": "Nasıl kurmak istersin?",
+      "subtitle": "Sana en uygun hızı seç",
+      "steps_one": "{{count}} adım",
+      "steps_few": "{{count}} adım",
+      "steps_many": "{{count}} adım",
+      "steps_other": "{{count}} adım",
+      "personalizedNote": {
+        "both": "Doğru TDEE, makrolar ve antrenman önerileri",
+        "workout": "Antrenmanın, deneyimin ve vücut ölçülerin, sana uyan bir plan için",
+        "nutrition": "Doğru TDEE, kalori ve makrolar"
+      }
     }
   }
 }

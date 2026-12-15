@@ -24,6 +24,8 @@ export interface ExerciseListFilters {
    */
   excludeIds?: readonly string[];
   searchTerm?: string;
+  sources?: readonly string[];
+  order?: 'catalogue' | 'newest';
 }
 
 async function fetchAliasTexts(exerciseId: string): Promise<string[]> {
@@ -237,7 +239,7 @@ export class ExerciseService {
       query = query.extend(Q.where('muscle_group', Q.oneOf([...filters.muscleGroups])));
     }
 
-    if (filters?.equipmentTypes) {
+    if (filters?.equipmentTypes?.length) {
       query = query.extend(Q.where('equipment_type', Q.oneOf([...filters.equipmentTypes])));
     }
 
@@ -252,12 +254,19 @@ export class ExerciseService {
       query = query.extend(searchCondition);
     }
 
-    query = query.extend(
-      Q.sortBy('source', Q.asc),
-      Q.sortBy('order_index', Q.asc),
-      Q.sortBy('name', Q.asc),
-      Q.sortBy('id', Q.asc)
-    );
+    if (filters?.sources?.length) {
+      query = query.extend(Q.where('source', Q.oneOf([...filters.sources])));
+    }
+
+    query =
+      filters?.order === 'newest'
+        ? query.extend(Q.sortBy('created_at', Q.desc), Q.sortBy('id', Q.asc))
+        : query.extend(
+            Q.sortBy('source', Q.asc),
+            Q.sortBy('order_index', Q.asc),
+            Q.sortBy('name', Q.asc),
+            Q.sortBy('id', Q.asc)
+          );
     if (limit > 0) {
       if (offset > 0) {
         query = query.extend(Q.skip(offset), Q.take(limit));

@@ -571,6 +571,10 @@
         "popupTitle": "Środkowy przycisk",
         "popupSubtitle": "Wybierz, co robi duży przycisk na środku paska. Możesz też przełączać, przytrzymując go i przesuwając w bok.",
         "options": {
+          "auto": {
+            "label": "Automatycznie",
+            "description": "Wybiera za Ciebie: głos, gdy śledzisz tylko treningi i jest gotowy, w pozostałych przypadkach aparat."
+          },
           "camera": {
             "label": "Aparat",
             "description": "Otwiera inteligentny aparat do kodów kreskowych, etykiet i zdjęć posiłków. Przytrzymaj i przesuń w górę, aby mówić."
@@ -702,7 +706,11 @@
       "testAlert": "Wyślij testowy alert odpoczynku",
       "openSystemSettings": "Otwórz ustawienia powiadomień systemu",
       "updateInterval": "Aktualizuj zegar treningu co",
-      "updateIntervalOption": "{{seconds}} s"
+      "updateIntervalOption": "{{seconds}} s",
+      "hiddenByFocus": {
+        "nutrition": "Przypomnienia o treningach są ukryte, ponieważ skupiasz się na odżywianiu.",
+        "workout": "Przypomnienia o odżywianiu są ukryte, ponieważ skupiasz się na treningach."
+      }
     },
     "supportProject": {
       "title": "Wesprzyj projekt"
@@ -853,6 +861,24 @@
             "label": "Kompaktowy",
             "description": "Ostatnie 30 dni, jeden cienki rząd każda"
           }
+        }
+      }
+    },
+    "trackingFocus": {
+      "sectionTitle": "Co śledzisz",
+      "sectionSubtitle": "Kształtuje ekran główny, skróty i przypomnienia. Wszystko pozostaje dostępne z menu, a Twoja historia pozostaje nienaruszona.",
+      "options": {
+        "both": {
+          "label": "Treningi i odżywianie",
+          "description": "Pełny ekran główny do śledzenia treningów i posiłków"
+        },
+        "workout": {
+          "label": "Treningi",
+          "description": "Dzisiejszy trening, postęp tygodnia i ostatnie sesje"
+        },
+        "nutrition": {
+          "label": "Odżywianie",
+          "description": "Dzienne kalorie, makroskładniki i ostatnie produkty"
         }
       }
     }

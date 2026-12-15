@@ -293,6 +293,7 @@ npm run lint:all                  # ESLint fixes, formatting, prebuild, and type
 npm run lint:eslint               # ESLint without the full suite
 npm run format                    # Format with Prettier
 npm run typecheck                 # TypeScript type checking
+npm run check:unused              # Report potentially unused files and exports
 npm run check-translations        # Validate used i18n keys
 npm run check-locale-consistency  # Validate key parity across locales
 npm run screenshots               # Build web and capture Playwright screenshots
@@ -301,6 +302,8 @@ npm run screenshots:recipes       # Build web and capture only the recipe screen
 npm run screenshots:devices       # Build web and capture only the Devices (Bluetooth sensor) screens
 npm run start-clear               # Start Expo with a cleared cache
 ```
+
+The unused-code report uses Knip. It reports candidates, including exported functions, not proof that code is safe to remove: check dynamic imports, platform-specific files, routes, native code, and external consumers before deleting anything. Non-exported functions are covered by ESLint's unused-variable checks. The report includes test references, and the separate services/premium-worker package is outside its scope.
 
 Screenshot runs default to `kinetic-depth`. Select a palette with an environment variable:
 

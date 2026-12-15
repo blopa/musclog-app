@@ -22,6 +22,7 @@ export function SkinCard({
   fill = false,
   containerStyle,
   decor,
+  tone,
 }: GenericCardProps) {
   const theme = useTheme();
   const press = usePressTravel();
@@ -29,14 +30,16 @@ export function SkinCard({
   const plainBackground = isPlated(theme.skin)
     ? theme.skin.tones.dark.fill
     : theme.colors.background.card;
-  const backgroundColor = hero ? theme.colors.colorfulCard.background : plainBackground;
+  const tonedBackground =
+    tone && isPlated(theme.skin) ? theme.skin.tones[tone].fill : plainBackground;
+  const backgroundColor = hero ? theme.colors.colorfulCard.background : tonedBackground;
   const plate = variant === 'raised' ? 'md' : 'sm';
   const plateTone = hero ? 'pink' : undefined;
   const size: ViewStyle = fill ? { flex: 1 } : { width: '100%' };
   const styles = splitSkinStyle(StyleSheet.flatten(containerStyle) as ViewStyle | undefined);
   const surface = (
     <SkinSurface
-      tone="dark"
+      tone={tone ?? 'dark'}
       plate={hero ? 'lg' : plate}
       plateTone={selected ? 'primary' : plateTone}
       outline={hero ? 'strong' : 'regular'}

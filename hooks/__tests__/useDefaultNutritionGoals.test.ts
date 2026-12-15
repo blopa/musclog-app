@@ -1,0 +1,137 @@
+/**
+ * @jest-environment jsdom
+ */
+
+import { act, renderHook, waitFor } from '@testing-library/react';
+
+import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
+import { UserMetricService } from '@/database/services/UserMetricService';
+import { handleError } from '@/utils/handleError';
+
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+
+jest.mock('@/database/services/UserMetricService', () => ({
+  UserMetricService: { getLatest: jest.fn() },
+}));
+
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ disableMinimumCalories: false, useBfForCalculations: false }),
+}));
+
+let mockUser: unknown = null;
+
+jest.mock('@/hooks/useUser', () => ({
+  useUser: () => ({ user: mockUser }),
+}));
+
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void };
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
+
+const weightGates: Deferred<unknown>[] = [];
+
+function nextWeightGate(): Deferred<unknown> {
+  const gate = deferred<unknown>();
+  weightGates.push(gate);
+  return gate;
+}
+
+const height = { getDecrypted: async () => ({ value: 180, unit: 'cm' }) };
+
+function weightMetric(kg: number) {
+  return { getDecrypted: async () => ({ value: kg, unit: 'kg' }) };
+}
+
+function makeUser() {
+  return {
+    getAge: () => 30,
+    fitnessGoal: 'general',
+    activityLevel: 2,
+    liftingExperience: 'intermediate',
+    gender: 'male',
+  };
+}
+
+const getLatest = UserMetricService.getLatest as jest.Mock;
+
+describe('useDefaultNutritionGoals', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    weightGates.length = 0;
+    mockUser = makeUser();
+    getLatest.mockImplementation((type: string) => {
+      if (type === 'weight') {
+        return nextWeightGate().promise;
+      }
+
+      if (type === 'height') {
+        return Promise.resolve(height);
+      }
+
+      return Promise.resolve(null);
+    });
+  });
+
+  it('is loading, with no plan, for a new eating phase until that phase settles', async () => {
+    const { result, rerender } = renderHook(
+      ({ phase }: { phase: 'maintain' | 'cut' }) => useDefaultNutritionGoals(phase),
+      { initialProps: { phase: 'maintain' } }
+    );
+
+    await act(async () => {
+      weightGates[0].resolve(weightMetric(80));
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.planData).not.toBeNull();
+
+    rerender({ phase: 'cut' });
+
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.planData).toBeNull();
+    expect(result.current.defaults.eatingPhase).toBe('cut');
+  });
+
+  it('never lets an earlier slow compute overwrite the newer input', async () => {
+    const { result, rerender } = renderHook(
+      ({ phase }: { phase: 'maintain' | 'cut' }) => useDefaultNutritionGoals(phase),
+      { initialProps: { phase: 'maintain' } }
+    );
+
+    rerender({ phase: 'cut' });
+
+    await act(async () => {
+      weightGates[1].resolve(weightMetric(80));
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.defaults.eatingPhase).toBe('cut');
+
+    await act(async () => {
+      weightGates[0].resolve(weightMetric(95));
+      await Promise.resolve();
+    });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.defaults.eatingPhase).toBe('cut');
+    expect(result.current.planData?.currentWeightKg).toBe(80);
+  });
+
+  it('settles with the fallback defaults and no plan when there is no user', async () => {
+    mockUser = null;
+
+    const { result } = renderHook(() => useDefaultNutritionGoals('maintain'));
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.planData).toBeNull();
+    expect(result.current.defaults.totalCalories).toBe(2000);
+    expect(getLatest).not.toHaveBeenCalled();
+    expect(handleError).not.toHaveBeenCalled();
+  });
+});

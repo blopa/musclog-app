@@ -3,6 +3,131 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Locally served web exports sent production errors to Sentry (2026-12-15)
+
+**Symptom** (Sentry WORKOUT-NF, `AsyncRequireError` loading a `/_expo/static/js/web/workouts-*.js` chunk from `http://localhost:8081`, release `Musclog - Lift, Log, Repeat@2.20.13`, `environment: production`, `level: fatal`, context `app.errorBoundary`): a local web export served on `localhost` filed a production crash when a lazy route chunk failed to load.
+
+**Cause**: exported web builds (`npm run build-android-web`, `npm run screenshots:build`, `npm run web:serve-build`, Playwright and `verify-musclog` runs) compile with `__DEV__` off, so `isProduction()` returns `true` and `sentry-init.ts` started Sentry with `enabled: true` and `environment: 'production'` whenever `.env` supplied `EXPO_PUBLIC_SENTRY_DSN`.
+
+**Fix**: `sentry-init.ts` now gates live production reporting (`isLiveProduction`) on `!isLocalWebHost()` (web loopback hosts `localhost`, `*.localhost`, `127.0.0.0/8`, `::1`, `[::1]`, `0.0.0.0`, and `file:` origins) and `EXPO_PUBLIC_SCREENSHOT_MODE !== '1'`. Locally served exports and screenshot builds stay off unless `EXPO_PUBLIC_SENTRY_IN_DEV=1` is set, in which case they report under `environment: 'development'`. Pinned by `utils/__tests__/sentryDevBuild.test.ts`.
+
+## Creating a custom food flooded the console with "Maximum update depth exceeded" (2026-12-15)
+
+Opening Create custom food mounted `PortionSizesPickerModal`, which logged the error over and over
+and left the red error snackbar on screen. `useFoodPortions` built its `portions` array fresh on every
+render (`[...first.portions, ...more.items]` and a `filter`), the modal's effect that read each custom
+portion's usage was keyed on that array and ended in `setUsageSummaries({...})` with a new object, so
+every run caused a render, a new array and another run, each with its database queries.
+
+`useFoodPortions` now memoizes `globalPortions` and `portions`, so the array only changes when a page
+lands. The modal reads usage through `useKeyedAsync` keyed on the memoized custom portions, keeps the
+names and formats the sentence at render (a language change needs no reload). Pinned by
+`hooks/__tests__/useFoodPortions.test.ts` (same array across renders) and
+`components/modals/__tests__/PortionSizesPickerModal.dom.test.tsx`, which hangs on the old code.
+Any hook that returns a list must return a stable one while its inputs are unchanged.
+
+## The food diary stayed dimmed after a day change or coming back to it (2026-12-15)
+
+After switching the diary date, or returning to Food from another tab, every card, button and plate on
+the screen was drawn with muted colours (the screenshot shows Yesterday dimmed and Today normal). The
+cards looked like roughly half to two thirds opacity over the page. Reported on a phone with Kinetic
+Retro dark.
+
+The first `SkeletonCrossfade` faded the data in: its wrapper was an `Animated.View` with an animated
+opacity style while the hand-off ran, and the style was dropped 220 ms later by a JS timer. Reanimated
+4.7.1 does not undo a detached animated style (`TODO(future): revert changes when animated styles are
+detached` in `AnimatedComponent.native.tsx`), and with `FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS` it
+copies the value it last saw into React state (`settledStyle`) every 500 ms. The animation runs on the
+UI thread and can start late (the diary has just been mounted); the timer is wall clock. When the timer
+wins, the style is removed while the opacity is still below 1 and that value stays. That is the likely
+mechanism, inferred from the library source and the symptom.
+
+**Fix:** the data is a plain `View` and is never animated; the skeleton overlay is the only animated
+view, it carries its animated style from mount until it unmounts, and the same timer removes it (a
+skeleton that vanishes a few frames early is cosmetic, a dimmed screen is not). The blend is the same
+where the skeleton is opaque, because a skeleton at alpha `1 - p` over data at full opacity is
+`(1 - p) * skeleton + p * data`. Guard: `components/theme/__tests__/SkeletonCrossfade.dom.test.tsx` mocks
+Reanimated so an animated style is observable and fails on any `Animated.View` that loses it while
+mounted; before the fix it reported three detaches across a loading, hand-off, loading-again cycle.
+
+**Not covered:** not reproduced on a device (none was attached), so the timing above is not measured.
+The 2.20.13 build had no `SkeletonCrossfade` (its data sat in `AnimatedContent`, which keeps its animated
+style for as long as it is mounted), so if the same dimming shows in 2.20.13 it has another cause. The
+other screens that use `AnimatedContent` are unchanged.
+
+## The food diary flashed its skeleton twice before the data (2026-12-15)
+
+Opening Food showed the skeleton, an empty screen for a few milliseconds, the skeleton again and then
+the data (reported on a phone with Kinetic Retro dark; reproduced on the web build in the default
+light theme, so it is not a Retro problem).
+
+`isScreenLoading` was `isLoading || isResolvingRelations`. `isLoading` comes from the nutrition hooks;
+`isResolvingRelations` was a `useState(false)` that an effect keyed on `logs` set to true, after the
+render in which the logs arrived. That render had `isLoading` false, the flag still false and the
+resolved entries still empty, so React committed and painted it: the skeleton unmounted and the real
+content mounted inside `AnimatedContent`, which starts at opacity 0 (nothing visible). Then the effect
+set the flag, the skeleton came back for as long as it took to read and decrypt every log, and the
+content mounted a second time and faded in again. Sampled once per animation frame on the dev web
+build: skeleton, blank, skeleton, blank, fade-in, data. The effect is from January; the skeleton that
+mirrors the loaded layout (2026-12-14) is what made the gap easy to see.
+`local/no-set-state-in-effect-wrapper` did not report it because it skipped every async helper, and
+`resolve()` sets state before its first `await`.
+
+**Fix:** `useResolvedDiaryLogs` stores each resolved result with the `logs` array it was computed for
+and derives `isResolving` in render by comparing the two, so no render has new logs that are not yet
+resolved and report themselves as loaded. `SkeletonCrossfade` hands the skeleton to the data: the data
+mounts under the skeleton, which stays as an overlay and fades out over `SKELETON_CROSSFADE_MS`, so a
+flash that still happens is a blend instead of a blank. The lint rule now follows an async helper up
+to its first `await`; the 13 files that predated the check were fixed afterwards (below) and the
+exemption list is gone. Guards:
+`hooks/__tests__/useResolvedDiaryLogs.test.ts` (no render with new logs and `isResolving` false),
+`components/theme/__tests__/SkeletonCrossfade.dom.test.tsx` (never neither layer, no remount),
+`components/nutrition/__tests__/foodScreenLoadingGate.test.ts` (the screen keeps both) and
+`eslint-rules/__tests__/noSetStateInEffectWrapper.test.ts`.
+
+**Day change (same day, later):** `useNutritionLogs` had the same gap, so a change of date passed through one render of the old day's logs with `isLoading` false before its effect raised the flag. It now derives `isLoading` from the request it last loaded (`visible && (isReloading || loaded?.request !== request)`), so the first render of a new date, or of a modal shown again, is already loading; a reload of the same request (an observer emission or `refresh()`) still raises the flag, as before. Its loads are latest-wins (a superseded read is dropped; without that, a late read of the old day would have left the new one loading forever) and commit once, instead of one setter at a time across awaits. The loading half of the pattern is the shared `useKeyedAsync(input, load, initial, { scope })` (`hooks/useKeyedAsync.ts`), which `useResolvedDiaryLogs` now uses. Guards: `hooks/__tests__/useNutritionLogs.test.ts` (three of its tests fail on the old hook: no render with a new date and `isLoading` false, a late superseded read, the hide and show window), `hooks/__tests__/useKeyedAsync.test.ts`.
+
+**The 13 legacy files (2026-12-15):** every file that `ASYNC_EFFECT_PREFIX_LEGACY` exempted now derives its loading flag, and the list and the rule's `checkAsyncPrefix` option are gone. `useEmpiricalTDEE`, `CheckinDetailsModal`, `useEditRecord`, `useDefaultNutritionGoals`, the food-specific portions load of `useFoodPortions`, the suggestions and meal cards of `FoodSearchModal` (`useSuggestedFoods`, one shared `toLocalFoodItem`), the serving unit and meal nutrients of `FoodMealTrackingDetailsModal` (`mealDetailsLoad.ts`) and `useMealCards` load through `useKeyedAsync`; `useMealCards` and the modal's meal cards show `previous` because a changed meal re-reads while its cards stay on screen. `useFoodPortions`' two page loaders became one keyed page state. `useChatMessages` derives `isLoading` from `loadedContext` and refuses `loadMore` for a context that has not loaded; `OpticalScannerCamera.web` seeds its status from `[active, attempt]`; `workout-summary` and `useWeightPrediction` lost redundant setters. `useNutritionCheckins` had no consumer and was deleted. **A bug the old code hid:** in `FoodMealTrackingDetailsModal` the meal amount was re-seeded by the same effect that loaded the nutrients, so a change of units or language overwrote what the person had typed; the typed amount is now its own state keyed on the meal alone, and the loaded default sits under it. `useNutritionLogs` lost its unused modes (`meal-type`, the paged "all logs" mode, `loadMore`, sorting), reads through `database/nutritionLogsRead.ts` and returns a typed result per mode; a failed read settles with that mode's empty result (nutrients included), a refresh during a load supersedes it instead of being dropped, and the observer's first emission (the current rows) no longer triggers a reload.
+
+**Not covered:** the day change on the food screen was not re-measured in a browser (the hook tests pin the render sequence, not the paint).
+
+**`useKeyedAsync` finished (2026-12-15):** `useNutritionLogs`, `useFoodPortions` and `usePaginatedDataLog` had each hand-rolled the latest-wins load because `refresh()` is awaited by about fifteen callers and the shared hook could neither be reloaded nor wait for the result. `reload()` now returns a promise that resolves once the next result has landed, a `null` input means nothing to load, and `onError` replaces the try/catch and `console.error` six loaders carried (the hook reports once through `handleError`, no snackbar). A loader that still catches hides the failure from Sentry. Test pattern: `await act(async () => { await reload() })` deadlocks, because the generation bump is not flushed inside that act; start it in a synchronous `act`, then await the promise in an async one.
+
+**Presentation out of the load key (2026-12-15):** the data-list hooks and `useMealCards` once passed the theme, `t` or the units into `useKeyedAsync`'s input, and `mealDetailsLoad` took `locale`, `units` and `t`, so a language, theme or unit change re-read the database and flashed the list's skeleton. The input is now only what the data depends on; translated labels, formatting, icon colours and unit conversion happen at render time (`present` in `usePaginatedDataLog`, a `useMemo` in `useMealCards`, `ingredientLabels` for the meal's ingredients). `keepPrevious` was replaced by the hook's `previous` field (the last settled value of any input), so `value` keeps its one rule: it belongs to the current input or is `initial`. Never join primitives into a string to dodge the `Object.is` comparison; memoize an object. `loadMore` of the two paging hooks went through the render's `isLoadingMore`, so two calls in one tick fetched the same page twice; `useAppendedPages` guards with a ref keyed on the first page.
+
+**Data management filters (2026-12-15):** the exercise list's muscle-group chips named fine-grained muscles, so nine of the 17 matched nothing in the bundled catalogue and `abdomen` (66 exercises) had no chip. The chips are now families of stored names derived from `Record<MuscleGroup, chip>` (see `docs/RESEARCH.md` → Data-list filters and search). The wrapper modals' `dayGroups as DataLogModalData['dayGroups']` casts hid two real `null` versus `undefined` mismatches (`goalTargetWeight`, `checkinTargetWeight`, `checkinTargetBodyFat`); the display item type now allows `null`.
+
+## Opening a full-screen modal showed it, dismissed it and showed it again (2026-12-15)
+
+Reopening Settings → Backups and data, after opening Manage metrics data inside it and closing both,
+slid the sheet up, down and up again (reported on a phone).
+
+`FullScreenModal` gives every open a fresh React Native `Modal`, the workaround for the ghost native
+window of [react-native#29455](https://github.com/facebook/react-native/issues/29455). It bumped the
+`key` from a `useLayoutEffect`, which runs after the commit that already turned `visible` on. So each
+open mounted the native modal (the slide-in starts), then replaced it in the same task: the first one
+dismissed, a second presented. Whether the first presentation reached a frame depends on how long the
+second render takes, so a modal with a big tree such as Backups and data shows it and a light one
+mostly does not. Every open also mounted the whole content twice and ran its open-time loads twice.
+The phone that reported it runs Kinetic Retro, where every full-screen modal also builds a
+`MemphisBackground` (a react-native-svg pattern of about 1,100 grain specks plus four art paths, added
+2026-12-14), which makes each native mount expensive and the extra one easy to see.
+
+**Fix:** the key is chosen in the render that turns `visible` on (`useKeyedState` keyed on `visible`,
+bumped only when it becomes true), so there is one presentation per open and still a new instance for
+each. `components/modals/__tests__/FullScreenModal.remount.dom.test.tsx` counts native presentations
+per open and fails on the old layout effect (two per open).
+
+**Guard against a repeat:** an ESLint entry in `RESTRICTED_SYNTAX` (`eslint.config.js`) rejects a `key`
+on any `Modal` outside `FullScreenModal.tsx`, so a copy of the pattern in another modal fails lint, and
+that test fails if `FullScreenModal` ever presents more than once per open. A new modal shell that must
+be fresh per open gets the same test.
+
+**Not verified on a device:** the sequence is pinned in Jest only. Why it showed up after the metrics
+flow and not on the first open was not established (the reporter's data, 5,600 metric rows read 20 at a
+time in SQL, ruled out the query); the emulator available here did not boot (`emulator` crashed on
+start), so the new key logic still needs a run on a phone, Android and iOS.
+
 ## Closing a modal flashed a blank screen (2026-12-14)
 
 Closing a full-screen modal (Android Back or its own button) removed all of its content at once and
@@ -2526,7 +2651,7 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 
 ### Root cause
 
-`react-native-pager-view` 9 (a Compose `HorizontalPager` since the Expo 58 migration) posts a measure of its `ComposeView` from `onAttachedToWindow` without checking that anything is still there to measure. When the pager is detached and dropped before that post runs, `onDropViewInstance` → `dispose()` has already disposed the composition, and Compose's `onMeasure` tries to create a new one from the window's recomposer, which a detached view cannot reach. `FullScreenModal` opens a modal by mounting its content once and replacing it at once with a new `key` (`modalInstance`), so every open of a modal that stays mounted (`BodyMetricsHistoryModal` → Add entry) creates and drops a pager. Every pager-view release up to 10.0.3 and `main` have the same post; 10.0's `layoutAtCurrentSize` and the open PR #1264 guard their own posts with `hasComposition`.
+`react-native-pager-view` 9 (a Compose `HorizontalPager` since the Expo 58 migration) posts a measure of its `ComposeView` from `onAttachedToWindow` without checking that anything is still there to measure. When the pager is detached and dropped before that post runs, `onDropViewInstance` → `dispose()` has already disposed the composition, and Compose's `onMeasure` tries to create a new one from the window's recomposer, which a detached view cannot reach. Until 2026-12-15 `FullScreenModal` opened a modal by mounting its content once and replacing it at once with a new `key` (`modalInstance`), so every open of a modal that stays mounted (`BodyMetricsHistoryModal` → Add entry) created and dropped a pager. That double mount is gone, but a pager removed before its posted measure runs still reaches the same code, so the patch below stays. Every pager-view release up to 10.0.3 and `main` have the same post; 10.0's `layoutAtCurrentSize` and the open PR #1264 guard their own posts with `hasComposition`.
 
 ### Fix
 
@@ -2610,6 +2735,12 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 
 **Guard:** on Android the offset is the size of the file on disk at the moment of resuming (none when the file is missing, empty or already too long), and a response with an error status deletes the destination. iOS keeps its own resume data (`services/localModels/__tests__/modelStore.test.ts`).
 
+**Still seen on 2.20.10 (2026-12-15):** a build with the fix reported it again, most likely from a partial that an older build damaged in the middle (a shorter file with wrong bytes is resumed as valid), or from a server/proxy answering a `Range` request with HTTP `200` instead of `206` (which `expo-file-system`'s Android `FileOutputStream(file, true)` appends onto the partial). To settle the first, the event now carries `resumed` (`true` when any file of that download continued from a partial) and `pausedBuild` (the app version that wrote the saved pause record, `unknown` for a record from before it was stored). If every new event is `resumed: false`, the cause is not resuming; if `pausedBuild` is 2.20.5 or older, it is an old partial and a one-time discard of such partials is the fix. For the second, `fetchFile` on Android now requires HTTP `206` when `resumeData` is set, discarding the partial and falling back to a fresh download on any other status.
+
 ## EAS iOS build could not resolve `React-Core-prebuilt` (2.20.10)
 
 **Symptom:** `pod install` failed on EAS with "CocoaPods could not find compatible versions for pod React-Core-prebuilt". **Cause:** React Native and several Expo packages were upgraded without updating the committed `ios/Podfile.lock`, which still locked the old versions, and EAS installs from that lock. **Fix:** run `pod install` after changing a native dependency and commit the lock; on a checkout with no `ios/Pods`, `pod update <pod>` each pod it names. CocoaPods writes its own `onnxruntime-c` checksum: keep the SHA-1 of the podspec file (`iosOnnxRuntimePod.test.ts`). `utils/__tests__/iosPodfileLock.test.ts` now fails when a React Native or Expo pod is locked at a version other than the installed one.
+
+## A restore erased the native local backup list (2026-12)
+
+`pre_migration_backups_v1` (the list Settings → Local backups reads) was not in `ASYNC_STORAGE_EXCLUDED_KEYS`, so `replaceAppAsyncStorage` overwrote or pruned it on every restore: the migration snapshots and the pre-restore copy stayed on disk but left the list, and the export carried the list to other devices. The key is now `PRE_MIGRATION_BACKUPS_KEY` in `constants/exportImport.ts`, excluded from exports, preserved on restore and listed in `ASYNC_STORAGE_NEVER_RESTORED_KEYS` so an older export cannot replace the live list. Pinned by `database/__tests__/importDbAsyncStorageOrder.test.ts` and `asyncStorageBackupExclusions.test.ts`.

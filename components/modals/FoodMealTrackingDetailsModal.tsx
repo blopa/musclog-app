@@ -11,7 +11,15 @@ import {
   PlusCircle,
   RefreshCcwDot,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
@@ -24,7 +32,6 @@ import {
   type FoodDetailsNutritionSectionMode,
   FoodNutritionSectionCard,
 } from '@/components/cards/FoodNutritionSectionCard';
-import { MealIngredient } from '@/components/cards/MealNutritionHighlightCard';
 import { FilterTabs } from '@/components/FilterTabs';
 import { FoodSourceCredit } from '@/components/FoodSourceCredit';
 import { MacroInput } from '@/components/MacroInput';
@@ -49,13 +56,13 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type { FoodMealTrackingActionTarget } from '@/database/services/FoodMealTrackingActionService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
-import { resolveMeals } from '@/database/services/mealResolution';
 import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodEditForm } from '@/hooks/useFoodEditForm';
 import { useFoodMealTrackingActions } from '@/hooks/useFoodMealTrackingActions';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -96,11 +103,10 @@ import {
   toFiniteMacro,
 } from '@/utils/inferCaloriesFromMacros';
 import { getDecimalSeparator } from '@/utils/localizedDecimalInput';
-import { computeMealScaleFactor, defaultMealPortion } from '@/utils/mealPortion';
+import { computeMealScaleFactor } from '@/utils/mealPortion';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
-import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 import { mapUSDAFoodToUnified, mapUSDANutritient } from '@/utils/usdaMapper';
@@ -109,6 +115,16 @@ import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
+import {
+  failedMealDetails,
+  ingredientLabels,
+  isServingMeal,
+  NO_MEAL_DETAILS,
+  type PortionSource,
+  readMealDetails,
+  readPortionName,
+  servingUnitLabelFor,
+} from './mealDetailsLoad';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
 import { useBarcodeCameraModal } from './useBarcodeCameraModal';
@@ -195,12 +211,8 @@ export function FoodMealTrackingDetailsModal({
 
   const hasInitializedServingSizeRef = useRef(false);
 
-  const [totalMealGrams, setTotalMealGrams] = useKeyedState<number>(
-    (previous) => (previous === undefined || !meal ? 0 : previous.value),
-    [meal]
-  );
-  const [mealAmountGrams, setMealAmountGrams] = useKeyedState<number>(
-    (previous) => (previous === undefined || !meal ? 0 : previous.value),
+  const [mealAmountOverride, setMealAmountOverride] = useKeyedState<number | null>(
+    () => null,
     [meal]
   );
   const [selectedMeal, setSelectedMeal] = useKeyedState<MealType>(
@@ -285,25 +297,34 @@ export function FoodMealTrackingDetailsModal({
   );
 
   const [isFavorite, setIsFavorite] = useState(false);
-  const [mealNutrients, setMealNutrients] = useKeyedState<{
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-  } | null>((previous) => (previous === undefined || !meal ? null : previous.value), [meal]);
-  const [mealIngredientLabels, setMealIngredientLabels] = useKeyedState<MealIngredient[]>(
-    (previous) => (previous === undefined || !meal ? [] : previous.value),
-    [meal]
+  const { value: mealDetails, isLoading: isLoadingMealNutrients } = useKeyedAsync(
+    meal ?? null,
+    readMealDetails,
+    NO_MEAL_DETAILS,
+    {
+      scope: 'FoodMealTrackingDetailsModal.loadMealNutrients',
+      onError: (_error, failed) => failedMealDetails(failed),
+    }
   );
-
-  const [isLoadingMealNutrients, setIsLoadingMealNutrients] = useState(false);
+  const { nutrients: mealNutrients, totalGrams: totalMealGrams } = mealDetails;
+  const mealIngredientLabels = useMemo(
+    () => ingredientLabels(mealDetails.ingredients, t),
+    [mealDetails.ingredients, t]
+  );
+  const mealAmountGrams = mealAmountOverride ?? mealDetails.defaultAmountGrams;
+  const defaultMealAmountGrams = mealDetails.defaultAmountGrams;
+  const setMealAmountGrams = useCallback<Dispatch<SetStateAction<number>>>(
+    (action) =>
+      setMealAmountOverride((current) =>
+        typeof action === 'function' ? action(current ?? defaultMealAmountGrams) : action
+      ),
+    [defaultMealAmountGrams, setMealAmountOverride]
+  );
   const [foodLogDecrypted, setFoodLogDecrypted] =
     useKeyedState<DecryptedNutritionLogSnapshot | null>(
       (previous) => (previous === undefined || !foodLog ? null : previous.value),
       [foodLog]
     );
-  const [servingUnitLabel, setServingUnitLabel] = useState<string>('');
   const [localFood, setLocalFood] = useKeyedState<Food | null>(
     () => null,
     [barcode, food, meal, productFromSearch]
@@ -594,82 +615,6 @@ export function FoodMealTrackingDetailsModal({
     onBarcodeLookupComplete,
     initialServingSize,
     setIsFoodDetailsModalVisible,
-  ]);
-
-  useEffect(() => {
-    if (!meal) {
-      return;
-    }
-
-    const loadMealNutrients = async () => {
-      setIsLoadingMealNutrients(true);
-      try {
-        const resolved = (await resolveMeals([meal.id])).get(meal.id);
-        const nutrients = resolved?.totalNutrients ?? ZERO_MEAL_NUTRIENTS;
-
-        setMealNutrients({
-          calories: roundToDecimalPlaces(nutrients.calories),
-          protein: roundToDecimalPlaces(nutrients.protein),
-          carbs: roundToDecimalPlaces(nutrients.carbs),
-          fat: roundToDecimalPlaces(nutrients.fat),
-          fiber: roundToDecimalPlaces(nutrients.fiber),
-        });
-
-        if (resolved) {
-          const rawGrams = resolved.rawGrams;
-          setMealIngredientLabels([
-            ...resolved.foods.map(
-              ({ food, referenceGrams, nutrients: foodNutrients }): MealIngredient => ({
-                name: food?.name?.trim() || t('food.unknownFood'),
-                grams: roundToDecimalPlaces(referenceGrams),
-                kcal: roundToDecimalPlaces(foodNutrients.calories),
-                protein: roundToDecimalPlaces(foodNutrients.protein),
-                carbs: roundToDecimalPlaces(foodNutrients.carbs),
-                fat: roundToDecimalPlaces(foodNutrients.fat),
-              })
-            ),
-            ...resolved.subrecipes.map(
-              ({ row, meal: recipe, nutrients: recipeNutrients }): MealIngredient => ({
-                name: t('food.recipe.ingredientName', {
-                  name: recipe?.name?.trim() || t('food.recipe.deletedName'),
-                }),
-                grams: roundToDecimalPlaces(row.amountG),
-                kcal: roundToDecimalPlaces(recipeNutrients.calories),
-                protein: roundToDecimalPlaces(recipeNutrients.protein),
-                carbs: roundToDecimalPlaces(recipeNutrients.carbs),
-                fat: roundToDecimalPlaces(recipeNutrients.fat),
-              })
-            ),
-          ]);
-          const portion = defaultMealPortion(meal, rawGrams);
-          setTotalMealGrams(portion.totalGrams);
-          setMealAmountGrams(portion.amount);
-        } else {
-          setMealIngredientLabels([]);
-          setTotalMealGrams(0);
-          setMealAmountGrams(meal.resolvedNutritionBasis === 'per_recipe' ? 100 : 1);
-        }
-      } catch (error) {
-        console.error('Error loading meal nutrients:', error);
-        setMealNutrients({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
-        setMealIngredientLabels([]);
-        setTotalMealGrams(0);
-        setMealAmountGrams(meal.resolvedNutritionBasis === 'per_recipe' ? 100 : 1);
-      } finally {
-        setIsLoadingMealNutrients(false);
-      }
-    };
-
-    void loadMealNutrients();
-  }, [
-    locale,
-    meal,
-    setMealAmountGrams,
-    setMealIngredientLabels,
-    setMealNutrients,
-    setTotalMealGrams,
-    t,
-    units,
   ]);
 
   useEffect(() => {
@@ -1308,62 +1253,24 @@ export function FoodMealTrackingDetailsModal({
     return result.length > 0 ? result : undefined;
   }, [productFromSearch, productDetails]);
 
-  useEffect(() => {
-    let cancelled = false;
+  const mealIsServings = isServingMeal(meal);
+  const portionSource = useMemo<PortionSource | null>(() => {
+    if (mealIsServings) {
+      return null;
+    }
 
-    const loadServingUnit = async () => {
-      if (
-        meal?.resolvedNutritionBasis === 'per_serving' ||
-        meal?.resolvedNutritionBasis === 'per_gram'
-      ) {
-        if (!cancelled) {
-          setServingUnitLabel(meal.defaultPortionName || t('food.foodDetails.serving'));
-        }
+    if (foodLog?.snapshotBasis === 'per_serving') {
+      return { foodLog };
+    }
 
-        return;
-      }
+    const targetFood = food || localFood;
+    return targetFood?.resolvedNutritionBasis === 'per_serving' ? { food: targetFood } : null;
+  }, [mealIsServings, foodLog, food, localFood]);
+  const { value: portionName } = useKeyedAsync(portionSource, readPortionName, null, {
+    scope: 'FoodMealTrackingDetailsModal.loadServingUnit',
+  });
 
-      if (foodLog?.snapshotBasis === 'per_serving') {
-        try {
-          const portion = foodLog.portionId ? await foodLog.portion : null;
-          if (!cancelled) {
-            setServingUnitLabel(portion?.name || t('food.foodDetails.serving'));
-          }
-        } catch {
-          if (!cancelled) {
-            setServingUnitLabel(t('food.foodDetails.serving'));
-          }
-        }
-
-        return;
-      }
-
-      const targetFood = food || localFood;
-      if (targetFood?.resolvedNutritionBasis === 'per_serving') {
-        try {
-          const portion = await targetFood.getDefaultPortionAsync();
-          if (!cancelled) {
-            setServingUnitLabel(portion?.name || t('food.foodDetails.serving'));
-          }
-        } catch {
-          if (!cancelled) {
-            setServingUnitLabel(t('food.foodDetails.serving'));
-          }
-        }
-
-        return;
-      }
-
-      if (!cancelled) {
-        setServingUnitLabel(getMassUnitLabel(units));
-      }
-    };
-
-    void loadServingUnit();
-    return () => {
-      cancelled = true;
-    };
-  }, [meal, foodLog, food, localFood, t, units]);
+  const servingUnitLabel = servingUnitLabelFor({ meal, portionSource, portionName, units, t });
 
   const mealScaleFactor = computeMealScaleFactor(meal, mealAmountGrams, totalMealGrams);
 

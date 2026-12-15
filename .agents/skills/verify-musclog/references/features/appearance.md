@@ -12,6 +12,7 @@ sources:
   - components/modals/VisualSettingsModal.tsx
   - components/modals/BasicSettingsModal.tsx
   - theme.registry.js
+  - data/themes/
   - theme.skin.js
   - constants/loggyTheme.js
   - utils/skin.ts
@@ -51,7 +52,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Availability
 
-- Theme, Loggy and language apply on Android, iOS and web. The palettes are defined once in `theme.registry.js`.
+- Theme, Loggy and language apply on Android, iOS and web. The palettes are defined once, one JSON file per theme in `data/themes/`, merged by `theme.registry.js`.
 - The launcher icon switch needs the native module `modules/theme-app-icon/`. Its index says it is `null` on web, in Jest, and in older builds; `services/themeAppIcon.ts` then returns without doing anything. Icons exist only in native builds made with the config plugin (`plugins/withThemeAppIcons.js`).
 - Reduced motion has no switch in the app. Animations follow the operating system setting (AGENTS.md: Reanimated honours it by default).
 - Large text has no switch either. The app follows the system text size and narrows cramped layouts (AGENTS.md: `isCrampedLayout`).
@@ -73,7 +74,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 - Settings → "Appearance and home" (route `/app/settings`, modal `VisualSettingsModal`) holds the "Appearance" section (its theme picker's popup is titled "Appearance" with the subtitle "Select a theme"), and the "Loggy" section with "Show Loggy" and "Animated Loggy".
 - Settings → "Profile and units" (`BasicSettingsModal`) holds the "Language" row, the "Units" choice and "Localization".
-- The same modal also holds the navigation bar slots, center button, food diary layout and home heatmaps. Those belong to their own pages; see [navigation](navigation.md) and [home](home.md).
+- The same modal also holds the navigation bar slots, center button (Automatic, Camera or Voice to text; Automatic follows the focus and what the phone can run), food diary layout and home heatmaps. Those belong to their own pages; see [navigation](navigation.md) and [home](home.md).
 - The website has its own language and theme picker. It is documented on the website pages, not here.
 
 ## User journeys
@@ -97,7 +98,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Verification
 
-- On Home, Food, Workouts and a full-screen modal (Food details, Goals), switch to Retro Dark or Retro Light and check that the pattern appears in the gaps, remains fixed when scrolling and does not intercept taps. Switch to a flat theme and check that the pattern disappears. `components/skin/__tests__/MemphisBackground.dom.test.tsx` covers the theme gate, dark/light palette tuning and decorative accessibility props.
+- On Home, Food, Workouts and a full-screen modal (Food details, Goals), switch to Retro Dark or Retro Light and check that the pattern appears in the gaps, remains fixed when scrolling and does not intercept taps. Switch to a flat theme and check that the pattern disappears. Open a bottom sheet too (a food diary menu): screens, full-screen modals and bottom sheets each draw a different one of four patterns. Restart the app (on web, reload) a few times: the three picks stay the same until the next restart. `components/skin/__tests__/MemphisBackground.dom.test.tsx` covers the theme gate, dark/light palette tuning and decorative accessibility props, and `memphisArt.test.ts` the pick.
 - Picking a theme changes the background colour of the Settings screen at once and survives a reload (`settings` row with `type` `theme`).
 - Android: after picking a theme, background the app and check the launcher icon. iOS: the system alert appears on every switch.
 - Loggy: with "Show Loggy" off, a welcome or empty screen shows no mascot; the setting survives a reload (`show_loggy`).

@@ -7,9 +7,9 @@ import {
   writeAsStringAsync,
 } from 'expo-file-system/legacy';
 
+import { PRE_MIGRATION_BACKUPS_KEY } from '@/constants/exportImport';
 import { timestampSlug } from '@/utils/timestampSlug';
 
-const PRE_MIGRATION_BACKUPS_KEY = 'pre_migration_backups_v1';
 const PRE_MIGRATION_BACKUPS_MAX_FILES = 3;
 
 export type BackupFileMeta = {

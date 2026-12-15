@@ -27,7 +27,7 @@ describe('applyTrainingSetup', () => {
   });
 
   it('saves the load-suggestion choice and creates an active gym', async () => {
-    await applyTrainingSetup({ location: 'gym', daysPerWeek: 3, autonomy: 'manual' });
+    await applyTrainingSetup({ location: 'gym', daysPerWeek: 3, autonomy: 'manual' }, 'both');
 
     expect(settings.set).toHaveBeenCalledWith(SETTINGS.workoutAutonomy, 'manual');
     expect(gyms.createGym).toHaveBeenCalledTimes(1);
@@ -41,7 +41,7 @@ describe('applyTrainingSetup', () => {
   });
 
   it('gives a minimal profile no bar or plates', async () => {
-    await applyTrainingSetup({ location: 'minimal', daysPerWeek: 2, autonomy: 'suggest' });
+    await applyTrainingSetup({ location: 'minimal', daysPerWeek: 2, autonomy: 'suggest' }, 'both');
 
     const [input] = gyms.createGym.mock.calls[0];
     expect(input.barWeightKg).toBe(0);
@@ -52,7 +52,7 @@ describe('applyTrainingSetup', () => {
   it('does not stack a second gym when the user already has one', async () => {
     gyms.getGyms.mockResolvedValue([{ id: 'g1' } as never]);
 
-    await applyTrainingSetup({ location: 'gym', daysPerWeek: 3, autonomy: 'suggest' });
+    await applyTrainingSetup({ location: 'gym', daysPerWeek: 3, autonomy: 'suggest' }, 'both');
 
     expect(settings.set).toHaveBeenCalledWith(SETTINGS.workoutAutonomy, 'suggest');
     expect(gyms.createGym).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe('applyTrainingSetup', () => {
       comingBack: { breakLength: '3to6m' as const },
     };
     const run = async (current: ComebackState) => {
-      await applyTrainingSetup(setup);
+      await applyTrainingSetup(setup, 'both');
       const updater = settings.updateComebackState.mock.calls[0][0] as (
         state: ComebackState
       ) => ComebackState;
@@ -90,7 +90,7 @@ describe('applyTrainingSetup', () => {
     });
 
     it('starts nothing for someone who did not say so', async () => {
-      await applyTrainingSetup({ location: 'gym', daysPerWeek: 3, autonomy: 'suggest' });
+      await applyTrainingSetup({ location: 'gym', daysPerWeek: 3, autonomy: 'suggest' }, 'both');
       expect(settings.updateComebackState).not.toHaveBeenCalled();
     });
   });

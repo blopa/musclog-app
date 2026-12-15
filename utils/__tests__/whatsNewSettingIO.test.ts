@@ -1,6 +1,7 @@
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
+import { setTrackingFocus } from '@/services/trackingFocus';
 
 import { WHATS_NEW_SETTING_IO, writeWhatsNewSetting } from '../whatsNew/settingIO';
 
@@ -17,6 +18,9 @@ jest.mock('@/services/NutritionNotificationService', () => ({
   NutritionNotificationService: {
     scheduleWeeklyReviewNotification: jest.fn(async () => undefined),
   },
+}));
+jest.mock('@/services/trackingFocus', () => ({
+  setTrackingFocus: jest.fn(async () => undefined),
 }));
 beforeEach(() => jest.clearAllMocks());
 test('reads persisted defaults, writes only valid values', async () => {
@@ -40,10 +44,22 @@ test('Loggy toggles read and write the same settings as Appearance and home', as
 });
 test('center button choice reads and writes the Appearance and home setting', async () => {
   expect(await WHATS_NEW_SETTING_IO.navCenterAction.read()).toBe('camera');
+  jest.mocked(SettingsService.get).mockResolvedValueOnce('auto');
+  expect(await WHATS_NEW_SETTING_IO.navCenterAction.read()).toBe('camera');
+  jest.mocked(SettingsService.get).mockResolvedValueOnce('voice');
+  expect(await WHATS_NEW_SETTING_IO.navCenterAction.read()).toBe('voice');
   await writeWhatsNewSetting('navCenterAction', 'voice');
   expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.navCenterAction, 'voice');
   await expect(writeWhatsNewSetting('navCenterAction', 'mic')).rejects.toThrow();
   expect(SettingsService.set).toHaveBeenCalledTimes(1);
+});
+test('tracking focus reads the setting and writes via setTrackingFocus', async () => {
+  expect(await WHATS_NEW_SETTING_IO.trackingFocus.read()).toBe('both');
+  expect(SettingsService.get).toHaveBeenCalledWith(SETTINGS.trackingFocus);
+  await writeWhatsNewSetting('trackingFocus', 'workout');
+  expect(setTrackingFocus).toHaveBeenCalledWith('workout');
+  await expect(writeWhatsNewSetting('trackingFocus', 'cardio')).rejects.toThrow();
+  expect(setTrackingFocus).toHaveBeenCalledTimes(1);
 });
 test('reschedules only after a successful weekday write', async () => {
   await writeWhatsNewSetting('reviewWeekday', 5);

@@ -10,13 +10,24 @@ function code(...segments: string[]): string {
 }
 
 describe('year-in-review card on Home', () => {
-  it('is mounted once by the home screen, which reads no year-review data itself', () => {
-    const screen = code('app', 'app', '(tabs)', 'index.tsx');
+  it('is mounted once by HomeBody, which reads no year-review data itself', () => {
+    const body = code('components', 'home', 'HomeBody.tsx');
 
-    expect([...screen.matchAll(/<YearInReviewCard\b/g)]).toHaveLength(1);
-    expect(screen).not.toMatch(
+    expect([...body.matchAll(/<YearInReviewCard\b/g)]).toHaveLength(1);
+    expect(body).not.toMatch(
       /YearInReviewRepository|buildYearInReview|yearReviewSeason|yearReviewDismissedYear/
     );
+  });
+
+  it('keeps year-review data reads out of the home screen and shell', () => {
+    for (const file of [
+      code('app', 'app', '(tabs)', 'index.tsx'),
+      code('components', 'home', 'useHomeShell.tsx'),
+    ]) {
+      expect(file).not.toMatch(
+        /YearInReviewRepository|buildYearInReview|yearReviewSeason|yearReviewDismissedYear/
+      );
+    }
   });
 
   it('asks only the one-row existence check, never the full load', () => {

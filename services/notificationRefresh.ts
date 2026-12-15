@@ -1,6 +1,12 @@
 import { Platform } from 'react-native';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
+import {
+  DEFAULT_TRACKING_FOCUS,
+  type TrackingFocus,
+  tracksNutrition,
+  tracksWorkouts,
+} from '@/constants/trackingFocus';
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { ComebackNotificationService } from '@/services/ComebackNotificationService';
@@ -13,16 +19,18 @@ import {
   shouldBackOffReminders,
 } from '@/utils/comeback/comebackNotifications';
 
-async function loadComebackContext(): Promise<ComebackReminderContext> {
+async function loadComebackContext(focus: TrackingFocus): Promise<ComebackReminderContext> {
   const now = Date.now();
   try {
     const [activity, state] = await Promise.all([
       ActivityRepository.lastActivity(),
       SettingsService.get(SETTINGS.comebackState),
     ]);
-    const stamps = [activity.lastWorkoutAt, activity.lastFoodAt, activity.lastWeighInAt].filter(
-      (value): value is number => value !== null
-    );
+    const stamps = [
+      tracksWorkouts(focus) ? activity.lastWorkoutAt : null,
+      tracksNutrition(focus) ? activity.lastFoodAt : null,
+      activity.lastWeighInAt,
+    ].filter((value): value is number => value !== null);
 
     return {
       lastActivityAt: stamps.length > 0 ? Math.max(...stamps) : null,
@@ -34,19 +42,30 @@ async function loadComebackContext(): Promise<ComebackReminderContext> {
   }
 }
 
+async function loadTrackingFocus(): Promise<TrackingFocus> {
+  try {
+    return await SettingsService.get(SETTINGS.trackingFocus);
+  } catch {
+    return DEFAULT_TRACKING_FOCUS;
+  }
+}
+
 export async function refreshAllNotifications(): Promise<void> {
   if (Platform.OS === 'web') {
     return;
   }
 
-  const comeback = await loadComebackContext();
+  const focus = await loadTrackingFocus();
+  const comeback = await loadComebackContext(focus);
   const backOff = shouldBackOffReminders(comeback);
 
   await Promise.all([
-    NotificationService.scheduleWorkoutReminders({ backOff }),
-    NotificationService.scheduleGoalAtRiskReminder({ backOff }),
-    NutritionNotificationService.scheduleNutritionOverview({ backOff }),
-    NutritionNotificationService.scheduleCheckinNotifications(),
+    NotificationService.scheduleWorkoutReminders({ backOff: backOff || !tracksWorkouts(focus) }),
+    NotificationService.scheduleGoalAtRiskReminder({ backOff: backOff || !tracksWorkouts(focus) }),
+    NutritionNotificationService.scheduleNutritionOverview({
+      backOff: backOff || !tracksNutrition(focus),
+    }),
+    NutritionNotificationService.scheduleCheckinNotifications({ focus }),
     CycleNotificationService.scheduleMenstrualCycleNotifications(),
     ComebackNotificationService.scheduleWelcomeBack(comeback),
     YearReviewNotificationService.scheduleYearReview({ backOff }).catch(() => undefined),

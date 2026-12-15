@@ -5,15 +5,21 @@ import { ActivityIndicator, SectionList, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
+import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
+import {
+  PlatedHistoryCard,
+  PlatedHistoryCardSkeleton,
+} from '@/components/workout/PlatedHistoryCard';
 import { type MuscleGroup } from '@/database/models';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated } from '@/utils/skin';
 import { type WorkoutHistoryItem } from '@/utils/workoutHistory';
 
 import CreateWorkoutModal from './CreateWorkoutModal';
@@ -79,8 +85,21 @@ function SearchAndFilterHeader({
   );
 }
 
+const SKELETON_CARDS = [0, 1, 2, 3, 4];
+
 function WorkoutHistorySkeleton() {
   const theme = useTheme();
+
+  if (isPlated(theme.skin)) {
+    return (
+      <View className="flex-1 gap-3 p-4">
+        {SKELETON_CARDS.map((index) => (
+          <PlatedHistoryCardSkeleton key={index} index={index} />
+        ))}
+      </View>
+    );
+  }
+
   return (
     <View className="flex-1 gap-6 p-4">
       <View>
@@ -155,9 +174,16 @@ type EmptyStateProps = {
   isRangeLimited: boolean;
   createLabel?: string;
   onCreate?: () => void;
+  onShowAll?: () => void;
 };
 
-function EmptyState({ hasSearchQuery, isRangeLimited, createLabel, onCreate }: EmptyStateProps) {
+function EmptyState({
+  hasSearchQuery,
+  isRangeLimited,
+  createLabel,
+  onCreate,
+  onShowAll,
+}: EmptyStateProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -184,6 +210,14 @@ function EmptyState({ hasSearchQuery, isRangeLimited, createLabel, onCreate }: E
       {hasSearchQuery && createLabel && onCreate ? (
         <Button label={createLabel} variant="secondary" width="auto" onPress={onCreate} />
       ) : null}
+      {!hasSearchQuery && isRangeLimited && onShowAll ? (
+        <Button
+          label={t('common.showAllTime')}
+          variant="secondary"
+          width="auto"
+          onPress={onShowAll}
+        />
+      ) : null}
     </View>
   );
 }
@@ -198,13 +232,18 @@ type WorkoutCardProps = {
 };
 
 type WorkoutCardPropsWithHandler = WorkoutCardProps & {
+  index: number;
   onPress: () => void;
 };
 
-function WorkoutCard({ workout, opacity, onPress }: WorkoutCardPropsWithHandler) {
+function WorkoutCard({ workout, opacity, index, onPress }: WorkoutCardPropsWithHandler) {
   const theme = useTheme();
   const { t } = useTranslation();
   const Icon = workout.icon;
+
+  if (isPlated(theme.skin)) {
+    return <PlatedHistoryCard workout={workout} index={index} onPress={onPress} />;
+  }
 
   return (
     <View
@@ -311,6 +350,14 @@ function WorkoutCard({ workout, opacity, onPress }: WorkoutCardPropsWithHandler)
 function MonthHeader({ title, isLastMonth }: { title: string; isLastMonth: boolean }) {
   const theme = useTheme();
 
+  if (isPlated(theme.skin)) {
+    return (
+      <View className="px-4 pb-3 pt-6">
+        <PlatedHeadingTag label={title} />
+      </View>
+    );
+  }
+
   return (
     <Text
       className="px-5 pb-3 pt-6 font-bold"
@@ -382,9 +429,18 @@ function PastWorkoutsHistoryModal({
   const keyExtractor = useCallback((workout: WorkoutHistoryItem) => workout.id, []);
 
   const renderWorkout = useCallback(
-    ({ item, section }: { item: WorkoutHistoryItem; section: { isLastMonth: boolean } }) => (
+    ({
+      item,
+      index,
+      section,
+    }: {
+      item: WorkoutHistoryItem;
+      index: number;
+      section: { isLastMonth: boolean };
+    }) => (
       <View className="px-4">
         <MemoWorkoutCard
+          index={index}
           workout={item}
           opacity={section.isLastMonth ? 0.8 : 1}
           onPress={() => setSelectedWorkoutId(item.id)}
@@ -438,6 +494,7 @@ function PastWorkoutsHistoryModal({
                   : undefined
               }
               onCreate={canCreateFromSearch ? () => setCreateWorkoutName(trimmedSearch) : undefined}
+              onShowAll={() => handleApplyFilters({ dateRange: 'all' })}
             />
           }
         >

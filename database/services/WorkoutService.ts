@@ -2,6 +2,7 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { database } from '@/database/database-instance';
+import { fetchSearchPage, nameSearch } from '@/database/likeSearch';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
@@ -64,11 +65,17 @@ export type EnrichedWorkoutLogSet = WorkoutLogSetSnapshot & {
   isSkipped: boolean;
 };
 
+export interface WorkoutHistoryFilters {
+  types?: readonly string[];
+  searchTerm?: string;
+}
+
 type CompletedLogsQuery = {
   timeframe?: { startDate: number; endDate: number };
   limit?: number;
   offset?: number;
   templateId?: string;
+  filters?: WorkoutHistoryFilters;
 };
 
 type WorkoutSetUpdateFields = {
@@ -243,9 +250,10 @@ export class WorkoutService {
   static async getWorkoutHistory(
     timeframe?: { startDate: number; endDate: number },
     limit?: number,
-    offset?: number
+    offset?: number,
+    filters?: WorkoutHistoryFilters
   ): Promise<WorkoutLog[]> {
-    return this.fetchCompletedLogs({ timeframe, limit, offset });
+    return this.fetchCompletedLogs({ timeframe, limit, offset, filters });
   }
 
   static async getCompletedWorkoutCount(timeframe?: {
@@ -284,14 +292,15 @@ export class WorkoutService {
   }
 
   private static async fetchCompletedLogs(query: CompletedLogsQuery): Promise<WorkoutLog[]> {
-    const build = () => {
-      const { timeframe, limit, offset, templateId } = query;
+    return withWorkoutRepair(() => {
+      const { timeframe, limit, offset, templateId, filters } = query;
       let logs = database
         .get<WorkoutLog>('workout_logs')
         .query(
           Q.where('completed_at', Q.notEq(null)),
           Q.where('deleted_at', Q.eq(null)),
-          Q.sortBy('started_at', Q.desc)
+          Q.sortBy('started_at', Q.desc),
+          Q.sortBy('id', Q.asc)
         );
 
       if (timeframe) {
@@ -305,15 +314,22 @@ export class WorkoutService {
         logs = logs.extend(Q.where('template_id', templateId));
       }
 
-      // WatermelonDB requires Q.take() when using Q.skip(), and skip must come before take.
-      if (limit) {
-        logs = logs.extend(...(offset ? [Q.skip(offset)] : []), Q.take(limit));
+      if (filters?.types?.length) {
+        logs = logs.extend(Q.where('type', Q.oneOf([...filters.types])));
       }
 
-      return logs;
-    };
+      const search = nameSearch('workout_name', filters?.searchTerm ?? '');
+      if (search) {
+        logs = logs.extend(search.condition);
+      }
 
-    return withWorkoutRepair(() => build().fetch());
+      return fetchSearchPage(
+        logs,
+        limit,
+        offset,
+        search?.needsVerification ? (log) => search.matches(log.workoutName) : undefined
+      );
+    });
   }
 
   static async getWorkoutLogsByWorkoutName(

@@ -36,6 +36,7 @@ import type { Code, CodeScannerFrame } from 'react-native-vision-camera';
 
 import { SmartCameraFrameOverlay } from '@/components/SmartCameraFrame';
 import { Button } from '@/components/theme/Button';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 import {
   createOpticalWebQrDecoder,
@@ -82,8 +83,11 @@ export function OpticalScannerCamera({
   const emitCodeScanned = useEffectEvent(onCodeScanned);
   const emitStarted = useEffectEvent(() => onStarted?.());
 
-  const [status, setStatus] = useState<ScannerStatus>('idle');
   const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useKeyedState<ScannerStatus>(
+    () => (active ? 'starting' : 'idle'),
+    [active, attempt]
+  );
 
   const readFrame = useCallback((): null | RgbaFrame => {
     const video = videoRef.current;
@@ -159,7 +163,6 @@ export function OpticalScannerCamera({
     };
 
     const start = async () => {
-      setStatus('starting');
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
@@ -231,7 +234,7 @@ export function OpticalScannerCamera({
         videoElement.srcObject = null;
       }
     };
-  }, [active, attempt, onError, readFrame]);
+  }, [active, attempt, onError, readFrame, setStatus]);
 
   const retry = useCallback(() => setAttempt((previous) => previous + 1), []);
 

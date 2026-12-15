@@ -12,6 +12,7 @@ import { PlatedKey } from '@/components/skin/PlatedKey';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
 import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary';
@@ -44,7 +45,7 @@ import { layoutTableColumns } from '@/utils/fitText';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
+import { isPlated, listCardTone, tiltFor } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -349,7 +350,6 @@ type ExerciseCardProps = {
   onInfo?: (exerciseId: string) => void;
 };
 
-const EXERCISE_TONES: ToneName[] = ['cyan', 'pink', 'orange', 'lilac'];
 const EXERCISE_STICKER_SIZE = 32;
 const EXERCISE_KEY_FACE = 34;
 
@@ -362,7 +362,7 @@ function PlatedExerciseCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const isCramped = useIsCramped();
-  const tone = EXERCISE_TONES[index % EXERCISE_TONES.length];
+  const tone = listCardTone(index);
 
   return (
     <View style={{ opacity: exercise.isSkipped ? 0.7 : 1 }}>
@@ -827,13 +827,7 @@ export default function PastWorkoutDetailModal({
   };
 
   const headerRight = (
-    <MenuButton
-      accessibilityLabel={t('common.a11y.moreOptions')}
-      size="md"
-      color={theme.colors.text.primary}
-      onPress={() => setIsMenuVisible(true)}
-      className="h-10 w-10"
-    />
+    <HeaderMenuButton flatInk={theme.colors.text.primary} onPress={() => setIsMenuVisible(true)} />
   );
 
   if (!workout) {

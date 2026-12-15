@@ -3,6 +3,7 @@ import { ChevronRight, LucideIcon } from 'lucide-react-native';
 import { ReactNode } from 'react';
 import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
+import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 
 import { GenericCard } from './GenericCard';
@@ -22,32 +23,35 @@ type DetailedItemCardProps = {
 
 export function DetailedItemCard({ item, onPress, ctaLabel, description }: DetailedItemCardProps) {
   const theme = useTheme();
+  const showMedia = !useIsCramped();
   return (
     <GenericCard variant="flat" isPressable={true} onPress={onPress}>
       <View className="flex-row items-center gap-4 p-4">
-        <View className="relative h-20 w-20 shrink-0 overflow-hidden rounded-control bg-bg-tint">
-          {typeof item.media === 'object' && 'icon' in item.media ? (
-            <item.media.icon
-              size={theme.iconSize.xl}
-              color={item.media.color}
-              style={{ alignSelf: 'center', marginTop: 'auto', marginBottom: 'auto' }}
+        {showMedia ? (
+          <View className="relative h-20 w-20 shrink-0 overflow-hidden rounded-control bg-bg-tint">
+            {typeof item.media === 'object' && 'icon' in item.media ? (
+              <item.media.icon
+                size={theme.iconSize.xl}
+                color={item.media.color}
+                style={{ alignSelf: 'center', marginTop: 'auto', marginBottom: 'auto' }}
+              />
+            ) : (
+              <Image source={item.media} className="h-full w-full" resizeMode="cover" />
+            )}
+            <LinearGradient
+              colors={['transparent', theme.colors.overlay.scrim60]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={{
+                position: 'absolute',
+                top: theme.spacing.padding.zero,
+                left: theme.spacing.padding.zero,
+                right: theme.spacing.padding.zero,
+                bottom: theme.spacing.padding.zero,
+              }}
             />
-          ) : (
-            <Image source={item.media} className="h-full w-full" resizeMode="cover" />
-          )}
-          <LinearGradient
-            colors={['transparent', theme.colors.overlay.scrim60]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={{
-              position: 'absolute',
-              top: theme.spacing.padding.zero,
-              left: theme.spacing.padding.zero,
-              right: theme.spacing.padding.zero,
-              bottom: theme.spacing.padding.zero,
-            }}
-          />
-        </View>
+          </View>
+        ) : null}
 
         <View className="min-w-0 flex-1 gap-1">
           {ctaLabel}

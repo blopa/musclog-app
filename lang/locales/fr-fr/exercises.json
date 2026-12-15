@@ -243,7 +243,7 @@
       "lbs": "lb"
     },
     "frequency": {
-      "perWeek": "{{value}}x / sem."
+      "perWeek": "x / sem."
     }
   }
 }

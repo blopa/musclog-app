@@ -130,7 +130,6 @@
         "bodyFat": "Massa grassa",
         "nutrition": "Alimentazione",
         "totalCalories": "Calorie totali",
-        "activeCalories": "Calorie attive",
         "basalMetabolicRate": "Metabolismo basale",
         "exerciseSession": "Allenamenti",
         "leanBodyMass": "Massa magra",
@@ -182,14 +181,19 @@
       "importData": "Importa dati",
       "importOptically": "Importa dati da un altro telefono",
       "personalizedSetup": "Configurazione personalizzata",
-      "personalizedSetupSteps": "11 passaggi",
-      "personalizedSetupSubtitle": "Ottieni TDEE, macronutrienti e consigli personalizzati accurati",
       "quickSetup": "Configurazione rapida",
-      "quickSetupSteps": "7 passaggi",
       "quickSetupSubtitle": "Configurazione di base, potrai personalizzare in seguito",
       "aiSetup": "Configura con l'IA",
       "aiSetupSubtitle": "Chatta con un'IA, oppure fatti intervistare da ChatGPT o Claude",
-      "viewPrivacy": "Vedi l'Informativa sulla privacy"
+      "viewPrivacy": "Vedi l'Informativa sulla privacy",
+      "focusTitle": "Cosa vorresti monitorare?",
+      "focusWorkouts": "Allenamenti",
+      "focusWorkoutsSubtitle": "Piani, sessioni dal vivo, forza e progressi",
+      "focusNutrition": "Alimentazione",
+      "focusNutritionSubtitle": "Calorie, macronutrienti, diario alimentare e scansione codici a barre",
+      "focusBoth": "Allenamenti e alimentazione",
+      "focusBothSubtitle": "L'esperienza Musclog completa",
+      "focusNote": "Puoi cambiarlo in qualsiasi momento in Impostazioni. La tua cronologia resta salvata."
     },
     "quickPreferences": {
       "title": "Iniziamo",
@@ -383,6 +387,19 @@
       "subtitle": "Come deve essere il tuo coach IA? Puoi cambiarlo in qualsiasi momento nelle impostazioni IA.",
       "continue": "Continua",
       "keepLoggy": "Tieni Loggy"
+    },
+    "setupMethod": {
+      "title": "Come vuoi configurare?",
+      "subtitle": "Scegli il ritmo più adatto a te",
+      "steps_one": "{{count}} passaggio",
+      "steps_few": "{{count}} passaggi",
+      "steps_many": "{{count}} passaggi",
+      "steps_other": "{{count}} passaggi",
+      "personalizedNote": {
+        "both": "TDEE accurato, macronutrienti e consigli di allenamento",
+        "workout": "Il tuo allenamento, la tua esperienza e le tue misure, per un piano su misura",
+        "nutrition": "TDEE accurato, calorie e macronutrienti"
+      }
     }
   }
 }

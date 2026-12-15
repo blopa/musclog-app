@@ -27,6 +27,7 @@ sources:
   - utils/mealPortion.ts
   - components/modals/ScannedFoodDetailsModal.tsx
   - components/modals/FoodMealTrackingDetailsModal.tsx
+  - components/modals/mealDetailsLoad.ts
   - components/modals/FoodMealDetailsModal.tsx
   - components/modals/LogMealModal.tsx
   - components/modals/ExternalFoodLogModal.tsx
@@ -95,8 +96,10 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 ## User navigation
 
-- From the Food diary, tap "Add food to <meal>" (the chip row in compact mode, or a meal section). This opens `AddFoodModal`, titled "What did you eat?", subtitle "Choose a method to track your meal". Under "Meal" a row of chips (Breakfast, Lunch, Dinner, Snacks, Other; they wrap on a phone) is preselected from the meal the add started from, otherwise from the time of day, never from the last choice; every method below uses the chosen meal.
+- From the Food diary, tap "Add food to <meal>" (the chip row in compact mode, or a meal section). This opens `AddFoodModal` with no meal chips, because the meal was already chosen and every method below uses it (`lockMealType`, set by `food.tsx` only when the add started from a meal). The title names the meal instead ("What did you eat for breakfast?", "…for lunch?", "…for dinner?", "What did you have as a snack?", from `food.addFoodModal.titleForMeal.*`); "Other" has no such sentence, so it keeps "What did you eat?" with the subtitle "Add food to Other".
+- Opened from the Food screen's "More options" (or from Home, or inside the camera), the same sheet is titled "What did you eat?" with the subtitle "Choose a method to track your meal" and, under "Meal", a row of chips (Breakfast, Lunch, Dinner, Snacks, Other; they wrap on a phone) preselected from the meal the add started from, otherwise from the time of day, never from the last choice (the one exception is the sheet coming back after a method was closed unfinished, below); every method below uses the chosen meal.
 - Options in that sheet, in order: "Search for food" (Search food databases and your own foods), "Scan barcode" (Quickly add packaged foods), "AI camera" (Instant recognition & macro estimation), "Track with ChatGPT or Claude" (Describe or photograph your food in your own AI app), "Quick track meal", "Track from saved for later", "Create custom food", "Track meal".
+- Back from a method: closing "Search for food", "Track meal", "Create custom food", "Quick track meal", "Track from saved for later", "Track with ChatGPT or Claude" or a favorite meal's amount editor without saving makes the sheet return after a short pause, on the same meal chip (and still without chips when the add started from a meal). Logging a food, saving a custom food or logging a meal ends the flow and leaves the sheet closed. "Scan barcode" and "AI camera" do not return to the sheet yet, and neither does a barcode scan started from inside the search screen.
 - Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). Picking a row opens the amount step; "Add to <meal> · <day>" saves. A search with no result offers `Create "{name}"`, which opens "Create custom food" with the name filled in; the header's "Create food" does the same with whatever is typed.
 - The meal sheet's "Other" button is the entry for meals outside the four main types.
 - Home's "Track food" action opens the same sheet.
@@ -104,7 +107,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
 - Leave: close the sheet or back; nothing is saved until the final button.
 
-- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search, and `FoodNotFoundModal` offers the AI camera when a barcode lookup finds nothing. `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
+- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search (50 at a time, with "Load more" while a full page came back), and `FoodNotFoundModal` offers the AI camera when a barcode lookup finds nothing. `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
 
 ## User journeys
 
@@ -117,6 +120,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 7. Edit a logged entry. Tap a card → details sheet → change amount, meal type, date or time → save. The diary updates in place.
 8. Error. A failed save shows a snackbar ("Failed to track food. Please try again.") and keeps the sheet open with the draft.
 9. Bookmark a meal in [My meals](meals.md). On a past date, tap "Add food to Dinner" and use "Add" on that favorite. Check the displayed portion appears under Dinner on the selected date. Repeat and tap "Undo". Only the new ingredient rows should disappear. Tap the card itself to open the amount editor without logging. In intuitive eating mode check that no energy amount appears on the card.
+10. Back to the sheet. Diary → Add food to Lunch → Create custom food → close the form without saving (confirm the discard if asked). Expected: the "What did you eat for lunch?" sheet reappears after a moment. Repeat from Home with the chip set to Dinner and "Search for food": the sheet returns with Dinner still selected. Save a custom food instead and the sheet stays closed.
 
 ## Programmatic interaction
 

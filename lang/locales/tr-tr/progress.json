@@ -108,6 +108,11 @@
     "empiricalTdee": "Ampirik TDEE",
     "statisticalTdee": "İstatistiksel TDEE",
     "noDataAvailable": "Veri yok",
+    "emptyPeriod": {
+      "bodyMetrics": "Bu dönemde kilo ölçümü veya vücut yağı kaydı yok.",
+      "nutrition": "Bu dönemde kaydedilmiş yiyecek yok.",
+      "workouts": "Bu dönemde kayıtlı antrenman yok."
+    },
     "workoutVolume": "Antrenman hacmi",
     "workoutVolumeSubtitle": "Antrenman başına toplam hacim",
     "setsPerMuscleGroup": "Kas grubu başına set",

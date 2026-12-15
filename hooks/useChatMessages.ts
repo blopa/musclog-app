@@ -254,7 +254,6 @@ export function useChatMessages(
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const [messages, setMessages] = useState<ExtendedIMessage[]>([]);
   const [pendingCoachMessage, setPendingCoachMessage] = useState<ExtendedIMessage | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [loadedContext, setLoadedContext] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -276,11 +275,6 @@ export function useChatMessages(
   useEffect(() => {
     let cancelled = false;
     const doTask = async () => {
-      setIsLoading(true);
-      setCurrentOffset(0);
-      setHasMore(false);
-      rawMessagesRef.current = [];
-
       const requestedIntention = requestedIntentionRef.current;
       requestedIntentionRef.current = null;
 
@@ -306,7 +300,6 @@ export function useChatMessages(
         setCurrentOffset(records.length);
         setHasMore(fetched.length > INITIAL_LIMIT);
         setLoadedContext(conversationContext);
-        setIsLoading(false);
 
         const restoredText = await consumeRestoredComposerText(conversationContext);
         if (!cancelled && restoredText !== null) {
@@ -315,10 +308,14 @@ export function useChatMessages(
       } catch (err) {
         handleError(err, 'useChatMessages.loadMessages');
         console.error('[useChatMessages] initial load error:', err);
+        if (!cancelled) {
+          rawMessagesRef.current = [];
+          setCurrentOffset(0);
+          setHasMore(false);
+        }
       } finally {
         if (!cancelled) {
           setLoadedContext(conversationContext);
-          setIsLoading(false);
         }
       }
     };
@@ -380,7 +377,7 @@ export function useChatMessages(
   );
 
   const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore) {
+    if (isLoadingMore || !hasMore || loadedContext !== conversationContext) {
       return;
     }
 
@@ -416,7 +413,7 @@ export function useChatMessages(
     } finally {
       setIsLoadingMore(false);
     }
-  }, [isLoadingMore, hasMore, currentOffset, conversationContext]);
+  }, [isLoadingMore, hasMore, currentOffset, conversationContext, loadedContext]);
 
   const addPendingCoachMessage = useCallback((msg: ExtendedIMessage) => {
     pendingCoachMessageRef.current = msg;
@@ -911,7 +908,7 @@ export function useChatMessages(
     pendingCoachMessage,
     streamingMessage,
     replyPhase,
-    isLoading: isLoading || !isShowingContext,
+    isLoading: !isShowingContext,
     isLoadingMore,
     isSending: isSending || isReplyPending,
     trackMealProgress,

@@ -130,7 +130,6 @@
         "bodyFat": "Жир",
         "nutrition": "Питание",
         "totalCalories": "Всего калорий",
-        "activeCalories": "Активные калории",
         "basalMetabolicRate": "Базовый метаболизм",
         "exerciseSession": "Тренировки",
         "leanBodyMass": "Безжировая масса",
@@ -182,14 +181,19 @@
       "storedLocally": "Ваши записи хранятся на устройстве",
       "crashReports": "Анонимные отчёты о сбоях включены. Отключить их можно в {{settings}} → {{section}}.",
       "personalizedSetup": "Персонализированная настройка",
-      "personalizedSetupSteps": "11 шагов",
-      "personalizedSetupSubtitle": "Получите точный TDEE, макросы и персональные рекомендации",
       "quickSetup": "Быстрая настройка",
-      "quickSetupSteps": "7 шагов",
       "quickSetupSubtitle": "Базовая настройка, можно персонализировать позже",
       "aiSetup": "Настройка с ИИ",
       "aiSetupSubtitle": "Пообщайтесь с ИИ или пусть вас опросит ChatGPT или Claude",
-      "viewPrivacy": "Открыть Политику конфиденциальности"
+      "viewPrivacy": "Открыть Политику конфиденциальности",
+      "focusTitle": "Что вы хотите отслеживать?",
+      "focusWorkouts": "Тренировки",
+      "focusWorkoutsSubtitle": "Программы, живые сессии, сила и прогресс",
+      "focusNutrition": "Питание",
+      "focusNutritionSubtitle": "Калории, макросы, дневник питания и сканер штрихкодов",
+      "focusBoth": "Тренировки и питание",
+      "focusBothSubtitle": "Полные возможности Musclog",
+      "focusNote": "Вы можете изменить это в любой момент в Настройках. Ваша история сохранится."
     },
     "quickPreferences": {
       "title": "Давайте начнём",
@@ -383,6 +387,19 @@
       "subtitle": "Кем должен быть ваш ИИ-тренер? Это можно изменить в любой момент в настройках ИИ.",
       "continue": "Продолжить",
       "keepLoggy": "Оставить Loggy"
+    },
+    "setupMethod": {
+      "title": "Как вы хотите настроить приложение?",
+      "subtitle": "Выберите подходящий темп",
+      "steps_one": "{{count}} шаг",
+      "steps_few": "{{count}} шага",
+      "steps_many": "{{count}} шагов",
+      "steps_other": "{{count}} шага",
+      "personalizedNote": {
+        "both": "Точный TDEE, макросы и рекомендации по тренировкам",
+        "workout": "Ваши тренировки, опыт и параметры тела для подходящего плана",
+        "nutrition": "Точный TDEE, калории и макросы"
+      }
     }
   }
 }

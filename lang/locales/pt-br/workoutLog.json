@@ -10,8 +10,6 @@
       "workoutLogOptions": "Opções de Treino",
       "editWorkoutLog": "Editar Treino",
       "editWorkoutLogDesc": "Modificar detalhes do treino",
-      "duplicateWorkoutLog": "Duplicar Treino",
-      "duplicateWorkoutLogDesc": "Criar uma cópia deste treino",
       "deleteWorkoutLog": "Excluir Treino",
       "deleteWorkoutLogDesc": "Remover este registro de treino",
       "detailFormat": "{{status}} • {{volume}}",

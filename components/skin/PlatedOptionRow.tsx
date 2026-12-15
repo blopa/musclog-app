@@ -1,6 +1,13 @@
 import { Check, type LucideIcon } from 'lucide-react-native';
 import { type ComponentType, type ReactNode } from 'react';
-import { Image, Pressable, type PressableProps, Text, View } from 'react-native';
+import {
+  Image,
+  type ImageSourcePropType,
+  Pressable,
+  type PressableProps,
+  Text,
+  View,
+} from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
@@ -84,6 +91,7 @@ type PlatedOptionTileProps = {
     | ComponentType<{ size?: number; color?: string }>;
   imageUrl?: string;
   onImageError?: () => void;
+  fallbackSource?: ImageSourcePropType;
   art?: ReactNode;
 };
 
@@ -92,6 +100,7 @@ export function PlatedOptionTile({
   icon: Icon,
   imageUrl,
   onImageError,
+  fallbackSource,
   art,
 }: PlatedOptionTileProps) {
   const theme = useTheme();
@@ -99,12 +108,13 @@ export function PlatedOptionTile({
   const tone = ROW_TONES[index % ROW_TONES.length];
   const tilt = tiltFor(index);
   const photo = imageUrl?.trim();
+  const image = photo ? { uri: photo } : fallbackSource;
   let content = art;
 
-  if (photo) {
+  if (image) {
     content = (
       <Image
-        source={{ uri: imageUrl }}
+        source={image}
         style={{ height: '100%', width: '100%' }}
         resizeMode="cover"
         onError={onImageError}
@@ -116,7 +126,7 @@ export function PlatedOptionTile({
 
   return (
     <SkinSurface
-      tone={photo || art ? 'dark' : tone}
+      tone={image || art ? 'dark' : tone}
       plate="sm"
       plateTone={tone}
       outline="regular"

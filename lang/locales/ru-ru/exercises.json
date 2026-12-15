@@ -243,7 +243,7 @@
       "lbs": "фунты"
     },
     "frequency": {
-      "perWeek": "{{value}}x / нед"
+      "perWeek": "x / нед"
     }
   }
 }

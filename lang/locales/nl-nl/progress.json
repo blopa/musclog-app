@@ -108,6 +108,11 @@
     "empiricalTdee": "Empirische TDEE",
     "statisticalTdee": "Statistische TDEE",
     "noDataAvailable": "Geen gegevens beschikbaar",
+    "emptyPeriod": {
+      "bodyMetrics": "Geen weegmomenten of vetpercentages in deze periode.",
+      "nutrition": "Geen eten gelogd in deze periode.",
+      "workouts": "Geen trainingen gelogd in deze periode."
+    },
     "workoutVolume": "Workoutvolume",
     "workoutVolumeSubtitle": "Totaal volume per workout",
     "setsPerMuscleGroup": "Sets per spiergroep",

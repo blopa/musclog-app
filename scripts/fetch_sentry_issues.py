@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Save every open Sentry issue as JSON under sentry-issues/<project>/<SHORT-ID>.json.
+"""Save open production Sentry issues as JSON under sentry-issues/<project>/<SHORT-ID>.json.
 
 Each file holds {"issue": <issue>, "latestEvent": <event>}: the issue as the API lists it plus its
 newest event with the full stack trace and breadcrumbs (what the "JSON" export on an issue page
@@ -105,7 +105,7 @@ def open_issues(org, query, slugs):
     else:
         targets = [(f"organizations/{org}/issues/", {"project": "-1"})]  # -1 = every project
     for url, extra in targets:
-        params = {**extra, "query": query, "statsPeriod": "", "limit": "100"}  # statsPeriod "": no time window
+        params = {**extra, "query": query, "environment": "production", "statsPeriod": "", "limit": "100"}  # statsPeriod "": no time window
         while url:
             page, headers = sentry_get(url, params)
             params = None  # the next-page URL carries them
@@ -138,7 +138,7 @@ def main():
 
     for issue in open_issues(org, args.query, slugs):
         try:
-            event, _ = sentry_get(f"organizations/{org}/issues/{issue['id']}/events/latest/")
+            event, _ = sentry_get(f"organizations/{org}/issues/{issue['id']}/events/latest/", {"environment": "production"})
         except SystemExit as error:  # an issue without a stored event (expired or filtered) still gets its file
             print(f"  no latest event for {issue['shortId']}: {str(error).splitlines()[0]}", file=sys.stderr)
             event = None

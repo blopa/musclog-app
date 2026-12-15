@@ -502,6 +502,23 @@
           "description": "Canlı renkler, kalın çizgiler ve eğlenceli şekiller. Hemen denemek için anahtarı aç, istediğinde geri dönmek için kapat.",
           "toggle": "Retro Dark temasını dene"
         }
+      },
+      "v2_20_17": {
+        "trackingFocus": {
+          "title": "Ana ekranı takip ettiklerine göre uyarla",
+          "description": "Sadece ağırlık mı kaldırıyorsun yoksa sadece yemek mi kaydediyorsun? Takip ettiklerini seç; ana ekran, alt çubuk ve hatırlatıcılar buna göre uyarlansın. Besin ve Antrenmanlar hesap menüsünde kalır, hiçbir şey silinmez. Daha sonra Ayarlar → Görünüm ve ana ekran → Takip ettiklerin bölümünden değiştirebilirsin.",
+          "choiceTitle": "Neyi takip etmek istersin?",
+          "options": {
+            "both": "Antrenman ve beslenme",
+            "workout": "Antrenmanlar",
+            "nutrition": "Beslenme"
+          },
+          "optionDescriptions": {
+            "both": "Ana ekran bugünkü gibi kalır.",
+            "workout": "Bugünkü antrenman en önce gelir. Sesli komutlar kurulduysa orta düğme mikrofon olur. Beslenme hatırlatıcısı yok.",
+            "nutrition": "Kalori ve öğünler en önce gelir. Antrenman hatırlatıcısı yok."
+          }
+        }
       }
     }
   }

@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { TextButton } from '@/components/theme/TextButton';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
@@ -11,17 +12,47 @@ import { useTheme } from '@/hooks/useTheme';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
 import type { SetAdjustment } from '@/utils/setAdjustment';
-import { isPlated } from '@/utils/skin';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 import { GUIDANCE_STATE_KEYS, PROGRESSION_METHOD_KEYS } from './sessionModel';
 
-const BADGE_CLASSES: Record<GuidanceState, { surface: string; text: string }> = {
-  rule: { surface: 'bg-accent-primary/10', text: 'text-accent-primary' },
-  suggested: { surface: 'bg-accent-primary/10', text: 'text-accent-primary' },
-  holding: { surface: 'bg-bg-tint', text: 'text-text-secondary' },
-  learning: { surface: 'bg-bg-tint', text: 'text-text-secondary' },
-  attention: { surface: 'bg-status-warning/10', text: 'text-status-warning' },
+const BADGE_CLASSES: Record<GuidanceState, { surface: string; text: string; tone: ToneName }> = {
+  rule: { surface: 'bg-accent-primary/10', text: 'text-accent-primary', tone: 'primary' },
+  suggested: { surface: 'bg-accent-primary/10', text: 'text-accent-primary', tone: 'primary' },
+  holding: { surface: 'bg-bg-tint', text: 'text-text-secondary', tone: 'lilac' },
+  learning: { surface: 'bg-bg-tint', text: 'text-text-secondary', tone: 'lilac' },
+  attention: { surface: 'bg-status-warning/10', text: 'text-status-warning', tone: 'orange' },
 };
+
+function GuidanceBadge({ state }: { state: GuidanceState }) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const badge = BADGE_CLASSES[state];
+  const label = t(GUIDANCE_STATE_KEYS[state]);
+
+  if (isPlated(theme.skin)) {
+    const { ink } = theme.skin.tones[badge.tone];
+
+    return (
+      <SkinSurface
+        tone={badge.tone}
+        plate="none"
+        radius={theme.borderRadius.tag}
+        faceClassName="px-2.5 py-1"
+      >
+        <Text className="text-xs font-semibold" style={{ color: ink }}>
+          {label}
+        </Text>
+      </SkinSurface>
+    );
+  }
+
+  return (
+    <View className={`rounded-tag px-2.5 py-1 ${badge.surface}`}>
+      <Text className={`text-xs font-semibold ${badge.text}`}>{label}</Text>
+    </View>
+  );
+}
 
 export function GuidanceBadgeLine({
   state,
@@ -32,18 +63,13 @@ export function GuidanceBadgeLine({
 }) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
-  const badge = BADGE_CLASSES[state];
   const range =
     rule && 'repMin' in rule
       ? `${formatInteger(rule.repMin, { useGrouping: false })}\u2060–\u2060${formatInteger(rule.repMax, { useGrouping: false })}`
       : null;
   return (
     <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-2">
-      <View className={`rounded-tag px-2.5 py-1 ${badge.surface}`}>
-        <Text className={`text-xs font-semibold ${badge.text}`}>
-          {t(GUIDANCE_STATE_KEYS[state])}
-        </Text>
-      </View>
+      <GuidanceBadge state={state} />
       <Text className="shrink text-sm font-semibold text-text-primary">
         {range ? (
           <Trans

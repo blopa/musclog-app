@@ -185,6 +185,13 @@ describe('the training half of a review is a decision', () => {
       expect(training.targets).toEqual([]);
     });
 
+    it('offers the check-in to someone who started a comeback and has never trained', async () => {
+      startComebackWeeksAgo(2);
+      const { training } = await WeeklyReviewService.overview();
+      expect(training.canDecide).toBe(false);
+      expect(training.comebackCheckin).toEqual({ week: 2 });
+    });
+
     it('offers nothing before the first checkpoint week', async () => {
       await finishedWorkout(weeklyReviewPeriod().start + 60 * 60 * 1000);
       startComebackWeeksAgo(1);

@@ -14,13 +14,15 @@ import { Image, ScrollView, Text, View } from 'react-native';
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { Button } from '@/components/theme/Button';
-import { MenuButton } from '@/components/theme/MenuButton';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
+import { PlatedExerciseCard, PlatedWorkoutInfo } from '@/components/workout/PlatedSessionOverview';
 import { isWorkoutType } from '@/constants/workoutTypes';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import {
   isPerformedWorkoutSet,
   isResolvedWorkoutSet,
@@ -71,6 +73,20 @@ function WorkoutInfo({
     );
   }
 
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedWorkoutInfo
+        title={workoutLog?.workoutName || t('workout.workout')}
+        typeLabel={
+          workoutLog?.type && isWorkoutType(workoutLog.type)
+            ? t(`workout.type.${workoutLog.type}`)
+            : null
+        }
+        exerciseCount={exerciseCount}
+      />
+    );
+  }
+
   return (
     <GenericCard variant="flat">
       <View className="p-6">
@@ -107,6 +123,7 @@ function WorkoutInfo({
 }
 
 function ExerciseCard({
+  index,
   name,
   imageUrl,
   status,
@@ -114,6 +131,7 @@ function ExerciseCard({
   totalSets,
   onPress,
 }: {
+  index: number;
   name: string;
   imageUrl: string;
   status: ExerciseStatus;
@@ -154,6 +172,22 @@ function ExerciseCard({
 
     return 'text-text-secondary';
   }, [isCompleted, isInProgress, isSkipped]);
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedExerciseCard
+        index={index}
+        name={name}
+        imageUrl={imageUrl}
+        isCompleted={isCompleted}
+        isSkipped={isSkipped}
+        setsCompleted={setsCompleted}
+        totalSets={totalSets}
+        titleClassName={titleClassName}
+        onPress={onPress}
+      />
+    );
+  }
 
   return (
     <GenericCard variant="flat" isPressable onPress={onPress}>
@@ -247,9 +281,10 @@ function ExerciseList({
           {t('workout.workoutSequence')}
         </Text>
         <View className="gap-3">
-          {exercises.map((exercise) => (
+          {exercises.map((exercise, index) => (
             <ExerciseCard
               key={exercise.id}
+              index={index}
               name={exercise.name}
               imageUrl={exercise.imageUrl}
               status={exercise.status}
@@ -417,10 +452,8 @@ export default function WorkoutSessionOverviewModal({
       title={t('workout.sessionOverview')}
       scrollable={false}
       headerRight={
-        <MenuButton
-          accessibilityLabel={t('common.a11y.moreOptions')}
-          size="lg"
-          color={theme.colors.text.primary}
+        <HeaderMenuButton
+          flatInk={theme.colors.text.primary}
           onPress={() => setIsMenuVisible(true)}
         />
       }

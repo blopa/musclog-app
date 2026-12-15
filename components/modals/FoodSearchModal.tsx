@@ -63,6 +63,7 @@ import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
+import type Food from '@/database/models/Food';
 import Meal from '@/database/models/Meal';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { withMealTotals } from '@/database/services/mealResolution';
@@ -72,13 +73,15 @@ import { useFavoriteFoods } from '@/hooks/useFavoriteFoods';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
-import useNutritionLogs from '@/hooks/useNutritionLogs';
+import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useStorageSizeFormatter } from '@/hooks/useStorageSizeFormatter';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSuggestedFoods } from '@/hooks/useSuggestedFoods';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnifiedFoodSearch';
 import { useYesterdayMealData } from '@/hooks/useYesterdayMealData';
@@ -294,6 +297,25 @@ type MealCardData = {
   fat: number;
 };
 
+const NO_MEAL_CARDS: MealCardData[] = [];
+
+async function buildMealCards(meals: Meal[]): Promise<MealCardData[]> {
+  if (meals.length === 0) {
+    return NO_MEAL_CARDS;
+  }
+
+  return (await withMealTotals(meals)).map(({ meal, totals: nutrients }) => ({
+    meal,
+    name: meal.name ?? '',
+    description: meal.description || undefined,
+    imageUrl: meal.imageUrl || undefined,
+    calories: nutrients.calories,
+    protein: nutrients.protein,
+    carbs: nutrients.carbs,
+    fat: nutrients.fat,
+  }));
+}
+
 type MealSearchCardProps = {
   mealData: MealCardData;
   onAddPress: () => void;
@@ -489,7 +511,7 @@ export function FoodSearchModal({
     visible,
     initialLimit: 5,
     enableReactivity: true,
-  }) as UseMealsResultBasic & { recentFoods: any[] };
+  });
 
   const recentFoods = useMemo(() => {
     return (recentFoodsRaw || []).map((item) => {
@@ -622,10 +644,6 @@ export function FoodSearchModal({
     setShowCancelSearch(false);
   }, [cancelSearch, setSearchQuery, setShowCancelSearch]);
 
-  const [suggestedFoods, setSuggestedFoods] = useState<FoodItem[] | null>(null);
-  const [isLoadingSuggested, setIsLoadingSuggested] = useState(false);
-  const [suggestedTitle, setSuggestedTitle] = useState('');
-
   const {
     foods: favoriteFoodsRaw,
     isLoading: isLoadingFavorites,
@@ -655,189 +673,68 @@ export function FoodSearchModal({
     sortOrder: 'desc',
     enableReactivity: true,
   }) as UseMealsResultBasic;
-  const [mealCardsData, setMealCardsData] = useState<MealCardData[]>([]);
+  const { previous: mealCardsData } = useKeyedAsync(meals, buildMealCards, NO_MEAL_CARDS, {
+    scope: 'FoodSearchModal.transformMeals',
+  });
 
-  useEffect(() => {
-    let mounted = true;
-
-    const loadSuggestions = async () => {
-      if (!visible || searchQuery) {
-        if (mounted) {
-          setSuggestedFoods(null);
-        }
-
-        return;
-      }
-
-      setIsLoadingSuggested(true);
-
-      try {
-        let titleKey = 'foodSearch.commonFoods';
-
-        if (mealType === 'breakfast') {
-          titleKey = 'foodSearch.commonBreakfastFoods';
-        } else if (mealType === 'lunch') {
-          titleKey = 'foodSearch.commonLunchFoods';
-        } else if (mealType === 'snack') {
-          titleKey = 'foodSearch.commonSnackFoods';
-        } else if (mealType === 'dinner') {
-          titleKey = 'foodSearch.commonDinnerFoods';
-        }
-
-        const byMeal = await NutritionService.getMostEatenFoodsByMealType(mealType, 5);
-        let foodsArr = byMeal.map((r) => r.food).filter(Boolean);
-
-        if (!foodsArr || foodsArr.length === 0) {
-          const most = await NutritionService.getMostEatenFoods(5);
-          foodsArr = most.map((r) => r.food).filter(Boolean);
-          titleKey = 'foodSearch.yourFavoriteFoods';
-        }
-
-        if (mounted) {
-          setSuggestedTitle(t(titleKey));
-        }
-
-        const mapped = foodsArr.map(
-          (f) =>
-            ({
-              id: f.id,
-              name: f.name ?? t('food.generic'),
-              description: t('food.descriptionFormat', {
-                brand: f.brand || t('foodSearch.customFoodLabel'),
-                calories: formatEnergyWithUnit(
-                  resolveRoundedPer100gCaloriesForDisplay({
-                    calories: f.calories,
-                    protein: f.protein,
-                    carbs: f.carbs,
-                    fat: f.fat,
-                    fiber: f.fiber,
-                  })
-                ),
-                amount: units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100,
-                unit: t(getMassUnitI18nKey(units)),
-              }),
-              brand: (f as any).brand,
-              serving_size: portion100gName,
+  const toLocalFoodItem = useCallback(
+    (f: Food): FoodItem =>
+      ({
+        id: f.id,
+        name: f.name ?? t('food.generic'),
+        description: t('food.descriptionFormat', {
+          brand: f.brand || t('foodSearch.customFoodLabel'),
+          calories: formatEnergyWithUnit(
+            resolveRoundedPer100gCaloriesForDisplay({
               calories: f.calories,
               protein: f.protein,
               carbs: f.carbs,
               fat: f.fat,
               fiber: f.fiber,
-              source: 'local',
-              imageUrl: f.imageUrl ? f.imageUrl : undefined,
-              iconName: f.imageUrl ? undefined : 'utensils-crossed',
-              iconColor: theme.colors.accent.primary,
-              iconBgColor: theme.colors.accent.primary10,
-              _raw: f,
-            }) as FoodItem
-        );
+            })
+          ),
+          amount: units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100,
+          unit: t(getMassUnitI18nKey(units)),
+        }),
+        brand: f.brand,
+        serving_size: portion100gName,
+        calories: f.calories,
+        protein: f.protein,
+        carbs: f.carbs,
+        fat: f.fat,
+        fiber: f.fiber,
+        source: 'local',
+        imageUrl: f.imageUrl ? f.imageUrl : undefined,
+        iconName: f.imageUrl ? undefined : 'utensils-crossed',
+        iconColor: theme.colors.accent.primary,
+        iconBgColor: theme.colors.accent.primary10,
+        _raw: f,
+      }) as FoodItem,
+    [
+      t,
+      formatEnergyWithUnit,
+      units,
+      theme.colors.accent.primary,
+      theme.colors.accent.primary10,
+      portion100gName,
+    ]
+  );
 
-        if (mounted) {
-          setSuggestedFoods(mapped);
-        }
-      } catch (err) {
-        console.error('Error loading suggested foods:', err);
-        if (mounted) {
-          setSuggestedFoods([]);
-        }
-      } finally {
-        if (mounted) {
-          setIsLoadingSuggested(false);
-        }
-      }
-    };
+  const favoriteFoods = useMemo(
+    () => favoriteFoodsRaw.map(toLocalFoodItem),
+    [favoriteFoodsRaw, toLocalFoodItem]
+  );
 
-    void loadSuggestions();
-
-    return () => {
-      mounted = false;
-    };
-  }, [
-    visible,
-    searchQuery,
-    mealType,
-    t,
-    formatEnergyWithUnit,
-    units,
-    theme.colors.accent.primary,
-    theme.colors.accent.primary10,
-    portion100gName,
-  ]);
-
-  const favoriteFoods = useMemo(() => {
-    return favoriteFoodsRaw.map(
-      (f) =>
-        ({
-          id: f.id,
-          name: f.name ?? t('food.generic'),
-          description: t('food.descriptionFormat', {
-            brand: f.brand || t('foodSearch.customFoodLabel'),
-            calories: formatEnergyWithUnit(
-              resolveRoundedPer100gCaloriesForDisplay({
-                calories: f.calories,
-                protein: f.protein,
-                carbs: f.carbs,
-                fat: f.fat,
-                fiber: f.fiber,
-              })
-            ),
-            amount: units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100,
-            unit: t(getMassUnitI18nKey(units)),
-          }),
-          brand: f.brand,
-          serving_size: portion100gName,
-          calories: f.calories,
-          protein: f.protein,
-          carbs: f.carbs,
-          fat: f.fat,
-          fiber: f.fiber,
-          source: 'local',
-          imageUrl: f.imageUrl ? f.imageUrl : undefined,
-          iconName: f.imageUrl ? undefined : 'utensils-crossed',
-          iconColor: theme.colors.accent.primary,
-          iconBgColor: theme.colors.accent.primary10,
-          _raw: f,
-        }) as FoodItem
-    );
-  }, [
-    favoriteFoodsRaw,
-    t,
-    formatEnergyWithUnit,
-    units,
-    theme.colors.accent.primary,
-    theme.colors.accent.primary10,
-    portion100gName,
-  ]);
-
-  useEffect(() => {
-    const transformMeals = async () => {
-      if (meals.length === 0) {
-        setMealCardsData([]);
-        return;
-      }
-
-      try {
-        const transformed = (await withMealTotals(meals)).map(({ meal, totals: nutrients }) => {
-          return {
-            meal,
-            name: meal.name ?? '',
-            description: meal.description || undefined,
-            imageUrl: meal.imageUrl || undefined,
-            calories: nutrients.calories,
-            protein: nutrients.protein,
-            carbs: nutrients.carbs,
-            fat: nutrients.fat,
-          };
-        });
-        setMealCardsData(transformed);
-      } catch (error) {
-        console.error('Error transforming meals:', error);
-        setMealCardsData([]);
-      }
-    };
-
-    void transformMeals();
-  }, [meals]);
+  const {
+    titleKey: suggestedTitleKey,
+    foods: suggestedRecords,
+    isLoading: isLoadingSuggested,
+  } = useSuggestedFoods(mealType, visible && !searchQuery);
+  const suggestedFoods = useMemo(
+    () => (suggestedRecords ? suggestedRecords.map(toLocalFoodItem) : null),
+    [suggestedRecords, toLocalFoodItem]
+  );
+  const suggestedTitle = suggestedTitleKey ? t(suggestedTitleKey) : '';
 
   const handleMealSelect = (meal: Meal) => {
     setSelectedMeal(meal);

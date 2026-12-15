@@ -5,7 +5,7 @@ import { ActivityIndicator, Dimensions, Platform, Text, View } from 'react-nativ
 
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
 import { SkinBox } from '@/components/skin/SkinBox';
-import { MenuButton } from '@/components/theme/MenuButton';
+import { IconButton } from '@/components/theme/IconButton';
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
 import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import { useChartCapture } from '@/hooks/useChartCapture';
@@ -172,13 +172,13 @@ export function WorkoutMusclesModal({
       scrollable={exerciseSets.length > 0 || hasTrend}
       headerRight={
         !isCapturing ? (
-          <MenuButton
+          <IconButton
+            icon={Platform.OS === 'web' ? Download : Share2}
+            variant="header"
+            flatInk={theme.colors.text.tertiary}
             accessibilityLabel={
               Platform.OS === 'web' ? t('common.a11y.downloadImage') : t('common.a11y.shareImage')
             }
-            icon={Platform.OS === 'web' ? Download : Share2}
-            size="sm"
-            color={theme.colors.text.tertiary}
             onPress={() => captureAndShare(modalTitle)}
           />
         ) : null

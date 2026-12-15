@@ -26,3 +26,45 @@ export const MUSCLE_GROUP_FAMILY: Record<MuscleGroup, MuscleGroupFamily> = {
 export function muscleGroupFamily(muscleGroup: MuscleGroup): MuscleGroupFamily {
   return MUSCLE_GROUP_FAMILY[muscleGroup] ?? 'other';
 }
+
+export const MUSCLE_GROUP_FILTER_IDS = [
+  'chest',
+  'back',
+  'shoulders',
+  'arms',
+  'core',
+  'legs',
+  'glutes',
+  'full_body',
+  'cardio',
+  'other',
+] as const;
+
+export type MuscleGroupFilterId = (typeof MUSCLE_GROUP_FILTER_IDS)[number];
+
+export const MUSCLE_GROUP_FILTER: Record<MuscleGroup, MuscleGroupFilterId> = {
+  abdomen: 'core',
+  abs: 'core',
+  arms: 'arms',
+  back: 'back',
+  biceps: 'arms',
+  calves: 'legs',
+  cardio: 'cardio',
+  chest: 'chest',
+  core: 'core',
+  forearms: 'arms',
+  full_body: 'full_body',
+  glutes: 'glutes',
+  hamstrings: 'legs',
+  legs: 'legs',
+  other: 'other',
+  quads: 'legs',
+  shoulders: 'shoulders',
+  triceps: 'arms',
+};
+
+export function muscleGroupsOfFilters(filterIds: readonly string[]): string[] {
+  return Object.entries(MUSCLE_GROUP_FILTER)
+    .filter(([, filterId]) => filterIds.includes(filterId))
+    .map(([muscleGroup]) => muscleGroup);
+}

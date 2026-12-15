@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Accordion } from '@/components/theme/Accordion';
 import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
+import { SkinTag } from '@/components/theme/SkinTag';
 import { TextInput } from '@/components/theme/TextInput';
 import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import type Exercise from '@/database/models/Exercise';
@@ -16,6 +18,7 @@ import { useExercises } from '@/hooks/useExercises';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
+import { isPlated } from '@/utils/skin';
 
 import CreateExerciseModal from './CreateExerciseModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -53,12 +56,14 @@ function toExerciseData(exercise: Exercise): ExerciseData {
 }
 
 function ExerciseListItem({
+  index,
   name,
   type,
   imageUrl,
   onPress,
   getTypeTagLabel,
 }: {
+  index: number;
   name: string;
   type: string;
   imageUrl?: string;
@@ -67,6 +72,33 @@ function ExerciseListItem({
 }) {
   const theme = useTheme();
   const tag = getTypeTagLabel(type);
+
+  if (isPlated(theme.skin)) {
+    return (
+      <View className="px-3 pt-3">
+        <PlatedOptionCard index={index} selected={false} onPress={onPress}>
+          {() => (
+            <>
+              <PlatedOptionTile
+                index={index}
+                imageUrl={imageUrl}
+                fallbackSource={FALLBACK_EXERCISE_IMAGE}
+              />
+              <View className="min-w-0 flex-1 gap-1.5">
+                <Text className="text-base font-semibold text-text-primary">{name}</Text>
+                <SkinTag
+                  label={tag.label}
+                  tone={tag.variant === 'primary' ? 'primary' : 'neutral'}
+                  className="self-start rounded-tag px-2 py-0.5"
+                />
+              </View>
+              <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+            </>
+          )}
+        </PlatedOptionCard>
+      </View>
+    );
+  }
 
   return (
     <Pressable
@@ -300,9 +332,10 @@ export default function ExercisesModal({
                         </Text>
                       </View>
                     ) : (
-                      groupExercises.map((exercise) => (
+                      groupExercises.map((exercise, index) => (
                         <ExerciseListItem
                           key={exercise.id}
+                          index={index}
                           name={exercise.name}
                           type={exercise.type}
                           imageUrl={getExerciseImageUrl(exercise)}

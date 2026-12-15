@@ -1,8 +1,11 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 
 const mockRun = jest.fn(async (..._args: unknown[]) => undefined);
 const mockActivity = jest.fn();
 const mockState = jest.fn();
+const mockFocus = jest.fn();
+const mockSettingGet = jest.fn();
 
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 jest.mock('@/services/NotificationService', () => ({
@@ -14,7 +17,7 @@ jest.mock('@/services/NotificationService', () => ({
 jest.mock('@/services/NutritionNotificationService', () => ({
   NutritionNotificationService: {
     scheduleNutritionOverview: (options: unknown) => mockRun('overview', options),
-    scheduleCheckinNotifications: () => mockRun(),
+    scheduleCheckinNotifications: (options?: unknown) => mockRun('checkin', options),
   },
 }));
 jest.mock('@/services/ComebackNotificationService', () => ({
@@ -26,7 +29,7 @@ jest.mock('@/database/repositories/ActivityRepository', () => ({
   ActivityRepository: { lastActivity: () => mockActivity() },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { get: () => mockState() },
+  SettingsService: { get: (setting: unknown) => mockSettingGet(setting) },
 }));
 jest.mock('@/services/YearReviewNotificationService', () => ({
   YearReviewNotificationService: {
@@ -48,6 +51,10 @@ describe('refreshAllNotifications', () => {
       lastWeighInAt: null,
     });
     mockState.mockResolvedValue({ status: 'none' });
+    mockFocus.mockResolvedValue('both');
+    mockSettingGet.mockImplementation(async (setting: unknown) =>
+      setting === SETTINGS.trackingFocus ? mockFocus() : mockState()
+    );
   });
 
   const optionsFor = (name: string) => mockRun.mock.calls.find(([key]) => key === name)?.[1];
@@ -105,5 +112,76 @@ describe('refreshAllNotifications', () => {
     mockActivity.mockRejectedValue(new Error('db'));
     await refreshAllNotifications();
     expect(optionsFor('workout')).toEqual({ backOff: false });
+  });
+
+  it('keeps both activities active and passes both focus when trackingFocus is both', async () => {
+    mockFocus.mockResolvedValue('both');
+    await refreshAllNotifications();
+    expect(optionsFor('workout')).toEqual({ backOff: false });
+    expect(optionsFor('goal')).toEqual({ backOff: false });
+    expect(optionsFor('overview')).toEqual({ backOff: false });
+    expect(optionsFor('checkin')).toEqual({ focus: 'both' });
+  });
+
+  it('skips workout reminders and goal-at-risk on nutrition focus', async () => {
+    mockFocus.mockResolvedValue('nutrition');
+    await refreshAllNotifications();
+    expect(optionsFor('workout')).toEqual({ backOff: true });
+    expect(optionsFor('goal')).toEqual({ backOff: true });
+    expect(optionsFor('overview')).toEqual({ backOff: false });
+    expect(optionsFor('checkin')).toEqual({ focus: 'nutrition' });
+  });
+
+  it('skips nutrition overview and passes workout focus to check-ins on workout focus', async () => {
+    mockFocus.mockResolvedValue('workout');
+    await refreshAllNotifications();
+    expect(optionsFor('workout')).toEqual({ backOff: false });
+    expect(optionsFor('goal')).toEqual({ backOff: false });
+    expect(optionsFor('overview')).toEqual({ backOff: true });
+    expect(optionsFor('checkin')).toEqual({ focus: 'workout' });
+  });
+
+  it('defaults trackingFocus to both when reading it fails', async () => {
+    mockFocus.mockRejectedValue(new Error('db'));
+    await refreshAllNotifications();
+    expect(optionsFor('workout')).toEqual({ backOff: false });
+    expect(optionsFor('goal')).toEqual({ backOff: false });
+    expect(optionsFor('overview')).toEqual({ backOff: false });
+    expect(optionsFor('checkin')).toEqual({ focus: 'both' });
+  });
+
+  it('judges the back-off from the focused activity only', async () => {
+    mockActivity.mockResolvedValue({
+      lastWorkoutAt: Date.now() - DAY,
+      lastFoodAt: Date.now() - 40 * DAY,
+      lastWeighInAt: null,
+    });
+    mockFocus.mockResolvedValue('nutrition');
+    await refreshAllNotifications();
+    expect(optionsFor('overview')).toEqual({ backOff: true });
+    expect(optionsFor('welcome')).toMatchObject({ comebackActive: false });
+    expect((optionsFor('welcome') as { lastActivityAt: number }).lastActivityAt).toBeLessThan(
+      Date.now() - 39 * DAY
+    );
+
+    mockRun.mockClear();
+    mockFocus.mockResolvedValue('both');
+    await refreshAllNotifications();
+    expect(optionsFor('overview')).toEqual({ backOff: false });
+  });
+
+  it('still calls the planners of the unfocused activity so they cancel what they scheduled', async () => {
+    mockFocus.mockResolvedValue('nutrition');
+    await refreshAllNotifications();
+    const names = mockRun.mock.calls.map(([key]) => key);
+    expect(names).toEqual(expect.arrayContaining(['workout', 'goal']));
+    expect(optionsFor('workout')).toEqual({ backOff: true });
+    expect(optionsFor('goal')).toEqual({ backOff: true });
+
+    mockRun.mockClear();
+    mockFocus.mockResolvedValue('workout');
+    await refreshAllNotifications();
+    expect(mockRun.mock.calls.map(([key]) => key)).toContain('overview');
+    expect(optionsFor('overview')).toEqual({ backOff: true });
   });
 });

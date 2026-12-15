@@ -131,12 +131,6 @@ const HK_METRICS: {
     toApp: (q) => ({ value: q, unit: 'kg' }),
   },
   {
-    metricType: MetricType.ACTIVE_CALORIES,
-    hkId: 'HKQuantityTypeIdentifierActiveEnergyBurned',
-    queryUnit: 'kcal',
-    toApp: (q) => ({ value: q, unit: 'kcal' }),
-  },
-  {
     metricType: MetricType.BMR,
     hkId: 'HKQuantityTypeIdentifierBasalEnergyBurned',
     queryUnit: 'kcal',

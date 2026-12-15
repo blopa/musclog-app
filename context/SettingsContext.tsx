@@ -106,6 +106,7 @@ import {
   recordSettingsMirror,
 } from '@/utils/settingsMirror';
 import { normalizeThemeOption } from '@/utils/themeSelection';
+import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 import { getDefaultUnits, getHeightUnit, getWeightUnit } from '@/utils/units';
 
 const REGISTERED_SETTINGS = [
@@ -150,6 +151,7 @@ const REGISTERED_SETTINGS = [
   'readHealthNutrition',
   'writeHealthNutrition',
   'writeHealthWorkouts',
+  'trackingFocus',
 ] as const satisfies readonly SettingName[];
 
 type RegisteredSettings = { [K in (typeof REGISTERED_SETTINGS)[number]]: SettingValue<K> };
@@ -259,9 +261,9 @@ const DEFAULT_STATE: SettingsState = {
   useOnDeviceAi: false,
   useMusclogFreeTier: false,
   sendFoundationFoodsToLlm: true,
-  navSlot1: 'workouts',
-  navSlot2: 'food',
-  navSlot3: 'coach',
+  navSlot1: FOCUS_PRESETS.both.navSlot1,
+  navSlot2: FOCUS_PRESETS.both.navSlot2,
+  navSlot3: FOCUS_PRESETS.both.navSlot3,
   foodSearchSource: DEFAULT_FOOD_SEARCH_SOURCE,
   conversationContext: 'general',
   chartTooltipPosition: 'right',
@@ -297,6 +299,7 @@ function mirroredSettingsOf(state: SettingsState): MirroredSettings {
     language: state.language,
     units: state.units,
     appLockScopesRaw: state.appLockScopesRaw,
+    trackingFocus: state.trackingFocus,
   };
 }
 
@@ -408,9 +411,9 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
     useOnDeviceAi: getBoolean(map, USE_ON_DEVICE_AI_SETTING_TYPE, false),
     useMusclogFreeTier: getBoolean(map, USE_MUSCLOG_FREE_TIER_SETTING_TYPE, false),
     sendFoundationFoodsToLlm: getBoolean(map, SEND_FOUNDATION_FOODS_TO_LLM_SETTING_TYPE, true),
-    navSlot1: (rawNavSlot1 as NavItemKey) || 'workouts',
-    navSlot2: (rawNavSlot2 as NavItemKey) || 'food',
-    navSlot3: (rawNavSlot3 as NavItemKey) || 'profile',
+    navSlot1: (rawNavSlot1 as NavItemKey) || FOCUS_PRESETS.both.navSlot1,
+    navSlot2: (rawNavSlot2 as NavItemKey) || FOCUS_PRESETS.both.navSlot2,
+    navSlot3: (rawNavSlot3 as NavItemKey) || FOCUS_PRESETS.both.navSlot3,
     foodSearchSource: normalizeFoodSearchSource(rawFoodSearchSource),
     conversationContext:
       (rawConversationContext as 'general' | 'exercise' | 'nutrition') || 'general',

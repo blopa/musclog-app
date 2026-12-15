@@ -108,6 +108,11 @@
     "empiricalTdee": "TDEE Empírico",
     "statisticalTdee": "TDEE Estatístico",
     "noDataAvailable": "Nenhum dado disponível",
+    "emptyPeriod": {
+      "bodyMetrics": "Nenhuma pesagem ou entrada de gordura corporal neste período.",
+      "nutrition": "Nenhum alimento registrado neste período.",
+      "workouts": "Nenhum treino registrado neste período."
+    },
     "workoutVolume": "Volume de Treino",
     "workoutVolumeSubtitle": "Volume total por treino",
     "setsPerMuscleGroup": "Séries por Grupo Muscular",

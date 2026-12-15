@@ -8,16 +8,19 @@ import { isPlated } from '@/utils/skin';
 
 export type IconButtonSize = 'sm' | 'md' | 'lg';
 
-export type IconButtonVariant = 'filled' | 'elevated' | 'ghost' | 'media';
+export type IconButtonVariant = 'filled' | 'elevated' | 'ghost' | 'header' | 'media';
 
-type IconButtonProps = {
+type IconButtonInk =
+  | { variant: 'header'; flatInk?: string; color?: never }
+  | { variant?: Exclude<IconButtonVariant, 'header'>; color?: string; flatInk?: never };
+
+type IconButtonProps = IconButtonInk & {
   icon: LucideIcon;
   accessibilityLabel: string;
+  accessibilityHint?: string;
   onPress?: () => void;
   size?: IconButtonSize;
-  variant?: IconButtonVariant;
   disabled?: boolean;
-  color?: string;
   filled?: boolean;
   accessibilityState?: AccessibilityState;
   testID?: string;
@@ -33,6 +36,7 @@ const SURFACE: Record<IconButtonVariant, string> = {
   filled: 'rounded-control bg-bg-tint',
   elevated: 'rounded-control bg-bg-cardElevated',
   ghost: 'rounded-full',
+  header: 'rounded-full',
   media: 'rounded-full',
 };
 
@@ -49,6 +53,7 @@ export function IconButton(props: IconButtonProps) {
 function PlatedIconButton({
   icon: Icon,
   accessibilityLabel,
+  accessibilityHint,
   onPress,
   size = 'md',
   variant = 'filled',
@@ -68,6 +73,7 @@ function PlatedIconButton({
       tone={variant === 'media' ? 'paper' : 'dark'}
       radius={theme.borderRadius.control}
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ ...accessibilityState, disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -89,11 +95,13 @@ function PlatedIconButton({
 function FlatIconButton({
   icon: Icon,
   accessibilityLabel,
+  accessibilityHint,
   onPress,
   size = 'md',
   variant = 'filled',
   disabled = false,
   color,
+  flatInk,
   filled = false,
   accessibilityState,
   testID,
@@ -101,7 +109,8 @@ function FlatIconButton({
   const theme = useTheme();
   const config = SIZE[size];
   const isMedia = variant === 'media';
-  let ink = color ?? (isMedia ? theme.colors.text.alwaysWhite : theme.colors.text.primary);
+  let ink =
+    color ?? flatInk ?? (isMedia ? theme.colors.text.alwaysWhite : theme.colors.text.primary);
   if (disabled) {
     ink = isMedia ? theme.colors.overlay.alwaysWhite70 : theme.colors.text.tertiary;
   }
@@ -110,6 +119,7 @@ function FlatIconButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ ...accessibilityState, disabled }}
       disabled={disabled}
       onPress={onPress}

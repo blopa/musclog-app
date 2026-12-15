@@ -76,9 +76,11 @@ import {
   type WorkoutHistoryDays,
   WRITE_HEALTH_DATA_SETTING_TYPE,
 } from '@/constants/settings';
+import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { encryptOptionalString } from '@/database/encryptionHelpers';
 import Setting, { type SettingType } from '@/database/models/Setting';
+import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { DEFAULT_LANG } from '@/lang/lang';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
 import {
@@ -94,6 +96,7 @@ import {
 } from '@/utils/notificationPolicy';
 import { createSerialQueue } from '@/utils/serialQueue';
 import { normalizeThemeOption } from '@/utils/themeSelection';
+import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 import { getDefaultUnits } from '@/utils/units';
 
 type SettingValueUpdate = {
@@ -108,6 +111,12 @@ type CoachQuickSettingsUpdate = {
   workoutHistoryDays: WorkoutHistoryDays;
   useOcrBeforeAi?: boolean;
 };
+
+const navSlotTypes = {
+  1: NAV_SLOT_1_SETTING_TYPE,
+  2: NAV_SLOT_2_SETTING_TYPE,
+  3: NAV_SLOT_3_SETTING_TYPE,
+} as const;
 
 const comebackQueue = createSerialQueue();
 
@@ -843,31 +852,13 @@ export class SettingsService {
   }
 
   static async getNavSlot(slot: 1 | 2 | 3): Promise<NavItemKey> {
-    const defaults: Record<1 | 2 | 3, NavItemKey> = {
-      1: 'workouts',
-      2: 'food',
-      3: 'profile',
-    };
-    let type = NAV_SLOT_3_SETTING_TYPE;
-    if (slot === 1) {
-      type = NAV_SLOT_1_SETTING_TYPE;
-    } else if (slot === 2) {
-      type = NAV_SLOT_2_SETTING_TYPE;
-    }
-
-    const value = await SettingsService.getStringSetting(type, defaults[slot]);
+    const defaultItem = FOCUS_PRESETS.both[`navSlot${slot}`];
+    const value = await SettingsService.getStringSetting(navSlotTypes[slot], defaultItem);
     return value as NavItemKey;
   }
 
   static async setNavSlot(slot: 1 | 2 | 3, item: NavItemKey) {
-    let type = NAV_SLOT_3_SETTING_TYPE;
-    if (slot === 1) {
-      type = NAV_SLOT_1_SETTING_TYPE;
-    } else if (slot === 2) {
-      type = NAV_SLOT_2_SETTING_TYPE;
-    }
-
-    await SettingsService.setStringSetting(type, item);
+    await SettingsService.setStringSetting(navSlotTypes[slot], item);
   }
 
   static async swapNavSlots(
@@ -876,61 +867,10 @@ export class SettingsService {
     slotB: 1 | 2 | 3,
     itemB: NavItemKey
   ) {
-    let typeA = NAV_SLOT_3_SETTING_TYPE;
-    if (slotA === 1) {
-      typeA = NAV_SLOT_1_SETTING_TYPE;
-    } else if (slotA === 2) {
-      typeA = NAV_SLOT_2_SETTING_TYPE;
-    }
-
-    let typeB = NAV_SLOT_3_SETTING_TYPE;
-    if (slotB === 1) {
-      typeB = NAV_SLOT_1_SETTING_TYPE;
-    } else if (slotB === 2) {
-      typeB = NAV_SLOT_2_SETTING_TYPE;
-    }
-
-    const now = Date.now();
-    const [existingA, existingB] = await Promise.all([
-      database
-        .get<Setting>('settings')
-        .query(Q.where('type', typeA), Q.where('deleted_at', Q.eq(null)))
-        .fetch(),
-      database
-        .get<Setting>('settings')
-        .query(Q.where('type', typeB), Q.where('deleted_at', Q.eq(null)))
-        .fetch(),
+    await SettingsService.setSettingValues([
+      { type: navSlotTypes[slotA], value: itemA },
+      { type: navSlotTypes[slotB], value: itemB },
     ]);
-
-    await database.write(async () => {
-      if (existingA.length > 0) {
-        await existingA[0].update((s) => {
-          s.value = itemA;
-          s.updatedAt = now;
-        });
-      } else {
-        await database.get<Setting>('settings').create((s) => {
-          s.type = typeA as SettingType;
-          s.value = itemA;
-          s.createdAt = now;
-          s.updatedAt = now;
-        });
-      }
-
-      if (existingB.length > 0) {
-        await existingB[0].update((s) => {
-          s.value = itemB;
-          s.updatedAt = now;
-        });
-      } else {
-        await database.get<Setting>('settings').create((s) => {
-          s.type = typeB as SettingType;
-          s.value = itemB;
-          s.createdAt = now;
-          s.updatedAt = now;
-        });
-      }
-    });
   }
 
   static async migrateApiKeysToEncrypted(): Promise<void> {
@@ -998,59 +938,58 @@ export class SettingsService {
     await SettingsService.setSettingValues([{ type, value }]);
   }
 
-  private static async setSettingValues(updates: SettingValueUpdate[]) {
-    const now = Date.now();
-    const dedupedUpdates = Array.from(
-      updates
-        .reduce(
-          (map, update) => map.set(update.type, update),
-          new Map<string, SettingValueUpdate>()
-        )
-        .values()
-    );
+  static setSettingValues(updates: readonly SettingValueUpdate[]) {
+    return SettingsService.updateSettingValues(() => updates);
+  }
 
-    const existingByType = await Promise.all(
-      dedupedUpdates.map(async (update) => ({
-        update,
-        existingSettings: await database
-          .get<Setting>('settings')
-          .query(Q.where('type', update.type), Q.where('deleted_at', Q.eq(null)))
-          .fetch(),
-      }))
-    );
-
+  // Read dependent values inside the writer so another save cannot interleave with the patch.
+  static async updateSettingValues(
+    readUpdates: () => readonly SettingValueUpdate[] | Promise<readonly SettingValueUpdate[]>
+  ) {
     await database.write(async () => {
-      for (const { update, existingSettings } of existingByType) {
-        if (existingSettings.length > 0) {
-          const mostRecent = existingSettings.reduce((latest, current) =>
-            current.updatedAt > latest.updatedAt ? current : latest
-          );
+      const updates = await readUpdates();
+      const byType = new Map(updates.map(({ type, value }) => [type, value]));
+      const settings = database.get<Setting>('settings');
+      const groups = await Promise.all(
+        Array.from(byType, async ([type, value]) => ({
+          type,
+          value,
+          rows: await settings
+            .query(Q.where('type', type), Q.where('deleted_at', Q.eq(null)))
+            .fetch(),
+        }))
+      );
 
-          await mostRecent.update((setting) => {
-            setting.value = update.value;
-            setting.updatedAt = now;
-          });
-
-          if (existingSettings.length > 1) {
-            for (const setting of existingSettings) {
-              if (setting.id !== mostRecent.id) {
-                await setting.update((s) => {
-                  s.deletedAt = now;
-                });
-              }
+      const now = Date.now();
+      await commitPrepared(
+        database,
+        groups.flatMap(({ rows }) => rows),
+        () =>
+          groups.flatMap(({ type, value, rows }) => {
+            if (!rows.length) {
+              return [
+                settings.prepareCreate((setting) => {
+                  setting.type = type as SettingType;
+                  setting.value = value;
+                  setting.createdAt = now;
+                  setting.updatedAt = now;
+                }),
+              ];
             }
-          }
 
-          continue;
-        }
+            const newest = rows.reduce((a, b) => (b.updatedAt > a.updatedAt ? b : a));
+            return rows.map((row) => {
+              if (row !== newest) {
+                return prepareSoftDelete(row, now);
+              }
 
-        await database.get<Setting>('settings').create((setting) => {
-          setting.type = update.type as SettingType;
-          setting.value = update.value;
-          setting.createdAt = now;
-          setting.updatedAt = now;
-        });
-      }
+              return row.prepareUpdate((setting) => {
+                setting.value = value;
+                setting.updatedAt = now;
+              });
+            });
+          })
+      );
     });
   }
 }

@@ -19,10 +19,11 @@ import { TextInput } from '@/components/theme/TextInput';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
-import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { isPlated } from '@/utils/skin';
 
@@ -34,6 +35,8 @@ export default function PersonalizedPreferencesScreen() {
   const router = useRouter();
   const plated = isPlated(theme.skin);
   const displayFont = useDisplayFont();
+  const { trackingFocus } = useSettings();
+  const { step, total } = onboardingProgress('personalized', trackingFocus, 'preferences');
 
   const [units, setUnits] = useState<Units>('metric');
   const [gender, setGender] = useState<Gender>('male');
@@ -83,9 +86,7 @@ export default function PersonalizedPreferencesScreen() {
 
       await setCurrentOnboardingStep('/app/onboarding/personalized-preferences');
 
-      router.navigate(
-        `/app/onboarding/training-setup?mode=personalized&quickStep=${PERSONALIZED_STEP.training}&quickTotal=${PERSONALIZED_SETUP_STEPS}`
-      );
+      router.navigate(toHref(routeAfter('personalized', trackingFocus, 'preferences')));
     } catch (e) {
       console.error('Error saving personalized preferences:', e);
     } finally {
@@ -111,12 +112,7 @@ export default function PersonalizedPreferencesScreen() {
   return (
     <OnboardingScrollScaffold
       keyboardAware
-      header={
-        <QuickSetupProgressBar
-          current={PERSONALIZED_STEP.preferences}
-          total={PERSONALIZED_SETUP_STEPS}
-        />
-      }
+      header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
     >
       <View className="px-6 pt-6">

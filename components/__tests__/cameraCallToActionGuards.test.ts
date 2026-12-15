@@ -28,7 +28,7 @@ const CALLERS = [
 ];
 
 const SCREEN_OWNERS = [
-  'app/app/(tabs)/index.tsx',
+  'components/home/HomeModals.tsx',
   'app/app/(tabs)/nutrition/food.tsx',
   'app/app/test/modals.tsx',
 ];
@@ -36,7 +36,7 @@ const SCREEN_OWNERS = [
 const OTHER_OWNERS = [
   'context/VoiceCommandContext.tsx',
   'components/settings/VoiceToolsSheet.tsx',
-  'components/NavigationMenu.tsx',
+  'hooks/useNavCenterAction.ts',
   'components/modals/MyMealsModal.tsx',
   'components/modals/OpticalTransferModal.tsx',
   'app/app/onboarding/landing.tsx',

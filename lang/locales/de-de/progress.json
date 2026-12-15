@@ -108,6 +108,11 @@
     "empiricalTdee": "Empirischer Gesamtumsatz",
     "statisticalTdee": "Statistischer Gesamtumsatz",
     "noDataAvailable": "Keine Daten verfügbar",
+    "emptyPeriod": {
+      "bodyMetrics": "Keine Wiegungen oder Körperfetteinträge in diesem Zeitraum.",
+      "nutrition": "Keine Mahlzeiten in diesem Zeitraum erfasst.",
+      "workouts": "Keine Trainings in diesem Zeitraum erfasst."
+    },
     "workoutVolume": "Trainingsvolumen",
     "workoutVolumeSubtitle": "Gesamtvolumen pro Training",
     "setsPerMuscleGroup": "Sätze pro Muskelgruppe",

@@ -28,10 +28,7 @@ jest.mock('expo-router', () => ({
   usePathname: () => '/app',
   useRouter: () => ({ navigate: mockNavigate, prefetch: jest.fn() }),
 }));
-jest.mock('expo-haptics', () => ({
-  impactAsync: jest.fn(() => Promise.resolve()),
-  ImpactFeedbackStyle: { Light: 'light' },
-}));
+jest.mock('@/utils/feedbackHaptics', () => ({ selectionHaptic: jest.fn() }));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: (key: string) => mockLabels[key] ?? key }),
@@ -46,12 +43,17 @@ jest.mock('@/hooks/useAppSafeAreaInsets', () => ({ useAppSafeAreaInsets: () => (
 jest.mock('@/hooks/useNavigationItems', () => ({
   isNavItemAvailable: () => true,
   useNavigationItems: () => ({
-    rawSlots: { 1: 'workouts', 2: 'food', 3: 'settings' },
+    rawSlots: mockSlots,
     isCycleActive: false,
   }),
 }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ navCenterAction: 'camera', voiceAutoSendSeconds: 0 }),
+  useSettings: () => ({
+    navCenterAction: 'camera',
+    voiceAutoSendSeconds: 0,
+    trackingFocus: 'both',
+    isAiConfigured: false,
+  }),
 }));
 jest.mock('@/hooks/useSpeechAvailability', () => ({ useSpeechAvailability: () => ({}) }));
 jest.mock('@/hooks/useWeeklyReviewStatus', () => ({ useWeeklyReviewStatus: () => null }));
@@ -64,14 +66,44 @@ jest.mock('@/utils/voiceInput', () => ({
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 
 const mockNavigate = jest.fn();
+const mockSelectionHaptic = jest.requireMock('@/utils/feedbackHaptics')
+  .selectionHaptic as jest.Mock;
+let mockSlots = { 1: 'workouts', 2: 'food', 3: 'settings' };
 let mockLabels: Record<string, string> = {};
 const theme = jest.mocked(useTheme);
 
 describe('NavigationMenu skin', () => {
   beforeEach(() => {
     mockNavigate.mockClear();
+    mockSelectionHaptic.mockClear();
+    mockSlots = { 1: 'workouts', 2: 'food', 3: 'settings' };
     mockLabels = {};
   });
+
+  it.each(['kinetic-depth', 'kinetic-retro'] as const)(
+    'gives one selection haptic for every destination tap in %s',
+    (themeName) => {
+      theme.mockReturnValue(THEMES[themeName]);
+      mockSlots = { 1: 'workouts', 2: 'profile', 3: 'coach' };
+      const onCoachPress = jest.fn();
+      render(
+        <NavigationMenu onCoachPress={onCoachPress} onCameraPress={jest.fn()} frameHeight={800} />
+      );
+
+      for (const name of [
+        'home.navigation.home',
+        'home.navigation.workouts',
+        'home.navigation.profile',
+        'home.navigation.coach',
+      ]) {
+        fireEvent.click(screen.getByRole('button', { name }));
+      }
+
+      expect(mockSelectionHaptic).toHaveBeenCalledTimes(4);
+      expect(mockNavigate).toHaveBeenCalledTimes(2);
+      expect(onCoachPress).toHaveBeenCalledTimes(1);
+    }
+  );
 
   it('keeps flat destinations and navigation', () => {
     theme.mockReturnValue(THEMES['kinetic-depth']);

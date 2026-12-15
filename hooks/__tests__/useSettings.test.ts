@@ -151,12 +151,13 @@ describe('useSettings', () => {
   });
 
   describe('settings mirror', () => {
-    it('starts from the mirrored theme, language and units before the table emits', async () => {
+    it('starts from the mirrored theme, language, units and trackingFocus before the table emits', async () => {
       mockGetSettingsMirror.mockReturnValue({
         theme: 'kinetic-volt',
         language: 'pt-BR',
         units: 'metric',
         appLockScopesRaw: '',
+        trackingFocus: 'workout',
       });
       mockQuery.observeWithColumns.mockReturnValue(neverEmits());
 
@@ -166,6 +167,7 @@ describe('useSettings', () => {
       expect(result.current.theme).toBe('kinetic-volt');
       expect(result.current.language).toBe('pt-BR');
       expect(result.current.units).toBe('metric');
+      expect(result.current.trackingFocus).toBe('workout');
     });
 
     it('writes every value read from the table back to the mirror', async () => {
@@ -186,6 +188,7 @@ describe('useSettings', () => {
         language: 'en-US',
         units: 'metric',
         appLockScopesRaw: 'cycle',
+        trackingFocus: 'both',
       });
     });
   });
@@ -222,6 +225,7 @@ describe('useSettings', () => {
         language: 'en-US',
         units: 'metric',
         appLockScopesRaw: 'app',
+        trackingFocus: 'both',
       });
       mockQuery.observeWithColumns.mockReturnValue(neverEmits());
 

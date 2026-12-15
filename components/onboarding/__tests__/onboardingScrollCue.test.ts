@@ -33,6 +33,7 @@ describe('the "more below" scroll cue in onboarding', () => {
     expect(scaffolded).toEqual(
       expect.arrayContaining([
         'app/app/onboarding/training-setup.tsx',
+        'app/app/onboarding/setup-method.tsx',
         'app/app/onboarding/first-workout.tsx',
         'app/app/onboarding/coach-persona.tsx',
         'app/app/onboarding/quick-preferences.tsx',

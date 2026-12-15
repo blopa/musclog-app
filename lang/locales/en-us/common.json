@@ -57,6 +57,7 @@
     "delete": "Delete",
     "error": "Error",
     "loadMore": "Load more",
+    "showAllTime": "Show all time",
     "goHome": "Go home",
     "increaseValue": "Increase value",
     "ok": "Ok",
@@ -233,6 +234,47 @@
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
     "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
-    "copyName": "{{name}} (Copy)"
+    "copyName": "{{name}} (Copy)",
+    "dataLogFilters": {
+      "title": "Filters",
+      "apply": "Apply",
+      "reset": "Reset",
+      "clearFilters": "Clear filters",
+      "buttonActive": "Filters, {{count}} active",
+      "removeFilter": "Remove filter: {{filter}}",
+      "searchLoadedOnly": "Search only covers the entries already loaded. Tap Load more to include older ones.",
+      "favoritesOnly": "Favorites only",
+      "noResults": {
+        "title": "No results",
+        "description": "Nothing matches your search and filters. Try removing some of them."
+      },
+      "sections": {
+        "dateRange": "Date range",
+        "mealType": "Meal type",
+        "source": "Source",
+        "muscleGroup": "Muscle group",
+        "equipment": "Equipment",
+        "workoutType": "Workout type"
+      },
+      "range": {
+        "all": "All time",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days"
+      },
+      "foodSource": {
+        "user": "Custom",
+        "foundation": "Built-in",
+        "openfood": "Open Food Facts",
+        "usda": "USDA",
+        "cnf": "Canadian Nutrient File",
+        "musclog": "Musclog",
+        "ai": "AI"
+      },
+      "exerciseSource": {
+        "app": "Built-in",
+        "user": "Custom"
+      }
+    }
   }
 }
