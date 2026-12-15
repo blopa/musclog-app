@@ -1866,7 +1866,6 @@ async function seedUser(): Promise<boolean> {
       weightGoal: 'maintain',
       activityLevel: 3,
       liftingExperience: 'intermediate',
-      email: 'alex@example.com',
       avatarIcon: 'person',
       avatarColor: 'blue',
     });
