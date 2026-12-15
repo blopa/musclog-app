@@ -3,6 +3,53 @@ import { useEffect } from 'react';
 
 import { SKELETON_CROSSFADE_MS, SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
 
+const mockDetachedAnimatedStyles: string[] = [];
+
+jest.mock('react-native-reanimated', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const flatten = (style: unknown): Record<string, unknown>[] =>
+    (Array.isArray(style) ? style.flatMap(flatten) : [style]).filter(
+      (entry): entry is Record<string, unknown> => !!entry && typeof entry === 'object'
+    );
+
+  function AnimatedView({ style, ...props }: { style?: unknown }) {
+    const seen = React.useRef(false);
+    const entries = flatten(style);
+    const isAnimated = entries.some((entry) => entry.__animated === true);
+
+    if (seen.current && !isAnimated) {
+      mockDetachedAnimatedStyles.push('Animated.View lost its animated style while mounted');
+    }
+    seen.current = seen.current || isAnimated;
+
+    return require('react').createElement(View, {
+      ...props,
+      style: entries.map(({ __animated, ...plain }) => plain),
+    });
+  }
+
+  return {
+    __esModule: true,
+    default: { View: AnimatedView },
+    useSharedValue: (initial: number) =>
+      React.useState(() => ({
+        value: initial,
+        get() {
+          return this.value;
+        },
+        set(next: number) {
+          this.value = next;
+        },
+      }))[0],
+    useAnimatedStyle: (factory: () => Record<string, unknown>) => ({
+      __animated: true,
+      ...factory(),
+    }),
+    withTiming: (value: number) => value,
+  };
+});
+
 let mounts = 0;
 
 function Probe() {
@@ -24,6 +71,7 @@ function snapshotHas(testId: string) {
 describe('SkeletonCrossfade', () => {
   beforeEach(() => {
     mounts = 0;
+    mockDetachedAnimatedStyles.length = 0;
     jest.useFakeTimers();
   });
 
@@ -140,6 +188,32 @@ describe('SkeletonCrossfade', () => {
 
     expect(queryByTestId('skeleton')).toBeNull();
     expect(getByTestId('content')).toBeTruthy();
+  });
+
+  it('never detaches an animated style from a view that stays mounted', () => {
+    const element = (isLoading: boolean) => (
+      <SkeletonCrossfade isLoading={isLoading} skeleton={skeleton()}>
+        <div data-testid="content" />
+      </SkeletonCrossfade>
+    );
+    const { rerender } = render(element(true));
+
+    rerender(element(false));
+    act(() => {
+      jest.advanceTimersByTime(SKELETON_CROSSFADE_MS);
+    });
+    rerender(element(true));
+    rerender(element(false));
+    act(() => {
+      jest.advanceTimersByTime(Math.floor(SKELETON_CROSSFADE_MS / 2));
+    });
+    rerender(element(true));
+    rerender(element(false));
+    act(() => {
+      jest.advanceTimersByTime(SKELETON_CROSSFADE_MS);
+    });
+
+    expect(mockDetachedAnimatedStyles).toEqual([]);
   });
 
   it('never leaves a blank frame between loading and loaded', () => {

@@ -3,6 +3,35 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The food diary stayed dimmed after a day change or coming back to it (2026-12-15)
+
+After switching the diary date, or returning to Food from another tab, every card, button and plate on
+the screen was drawn with muted colours (the screenshot shows Yesterday dimmed and Today normal). The
+cards looked like roughly half to two thirds opacity over the page. Reported on a phone with Kinetic
+Retro dark.
+
+The first `SkeletonCrossfade` faded the data in: its wrapper was an `Animated.View` with an animated
+opacity style while the hand-off ran, and the style was dropped 220 ms later by a JS timer. Reanimated
+4.7.1 does not undo a detached animated style (`TODO(future): revert changes when animated styles are
+detached` in `AnimatedComponent.native.tsx`), and with `FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS` it
+copies the value it last saw into React state (`settledStyle`) every 500 ms. The animation runs on the
+UI thread and can start late (the diary has just been mounted); the timer is wall clock. When the timer
+wins, the style is removed while the opacity is still below 1 and that value stays. That is the likely
+mechanism, inferred from the library source and the symptom.
+
+**Fix:** the data is a plain `View` and is never animated; the skeleton overlay is the only animated
+view, it carries its animated style from mount until it unmounts, and the same timer removes it (a
+skeleton that vanishes a few frames early is cosmetic, a dimmed screen is not). The blend is the same
+where the skeleton is opaque, because a skeleton at alpha `1 - p` over data at full opacity is
+`(1 - p) * skeleton + p * data`. Guard: `components/theme/__tests__/SkeletonCrossfade.dom.test.tsx` mocks
+Reanimated so an animated style is observable and fails on any `Animated.View` that loses it while
+mounted; before the fix it reported three detaches across a loading, hand-off, loading-again cycle.
+
+**Not covered:** not reproduced on a device (none was attached), so the timing above is not measured.
+The 2.20.13 build had no `SkeletonCrossfade` (its data sat in `AnimatedContent`, which keeps its animated
+style for as long as it is mounted), so if the same dimming shows in 2.20.13 it has another cause. The
+other screens that use `AnimatedContent` are unchanged.
+
 ## The food diary flashed its skeleton twice before the data (2026-12-15)
 
 Opening Food showed the skeleton, an empty screen for a few milliseconds, the skeleton again and then

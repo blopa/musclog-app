@@ -18,7 +18,6 @@ export function SkeletonCrossfade({ isLoading, skeleton, children }: SkeletonCro
     [isLoading]
   );
   const progress = useSharedValue(0);
-  const contentStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
   const skeletonStyle = useAnimatedStyle(() => ({ opacity: 1 - progress.get() }));
 
   useEffect(() => {
@@ -39,14 +38,12 @@ export function SkeletonCrossfade({ isLoading, skeleton, children }: SkeletonCro
 
   return (
     <View>
-      {isLoading ? null : (
-        <Animated.View style={handingOff ? contentStyle : undefined}>{children}</Animated.View>
-      )}
+      {isLoading ? null : <View>{children}</View>}
 
       {isLoading || handingOff ? (
         <Animated.View
           pointerEvents={handingOff ? 'none' : undefined}
-          style={handingOff ? [styles.overlay, skeletonStyle] : undefined}
+          style={[handingOff ? styles.overlay : null, skeletonStyle]}
         >
           {skeleton}
         </Animated.View>
