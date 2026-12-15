@@ -1,15 +1,19 @@
-import type { Locale } from 'date-fns';
 import type { TFunction } from 'i18next';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import NutritionLog from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
-import { formatRelativeDay } from '@/utils/formatDateLabels';
+import { type DataLogFiltersFor, EMPTY_FILTERS, resolveDateRange } from '@/utils/dataLogFilters';
 
 import { BATCH_SIZE } from './paginationConstants';
-import { useDateFnsLocale } from './useDateFnsLocale';
+import {
+  type DataLogDayGroup,
+  type DataLogEntry,
+  type DataLogPageRequest,
+  usePaginatedDataLog,
+} from './usePaginatedDataLog';
 import { useTheme } from './useTheme';
 
 export type FoodDataDisplayItem = {
@@ -25,11 +29,11 @@ export type FoodDataDisplayItem = {
   iconBgColor: string;
 };
 
-export type FoodDataDayGroup = {
-  date: string;
-  dateTimestamp: number;
-  items: FoodDataDisplayItem[];
-};
+export type FoodDataDayGroup = DataLogDayGroup<FoodDataDisplayItem>;
+
+type IconColors = Record<string, { color: string; bg: string }>;
+type NutritionLogFilters = DataLogFiltersFor<'nutrition_log'>;
+type FoodDataContext = { t: TFunction; iconColors: IconColors };
 
 function pickIconForFood(name: string): FoodDataDisplayItem['icon'] {
   const lower = name.toLowerCase();
@@ -55,7 +59,7 @@ function pickIconForFood(name: string): FoodDataDisplayItem['icon'] {
 async function logToDisplayItemWithT(
   log: NutritionLog,
   t: TFunction,
-  iconColors: Record<string, { color: string; bg: string }>
+  iconColors: IconColors
 ): Promise<FoodDataDisplayItem | null> {
   try {
     const [nutrients, displayName, food] = await Promise.all([
@@ -84,89 +88,29 @@ async function logToDisplayItemWithT(
   }
 }
 
-function groupLogsByDate(
-  items: { item: FoodDataDisplayItem; dateTimestamp: number }[],
-  t: TFunction,
-  locale: Locale
-): FoodDataDayGroup[] {
-  const groupMap = new Map<number, FoodDataDisplayItem[]>();
+async function toEntry(
+  log: NutritionLog,
+  { t, iconColors }: FoodDataContext
+): Promise<DataLogEntry<FoodDataDisplayItem> | null> {
+  const item = await logToDisplayItemWithT(log, t, iconColors);
 
-  items.forEach(({ item, dateTimestamp }) => {
-    if (!groupMap.has(dateTimestamp)) {
-      groupMap.set(dateTimestamp, []);
-    }
-
-    groupMap.get(dateTimestamp)!.push(item);
-  });
-
-  return Array.from(groupMap.entries())
-    .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDay(dateTimestamp, t, locale),
-      dateTimestamp,
-      items,
-    }))
-    .sort((a, b) => b.dateTimestamp - a.dateTimestamp);
+  return item ? { item, dateTimestamp: localDayStartFromUtcMs(log.date) } : null;
 }
 
-function mergeIntoDayGroups(
-  existing: FoodDataDayGroup[],
-  newItemsWithDates: { item: FoodDataDisplayItem; dateTimestamp: number }[],
-  t: TFunction,
-  locale: Locale
-): FoodDataDayGroup[] {
-  const groupMap = new Map<number, FoodDataDisplayItem[]>();
-  const existingIds = new Set<string>();
+function fetchPage({ limit, offset, filters }: DataLogPageRequest<NutritionLogFilters>) {
+  const range = resolveDateRange(filters.range);
 
-  existing.forEach((g) => {
-    groupMap.set(g.dateTimestamp, [...g.items]);
-    g.items.forEach((i) => existingIds.add(i.id));
+  return NutritionService.getNutritionLogsPaginated(limit, offset, {
+    mealTypes: filters.mealTypes,
+    dayRange: range ? { startDayKey: range.startDayKey, endDayKey: range.endDayKey } : undefined,
   });
-
-  newItemsWithDates.forEach(({ item, dateTimestamp }) => {
-    if (existingIds.has(item.id)) {
-      return;
-    }
-
-    existingIds.add(item.id);
-
-    if (!groupMap.has(dateTimestamp)) {
-      groupMap.set(dateTimestamp, []);
-    }
-
-    groupMap.get(dateTimestamp)!.push(item);
-  });
-
-  return Array.from(groupMap.entries())
-    .map(([dateTimestamp, items]) => ({
-      date: formatRelativeDay(dateTimestamp, t, locale),
-      dateTimestamp,
-      items: items.sort((a, b) => a.id.localeCompare(b.id)),
-    }))
-    .sort((a, b) => b.dateTimestamp - a.dateTimestamp);
-}
-
-function filterDayGroupsBySearch(
-  groups: FoodDataDayGroup[],
-  searchQuery: string
-): FoodDataDayGroup[] {
-  if (!searchQuery.trim()) {
-    return groups;
-  }
-
-  return groups
-    .map((g) => ({
-      ...g,
-      items: g.items.filter((item) =>
-        item.name.toLowerCase().includes(searchQuery.toLowerCase().trim())
-      ),
-    }))
-    .filter((g) => g.items.length > 0);
 }
 
 export interface UseFoodDataLogsParams {
   visible?: boolean;
   batchSize?: number;
   searchQuery?: string;
+  filters?: NutritionLogFilters;
 }
 
 export interface UseFoodDataLogsResult {
@@ -178,140 +122,46 @@ export interface UseFoodDataLogsResult {
   refresh: () => Promise<void>;
 }
 
+/**
+ * The diary's logged foods. The name is encrypted, so the search filters the rows already loaded
+ * (`searchMode: 'client'`); the meal type and date range run in the query.
+ */
 export function useFoodDataLogs({
   visible = true,
   batchSize = BATCH_SIZE,
   searchQuery = '',
+  filters = EMPTY_FILTERS.nutrition_log,
 }: UseFoodDataLogsParams = {}): UseFoodDataLogsResult {
   const theme = useTheme();
   const { t } = useTranslation();
-  const dateFnsLocale = useDateFnsLocale();
-  const iconColors = useMemo(
+  const context = useMemo<FoodDataContext>(
     () => ({
-      restaurant: {
-        color: theme.colors.status.brandBright,
-        bg: theme.colors.status.brandBright10,
+      t,
+      iconColors: {
+        restaurant: {
+          color: theme.colors.status.brandBright,
+          bg: theme.colors.status.brandBright10,
+        },
+        egg: { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
+        'local-pizza': { color: theme.colors.status.warning, bg: theme.colors.status.warning10 },
+        'fitness-center': {
+          color: theme.colors.status.brandBright,
+          bg: theme.colors.status.brandBright10,
+        },
+        'restaurant-menu': { color: theme.colors.status.info, bg: theme.colors.status.info10 },
       },
-      egg: { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
-      'local-pizza': { color: theme.colors.status.warning, bg: theme.colors.status.warning10 },
-      'fitness-center': {
-        color: theme.colors.status.brandBright,
-        bg: theme.colors.status.brandBright10,
-      },
-      'restaurant-menu': { color: theme.colors.status.info, bg: theme.colors.status.info10 },
     }),
-    [theme]
-  );
-  const [dayGroups, setDayGroups] = useState<FoodDataDayGroup[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  const [offset, setOffset] = useState(0);
-
-  const loadInitial = useCallback(async () => {
-    if (!visible) {
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-    setOffset(0);
-
-    try {
-      const logs = await NutritionService.getNutritionLogsPaginated(batchSize, 0);
-      const results = await Promise.all(
-        logs.map(async (log) => {
-          const item = await logToDisplayItemWithT(log, t, iconColors);
-          return item ? { item, dateTimestamp: localDayStartFromUtcMs(log.date) } : null;
-        })
-      );
-
-      const validResults = results.filter(
-        (r): r is { item: FoodDataDisplayItem; dateTimestamp: number } => r !== null
-      );
-      const groups = groupLogsByDate(validResults, t, dateFnsLocale);
-      setDayGroups(groups);
-      setHasMore(logs.length === batchSize);
-      setOffset(logs.length);
-    } catch (err) {
-      console.error('Error loading food data logs:', err);
-      setDayGroups([]);
-      setHasMore(false);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [visible, batchSize, t, iconColors, dateFnsLocale]);
-
-  const loadMore = useCallback(async () => {
-    if (!visible || isLoadingMore || !hasMore) {
-      return;
-    }
-
-    setIsLoadingMore(true);
-
-    await new Promise<void>((resolve) => setTimeout(resolve, 1));
-
-    try {
-      const logs = await NutritionService.getNutritionLogsPaginated(batchSize, offset);
-      if (logs.length === 0) {
-        setHasMore(false);
-        setIsLoadingMore(false);
-        return;
-      }
-
-      const results = await Promise.all(
-        logs.map(async (log) => {
-          const item = await logToDisplayItemWithT(log, t, iconColors);
-          return item ? { item, dateTimestamp: localDayStartFromUtcMs(log.date) } : null;
-        })
-      );
-
-      const validResults = results.filter(
-        (r): r is { item: FoodDataDisplayItem; dateTimestamp: number } => r !== null
-      );
-
-      setDayGroups((prev) => mergeIntoDayGroups(prev, validResults, t, dateFnsLocale));
-      setHasMore(logs.length === batchSize);
-      setOffset((prev) => prev + logs.length);
-    } catch (err) {
-      console.error('Error loading more food data logs:', err);
-      setHasMore(false);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [visible, isLoadingMore, hasMore, offset, batchSize, t, iconColors, dateFnsLocale]);
-
-  const refresh = useCallback(async () => {
-    if (isLoading) {
-      return;
-    }
-
-    await loadInitial();
-  }, [loadInitial, isLoading]);
-
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    const run = () => {
-      void loadInitial();
-    };
-
-    run();
-  }, [visible, loadInitial]);
-
-  const filteredGroups = useMemo(
-    () => filterDayGroupsBySearch(dayGroups, searchQuery),
-    [dayGroups, searchQuery]
+    [theme, t]
   );
 
-  return {
-    dayGroups: filteredGroups,
-    isLoading,
-    isLoadingMore,
-    hasMore,
-    loadMore,
-    refresh,
-  };
+  return usePaginatedDataLog({
+    visible,
+    batchSize,
+    filters,
+    searchQuery,
+    searchMode: 'client',
+    context,
+    fetchPage,
+    toEntry,
+  });
 }

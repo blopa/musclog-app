@@ -234,6 +234,47 @@
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
     "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
-    "copyName": "{{name}} (Kopia)"
+    "copyName": "{{name}} (Kopia)",
+    "dataLogFilters": {
+      "title": "Filtry",
+      "apply": "Zastosuj",
+      "reset": "Resetuj",
+      "clearFilters": "Wyczyść filtry",
+      "buttonActive": "Filtry, aktywne: {{count}}",
+      "removeFilter": "Usuń filtr: {{filter}}",
+      "searchLoadedOnly": "Wyszukiwanie obejmuje tylko już wczytane wpisy. Dotknij „Wczytaj więcej”, aby uwzględnić starsze.",
+      "favoritesOnly": "Tylko ulubione",
+      "noResults": {
+        "title": "Brak wyników",
+        "description": "Nic nie pasuje do wyszukiwania i filtrów. Spróbuj usunąć niektóre."
+      },
+      "sections": {
+        "dateRange": "Zakres dat",
+        "mealType": "Typ posiłku",
+        "source": "Źródło",
+        "muscleGroup": "Grupa mięśniowa",
+        "equipment": "Sprzęt",
+        "workoutType": "Rodzaj treningu"
+      },
+      "range": {
+        "all": "Cały okres",
+        "7d": "Ostatnie 7 dni",
+        "30d": "Ostatnie 30 dni",
+        "90d": "Ostatnie 90 dni"
+      },
+      "foodSource": {
+        "user": "Własne",
+        "foundation": "Wbudowane",
+        "openfood": "Open Food Facts",
+        "usda": "USDA",
+        "cnf": "Canadian Nutrient File",
+        "musclog": "Musclog",
+        "ai": "AI"
+      },
+      "exerciseSource": {
+        "app": "Wbudowane",
+        "user": "Własne"
+      }
+    }
   }
 }

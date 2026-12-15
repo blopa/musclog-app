@@ -1,8 +1,14 @@
 import { Q } from '@nozbe/watermelondb';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import type { TFunction } from 'i18next';
-import { Inbox } from 'lucide-react-native';
-import { type ComponentProps, type ComponentType, useState } from 'react';
+import { Inbox, SearchX } from 'lucide-react-native';
+import {
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+  useCallback,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -44,6 +50,13 @@ import { useTheme } from '@/hooks/useTheme';
 import { useUserMetricDataLogs } from '@/hooks/useUserMetricDataLogs';
 import { useWorkoutLogDataLogs } from '@/hooks/useWorkoutLogDataLogs';
 import { useWorkoutTemplateDataLogs } from '@/hooks/useWorkoutTemplateDataLogs';
+import {
+  type DataLogFiltersFor,
+  type DataLogFilterState,
+  type DataLogFilterVariant,
+  EMPTY_FILTERS,
+  isFiltered,
+} from '@/utils/dataLogFilters';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { isPlated } from '@/utils/skin';
@@ -56,6 +69,8 @@ import CreateExerciseModal from './CreateExerciseModal';
 import { CreateFoodPortionModal } from './CreateFoodPortionModal';
 import { CreateMealModal } from './CreateMealModal';
 import CreateWorkoutModal from './CreateWorkoutModal';
+import { DataLogFilterButton, DataLogFilterChips } from './DataLogFilterChips';
+import { DataLogFilterSheet } from './DataLogFilterSheet';
 import { DataLogItemCard, DataLogItemCardSkeleton } from './DataLogItemCard';
 import { FullScreenModal } from './FullScreenModal';
 import { GenericEditModal } from './GenericEditModal';
@@ -583,7 +598,57 @@ type DataLogModalProps = {
   variant: DataLogModalVariant;
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
+  /** The list's filters; the filter button, chips and sheet appear only when this is given. */
+  filters?: DataLogFilterState;
+  onFiltersChange?: (filters: DataLogFilterState) => void;
 } & DataLogModalData;
+
+/** Lists whose search matches only the rows already loaded (the name is not in the database). */
+const LOADED_ROWS_SEARCH_VARIANTS: readonly DataLogModalVariant[] = ['nutrition_log', 'userMetric'];
+
+/**
+ * A list's filters as state, narrowed to its variant: `DataLogModal` hands back a plain
+ * `DataLogFilterState`, and a state for another variant is ignored.
+ */
+function useVariantFilters<V extends DataLogFilterVariant>(variant: V) {
+  const [filters, setFilters] = useState<DataLogFiltersFor<V>>(EMPTY_FILTERS[variant]);
+  const onFiltersChange = useCallback(
+    (next: DataLogFilterState) => {
+      if (next.variant === variant) {
+        setFilters(next as DataLogFiltersFor<V>);
+      }
+    },
+    [variant]
+  );
+
+  return { filters, onFiltersChange };
+}
+
+function NoResults({ onClearFilters }: { onClearFilters?: () => void }) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+
+  if (onClearFilters) {
+    return (
+      <EmptyStateCard
+        icon={SearchX}
+        title={t('common.dataLogFilters.noResults.title')}
+        description={t('common.dataLogFilters.noResults.description')}
+        buttonLabel={t('common.dataLogFilters.clearFilters')}
+        onButtonPress={onClearFilters}
+      />
+    );
+  }
+
+  return (
+    <View className="items-center justify-center py-12">
+      <MaterialIcons name="search-off" size={48} color={theme.colors.text.tertiary} />
+      <Text className="mt-3 text-center text-base font-medium text-text-secondary">
+        {t('common.dataLogFilters.noResults.title')}
+      </Text>
+    </View>
+  );
+}
 
 export function DataLogModal({
   visible,
@@ -591,6 +656,8 @@ export function DataLogModal({
   variant,
   searchQuery,
   onSearchQueryChange,
+  filters,
+  onFiltersChange,
   dayGroups: typedDayGroups,
   isLoading,
   isLoadingMore,
@@ -624,6 +691,7 @@ export function DataLogModal({
     useSubModalVisibility(visible);
   const [createWorkoutModalVisible, setCreateWorkoutModalVisible] = useSubModalVisibility(visible);
   const [createGenericModalVisible, setCreateGenericModalVisible] = useSubModalVisibility(visible);
+  const [filterSheetVisible, setFilterSheetVisible] = useSubModalVisibility(visible);
 
   const translations = getDataLogModalTranslations(variant, t, {
     units,
@@ -1262,7 +1330,55 @@ export function DataLogModal({
 
   const createAction = getCreateAction();
 
+  const hasActiveFilters = filters ? isFiltered(filters) : false;
+  const searching = searchQuery.trim().length > 0;
+
   const loadingLabel = isLoadingMore ? t('common.loading') : t('bodyMetrics.history.loadMore');
+
+  let emptyState: ReactNode;
+  if (hasActiveFilters || searching) {
+    emptyState = (
+      <NoResults
+        onClearFilters={
+          hasActiveFilters && filters && onFiltersChange
+            ? () => onFiltersChange(EMPTY_FILTERS[filters.variant])
+            : undefined
+        }
+      />
+    );
+  } else if (createAction) {
+    emptyState = (
+      <EmptyStateCard
+        icon={Inbox}
+        title={translations.noItemsText}
+        description={translations.noItemsDesc}
+        buttonLabel={createAction.title}
+        onButtonPress={createAction.onPress}
+      />
+    );
+  } else {
+    emptyState = (
+      <View
+        className="items-center justify-center py-12"
+        style={{ backgroundColor: theme.colors.background.card }}
+      >
+        <MaterialIcons
+          name={getEmptyStateIconName(variant)}
+          size={48}
+          color={theme.colors.text.tertiary}
+        />
+        <Text
+          className="mt-3 text-center text-base font-medium"
+          style={{ color: theme.colors.text.secondary }}
+        >
+          {translations.noItemsText}
+        </Text>
+        <Text className="mt-1 text-center text-sm" style={{ color: theme.colors.text.tertiary }}>
+          {translations.noItemsDesc}
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <FullScreenModal
@@ -1278,15 +1394,28 @@ export function DataLogModal({
     >
       <KeyboardAwareScrollView className="flex-1" bottomOffset={16}>
         <View className="mt-6 flex flex-col gap-3 px-4">
-          <View className="relative">
-            <TextInput
-              label=""
-              value={searchQuery}
-              onChangeText={onSearchQueryChange}
-              placeholder={translations.searchPlaceholder}
-              icon={<MaterialIcons name="search" size={20} color={theme.colors.text.tertiary} />}
-            />
+          <View className="flex-row items-end gap-2">
+            <View className="relative flex-1">
+              <TextInput
+                label=""
+                value={searchQuery}
+                onChangeText={onSearchQueryChange}
+                placeholder={translations.searchPlaceholder}
+                icon={<MaterialIcons name="search" size={20} color={theme.colors.text.tertiary} />}
+              />
+            </View>
+            {filters && onFiltersChange ? (
+              <DataLogFilterButton filters={filters} onPress={() => setFilterSheetVisible(true)} />
+            ) : null}
           </View>
+          {filters && onFiltersChange ? (
+            <DataLogFilterChips filters={filters} onChange={onFiltersChange} />
+          ) : null}
+          {searching && hasMore && LOADED_ROWS_SEARCH_VARIANTS.includes(variant) ? (
+            <Text className="text-xs text-text-tertiary">
+              {t('common.dataLogFilters.searchLoadedOnly')}
+            </Text>
+          ) : null}
 
           <View className="mt-6 flex flex-col gap-3">
             <LoadableContent
@@ -1300,40 +1429,7 @@ export function DataLogModal({
                 </View>
               }
               content={typedDayGroups.length > 0 ? typedDayGroups : null}
-              empty={
-                createAction ? (
-                  <EmptyStateCard
-                    icon={Inbox}
-                    title={translations.noItemsText}
-                    description={translations.noItemsDesc}
-                    buttonLabel={createAction.title}
-                    onButtonPress={createAction.onPress}
-                  />
-                ) : (
-                  <View
-                    className="items-center justify-center py-12"
-                    style={{ backgroundColor: theme.colors.background.card }}
-                  >
-                    <MaterialIcons
-                      name={getEmptyStateIconName(variant)}
-                      size={48}
-                      color={theme.colors.text.tertiary}
-                    />
-                    <Text
-                      className="mt-3 text-center text-base font-medium"
-                      style={{ color: theme.colors.text.secondary }}
-                    >
-                      {translations.noItemsText}
-                    </Text>
-                    <Text
-                      className="mt-1 text-center text-sm"
-                      style={{ color: theme.colors.text.tertiary }}
-                    >
-                      {translations.noItemsDesc}
-                    </Text>
-                  </View>
-                )
-              }
+              empty={emptyState}
             >
               {(dayGroups) =>
                 dayGroups.map((dayData) => (
@@ -1380,6 +1476,14 @@ export function DataLogModal({
         </View>
       </KeyboardAwareScrollView>
 
+      {filters && onFiltersChange ? (
+        <DataLogFilterSheet
+          visible={filterSheetVisible}
+          onClose={() => setFilterSheetVisible(false)}
+          filters={filters}
+          onApply={onFiltersChange}
+        />
+      ) : null}
       <BottomPopUpMenu
         visible={showMenu}
         onClose={() => setShowMenu(false)}
@@ -1522,10 +1626,12 @@ type NutritionLogModalProps = {
 
 export function NutritionLogModal({ visible, onClose }: NutritionLogModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const { filters, onFiltersChange } = useVariantFilters('nutrition_log');
   const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useFoodDataLogs({
     visible,
     batchSize: 20,
     searchQuery,
+    filters,
   });
 
   return (
@@ -1535,6 +1641,8 @@ export function NutritionLogModal({ visible, onClose }: NutritionLogModalProps) 
       variant="nutrition_log"
       searchQuery={searchQuery}
       onSearchQueryChange={setSearchQuery}
+      filters={filters}
+      onFiltersChange={onFiltersChange}
       dayGroups={dayGroups as DataLogModalData['dayGroups']}
       isLoading={isLoading}
       isLoadingMore={isLoadingMore}
@@ -1552,10 +1660,12 @@ type FoodDataModalProps = {
 
 export function FoodDataModal({ visible, onClose }: FoodDataModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const { filters, onFiltersChange } = useVariantFilters('food');
   const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useFoodsDataLogs({
     visible,
     batchSize: 20,
     searchQuery,
+    filters,
   });
 
   return (
@@ -1565,6 +1675,8 @@ export function FoodDataModal({ visible, onClose }: FoodDataModalProps) {
       variant="food"
       searchQuery={searchQuery}
       onSearchQueryChange={setSearchQuery}
+      filters={filters}
+      onFiltersChange={onFiltersChange}
       dayGroups={dayGroups as DataLogModalData['dayGroups']}
       isLoading={isLoading}
       isLoadingMore={isLoadingMore}
@@ -1613,10 +1725,12 @@ type ExerciseDataModalProps = {
 
 export function ExerciseDataModal({ visible, onClose }: ExerciseDataModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const { filters, onFiltersChange } = useVariantFilters('exercise');
   const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useExerciseDataLogs({
     visible,
     batchSize: 20,
     searchQuery,
+    filters,
   });
 
   return (
@@ -1626,6 +1740,8 @@ export function ExerciseDataModal({ visible, onClose }: ExerciseDataModalProps) 
       variant="exercise"
       searchQuery={searchQuery}
       onSearchQueryChange={setSearchQuery}
+      filters={filters}
+      onFiltersChange={onFiltersChange}
       dayGroups={dayGroups as DataLogModalData['dayGroups']}
       isLoading={isLoading}
       isLoadingMore={isLoadingMore}
@@ -1643,11 +1759,13 @@ type WorkoutLogDataModalProps = {
 
 export function WorkoutLogDataModal({ visible, onClose }: WorkoutLogDataModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const { filters, onFiltersChange } = useVariantFilters('workoutLog');
   const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useWorkoutLogDataLogs(
     {
       visible,
       batchSize: 20,
       searchQuery,
+      filters,
     }
   );
 
@@ -1658,6 +1776,8 @@ export function WorkoutLogDataModal({ visible, onClose }: WorkoutLogDataModalPro
       variant="workoutLog"
       searchQuery={searchQuery}
       onSearchQueryChange={setSearchQuery}
+      filters={filters}
+      onFiltersChange={onFiltersChange}
       dayGroups={dayGroups as DataLogModalData['dayGroups']}
       isLoading={isLoading}
       isLoadingMore={isLoadingMore}
@@ -1707,6 +1827,7 @@ type UserMetricDataModalProps = {
 
 export function UserMetricDataModal({ visible, onClose, metricType }: UserMetricDataModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const { filters, onFiltersChange } = useVariantFilters('userMetric');
 
   const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useUserMetricDataLogs(
     {
@@ -1714,6 +1835,7 @@ export function UserMetricDataModal({ visible, onClose, metricType }: UserMetric
       batchSize: 20,
       searchQuery,
       metricType,
+      filters,
     }
   );
 
@@ -1724,6 +1846,8 @@ export function UserMetricDataModal({ visible, onClose, metricType }: UserMetric
       variant="userMetric"
       searchQuery={searchQuery}
       onSearchQueryChange={setSearchQuery}
+      filters={filters}
+      onFiltersChange={onFiltersChange}
       dayGroups={dayGroups as DataLogModalData['dayGroups']}
       isLoading={isLoading}
       isLoadingMore={isLoadingMore}

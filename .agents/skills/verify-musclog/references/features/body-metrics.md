@@ -59,7 +59,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 - `history`: list of every entry, newest first by default, with a trend note per entry (baseline, no change, increased, decreased).
 - `history-filters`: sort order (newest or oldest first) and trend filter (all, increased, decreased, no change).
 - `charts`: the Body metrics charts with 30D, 3M, 6M, 1Y and ALL periods, for the metric chosen from its selector (Weight, Body fat, BMI, FFMI). The period selector stays visible when the chosen period holds no entries.
-- `data-log`: `DataLogModal` lists entries for any metric type through `UserMetricDataModal`, with search (`metricType` filters the query; search is a separate text filter).
+- `data-log`: `DataLogModal` lists entries for any metric type through `UserMetricDataModal`, with query-backed date-range filters (`DataLogFilterSheet`: all time, 7/30/90 days) and `metricType` filtering alongside client-side search over translated metric names.
 - `mood`: the Home mood prompt saves a `mood` metric row.
 - `daily-steps`: a `daily_steps` row per day, written by the platform sync; tapping the steps stat on Home opens the history filtered to that type.
 

@@ -333,7 +333,7 @@ The source of truth for user-facing features that ship today, grouped by area.
   - Workout reminders laid out as one-offs for the next 14 days: user-chosen lead time, **Snooze 1h** button, skipped for a workout already finished today. Tapping one opens "Why did I get this?": the workout, its planned weekday and time, whether the day comes from a plan or the workout's own schedule, and one-tap exits (pause all reminders for a week, turn workout reminders off, open the notification settings). Accountability style: Structured (planned days) / Gentle (only when the weekly goal slips) / Flexible (no nudges)
   - Weekly goal at risk, Weekly Review and nightly nutrition overview toggles
   - Quiet hours (overnight window) and a 3-day / 1-week pause for everything except the live session; delivery check with a test rest alert
-- Advanced: database reset, data encryption options, raw DB access
+- Advanced: database reset, data encryption options, raw DB access, and query-backed search and filter sheets (date range, meal/workout type, source, muscle group, equipment, favorites) with removable filter chips on the nutrition log, food, exercise, workout log and body metric data lists
 
 ---
 

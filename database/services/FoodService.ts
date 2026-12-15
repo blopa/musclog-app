@@ -3,12 +3,13 @@ import convert from 'convert';
 
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { database } from '@/database/database-instance';
+import { splitSafeLikeChunks } from '@/database/likeSearch';
 import Food, { type MicrosData } from '@/database/models/Food';
 import FoodAlias from '@/database/models/FoodAlias';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
 import MealFood from '@/database/models/MealFood';
-import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds, MAX_QUERY_IDS } from '@/database/queryByIds';
 import i18n from '@/lang/lang';
 import { ProductV3 } from '@/types/openFoodFacts';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
@@ -20,8 +21,11 @@ import { FoodPortionService } from './FoodPortionService';
 
 const LIKE_WILDCARD_PATTERN = /[\\%_]/;
 
-function splitSafeLikeChunks(term: string): string[] {
-  return term.split(/[\\%_]+/).filter(Boolean);
+export interface FoodListFilters {
+  /** `foods.source` values (`user`, `usda`, `ai`, `openfood`, `foundation`, `musclog`, `cnf`). */
+  sources?: readonly string[];
+  favoritesOnly?: boolean;
+  searchTerm?: string;
 }
 
 function buildFieldLikeCondition(field: 'name' | 'description', chunks: readonly string[]) {
@@ -435,7 +439,18 @@ export class FoodService {
       .fetch();
   }
 
-  static async getFoodsPaginated(limit: number, offset: number): Promise<Food[]> {
+  /**
+   * Newest first. `filters` runs inside the query: `sources` is an `IN`, `favoritesOnly` an
+   * `is_favorite` match, and `searchTerm` the same name match as `searchFoodsByTerms` plus the
+   * bundled foundation foods whose app-language or English text matches (their stored `name` may
+   * be in another language). `%`, `_` and `\` in the term are never wildcards: a term made only of
+   * them is ignored, and one with them inside searches the pieces around them.
+   */
+  static async getFoodsPaginated(
+    limit: number,
+    offset: number,
+    filters?: FoodListFilters
+  ): Promise<Food[]> {
     if (!database) {
       return [];
     }
@@ -443,6 +458,30 @@ export class FoodService {
     let query = database
       .get<Food>('foods')
       .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc));
+
+    if (filters?.sources?.length) {
+      query = query.extend(Q.where('source', Q.oneOf([...filters.sources])));
+    }
+
+    if (filters?.favoritesOnly) {
+      query = query.extend(Q.where('is_favorite', true));
+    }
+
+    const searchTerm = filters?.searchTerm?.trim();
+    const nameCondition = searchTerm ? buildTermSearchCondition(searchTerm, false) : null;
+    if (searchTerm && nameCondition) {
+      const foundationIds = findFoundationFoodExternalIds(searchTerm, {
+        includeDescription: false,
+      }).slice(0, MAX_QUERY_IDS);
+      query = query.extend(
+        foundationIds.length === 0
+          ? nameCondition
+          : Q.or(
+              nameCondition,
+              Q.and(Q.where('source', 'foundation'), Q.where('external_id', Q.oneOf(foundationIds)))
+            )
+      );
+    }
 
     if (offset > 0) {
       query = query.extend(Q.skip(offset), Q.take(limit));

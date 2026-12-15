@@ -24,6 +24,13 @@ export interface ExerciseListFilters {
    */
   excludeIds?: readonly string[];
   searchTerm?: string;
+  /** Keep only exercises of these sources (`app` = bundled catalogue, `user` = custom). */
+  sources?: readonly ExerciseSource[];
+  /**
+   * `catalogue` (default) is the picker order: source, `order_index`, name. `newest` is the
+   * data-management list: `created_at` descending, id as the tie-break.
+   */
+  order?: 'catalogue' | 'newest';
 }
 
 async function fetchAliasTexts(exerciseId: string): Promise<string[]> {
@@ -252,12 +259,19 @@ export class ExerciseService {
       query = query.extend(searchCondition);
     }
 
-    query = query.extend(
-      Q.sortBy('source', Q.asc),
-      Q.sortBy('order_index', Q.asc),
-      Q.sortBy('name', Q.asc),
-      Q.sortBy('id', Q.asc)
-    );
+    if (filters?.sources?.length) {
+      query = query.extend(Q.where('source', Q.oneOf([...filters.sources])));
+    }
+
+    query =
+      filters?.order === 'newest'
+        ? query.extend(Q.sortBy('created_at', Q.desc), Q.sortBy('id', Q.asc))
+        : query.extend(
+            Q.sortBy('source', Q.asc),
+            Q.sortBy('order_index', Q.asc),
+            Q.sortBy('name', Q.asc),
+            Q.sortBy('id', Q.asc)
+          );
     if (limit > 0) {
       if (offset > 0) {
         query = query.extend(Q.skip(offset), Q.take(limit));

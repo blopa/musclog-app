@@ -52,6 +52,13 @@ import { widgetEvents } from '@/utils/widgetEvents';
 
 import { withRepair } from './DatabaseRepairService';
 
+export interface NutritionLogListFilters {
+  /** `nutrition_logs.type` values (`breakfast`, `lunch`, ...); empty or missing keeps every meal. */
+  mealTypes?: readonly string[];
+  /** Inclusive local calendar days, as `utcDayKeyFromLocalDate` keys. */
+  dayRange?: { startDayKey: number; endDayKey: number };
+}
+
 function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
 }
@@ -301,7 +308,17 @@ export class NutritionService {
     });
   }
 
-  static async getNutritionLogsPaginated(limit: number, offset: number): Promise<NutritionLog[]> {
+  /**
+   * Newest first. `filters` narrows the list inside the query: meal types are a plain `IN`, and a
+   * day range goes through `dayKeyRange` (the widened SQL window, then `filterRecords` to trim the
+   * overscan with each log's own timezone). The overscan means SQL `skip`/`take` would page the
+   * untrimmed rows, so a day range is paged after the trim. Without a range paging stays in SQL.
+   */
+  static async getNutritionLogsPaginated(
+    limit: number,
+    offset: number,
+    filters?: NutritionLogListFilters
+  ): Promise<NutritionLog[]> {
     let query = database
       .get<NutritionLog>('nutrition_logs')
       .query(
@@ -309,6 +326,17 @@ export class NutritionService {
         Q.sortBy('date', Q.desc),
         Q.sortBy('created_at', Q.desc)
       );
+
+    if (filters?.mealTypes?.length) {
+      query = query.extend(Q.where('type', Q.oneOf([...filters.mealTypes])));
+    }
+
+    if (filters?.dayRange) {
+      const range = dayKeyRange(filters.dayRange.startDayKey, filters.dayRange.endDayKey);
+      const inRange = range.filterRecords(await query.extend(...dayRangeClauses(range)).fetch());
+
+      return limit > 0 ? inRange.slice(Math.max(offset, 0), Math.max(offset, 0) + limit) : inRange;
+    }
 
     if (limit > 0) {
       if (offset > 0) {

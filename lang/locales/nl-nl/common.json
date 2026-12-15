@@ -234,6 +234,47 @@
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
     "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
-    "copyName": "{{name}} (Kopie)"
+    "copyName": "{{name}} (Kopie)",
+    "dataLogFilters": {
+      "title": "Filters",
+      "apply": "Toepassen",
+      "reset": "Herstellen",
+      "clearFilters": "Filters wissen",
+      "buttonActive": "Filters, {{count}} actief",
+      "removeFilter": "Filter verwijderen: {{filter}}",
+      "searchLoadedOnly": "Zoeken doorzoekt alleen de al geladen items. Tik op ‘Meer laden’ om oudere mee te nemen.",
+      "favoritesOnly": "Alleen favorieten",
+      "noResults": {
+        "title": "Geen resultaten",
+        "description": "Niets komt overeen met je zoekopdracht en filters. Probeer er een paar te verwijderen."
+      },
+      "sections": {
+        "dateRange": "Periode",
+        "mealType": "Maaltijdtype",
+        "source": "Bron",
+        "muscleGroup": "Spiergroep",
+        "equipment": "Apparatuur",
+        "workoutType": "Trainingstype"
+      },
+      "range": {
+        "all": "Alles",
+        "7d": "Laatste 7 dagen",
+        "30d": "Laatste 30 dagen",
+        "90d": "Laatste 90 dagen"
+      },
+      "foodSource": {
+        "user": "Eigen",
+        "foundation": "Ingebouwd",
+        "openfood": "Open Food Facts",
+        "usda": "USDA",
+        "cnf": "Canadian Nutrient File",
+        "musclog": "Musclog",
+        "ai": "AI"
+      },
+      "exerciseSource": {
+        "app": "Ingebouwd",
+        "user": "Eigen"
+      }
+    }
   }
 }
