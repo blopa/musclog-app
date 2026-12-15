@@ -1,6 +1,6 @@
 import { type HomeActionKey } from '@/constants/homeActions';
 import { type HomeHeatmaps, type NavItemKey } from '@/constants/settings';
-import { type TrackingFocus } from '@/constants/trackingFocus';
+import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 
 export type TrackingFocusPreset = {
   readonly navSlot1: NavItemKey;
@@ -36,8 +36,37 @@ export const FOCUS_PRESETS: Record<TrackingFocus, TrackingFocusPreset> = {
   },
 };
 
+const NAV_SLOT_KEYS = ['navSlot1', 'navSlot2', 'navSlot3'] as const;
+
+type NavSlotKey = (typeof NAV_SLOT_KEYS)[number];
+
 function sameActions(a: readonly HomeActionKey[], b: readonly HomeActionKey[]): boolean {
   return a.length === b.length && a.every((item, index) => item === b[index]);
+}
+
+export function isUntouchedPresetHomeActions(actions: readonly HomeActionKey[]): boolean {
+  return TRACKING_FOCUSES.some((focus) => sameActions(actions, FOCUS_PRESETS[focus].homeActions));
+}
+
+function navSlotPatch(
+  current: TrackingFocusPreset,
+  prev: TrackingFocusPreset,
+  next: TrackingFocusPreset
+): Partial<Pick<TrackingFocusPreset, NavSlotKey>> {
+  const changed = new Set(
+    NAV_SLOT_KEYS.filter((key) => current[key] === prev[key] && next[key] !== prev[key])
+  );
+  const valueAt = (key: NavSlotKey) => (changed.has(key) ? next[key] : current[key]);
+  const clashing = () =>
+    [...changed].find((key) =>
+      NAV_SLOT_KEYS.some((other) => other !== key && valueAt(other) === next[key])
+    );
+
+  for (let key = clashing(); key; key = clashing()) {
+    changed.delete(key);
+  }
+
+  return Object.fromEntries([...changed].map((key) => [key, next[key]]));
 }
 
 export function focusSwitchPatch(
@@ -57,19 +86,7 @@ export function focusSwitchPatch(
     navSlot3?: NavItemKey;
     homeActions?: readonly HomeActionKey[];
     homeHeatmaps?: HomeHeatmaps;
-  } = {};
-
-  if (current.navSlot1 === prev.navSlot1 && next.navSlot1 !== prev.navSlot1) {
-    patch.navSlot1 = next.navSlot1;
-  }
-
-  if (current.navSlot2 === prev.navSlot2 && next.navSlot2 !== prev.navSlot2) {
-    patch.navSlot2 = next.navSlot2;
-  }
-
-  if (current.navSlot3 === prev.navSlot3 && next.navSlot3 !== prev.navSlot3) {
-    patch.navSlot3 = next.navSlot3;
-  }
+  } = navSlotPatch(current, prev, next);
 
   if (
     sameActions(current.homeActions, prev.homeActions) &&

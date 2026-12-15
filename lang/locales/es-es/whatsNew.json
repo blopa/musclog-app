@@ -506,12 +506,17 @@
       "v2_20_17": {
         "trackingFocus": {
           "title": "Adapta Inicio a lo que registras",
-          "description": "¿Solo entrenas o solo registras comidas? Elige tu enfoque y Musclog adapta Inicio, los accesos directos y los recordatorios. Tu historial se conserva y puedes cambiarlo cuando quieras en Ajustes.",
+          "description": "¿Solo entrenas o solo registras comidas? Elige qué registras y Inicio, la barra inferior y los recordatorios se adaptan. Comida y Entrenamientos siguen en el menú de la cuenta, y no se borra nada. Puedes cambiarlo después en Ajustes → Apariencia e inicio → Qué registras.",
           "choiceTitle": "¿Qué te gustaría registrar?",
           "options": {
             "both": "Entrenamientos y nutrición",
             "workout": "Entrenamientos",
             "nutrition": "Nutrición"
+          },
+          "optionDescriptions": {
+            "both": "Inicio sigue igual que hoy.",
+            "workout": "El entrenamiento de hoy va primero. Con los comandos de voz configurados, el botón central pasa a ser el micrófono. Sin recordatorios de comida.",
+            "nutrition": "Calorías y comidas primero. Sin recordatorios de entrenamiento."
           }
         }
       }

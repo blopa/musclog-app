@@ -27,6 +27,7 @@ import {
   Trash2,
   TrendingUp,
   Undo2,
+  Utensils,
   WifiOff,
 } from 'lucide-react-native';
 
@@ -61,4 +62,5 @@ export const whatsNewIcons: Record<WhatsNewIconName, LucideIcon> = {
   database: Database,
   lock: Lock,
   trash: Trash2,
+  utensils: Utensils,
 };

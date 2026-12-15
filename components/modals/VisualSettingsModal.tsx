@@ -85,6 +85,7 @@ import {
 } from '@/utils/nutritionDisplay';
 import { isSpeechReady, speechCanBeSetUp } from '@/utils/speechAvailability';
 import { changeThemeAnimated } from '@/utils/themeTransition';
+import { isUntouchedPresetHomeActions } from '@/utils/trackingFocusPreset';
 import { resolveNavCenterAction } from '@/utils/voiceInput';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -244,7 +245,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
         const stored = parseHomeActions(raw);
         const reconciled = reconcileHomeActions(stored, available, trackingFocus);
         setSelectedHomeActions(reconciled);
-        if (reconciled !== stored) {
+        if (reconciled !== stored && !isUntouchedPresetHomeActions(stored)) {
           inBackground(
             SettingsService.setHomeActions(reconciled),
             'VisualSettingsModal.repairHomeActions'

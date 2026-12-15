@@ -54,6 +54,31 @@ describe('onboarding training flow wiring', () => {
     expect(setupMethod).toContain("onboardingStepCount('personalized', trackingFocus)");
     expect(setupMethod).toContain("onboardingStepCount('quick', trackingFocus)");
     expect(setupMethod).toContain("t('onboarding.setupMethod.steps'");
+    expect(setupMethod).not.toContain('labelAccessory');
+  });
+
+  it('landing hands the chosen focus to setup-method and has no separate skip button', () => {
+    const landing = read('app/app/onboarding/landing.tsx');
+    expect(landing).toContain("pathname: '/app/onboarding/setup-method'");
+    expect(landing).toContain('params: { focus }');
+    expect(landing).not.toContain('onboarding-focus-skip');
+    expect(landing).not.toContain('skipShowBoth');
+  });
+
+  it('landing lists the focus choices with the default, both, first', () => {
+    const landing = read('app/app/onboarding/landing.tsx');
+    const order = ['both', 'workout', 'nutrition'].map((focus) =>
+      landing.indexOf(`testID: 'onboarding-focus-${focus}'`)
+    );
+    expect(order.every((position) => position > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('first-workout finishes onboarding through one once-only helper', () => {
+    const firstWorkout = read('app/app/onboarding/first-workout.tsx');
+    expect(firstWorkout.match(/finishOnboarding\(/g)).toHaveLength(1);
+    expect(firstWorkout).toContain('completionPromiseRef.current = finishOnboarding(');
+    expect(firstWorkout.match(/completeOnce\(/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
   it('counts the closing step properly for both results and first-workout', () => {

@@ -3,8 +3,8 @@ import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
 import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
+import { TextButton } from '@/components/theme/TextButton';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
@@ -103,51 +103,46 @@ export function WeeklyStreakCard({
       >
         <View className={weekColumnClass}>
           <View onLayout={weekColumn.onLayout}>
-            {!hasWorkoutGoal && onCreateWorkoutGoalPress ? (
-              <View className="mt-2 justify-center">
-                <Button
+            {workoutsThisWeekContent}
+
+            {!hasWorkoutGoal && onCreateWorkoutGoalPress && !isLoading ? (
+              <View className="mt-2">
+                <TextButton
                   label={t('weeklyStreakCard.setWeeklyGoal')}
                   onPress={onCreateWorkoutGoalPress}
-                  size="sm"
-                  variant="accent"
-                  width="full"
                 />
               </View>
-            ) : (
-              <>
-                {workoutsThisWeekContent}
+            ) : null}
 
-                {hasWorkoutGoal ? (
-                  <View className="mt-4 h-6 flex-row items-center">
-                    {dots.map((filled, index) => (
-                      <Fragment key={index}>
-                        {index > 0 ? (
-                          <View
-                            className="flex-1"
-                            style={{
-                              backgroundColor: filled
-                                ? theme.colors.accent.primary30
-                                : theme.colors.background.ink10,
-                              height: theme.borderWidth.thin,
-                            }}
-                          />
-                        ) : null}
-                        <View
-                          style={{
-                            width: dotSize,
-                            height: dotSize,
-                            borderRadius: dotSize / 2,
-                            backgroundColor: filled
-                              ? theme.colors.accent.primary
-                              : theme.colors.background.ink10,
-                          }}
-                        />
-                      </Fragment>
-                    ))}
-                  </View>
-                ) : null}
-              </>
-            )}
+            {hasWorkoutGoal ? (
+              <View className="mt-4 h-6 flex-row items-center">
+                {dots.map((filled, index) => (
+                  <Fragment key={index}>
+                    {index > 0 ? (
+                      <View
+                        className="flex-1"
+                        style={{
+                          backgroundColor: filled
+                            ? theme.colors.accent.primary30
+                            : theme.colors.background.ink10,
+                          height: theme.borderWidth.thin,
+                        }}
+                      />
+                    ) : null}
+                    <View
+                      style={{
+                        width: dotSize,
+                        height: dotSize,
+                        borderRadius: dotSize / 2,
+                        backgroundColor: filled
+                          ? theme.colors.accent.primary
+                          : theme.colors.background.ink10,
+                      }}
+                    />
+                  </Fragment>
+                ))}
+              </View>
+            ) : null}
           </View>
         </View>
 

@@ -1,8 +1,10 @@
+import { NAV_ITEM_KEYS, type NavItemKey } from '@/constants/settings';
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
+import { TRACKING_FOCUSES, tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import {
   FOCUS_PRESETS,
   focusSwitchPatch,
+  isUntouchedPresetHomeActions,
   type TrackingFocusPreset,
 } from '@/utils/trackingFocusPreset';
 
@@ -129,6 +131,73 @@ describe('trackingFocus', () => {
         navSlot2: FOCUS_PRESETS.workout.navSlot2,
         homeActions: FOCUS_PRESETS.workout.homeActions,
       });
+    });
+    it('keeps Food where the person put it instead of adding a second Food tab', () => {
+      const current: TrackingFocusPreset = {
+        ...FOCUS_PRESETS.both,
+        navSlot2: 'notes',
+        navSlot3: 'food',
+      };
+      const patch = focusSwitchPatch(current, 'both', 'nutrition');
+
+      expect(patch.navSlot1).toBeUndefined();
+      expect(applyPatch(current, patch)).toMatchObject({
+        navSlot1: 'workouts',
+        navSlot2: 'notes',
+        navSlot3: 'food',
+      });
+    });
+
+    it('keeps Progress where the person put it instead of adding a second Progress tab', () => {
+      const current: TrackingFocusPreset = { ...FOCUS_PRESETS.both, navSlot3: 'progress' };
+      const patch = focusSwitchPatch(current, 'both', 'workout');
+
+      expect(patch.navSlot2).toBeUndefined();
+      expect(applyPatch(current, patch)).toMatchObject({
+        navSlot1: 'workouts',
+        navSlot2: 'food',
+        navSlot3: 'progress',
+      });
+    });
+
+    it('still moves a preset tab into a slot the same switch frees', () => {
+      expect(
+        applyPatch(FOCUS_PRESETS.both, focusSwitchPatch(FOCUS_PRESETS.both, 'both', 'nutrition'))
+      ).toEqual(FOCUS_PRESETS.nutrition);
+    });
+
+    it('never leaves the same destination in two slots', () => {
+      const bars: [NavItemKey, NavItemKey, NavItemKey][] = [];
+
+      for (const first of NAV_ITEM_KEYS) {
+        for (const second of NAV_ITEM_KEYS) {
+          for (const third of NAV_ITEM_KEYS) {
+            if (first !== second && second !== third && first !== third) {
+              bars.push([first, second, third]);
+            }
+          }
+        }
+      }
+
+      for (const from of TRACKING_FOCUSES) {
+        for (const to of TRACKING_FOCUSES) {
+          for (const [navSlot1, navSlot2, navSlot3] of bars) {
+            const current = { ...FOCUS_PRESETS[from], navSlot1, navSlot2, navSlot3 };
+            const result = applyPatch(current, focusSwitchPatch(current, from, to));
+            const slots = [result.navSlot1, result.navSlot2, result.navSlot3];
+
+            expect(new Set(slots).size).toBe(3);
+          }
+        }
+      }
+    });
+    it('tells an untouched preset list of any focus from a customized one', () => {
+      for (const focus of TRACKING_FOCUSES) {
+        expect(isUntouchedPresetHomeActions(FOCUS_PRESETS[focus].homeActions)).toBe(true);
+      }
+
+      expect(isUntouchedPresetHomeActions(['track_food', 'my_meals'])).toBe(false);
+      expect(isUntouchedPresetHomeActions(['track_food', 'start_workout'])).toBe(false);
     });
   });
 });

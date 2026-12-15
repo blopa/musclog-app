@@ -506,12 +506,17 @@
       "v2_20_17": {
         "trackingFocus": {
           "title": "Pass die Startseite an das an, was du erfasst",
-          "description": "Nur trainieren oder nur Essen loggen? Wähle deinen Fokus und Musclog passt Startseite, Verknüpfungen und Erinnerungen an. Dein Verlauf bleibt gespeichert und du kannst jederzeit in den Einstellungen wechseln.",
+          "description": "Nur trainieren oder nur Essen loggen? Wähle, was du erfasst, dann passen sich Startseite, untere Leiste und Erinnerungen an. Ernährung und Training bleiben im Kontomenü, und nichts wird gelöscht. Du kannst das später ändern unter Einstellungen → Darstellung und Startseite → Was du erfasst.",
           "choiceTitle": "Was möchtest du erfassen?",
           "options": {
             "both": "Trainings & Ernährung",
             "workout": "Trainings",
             "nutrition": "Ernährung"
+          },
+          "optionDescriptions": {
+            "both": "Die Startseite bleibt wie heute.",
+            "workout": "Das heutige Training steht oben. Mit eingerichteten Sprachbefehlen wird die Mitteltaste zum Mikrofon. Keine Erinnerungen ans Essen.",
+            "nutrition": "Kalorien und Mahlzeiten stehen oben. Keine Trainingserinnerungen."
           }
         }
       }

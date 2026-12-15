@@ -140,7 +140,7 @@ export class WeeklyReviewService {
     ]);
     const period = weeklyReviewPeriod(now, weekday);
     const activity = await this.weekActivity(period.start, period.end);
-    const hadWeek = hasWeeklyActivity(activity);
+    const hadWeek = hasWeeklyActivity(activity, focus);
     const review = reviews.find(
       (row) => row.periodEnd === period.end && (row.nutritionGoalId ?? null) === (goal?.id ?? null)
     );

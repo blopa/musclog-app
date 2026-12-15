@@ -181,7 +181,6 @@
       "storedLocally": "Je gegevens worden op je apparaat opgeslagen",
       "crashReports": "Anonieme crashrapporten staan aan. Je kunt ze uitzetten bij {{settings}} → {{section}}.",
       "personalizedSetup": "Gepersonaliseerde Installatie",
-      "personalizedSetupSubtitle": "Krijg nauwkeurige TDEE, macro's en gepersonaliseerde aanbevelingen",
       "quickSetup": "Snelle Installatie",
       "quickSetupSubtitle": "Basisinstallatie, u kunt later aanpassen",
       "aiSetup": "Instellen met AI",
@@ -194,7 +193,6 @@
       "focusNutritionSubtitle": "Calorieën, macro's, voedingsdagboek & barcodescanner",
       "focusBoth": "Workouts en voeding",
       "focusBothSubtitle": "De volledige Musclog-ervaring",
-      "skipShowBoth": "Overslaan en beide tonen",
       "focusNote": "Je kunt dit altijd wijzigen in Instellingen. Je geschiedenis blijft bewaard."
     },
     "quickPreferences": {
@@ -396,7 +394,12 @@
       "steps_one": "{{count}} stap",
       "steps_few": "{{count}} stappen",
       "steps_many": "{{count}} stappen",
-      "steps_other": "{{count}} stappen"
+      "steps_other": "{{count}} stappen",
+      "personalizedNote": {
+        "both": "Nauwkeurige TDEE, macro's en trainingsaanbevelingen",
+        "workout": "Je training, ervaring en lichaamsgegevens, voor een plan dat past",
+        "nutrition": "Nauwkeurige TDEE, calorieën en macro's"
+      }
     }
   }
 }

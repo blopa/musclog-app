@@ -149,4 +149,39 @@ describe('refreshAllNotifications', () => {
     expect(optionsFor('overview')).toEqual({ backOff: false });
     expect(optionsFor('checkin')).toEqual({ focus: 'both' });
   });
+
+  it('judges the back-off from the focused activity only', async () => {
+    mockActivity.mockResolvedValue({
+      lastWorkoutAt: Date.now() - DAY,
+      lastFoodAt: Date.now() - 40 * DAY,
+      lastWeighInAt: null,
+    });
+    mockFocus.mockResolvedValue('nutrition');
+    await refreshAllNotifications();
+    expect(optionsFor('overview')).toEqual({ backOff: true });
+    expect(optionsFor('welcome')).toMatchObject({ comebackActive: false });
+    expect((optionsFor('welcome') as { lastActivityAt: number }).lastActivityAt).toBeLessThan(
+      Date.now() - 39 * DAY
+    );
+
+    mockRun.mockClear();
+    mockFocus.mockResolvedValue('both');
+    await refreshAllNotifications();
+    expect(optionsFor('overview')).toEqual({ backOff: false });
+  });
+
+  it('still calls the planners of the unfocused activity so they cancel what they scheduled', async () => {
+    mockFocus.mockResolvedValue('nutrition');
+    await refreshAllNotifications();
+    const names = mockRun.mock.calls.map(([key]) => key);
+    expect(names).toEqual(expect.arrayContaining(['workout', 'goal']));
+    expect(optionsFor('workout')).toEqual({ backOff: true });
+    expect(optionsFor('goal')).toEqual({ backOff: true });
+
+    mockRun.mockClear();
+    mockFocus.mockResolvedValue('workout');
+    await refreshAllNotifications();
+    expect(mockRun.mock.calls.map(([key]) => key)).toContain('overview');
+    expect(optionsFor('overview')).toEqual({ backOff: true });
+  });
 });

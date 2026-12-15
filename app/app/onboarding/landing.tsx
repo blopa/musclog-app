@@ -30,7 +30,6 @@ import { ScreenLayout } from '@/components/ScreenLayout';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
 import { type TrackingFocus } from '@/constants/trackingFocus';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -120,6 +119,13 @@ type FocusOptionConfig = {
 
 const FOCUS_OPTIONS: FocusOptionConfig[] = [
   {
+    focus: 'both',
+    titleKey: 'onboarding.landing.focusBoth',
+    subtitleKey: 'onboarding.landing.focusBothSubtitle',
+    icon: LayoutGrid,
+    testID: 'onboarding-focus-both',
+  },
+  {
     focus: 'workout',
     titleKey: 'onboarding.landing.focusWorkouts',
     subtitleKey: 'onboarding.landing.focusWorkoutsSubtitle',
@@ -132,13 +138,6 @@ const FOCUS_OPTIONS: FocusOptionConfig[] = [
     subtitleKey: 'onboarding.landing.focusNutritionSubtitle',
     icon: Utensils,
     testID: 'onboarding-focus-nutrition',
-  },
-  {
-    focus: 'both',
-    titleKey: 'onboarding.landing.focusBoth',
-    subtitleKey: 'onboarding.landing.focusBothSubtitle',
-    icon: LayoutGrid,
-    testID: 'onboarding-focus-both',
   },
 ];
 
@@ -361,7 +360,7 @@ export default function LandingScreen() {
       setSelectingFocus(true);
       try {
         await setTrackingFocus(focus);
-        router.navigate('/app/onboarding/setup-method');
+        router.navigate({ pathname: '/app/onboarding/setup-method', params: { focus } });
       } catch (error) {
         handleError(error, 'landing.selectFocus', {
           snackbarMessage: t('errors.somethingWentWrong'),
@@ -477,15 +476,6 @@ export default function LandingScreen() {
                         />
                       ))}
                     </View>
-
-                    <TextButton
-                      testID="onboarding-focus-skip"
-                      label={t('onboarding.landing.skipShowBoth')}
-                      tone="muted"
-                      align="center"
-                      disabled={selectingFocus}
-                      onPress={() => void handleSelectFocus('both')}
-                    />
 
                     <Text
                       className="text-center"

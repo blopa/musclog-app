@@ -16,6 +16,7 @@ sources:
   - components/home/WorkoutsHome.tsx
   - components/home/NutritionHome.tsx
   - components/cards/WeeklyStreakCard.tsx
+  - components/cards/DetailedItemCard.tsx
   - constants/homeActions.ts
   - utils/macroStreak.ts
   - components/cards/HomeSupplementPrompt.tsx
@@ -109,6 +110,8 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - Summary and strip: `components/home/DailyHomeSummary.tsx`, `components/home/WeeklyHomeSummary.tsx`, `components/cards/WeeklyStreakCard.tsx`, `components/home/DailyHomeFooter.tsx`, `components/home/dailyHomeStats.ts`.
 - Actions: `constants/homeActions.ts` (`HOME_ACTION_KEYS`, reconciliation), `components/home/homeActions.ts` (labels and availability), `components/home/HomeActionsRow.tsx`, `components/home/HomeActionsPicker.tsx`.
 - Heatmaps: `components/home/HomeHeatmaps.tsx`.
+- `weekly-streak-card` without a weekly goal: the Workouts Home card shows the week's workout count with a "Set goal" text button under it (`weeklyStreakCard.setWeeklyGoal`, `components/cards/WeeklyStreakCard.tsx`) instead of a button alone.
+- `recent-workout-cards`: Recent workouts' cards drop their image tile while the layout is cramped (`useIsCramped`, large text or a narrow screen), so a long date word never breaks (`components/cards/DetailedItemCard.tsx`, used by `components/home/HomeRecentWorkouts.tsx`).
 - "Track food" shows [favorite meals](food-logging.md) when available. Tap "Add" to log the displayed portion for today or the card to adjust the amount.
 - Add food sheet extras: `hooks/useAddFoodSheet.ts` and `components/nutrition/AddFoodSheetModals.tsx`, shared with the Food diary.
 - Recent sections: `components/home/HomeRecentFoods.tsx`, `components/home/HomeRecentWorkouts.tsx`.

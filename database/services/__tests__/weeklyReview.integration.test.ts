@@ -4,6 +4,7 @@ import { Query } from '@nozbe/watermelondb';
 import encodeQuery from '@nozbe/watermelondb/adapters/sqlite/encodeQuery';
 
 import { database } from '@/database/database-instance';
+import type NutritionLog from '@/database/models/NutritionLog';
 import NutritionTargetPeriod from '@/database/models/NutritionTargetPeriod';
 import WeeklyReview from '@/database/models/WeeklyReview';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
@@ -283,7 +284,7 @@ it('a failed goal change leaves its current goal and weekly baseline intact for 
 
 it('counts a week as reviewable only when it holds activity', async () => {
   const period = weeklyReviewPeriod();
-  expect(await weekHadActivity(period.start, period.end)).toBe(false);
+  expect(await weekHadActivity(period.start, period.end, 'both')).toBe(false);
 
   const w = await workout();
   await database.write(() =>
@@ -291,8 +292,8 @@ it('counts a week as reviewable only when it holds activity', async () => {
       r.completedAt = period.start + 60 * 60 * 1000;
     })
   );
-  expect(await weekHadActivity(period.start, period.end)).toBe(true);
-  expect(await weekHadActivity(period.end, period.end + 1)).toBe(false);
+  expect(await weekHadActivity(period.start, period.end, 'both')).toBe(true);
+  expect(await weekHadActivity(period.end, period.end + 1, 'both')).toBe(false);
 });
 
 it('loadStatus is not ready for a week with no activity', async () => {
@@ -517,6 +518,13 @@ describe('trackingFocus gating in loadStatus and overview', () => {
     });
   });
 
+  const addFoodLog = (date: number) =>
+    database.write(async () => {
+      await database.get<NutritionLog>('nutrition_logs').create((record) => {
+        Object.assign(record._raw, { date, type: 'lunch', timezone: null, deleted_at: null });
+      });
+    });
+
   it('nutrition focus marks week reviewed after nutrition decision even with past workouts', async () => {
     const g = await goal();
     const period = weeklyReviewPeriod();
@@ -526,6 +534,7 @@ describe('trackingFocus gating in loadStatus and overview', () => {
         r.completedAt = period.start + 60 * 60 * 1000;
       })
     );
+    await addFoodLog(period.start + 2 * 60 * 60 * 1000);
 
     await withFocus('nutrition', async () => {
       const before = await WeeklyReviewService.loadStatus(new Date());
@@ -544,6 +553,29 @@ describe('trackingFocus gating in loadStatus and overview', () => {
       expect(after.ready).toBe(false);
       expect(after.reviewed).toBe(true);
       expect((await WeeklyReviewService.overview()).ready).toBe(false);
+    });
+  });
+
+  it('nutrition focus does not call a week with only workouts ready, but food does', async () => {
+    await goal();
+    const period = weeklyReviewPeriod();
+    const w = await workout();
+    await database.write(() =>
+      w.log.update((r) => {
+        r.completedAt = period.start + 60 * 60 * 1000;
+      })
+    );
+
+    await withFocus('nutrition', async () => {
+      expect((await WeeklyReviewService.loadStatus(new Date())).ready).toBe(false);
+    });
+    await withFocus('workout', async () => {
+      expect((await WeeklyReviewService.loadStatus(new Date())).ready).toBe(true);
+    });
+
+    await addFoodLog(period.start + 2 * 60 * 60 * 1000);
+    await withFocus('nutrition', async () => {
+      expect((await WeeklyReviewService.loadStatus(new Date())).ready).toBe(true);
     });
   });
 });

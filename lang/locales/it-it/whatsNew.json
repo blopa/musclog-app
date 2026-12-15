@@ -506,12 +506,17 @@
       "v2_20_17": {
         "trackingFocus": {
           "title": "Adatta la Home a ciò che monitori",
-          "description": "Fai solo pesi o registri solo i pasti? Scegli il tuo focus e Musclog adatta Home, scorciatoie e promemoria di conseguenza. La tua cronologia resta salvata e puoi cambiare quando vuoi in Impostazioni.",
+          "description": "Fai solo pesi o registri solo i pasti? Scegli cosa monitori e Home, la barra in basso e i promemoria si adattano. Alimentazione e Allenamenti restano nel menu dell'account e non si elimina nulla. Puoi cambiarlo più tardi in Impostazioni → Aspetto e home → Cosa monitori.",
           "choiceTitle": "Cosa vorresti monitorare?",
           "options": {
             "both": "Allenamenti e alimentazione",
             "workout": "Allenamenti",
             "nutrition": "Alimentazione"
+          },
+          "optionDescriptions": {
+            "both": "La Home resta com'è oggi.",
+            "workout": "L'allenamento di oggi viene prima. Con i comandi vocali attivi, il pulsante centrale diventa il microfono. Nessun promemoria sul cibo.",
+            "nutrition": "Calorie e pasti vengono prima. Nessun promemoria sugli allenamenti."
           }
         }
       }

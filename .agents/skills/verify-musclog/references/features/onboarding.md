@@ -53,7 +53,7 @@ tests:
   - components/onboarding/__tests__/OnboardingScrollScaffold.dom.test.tsx
   - components/onboarding/__tests__/onboardingScrollCue.test.ts
   - utils/__tests__/onboardingCycleLayout.test.ts
-testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, onboarding-focus-skip, setup-method-personalized, setup-method-quick, setup-method-ai]
+testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, setup-method-personalized, setup-method-quick, setup-method-ai]
 settings: [tracking_focus]
 gates: [isAiConfigured]
 related: [tracking-focus, home, navigation, ai-providers, on-device-ai, premium, cycle-tracking, data-management, whats-new]
@@ -64,7 +64,7 @@ runtime: []
 
 ## Overview
 
-A new install opens on the landing screen, which asks "What would you like to track?" (Workouts, Nutrition, Both, or "Skip and show both"), saves via `setTrackingFocus`, and navigates to `/app/onboarding/setup-method`. From there a person chooses Personalized, Quick, or AI setup (with per-focus step counts: Quick 7/5/5, Personalized 11/9/9), or imports a backup/another phone from the landing header. Body stats stay on every guided focus, and `services/onboardingCompletion.ts` (`finishOnboarding`) commits the final state.
+A new install opens on the landing screen, which asks "What would you like to track?" (listed as Workouts & nutrition, Workouts, Nutrition: the default first), saves via `setTrackingFocus`, and navigates to `/app/onboarding/setup-method`. From there a person chooses Personalized, Quick, or AI setup (the step count for the focus is shown in the note under each option, for example "9 steps • …", not on the button: Quick 7/5/5, Personalized 11/9/9), or imports a backup/another phone from the landing header. Body stats stay on every guided focus, and `services/onboardingCompletion.ts` (`finishOnboarding`) commits the final state.
 
 ## Availability
 
@@ -77,8 +77,8 @@ A new install opens on the landing screen, which asks "What would you like to tr
 
 ## Sub-features
 
-- `landing`: asks "What would you like to track?" ("Workouts", "Nutrition", "Workouts & Nutrition", or "Skip and show both"), plus header import actions ("Import data", "Import data from another phone"), "View terms", "View privacy", and the anonymous crash-reports notice (`onboarding.landing.crashReports`, filled from live Settings labels).
-- `setup-method`: `/app/onboarding/setup-method` (`app/app/onboarding/setup-method.tsx`) offers "Personalized setup", "Quick setup", and "Set up with AI" with per-focus step counts from `onboardingScreens(method, focus)` (Quick 7/5/5; Personalized 11/9/9 for `both`/`workout`/`nutrition`).
+- `landing`: asks "What would you like to track?" ("Workouts", "Nutrition" or "Workouts & Nutrition"), plus header import actions ("Import data", "Import data from another phone"), "View terms", "View privacy", and the anonymous crash-reports notice (`onboarding.landing.crashReports`, filled from live Settings labels).
+- `setup-method`: `/app/onboarding/setup-method` (`app/app/onboarding/setup-method.tsx`) offers "Personalized setup", "Quick setup", and "Set up with AI". It reads the `focus` route param first, then the stored `tracking_focus`. Each option's note shows the step count from `onboardingScreens(method, focus)` (Quick 7/5/5; Personalized 11/9/9 for `both`/`workout`/`nutrition`), and the Personalized note depends on the focus (`onboarding.setupMethod.personalizedNote.both|workout|nutrition`).
 - `quick-setup`: preferences, training setup, goals (skipped on `workout`), body stats (always kept), AI step, nutrition results (skipped on `workout`), first workout (skipped on `nutrition`).
 - `personalized-setup`: the quick path plus experience, cycle question/setup, AI step, and coach persona; up to 11 steps (`both`) or 9 (`workout`/`nutrition`).
 - `ai-setup`: AI setup chat or a guided review (`ai-chat`, `ai-review`, `ai-provider`, `ai-external`); the answers are applied only after review.
@@ -111,7 +111,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 
 ## User journeys
 
-1. Quick setup. Landing → pick focus (or "Skip and show both") → `/app/onboarding/setup-method` → "Quick setup" (7 steps for both, 5 for workout or nutrition) → guided steps → `finishOnboarding` → Home.
+1. Quick setup. Landing → pick focus → `/app/onboarding/setup-method` → "Quick setup" (7 steps for both, 5 for workout or nutrition) → guided steps → `finishOnboarding` → Home.
 2. Personalized setup. Landing → pick focus → `/app/onboarding/setup-method` → "Personalized setup" (11 steps for both, 9 for workout or nutrition) → guided steps → `finishOnboarding` → Home. On a `workout` focus, `first-workout.tsx` calls `finishOnboarding` directly before navigating.
 3. AI setup. Landing → "AI setup" → the chat asks questions; review the summary; apply. Nothing is saved until the review is accepted.
 4. Restore from a backup. Landing → "Import data", pick the backup (and enter its passphrase if it is encrypted). On success the app opens Home with the restored data.
@@ -122,7 +122,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 ## Programmatic interaction
 
 - Routes: `/app/onboarding/landing`, `/app/onboarding/setup-method`, and the step routes named in the frontmatter (`/app/onboarding/<step>`). Query parameters `quickStep`, `quickTotal`, `nextRoute`, `mode` carry the setup state.
-- Stable test ids: `onboarding-focus-workout`, `onboarding-focus-nutrition`, `onboarding-focus-both`, `onboarding-focus-skip` on `landing.tsx`; `setup-method-personalized`, `setup-method-quick`, `setup-method-ai` on `setup-method.tsx`. Other screens lack test ids; locate controls by visible text from `lang/locales/en-us/onboarding.json`.
+- Stable test ids: `onboarding-focus-workout`, `onboarding-focus-nutrition`, `onboarding-focus-both` on `landing.tsx`; `setup-method-personalized`, `setup-method-quick`, `setup-method-ai` on `setup-method.tsx`. Other screens lack test ids; locate controls by visible text from `lang/locales/en-us/onboarding.json`.
 - Web demo seed: `?demoModeEnabled=true` (see journey 5).
 
 ## Verification

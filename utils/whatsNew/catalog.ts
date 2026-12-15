@@ -32,6 +32,7 @@ export const WHATS_NEW_ICONS = [
   'database',
   'lock',
   'trash',
+  'utensils',
 ] as const;
 export type WhatsNewIconName = (typeof WHATS_NEW_ICONS)[number];
 

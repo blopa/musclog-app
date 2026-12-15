@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Bot, type LucideIcon, Settings2, Zap } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -6,14 +6,20 @@ import { Text, View } from 'react-native';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { Button } from '@/components/theme/Button';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
+import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { aiSetupRoute, onboardingStepCount } from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
+const PERSONALIZED_NOTE_KEYS = {
+  both: 'onboarding.setupMethod.personalizedNote.both',
+  workout: 'onboarding.setupMethod.personalizedNote.workout',
+  nutrition: 'onboarding.setupMethod.personalizedNote.nutrition',
+} as const satisfies Record<TrackingFocus, string>;
+
 type SetupOptionProps = {
   label: string;
-  labelAccessory?: string;
   note: string;
   icon: LucideIcon;
   variant: 'gradientCta' | 'outline';
@@ -21,22 +27,13 @@ type SetupOptionProps = {
   onPress: () => void;
 };
 
-function SetupOption({
-  label,
-  labelAccessory,
-  note,
-  icon,
-  variant,
-  testID,
-  onPress,
-}: SetupOptionProps) {
+function SetupOption({ label, note, icon, variant, testID, onPress }: SetupOptionProps) {
   const theme = useTheme();
 
   return (
     <View className="gap-1.5">
       <Button
         label={label}
-        labelAccessory={labelAccessory}
         onPress={onPress}
         icon={icon}
         iconPosition="left"
@@ -62,10 +59,16 @@ export default function SetupMethodScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
-  const { trackingFocus } = useSettings();
+  const { trackingFocus: storedFocus } = useSettings();
+  const { focus: focusParam } = useLocalSearchParams<{ focus?: string }>();
+  const trackingFocus = TRACKING_FOCUSES.find((focus) => focus === focusParam) ?? storedFocus;
 
-  const personalizedSteps = onboardingStepCount('personalized', trackingFocus);
-  const quickSteps = onboardingStepCount('quick', trackingFocus);
+  const personalizedSteps = t('onboarding.setupMethod.steps', {
+    count: onboardingStepCount('personalized', trackingFocus),
+  });
+  const quickSteps = t('onboarding.setupMethod.steps', {
+    count: onboardingStepCount('quick', trackingFocus),
+  });
 
   return (
     <OnboardingScrollScaffold header={<ScreenHeader title={t('onboarding.setupMethod.title')} />}>
@@ -83,8 +86,10 @@ export default function SetupMethodScreen() {
           <SetupOption
             testID="setup-method-personalized"
             label={t('onboarding.landing.personalizedSetup')}
-            labelAccessory={t('onboarding.setupMethod.steps', { count: personalizedSteps })}
-            note={t('onboarding.landing.personalizedSetupSubtitle')}
+            note={t('common.joinBullet', {
+              first: personalizedSteps,
+              second: t(PERSONALIZED_NOTE_KEYS[trackingFocus]),
+            })}
             icon={Settings2}
             variant="gradientCta"
             onPress={() => router.navigate('/app/onboarding/personalized-preferences')}
@@ -92,8 +97,10 @@ export default function SetupMethodScreen() {
           <SetupOption
             testID="setup-method-quick"
             label={t('onboarding.landing.quickSetup')}
-            labelAccessory={t('onboarding.setupMethod.steps', { count: quickSteps })}
-            note={t('onboarding.landing.quickSetupSubtitle')}
+            note={t('common.joinBullet', {
+              first: quickSteps,
+              second: t('onboarding.landing.quickSetupSubtitle'),
+            })}
             icon={Zap}
             variant="outline"
             onPress={() => router.navigate('/app/onboarding/quick-preferences')}

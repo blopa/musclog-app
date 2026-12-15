@@ -125,6 +125,7 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - Rules: `utils/notificationPolicy.ts` (quiet hours, pause, lead time, accountability, the 14-day workout window), `utils/weeklyReviewEmptyState.ts` (`weeklyReviewHalves` shared by the weekly review reminder so never-trained users' reminders still advance).
 - Planners: `services/NotificationService.ts` (workout, goal at risk, live session), `services/NutritionNotificationService.ts` (overview, check-ins, weekly review reminder via `weeklyReviewHalves`), `services/CycleNotificationService.ts`, `services/ComebackNotificationService.ts`, `services/YearReviewNotificationService.ts`; shared helpers in `services/notificationScheduling.ts`.
 - Re-plan on boot, foreground, after a workout, and after focus switches: `services/notificationRefresh.ts` (`refreshAllNotifications`).
+- The comeback back-off context is read with the tracking focus by `loadComebackContext(focus)` in `services/notificationRefresh.ts`: workout and food activity count only for the tracked activities, weigh-ins always.
 - Tap routing and action buttons: `utils/notifications.ts`, channels and categories in `constants/notificationActions.ts`.
 - Explainer: `components/workout/WorkoutReminderExplainerSheet.tsx`, `utils/workoutReminderExplainer.ts`.
 

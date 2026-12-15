@@ -181,7 +181,6 @@
       "importData": "Importer des données",
       "importOptically": "Importer les données d'un autre téléphone",
       "personalizedSetup": "Configuration personnalisée",
-      "personalizedSetupSubtitle": "Obtiens une TDEE, des macros et des recommandations précises",
       "quickSetup": "Configuration rapide",
       "quickSetupSubtitle": "Configuration de base, tu pourras personnaliser plus tard",
       "aiSetup": "Configurer avec l'IA",
@@ -194,7 +193,6 @@
       "focusNutritionSubtitle": "Calories, macros, journal alimentaire et scan de codes-barres",
       "focusBoth": "Séances et nutrition",
       "focusBothSubtitle": "L'expérience Musclog complète",
-      "skipShowBoth": "Passer et afficher les deux",
       "focusNote": "Tu peux changer cela à tout moment dans Réglages. Ton historique reste enregistré."
     },
     "quickPreferences": {
@@ -396,7 +394,12 @@
       "steps_one": "{{count}} étape",
       "steps_few": "{{count}} étapes",
       "steps_many": "{{count}} étapes",
-      "steps_other": "{{count}} étapes"
+      "steps_other": "{{count}} étapes",
+      "personalizedNote": {
+        "both": "TDEE précis, macros et recommandations d'entraînement",
+        "workout": "Ton entraînement, ton expérience et tes mesures, pour un plan qui te convient",
+        "nutrition": "TDEE précis, calories et macros"
+      }
     }
   }
 }

@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import type { TrackingFocus } from '@/constants/trackingFocus';
 import { database } from '@/database/database-instance';
 import { waitForDbReady } from '@/database/dbReady';
 import {
@@ -12,8 +13,12 @@ import {
 import { handleError } from '@/utils/handleError';
 import { hasWeeklyActivity } from '@/utils/weeklyReviewEmptyState';
 
-export async function weekHadActivity(start: number, end: number): Promise<boolean> {
-  return hasWeeklyActivity(await WeeklyReviewService.weekActivity(start, end));
+export async function weekHadActivity(
+  start: number,
+  end: number,
+  focus: TrackingFocus
+): Promise<boolean> {
+  return hasWeeklyActivity(await WeeklyReviewService.weekActivity(start, end), focus);
 }
 
 export function useWeeklyReviewStatus() {

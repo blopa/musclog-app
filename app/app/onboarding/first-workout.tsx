@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ListPlus, PenLine, TrendingUp } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
@@ -26,7 +26,7 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { finishOnboarding } from '@/services/onboardingCompletion';
+import { finishOnboarding, type FinishOnboardingResult } from '@/services/onboardingCompletion';
 import { handleError } from '@/utils/handleError';
 import { onboardingStepCount, personalizedTotalFromParam } from '@/utils/onboardingRoutes';
 import {
@@ -88,7 +88,31 @@ export default function FirstWorkoutScreen() {
   const [experience, setExperience] = useState<LiftingExperience>('beginner');
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
-  const completionPromiseRef = useRef<Promise<void> | null>(null);
+  const completionPromiseRef = useRef<Promise<FinishOnboardingResult> | null>(null);
+
+  const completeOnce = useCallback(
+    (training: TrainingSetupData | null) => {
+      if (!completionPromiseRef.current) {
+        completionPromiseRef.current = finishOnboarding({
+          focus: trackingFocus,
+          context: 'onboarding',
+          training,
+          isWeb: Platform.OS === 'web',
+          mode: mode === 'personalized' ? 'personalized' : 'quick',
+        });
+      }
+
+      const pending = completionPromiseRef.current;
+      pending.catch(() => {
+        if (completionPromiseRef.current === pending) {
+          completionPromiseRef.current = null;
+        }
+      });
+
+      return pending;
+    },
+    [mode, trackingFocus]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -105,13 +129,7 @@ export default function FirstWorkoutScreen() {
 
         if (!parsed) {
           if (!tracksNutrition(trackingFocus)) {
-            const result = await finishOnboarding({
-              focus: trackingFocus,
-              context: 'onboarding',
-              training: null,
-              isWeb: Platform.OS === 'web',
-              mode: mode === 'personalized' ? 'personalized' : 'quick',
-            });
+            const result = await completeOnce(null);
             router.replace(result.route as never);
             return;
           }
@@ -149,7 +167,7 @@ export default function FirstWorkoutScreen() {
     return () => {
       cancelled = true;
     };
-  }, [mode, router, trackingFocus]);
+  }, [completeOnce, mode, router, trackingFocus]);
 
   const template: RawWorkoutTemplate | null = useMemo(() => {
     if (!setup) {
@@ -183,22 +201,7 @@ export default function FirstWorkoutScreen() {
       return;
     }
 
-    if (!completionPromiseRef.current) {
-      completionPromiseRef.current = finishOnboarding({
-        focus: trackingFocus,
-        context: 'onboarding',
-        training: setup,
-        isWeb: Platform.OS === 'web',
-        mode: mode === 'personalized' ? 'personalized' : 'quick',
-      }).then(() => undefined);
-    }
-
-    try {
-      await completionPromiseRef.current;
-    } catch (error) {
-      completionPromiseRef.current = null;
-      throw error;
-    }
+    await completeOnce(setup);
   };
 
   const finish = async (destination: string, afterFirstWorkout: boolean) => {

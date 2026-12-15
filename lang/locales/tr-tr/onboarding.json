@@ -181,7 +181,6 @@
       "importData": "Veri içe aktar",
       "importOptically": "Verileri başka bir telefondan içe aktar",
       "personalizedSetup": "Kişisel kurulum",
-      "personalizedSetupSubtitle": "Doğru TDEE, makrolar ve sana özel öneriler al",
       "quickSetup": "Hızlı kurulum",
       "quickSetupSubtitle": "Temel kurulum, daha sonra kişiselleştirebilirsin",
       "aiSetup": "Yapay zekâyla kur",
@@ -194,7 +193,6 @@
       "focusNutritionSubtitle": "Kalori, makro, besin günlüğü ve barkod tarama",
       "focusBoth": "Antrenman ve beslenme",
       "focusBothSubtitle": "Tam Musclog deneyimi",
-      "skipShowBoth": "Atla ve ikisini de göster",
       "focusNote": "Bunu istediğin zaman Ayarlar'dan değiştirebilirsin. Geçmişin kayıtlı kalır."
     },
     "quickPreferences": {
@@ -396,7 +394,12 @@
       "steps_one": "{{count}} adım",
       "steps_few": "{{count}} adım",
       "steps_many": "{{count}} adım",
-      "steps_other": "{{count}} adım"
+      "steps_other": "{{count}} adım",
+      "personalizedNote": {
+        "both": "Doğru TDEE, makrolar ve antrenman önerileri",
+        "workout": "Antrenmanın, deneyimin ve vücut ölçülerin, sana uyan bir plan için",
+        "nutrition": "Doğru TDEE, kalori ve makrolar"
+      }
     }
   }
 }

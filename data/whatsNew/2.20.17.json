@@ -20,17 +20,20 @@
             {
               "value": "both",
               "icon": "layout",
-              "labelKey": "whatsNew.releases.v2_20_17.trackingFocus.options.both"
+              "labelKey": "whatsNew.releases.v2_20_17.trackingFocus.options.both",
+              "descriptionKey": "whatsNew.releases.v2_20_17.trackingFocus.optionDescriptions.both"
             },
             {
               "value": "workout",
               "icon": "dumbbell",
-              "labelKey": "whatsNew.releases.v2_20_17.trackingFocus.options.workout"
+              "labelKey": "whatsNew.releases.v2_20_17.trackingFocus.options.workout",
+              "descriptionKey": "whatsNew.releases.v2_20_17.trackingFocus.optionDescriptions.workout"
             },
             {
               "value": "nutrition",
-              "icon": "flame",
-              "labelKey": "whatsNew.releases.v2_20_17.trackingFocus.options.nutrition"
+              "icon": "utensils",
+              "labelKey": "whatsNew.releases.v2_20_17.trackingFocus.options.nutrition",
+              "descriptionKey": "whatsNew.releases.v2_20_17.trackingFocus.optionDescriptions.nutrition"
             }
           ]
         }

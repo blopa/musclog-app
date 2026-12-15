@@ -24,8 +24,12 @@ export function weeklyReviewHalves(
   };
 }
 
-export function hasWeeklyActivity(activity: WeeklyActivity): boolean {
-  return activity.workouts > 0 || activity.foodLogs > 0 || activity.weighIns > 0;
+export function hasWeeklyActivity(activity: WeeklyActivity, focus: TrackingFocus): boolean {
+  return (
+    (tracksWorkouts(focus) && activity.workouts > 0) ||
+    (tracksNutrition(focus) && activity.foodLogs > 0) ||
+    activity.weighIns > 0
+  );
 }
 
 export function trainingHalfState(activity: WeeklyActivity): ReviewHalfState {
@@ -48,10 +52,12 @@ export function shouldShowWeeklyReviewWelcome({
   seen,
   activity,
   viewingLatest,
+  focus,
 }: {
   seen: boolean;
   activity: WeeklyActivity;
   viewingLatest: boolean;
+  focus: TrackingFocus;
 }): boolean {
-  return !seen && viewingLatest && hasWeeklyActivity(activity);
+  return !seen && viewingLatest && hasWeeklyActivity(activity, focus);
 }

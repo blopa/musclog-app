@@ -181,7 +181,6 @@
       "storedLocally": "Ваши записи хранятся на устройстве",
       "crashReports": "Анонимные отчёты о сбоях включены. Отключить их можно в {{settings}} → {{section}}.",
       "personalizedSetup": "Персонализированная настройка",
-      "personalizedSetupSubtitle": "Получите точный TDEE, макросы и персональные рекомендации",
       "quickSetup": "Быстрая настройка",
       "quickSetupSubtitle": "Базовая настройка, можно персонализировать позже",
       "aiSetup": "Настройка с ИИ",
@@ -194,7 +193,6 @@
       "focusNutritionSubtitle": "Калории, макросы, дневник питания и сканер штрихкодов",
       "focusBoth": "Тренировки и питание",
       "focusBothSubtitle": "Полные возможности Musclog",
-      "skipShowBoth": "Пропустить и показать всё",
       "focusNote": "Вы можете изменить это в любой момент в Настройках. Ваша история сохранится."
     },
     "quickPreferences": {
@@ -396,7 +394,12 @@
       "steps_one": "{{count}} шаг",
       "steps_few": "{{count}} шага",
       "steps_many": "{{count}} шагов",
-      "steps_other": "{{count}} шага"
+      "steps_other": "{{count}} шага",
+      "personalizedNote": {
+        "both": "Точный TDEE, макросы и рекомендации по тренировкам",
+        "workout": "Ваши тренировки, опыт и параметры тела для подходящего плана",
+        "nutrition": "Точный TDEE, калории и макросы"
+      }
     }
   }
 }

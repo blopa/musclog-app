@@ -51,6 +51,8 @@ Someone who has stopped training or logging food for a while is offered a gentle
 
 - Platforms: Android, iOS and web. The screens and cards have no platform siblings. Local reminders go through `services/ComebackNotificationService.ts`; I did not confirm their web behaviour.
 - The offer appears only after a gap of at least 14 days (`offerMinGapDays`) on a half the person has used before and tracks under `tracking_focus`. `detectLapse(activity, focus)` ignores the untracked half, `useComebackOffer` passes `trackingFocus`, and `ComebackSetupModal` starts from `trackingFocus` (when no `initialTrack` or `suggestedTrack` is set) while still offering all three tracks. A half never used is not a lapse.
+- Intended: a running comeback is judged "stalled" from its own track's activity (`isComebackStalled` in `utils/comeback/lapse.ts`), not from the Home focus; the offer to start a comeback still follows the focus.
+- Intended: `services/notificationRefresh.ts` reads the back-off context with the focus (`loadComebackContext(focus)`): workout and food activity count only for the tracked activities, weigh-ins always.
 - A dismissed offer re-appears after new activity, or on its own once 30 days have passed since the dismissal (`COMEBACK_OFFER_REMIND_AFTER_DAYS`).
 - Setting: `comeback_state` (one JSON row; `SETTINGS.comebackState`). It is deliberately not in `SettingsState`.
 - The comeback screen is behind the app lock for `workout` and `nutrition` (`COMEBACK_LOCK_AREAS` in `app/app/comeback.tsx`).

@@ -87,3 +87,39 @@ describe('WeeklyStreakCard cramped', () => {
     jest.mocked(useIsCramped).mockReturnValue(false);
   });
 });
+
+describe('WeeklyStreakCard without a goal', () => {
+  it('shows the count and a text button to set a goal', () => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+    const { getByText } = render(
+      <WeeklyStreakCard
+        hideStreak
+        workoutsThisWeek={2}
+        weeklyGoal={null}
+        streakDays={0}
+        bestStreakDays={0}
+        bestStreakLabel="Best"
+        onCreateWorkoutGoalPress={() => undefined}
+      />
+    );
+
+    expect(getByText('weeklyStreakCard.workoutsThisWeek', { exact: false })).not.toBeNull();
+    expect(getByText('weeklyStreakCard.setWeeklyGoal')).not.toBeNull();
+  });
+
+  it('shows no goal button when a goal is set', () => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+    const { queryByText } = render(
+      <WeeklyStreakCard
+        workoutsThisWeek={2}
+        weeklyGoal={3}
+        streakDays={0}
+        bestStreakDays={0}
+        bestStreakLabel="Best"
+        onCreateWorkoutGoalPress={() => undefined}
+      />
+    );
+
+    expect(queryByText('weeklyStreakCard.setWeeklyGoal')).toBeNull();
+  });
+});

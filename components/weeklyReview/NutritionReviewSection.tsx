@@ -81,7 +81,7 @@ export function NutritionReviewSection({
   const { t } = useTranslation();
   const theme = useTheme();
   const infoInk = useSkinInk('info');
-  const { units } = useSettings();
+  const { units, trackingFocus } = useSettings();
   const { locale, formatInteger, formatNumber } = useFormatAppNumber();
   const { formatEnergy, formatEnergyWithUnit, toDisplay, unitLabel } = useEnergyUnit();
   if (data.intuitive) {
@@ -101,7 +101,7 @@ export function NutritionReviewSection({
         <ReviewSectionHeader
           title={t('weeklyReview.nutrition')}
           icon={Utensils}
-          done={hasWeeklyActivity(data.activity) ? false : null}
+          done={hasWeeklyActivity(data.activity, trackingFocus) ? false : null}
         />
         <Text className="text-sm text-text-secondary">{t('weeklyReview.noGoal')}</Text>
       </SkinBox>
@@ -484,8 +484,9 @@ function NutritionEmptyState({
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
+  const { trackingFocus } = useSettings();
   const current = data.current!;
-  const reviewable = hasWeeklyActivity(data.activity);
+  const reviewable = hasWeeklyActivity(data.activity, trackingFocus);
   let footer: ReactNode = null;
   if (decided) {
     footer = decidedBlock;

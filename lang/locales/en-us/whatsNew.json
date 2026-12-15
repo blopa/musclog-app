@@ -506,12 +506,17 @@
       "v2_20_17": {
         "trackingFocus": {
           "title": "Make Home fit what you track",
-          "description": "Only lifting or only logging food? Pick your focus and Musclog adapts Home, shortcuts, and reminders to match. Your history stays saved and you can switch anytime in Settings.",
+          "description": "Only lifting, or only logging food? Pick what you track and Home, the bottom bar and reminders follow. Food and Workouts stay in your account menu and nothing is deleted. You can change it later in Settings → Appearance and home → What you track.",
           "choiceTitle": "What would you like to track?",
           "options": {
             "both": "Workouts & nutrition",
             "workout": "Workouts",
             "nutrition": "Nutrition"
+          },
+          "optionDescriptions": {
+            "both": "Home stays as it is today.",
+            "workout": "Today's workout comes first. With voice commands set up, the center button becomes the mic. No food reminders.",
+            "nutrition": "Calories and meals come first. No workout reminders."
           }
         }
       }

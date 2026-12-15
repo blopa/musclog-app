@@ -506,12 +506,17 @@
       "v2_20_17": {
         "trackingFocus": {
           "title": "Pas Home aan op wat je bijhoudt",
-          "description": "Alleen trainen of alleen eten loggen? Kies je focus en Musclog past Home, snelkoppelingen en herinneringen daarop aan. Je geschiedenis blijft bewaard en je kunt altijd wisselen in Instellingen.",
+          "description": "Alleen trainen of alleen eten loggen? Kies wat je bijhoudt, dan volgen Home, de onderbalk en de herinneringen. Voeding en Workouts blijven in je accountmenu en er wordt niets verwijderd. Je kunt dit later wijzigen in Instellingen → Uiterlijk en start → Wat je bijhoudt.",
           "choiceTitle": "Wat wil je bijhouden?",
           "options": {
             "both": "Workouts en voeding",
             "workout": "Workouts",
             "nutrition": "Voeding"
+          },
+          "optionDescriptions": {
+            "both": "Home blijft zoals het nu is.",
+            "workout": "De workout van vandaag staat bovenaan. Met spraakopdrachten ingesteld wordt de middelste knop de microfoon. Geen eetherinneringen.",
+            "nutrition": "Calorieën en maaltijden staan bovenaan. Geen workoutherinneringen."
           }
         }
       }

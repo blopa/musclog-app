@@ -33,6 +33,9 @@ export type LapseResult = {
   suggestedTrack: ComebackTrack | null;
   breakLength: BreakLength;
   lastActivityAt: number | null;
+  lastWorkoutAt: number | null;
+  lastFoodAt: number | null;
+  lastWeighInAt: number | null;
   eligible: boolean;
 };
 
@@ -96,6 +99,9 @@ export function detectLapse(
     suggestedTrack,
     breakLength: breakLengthForDays(longestGap),
     lastActivityAt,
+    lastWorkoutAt: input.lastWorkoutAt,
+    lastFoodAt: input.lastFoodAt,
+    lastWeighInAt: input.lastWeighInAt,
     eligible: suggestedTrack !== null,
   };
 }
@@ -135,7 +141,12 @@ export function isComebackStalled(
   const lastMinimum =
     state.minimumDays.length > 0 ? state.minimumDays[state.minimumDays.length - 1] : null;
   const lastMinimumAt = lastMinimum ? new Date(`${lastMinimum}T00:00:00`).getTime() : 0;
-  const lastShownUp = Math.max(state.startedAt, lapse.lastActivityAt ?? 0, lastMinimumAt);
+  const ownTrackActivityAt = Math.max(
+    tracksWorkouts(state.track) ? (lapse.lastWorkoutAt ?? 0) : 0,
+    tracksNutrition(state.track) ? (lapse.lastFoodAt ?? 0) : 0,
+    lapse.lastWeighInAt ?? 0
+  );
+  const lastShownUp = Math.max(state.startedAt, ownTrackActivityAt, lastMinimumAt);
 
   return differenceInCalendarDays(today, lastShownUp) >= COMEBACK_STALL_DAYS;
 }

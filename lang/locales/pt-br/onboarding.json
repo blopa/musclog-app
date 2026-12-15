@@ -181,7 +181,6 @@
       "storedLocally": "Seus registros ficam armazenados no seu dispositivo",
       "crashReports": "Relatórios anônimos de falhas estão ativados. Você pode desativá-los em {{settings}} → {{section}}.",
       "personalizedSetup": "Configuração Personalizada",
-      "personalizedSetupSubtitle": "Obtenha TDEE preciso, macros e recomendações personalizadas",
       "quickSetup": "Configuração Rápida",
       "quickSetupSubtitle": "Configuração básica, você pode personalizar depois",
       "aiSetup": "Configurar com IA",
@@ -194,7 +193,6 @@
       "focusNutritionSubtitle": "Calorias, macros, diário alimentar e leitor de código de barras",
       "focusBoth": "Treinos e nutrição",
       "focusBothSubtitle": "A experiência completa do Musclog",
-      "skipShowBoth": "Pular e mostrar ambos",
       "focusNote": "Você pode mudar isso a qualquer momento em Configurações. Seu histórico continua salvo."
     },
     "quickPreferences": {
@@ -396,7 +394,12 @@
       "steps_one": "{{count}} etapa",
       "steps_few": "{{count}} etapas",
       "steps_many": "{{count}} etapas",
-      "steps_other": "{{count}} etapas"
+      "steps_other": "{{count}} etapas",
+      "personalizedNote": {
+        "both": "TDEE preciso, macros e recomendações de treino",
+        "workout": "Seu treino, experiência e medidas corporais, para um plano que combina com você",
+        "nutrition": "TDEE preciso, calorias e macros"
+      }
     }
   }
 }

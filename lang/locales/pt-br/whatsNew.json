@@ -506,12 +506,17 @@
       "v2_20_17": {
         "trackingFocus": {
           "title": "Deixe o Início com a cara do que você acompanha",
-          "description": "Só treina ou só registra refeições? Escolha seu foco e o Musclog adapta o Início, os atalhos e os lembretes. Seu histórico fica salvo e você pode trocar quando quiser em Configurações.",
+          "description": "Só treina ou só registra refeições? Escolha o que você acompanha e o Início, a barra inferior e os lembretes se ajustam. Alimento e Treinos continuam no menu da conta, e nada é apagado. Você pode mudar depois em Configurações → Aparência e início → O que você acompanha.",
           "choiceTitle": "O que você quer acompanhar?",
           "options": {
             "both": "Treinos e nutrição",
             "workout": "Treinos",
             "nutrition": "Nutrição"
+          },
+          "optionDescriptions": {
+            "both": "O Início continua como está hoje.",
+            "workout": "O treino de hoje aparece primeiro. Com os comandos de voz configurados, o botão central vira o microfone. Sem lembretes de refeição.",
+            "nutrition": "Calorias e refeições em primeiro lugar. Sem lembretes de treino."
           }
         }
       }

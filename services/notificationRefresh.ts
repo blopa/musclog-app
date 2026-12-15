@@ -19,16 +19,18 @@ import {
   shouldBackOffReminders,
 } from '@/utils/comeback/comebackNotifications';
 
-async function loadComebackContext(): Promise<ComebackReminderContext> {
+async function loadComebackContext(focus: TrackingFocus): Promise<ComebackReminderContext> {
   const now = Date.now();
   try {
     const [activity, state] = await Promise.all([
       ActivityRepository.lastActivity(),
       SettingsService.get(SETTINGS.comebackState),
     ]);
-    const stamps = [activity.lastWorkoutAt, activity.lastFoodAt, activity.lastWeighInAt].filter(
-      (value): value is number => value !== null
-    );
+    const stamps = [
+      tracksWorkouts(focus) ? activity.lastWorkoutAt : null,
+      tracksNutrition(focus) ? activity.lastFoodAt : null,
+      activity.lastWeighInAt,
+    ].filter((value): value is number => value !== null);
 
     return {
       lastActivityAt: stamps.length > 0 ? Math.max(...stamps) : null,
@@ -53,7 +55,8 @@ export async function refreshAllNotifications(): Promise<void> {
     return;
   }
 
-  const [comeback, focus] = await Promise.all([loadComebackContext(), loadTrackingFocus()]);
+  const focus = await loadTrackingFocus();
+  const comeback = await loadComebackContext(focus);
   const backOff = shouldBackOffReminders(comeback);
 
   await Promise.all([

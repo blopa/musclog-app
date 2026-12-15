@@ -24,6 +24,7 @@ import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
+import { ComebackCheckinPrompt } from '@/components/weeklyReview/ComebackCheckinPrompt';
 import { NutritionReviewSection } from '@/components/weeklyReview/NutritionReviewSection';
 import { TargetsEditorSheet } from '@/components/weeklyReview/TargetsEditorSheet';
 import { historyLabelKeys } from '@/components/weeklyReview/trainingDecisionCopy';
@@ -280,7 +281,7 @@ export default function WeeklyReviewScreen() {
   ];
 
   const viewingLatest = !selectedReview && !requestedDay;
-  const reviewable = !!data && hasWeeklyActivity(data.activity);
+  const reviewable = !!data && hasWeeklyActivity(data.activity, trackingFocus);
   const dismissWelcome = () => {
     setWelcomeSeen(true);
     SettingsService.set(SETTINGS.weeklyReviewWelcomeSeen, true).catch(() => {});
@@ -361,7 +362,12 @@ export default function WeeklyReviewScreen() {
   if (
     data &&
     welcomeSeen !== null &&
-    shouldShowWeeklyReviewWelcome({ seen: welcomeSeen, activity: data.activity, viewingLatest })
+    shouldShowWeeklyReviewWelcome({
+      seen: welcomeSeen,
+      activity: data.activity,
+      viewingLatest,
+      focus: trackingFocus,
+    })
   ) {
     modal = (
       <WeeklyReviewWelcome
@@ -471,6 +477,19 @@ export default function WeeklyReviewScreen() {
                       }).format(data.period.next),
                     })}
                   </Text>
+                ) : null}
+
+                {!showTraining &&
+                data.training.canDecide &&
+                !data.training.decision &&
+                data.training.comebackCheckin ? (
+                  <SkinBox className="rounded-card border border-border-light bg-bg-card p-4">
+                    <ComebackCheckinPrompt
+                      week={data.training.comebackCheckin.week}
+                      busy={busy}
+                      onAnswer={answerComebackCheckin}
+                    />
+                  </SkinBox>
                 ) : null}
 
                 {showTraining ? (

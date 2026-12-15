@@ -506,12 +506,17 @@
       "v2_20_17": {
         "trackingFocus": {
           "title": "Adaptez l'accueil à ce que vous suivez",
-          "description": "Vous ne suivez que vos entraînements ou seulement vos repas ? Choisissez votre priorité et Musclog adapte l'accueil, les raccourcis et les rappels. Votre historique reste enregistré et vous pouvez changer à tout moment dans Réglages.",
+          "description": "Vous ne suivez que vos séances ou seulement vos repas ? Choisissez ce que vous suivez, et l'accueil, la barre du bas et les rappels s'adaptent. Alimentation et Séances restent dans le menu du compte, et rien n'est supprimé. Vous pouvez changer plus tard dans Réglages → Apparence et accueil → Ce que tu suis.",
           "choiceTitle": "Que souhaitez-vous suivre ?",
           "options": {
             "both": "Séances et nutrition",
             "workout": "Séances",
             "nutrition": "Nutrition"
+          },
+          "optionDescriptions": {
+            "both": "L'accueil reste tel qu'aujourd'hui.",
+            "workout": "La séance du jour passe en premier. Avec les commandes vocales configurées, le bouton central devient le micro. Pas de rappels alimentaires.",
+            "nutrition": "Calories et repas passent en premier. Pas de rappels d'entraînement."
           }
         }
       }
