@@ -8,7 +8,7 @@ import { isPlated } from '@/utils/skin';
 
 export type IconButtonSize = 'sm' | 'md' | 'lg';
 
-export type IconButtonVariant = 'filled' | 'elevated' | 'ghost' | 'media';
+export type IconButtonVariant = 'filled' | 'elevated' | 'ghost' | 'header' | 'media';
 
 type IconButtonProps = {
   icon: LucideIcon;
@@ -33,6 +33,7 @@ const SURFACE: Record<IconButtonVariant, string> = {
   filled: 'rounded-control bg-bg-tint',
   elevated: 'rounded-control bg-bg-cardElevated',
   ghost: 'rounded-full',
+  header: 'rounded-full',
   media: 'rounded-full',
 };
 
@@ -75,13 +76,17 @@ function PlatedIconButton({
       testID={testID}
       style={disabled ? { opacity: theme.colors.opacity.medium } : undefined}
     >
-      {(ink) => (
-        <Icon
-          size={theme.iconSize[config.icon]}
-          color={color ?? ink}
-          fill={filled ? (color ?? ink) : 'none'}
-        />
-      )}
+      {(ink) => {
+        const iconColor = variant === 'header' ? ink : (color ?? ink);
+
+        return (
+          <Icon
+            size={theme.iconSize[config.icon]}
+            color={iconColor}
+            fill={filled ? iconColor : 'none'}
+          />
+        );
+      }}
     </PlatedKey>
   );
 }

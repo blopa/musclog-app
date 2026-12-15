@@ -2,9 +2,12 @@ import { Plus, TrendingUp } from 'lucide-react-native';
 import { ComponentType, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import { Sticker } from '@/components/skin/Sticker';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { fitLabelFontSize, insetWidth, WORD_GLYPH_RATIO } from '@/utils/fitText';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
 
@@ -21,6 +24,7 @@ type StatCardProps = {
   icon: ComponentType<{ size: number; color: string }>;
   iconColor: string;
   action?: { label: string; onPress: () => void };
+  tone?: ToneName;
 };
 
 export function StatCard({
@@ -32,8 +36,10 @@ export function StatCard({
   icon: Icon,
   iconColor,
   action,
+  tone,
 }: StatCardProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const cardPadding = theme.spacing.padding.base;
   const { width: cardWidth, fontScale, onLayout } = useMeasuredWidth();
   const unitGlyphWidth = theme.typography.fontSize.sm * WORD_GLYPH_RATIO;
@@ -58,9 +64,12 @@ export function StatCard({
 
   const changeColor = getChangeColor();
 
+  const palette = tone && isPlated(theme.skin) ? theme.skin.tones[tone] : null;
+
   return (
     <GenericCard
       variant="flat"
+      tone={tone}
       fill
       isPressable={action !== undefined}
       onPress={action?.onPress}
@@ -68,33 +77,54 @@ export function StatCard({
     >
       <View style={{ padding: cardPadding }} onLayout={onLayout}>
         <View className="mb-2 flex-row items-start justify-between">
-          <Text className="text-sm text-text-secondary">{title}</Text>
-          <Icon size={theme.iconSize.sm} color={iconColor} />
+          <Text
+            className="min-w-0 flex-1 text-sm text-text-secondary"
+            style={palette ? { color: palette.ink, fontWeight: '600' } : undefined}
+          >
+            {title}
+          </Text>
+          {palette ? (
+            <Sticker size={theme.size['8']} tone="paper" tilt={-4}>
+              {(ink) => <Icon size={theme.iconSize.sm} color={ink} />}
+            </Sticker>
+          ) : (
+            <Icon size={theme.iconSize.sm} color={iconColor} />
+          )}
         </View>
         <View className="mb-1 flex-row items-baseline" style={{ gap: UNIT_GAP }}>
           <Text
-            className="font-bold tabular-nums text-text-primary"
-            style={{ fontSize: valueSize }}
+            className="pr-1 font-bold tabular-nums text-text-primary"
+            style={[
+              { fontSize: valueSize },
+              palette ? [{ color: palette.ink }, displayFont] : undefined,
+            ]}
             numberOfLines={1}
           >
             {value}
           </Text>
-          {unit ? <Text className="text-sm text-text-secondary">{unit}</Text> : null}
+          {unit ? (
+            <Text
+              className="text-sm text-text-secondary"
+              style={palette ? { color: palette.inkSoft } : undefined}
+            >
+              {unit}
+            </Text>
+          ) : null}
         </View>
         {change ? (
           <View className="flex-row items-center gap-1">
-            <TrendingUp size={theme.iconSize.xs} color={changeColor} />
-            <Text className="text-xs font-medium" style={{ color: changeColor }}>
+            <TrendingUp size={theme.iconSize.xs} color={palette?.ink ?? changeColor} />
+            <Text className="text-xs font-medium" style={{ color: palette?.ink ?? changeColor }}>
               {change}
             </Text>
           </View>
         ) : null}
         {action ? (
           <View className="mt-1 flex-row items-center gap-1">
-            <Plus size={theme.iconSize.sm} color={theme.colors.accent.primary} />
+            <Plus size={theme.iconSize.sm} color={palette?.ink ?? theme.colors.accent.primary} />
             <Text
               className="shrink text-sm font-semibold"
-              style={{ color: theme.colors.accent.primary }}
+              style={{ color: palette?.ink ?? theme.colors.accent.primary }}
             >
               {action.label}
             </Text>

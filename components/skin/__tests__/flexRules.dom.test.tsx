@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { PlatedOptionCard } from '@/components/skin/PlatedOptionRow';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
@@ -84,6 +85,12 @@ describe('plated layout rules', () => {
       <GenericCard isPressable fill onPress={jest.fn()}>
         <Text>Content</Text>
       </GenericCard>,
+    ],
+    [
+      'a list row',
+      <PlatedOptionCard index={0} selected={false}>
+        {() => <Text>Content</Text>}
+      </PlatedOptionCard>,
     ],
   ])('leaves no box of %s to stretch over the screen', (_name, element) => {
     const { container } = render(element);

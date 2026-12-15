@@ -1,4 +1,4 @@
-import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
+import { Apple, BookOpen, Camera, MoreVertical, Trash2 } from 'lucide-react-native';
 import { type SetStateAction, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
@@ -15,8 +15,8 @@ import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
+import { IconButton } from '@/components/theme/IconButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
@@ -685,10 +685,11 @@ function CreateMealForm({
       title={getTitle()}
       headerRight={
         !isQuickTrack && meal ? (
-          <MenuButton
+          <IconButton
+            icon={MoreVertical}
+            variant="header"
+            color={theme.colors.text.secondary}
             accessibilityLabel={t('common.a11y.moreOptions')}
-            size="md"
-            className="p-2"
             onPress={() => setMealOptionsMenuVisible(true)}
           />
         ) : undefined

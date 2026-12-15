@@ -1,5 +1,6 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
@@ -11,6 +12,7 @@ type PlatedListProps = {
   children: ReactNode;
   header?: ReactNode;
   plateTone?: ToneName;
+  press?: SharedValue<number>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
@@ -28,7 +30,7 @@ function PlatedDivider() {
   );
 }
 
-export function PlatedList({ children, header, plateTone, style, testID }: PlatedListProps) {
+export function PlatedList({ children, header, plateTone, press, style, testID }: PlatedListProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
   const rows = Children.toArray(children).filter((child) => isValidElement(child));
@@ -42,6 +44,7 @@ export function PlatedList({ children, header, plateTone, style, testID }: Plate
       outline="regular"
       tier="rect"
       radius={theme.borderRadius.card}
+      press={press}
       style={style}
       faceStyle={{ overflow: 'hidden' }}
       testID={testID}

@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -68,7 +69,14 @@ export function Accordion({
             ) : (
               <>
                 {Icon ? (
-                  <Icon size={theme.iconSize.md} color={theme.colors.accent.primary} />
+                  <Sticker
+                    size={32}
+                    tilt={-4}
+                    flatStyle={{ height: theme.iconSize.md, width: theme.iconSize.md }}
+                    flatInk={theme.colors.accent.primary}
+                  >
+                    {(ink) => <Icon size={theme.iconSize.md} color={ink} />}
+                  </Sticker>
                 ) : null}
                 <Text className="text-base font-semibold text-text-primary">
                   {title}

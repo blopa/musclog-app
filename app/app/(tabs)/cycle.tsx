@@ -198,7 +198,7 @@ export default function CycleScreen() {
         actions={
           <IconButton
             icon={Settings}
-            variant="ghost"
+            variant="header"
             accessibilityLabel={t('cycle.settings.title')}
             onPress={() => setPanel({ kind: 'settings' })}
           />

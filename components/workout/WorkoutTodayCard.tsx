@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { TextButton } from '@/components/theme/TextButton';
@@ -22,6 +23,8 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 import { isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
+
+const TODAY_ICON_SIZE = 44;
 
 function TodaySurface({ children, active }: { children: ReactNode; active?: boolean }) {
   const { skin } = useTheme();
@@ -231,9 +234,14 @@ export function WorkoutTodayCard({
       {primary ? (
         <View className="gap-3">
           <View className="flex-row items-center gap-3">
-            <View className="h-11 w-11 items-center justify-center rounded-control bg-accent-primary/10">
-              <Dumbbell size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </View>
+            <Sticker
+              size={TODAY_ICON_SIZE}
+              tilt={-4}
+              flatClassName="h-11 w-11 items-center justify-center rounded-control bg-accent-primary/10"
+              flatInk={theme.colors.accent.primary}
+            >
+              {(ink) => <Dumbbell size={theme.iconSize.md} color={ink} />}
+            </Sticker>
             <View className="min-w-0 flex-1">
               <Text className="text-lg font-semibold text-text-primary" numberOfLines={2}>
                 {primary.template.name}

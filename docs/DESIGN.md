@@ -89,6 +89,19 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
 - **The calorie target is a hero slab.** `CalorieTargetCard` is a primary-tone slab with a pink plate, display-font figure, plated plus and minus keys and a tilted chip for deficit, surplus or maintenance.
 - **The first-workout plan preview is a hero slab over stickers.** `PlanPreviewCard` (`components/onboarding/PlanPreviewCard.tsx`) puts the plan name and tilted stat chips on a primary-tone slab with a pink plate, then gives each day its own row on a cycling plate, never boxes inside a box.
 - **A titled section is a band card.** `PlatedBandCard` (`components/skin/PlatedBandCard.tsx`) is a plated card with its title in the display face on a coloured band, and optional sticker, subtitle and square keys, which drop under the title when it needs the room. Past workout details uses it for the volume trend, the muscles worked and every exercise (tones cycle down the list, with the plate matching); above them the total time is a primary-tone hero slab over two `PlatedStatTile`s, and a best set is a yellow sticker row.
+- **Lists of workouts, sessions and templates are band cards too.** The workout history list (`PlatedHistoryCard`),
+  Browse templates (band colour = difficulty, named in the subtitle), the workout preview's exercises and set tables,
+  and its recommendation rows are `PlatedBandCard`s. Figures under a band are a `PlatedStatStrip` (ruled cells, not
+  boxes), small facts are tilted `PlatedChip`s, `onPress` makes the whole card press into its plate, and list tones
+  cycle through `LIST_CARD_TONES`. The preview's name, description and volume sit on a primary hero slab
+  (`PlatedSessionHero`).
+- **No bare tiles or pill clusters on Retro.** A list row is a plated option card with a sticker or plated
+  thumbnail (data lists, exercise lists, the session overview, food results); a round icon tile is a `Sticker`
+  (notifications, modal headers, avatars, accordion icons); profile stats are toned cards and Progress figures
+  are `PlatedStatTile`s under `PlatedHeadingTag`s, with chart sections as band cards. An exercise's facts over
+  its photo are `PlatedChip`s with a caption.
+- **A header's icon action is `IconButton variant="header"`**: a bare icon on flat themes, a square plated key on
+  Retro, so it matches the back button. Don't put a `MenuButton` in a screen or modal header.
 - **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
   and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
   one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.
@@ -448,20 +461,20 @@ Use the shared components under `components/theme/` before adding a local button
 Every pressable should cover its visible surface and provide feedback through state, haptics where
 appropriate, or both. Pick by what the control is, not by how it looks today:
 
-| Control                                                                 | Component                                                                  |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Labeled action (primary, secondary, outline, destructive)               | `Button`                                                                   |
-| Text-only secondary action ("Show all", "Edit goal", a quiet "Discard") | `TextButton` (`tone`: `accent` / `danger` / `muted`)                       |
-| Icon-only action (steppers, prev/next, back, more, remove ×)            | `IconButton` (`filled` / `elevated` / `ghost`; `media` over a photo)       |
-| One choice among several, or a compact action pill                      | `Chip` (`outline` for choices, `solid` for actions and the weekday picker) |
-| A row that opens something (history entry, sheet action, rule summary)  | `ListRow` (`card` / `filled`; `grouped` inside a `ListGroup`)              |
-| A list of settings, menu items or destinations                          | `ListGroup` of `ListRow variant="grouped"` (or `SettingsCard` rows)        |
-| A small heading above a group of content                                | `SectionLabel`                                                             |
-| A screen's title, back button and header actions                        | `ScreenHeader` (see Screen headers)                                        |
-| Two to five mutually exclusive options shown side by side               | `SegmentedControl` — one form per screen (see below)                       |
-| A number the user types, kept as their own text                         | `NumericTextField` (`hero` / `field` / `cell`)                             |
-| A number the control owns (portion, plate weight)                       | `StepperInput` / `StepperInlineInput`                                      |
-| A search box or any labeled text field                                  | `TextInput` (`label=""` + a `Search` icon for search); never a raw input   |
+| Control                                                                 | Component                                                                    |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Labeled action (primary, secondary, outline, destructive)               | `Button`                                                                     |
+| Text-only secondary action ("Show all", "Edit goal", a quiet "Discard") | `TextButton` (`tone`: `accent` / `danger` / `muted`)                         |
+| Icon-only action (steppers, prev/next, back, more, remove ×)            | `IconButton` (`filled` / `elevated` / `ghost`; `header`; `media` on a photo) |
+| One choice among several, or a compact action pill                      | `Chip` (`outline` for choices, `solid` for actions and the weekday picker)   |
+| A row that opens something (history entry, sheet action, rule summary)  | `ListRow` (`card` / `filled`; `grouped` inside a `ListGroup`)                |
+| A list of settings, menu items or destinations                          | `ListGroup` of `ListRow variant="grouped"` (or `SettingsCard` rows)          |
+| A small heading above a group of content                                | `SectionLabel`                                                               |
+| A screen's title, back button and header actions                        | `ScreenHeader` (see Screen headers)                                          |
+| Two to five mutually exclusive options shown side by side               | `SegmentedControl` — one form per screen (see below)                         |
+| A number the user types, kept as their own text                         | `NumericTextField` (`hero` / `field` / `cell`)                               |
+| A number the control owns (portion, plate weight)                       | `StepperInput` / `StepperInlineInput`                                        |
+| A search box or any labeled text field                                  | `TextInput` (`label=""` + a `Search` icon for search); never a raw input     |
 
 **`SegmentedControl`: full width or `pill`, never both on one screen.** (`pill` names the compact form; it is drawn on the control radius like the full-width track, not as a capsule.) The full-width variants
 (`elevated`, `outline`, `gradient` differ only in their track) are for a choice that switches what
@@ -581,7 +594,7 @@ Place `components/theme/ScreenHeader.tsx` above the scroll view so the way back 
 A screen that shows the bottom bar passes its `destination` and the header picks the form from the
 user's slots (`resolveScreenHeaderForm`), since the same screen can be a tab for one person and a
 pushed screen for another. A screen that hides the bar (Progress, Settings) passes none and is
-always pushed. Trailing actions are ghost `IconButton`s or `MenuButton`s with an accessible label;
+always pushed. Trailing actions are `IconButton variant="header"` with an accessible label;
 a list screen's create button is the exception, a labelled accent text button (`HeaderCreateButton`).
 `subtitle` is one line on where in the screen's content you are (Cycle's phase, the reviewed
 week); `center` replaces the title with a control that already says that (Food's day navigator),

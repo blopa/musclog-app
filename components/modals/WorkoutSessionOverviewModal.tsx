@@ -4,7 +4,9 @@ import {
   ChevronRight,
   Clock,
   Dumbbell,
+  MoreVertical,
   Play,
+  Tag,
   XCircle,
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
@@ -13,14 +15,20 @@ import { Image, ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { PlatedChip } from '@/components/skin/PlatedChip';
+import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
-import { MenuButton } from '@/components/theme/MenuButton';
+import { IconButton } from '@/components/theme/IconButton';
+import { SkinTag } from '@/components/theme/SkinTag';
 import { isWorkoutType } from '@/constants/workoutTypes';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 import {
   isPerformedWorkoutSet,
   isResolvedWorkoutSet,
@@ -54,6 +62,7 @@ function WorkoutInfo({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const displayFont = useDisplayFont();
 
   if (isLoading) {
     return (
@@ -68,6 +77,46 @@ function WorkoutInfo({
           </View>
         </View>
       </GenericCard>
+    );
+  }
+
+  if (isPlated(theme.skin)) {
+    const { tones } = theme.skin;
+    const { ink } = tones.primary;
+
+    return (
+      <SkinSurface
+        tone="primary"
+        plate="lg"
+        plateTone="pink"
+        outline="strong"
+        outlineColor={tones.dark.outline}
+        tier="slab"
+        seed="session-overview"
+        radius={theme.borderRadius.card}
+        faceClassName="gap-4 px-5 py-6"
+        decor={[{ shape: 'sparks', tone: 'pink', anchor: 'topRight', x: 12, y: 8, size: 22 }]}
+      >
+        <Text
+          accessibilityRole="header"
+          className="pr-6 text-2xl font-bold"
+          style={[{ color: ink }, displayFont]}
+        >
+          {workoutLog?.workoutName || t('workout.workout')}
+        </Text>
+        <View className="flex-row flex-wrap gap-2 pb-1">
+          {workoutLog?.type && isWorkoutType(workoutLog.type) ? (
+            <PlatedChip icon={Tag} label={t(`workout.type.${workoutLog.type}`)} tone="paper" />
+          ) : null}
+          <PlatedChip icon={Clock} label={t('workout.inProgress')} tone="cyan" index={1} />
+          <PlatedChip
+            icon={Dumbbell}
+            label={t('workout.exercises', { count: exerciseCount })}
+            tone="yellow"
+            index={2}
+          />
+        </View>
+      </SkinSurface>
     );
   }
 
@@ -107,6 +156,7 @@ function WorkoutInfo({
 }
 
 function ExerciseCard({
+  index,
   name,
   imageUrl,
   status,
@@ -114,6 +164,7 @@ function ExerciseCard({
   totalSets,
   onPress,
 }: {
+  index: number;
   name: string;
   imageUrl: string;
   status: ExerciseStatus;
@@ -123,6 +174,7 @@ function ExerciseCard({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const displayFont = useDisplayFont();
 
   const isCompleted = status === 'completed';
   const isSkipped = status === 'skipped';
@@ -154,6 +206,58 @@ function ExerciseCard({
 
     return 'text-text-secondary';
   }, [isCompleted, isInProgress, isSkipped]);
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedOptionCard index={index} selected={false} dimmed={isSkipped} onPress={onPress}>
+        {() => (
+          <>
+            <PlatedOptionTile
+              index={index}
+              imageUrl={imageUrl?.trim() || undefined}
+              art={
+                imageUrl?.trim() ? undefined : (
+                  <Image
+                    source={FALLBACK_EXERCISE_IMAGE}
+                    style={{ width: '100%', height: '100%' }}
+                    resizeMode="cover"
+                  />
+                )
+              }
+            />
+            <View className="min-w-0 flex-1 gap-2">
+              <Text className={`text-base font-semibold ${titleClassName}`} style={displayFont}>
+                {name}
+              </Text>
+              {isSkipped ? (
+                <SkinTag
+                  label={t('workout.skipped')}
+                  tone="neutral"
+                  className="self-start rounded-tag px-2 py-0.5"
+                />
+              ) : (
+                <View className="flex-row flex-wrap gap-1.5">
+                  {Array.from({ length: totalSets }).map((_, i) => (
+                    <View
+                      key={i}
+                      className={`h-2.5 w-6 rounded-tag border border-text-primary ${
+                        i < setsCompleted ? 'bg-accent-primary' : ''
+                      }`}
+                    />
+                  ))}
+                </View>
+              )}
+            </View>
+            {isCompleted ? (
+              <CheckCircle size={theme.iconSize.lg} color={theme.colors.accent.primary} />
+            ) : (
+              <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.secondary} />
+            )}
+          </>
+        )}
+      </PlatedOptionCard>
+    );
+  }
 
   return (
     <GenericCard variant="flat" isPressable onPress={onPress}>
@@ -247,9 +351,10 @@ function ExerciseList({
           {t('workout.workoutSequence')}
         </Text>
         <View className="gap-3">
-          {exercises.map((exercise) => (
+          {exercises.map((exercise, index) => (
             <ExerciseCard
               key={exercise.id}
+              index={index}
               name={exercise.name}
               imageUrl={exercise.imageUrl}
               status={exercise.status}
@@ -417,10 +522,10 @@ export default function WorkoutSessionOverviewModal({
       title={t('workout.sessionOverview')}
       scrollable={false}
       headerRight={
-        <MenuButton
+        <IconButton
+          icon={MoreVertical}
+          variant="header"
           accessibilityLabel={t('common.a11y.moreOptions')}
-          size="lg"
-          color={theme.colors.text.primary}
           onPress={() => setIsMenuVisible(true)}
         />
       }

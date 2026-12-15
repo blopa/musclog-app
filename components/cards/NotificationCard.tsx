@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -34,12 +35,15 @@ export function NotificationCard({
   const { t } = useTranslation();
   const content = (
     <View className="flex-row gap-4">
-      <View
-        className="h-14 w-14 flex-shrink-0 items-center justify-center rounded-full"
-        style={{ backgroundColor: iconBg }}
+      <Sticker
+        size={56}
+        tilt={-4}
+        tone="dark"
+        flatClassName="h-14 w-14 flex-shrink-0 items-center justify-center rounded-full"
+        flatStyle={{ backgroundColor: iconBg }}
       >
-        {icon}
-      </View>
+        {() => icon}
+      </Sticker>
 
       <View className="min-w-0 flex-1">
         <View className="mb-2 flex-row items-start justify-between gap-2">

@@ -9,14 +9,19 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { FilterTabs } from '@/components/FilterTabs';
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { PlatedStatStrip } from '@/components/skin/PlatedStatStrip';
+import { Sticker } from '@/components/skin/Sticker';
 import { TextInput } from '@/components/theme/TextInput';
 import {
   getWorkoutTemplates,
   type RawWorkoutTemplate,
   type WorkoutTemplateDifficulty,
 } from '@/data/workoutTemplates';
+import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -101,6 +106,14 @@ const getNormalizedTemplates = (t: TFunction, locale: string) => {
   return normalizedTemplates;
 };
 
+const STICKER_SIZE = 36;
+
+const DIFFICULTY_TONES: Record<WorkoutTemplateDifficulty, ToneName> = {
+  beginner: 'primary',
+  intermediate: 'orange',
+  advanced: 'pink',
+};
+
 type BrowseTemplatesModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -116,6 +129,7 @@ export function BrowseTemplatesModal({
 }: BrowseTemplatesModalProps) {
   const { i18n, t } = useTranslation();
   const theme = useTheme();
+  const isCramped = useIsCramped();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -161,6 +175,43 @@ export function BrowseTemplatesModal({
 
   const renderTemplateCard = (template: WorkoutTemplate) => {
     const difficultyColors = getDifficultyColor(template.difficulty);
+    const difficultyLabel = t(`workouts.browseTemplatesModal.tabs.${template.difficulty}`);
+
+    if (isPlated(theme.skin)) {
+      const tone = DIFFICULTY_TONES[template.difficulty];
+
+      return (
+        <PlatedBandCard
+          key={template.id}
+          tone={tone}
+          plateTone={tone}
+          title={template.title}
+          subtitle={difficultyLabel}
+          onPress={() => onTemplateSelect?.(template)}
+          leading={
+            isCramped ? null : (
+              <Sticker size={STICKER_SIZE} tone="paper" tilt={-4}>
+                {(ink) => <MaterialIcons name={template.icon} size={20} color={ink} />}
+              </Sticker>
+            )
+          }
+        >
+          <PlatedStatStrip
+            stats={[
+              {
+                label: t('workouts.browseTemplatesModal.stats.duration'),
+                value: template.duration,
+              },
+              {
+                label: t('workouts.browseTemplatesModal.stats.exercises'),
+                value: template.exercises,
+              },
+              { label: t('workouts.browseTemplatesModal.stats.sets'), value: template.sets },
+            ]}
+          />
+        </PlatedBandCard>
+      );
+    }
 
     return (
       <GenericCard
@@ -186,7 +237,7 @@ export function BrowseTemplatesModal({
               }}
             >
               <Text className="text-xs font-semibold" style={{ color: difficultyColors.text }}>
-                {t(`workouts.browseTemplatesModal.tabs.${template.difficulty}`)}
+                {difficultyLabel}
               </Text>
             </View>
           </View>

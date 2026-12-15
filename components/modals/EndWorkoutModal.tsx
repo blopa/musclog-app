@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -70,13 +71,14 @@ export function EndWorkoutModal({
               >
                 <View className="min-w-0 flex-1 flex-row items-center gap-3">
                   {cramped ? null : (
-                    <View className="h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg-tint">
-                      <Flag
-                        size={theme.iconSize.sm}
-                        color={theme.colors.accent.primary}
-                        fill={theme.colors.accent.primary}
-                      />
-                    </View>
+                    <Sticker
+                      size={48}
+                      tilt={-4}
+                      flatClassName="h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg-tint"
+                      flatInk={theme.colors.accent.primary}
+                    >
+                      {(ink) => <Flag size={theme.iconSize.sm} color={ink} fill={ink} />}
+                    </Sticker>
                   )}
                   <Text className="min-w-0 flex-1 text-lg font-semibold text-text-primary">
                     {t('endWorkout.title')}

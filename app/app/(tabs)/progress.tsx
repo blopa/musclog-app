@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { RefreshCw, Ruler, Scale, Utensils } from 'lucide-react-native';
+import { MoreVertical, RefreshCw, Ruler, Scale, Utensils } from 'lucide-react-native';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, ScrollView, View } from 'react-native';
@@ -30,7 +30,7 @@ import { WeeklyMuscleSetsCard } from '@/components/progress/WeeklyMuscleSetsCard
 import { WorkoutCharts } from '@/components/progress/WorkoutCharts';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { MenuButton } from '@/components/theme/MenuButton';
+import { IconButton } from '@/components/theme/IconButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipContext';
 import { useAiEnabled } from '@/hooks/useAiEnabled';
@@ -160,7 +160,10 @@ export default function ProgressScreen() {
         title={t('progress.title')}
         lockArea="progress"
         actions={
-          <MenuButton
+          <IconButton
+            icon={MoreVertical}
+            variant="header"
+            color={theme.colors.text.secondary}
             onPress={() => setShowMenu(true)}
             accessibilityLabel={t('progress.quickActions')}
           />

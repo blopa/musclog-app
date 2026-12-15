@@ -5,6 +5,7 @@ import { Platform, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import { TextInput } from '@/components/theme/TextInput';
@@ -139,12 +140,15 @@ export function SessionFeedbackModal({
   );
 
   const headerIcon = (
-    <View
-      className="h-10 w-10 items-center justify-center rounded-full"
-      style={{ backgroundColor: theme.colors.accent.primary10 }}
+    <Sticker
+      size={40}
+      tilt={-4}
+      flatClassName="h-10 w-10 items-center justify-center rounded-full"
+      flatStyle={{ backgroundColor: theme.colors.accent.primary10 }}
+      flatInk={theme.colors.accent.primary}
     >
-      <ThumbsUp size={theme.iconSize.md} color={theme.colors.accent.primary} />
-    </View>
+      {(ink) => <ThumbsUp size={theme.iconSize.md} color={ink} />}
+    </Sticker>
   );
 
   return (

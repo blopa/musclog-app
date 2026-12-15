@@ -45,6 +45,8 @@ export type PlatedSkin = SkinShape & {
 
 export type Skin = FlatSkin | PlatedSkin;
 
+export const LIST_CARD_TONES: readonly ToneName[] = ['cyan', 'pink', 'orange', 'lilac'];
+
 const LIST_TILTS = [-3, 2, -2, 3, -1];
 
 export function tiltFor(index: number): number {

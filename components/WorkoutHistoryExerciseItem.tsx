@@ -2,10 +2,14 @@ import { Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { SkinBox } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import Exercise from '@/database/models/Exercise';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated, LIST_CARD_TONES, type PlatedSkin, tiltFor } from '@/utils/skin';
 
 import { PARTIALS_COLUMN_FLEX, SetData, SetRow, WEIGHT_COLUMN_FLEX } from './WorkoutHistorySetRow';
 
@@ -25,7 +29,130 @@ type ExerciseItemProps = {
   isPreview?: boolean;
 };
 
-export function ExerciseItem({
+export function ExerciseItem(props: ExerciseItemProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? (
+    <PlatedExerciseItem {...props} skin={skin} />
+  ) : (
+    <FlatExerciseItem {...props} />
+  );
+}
+
+const STICKER_SIZE = 32;
+
+function PlatedExerciseItem({
+  exercise,
+  weightUnitKey = 'workoutSession.kg',
+  isPreview = false,
+  skin,
+}: ExerciseItemProps & { skin: PlatedSkin }) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const displayFont = useDisplayFont();
+  const isCramped = useIsCramped();
+  const index = exercise.exerciseNumber - 1;
+  const tone = LIST_CARD_TONES[index % LIST_CARD_TONES.length];
+  const number = t('workoutHistory.exercise', { number: exercise.exerciseNumber });
+  const subtitle = exercise.time
+    ? t('common.joinDot', { first: exercise.time, second: number })
+    : number;
+  const columnClass = 'text-center text-xs font-semibold text-text-primary';
+
+  return (
+    <View className="mb-3">
+      <PlatedBandCard
+        tone={tone}
+        plateTone={tone}
+        title={exercise.name ?? ''}
+        subtitle={subtitle}
+        leading={
+          isCramped ? null : (
+            <Sticker size={STICKER_SIZE} tone="paper" tilt={tiltFor(index)}>
+              {(ink) => (
+                <Text className="text-base font-semibold" style={[{ color: ink }, displayFont]}>
+                  {exercise.exerciseNumber}
+                </Text>
+              )}
+            </Sticker>
+          )
+        }
+      >
+        <View
+          className="flex-row px-2"
+          style={{
+            borderBottomColor: skin.tones.dark.outline,
+            borderBottomWidth: skin.outline.regular,
+          }}
+        >
+          <View className="w-8 items-center py-2">
+            <Text className={columnClass}>#</Text>
+          </View>
+          <View className="min-w-0 items-center px-0.5 py-2" style={{ flex: WEIGHT_COLUMN_FLEX }}>
+            <Text className={columnClass}>{t('workoutSession.weight')}</Text>
+          </View>
+          <View className="min-w-0 flex-1 items-center px-0.5 py-2">
+            <Text className={columnClass}>{t('workoutSession.reps')}</Text>
+          </View>
+          {!isPreview ? (
+            <View
+              className="min-w-0 items-center px-0.5 py-2"
+              style={{ flex: PARTIALS_COLUMN_FLEX }}
+            >
+              <Text className={columnClass}>{t('workoutSession.partials')}</Text>
+            </View>
+          ) : null}
+        </View>
+
+        <View className="gap-1 p-2">
+          {exercise.sets.map((set, setIndex) => (
+            <SetRow
+              key={set.setNumber}
+              set={set}
+              isLast={setIndex === exercise.sets.length - 1}
+              isPreview={isPreview}
+              weightUnitSuffix={t(weightUnitKey)}
+            />
+          ))}
+        </View>
+
+        {exercise.setProgress && exercise.setProgress.length > 0 ? (
+          <View className="flex-row gap-2 px-3 pb-3">
+            {exercise.setProgress.map((progress, setIndex) => {
+              const isSkipped = exercise.sets[setIndex]?.isSkipped ?? false;
+
+              return (
+                <View key={setIndex} className="flex-1 gap-1">
+                  <View
+                    className="h-3 overflow-hidden"
+                    style={{
+                      borderColor: skin.tones.dark.outline,
+                      borderRadius: theme.borderRadius.tag,
+                      borderWidth: skin.outline.regular,
+                    }}
+                  >
+                    <View
+                      className="h-full"
+                      style={{ width: `${progress}%`, backgroundColor: skin.tones[tone].fill }}
+                    />
+                  </View>
+                  <Text
+                    className="text-xs font-semibold text-text-secondary"
+                    style={{ textDecorationLine: isSkipped ? 'line-through' : 'none' }}
+                  >
+                    {t('workoutHistory.set', { number: setIndex + 1 })}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
+      </PlatedBandCard>
+    </View>
+  );
+}
+
+function FlatExerciseItem({
   exercise,
   isLast,
   weightUnitKey = 'workoutSession.kg',

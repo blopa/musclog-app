@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { Download, Edit, Info, RefreshCw, Share2, Trophy } from 'lucide-react-native';
+import { Download, Edit, Info, MoreVertical, RefreshCw, Share2, Trophy } from 'lucide-react-native';
 import { type ComponentProps, createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
@@ -12,6 +12,7 @@ import { PlatedKey } from '@/components/skin/PlatedKey';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
+import { IconButton } from '@/components/theme/IconButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
 import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary';
@@ -44,7 +45,7 @@ import { layoutTableColumns } from '@/utils/fitText';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
+import { isPlated, LIST_CARD_TONES, tiltFor } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -349,7 +350,6 @@ type ExerciseCardProps = {
   onInfo?: (exerciseId: string) => void;
 };
 
-const EXERCISE_TONES: ToneName[] = ['cyan', 'pink', 'orange', 'lilac'];
 const EXERCISE_STICKER_SIZE = 32;
 const EXERCISE_KEY_FACE = 34;
 
@@ -362,7 +362,7 @@ function PlatedExerciseCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const isCramped = useIsCramped();
-  const tone = EXERCISE_TONES[index % EXERCISE_TONES.length];
+  const tone = LIST_CARD_TONES[index % LIST_CARD_TONES.length];
 
   return (
     <View style={{ opacity: exercise.isSkipped ? 0.7 : 1 }}>
@@ -827,12 +827,11 @@ export default function PastWorkoutDetailModal({
   };
 
   const headerRight = (
-    <MenuButton
+    <IconButton
+      icon={MoreVertical}
+      variant="header"
       accessibilityLabel={t('common.a11y.moreOptions')}
-      size="md"
-      color={theme.colors.text.primary}
       onPress={() => setIsMenuVisible(true)}
-      className="h-10 w-10"
     />
   );
 

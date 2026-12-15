@@ -2,6 +2,7 @@ import { Clock, Dumbbell, Layers, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { PlatedChip } from '@/components/skin/PlatedChip';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
@@ -84,20 +85,7 @@ function PlatedPlanPreviewCard(props: PlanPreviewCardProps) {
         ) : null}
         <View className="flex-row flex-wrap gap-2 pb-2">
           {stats.map(({ Icon, label, tone }, index) => (
-            <SkinSurface
-              key={tone}
-              tone={tone}
-              plate="sm"
-              outlineColor={tones.dark.outline}
-              radius={theme.borderRadius.tag}
-              style={{ transform: [{ rotate: `${tiltFor(index)}deg` }] }}
-              faceClassName="flex-row items-center gap-1.5 px-2.5 py-1.5"
-            >
-              <Icon size={theme.iconSize.xs} color={tones[tone].ink} strokeWidth={2.5} />
-              <Text className="text-xs font-semibold" style={{ color: tones[tone].ink }}>
-                {label}
-              </Text>
-            </SkinSurface>
+            <PlatedChip key={tone} icon={Icon} label={label} tone={tone} index={index} />
           ))}
         </View>
       </SkinSurface>

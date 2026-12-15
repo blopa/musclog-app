@@ -1,8 +1,10 @@
 import { Text, View } from 'react-native';
 
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated, type PlatedSkin } from '@/utils/skin';
 
 export type SetData = Pick<WorkoutLogSet, 'weight' | 'reps' | 'partials'> & {
   setNumber: number;
@@ -22,7 +24,90 @@ type SetRowProps = {
   weightUnitSuffix?: string;
 };
 
-export function SetRow({ set, isPreview = false, weightUnitSuffix }: SetRowProps) {
+export function SetRow(props: SetRowProps) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? <PlatedSetRow {...props} skin={skin} /> : <FlatSetRow {...props} />;
+}
+
+function PlatedSetRow({
+  set,
+  isPreview = false,
+  weightUnitSuffix,
+  skin,
+}: SetRowProps & { skin: PlatedSkin }) {
+  const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const isCramped = useIsCramped();
+  const isSkipped = set.isSkipped ?? false;
+  const sticker = set.isCurrent && !isSkipped ? skin.tones.yellow : null;
+  const badge = skin.tones[set.isWarmup ? 'orange' : 'paper'];
+  const restingColor = isSkipped ? theme.colors.text.tertiary : theme.colors.text.primary;
+  const valueColor = sticker?.ink ?? restingColor;
+  const textDecorationLine = isSkipped ? ('line-through' as const) : ('none' as const);
+  const valueStyle = [{ color: valueColor, textDecorationLine }, displayFont];
+  const partials = set.partials ?? 0;
+
+  return (
+    <View>
+      <View
+        className="flex-row items-center py-1.5"
+        style={{
+          backgroundColor: sticker?.fill,
+          borderColor: sticker?.outline ?? 'transparent',
+          borderRadius: theme.borderRadius.tag,
+          borderWidth: skin.outline.regular,
+          opacity: isSkipped ? 0.7 : 1,
+        }}
+      >
+        <View className="w-8 items-center">
+          <View
+            className="h-6 w-6 items-center justify-center"
+            style={{
+              backgroundColor: badge.fill,
+              borderColor: badge.outline,
+              borderRadius: theme.borderRadius.tag,
+              borderWidth: skin.outline.regular,
+            }}
+          >
+            <Text
+              className="text-xs font-semibold"
+              style={{ color: badge.ink, textDecorationLine }}
+            >
+              {set.isWarmup ? 'W' : set.setNumber}
+            </Text>
+          </View>
+        </View>
+        <View className="min-w-0 items-center px-0.5" style={{ flex: WEIGHT_COLUMN_FLEX }}>
+          <Text
+            className={`${isCramped ? 'text-sm' : 'text-base'} pr-1 tabular-nums`}
+            style={valueStyle}
+          >
+            {set.weight}
+            {weightUnitSuffix ?? ''}
+          </Text>
+        </View>
+        <View className="min-w-0 flex-1 items-center px-0.5">
+          <Text className="pr-1 text-base tabular-nums" style={valueStyle}>
+            {set.reps}
+          </Text>
+        </View>
+        {!isPreview ? (
+          <View className="min-w-0 items-center px-0.5" style={{ flex: PARTIALS_COLUMN_FLEX }}>
+            <Text className="pr-1 text-sm tabular-nums" style={valueStyle}>
+              {partials > 0 ? `+${partials}` : '-'}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {set.setNote ? (
+        <Text className="px-2 py-1 text-sm text-text-secondary">{set.setNote}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+function FlatSetRow({ set, isPreview = false, weightUnitSuffix }: SetRowProps) {
   const theme = useTheme();
   const isCramped = useIsCramped();
   const isCurrent = set.isCurrent;

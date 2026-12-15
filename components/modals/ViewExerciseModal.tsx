@@ -1,7 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { Copy, Pencil, Share2, Trash2, Video, Zap } from 'lucide-react-native';
+import { Copy, MoreVertical, Pencil, Share2, Trash2, Video, Zap } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Linking, Text, View } from 'react-native';
@@ -11,13 +11,14 @@ import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMe
 import { GenericCard } from '@/components/cards/GenericCard';
 import { SettingsCard } from '@/components/cards/SettingsCard';
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
+import { PlatedChip } from '@/components/skin/PlatedChip';
 import {
   StrengthHowItWorks,
   StrengthLevelSummary,
 } from '@/components/strength/StrengthLevelSummary';
 import { Button } from '@/components/theme/Button';
+import { IconButton } from '@/components/theme/IconButton';
 import { ListGroup } from '@/components/theme/ListGroup';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { ExerciseAliasesSection } from '@/components/workout/ExerciseAliasesSection';
 import { ExerciseRestrictionSection } from '@/components/workout/ExerciseRestrictionSection';
 import { ExerciseUserSettingsSection } from '@/components/workout/ExerciseUserSettingsSection';
@@ -29,6 +30,7 @@ import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -51,6 +53,7 @@ import {
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
 import { summarizeOneRepMaxTrend } from '@/utils/oneRepMaxTrend';
+import { isPlated } from '@/utils/skin';
 import { isStrengthGraded } from '@/utils/strengthGradedLifts';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
@@ -83,6 +86,7 @@ export default function ViewExerciseModal({
 }: ViewExerciseModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
+  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const { units } = useSettings();
   const { locale, formatRoundedDecimal } = useFormatAppNumber();
@@ -482,12 +486,11 @@ export default function ViewExerciseModal({
       onClose={onClose}
       title={displayName}
       headerRight={
-        <MenuButton
+        <IconButton
+          icon={MoreVertical}
+          variant="header"
           accessibilityLabel={t('common.a11y.moreOptions')}
-          size="lg"
-          color={theme.colors.text.primary}
           onPress={() => setIsMenuVisible(true)}
-          className="h-10 w-10"
         />
       }
     >
@@ -541,69 +544,91 @@ export default function ViewExerciseModal({
                 style={{ alignSelf: 'flex-start' }}
               />
               <Text
-                className="mb-6 text-4xl font-bold"
-                style={{ color: theme.colors.text.primary }}
+                className="mb-6 pr-1 text-4xl font-bold"
+                style={[{ color: theme.colors.text.primary }, displayFont]}
               >
                 {displayName}
               </Text>
-              <View className="mb-6 flex-row flex-wrap gap-3">
-                <View
-                  style={{
-                    backgroundColor: theme.colors.accent.primary,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 8,
-                    borderRadius: 9999,
-                    paddingHorizontal: 16,
-                    paddingVertical: 8,
-                    overflow: 'hidden',
-                  }}
-                >
-                  <Text
-                    className="text-xs font-medium"
-                    style={{ color: theme.colors.overlay.ink80 }}
-                  >
-                    {t('exercises.viewExercise.primaryMuscle')}
-                  </Text>
-                  <Text className="font-bold" style={{ color: theme.colors.text.primary }}>
-                    {primaryMuscle}
-                  </Text>
+              {isPlated(theme.skin) ? (
+                <View className="mb-4 flex-row flex-wrap gap-3">
+                  <PlatedChip
+                    caption={t('exercises.viewExercise.primaryMuscle')}
+                    label={primaryMuscle}
+                    tone="primary"
+                  />
+                  <PlatedChip
+                    caption={t('exercises.viewExercise.equipment')}
+                    label={equipment}
+                    tone="cyan"
+                    index={1}
+                  />
+                  <PlatedChip
+                    caption={t('exercises.viewExercise.mechanic')}
+                    label={mechanic}
+                    tone="yellow"
+                    index={2}
+                  />
                 </View>
-                <View
-                  className="flex-row items-center gap-2 rounded-full border px-4 py-2"
-                  style={{
-                    backgroundColor: theme.colors.background.notificationCard,
-                    borderColor: theme.colors.background.hairline,
-                  }}
-                >
-                  <Text
-                    className="text-xs font-medium"
-                    style={{ color: theme.colors.overlay.ink80 }}
+              ) : (
+                <View className="mb-6 flex-row flex-wrap gap-3">
+                  <View
+                    style={{
+                      backgroundColor: theme.colors.accent.primary,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 8,
+                      borderRadius: 9999,
+                      paddingHorizontal: 16,
+                      paddingVertical: 8,
+                      overflow: 'hidden',
+                    }}
                   >
-                    {t('exercises.viewExercise.equipment')}
-                  </Text>
-                  <Text className="font-bold" style={{ color: theme.colors.text.primary }}>
-                    {equipment}
-                  </Text>
-                </View>
-                <View
-                  className="flex-row items-center gap-2 rounded-full border px-4 py-2"
-                  style={{
-                    backgroundColor: theme.colors.background.notificationCard,
-                    borderColor: theme.colors.background.hairline,
-                  }}
-                >
-                  <Text
-                    className="text-xs font-medium"
-                    style={{ color: theme.colors.overlay.ink80 }}
+                    <Text
+                      className="text-xs font-medium"
+                      style={{ color: theme.colors.overlay.ink80 }}
+                    >
+                      {t('exercises.viewExercise.primaryMuscle')}
+                    </Text>
+                    <Text className="font-bold" style={{ color: theme.colors.text.primary }}>
+                      {primaryMuscle}
+                    </Text>
+                  </View>
+                  <View
+                    className="flex-row items-center gap-2 rounded-full border px-4 py-2"
+                    style={{
+                      backgroundColor: theme.colors.background.notificationCard,
+                      borderColor: theme.colors.background.hairline,
+                    }}
                   >
-                    {t('exercises.viewExercise.mechanic')}
-                  </Text>
-                  <Text className="font-bold" style={{ color: theme.colors.text.primary }}>
-                    {mechanic}
-                  </Text>
+                    <Text
+                      className="text-xs font-medium"
+                      style={{ color: theme.colors.overlay.ink80 }}
+                    >
+                      {t('exercises.viewExercise.equipment')}
+                    </Text>
+                    <Text className="font-bold" style={{ color: theme.colors.text.primary }}>
+                      {equipment}
+                    </Text>
+                  </View>
+                  <View
+                    className="flex-row items-center gap-2 rounded-full border px-4 py-2"
+                    style={{
+                      backgroundColor: theme.colors.background.notificationCard,
+                      borderColor: theme.colors.background.hairline,
+                    }}
+                  >
+                    <Text
+                      className="text-xs font-medium"
+                      style={{ color: theme.colors.overlay.ink80 }}
+                    >
+                      {t('exercises.viewExercise.mechanic')}
+                    </Text>
+                    <Text className="font-bold" style={{ color: theme.colors.text.primary }}>
+                      {mechanic}
+                    </Text>
+                  </View>
                 </View>
-              </View>
+              )}
             </LinearGradient>
           </View>
 
@@ -618,8 +643,8 @@ export default function ViewExerciseModal({
                 </Text>
                 <View className="flex-row items-baseline gap-2">
                   <Text
-                    className="text-5xl font-bold"
-                    style={{ color: theme.colors.accent.primary }}
+                    className="pr-1 text-5xl font-bold"
+                    style={[{ color: theme.colors.accent.primary }, displayFont]}
                   >
                     {personalBest != null
                       ? formatDisplayWeightKg(locale, units, personalBest.value)
@@ -643,8 +668,8 @@ export default function ViewExerciseModal({
                 </Text>
                 <View className="flex-row items-baseline gap-2">
                   <Text
-                    className="text-5xl font-bold"
-                    style={{ color: theme.colors.status.indigoLight }}
+                    className="pr-1 text-5xl font-bold"
+                    style={[{ color: theme.colors.status.indigoLight }, displayFont]}
                   >
                     {formatRoundedDecimal(avgFrequency.value, 1)}
                   </Text>

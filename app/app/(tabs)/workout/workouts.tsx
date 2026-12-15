@@ -3,6 +3,7 @@ import {
   Footprints,
   History,
   Layers3,
+  MoreVertical,
   Pencil,
   Plus,
   Search,
@@ -33,7 +34,7 @@ import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
-import { MenuButton } from '@/components/theme/MenuButton';
+import { IconButton } from '@/components/theme/IconButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextInput } from '@/components/theme/TextInput';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
@@ -350,7 +351,10 @@ export default function WorkoutsScreen() {
         destination="workouts"
         lockArea="workout"
         actions={
-          <MenuButton
+          <IconButton
+            icon={MoreVertical}
+            variant="header"
+            color={theme.colors.text.secondary}
             onPress={() => setIsScreenMenuVisible(true)}
             accessibilityLabel={t('workouts.title')}
           />

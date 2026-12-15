@@ -1,10 +1,12 @@
 import { Dumbbell, History, Share2, Weight } from 'lucide-react-native';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { IconButton } from '@/components/theme/IconButton';
+import { PlatedSessionHero } from '@/components/workout/PlatedSessionHero';
 import { WorkoutRecommendationList } from '@/components/workout/WorkoutRecommendationList';
 import { ExerciseData, ExerciseItem } from '@/components/WorkoutHistoryExerciseItem';
 import Exercise from '@/database/models/Exercise';
@@ -27,6 +29,7 @@ import { useTemplateHasSessions } from '@/hooks/useTemplateHasSessions';
 import { useTheme } from '@/hooks/useTheme';
 import type { EnrichedWorkoutTemplateSet } from '@/hooks/useWorkoutTemplateDetails';
 import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import {
@@ -453,82 +456,104 @@ export function WorkoutSessionHistoryModal({
     );
   }
 
+  const plated = isPlated(theme.skin);
+  const showsTimer = !isPreview && shouldShowTimer;
+  const timerValue = [sessionTime.hours, sessionTime.minutes, sessionTime.seconds]
+    .map((part) => String(part).padStart(2, '0'))
+    .join(':');
+  const eyebrow = isPreview
+    ? t('workoutHistory.previewSubtitle')
+    : t('workoutHistory.workoutInProgress');
+  const volumeLabel = `${totalVolumeDisplay} ${t(weightUnitKey)} ${t('workoutHistory.volume')}`;
+
   return (
     <FullScreenModal
       visible={visible}
       onClose={onClose}
       title={isPreview ? t('workoutHistory.previewTitle') : t('workoutHistory.title')}
       headerRight={
-        <Pressable
-          className="rounded-full p-2"
+        <IconButton
+          icon={Share2}
+          variant="header"
+          color={theme.colors.text.secondary}
+          accessibilityLabel={t('workoutHistory.share')}
           onPress={() => void handleShare()}
           disabled={isSharing}
-          accessibilityRole="button"
-          accessibilityLabel={t('workoutHistory.share')}
-          accessibilityHint={t('workoutHistory.shareDescription')}
-          hitSlop={10}
-        >
-          <Share2 size={theme.iconSize.md} color={theme.colors.text.secondary} />
-        </Pressable>
+        />
       }
       footer={footerContent}
     >
       <View className="gap-6 px-4 pb-8 pt-4">
-        <View className="gap-2">
-          <View className="flex-row items-center justify-between gap-3">
-            <View className="min-w-0 flex-1">
-              <Text
-                className="mb-0.5 block text-sm font-semibold"
-                style={{ color: theme.colors.accent.primary }}
-              >
-                {isPreview
-                  ? t('workoutHistory.previewSubtitle')
-                  : t('workoutHistory.workoutInProgress')}
-              </Text>
-              <Text className="text-xl font-semibold text-text-primary">{workoutName}</Text>
-              {(isPreview ? workoutTemplate?.description : null) ? (
-                <Text className="mt-1 text-sm text-text-secondary">
-                  {workoutTemplate!.description}
+        {plated ? (
+          <PlatedSessionHero
+            eyebrow={eyebrow}
+            title={workoutName}
+            description={previewDescription}
+            timer={showsTimer ? { value: timerValue, label: t('workoutHistory.duration') } : null}
+            volume={volumeLabel}
+            setsDone={
+              isPreview
+                ? null
+                : `${formatInteger(completedSetsCount)} ${t('workoutHistory.setsDone')}`
+            }
+          />
+        ) : (
+          <View className="gap-2">
+            <View className="flex-row items-center justify-between gap-3">
+              <View className="min-w-0 flex-1">
+                <Text
+                  className="mb-0.5 block text-sm font-semibold"
+                  style={{ color: theme.colors.accent.primary }}
+                >
+                  {isPreview
+                    ? t('workoutHistory.previewSubtitle')
+                    : t('workoutHistory.workoutInProgress')}
                 </Text>
+                <Text className="text-xl font-semibold text-text-primary">{workoutName}</Text>
+                {(isPreview ? workoutTemplate?.description : null) ? (
+                  <Text className="mt-1 text-sm text-text-secondary">
+                    {workoutTemplate!.description}
+                  </Text>
+                ) : null}
+              </View>
+              {showsTimer ? (
+                <View className="shrink-0 items-end">
+                  <Text className="font-mono text-3xl font-bold tabular-nums text-text-primary">
+                    {timerValue}
+                  </Text>
+                  <Text className="text-sm font-medium text-text-secondary">
+                    {t('workoutHistory.duration')}
+                  </Text>
+                </View>
               ) : null}
             </View>
-            {!isPreview && shouldShowTimer ? (
-              <View className="shrink-0 items-end">
-                <Text className="font-mono text-3xl font-bold tabular-nums text-text-primary">
-                  {`${String(sessionTime.hours).padStart(2, '0')}:${String(sessionTime.minutes).padStart(2, '0')}:${String(sessionTime.seconds).padStart(2, '0')}`}
-                </Text>
-                <Text className="text-sm font-medium text-text-secondary">
-                  {t('workoutHistory.duration')}
-                </Text>
-              </View>
-            ) : null}
-          </View>
 
-          <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-2">
-            <SkinBox
-              nested
-              className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
-              style={{ backgroundColor: theme.colors.status.info20 }}
-            >
-              <Weight size={theme.iconSize.md} color={theme.colors.status.info} />
-              <Text className="text-sm font-semibold" style={{ color: theme.colors.status.info }}>
-                {totalVolumeDisplay} {t(weightUnitKey)} {t('workoutHistory.volume')}
-              </Text>
-            </SkinBox>
-            {!isPreview ? (
+            <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-2">
               <SkinBox
                 nested
                 className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
-                style={{ backgroundColor: theme.colors.background.ink5 }}
+                style={{ backgroundColor: theme.colors.status.info20 }}
               >
-                <Dumbbell size={theme.iconSize.md} color={theme.colors.text.secondary} />
-                <Text className="text-sm font-semibold text-text-secondary">
-                  {completedSetsCount} {t('workoutHistory.setsDone')}
+                <Weight size={theme.iconSize.md} color={theme.colors.status.info} />
+                <Text className="text-sm font-semibold" style={{ color: theme.colors.status.info }}>
+                  {volumeLabel}
                 </Text>
               </SkinBox>
-            ) : null}
+              {!isPreview ? (
+                <SkinBox
+                  nested
+                  className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
+                  style={{ backgroundColor: theme.colors.background.ink5 }}
+                >
+                  <Dumbbell size={theme.iconSize.md} color={theme.colors.text.secondary} />
+                  <Text className="text-sm font-semibold text-text-secondary">
+                    {completedSetsCount} {t('workoutHistory.setsDone')}
+                  </Text>
+                </SkinBox>
+              ) : null}
+            </View>
           </View>
-        </View>
+        )}
 
         {isPreview && workoutTemplate && hasPastSessions ? (
           <Button
@@ -541,7 +566,9 @@ export function WorkoutSessionHistoryModal({
           />
         ) : null}
 
-        <View className="h-px" style={{ backgroundColor: theme.colors.border.light }} />
+        {plated ? null : (
+          <View className="h-px" style={{ backgroundColor: theme.colors.border.light }} />
+        )}
 
         <View className="flex-col gap-3">{exercisesList}</View>
         <View className="h-8" />

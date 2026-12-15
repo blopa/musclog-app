@@ -163,30 +163,33 @@ export function AINotConfiguredModal({
         <View pointerEvents="none" style={{ height: theme.spacing.padding['3xl'] }} />
         <View className="mb-6 items-center">
           <View className="relative">
-            <View
-              style={{
+            <Sticker
+              size={104}
+              tilt={-6}
+              flatStyle={{
                 width: 110,
                 height: 110,
                 borderRadius: 55,
-                alignItems: 'center',
-                justifyContent: 'center',
                 overflow: 'hidden',
                 backgroundColor: theme.colors.accent.primary10,
                 borderWidth: theme.borderWidth.thin,
                 borderColor: theme.colors.border.light,
               }}
+              flatInk={theme.colors.accent.primary}
             >
-              <Bot
-                size={theme.iconSize['3xl']}
-                color={theme.colors.accent.primary}
-                strokeWidth={1.5}
-              />
-            </View>
-            <View
-              className="absolute -bottom-1 -right-1 h-10 w-10 items-center justify-center rounded-full border-2 bg-bg-card shadow-sm"
-              style={{ borderColor: theme.colors.background.primary }}
-            >
-              <Wand2 size={20} color={theme.colors.status.purple} />
+              {(ink) => <Bot size={theme.iconSize['3xl']} color={ink} strokeWidth={1.75} />}
+            </Sticker>
+            <View className="absolute -bottom-1 -right-1">
+              <Sticker
+                size={40}
+                tone="lilac"
+                tilt={8}
+                flatClassName="h-10 w-10 items-center justify-center rounded-full border-2 bg-bg-card shadow-sm"
+                flatStyle={{ borderColor: theme.colors.background.primary }}
+                flatInk={theme.colors.status.purple}
+              >
+                {(ink) => <Wand2 size={20} color={ink} />}
+              </Sticker>
             </View>
           </View>
         </View>

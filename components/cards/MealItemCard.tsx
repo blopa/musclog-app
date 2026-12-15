@@ -1,19 +1,27 @@
-import { Bookmark } from 'lucide-react-native';
+import { Bookmark, MoreVertical } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { PlatedStatStrip } from '@/components/skin/PlatedStatStrip';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { IconButton } from '@/components/theme/IconButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import type { MacroGrams } from '@/utils/dominantMacro';
+import { isPlated, LIST_CARD_TONES, tiltFor } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
+
+const PLATED_PHOTO_SIZE = 56;
+const MIN_WIDTH_WITH_FAVORITE = 306;
 
 type MacroProps = {
   label: string;
@@ -62,6 +70,7 @@ type MealItemCardProps = {
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   onMenuPress: () => void;
+  index?: number;
 };
 
 export function MealItemCard({
@@ -74,6 +83,7 @@ export function MealItemCard({
   isFavorite,
   onToggleFavorite,
   onMenuPress,
+  index = 0,
 }: MealItemCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -81,6 +91,101 @@ export function MealItemCard({
   const { intuitiveEatingMode } = useSettings();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const { failed: imageFailed, onError: handleImageError } = useImageFailed(imageUrl);
+  const { width, fontScale, onLayout } = useMeasuredWidth();
+  const hasRoomForFavorite = width === null || width / fontScale >= MIN_WIDTH_WITH_FAVORITE;
+  const joinedTags = tags.reduce(
+    (first, second) => (first ? t('common.joinBullet', { first, second }) : second),
+    ''
+  );
+  const calorieText = `${intuitiveEatingMode ? '0' : formatRoundedDecimal(toDisplay(calories), 2)} ${unitLabel}`;
+  const photo =
+    imageUrl && !imageFailed ? (
+      <Image
+        source={{ uri: imageUrl }}
+        className="h-full w-full"
+        resizeMode="cover"
+        onError={handleImageError}
+      />
+    ) : (
+      <MealMacroIcon
+        macros={macroGrams}
+        size={isPlated(theme.skin) ? PLATED_PHOTO_SIZE : theme.size[24]}
+      />
+    );
+  const favoriteLabel = t('common.joinBullet', {
+    first: isFavorite
+      ? t('food.meals.manageMealData.removeFromFavorites')
+      : t('food.meals.manageMealData.addToFavorites'),
+    second: title,
+  });
+
+  if (isPlated(theme.skin)) {
+    const tone = LIST_CARD_TONES[index % LIST_CARD_TONES.length];
+    const macro = (value: string) =>
+      intuitiveEatingMode ? t('common.weightFormatG', { value: 0 }) : value;
+
+    return (
+      <View onLayout={onLayout}>
+        <PlatedBandCard
+          trailingStaysBeside
+          tone={tone}
+          title={title}
+          subtitle={joinedTags}
+          leading={
+            <SkinSurface
+              tone="paper"
+              plate="sm"
+              outline="regular"
+              tier="rect"
+              radius={theme.borderRadius.inner}
+              style={{ transform: [{ rotate: `${tiltFor(index)}deg` }] }}
+              faceStyle={{
+                height: PLATED_PHOTO_SIZE,
+                overflow: 'hidden',
+                width: PLATED_PHOTO_SIZE,
+              }}
+            >
+              {photo}
+            </SkinSurface>
+          }
+          trailing={
+            <>
+              {onToggleFavorite && hasRoomForFavorite ? (
+                <IconButton
+                  icon={Bookmark}
+                  filled={isFavorite}
+                  variant="header"
+                  size="sm"
+                  accessibilityLabel={favoriteLabel}
+                  accessibilityState={{ selected: isFavorite }}
+                  onPress={onToggleFavorite}
+                />
+              ) : null}
+              <IconButton
+                icon={MoreVertical}
+                variant="header"
+                size="sm"
+                accessibilityLabel={t('common.a11y.moreOptions')}
+                onPress={onMenuPress}
+                testID={`meal-menu-${title}`}
+              />
+            </>
+          }
+        >
+          <PlatedStatStrip
+            blurred={intuitiveEatingMode}
+            compact={!hasRoomForFavorite}
+            stats={[
+              { label: unitLabel, value: calorieText.replace(` ${unitLabel}`, '') },
+              { label: t('food.macros.proteinLegend'), value: macro(macros.protein) },
+              { label: t('food.macros.carbsLegend'), value: macro(macros.carbs) },
+              { label: t('food.macros.fatLegend'), value: macro(macros.fat) },
+            ]}
+          />
+        </PlatedBandCard>
+      </View>
+    );
+  }
 
   return (
     <GenericCard variant="flat">
@@ -94,16 +199,7 @@ export function MealItemCard({
               width: theme.size[24],
             }}
           >
-            {imageUrl && !imageFailed ? (
-              <Image
-                source={{ uri: imageUrl }}
-                className="h-full w-full"
-                resizeMode="cover"
-                onError={handleImageError}
-              />
-            ) : (
-              <MealMacroIcon macros={macroGrams} size={theme.size[24]} />
-            )}
+            {photo}
           </View>
           <View
             className="absolute rounded-tag px-2 py-1"
@@ -122,7 +218,7 @@ export function MealItemCard({
                 intuitiveEatingMode ? blurFilter(4) : undefined,
               ]}
             >
-              {intuitiveEatingMode ? '0' : formatRoundedDecimal(toDisplay(calories), 2)} {unitLabel}
+              {calorieText}
             </Text>
           </View>
           {onToggleFavorite ? (
@@ -135,12 +231,7 @@ export function MealItemCard({
                 filled={isFavorite}
                 variant="media"
                 size="sm"
-                accessibilityLabel={t('common.joinBullet', {
-                  first: isFavorite
-                    ? t('food.meals.manageMealData.removeFromFavorites')
-                    : t('food.meals.manageMealData.addToFavorites'),
-                  second: title,
-                })}
+                accessibilityLabel={favoriteLabel}
                 accessibilityState={{ selected: isFavorite }}
                 onPress={onToggleFavorite}
               />
@@ -166,10 +257,7 @@ export function MealItemCard({
                   fontSize: theme.typography.fontSize.xs,
                 }}
               >
-                {tags.reduce(
-                  (first, second) => (first ? t('common.joinBullet', { first, second }) : second),
-                  ''
-                )}
+                {joinedTags}
               </Text>
             </View>
             <MenuButton
