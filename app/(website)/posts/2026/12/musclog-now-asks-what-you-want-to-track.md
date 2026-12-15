@@ -10,7 +10,7 @@ Musclog does two things: it logs your workouts and it logs your food. Tracking b
 
 So Musclog now asks one question before anything else: **What would you like to track?**
 
-![The Musclog welcome screen asking What would you like to track, with three choices: Workouts & nutrition, Workouts, and Nutrition](/images/blog/2026/12/tracking-focus-landing.webp 'The first question: workouts, nutrition or both.')
+![The Musclog welcome screen asking What would you like to track, with three choices: Workouts & nutrition, Workouts, and Nutrition](/images/blog/2026/12/tracking-focus-landing.webp 'The first question: both, workouts or nutrition.')
 
 ## What the research said
 
