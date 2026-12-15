@@ -41,7 +41,7 @@ Rules that keep a pass honest:
 
 ## Faster loop for code you are editing
 
-The static export does not pick up edits. For an edit-and-look loop use the dev server instead: `NODE_OPTIONS=--max-old-space-size=20480 npx expo start --web --port 8081` as a background task (`npm run web:app` limits Metro to the app routes), then drive `http://localhost:8081/app/...` with your own Playwright script. Cold bundles take 20 to 60 seconds. Do not set `CI=1`. Stop it with `kill $(lsof -ti tcp:8081)`, never `pkill -f "expo start --web"`. Final verification still happens against a fresh export, because dev and export differ (loader paths, the test-route guard).
+The static export does not pick up edits. For an edit-and-look loop use the dev server instead: `NODE_OPTIONS=--max-old-space-size=20480 npm run web:app:fast -- --port 8081` as a background task (always this one for app routes: one bundle up front, so pages load in seconds, where the lazy `npm run web` and `web:app` servers compile every route on first visit and ran out of heap after about 15 minutes of page loads), then drive `http://localhost:8081/app/...` with your own Playwright script. The first load takes a minute or two. Do not set `CI=1`. Stop it with `kill $(lsof -ti tcp:8081)`, never `pkill -f "expo start --web"`. Final verification still happens against a fresh export, because dev and export differ (loader paths, the test-route guard).
 
 ## Existing suites to reuse before writing new driving code
 
