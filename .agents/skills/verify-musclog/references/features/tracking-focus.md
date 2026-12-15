@@ -57,7 +57,7 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 
 - Onboarding landing (`app/app/onboarding/landing.tsx`): asks "What would you like to track?" with "Workouts", "Nutrition", "Workouts & Nutrition".
 - Settings → Appearance and home (`components/modals/VisualSettingsModal.tsx`): "What you track" picker at the top of the modal.
-- What's new (`data/whatsNew/2.20.17.json`): `2.20.17` tour introduces Tracking focus with a `choice` block writing the same setting.
+- What's new (`data/whatsNew/2.20.16.json`): `2.20.16` tour introduces Tracking focus with a `choice` block writing the same setting.
 
 ## User journeys
 
@@ -65,7 +65,7 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 2. Switch focus in Settings. Settings → Appearance and home → "What you track" → choose a focus. `setTrackingFocus` atomically writes `tracking_focus` plus any uncustomized preset fields and refreshes notifications in the background; Home updates immediately.
 3. Preserve customizations. Customize a nav slot, Home actions, or `home_heatmaps`, then switch focus. Customized values stay as configured while uncustomized fields move to the new focus's preset.
 4. Soft hide recovery. In `workout` or `nutrition` focus, open the account menu from Home to reach Food or Workouts at any time, or switch back to `both` to restore untouched defaults.
-5. Upgrade tour choice. Open the `2.20.17` What's new tour and pick a focus on the `trackingFocus` page: `WHATS_NEW_SETTING_IO.trackingFocus` delegates to `setTrackingFocus`. Each option has a description of what changes for that focus; Nutrition uses the `utensils` icon.
+5. Upgrade tour choice. Open the `2.20.16` What's new tour and pick a focus on the `trackingFocus` page: `WHATS_NEW_SETTING_IO.trackingFocus` delegates to `setTrackingFocus`. Each option has a description of what changes for that focus; Nutrition uses the `utensils` icon.
 
 ## Programmatic interaction
 
@@ -85,7 +85,7 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 - Preset patching: `utils/trackingFocusPreset.ts` (`FOCUS_PRESETS`, `focusSwitchPatch`).
 - Single writer: `services/trackingFocus.ts` (`setTrackingFocus`, serialized via `createSerialQueue`).
 - First-frame mirror: `utils/settingsMirror.ts`.
-- Entry points: `app/app/onboarding/landing.tsx`, `components/modals/VisualSettingsModal.tsx`, `data/whatsNew/2.20.17.json`, `utils/whatsNew/settingIO.ts`.
+- Entry points: `app/app/onboarding/landing.tsx`, `components/modals/VisualSettingsModal.tsx`, `data/whatsNew/2.20.16.json`, `utils/whatsNew/settingIO.ts`.
 
 ## Gotchas
 
@@ -99,6 +99,6 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 
 ## Verification status
 
-- Source: read `constants/trackingFocus.ts`, `utils/trackingFocusPreset.ts`, `services/trackingFocus.ts`, `utils/settingsMirror.ts`, `app/app/onboarding/landing.tsx`, `components/modals/VisualSettingsModal.tsx`, and `data/whatsNew/2.20.17.json`.
+- Source: read `constants/trackingFocus.ts`, `utils/trackingFocusPreset.ts`, `services/trackingFocus.ts`, `utils/settingsMirror.ts`, `app/app/onboarding/landing.tsx`, `components/modals/VisualSettingsModal.tsx`, and `data/whatsNew/2.20.16.json`.
 - Tests: unit tests exist for preset patching, `setTrackingFocus` batching, and the Home sections of each focus; no end-to-end device test drives focus switching across all screens.
 - Runtime: not exercised.
