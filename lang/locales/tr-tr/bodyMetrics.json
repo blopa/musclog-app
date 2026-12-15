@@ -110,8 +110,6 @@
       "metricOptions": "Ölçüm seçenekleri",
       "editEntry": "Kaydı düzenle",
       "editEntryDesc": "Değeri ve tarihi değiştir",
-      "duplicateEntry": "Kaydı çoğalt",
-      "duplicateEntryDesc": "Yeni bir tarihle kopyasını oluştur",
       "deleteEntry": "Kaydı sil",
       "deleteEntryDesc": "Bu ölçüm kaydını kaldır"
     },

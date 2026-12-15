@@ -571,6 +571,10 @@
         "popupTitle": "Bouton central",
         "popupSubtitle": "Choisis ce que fait le gros bouton au milieu de la barre. Tu peux aussi changer en le maintenant et en balayant sur le côté.",
         "options": {
+          "auto": {
+            "label": "Automatique",
+            "description": "Choisit pour toi : la voix si tu suis uniquement tes séances et qu'elle est prête, sinon la caméra."
+          },
           "camera": {
             "label": "Caméra",
             "description": "Ouvre la caméra intelligente pour les codes-barres, les étiquettes et les photos de repas. Maintiens-le et balaie vers le haut pour parler."

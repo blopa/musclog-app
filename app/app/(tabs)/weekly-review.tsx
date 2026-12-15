@@ -479,10 +479,7 @@ export default function WeeklyReviewScreen() {
                   </Text>
                 ) : null}
 
-                {!showTraining &&
-                data.training.canDecide &&
-                !data.training.decision &&
-                data.training.comebackCheckin ? (
+                {!showTraining && !data.training.decision && data.training.comebackCheckin ? (
                   <SkinBox className="rounded-card border border-border-light bg-bg-card p-4">
                     <ComebackCheckinPrompt
                       week={data.training.comebackCheckin.week}

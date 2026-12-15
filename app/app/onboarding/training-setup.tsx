@@ -27,7 +27,6 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { TRAINING_SETUP_DATA } from '@/constants/misc';
 import type { WorkoutAutonomy } from '@/constants/settings';
-import { tracksNutrition } from '@/constants/trackingFocus';
 import type { LiftingExperience } from '@/database/models/User';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSettings } from '@/hooks/useSettings';
@@ -35,7 +34,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { BREAK_LENGTH_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
 import { BREAK_LENGTHS, type BreakLength } from '@/utils/comeback/comebackState';
 import { inBackground } from '@/utils/inBackground';
-import { onboardingProgress } from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import {
   DEFAULT_TRAINING_DAYS,
   parseTrainingSetup,
@@ -107,12 +106,9 @@ export default function TrainingSetupScreen() {
   }>();
 
   const mode: Mode = params.mode === 'personalized' ? 'personalized' : 'quick';
-  const quickNextRoute = tracksNutrition(trackingFocus)
-    ? '/app/onboarding/quick-goals'
-    : '/app/onboarding/quick-body-stats';
-  const defaultNextRoute =
-    mode === 'quick' ? quickNextRoute : '/app/onboarding/personalized-experience';
-  const nextRoute = params.nextRoute ? decodeURIComponent(params.nextRoute) : defaultNextRoute;
+  const nextRoute = params.nextRoute
+    ? decodeURIComponent(params.nextRoute)
+    : routeAfter(mode, trackingFocus, 'training');
   const { step: defaultStep, total: defaultTotal } = onboardingProgress(
     mode,
     trackingFocus,
@@ -169,7 +165,7 @@ export default function TrainingSetupScreen() {
         ...(comingBack ? { comingBack: { breakLength } } : {}),
       };
       await AsyncStorage.setItem(TRAINING_SETUP_DATA, JSON.stringify(data));
-      router.navigate(nextRoute as never);
+      router.navigate(toHref(nextRoute));
     } catch (e) {
       console.error('Error saving training setup:', e);
     } finally {
@@ -184,7 +180,7 @@ export default function TrainingSetupScreen() {
       console.error('Error clearing training setup:', e);
     }
 
-    router.navigate(nextRoute as never);
+    router.navigate(toHref(nextRoute));
   };
 
   const renderCards = <T extends string>(

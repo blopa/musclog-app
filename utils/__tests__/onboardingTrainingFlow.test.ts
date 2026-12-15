@@ -1,21 +1,23 @@
 import fs from 'fs';
 import path from 'path';
 
-import {
-  onboardingStepCount,
-  PERSONALIZED_SETUP_STEPS,
-  PERSONALIZED_STEP,
-} from '@/utils/onboardingRoutes';
+import { onboardingStepCount, routeAfter } from '@/utils/onboardingRoutes';
 
 const read = (file: string) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
 
 describe('onboarding training flow wiring', () => {
   it('sends both setups through the training screen instead of Health Connect', () => {
-    expect(read('app/app/onboarding/quick-preferences.tsx')).toContain(
+    expect(routeAfter('quick', 'both', 'preferences')).toContain(
       '/app/onboarding/training-setup?mode=quick'
     );
-    expect(read('app/app/onboarding/personalized-preferences.tsx')).toContain(
+    expect(routeAfter('personalized', 'both', 'preferences')).toContain(
       '/app/onboarding/training-setup?mode=personalized'
+    );
+    expect(read('app/app/onboarding/quick-preferences.tsx')).toContain(
+      "routeAfter('quick', trackingFocus, 'preferences')"
+    );
+    expect(read('app/app/onboarding/personalized-preferences.tsx')).toContain(
+      "routeAfter('personalized', trackingFocus, 'preferences')"
     );
     expect(read('app/app/onboarding/quick-preferences.tsx')).not.toContain('health-connect');
     expect(read('app/app/onboarding/personalized-preferences.tsx')).not.toContain('health-connect');
@@ -28,7 +30,6 @@ describe('onboarding training flow wiring', () => {
     expect(onboardingStepCount('personalized', 'both')).toBe(11);
     expect(onboardingStepCount('personalized', 'workout')).toBe(9);
     expect(onboardingStepCount('personalized', 'nutrition')).toBe(9);
-    expect(PERSONALIZED_SETUP_STEPS).toBe(11);
   });
 
   it('keeps every quick and personalized screen on the shared progress helper, with no step literals left', () => {
@@ -83,16 +84,16 @@ describe('onboarding training flow wiring', () => {
 
   it('counts the closing step properly for both results and first-workout', () => {
     const results = read('app/app/onboarding/nutrition-goals-results.tsx');
-    expect(results).toContain("onboardingProgress('quick', trackingFocus, 'results')");
-    expect(results).toMatch(
-      /current=\{\s*personalizedClosingProgress\('results', personalizedTotal, trackingFocus\)\.step\s*\}/
+    expect(results).toContain("onboardingProgress(setupMode, trackingFocus, 'results', {");
+    expect(results).toContain(
+      'onboardingTotalFromParam(params.quickTotal, setupMode, trackingFocus)'
     );
-    expect(results).toContain('personalizedTotalFromParam(params.quickTotal, trackingFocus)');
-    expect(PERSONALIZED_STEP.results).toBe(PERSONALIZED_STEP.firstWorkout - 1);
     expect(results).toContain("isPersonalizedSetup ? 'personalized' : 'quick'");
+    expect(results).toContain(
+      '<QuickSetupProgressBar current={resultsProgress.step} total={resultsProgress.total} />'
+    );
     const firstWorkout = read('app/app/onboarding/first-workout.tsx');
-    expect(firstWorkout).toContain('personalizedTotalFromParam(quickTotal, focus)');
-    expect(firstWorkout).toContain("onboardingStepCount('quick', focus)");
+    expect(firstWorkout).toContain('onboardingTotalFromParam(quickTotal, mode, focus)');
     expect(firstWorkout).toContain(
       '<QuickSetupProgressBar current={totalSteps} total={totalSteps}'
     );

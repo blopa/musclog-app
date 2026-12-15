@@ -2,7 +2,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 
 import { AI_SETUP_COPY } from '@/utils/aiOnboarding/modeCopy';
-import { aiSetupRoute, type AiSetupScreen, resolveAiSetupMode } from '@/utils/onboardingRoutes';
+import {
+  aiSetupRoute,
+  type AiSetupScreen,
+  resolveAiSetupMode,
+  toHref,
+} from '@/utils/onboardingRoutes';
 
 import { useAiGuidedExit } from './useAiGuidedExit';
 import { useAiOnboardingDraft } from './useAiOnboardingDraft';
@@ -15,7 +20,7 @@ export function useAiSetupSession() {
 
   const go = useCallback(
     (screen: AiSetupScreen, params?: Record<string, string>) => {
-      router.navigate(aiSetupRoute(screen, mode, params) as never);
+      router.navigate(toHref(aiSetupRoute(screen, mode, params)));
     },
     [router, mode]
   );

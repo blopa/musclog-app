@@ -712,15 +712,15 @@ subtitle.
 
 #### Tracking focus
 
-Home splits into a shared shell (`useHomeShell` in `components/home/useHomeShell.tsx`) plus three
-purpose-built body components (`BothHome`, `WorkoutsHome`, `NutritionHome`), dispatched from
-`app/app/(tabs)/index.tsx` by `tracking_focus` (`both` | `workout` | `nutrition`). `useHomeShell`
-owns the header, modals, and data subscriptions (gating nutrition and workout queries by
-`tracksNutrition(focus)` and `tracksWorkouts(focus)`), while each body composes only the cards
-appropriate to that focus—for instance `WorkoutsHome` omits the water prompt and Recent foods,
-passes `includeFoodStreak={false}` to `WeeklyHomeSummary` and `consumedKcal={null}` to
-`DailyHomeFooter`, and reuses `useWorkoutTodayActions` + `WorkoutTodayModals` for the full Today
-card. Switching focus through `setTrackingFocus` (`services/trackingFocus.ts`) runs
+Home is one body, `HomeBody` (`components/home/HomeBody.tsx`), driven by the pure `homeSections`
+(`components/home/homeSections.ts`) for the `tracking_focus` (`both` | `workout` | `nutrition`):
+the sections say whether food, workouts, the daily or weekly summary card, steps and the full Today
+workout card exist, so a focus is a row of data and not a component. `useHomeShell`
+(`components/home/useHomeShell.tsx`, no JSX) owns the data subscriptions (gating nutrition and
+workout queries by the sections) and hands `HomeHeader`, `HomeBody` and `HomeModals` their props;
+under `workout` focus the body omits the water prompt and Recent foods, passes
+`includeFoodStreak={false}` to `WeeklyHomeSummary` and `consumedKcal={null}` to `DailyHomeFooter`,
+and draws the full Today card through `useWorkoutTodayActions` + `WorkoutTodayModals`. Switching focus through `setTrackingFocus` (`services/trackingFocus.ts`) runs
 `focusSwitchPatch` against `FOCUS_PRESETS` so uncustomized nav slots, Home actions, and
 `home_heatmaps` move to the new focus's preset while user customizations stay untouched; the other
 domain is only soft-hidden (always reachable from the account menu, with all history preserved).

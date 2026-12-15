@@ -294,6 +294,8 @@ export class WeeklyReviewService {
       ? (checkpointsDue(comebackState, localDayStartMs(new Date())).find((week) => week <= 4) ??
         null)
       : null;
+    const trainingOpen =
+      !saved && trainingReviewedAtFor(reviews, period.end) == null && Date.now() < period.next;
     const targets =
       next && !comebackRamp && (trainingDecision?.decision ?? 'progress') === 'progress'
         ? await WorkoutProgressionService.projectTemplate(next.template.id)
@@ -337,14 +339,13 @@ export class WeeklyReviewService {
         targets,
         next,
         decision: trainingDecision,
-        comebackCheckin: comebackWeek === 2 || comebackWeek === 4 ? { week: comebackWeek } : null,
+        comebackCheckin:
+          trainingOpen && (comebackWeek === 2 || comebackWeek === 4)
+            ? { week: comebackWeek }
+            : null,
         proposal: trainingEvidence.proposal,
         consistencySuggestion: trainingEvidence.suggestion,
-        canDecide:
-          !saved &&
-          trainingReviewedAtFor(reviews, period.end) == null &&
-          Date.now() < period.next &&
-          hasTrainedBefore,
+        canDecide: trainingOpen && hasTrainedBefore,
       },
       ready:
         (halves.training && trainingReviewedAtFor(reviews, period.end) == null) ||

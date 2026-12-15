@@ -110,8 +110,6 @@
       "metricOptions": "Metingsopties",
       "editEntry": "Meting bewerken",
       "editEntryDesc": "Wijzig waarde en datum",
-      "duplicateEntry": "Meting dupliceren",
-      "duplicateEntryDesc": "Maak een kopie met een nieuwe datum",
       "deleteEntry": "Meting verwijderen",
       "deleteEntryDesc": "Verwijder deze meting"
     },

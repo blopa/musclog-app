@@ -28,7 +28,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { finishOnboarding, type FinishOnboardingResult } from '@/services/onboardingCompletion';
 import { handleError } from '@/utils/handleError';
-import { onboardingStepCount, personalizedTotalFromParam } from '@/utils/onboardingRoutes';
+import { onboardingTotalFromParam, toHref } from '@/utils/onboardingRoutes';
 import {
   parseTrainingSetup,
   pickStarterTemplateIndex,
@@ -64,13 +64,8 @@ function totalStepsForMode(
   quickTotal: string | undefined,
   focus: TrackingFocus
 ): number | null {
-  if (mode === 'personalized') {
-    return personalizedTotalFromParam(quickTotal, focus);
-  }
-
-  if (mode === 'quick') {
-    const parsed = Number(quickTotal);
-    return Number.isInteger(parsed) && parsed > 1 ? parsed : onboardingStepCount('quick', focus);
+  if (mode === 'personalized' || mode === 'quick') {
+    return onboardingTotalFromParam(quickTotal, mode, focus);
   }
 
   return null;
@@ -130,7 +125,7 @@ export default function FirstWorkoutScreen() {
         if (!parsed) {
           if (!tracksNutrition(trackingFocus)) {
             const result = await completeOnce(null);
-            router.replace(result.route as never);
+            router.replace(toHref(result.route));
             return;
           }
 
@@ -214,7 +209,7 @@ export default function FirstWorkoutScreen() {
       handleError(error, 'firstWorkout.finish');
     }
 
-    router.replace(destination as never);
+    router.replace(toHref(destination));
   };
 
   const handleAddPlan = async () => {

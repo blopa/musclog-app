@@ -13,23 +13,18 @@ export type DataLogModalTranslations = {
   noItemsDesc: string;
   endOfHistoryText: string;
   menuTitle: string;
-  favoriteAddTitle: string;
-  favoriteRemoveTitle: string;
-  favoriteAddDesc: string;
-  favoriteRemoveDesc: string;
+  favorite?: {
+    addTitle: string;
+    removeTitle: string;
+    addDesc: string;
+    removeDesc: string;
+  };
   editTitle: string;
   editDesc: string;
-  duplicateTitle: string;
-  duplicateDesc: string;
+  duplicate?: { title: string; description: string };
   deleteTitle: string;
   deleteDesc: string;
-  formatCaloriesMacros: (params: {
-    calories: string;
-    protein: number;
-    carbs: number;
-    fat: number;
-  }) => string;
-  formatItemSubtitle?: (item: DataLogDisplayItem) => string;
+  formatItemSubtitle: (item: DataLogDisplayItem) => string;
 };
 
 function formatWorkoutVolume(
@@ -59,25 +54,43 @@ type CopyInput = {
   formatMass: (grams: number) => string;
 };
 
+const caloriesMacrosSubtitle =
+  (t: TFunction, key: string, formatEnergyWithUnit: (kcal: number) => string) =>
+  (item: DataLogDisplayItem) =>
+    t(key, {
+      calories: formatEnergyWithUnit(item.calories ?? 0),
+      protein: Number((item.protein ?? 0).toFixed(1)),
+      carbs: Number((item.carbs ?? 0).toFixed(1)),
+      fat: Number((item.fat ?? 0).toFixed(1)),
+    });
+
 const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTranslations> = {
-  meal: ({ t }) => ({
+  meal: ({ t, formatEnergyWithUnit }) => ({
     title: t('food.meals.manageMealData.title'),
     searchPlaceholder: t('food.meals.manageMealData.searchPlaceholder'),
     noItemsText: t('food.meals.manageMealData.noMeals'),
     noItemsDesc: t('food.meals.manageMealData.noMealsDesc', 'Create custom meals to see them here'),
     endOfHistoryText: t('food.meals.manageMealData.endOfHistory'),
     menuTitle: t('food.meals.manageMealData.mealOptions'),
-    favoriteAddTitle: t('food.meals.manageMealData.addToFavorites'),
-    favoriteRemoveTitle: t('food.meals.manageMealData.removeFromFavorites'),
-    favoriteAddDesc: t('food.meals.manageMealData.addToFavoritesDesc'),
-    favoriteRemoveDesc: t('food.meals.manageMealData.removeFromFavoritesDesc'),
+    favorite: {
+      addTitle: t('food.meals.manageMealData.addToFavorites'),
+      removeTitle: t('food.meals.manageMealData.removeFromFavorites'),
+      addDesc: t('food.meals.manageMealData.addToFavoritesDesc'),
+      removeDesc: t('food.meals.manageMealData.removeFromFavoritesDesc'),
+    },
     editTitle: t('food.meals.manageMealData.editMeal'),
     editDesc: t('food.meals.manageMealData.editMealDesc'),
-    duplicateTitle: t('food.meals.manageMealData.duplicateMeal'),
-    duplicateDesc: t('food.meals.manageMealData.duplicateMealDesc'),
+    duplicate: {
+      title: t('food.meals.manageMealData.duplicateMeal'),
+      description: t('food.meals.manageMealData.duplicateMealDesc'),
+    },
     deleteTitle: t('food.meals.manageMealData.deleteMeal'),
     deleteDesc: t('food.meals.manageMealData.deleteMealDesc'),
-    formatCaloriesMacros: (params) => t('food.meals.manageMealData.caloriesMacrosFormat', params),
+    formatItemSubtitle: caloriesMacrosSubtitle(
+      t,
+      'food.meals.manageMealData.caloriesMacrosFormat',
+      formatEnergyWithUnit
+    ),
   }),
   exercise: ({ t }) => ({
     title: t('exercises.manageExerciseData.title'),
@@ -89,17 +102,14 @@ const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTransl
     ),
     endOfHistoryText: t('exercises.manageExerciseData.endOfHistory'),
     menuTitle: t('exercises.manageExerciseData.exerciseOptions'),
-    favoriteAddTitle: '',
-    favoriteRemoveTitle: '',
-    favoriteAddDesc: '',
-    favoriteRemoveDesc: '',
     editTitle: t('exercises.manageExerciseData.editExercise'),
     editDesc: t('exercises.manageExerciseData.editExerciseDesc'),
-    duplicateTitle: t('exercises.manageExerciseData.duplicateExercise'),
-    duplicateDesc: t('exercises.manageExerciseData.duplicateExerciseDesc'),
+    duplicate: {
+      title: t('exercises.manageExerciseData.duplicateExercise'),
+      description: t('exercises.manageExerciseData.duplicateExerciseDesc'),
+    },
     deleteTitle: t('exercises.manageExerciseData.deleteExercise'),
     deleteDesc: t('exercises.manageExerciseData.deleteExerciseDesc'),
-    formatCaloriesMacros: () => '',
     formatItemSubtitle: (item) => {
       const muscleGroupRaw = (item.muscleGroup ?? 'other').toLowerCase();
       const muscleGroup = t(`exercises.muscleGroups.${muscleGroupRaw}`);
@@ -123,17 +133,14 @@ const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTransl
     ),
     endOfHistoryText: t('workouts.manageWorkoutTemplateData.endOfHistory'),
     menuTitle: t('workouts.manageWorkoutTemplateData.templateOptions'),
-    favoriteAddTitle: '',
-    favoriteRemoveTitle: '',
-    favoriteAddDesc: '',
-    favoriteRemoveDesc: '',
     editTitle: t('workouts.manageWorkoutTemplateData.editTemplate'),
     editDesc: t('workouts.manageWorkoutTemplateData.editTemplateDesc'),
-    duplicateTitle: t('workouts.manageWorkoutTemplateData.duplicateTemplate'),
-    duplicateDesc: t('workouts.manageWorkoutTemplateData.duplicateTemplateDesc'),
+    duplicate: {
+      title: t('workouts.manageWorkoutTemplateData.duplicateTemplate'),
+      description: t('workouts.manageWorkoutTemplateData.duplicateTemplateDesc'),
+    },
     deleteTitle: t('workouts.manageWorkoutTemplateData.deleteTemplate'),
     deleteDesc: t('workouts.manageWorkoutTemplateData.deleteTemplateDesc'),
-    formatCaloriesMacros: () => '',
     formatItemSubtitle: (item) =>
       item.description ?? t('workouts.manageWorkoutTemplateData.noDescription'),
   }),
@@ -147,17 +154,10 @@ const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTransl
     ),
     endOfHistoryText: t('workoutLog.manageWorkoutLogData.endOfHistory'),
     menuTitle: t('workoutLog.manageWorkoutLogData.workoutLogOptions'),
-    favoriteAddTitle: '',
-    favoriteRemoveTitle: '',
-    favoriteAddDesc: '',
-    favoriteRemoveDesc: '',
     editTitle: t('workoutLog.manageWorkoutLogData.editWorkoutLog'),
     editDesc: t('workoutLog.manageWorkoutLogData.editWorkoutLogDesc'),
-    duplicateTitle: t('workoutLog.manageWorkoutLogData.duplicateWorkoutLog'),
-    duplicateDesc: t('workoutLog.manageWorkoutLogData.duplicateWorkoutLogDesc'),
     deleteTitle: t('workoutLog.manageWorkoutLogData.deleteWorkoutLog'),
     deleteDesc: t('workoutLog.manageWorkoutLogData.deleteWorkoutLogDesc'),
-    formatCaloriesMacros: () => '',
     formatItemSubtitle: (item) =>
       t('workoutLog.manageWorkoutLogData.detailFormat', {
         status: item.isCompleted
@@ -173,60 +173,63 @@ const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTransl
     noItemsDesc: t('bodyMetrics.manageMetricData.noEntriesDesc'),
     endOfHistoryText: t('bodyMetrics.manageMetricData.endOfHistory'),
     menuTitle: t('bodyMetrics.manageMetricData.metricOptions'),
-    favoriteAddTitle: '',
-    favoriteRemoveTitle: '',
-    favoriteAddDesc: '',
-    favoriteRemoveDesc: '',
     editTitle: t('bodyMetrics.manageMetricData.editEntry'),
     editDesc: t('bodyMetrics.manageMetricData.editEntryDesc'),
-    duplicateTitle: t('bodyMetrics.manageMetricData.duplicateEntry'),
-    duplicateDesc: t('bodyMetrics.manageMetricData.duplicateEntryDesc'),
     deleteTitle: t('bodyMetrics.manageMetricData.deleteEntry'),
     deleteDesc: t('bodyMetrics.manageMetricData.deleteEntryDesc'),
-    formatCaloriesMacros: () => '',
     formatItemSubtitle: (item) => {
       const value = Number((item.metricValue ?? 0).toFixed(1));
       const unit = item.metricUnit ?? '';
       return unit ? `${value} ${unit}`.trim() : String(value);
     },
   }),
-  nutrition_log: ({ t }) => ({
+  nutrition_log: ({ t, formatEnergyWithUnit }) => ({
     title: t('nutrition.manageFoodData.title'),
     searchPlaceholder: t('nutrition.manageFoodData.searchPlaceholder'),
     noItemsText: t('nutrition.manageFoodData.noLogs'),
     noItemsDesc: t('nutrition.manageFoodData.noLogsDesc'),
     endOfHistoryText: t('nutrition.manageFoodData.endOfHistory'),
     menuTitle: t('nutrition.manageFoodData.foodOptions'),
-    favoriteAddTitle: '',
-    favoriteRemoveTitle: '',
-    favoriteAddDesc: '',
-    favoriteRemoveDesc: '',
     editTitle: t('nutrition.manageFoodData.editFoodEntry'),
     editDesc: t('nutrition.manageFoodData.editFoodEntryDesc'),
-    duplicateTitle: t('nutrition.manageFoodData.duplicateEntry'),
-    duplicateDesc: t('nutrition.manageFoodData.duplicateEntryDesc'),
+    duplicate: {
+      title: t('nutrition.manageFoodData.duplicateEntry'),
+      description: t('nutrition.manageFoodData.duplicateEntryDesc'),
+    },
     deleteTitle: t('nutrition.manageFoodData.deleteEntry'),
     deleteDesc: t('nutrition.manageFoodData.deleteEntryDesc'),
-    formatCaloriesMacros: (params) => t('food.manageFoodData.caloriesMacrosFormat', params),
+    formatItemSubtitle: caloriesMacrosSubtitle(
+      t,
+      'food.manageFoodData.caloriesMacrosFormat',
+      formatEnergyWithUnit
+    ),
   }),
-  food: ({ t }) => ({
+  food: ({ t, formatEnergyWithUnit }) => ({
     title: t('food.manageFoodLibrary.title'),
     searchPlaceholder: t('food.manageFoodLibrary.searchPlaceholder'),
     noItemsText: t('food.manageFoodLibrary.noFoods'),
     noItemsDesc: t('food.manageFoodLibrary.noFoodsDesc'),
     endOfHistoryText: t('food.manageFoodLibrary.endOfHistory'),
     menuTitle: t('food.manageFoodLibrary.foodOptions'),
-    favoriteAddTitle: t('food.manageFoodLibrary.addToFavorites'),
-    favoriteRemoveTitle: t('food.manageFoodLibrary.removeFromFavorites'),
-    favoriteAddDesc: t('food.manageFoodLibrary.addToFavoritesDesc'),
-    favoriteRemoveDesc: t('food.manageFoodLibrary.removeFromFavoritesDesc'),
+    favorite: {
+      addTitle: t('food.manageFoodLibrary.addToFavorites'),
+      removeTitle: t('food.manageFoodLibrary.removeFromFavorites'),
+      addDesc: t('food.manageFoodLibrary.addToFavoritesDesc'),
+      removeDesc: t('food.manageFoodLibrary.removeFromFavoritesDesc'),
+    },
     editTitle: t('food.manageFoodLibrary.editFood'),
     editDesc: t('food.manageFoodLibrary.editFoodDesc'),
-    duplicateTitle: t('food.manageFoodLibrary.duplicateFood'),
-    duplicateDesc: t('food.manageFoodLibrary.duplicateFoodDesc'),
+    duplicate: {
+      title: t('food.manageFoodLibrary.duplicateFood'),
+      description: t('food.manageFoodLibrary.duplicateFoodDesc'),
+    },
     deleteTitle: t('food.manageFoodLibrary.deleteFood'),
     deleteDesc: t('food.manageFoodLibrary.deleteFoodDesc'),
-    formatCaloriesMacros: (params) => t('food.manageFoodLibrary.caloriesMacrosFormat', params),
+    formatItemSubtitle: caloriesMacrosSubtitle(
+      t,
+      'food.manageFoodLibrary.caloriesMacrosFormat',
+      formatEnergyWithUnit
+    ),
   }),
   foodPortion: ({ t, formatMass }) => ({
     title: t('food.managePortionData.title'),
@@ -235,17 +238,14 @@ const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTransl
     noItemsDesc: t('food.managePortionData.noPortionsDesc'),
     endOfHistoryText: t('food.managePortionData.endOfHistory'),
     menuTitle: t('food.managePortionData.portionOptions'),
-    favoriteAddTitle: '',
-    favoriteRemoveTitle: '',
-    favoriteAddDesc: '',
-    favoriteRemoveDesc: '',
     editTitle: t('food.managePortionData.editPortion'),
     editDesc: t('food.managePortionData.editPortionDesc'),
-    duplicateTitle: t('food.managePortionData.duplicatePortion'),
-    duplicateDesc: t('food.managePortionData.duplicatePortionDesc'),
+    duplicate: {
+      title: t('food.managePortionData.duplicatePortion'),
+      description: t('food.managePortionData.duplicatePortionDesc'),
+    },
     deleteTitle: t('food.managePortionData.deletePortion'),
     deleteDesc: t('food.managePortionData.deletePortionDesc'),
-    formatCaloriesMacros: () => '',
     formatItemSubtitle: (item) => formatMass(item.portionGramWeight ?? 0),
   }),
   nutritionGoal: ({ t, units, unitLabel, formatEnergyWithUnit }) => ({
@@ -255,17 +255,10 @@ const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTransl
     noItemsDesc: t('goalsManagement.manageGoalData.noGoalsDesc'),
     endOfHistoryText: t('goalsManagement.manageGoalData.endOfHistory'),
     menuTitle: t('goalsManagement.manageGoalData.goalOptions'),
-    favoriteAddTitle: '',
-    favoriteRemoveTitle: '',
-    favoriteAddDesc: '',
-    favoriteRemoveDesc: '',
     editTitle: t('goalsManagement.manageGoalData.editGoal'),
     editDesc: t('goalsManagement.manageGoalData.editGoalDesc'),
-    duplicateTitle: t('goalsManagement.manageGoalData.duplicateGoal'),
-    duplicateDesc: t('goalsManagement.manageGoalData.duplicateGoalDesc'),
     deleteTitle: t('goalsManagement.manageGoalData.deleteGoal'),
     deleteDesc: t('goalsManagement.manageGoalData.deleteGoalDesc'),
-    formatCaloriesMacros: () => '',
     formatItemSubtitle: (item) => {
       let targetWeight: number | null = null;
       if (item.goalTargetWeight != null) {
@@ -299,17 +292,10 @@ const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTransl
     noItemsDesc: t('goalsManagement.manageCheckinData.noCheckinsDesc'),
     endOfHistoryText: t('goalsManagement.manageCheckinData.endOfHistory'),
     menuTitle: t('goalsManagement.manageCheckinData.checkinOptions'),
-    favoriteAddTitle: '',
-    favoriteRemoveTitle: '',
-    favoriteAddDesc: '',
-    favoriteRemoveDesc: '',
     editTitle: t('goalsManagement.manageCheckinData.editCheckin'),
     editDesc: t('goalsManagement.manageCheckinData.editCheckinDesc'),
-    duplicateTitle: '',
-    duplicateDesc: '',
     deleteTitle: t('goalsManagement.manageCheckinData.deleteCheckin'),
     deleteDesc: t('goalsManagement.manageCheckinData.deleteCheckinDesc'),
-    formatCaloriesMacros: () => '',
     formatItemSubtitle: (item) => {
       const base = t('goalsManagement.manageCheckinData.subtitleFormat', {
         targetWeight:
@@ -330,17 +316,10 @@ const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTransl
     noItemsDesc: t('coach.chatMessages.noMessagesDesc'),
     endOfHistoryText: t('coach.chatMessages.endOfHistory'),
     menuTitle: t('coach.chatMessages.messageOptions'),
-    favoriteAddTitle: '',
-    favoriteRemoveTitle: '',
-    favoriteAddDesc: '',
-    favoriteRemoveDesc: '',
     editTitle: t('coach.chatMessages.editMessage'),
     editDesc: t('coach.chatMessages.editMessageDesc'),
-    duplicateTitle: '',
-    duplicateDesc: '',
     deleteTitle: t('coach.chatMessages.deleteMessage'),
     deleteDesc: t('coach.chatMessages.deleteMessageDesc'),
-    formatCaloriesMacros: () => '',
     formatItemSubtitle: (item) => item.chatMessageText ?? '',
   }),
 };

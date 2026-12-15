@@ -55,6 +55,7 @@ export type UsePaginatedDataLogResult<Item extends DataLogEntryItem> = {
   isLoading: boolean;
   isLoadingMore: boolean;
   hasMore: boolean;
+  loadFailed: boolean;
   searchesLoadedRowsOnly: boolean;
   loadMore: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -172,6 +173,7 @@ export function usePaginatedDataLog<Row, Source, Item extends DataLogEntryItem, 
     isLoading: first.isLoading,
     isLoadingMore: more.isLoadingMore,
     hasMore: more.hasMore,
+    loadFailed: first.failed || more.error !== null,
     searchesLoadedRowsOnly: searchMode === 'client',
     loadMore: more.loadMore,
     refresh: first.reload,

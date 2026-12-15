@@ -6,7 +6,6 @@ import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { WorkoutLog } from '@/database';
 import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/WorkoutService';
-import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useWorkoutTemplateDetails } from '@/hooks/useWorkoutTemplateDetails';
 import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
@@ -19,16 +18,17 @@ export type WorkoutPreviewTarget = {
 };
 
 export type UseWorkoutTodayActionsOptions = {
+  triggerConfetti: (activity: ConfettiActivity) => void;
   initialPreviewTemplateId?: string;
 };
 
 export function useWorkoutTodayActions({
+  triggerConfetti,
   initialPreviewTemplateId,
-}: UseWorkoutTodayActionsOptions = {}) {
+}: UseWorkoutTodayActionsOptions) {
   const { t } = useTranslation();
   const router = useRouter();
   const { showSnackbar } = useSnackbar();
-  const { triggerConfetti, showConfetti } = useConfettiTrigger();
 
   const [previewTarget, setPreviewTarget] = useKeyedState<WorkoutPreviewTarget | null>(
     (previous) => {
@@ -94,14 +94,14 @@ export function useWorkoutTodayActions({
       setInterruptedWorkoutLog(null);
       setTodayCardRefreshKey((key) => key + 1);
     } catch (err) {
-      console.error('Error discarding interrupted workout:', err);
-      handleError(err, 'workouts.discardInterrupted');
-      showSnackbar('error', t('errors.somethingWentWrong'));
+      handleError(err, 'workouts.discardInterrupted', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     } finally {
       setIsDiscardingInterrupted(false);
       setIsDiscardInterruptedConfirmVisible(false);
     }
-  }, [interruptedWorkoutLog, showSnackbar, t]);
+  }, [interruptedWorkoutLog, t]);
 
   const handleActiveWorkoutExists = useCallback(() => {
     showSnackbar('error', t('workouts.interruptedSession.alreadyActive'));
@@ -150,11 +150,12 @@ export function useWorkoutTodayActions({
           return;
         }
 
-        console.error('Error starting free workout:', err);
-        showSnackbar('error', err instanceof Error ? err.message : t('common.error'));
+        handleError(err, 'workouts.handleStartFreeTraining', {
+          snackbarMessage: err instanceof Error ? err.message : t('common.error'),
+        });
       }
     },
-    [handleActiveWorkoutExists, router, showSnackbar, t]
+    [handleActiveWorkoutExists, router, t]
   );
 
   const handleStartWorkoutFromPreview = useCallback(async () => {
@@ -164,13 +165,8 @@ export function useWorkoutTodayActions({
 
     const { planId, templateId } = previewTarget;
     setPreviewTarget(null);
-    try {
-      await handleStartWorkout(templateId, planId);
-    } catch (err) {
-      console.error('Error starting workout from preview:', err);
-      showSnackbar('error', t('common.error'));
-    }
-  }, [handleStartWorkout, previewTarget, setPreviewTarget, showSnackbar, t]);
+    await handleStartWorkout(templateId, planId);
+  }, [handleStartWorkout, previewTarget, setPreviewTarget]);
 
   const startEmpty = useCallback(() => {
     void handleStartFreeTraining();
@@ -208,7 +204,6 @@ export function useWorkoutTodayActions({
     handleStartFreeTraining,
     handleStartWorkoutFromPreview,
     todayCardProps,
-    showConfetti,
   };
 }
 

@@ -9,18 +9,13 @@ function code(...segments: string[]): string {
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-const HOME_BODIES = ['BothHome.tsx', 'WorkoutsHome.tsx', 'NutritionHome.tsx'] as const;
-
 describe('home heatmaps', () => {
-  it.each(HOME_BODIES)(
-    'is mounted once by %s, which reads no heatmap setting or data itself',
-    (bodyFile) => {
-      const body = code('components', 'home', bodyFile);
+  it('is mounted once by HomeBody, which reads no heatmap setting or data itself', () => {
+    const body = code('components', 'home', 'HomeBody.tsx');
 
-      expect([...body.matchAll(/<HomeHeatmaps\b/g)]).toHaveLength(1);
-      expect(body).not.toMatch(/homeHeatmap|useActivityHeatmapDays/);
-    }
-  );
+    expect([...body.matchAll(/<HomeHeatmaps\b/g)]).toHaveLength(1);
+    expect(body).not.toMatch(/homeHeatmap|useActivityHeatmapDays/);
+  });
 
   it('keeps heatmap setting and data reads out of the home screen and shell', () => {
     for (const file of [

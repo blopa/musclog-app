@@ -136,7 +136,25 @@ describe('useKeyedAsync', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.value).toBe(INITIAL);
+    expect(result.current.failed).toBe(true);
     expect(handleError).toHaveBeenCalledWith(error, 'test.scope', { showSnackbar: false });
+  });
+
+  it('is not failed while loading, after a success, or once a retry succeeds', async () => {
+    const load = jest
+      .fn<Promise<string>, [string]>()
+      .mockRejectedValueOnce(new Error('db down'))
+      .mockResolvedValue('loaded');
+    const { result } = setup(load, { input: 'a' });
+    expect(result.current.failed).toBe(false);
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.failed).toBe(true);
+
+    await reloadAndWait(result);
+
+    expect(result.current.value).toBe('loaded');
+    expect(result.current.failed).toBe(false);
   });
 
   it('settles a failure with what onError makes of it for that input', async () => {

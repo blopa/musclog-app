@@ -121,7 +121,7 @@ describe('entry points and the guided flow', () => {
   it('the personalized cycle step skips the Musclog AI step through the shared route helper', () => {
     const cycle = read('app/app/onboarding/personalized-cycle.tsx');
 
-    expect(cycle).toContain('personalizedCycleRoutes');
+    expect(cycle).toContain('routeAfterCycleQuestion');
     expect(cycle).toContain('skipMusclogApi');
   });
 

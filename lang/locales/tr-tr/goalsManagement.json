@@ -26,8 +26,6 @@
       "goalOptions": "Hedef seçenekleri",
       "editGoal": "Hedefi düzenle",
       "editGoalDesc": "Kalori, makroları ve hedefleri değiştir",
-      "duplicateGoal": "Hedefi çoğalt",
-      "duplicateGoalDesc": "Yeni bir hedef olarak kullanmak için kopya oluştur",
       "regenerateCheckins": "Kontrolleri yeniden oluştur",
       "regenerateCheckinsDesc": "Bu hedefin kontrollerini sil ve yeniden oluştur",
       "deleteGoal": "Hedefi sil",

@@ -144,18 +144,17 @@ describe('reconcileHomeActions', () => {
   it('returns the same array when every chosen action is still offered', () => {
     const selected: HomeActionKey[] = ['track_food', 'add_note'];
 
-    expect(reconcileHomeActions(selected, available)).toBe(selected);
+    expect(reconcileHomeActions(selected, available, 'both')).toBe(selected);
   });
 
   it('drops an action this device no longer offers', () => {
-    expect(reconcileHomeActions(['track_food', 'scan_barcode', 'add_note'], available)).toEqual([
-      'track_food',
-      'add_note',
-    ]);
+    expect(
+      reconcileHomeActions(['track_food', 'scan_barcode', 'add_note'], available, 'both')
+    ).toEqual(['track_food', 'add_note']);
   });
 
   it('tops a short selection back up to the floor', () => {
-    const reconciled = reconcileHomeActions(['add_note', 'scan_barcode'], available);
+    const reconciled = reconcileHomeActions(['add_note', 'scan_barcode'], available, 'both');
 
     expect(reconciled).toHaveLength(MIN_HOME_ACTIONS);
     expect(reconciled[0]).toBe('add_note');
@@ -163,7 +162,7 @@ describe('reconcileHomeActions', () => {
   });
 
   it('prefers the defaults when topping up, so the row looks like a fresh install', () => {
-    expect(reconcileHomeActions(['scan_barcode', 'ai_photo'], available)).toEqual([
+    expect(reconcileHomeActions(['scan_barcode', 'ai_photo'], available, 'both')).toEqual([
       ...DEFAULT_HOME_ACTIONS,
     ]);
   });
@@ -171,11 +170,11 @@ describe('reconcileHomeActions', () => {
   it('tops up from whatever is offered when the defaults are not', () => {
     const narrow: HomeActionKey[] = ['my_meals', 'add_note'];
 
-    expect(reconcileHomeActions(['scan_barcode'], narrow)).toEqual(narrow);
+    expect(reconcileHomeActions(['scan_barcode'], narrow, 'both')).toEqual(narrow);
   });
 
   it('never repeats an action or exceeds the floor while topping up', () => {
-    const reconciled = reconcileHomeActions(['start_workout'], available);
+    const reconciled = reconcileHomeActions(['start_workout'], available, 'both');
 
     expect(new Set(reconciled).size).toBe(reconciled.length);
     expect(reconciled).toHaveLength(MIN_HOME_ACTIONS);
@@ -184,7 +183,7 @@ describe('reconcileHomeActions', () => {
   it('leaves a full selection alone rather than trimming it', () => {
     const selected: HomeActionKey[] = [...available];
 
-    expect(reconcileHomeActions(selected, available)).toBe(selected);
+    expect(reconcileHomeActions(selected, available, 'both')).toBe(selected);
   });
 
   it('tops up a nutrition focus without a camera using my_meals rather than start_workout', () => {

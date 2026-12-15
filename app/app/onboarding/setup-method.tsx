@@ -6,11 +6,11 @@ import { Text, View } from 'react-native';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { Button } from '@/components/theme/Button';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
+import { parseTrackingFocus, type TrackingFocus } from '@/constants/trackingFocus';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { aiSetupRoute, onboardingStepCount } from '@/utils/onboardingRoutes';
+import { aiSetupRoute, onboardingStepCount, toHref } from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
 const PERSONALIZED_NOTE_KEYS = {
@@ -63,7 +63,7 @@ export default function SetupMethodScreen() {
   const router = useRouter();
   const { trackingFocus: storedFocus } = useSettings();
   const { focus: focusParam } = useLocalSearchParams<{ focus?: string }>();
-  const trackingFocus = TRACKING_FOCUSES.find((focus) => focus === focusParam) ?? storedFocus;
+  const trackingFocus = parseTrackingFocus(focusParam, storedFocus);
 
   const personalizedSteps = t('onboarding.setupMethod.steps', {
     count: onboardingStepCount('personalized', trackingFocus),
@@ -113,7 +113,7 @@ export default function SetupMethodScreen() {
             note={t('onboarding.landing.aiSetupSubtitle')}
             icon={Bot}
             variant="outline"
-            onPress={() => router.navigate(aiSetupRoute('setup', 'onboarding') as never)}
+            onPress={() => router.navigate(toHref(aiSetupRoute('setup', 'onboarding')))}
           />
         </View>
       </View>

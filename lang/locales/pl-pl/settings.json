@@ -571,6 +571,10 @@
         "popupTitle": "Środkowy przycisk",
         "popupSubtitle": "Wybierz, co robi duży przycisk na środku paska. Możesz też przełączać, przytrzymując go i przesuwając w bok.",
         "options": {
+          "auto": {
+            "label": "Automatycznie",
+            "description": "Wybiera za Ciebie: głos, gdy śledzisz tylko treningi i jest gotowy, w pozostałych przypadkach aparat."
+          },
           "camera": {
             "label": "Aparat",
             "description": "Otwiera inteligentny aparat do kodów kreskowych, etykiet i zdjęć posiłków. Przytrzymaj i przesuń w górę, aby mówić."

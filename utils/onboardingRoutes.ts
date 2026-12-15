@@ -1,18 +1,18 @@
-import {
-  DEFAULT_TRACKING_FOCUS,
-  type TrackingFocus,
-  tracksNutrition,
-  tracksWorkouts,
-} from '@/constants/trackingFocus';
+import type { Href } from 'expo-router';
+
+import { type TrackingFocus, tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 
 export const NUTRITION_RESULTS_ROUTE =
   '/app/onboarding/nutrition-goals-results?aiGenerated=true&personalizedSetup=true';
 export const PROFILE_ROUTE = '/app/profile';
+const HOME_ROUTE = '/app';
 export const AI_SETUP_ROUTE = '/app/onboarding/ai-setup';
 export const PERSONALIZED_CYCLE_ROUTE = '/app/onboarding/personalized-cycle';
 export const FIRST_WORKOUT_ROUTE = '/app/onboarding/first-workout';
 
 export const COACH_PERSONA_ROUTE = '/app/onboarding/coach-persona';
+
+export const toHref = (route: string) => route as Href;
 
 export type OnboardingMethod = 'quick' | 'personalized';
 
@@ -78,22 +78,32 @@ const isForFocus = (screen: PersonalizedScreen, focus: TrackingFocus): boolean =
   return true;
 };
 
+export type FlowOptions = {
+  path?: PersonalizedPath;
+  total?: number;
+};
+
+const baseScreens = (method: OnboardingMethod): readonly PersonalizedScreen[] =>
+  method === 'quick' ? QUICK_SCREENS : PERSONALIZED_SCREENS;
+
+const isIncluded = (
+  screen: PersonalizedScreen,
+  method: OnboardingMethod,
+  focus: TrackingFocus,
+  path: PersonalizedPath
+) => isForFocus(screen, focus) && (method === 'quick' || isOnPath(screen, path));
+
 export function onboardingScreens(
   method: OnboardingMethod,
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS,
+  focus: TrackingFocus,
   path: PersonalizedPath = FULL_PERSONALIZED_PATH
 ): readonly PersonalizedScreen[] {
-  const base: readonly PersonalizedScreen[] =
-    method === 'quick' ? QUICK_SCREENS : PERSONALIZED_SCREENS;
-
-  return base.filter(
-    (screen) => isForFocus(screen, focus) && (method === 'quick' || isOnPath(screen, path))
-  );
+  return baseScreens(method).filter((screen) => isIncluded(screen, method, focus, path));
 }
 
 export function onboardingStepCount(
   method: OnboardingMethod,
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS,
+  focus: TrackingFocus,
   path: PersonalizedPath = FULL_PERSONALIZED_PATH
 ): number {
   return onboardingScreens(method, focus, path).length;
@@ -103,73 +113,26 @@ export function onboardingProgress(
   method: OnboardingMethod,
   focus: TrackingFocus,
   screen: PersonalizedScreen,
-  path: PersonalizedPath = FULL_PERSONALIZED_PATH
+  { path = FULL_PERSONALIZED_PATH, total }: FlowOptions = {}
 ): { step: number; total: number } {
-  const screens = onboardingScreens(method, focus, path);
-  const index = screens.indexOf(screen);
-  if (index !== -1) {
-    return { step: index + 1, total: screens.length };
-  }
+  const base = baseScreens(method);
+  const screensAfter = base
+    .slice(base.indexOf(screen) + 1)
+    .filter((candidate) => isIncluded(candidate, method, focus, path)).length;
+  const flowTotal = total ?? onboardingStepCount(method, focus, path);
 
-  const base: readonly PersonalizedScreen[] =
-    method === 'quick' ? QUICK_SCREENS : PERSONALIZED_SCREENS;
-  const rawIndex = base.indexOf(screen);
-  const upToScreen = rawIndex === -1 ? [] : base.slice(0, rawIndex + 1);
-
-  return {
-    step: upToScreen.filter(
-      (candidate) =>
-        isForFocus(candidate, focus) && (method === 'quick' || isOnPath(candidate, path))
-    ).length,
-    total: screens.length,
-  };
+  return { step: flowTotal - screensAfter, total: flowTotal };
 }
 
-export function personalizedProgress(
-  screen: PersonalizedScreen,
-  path: PersonalizedPath = FULL_PERSONALIZED_PATH,
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
-): { step: number; total: number } {
-  return onboardingProgress('personalized', focus, screen, path);
-}
-
-export const PERSONALIZED_STEP = Object.fromEntries(
-  PERSONALIZED_SCREENS.map((screen) => [screen, personalizedProgress(screen).step])
-) as Record<PersonalizedScreen, number>;
-
-export const PERSONALIZED_SETUP_STEPS = onboardingStepCount('personalized', DEFAULT_TRACKING_FOCUS);
-
-export function personalizedTotalFromParam(
+export function onboardingTotalFromParam(
   value: string | undefined,
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
+  method: OnboardingMethod,
+  focus: TrackingFocus
 ): number {
   const total = Number(value);
 
-  return Number.isInteger(total) && total > 1 ? total : onboardingStepCount('personalized', focus);
+  return Number.isInteger(total) && total > 1 ? total : onboardingStepCount(method, focus);
 }
-
-export function personalizedClosingProgress(
-  screen: 'results' | 'firstWorkout',
-  total: number,
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
-): { step: number; total: number } {
-  return { step: screen === 'results' && tracksWorkouts(focus) ? total - 1 : total, total };
-}
-
-export const personalizedResultsRoute = (total: number) =>
-  `${NUTRITION_RESULTS_ROUTE}&quickTotal=${total}`;
-
-export const personalizedFirstWorkoutRoute = (total: number) =>
-  `${FIRST_WORKOUT_ROUTE}?mode=personalized&quickTotal=${total}`;
-
-export const quickFirstWorkoutRoute = (total: number) =>
-  `${FIRST_WORKOUT_ROUTE}?mode=quick&quickTotal=${total}`;
-
-const coachPersonaRoute = (path: PersonalizedPath, focus: TrackingFocus) => {
-  const { step, total } = personalizedProgress('coachPersona', path, focus);
-
-  return `${COACH_PERSONA_ROUTE}?quickStep=${step}&quickTotal=${total}`;
-};
 
 export const ON_DEVICE_AI_ROUTE = '/app/onboarding/on-device-ai';
 export const ON_DEVICE_AI_OPTIONS_ROUTE = '/app/onboarding/on-device-ai-options';
@@ -191,71 +154,107 @@ export function aiStepRoute(
   return `${screen}?nextRoute=${encodeURIComponent(nextRoute)}${step}${total}`;
 }
 
-export function routeAfterLocalAi(
-  nextRoute: string,
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
+type ScreenRouteInput = {
+  step: number;
+  total: number;
+  next: () => string;
+  cycleTracking: string | undefined;
+};
+
+type ScreenRoute = (input: ScreenRouteInput) => string;
+
+const stepParams = ({ step, total }: ScreenRouteInput) => `quickStep=${step}&quickTotal=${total}`;
+
+const QUICK_ROUTES = {
+  preferences: () => '/app/onboarding/quick-preferences',
+  training: (input) => `/app/onboarding/training-setup?mode=quick&${stepParams(input)}`,
+  goals: () => '/app/onboarding/quick-goals',
+  bodyStats: () => '/app/onboarding/quick-body-stats',
+  aiStep: (input) =>
+    aiStepRoute(ON_DEVICE_AI_ROUTE, {
+      nextRoute: input.next(),
+      quickStep: input.step,
+      quickTotal: input.total,
+    }),
+  results: () => '/app/onboarding/nutrition-goals-results?aiGenerated=true&quickSetup=true',
+  firstWorkout: ({ total }) => `${FIRST_WORKOUT_ROUTE}?mode=quick&quickTotal=${total}`,
+} satisfies Record<(typeof QUICK_SCREENS)[number], ScreenRoute>;
+
+const PERSONALIZED_ROUTES = {
+  preferences: () => '/app/onboarding/personalized-preferences',
+  training: (input) => `/app/onboarding/training-setup?mode=personalized&${stepParams(input)}`,
+  experience: () => '/app/onboarding/personalized-experience',
+  goals: () => '/app/onboarding/personalized-goals',
+  bodyStats: () => '/app/onboarding/personalized-body-stats',
+  cycleQuestion: () => PERSONALIZED_CYCLE_ROUTE,
+  cycleSetup: (input) =>
+    `/app/onboarding/cycle-setup?tracking=${input.cycleTracking ?? ''}&nextRoute=${encodeURIComponent(input.next())}&${stepParams(input)}`,
+  aiStep: QUICK_ROUTES.aiStep,
+  coachPersona: (input) => `${COACH_PERSONA_ROUTE}?${stepParams(input)}`,
+  results: ({ total }) => `${NUTRITION_RESULTS_ROUTE}&quickTotal=${total}`,
+  firstWorkout: ({ total }) => `${FIRST_WORKOUT_ROUTE}?mode=personalized&quickTotal=${total}`,
+} satisfies Record<PersonalizedScreen, ScreenRoute>;
+
+export type RouteOptions = FlowOptions & { cycleTracking?: string };
+
+export function onboardingRoute(
+  method: OnboardingMethod,
+  focus: TrackingFocus,
+  screen: PersonalizedScreen,
+  options: RouteOptions = {}
 ): string {
+  const routes: Partial<Record<PersonalizedScreen, ScreenRoute>> =
+    method === 'quick' ? QUICK_ROUTES : PERSONALIZED_ROUTES;
+  const route = routes[screen];
+  if (!route) {
+    throw new Error(`The ${method} onboarding has no ${screen} screen`);
+  }
+
+  return route({
+    ...onboardingProgress(method, focus, screen, options),
+    next: () => routeAfter(method, focus, screen, options),
+    cycleTracking: options.cycleTracking,
+  });
+}
+
+export function routeAfter(
+  method: OnboardingMethod,
+  focus: TrackingFocus,
+  screen: PersonalizedScreen,
+  options: RouteOptions = {}
+): string {
+  const path = options.path ?? FULL_PERSONALIZED_PATH;
+  const base = baseScreens(method);
+  const next = base
+    .slice(base.indexOf(screen) + 1)
+    .find((candidate) => isIncluded(candidate, method, focus, path));
+
+  return next === undefined ? HOME_ROUTE : onboardingRoute(method, focus, next, options);
+}
+
+export function routeAfterLocalAi(nextRoute: string, focus: TrackingFocus): string {
   if (!nextRoute.startsWith(COACH_PERSONA_ROUTE)) {
     return nextRoute;
   }
 
-  const coachTotal = /[?&]quickTotal=(\d+)/.exec(nextRoute)?.[1];
-  if (!tracksNutrition(focus)) {
-    return coachTotal === undefined
-      ? `${FIRST_WORKOUT_ROUTE}?mode=personalized`
-      : personalizedFirstWorkoutRoute(Number(coachTotal) - 1);
-  }
+  const coachTotal = Number(/[?&]quickTotal=(\d+)/.exec(nextRoute)?.[1]);
 
-  return coachTotal === undefined
-    ? NUTRITION_RESULTS_ROUTE
-    : personalizedResultsRoute(Number(coachTotal) - 1);
+  return routeAfter('personalized', focus, 'coachPersona', {
+    total: Number.isInteger(coachTotal) ? coachTotal - 1 : undefined,
+  });
 }
 
-const nextAfterCycleQuestion = (path: PersonalizedPath, focus: TrackingFocus) => {
-  if (!path.aiStep) {
-    return coachPersonaRoute(path, focus);
-  }
-
-  const { step, total } = personalizedProgress('aiStep', path, focus);
-
-  return aiStepRoute(ON_DEVICE_AI_ROUTE, {
-    nextRoute: coachPersonaRoute(path, focus),
-    quickStep: step,
-    quickTotal: total,
-  });
-};
-
-const pathAfterCycleQuestion = (
-  skipMusclogApi: boolean,
-  cycleSetup: boolean
-): PersonalizedPath => ({ cycleSetup, aiStep: !skipMusclogApi, coachPersona: true });
-
-export const personalizedCycleSetupRoute = (
-  tracking: string,
-  nextRoute: string,
-  skipMusclogApi = false,
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
-) => {
-  const { step, total } = personalizedProgress(
-    'cycleSetup',
-    pathAfterCycleQuestion(skipMusclogApi, true),
-    focus
-  );
-
-  return `/app/onboarding/cycle-setup?tracking=${tracking}&nextRoute=${nextRoute}&quickStep=${step}&quickTotal=${total}`;
-};
-
-export function personalizedCycleRoutes(
-  skipMusclogApi: boolean,
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
-): {
-  direct: string;
-  afterCycle: string;
-} {
-  return {
-    direct: nextAfterCycleQuestion(pathAfterCycleQuestion(skipMusclogApi, false), focus),
-    afterCycle: nextAfterCycleQuestion(pathAfterCycleQuestion(skipMusclogApi, true), focus),
+export function routeAfterCycleQuestion(
+  focus: TrackingFocus,
+  { skipMusclogApi, cycleTracking }: { skipMusclogApi: boolean; cycleTracking: string }
+): string {
+  const path: PersonalizedPath = {
+    cycleSetup: cycleTracking !== 'skip',
+    aiStep: !skipMusclogApi,
+    coachPersona: true,
   };
+
+  return routeAfter('personalized', focus, 'cycleQuestion', { path, cycleTracking });
 }
 
 export type ResultsContext = 'onboarding' | 'profile';
@@ -263,14 +262,14 @@ export type ResultsContext = 'onboarding' | 'profile';
 export function resolveResultsCompletion({
   context,
   hasTraining,
-  focus = DEFAULT_TRACKING_FOCUS,
+  focus,
   isWeb,
   mode,
   total,
 }: {
   context: ResultsContext;
   hasTraining: boolean;
-  focus?: TrackingFocus;
+  focus: TrackingFocus;
   isWeb: boolean;
   mode: OnboardingMethod;
   total?: number;
@@ -283,14 +282,14 @@ export function resolveResultsCompletion({
     return {
       applyTraining: true,
       completeOnboarding: true,
-      route: `${FIRST_WORKOUT_ROUTE}?mode=${mode}${mode === 'personalized' && total !== undefined ? `&quickTotal=${total}` : ''}`,
+      route: onboardingRoute(mode, focus, 'firstWorkout', { total }),
     };
   }
 
   return {
     applyTraining: false,
     completeOnboarding: true,
-    route: isWeb ? '/app' : '/app/onboarding/health-connect?nextRoute=/app',
+    route: isWeb ? HOME_ROUTE : '/app/onboarding/health-connect?nextRoute=/app',
   };
 }
 

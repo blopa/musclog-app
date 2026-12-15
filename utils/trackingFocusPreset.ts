@@ -1,6 +1,6 @@
 import { type HomeActionKey } from '@/constants/homeActions';
 import { type HomeHeatmaps, type NavItemKey } from '@/constants/settings';
-import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
+import { type TrackingFocus } from '@/constants/trackingFocus';
 
 export type TrackingFocusPreset = {
   readonly navSlot1: NavItemKey;
@@ -42,10 +42,6 @@ type NavSlotKey = (typeof NAV_SLOT_KEYS)[number];
 
 function sameActions(a: readonly HomeActionKey[], b: readonly HomeActionKey[]): boolean {
   return a.length === b.length && a.every((item, index) => item === b[index]);
-}
-
-export function isUntouchedPresetHomeActions(actions: readonly HomeActionKey[]): boolean {
-  return TRACKING_FOCUSES.some((focus) => sameActions(actions, FOCUS_PRESETS[focus].homeActions));
 }
 
 function navSlotPatch(

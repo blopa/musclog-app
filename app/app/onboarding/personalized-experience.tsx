@@ -23,7 +23,6 @@ import {
   PlatedOptionTile,
 } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
-import { tracksNutrition } from '@/constants/trackingFocus';
 import { type LiftingExperience } from '@/database/models/User';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -32,7 +31,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { type ActivityLevel } from '@/utils/aiOnboarding/contract';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
-import { onboardingProgress } from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { isPlated } from '@/utils/skin';
 
@@ -246,11 +245,7 @@ export default function PersonalizedExperienceScreen() {
       await mergePersonalizedSetup({ liftingExperience: experience, activityLevel });
 
       await setCurrentOnboardingStep('/app/onboarding/personalized-experience');
-      router.navigate(
-        tracksNutrition(trackingFocus)
-          ? '/app/onboarding/personalized-goals'
-          : '/app/onboarding/personalized-body-stats'
-      );
+      router.navigate(toHref(routeAfter('personalized', trackingFocus, 'experience')));
     } catch (e) {
       console.error('Error saving personalized experience:', e);
     } finally {

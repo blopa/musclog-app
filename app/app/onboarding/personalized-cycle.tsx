@@ -17,11 +17,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { CYCLE_TRACKING_CHOICES, type CycleTrackingMode } from '@/utils/cycle/trackingMode';
 import { readPersonalizedSetup } from '@/utils/onboardingDraft';
-import {
-  onboardingProgress,
-  personalizedCycleRoutes,
-  personalizedCycleSetupRoute,
-} from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfterCycleQuestion, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { isPlated } from '@/utils/skin';
 
@@ -46,16 +42,11 @@ export default function PersonalizedCycleScreen() {
     try {
       await setCurrentOnboardingStep('/app/onboarding/personalized-cycle');
       const skipMusclogApi = (await readPersonalizedSetup()).skipMusclogApi === true;
-      const routes = personalizedCycleRoutes(skipMusclogApi, trackingFocus);
-
-      if (menstruates !== 'skip') {
-        const nextRoute = encodeURIComponent(routes.afterCycle);
-        router.navigate(
-          personalizedCycleSetupRoute(menstruates, nextRoute, skipMusclogApi, trackingFocus)
-        );
-      } else {
-        router.navigate(routes.direct);
-      }
+      router.navigate(
+        toHref(
+          routeAfterCycleQuestion(trackingFocus, { skipMusclogApi, cycleTracking: menstruates })
+        )
+      );
     } catch (e) {
       console.error('Error in personalized cycle screen:', e);
     } finally {

@@ -11,7 +11,7 @@ import {
 
 import { ActionButtonTone } from '@/components/ActionButton';
 import { HomeActionKey, MIN_HOME_ACTIONS } from '@/constants/homeActions';
-import { DEFAULT_TRACKING_FOCUS, type TrackingFocus } from '@/constants/trackingFocus';
+import { type TrackingFocus } from '@/constants/trackingFocus';
 import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 
 export type HomeActionContext = {
@@ -113,7 +113,7 @@ function focusTopUpOrder(
 export function reconcileHomeActions(
   selected: readonly HomeActionKey[],
   available: readonly HomeActionKey[],
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
+  focus: TrackingFocus
 ): readonly HomeActionKey[] {
   const kept = selected.filter((key) => available.includes(key));
   if (kept.length >= MIN_HOME_ACTIONS) {

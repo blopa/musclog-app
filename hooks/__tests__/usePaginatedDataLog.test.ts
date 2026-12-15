@@ -104,6 +104,35 @@ describe('usePaginatedDataLog', () => {
     expect(hook.result.current.hasMore).toBe(true);
   });
 
+  it('reports a first page that failed to load', async () => {
+    const hook = setup(async () => {
+      throw new Error('db down');
+    });
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+
+    expect(hook.result.current.loadFailed).toBe(true);
+    expect(hook.result.current.dayGroups).toEqual([]);
+  });
+
+  it('reports a "load more" that failed and keeps the rows already shown', async () => {
+    const hook = setup(async ({ offset }: DataLogPageRequest<Query>) => {
+      if (offset === 0) {
+        return makeRows(3);
+      }
+
+      throw new Error('db down');
+    });
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    expect(hook.result.current.loadFailed).toBe(false);
+
+    await act(async () => {
+      await hook.result.current.loadMore();
+    });
+
+    expect(hook.result.current.loadFailed).toBe(true);
+    expect(ids(hook)).toEqual(['row-0', 'row-1', 'row-2']);
+  });
+
   it('has no more pages after a short page', async () => {
     const hook = setup(async () => makeRows(2));
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));

@@ -9,20 +9,15 @@ function code(...segments: string[]): string {
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-const HOME_BODIES = ['BothHome.tsx', 'WorkoutsHome.tsx', 'NutritionHome.tsx'] as const;
-
 describe('year-in-review card on Home', () => {
-  it.each(HOME_BODIES)(
-    'is mounted once by %s, which reads no year-review data itself',
-    (bodyFile) => {
-      const body = code('components', 'home', bodyFile);
+  it('is mounted once by HomeBody, which reads no year-review data itself', () => {
+    const body = code('components', 'home', 'HomeBody.tsx');
 
-      expect([...body.matchAll(/<YearInReviewCard\b/g)]).toHaveLength(1);
-      expect(body).not.toMatch(
-        /YearInReviewRepository|buildYearInReview|yearReviewSeason|yearReviewDismissedYear/
-      );
-    }
-  );
+    expect([...body.matchAll(/<YearInReviewCard\b/g)]).toHaveLength(1);
+    expect(body).not.toMatch(
+      /YearInReviewRepository|buildYearInReview|yearReviewSeason|yearReviewDismissedYear/
+    );
+  });
 
   it('keeps year-review data reads out of the home screen and shell', () => {
     for (const file of [

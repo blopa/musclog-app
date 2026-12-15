@@ -571,6 +571,10 @@
         "popupTitle": "Middelste knop",
         "popupSubtitle": "Kies wat de grote knop in het midden van de balk doet. Je kunt ook wisselen door hem ingedrukt te houden en opzij te vegen.",
         "options": {
+          "auto": {
+            "label": "Automatisch",
+            "description": "Kiest voor je: spraak als je alleen workouts bijhoudt en het klaarstaat, anders de camera."
+          },
           "camera": {
             "label": "Camera",
             "description": "Opent de slimme camera voor barcodes, etiketten en maaltijdfoto's. Houd ingedrukt en veeg omhoog om te spreken."

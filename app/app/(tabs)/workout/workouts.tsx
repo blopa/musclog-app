@@ -47,6 +47,7 @@ import { GENERATE_MY_WORKOUTS } from '@/constants/chat';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
+import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
@@ -75,7 +76,9 @@ export default function WorkoutsScreen() {
   const { aiProvider, isAiConfigured } = useSettings();
   const canGenerateWithAi =
     isAiConfigured && !intentionNeedsCloudAi(GENERATE_MY_WORKOUTS, aiProvider ?? '');
+  const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const todayActions = useWorkoutTodayActions({
+    triggerConfetti,
     initialPreviewTemplateId: params.previewTemplateId,
   });
 
@@ -257,7 +260,7 @@ export default function WorkoutsScreen() {
         }
       />
       <AreaLockGate area="workout">
-        {todayActions.showConfetti ? <ConfettiOverlay pose="lifting" /> : null}
+        {showConfetti ? <ConfettiOverlay pose="lifting" /> : null}
         <View className="flex-1">
           <KeyboardAwareScrollView
             className="flex-1"

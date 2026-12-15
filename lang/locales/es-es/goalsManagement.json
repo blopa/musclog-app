@@ -26,8 +26,6 @@
       "goalOptions": "Opciones de objetivo",
       "editGoal": "Editar objetivo",
       "editGoalDesc": "Cambiar calorías, macros y metas",
-      "duplicateGoal": "Duplicar objetivo",
-      "duplicateGoalDesc": "Crear una copia para usar como un nuevo objetivo",
       "regenerateCheckins": "Regenerar revisiones",
       "regenerateCheckinsDesc": "Eliminar y volver a crear las revisiones para este objetivo",
       "deleteGoal": "Eliminar objetivo",

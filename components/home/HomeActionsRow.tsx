@@ -1,12 +1,10 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ActionButton } from '@/components/ActionButton';
-import { HOME_ACTIONS, reconcileHomeActions } from '@/components/home/homeActions';
+import { HOME_ACTIONS } from '@/components/home/homeActions';
 import { HOME_ACTIONS_PER_ROW, type HomeActionKey } from '@/constants/homeActions';
-import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
-import { useSettings } from '@/hooks/useSettings';
+import { useReconciledHomeActions } from '@/hooks/useReconciledHomeActions';
 import type { ToneName } from '@/utils/skin';
 
 const SKIN_TONES: ToneName[] = ['primary', 'cyan', 'pink', 'orange'];
@@ -18,13 +16,7 @@ type HomeActionsRowProps = {
 
 export function HomeActionsRow({ onActionPress, selected }: HomeActionsRowProps) {
   const { t } = useTranslation();
-  const available = useAvailableHomeActions();
-  const { trackingFocus } = useSettings();
-
-  const actions = useMemo(
-    () => reconcileHomeActions(selected, available, trackingFocus),
-    [selected, available, trackingFocus]
-  );
+  const actions = useReconciledHomeActions(selected);
 
   return (
     <View className="mx-4 mb-4 flex-row flex-wrap justify-between gap-y-2">

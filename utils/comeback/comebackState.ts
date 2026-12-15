@@ -1,11 +1,11 @@
+import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 import { TRAINING_LOCATIONS, type TrainingLocation } from '@/utils/onboardingTraining';
 import { progressionRules } from '@/utils/rules/progression';
 
 export const COMEBACK_STATUSES = ['none', 'active', 'ended'] as const;
 export type ComebackStatus = (typeof COMEBACK_STATUSES)[number];
 
-export const COMEBACK_TRACKS = ['workout', 'nutrition', 'both'] as const;
-export type ComebackTrack = (typeof COMEBACK_TRACKS)[number];
+export type ComebackTrack = TrackingFocus;
 
 export const BREAK_LENGTHS = ['under1m', '1to3m', '3to6m', 'over6m'] as const;
 export type BreakLength = (typeof BREAK_LENGTHS)[number];
@@ -258,7 +258,7 @@ export function parseComebackState(raw: string | null | undefined): ComebackStat
 
   return {
     status,
-    track: pick(COMEBACK_TRACKS, parsed['track']) ?? DEFAULT_COMEBACK_STATE.track,
+    track: pick(TRACKING_FOCUSES, parsed['track']) ?? DEFAULT_COMEBACK_STATE.track,
     startedAt: finiteOrNull(parsed['startedAt']),
     baseBefore: finiteOrNull(parsed['baseBefore']),
     endedAt: finiteOrNull(parsed['endedAt']),

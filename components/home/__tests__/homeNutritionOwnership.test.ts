@@ -24,9 +24,9 @@ describe('home screen subscription ownership', () => {
 
   it.each([
     ['HomeScreen', join('app', 'app', '(tabs)', 'index.tsx')],
-    ['BothHome', join('components', 'home', 'BothHome.tsx')],
-    ['WorkoutsHome', join('components', 'home', 'WorkoutsHome.tsx')],
-    ['NutritionHome', join('components', 'home', 'NutritionHome.tsx')],
+    ['HomeBody', join('components', 'home', 'HomeBody.tsx')],
+    ['HomeHeader', join('components', 'home', 'HomeHeader.tsx')],
+    ['HomeModals', join('components', 'home', 'HomeModals.tsx')],
   ])('%s takes the data it needs rather than re-subscribing', (_name, path) => {
     const source = code(path);
     expect(source).not.toMatch(CALLS_DAILY_SUMMARY);

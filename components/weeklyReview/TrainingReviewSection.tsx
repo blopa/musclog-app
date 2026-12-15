@@ -352,7 +352,7 @@ export function TrainingReviewSection({
         </SkinBox>
       ) : null}
 
-      {training.canDecide && !decided && training.comebackCheckin ? (
+      {!decided && training.comebackCheckin ? (
         <ComebackCheckinPrompt
           week={training.comebackCheckin.week}
           busy={busy}

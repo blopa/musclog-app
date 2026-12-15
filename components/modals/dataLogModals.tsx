@@ -56,7 +56,7 @@ function useDataLogControls(filterVariant?: DataLogFilterVariant) {
   };
 }
 
-function createDataLogModal({
+function createDataLogModal<Extra extends object = object>({
   variant,
   filterVariant,
   batchSize = BATCH_SIZE,
@@ -65,11 +65,12 @@ function createDataLogModal({
   variant: DataLogModalVariant;
   filterVariant?: DataLogFilterVariant;
   batchSize?: number;
-  useLogs: (params: DataLogListParams) => DataLogList;
+  useLogs: (params: DataLogListParams, props: DataLogLauncherProps & Extra) => DataLogList;
 }) {
-  return function DataLogLauncher({ visible, onClose }: DataLogLauncherProps) {
+  return function DataLogLauncher(props: DataLogLauncherProps & Extra) {
+    const { visible, onClose } = props;
     const { searchQuery, filters, modalProps } = useDataLogControls(filterVariant);
-    const logs = useLogs({ visible, batchSize, searchQuery, filters });
+    const logs = useLogs({ visible, batchSize, searchQuery, filters }, props);
 
     return (
       <DataLogModal
@@ -135,27 +136,8 @@ export const NutritionCheckinDataModal = createDataLogModal({
   useLogs: useNutritionCheckinDataLogs,
 });
 
-export function UserMetricDataModal({
-  visible,
-  onClose,
-  metricType,
-}: DataLogLauncherProps & { metricType?: UserMetricType }) {
-  const { searchQuery, filters, modalProps } = useDataLogControls('userMetric');
-  const logs = useUserMetricDataLogs({
-    visible,
-    batchSize: BATCH_SIZE,
-    searchQuery,
-    metricType,
-    filters,
-  });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="userMetric"
-      {...modalProps}
-      {...logs}
-    />
-  );
-}
+export const UserMetricDataModal = createDataLogModal<{ metricType?: UserMetricType }>({
+  variant: 'userMetric',
+  filterVariant: 'userMetric',
+  useLogs: (params, { metricType }) => useUserMetricDataLogs({ ...params, metricType }),
+});

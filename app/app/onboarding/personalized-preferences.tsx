@@ -16,7 +16,6 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
-import { tracksWorkouts } from '@/constants/trackingFocus';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -24,7 +23,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
-import { onboardingProgress } from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { isPlated } from '@/utils/skin';
 
@@ -87,18 +86,7 @@ export default function PersonalizedPreferencesScreen() {
 
       await setCurrentOnboardingStep('/app/onboarding/personalized-preferences');
 
-      if (tracksWorkouts(trackingFocus)) {
-        const { step: trainingStep } = onboardingProgress(
-          'personalized',
-          trackingFocus,
-          'training'
-        );
-        router.navigate(
-          `/app/onboarding/training-setup?mode=personalized&quickStep=${trainingStep}&quickTotal=${total}`
-        );
-      } else {
-        router.navigate('/app/onboarding/personalized-experience');
-      }
+      router.navigate(toHref(routeAfter('personalized', trackingFocus, 'preferences')));
     } catch (e) {
       console.error('Error saving personalized preferences:', e);
     } finally {

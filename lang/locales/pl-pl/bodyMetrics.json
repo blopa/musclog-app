@@ -110,8 +110,6 @@
       "metricOptions": "Opcje pomiaru",
       "editEntry": "Edytuj wpis",
       "editEntryDesc": "Zmień wartość i datę",
-      "duplicateEntry": "Duplikuj wpis",
-      "duplicateEntryDesc": "Utwórz kopię z nową datą",
       "deleteEntry": "Usuń wpis",
       "deleteEntryDesc": "Usuń ten wpis pomiaru"
     },

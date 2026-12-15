@@ -9,14 +9,16 @@ describe('comeback check-in under a nutrition focus', () => {
   const training = flat(read('components/weeklyReview/TrainingReviewSection.tsx'));
 
   it('renders the shared check-in on its own when the training half is hidden', () => {
-    expect(screen).toContain('!showTraining && data.training.canDecide && !data.training.decision');
+    expect(screen).toContain('!showTraining && !data.training.decision');
+    expect(screen).not.toContain('data.training.canDecide');
     expect(screen).toContain('data.training.comebackCheckin');
     expect(screen).toContain('<ComebackCheckinPrompt');
     expect(screen).toContain('onAnswer={answerComebackCheckin}');
   });
 
-  it('uses the same component inside the training section', () => {
+  it('uses the same component inside the training section, whether or not they have trained', () => {
     expect(training).toContain('<ComebackCheckinPrompt');
+    expect(training).toContain('!decided && training.comebackCheckin');
     expect(training).not.toContain('FEEL_LABEL_KEYS');
   });
 });

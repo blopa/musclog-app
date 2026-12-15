@@ -110,8 +110,6 @@
       "metricOptions": "Параметры показателя",
       "editEntry": "Редактировать запись",
       "editEntryDesc": "Изменить значение и дату",
-      "duplicateEntry": "Дублировать запись",
-      "duplicateEntryDesc": "Создать копию с новой датой",
       "deleteEntry": "Удалить запись",
       "deleteEntryDesc": "Удалить эту запись показателя"
     },

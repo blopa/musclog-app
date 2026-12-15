@@ -145,6 +145,7 @@ export type DataLogModalData = {
   isLoading: boolean;
   isLoadingMore: boolean;
   hasMore: boolean;
+  loadFailed?: boolean;
   searchesLoadedRowsOnly?: boolean;
   loadMore: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -220,6 +221,7 @@ export function DataLogModal({
   isLoading,
   isLoadingMore,
   hasMore,
+  loadFailed = false,
   searchesLoadedRowsOnly = false,
   loadMore,
   refresh,
@@ -724,44 +726,25 @@ export function DataLogModal({
 
     const menuItems: BottomPopUpMenuItem[] = [];
 
-    if (variant === 'meal' || variant === 'food') {
+    const { favorite, duplicate } = translations;
+    if (favorite) {
       menuItems.push({
         icon: selectedItem.isFavorite ? FavoriteStarIcon : FavoriteStarBorderIcon,
         iconColor: theme.colors.text.primary,
-        title: selectedItem.isFavorite
-          ? translations.favoriteRemoveTitle
-          : translations.favoriteAddTitle,
-        description: selectedItem.isFavorite
-          ? translations.favoriteRemoveDesc
-          : translations.favoriteAddDesc,
+        title: selectedItem.isFavorite ? favorite.removeTitle : favorite.addTitle,
+        description: selectedItem.isFavorite ? favorite.removeDesc : favorite.addDesc,
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onPress: handleToggleFavorite,
       });
     }
 
-    const editSupportedVariants: DataLogModalVariant[] = [
-      'meal',
-      'exercise',
-      'foodPortion',
-      'userMetric',
-      'workoutTemplate',
-      'food',
-      'nutrition_log',
-      'nutritionGoal',
-      'nutritionCheckin',
-      'chatMessage',
-      'workoutLog',
-    ];
-
-    if (editSupportedVariants.includes(variant)) {
-      menuItems.push({
-        icon: EditIcon,
-        iconColor: theme.colors.text.primary,
-        title: translations.editTitle,
-        description: translations.editDesc,
-        onPress: handleEdit,
-      });
-    }
+    menuItems.push({
+      icon: EditIcon,
+      iconColor: theme.colors.text.primary,
+      title: translations.editTitle,
+      description: translations.editDesc,
+      onPress: handleEdit,
+    });
 
     if (variant === 'nutritionGoal') {
       menuItems.push({
@@ -775,21 +758,12 @@ export function DataLogModal({
       });
     }
 
-    const duplicateSupportedVariants: DataLogModalVariant[] = [
-      'meal',
-      'food',
-      'foodPortion',
-      'exercise',
-      'workoutTemplate',
-      'nutrition_log',
-    ];
-
-    if (duplicateSupportedVariants.includes(variant)) {
+    if (duplicate) {
       menuItems.push({
         icon: DuplicateIcon,
         iconColor: theme.colors.text.primary,
-        title: translations.duplicateTitle,
-        description: translations.duplicateDesc,
+        title: duplicate.title,
+        description: duplicate.description,
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onPress: handleDuplicate,
       });
@@ -815,20 +789,11 @@ export function DataLogModal({
       key={item.id}
       index={index}
       name={item.name}
-      subtitle={
-        translations.formatItemSubtitle
-          ? translations.formatItemSubtitle(item)
-          : translations.formatCaloriesMacros({
-              calories: formatEnergyWithUnit(item.calories ?? 0),
-              protein: Number((item.protein ?? 0).toFixed(1)),
-              carbs: Number((item.carbs ?? 0).toFixed(1)),
-              fat: Number((item.fat ?? 0).toFixed(1)),
-            })
-      }
+      subtitle={translations.formatItemSubtitle(item)}
       icon={item.icon}
       iconColor={item.iconColor}
       iconBgColor={item.iconBgColor}
-      isFavorite={Boolean((variant === 'meal' || variant === 'food') && item.isFavorite)}
+      isFavorite={Boolean(translations.favorite && item.isFavorite)}
       onPress={() => handleItemPress(item)}
     />
   );
@@ -991,7 +956,7 @@ export function DataLogModal({
                 </View>
               }
               content={typedDayGroups.length > 0 ? typedDayGroups : null}
-              empty={emptyState}
+              empty={loadFailed ? null : emptyState}
             >
               {(dayGroups) =>
                 dayGroups.map((dayData) => (
@@ -1012,6 +977,20 @@ export function DataLogModal({
               }
             </LoadableContent>
 
+            {!isLoading && loadFailed ? (
+              <View className="items-center gap-3 py-4" testID="data-log-load-failed">
+                <Text className="text-center text-sm text-text-secondary">
+                  {t('errors.somethingWentWrong')}
+                </Text>
+                <Button
+                  label={t('common.tryAgain')}
+                  variant="outline"
+                  size="sm"
+                  onPress={refresh}
+                />
+              </View>
+            ) : null}
+
             {!isLoading && hasMore ? (
               <View className="py-4">
                 <Button
@@ -1027,7 +1006,7 @@ export function DataLogModal({
             ) : null}
           </View>
 
-          {!isLoading && typedDayGroups.length > 0 && !hasMore ? (
+          {!isLoading && typedDayGroups.length > 0 && !hasMore && !loadFailed ? (
             <View className="mt-12 flex flex-col items-center justify-center opacity-40">
               <MaterialIcons name="history" size={48} color={theme.colors.text.tertiary} />
               <Text className="mt-2 text-sm font-medium text-text-tertiary">

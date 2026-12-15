@@ -7,14 +7,9 @@ import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
-import { tracksNutrition } from '@/constants/trackingFocus';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import {
-  personalizedFirstWorkoutRoute,
-  personalizedResultsRoute,
-  personalizedTotalFromParam,
-} from '@/utils/onboardingRoutes';
+import { onboardingTotalFromParam, routeAfter, toHref } from '@/utils/onboardingRoutes';
 
 export default function CoachPersonaScreen() {
   const theme = useTheme();
@@ -28,13 +23,12 @@ export default function CoachPersonaScreen() {
   }>();
 
   const quickStepNum = quickStep ? Number(quickStep) : null;
-  const quickTotalNum = personalizedTotalFromParam(quickTotal, trackingFocus);
+  const quickTotalNum = onboardingTotalFromParam(quickTotal, 'personalized', trackingFocus);
 
   const handleContinue = () => {
-    const nextRoute = tracksNutrition(trackingFocus)
-      ? personalizedResultsRoute(quickTotalNum)
-      : personalizedFirstWorkoutRoute(quickTotalNum);
-    router.navigate(nextRoute as never);
+    router.navigate(
+      toHref(routeAfter('personalized', trackingFocus, 'coachPersona', { total: quickTotalNum }))
+    );
   };
 
   const footer = (

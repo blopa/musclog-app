@@ -1,3 +1,4 @@
+import type { FoodSource } from '@/constants/settings';
 import type { WorkoutType } from '@/constants/workoutTypes';
 import type { EquipmentType, ExerciseSource } from '@/database/models/Exercise';
 import {
@@ -69,8 +70,6 @@ const MEAL_TYPE_LABEL_KEYS: Record<MealType, string> = {
   snack: 'food.meals.snack',
   other: 'food.meals.other',
 };
-
-type FoodSource = 'user' | 'foundation' | 'openfood' | 'usda' | 'cnf' | 'musclog' | 'ai';
 
 const FOOD_SOURCE_LABEL_KEYS: Record<FoodSource, string> = {
   user: 'common.dataLogFilters.foodSource.user',

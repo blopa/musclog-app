@@ -33,7 +33,7 @@ import {
   readPersonalizedSetup,
   writeBodyStatsDraft,
 } from '@/utils/onboardingDraft';
-import { onboardingProgress } from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { cmToDisplay, displayToCm, displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
@@ -125,7 +125,7 @@ export default function PersonalizedBodyStatsScreen() {
       await writeBodyStatsDraft(pickBodyStats(answers));
       await commitOnboardingProfile(answers, { useBodyFat: useBfForCalculations });
       await setCurrentOnboardingStep('/app/onboarding/personalized-body-stats');
-      router.navigate('/app/onboarding/personalized-cycle');
+      router.navigate(toHref(routeAfter('personalized', trackingFocus, 'bodyStats')));
     } catch (e) {
       console.error('Error in personalized body stats:', e);
     } finally {
@@ -140,6 +140,7 @@ export default function PersonalizedBodyStatsScreen() {
     birthdayEstimated,
     setupData,
     router,
+    trackingFocus,
     useBfForCalculations,
   ]);
 

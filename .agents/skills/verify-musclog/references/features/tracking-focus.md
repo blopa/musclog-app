@@ -17,7 +17,8 @@ sources:
 tests:
   - utils/__tests__/trackingFocusPreset.test.ts
   - services/__tests__/trackingFocus.test.ts
-  - components/home/__tests__/HomeFocusBody.dom.test.tsx
+  - components/home/__tests__/HomeBody.dom.test.tsx
+  - components/home/__tests__/homeSections.test.ts
   - components/onboarding/__tests__/setupMethod.dom.test.tsx
   - components/weeklyReview/__tests__/comebackCheckinStandalone.test.ts
 testIds:
@@ -76,7 +77,7 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 
 - Switching focus writes `tracking_focus` and only uncustomized preset fields in a single `SettingsService.setSettingValues` call (`database.write()`), then schedules `refreshAllNotifications()` in the background.
 - Reloading restores `trackingFocus` immediately from `utils/settingsMirror.ts` before WatermelonDB finishes loading (`both` when missing on pre-upgrade mirrors).
-- Automated tests: `utils/__tests__/trackingFocusPreset.test.ts` (parsing, `tracksWorkouts`/`tracksNutrition`, `focusSwitchPatch` round-trips and customization preservation, and an exhaustive check over every three-slot bar that no destination lands in two slots), `services/__tests__/trackingFocus.test.ts` (single writer atomic batch and background notification refresh), `components/home/__tests__/HomeFocusBody.dom.test.tsx` (Home dispatch across all three focuses).
+- Automated tests: `utils/__tests__/trackingFocusPreset.test.ts` (parsing, `tracksWorkouts`/`tracksNutrition`, `focusSwitchPatch` round-trips and customization preservation, and an exhaustive check over every three-slot bar that no destination lands in two slots), `services/__tests__/trackingFocus.test.ts` (single writer atomic batch and background notification refresh), `components/home/__tests__/homeSections.test.ts` and `HomeBody.dom.test.tsx` (the Home sections of all three focuses).
 
 ## Implementation references
 
@@ -99,5 +100,5 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 ## Verification status
 
 - Source: read `constants/trackingFocus.ts`, `utils/trackingFocusPreset.ts`, `services/trackingFocus.ts`, `utils/settingsMirror.ts`, `app/app/onboarding/landing.tsx`, `components/modals/VisualSettingsModal.tsx`, and `data/whatsNew/2.20.17.json`.
-- Tests: unit tests exist for preset patching, `setTrackingFocus` batching, and Home body dispatch; no end-to-end device test drives focus switching across all screens.
+- Tests: unit tests exist for preset patching, `setTrackingFocus` batching, and the Home sections of each focus; no end-to-end device test drives focus switching across all screens.
 - Runtime: not exercised.

@@ -18,6 +18,7 @@ import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
 import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { retryOnResetError } from '@/database/retryOnResetError';
 import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
@@ -119,32 +120,6 @@ function reanchoredOnDay(log: NutritionLog, targetDate: Date) {
   return consumedDateTimeFromDate(
     combineLocalDateAndTime(targetDate, wallClockDateInTimezone(log.date, log.timezone))
   );
-}
-
-async function retryOnResetError<T>(
-  queryFn: () => Promise<T>,
-  maxRetries: number = 3,
-  initialDelay: number = 100
-): Promise<T> {
-  for (let attempt = 0; attempt < maxRetries; attempt++) {
-    try {
-      return await queryFn();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : '';
-      const isResetError =
-        message.includes('database is being reset') || message.includes('underlyingAdapter');
-
-      if (isResetError && attempt < maxRetries - 1) {
-        const delay = initialDelay * Math.pow(2, attempt);
-        await new Promise((resolve) => setTimeout(resolve, delay));
-        continue;
-      }
-
-      throw error;
-    }
-  }
-
-  throw new Error('Max retries exceeded');
 }
 
 export async function scaleMealNutritionLogsToTotalGrams(

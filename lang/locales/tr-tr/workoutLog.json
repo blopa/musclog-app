@@ -10,8 +10,6 @@
       "workoutLogOptions": "Antrenman seçenekleri",
       "editWorkoutLog": "Antrenmanı düzenle",
       "editWorkoutLogDesc": "Antrenman ayrıntılarını değiştir",
-      "duplicateWorkoutLog": "Antrenmanı çoğalt",
-      "duplicateWorkoutLogDesc": "Bu antrenmanın bir kopyasını oluştur",
       "deleteWorkoutLog": "Antrenmanı sil",
       "deleteWorkoutLogDesc": "Bu antrenman günlüğünü kaldır",
       "detailFormat": "{{status}} • {{volume}}",

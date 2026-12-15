@@ -110,8 +110,6 @@
       "metricOptions": "Opções de métrica",
       "editEntry": "Editar entrada",
       "editEntryDesc": "Alterar valor e data",
-      "duplicateEntry": "Duplicar entrada",
-      "duplicateEntryDesc": "Criar uma cópia com uma nova data",
       "deleteEntry": "Excluir entrada",
       "deleteEntryDesc": "Remover esta entrada de métrica"
     },

@@ -65,7 +65,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 - `tips`: a "comeback-tips" card on the comeback screen with suggestions that follow the setup answers (`ComebackTips`).
 - `reflections`: at weeks 8 and 12 a reflection is shown on the comeback screen only, separate from the Weekly Review check-ins.
 - `limits`: low energy caps week 1 at one working set; a "Too hard" hold shifts the ramp by at most 8 weeks.
-- `track`: workouts, nutrition or both; tracking depth "Just log meals for now" or "Show protein only".
+- `track`: both, workouts or nutrition (the tracking focus choices, in that order); tracking depth "Just log meals for now" or "Show protein only".
 - `active`: "Comeback, week {{week}} of {{total}}", "{{done}} of {{target}} workouts this week", and "I did my minimum today" (a 10-minute walk or one proper meal counts).
 - `checkin`: a check-in at weeks 2 and 4, answered in the Weekly Review with "Too easy", "About right" or "Too hard". Week 2 and 4 check-ins are the only ones surfaced to the person.
 - `deficit-offer`: after week 2, a small calorie deficit is offered with accept and decline buttons; it is never applied without a tap.
@@ -77,7 +77,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 
 - Home: `ComebackCard` shows the offer, the active state or the stalled state. It renders nothing otherwise.
 - Settings → "Start a comeback plan" (row subtitle "Ease back into training and eating, one step at a time") opens `/app/comeback`.
-- Weekly Review: week 2 and 4 check-ins appear in the training half (see [weekly-review](weekly-review.md)).
+- Weekly Review: week 2 and 4 check-ins appear in the training half, or on their own when a Nutrition focus hides that half or the person has not finished a workout yet (see [weekly-review](weekly-review.md)).
 - Workout summary: `ComebackSummaryLine` after a finished workout during a ramp.
 - Route constant: `COMEBACK_ROUTE` = `/app/comeback`. Screen title "Comeback".
 - Back leaves to the previous screen; on web use the browser back button.

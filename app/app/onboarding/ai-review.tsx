@@ -31,7 +31,7 @@ import {
 } from '@/utils/aiOnboarding/contract';
 import { buildProfileDiff, type ProfileSnapshot } from '@/utils/aiOnboarding/merge';
 import { handleError } from '@/utils/handleError';
-import { PROFILE_ROUTE } from '@/utils/onboardingRoutes';
+import { PROFILE_ROUTE, toHref } from '@/utils/onboardingRoutes';
 
 const NOTE_KEYS: Record<ProfileApplyNote, string> = {
   gymKept: 'aiOnboarding.review.notes.gymKept',
@@ -100,7 +100,7 @@ function OnboardingReview({ session, draftApi }: ReviewBodyProps) {
         useBodyFat: useBfForCalculations,
       });
       draftApi.discard();
-      router.replace(result.nextRoute as never);
+      router.replace(toHref(result.nextRoute));
     }, [answers, draft.draftId, draft.skipMusclogApi, draftApi, router, useBfForCalculations])
   );
 
@@ -203,7 +203,7 @@ function ProfileReview({ session, draftApi }: ReviewBodyProps) {
         });
       }
 
-      router.replace((result.nextRoute ?? PROFILE_ROUTE) as never);
+      router.replace(toHref(result.nextRoute ?? PROFILE_ROUTE));
     }, [
       answers,
       draft.draftId,
@@ -262,7 +262,7 @@ function ProfileReview({ session, draftApi }: ReviewBodyProps) {
           {answers.breakLength ? (
             <TextButton
               label={t('aiOnboarding.review.openComeback')}
-              onPress={() => router.navigate(COMEBACK_ROUTE as never)}
+              onPress={() => router.navigate(toHref(COMEBACK_ROUTE))}
             />
           ) : null}
         </View>

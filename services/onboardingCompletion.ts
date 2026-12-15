@@ -2,12 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import convert from 'convert';
 
 import { CURRENT_ONBOARDING_VERSION, TEMP_NUTRITION_PLAN } from '@/constants/misc';
-import {
-  DEFAULT_TRACKING_FOCUS,
-  type TrackingFocus,
-  tracksNutrition,
-  tracksWorkouts,
-} from '@/constants/trackingFocus';
+import { type TrackingFocus, tracksNutrition } from '@/constants/trackingFocus';
 import { type EatingPhase } from '@/database/models';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -29,7 +24,7 @@ import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { type TrainingSetupData } from '@/utils/onboardingTraining';
 
 export type FinishOnboardingParams = {
-  focus?: TrackingFocus;
+  focus: TrackingFocus;
   context?: ResultsContext;
   training?: TrainingSetupData | null;
   plan?: NutritionPlan | null;
@@ -116,7 +111,7 @@ async function saveNutritionGoalWithCheckins(
  * the chosen tracking focus and returns the next route.
  */
 export async function finishOnboarding({
-  focus = DEFAULT_TRACKING_FOCUS,
+  focus,
   context = 'onboarding',
   training = null,
   plan = null,
@@ -141,7 +136,7 @@ export async function finishOnboarding({
   });
 
   if (context === 'onboarding') {
-    if (training !== null && tracksWorkouts(focus)) {
+    if (completion.applyTraining && training !== null) {
       await applyTrainingSetup(training, focus);
     }
 

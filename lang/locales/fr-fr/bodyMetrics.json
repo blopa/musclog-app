@@ -110,8 +110,6 @@
       "metricOptions": "Options de la mesure",
       "editEntry": "Modifier la saisie",
       "editEntryDesc": "Modifier la valeur et la date",
-      "duplicateEntry": "Dupliquer la saisie",
-      "duplicateEntryDesc": "Créer une copie avec une nouvelle date",
       "deleteEntry": "Supprimer la saisie",
       "deleteEntryDesc": "Supprimer cette mesure"
     },

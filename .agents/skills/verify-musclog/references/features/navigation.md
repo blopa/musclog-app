@@ -23,6 +23,7 @@ sources:
   - components/ScreenLayout.tsx
   - components/theme/ScreenHeader.tsx
   - hooks/useNavigationItems.ts
+  - hooks/useNavCenterAction.ts
   - app/app/(tabs)/_layout.tsx
   - app/app/_layout.tsx
   - app/_layout.tsx
@@ -35,6 +36,7 @@ tests:
   - components/navigation/__tests__/CenterNavControl.dom.test.tsx
   - components/__tests__/ScreenLayout.dom.test.tsx
   - hooks/__tests__/useNavigationItems.test.ts
+  - hooks/__tests__/useNavCenterAction.test.ts
   - utils/__tests__/navigationReachability.test.ts
   - utils/__tests__/tabKeepAlive.test.ts
   - components/__tests__/splashLoading.test.ts
@@ -52,7 +54,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 ## Availability
 
 - Platforms: the bar and account menu render on Android, iOS and web from the same code (`components/NavigationMenu.tsx`).
-- The center button's behavior is chosen by `nav_center_action` (`auto` default, `camera`, `voice`). `resolveNavCenterAction` (`utils/voiceInput.ts`) resolves `auto` to `voice` on a `workout` focus when `voiceCommandsReady` (`isSpeechReady` + `isAiConfigured`), otherwise `camera` if a camera is present, else `voice` if ready, else hidden (`null`). Explicit `camera` or `voice` picks stay untouched. Its gesture code is `components/navigation/CenterNavControl.tsx`; voice input needs a speech engine (see [voice-commands](voice-commands.md)).
+- The center button's behavior is chosen by `nav_center_action` (`auto` default, `camera`, `voice`). `resolveNavCenterAction` (`utils/voiceInput.ts`) resolves `auto` to `voice` on a `workout` focus when `voiceCommandsReady` (`isSpeechReady` + `isAiConfigured`), otherwise `camera` if a camera is present, else `voice` if ready, else hidden (`null`). Explicit `camera` or `voice` picks stay untouched. The Center button picker in Visual settings lists Automatic, Camera and Voice to text, and `useNavCenterAction` (`hooks/useNavCenterAction.ts`) is the one place the bar and that picker resolve the choice. Its gesture code is `components/navigation/CenterNavControl.tsx`; voice input needs a speech engine (see [voice-commands](voice-commands.md)).
 - Cycle is offered in the bar and menu only while cycle tracking is enabled (`isNavItemAvailable` in `hooks/useNavigationItems.ts`).
 - Coach is always listed. Tapping it with no AI provider opens an "AI not configured" sheet instead of the chat.
 - Shortcut slots hold any `NavItemKey` (`workouts`, `food`, `profile`, `coach`, `cycle`, `settings`, `progress`, `checkin`, `notes`); Home and the center button never move.

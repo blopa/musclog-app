@@ -4,7 +4,6 @@ import { TRACKING_FOCUSES, tracksNutrition, tracksWorkouts } from '@/constants/t
 import {
   FOCUS_PRESETS,
   focusSwitchPatch,
-  isUntouchedPresetHomeActions,
   type TrackingFocusPreset,
 } from '@/utils/trackingFocusPreset';
 
@@ -190,14 +189,6 @@ describe('trackingFocus', () => {
           }
         }
       }
-    });
-    it('tells an untouched preset list of any focus from a customized one', () => {
-      for (const focus of TRACKING_FOCUSES) {
-        expect(isUntouchedPresetHomeActions(FOCUS_PRESETS[focus].homeActions)).toBe(true);
-      }
-
-      expect(isUntouchedPresetHomeActions(['track_food', 'my_meals'])).toBe(false);
-      expect(isUntouchedPresetHomeActions(['track_food', 'start_workout'])).toBe(false);
     });
   });
 });

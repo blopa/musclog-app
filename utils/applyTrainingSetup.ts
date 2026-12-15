@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { DEFAULT_TRACKING_FOCUS, type TrackingFocus } from '@/constants/trackingFocus';
+import { type TrackingFocus } from '@/constants/trackingFocus';
 import { GymService } from '@/database/services/GymService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { localDayStartMs } from '@/utils/calendarDate';
@@ -15,7 +15,7 @@ import {
 
 export async function applyTrainingSetup(
   data: TrainingSetupData,
-  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
+  focus: TrackingFocus
 ): Promise<void> {
   await SettingsService.set(SETTINGS.workoutAutonomy, data.autonomy);
   await ensureGymForLocation(data.location);

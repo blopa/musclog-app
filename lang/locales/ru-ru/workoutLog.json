@@ -10,8 +10,6 @@
       "workoutLogOptions": "Параметры тренировки",
       "editWorkoutLog": "Редактировать тренировку",
       "editWorkoutLogDesc": "Изменить детали тренировки",
-      "duplicateWorkoutLog": "Дублировать тренировку",
-      "duplicateWorkoutLogDesc": "Создать копию этой тренировки",
       "deleteWorkoutLog": "Удалить тренировку",
       "deleteWorkoutLogDesc": "Удалить этот журнал тренировки",
       "detailFormat": "{{status}} • {{volume}}",

@@ -11,6 +11,7 @@ import {
   aiStepRoute,
   MUSCLOG_API_ROUTE,
   ON_DEVICE_AI_OPTIONS_ROUTE,
+  toHref,
 } from '@/utils/onboardingRoutes';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 
@@ -38,7 +39,7 @@ export default function OnDeviceAiScreen() {
 
   useEffect(() => {
     if (status.initialized && !hasOption) {
-      router.replace(aiStepRoute(MUSCLOG_API_ROUTE, params) as never);
+      router.replace(toHref(aiStepRoute(MUSCLOG_API_ROUTE, params)));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status.initialized, hasOption, router, nextRoute, quickStep, quickTotal]);
@@ -49,10 +50,7 @@ export default function OnDeviceAiScreen() {
 
   const handleContinue = () => {
     router.navigate(
-      aiStepRoute(
-        answer === 'yes' ? ON_DEVICE_AI_OPTIONS_ROUTE : MUSCLOG_API_ROUTE,
-        params
-      ) as never
+      toHref(aiStepRoute(answer === 'yes' ? ON_DEVICE_AI_OPTIONS_ROUTE : MUSCLOG_API_ROUTE, params))
     );
   };
 

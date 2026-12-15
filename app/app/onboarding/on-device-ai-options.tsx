@@ -20,7 +20,7 @@ import {
   DEFAULT_LOCAL_MODEL_SELECTION,
   type LocalModelSelection,
 } from '@/utils/localModels/install';
-import { routeAfterLocalAi } from '@/utils/onboardingRoutes';
+import { routeAfterLocalAi, toHref } from '@/utils/onboardingRoutes';
 import { showSnackbar } from '@/utils/snackbarService';
 
 type Option = 'apple' | 'model' | 'later';
@@ -82,9 +82,11 @@ export default function OnDeviceAiOptionsScreen() {
     }
 
     router.navigate(
-      (selected === 'later'
-        ? resolvedNextRoute
-        : routeAfterLocalAi(resolvedNextRoute, trackingFocus)) as never
+      toHref(
+        selected === 'later'
+          ? resolvedNextRoute
+          : routeAfterLocalAi(resolvedNextRoute, trackingFocus)
+      )
     );
   };
 

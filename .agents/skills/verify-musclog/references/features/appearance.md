@@ -74,7 +74,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 - Settings → "Appearance and home" (route `/app/settings`, modal `VisualSettingsModal`) holds the "Appearance" section (its theme picker's popup is titled "Appearance" with the subtitle "Select a theme"), and the "Loggy" section with "Show Loggy" and "Animated Loggy".
 - Settings → "Profile and units" (`BasicSettingsModal`) holds the "Language" row, the "Units" choice and "Localization".
-- The same modal also holds the navigation bar slots, center button, food diary layout and home heatmaps. Those belong to their own pages; see [navigation](navigation.md) and [home](home.md).
+- The same modal also holds the navigation bar slots, center button (Automatic, Camera or Voice to text; Automatic follows the focus and what the phone can run), food diary layout and home heatmaps. Those belong to their own pages; see [navigation](navigation.md) and [home](home.md).
 - The website has its own language and theme picker. It is documented on the website pages, not here.
 
 ## User journeys

@@ -21,7 +21,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
-import { onboardingProgress } from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { isPlated } from '@/utils/skin';
 
@@ -78,7 +78,7 @@ export default function PersonalizedGoalsScreen() {
       await mergePersonalizedSetup({ fitnessGoal, weightGoal });
 
       await setCurrentOnboardingStep('/app/onboarding/personalized-goals');
-      router.navigate('/app/onboarding/personalized-body-stats');
+      router.navigate(toHref(routeAfter('personalized', trackingFocus, 'goals')));
     } catch (e) {
       console.error('Error saving personalized goals:', e);
     } finally {

@@ -34,9 +34,9 @@ import { inBackground } from '@/utils/inBackground';
 import { type NutritionPlan } from '@/utils/nutritionCalculator';
 import {
   onboardingProgress,
-  personalizedClosingProgress,
-  personalizedTotalFromParam,
+  onboardingTotalFromParam,
   PROFILE_ROUTE,
+  toHref,
 } from '@/utils/onboardingRoutes';
 import { parseTrainingSetup } from '@/utils/onboardingTraining';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
@@ -65,8 +65,11 @@ export default function NutritionGoalsResults() {
   const aiGenerated = params.aiGenerated === 'true';
   const isQuickSetup = params.quickSetup === 'true';
   const isPersonalizedSetup = params.personalizedSetup === 'true';
-  const personalizedTotal = personalizedTotalFromParam(params.quickTotal, trackingFocus);
-  const quickResultsProgress = onboardingProgress('quick', trackingFocus, 'results');
+  const setupMode = isPersonalizedSetup ? 'personalized' : 'quick';
+  const setupTotal = onboardingTotalFromParam(params.quickTotal, setupMode, trackingFocus);
+  const resultsProgress = onboardingProgress(setupMode, trackingFocus, 'results', {
+    total: setupTotal,
+  });
   const isProfileContext = params.context === 'profile';
   const [isSaving, setIsSaving] = useState(false);
   const [storedPlan, setStoredPlan] = useState<NutritionPlan | null>(null);
@@ -320,11 +323,11 @@ export default function NutritionGoalsResults() {
         eatingPhase,
         useBfForCalculations,
         isWeb: Platform.OS === 'web',
-        mode: isPersonalizedSetup ? 'personalized' : 'quick',
-        total: personalizedTotal,
+        mode: setupMode,
+        total: setupTotal,
       });
 
-      router.replace(result.route as never);
+      router.replace(toHref(result.route));
     } catch (error) {
       console.error('Error saving nutrition goals:', error);
       showSnackbar('error', t('nutritionGoals.errorSaving'));
@@ -426,7 +429,7 @@ export default function NutritionGoalsResults() {
                   isAdjusting: 'true',
                   quickSetup: isQuickSetup ? 'true' : 'false',
                   personalizedSetup: isPersonalizedSetup ? 'true' : 'false',
-                  ...(params.quickTotal ? { quickTotal: String(personalizedTotal) } : {}),
+                  ...(params.quickTotal ? { quickTotal: String(setupTotal) } : {}),
                 },
               });
             }}
@@ -445,7 +448,7 @@ export default function NutritionGoalsResults() {
             disabled={isSaving}
             onPress={async () => {
               await AsyncStorage.removeItem(TEMP_NUTRITION_PLAN);
-              router.replace(PROFILE_ROUTE as never);
+              router.replace(toHref(PROFILE_ROUTE));
             }}
           />
           <View style={{ height: theme.spacing.margin.md }} />
@@ -460,19 +463,8 @@ export default function NutritionGoalsResults() {
       scrollRef={scrollViewRef}
       header={
         <>
-          {isQuickSetup ? (
-            <QuickSetupProgressBar
-              current={quickResultsProgress.step}
-              total={quickResultsProgress.total}
-            />
-          ) : null}
-          {isPersonalizedSetup ? (
-            <QuickSetupProgressBar
-              current={
-                personalizedClosingProgress('results', personalizedTotal, trackingFocus).step
-              }
-              total={personalizedTotal}
-            />
+          {isQuickSetup || isPersonalizedSetup ? (
+            <QuickSetupProgressBar current={resultsProgress.step} total={resultsProgress.total} />
           ) : null}
         </>
       }

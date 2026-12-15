@@ -30,6 +30,7 @@ import { AI_ACCURACY_CONSENT_KEY } from '@/utils/aiConsent';
 import { inBackground } from '@/utils/inBackground';
 import { isMusclogGatewayAvailable } from '@/utils/musclogGatewayAvailability';
 import { type AiChoice, availableAiChoices, defaultAiChoice } from '@/utils/onboardingAiChoice';
+import { toHref } from '@/utils/onboardingRoutes';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
 type ChoicePoint = { kind: 'plus' | 'minus'; text: string };
@@ -95,7 +96,7 @@ export default function MusclogApiScreen() {
         }
 
         await SettingsService.setUseMusclogFreeTier(enableFreeTier);
-        router.navigate(resolvedNextRoute as never);
+        router.navigate(toHref(resolvedNextRoute));
       } catch (e) {
         console.error('Error saving musclog API preference:', e);
       } finally {

@@ -17,13 +17,12 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { QUICK_SETUP_DATA } from '@/constants/misc';
-import { tracksWorkouts } from '@/constants/trackingFocus';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { onboardingProgress } from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
 type Units = 'metric' | 'imperial';
@@ -56,14 +55,7 @@ export default function QuickPreferencesScreen() {
       const current = existing ? JSON.parse(existing) : {};
       await AsyncStorage.setItem(QUICK_SETUP_DATA, JSON.stringify({ ...current, gender, units }));
 
-      if (tracksWorkouts(trackingFocus)) {
-        const { step: trainingStep } = onboardingProgress('quick', trackingFocus, 'training');
-        router.navigate(
-          `/app/onboarding/training-setup?mode=quick&quickStep=${trainingStep}&quickTotal=${total}`
-        );
-      } else {
-        router.navigate('/app/onboarding/quick-goals');
-      }
+      router.navigate(toHref(routeAfter('quick', trackingFocus, 'preferences')));
     } catch (e) {
       console.error('Error saving quick preferences:', e);
     } finally {

@@ -110,8 +110,6 @@
       "metricOptions": "Messwert-Optionen",
       "editEntry": "Eintrag bearbeiten",
       "editEntryDesc": "Wert und Datum ändern",
-      "duplicateEntry": "Eintrag duplizieren",
-      "duplicateEntryDesc": "Eine Kopie mit neuem Datum erstellen",
       "deleteEntry": "Eintrag löschen",
       "deleteEntryDesc": "Diesen Messwert entfernen"
     },

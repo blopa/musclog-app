@@ -567,6 +567,10 @@
         "popupTitle": "Center button",
         "popupSubtitle": "Choose what the big button in the middle of the bar does. You can also switch by holding it and swiping sideways.",
         "options": {
+          "auto": {
+            "label": "Automatic",
+            "description": "Picks for you: voice when you only track workouts and it is ready, otherwise the camera."
+          },
           "camera": {
             "label": "Camera",
             "description": "Opens the smart camera for barcodes, labels and meal photos. Hold it and swipe up to speak."

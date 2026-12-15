@@ -5,7 +5,6 @@ import { memo, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 
-import { useHasCamera } from '@/components/CameraView';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { CenterNavControl } from '@/components/navigation/CenterNavControl';
 import { HOME_ROUTE, isHomePath, NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
@@ -14,18 +13,17 @@ import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { NavItemKey } from '@/constants/settings';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
+import { useNavCenterAction } from '@/hooks/useNavCenterAction';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useSettings } from '@/hooks/useSettings';
-import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
 import { newBottomBarId, showBottomBar } from '@/utils/bottomBarInset';
 import { fitLabelFontSize, insetWidth, WORD_GLYPH_RATIO } from '@/utils/fitText';
 import { isPlated } from '@/utils/skin';
-import { isSpeechReady } from '@/utils/speechAvailability';
-import { canSwitchCenterAction, resolveNavCenterAction } from '@/utils/voiceInput';
+import { canSwitchCenterAction } from '@/utils/voiceInput';
 
 const ACTIVE_CHIP_MIN_WIDTH = 62;
 const PLATED_CHIP_PADDING = 1;
@@ -214,15 +212,8 @@ export const NavigationMenu = memo(function NavigationMenu({
   const { rawSlots, isCycleActive } = useNavigationItems();
   const weeklyReview = useWeeklyReviewStatus();
   const { 1: navSlot1, 2: navSlot2, 3: navSlot3 } = rawSlots;
-  const hasCamera = useHasCamera();
-  const { navCenterAction, voiceAutoSendSeconds, trackingFocus, isAiConfigured } = useSettings();
-  const voiceReady = isSpeechReady(useSpeechAvailability());
-  const voiceCommandsReady = voiceReady && isAiConfigured;
-  const centerAction = resolveNavCenterAction(navCenterAction, {
-    hasCamera,
-    focus: trackingFocus,
-    voiceCommandsReady,
-  });
+  const { resolved: centerAction, hasCamera, voiceReady } = useNavCenterAction();
+  const { voiceAutoSendSeconds } = useSettings();
   const canSwitchCenter =
     centerAction !== null && canSwitchCenterAction(centerAction, { hasCamera, voiceReady });
   const insets = useAppSafeAreaInsets();

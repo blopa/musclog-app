@@ -110,8 +110,6 @@
       "metricOptions": "Metric options",
       "editEntry": "Edit entry",
       "editEntryDesc": "Change value and date",
-      "duplicateEntry": "Duplicate entry",
-      "duplicateEntryDesc": "Create a copy with a new date",
       "deleteEntry": "Delete entry",
       "deleteEntryDesc": "Remove this metric entry"
     },

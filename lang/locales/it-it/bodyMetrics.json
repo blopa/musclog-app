@@ -110,8 +110,6 @@
       "metricOptions": "Opzioni metrica",
       "editEntry": "Modifica voce",
       "editEntryDesc": "Cambia valore e data",
-      "duplicateEntry": "Duplica voce",
-      "duplicateEntryDesc": "Crea una copia con una nuova data",
       "deleteEntry": "Elimina voce",
       "deleteEntryDesc": "Rimuovi questa voce di metrica"
     },

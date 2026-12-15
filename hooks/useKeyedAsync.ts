@@ -4,7 +4,7 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 
-type Settled<I, T> = { input: I; generation: number; value: T };
+type Settled<I, T> = { input: I; generation: number; value: T; failed: boolean };
 
 type KeyedAsyncOptions<I, T> = {
   scope: string;
@@ -15,6 +15,7 @@ type KeyedAsyncResult<T> = {
   value: T;
   previous: T;
   isLoading: boolean;
+  failed: boolean;
   reload: () => Promise<void>;
 };
 
@@ -41,13 +42,13 @@ export function useKeyedAsync<I, T>(
   const [settled, setSettled] = useState<Settled<I, T> | null>(null);
   const waiters = useRef<(() => void)[]>([]);
 
-  const read = useEffectEvent(async (forInput: I): Promise<T> => {
+  const read = useEffectEvent(async (forInput: I): Promise<{ value: T; failed: boolean }> => {
     try {
-      return await load(forInput);
+      return { value: await load(forInput), failed: false };
     } catch (error) {
       handleError(error, scope, { showSnackbar: false });
 
-      return onError ? onError(error, forInput) : initial;
+      return { value: onError ? onError(error, forInput) : initial, failed: true };
     }
   });
 
@@ -60,12 +61,12 @@ export function useKeyedAsync<I, T>(
 
     let cancelled = false;
     inBackground(
-      read(input).then((value) => {
+      read(input).then(({ value, failed }) => {
         if (cancelled) {
           return;
         }
 
-        setSettled({ input, generation, value });
+        setSettled({ input, generation, value, failed });
         releaseWaiters(waiters);
       }),
       scope
@@ -100,6 +101,7 @@ export function useKeyedAsync<I, T>(
     value: current === null ? initial : current.value,
     previous: latest === null ? initial : latest.value,
     isLoading: enabled && current === null,
+    failed: current?.failed ?? false,
     reload,
   };
 }

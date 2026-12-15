@@ -32,12 +32,7 @@ import { ageForCalculations, asBirthday, ASSUMED_AGE, birthdayPickerDate } from 
 import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { inBackground } from '@/utils/inBackground';
 import { calculateNutritionPlan } from '@/utils/nutritionCalculator';
-import {
-  aiStepRoute,
-  ON_DEVICE_AI_ROUTE,
-  onboardingProgress,
-  quickFirstWorkoutRoute,
-} from '@/utils/onboardingRoutes';
+import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { parseTrainingSetup, planWeightGoal } from '@/utils/onboardingTraining';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { displayToCm, displayToKg } from '@/utils/unitConversion';
@@ -198,18 +193,7 @@ export default function QuickBodyStatsScreen() {
         await AsyncStorage.setItem(TEMP_NUTRITION_PLAN, JSON.stringify(plan));
       }
 
-      const { step: aiStep, total: aiTotal } = onboardingProgress('quick', trackingFocus, 'aiStep');
-      const nextRoute = tracksNutrition(trackingFocus)
-        ? '/app/onboarding/nutrition-goals-results?aiGenerated=true&quickSetup=true'
-        : quickFirstWorkoutRoute(aiTotal);
-
-      router.navigate(
-        aiStepRoute(ON_DEVICE_AI_ROUTE, {
-          nextRoute,
-          quickStep: aiStep,
-          quickTotal: aiTotal,
-        }) as never
-      );
+      router.navigate(toHref(routeAfter('quick', trackingFocus, 'bodyStats')));
     } catch (e) {
       console.error('Error in quick body stats:', e);
     } finally {

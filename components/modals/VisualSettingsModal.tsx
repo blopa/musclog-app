@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   BarChart3,
   Beef,
   Camera,
@@ -33,7 +34,6 @@ import { Platform, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { useHasCamera } from '@/components/CameraView';
 import {
   HOME_ACTIONS,
   homeActionListLabel,
@@ -59,10 +59,10 @@ import {
   type HomeHeatmapLayout,
   type HomeHeatmaps,
   type HomeSummaryCard,
-  NAV_CENTER_ACTIONS,
+  NAV_CENTER_ACTION_CHOICES,
   NAV_ITEM_KEYS,
+  type NavCenterAction,
   type NavItemKey,
-  type ResolvedNavCenterAction,
   THEME_IDS,
   type ThemeOption,
 } from '@/constants/settings';
@@ -70,9 +70,9 @@ import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus'
 import { useSnackbar } from '@/context/SnackbarContext';
 import SettingsService from '@/database/services/SettingsService';
 import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
+import { useNavCenterAction } from '@/hooks/useNavCenterAction';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
 import { useSettings } from '@/hooks/useSettings';
-import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
 import { setTrackingFocus } from '@/services/trackingFocus';
@@ -83,10 +83,8 @@ import {
   type NutritionDisplayMacro,
   selectedMacrosToBinary,
 } from '@/utils/nutritionDisplay';
-import { isSpeechReady, speechCanBeSetUp } from '@/utils/speechAvailability';
+import { speechCanBeSetUp } from '@/utils/speechAvailability';
 import { changeThemeAnimated } from '@/utils/themeTransition';
-import { isUntouchedPresetHomeActions } from '@/utils/trackingFocusPreset';
-import { resolveNavCenterAction } from '@/utils/voiceInput';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -122,10 +120,15 @@ const HOME_HEATMAPS_ICON: Record<HomeHeatmaps, typeof LayoutGrid> = {
   both: LayoutGrid,
 };
 
-const NAV_CENTER_ACTION_CHOICES: Record<
-  ResolvedNavCenterAction,
+const NAV_CENTER_ACTION_OPTIONS: Record<
+  NavCenterAction,
   { icon: typeof Camera; labelKey: string; descriptionKey: string }
 > = {
+  auto: {
+    icon: ArrowLeftRight,
+    labelKey: 'settings.visualSettings.centerButton.options.auto.label',
+    descriptionKey: 'settings.visualSettings.centerButton.options.auto.description',
+  },
   camera: {
     icon: Camera,
     labelKey: 'settings.visualSettings.centerButton.options.camera.label',
@@ -192,20 +195,19 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const {
     theme: themePreference,
     trackingFocus,
-    isAiConfigured,
     showHomeSteps,
     homeHeatmaps,
     homeHeatmapLayout,
     foodDiaryCompact,
     foodDiaryGrouping,
-    navCenterAction,
     animatedLoggy,
     showLoggy,
   } = useSettings();
-  const hasCamera = useHasCamera();
-  const speechAvailability = useSpeechAvailability();
-  const voiceReady = isSpeechReady(speechAvailability);
-  const voiceCommandsReady = voiceReady && isAiConfigured;
+  const {
+    choice: centerChoice,
+    resolved: centerResolved,
+    speechAvailability,
+  } = useNavCenterAction();
 
   const [trackingFocusPopupVisible, setTrackingFocusPopupVisible] = useState(false);
   const [centerActionPopupVisible, setCenterActionPopupVisible] = useState(false);
@@ -242,15 +244,9 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     );
     inBackground(
       SettingsService.getHomeActions().then((raw) => {
-        const stored = parseHomeActions(raw);
-        const reconciled = reconcileHomeActions(stored, available, trackingFocus);
-        setSelectedHomeActions(reconciled);
-        if (reconciled !== stored && !isUntouchedPresetHomeActions(stored)) {
-          inBackground(
-            SettingsService.setHomeActions(reconciled),
-            'VisualSettingsModal.repairHomeActions'
-          );
-        }
+        setSelectedHomeActions(
+          reconcileHomeActions(parseHomeActions(raw), available, trackingFocus)
+        );
       }),
       'VisualSettingsModal.SettingsService.getHomeActions'
     );
@@ -298,19 +294,13 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     await setTrackingFocus(focus);
   };
 
-  const handleCenterActionChange = async (choice: ResolvedNavCenterAction) => {
+  const handleCenterActionChange = async (choice: NavCenterAction) => {
     setCenterActionPopupVisible(false);
     await SettingsService.set(SETTINGS.navCenterAction, choice);
   };
 
-  const resolvedCenterAction: ResolvedNavCenterAction =
-    resolveNavCenterAction(navCenterAction, {
-      hasCamera,
-      focus: trackingFocus,
-      voiceCommandsReady,
-    }) ?? 'camera';
-  const canChooseVoice = speechCanBeSetUp(speechAvailability) || resolvedCenterAction === 'voice';
-  const centerAction = NAV_CENTER_ACTION_CHOICES[resolvedCenterAction];
+  const canChooseVoice = speechCanBeSetUp(speechAvailability) || centerResolved === 'voice';
+  const centerAction = NAV_CENTER_ACTION_OPTIONS[centerChoice];
   const CenterIcon = centerAction.icon;
   const foodGrouping = FOOD_DIARY_GROUPING_CHOICES[foodDiaryGrouping];
   const ThemeIcon = THEME_ICON[themePreference];
@@ -701,11 +691,11 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
         onClose={() => setCenterActionPopupVisible(false)}
         title={t('settings.visualSettings.centerButton.popupTitle')}
         subtitle={t('settings.visualSettings.centerButton.popupSubtitle')}
-        items={NAV_CENTER_ACTIONS.map((choice) => ({
-          icon: NAV_CENTER_ACTION_CHOICES[choice].icon,
-          selected: choice === resolvedCenterAction,
-          title: t(NAV_CENTER_ACTION_CHOICES[choice].labelKey),
-          description: t(NAV_CENTER_ACTION_CHOICES[choice].descriptionKey),
+        items={NAV_CENTER_ACTION_CHOICES.map((choice) => ({
+          icon: NAV_CENTER_ACTION_OPTIONS[choice].icon,
+          selected: choice === centerChoice,
+          title: t(NAV_CENTER_ACTION_OPTIONS[choice].labelKey),
+          description: t(NAV_CENTER_ACTION_OPTIONS[choice].descriptionKey),
           onPress: () => handleCenterActionChange(choice),
         }))}
       />

@@ -571,6 +571,10 @@
         "popupTitle": "Botão central",
         "popupSubtitle": "Escolha o que o botão grande do meio da barra faz. Você também pode trocar segurando e deslizando para os lados.",
         "options": {
+          "auto": {
+            "label": "Automático",
+            "description": "Escolhe por você: voz se você acompanha só treinos e ela está pronta; senão, a câmera."
+          },
           "camera": {
             "label": "Câmera",
             "description": "Abre a câmera inteligente para códigos de barras, rótulos e fotos de refeições. Segure e deslize para cima para falar."

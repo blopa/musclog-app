@@ -5,6 +5,7 @@ import { dayRangeClauses } from '@/database/dayKeyQuery';
 import type Food from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type { MealType } from '@/database/models/NutritionLog';
+import { retryOnResetError } from '@/database/retryOnResetError';
 import { NutritionService } from '@/database/services/NutritionService';
 import { dayKeyRange, dayKeyRangeForLocalDate, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 
@@ -58,27 +59,13 @@ function newestFirst(a: NutritionLog, b: NutritionLog): number {
   return b.date - a.date || b.createdAt - a.createdAt || b.id.localeCompare(a.id);
 }
 
-async function countLiveNutritionLogs(): Promise<number> {
-  const count = () =>
+const countLiveNutritionLogs = () =>
+  retryOnResetError(() =>
     database
       .get<NutritionLog>('nutrition_logs')
       .query(Q.where('deleted_at', Q.eq(null)))
-      .fetchCount();
-
-  try {
-    return await count();
-  } catch (error) {
-    const message = error instanceof Error ? error.message : '';
-    const isResetError =
-      message.includes('database is being reset') || message.includes('underlyingAdapter');
-    if (!isResetError) {
-      throw error;
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    return count();
-  }
-}
+      .fetchCount()
+  );
 
 export async function readNutritionLogs(request: NutritionLogsRequest): Promise<NutritionLogsData> {
   switch (request.mode) {
