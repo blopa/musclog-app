@@ -70,14 +70,13 @@ import {
   mealFoodsFromEntries,
   type MealGroup,
   mealGroupShareTarget,
-  type ResolvedLogEntry,
   sumMacros,
 } from '@/components/nutrition/foodTypes';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
+import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
 import { targetModeSummary } from '@/components/weeklyReview/targetModeLabel';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import type { CameraMode } from '@/constants/camera';
@@ -85,7 +84,6 @@ import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSmartCamera } from '@/context/SmartCameraContext';
 import { useSnackbar } from '@/context/SnackbarContext';
-import Food from '@/database/models/Food';
 import { KEEP_MEAL_TYPES } from '@/database/models/mealTypeTarget';
 import NutritionLog, { type MealType } from '@/database/models/NutritionLog';
 import { loadNutritionDayStatuses } from '@/database/nutritionDayStatusRange';
@@ -111,6 +109,7 @@ import { useLocalToday } from '@/hooks/useLocalToday';
 import { useMealGroupUi } from '@/hooks/useMealGroupUi';
 import { useMealUi } from '@/hooks/useMealUi';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
+import { useResolvedDiaryLogs } from '@/hooks/useResolvedDiaryLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useShareLink } from '@/hooks/useShareLink';
 import { useTheme } from '@/hooks/useTheme';
@@ -318,10 +317,9 @@ export default function FoodScreen() {
   });
   const { goal: currentNutritionGoal } = useCurrentNutritionGoal();
 
-  const [resolvedLogs, setResolvedLogs] = useState<ResolvedLogEntry[]>([]);
-  const [isResolvingRelations, setIsResolvingRelations] = useState(false);
+  const { resolvedLogs, isResolving } = useResolvedDiaryLogs(logs);
 
-  const isScreenLoading = isLoading || isResolvingRelations;
+  const isScreenLoading = isLoading || isResolving;
 
   const closeEditCurrentGoal = screenModals.editCurrentGoal.close;
 
@@ -347,48 +345,6 @@ export default function FoodScreen() {
     },
     [currentNutritionGoal, closeEditCurrentGoal, t]
   );
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const resolve = async () => {
-      setIsResolvingRelations(true);
-      setResolvedLogs([]);
-
-      try {
-        const resolved = await Promise.all(
-          logs.map(async (log) => {
-            let food: Food | null = null;
-            try {
-              food = await log.food;
-            } catch {}
-
-            const [nutrients, gramWeight, displayName] = await Promise.all([
-              log.getNutrients(),
-              log.getGramWeight(),
-              log.getDisplayName(),
-            ]);
-            return { log, food, nutrients, gramWeight, displayName };
-          })
-        );
-
-        if (!cancelled) {
-          setResolvedLogs(resolved);
-          setIsResolvingRelations(false);
-        }
-      } catch {
-        if (!cancelled) {
-          setResolvedLogs([]);
-          setIsResolvingRelations(false);
-        }
-      }
-    };
-
-    inBackground(resolve(), 'FoodScreen.resolve');
-    return () => {
-      cancelled = true;
-    };
-  }, [logs]);
 
   const effectiveGoalCalories =
     resolvedMacros?.totalCalories ?? nutritionGoal?.totalCalories ?? 2500;
@@ -587,10 +543,6 @@ export default function FoodScreen() {
       }
 
       if (allGroupIds.size === 0) {
-        if (isMounted) {
-          setMealGroupImageUrls({});
-        }
-
         return;
       }
 
@@ -1350,131 +1302,132 @@ export default function FoodScreen() {
         <View className="flex-1">
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
             <View className="gap-6 px-4 pt-6">
-              {isScreenLoading ? (
-                <FoodDiarySkeleton
-                  nutritionDisplay={nutritionDisplay}
-                  compact={foodDiaryCompact}
-                  grouping={foodDiaryGrouping}
-                  showReviewCard={!!reviewStatus?.ready}
-                  onScanBarcode={handleQuickScan}
-                />
-              ) : null}
-
-              {reviewCardSlot === 'top' ? <WeeklyReviewCard compact /> : null}
-
-              {!isScreenLoading && hasNoFood ? (
-                <EmptyStateCard
-                  icon={UtensilsCrossed}
-                  title={t('emptyStates.foods.title')}
-                  description={t('emptyStates.foods.description')}
-                  buttonLabel={t('emptyStates.foods.buttonLabel')}
-                  buttonVariant="secondary"
-                  onButtonPress={() => openAddFoodModal()}
-                />
-              ) : null}
-
-              {!isScreenLoading && showTrackedDayContent && isFastedDayView ? (
-                <AnimatedContent key="fasted-day" style={{ gap: theme.spacing.gap['xl'] }}>
-                  <FastingDayCard
-                    isFasted
-                    onMark={openFastingConfirm}
-                    onUnmark={handleUnmarkFastedDay}
-                    loading={fastingLoading}
+              <SkeletonCrossfade
+                isLoading={isScreenLoading}
+                skeleton={
+                  <FoodDiarySkeleton
+                    nutritionDisplay={nutritionDisplay}
+                    compact={foodDiaryCompact}
+                    grouping={foodDiaryGrouping}
+                    showReviewCard={!!reviewStatus?.ready}
+                    onScanBarcode={handleQuickScan}
                   />
-                </AnimatedContent>
-              ) : null}
+                }
+              >
+                <View className="gap-6">
+                  {reviewCardSlot === 'top' ? <WeeklyReviewCard compact /> : null}
 
-              {!isScreenLoading && showTrackedDayContent && !isFastedDayView ? (
-                <AnimatedContent key="tracking" style={{ gap: theme.spacing.gap['xl'] }}>
-                  <>
-                    <DailySummaryCard
-                      calories={{
-                        consumed: caloriesData.consumed,
-                        goal: caloriesData.total,
-                      }}
-                      macros={{
-                        protein: {
-                          value: dailyNutrients?.protein || 0,
-                          goal: effectiveGoalProtein,
-                        },
-                        carbs: {
-                          value: digestibleCarbs(dailyNutrients?.carbs, dailyNutrients?.fiber),
-                          goal: effectiveGoalCarbs,
-                        },
-                        fats: {
-                          value: dailyNutrients?.fat || 0,
-                          goal: effectiveGoalFats,
-                        },
-                        fiber: {
-                          value: dailyNutrients?.fiber || 0,
-                          goal: effectiveGoalFiber,
-                        },
-                      }}
-                      secondaryNutrients={secondaryNutrients}
-                      intuitiveMode={intuitiveEatingMode}
-                      nutritionDisplay={nutritionDisplay}
-                      menu={{
-                        onPress: screenModals.dailySummaryMenu.open,
-                        accessibilityLabel: t('dailySummaryCard.dailySummary'),
-                        testID: 'daily-summary-menu',
-                      }}
+                  {hasNoFood ? (
+                    <EmptyStateCard
+                      icon={UtensilsCrossed}
+                      title={t('emptyStates.foods.title')}
+                      description={t('emptyStates.foods.description')}
+                      buttonLabel={t('emptyStates.foods.buttonLabel')}
+                      buttonVariant="secondary"
+                      onButtonPress={() => openAddFoodModal()}
                     />
+                  ) : null}
 
-                    {reviewCardSlot === 'belowSummary' ? <WeeklyReviewCard compact /> : null}
+                  {showTrackedDayContent && isFastedDayView ? (
+                    <FastingDayCard
+                      isFasted
+                      onMark={openFastingConfirm}
+                      onUnmark={handleUnmarkFastedDay}
+                      loading={fastingLoading}
+                    />
+                  ) : null}
 
-                    {showCopyDayPrompt ? <CopyDayPromptCard onPress={openWholeCopyDay} /> : null}
-
-                    {showFastingMarkPrompt ? (
-                      <FastingDayCard
-                        isFasted={false}
-                        onMark={openFastingConfirm}
-                        onUnmark={handleUnmarkFastedDay}
-                        loading={fastingLoading}
+                  {showTrackedDayContent && !isFastedDayView ? (
+                    <>
+                      <DailySummaryCard
+                        calories={{
+                          consumed: caloriesData.consumed,
+                          goal: caloriesData.total,
+                        }}
+                        macros={{
+                          protein: {
+                            value: dailyNutrients?.protein || 0,
+                            goal: effectiveGoalProtein,
+                          },
+                          carbs: {
+                            value: digestibleCarbs(dailyNutrients?.carbs, dailyNutrients?.fiber),
+                            goal: effectiveGoalCarbs,
+                          },
+                          fats: {
+                            value: dailyNutrients?.fat || 0,
+                            goal: effectiveGoalFats,
+                          },
+                          fiber: {
+                            value: dailyNutrients?.fiber || 0,
+                            goal: effectiveGoalFiber,
+                          },
+                        }}
+                        secondaryNutrients={secondaryNutrients}
+                        intuitiveMode={intuitiveEatingMode}
+                        nutritionDisplay={nutritionDisplay}
+                        menu={{
+                          onPress: screenModals.dailySummaryMenu.open,
+                          accessibilityLabel: t('dailySummaryCard.dailySummary'),
+                          testID: 'daily-summary-menu',
+                        }}
                       />
-                    ) : null}
 
-                    <FoodQuickActions
-                      onScanBarcode={handleQuickScan}
-                      onSearchFood={() => {
-                        clearMealType();
-                        screenModals.foodSearch.open('all');
-                      }}
-                      onMyMeals={() => {
-                        clearMealType();
-                        screenModals.myMeals.open();
-                      }}
-                      onMoreOptions={() => {
-                        openAddFoodModal();
-                      }}
-                    />
+                      {reviewCardSlot === 'belowSummary' ? <WeeklyReviewCard compact /> : null}
 
-                    <MealSectionsList
-                      byMealType={dailyNutrients?.byMealType}
-                      ungroupedByType={ungroupedByType}
-                      mealGroupsByType={mealGroupsByType}
-                      mealGroupImageUrls={mealGroupImageUrls}
-                      intuitiveMode={intuitiveEatingMode}
-                      compact={foodDiaryCompact}
-                      grouping={foodDiaryGrouping}
-                      localeTag={i18n.resolvedLanguage ?? i18n.language}
-                      callbacks={{
-                        onAddFood: handleAddFoodToMeal,
-                        onMealMenuPress: handleMealMenuPress,
-                        onFoodCardPress: handleFoodCardPress,
-                        onFoodMenuPress: handleFoodMenuPress,
-                        onMealGroupCardPress: handleMealGroupCardPress,
-                        onMealGroupMenuPress: handleMealGroupMenuPress,
-                      }}
-                      selection={{
-                        isSelecting: diarySelection.isSelecting,
-                        selectedKeys: diarySelection.selectedKeys,
-                        onLongPress: diarySelection.start,
-                        onToggle: diarySelection.toggle,
-                      }}
-                    />
-                  </>
-                </AnimatedContent>
-              ) : null}
+                      {showCopyDayPrompt ? <CopyDayPromptCard onPress={openWholeCopyDay} /> : null}
+
+                      {showFastingMarkPrompt ? (
+                        <FastingDayCard
+                          isFasted={false}
+                          onMark={openFastingConfirm}
+                          onUnmark={handleUnmarkFastedDay}
+                          loading={fastingLoading}
+                        />
+                      ) : null}
+
+                      <FoodQuickActions
+                        onScanBarcode={handleQuickScan}
+                        onSearchFood={() => {
+                          clearMealType();
+                          screenModals.foodSearch.open('all');
+                        }}
+                        onMyMeals={() => {
+                          clearMealType();
+                          screenModals.myMeals.open();
+                        }}
+                        onMoreOptions={() => {
+                          openAddFoodModal();
+                        }}
+                      />
+
+                      <MealSectionsList
+                        byMealType={dailyNutrients?.byMealType}
+                        ungroupedByType={ungroupedByType}
+                        mealGroupsByType={mealGroupsByType}
+                        mealGroupImageUrls={mealGroupImageUrls}
+                        intuitiveMode={intuitiveEatingMode}
+                        compact={foodDiaryCompact}
+                        grouping={foodDiaryGrouping}
+                        localeTag={i18n.resolvedLanguage ?? i18n.language}
+                        callbacks={{
+                          onAddFood: handleAddFoodToMeal,
+                          onMealMenuPress: handleMealMenuPress,
+                          onFoodCardPress: handleFoodCardPress,
+                          onFoodMenuPress: handleFoodMenuPress,
+                          onMealGroupCardPress: handleMealGroupCardPress,
+                          onMealGroupMenuPress: handleMealGroupMenuPress,
+                        }}
+                        selection={{
+                          isSelecting: diarySelection.isSelecting,
+                          selectedKeys: diarySelection.selectedKeys,
+                          onLongPress: diarySelection.start,
+                          onToggle: diarySelection.toggle,
+                        }}
+                      />
+                    </>
+                  ) : null}
+                </View>
+              </SkeletonCrossfade>
 
               <View className="h-32" />
             </View>

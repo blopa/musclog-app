@@ -3,6 +3,41 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The food diary flashed its skeleton twice before the data (2026-12-15)
+
+Opening Food showed the skeleton, an empty screen for a few milliseconds, the skeleton again and then
+the data (reported on a phone with Kinetic Retro dark; reproduced on the web build in the default
+light theme, so it is not a Retro problem).
+
+`isScreenLoading` was `isLoading || isResolvingRelations`. `isLoading` comes from the nutrition hooks;
+`isResolvingRelations` was a `useState(false)` that an effect keyed on `logs` set to true, after the
+render in which the logs arrived. That render had `isLoading` false, the flag still false and the
+resolved entries still empty, so React committed and painted it: the skeleton unmounted and the real
+content mounted inside `AnimatedContent`, which starts at opacity 0 (nothing visible). Then the effect
+set the flag, the skeleton came back for as long as it took to read and decrypt every log, and the
+content mounted a second time and faded in again. Sampled once per animation frame on the dev web
+build: skeleton, blank, skeleton, blank, fade-in, data. The effect is from January; the skeleton that
+mirrors the loaded layout (2026-12-14) is what made the gap easy to see.
+`local/no-set-state-in-effect-wrapper` did not report it because it skipped every async helper, and
+`resolve()` sets state before its first `await`.
+
+**Fix:** `useResolvedDiaryLogs` stores each resolved result with the `logs` array it was computed for
+and derives `isResolving` in render by comparing the two, so no render has new logs that are not yet
+resolved and report themselves as loaded. `SkeletonCrossfade` hands the skeleton to the data: the data
+mounts under the skeleton, which stays as an overlay and fades out over `SKELETON_CROSSFADE_MS`, so a
+flash that still happens is a blend instead of a blank. The lint rule now follows an async helper up
+to its first `await`; the 13 files that predate the check are listed in `ASYNC_EFFECT_PREFIX_LEGACY`
+(`eslint.config.js`), and fixing one removes its entry. Guards:
+`hooks/__tests__/useResolvedDiaryLogs.test.ts` (no render with new logs and `isResolving` false),
+`components/theme/__tests__/SkeletonCrossfade.dom.test.tsx` (never neither layer, no remount),
+`components/nutrition/__tests__/foodScreenLoadingGate.test.ts` (the screen keeps both) and
+`eslint-rules/__tests__/noSetStateInEffectWrapper.test.ts`.
+
+**Not covered:** the 13 legacy files still set a loading flag from an effect, and `useNutritionLogs`
+sets `isLoading` from an effect too, so a change of day passes through one render of the old day's
+logs under the new date (the day change showed a two-frame blank on this screen before the fix; not
+re-measured).
+
 ## Opening a full-screen modal showed it, dismissed it and showed it again (2026-12-15)
 
 Reopening Settings → Backups and data, after opening Manage metrics data inside it and closing both,

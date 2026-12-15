@@ -848,6 +848,12 @@ person's accessibility timeout on Android. It is announced to screen readers (`r
 `alert` for an error) and, on the root host, sits above the bottom bar (`utils/bottomBarInset.ts`,
 which the focused `NavigationMenu` registers its height in).
 
+### Loading placeholders
+
+- **Hand the skeleton to the data with `SkeletonCrossfade`** (`components/theme/SkeletonCrossfade.tsx`), never `isLoading ? skeleton : null` next to data that mounts at opacity 0. While loading only the skeleton is mounted; when loading ends the data mounts under it and the skeleton fades out as an overlay over `SKELETON_CROSSFADE_MS`, so there is no frame with neither. If loading comes back, the skeleton returns at once. The food diary is the first user; moving the other skeleton gates over is open work.
+- **"Loading" is derived in render from what the screen waits for, not set by an effect.** A result is stored with the input it was computed for (`useResolvedDiaryLogs` keeps `settled.source` and compares it with `logs`), so a render with new input reports itself as loading. A flag set from an effect after the data arrives is committed one render late, and that render paints. `local/no-set-state-in-effect-wrapper` reports an async helper that sets state before its first `await`.
+- A placeholder is built from the loaded components (`FoodDiarySkeleton`), so its size and place match what replaces it.
+
 ## Data visualization
 
 - Use the same macro colors everywhere.
