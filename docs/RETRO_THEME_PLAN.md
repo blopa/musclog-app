@@ -64,7 +64,7 @@ layer.**
 
 ### The codebase
 
-- The theme pipeline is `theme.registry.js` (palette per theme) → `theme.tokens.js` (semantic tree, CSS variables) →
+- The theme pipeline is `theme.registry.js` (merges each `data/themes/<id>.json` palette) → `theme.tokens.js` (semantic tree, CSS variables) →
   `theme.ts` (`createTheme`, `THEMES`) → `ThemeContext` → `useTheme`. Nothing in it describes geometry.
 - The shared seams carry the volume: `GenericCard` (80 importers), `Button` and `Button.web` (240), `TextInput` (79),
   `Chip` (48), `FilterTabs`, `ActionButton`, `NavigationMenu` and `CenterNavButton`, `BottomPopUp` and the four dialog
@@ -79,7 +79,7 @@ layer.**
 
 1. **A theme is a palette plus a skin.** The skin is plain numbers in `theme.skin.js` (CommonJS, like `theme.shape.js`),
    exposed as `useTheme().skin`. Every theme has one; `flat` is today's app with every number zero, and only
-   `kinetic-retro` declares `memphis`. Components read numbers and enums (`isPlated(skin)`), never a theme id, so a
+   a theme file's `isPlated` selects the plated geometry. Components read numbers and enums (`isPlated(skin)`), never a theme id, so a
    second skin later is data.
 2. **No library.** See above. Nothing is added to `package.json` for the skin.
 3. **The plate is a real layer, not a shadow.** A sibling `View` (rect tier) or a path in the same SVG (slab tier),
@@ -130,7 +130,7 @@ layer.**
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `theme.color.js`               | The one copy of the colour helpers (`addOpacityToHex`, `mixHex`, `contrastRatio`, `legibleOn`, `readableInk`) |
 | `theme.skin.js`                | The `flat` and `memphis` skins, `MEMPHIS_SWATCHES`, `MEMPHIS_TONES` (fill, ink, softer ink, plate)            |
-| `theme.registry.js`            | `skin: 'memphis'` on the dark `kinetic-retro`; `skinIdOf(themeId)`                                            |
+| `data/themes/`                 | `isPlated` and `hasBackground` on the Retro theme files; `theme.registry.js` `skinIdOf(themeId)`              |
 | `theme.tokens.js`              | `colorfulCard.ink` and `inkSecondary`                                                                         |
 | `theme.audit.js`               | The summary card checked in its own ink                                                                       |
 | `utils/skin.ts`                | `Skin` type, `resolveSkin`, `isPlated`, `plateOffsetFor`; `Theme.skin` in `theme.ts`                          |

@@ -5,7 +5,6 @@ import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { MEMPHIS_ART } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
-import { MEMPHIS_BACKGROUND_STRENGTH } from '@/theme.skin';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeMode: jest.fn() }));
 jest.mock('@/components/skin/memphisArt', () => {
@@ -73,17 +72,34 @@ describe('MemphisBackground', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('fades the whole background by the strength of the current mode', () => {
-    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+  it('follows hasBackground, not isPlated', () => {
+    const retro = THEMES['kinetic-retro'];
+    mockedMode.mockReturnValue('dark');
+
+    mockedTheme.mockReturnValue({
+      ...THEMES['kinetic-depth'],
+      skin: { ...THEMES['kinetic-depth'].skin, hasBackground: true, swatches: retro.skin.swatches },
+    });
+    const { container, rerender } = render(<MemphisBackground />);
+    expect(container.querySelector('svg')).not.toBeNull();
+
+    mockedTheme.mockReturnValue({ ...retro, skin: { ...retro.skin, hasBackground: false } });
+    rerender(<MemphisBackground />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('fades the whole background by the theme strength, whatever the mode', () => {
+    const retro = THEMES['kinetic-retro'];
+    mockedTheme.mockReturnValue({ ...retro, skin: { ...retro.skin, backgroundStrength: 0.5 } });
     mockedMode.mockReturnValue('dark');
     const { container, rerender } = render(<MemphisBackground />);
     const opacity = () => (container.firstChild as HTMLElement).style.opacity;
-    expect(opacity()).toBe(String(MEMPHIS_BACKGROUND_STRENGTH.dark));
+    expect(opacity()).toBe('0.5');
 
-    mockedTheme.mockReturnValue(THEMES['kinetic-retro-light']);
+    mockedTheme.mockReturnValue({ ...retro, skin: { ...retro.skin, backgroundStrength: 0.3 } });
     mockedMode.mockReturnValue('light');
     rerender(<MemphisBackground />);
-    expect(opacity()).toBe(String(MEMPHIS_BACKGROUND_STRENGTH.light));
+    expect(opacity()).toBe('0.3');
   });
 
   it('uses stable grain and distinct pattern ids for simultaneously mounted screens', () => {

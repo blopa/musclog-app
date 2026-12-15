@@ -1,0 +1,27 @@
+{
+  "mode": "dark",
+  "extends": "dark",
+  "isPlated": true,
+  "hasBackground": true,
+  "backgroundStrength": 0.5,
+  "colorScheme": {
+    "inkOnAccent": "#000000",
+    "cardWash": 1,
+    "surfaceAccent": "#21143f",
+    "brandPrimary": "#99e885",
+    "brandBright": "#bdf0b0",
+    "brandPale": "#d6f6ce",
+    "brandDeep": "#00995e",
+    "brandSurface": "#073222",
+    "statusError": "#fd5a46",
+    "statusRose": "#fb7da8",
+    "statusWarning": "#ffc567",
+    "statusAmber": "#f7cb46",
+    "statusInfo": "#058cd7",
+    "statusIndigo": "#7b6cf0",
+    "statusPurple": "#a470ff",
+    "statusPink": "#fe90e8",
+    "cardInk": "#000000",
+    "cardInkSecondary": "#1f1f1f"
+  }
+}

@@ -5,8 +5,7 @@ import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { LAUNCH_ART, MEMPHIS_ART, type MemphisSurface } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
-import { MEMPHIS_BACKGROUND_STRENGTH } from '@/theme.skin';
-import { isPlated } from '@/utils/skin';
+import { MEMPHIS_SWATCHES as swatches, MEMPHIS_TONES } from '@/theme.skin';
 
 const TILE_SIZE = 96;
 const ART_WIDTH = 360;
@@ -42,7 +41,7 @@ export function MemphisBackground({ surface = 'screen', repeat = false }: Memphi
   const grainId = `memphis-grain-${id}`;
   const artId = `memphis-art-${id}`;
 
-  if (!isPlated(skin)) {
+  if (!skin.hasBackground) {
     return null;
   }
 
@@ -51,29 +50,29 @@ export function MemphisBackground({ surface = 'screen', repeat = false }: Memphi
     ? {
         grainInk: colors.text.primary,
         grainInkOpacity: 0.1,
-        grainTint: skin.tones.lilac.fill,
+        grainTint: MEMPHIS_TONES.lilac.fill,
         grainTintOpacity: 0.15,
-        line: skin.swatches.pink,
+        line: swatches.pink,
         lineOpacity: 0.24,
-        outline: skin.swatches.yellow,
+        outline: swatches.yellow,
         outlineOpacity: 0.2,
-        curve: skin.swatches.lightCyan,
+        curve: swatches.lightCyan,
         curveOpacity: 0.15,
-        dots: skin.swatches.yellow,
+        dots: swatches.yellow,
         dotsOpacity: 0.23,
       }
     : {
         grainInk: colors.text.primary,
         grainInkOpacity: 0.08,
-        grainTint: skin.swatches.purple,
+        grainTint: swatches.purple,
         grainTintOpacity: 0.12,
-        line: skin.swatches.pink,
+        line: swatches.pink,
         lineOpacity: 0.42,
-        outline: skin.swatches.yellow,
+        outline: swatches.yellow,
         outlineOpacity: 0.55,
-        curve: skin.swatches.blue,
+        curve: swatches.blue,
         curveOpacity: 0.22,
-        dots: skin.swatches.yellow,
+        dots: swatches.yellow,
         dotsOpacity: 0.6,
       };
 
@@ -121,7 +120,7 @@ export function MemphisBackground({ surface = 'screen', repeat = false }: Memphi
       accessible={false}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[StyleSheet.absoluteFill, { opacity: MEMPHIS_BACKGROUND_STRENGTH[mode] }]}
+      style={[StyleSheet.absoluteFill, { opacity: skin.backgroundStrength }]}
     >
       <Svg
         {...DECORATIVE_SVG_PROPS}

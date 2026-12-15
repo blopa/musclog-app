@@ -1,0 +1,23 @@
+{
+  "mode": "dark",
+  "colorScheme": {
+    "surfaceBase": "#0a0a0a",
+    "surfaceCard": "#131313",
+    "surfaceRaised": "#1e1e1e",
+    "surfaceTint": "#181818",
+    "borderHairline": "#2a2a2a",
+    "textPrimary": "#efefef",
+    "textSecondary": "#9a9a9a",
+    "textTertiary": "#858585",
+    "inkOnAccent": "#0a0a0a",
+    "scrimBase": "#050505",
+    "surfacePlaceholder": "#efefef",
+    "alphas": {
+      "borderDefault": 0.3,
+      "borderLight": 0.28,
+      "borderSubtle": 0.22,
+      "hairlineFill": 0.06
+    },
+    "cardWash": 0.08
+  }
+}

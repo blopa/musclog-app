@@ -1,0 +1,15 @@
+{
+  "mode": "light",
+  "extends": "light",
+  "isPlated": true,
+  "hasBackground": true,
+  "backgroundStrength": 0.5,
+  "colorScheme": {
+    "surfaceAccent": "#e9dffb",
+    "brandPrimary": "#086747",
+    "brandBright": "#137b55",
+    "brandPale": "#0a7051",
+    "brandDeep": "#07553d",
+    "brandSurface": "#07452f"
+  }
+}

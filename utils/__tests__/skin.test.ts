@@ -3,7 +3,7 @@ import { THEMES } from '@/theme';
 import { contrastRatio } from '@/theme.color';
 import { skinIdOf } from '@/theme.registry';
 import { FLAT_SKIN, MEMPHIS_SKIN, MEMPHIS_SWATCHES, SKIN_IDS } from '@/theme.skin';
-import { isPlated, plateOffsetFor } from '@/utils/skin';
+import { isPlated, plateOffsetFor, resolveSkin } from '@/utils/skin';
 
 const MEMPHIS_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memphis');
 const FLAT_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');
@@ -22,6 +22,8 @@ describe('theme skins', () => {
 
     expect(skin).toEqual({
       ...FLAT_SKIN,
+      hasBackground: false,
+      backgroundStrength: expect.any(Number),
       outlineColor: 'transparent',
       swatches: null,
       tones: null,
@@ -60,6 +62,29 @@ describe('theme skins', () => {
       expect(tone.plate).not.toBe(tone.fill);
       expect(contrastRatio(tone.outline, tone.fill)).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it.each([
+    [false, false],
+    [false, true],
+    [true, false],
+    [true, true],
+  ])('resolveSkin carries hasBackground for isPlated %s and hasBackground %s', (plated, bg) => {
+    const skin = resolveSkin(
+      { isPlated: plated, hasBackground: bg, backgroundStrength: 0.4 },
+      { card: '#111111', ink: '#eeeeee', inkSecondary: '#999999' }
+    );
+
+    expect(skin.hasBackground).toBe(bg);
+    expect(skin.backgroundStrength).toBe(0.4);
+    expect(isPlated(skin)).toBe(plated);
+  });
+
+  it.each(THEME_IDS)('%s has a background strength between 0 and 1', (themeId) => {
+    const { backgroundStrength } = THEMES[themeId].skin;
+
+    expect(backgroundStrength).toBeGreaterThanOrEqual(0);
+    expect(backgroundStrength).toBeLessThanOrEqual(1);
   });
 
   it('keeps the twelve Memphi colours exactly as the brief gave them', () => {

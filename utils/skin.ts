@@ -27,6 +27,8 @@ type SkinShape = {
   cut: { chamfer: number; slant: number; jitter: number };
   pressTravel: number;
   decorDensity: number;
+  hasBackground: boolean;
+  backgroundStrength: number;
 };
 
 export type FlatSkin = SkinShape & {
@@ -63,10 +65,21 @@ type SkinGround = {
   inkSecondary: string;
 };
 
-export function resolveSkin(id: SkinId, ground: SkinGround): Skin {
-  if (id === 'memphis') {
+export type SkinLook = {
+  isPlated: boolean;
+  hasBackground: boolean;
+  backgroundStrength: number;
+};
+
+export function resolveSkin(
+  { isPlated: plated, hasBackground, backgroundStrength }: SkinLook,
+  ground: SkinGround
+): Skin {
+  if (plated) {
     return {
       ...MEMPHIS_SKIN,
+      hasBackground,
+      backgroundStrength,
       outlineColor: MEMPHIS_SWATCHES.black,
       swatches: MEMPHIS_SWATCHES,
       tones: {
@@ -82,7 +95,14 @@ export function resolveSkin(id: SkinId, ground: SkinGround): Skin {
     };
   }
 
-  return { ...FLAT_SKIN, outlineColor: 'transparent', swatches: null, tones: null };
+  return {
+    ...FLAT_SKIN,
+    hasBackground,
+    backgroundStrength,
+    outlineColor: 'transparent',
+    swatches: null,
+    tones: null,
+  };
 }
 
 export function isPlated(skin: Skin): skin is PlatedSkin {

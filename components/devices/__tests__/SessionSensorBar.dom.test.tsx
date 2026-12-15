@@ -14,7 +14,10 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/hooks/useTheme', () => {
   const theme = {
-    skin: require('@/utils/skin').resolveSkin('flat', { card: '', ink: '', inkSecondary: '' }),
+    skin: require('@/utils/skin').resolveSkin(
+      { isPlated: false, hasBackground: false, backgroundStrength: 0 },
+      { card: '', ink: '', inkSecondary: '' }
+    ),
     colors: {
       text: { primary: '#fff', secondary: '#aaa', tertiary: '#777' },
       accent: { primary: '#0f0', onAccent: '#000' },

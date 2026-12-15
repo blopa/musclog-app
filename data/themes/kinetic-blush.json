@@ -1,0 +1,17 @@
+{
+  "mode": "light",
+  "extends": "light",
+  "isPlated": false,
+  "hasBackground": false,
+  "backgroundStrength": 0.5,
+  "colorScheme": {
+    "statusRose": "#b3123f",
+    "statusPink": "#b5179e",
+    "surfaceAccent": "#f6d5e3",
+    "brandPrimary": "#c2185b",
+    "brandBright": "#d81b60",
+    "brandPale": "#b81a5c",
+    "brandDeep": "#96114b",
+    "brandSurface": "#7a0c3d"
+  }
+}

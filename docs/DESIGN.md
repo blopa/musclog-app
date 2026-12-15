@@ -14,7 +14,7 @@ described under Skins). Three are light: Kinetic Light (emerald), Kinetic Blush 
 Retro Light (`kinetic-retro-light`, deep green with a lilac accent surface and the Memphis skin).
 
 **A theme's identity lives in its brand and status colours, not in its surfaces.** Every theme starts
-from the neutral base of its mode (`DARK_BASE` or `LIGHT_BASE` in `theme.registry.js`): grey
+from the neutral base of its mode (`data/themes/base-dark.json` or `base-light.json`, which each theme file extends): grey
 surfaces and hairline with no cast of any hue, neutral ink, and near-black or near-white contrast
 between them. A theme adds one accent, its shades, its status hues and `surfaceAccent`, the one
 surface that stays tinted. Tinting every surface spreads the brand across the whole screen at low
@@ -39,12 +39,12 @@ preferred access pattern.
 ### Skins
 
 A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
-type and press motion. `theme.skin.js` defines them (plain JavaScript, like `theme.shape.js`), `theme.registry.js`
-names each theme's skin and `utils/skin.ts` resolves it into `useTheme().skin`. Seven themes use `flat`, which is the
+type and press motion. `theme.skin.js` defines them (plain JavaScript, like `theme.shape.js`), a theme file's `isPlated`
+and `hasBackground` flags pick its skin and `utils/skin.ts` resolves it into `useTheme().skin`. Seven themes use `flat`, which is the
 app as it has always looked and has every number at zero. Both Retro themes use `memphis`: thick black outlines, hard
 coloured offset plates instead of soft shadows, chamfered and slanted slabs, squiggles, triangles, halftone dots, spark
 dashes and stairs, sticker icons and a heavy italic display face. The plan and its status are in
-`docs/RETRO_THEME_PLAN.md`.
+`docs/RETRO_THEME_PLAN.md`. The two flags are independent: `isPlated` picks the plated geometry, and `hasBackground` alone draws `MemphisBackground`.
 
 | Skin number                    | flat | memphis          |
 | ------------------------------ | ---- | ---------------- |
@@ -140,8 +140,9 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
   element goes near an edge of the 360 by 760 canvas, where content leaves it visible; a bottom sheet is short and
   takes the top of the drawing, so every drawing needs elements in its first 250 units. Shapes are limited to
   the home page's hero and closing block, and every other theme keeps the plain website.
-  How faint the whole background is (grain and shapes, app and website) is `MEMPHIS_BACKGROUND_STRENGTH` in
-  `theme.skin.js`, one number per mode: 1 draws the colours at full strength, 0 hides it.
+  How faint the whole background is (grain and shapes, app and website) is the theme file's
+  `backgroundStrength` (`data/themes/<id>.json`, read as `skin.backgroundStrength`): 1 draws the colours at full
+  strength, 0 hides it.
 
 ### Surfaces that do not follow the theme
 

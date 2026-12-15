@@ -12,6 +12,7 @@ sources:
   - components/modals/VisualSettingsModal.tsx
   - components/modals/BasicSettingsModal.tsx
   - theme.registry.js
+  - data/themes/
   - theme.skin.js
   - constants/loggyTheme.js
   - utils/skin.ts
@@ -51,7 +52,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Availability
 
-- Theme, Loggy and language apply on Android, iOS and web. The palettes are defined once in `theme.registry.js`.
+- Theme, Loggy and language apply on Android, iOS and web. The palettes are defined once, one JSON file per theme in `data/themes/`, merged by `theme.registry.js`.
 - The launcher icon switch needs the native module `modules/theme-app-icon/`. Its index says it is `null` on web, in Jest, and in older builds; `services/themeAppIcon.ts` then returns without doing anything. Icons exist only in native builds made with the config plugin (`plugins/withThemeAppIcons.js`).
 - Reduced motion has no switch in the app. Animations follow the operating system setting (AGENTS.md: Reanimated honours it by default).
 - Large text has no switch either. The app follows the system text size and narrows cramped layouts (AGENTS.md: `isCrampedLayout`).
