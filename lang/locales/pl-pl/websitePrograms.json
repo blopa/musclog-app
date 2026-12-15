@@ -32,6 +32,9 @@
         "Zacznij od ciężarów, które podniesiesz z dobrą techniką i z zapasem kilku powtórzeń. Gdy na każdej serii dojdziesz do góry zakresu powtórzeń, następnym razem dodaj ciężar.",
         "Te programy to ogólne przykłady, a nie porada medyczna. Jeśli masz kontuzję albo schorzenie, najpierw skonsultuj się z fachowcem."
       ],
+      "guideTitle": "Przeczytaj poradnik",
+      "guideBody": "Dłuższy opis tego programu: dla kogo jest i jak wpasować go w tydzień. Poradniki są dostępne tylko po angielsku.",
+      "guideLink": "Poradnik: {{title}} (po angielsku)",
       "notFoundTitle": "Nie znaleziono programu",
       "notFoundBody": "Pod tym adresem nie ma programu.",
       "metaTitle": "{{title}}: darmowy program treningowy"

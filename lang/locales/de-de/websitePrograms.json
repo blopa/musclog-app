@@ -32,6 +32,9 @@
         "Beginne mit Gewichten, die du sauber heben kannst und bei denen dir noch ein paar Wiederholungen bleiben. Wenn du bei jedem Satz das obere Ende des Wiederholungsbereichs erreichst, erhöhe das Gewicht beim nächsten Mal.",
         "Diese Pläne sind allgemeine Beispiele, keine medizinische Beratung. Wenn du eine Verletzung oder eine gesundheitliche Vorerkrankung hast, sprich vorher mit einer Fachperson."
       ],
+      "guideTitle": "Zum Leitfaden",
+      "guideBody": "Eine ausführlichere Beschreibung dieses Programms: für wen es passt und wie du es in deine Woche einbaust. Die Leitfäden gibt es nur auf Englisch.",
+      "guideLink": "Leitfaden: {{title}} (Englisch)",
       "notFoundTitle": "Plan nicht gefunden",
       "notFoundBody": "Unter dieser Adresse gibt es keinen Plan.",
       "metaTitle": "{{title}}: kostenloser Trainingsplan"

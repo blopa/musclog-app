@@ -3,9 +3,14 @@ import type { GenerateMetadataFunction } from 'expo-router/server';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { blogPostPath } from '@/components/website/blogRoutes';
 import { exerciseSearchPath } from '@/components/website/exerciseSearchParam';
 import { WEBSITE_LOCALES } from '@/components/website/localeRoutes';
-import { PROGRAM_SLUGS, programPath } from '@/components/website/programRoutes';
+import {
+  PROGRAM_GUIDE_POSTS,
+  PROGRAM_SLUGS,
+  programPath,
+} from '@/components/website/programRoutes';
 import {
   getProgram,
   programOpenUrl,
@@ -82,6 +87,7 @@ export default function ProgramPage() {
   const dayLabel = (position: number) => t('detail.dayLabel', { n: formatInteger(position) });
   const summary = summaries[program.slug] ?? program.description ?? '';
   const copy = websiteCopy(language);
+  const guidePost = (PROGRAM_GUIDE_POSTS as Record<string, string | undefined>)[program.slug];
   const reps = (min: number | undefined, top: number) =>
     min === undefined ? formatInteger(top) : `${formatInteger(min)}–${formatInteger(top)}`;
 
@@ -210,6 +216,25 @@ export default function ProgramPage() {
             </p>
           ))}
         </section>
+
+        {guidePost ? (
+          <section
+            className="site-section mt-10 max-w-3xl border-t pt-8"
+            style={{ borderColor: ink(0.08) }}
+          >
+            <h2 className="mb-2 text-2xl font-bold text-text-primary">{t('detail.guideTitle')}</h2>
+            <p className="mb-3 text-base leading-relaxed" style={{ color: BODY_TEXT }}>
+              {t('detail.guideBody')}
+            </p>
+            <a
+              href={href(blogPostPath(guidePost))}
+              className="font-semibold underline"
+              style={{ color: BRAND_GREEN_BRIGHT }}
+            >
+              {t('detail.guideLink', { title: program.title })}
+            </a>
+          </section>
+        ) : null}
 
         <section
           className="site-section mt-10 max-w-3xl border-t pt-8"

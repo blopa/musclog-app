@@ -32,6 +32,9 @@
         "Comece com cargas que você consiga levantar com boa execução e com algumas repetições sobrando. Quando atingir o topo da faixa de repetições em todas as séries, aumente a carga na próxima vez.",
         "Estes programas são exemplos gerais, não orientação médica. Se você tem alguma lesão ou condição de saúde, consulte um profissional antes."
       ],
+      "guideTitle": "Leia o guia",
+      "guideBody": "Uma explicação mais longa deste programa: para quem ele serve e como encaixá-lo na sua semana. Os guias só estão disponíveis em inglês.",
+      "guideLink": "Guia: {{title}} (em inglês)",
       "notFoundTitle": "Programa não encontrado",
       "notFoundBody": "Não há nenhum programa neste endereço.",
       "metaTitle": "{{title}}: programa de treino gratuito"

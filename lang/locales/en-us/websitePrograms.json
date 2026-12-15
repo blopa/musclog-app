@@ -32,6 +32,9 @@
         "Start with weights you can lift with good form and a couple of reps left. When you reach the top of the rep range on every set, add weight next time.",
         "These programs are general examples, not medical advice. If you have an injury or a health condition, check with a professional first."
       ],
+      "guideTitle": "Read the guide",
+      "guideBody": "A longer write-up of this program: who it suits and how to fit it into your week. The guides are only available in English.",
+      "guideLink": "Guide: {{title}} (English)",
       "notFoundTitle": "Program not found",
       "notFoundBody": "There is no program at this address.",
       "metaTitle": "{{title}}: free workout program"

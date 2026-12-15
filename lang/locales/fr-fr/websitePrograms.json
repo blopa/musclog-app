@@ -32,6 +32,9 @@
         "Commence avec des charges que tu peux soulever avec une bonne technique et encore deux répétitions en réserve. Quand tu atteins le haut de la plage de répétitions sur toutes les séries, augmente la charge la fois suivante.",
         "Ces programmes sont des exemples généraux, pas un avis médical. Si tu as une blessure ou un problème de santé, consulte d'abord un professionnel."
       ],
+      "guideTitle": "Lire le guide",
+      "guideBody": "Une présentation plus détaillée de ce programme : à qui il convient et comment l'intégrer à votre semaine. Les guides sont disponibles uniquement en anglais.",
+      "guideLink": "Guide : {{title}} (en anglais)",
       "notFoundTitle": "Programme introuvable",
       "notFoundBody": "Il n'existe aucun programme à cette adresse.",
       "metaTitle": "{{title}} : programme d'entraînement gratuit"

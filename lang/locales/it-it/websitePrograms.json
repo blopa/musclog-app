@@ -32,6 +32,9 @@
         "Parti con pesi che riesci a sollevare con una buona tecnica e con un paio di ripetizioni in riserva. Quando raggiungi la parte alta dell'intervallo di ripetizioni in ogni serie, aggiungi peso la volta successiva.",
         "Questi programmi sono esempi generici, non consigli medici. In caso di infortunio o di una condizione di salute, consulta prima un professionista."
       ],
+      "guideTitle": "Leggi la guida",
+      "guideBody": "Una spiegazione più lunga di questo programma: a chi è adatto e come inserirlo nella tua settimana. Le guide sono disponibili solo in inglese.",
+      "guideLink": "Guida: {{title}} (in inglese)",
       "notFoundTitle": "Programma non trovato",
       "notFoundBody": "Non c'è nessun programma a questo indirizzo.",
       "metaTitle": "{{title}}: programma di allenamento gratuito"

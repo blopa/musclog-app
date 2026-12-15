@@ -32,6 +32,9 @@
         "Begin met gewichten die je met goede techniek kunt tillen en waarmee je nog een paar herhalingen over hebt. Zodra je bij elke set het bovenste deel van het herhalingsbereik haalt, verhoog je het gewicht de volgende keer.",
         "Deze programma's zijn algemene voorbeelden, geen medisch advies. Heb je een blessure of een gezondheidsprobleem, overleg dan eerst met een professional."
       ],
+      "guideTitle": "Lees de gids",
+      "guideBody": "Een uitgebreidere uitleg van dit programma: voor wie het geschikt is en hoe je het in je week past. De gidsen zijn alleen in het Engels beschikbaar.",
+      "guideLink": "Gids: {{title}} (Engels)",
       "notFoundTitle": "Programma niet gevonden",
       "notFoundBody": "Er staat geen programma op dit adres.",
       "metaTitle": "{{title}}: gratis trainingsprogramma"

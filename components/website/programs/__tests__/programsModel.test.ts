@@ -4,12 +4,16 @@ import { parseWorkoutPlanText } from '@/utils/aiWorkoutPlan/parse';
 import { parseOpenLink } from '@/utils/openLink';
 
 import {
+  PROGRAM_GUIDE_POSTS,
   PROGRAM_SLUGS,
   PROGRAM_SLUGS_BY_TEMPLATE_TITLE,
   programPath,
   SAFE_PROGRAM_SLUG,
 } from '../../programRoutes';
 import { getProgram, listPrograms, programOpenUrl, programToPlanDocument } from '../programsModel';
+
+import fs from 'fs';
+import path from 'path';
 
 const LOCALES = ['en-US', 'es-ES', 'nl-NL', 'pt-BR', 'ru-RU'];
 const dayLabel = (position: number) => `Day ${position}`;
@@ -115,5 +119,16 @@ describe('open links', () => {
 
   it('returns null for an unknown slug', () => {
     expect(getProgram('nope', 'en-US')).toBeNull();
+  });
+});
+
+describe('program guide posts', () => {
+  it('only names real programs and existing blog posts', () => {
+    for (const [slug, post] of Object.entries(PROGRAM_GUIDE_POSTS)) {
+      expect(PROGRAM_SLUGS).toContain(slug);
+      expect(
+        fs.existsSync(path.join(__dirname, '../../../../app/(website)/posts', `${post}.md`))
+      ).toBe(true);
+    }
   });
 });

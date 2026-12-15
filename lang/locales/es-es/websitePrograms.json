@@ -32,6 +32,9 @@
         "Empieza con pesos que puedas levantar con buena técnica y dejando un par de repeticiones en reserva. Cuando llegues al límite superior del rango de repeticiones en todas las series, sube el peso la próxima vez.",
         "Estos programas son ejemplos generales, no consejo médico. Si tienes una lesión o una condición de salud, consulta primero con un profesional."
       ],
+      "guideTitle": "Lee la guía",
+      "guideBody": "Una explicación más larga de este programa: a quién le conviene y cómo encajarlo en tu semana. Las guías solo están disponibles en inglés.",
+      "guideLink": "Guía: {{title}} (en inglés)",
       "notFoundTitle": "Programa no encontrado",
       "notFoundBody": "No hay ningún programa en esta dirección.",
       "metaTitle": "{{title}}: programa de entrenamiento gratuito"

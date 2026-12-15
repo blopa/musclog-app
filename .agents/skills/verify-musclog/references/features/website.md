@@ -80,7 +80,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - `download`: Google Play and TestFlight store buttons.
 - `faq`, `contact`, `privacy`, `terms`: static copy pages. The FAQ's General category explains that Musclog is pronounced “Muscle Log” and tells the story behind the name.
 - `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
-- `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`.
+- `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`).
 - `tools`: twelve calculators and printable logs under `/tools/<slug>`.
 - `alternatives`: comparison pages for Strong, Hevy and MyFitnessPal, each with dated source links.
 - `blog`: English-only articles, with category, tag and pagination listings.

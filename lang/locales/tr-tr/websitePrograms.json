@@ -32,6 +32,9 @@
         "İyi formla kaldırabildiğin ve birkaç tekrar kala bitirebildiğin ağırlıklarla başla. Her sette tekrar aralığının üst sınırına ulaştığında, bir sonraki seferde ağırlık ekle.",
         "Bu programlar genel örneklerdir, tıbbi tavsiye değildir. Bir sakatlığın ya da sağlık durumun varsa önce bir uzmana danış."
       ],
+      "guideTitle": "Rehberi okuyun",
+      "guideBody": "Bu programın daha uzun bir anlatımı: kime uygun olduğu ve haftanıza nasıl sığdıracağınız. Rehberler yalnızca İngilizce olarak sunulmaktadır.",
+      "guideLink": "Rehber: {{title}} (İngilizce)",
       "notFoundTitle": "Program bulunamadı",
       "notFoundBody": "Bu adreste bir program yok.",
       "metaTitle": "{{title}}: ücretsiz antrenman programı"
