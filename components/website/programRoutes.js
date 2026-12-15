@@ -21,6 +21,12 @@ const PROGRAM_GUIDE_POSTS = {
   'upper-lower-4-day': '2026/11/upper-lower-4-day-split-for-people-with-jobs',
 };
 
+const PROGRAM_RELATED = {
+  'bro-split': ['phul', 'upper-lower-4-day', 'full-body-3-day'],
+  phul: ['upper-lower-4-day', 'bro-split', 'push-pull-legs'],
+  'arnold-split': ['push-pull-legs', '5-day-hypertrophy-split', 'phul'],
+};
+
 const SAFE_PROGRAM_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const PROGRAM_SLUGS = Object.values(PROGRAM_SLUGS_BY_TEMPLATE_TITLE);
@@ -35,6 +41,7 @@ function programPath(slug) {
 
 module.exports = {
   PROGRAM_GUIDE_POSTS,
+  PROGRAM_RELATED,
   PROGRAM_SLUGS,
   PROGRAM_SLUGS_BY_TEMPLATE_TITLE,
   SAFE_PROGRAM_SLUG,

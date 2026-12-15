@@ -35,6 +35,11 @@
       "guideTitle": "Przeczytaj poradnik",
       "guideBody": "Dłuższy opis tego programu: dla kogo jest i jak wpasować go w tydzień. Poradniki są dostępne tylko po angielsku.",
       "guideLink": "Poradnik: {{title}} (po angielsku)",
+      "whoTitle": "Dla kogo jest",
+      "weekTitle": "Jak wygląda tydzień",
+      "progressTitle": "Jak go rozwijać",
+      "faqTitle": "Pytania o ten program",
+      "relatedTitle": "Podobne programy",
       "notFoundTitle": "Nie znaleziono programu",
       "notFoundBody": "Pod tym adresem nie ma programu.",
       "metaTitle": "{{title}}: darmowy program treningowy"
@@ -55,6 +60,65 @@
       "short-full-body-gym": "Dwa krótkie treningi na całe ciało, A i B, na maszynach i wolnych ciężarach na siłowni: około 30 minut, po 2 serie, celowo lekko. Dobry sposób powrotu po przerwie.",
       "short-full-body-home": "Dwa krótkie treningi na całe ciało, A i B, z hantlami, kettlebellem i gumami: około 30 minut, po 2 serie, celowo lekko.",
       "short-full-body-no-equipment": "Dwa krótkie treningi na całe ciało, A i B, tylko z masą własnego ciała i gumą: około 30 minut, po 2 serie, celowo lekko."
+    },
+    "about": {
+      "bro-split": {
+        "who": "Dla osób, które lubią jedną skupioną sesję na każdą partię mięśni i mogą trenować pięć dni w tygodniu, około 55 minut każda. Każdy trening ma jedno zadanie, więc tydzień łatwo zapamiętać.",
+        "week": "Od poniedziałku do piątku sprawdza się: klatka, plecy, nogi, barki, ramiona. Każdy mięsień dostaje bezpośrednią pracę raz w tygodniu, więc sesja może poświęcić większość wysiłku jednej partii. Jeśli opuścisz dzień, przesuń kolejność, zamiast łączyć dwa mięśnie w jednej sesji.",
+        "progress": "Wybieraj ciężary, które udźwigniesz z dobrą techniką i z zapasem kilku powtórzeń. Gdy na każdej serii ćwiczenia dojdziesz do góry zakresu powtórzeń, następnym razem dodaj trochę. Dzień pleców zaczyna się martwym ciągiem, a dzień nóg przysiadem, więc to te dwa ćwiczenia warto rozwijać najostrożniej.",
+        "faq": [
+          {
+            "q": "Czy bro split nadaje się dla początkujących?",
+            "a": "Działa dla każdego, kto może chodzić na siłownię pięć dni w tygodniu, ale każdy mięsień trenuje się tylko raz w tygodniu. Jeśli możesz trenować trzy lub cztery dni, Całe ciało (3 dni), Podział góra/dół na 4 dni lub PHUL obejmują każdy mięsień częściej."
+          },
+          {
+            "q": "Czy bro split da się zrobić w cztery dni?",
+            "a": "Nie bez rezygnacji z czegoś. Ten program ma pięć treningów, po jednym na każdą grupę mięśni. Przy czterech dniach lepiej pasuje Podział góra/dół na 4 dni."
+          },
+          {
+            "q": "Jak długo trwa każdy trening?",
+            "a": "Około 55 minut."
+          }
+        ]
+      },
+      "phul": {
+        "who": "Dla osób, które chcą jednocześnie wzmocnić się i zbudować mięśnie w jednym programie i mogą trenować cztery dni w tygodniu, około 60 minut każdy. Dwa dni są ciężkie, z małą liczbą powtórzeń, dwa lżejsze, z większą, a każdy mięsień trenuje się dwa razy w tygodniu.",
+        "week": "Typowy tydzień to: siła górnej partii, siła dolnej partii, odpoczynek, hipertrofia górnej partii, hipertrofia dolnej partii, potem odpoczynek. Dni siłowe używają 4 serii po 5 powtórzeń w wyciskaniu na ławce i przysiadzie. Dni na masę używają 10 do 15 powtórzeń.",
+        "progress": "Najpierw rozwijaj ciężkie ćwiczenia: gdy zrobisz 4 serie po 5 powtórzeń z dobrą techniką, następnym razem dodaj ciężar. W dniach na masę dodawaj ciężar, gdy na każdej serii dojdziesz do góry zakresu powtórzeń. Wykonuj cztery treningi po kolei w każdym tygodniu.",
+        "faq": [
+          {
+            "q": "Co oznacza PHUL?",
+            "a": "Power Hypertrophy Upper Lower. Dwa treningi rozwijają siłę ciężkimi seriami z małą liczbą powtórzeń, dwa budują masę lżejszymi seriami z większą liczbą powtórzeń, podzielone na górę i dół ciała."
+          },
+          {
+            "q": "Ile dni w tygodniu trwa PHUL?",
+            "a": "Cztery. Każdy trening jest na tej stronie wypisany w kolejności, w jakiej go wykonać."
+          },
+          {
+            "q": "Czy mogę zamiast tego trenować trzy dni w tygodniu?",
+            "a": "Ten program jest zbudowany na czterech treningach. Przy trzech dniach pasują Całe ciało (3 dni) albo Budowanie siły, 3 dni."
+          }
+        ]
+      },
+      "arnold-split": {
+        "who": "Dla doświadczonych ćwiczących, którzy chcą dużo objętości i mogą poświęcić około 70 minut na sesję. Program jest oznaczony jako zaawansowany: każdy trening ma od 6 do 8 ćwiczeń po 3 lub 4 serie.",
+        "week": "Trzy treningi: klatka i plecy, barki i ramiona, potem nogi. Styl Arnolda przechodzi je dwa razy, czyli sześć dni treningowych i jeden dzień odpoczynku, więc każdy mięsień trenuje się dwa razy w tygodniu.",
+        "progress": "Ponieważ objętość jest duża, rozwijaj jedno ćwiczenie naraz, zamiast dodawać ciężar wszędzie naraz. Dodaj ciężar do ćwiczenia, gdy na każdej serii dojdziesz do góry zakresu powtórzeń, i trzymaj główne ćwiczenia każdego dnia przed pomocniczymi.",
+        "faq": [
+          {
+            "q": "Czy podział Arnolda jest dla początkujących?",
+            "a": "Jest oznaczony jako zaawansowany ze względu na objętość. Całe ciało (3 dni) albo PHUL to łatwiejsze punkty startu."
+          },
+          {
+            "q": "Ile dni w tygodniu trwa podział Arnolda?",
+            "a": "Program wymienia trzy treningi. Wykonaj je dwa razy po kolei na sześć dni albo raz, w tygodniu trzydniowym."
+          },
+          {
+            "q": "Czy trenuje biceps i triceps?",
+            "a": "Tak. Dzień 2 łączy barki z bicepsem i tricepsem."
+          }
+        ]
+      }
     }
   }
 }

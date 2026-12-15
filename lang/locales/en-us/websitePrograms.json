@@ -37,7 +37,12 @@
       "guideLink": "Guide: {{title}} (English)",
       "notFoundTitle": "Program not found",
       "notFoundBody": "There is no program at this address.",
-      "metaTitle": "{{title}}: free workout program"
+      "metaTitle": "{{title}}: free workout program",
+      "whoTitle": "Who it is for",
+      "weekTitle": "How a week looks",
+      "progressTitle": "How to progress it",
+      "faqTitle": "Questions about this program",
+      "relatedTitle": "Similar programs"
     },
     "summaries": {
       "push-pull-legs": "Three workouts: push (chest, shoulders and triceps), pull (back and biceps) and legs. Run the three once a week, or go through them twice for the classic six-day version.",
@@ -55,6 +60,65 @@
       "short-full-body-gym": "Two short full-body workouts, A and B, on gym machines and free weights: about 30 minutes, 2 sets each, easy on purpose. A good way back after a break.",
       "short-full-body-home": "Two short full-body workouts, A and B, with dumbbells, a kettlebell and bands: about 30 minutes, 2 sets each, easy on purpose.",
       "short-full-body-no-equipment": "Two short full-body workouts, A and B, with just your body and a band: about 30 minutes, 2 sets each, easy on purpose."
+    },
+    "about": {
+      "bro-split": {
+        "who": "People who like one focused session per muscle group and can train five days a week, about 55 minutes each. Every workout has one job, so the week is easy to remember.",
+        "week": "Monday to Friday works well: chest, back, legs, shoulders, arms. Each muscle gets direct work once a week, so a session can spend most of your effort on that one muscle. If you miss a day, move the order along rather than doubling up two muscles in one session.",
+        "progress": "Choose weights you can lift with good form and a couple of reps left. When you reach the top of the rep range on every set of an exercise, add a small amount next time. The back day starts with deadlifts and the legs day with squats, so those are the two lifts to progress most carefully.",
+        "faq": [
+          {
+            "q": "Is a bro split good for beginners?",
+            "a": "It works for anyone who can get to the gym five days a week, but each muscle is trained only once a week. If you can train three or four days, Full Body (3-Day), Upper/Lower 4-Day or PHUL cover every muscle more often."
+          },
+          {
+            "q": "Can I run a bro split in four days?",
+            "a": "Not without dropping something. This program has five workouts, one for each muscle group. With four days, the Upper/Lower 4-Day program is a better fit."
+          },
+          {
+            "q": "How long does each workout take?",
+            "a": "About 55 minutes."
+          }
+        ]
+      },
+      "phul": {
+        "who": "Lifters who want to get stronger and build muscle in the same program and can train four days a week, about 60 minutes each. Two days are heavy with low reps, two are lighter with higher reps, and every muscle is trained twice a week.",
+        "week": "A typical week is upper power, lower power, a rest day, upper hypertrophy, lower hypertrophy, then rest. The power days use 4 sets of 5 on the bench press and the squat. The hypertrophy days use 10 to 15 reps.",
+        "progress": "Progress the heavy lifts first: when you complete 4 sets of 5 with good form, add weight next time. On the hypertrophy days, add weight when you reach the top of the rep range on every set. Do the four workouts in order each week.",
+        "faq": [
+          {
+            "q": "What does PHUL stand for?",
+            "a": "Power Hypertrophy Upper Lower. Two workouts train strength with heavy, low-rep sets and two train muscle size with lighter, higher-rep sets, split between upper and lower body."
+          },
+          {
+            "q": "How many days a week is PHUL?",
+            "a": "Four. Each workout is listed on this page in the order to do them."
+          },
+          {
+            "q": "Can I train three days a week instead?",
+            "a": "This program is built around four workouts. With three days, Full Body (3-Day) or the 3-Day Strength Builder are written for it."
+          }
+        ]
+      },
+      "arnold-split": {
+        "who": "Experienced lifters who want a lot of volume and can give about 70 minutes per session. The program is marked advanced: each workout has 6 to 8 exercises with 3 or 4 sets each.",
+        "week": "Three workouts: chest and back, shoulders and arms, then legs. The Arnold style runs them twice through, for six training days and one rest day, so each muscle is trained twice a week.",
+        "progress": "Because the volume is high, progress one lift at a time instead of adding weight everywhere at once. Add weight to an exercise when you reach the top of the rep range on every set, and keep the main lifts of each day ahead of the accessories.",
+        "faq": [
+          {
+            "q": "Is the Arnold split for beginners?",
+            "a": "It is marked advanced because of the volume. Full Body (3-Day) or PHUL are easier starting points."
+          },
+          {
+            "q": "How many days a week is the Arnold split?",
+            "a": "The program lists three workouts. Run them twice through for six days, or once through for a three-day week."
+          },
+          {
+            "q": "Does it train biceps and triceps?",
+            "a": "Yes. Day 2 combines shoulders with biceps and triceps."
+          }
+        ]
+      }
     }
   }
 }

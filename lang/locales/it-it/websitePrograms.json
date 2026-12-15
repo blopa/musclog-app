@@ -35,6 +35,11 @@
       "guideTitle": "Leggi la guida",
       "guideBody": "Una spiegazione più lunga di questo programma: a chi è adatto e come inserirlo nella tua settimana. Le guide sono disponibili solo in inglese.",
       "guideLink": "Guida: {{title}} (in inglese)",
+      "whoTitle": "Per chi è",
+      "weekTitle": "Com'è una settimana",
+      "progressTitle": "Come farlo progredire",
+      "faqTitle": "Domande su questo programma",
+      "relatedTitle": "Programmi simili",
       "notFoundTitle": "Programma non trovato",
       "notFoundBody": "Non c'è nessun programma a questo indirizzo.",
       "metaTitle": "{{title}}: programma di allenamento gratuito"
@@ -55,6 +60,65 @@
       "short-full-body-gym": "Due allenamenti total body brevi, A e B, con macchine e pesi liberi: circa 30 minuti, 2 serie ciascuno, volutamente facili. Un buon modo per ripartire dopo una pausa.",
       "short-full-body-home": "Due allenamenti total body brevi, A e B, con manubri, kettlebell ed elastici: circa 30 minuti, 2 serie ciascuno, volutamente facili.",
       "short-full-body-no-equipment": "Due allenamenti total body brevi, A e B, con solo il tuo corpo e un elastico: circa 30 minuti, 2 serie ciascuno, volutamente facili."
+    },
+    "about": {
+      "bro-split": {
+        "who": "Per chi vuole una sessione concentrata per ogni gruppo muscolare e può allenarsi cinque giorni a settimana, circa 55 minuti ciascuna. Ogni allenamento ha un solo obiettivo, quindi la settimana è facile da ricordare.",
+        "week": "Dal lunedì al venerdì funziona bene: petto, schiena, gambe, spalle, braccia. Ogni muscolo riceve lavoro diretto una volta a settimana, quindi una sessione può dedicare la maggior parte dello sforzo a quel muscolo. Se salti un giorno, sposta l'ordine in avanti invece di unire due muscoli in una sola sessione.",
+        "progress": "Scegli pesi che riesci a sollevare con una buona tecnica e lasciando un paio di ripetizioni in riserva. Quando raggiungi la parte alta dell'intervallo di ripetizioni su ogni serie di un esercizio, aggiungi un po' di peso la volta successiva. Il giorno della schiena inizia con lo stacco e quello delle gambe con lo squat, quindi sono questi i due esercizi da far progredire con più cura.",
+        "faq": [
+          {
+            "q": "Lo split Bro è adatto ai principianti?",
+            "a": "Funziona per chiunque possa andare in palestra cinque giorni a settimana, ma ogni muscolo viene allenato solo una volta a settimana. Se puoi allenarti tre o quattro giorni, Full Body (3 giorni), Split Upper/Lower 4 giorni o PHUL coprono ogni muscolo più spesso."
+          },
+          {
+            "q": "Posso fare lo split Bro in quattro giorni?",
+            "a": "Non senza togliere qualcosa. Questo programma prevede cinque allenamenti, uno per ogni gruppo muscolare. Con quattro giorni, lo Split Upper/Lower 4 giorni è più adatto."
+          },
+          {
+            "q": "Quanto dura ogni allenamento?",
+            "a": "Circa 55 minuti."
+          }
+        ]
+      },
+      "phul": {
+        "who": "Per chi vuole diventare più forte e costruire muscolo nello stesso programma e può allenarsi quattro giorni a settimana, circa 60 minuti ciascuno. Due giorni sono pesanti con poche ripetizioni, due sono più leggeri con più ripetizioni, e ogni muscolo viene allenato due volte a settimana.",
+        "week": "Una settimana tipica è: forza parte superiore, forza parte inferiore, riposo, ipertrofia parte superiore, ipertrofia parte inferiore, poi riposo. I giorni di forza usano 4 serie da 5 per la panca piana e lo squat. I giorni di ipertrofia usano da 10 a 15 ripetizioni.",
+        "progress": "Fai progredire prima i carichi pesanti: quando completi 4 serie da 5 con una buona tecnica, aggiungi peso la volta successiva. Nei giorni di ipertrofia, aggiungi peso quando raggiungi la parte alta dell'intervallo di ripetizioni su ogni serie. Fai i quattro allenamenti nell'ordine ogni settimana.",
+        "faq": [
+          {
+            "q": "Cosa significa PHUL?",
+            "a": "Power Hypertrophy Upper Lower. Due allenamenti sviluppano la forza con serie pesanti e poche ripetizioni, due sviluppano la massa muscolare con serie più leggere e più ripetizioni, divisi tra parte superiore e inferiore del corpo."
+          },
+          {
+            "q": "Quanti giorni a settimana è il PHUL?",
+            "a": "Quattro. Ogni allenamento è elencato in questa pagina nell'ordine in cui va svolto."
+          },
+          {
+            "q": "Posso allenarmi tre giorni a settimana?",
+            "a": "Questo programma è costruito su quattro allenamenti. Con tre giorni, Full Body (3 giorni) o il Costruttore di forza 3 giorni sono pensati per questo."
+          }
+        ]
+      },
+      "arnold-split": {
+        "who": "Per atleti esperti che vogliono molto volume e possono dedicare circa 70 minuti a sessione. Il programma è segnato come avanzato: ogni allenamento ha da 6 a 8 esercizi con 3 o 4 serie ciascuno.",
+        "week": "Tre allenamenti: petto e schiena, spalle e braccia, poi gambe. Lo stile Arnold li esegue due volte, per sei giorni di allenamento e un giorno di riposo, quindi ogni muscolo viene allenato due volte a settimana.",
+        "progress": "Poiché il volume è alto, fai progredire un esercizio alla volta invece di aggiungere peso a tutto insieme. Aggiungi peso a un esercizio quando raggiungi la parte alta dell'intervallo di ripetizioni su ogni serie, e tieni i movimenti principali di ogni giorno prima degli esercizi complementari.",
+        "faq": [
+          {
+            "q": "Lo split Arnold è per principianti?",
+            "a": "È segnato come avanzato per via del volume. Full Body (3 giorni) o PHUL sono punti di partenza più facili."
+          },
+          {
+            "q": "Quanti giorni a settimana è lo split Arnold?",
+            "a": "Il programma elenca tre allenamenti. Eseguili due volte per sei giorni, oppure una volta sola per una settimana di tre giorni."
+          },
+          {
+            "q": "Allena bicipiti e tricipiti?",
+            "a": "Sì. Il giorno 2 abbina le spalle a bicipiti e tricipiti."
+          }
+        ]
+      }
     }
   }
 }

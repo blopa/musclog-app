@@ -35,6 +35,11 @@
       "guideTitle": "Leia o guia",
       "guideBody": "Uma explicação mais longa deste programa: para quem ele serve e como encaixá-lo na sua semana. Os guias só estão disponíveis em inglês.",
       "guideLink": "Guia: {{title}} (em inglês)",
+      "whoTitle": "Para quem é",
+      "weekTitle": "Como é uma semana",
+      "progressTitle": "Como progredir",
+      "faqTitle": "Perguntas sobre este programa",
+      "relatedTitle": "Programas parecidos",
       "notFoundTitle": "Programa não encontrado",
       "notFoundBody": "Não há nenhum programa neste endereço.",
       "metaTitle": "{{title}}: programa de treino gratuito"
@@ -55,6 +60,65 @@
       "short-full-body-gym": "Dois treinos curtos de corpo inteiro, A e B, com máquinas e pesos livres da academia: cerca de 30 minutos, 2 séries por exercício, propositalmente leves. Um bom jeito de voltar depois de uma pausa.",
       "short-full-body-home": "Dois treinos curtos de corpo inteiro, A e B, com halteres, um kettlebell e elásticos: cerca de 30 minutos, 2 séries por exercício, propositalmente leves.",
       "short-full-body-no-equipment": "Dois treinos curtos de corpo inteiro, A e B, só com o próprio corpo e um elástico: cerca de 30 minutos, 2 séries por exercício, propositalmente leves."
+    },
+    "about": {
+      "bro-split": {
+        "who": "Pessoas que gostam de uma sessão focada em cada grupo muscular e podem treinar cinco dias por semana, cerca de 55 minutos cada. Cada treino tem um objetivo só, então a semana é fácil de lembrar.",
+        "week": "De segunda a sexta funciona bem: peito, costas, pernas, ombros e braços. Cada músculo recebe trabalho direto uma vez por semana, então uma sessão pode concentrar a maior parte do esforço nesse músculo. Se você pular um dia, adiante a ordem em vez de juntar dois músculos na mesma sessão.",
+        "progress": "Escolha cargas que você consiga levantar com boa execução e com algumas repetições sobrando. Quando chegar ao topo da faixa de repetições em todas as séries de um exercício, aumente um pouco a carga na próxima vez. O dia de costas começa com levantamento terra e o de pernas com agachamento, então são esses dois exercícios que você deve progredir com mais cuidado.",
+        "faq": [
+          {
+            "q": "A divisão por grupo muscular é boa para iniciantes?",
+            "a": "Funciona para quem consegue ir à academia cinco dias por semana, mas cada músculo é treinado só uma vez por semana. Se você consegue treinar três ou quatro dias, Corpo inteiro (3 dias), Divisão superior/inferior de 4 dias ou PHUL trabalham cada músculo com mais frequência."
+          },
+          {
+            "q": "Dá para fazer a divisão por grupo muscular em quatro dias?",
+            "a": "Não sem deixar algo de fora. Este programa tem cinco treinos, um para cada grupo muscular. Com quatro dias, a Divisão superior/inferior de 4 dias se encaixa melhor."
+          },
+          {
+            "q": "Quanto tempo leva cada treino?",
+            "a": "Cerca de 55 minutos."
+          }
+        ]
+      },
+      "phul": {
+        "who": "Praticantes que querem ficar mais fortes e ganhar músculo no mesmo programa e podem treinar quatro dias por semana, cerca de 60 minutos cada. Dois dias são pesados, com poucas repetições; dois são mais leves, com mais repetições, e cada músculo é treinado duas vezes por semana.",
+        "week": "Uma semana típica é força de membros superiores, força de membros inferiores, descanso, hipertrofia de membros superiores, hipertrofia de membros inferiores e descanso. Os dias de força usam 4 séries de 5 no supino e no agachamento. Os dias de hipertrofia usam de 10 a 15 repetições.",
+        "progress": "Progrida primeiro nos levantamentos pesados: quando completar 4 séries de 5 com boa execução, aumente a carga na próxima vez. Nos dias de hipertrofia, aumente a carga quando chegar ao topo da faixa de repetições em todas as séries. Faça os quatro treinos na ordem toda semana.",
+        "faq": [
+          {
+            "q": "O que significa PHUL?",
+            "a": "Power Hypertrophy Upper Lower. Dois treinos trabalham a força com séries pesadas e poucas repetições, e dois trabalham o tamanho muscular com séries mais leves e mais repetições, divididos entre membros superiores e inferiores."
+          },
+          {
+            "q": "Quantos dias por semana é o PHUL?",
+            "a": "Quatro. Cada treino está listado nesta página na ordem em que deve ser feito."
+          },
+          {
+            "q": "Posso treinar três dias por semana em vez disso?",
+            "a": "Este programa é construído em torno de quatro treinos. Para três dias foram escritos o Corpo inteiro (3 dias) e o Desenvolvimento de força em 3 dias."
+          }
+        ]
+      },
+      "arnold-split": {
+        "who": "Praticantes experientes que querem muito volume e podem dedicar cerca de 70 minutos por sessão. O programa está marcado como avançado: cada treino tem de 6 a 8 exercícios, com 3 ou 4 séries cada um.",
+        "week": "Três treinos: peito e costas, ombros e braços, e depois pernas. O estilo Arnold os faz duas vezes seguidas, para seis dias de treino e um dia de descanso, então cada músculo é treinado duas vezes por semana.",
+        "progress": "Como o volume é alto, progrida um levantamento de cada vez em vez de aumentar a carga em tudo ao mesmo tempo. Aumente a carga de um exercício quando chegar ao topo da faixa de repetições em todas as séries, e mantenha os principais levantamentos de cada dia antes dos acessórios.",
+        "faq": [
+          {
+            "q": "A Divisão Arnold (6 dias) é para iniciantes?",
+            "a": "Ela está marcada como avançada por causa do volume. Corpo inteiro (3 dias) ou PHUL são pontos de partida mais fáceis."
+          },
+          {
+            "q": "Quantos dias por semana é a Divisão Arnold (6 dias)?",
+            "a": "O programa lista três treinos. Faça-os duas vezes seguidas para seis dias, ou uma vez para uma semana de três dias."
+          },
+          {
+            "q": "Treina bíceps e tríceps?",
+            "a": "Sim. O dia 2 combina ombros com bíceps e tríceps."
+          }
+        ]
+      }
     }
   }
 }

@@ -35,6 +35,11 @@
       "guideTitle": "Lees de gids",
       "guideBody": "Een uitgebreidere uitleg van dit programma: voor wie het geschikt is en hoe je het in je week past. De gidsen zijn alleen in het Engels beschikbaar.",
       "guideLink": "Gids: {{title}} (Engels)",
+      "whoTitle": "Voor wie het is",
+      "weekTitle": "Zo ziet een week eruit",
+      "progressTitle": "Hoe je het opbouwt",
+      "faqTitle": "Vragen over dit programma",
+      "relatedTitle": "Vergelijkbare programma's",
       "notFoundTitle": "Programma niet gevonden",
       "notFoundBody": "Er staat geen programma op dit adres.",
       "metaTitle": "{{title}}: gratis trainingsprogramma"
@@ -55,6 +60,65 @@
       "short-full-body-gym": "Twee korte full-body trainingen, A en B, met apparaten en vrije gewichten in de sportschool: ongeveer 30 minuten, 2 sets per oefening, bewust licht gehouden. Een goede manier om terug te komen na een pauze.",
       "short-full-body-home": "Twee korte full-body trainingen, A en B, met dumbbells, een kettlebell en elastiekbanden: ongeveer 30 minuten, 2 sets per oefening, bewust licht gehouden.",
       "short-full-body-no-equipment": "Twee korte full-body trainingen, A en B, met alleen je eigen lichaam en een elastiekband: ongeveer 30 minuten, 2 sets per oefening, bewust licht gehouden."
+    },
+    "about": {
+      "bro-split": {
+        "who": "Mensen die graag één gerichte training per spiergroep doen en vijf dagen per week kunnen trainen, ongeveer 55 minuten per keer. Elke training heeft één doel, zodat de week makkelijk te onthouden is.",
+        "week": "Maandag tot en met vrijdag werkt goed: borst, rug, benen, schouders, armen. Elke spier krijgt één keer per week directe training, zodat een sessie het meeste van je inzet op die ene spier kan richten. Als je een dag mist, schuif de volgorde dan op in plaats van twee spieren in één training te combineren.",
+        "progress": "Kies gewichten die je met goede techniek kunt tillen en waarmee je nog twee herhalingen over hebt. Haal je bij elke set van een oefening het bovenste deel van het herhalingsbereik, dan verhoog je het gewicht de volgende keer een beetje. De rugdag begint met deadlifts en de beendag met squats, dus dat zijn de twee oefeningen waarbij je het zorgvuldigst opbouwt.",
+        "faq": [
+          {
+            "q": "Is een bro-split geschikt voor beginners?",
+            "a": "Het werkt voor iedereen die vijf dagen per week naar de sportschool kan, maar elke spier wordt maar één keer per week getraind. Als je drie of vier dagen kunt trainen, dekken Full-body (3 dagen), de 4-daagse boven-/onderlichaamsplit of PHUL elke spier vaker af."
+          },
+          {
+            "q": "Kan ik een bro-split in vier dagen doen?",
+            "a": "Niet zonder iets weg te laten. Dit programma heeft vijf trainingen, één per spiergroep. Met vier dagen past de 4-daagse boven-/onderlichaamsplit beter."
+          },
+          {
+            "q": "Hoe lang duurt elke training?",
+            "a": "Ongeveer 55 minuten."
+          }
+        ]
+      },
+      "phul": {
+        "who": "Lifters die sterker willen worden en spiermassa willen opbouwen in hetzelfde programma, en vier dagen per week kunnen trainen, ongeveer 60 minuten per keer. Twee dagen zijn zwaar met weinig herhalingen, twee zijn lichter met meer herhalingen, en elke spier wordt twee keer per week getraind.",
+        "week": "Een typische week is bovenlichaam kracht, onderlichaam kracht, rustdag, bovenlichaam hypertrofie, onderlichaam hypertrofie, dan rust. De krachtdagen gebruiken 4 sets van 5 bij bankdrukken en squat. De hypertrofiedagen gebruiken 10 tot 15 herhalingen.",
+        "progress": "Bouw eerst de zware oefeningen op: als je 4 sets van 5 met goede techniek afrondt, voeg je de volgende keer gewicht toe. Op de hypertrofiedagen voeg je gewicht toe zodra je bij elke set het bovenste deel van het herhalingsbereik haalt. Doe de vier trainingen elke week in volgorde.",
+        "faq": [
+          {
+            "q": "Waar staat PHUL voor?",
+            "a": "Power Hypertrophy Upper Lower. Twee trainingen bouwen kracht op met zware sets met weinig herhalingen, en twee bouwen spiergrootte op met lichtere sets met meer herhalingen, verdeeld over boven- en onderlichaam."
+          },
+          {
+            "q": "Hoeveel dagen per week is PHUL?",
+            "a": "Vier. Elke training staat op deze pagina in de volgorde waarin je ze doet."
+          },
+          {
+            "q": "Kan ik in plaats daarvan drie dagen per week trainen?",
+            "a": "Dit programma is opgebouwd rond vier trainingen. Voor drie dagen zijn Full-body (3 dagen) en de 3-daagse krachtopbouw geschreven."
+          }
+        ]
+      },
+      "arnold-split": {
+        "who": "Ervaren lifters die veel volume willen en ongeveer 70 minuten per sessie kunnen besteden. Het programma is als gevorderd aangemerkt: elke training heeft 6 tot 8 oefeningen met elk 3 of 4 sets.",
+        "week": "Drie trainingen: borst en rug, schouders en armen, en dan benen. In de Arnold-stijl doorloop je ze twee keer, voor zes trainingsdagen en één rustdag, zodat elke spier twee keer per week wordt getraind.",
+        "progress": "Omdat het volume hoog is, bouw je één oefening tegelijk op in plaats van overal tegelijk gewicht toe te voegen. Verhoog het gewicht van een oefening zodra je bij elke set het bovenste deel van het herhalingsbereik haalt, en zet de hoofdoefeningen van elke dag vóór de accessoires.",
+        "faq": [
+          {
+            "q": "Is de Arnold-split geschikt voor beginners?",
+            "a": "Hij is als gevorderd aangemerkt vanwege het volume. Full-body (3 dagen) of PHUL zijn makkelijkere startpunten."
+          },
+          {
+            "q": "Hoeveel dagen per week is de Arnold-split?",
+            "a": "Het programma heeft drie trainingen. Doorloop ze twee keer voor zes dagen, of één keer voor een week van drie dagen."
+          },
+          {
+            "q": "Traint het biceps en triceps?",
+            "a": "Ja. Dag 2 combineert schouders met biceps en triceps."
+          }
+        ]
+      }
     }
   }
 }
