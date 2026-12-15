@@ -169,12 +169,19 @@ export function useFoodPortions({
     { scope: 'useFoodPortions.food' }
   );
 
-  const globalPortions = [...first.portions, ...more.items];
-  const basicPortions = includeAllPortionSources
-    ? globalPortions
-    : globalPortions.filter((portion) => portion.resolvedSource === 'basic');
-  const effectivePortions =
-    food && foodSpecificPortions.length > 0 ? foodSpecificPortions : basicPortions;
+  const globalPortions = useMemo(
+    () => [...first.portions, ...more.items],
+    [first.portions, more.items]
+  );
+  const effectivePortions = useMemo(() => {
+    if (food && foodSpecificPortions.length > 0) {
+      return foodSpecificPortions;
+    }
+
+    return includeAllPortionSources
+      ? globalPortions
+      : globalPortions.filter((portion) => portion.resolvedSource === 'basic');
+  }, [food, foodSpecificPortions, includeAllPortionSources, globalPortions]);
 
   const isLoading = isLoadingFirst || isLoadingFood;
   const error = more.error ?? first.error;

@@ -3,6 +3,21 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Creating a custom food flooded the console with "Maximum update depth exceeded" (2026-12-15)
+
+Opening Create custom food mounted `PortionSizesPickerModal`, which logged the error over and over
+and left the red error snackbar on screen. `useFoodPortions` built its `portions` array fresh on every
+render (`[...first.portions, ...more.items]` and a `filter`), the modal's effect that read each custom
+portion's usage was keyed on that array and ended in `setUsageSummaries({...})` with a new object, so
+every run caused a render, a new array and another run, each with its database queries.
+
+`useFoodPortions` now memoizes `globalPortions` and `portions`, so the array only changes when a page
+lands. The modal reads usage through `useKeyedAsync` keyed on the memoized custom portions, keeps the
+names and formats the sentence at render (a language change needs no reload). Pinned by
+`hooks/__tests__/useFoodPortions.test.ts` (same array across renders) and
+`components/modals/__tests__/PortionSizesPickerModal.dom.test.tsx`, which hangs on the old code.
+Any hook that returns a list must return a stable one while its inputs are unchanged.
+
 ## The food diary stayed dimmed after a day change or coming back to it (2026-12-15)
 
 After switching the diary date, or returning to Food from another tab, every card, button and plate on

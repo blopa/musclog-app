@@ -101,6 +101,16 @@ describe('useFoodPortions', () => {
     expect(result.current.portions.map((item) => item.id)).toEqual(['basic-1']);
   });
 
+  it('keeps the same portions array across renders while nothing changed', async () => {
+    const { result, rerender } = setup({ mode: 'paginated', initialLimit: 5 });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    const settled = result.current.portions;
+
+    rerender({ mode: 'paginated', initialLimit: 5 });
+
+    expect(result.current.portions).toBe(settled);
+  });
+
   it('does not report loading while hidden', () => {
     const { result } = setup({ mode: 'all', visible: false });
 

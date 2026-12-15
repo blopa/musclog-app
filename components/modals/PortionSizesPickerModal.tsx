@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -12,12 +12,12 @@ import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
 import { handleError } from '@/utils/handleError';
-import { inBackground } from '@/utils/inBackground';
 import { isPlated } from '@/utils/skin';
 
 import { CreateFoodPortionModal } from './CreateFoodPortionModal';
@@ -97,6 +97,7 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
 }
 
 const NO_SELECTED_IDS: string[] = [];
+const NO_USAGE_NAMES: Record<string, string[]> = {};
 
 export function PortionSizesPickerModal({
   visible,
@@ -115,7 +116,6 @@ export function PortionSizesPickerModal({
   );
   const [isCreateModalVisible, setCreateModalVisible] = useSubModalVisibility(visible);
   const [activeTab, setActiveTab] = useState<PortionTabId>('basic');
-  const [usageSummaries, setUsageSummaries] = useState<Record<string, string>>({});
 
   const {
     portions: loadedPortions,
@@ -132,17 +132,41 @@ export function PortionSizesPickerModal({
     visible,
   });
 
+  const customPortions = useMemo(
+    () =>
+      (loadedPortions as FoodPortion[]).filter((portion) => portion.resolvedSource === 'custom'),
+    [loadedPortions]
+  );
+  const { previous: usageNames } = useKeyedAsync(
+    customPortions,
+    async (portions) => {
+      const result: Record<string, string[]> = {};
+      for (const portion of portions) {
+        const usage = await FoodPortionService.getPortionUsageSummary(portion.id);
+        result[portion.id] = [...usage.foods, ...usage.meals].slice(0, 3);
+      }
+
+      return result;
+    },
+    NO_USAGE_NAMES,
+    { scope: 'PortionSizesPickerModal.loadUsage' }
+  );
+
   const selectorOptions = useMemo((): SelectorOption<string>[] => {
     return (loadedPortions as FoodPortion[]).map((portion: FoodPortion) => {
       const IconComponent = getFoodPortionIconComponent(portion.icon);
-      const usage = usageSummaries[portion.id];
-      const isBasic = portion.resolvedSource === 'basic';
+      const names = usageNames[portion.id] ?? [];
+      let description = t('food.foodDetails.privateServing');
+      if (portion.resolvedSource === 'basic') {
+        description = formatMass(portion.gramWeight ?? 0);
+      } else if (names.length > 0) {
+        description = t('food.foodDetails.usedOnItems', { items: names.join(', ') });
+      }
+
       return {
         id: portion.id,
         label: portion.name,
-        description: isBasic
-          ? formatMass(portion.gramWeight ?? 0)
-          : usage || t('food.foodDetails.privateServing'),
+        description,
         icon: IconComponent || (() => null as any),
         iconBgColor: theme.colors.accent.primary,
         iconColor: theme.colors.text.onAccent,
@@ -150,47 +174,12 @@ export function PortionSizesPickerModal({
     });
   }, [
     loadedPortions,
-    usageSummaries,
+    usageNames,
     t,
     formatMass,
     theme.colors.accent.primary,
     theme.colors.text.onAccent,
   ]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadUsage = async () => {
-      const customPortions = (loadedPortions as FoodPortion[]).filter(
-        (portion) => portion.resolvedSource === 'custom'
-      );
-
-      const result: Record<string, string> = {};
-      for (const portion of customPortions) {
-        if (cancelled) {
-          return;
-        }
-
-        const usage = await FoodPortionService.getPortionUsageSummary(portion.id);
-        if (cancelled) {
-          return;
-        }
-
-        const names = [...usage.foods, ...usage.meals].slice(0, 3);
-        result[portion.id] =
-          names.length > 0
-            ? t('food.foodDetails.usedOnItems', { items: names.join(', ') })
-            : t('food.foodDetails.privateServing');
-      }
-
-      setUsageSummaries(result);
-    };
-
-    inBackground(loadUsage(), 'PortionSizesPickerModal.loadUsage');
-    return () => {
-      cancelled = true;
-    };
-  }, [loadedPortions, t]);
 
   const portionById = useMemo(() => {
     const map = new Map<string, FoodPortion>();
