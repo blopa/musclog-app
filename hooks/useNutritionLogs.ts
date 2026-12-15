@@ -9,6 +9,7 @@ import NutritionLog, { type MealType } from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
 import { dayKeyRange, dayKeyRangeForLocalDate, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 export interface UseNutritionLogsParams {
   mode?: 'daily' | 'range' | 'recent' | 'recent-logs' | 'meal-type';
@@ -174,6 +175,124 @@ function sortNutritionLogs(
   });
 }
 
+type LoadRequest = {
+  visible: boolean;
+  mode: NonNullable<UseNutritionLogsParams['mode']>;
+  date?: Date;
+  startDate?: Date;
+  endDate?: Date;
+  mealType?: MealType;
+  initialLimit: number;
+  getAll: boolean;
+  sortBy: NutritionLogSortBy;
+  sortOrder: NutritionLogSortOrder;
+};
+
+type LoadResult = {
+  logs: NutritionLog[];
+  hasMore: boolean;
+  offset: number;
+  totalCount?: number;
+  dailyNutrients?: UseNutritionLogsResultDaily['dailyNutrients'];
+  rangeNutrients?: UseNutritionLogsResultRange['rangeNutrients'];
+  recentFoods?: UseNutritionLogsResultRecent['recentFoods'];
+  recentNutritionLogs?: UseNutritionLogsResultRecentLogs['recentNutritionLogs'];
+};
+
+const FAILED_LOAD: LoadResult = { logs: [], hasMore: false, offset: 0 };
+
+const MODES_WITHOUT_TOTAL_COUNT = ['daily', 'range', 'meal-type', 'recent', 'recent-logs'];
+
+async function countLiveNutritionLogs(): Promise<number> {
+  const count = () =>
+    database
+      .get<NutritionLog>('nutrition_logs')
+      .query(Q.where('deleted_at', Q.eq(null)))
+      .fetchCount();
+
+  try {
+    return await count();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    const isResetError =
+      message.includes('database is being reset') || message.includes('underlyingAdapter');
+    if (!isResetError) {
+      throw error;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return count();
+  }
+}
+
+async function readNutritionLogs(request: LoadRequest): Promise<LoadResult> {
+  const { mode, date, startDate, endDate, mealType, initialLimit, getAll, sortBy, sortOrder } =
+    request;
+
+  if (mode === 'daily' && date) {
+    const logs = sortNutritionLogs(
+      await NutritionService.getNutritionLogsForDate(date),
+      sortBy,
+      sortOrder
+    );
+    const dailyNutrients = await NutritionService.getDailyNutrients(date);
+    const totalCount = await countLiveNutritionLogs();
+
+    return { logs, hasMore: false, offset: 0, dailyNutrients, totalCount };
+  }
+
+  if (mode === 'range' && startDate && endDate) {
+    const logs = sortNutritionLogs(
+      await NutritionService.getNutritionLogsForDateRange(startDate, endDate),
+      sortBy,
+      sortOrder
+    );
+    const rangeNutrients = await NutritionService.getRangeNutrients(startDate, endDate);
+
+    return { logs, hasMore: false, offset: 0, rangeNutrients };
+  }
+
+  if (mode === 'meal-type' && date && mealType) {
+    const logs = sortNutritionLogs(
+      await NutritionService.getNutritionLogsForMeal(date, mealType),
+      sortBy,
+      sortOrder
+    );
+
+    return { logs, hasMore: false, offset: 0 };
+  }
+
+  if (mode === 'recent') {
+    const recentFoods = await NutritionService.getRecentFoods(initialLimit, date, mealType);
+
+    return { logs: [], hasMore: false, offset: 0, recentFoods };
+  }
+
+  if (mode === 'recent-logs') {
+    const recentNutritionLogs = await NutritionService.getRecentNutritionLogs(initialLimit, date);
+
+    return { logs: [], hasMore: false, offset: 0, recentNutritionLogs };
+  }
+
+  const allLogs = sortNutritionLogs(
+    await NutritionService.getNutritionLogsForDateRange(new Date(0), new Date()),
+    sortBy,
+    sortOrder
+  );
+  const totalCount = MODES_WITHOUT_TOTAL_COUNT.includes(mode) ? undefined : allLogs.length;
+
+  if (getAll) {
+    return { logs: allLogs, hasMore: false, offset: 0, totalCount };
+  }
+
+  return {
+    logs: allLogs.slice(0, initialLimit),
+    hasMore: allLogs.length > initialLimit,
+    offset: initialLimit,
+    totalCount,
+  };
+}
+
 export function useNutritionLogs(
   params: UseNutritionLogsParams & { mode?: 'daily'; date: Date }
 ): UseNutritionLogsResultDaily;
@@ -233,176 +352,83 @@ export function useNutritionLogs({
     []
   );
 
+  const request = useMemo<LoadRequest>(
+    () => ({
+      visible,
+      mode,
+      date,
+      startDate,
+      endDate,
+      mealType,
+      initialLimit,
+      getAll,
+      sortBy,
+      sortOrder,
+    }),
+    [visible, mode, date, startDate, endDate, mealType, initialLimit, getAll, sortBy, sortOrder]
+  );
+
   const [logs, setLogs] = useState<NutritionLog[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [hasPendingLoad, setHasPendingLoad] = useState(true);
+  const [loadedRequest, setLoadedRequest] = useState<LoadRequest | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [currentOffset, setCurrentOffset] = useState(0);
   const [totalCount, setTotalCount] = useState<number | undefined>();
-
-  const [recentFoods, setRecentFoods] = useState<{ food: Food; lastGramWeight: number }[]>([]);
-
+  const [recentFoods, setRecentFoods] = useState<UseNutritionLogsResultRecent['recentFoods']>([]);
   const [recentNutritionLogs, setRecentNutritionLogs] = useState<
-    {
-      log: NutritionLog;
-      food: Food | null;
-      nutrients: {
-        calories: number;
-        protein: number;
-        carbs: number;
-        fat: number;
-        fiber: number;
-        alcohol: number;
-      };
-      gramWeight: number;
-      displayName: string;
-    }[]
+    UseNutritionLogsResultRecentLogs['recentNutritionLogs']
   >([]);
-
   const [dailyNutrients, setDailyNutrients] = useState(defaultDailyNutrients);
-
   const [rangeNutrients, setRangeNutrients] = useState<
-    | {
-        calories: number;
-        protein: number;
-        carbs: number;
-        fat: number;
-        fiber: number;
-        dailyAverages: {
-          calories: number;
-          protein: number;
-          carbs: number;
-          fat: number;
-          fiber: number;
-        };
-      }
-    | undefined
+    UseNutritionLogsResultRange['rangeNutrients'] | undefined
   >();
+  const latestLoadRef = useRef(0);
 
-  const loadInitialLogs = useCallback(async () => {
-    if (!visible) {
-      setIsLoading(false);
-      setLogs([]);
-      setRecentFoods([]);
-      setRecentNutritionLogs([]);
-      setDailyNutrients(defaultDailyNutrients);
-      setRangeNutrients(undefined);
-      return;
-    }
+  const isLoading = hasPendingLoad || (visible && loadedRequest !== request);
 
-    setIsLoading(true);
-    setCurrentOffset(0);
+  const loadInitialLogs = useCallback(async (target: LoadRequest) => {
+    const loadId = ++latestLoadRef.current;
+    let result = FAILED_LOAD;
 
     try {
-      let logsList: NutritionLog[];
-
-      if (mode === 'daily' && date) {
-        logsList = sortNutritionLogs(
-          await NutritionService.getNutritionLogsForDate(date),
-          sortBy,
-          sortOrder
-        );
-        setHasMore(false);
-
-        const nutrients = await NutritionService.getDailyNutrients(date);
-        setDailyNutrients(nutrients);
-
-        let allLogsCount = 0;
-        try {
-          allLogsCount = await database
-            .get<NutritionLog>('nutrition_logs')
-            .query(Q.where('deleted_at', Q.eq(null)))
-            .fetchCount();
-        } catch (error) {
-          const message = error instanceof Error ? error.message : '';
-          const isResetError =
-            message.includes('database is being reset') || message.includes('underlyingAdapter');
-          if (isResetError) {
-            await new Promise((resolve) => setTimeout(resolve, 200));
-            allLogsCount = await database
-              .get<NutritionLog>('nutrition_logs')
-              .query(Q.where('deleted_at', Q.eq(null)))
-              .fetchCount();
-          } else {
-            throw error;
-          }
-        }
-
-        setTotalCount(allLogsCount);
-      } else if (mode === 'range' && startDate && endDate) {
-        logsList = sortNutritionLogs(
-          await NutritionService.getNutritionLogsForDateRange(startDate, endDate),
-          sortBy,
-          sortOrder
-        );
-        setHasMore(false);
-
-        const nutrients = await NutritionService.getRangeNutrients(startDate, endDate);
-        setRangeNutrients(nutrients);
-      } else if (mode === 'meal-type' && date && mealType) {
-        logsList = sortNutritionLogs(
-          await NutritionService.getNutritionLogsForMeal(date, mealType),
-          sortBy,
-          sortOrder
-        );
-        setHasMore(false);
-      } else if (mode === 'recent') {
-        const recent = await NutritionService.getRecentFoods(initialLimit, date, mealType);
-        setRecentFoods(recent);
-        logsList = [];
-        setHasMore(false);
-      } else if (mode === 'recent-logs') {
-        const recent = await NutritionService.getRecentNutritionLogs(initialLimit, date);
-        setRecentNutritionLogs(recent);
-        logsList = [];
-        setHasMore(false);
-      } else {
-        const allLogs = sortNutritionLogs(
-          await NutritionService.getNutritionLogsForDateRange(new Date(0), new Date()),
-          sortBy,
-          sortOrder
-        );
-
-        if (getAll) {
-          logsList = allLogs;
-          setHasMore(false);
-        } else {
-          logsList = allLogs.slice(0, initialLimit);
-          setHasMore(allLogs.length > initialLimit);
-          setCurrentOffset(initialLimit);
-        }
-      }
-
-      setLogs(logsList);
-
-      if (!['daily', 'range', 'meal-type', 'recent', 'recent-logs'].includes(mode)) {
-        const allLogs = await NutritionService.getNutritionLogsForDateRange(
-          new Date(0),
-          new Date()
-        );
-        setTotalCount(allLogs.length);
-      }
+      result = await readNutritionLogs(target);
     } catch (err) {
       handleError(err, 'useNutritionLogs.loadLogs');
       console.error('Error loading nutrition logs:', err);
-      setLogs([]);
-      setHasMore(false);
-    } finally {
-      setIsLoading(false);
     }
-  }, [
-    visible,
-    defaultDailyNutrients,
-    mode,
-    date,
-    startDate,
-    endDate,
-    mealType,
-    initialLimit,
-    getAll,
-    sortBy,
-    sortOrder,
-  ]);
+
+    if (loadId !== latestLoadRef.current) {
+      return;
+    }
+
+    setLogs(result.logs);
+    setHasMore(result.hasMore);
+    setCurrentOffset(result.offset);
+
+    if (result.totalCount !== undefined) {
+      setTotalCount(result.totalCount);
+    }
+
+    if (result.dailyNutrients) {
+      setDailyNutrients(result.dailyNutrients);
+    }
+
+    if (result.rangeNutrients) {
+      setRangeNutrients(result.rangeNutrients);
+    }
+
+    if (result.recentFoods) {
+      setRecentFoods(result.recentFoods);
+    }
+
+    if (result.recentNutritionLogs) {
+      setRecentNutritionLogs(result.recentNutritionLogs);
+    }
+
+    setHasPendingLoad(false);
+    setLoadedRequest(target);
+  }, []);
 
   const loadMore = useCallback(async () => {
     if (
@@ -461,8 +487,20 @@ export function useNutritionLogs({
       return;
     }
 
-    await loadInitialLogs();
-  }, [loadInitialLogs, isLoading]);
+    if (!visible) {
+      latestLoadRef.current += 1;
+      setLogs([]);
+      setRecentFoods([]);
+      setRecentNutritionLogs([]);
+      setDailyNutrients(defaultDailyNutrients);
+      setRangeNutrients(undefined);
+      setHasPendingLoad(false);
+      return;
+    }
+
+    setHasPendingLoad(true);
+    await loadInitialLogs(request);
+  }, [isLoading, visible, defaultDailyNutrients, loadInitialLogs, request]);
 
   const onRefresh = useEffectEvent(refresh);
 
@@ -471,12 +509,17 @@ export function useNutritionLogs({
   useEffect(() => {
     hasLoadedInitial.current = false;
 
-    if (!enableReactivity || !visible) {
-      if (visible && !hasLoadedInitial.current) {
-        void loadInitialLogs();
-        hasLoadedInitial.current = true;
-      }
+    if (!request.visible) {
+      return;
+    }
 
+    const load = () => {
+      inBackground(loadInitialLogs(request), 'useNutritionLogs.load');
+      hasLoadedInitial.current = true;
+    };
+
+    if (!enableReactivity) {
+      load();
       return;
     }
 
@@ -484,29 +527,28 @@ export function useNutritionLogs({
       .get<NutritionLog>('nutrition_logs')
       .query(Q.where('deleted_at', Q.eq(null)));
 
-    if (mode === 'daily' && date) {
-      query = query.extend(...dayRangeClauses(dayKeyRangeForLocalDate(date)));
-    } else if (mode === 'range' && startDate && endDate) {
+    if (request.mode === 'daily' && request.date) {
+      query = query.extend(...dayRangeClauses(dayKeyRangeForLocalDate(request.date)));
+    } else if (request.mode === 'range' && request.startDate && request.endDate) {
       query = query.extend(
         ...dayRangeClauses(
-          dayKeyRange(utcDayKeyFromLocalDate(startDate), utcDayKeyFromLocalDate(endDate))
+          dayKeyRange(
+            utcDayKeyFromLocalDate(request.startDate),
+            utcDayKeyFromLocalDate(request.endDate)
+          )
         )
       );
-    } else if (mode === 'meal-type' && date && mealType) {
+    } else if (request.mode === 'meal-type' && request.date && request.mealType) {
       query = query.extend(
-        ...dayRangeClauses(dayKeyRangeForLocalDate(date)),
-        Q.where('type', mealType)
+        ...dayRangeClauses(dayKeyRangeForLocalDate(request.date)),
+        Q.where('type', request.mealType)
       );
-    } else if (mode === 'recent' || mode === 'recent-logs') {
-      if (date) {
-        query = query.extend(...dayRangeClauses(dayKeyRangeForLocalDate(date)));
+    } else if (request.mode === 'recent' || request.mode === 'recent-logs') {
+      if (request.date) {
+        query = query.extend(...dayRangeClauses(dayKeyRangeForLocalDate(request.date)));
       }
     } else {
-      if (!hasLoadedInitial.current) {
-        void loadInitialLogs();
-        hasLoadedInitial.current = true;
-      }
-
+      load();
       return;
     }
 
@@ -521,15 +563,10 @@ export function useNutritionLogs({
       },
     });
 
-    const runInitial = () => {
-      void loadInitialLogs();
-    };
-
-    runInitial();
-    hasLoadedInitial.current = true;
+    load();
 
     return () => subscription.unsubscribe();
-  }, [enableReactivity, visible, mode, date, startDate, endDate, mealType, loadInitialLogs]);
+  }, [enableReactivity, request, loadInitialLogs]);
 
   const basicResult = useMemo(
     () => ({

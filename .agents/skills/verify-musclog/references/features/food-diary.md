@@ -35,6 +35,8 @@ sources:
   - hooks/useFoodDiarySelection.ts
   - hooks/useFastingDay.ts
   - hooks/useResolvedDiaryLogs.ts
+  - hooks/useKeyedAsync.ts
+  - hooks/useNutritionLogs.ts
   - components/theme/SkeletonCrossfade.tsx
   - database/nutritionDayCoverage.ts
   - database/nutritionDayStatusRange.ts
@@ -53,6 +55,8 @@ tests:
   - database/repositories/__tests__/FastedDayRepository.test.ts
   - hooks/__tests__/useFastingDay.test.ts
   - hooks/__tests__/useResolvedDiaryLogs.test.ts
+  - hooks/__tests__/useKeyedAsync.test.ts
+  - hooks/__tests__/useNutritionLogs.test.ts
   - components/theme/__tests__/SkeletonCrossfade.dom.test.tsx
   - components/nutrition/__tests__/foodScreenLoadingGate.test.ts
   - hooks/__tests__/useAddFoodSheet.test.ts
@@ -141,7 +145,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 - Screen and orchestration: `app/app/(tabs)/nutrition/food.tsx` (reads `date`, `open`, `openKey`).
 - Grouping: `components/nutrition/MealSectionsList.tsx` dispatches to `CategoryGroupedDiary.tsx` or `TimeGroupedDiary.tsx`; time buckets in `foodDiaryLayout.ts`; shared cards in `DiaryCards.tsx`.
-- Loading: `hooks/useResolvedDiaryLogs.ts` resolves each log's food, nutrients and name and reports `isResolving` derived in render (the result is kept with the `logs` array it was computed for), so the screen's loading flag has no gap between the data arriving and the skeleton leaving; `components/theme/SkeletonCrossfade.tsx` fades the loaded diary in over the skeleton, which stays mounted until the fade ends.
+- Loading: `hooks/useResolvedDiaryLogs.ts` resolves each log's food, nutrients and name and reports `isResolving` derived in render through `hooks/useKeyedAsync.ts` (the result is kept with the `logs` array it was computed for), and `hooks/useNutritionLogs.ts` derives its own `isLoading` the same way from the request it last loaded (a reload of the same day, from an edit or `refresh`, still reports loading), so the screen's loading flag has no gap between the data arriving and the skeleton leaving, and none when the day changes; `components/theme/SkeletonCrossfade.tsx` fades the loaded diary in over the skeleton, which stays mounted until the fade ends.
 - Selection: `hooks/useFoodDiarySelection.ts` stores keys only; `foodDiarySelection.ts` derives the selection from the lists each render.
 - Bulk actions: `BulkFoodActions.tsx`, `FoodSelectionBar.tsx`, `diaryActions.ts`, `MoveCopyMealModal.tsx`.
 - Fasting: `hooks/useFastingDay.ts`, `FastingDayCard.tsx`, `database/repositories/FastedDayRepository.ts`, `database/models/FastedDay.ts`, `database/nutritionDayCoverage.ts`, `database/nutritionDayStatusRange.ts`.
@@ -150,7 +154,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 ## Gotchas
 
-- Intended: opening the diary shows the skeleton, then the content fades in over it (about 220 ms); there is no blank frame between them (`foodScreenLoadingGate.test.ts`, `SkeletonCrossfade.dom.test.tsx`). Known gap: changing the day passes through one render of the previous day's logs, because `useNutritionLogs` raises its loading flag from an effect (`docs/FIXES.md`).
+- Intended: opening the diary shows the skeleton, then the content fades in over it (about 220 ms); there is no blank frame between them (`foodScreenLoadingGate.test.ts`, `SkeletonCrossfade.dom.test.tsx`). Changing the day shows the skeleton on the first render of the new day (`useNutritionLogs.test.ts`); it never paints the previous day's logs as loaded under the new date. Not measured in a browser (`docs/FIXES.md`).
 - Intended: a fasting day counts as 0 kcal in averages only when `enable_fasted_day` is on; with it off, `fasted_days` is not consulted at all.
 - Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.
 - Intended: a copied day is added on top of the target's existing items, never replacing them.

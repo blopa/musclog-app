@@ -33,10 +33,9 @@ to its first `await`; the 13 files that predate the check are listed in `ASYNC_E
 `components/nutrition/__tests__/foodScreenLoadingGate.test.ts` (the screen keeps both) and
 `eslint-rules/__tests__/noSetStateInEffectWrapper.test.ts`.
 
-**Not covered:** the 13 legacy files still set a loading flag from an effect, and `useNutritionLogs`
-sets `isLoading` from an effect too, so a change of day passes through one render of the old day's
-logs under the new date (the day change showed a two-frame blank on this screen before the fix; not
-re-measured).
+**Day change (same day, later):** `useNutritionLogs` had the same gap, so a change of date passed through one render of the old day's logs with `isLoading` false before its effect raised the flag. It now derives `isLoading` from the request it last loaded (`hasPendingLoad || (visible && loadedRequest !== request)`), so the first render of a new date, or of a modal shown again, is already loading; a reload of the same request (an observer emission or `refresh()`) still raises the flag, as before. Its loads are latest-wins (a superseded read is dropped; without that, a late read of the old day would have left the new one loading forever) and commit once, instead of one setter at a time across awaits. The loading half of the pattern is the shared `useKeyedAsync(input, load, initial, { scope })` (`hooks/useKeyedAsync.ts`), which `useResolvedDiaryLogs` now uses. Guards: `hooks/__tests__/useNutritionLogs.test.ts` (three of its tests fail on the old hook: no render with a new date and `isLoading` false, a late superseded read, the hide and show window), `hooks/__tests__/useKeyedAsync.test.ts`.
+
+**Not covered:** the 13 files in `ASYNC_EFFECT_PREFIX_LEGACY` still set a loading flag from an effect; the day change on this screen was not re-measured in a browser (the hook tests pin the render sequence, not the paint).
 
 ## Opening a full-screen modal showed it, dismissed it and showed it again (2026-12-15)
 

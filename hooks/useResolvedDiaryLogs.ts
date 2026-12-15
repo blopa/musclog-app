@@ -1,13 +1,9 @@
-import { useEffect, useState } from 'react';
-
 import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import type Food from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
-import { inBackground } from '@/utils/inBackground';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 
 const NO_ENTRIES: ResolvedLogEntry[] = [];
-
-type Settled = { source: NutritionLog[]; entries: ResolvedLogEntry[] };
 
 export async function resolveDiaryLogEntries(logs: NutritionLog[]): Promise<ResolvedLogEntry[]> {
   return Promise.all(
@@ -29,30 +25,9 @@ export async function resolveDiaryLogEntries(logs: NutritionLog[]): Promise<Reso
 }
 
 export function useResolvedDiaryLogs(logs: NutritionLog[]) {
-  const [settled, setSettled] = useState<Settled | null>(null);
+  const { value, isLoading } = useKeyedAsync(logs, resolveDiaryLogEntries, NO_ENTRIES, {
+    scope: 'FoodScreen.resolve',
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    const settle = (entries: ResolvedLogEntry[]) => {
-      if (!cancelled) {
-        setSettled({ source: logs, entries });
-      }
-    };
-
-    inBackground(
-      resolveDiaryLogEntries(logs).then(settle, () => settle(NO_ENTRIES)),
-      'FoodScreen.resolve'
-    );
-
-    return () => {
-      cancelled = true;
-    };
-  }, [logs]);
-
-  const current = settled !== null && settled.source === logs ? settled : null;
-
-  return {
-    resolvedLogs: current?.entries ?? NO_ENTRIES,
-    isResolving: current === null,
-  };
+  return { resolvedLogs: value, isResolving: isLoading };
 }
