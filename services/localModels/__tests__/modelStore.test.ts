@@ -287,7 +287,11 @@ describe('starting a download', () => {
     expect([...mockFs.keys()].some((key) => key.includes('/.partial'))).toBe(false);
     expect(reportAiEvent).toHaveBeenCalledWith(
       'local-model-checksum-mismatch',
-      expect.objectContaining({ file: 'LFM2.5-VL-450M-Q4_0.gguf', origin: 'download' })
+      expect.objectContaining({
+        file: 'LFM2.5-VL-450M-Q4_0.gguf',
+        origin: 'download',
+        resumed: false,
+      })
     );
   });
 
@@ -529,6 +533,29 @@ describe('resuming on Android, where the download appends to the file on disk', 
 
     expect(resumeData).toEqual(['3000']);
     expect(mockFs.get(`${FOLDER}/${file.path}`)?.size).toBe(file.bytes);
+  });
+
+  it('tags a checksum failure with whether the download was resumed and which build paused it', async () => {
+    mockFs.set(dest, { dir: false, size: 3000 });
+    mockStorage.set(
+      LOCAL_MODEL_DOWNLOAD_STATE,
+      JSON.stringify({
+        revision: DEFAULT_LOCAL_MODEL.revision,
+        path: file.path,
+        selection: { withProjector: false },
+        resumeData: '1000',
+        appVersion: '2.20.5',
+      })
+    );
+    appendLikeAndroid();
+    mockBadHash = file.path;
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(reportAiEvent).toHaveBeenCalledWith(
+      'local-model-checksum-mismatch',
+      expect.objectContaining({ origin: 'download', resumed: true, pausedBuild: '2.20.5' })
+    );
   });
 
   it('starts over when the saved download has no file left', async () => {

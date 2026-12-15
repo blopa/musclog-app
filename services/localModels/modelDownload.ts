@@ -32,6 +32,7 @@ export type DownloadTask = {
   handoff: boolean;
   completedPaths: Set<string>;
   completedBytes: number;
+  resumed: { pausedAppVersion: string | null } | null;
   done: Promise<void>;
 };
 
@@ -43,6 +44,7 @@ export function createDownloadTask(): DownloadTask {
     handoff: false,
     completedPaths: new Set(),
     completedBytes: 0,
+    resumed: null,
     done: Promise.resolve(),
   };
 }
@@ -77,6 +79,7 @@ export type SavedDownload = {
   selection: LocalModelSelection;
   resumeData: string;
   url?: string;
+  appVersion?: string;
 };
 
 export type SavedDownloadRecord = {
@@ -99,6 +102,7 @@ export function savedDownloadRecord(
           typeof value.path !== 'string' ||
           typeof value.resumeData !== 'string' ||
           (value.url !== undefined && typeof value.url !== 'string') ||
+          (value.appVersion !== undefined && typeof value.appVersion !== 'string') ||
           !value.selection
         ) {
           return null;
@@ -296,6 +300,10 @@ async function downloadUntilStopped({
     const resumeData = resume ? resumeDataFor(resume, onDisk, file.bytes) : undefined;
     if (resumeData === undefined && existing.exists) {
       await removeQuietly(destination);
+    }
+
+    if (resumeData !== undefined) {
+      task.resumed = { pausedAppVersion: resume?.appVersion ?? null };
     }
 
     checkpoint(task);

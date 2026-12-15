@@ -42,6 +42,7 @@ import {
 } from '@/services/localModels/modelFolders';
 import { ChecksumError, verifyAndInstall } from '@/services/localModels/modelInstall';
 import { reportAiEvent } from '@/utils/aiTelemetry';
+import { getAppVersion } from '@/utils/appVersion';
 import { createListeners } from '@/utils/createListeners';
 import {
   type ImportMatchFailure,
@@ -245,13 +246,15 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     publish({ state: { kind: 'failed', reason } });
   }
 
-  function failChecksum(error: ChecksumError, origin: 'download' | 'import') {
+  function failChecksum(error: ChecksumError, origin: 'download' | 'import', task?: DownloadTask) {
     fail('checksum');
     reportAiEvent('local-model-checksum-mismatch', {
       model: manifest.id,
       revision: manifest.revision,
       file: error.path,
       origin,
+      resumed: task ? task.resumed !== null : undefined,
+      pausedBuild: task?.resumed ? (task.resumed.pausedAppVersion ?? 'unknown') : undefined,
     });
   }
 
@@ -363,7 +366,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     } catch (error) {
       if (stopOf(task) === null) {
         if (error instanceof ChecksumError) {
-          failChecksum(error, 'download');
+          failChecksum(error, 'download', task);
         } else {
           const status = error instanceof DownloadHttpError ? error.status : null;
           const message = error instanceof Error ? error.message : String(error);
@@ -415,6 +418,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
           selection: snapshot.selection,
           resumeData: state.resumeData,
           url: state.url,
+          appVersion: getAppVersion(),
         });
       }
 
