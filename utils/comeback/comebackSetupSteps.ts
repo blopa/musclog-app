@@ -1,9 +1,5 @@
-import {
-  type ComebackAnswers,
-  type ComebackTrack,
-  tracksNutrition,
-  tracksWorkouts,
-} from '@/utils/comeback/comebackState';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
+import type { ComebackAnswers, ComebackTrack } from '@/utils/comeback/comebackState';
 
 export const SETUP_STEP_KEYS = [
   'intro',

@@ -28,7 +28,7 @@ const CALLERS = [
 ];
 
 const SCREEN_OWNERS = [
-  'app/app/(tabs)/index.tsx',
+  'components/home/useHomeShell.tsx',
   'app/app/(tabs)/nutrition/food.tsx',
   'app/app/test/modals.tsx',
 ];

@@ -5,9 +5,13 @@ import {
   MUSCLOG_API_ROUTE,
   ON_DEVICE_AI_OPTIONS_ROUTE,
   ON_DEVICE_AI_ROUTE,
-  routeAfterLocalAi,
+  onboardingProgress,
+  onboardingScreens,
+  onboardingStepCount,
   personalizedClosingProgress,
   personalizedCycleRoutes,
+  personalizedCycleSetupRoute,
+  personalizedFirstWorkoutRoute,
   type PersonalizedPath,
   personalizedProgress,
   personalizedResultsRoute,
@@ -17,9 +21,10 @@ import {
   PROFILE_ROUTE,
   PERSONALIZED_SETUP_STEPS,
   PERSONALIZED_STEP,
-  personalizedCycleSetupRoute,
+  quickFirstWorkoutRoute,
   resolveAiSetupMode,
   resolveResultsCompletion,
+  routeAfterLocalAi,
 } from '@/utils/onboardingRoutes';
 
 const stepOf = (route: string) => Number(/quickStep=(\d+)/.exec(route)![1]);
@@ -171,9 +176,92 @@ describe('personalizedProgress', () => {
     expect(personalizedTotalFromParam('1')).toBe(PERSONALIZED_SETUP_STEPS);
   });
 
-  it('puts the results one step before the first workout, which ends the bar', () => {
+  it('puts the results one step before the first workout on both, and at the end on nutrition', () => {
     expect(personalizedClosingProgress('results', 10)).toEqual({ step: 9, total: 10 });
     expect(personalizedClosingProgress('firstWorkout', 10)).toEqual({ step: 10, total: 10 });
+    expect(personalizedClosingProgress('results', 8, 'nutrition')).toEqual({ step: 8, total: 8 });
+    expect(personalizedClosingProgress('firstWorkout', 9, 'workout')).toEqual({
+      step: 9,
+      total: 9,
+    });
+  });
+});
+
+describe('onboardingScreens and onboardingProgress by focus', () => {
+  it('returns the exact screen list and step count for each (method, focus) pair', () => {
+    expect(onboardingScreens('quick', 'both')).toEqual([
+      'preferences',
+      'training',
+      'goals',
+      'bodyStats',
+      'aiStep',
+      'results',
+      'firstWorkout',
+    ]);
+    expect(onboardingStepCount('quick', 'both')).toBe(7);
+
+    expect(onboardingScreens('quick', 'workout')).toEqual([
+      'preferences',
+      'training',
+      'bodyStats',
+      'aiStep',
+      'firstWorkout',
+    ]);
+    expect(onboardingStepCount('quick', 'workout')).toBe(5);
+
+    expect(onboardingScreens('quick', 'nutrition')).toEqual([
+      'preferences',
+      'goals',
+      'bodyStats',
+      'aiStep',
+      'results',
+    ]);
+    expect(onboardingStepCount('quick', 'nutrition')).toBe(5);
+
+    expect(onboardingScreens('personalized', 'both')).toHaveLength(11);
+    expect(onboardingStepCount('personalized', 'both')).toBe(11);
+
+    const personalizedWorkout = onboardingScreens('personalized', 'workout');
+    expect(personalizedWorkout).toHaveLength(9);
+    expect(personalizedWorkout).not.toContain('goals');
+    expect(personalizedWorkout).not.toContain('results');
+    expect(onboardingStepCount('personalized', 'workout')).toBe(9);
+
+    const personalizedNutrition = onboardingScreens('personalized', 'nutrition');
+    expect(personalizedNutrition).toHaveLength(9);
+    expect(personalizedNutrition).not.toContain('training');
+    expect(personalizedNutrition).not.toContain('firstWorkout');
+    expect(onboardingStepCount('personalized', 'nutrition')).toBe(9);
+  });
+
+  it.each([
+    ['quick', 'both'],
+    ['quick', 'workout'],
+    ['quick', 'nutrition'],
+    ['personalized', 'both'],
+    ['personalized', 'workout'],
+    ['personalized', 'nutrition'],
+  ] as const)(
+    'numbers every screen consecutively from 1 to total for (%s, %s)',
+    (method, focus) => {
+      const screens = onboardingScreens(method, focus);
+      expect(screens.map((screen) => onboardingProgress(method, focus, screen))).toEqual(
+        screens.map((_, index) => ({ step: index + 1, total: screens.length }))
+      );
+    }
+  );
+
+  it('builds focus-aware closing first-workout routes', () => {
+    expect(quickFirstWorkoutRoute(5)).toBe('/app/onboarding/first-workout?mode=quick&quickTotal=5');
+    expect(personalizedFirstWorkoutRoute(9)).toBe(
+      '/app/onboarding/first-workout?mode=personalized&quickTotal=9'
+    );
+  });
+
+  it('uses the focus fallback in personalizedTotalFromParam', () => {
+    expect(personalizedTotalFromParam(undefined, 'workout')).toBe(9);
+    expect(personalizedTotalFromParam(undefined, 'nutrition')).toBe(9);
+    expect(personalizedTotalFromParam(undefined, 'both')).toBe(11);
   });
 });
 
@@ -212,6 +300,21 @@ describe('resolveResultsCompletion', () => {
       resolveResultsCompletion({ ...base, context: 'onboarding', hasTraining: false, isWeb: true })
         .route
     ).toBe('/app');
+  });
+
+  it('skips nutrition results when focus is workout on resolveResultsCompletion', () => {
+    expect(
+      resolveResultsCompletion({
+        ...base,
+        context: 'onboarding',
+        focus: 'nutrition',
+        hasTraining: true,
+      })
+    ).toEqual({
+      applyTraining: false,
+      completeOnboarding: true,
+      route: '/app/onboarding/health-connect?nextRoute=/app',
+    });
   });
 
   it('a profile update applies no training, never completes onboarding and returns to the profile', () => {
@@ -286,12 +389,18 @@ describe('the AI step routes', () => {
     expect(direct.startsWith(`${ON_DEVICE_AI_ROUTE}?`)).toBe(true);
   });
 
-  it('skips the coach question after local AI, and leaves every other route alone', () => {
+  it('skips the coach question after local AI, routing to first-workout on workout focus and results otherwise', () => {
     expect(routeAfterLocalAi('/app/onboarding/coach-persona?quickStep=9&quickTotal=11')).toBe(
       '/app/onboarding/nutrition-goals-results?aiGenerated=true&personalizedSetup=true&quickTotal=10'
     );
     expect(routeAfterLocalAi('/app/onboarding/coach-persona')).toBe(
       '/app/onboarding/nutrition-goals-results?aiGenerated=true&personalizedSetup=true'
+    );
+    expect(
+      routeAfterLocalAi('/app/onboarding/coach-persona?quickStep=8&quickTotal=9', 'workout')
+    ).toBe('/app/onboarding/first-workout?mode=personalized&quickTotal=8');
+    expect(routeAfterLocalAi('/app/onboarding/coach-persona', 'workout')).toBe(
+      '/app/onboarding/first-workout?mode=personalized'
     );
     expect(
       routeAfterLocalAi('/app/onboarding/nutrition-goals-results?aiGenerated=true&quickSetup=true')

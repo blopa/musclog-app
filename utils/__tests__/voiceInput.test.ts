@@ -31,15 +31,95 @@ describe('browserHasSpeechRecognition', () => {
 describe('resolveNavCenterAction', () => {
   it.each([true, false])('keeps a voice choice as voice (camera present: %s)', (hasCamera) => {
     expect(resolveNavCenterAction('voice', { hasCamera })).toBe('voice');
+    expect(
+      resolveNavCenterAction('voice', { hasCamera, focus: 'nutrition', voiceCommandsReady: false })
+    ).toBe('voice');
   });
 
   it('shows the camera when chosen and a camera exists', () => {
-    expect(resolveNavCenterAction('camera', { hasCamera: true })).toBe('camera');
+    expect(
+      resolveNavCenterAction('camera', {
+        hasCamera: true,
+        focus: 'workout',
+        voiceCommandsReady: true,
+      })
+    ).toBe('camera');
   });
 
   it('shows nothing for a camera choice on a device without a camera', () => {
-    expect(resolveNavCenterAction('camera', { hasCamera: false })).toBeNull();
+    expect(
+      resolveNavCenterAction('camera', {
+        hasCamera: false,
+        focus: 'workout',
+        voiceCommandsReady: true,
+      })
+    ).toBeNull();
   });
+
+  it.each([true, false])(
+    'resolves auto to voice on a workout focus when voice commands are ready (camera: %s)',
+    (hasCamera) => {
+      expect(
+        resolveNavCenterAction('auto', {
+          hasCamera,
+          focus: 'workout',
+          voiceCommandsReady: true,
+        })
+      ).toBe('voice');
+    }
+  );
+
+  it('falls back from auto on a workout focus when voice commands are not ready', () => {
+    expect(
+      resolveNavCenterAction('auto', {
+        hasCamera: true,
+        focus: 'workout',
+        voiceCommandsReady: false,
+      })
+    ).toBe('camera');
+    expect(
+      resolveNavCenterAction('auto', {
+        hasCamera: false,
+        focus: 'workout',
+        voiceCommandsReady: false,
+      })
+    ).toBeNull();
+    expect(resolveNavCenterAction('auto', { hasCamera: false, focus: 'workout' })).toBeNull();
+  });
+
+  it.each(['both', 'nutrition', undefined] as const)(
+    'resolves auto on %s focus to camera first, then voice if ready, then null',
+    (focus) => {
+      expect(
+        resolveNavCenterAction('auto', {
+          hasCamera: true,
+          focus,
+          voiceCommandsReady: true,
+        })
+      ).toBe('camera');
+      expect(
+        resolveNavCenterAction('auto', {
+          hasCamera: true,
+          focus,
+          voiceCommandsReady: false,
+        })
+      ).toBe('camera');
+      expect(
+        resolveNavCenterAction('auto', {
+          hasCamera: false,
+          focus,
+          voiceCommandsReady: true,
+        })
+      ).toBe('voice');
+      expect(
+        resolveNavCenterAction('auto', {
+          hasCamera: false,
+          focus,
+          voiceCommandsReady: false,
+        })
+      ).toBeNull();
+    }
+  );
 });
 
 describe('canSwitchCenterAction', () => {
@@ -183,18 +263,19 @@ describe('voiceOutcome', () => {
 });
 
 describe('parseNavCenterAction and SETTINGS.navCenterAction', () => {
-  it('parses known values and falls back to the camera', () => {
+  it('parses known values and falls back to auto', () => {
+    expect(parseNavCenterAction('auto')).toBe('auto');
     expect(parseNavCenterAction('voice')).toBe('voice');
     expect(parseNavCenterAction('camera')).toBe('camera');
-    expect(parseNavCenterAction('')).toBe('camera');
-    expect(parseNavCenterAction('VOICE')).toBe('camera');
-    expect(parseNavCenterAction('mic')).toBe('camera');
-    expect(parseNavCenterAction(null)).toBe('camera');
-    expect(parseNavCenterAction(undefined)).toBe('camera');
+    expect(parseNavCenterAction('')).toBe('auto');
+    expect(parseNavCenterAction('VOICE')).toBe('auto');
+    expect(parseNavCenterAction('mic')).toBe('auto');
+    expect(parseNavCenterAction(null)).toBe('auto');
+    expect(parseNavCenterAction(undefined)).toBe('auto');
   });
 
-  it('defaults to the camera with the nav_center_action key', () => {
-    expect(SETTINGS.navCenterAction.defaultValue).toBe('camera');
+  it('defaults to auto with the nav_center_action key', () => {
+    expect(SETTINGS.navCenterAction.defaultValue).toBe('auto');
     expect(SETTINGS.navCenterAction.type).toBe('nav_center_action');
   });
 

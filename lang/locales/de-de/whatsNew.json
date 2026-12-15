@@ -502,6 +502,18 @@
           "description": "Leuchtende Farben, kräftige Umrisse und verspielte Formen. Leg den Schalter um und probiere es sofort aus. Du kannst jederzeit zurückwechseln.",
           "toggle": "Retro-Dark-Design ausprobieren"
         }
+      },
+      "v2_20_17": {
+        "trackingFocus": {
+          "title": "Pass die Startseite an das an, was du erfasst",
+          "description": "Nur trainieren oder nur Essen loggen? Wähle deinen Fokus und Musclog passt Startseite, Verknüpfungen und Erinnerungen an. Dein Verlauf bleibt gespeichert und du kannst jederzeit in den Einstellungen wechseln.",
+          "choiceTitle": "Was möchtest du erfassen?",
+          "options": {
+            "both": "Trainings & Ernährung",
+            "workout": "Trainings",
+            "nutrition": "Ernährung"
+          }
+        }
       }
     }
   }

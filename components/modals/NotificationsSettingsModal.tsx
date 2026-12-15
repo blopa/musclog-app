@@ -20,8 +20,10 @@ import { Linking, Text, View } from 'react-native';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { type PauseChoice, useNotificationPreferences } from '@/hooks/useNotificationPreferences';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
@@ -57,6 +59,7 @@ type NotificationsSettingsModalProps = {
 export function NotificationsSettingsModal({ visible, onClose }: NotificationsSettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { trackingFocus } = useSettings();
 
   const {
     notifications,
@@ -195,18 +198,22 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       value: weeklyReview,
       onValueChange: withPermission((value) => void updateWeeklyReview(value)),
     },
-    {
-      key: 'nutritionOverview',
-      label: t('settings.notificationsSettings.nutritionOverview'),
-      subtitle: t('settings.notificationsSettings.nutritionOverviewSubtitle'),
-      icon: icon(Apple, ...good),
-      value: notificationsNutritionOverview,
-      onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(
-          value,
-          handleChange.bind(null, 'notificationsNutritionOverview')
-        ),
-    },
+    ...(tracksNutrition(trackingFocus)
+      ? [
+          {
+            key: 'nutritionOverview',
+            label: t('settings.notificationsSettings.nutritionOverview'),
+            subtitle: t('settings.notificationsSettings.nutritionOverviewSubtitle'),
+            icon: icon(Apple, ...good),
+            value: notificationsNutritionOverview,
+            onValueChange: (value: boolean) =>
+              ensurePermissionsAndEnable(
+                value,
+                handleChange.bind(null, 'notificationsNutritionOverview')
+              ),
+          },
+        ]
+      : []),
     {
       key: 'menstrualCycle',
       label: t('settings.notificationsSettings.menstrualCycle'),
@@ -277,6 +284,15 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
         </View>
         {notifications ? (
           <>
+            {trackingFocus !== 'both' ? (
+              <Text className="px-8 text-xs" style={{ color: theme.colors.text.secondary }}>
+                {t(
+                  trackingFocus === 'nutrition'
+                    ? 'settings.notificationsSettings.hiddenByFocus.nutrition'
+                    : 'settings.notificationsSettings.hiddenByFocus.workout'
+                )}
+              </Text>
+            ) : null}
             <View className="gap-4">
               {sectionTitle(t('settings.notificationsSettings.sections.session'))}
               <View className="px-4">
@@ -322,55 +338,59 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
               </View>
             </View>
 
-            <View className="gap-4">
-              {sectionTitle(t('settings.notificationsSettings.sections.plan'))}
-              <View className="gap-2 px-4">
-                <SegmentedControl
-                  variant="pill"
-                  fullWidth
-                  value={prefs.accountability}
-                  onValueChange={(value) =>
-                    void update({ accountability: value as AccountabilityStyle })
-                  }
-                  options={ACCOUNTABILITY_STYLES.map((value) => ({
-                    value,
-                    label: t(`settings.notificationsSettings.accountability.${value}`),
-                  }))}
-                />
-                <Text className="px-4 text-xs" style={{ color: theme.colors.text.secondary }}>
-                  {t(`settings.notificationsSettings.accountabilityHints.${prefs.accountability}`)}
-                </Text>
-              </View>
-              <View className="px-4">
-                <ToggleInput items={planItems} />
-              </View>
-              {notificationsWorkoutReminders && prefs.accountability === 'structured' ? (
+            {tracksWorkouts(trackingFocus) ? (
+              <View className="gap-4">
+                {sectionTitle(t('settings.notificationsSettings.sections.plan'))}
                 <View className="gap-2 px-4">
-                  <Text className="px-4 text-sm" style={{ color: theme.colors.text.secondary }}>
-                    {t('settings.notificationsSettings.reminderLead')}
-                  </Text>
                   <SegmentedControl
                     variant="pill"
                     fullWidth
-                    value={String(prefs.reminderLeadMinutes)}
+                    value={prefs.accountability}
                     onValueChange={(value) =>
-                      void update({
-                        reminderLeadMinutes: Number(
-                          value
-                        ) as (typeof REMINDER_LEAD_MINUTES)[number],
-                      })
+                      void update({ accountability: value as AccountabilityStyle })
                     }
-                    options={REMINDER_LEAD_MINUTES.map((minutes) => ({
-                      value: String(minutes),
-                      label:
-                        minutes === 0
-                          ? t('settings.notificationsSettings.leadOnTime')
-                          : t('settings.notificationsSettings.leadMinutes', { minutes }),
+                    options={ACCOUNTABILITY_STYLES.map((value) => ({
+                      value,
+                      label: t(`settings.notificationsSettings.accountability.${value}`),
                     }))}
                   />
+                  <Text className="px-4 text-xs" style={{ color: theme.colors.text.secondary }}>
+                    {t(
+                      `settings.notificationsSettings.accountabilityHints.${prefs.accountability}`
+                    )}
+                  </Text>
                 </View>
-              ) : null}
-            </View>
+                <View className="px-4">
+                  <ToggleInput items={planItems} />
+                </View>
+                {notificationsWorkoutReminders && prefs.accountability === 'structured' ? (
+                  <View className="gap-2 px-4">
+                    <Text className="px-4 text-sm" style={{ color: theme.colors.text.secondary }}>
+                      {t('settings.notificationsSettings.reminderLead')}
+                    </Text>
+                    <SegmentedControl
+                      variant="pill"
+                      fullWidth
+                      value={String(prefs.reminderLeadMinutes)}
+                      onValueChange={(value) =>
+                        void update({
+                          reminderLeadMinutes: Number(
+                            value
+                          ) as (typeof REMINDER_LEAD_MINUTES)[number],
+                        })
+                      }
+                      options={REMINDER_LEAD_MINUTES.map((minutes) => ({
+                        value: String(minutes),
+                        label:
+                          minutes === 0
+                            ? t('settings.notificationsSettings.leadOnTime')
+                            : t('settings.notificationsSettings.leadMinutes', { minutes }),
+                      }))}
+                    />
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
 
             <View className="gap-4">
               {sectionTitle(t('settings.notificationsSettings.sections.reports'))}

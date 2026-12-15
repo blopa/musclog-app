@@ -279,11 +279,3 @@ export function parseComebackState(raw: string | null | undefined): ComebackStat
 export function serializeComebackState(state: ComebackState): string {
   return JSON.stringify(state);
 }
-
-export function tracksWorkouts(track: ComebackTrack): boolean {
-  return track !== 'nutrition';
-}
-
-export function tracksNutrition(track: ComebackTrack): boolean {
-  return track !== 'workout';
-}

@@ -1,6 +1,7 @@
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
+import { setTrackingFocus } from '@/services/trackingFocus';
 
 import {
   isWhatsNewSettingValue,
@@ -48,8 +49,16 @@ export const WHATS_NEW_SETTING_IO: SettingIO = {
     write: (v) => SettingsService.set(SETTINGS.aiMealCameraFlow, v),
   },
   navCenterAction: {
-    read: () => SettingsService.get(SETTINGS.navCenterAction),
+    read: async () => {
+      const value = await SettingsService.get(SETTINGS.navCenterAction);
+
+      return value === 'auto' ? 'camera' : value;
+    },
     write: (v) => SettingsService.set(SETTINGS.navCenterAction, v),
+  },
+  trackingFocus: {
+    read: () => SettingsService.get(SETTINGS.trackingFocus),
+    write: (v) => setTrackingFocus(v),
   },
   reviewWeekday: {
     read: () => SettingsService.get(SETTINGS.reviewWeekday),

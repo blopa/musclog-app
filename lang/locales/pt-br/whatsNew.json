@@ -502,6 +502,18 @@
           "description": "Cores vivas, contornos grossos e formas divertidas. Ative o botão para experimentar agora e desative quando quiser voltar.",
           "toggle": "Experimentar o tema Retro Dark"
         }
+      },
+      "v2_20_17": {
+        "trackingFocus": {
+          "title": "Deixe o Início com a cara do que você acompanha",
+          "description": "Só treina ou só registra refeições? Escolha seu foco e o Musclog adapta o Início, os atalhos e os lembretes. Seu histórico fica salvo e você pode trocar quando quiser em Configurações.",
+          "choiceTitle": "O que você quer acompanhar?",
+          "options": {
+            "both": "Treinos e nutrição",
+            "workout": "Treinos",
+            "nutrition": "Nutrição"
+          }
+        }
       }
     }
   }

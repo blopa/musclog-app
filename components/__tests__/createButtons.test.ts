@@ -109,9 +109,9 @@ describe('visible create buttons', () => {
   it('Home hides the start link while the start workout tile is on screen', () => {
     const source = read('components/home/HomeRecentWorkouts.tsx');
     expect(source).toMatch(/\{showStartWorkoutLink \? \(\s*<TextButton/);
-    const index = read('app/app/(tabs)/index.tsx');
-    expect(index).toContain(
-      "!reconcileHomeActions(homeActions, availableHomeActions).includes(\n    'start_workout'\n  );"
+    const shell = read('components/home/useHomeShell.tsx');
+    expect(shell).toMatch(
+      /!reconcileHomeActions\(\s*homeActions,\s*availableHomeActions,\s*focus\s*\)\.includes\(\s*'start_workout'\s*\)/
     );
   });
 

@@ -502,6 +502,18 @@
           "description": "Heldere kleuren, dikke contouren en speelse vormen. Zet de schakelaar om en probeer het meteen. Je kunt altijd weer terugschakelen.",
           "toggle": "Probeer het Retro Dark-thema"
         }
+      },
+      "v2_20_17": {
+        "trackingFocus": {
+          "title": "Pas Home aan op wat je bijhoudt",
+          "description": "Alleen trainen of alleen eten loggen? Kies je focus en Musclog past Home, snelkoppelingen en herinneringen daarop aan. Je geschiedenis blijft bewaard en je kunt altijd wisselen in Instellingen.",
+          "choiceTitle": "Wat wil je bijhouden?",
+          "options": {
+            "both": "Workouts en voeding",
+            "workout": "Workouts",
+            "nutrition": "Voeding"
+          }
+        }
       }
     }
   }

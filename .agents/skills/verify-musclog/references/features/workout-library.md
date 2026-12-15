@@ -16,6 +16,8 @@ sources:
   - app/app/(tabs)/workout/workouts.tsx
   - components/workout/WorkoutLibraryContent.tsx
   - components/workout/WorkoutTodayCard.tsx
+  - components/workout/useWorkoutTodayActions.ts
+  - components/workout/WorkoutTodayModals.tsx
   - components/workout/usePlanAssignment.tsx
   - components/workout/WorkoutPlanSection.tsx
   - components/modals/CreateWorkoutModal.tsx
@@ -143,7 +145,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 ## Implementation references
 
 - Screen: `app/app/(tabs)/workout/workouts.tsx` (orchestrator only).
-- Library rendering: `components/workout/WorkoutLibraryContent.tsx`, `components/workout/WorkoutPlanSection.tsx`, `components/workout/WorkoutTodayCard.tsx`.
+- Library rendering: `components/workout/WorkoutLibraryContent.tsx`, `components/workout/WorkoutPlanSection.tsx`, `components/workout/WorkoutTodayCard.tsx`, `components/workout/useWorkoutTodayActions.ts`, `components/workout/WorkoutTodayModals.tsx` (shared with `WorkoutsHome`).
 - Plan assignment (shared with `CreateWorkoutModal`): `components/workout/usePlanAssignment.tsx`.
 - Data: `database/services/WorkoutTemplateService.ts` (`createPlanWithTemplates`, `createWorkoutsFromJsonTemplate`), `database/services/WorkoutPlanService.ts` (`savePlan` is the only way to change an existing plan).
 - External plan: `utils/aiWorkoutPlan/` (contract, parser, instructions, `toTemplate.ts`), `components/modals/ExternalWorkoutPlanModal.tsx`, `components/modals/AssistantFilesSheet.tsx`.

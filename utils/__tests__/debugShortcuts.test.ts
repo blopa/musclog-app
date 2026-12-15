@@ -70,11 +70,11 @@ describe('debug shortcuts', () => {
 
   it('offers both debug screens in the user menu outside production', () => {
     const menu = read('components/modals/UserMenuModal.tsx');
-    const home = read('app/app/(tabs)/index.tsx');
+    const homeShell = read('components/home/useHomeShell.tsx');
 
     expect(menu).toContain("t('userMenu.debugPage')");
     expect(menu).toContain("t('userMenu.debugShortcuts')");
-    expect(home.replace(/\s+/g, ' ')).toContain(
+    expect(homeShell.replace(/\s+/g, ' ')).toContain(
       "{...(!isProduction() && { onDebugMenuPress: () => router.navigate('/app/test/debug'), onDebugShortcutsPress: () => router.navigate('/app/test/debug-shortcuts'), })}"
     );
   });

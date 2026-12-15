@@ -502,6 +502,18 @@
           "description": "Bright colours, chunky outlines and playful shapes. Flip the switch to try it right now, and flip it back whenever you like.",
           "toggle": "Try the Retro Dark theme"
         }
+      },
+      "v2_20_17": {
+        "trackingFocus": {
+          "title": "Make Home fit what you track",
+          "description": "Only lifting or only logging food? Pick your focus and Musclog adapts Home, shortcuts, and reminders to match. Your history stays saved and you can switch anytime in Settings.",
+          "choiceTitle": "What would you like to track?",
+          "options": {
+            "both": "Workouts & nutrition",
+            "workout": "Workouts",
+            "nutrition": "Nutrition"
+          }
+        }
       }
     }
   }

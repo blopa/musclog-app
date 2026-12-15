@@ -698,7 +698,11 @@
       "testAlert": "Send a test rest alert",
       "openSystemSettings": "Open system notification settings",
       "updateInterval": "Update the workout clock every",
-      "updateIntervalOption": "{{seconds}}s"
+      "updateIntervalOption": "{{seconds}}s",
+      "hiddenByFocus": {
+        "nutrition": "Workout reminders are hidden because you're focusing on nutrition.",
+        "workout": "Nutrition reminders are hidden because you're focusing on workouts."
+      }
     },
     "supportProject": {
       "title": "Support the project"
@@ -855,6 +859,24 @@
     "aiBehavior": {
       "title": "AI behavior",
       "subtitle": "Thinking, memory, photos, personality and prompts"
+    },
+    "trackingFocus": {
+      "sectionTitle": "What you track",
+      "sectionSubtitle": "Shapes Home, shortcuts, and reminders. Everything stays reachable from the menu, and your history is never touched.",
+      "options": {
+        "both": {
+          "label": "Workouts & nutrition",
+          "description": "Full Home for training and food tracking"
+        },
+        "workout": {
+          "label": "Workouts",
+          "description": "Today's workout, weekly progress, and recent sessions"
+        },
+        "nutrition": {
+          "label": "Nutrition",
+          "description": "Daily calories, macros, and recent foods"
+        }
+      }
     }
   }
 }

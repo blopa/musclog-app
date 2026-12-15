@@ -10,7 +10,9 @@ import {
 } from 'lucide-react-native';
 
 import { ActionButtonTone } from '@/components/ActionButton';
-import { DEFAULT_HOME_ACTIONS, HomeActionKey, MIN_HOME_ACTIONS } from '@/constants/homeActions';
+import { HomeActionKey, MIN_HOME_ACTIONS } from '@/constants/homeActions';
+import { DEFAULT_TRACKING_FOCUS, type TrackingFocus } from '@/constants/trackingFocus';
+import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 
 export type HomeActionContext = {
   isAiConfigured: boolean;
@@ -78,16 +80,47 @@ export function homeActionListLabel(label: string): string {
   return label.replace(/\n/g, ' ');
 }
 
+function focusTopUpOrder(
+  focus: TrackingFocus,
+  available: readonly HomeActionKey[]
+): readonly HomeActionKey[] {
+  switch (focus) {
+    case 'nutrition':
+      return [
+        ...FOCUS_PRESETS.nutrition.homeActions,
+        'my_meals',
+        'ai_photo',
+        'add_note',
+        'start_workout',
+        'log_cardio',
+        ...available,
+      ];
+    case 'workout':
+      return [
+        ...FOCUS_PRESETS.workout.homeActions,
+        'add_note',
+        'track_food',
+        'scan_barcode',
+        'my_meals',
+        'ai_photo',
+        ...available,
+      ];
+    case 'both':
+      return [...FOCUS_PRESETS.both.homeActions, ...available];
+  }
+}
+
 export function reconcileHomeActions(
   selected: readonly HomeActionKey[],
-  available: readonly HomeActionKey[]
+  available: readonly HomeActionKey[],
+  focus: TrackingFocus = DEFAULT_TRACKING_FOCUS
 ): readonly HomeActionKey[] {
   const kept = selected.filter((key) => available.includes(key));
   if (kept.length >= MIN_HOME_ACTIONS) {
     return kept.length === selected.length ? selected : kept;
   }
 
-  const topUp = [...new Set([...DEFAULT_HOME_ACTIONS, ...available])].filter(
+  const topUp = [...new Set(focusTopUpOrder(focus, available))].filter(
     (key) => available.includes(key) && !kept.includes(key)
   );
 

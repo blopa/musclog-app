@@ -108,13 +108,13 @@ describe('screens', () => {
 });
 
 describe('entry points and the guided flow', () => {
-  it('the landing and the profile offer the AI setup without requiring a configured AI', () => {
-    const landing = read('app/app/onboarding/landing.tsx');
+  it('the setup-method screen and the profile offer the AI setup without requiring a configured AI', () => {
+    const setupMethod = read('app/app/onboarding/setup-method.tsx');
     const profile = read('app/app/(tabs)/profile.tsx');
 
-    expect(landing).toContain("aiSetupRoute('setup', 'onboarding')");
+    expect(setupMethod).toContain("aiSetupRoute('setup', 'onboarding')");
     expect(profile).toContain("aiSetupRoute('setup', 'profile')");
-    expect(landing).not.toContain('isAiConfigured');
+    expect(setupMethod).not.toContain('isAiConfigured');
     expect(profile).not.toContain('isAiConfigured');
   });
 

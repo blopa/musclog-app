@@ -702,7 +702,11 @@
       "testAlert": "Enviar alerta de descanso de prueba",
       "openSystemSettings": "Abrir ajustes de notificaciones del sistema",
       "updateInterval": "Actualizar el reloj del entrenamiento cada",
-      "updateIntervalOption": "{{seconds}} s"
+      "updateIntervalOption": "{{seconds}} s",
+      "hiddenByFocus": {
+        "nutrition": "Los recordatorios de entrenamiento están ocultos porque te estás centrando en nutrición.",
+        "workout": "Los recordatorios de nutrición están ocultos porque te estás centrando en entrenamientos."
+      }
     },
     "supportProject": {
       "title": "Apoyar el Proyecto"
@@ -853,6 +857,24 @@
             "label": "Compacto",
             "description": "Últimos 30 días, una fila fina cada uno"
           }
+        }
+      }
+    },
+    "trackingFocus": {
+      "sectionTitle": "Qué registras",
+      "sectionSubtitle": "Da forma a Inicio, los accesos directos y los recordatorios. Todo sigue accesible desde el menú y tu historial nunca se toca.",
+      "options": {
+        "both": {
+          "label": "Entrenamientos y nutrición",
+          "description": "Inicio completo para entrenar y registrar comidas"
+        },
+        "workout": {
+          "label": "Entrenamientos",
+          "description": "Entrenamiento de hoy, progreso semanal y sesiones recientes"
+        },
+        "nutrition": {
+          "label": "Nutrición",
+          "description": "Calorías diarias, macros y alimentos recientes"
         }
       }
     }

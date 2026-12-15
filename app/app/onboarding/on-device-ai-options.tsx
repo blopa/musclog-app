@@ -12,6 +12,7 @@ import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { OnboardingChoiceScaffold } from '@/components/onboarding/OnboardingChoiceScaffold';
 import { Button } from '@/components/theme/Button';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { localModelStore } from '@/services/localModels/modelStore';
 import { enableOnDeviceAi } from '@/services/onDeviceAiSetup';
@@ -42,6 +43,7 @@ export default function OnDeviceAiOptionsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const { trackingFocus } = useSettings();
   const status = useOnDeviceStatus({ refresh: true });
   const [isSaving, setIsSaving] = useState(false);
   const [selection, setSelection] = useState<LocalModelSelection>(DEFAULT_LOCAL_MODEL_SELECTION);
@@ -80,7 +82,9 @@ export default function OnDeviceAiOptionsScreen() {
     }
 
     router.navigate(
-      (selected === 'later' ? resolvedNextRoute : routeAfterLocalAi(resolvedNextRoute)) as never
+      (selected === 'later'
+        ? resolvedNextRoute
+        : routeAfterLocalAi(resolvedNextRoute, trackingFocus)) as never
     );
   };
 

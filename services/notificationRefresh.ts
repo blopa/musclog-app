@@ -1,6 +1,12 @@
 import { Platform } from 'react-native';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
+import {
+  DEFAULT_TRACKING_FOCUS,
+  type TrackingFocus,
+  tracksNutrition,
+  tracksWorkouts,
+} from '@/constants/trackingFocus';
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { ComebackNotificationService } from '@/services/ComebackNotificationService';
@@ -34,19 +40,29 @@ async function loadComebackContext(): Promise<ComebackReminderContext> {
   }
 }
 
+async function loadTrackingFocus(): Promise<TrackingFocus> {
+  try {
+    return await SettingsService.get(SETTINGS.trackingFocus);
+  } catch {
+    return DEFAULT_TRACKING_FOCUS;
+  }
+}
+
 export async function refreshAllNotifications(): Promise<void> {
   if (Platform.OS === 'web') {
     return;
   }
 
-  const comeback = await loadComebackContext();
+  const [comeback, focus] = await Promise.all([loadComebackContext(), loadTrackingFocus()]);
   const backOff = shouldBackOffReminders(comeback);
 
   await Promise.all([
-    NotificationService.scheduleWorkoutReminders({ backOff }),
-    NotificationService.scheduleGoalAtRiskReminder({ backOff }),
-    NutritionNotificationService.scheduleNutritionOverview({ backOff }),
-    NutritionNotificationService.scheduleCheckinNotifications(),
+    NotificationService.scheduleWorkoutReminders({ backOff: backOff || !tracksWorkouts(focus) }),
+    NotificationService.scheduleGoalAtRiskReminder({ backOff: backOff || !tracksWorkouts(focus) }),
+    NutritionNotificationService.scheduleNutritionOverview({
+      backOff: backOff || !tracksNutrition(focus),
+    }),
+    NutritionNotificationService.scheduleCheckinNotifications({ focus }),
     CycleNotificationService.scheduleMenstrualCycleNotifications(),
     ComebackNotificationService.scheduleWelcomeBack(comeback),
     YearReviewNotificationService.scheduleYearReview({ backOff }).catch(() => undefined),

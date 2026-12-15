@@ -17,10 +17,13 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { QUICK_SETUP_DATA } from '@/constants/misc';
+import { tracksWorkouts } from '@/constants/trackingFocus';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { onboardingProgress } from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
 type Units = 'metric' | 'imperial';
@@ -31,6 +34,8 @@ export default function QuickPreferencesScreen() {
   const router = useRouter();
   const plated = isPlated(theme.skin);
   const displayFont = useDisplayFont();
+  const { trackingFocus } = useSettings();
+  const { step, total } = onboardingProgress('quick', trackingFocus, 'preferences');
 
   const [units, setUnits] = useState<Units>('metric');
   const [gender, setGender] = useState<Gender>('male');
@@ -51,7 +56,14 @@ export default function QuickPreferencesScreen() {
       const current = existing ? JSON.parse(existing) : {};
       await AsyncStorage.setItem(QUICK_SETUP_DATA, JSON.stringify({ ...current, gender, units }));
 
-      router.navigate(`/app/onboarding/training-setup?mode=quick&quickStep=2&quickTotal=7`);
+      if (tracksWorkouts(trackingFocus)) {
+        const { step: trainingStep } = onboardingProgress('quick', trackingFocus, 'training');
+        router.navigate(
+          `/app/onboarding/training-setup?mode=quick&quickStep=${trainingStep}&quickTotal=${total}`
+        );
+      } else {
+        router.navigate('/app/onboarding/quick-goals');
+      }
     } catch (e) {
       console.error('Error saving quick preferences:', e);
     } finally {
@@ -76,7 +88,7 @@ export default function QuickPreferencesScreen() {
 
   return (
     <OnboardingScrollScaffold
-      header={<QuickSetupProgressBar current={1} total={7} />}
+      header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
     >
       <View className="px-6 pt-6">

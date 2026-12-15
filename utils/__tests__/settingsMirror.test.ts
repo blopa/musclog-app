@@ -10,6 +10,7 @@ const STORED: MirroredSettings = {
   language: 'pt-BR',
   units: 'imperial',
   appLockScopesRaw: 'cycle',
+  trackingFocus: 'workout',
 };
 
 function loadMirror(): Mirror {
@@ -65,6 +66,16 @@ describe('settings mirror', () => {
     expect(mirror.getSettingsMirror()?.theme).toBe('kinetic-light');
   });
 
+  it('defaults trackingFocus to "both" when parsing an older mirror without it', async () => {
+    const { trackingFocus: _omitted, ...legacy } = STORED;
+    await AsyncStorage.setItem(SETTINGS_MIRROR_STORAGE_KEY, JSON.stringify(legacy));
+    const mirror = loadMirror();
+
+    await mirror.hydrateSettingsMirror();
+
+    expect(mirror.getSettingsMirror()).toEqual({ ...legacy, trackingFocus: 'both' });
+  });
+
   it.each([
     ['corrupt JSON', '{not json'],
     ['missing lock scopes', JSON.stringify({ ...STORED, appLockScopesRaw: undefined })],
@@ -103,5 +114,21 @@ describe('settings mirror', () => {
     expect(JSON.parse((await AsyncStorage.getItem(SETTINGS_MIRROR_STORAGE_KEY)) ?? '')).toEqual(
       STORED
     );
+  });
+
+  it('writes when only trackingFocus changes', async () => {
+    const setItem = jest.spyOn(AsyncStorage, 'setItem');
+    setItem.mockClear();
+    const mirror = loadMirror();
+
+    mirror.recordSettingsMirror(STORED);
+    mirror.recordSettingsMirror({ ...STORED, trackingFocus: 'nutrition' });
+    await flush();
+
+    expect(setItem).toHaveBeenCalledTimes(2);
+    expect(JSON.parse((await AsyncStorage.getItem(SETTINGS_MIRROR_STORAGE_KEY)) ?? '')).toEqual({
+      ...STORED,
+      trackingFocus: 'nutrition',
+    });
   });
 });

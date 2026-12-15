@@ -502,6 +502,18 @@
           "description": "Des couleurs vives, des contours épais et des formes ludiques. Activez le bouton pour l’essayer tout de suite et désactivez-le quand vous voulez revenir en arrière.",
           "toggle": "Essayer le thème Retro Dark"
         }
+      },
+      "v2_20_17": {
+        "trackingFocus": {
+          "title": "Adaptez l'accueil à ce que vous suivez",
+          "description": "Vous ne suivez que vos entraînements ou seulement vos repas ? Choisissez votre priorité et Musclog adapte l'accueil, les raccourcis et les rappels. Votre historique reste enregistré et vous pouvez changer à tout moment dans Réglages.",
+          "choiceTitle": "Que souhaitez-vous suivre ?",
+          "options": {
+            "both": "Séances et nutrition",
+            "workout": "Séances",
+            "nutrition": "Nutrition"
+          }
+        }
       }
     }
   }

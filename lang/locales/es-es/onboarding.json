@@ -181,14 +181,21 @@
       "storedLocally": "Tus registros se guardan en tu dispositivo",
       "crashReports": "Los informes de fallos anónimos están activados. Puedes desactivarlos en {{settings}} → {{section}}.",
       "personalizedSetup": "Configuración Personalizada",
-      "personalizedSetupSteps": "11 pasos",
       "personalizedSetupSubtitle": "Obtén TDEE preciso, macros y recomendaciones personalizadas",
       "quickSetup": "Configuración Rápida",
-      "quickSetupSteps": "7 pasos",
       "quickSetupSubtitle": "Configuración básica, puedes personalizar más tarde",
       "aiSetup": "Configurar con IA",
       "aiSetupSubtitle": "Chatea con una IA o deja que ChatGPT o Claude te entrevisten",
-      "viewPrivacy": "Ver Política de Privacidad"
+      "viewPrivacy": "Ver Política de Privacidad",
+      "focusTitle": "¿Qué te gustaría registrar?",
+      "focusWorkouts": "Entrenamientos",
+      "focusWorkoutsSubtitle": "Planes, sesiones en vivo, fuerza y progreso",
+      "focusNutrition": "Nutrición",
+      "focusNutritionSubtitle": "Calorías, macros, diario de comidas y escáner de códigos",
+      "focusBoth": "Entrenamientos y nutrición",
+      "focusBothSubtitle": "La experiencia completa de Musclog",
+      "skipShowBoth": "Omitir y mostrar ambos",
+      "focusNote": "Puedes cambiar esto en cualquier momento en Ajustes. Tu historial se mantiene guardado."
     },
     "quickPreferences": {
       "title": "Empecemos",
@@ -382,6 +389,14 @@
       "subtitle": "¿Quién quieres que sea tu entrenador con IA? Puedes cambiarlo cuando quieras en los ajustes de IA.",
       "continue": "Continuar",
       "keepLoggy": "Quedarme con Loggy"
+    },
+    "setupMethod": {
+      "title": "¿Cómo te gustaría configurar la app?",
+      "subtitle": "Elige el ritmo que mejor se adapte a ti",
+      "steps_one": "{{count}} paso",
+      "steps_few": "{{count}} pasos",
+      "steps_many": "{{count}} pasos",
+      "steps_other": "{{count}} pasos"
     }
   }
 }

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ListPlus, PenLine, TrendingUp } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
@@ -19,13 +19,16 @@ import {
   PERSONALIZED_SETUP_DATA,
   TRAINING_SETUP_DATA,
 } from '@/constants/misc';
+import { type TrackingFocus, tracksNutrition } from '@/constants/trackingFocus';
 import { getWorkoutTemplates, type RawWorkoutTemplate } from '@/data/workoutTemplates';
 import type { LiftingExperience } from '@/database/models/User';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { finishOnboarding } from '@/services/onboardingCompletion';
 import { handleError } from '@/utils/handleError';
-import { personalizedTotalFromParam } from '@/utils/onboardingRoutes';
+import { onboardingStepCount, personalizedTotalFromParam } from '@/utils/onboardingRoutes';
 import {
   parseTrainingSetup,
   pickStarterTemplateIndex,
@@ -58,14 +61,16 @@ const isExperience = (value: unknown): value is LiftingExperience =>
 
 function totalStepsForMode(
   mode: string | undefined,
-  quickTotal: string | undefined
+  quickTotal: string | undefined,
+  focus: TrackingFocus
 ): number | null {
   if (mode === 'personalized') {
-    return personalizedTotalFromParam(quickTotal);
+    return personalizedTotalFromParam(quickTotal, focus);
   }
 
   if (mode === 'quick') {
-    return 7;
+    const parsed = Number(quickTotal);
+    return Number.isInteger(parsed) && parsed > 1 ? parsed : onboardingStepCount('quick', focus);
   }
 
   return null;
@@ -75,13 +80,15 @@ export default function FirstWorkoutScreen() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const { trackingFocus } = useSettings();
   const { mode, quickTotal } = useLocalSearchParams<{ mode?: string; quickTotal?: string }>();
-  const totalSteps = totalStepsForMode(mode, quickTotal);
+  const totalSteps = totalStepsForMode(mode, quickTotal, trackingFocus);
 
   const [setup, setSetup] = useState<TrainingSetupData | null>(null);
   const [experience, setExperience] = useState<LiftingExperience>('beginner');
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
+  const completionPromiseRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,6 +104,18 @@ export default function FirstWorkoutScreen() {
         }
 
         if (!parsed) {
+          if (!tracksNutrition(trackingFocus)) {
+            const result = await finishOnboarding({
+              focus: trackingFocus,
+              context: 'onboarding',
+              training: null,
+              isWeb: Platform.OS === 'web',
+              mode: mode === 'personalized' ? 'personalized' : 'quick',
+            });
+            router.replace(result.route as never);
+            return;
+          }
+
           router.replace('/app');
           return;
         }
@@ -130,7 +149,7 @@ export default function FirstWorkoutScreen() {
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, [mode, router, trackingFocus]);
 
   const template: RawWorkoutTemplate | null = useMemo(() => {
     if (!setup) {
@@ -159,6 +178,29 @@ export default function FirstWorkoutScreen() {
     };
   }, [template]);
 
+  const ensureOnboardingFinished = async () => {
+    if (tracksNutrition(trackingFocus)) {
+      return;
+    }
+
+    if (!completionPromiseRef.current) {
+      completionPromiseRef.current = finishOnboarding({
+        focus: trackingFocus,
+        context: 'onboarding',
+        training: setup,
+        isWeb: Platform.OS === 'web',
+        mode: mode === 'personalized' ? 'personalized' : 'quick',
+      }).then(() => undefined);
+    }
+
+    try {
+      await completionPromiseRef.current;
+    } catch (error) {
+      completionPromiseRef.current = null;
+      throw error;
+    }
+  };
+
   const finish = async (destination: string, afterFirstWorkout: boolean) => {
     try {
       await AsyncStorage.removeItem(TRAINING_SETUP_DATA);
@@ -179,6 +221,7 @@ export default function FirstWorkoutScreen() {
 
     setIsBusy(true);
     try {
+      await ensureOnboardingFinished();
       await WorkoutTemplateService.createWorkoutsFromJsonTemplate(template);
       await finish('/app/workout/workouts', true);
     } catch (error) {
@@ -193,10 +236,29 @@ export default function FirstWorkoutScreen() {
   const handleStartEmpty = async () => {
     setIsBusy(true);
     try {
+      await ensureOnboardingFinished();
       const workoutLog = await WorkoutService.startFreeWorkout(t('freeTraining.workoutName'));
       await finish(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`, true);
     } catch (error) {
       handleError(error, 'firstWorkout.startEmpty', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleNotNow = async () => {
+    if (isBusy) {
+      return;
+    }
+
+    setIsBusy(true);
+    try {
+      await ensureOnboardingFinished();
+      await finish('/app', true);
+    } catch (error) {
+      handleError(error, 'firstWorkout.notNow', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -238,7 +300,7 @@ export default function FirstWorkoutScreen() {
         />
       )}
       <MaybeLaterButton
-        onPress={() => finish('/app', true)}
+        onPress={() => void handleNotNow()}
         text={t('onboarding.firstWorkout.notNow')}
       />
     </>

@@ -702,7 +702,11 @@
       "testAlert": "Testmelding voor rust sturen",
       "openSystemSettings": "Systeeminstellingen voor meldingen openen",
       "updateInterval": "Trainingsklok bijwerken elke",
-      "updateIntervalOption": "{{seconds}} s"
+      "updateIntervalOption": "{{seconds}} s",
+      "hiddenByFocus": {
+        "nutrition": "Workout-herinneringen zijn verborgen omdat je je richt op voeding.",
+        "workout": "Voedingsherinneringen zijn verborgen omdat je je richt op workouts."
+      }
     },
     "supportProject": {
       "title": "Steun het project"
@@ -853,6 +857,24 @@
             "label": "Compact",
             "description": "Laatste 30 dagen, elk één dunne rij"
           }
+        }
+      }
+    },
+    "trackingFocus": {
+      "sectionTitle": "Wat je bijhoudt",
+      "sectionSubtitle": "Vormt Home, snelkoppelingen en herinneringen. Alles blijft bereikbaar via het menu en je geschiedenis blijft onaangeroerd.",
+      "options": {
+        "both": {
+          "label": "Workouts en voeding",
+          "description": "Volledig startscherm voor training en voeding bijhouden"
+        },
+        "workout": {
+          "label": "Workouts",
+          "description": "Training van vandaag, weekvoortgang en recente sessies"
+        },
+        "nutrition": {
+          "label": "Voeding",
+          "description": "Dagelijkse calorieën, macro's en recente voedingsmiddelen"
         }
       }
     }

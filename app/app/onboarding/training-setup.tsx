@@ -27,13 +27,15 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { TRAINING_SETUP_DATA } from '@/constants/misc';
 import type { WorkoutAutonomy } from '@/constants/settings';
+import { tracksNutrition } from '@/constants/trackingFocus';
 import type { LiftingExperience } from '@/database/models/User';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { BREAK_LENGTH_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
 import { BREAK_LENGTHS, type BreakLength } from '@/utils/comeback/comebackState';
 import { inBackground } from '@/utils/inBackground';
-import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
+import { onboardingProgress } from '@/utils/onboardingRoutes';
 import {
   DEFAULT_TRAINING_DAYS,
   parseTrainingSetup,
@@ -96,6 +98,7 @@ export default function TrainingSetupScreen() {
   const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const router = useRouter();
+  const { trackingFocus } = useSettings();
   const params = useLocalSearchParams<{
     mode?: string;
     nextRoute?: string;
@@ -104,11 +107,18 @@ export default function TrainingSetupScreen() {
   }>();
 
   const mode: Mode = params.mode === 'personalized' ? 'personalized' : 'quick';
+  const quickNextRoute = tracksNutrition(trackingFocus)
+    ? '/app/onboarding/quick-goals'
+    : '/app/onboarding/quick-body-stats';
   const defaultNextRoute =
-    mode === 'quick' ? '/app/onboarding/quick-goals' : '/app/onboarding/personalized-experience';
+    mode === 'quick' ? quickNextRoute : '/app/onboarding/personalized-experience';
   const nextRoute = params.nextRoute ? decodeURIComponent(params.nextRoute) : defaultNextRoute;
-  const step = params.quickStep ? Number(params.quickStep) : PERSONALIZED_STEP.training;
-  const defaultTotal = mode === 'quick' ? 7 : PERSONALIZED_SETUP_STEPS;
+  const { step: defaultStep, total: defaultTotal } = onboardingProgress(
+    mode,
+    trackingFocus,
+    'training'
+  );
+  const step = params.quickStep ? Number(params.quickStep) : defaultStep;
   const total = params.quickTotal ? Number(params.quickTotal) : defaultTotal;
 
   const [location, setLocation] = useState<TrainingLocation>('gym');

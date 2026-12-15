@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { useComebackState } from '@/hooks/useComebackState';
+import { useSettings } from '@/hooks/useSettings';
 import { detectLapse, type LapseResult, shouldOfferComeback } from '@/utils/comeback/lapse';
 
 export type UseComebackOfferResult = {
@@ -15,23 +16,27 @@ export type UseComebackOfferResult = {
 
 export function useComebackOffer(): UseComebackOfferResult {
   const { state, today } = useComebackState();
+  const { trackingFocus } = useSettings();
   const [lapse, setLapse] = useState<LapseResult | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       const last = await ActivityRepository.lastActivity();
       setLapse(
-        detectLapse({
-          ...last,
-          everWorkout: last.lastWorkoutAt !== null,
-          everFood: last.lastFoodAt !== null,
-          now: Date.now(),
-        })
+        detectLapse(
+          {
+            ...last,
+            everWorkout: last.lastWorkoutAt !== null,
+            everFood: last.lastFoodAt !== null,
+            now: Date.now(),
+          },
+          trackingFocus
+        )
       );
     } catch (error) {
       console.error('Error reading latest activity:', error);
     }
-  }, []);
+  }, [trackingFocus]);
 
   useFocusEffect(
     useCallback(() => {

@@ -181,14 +181,21 @@
       "importData": "Import data",
       "importOptically": "Import data from another phone",
       "personalizedSetup": "Personalized setup",
-      "personalizedSetupSteps": "11 steps",
       "personalizedSetupSubtitle": "Get accurate TDEE, macros, and personalized recommendations",
       "quickSetup": "Quick setup",
-      "quickSetupSteps": "7 steps",
       "quickSetupSubtitle": "Basic setup, you can personalize later",
       "aiSetup": "Set up with AI",
       "aiSetupSubtitle": "Chat with an AI, or let ChatGPT or Claude interview you",
-      "viewPrivacy": "View privacy policy"
+      "viewPrivacy": "View privacy policy",
+      "focusTitle": "What would you like to track?",
+      "focusWorkouts": "Workouts",
+      "focusWorkoutsSubtitle": "Plans, live sessions, strength & progress",
+      "focusNutrition": "Nutrition",
+      "focusNutritionSubtitle": "Calories, macros, food diary & barcode scan",
+      "focusBoth": "Workouts & nutrition",
+      "focusBothSubtitle": "The full Musclog experience",
+      "skipShowBoth": "Skip and show both",
+      "focusNote": "You can change this anytime in Settings. Your history stays saved."
     },
     "quickPreferences": {
       "title": "Let's get started",
@@ -382,6 +389,14 @@
       "subtitle": "Who should your AI coach be? You can change this any time in AI settings.",
       "continue": "Continue",
       "keepLoggy": "Keep Loggy"
+    },
+    "setupMethod": {
+      "title": "How would you like to set up?",
+      "subtitle": "Pick the pace that fits you best",
+      "steps_one": "{{count}} step",
+      "steps_few": "{{count}} steps",
+      "steps_many": "{{count}} steps",
+      "steps_other": "{{count}} steps"
     }
   }
 }

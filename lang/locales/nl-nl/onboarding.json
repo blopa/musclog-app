@@ -181,14 +181,21 @@
       "storedLocally": "Je gegevens worden op je apparaat opgeslagen",
       "crashReports": "Anonieme crashrapporten staan aan. Je kunt ze uitzetten bij {{settings}} → {{section}}.",
       "personalizedSetup": "Gepersonaliseerde Installatie",
-      "personalizedSetupSteps": "11 stappen",
       "personalizedSetupSubtitle": "Krijg nauwkeurige TDEE, macro's en gepersonaliseerde aanbevelingen",
       "quickSetup": "Snelle Installatie",
-      "quickSetupSteps": "7 stappen",
       "quickSetupSubtitle": "Basisinstallatie, u kunt later aanpassen",
       "aiSetup": "Instellen met AI",
       "aiSetupSubtitle": "Chat met een AI, of laat ChatGPT of Claude je interviewen",
-      "viewPrivacy": "Privacybeleid bekijken"
+      "viewPrivacy": "Privacybeleid bekijken",
+      "focusTitle": "Wat wil je bijhouden?",
+      "focusWorkouts": "Workouts",
+      "focusWorkoutsSubtitle": "Schema's, live sessies, kracht & voortgang",
+      "focusNutrition": "Voeding",
+      "focusNutritionSubtitle": "Calorieën, macro's, voedingsdagboek & barcodescanner",
+      "focusBoth": "Workouts en voeding",
+      "focusBothSubtitle": "De volledige Musclog-ervaring",
+      "skipShowBoth": "Overslaan en beide tonen",
+      "focusNote": "Je kunt dit altijd wijzigen in Instellingen. Je geschiedenis blijft bewaard."
     },
     "quickPreferences": {
       "title": "Laten we beginnen",
@@ -382,6 +389,14 @@
       "subtitle": "Wie moet je AI-coach zijn? Je kunt dit altijd wijzigen in de AI-instellingen.",
       "continue": "Doorgaan",
       "keepLoggy": "Loggy houden"
+    },
+    "setupMethod": {
+      "title": "Hoe wil je instellen?",
+      "subtitle": "Kies het tempo dat het beste bij je past",
+      "steps_one": "{{count}} stap",
+      "steps_few": "{{count}} stappen",
+      "steps_many": "{{count}} stappen",
+      "steps_other": "{{count}} stappen"
     }
   }
 }

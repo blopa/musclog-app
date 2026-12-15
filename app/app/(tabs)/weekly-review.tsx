@@ -30,6 +30,7 @@ import { historyLabelKeys } from '@/components/weeklyReview/trainingDecisionCopy
 import { TrainingReviewSection } from '@/components/weeklyReview/TrainingReviewSection';
 import { WeeklyReviewWelcome } from '@/components/weeklyReview/WeeklyReviewWelcome';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { ComebackService } from '@/database/services/ComebackService';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -39,6 +40,7 @@ import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewOverview } from '@/hooks/useWeeklyReviewOverview';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
@@ -70,6 +72,9 @@ function linkedPanel(checkinId: string | undefined): ReviewPanel | null {
 export default function WeeklyReviewScreen() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const { trackingFocus } = useSettings();
+  const showTraining = tracksWorkouts(trackingFocus);
+  const showNutrition = tracksNutrition(trackingFocus);
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
   const params = useLocalSearchParams<{
@@ -254,16 +259,24 @@ export default function WeeklyReviewScreen() {
   };
 
   const progress = [
-    {
-      key: 'training',
-      label: t('weeklyReview.training'),
-      done: !!data?.training.reviewedAt || !data?.activity.everWorkout,
-    },
-    {
-      key: 'nutrition',
-      label: t('weeklyReview.nutrition'),
-      done: !data || data.intuitive || !data.goal || !!data.review?.nutritionReviewedAt,
-    },
+    ...(showTraining
+      ? [
+          {
+            key: 'training',
+            label: t('weeklyReview.training'),
+            done: !!data?.training.reviewedAt || !data?.activity.everWorkout,
+          },
+        ]
+      : []),
+    ...(showNutrition
+      ? [
+          {
+            key: 'nutrition',
+            label: t('weeklyReview.nutrition'),
+            done: !data || data.intuitive || !data.goal || !!data.review?.nutritionReviewedAt,
+          },
+        ]
+      : []),
   ];
 
   const viewingLatest = !selectedReview && !requestedDay;
@@ -460,45 +473,49 @@ export default function WeeklyReviewScreen() {
                   </Text>
                 ) : null}
 
-                <TrainingReviewSection
-                  data={data}
-                  busy={busy}
-                  onDecide={reviewTraining}
-                  onComebackCheckin={answerComebackCheckin}
-                  onChangeConsistencyGoal={changeConsistencyGoal}
-                  onOpenGoals={() => setPanel({ kind: 'fitnessGoals' })}
-                  onPreviewNext={() =>
-                    data.training.next &&
-                    router.push({
-                      pathname: '/app/workout/workouts',
-                      params: { previewTemplateId: data.training.next.template.id },
-                    })
-                  }
-                  onEditPlan={() => setPanel({ kind: 'editRules' })}
-                  onLogWorkout={() => router.push('/app/workout/workouts')}
-                />
+                {showTraining ? (
+                  <TrainingReviewSection
+                    data={data}
+                    busy={busy}
+                    onDecide={reviewTraining}
+                    onComebackCheckin={answerComebackCheckin}
+                    onChangeConsistencyGoal={changeConsistencyGoal}
+                    onOpenGoals={() => setPanel({ kind: 'fitnessGoals' })}
+                    onPreviewNext={() =>
+                      data.training.next &&
+                      router.push({
+                        pathname: '/app/workout/workouts',
+                        params: { previewTemplateId: data.training.next.template.id },
+                      })
+                    }
+                    onEditPlan={() => setPanel({ kind: 'editRules' })}
+                    onLogWorkout={() => router.push('/app/workout/workouts')}
+                  />
+                ) : null}
 
-                {isDeficitOfferDue(comeback.state, comeback.week) ? (
+                {showNutrition && isDeficitOfferDue(comeback.state, comeback.week) ? (
                   <ComebackDeficitOffer state={comeback.state} />
                 ) : null}
 
-                <NutritionReviewSection
-                  data={data}
-                  busy={busy}
-                  onApply={() => apply()}
-                  onKeep={keep}
-                  onEdit={openEditor}
-                  onSwitchWeekly={switchWeekly}
-                  onEditGoal={() => setPanel({ kind: 'editGoal' })}
-                  onLogWeight={(day) => setPanel({ kind: 'logWeight', day })}
-                  onLogFood={(day) =>
-                    router.push({
-                      pathname: '/app/nutrition/food',
-                      params: { date: formatLocalCalendarDayIso(new Date(day)) },
-                    })
-                  }
-                  onLogFirstMeal={() => router.push('/app/nutrition/food')}
-                />
+                {showNutrition ? (
+                  <NutritionReviewSection
+                    data={data}
+                    busy={busy}
+                    onApply={() => apply()}
+                    onKeep={keep}
+                    onEdit={openEditor}
+                    onSwitchWeekly={switchWeekly}
+                    onEditGoal={() => setPanel({ kind: 'editGoal' })}
+                    onLogWeight={(day) => setPanel({ kind: 'logWeight', day })}
+                    onLogFood={(day) =>
+                      router.push({
+                        pathname: '/app/nutrition/food',
+                        params: { date: formatLocalCalendarDayIso(new Date(day)) },
+                      })
+                    }
+                    onLogFirstMeal={() => router.push('/app/nutrition/food')}
+                  />
+                ) : null}
 
                 <SkinBox className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
                   <Text className="text-base font-semibold text-text-primary">

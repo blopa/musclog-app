@@ -7,7 +7,7 @@ function source(relativePath: string): string {
   return readFileSync(join(ROOT, relativePath), 'utf8').replace(/\s+/g, ' ');
 }
 
-const SCREENS = ['app/app/(tabs)/index.tsx', 'app/app/(tabs)/nutrition/food.tsx'];
+const SCREENS = ['components/home/useHomeShell.tsx', 'app/app/(tabs)/nutrition/food.tsx'];
 
 describe('Add food sheet wiring', () => {
   it.each(SCREENS)('%s builds the sheet from one hook and renders its modals', (path) => {
@@ -71,6 +71,7 @@ describe('Add food sheet wiring', () => {
     expect(source('app/app/(tabs)/nutrition/food.tsx')).toContain(
       'lockMealType={addFoodModalPreselectedMealType !== null}'
     );
+    expect(source('components/home/useHomeShell.tsx')).not.toContain('lockMealType');
     expect(source('app/app/(tabs)/index.tsx')).not.toContain('lockMealType');
     expect(source('components/modals/SmartCameraModal.tsx')).not.toContain('lockMealType');
   });

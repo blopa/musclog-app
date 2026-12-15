@@ -19,6 +19,7 @@ type ThemeButtonWidth = 'full' | 'flex-1' | 'flex-2' | 'auto';
 
 type ThemeButtonProps = {
   label: string;
+  labelAccessory?: string;
   onPress?: () => void;
   iconBgColor?: string;
   iconColor?: string;
@@ -114,6 +115,7 @@ function renderIcon(
 
 function FlatButton({
   label,
+  labelAccessory,
   onPress,
   icon: Icon,
   iconBgColor,
@@ -132,7 +134,14 @@ function FlatButton({
   const config = getButtonMetrics(theme)[size];
   const isDisabled = disabled || loading;
 
+  const ink = getButtonInk(theme, variant, isDisabled);
   const iconColor = customIconColor ?? getButtonIconInk(theme, variant, isDisabled);
+  const accessoryTextStyle = {
+    color: variant === 'outline' ? theme.colors.text.tertiary : ink,
+    fontSize: Math.max(theme.typography.fontSize.sm, config.fontSize - 2),
+    fontWeight: theme.typography.fontWeight.medium,
+    opacity: variant === 'outline' ? theme.colors.opacity.full : theme.colors.opacity.strong,
+  };
   const iconEl = renderIcon(
     Icon,
     iconBgColor ? theme.iconSize.sm : config.iconSize,
@@ -187,10 +196,13 @@ function FlatButton({
           textAlign: 'center',
           fontSize: config.fontSize,
           fontWeight: config.fontWeight,
-          color: getButtonInk(theme, variant, isDisabled),
+          color: ink,
         }}
       >
         {loading ? '…' : label}
+        {!loading && labelAccessory ? (
+          <Text style={accessoryTextStyle}>{`  ${labelAccessory}`}</Text>
+        ) : null}
       </Text>
       {iconPosition === 'right' ? iconEl : null}
     </button>

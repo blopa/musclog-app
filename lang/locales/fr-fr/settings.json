@@ -702,7 +702,11 @@
       "testAlert": "Envoyer une alerte de repos test",
       "openSystemSettings": "Ouvrir les réglages de notification du système",
       "updateInterval": "Mettre à jour le chronomètre de séance toutes les",
-      "updateIntervalOption": "{{seconds}} s"
+      "updateIntervalOption": "{{seconds}} s",
+      "hiddenByFocus": {
+        "nutrition": "Les rappels de séance sont masqués car tu te concentres sur la nutrition.",
+        "workout": "Les rappels de nutrition sont masqués car tu te concentres sur les séances."
+      }
     },
     "supportProject": {
       "title": "Soutenir le projet"
@@ -853,6 +857,24 @@
             "label": "Compacte",
             "description": "30 derniers jours, une fine ligne chacune"
           }
+        }
+      }
+    },
+    "trackingFocus": {
+      "sectionTitle": "Ce que tu suis",
+      "sectionSubtitle": "Adapte l'accueil, les raccourcis et les rappels. Tout reste accessible depuis le menu et ton historique reste intact.",
+      "options": {
+        "both": {
+          "label": "Séances et nutrition",
+          "description": "Accueil complet pour l'entraînement et le suivi alimentaire"
+        },
+        "workout": {
+          "label": "Séances",
+          "description": "Séance du jour, progression hebdomadaire et séances récentes"
+        },
+        "nutrition": {
+          "label": "Nutrition",
+          "description": "Calories du jour, macros et aliments récents"
         }
       }
     }

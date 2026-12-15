@@ -1,11 +1,10 @@
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import {
+  type ComebackState,
   DEFAULT_COMEBACK_STATE,
   MAX_WEEK_SHIFT,
   parseComebackState,
   serializeComebackState,
-  tracksNutrition,
-  tracksWorkouts,
-  type ComebackState,
 } from '@/utils/comeback/comebackState';
 
 describe('appliedTargets', () => {

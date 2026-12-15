@@ -6,6 +6,7 @@ import { ActionButton } from '@/components/ActionButton';
 import { HOME_ACTIONS, reconcileHomeActions } from '@/components/home/homeActions';
 import { HOME_ACTIONS_PER_ROW, type HomeActionKey } from '@/constants/homeActions';
 import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
+import { useSettings } from '@/hooks/useSettings';
 import type { ToneName } from '@/utils/skin';
 
 const SKIN_TONES: ToneName[] = ['primary', 'cyan', 'pink', 'orange'];
@@ -18,8 +19,12 @@ type HomeActionsRowProps = {
 export function HomeActionsRow({ onActionPress, selected }: HomeActionsRowProps) {
   const { t } = useTranslation();
   const available = useAvailableHomeActions();
+  const { trackingFocus } = useSettings();
 
-  const actions = useMemo(() => reconcileHomeActions(selected, available), [selected, available]);
+  const actions = useMemo(
+    () => reconcileHomeActions(selected, available, trackingFocus),
+    [selected, available, trackingFocus]
+  );
 
   return (
     <View className="mx-4 mb-4 flex-row flex-wrap justify-between gap-y-2">

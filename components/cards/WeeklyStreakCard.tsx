@@ -21,6 +21,7 @@ type WeeklyStreakCardProps = {
   bestStreakLabel: string;
   streakLabel?: string;
   hideBestStreak?: boolean;
+  hideStreak?: boolean;
   onCreateWorkoutGoalPress?: () => void;
   isLoading?: boolean;
 };
@@ -33,6 +34,7 @@ export function WeeklyStreakCard({
   bestStreakLabel,
   streakLabel,
   hideBestStreak = false,
+  hideStreak = false,
   onCreateWorkoutGoalPress,
   isLoading = false,
 }: WeeklyStreakCardProps) {
@@ -86,13 +88,20 @@ export function WeeklyStreakCard({
     workoutsThisWeekText
   );
 
+  let weekColumnClass = 'flex-1 justify-center px-5 py-3';
+  if (isCramped) {
+    weekColumnClass = hideStreak ? 'px-5 py-4' : 'px-5 py-3';
+  } else if (hideStreak) {
+    weekColumnClass = 'flex-1 justify-center px-5 py-4';
+  }
+
   const card = (
     <GenericCard variant="raised">
       <View
         className={isCramped ? 'flex-col' : 'flex-row items-stretch'}
-        style={{ minHeight: 126 }}
+        style={hideStreak ? undefined : { minHeight: 126 }}
       >
-        <View className={isCramped ? 'px-5 py-3' : 'flex-1 justify-center px-5 py-3'}>
+        <View className={weekColumnClass}>
           <View onLayout={weekColumn.onLayout}>
             {!hasWorkoutGoal && onCreateWorkoutGoalPress ? (
               <View className="mt-2 justify-center">
@@ -142,72 +151,76 @@ export function WeeklyStreakCard({
           </View>
         </View>
 
-        <View
-          className={isCramped ? 'mx-5 h-px' : 'my-5 w-px'}
-          style={{ backgroundColor: theme.colors.border.default }}
-        />
+        {hideStreak ? null : (
+          <>
+            <View
+              className={isCramped ? 'mx-5 h-px' : 'my-5 w-px'}
+              style={{ backgroundColor: theme.colors.border.default }}
+            />
 
-        <View className={isCramped ? 'px-5 py-3' : 'flex-1 justify-center px-4 py-3'}>
-          <View onLayout={streakColumn.onLayout}>
-            <View className="flex-row flex-wrap items-baseline gap-x-1.5">
-              {mask(
-                <Text
-                  className="font-bold text-text-primary"
-                  numberOfLines={1}
-                  style={{ fontSize: theme.typography.fontSize['4xl'], lineHeight: 40 }}
-                >
-                  {formatInteger(streakDays)}
-                </Text>
-              )}
-              {mask(
-                <Text
-                  className="shrink font-bold text-text-primary"
-                  style={{ fontSize: streakSize, lineHeight: lineHeightFor(streakSize, 1.25) }}
-                >
-                  {streakText}
-                </Text>,
-                'shrink'
-              )}
-            </View>
-
-            {hideBestStreak ? null : (
-              <View className="mt-2 flex-row items-center gap-1.5">
-                {mask(
-                  <Trophy
-                    size={theme.iconSize.lg}
-                    color={theme.colors.accent.primary}
-                    fill={theme.colors.accent.primary}
-                    strokeWidth={theme.strokeWidth.medium}
-                  />,
-                  'self-center'
-                )}
-                {mask(
-                  <View
-                    className="min-w-0 flex-1 flex-row flex-wrap content-center items-center gap-x-1 rounded-inner px-2.5 py-1"
-                    style={{ minHeight: 30, backgroundColor: theme.colors.accent.primary20 }}
-                  >
-                    <Text
-                      className="shrink text-text-secondary"
-                      style={{
-                        fontSize: theme.typography.fontSize.xs,
-                        fontWeight: theme.typography.fontWeight.semibold,
-                      }}
-                    >
-                      {bestStreakLabel}:
-                    </Text>
+            <View className={isCramped ? 'px-5 py-3' : 'flex-1 justify-center px-4 py-3'}>
+              <View onLayout={streakColumn.onLayout}>
+                <View className="flex-row flex-wrap items-baseline gap-x-1.5">
+                  {mask(
                     <Text
                       className="font-bold text-text-primary"
-                      style={{ fontSize: theme.typography.fontSize.xs }}
+                      numberOfLines={1}
+                      style={{ fontSize: theme.typography.fontSize['4xl'], lineHeight: 40 }}
                     >
-                      {bestStreakDaysLabel}
+                      {formatInteger(streakDays)}
                     </Text>
-                  </View>,
-                  'min-w-0 flex-1'
+                  )}
+                  {mask(
+                    <Text
+                      className="shrink font-bold text-text-primary"
+                      style={{ fontSize: streakSize, lineHeight: lineHeightFor(streakSize, 1.25) }}
+                    >
+                      {streakText}
+                    </Text>,
+                    'shrink'
+                  )}
+                </View>
+
+                {hideBestStreak ? null : (
+                  <View className="mt-2 flex-row items-center gap-1.5">
+                    {mask(
+                      <Trophy
+                        size={theme.iconSize.lg}
+                        color={theme.colors.accent.primary}
+                        fill={theme.colors.accent.primary}
+                        strokeWidth={theme.strokeWidth.medium}
+                      />,
+                      'self-center'
+                    )}
+                    {mask(
+                      <View
+                        className="min-w-0 flex-1 flex-row flex-wrap content-center items-center gap-x-1 rounded-inner px-2.5 py-1"
+                        style={{ minHeight: 30, backgroundColor: theme.colors.accent.primary20 }}
+                      >
+                        <Text
+                          className="shrink text-text-secondary"
+                          style={{
+                            fontSize: theme.typography.fontSize.xs,
+                            fontWeight: theme.typography.fontWeight.semibold,
+                          }}
+                        >
+                          {bestStreakLabel}:
+                        </Text>
+                        <Text
+                          className="font-bold text-text-primary"
+                          style={{ fontSize: theme.typography.fontSize.xs }}
+                        >
+                          {bestStreakDaysLabel}
+                        </Text>
+                      </View>,
+                      'min-w-0 flex-1'
+                    )}
+                  </View>
                 )}
               </View>
-            )}
-          </View>
-        </View>
+            </View>
+          </>
+        )}
       </View>
     </GenericCard>
   );

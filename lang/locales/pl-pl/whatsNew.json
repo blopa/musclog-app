@@ -502,6 +502,18 @@
           "description": "Żywe kolory, grube kontury i zabawne kształty. Włącz przełącznik, aby od razu wypróbować motyw, i wyłącz go, kiedy zechcesz wrócić.",
           "toggle": "Wypróbuj motyw Retro Dark"
         }
+      },
+      "v2_20_17": {
+        "trackingFocus": {
+          "title": "Dopasuj ekran główny do tego, co śledzisz",
+          "description": "Tylko ćwiczysz albo tylko zapisujesz posiłki? Wybierz swój cel, a Musclog dopasuje ekran główny, skróty i przypomnienia. Twoja historia jest bezpieczna i zawsze możesz to zmienić w Ustawieniach.",
+          "choiceTitle": "Co chcesz śledzić?",
+          "options": {
+            "both": "Treningi i odżywianie",
+            "workout": "Treningi",
+            "nutrition": "Odżywianie"
+          }
+        }
       }
     }
   }

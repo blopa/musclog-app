@@ -186,4 +186,71 @@ describe('reconcileHomeActions', () => {
 
     expect(reconcileHomeActions(selected, available)).toBe(selected);
   });
+
+  it('tops up a nutrition focus without a camera using my_meals rather than start_workout', () => {
+    const noCamera: HomeActionKey[] = [
+      'start_workout',
+      'track_food',
+      'my_meals',
+      'add_note',
+      'log_cardio',
+    ];
+
+    expect(reconcileHomeActions(['track_food', 'scan_barcode'], noCamera, 'nutrition')).toEqual([
+      'track_food',
+      'my_meals',
+    ]);
+  });
+
+  it('prefers ai_photo then add_note before workout actions on a nutrition focus', () => {
+    const withAiPhoto: HomeActionKey[] = [
+      'start_workout',
+      'track_food',
+      'ai_photo',
+      'add_note',
+      'log_cardio',
+    ];
+    expect(reconcileHomeActions(['track_food'], withAiPhoto, 'nutrition')).toEqual([
+      'track_food',
+      'ai_photo',
+    ]);
+
+    const onlyNoteAndWorkouts: HomeActionKey[] = ['start_workout', 'add_note', 'log_cardio'];
+    expect(reconcileHomeActions(['scan_barcode'], onlyNoteAndWorkouts, 'nutrition')).toEqual([
+      'add_note',
+      'start_workout',
+    ]);
+  });
+
+  it('tops up a workout focus with workout actions and add_note before nutrition actions', () => {
+    const noLogCardio: HomeActionKey[] = [
+      'start_workout',
+      'track_food',
+      'scan_barcode',
+      'my_meals',
+      'add_note',
+    ];
+    expect(reconcileHomeActions(['start_workout'], noLogCardio, 'workout')).toEqual([
+      'start_workout',
+      'add_note',
+    ]);
+
+    const allUngated: HomeActionKey[] = [
+      'start_workout',
+      'track_food',
+      'my_meals',
+      'add_note',
+      'log_cardio',
+    ];
+    expect(reconcileHomeActions(['scan_barcode'], allUngated, 'workout')).toEqual([
+      'start_workout',
+      'log_cardio',
+    ]);
+  });
+
+  it('keeps existing top-up behavior for both focus', () => {
+    expect(reconcileHomeActions(['scan_barcode', 'ai_photo'], available, 'both')).toEqual([
+      ...DEFAULT_HOME_ACTIONS,
+    ]);
+  });
 });

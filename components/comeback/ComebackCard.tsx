@@ -10,6 +10,7 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { ComebackService } from '@/database/services/ComebackService';
 import { useComebackOffer } from '@/hooks/useComebackOffer';
@@ -19,11 +20,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
 import type { ComebackSetupResult } from '@/services/comebackSetup';
 import { checkpointsDue } from '@/utils/comeback/comebackProgram';
-import {
-  type ComebackTrack,
-  tracksNutrition,
-  tracksWorkouts,
-} from '@/utils/comeback/comebackState';
+import type { ComebackTrack } from '@/utils/comeback/comebackState';
 import { minimumDayKey } from '@/utils/comeback/comebackTransitions';
 import { isComebackStalled } from '@/utils/comeback/lapse';
 import { handleError } from '@/utils/handleError';

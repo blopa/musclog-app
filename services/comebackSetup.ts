@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { getWorkoutTemplates } from '@/data/workoutTemplates';
 import type { ComebackNutritionResult } from '@/database/services/ComebackNutritionService';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
@@ -15,8 +16,6 @@ import {
   type ComebackAnswers,
   type ComebackTrack,
   type ComebackTrackingDepth,
-  tracksNutrition,
-  tracksWorkouts,
 } from '@/utils/comeback/comebackState';
 import { startedState } from '@/utils/comeback/comebackTransitions';
 import { handleError } from '@/utils/handleError';

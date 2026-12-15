@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { tracksNutrition } from '@/constants/trackingFocus';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { ComebackService } from '@/database/services/ComebackService';
@@ -14,7 +15,7 @@ import {
   type ComebackNutritionTargets,
   wantsComebackDeficit,
 } from '@/utils/comeback/comebackNutrition';
-import { type ComebackState, tracksNutrition } from '@/utils/comeback/comebackState';
+import type { ComebackState } from '@/utils/comeback/comebackState';
 import { handleError } from '@/utils/handleError';
 
 export function isDeficitOfferDue(state: ComebackState, week: number | null): boolean {

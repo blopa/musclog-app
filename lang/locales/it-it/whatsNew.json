@@ -502,6 +502,18 @@
           "description": "Colori vivaci, contorni marcati e forme giocose. Attiva l’interruttore per provarlo subito e disattivalo quando vuoi tornare indietro.",
           "toggle": "Prova il tema Retro Dark"
         }
+      },
+      "v2_20_17": {
+        "trackingFocus": {
+          "title": "Adatta la Home a ciò che monitori",
+          "description": "Fai solo pesi o registri solo i pasti? Scegli il tuo focus e Musclog adatta Home, scorciatoie e promemoria di conseguenza. La tua cronologia resta salvata e puoi cambiare quando vuoi in Impostazioni.",
+          "choiceTitle": "Cosa vorresti monitorare?",
+          "options": {
+            "both": "Allenamenti e alimentazione",
+            "workout": "Allenamenti",
+            "nutrition": "Alimentazione"
+          }
+        }
       }
     }
   }

@@ -2,6 +2,7 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
+import { tracksWorkouts } from '@/constants/trackingFocus';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
@@ -15,7 +16,6 @@ import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { currentWorkoutRamp, type WorkoutRamp } from '@/utils/comeback/comebackProgram';
-import { tracksWorkouts } from '@/utils/comeback/comebackState';
 import { type GymSnapshot, isBarLoadedEquipment } from '@/utils/gym';
 import { loadStepFor } from '@/utils/loadIncrement';
 import { platesPerSide } from '@/utils/plateCalculator';

@@ -181,14 +181,21 @@
       "importData": "Importer des données",
       "importOptically": "Importer les données d'un autre téléphone",
       "personalizedSetup": "Configuration personnalisée",
-      "personalizedSetupSteps": "11 étapes",
       "personalizedSetupSubtitle": "Obtiens une TDEE, des macros et des recommandations précises",
       "quickSetup": "Configuration rapide",
-      "quickSetupSteps": "7 étapes",
       "quickSetupSubtitle": "Configuration de base, tu pourras personnaliser plus tard",
       "aiSetup": "Configurer avec l'IA",
       "aiSetupSubtitle": "Discute avec une IA, ou laisse ChatGPT ou Claude te poser des questions",
-      "viewPrivacy": "Voir la Politique de confidentialité"
+      "viewPrivacy": "Voir la Politique de confidentialité",
+      "focusTitle": "Que souhaites-tu suivre ?",
+      "focusWorkouts": "Séances",
+      "focusWorkoutsSubtitle": "Programmes, séances en direct, force et progression",
+      "focusNutrition": "Nutrition",
+      "focusNutritionSubtitle": "Calories, macros, journal alimentaire et scan de codes-barres",
+      "focusBoth": "Séances et nutrition",
+      "focusBothSubtitle": "L'expérience Musclog complète",
+      "skipShowBoth": "Passer et afficher les deux",
+      "focusNote": "Tu peux changer cela à tout moment dans Réglages. Ton historique reste enregistré."
     },
     "quickPreferences": {
       "title": "Commençons",
@@ -382,6 +389,14 @@
       "subtitle": "Comment doit être ton coach IA ? Tu peux le changer à tout moment dans les réglages IA.",
       "continue": "Continuer",
       "keepLoggy": "Garder Loggy"
+    },
+    "setupMethod": {
+      "title": "Comment souhaites-tu configurer ?",
+      "subtitle": "Choisis le rythme qui te convient le mieux",
+      "steps_one": "{{count}} étape",
+      "steps_few": "{{count}} étapes",
+      "steps_many": "{{count}} étapes",
+      "steps_other": "{{count}} étapes"
     }
   }
 }

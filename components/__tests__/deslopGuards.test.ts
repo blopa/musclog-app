@@ -269,8 +269,16 @@ describe('Phase 5: Home and the hero surfaces', () => {
   });
 
   it('opens Home on the date, not a greeting or the version string', () => {
-    const home = stripComments(readFileSync(join(root, 'app/app/(tabs)/index.tsx'), 'utf8'));
-    expect(home).not.toMatch(/home\.greeting|getTimeBasedGreeting|packageJson/);
+    for (const file of [
+      'app/app/(tabs)/index.tsx',
+      'components/home/useHomeShell.tsx',
+      'components/home/BothHome.tsx',
+      'components/home/WorkoutsHome.tsx',
+      'components/home/NutritionHome.tsx',
+    ]) {
+      const home = stripComments(readFileSync(join(root, file), 'utf8'));
+      expect(home).not.toMatch(/home\.greeting|getTimeBasedGreeting|packageJson/);
+    }
     for (const locale of LOCALES) {
       const keys = localeStrings(locale).map(([key]) => key);
       expect(keys.filter((key) => key.startsWith('home.json:home.greeting'))).toEqual([]);
@@ -278,8 +286,14 @@ describe('Phase 5: Home and the hero surfaces', () => {
   });
 
   it('shows the compact Weekly Review card on Home only while a review is waiting', () => {
-    const home = stripComments(readFileSync(join(root, 'app/app/(tabs)/index.tsx'), 'utf8'));
-    expect(home).toMatch(/<WeeklyReviewCard compact quietUntilReady \/>/);
+    for (const file of [
+      'components/home/BothHome.tsx',
+      'components/home/WorkoutsHome.tsx',
+      'components/home/NutritionHome.tsx',
+    ]) {
+      const body = stripComments(readFileSync(join(root, file), 'utf8'));
+      expect(body).toMatch(/<WeeklyReviewCard compact quietUntilReady \/>/);
+    }
   });
 
   it('states each daily-summary figure once: no percentage beside a bar that already shows it', () => {
@@ -287,8 +301,16 @@ describe('Phase 5: Home and the hero surfaces', () => {
       readFileSync(join(root, 'components/cards/DailySummaryCard/DailySummaryCard.tsx'), 'utf8')
     );
     expect(card).not.toMatch(/Math\.round\((calorieProgress|macro\.progress)\)\)\}%/);
-    const home = stripComments(readFileSync(join(root, 'app/app/(tabs)/index.tsx'), 'utf8'));
-    expect(home).toMatch(/cardShowsEaten=\{homeSummaryCard !== 'weekly_streak'\}/);
+    const both = stripComments(readFileSync(join(root, 'components/home/BothHome.tsx'), 'utf8'));
+    expect(both).toMatch(/cardShowsEaten=\{props\.homeSummaryCard !== 'weekly_streak'\}/);
+    const workouts = stripComments(
+      readFileSync(join(root, 'components/home/WorkoutsHome.tsx'), 'utf8')
+    );
+    expect(workouts).toMatch(/cardShowsEaten=\{true\}/);
+    const nutrition = stripComments(
+      readFileSync(join(root, 'components/home/NutritionHome.tsx'), 'utf8')
+    );
+    expect(nutrition).toMatch(/cardShowsEaten=\{true\}/);
   });
 
   it('keeps the waiting Weekly Review loud: accent border, tinted fill, icon chip and badge', () => {

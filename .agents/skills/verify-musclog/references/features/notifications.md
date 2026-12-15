@@ -30,6 +30,7 @@ sources:
   - constants/notificationActions.ts
 tests:
   - services/__tests__/NotificationService.test.ts
+  - services/__tests__/NutritionNotificationService.test.ts
   - services/__tests__/notificationRefresh.test.ts
   - utils/__tests__/notificationPolicy.test.ts
   - utils/__tests__/notificationResponse.test.ts
@@ -37,6 +38,7 @@ tests:
   - utils/cycle/__tests__/cycleReminders.test.ts
   - utils/__tests__/weeklyReviewNotifications.test.ts
 settings:
+  - tracking_focus
   - notifications
   - notifications_workout_reminders
   - notifications_active_workout
@@ -51,7 +53,7 @@ settings:
   - rest_heads_up_seconds
   - cycle_notification_style
   - auto_start_rest_timer
-related: [settings, workout-session, weekly-review, cycle-tracking, comeback-mode, year-in-review, food-diary, home]
+related: [tracking-focus, settings, workout-session, weekly-review, cycle-tracking, comeback-mode, year-in-review, food-diary, home]
 runtime: []
 ---
 
@@ -68,6 +70,7 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - The settings screen shows the permission state as "allowed", "blocked", "not asked yet" or "not supported" (`settings.notificationsSettings.permission.*`).
 - Notification delivery itself is not verifiable on the web build or in Jest; see Verification.
 - No subscription or AI provider is needed.
+- Focus gating: `refreshAllNotifications()` reads `tracking_focus` once and backs off the other domain (`nutrition` skips workout reminders and goal-at-risk; `workout` skips nightly overview and nutrition check-ins). Live-session alerts stay active regardless of focus. `NotificationsSettingsModal` hides the other activity's toggles and shows an explanatory note (`settings.notificationsSettings.hiddenByFocus.*`).
 
 ## Sub-features
 
@@ -119,9 +122,9 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 ## Implementation references
 
 - Settings UI: `components/modals/NotificationsSettingsModal.tsx`, opened from `app/app/(tabs)/settings.tsx`.
-- Rules: `utils/notificationPolicy.ts` (quiet hours, pause, lead time, accountability, the 14-day workout window).
-- Planners: `services/NotificationService.ts` (workout, goal at risk, live session), `services/NutritionNotificationService.ts`, `services/CycleNotificationService.ts`, `services/ComebackNotificationService.ts`, `services/YearReviewNotificationService.ts`; shared helpers in `services/notificationScheduling.ts`.
-- Re-plan on boot, foreground and after a workout: `services/notificationRefresh.ts` (`refreshAllNotifications`).
+- Rules: `utils/notificationPolicy.ts` (quiet hours, pause, lead time, accountability, the 14-day workout window), `utils/weeklyReviewEmptyState.ts` (`weeklyReviewHalves` shared by the weekly review reminder so never-trained users' reminders still advance).
+- Planners: `services/NotificationService.ts` (workout, goal at risk, live session), `services/NutritionNotificationService.ts` (overview, check-ins, weekly review reminder via `weeklyReviewHalves`), `services/CycleNotificationService.ts`, `services/ComebackNotificationService.ts`, `services/YearReviewNotificationService.ts`; shared helpers in `services/notificationScheduling.ts`.
+- Re-plan on boot, foreground, after a workout, and after focus switches: `services/notificationRefresh.ts` (`refreshAllNotifications`).
 - Tap routing and action buttons: `utils/notifications.ts`, channels and categories in `constants/notificationActions.ts`.
 - Explainer: `components/workout/WorkoutReminderExplainerSheet.tsx`, `utils/workoutReminderExplainer.ts`.
 

@@ -1,10 +1,19 @@
 import { useRouter } from 'expo-router';
-import { Bot, Download, type LucideIcon, ScanLine, Settings2, Zap } from 'lucide-react-native';
+import {
+  ChevronRight,
+  Download,
+  Dumbbell,
+  LayoutGrid,
+  type LucideIcon,
+  ScanLine,
+  Utensils,
+} from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Linking,
+  Pressable,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -19,16 +28,21 @@ import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
 import { LandingHero } from '@/components/onboarding/LandingHero';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { PlatedKey } from '@/components/skin/PlatedKey';
+import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
+import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
+import { type TrackingFocus } from '@/constants/trackingFocus';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { seedDevData } from '@/database/seeders/dev';
 import { seedProductionData } from '@/database/seeders/prod';
 import { verifyDatabaseTables } from '@/database/verify';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
+import { setTrackingFocus } from '@/services/trackingFocus';
 import { isProduction } from '@/utils/app';
 import {
   importDatabase,
@@ -37,7 +51,6 @@ import {
   shouldSeedRecipeScreenshotData,
 } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
-import { aiSetupRoute } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { isPlated, type ToneName } from '@/utils/skin';
 import { websitePageUrl } from '@/utils/websiteUrl';
@@ -97,40 +110,140 @@ function LandingActionKey({
   );
 }
 
-type SetupOptionProps = {
-  label: string;
-  labelAccessory?: string;
-  note: string;
+type FocusOptionConfig = {
+  focus: TrackingFocus;
+  titleKey: string;
+  subtitleKey: string;
   icon: LucideIcon;
-  variant: 'gradientCta' | 'outline';
+  testID: string;
+};
+
+const FOCUS_OPTIONS: FocusOptionConfig[] = [
+  {
+    focus: 'workout',
+    titleKey: 'onboarding.landing.focusWorkouts',
+    subtitleKey: 'onboarding.landing.focusWorkoutsSubtitle',
+    icon: Dumbbell,
+    testID: 'onboarding-focus-workout',
+  },
+  {
+    focus: 'nutrition',
+    titleKey: 'onboarding.landing.focusNutrition',
+    subtitleKey: 'onboarding.landing.focusNutritionSubtitle',
+    icon: Utensils,
+    testID: 'onboarding-focus-nutrition',
+  },
+  {
+    focus: 'both',
+    titleKey: 'onboarding.landing.focusBoth',
+    subtitleKey: 'onboarding.landing.focusBothSubtitle',
+    icon: LayoutGrid,
+    testID: 'onboarding-focus-both',
+  },
+];
+
+type FocusOptionCardProps = {
+  index: number;
+  title: string;
+  subtitle: string;
+  icon: LucideIcon;
+  testID: string;
+  disabled: boolean;
   onPress: () => void;
 };
 
-function SetupOption({ label, labelAccessory, note, icon, variant, onPress }: SetupOptionProps) {
+function FocusOptionCard({
+  index,
+  title,
+  subtitle,
+  icon: Icon,
+  testID,
+  disabled,
+  onPress,
+}: FocusOptionCardProps) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+
+  if (isPlated(theme.skin)) {
+    return (
+      <PlatedOptionCard
+        index={index}
+        selected={false}
+        disabled={disabled}
+        dimmed={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        testID={testID}
+        onPress={onPress}
+      >
+        {({ ink, inkSoft }) => (
+          <>
+            <View className="min-w-0 flex-1 flex-row items-center gap-3">
+              <PlatedOptionTile index={index} icon={Icon} />
+              <View className="min-w-0 flex-1">
+                <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
+                  {title}
+                </Text>
+                <Text className="text-xs" style={{ color: inkSoft }}>
+                  {subtitle}
+                </Text>
+              </View>
+            </View>
+            <ChevronRight size={theme.iconSize.sm} color={inkSoft} />
+          </>
+        )}
+      </PlatedOptionCard>
+    );
+  }
 
   return (
-    <>
-      <Button
-        label={label}
-        labelAccessory={labelAccessory}
-        onPress={onPress}
-        icon={icon}
-        iconPosition="left"
-        variant={variant}
-        size="md"
-        width="full"
-      />
-      <Text
-        className="text-center"
-        style={{
-          color: isPlated(theme.skin) ? theme.colors.text.secondary : theme.colors.text.tertiary,
-          fontSize: theme.typography.fontSize.xs,
-        }}
-      >
-        {note}
-      </Text>
-    </>
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      className="flex-row items-center justify-between gap-3 rounded-control px-4 py-3.5 active:opacity-80"
+      style={{
+        backgroundColor: theme.colors.background.cardElevated,
+        borderWidth: 1.5,
+        borderColor: theme.colors.border.light,
+        opacity: disabled ? theme.colors.opacity.medium : theme.colors.opacity.full,
+      }}
+    >
+      <View className="min-w-0 flex-1 flex-row items-center gap-3">
+        <View
+          className="items-center justify-center rounded-full"
+          style={{
+            width: 36,
+            height: 36,
+            backgroundColor: theme.colors.accent.primary + '22',
+          }}
+        >
+          <Icon size={18} color={theme.colors.accent.primary} />
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text
+            className="font-semibold"
+            style={{
+              color: theme.colors.text.primary,
+              fontSize: theme.typography.fontSize.base,
+            }}
+          >
+            {title}
+          </Text>
+          <Text
+            style={{
+              color: theme.colors.text.secondary,
+              fontSize: theme.typography.fontSize.xs,
+            }}
+          >
+            {subtitle}
+          </Text>
+        </View>
+      </View>
+      <ChevronRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+    </Pressable>
   );
 }
 
@@ -170,6 +283,7 @@ export default function LandingScreen() {
   const hasCamera = useHasCamera();
   const [decryptionPhrase, setDecryptionPhrase] = useState('');
   const [loading, setLoading] = useState(false);
+  const [selectingFocus, setSelectingFocus] = useState(false);
   useKeepScreenAwake('onboarding-import', loading);
   const { showSnackbar } = useSnackbar();
   const { scrollProps, FadeIndicator } = useScrollFade();
@@ -237,6 +351,27 @@ export default function LandingScreen() {
       setLoading(false);
     }
   }, [decryptionPhrase, router, showSnackbar, t]);
+
+  const handleSelectFocus = useCallback(
+    async (focus: TrackingFocus) => {
+      if (selectingFocus) {
+        return;
+      }
+
+      setSelectingFocus(true);
+      try {
+        await setTrackingFocus(focus);
+        router.navigate('/app/onboarding/setup-method');
+      } catch (error) {
+        handleError(error, 'landing.selectFocus', {
+          snackbarMessage: t('errors.somethingWentWrong'),
+        });
+      } finally {
+        setSelectingFocus(false);
+      }
+    },
+    [router, selectingFocus, t]
+  );
 
   return (
     <ScreenLayout>
@@ -320,29 +455,47 @@ export default function LandingScreen() {
                   </View>
                 ) : (
                   <>
-                    <SetupOption
-                      label={t('onboarding.landing.personalizedSetup')}
-                      labelAccessory={t('onboarding.landing.personalizedSetupSteps')}
-                      note={t('onboarding.landing.personalizedSetupSubtitle')}
-                      icon={Settings2}
-                      variant="gradientCta"
-                      onPress={() => router.navigate('/app/onboarding/personalized-preferences')}
+                    <Text
+                      accessibilityRole="header"
+                      className="text-center text-lg font-bold"
+                      style={{ color: theme.colors.text.primary }}
+                    >
+                      {t('onboarding.landing.focusTitle')}
+                    </Text>
+
+                    <View className="gap-3">
+                      {FOCUS_OPTIONS.map((option, index) => (
+                        <FocusOptionCard
+                          key={option.focus}
+                          index={index}
+                          title={t(option.titleKey)}
+                          subtitle={t(option.subtitleKey)}
+                          icon={option.icon}
+                          testID={option.testID}
+                          disabled={selectingFocus}
+                          onPress={() => void handleSelectFocus(option.focus)}
+                        />
+                      ))}
+                    </View>
+
+                    <TextButton
+                      testID="onboarding-focus-skip"
+                      label={t('onboarding.landing.skipShowBoth')}
+                      tone="muted"
+                      align="center"
+                      disabled={selectingFocus}
+                      onPress={() => void handleSelectFocus('both')}
                     />
-                    <SetupOption
-                      label={t('onboarding.landing.quickSetup')}
-                      labelAccessory={t('onboarding.landing.quickSetupSteps')}
-                      note={t('onboarding.landing.quickSetupSubtitle')}
-                      icon={Zap}
-                      variant="outline"
-                      onPress={() => router.navigate('/app/onboarding/quick-preferences')}
-                    />
-                    <SetupOption
-                      label={t('onboarding.landing.aiSetup')}
-                      note={t('onboarding.landing.aiSetupSubtitle')}
-                      icon={Bot}
-                      variant="outline"
-                      onPress={() => router.navigate(aiSetupRoute('setup', 'onboarding') as never)}
-                    />
+
+                    <Text
+                      className="text-center"
+                      style={{
+                        color: plated ? theme.colors.text.secondary : theme.colors.text.tertiary,
+                        fontSize: theme.typography.fontSize.xs,
+                      }}
+                    >
+                      {t('onboarding.landing.focusNote')}
+                    </Text>
 
                     <View className="mt-2">
                       <Text

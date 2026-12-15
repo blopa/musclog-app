@@ -17,6 +17,7 @@ import { resolveWeeklyRecommendation } from '@/utils/dynamicNutritionTarget';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { weekHadActivity } from '@/hooks/useWeeklyReviewStatus';
+import { settingsGetMock } from './settingsGetMock';
 import {
   targets,
   accepted,
@@ -460,4 +461,89 @@ it('counts flagged fasts as food days and points the review at the days it is mi
     (SettingsService.getEnableFastedDay as jest.Mock).mockResolvedValue(false);
     jest.restoreAllMocks();
   }
+});
+
+describe('trackingFocus gating in loadStatus and overview', () => {
+  const withFocus = async (
+    trackingFocus: 'both' | 'workout' | 'nutrition',
+    run: () => Promise<void>
+  ) => {
+    const getMock = SettingsService.get as jest.Mock;
+    getMock.mockImplementation(
+      settingsGetMock({
+        workoutAutonomy: 'manual',
+        reviewWeekday: 1,
+        trackingFocus,
+      })
+    );
+    try {
+      await run();
+    } finally {
+      getMock.mockImplementation(
+        settingsGetMock({
+          workoutAutonomy: 'manual',
+          reviewWeekday: 1,
+        })
+      );
+    }
+  };
+
+  it('workout focus marks week reviewed after training decision even with an unreviewed nutrition goal', async () => {
+    await goal();
+    const period = weeklyReviewPeriod();
+    const w = await workout();
+    await database.write(() =>
+      w.log.update((r) => {
+        r.completedAt = period.start + 60 * 60 * 1000;
+      })
+    );
+
+    await withFocus('workout', async () => {
+      const before = await WeeklyReviewService.loadStatus(new Date());
+      expect(before.ready).toBe(true);
+      expect(before.reviewed).toBe(false);
+      expect((await WeeklyReviewService.overview()).ready).toBe(true);
+
+      await WeeklyReviewService.decide({
+        period,
+        section: 'training',
+        training: trainingChoice(),
+      });
+
+      const after = await WeeklyReviewService.loadStatus(new Date());
+      expect(after.ready).toBe(false);
+      expect(after.reviewed).toBe(true);
+      expect((await WeeklyReviewService.overview()).ready).toBe(false);
+    });
+  });
+
+  it('nutrition focus marks week reviewed after nutrition decision even with past workouts', async () => {
+    const g = await goal();
+    const period = weeklyReviewPeriod();
+    const w = await workout();
+    await database.write(() =>
+      w.log.update((r) => {
+        r.completedAt = period.start + 60 * 60 * 1000;
+      })
+    );
+
+    await withFocus('nutrition', async () => {
+      const before = await WeeklyReviewService.loadStatus(new Date());
+      expect(before.ready).toBe(true);
+      expect(before.reviewed).toBe(false);
+      expect((await WeeklyReviewService.overview()).ready).toBe(true);
+
+      await WeeklyReviewService.decide({
+        period,
+        goalId: g.id,
+        section: 'nutrition',
+        decision: 'keep',
+      });
+
+      const after = await WeeklyReviewService.loadStatus(new Date());
+      expect(after.ready).toBe(false);
+      expect(after.reviewed).toBe(true);
+      expect((await WeeklyReviewService.overview()).ready).toBe(false);
+    });
+  });
 });

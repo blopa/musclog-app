@@ -702,7 +702,11 @@
       "testAlert": "Enviar alerta de descanso de teste",
       "openSystemSettings": "Abrir configurações de notificações do sistema",
       "updateInterval": "Atualizar o relógio do treino a cada",
-      "updateIntervalOption": "{{seconds}} s"
+      "updateIntervalOption": "{{seconds}} s",
+      "hiddenByFocus": {
+        "nutrition": "Os lembretes de treino estão ocultos porque você está focando em nutrição.",
+        "workout": "Os lembretes de nutrição estão ocultos porque você está focando em treinos."
+      }
     },
     "supportProject": {
       "title": "Apoie o projeto"
@@ -853,6 +857,24 @@
             "label": "Compacto",
             "description": "Últimos 30 dias, uma linha fina cada"
           }
+        }
+      }
+    },
+    "trackingFocus": {
+      "sectionTitle": "O que você acompanha",
+      "sectionSubtitle": "Define o Início, os atalhos e os lembretes. Tudo continua acessível pelo menu e seu histórico nunca é alterado.",
+      "options": {
+        "both": {
+          "label": "Treinos e nutrição",
+          "description": "Início completo para treinos e registro alimentar"
+        },
+        "workout": {
+          "label": "Treinos",
+          "description": "Treino de hoje, progresso semanal e sessões recentes"
+        },
+        "nutrition": {
+          "label": "Nutrição",
+          "description": "Calorias diárias, macros e alimentos recentes"
         }
       }
     }

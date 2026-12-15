@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Footprints,
   History,
@@ -31,50 +31,38 @@ import { GenerateWorkoutWithAiModal } from '@/components/modals/GenerateWorkoutW
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
-import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextInput } from '@/components/theme/TextInput';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';
+import { useWorkoutTodayActions } from '@/components/workout/useWorkoutTodayActions';
 import { WorkoutLibraryContent } from '@/components/workout/WorkoutLibraryContent';
 import { WorkoutReminderExplainerSheet } from '@/components/workout/WorkoutReminderExplainerSheet';
 import { WorkoutTodayCard } from '@/components/workout/WorkoutTodayCard';
+import { WorkoutTodayModals } from '@/components/workout/WorkoutTodayModals';
 import { WorkoutDetailsMenu } from '@/components/WorkoutDetailsMenu';
 import { GENERATE_MY_WORKOUTS } from '@/constants/chat';
-import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { WorkoutLog } from '@/database';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
-import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
-import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutPlans } from '@/hooks/useWorkoutPlans';
 import { useWorkoutsVoiceActions } from '@/hooks/useWorkoutsVoiceActions';
-import { useWorkoutTemplateDetails } from '@/hooks/useWorkoutTemplateDetails';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
-import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
-import { inBackground } from '@/utils/inBackground';
 import { runWithUndo } from '@/utils/undoSnackbar';
 import { parseWorkoutReminderParams } from '@/utils/workoutReminderExplainer';
-
-interface PreviewTarget {
-  templateId: string;
-  planId?: string;
-}
 
 export default function WorkoutsScreen() {
   const theme = useTheme();
   const { i18n, t } = useTranslation();
-  const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const router = useRouter();
   const params = useLocalSearchParams<{
     previewTemplateId?: string;
@@ -87,14 +75,9 @@ export default function WorkoutsScreen() {
   const { aiProvider, isAiConfigured } = useSettings();
   const canGenerateWithAi =
     isAiConfigured && !intentionNeedsCloudAi(GENERATE_MY_WORKOUTS, aiProvider ?? '');
-  const [previewTarget, setPreviewTarget] = useKeyedState<PreviewTarget | null>(
-    (previous) => {
-      const id = params.previewTemplateId?.trim();
-      return id ? { templateId: id } : (previous?.value ?? null);
-    },
-    [params.previewTemplateId]
-  );
-  const previewTemplateId = previewTarget?.templateId ?? null;
+  const todayActions = useWorkoutTodayActions({
+    initialPreviewTemplateId: params.previewTemplateId,
+  });
 
   const reminderContext = parseWorkoutReminderParams(params);
   const [explainedReminder, setExplainedReminder] = useKeyedState<
@@ -147,13 +130,7 @@ export default function WorkoutsScreen() {
     templateId: string;
     title: string;
   } | null>(null);
-  const isPreviewModalVisible = previewTemplateId !== null;
   const [searchQuery, setSearchQuery] = useState('');
-  const [interruptedWorkoutLog, setInterruptedWorkoutLog] = useState<WorkoutLog | null>(null);
-  const [isDiscardInterruptedConfirmVisible, setIsDiscardInterruptedConfirmVisible] =
-    useState(false);
-  const [isDiscardingInterrupted, setIsDiscardingInterrupted] = useState(false);
-  const [todayCardRefreshKey, setTodayCardRefreshKey] = useState(0);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({});
   const [editingPlanId, setEditingPlanId] = useState<string | undefined>();
   const [isPlanEditorVisible, setIsPlanEditorVisible] = useState(false);
@@ -163,24 +140,7 @@ export default function WorkoutsScreen() {
   const [isDeletingPlan, setIsDeletingPlan] = useState(false);
   const [shareTarget, setShareTarget] = useState<WorkoutShareTarget | null>(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      inBackground(
-        WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog),
-        'WorkoutsScreen.getActiveWorkout'
-      );
-    }, [])
-  );
-
   const { showSnackbar } = useSnackbar();
-
-  const handleActiveWorkoutExists = useCallback(() => {
-    showSnackbar('error', t('workouts.interruptedSession.alreadyActive'));
-    inBackground(
-      WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog),
-      'WorkoutsScreen.getActiveWorkout'
-    );
-  }, [showSnackbar, t]);
 
   const handleArchiveWorkout = useCallback(
     async (templateId: string) => {
@@ -227,17 +187,9 @@ export default function WorkoutsScreen() {
     [t]
   );
 
-  const {
-    template: previewTemplate,
-    templateSets: previewTemplateSets,
-    templateExercises: previewTemplateExercises,
-    exercises: previewExercises,
-    isLoading: isLoadingPreview,
-  } = useWorkoutTemplateDetails(previewTemplateId);
-
   useWorkoutsVoiceActions({
-    openPreview: (templateId, planId) => setPreviewTarget({ planId, templateId }),
-    isPreviewOpen: isPreviewModalVisible,
+    openPreview: todayActions.openPreview,
+    isPreviewOpen: todayActions.isPreviewModalVisible,
   });
 
   const { templates, isLoading, error } = useWorkoutTemplates({
@@ -245,43 +197,6 @@ export default function WorkoutsScreen() {
   });
   const { plans, memberships, isLoading: isLoadingPlans } = useWorkoutPlans();
   const isLoadingScreen = isLoading || isLoadingPlans;
-
-  const handleStartWorkout = useCallback(
-    async (templateId: string, planId?: string) => {
-      try {
-        const workoutLog = await WorkoutService.startWorkoutFromTemplate(templateId, planId);
-        router.navigate(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`);
-        triggerConfetti(ConfettiActivity.FIRST_WORKOUT_CREATED);
-      } catch (err) {
-        if (err instanceof ActiveWorkoutExistsError) {
-          handleActiveWorkoutExists();
-          return;
-        }
-
-        handleError(err, 'workouts.handleStartWorkout', {
-          snackbarMessage: t('errors.somethingWentWrong'),
-        });
-      }
-    },
-    [handleActiveWorkoutExists, router, t, triggerConfetti]
-  );
-
-  const handleStartFreeTraining = async () => {
-    try {
-      const workoutLog = await WorkoutService.startFreeWorkout(t('freeTraining.workoutName'));
-      setIsCreateOptionsVisible(false);
-      router.navigate(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`);
-    } catch (err) {
-      if (err instanceof ActiveWorkoutExistsError) {
-        setIsCreateOptionsVisible(false);
-        handleActiveWorkoutExists();
-        return;
-      }
-
-      console.error('Error starting free workout:', err);
-      showSnackbar('error', err instanceof Error ? err.message : t('common.error'));
-    }
-  };
 
   const [menuPlanId, setMenuPlanId] = useState<string | undefined>();
   const openWorkoutMenu = useCallback(
@@ -306,22 +221,7 @@ export default function WorkoutsScreen() {
     }
 
     setIsMenuVisible(false);
-    setPreviewTarget({ planId, templateId });
-  };
-
-  const handleStartWorkoutFromPreview = async () => {
-    if (!previewTarget) {
-      return;
-    }
-
-    const { planId, templateId } = previewTarget;
-    setPreviewTarget(null);
-    try {
-      await handleStartWorkout(templateId, planId);
-    } catch (err) {
-      console.error('Error starting workout from preview:', err);
-      showSnackbar('error', t('common.error'));
-    }
+    todayActions.openPreview(templateId, planId);
   };
 
   const planAssignment = usePlanAssignment({
@@ -357,7 +257,7 @@ export default function WorkoutsScreen() {
         }
       />
       <AreaLockGate area="workout">
-        {showConfetti ? <ConfettiOverlay pose="lifting" /> : null}
+        {todayActions.showConfetti ? <ConfettiOverlay pose="lifting" /> : null}
         <View className="flex-1">
           <KeyboardAwareScrollView
             className="flex-1"
@@ -366,12 +266,7 @@ export default function WorkoutsScreen() {
           >
             <View className="px-4 py-6">
               <View className="mb-4 gap-3">
-                <WorkoutTodayCard
-                  onDiscard={() => setIsDiscardInterruptedConfirmVisible(true)}
-                  refreshKey={todayCardRefreshKey}
-                  onStartEmpty={handleStartFreeTraining}
-                  onPreview={(templateId, planId) => setPreviewTarget({ templateId, planId })}
-                />
+                <WorkoutTodayCard {...todayActions.todayCardProps} />
                 <WeeklyReviewCard compact />
               </View>
               <FilterTabs
@@ -411,7 +306,7 @@ export default function WorkoutsScreen() {
                   setIsPlanMenuVisible(true);
                 }}
                 onOpenWorkoutMenu={openWorkoutMenu}
-                onStartWorkout={handleStartWorkout}
+                onStartWorkout={todayActions.handleStartWorkout}
                 onPreviewWorkout={handlePreviewWorkout}
                 onToggleAccordion={toggleAccordion}
               />
@@ -505,7 +400,9 @@ export default function WorkoutsScreen() {
           visible={isCreateOptionsVisible}
           onClose={() => setIsCreateOptionsVisible(false)}
           isAiEnabled={canGenerateWithAi}
-          onStartFreeTraining={handleStartFreeTraining}
+          onStartFreeTraining={() =>
+            void todayActions.handleStartFreeTraining(() => setIsCreateOptionsVisible(false))
+          }
           onGenerateWithAi={() => {
             setIsCreateOptionsVisible(false);
             setIsGenerateWithAiModalVisible(true);
@@ -605,36 +502,6 @@ export default function WorkoutsScreen() {
             isLoading={isCreatingWorkoutsFromTemplate}
           />
         </BrowseTemplatesModal>
-        <ConfirmationModal
-          visible={isDiscardInterruptedConfirmVisible}
-          onClose={() => setIsDiscardInterruptedConfirmVisible(false)}
-          onConfirm={async () => {
-            if (!interruptedWorkoutLog) {
-              return;
-            }
-
-            setIsDiscardingInterrupted(true);
-            try {
-              await clearActiveWorkoutLogId();
-              await WorkoutService.deleteWorkoutLog(interruptedWorkoutLog.id);
-              setInterruptedWorkoutLog(null);
-              setTodayCardRefreshKey((key) => key + 1);
-            } catch (err) {
-              console.error('Error discarding interrupted workout:', err);
-              handleError(err, 'workouts.discardInterrupted');
-              showSnackbar('error', t('errors.somethingWentWrong'));
-            } finally {
-              setIsDiscardingInterrupted(false);
-              setIsDiscardInterruptedConfirmVisible(false);
-            }
-          }}
-          title={t('workouts.interruptedSession.discardConfirmTitle')}
-          message={t('workouts.interruptedSession.discardConfirmMessage')}
-          confirmLabel={t('workouts.interruptedSession.discardConfirm')}
-          cancelLabel={t('workouts.interruptedSession.discardCancel')}
-          variant="destructive"
-          isLoading={isDiscardingInterrupted}
-        />
 
         <BottomPopUpMenu
           visible={isPlanMenuVisible}
@@ -807,18 +674,7 @@ export default function WorkoutsScreen() {
           tab="fitness"
         />
 
-        <WorkoutSessionHistoryModal
-          visible={isPreviewModalVisible && !!previewTemplate ? !isLoadingPreview : false}
-          onClose={() => {
-            setPreviewTarget(null);
-          }}
-          isPreview={true}
-          workoutTemplate={previewTemplate || undefined}
-          templateSets={previewTemplateSets}
-          templateExercises={previewTemplateExercises}
-          exercises={previewExercises}
-          onStartWorkout={handleStartWorkoutFromPreview}
-        />
+        <WorkoutTodayModals actions={todayActions} />
 
         <WorkoutReminderExplainerSheet
           reminder={explainedReminder}

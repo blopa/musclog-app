@@ -710,6 +710,21 @@ Each daily-summary figure is stated once: the calorie and macro bars carry no pe
 Cycle shows the cycle day once, inside the wheel, with a one-word title and the phase as its
 subtitle.
 
+#### Tracking focus
+
+Home splits into a shared shell (`useHomeShell` in `components/home/useHomeShell.tsx`) plus three
+purpose-built body components (`BothHome`, `WorkoutsHome`, `NutritionHome`), dispatched from
+`app/app/(tabs)/index.tsx` by `tracking_focus` (`both` | `workout` | `nutrition`). `useHomeShell`
+owns the header, modals, and data subscriptions (gating nutrition and workout queries by
+`tracksNutrition(focus)` and `tracksWorkouts(focus)`), while each body composes only the cards
+appropriate to that focus—for instance `WorkoutsHome` omits the water prompt and Recent foods,
+passes `includeFoodStreak={false}` to `WeeklyHomeSummary` and `consumedKcal={null}` to
+`DailyHomeFooter`, and reuses `useWorkoutTodayActions` + `WorkoutTodayModals` for the full Today
+card. Switching focus through `setTrackingFocus` (`services/trackingFocus.ts`) runs
+`focusSwitchPatch` against `FOCUS_PRESETS` so uncustomized nav slots, Home actions, and
+`home_heatmaps` move to the new focus's preset while user customizations stay untouched; the other
+domain is only soft-hidden (always reachable from the account menu, with all history preserved).
+
 ### Empty states, decoration and motion
 
 - An empty state is `EmptyStateCard`: a plain icon (40 to 48pt, `text.tertiary`, no tinted circle),

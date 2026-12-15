@@ -14,6 +14,7 @@ import { NumericTextField } from '@/components/theme/NumericTextField';
 import { TextButton } from '@/components/theme/TextButton';
 import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import { WELLBEING_SUPPORT_URL } from '@/constants/misc';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { ComebackService } from '@/database/services/ComebackService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -53,8 +54,6 @@ import {
   COMEBACK_TRACKS,
   type ComebackAnswers,
   type ComebackTrack,
-  tracksNutrition,
-  tracksWorkouts,
 } from '@/utils/comeback/comebackState';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
@@ -126,11 +125,13 @@ function ComebackSetupBody({
   onDone,
 }: ComebackSetupModalProps) {
   const { t } = useTranslation();
-  const { units } = useSettings();
+  const { units, trackingFocus } = useSettings();
   const { gym } = useActiveGym();
   const { locale, formatInteger } = useFormatAppNumber();
 
-  const [track, setTrack] = useState<ComebackTrack>(initialTrack ?? suggestedTrack ?? 'both');
+  const [track, setTrack] = useState<ComebackTrack>(
+    initialTrack ?? suggestedTrack ?? trackingFocus
+  );
   const [answers, setAnswers] = useState<ComebackAnswers>({
     ...initialAnswers,
     breakLength: initialAnswers.breakLength ?? detectedBreak,

@@ -4,6 +4,7 @@
 
 import { renderHook, waitFor } from '@testing-library/react';
 
+import { type TrackingFocus } from '@/constants/trackingFocus';
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { useComebackOffer } from '@/hooks/useComebackOffer';
 import { DEFAULT_COMEBACK_STATE, type ComebackState } from '@/utils/comeback/comebackState';
@@ -18,9 +19,13 @@ jest.mock('@/database/repositories/ActivityRepository', () => ({
 }));
 
 const mockState: { current: ComebackState } = { current: DEFAULT_COMEBACK_STATE };
+const mockTrackingFocus: { current: TrackingFocus } = { current: 'both' };
 const mockToday = new Date(2026, 8, 20).getTime();
 jest.mock('@/hooks/useComebackState', () => ({
   useComebackState: () => ({ state: mockState.current, today: mockToday }),
+}));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ trackingFocus: mockTrackingFocus.current }),
 }));
 
 const daysAgo = (n: number) => new Date(2026, 8, 20 - n, 12).getTime();
@@ -30,6 +35,7 @@ describe('useComebackOffer', () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     jest.setSystemTime(new Date(2026, 8, 20, 12));
     mockState.current = DEFAULT_COMEBACK_STATE;
+    mockTrackingFocus.current = 'both';
   });
 
   afterEach(() => jest.useRealTimers());
@@ -78,5 +84,19 @@ describe('useComebackOffer', () => {
 
     await waitFor(() => expect(result.current.lapse).not.toBeNull());
     expect(result.current.shouldOffer).toBe(false);
+  });
+
+  it('forwards trackingFocus from settings when detecting a lapse', async () => {
+    mockTrackingFocus.current = 'workout';
+    (ActivityRepository.lastActivity as jest.Mock).mockResolvedValue({
+      lastWorkoutAt: daysAgo(94),
+      lastFoodAt: daysAgo(120),
+      lastWeighInAt: null,
+    });
+    const { result } = renderHook(() => useComebackOffer());
+
+    await waitFor(() => expect(result.current.shouldOffer).toBe(true));
+    expect(result.current.lapse?.suggestedTrack).toBe('workout');
+    expect(result.current.lapse?.foodGapDays).toBeNull();
   });
 });

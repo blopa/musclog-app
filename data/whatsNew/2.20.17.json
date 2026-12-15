@@ -1,0 +1,40 @@
+{
+  "version": "2.20.17",
+  "pages": [
+    {
+      "id": "trackingFocus",
+      "blocks": [
+        {
+          "id": "trackingFocusIntro",
+          "type": "info",
+          "pose": "pointing",
+          "titleKey": "whatsNew.releases.v2_20_17.trackingFocus.title",
+          "descriptionKey": "whatsNew.releases.v2_20_17.trackingFocus.description"
+        },
+        {
+          "id": "trackingFocusChoice",
+          "type": "choice",
+          "setting": "trackingFocus",
+          "titleKey": "whatsNew.releases.v2_20_17.trackingFocus.choiceTitle",
+          "options": [
+            {
+              "value": "both",
+              "icon": "layout",
+              "labelKey": "whatsNew.releases.v2_20_17.trackingFocus.options.both"
+            },
+            {
+              "value": "workout",
+              "icon": "dumbbell",
+              "labelKey": "whatsNew.releases.v2_20_17.trackingFocus.options.workout"
+            },
+            {
+              "value": "nutrition",
+              "icon": "flame",
+              "labelKey": "whatsNew.releases.v2_20_17.trackingFocus.options.nutrition"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

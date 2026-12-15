@@ -1,4 +1,5 @@
-import type { NavCenterAction } from '@/constants/settings';
+import type { NavCenterAction, ResolvedNavCenterAction } from '@/constants/settings';
+import type { TrackingFocus } from '@/constants/trackingFocus';
 
 /** Android 13 (API 33): the first version with a strictly on-device recognizer. */
 export const MIN_ANDROID_ON_DEVICE_SPEECH_API = 33;
@@ -15,21 +16,41 @@ export function browserHasSpeechRecognition(scope: object = globalThis): boolean
   return 'SpeechRecognition' in scope || 'webkitSpeechRecognition' in scope;
 }
 
-/** The choice is the person's: whether the microphone can record right now is a separate matter. */
+/** The choice is the person's, with `'auto'` adapting to the focus and what the device can run. */
 export function resolveNavCenterAction(
   choice: NavCenterAction,
-  device: { hasCamera: boolean }
-): NavCenterAction | null {
+  context: {
+    hasCamera: boolean;
+    focus?: TrackingFocus;
+    voiceCommandsReady?: boolean;
+  }
+): ResolvedNavCenterAction | null {
   if (choice === 'voice') {
     return 'voice';
   }
 
-  return device.hasCamera ? 'camera' : null;
+  if (choice === 'camera') {
+    return context.hasCamera ? 'camera' : null;
+  }
+
+  if (context.focus === 'workout' && context.voiceCommandsReady) {
+    return 'voice';
+  }
+
+  if (context.hasCamera) {
+    return 'camera';
+  }
+
+  if (context.voiceCommandsReady) {
+    return 'voice';
+  }
+
+  return null;
 }
 
 /** Leaving a microphone that cannot record is always allowed; entering one needs it ready. */
 export function canSwitchCenterAction(
-  centerAction: NavCenterAction,
+  centerAction: ResolvedNavCenterAction,
   device: { hasCamera: boolean; voiceReady: boolean }
 ): boolean {
   return device.hasCamera && (centerAction === 'voice' || device.voiceReady);

@@ -8,6 +8,7 @@ status: shipped
 keywords: [setup, first run, welcome, get started, import, quick setup, personalized setup]
 routes:
   - /app/onboarding/landing
+  - /app/onboarding/setup-method
   - /app/onboarding/quick-preferences
   - /app/onboarding/personalized-preferences
   - /app/onboarding/training-setup
@@ -31,11 +32,13 @@ routes:
   - /app/onboarding/quick-goals
 sources:
   - app/app/onboarding/
+  - app/app/onboarding/setup-method.tsx
   - components/onboarding/
   - components/aiOnboarding/
   - utils/onboardingRoutes.ts
   - utils/aiOnboarding/
   - services/onboardingAnswersApply.ts
+  - services/onboardingCompletion.ts
   - services/aiOnboardingTurn.ts
   - utils/onboardingTraining.ts
   - utils/applyTrainingSetup.ts
@@ -44,14 +47,16 @@ tests:
   - utils/__tests__/onboardingTrainingFlow.test.ts
   - utils/__tests__/onboardingAiFlowWiring.test.ts
   - services/__tests__/onboardingAnswersApply.test.ts
+  - services/__tests__/onboardingCompletion.test.ts
   - services/__tests__/aiOnboardingTurn.test.ts
   - components/onboarding/__tests__/birthdayOptional.dom.test.tsx
   - components/onboarding/__tests__/OnboardingScrollScaffold.dom.test.tsx
   - components/onboarding/__tests__/onboardingScrollCue.test.ts
   - utils/__tests__/onboardingCycleLayout.test.ts
-testIds: []
+testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, onboarding-focus-skip, setup-method-personalized, setup-method-quick, setup-method-ai]
+settings: [tracking_focus]
 gates: [isAiConfigured]
-related: [home, navigation, ai-providers, on-device-ai, premium, cycle-tracking, data-management, whats-new]
+related: [tracking-focus, home, navigation, ai-providers, on-device-ai, premium, cycle-tracking, data-management, whats-new]
 runtime: []
 ---
 
@@ -59,7 +64,7 @@ runtime: []
 
 ## Overview
 
-A new install opens on the landing screen. From there a person chooses how to set up: a quick guided setup (7 steps), a personalized setup (11 steps) that adds calorie and macro detail, an AI-assisted setup that collects answers in a chat, or importing data (a backup, or another phone over light). The guided screens end on the nutrition results and a first workout, then Home.
+A new install opens on the landing screen, which asks "What would you like to track?" (Workouts, Nutrition, Both, or "Skip and show both"), saves via `setTrackingFocus`, and navigates to `/app/onboarding/setup-method`. From there a person chooses Personalized, Quick, or AI setup (with per-focus step counts: Quick 7/5/5, Personalized 11/9/9), or imports a backup/another phone from the landing header. Body stats stay on every guided focus, and `services/onboardingCompletion.ts` (`finishOnboarding`) commits the final state.
 
 ## Availability
 
@@ -72,13 +77,14 @@ A new install opens on the landing screen. From there a person chooses how to se
 
 ## Sub-features
 
-- `landing`: "Personalized setup", "Quick setup", "AI setup", "Import data", "Import data from another phone", plus "View terms" and "View privacy". Under the app name it says the logs are stored on the device and that anonymous crash reports are on, with where to turn them off (`onboarding.landing.crashReports`, filled from the live Settings and Tracking preferences labels).
-- `quick-setup`: preferences, body stats, goals, training setup (2 of 7), nutrition goals and results, first workout.
-- `personalized-setup`: the quick path plus cycle setup, experience, coach persona and the Musclog AI choice; 11 steps.
+- `landing`: asks "What would you like to track?" ("Workouts", "Nutrition", "Workouts & Nutrition", or "Skip and show both"), plus header import actions ("Import data", "Import data from another phone"), "View terms", "View privacy", and the anonymous crash-reports notice (`onboarding.landing.crashReports`, filled from live Settings labels).
+- `setup-method`: `/app/onboarding/setup-method` (`app/app/onboarding/setup-method.tsx`) offers "Personalized setup", "Quick setup", and "Set up with AI" with per-focus step counts from `onboardingScreens(method, focus)` (Quick 7/5/5; Personalized 11/9/9 for `both`/`workout`/`nutrition`).
+- `quick-setup`: preferences, training setup, goals (skipped on `workout`), body stats (always kept), AI step, nutrition results (skipped on `workout`), first workout (skipped on `nutrition`).
+- `personalized-setup`: the quick path plus experience, cycle question/setup, AI step, and coach persona; up to 11 steps (`both`) or 9 (`workout`/`nutrition`).
 - `ai-setup`: AI setup chat or a guided review (`ai-chat`, `ai-review`, `ai-provider`, `ai-external`); the answers are applied only after review.
 - `on-device-ai`: downloading or choosing the on-device model during setup.
 - `import`: restore a backup on the landing screen ("Import data"); optical import from another phone.
-- `training-setup`: where the person trains (gym, home, minimal) and starts the first gym and workout.
+- `training-setup`: where the person trains (gym, home, minimal) and starts the first gym and workout (`applyTrainingSetup(training, focus)`, starting comeback with `track: focus` when coming back).
 
 Quick setup, in order (`quick-preferences` → `training-setup` → `quick-goals` → `quick-body-stats` → AI step → `nutrition-goals-results` → `first-workout`):
 1. `quick-preferences`: units and the basics.
@@ -105,8 +111,8 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 
 ## User journeys
 
-1. Quick setup. Landing → "Quick setup" (7 steps). Preferences (units, gender) → body stats → goals → "How do you train?" (training setup) → nutrition goals → results → first workout → Home.
-2. Personalized setup. Landing → "Personalized setup" (11 steps): as quick, plus cycle setup, experience, coach persona and the Musclog AI choice.
+1. Quick setup. Landing → pick focus (or "Skip and show both") → `/app/onboarding/setup-method` → "Quick setup" (7 steps for both, 5 for workout or nutrition) → guided steps → `finishOnboarding` → Home.
+2. Personalized setup. Landing → pick focus → `/app/onboarding/setup-method` → "Personalized setup" (11 steps for both, 9 for workout or nutrition) → guided steps → `finishOnboarding` → Home. On a `workout` focus, `first-workout.tsx` calls `finishOnboarding` directly before navigating.
 3. AI setup. Landing → "AI setup" → the chat asks questions; review the summary; apply. Nothing is saved until the review is accepted.
 4. Restore from a backup. Landing → "Import data", pick the backup (and enter its passphrase if it is encrypted). On success the app opens Home with the restored data.
 5. Demo data (web). Open `/app/onboarding/landing?demoModeEnabled=true`: demo data is seeded and Home opens.
@@ -115,8 +121,8 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 
 ## Programmatic interaction
 
-- Routes: `/app/onboarding/landing` and the step routes named in the frontmatter (`/app/onboarding/<step>`). Query parameters `quickStep`, `quickTotal`, `nextRoute`, `mode` carry the setup state.
-- Stable test ids: none found in `app/app/onboarding/`. Locate controls by visible text from `lang/locales/en-us/onboarding.json`, e.g. "Get started", "Import data", "Quick setup", "Personalized setup", "AI setup".
+- Routes: `/app/onboarding/landing`, `/app/onboarding/setup-method`, and the step routes named in the frontmatter (`/app/onboarding/<step>`). Query parameters `quickStep`, `quickTotal`, `nextRoute`, `mode` carry the setup state.
+- Stable test ids: `onboarding-focus-workout`, `onboarding-focus-nutrition`, `onboarding-focus-both`, `onboarding-focus-skip` on `landing.tsx`; `setup-method-personalized`, `setup-method-quick`, `setup-method-ai` on `setup-method.tsx`. Other screens lack test ids; locate controls by visible text from `lang/locales/en-us/onboarding.json`.
 - Web demo seed: `?demoModeEnabled=true` (see journey 5).
 
 ## Verification
@@ -130,9 +136,9 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 
 ## Implementation references
 
-- Screens: `app/app/onboarding/landing.tsx`, `quick-*.tsx`, `personalized-*.tsx`, `training-setup.tsx`, `nutrition-goals*.tsx`, `first-workout.tsx`, `ai-*.tsx`, `on-device-ai*.tsx`, `musclog-api.tsx`, `coach-persona.tsx`, `cycle-setup.tsx`, `health-connect.tsx`.
-- Routes and step numbers: `utils/onboardingRoutes.ts` (`PERSONALIZED_SETUP_STEPS`, `PERSONALIZED_STEP`).
-- Apply: `services/onboardingAnswersApply.ts`, `utils/applyTrainingSetup.ts`, `utils/onboardingTraining.ts`.
+- Screens: `app/app/onboarding/landing.tsx`, `setup-method.tsx`, `quick-*.tsx`, `personalized-*.tsx`, `training-setup.tsx`, `nutrition-goals*.tsx`, `first-workout.tsx`, `ai-*.tsx`, `on-device-ai*.tsx`, `musclog-api.tsx`, `coach-persona.tsx`, `cycle-setup.tsx`, `health-connect.tsx`.
+- Routes and step numbers: `utils/onboardingRoutes.ts` (`onboardingScreens`, `onboardingStepCount`, `PERSONALIZED_SETUP_STEPS`, `PERSONALIZED_STEP`).
+- Apply and completion: `services/onboardingCompletion.ts` (`finishOnboarding`), `services/onboardingAnswersApply.ts`, `utils/applyTrainingSetup.ts`, `utils/onboardingTraining.ts`.
 - AI setup: `utils/aiOnboarding/` (contract, prompts, draft storage), `services/aiOnboardingTurn.ts`.
 - Components: `components/onboarding/` (choice cards, `OnboardingChoiceScaffold`) and `components/aiOnboarding/` (AI setup review and chat pieces).
 - Scrolling and the "more below" cue: `components/onboarding/OnboardingScrollScaffold.tsx` is the one shell for every onboarding screen with a scroller and a pinned footer: header, scroller (keyboard-aware on request), footer measured through `onHeightChange`, the cue drawn over the scroller above the footer, and `overlays` for modals. `landing.tsx`, `health-connect.tsx` and `musclog-api.tsx` wire `useScrollFade` themselves.
@@ -151,5 +157,5 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 ## Verification status
 
 - Source: read for the landing screen, the step routes and the apply services.
-- Tests: route, training-flow, AI-wiring and apply tests exist; no test drives the full setup on a device.
+- Tests: route, training-flow, completion (`onboardingCompletion.test.ts`), AI-wiring and apply tests exist; no test drives the full setup on a device.
 - Runtime: not exercised.

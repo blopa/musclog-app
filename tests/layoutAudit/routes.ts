@@ -48,6 +48,7 @@ export const MAIN_ROUTES: AuditRoute[] = [
 
 export const ONBOARDING_ROUTES: AuditRoute[] = [
   { name: 'landing', path: '/onboarding/landing', file: 'onboarding/landing' },
+  { name: 'setup-method', path: '/onboarding/setup-method', file: 'onboarding/setup-method' },
   { name: 'quick-goals', path: '/onboarding/quick-goals', file: 'onboarding/quick-goals' },
   {
     name: 'quick-body-stats',

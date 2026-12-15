@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
-import convert from 'convert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,11 +16,7 @@ import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScro
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
-import {
-  CURRENT_ONBOARDING_VERSION,
-  TEMP_NUTRITION_PLAN,
-  TRAINING_SETUP_DATA,
-} from '@/constants/misc';
+import { TEMP_NUTRITION_PLAN, TRAINING_SETUP_DATA } from '@/constants/misc';
 import {
   CALORIES_FOR_CARBS,
   CALORIES_FOR_FAT,
@@ -29,30 +24,20 @@ import {
   CALORIES_FOR_PROTEIN,
 } from '@/constants/nutrition';
 import { type EatingPhase } from '@/database/models';
-import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
-import { NutritionGoalService } from '@/database/services/NutritionGoalService';
-import { UserMetricService } from '@/database/services/UserMetricService';
 import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { applyTrainingSetup } from '@/utils/applyTrainingSetup';
-import { localDayKeyPlusCalendarDays, localDayStartMs } from '@/utils/calendarDate';
+import { finishOnboarding } from '@/services/onboardingCompletion';
 import { inBackground } from '@/utils/inBackground';
+import { type NutritionPlan } from '@/utils/nutritionCalculator';
 import {
-  fiberFromCalories,
-  generateWeeklyCheckins,
-  inchesToCm,
-  NutritionPlan,
-} from '@/utils/nutritionCalculator';
-import {
+  onboardingProgress,
   personalizedClosingProgress,
   personalizedTotalFromParam,
   PROFILE_ROUTE,
-  resolveResultsCompletion,
 } from '@/utils/onboardingRoutes';
-import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { parseTrainingSetup } from '@/utils/onboardingTraining';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -64,7 +49,7 @@ export default function NutritionGoalsResults() {
   const { t } = useTranslation();
   const router = useRouter();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
-  const { units, useBfForCalculations } = useSettings();
+  const { units, useBfForCalculations, trackingFocus } = useSettings();
   const weightUnitKey = getWeightUnitI18nKey(units);
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const { formatEnergy, formatEnergyWithUnit, unitLabel } = useEnergyUnit();
@@ -80,7 +65,8 @@ export default function NutritionGoalsResults() {
   const aiGenerated = params.aiGenerated === 'true';
   const isQuickSetup = params.quickSetup === 'true';
   const isPersonalizedSetup = params.personalizedSetup === 'true';
-  const personalizedTotal = personalizedTotalFromParam(params.quickTotal);
+  const personalizedTotal = personalizedTotalFromParam(params.quickTotal, trackingFocus);
+  const quickResultsProgress = onboardingProgress('quick', trackingFocus, 'results');
   const isProfileContext = params.context === 'profile';
   const [isSaving, setIsSaving] = useState(false);
   const [storedPlan, setStoredPlan] = useState<NutritionPlan | null>(null);
@@ -322,95 +308,23 @@ export default function NutritionGoalsResults() {
 
     setIsSaving(true);
     try {
-      if (aiGenerated && parsedPlan) {
-        let heightM = 0;
-        let currentBodyFatPercent: number | null = null;
-
-        try {
-          const [latestHeight, latestBodyFat] = await Promise.all([
-            UserMetricService.getLatest('height'),
-            UserMetricService.getLatest('body_fat'),
-          ]);
-          const heightDec = await latestHeight?.getDecrypted();
-          const bodyFatDec = await latestBodyFat?.getDecrypted();
-
-          if (heightDec) {
-            const rawHeight = heightDec.value;
-            const heightUnit = heightDec.unit;
-            const heightCm = heightUnit === 'in' ? inchesToCm(rawHeight) : rawHeight;
-            heightM = convert(heightCm, 'cm').to('m') as number;
-          }
-
-          if (
-            useBfForCalculations &&
-            bodyFatDec &&
-            bodyFatDec.value >= 1 &&
-            bodyFatDec.value <= 99
-          ) {
-            currentBodyFatPercent = bodyFatDec.value;
-          }
-        } catch (e) {
-          console.warn('Could not fetch height/bodyFat for target metrics:', e);
-        }
-
-        const fiber = fiberFromCalories(parsedPlan.targetCalories);
-
-        const startDate = Date.now();
-        const targetDate = localDayKeyPlusCalendarDays(
-          localDayStartMs(new Date(startDate)),
-          parsedPlan.projectionDays
-        );
-
-        const savedGoal = await NutritionGoalService.saveGoals({
-          totalCalories: parsedPlan.targetCalories,
-          protein: parsedPlan.protein,
-          carbs: parsedPlan.carbs,
-          fats: parsedPlan.fats,
-          fiber,
-          eatingPhase: eatingPhase,
-          targetWeight: parsedPlan.projectedWeightKg,
-          targetBodyFat: parsedPlan.targetBodyFat,
-          targetBMI: parsedPlan.targetBMI,
-          targetFFMI: parsedPlan.targetFFMI,
-          targetDate,
-        });
-
-        if (parsedPlan.projectionDays > 7) {
-          const weeklyData = generateWeeklyCheckins(
-            parsedPlan,
-            startDate,
-            targetDate,
-            heightM,
-            currentBodyFatPercent
-          );
-
-          if (weeklyData.length > 0) {
-            await NutritionCheckinService.createBatch(savedGoal.id, weeklyData);
-          }
-        }
-      }
-
       const training = isProfileContext
         ? null
         : parseTrainingSetup(await AsyncStorage.getItem(TRAINING_SETUP_DATA));
-      const completion = resolveResultsCompletion({
+      const result = await finishOnboarding({
+        focus: trackingFocus,
         context: isProfileContext ? 'profile' : 'onboarding',
-        hasTraining: training !== null,
+        training,
+        plan: aiGenerated ? parsedPlan : null,
+        saveNutritionGoal: aiGenerated,
+        eatingPhase,
+        useBfForCalculations,
         isWeb: Platform.OS === 'web',
         mode: isPersonalizedSetup ? 'personalized' : 'quick',
-        total: personalizedTotalFromParam(params.quickTotal),
+        total: personalizedTotal,
       });
-      if (completion.applyTraining && training) {
-        await applyTrainingSetup(training);
-      }
 
-      if (completion.completeOnboarding) {
-        await setOnboardingCompleted(CURRENT_ONBOARDING_VERSION);
-      } else {
-        await AsyncStorage.removeItem(TEMP_NUTRITION_PLAN);
-      }
-
-      router.replace(completion.route as never);
+      router.replace(result.route as never);
     } catch (error) {
       console.error('Error saving nutrition goals:', error);
       showSnackbar('error', t('nutritionGoals.errorSaving'));
@@ -546,10 +460,17 @@ export default function NutritionGoalsResults() {
       scrollRef={scrollViewRef}
       header={
         <>
-          {isQuickSetup ? <QuickSetupProgressBar current={6} total={7} /> : null}
+          {isQuickSetup ? (
+            <QuickSetupProgressBar
+              current={quickResultsProgress.step}
+              total={quickResultsProgress.total}
+            />
+          ) : null}
           {isPersonalizedSetup ? (
             <QuickSetupProgressBar
-              current={personalizedClosingProgress('results', personalizedTotal).step}
+              current={
+                personalizedClosingProgress('results', personalizedTotal, trackingFocus).step
+              }
               total={personalizedTotal}
             />
           ) : null}

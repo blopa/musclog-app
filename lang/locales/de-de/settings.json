@@ -702,7 +702,11 @@
       "testAlert": "Test-Pausenhinweis senden",
       "openSystemSettings": "Systemeinstellungen für Benachrichtigungen öffnen",
       "updateInterval": "Trainingsuhr aktualisieren alle",
-      "updateIntervalOption": "{{seconds}} s"
+      "updateIntervalOption": "{{seconds}} s",
+      "hiddenByFocus": {
+        "nutrition": "Trainingserinnerungen sind ausgeblendet, da dein Fokus auf Ernährung liegt.",
+        "workout": "Ernährungserinnerungen sind ausgeblendet, da dein Fokus auf Training liegt."
+      }
     },
     "supportProject": {
       "title": "Projekt unterstützen"
@@ -853,6 +857,24 @@
             "label": "Kompakt",
             "description": "Letzte 30 Tage, je eine dünne Zeile"
           }
+        }
+      }
+    },
+    "trackingFocus": {
+      "sectionTitle": "Was du erfasst",
+      "sectionSubtitle": "Gestaltet Startseite, Verknüpfungen und Erinnerungen. Alles bleibt über das Menü erreichbar und dein Verlauf bleibt unberührt.",
+      "options": {
+        "both": {
+          "label": "Trainings & Ernährung",
+          "description": "Volle Startseite für Training und Ernährungserfassung"
+        },
+        "workout": {
+          "label": "Trainings",
+          "description": "Heutiges Training, Wochenfortschritt und letzte Einheiten"
+        },
+        "nutrition": {
+          "label": "Ernährung",
+          "description": "Tageskalorien, Makros und zuletzt erfasste Lebensmittel"
         }
       }
     }

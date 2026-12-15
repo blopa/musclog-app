@@ -23,14 +23,16 @@ import {
   PlatedOptionTile,
 } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
+import { tracksNutrition } from '@/constants/trackingFocus';
 import { type LiftingExperience } from '@/database/models/User';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type ActivityLevel } from '@/utils/aiOnboarding/contract';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
-import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
+import { onboardingProgress } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { isPlated } from '@/utils/skin';
 
@@ -208,6 +210,8 @@ export default function PersonalizedExperienceScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const { trackingFocus } = useSettings();
+  const { step, total } = onboardingProgress('personalized', trackingFocus, 'experience');
   const [experience, setExperience] = useState<LiftingExperience>('beginner');
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>(2);
   const [isSaving, setIsSaving] = useState(false);
@@ -242,7 +246,11 @@ export default function PersonalizedExperienceScreen() {
       await mergePersonalizedSetup({ liftingExperience: experience, activityLevel });
 
       await setCurrentOnboardingStep('/app/onboarding/personalized-experience');
-      router.navigate('/app/onboarding/personalized-goals');
+      router.navigate(
+        tracksNutrition(trackingFocus)
+          ? '/app/onboarding/personalized-goals'
+          : '/app/onboarding/personalized-body-stats'
+      );
     } catch (e) {
       console.error('Error saving personalized experience:', e);
     } finally {
@@ -267,12 +275,7 @@ export default function PersonalizedExperienceScreen() {
 
   return (
     <OnboardingScrollScaffold
-      header={
-        <QuickSetupProgressBar
-          current={PERSONALIZED_STEP.experience}
-          total={PERSONALIZED_SETUP_STEPS}
-        />
-      }
+      header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
     >
       <View className="px-6 pt-6">

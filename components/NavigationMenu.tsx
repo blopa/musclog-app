@@ -215,9 +215,14 @@ export const NavigationMenu = memo(function NavigationMenu({
   const weeklyReview = useWeeklyReviewStatus();
   const { 1: navSlot1, 2: navSlot2, 3: navSlot3 } = rawSlots;
   const hasCamera = useHasCamera();
-  const { navCenterAction, voiceAutoSendSeconds } = useSettings();
+  const { navCenterAction, voiceAutoSendSeconds, trackingFocus, isAiConfigured } = useSettings();
   const voiceReady = isSpeechReady(useSpeechAvailability());
-  const centerAction = resolveNavCenterAction(navCenterAction, { hasCamera });
+  const voiceCommandsReady = voiceReady && isAiConfigured;
+  const centerAction = resolveNavCenterAction(navCenterAction, {
+    hasCamera,
+    focus: trackingFocus,
+    voiceCommandsReady,
+  });
   const canSwitchCenter =
     centerAction !== null && canSwitchCenterAction(centerAction, { hasCamera, voiceReady });
   const insets = useAppSafeAreaInsets();

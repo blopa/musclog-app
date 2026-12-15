@@ -414,10 +414,13 @@ export function parseVoiceAutoSendSeconds(raw: string | null | undefined): Voice
 }
 
 export const NAV_CENTER_ACTIONS = ['camera', 'voice'] as const;
-export type NavCenterAction = (typeof NAV_CENTER_ACTIONS)[number];
+export type ResolvedNavCenterAction = (typeof NAV_CENTER_ACTIONS)[number];
+
+export const NAV_CENTER_ACTION_CHOICES = ['auto', ...NAV_CENTER_ACTIONS] as const;
+export type NavCenterAction = (typeof NAV_CENTER_ACTION_CHOICES)[number];
 
 export function parseNavCenterAction(raw: string | null | undefined): NavCenterAction {
-  return NAV_CENTER_ACTIONS.find((option) => option === raw) ?? 'camera';
+  return NAV_CENTER_ACTION_CHOICES.find((option) => option === raw) ?? 'auto';
 }
 
 export const SPEECH_ENGINE_SETTING_TYPE = 'speech_engine';
@@ -500,3 +503,5 @@ export function serializeAppLockScopes(scopes: readonly AppLockScope[]): string 
 }
 
 export const YEAR_REVIEW_DISMISSED_YEAR_SETTING_TYPE = 'year_review_dismissed_year';
+
+export const TRACKING_FOCUS_SETTING_TYPE = 'tracking_focus';

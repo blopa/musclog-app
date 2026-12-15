@@ -93,6 +93,66 @@ describe('detectLapse', () => {
 
     expect(lapse.workoutGapDays).toBe(14);
   });
+
+  it('ignores food lapse and food activity when focus is workout', () => {
+    const lapse = detectLapse(
+      input({
+        lastWorkoutAt: daysAgo(1),
+        lastFoodAt: daysAgo(40),
+        lastWeighInAt: null,
+      }),
+      'workout'
+    );
+
+    expect(lapse.eligible).toBe(false);
+    expect(lapse.suggestedTrack).toBeNull();
+    expect(lapse.foodGapDays).toBeNull();
+    expect(lapse.lastActivityAt).toBe(daysAgo(1));
+
+    const workoutOnlyLapse = detectLapse(
+      input({
+        lastWorkoutAt: daysAgo(40),
+        lastFoodAt: daysAgo(2),
+        lastWeighInAt: null,
+      }),
+      'workout'
+    );
+
+    expect(workoutOnlyLapse.eligible).toBe(true);
+    expect(workoutOnlyLapse.suggestedTrack).toBe('workout');
+    expect(workoutOnlyLapse.foodGapDays).toBeNull();
+    expect(workoutOnlyLapse.lastActivityAt).toBe(daysAgo(40));
+  });
+
+  it('ignores workout lapse and workout activity when focus is nutrition, while keeping weigh-ins', () => {
+    const lapse = detectLapse(
+      input({
+        lastWorkoutAt: daysAgo(40),
+        lastFoodAt: daysAgo(1),
+        lastWeighInAt: null,
+      }),
+      'nutrition'
+    );
+
+    expect(lapse.eligible).toBe(false);
+    expect(lapse.suggestedTrack).toBeNull();
+    expect(lapse.workoutGapDays).toBeNull();
+    expect(lapse.lastActivityAt).toBe(daysAgo(1));
+
+    const nutritionOnlyLapse = detectLapse(
+      input({
+        lastWorkoutAt: daysAgo(2),
+        lastFoodAt: daysAgo(40),
+        lastWeighInAt: daysAgo(5),
+      }),
+      'nutrition'
+    );
+
+    expect(nutritionOnlyLapse.eligible).toBe(true);
+    expect(nutritionOnlyLapse.suggestedTrack).toBe('nutrition');
+    expect(nutritionOnlyLapse.workoutGapDays).toBeNull();
+    expect(nutritionOnlyLapse.lastActivityAt).toBe(daysAgo(5));
+  });
 });
 
 describe('breakLengthForDays', () => {

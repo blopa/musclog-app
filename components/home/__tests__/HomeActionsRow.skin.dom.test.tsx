@@ -13,6 +13,9 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useAvailableHomeActions', () => ({
   useAvailableHomeActions: () => ['start_workout', 'track_food', 'my_meals', 'add_note'],
 }));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ trackingFocus: 'both' }),
+}));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('lucide-react-native', () => ({
   BookOpen: () => null,

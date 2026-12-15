@@ -51,7 +51,12 @@ jest.mock('@/hooks/useNavigationItems', () => ({
   }),
 }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ navCenterAction: 'camera', voiceAutoSendSeconds: 0 }),
+  useSettings: () => ({
+    navCenterAction: 'camera',
+    voiceAutoSendSeconds: 0,
+    trackingFocus: 'both',
+    isAiConfigured: false,
+  }),
 }));
 jest.mock('@/hooks/useSpeechAvailability', () => ({ useSpeechAvailability: () => ({}) }));
 jest.mock('@/hooks/useWeeklyReviewStatus', () => ({ useWeeklyReviewStatus: () => null }));

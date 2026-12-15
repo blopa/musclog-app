@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { type TrackingFocus, tracksNutrition } from '@/constants/trackingFocus';
 import { database } from '@/database';
 import NutritionCheckin from '@/database/models/NutritionCheckin';
 import type WeeklyReview from '@/database/models/WeeklyReview';
@@ -16,6 +17,7 @@ import {
 } from '@/services/notificationScheduling';
 import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
 import { isSuppressed, planNutritionOverview } from '@/utils/notificationPolicy';
+import { weeklyReviewHalves } from '@/utils/weeklyReviewEmptyState';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 
 export class NutritionNotificationService {
@@ -48,18 +50,19 @@ export class NutritionNotificationService {
     );
   }
 
-  static async scheduleCheckinNotifications() {
+  static async scheduleCheckinNotifications(options: { focus?: TrackingFocus } = {}) {
     if (Platform.OS === 'web') {
       return;
     }
 
     const isNotificationsEnabled = await SettingsService.getNotifications();
 
-    await NutritionNotificationService.scheduleWeeklyReviewNotification();
+    await NutritionNotificationService.scheduleWeeklyReviewNotification({ focus: options.focus });
 
     await cancelScheduledByType('nutrition-checkin');
 
-    if (!isNotificationsEnabled) {
+    const focus = options.focus ?? (await SettingsService.get(SETTINGS.trackingFocus));
+    if (!isNotificationsEnabled || !tracksNutrition(focus)) {
       return;
     }
 
@@ -107,30 +110,44 @@ export class NutritionNotificationService {
     }
   }
 
-  static async scheduleWeeklyReviewNotification(): Promise<void> {
+  static async scheduleWeeklyReviewNotification(
+    options: { focus?: TrackingFocus } = {}
+  ): Promise<void> {
     if (Platform.OS === 'web') {
       return;
     }
 
-    const [enabled, allowed, weekday, scheduled, goal, intuitive] = await Promise.all([
-      SettingsService.getNotifications(),
-      SettingsService.get(SETTINGS.notificationsWeeklyReview),
-      SettingsService.get(SETTINGS.reviewWeekday),
-      Notifications.getAllScheduledNotificationsAsync(),
-      NutritionGoalService.getCurrent(),
-      SettingsService.getIntuitiveEatingMode(),
-    ]);
+    const [enabled, allowed, weekday, focus, scheduled, goal, intuitive, completedWorkouts] =
+      await Promise.all([
+        SettingsService.getNotifications(),
+        SettingsService.get(SETTINGS.notificationsWeeklyReview),
+        SettingsService.get(SETTINGS.reviewWeekday),
+        options.focus ?? SettingsService.get(SETTINGS.trackingFocus),
+        Notifications.getAllScheduledNotificationsAsync(),
+        NutritionGoalService.getCurrent(),
+        SettingsService.getIntuitiveEatingMode(),
+        database
+          .get('workout_logs')
+          .query(Q.where('completed_at', Q.notEq(null)), Q.where('deleted_at', Q.eq(null)))
+          .fetchCount(),
+      ]);
     const period = weeklyReviewPeriod(new Date(), weekday);
     const reviews = await database
       .get<WeeklyReview>('weekly_reviews')
       .query(Q.where('period_end', period.end), Q.where('deleted_at', Q.eq(null)))
       .fetch();
-    const reviewed = reviews.some(
-      (row) =>
-        (row.nutritionGoalId ?? null) === (goal?.id ?? null) &&
-        row.trainingReviewedAt &&
-        (!goal || intuitive || row.nutritionReviewedAt)
-    );
+    const halves = weeklyReviewHalves(focus, {
+      everWorkout: completedWorkouts > 0,
+      hasGoal: !!goal,
+      intuitive,
+    });
+    const trainingDone = !halves.training || reviews.some((row) => !!row.trainingReviewedAt);
+    const nutritionDone =
+      !halves.nutrition ||
+      reviews.some(
+        (row) => (row.nutritionGoalId ?? null) === (goal?.id ?? null) && !!row.nutritionReviewedAt
+      );
+    const reviewed = trainingDone && nutritionDone;
     let date = new Date(reviewed ? period.next : period.end);
     date.setHours(8, 0, 0, 0);
     if (date.getTime() <= Date.now()) {

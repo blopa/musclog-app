@@ -22,6 +22,7 @@ import {
   Rows3,
   Sun,
   Utensils,
+  UtensilsCrossed,
   Wheat,
   Wine,
   Zap,
@@ -32,6 +33,7 @@ import { Platform, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { useHasCamera } from '@/components/CameraView';
 import {
   HOME_ACTIONS,
   homeActionListLabel,
@@ -59,11 +61,12 @@ import {
   type HomeSummaryCard,
   NAV_CENTER_ACTIONS,
   NAV_ITEM_KEYS,
-  type NavCenterAction,
   type NavItemKey,
+  type ResolvedNavCenterAction,
   THEME_IDS,
   type ThemeOption,
 } from '@/constants/settings';
+import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 import { useSnackbar } from '@/context/SnackbarContext';
 import SettingsService from '@/database/services/SettingsService';
 import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
@@ -72,6 +75,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
+import { setTrackingFocus } from '@/services/trackingFocus';
 import { inBackground } from '@/utils/inBackground';
 import {
   binaryToSelectedMacros,
@@ -79,8 +83,9 @@ import {
   type NutritionDisplayMacro,
   selectedMacrosToBinary,
 } from '@/utils/nutritionDisplay';
-import { speechCanBeSetUp } from '@/utils/speechAvailability';
+import { isSpeechReady, speechCanBeSetUp } from '@/utils/speechAvailability';
 import { changeThemeAnimated } from '@/utils/themeTransition';
+import { resolveNavCenterAction } from '@/utils/voiceInput';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -117,7 +122,7 @@ const HOME_HEATMAPS_ICON: Record<HomeHeatmaps, typeof LayoutGrid> = {
 };
 
 const NAV_CENTER_ACTION_CHOICES: Record<
-  NavCenterAction,
+  ResolvedNavCenterAction,
   { icon: typeof Camera; labelKey: string; descriptionKey: string }
 > = {
   camera: {
@@ -157,6 +162,12 @@ const HOME_HEATMAP_LAYOUT_ICON: Record<HomeHeatmapLayout, typeof LayoutGrid> = {
   compact: Rows3,
 };
 
+const TRACKING_FOCUS_ICON: Record<TrackingFocus, typeof LayoutGrid> = {
+  both: LayoutGrid,
+  workout: Dumbbell,
+  nutrition: UtensilsCrossed,
+};
+
 const THEME_OPTIONS = ['system', ...THEME_IDS] as const satisfies readonly ThemeOption[];
 
 const THEME_ICON: Record<ThemeOption, typeof Monitor> = {
@@ -179,6 +190,8 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const { rawSlots, isCycleActive, setNavSlot } = useNavigationItems();
   const {
     theme: themePreference,
+    trackingFocus,
+    isAiConfigured,
     showHomeSteps,
     homeHeatmaps,
     homeHeatmapLayout,
@@ -188,8 +201,12 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     animatedLoggy,
     showLoggy,
   } = useSettings();
+  const hasCamera = useHasCamera();
   const speechAvailability = useSpeechAvailability();
+  const voiceReady = isSpeechReady(speechAvailability);
+  const voiceCommandsReady = voiceReady && isAiConfigured;
 
+  const [trackingFocusPopupVisible, setTrackingFocusPopupVisible] = useState(false);
   const [centerActionPopupVisible, setCenterActionPopupVisible] = useState(false);
   const [themePopupVisible, setThemePopupVisible] = useState(false);
   const [activeSlot, setActiveSlot] = useState<SlotNumber | null>(null);
@@ -225,7 +242,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     inBackground(
       SettingsService.getHomeActions().then((raw) => {
         const stored = parseHomeActions(raw);
-        const reconciled = reconcileHomeActions(stored, available);
+        const reconciled = reconcileHomeActions(stored, available, trackingFocus);
         setSelectedHomeActions(reconciled);
         if (reconciled !== stored) {
           inBackground(
@@ -236,7 +253,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
       }),
       'VisualSettingsModal.SettingsService.getHomeActions'
     );
-  }, [visible]);
+  }, [visible, trackingFocus]);
 
   const handleThemeChange = async (option: ThemeOption) => {
     setThemePopupVisible(false);
@@ -273,13 +290,26 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     await SettingsService.set(SETTINGS.foodDiaryGrouping, grouping);
   };
 
-  const handleCenterActionChange = async (choice: NavCenterAction) => {
+  const TrackingFocusIcon = TRACKING_FOCUS_ICON[trackingFocus];
+
+  const handleTrackingFocusChange = async (focus: TrackingFocus) => {
+    setTrackingFocusPopupVisible(false);
+    await setTrackingFocus(focus);
+  };
+
+  const handleCenterActionChange = async (choice: ResolvedNavCenterAction) => {
     setCenterActionPopupVisible(false);
     await SettingsService.set(SETTINGS.navCenterAction, choice);
   };
 
-  const canChooseVoice = speechCanBeSetUp(speechAvailability) || navCenterAction === 'voice';
-  const centerAction = NAV_CENTER_ACTION_CHOICES[navCenterAction];
+  const resolvedCenterAction: ResolvedNavCenterAction =
+    resolveNavCenterAction(navCenterAction, {
+      hasCamera,
+      focus: trackingFocus,
+      voiceCommandsReady,
+    }) ?? 'camera';
+  const canChooseVoice = speechCanBeSetUp(speechAvailability) || resolvedCenterAction === 'voice';
+  const centerAction = NAV_CENTER_ACTION_CHOICES[resolvedCenterAction];
   const CenterIcon = centerAction.icon;
   const foodGrouping = FOOD_DIARY_GROUPING_CHOICES[foodDiaryGrouping];
   const ThemeIcon = THEME_ICON[themePreference];
@@ -374,6 +404,27 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   return (
     <FullScreenModal visible={visible} onClose={onClose} title={t('settings.visualSettings.title')}>
       <View className="gap-8 py-6">
+        <View
+          style={{
+            marginHorizontal: theme.spacing.padding.base,
+          }}
+        >
+          <Text className="mb-1 px-1 text-lg font-semibold text-text-primary">
+            {t('settings.trackingFocus.sectionTitle')}
+          </Text>
+          <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
+            {t('settings.trackingFocus.sectionSubtitle')}
+          </Text>
+          <PickerButton
+            testID="visual-settings-tracking-focus"
+            icon={
+              <TrackingFocusIcon size={theme.iconSize.md} color={theme.colors.accent.primary} />
+            }
+            label={t(`settings.trackingFocus.options.${trackingFocus}.label`)}
+            onPress={() => setTrackingFocusPopupVisible(true)}
+          />
+        </View>
+
         <View
           style={{
             marginHorizontal: theme.spacing.padding.base,
@@ -495,20 +546,27 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
             marginHorizontal: theme.spacing.padding.base,
           }}
         >
-          <Text className="mb-1 px-1 text-lg font-semibold text-text-primary">
-            {t('settings.homeSummaryCard.sectionTitle')}
-          </Text>
-          <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
-            {t('settings.homeSummaryCard.sectionSubtitle')}
-          </Text>
-          <PickerButton
-            icon={
-              <HomeSummaryCardIcon size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            }
-            label={t(`settings.homeSummaryCard.options.${homeSummaryCard}.label`)}
-            onPress={() => setHomeCardPopupVisible(true)}
-          />
-          <View className="mt-4">
+          {trackingFocus === 'both' ? (
+            <>
+              <Text className="mb-1 px-1 text-lg font-semibold text-text-primary">
+                {t('settings.homeSummaryCard.sectionTitle')}
+              </Text>
+              <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
+                {t('settings.homeSummaryCard.sectionSubtitle')}
+              </Text>
+              <PickerButton
+                icon={
+                  <HomeSummaryCardIcon
+                    size={theme.iconSize.md}
+                    color={theme.colors.accent.primary}
+                  />
+                }
+                label={t(`settings.homeSummaryCard.options.${homeSummaryCard}.label`)}
+                onPress={() => setHomeCardPopupVisible(true)}
+              />
+            </>
+          ) : null}
+          <View className={trackingFocus === 'both' ? 'mt-4' : undefined}>
             <ToggleInput
               items={[
                 {
@@ -625,13 +683,26 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
         items={menuItems}
       />
       <BottomPopUpMenu
+        visible={trackingFocusPopupVisible}
+        onClose={() => setTrackingFocusPopupVisible(false)}
+        title={t('settings.trackingFocus.sectionTitle')}
+        subtitle={t('settings.trackingFocus.sectionSubtitle')}
+        items={TRACKING_FOCUSES.map((focus) => ({
+          icon: TRACKING_FOCUS_ICON[focus],
+          selected: focus === trackingFocus,
+          title: t(`settings.trackingFocus.options.${focus}.label`),
+          description: t(`settings.trackingFocus.options.${focus}.description`),
+          onPress: () => void handleTrackingFocusChange(focus),
+        }))}
+      />
+      <BottomPopUpMenu
         visible={centerActionPopupVisible}
         onClose={() => setCenterActionPopupVisible(false)}
         title={t('settings.visualSettings.centerButton.popupTitle')}
         subtitle={t('settings.visualSettings.centerButton.popupSubtitle')}
         items={NAV_CENTER_ACTIONS.map((choice) => ({
           icon: NAV_CENTER_ACTION_CHOICES[choice].icon,
-          selected: choice === navCenterAction,
+          selected: choice === resolvedCenterAction,
           title: t(NAV_CENTER_ACTION_CHOICES[choice].labelKey),
           description: t(NAV_CENTER_ACTION_CHOICES[choice].descriptionKey),
           onPress: () => handleCenterActionChange(choice),

@@ -702,7 +702,11 @@
       "testAlert": "Invia un avviso di recupero di prova",
       "openSystemSettings": "Apri le impostazioni di notifica del sistema",
       "updateInterval": "Aggiorna l'orologio dell'allenamento ogni",
-      "updateIntervalOption": "{{seconds}} s"
+      "updateIntervalOption": "{{seconds}} s",
+      "hiddenByFocus": {
+        "nutrition": "I promemoria di allenamento sono nascosti perché ti stai concentrando sull'alimentazione.",
+        "workout": "I promemoria alimentari sono nascosti perché ti stai concentrando sugli allenamenti."
+      }
     },
     "supportProject": {
       "title": "Sostieni il progetto"
@@ -853,6 +857,24 @@
             "label": "Compatta",
             "description": "Ultimi 30 giorni, una riga sottile per ciascuna"
           }
+        }
+      }
+    },
+    "trackingFocus": {
+      "sectionTitle": "Cosa monitori",
+      "sectionSubtitle": "Modella la Home, le scorciatoie e i promemoria. Tutto resta raggiungibile dal menu e la tua cronologia non viene mai toccata.",
+      "options": {
+        "both": {
+          "label": "Allenamenti e alimentazione",
+          "description": "Home completa per allenamenti e diario alimentare"
+        },
+        "workout": {
+          "label": "Allenamenti",
+          "description": "Allenamento di oggi, progressi settimanali e sessioni recenti"
+        },
+        "nutrition": {
+          "label": "Alimentazione",
+          "description": "Calorie giornaliere, macronutrienti e alimenti recenti"
         }
       }
     }

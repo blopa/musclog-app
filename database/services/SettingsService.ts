@@ -94,6 +94,7 @@ import {
 } from '@/utils/notificationPolicy';
 import { createSerialQueue } from '@/utils/serialQueue';
 import { normalizeThemeOption } from '@/utils/themeSelection';
+import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 import { getDefaultUnits } from '@/utils/units';
 
 type SettingValueUpdate = {
@@ -844,9 +845,9 @@ export class SettingsService {
 
   static async getNavSlot(slot: 1 | 2 | 3): Promise<NavItemKey> {
     const defaults: Record<1 | 2 | 3, NavItemKey> = {
-      1: 'workouts',
-      2: 'food',
-      3: 'profile',
+      1: FOCUS_PRESETS.both.navSlot1,
+      2: FOCUS_PRESETS.both.navSlot2,
+      3: FOCUS_PRESETS.both.navSlot3,
     };
     let type = NAV_SLOT_3_SETTING_TYPE;
     if (slot === 1) {
@@ -998,7 +999,7 @@ export class SettingsService {
     await SettingsService.setSettingValues([{ type, value }]);
   }
 
-  private static async setSettingValues(updates: SettingValueUpdate[]) {
+  static async setSettingValues(updates: readonly SettingValueUpdate[]) {
     const now = Date.now();
     const dedupedUpdates = Array.from(
       updates

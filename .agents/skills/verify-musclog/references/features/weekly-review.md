@@ -41,9 +41,9 @@ tests:
   - components/nutrition/__tests__/foodReviewCardSlot.test.ts
   - hooks/__tests__/useWeeklyReviewOverview.test.ts
 testIds: [weekly-review, review-training, review-training-decision, review-training-comeback, review-nutrition, review-large-change, review-below-floor, weekly-review-welcome, weekly-review-entry]
-settings: [notifications_weekly_review, weekly_review_welcome_seen, review_weekday]
+settings: [tracking_focus, notifications_weekly_review, weekly_review_welcome_seen, review_weekday]
 tables: [weekly_reviews]
-related: [progress-analytics, comeback-mode, nutrition-goals, workout-session, workout-library, food-diary, home, notifications]
+related: [tracking-focus, progress-analytics, comeback-mode, nutrition-goals, workout-session, workout-library, food-diary, home, notifications]
 runtime: []
 ---
 
@@ -59,6 +59,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 - The training half needs no nutrition goal and works with intuitive eating on. The screen says so in the copy "Training is available without a nutrition goal."
 - Nutrition recommendations need enough evidence: food logged on at least `minFoodDays` (5) of the seven days and at least `minWeightEntries` (3) weigh-ins, from `data/rules/progression.json` (`weeklyReview`). Below that the targets are shown as "Estimate" and cannot be applied.
 - A training decision is not asked of a person who has never finished a workout; that half counts as done.
+- Tracking focus: `weeklyReviewHalves(focus, status)` in `utils/weeklyReviewEmptyState.ts` decides which halves count across `loadStatus`, `overview().ready`, and the reminder. The screen (`app/app/(tabs)/weekly-review.tsx`) hides the half outside the user's `tracking_focus` (`tracksWorkouts` / `tracksNutrition`).
 - The screen sits behind the app lock for the `workout` and `nutrition` scopes (`WEEKLY_REVIEW_LOCK_AREAS` in the screen).
 - Reminder: optional, off by default (`notifications_weekly_review`). The welcome sheet appears once, controlled by `weekly_review_welcome_seen`.
 
@@ -121,7 +122,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 - Screen: `app/app/(tabs)/weekly-review.tsx` (all writes go through one `run()` that sets busy, shows errors and reloads).
 - Components: `components/weeklyReview/` (`TrainingReviewSection.tsx`, `NutritionReviewSection.tsx`, `TargetsEditorSheet.tsx`, `WeeklyReviewWelcome.tsx`, `trainingDecisionCopy.ts`); entry card `components/WeeklyReviewCard.tsx`.
 - Service: `database/services/WeeklyReviewService.ts` (`overview()`, `decide()`); schema `database/weeklyReviewSchema.ts` (`weekly_reviews`).
-- Rules: `utils/weeklyTrainingRecommendation.ts`, `utils/trainingWeekDecision.ts`, `utils/trainingWeekOverride.ts`.
+- Rules: `utils/weeklyTrainingRecommendation.ts`, `utils/trainingWeekDecision.ts`, `utils/trainingWeekOverride.ts`, `utils/weeklyReviewEmptyState.ts` (`weeklyReviewHalves`).
 - Status and hooks: `hooks/useWeeklyReviewOverview.ts`, `hooks/useWeeklyReviewStatus.ts`, `database/repositories/TrainingWeekRepository.ts`.
 - Reminder: `services/NutritionNotificationService.ts` (`scheduleWeeklyReviewNotification`).
 

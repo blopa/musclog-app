@@ -1,9 +1,11 @@
+import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 import type { WeeklyActivity } from '@/database/services/WeeklyReviewService';
 import {
   hasWeeklyActivity,
   nutritionHalfState,
   shouldShowWeeklyReviewWelcome,
   trainingHalfState,
+  weeklyReviewHalves,
 } from '@/utils/weeklyReviewEmptyState';
 
 const activity = (overrides: Partial<WeeklyActivity> = {}): WeeklyActivity => ({
@@ -70,4 +72,40 @@ describe('shouldShowWeeklyReviewWelcome', () => {
       shouldShowWeeklyReviewWelcome({ seen: false, activity: withData, viewingLatest: false })
     ).toBe(false);
   });
+});
+
+describe('weeklyReviewHalves', () => {
+  const cases: {
+    focus: TrackingFocus;
+    everWorkout: boolean;
+    hasGoal: boolean;
+    intuitive: boolean;
+    expected: { training: boolean; nutrition: boolean };
+  }[] = [];
+
+  for (const focus of TRACKING_FOCUSES) {
+    for (const everWorkout of [false, true]) {
+      for (const hasGoal of [false, true]) {
+        for (const intuitive of [false, true]) {
+          cases.push({
+            focus,
+            everWorkout,
+            hasGoal,
+            intuitive,
+            expected: {
+              training: focus !== 'nutrition' && everWorkout,
+              nutrition: focus !== 'workout' && hasGoal && !intuitive,
+            },
+          });
+        }
+      }
+    }
+  }
+
+  it.each(cases)(
+    'focus=$focus everWorkout=$everWorkout hasGoal=$hasGoal intuitive=$intuitive => $expected',
+    ({ focus, everWorkout, hasGoal, intuitive, expected }) => {
+      expect(weeklyReviewHalves(focus, { everWorkout, hasGoal, intuitive })).toEqual(expected);
+    }
+  );
 });

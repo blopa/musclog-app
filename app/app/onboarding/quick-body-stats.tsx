@@ -16,6 +16,7 @@ import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { QUICK_SETUP_DATA, TEMP_NUTRITION_PLAN, TRAINING_SETUP_DATA } from '@/constants/misc';
+import { tracksNutrition } from '@/constants/trackingFocus';
 import {
   type FitnessGoal,
   type Gender,
@@ -31,7 +32,12 @@ import { ageForCalculations, asBirthday, ASSUMED_AGE, birthdayPickerDate } from 
 import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { inBackground } from '@/utils/inBackground';
 import { calculateNutritionPlan } from '@/utils/nutritionCalculator';
-import { aiStepRoute, ON_DEVICE_AI_ROUTE } from '@/utils/onboardingRoutes';
+import {
+  aiStepRoute,
+  ON_DEVICE_AI_ROUTE,
+  onboardingProgress,
+  quickFirstWorkoutRoute,
+} from '@/utils/onboardingRoutes';
 import { parseTrainingSetup, planWeightGoal } from '@/utils/onboardingTraining';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { displayToCm, displayToKg } from '@/utils/unitConversion';
@@ -49,7 +55,8 @@ export default function QuickBodyStatsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
-  const { useBfForCalculations } = useSettings();
+  const { useBfForCalculations, trackingFocus } = useSettings();
+  const { step, total } = onboardingProgress('quick', trackingFocus, 'bodyStats');
 
   const [setupData, setSetupData] = useState<QuickSetupData>({});
   const [height, setHeight] = useState('');
@@ -175,24 +182,32 @@ export default function QuickBodyStatsScreen() {
         });
       }
 
-      const plan = calculateNutritionPlan({
-        gender,
-        weightKg,
-        heightCm,
-        age,
-        activityLevel: 2,
-        weightGoal: planWeightGoal(training, weightGoal),
-        fitnessGoal,
-        liftingExperience,
-        bodyFatPercent: useBfForCalculations ? (bodyFat ?? undefined) : undefined,
-      });
+      if (tracksNutrition(trackingFocus)) {
+        const plan = calculateNutritionPlan({
+          gender,
+          weightKg,
+          heightCm,
+          age,
+          activityLevel: 2,
+          weightGoal: planWeightGoal(training, weightGoal),
+          fitnessGoal,
+          liftingExperience,
+          bodyFatPercent: useBfForCalculations ? (bodyFat ?? undefined) : undefined,
+        });
 
-      await AsyncStorage.setItem(TEMP_NUTRITION_PLAN, JSON.stringify(plan));
+        await AsyncStorage.setItem(TEMP_NUTRITION_PLAN, JSON.stringify(plan));
+      }
+
+      const { step: aiStep, total: aiTotal } = onboardingProgress('quick', trackingFocus, 'aiStep');
+      const nextRoute = tracksNutrition(trackingFocus)
+        ? '/app/onboarding/nutrition-goals-results?aiGenerated=true&quickSetup=true'
+        : quickFirstWorkoutRoute(aiTotal);
+
       router.navigate(
         aiStepRoute(ON_DEVICE_AI_ROUTE, {
-          nextRoute: '/app/onboarding/nutrition-goals-results?aiGenerated=true&quickSetup=true',
-          quickStep: 5,
-          quickTotal: 7,
+          nextRoute,
+          quickStep: aiStep,
+          quickTotal: aiTotal,
         }) as never
       );
     } catch (e) {
@@ -210,6 +225,7 @@ export default function QuickBodyStatsScreen() {
     setupData.fitnessGoal,
     setupData.weightGoal,
     liftingExperience,
+    trackingFocus,
     useBfForCalculations,
     router,
   ]);
@@ -237,7 +253,7 @@ export default function QuickBodyStatsScreen() {
   return (
     <OnboardingScrollScaffold
       keyboardAware
-      header={<QuickSetupProgressBar current={4} total={7} />}
+      header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
       overlays={
         <>
