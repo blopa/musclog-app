@@ -3,6 +3,37 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Opening a full-screen modal showed it, dismissed it and showed it again (2026-12-15)
+
+Reopening Settings → Backups and data, after opening Manage metrics data inside it and closing both,
+slid the sheet up, down and up again (reported on a phone).
+
+`FullScreenModal` gives every open a fresh React Native `Modal`, the workaround for the ghost native
+window of [react-native#29455](https://github.com/facebook/react-native/issues/29455). It bumped the
+`key` from a `useLayoutEffect`, which runs after the commit that already turned `visible` on. So each
+open mounted the native modal (the slide-in starts), then replaced it in the same task: the first one
+dismissed, a second presented. Whether the first presentation reached a frame depends on how long the
+second render takes, so a modal with a big tree such as Backups and data shows it and a light one
+mostly does not. Every open also mounted the whole content twice and ran its open-time loads twice.
+The phone that reported it runs Kinetic Retro, where every full-screen modal also builds a
+`MemphisBackground` (a react-native-svg pattern of about 1,100 grain specks plus four art paths, added
+2026-12-14), which makes each native mount expensive and the extra one easy to see.
+
+**Fix:** the key is chosen in the render that turns `visible` on (`useKeyedState` keyed on `visible`,
+bumped only when it becomes true), so there is one presentation per open and still a new instance for
+each. `components/modals/__tests__/FullScreenModal.remount.dom.test.tsx` counts native presentations
+per open and fails on the old layout effect (two per open).
+
+**Guard against a repeat:** an ESLint entry in `RESTRICTED_SYNTAX` (`eslint.config.js`) rejects a `key`
+on any `Modal` outside `FullScreenModal.tsx`, so a copy of the pattern in another modal fails lint, and
+that test fails if `FullScreenModal` ever presents more than once per open. A new modal shell that must
+be fresh per open gets the same test.
+
+**Not verified on a device:** the sequence is pinned in Jest only. Why it showed up after the metrics
+flow and not on the first open was not established (the reporter's data, 5,600 metric rows read 20 at a
+time in SQL, ruled out the query); the emulator available here did not boot (`emulator` crashed on
+start), so the new key logic still needs a run on a phone, Android and iOS.
+
 ## Closing a modal flashed a blank screen (2026-12-14)
 
 Closing a full-screen modal (Android Back or its own button) removed all of its content at once and
@@ -2526,7 +2557,7 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 
 ### Root cause
 
-`react-native-pager-view` 9 (a Compose `HorizontalPager` since the Expo 58 migration) posts a measure of its `ComposeView` from `onAttachedToWindow` without checking that anything is still there to measure. When the pager is detached and dropped before that post runs, `onDropViewInstance` → `dispose()` has already disposed the composition, and Compose's `onMeasure` tries to create a new one from the window's recomposer, which a detached view cannot reach. `FullScreenModal` opens a modal by mounting its content once and replacing it at once with a new `key` (`modalInstance`), so every open of a modal that stays mounted (`BodyMetricsHistoryModal` → Add entry) creates and drops a pager. Every pager-view release up to 10.0.3 and `main` have the same post; 10.0's `layoutAtCurrentSize` and the open PR #1264 guard their own posts with `hasComposition`.
+`react-native-pager-view` 9 (a Compose `HorizontalPager` since the Expo 58 migration) posts a measure of its `ComposeView` from `onAttachedToWindow` without checking that anything is still there to measure. When the pager is detached and dropped before that post runs, `onDropViewInstance` → `dispose()` has already disposed the composition, and Compose's `onMeasure` tries to create a new one from the window's recomposer, which a detached view cannot reach. Until 2026-12-15 `FullScreenModal` opened a modal by mounting its content once and replacing it at once with a new `key` (`modalInstance`), so every open of a modal that stays mounted (`BodyMetricsHistoryModal` → Add entry) created and dropped a pager. That double mount is gone, but a pager removed before its posted measure runs still reaches the same code, so the patch below stays. Every pager-view release up to 10.0.3 and `main` have the same post; 10.0's `layoutAtCurrentSize` and the open PR #1264 guard their own posts with `hasComposition`.
 
 ### Fix
 
