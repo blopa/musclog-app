@@ -44,8 +44,8 @@ const MEMPHIS_SKIN = Object.freeze({
 const SKINS = Object.freeze({ flat: FLAT_SKIN, memphis: MEMPHIS_SKIN });
 
 const MEMPHIS_BACKGROUND_STRENGTH = Object.freeze({
-  light: 0.45,
-  dark: 0.6,
+  light: 0.5,
+  dark: 0.5,
 });
 
 function createMemphisTones() {
