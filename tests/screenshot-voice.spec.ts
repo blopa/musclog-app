@@ -94,7 +94,7 @@ test.describe('Voice command screenshots', () => {
 
     await openCenterButtonSetting(session);
     await shot('01-setting-center-button');
-    await tap(settings.visualSettings.centerButton.options.camera.label);
+    await tap(settings.visualSettings.centerButton.options.auto.label);
     await visibleText(settings.visualSettings.centerButton.popupSubtitle);
     await shot('02-setting-center-button-choice');
     await chooseMicrophone(session);
@@ -592,7 +592,7 @@ async function chooseMicrophone({ page, tap }: Session) {
     exact: true,
   });
   if ((await voiceOption.count()) === 0) {
-    await tap(settings.visualSettings.centerButton.options.camera.label);
+    await tap(settings.visualSettings.centerButton.options.auto.label);
   }
 
   await clickTopmost(voiceOption);

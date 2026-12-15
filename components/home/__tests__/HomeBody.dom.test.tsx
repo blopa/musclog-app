@@ -25,11 +25,31 @@ jest.mock('@/components/cards/HomeMoodPrompt', () => ({
   HomeMoodPrompt: () => <div data-testid="mood-prompt" />,
 }));
 jest.mock('@/components/cards/HomeSupplementPrompt', () => ({
-  HomeSupplementPrompt: () => <div data-testid="supplement-prompt" />,
+  HomeSupplementPrompt: ({
+    blockedByHigherPriorityPrompt,
+  }: {
+    blockedByHigherPriorityPrompt: boolean;
+  }) => (
+    <div data-testid="supplement-prompt" data-blocked={String(blockedByHigherPriorityPrompt)} />
+  ),
 }));
-jest.mock('@/components/cards/HomeWaterPrompt', () => ({
-  HomeWaterPrompt: () => <div data-testid="water-prompt" />,
-}));
+jest.mock('@/components/cards/HomeWaterPrompt', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+
+  return {
+    HomeWaterPrompt: ({
+      onVisibilityChange,
+    }: {
+      onVisibilityChange: (visible: boolean) => void;
+    }) => {
+      useEffect(() => {
+        onVisibilityChange(true);
+      }, [onVisibilityChange]);
+
+      return <div data-testid="water-prompt" />;
+    },
+  };
+});
 jest.mock('@/components/comeback/ComebackCard', () => ({ ComebackCard: () => null }));
 jest.mock('@/components/home/AppUpdateBanner', () => ({ AppUpdateBanner: () => null }));
 jest.mock('@/components/home/YearInReviewCard', () => ({ YearInReviewCard: () => null }));
@@ -180,6 +200,16 @@ describe('HomeBody', () => {
     expect(getByTestId('weekly-summary').getAttribute('data-food-streak')).toBe('true');
     expect(getByTestId('footer').getAttribute('data-shows-eaten')).toBe('false');
     expect(getByTestId('footer').getAttribute('data-consumed')).toBe('1500');
+  });
+
+  it('stops blocking the supplement prompt when the focus change removes a visible water prompt', () => {
+    const { getByTestId, rerender } = render(<HomeBody {...props('both')} />);
+
+    expect(getByTestId('supplement-prompt').getAttribute('data-blocked')).toBe('true');
+
+    rerender(<HomeBody {...props('workout')} />);
+
+    expect(getByTestId('supplement-prompt').getAttribute('data-blocked')).toBe('false');
   });
 
   it('drops the steps footer when steps are off', () => {

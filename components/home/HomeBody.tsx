@@ -94,7 +94,9 @@ function HomePrompts({ food, tdee }: { food: boolean; tdee: number }) {
           onVisibilityChange={setIsWaterVisible}
         />
       ) : null}
-      <HomeSupplementPrompt blockedByHigherPriorityPrompt={isMoodVisible || isWaterVisible} />
+      <HomeSupplementPrompt
+        blockedByHigherPriorityPrompt={isMoodVisible || (food && isWaterVisible)}
+      />
     </View>
   );
 }
