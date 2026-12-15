@@ -8,7 +8,7 @@ import { type DataLogFilterState, EMPTY_FILTERS, foodListFilters } from '@/utils
 import { type FoodLogIcon, pickFoodLogIcon } from '@/utils/foodLogIcon';
 
 import { BATCH_SIZE } from './paginationConstants';
-import { type FoodIconColors,useFoodIconColors } from './useFoodIconColors';
+import { type FoodIconColors, useFoodIconColors } from './useFoodIconColors';
 import {
   type DataLogDayGroup,
   type DataLogEntry,

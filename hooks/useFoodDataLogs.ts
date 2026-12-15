@@ -14,7 +14,7 @@ import { type FoodLogIcon, pickFoodLogIcon } from '@/utils/foodLogIcon';
 import { handleError } from '@/utils/handleError';
 
 import { BATCH_SIZE } from './paginationConstants';
-import { type FoodIconColors,useFoodIconColors } from './useFoodIconColors';
+import { type FoodIconColors, useFoodIconColors } from './useFoodIconColors';
 import {
   type DataLogDayGroup,
   type DataLogEntry,
