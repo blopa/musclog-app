@@ -35,6 +35,7 @@ import {
   NO_CENTER_DRAG,
   stepCenterGesture,
 } from '@/utils/centerButtonGesture';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
 const keepHolding = () => {};
@@ -115,6 +116,8 @@ export function CenterNavControl({
   const [gesture, setGesture] = useState<CenterGesture>(IDLE_CENTER_GESTURE);
   const gestureRef = useRef<CenterGesture>(IDLE_CENTER_GESTURE);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pressStartedAt = useRef(0);
+  const shortVoicePress = useRef(false);
   const viaCamera = mode === 'camera';
   const {
     phase,
@@ -219,6 +222,8 @@ export function CenterNavControl({
   };
 
   const onButtonPressIn = (event: GestureResponderEvent) => {
+    pressStartedAt.current = Date.now();
+    shortVoicePress.current = false;
     clearHoldTimer();
     dispatch({ type: 'pressIn', point: pointOf(event) });
     if (gestureRef.current.stage === 'armed') {
@@ -331,18 +336,28 @@ export function CenterNavControl({
         active={listening || menuOpen || (viaCamera && cameraActive)}
         onPress={() => {
           if (micUnavailable) {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+            selectionHaptic();
             onSetupVoice();
 
             return;
           }
 
+          if ((viaCamera && gestureRef.current.stage === 'idle') || shortVoicePress.current) {
+            selectionHaptic();
+          }
+          shortVoicePress.current = false;
           dispatch({ type: 'press' });
         }}
         onPressIn={hasGestures ? onButtonPressIn : undefined}
         onPressOut={
           hasGestures
-            ? (event) => dispatch({ type: 'pressOut', webRelease: isWebRelease(event) })
+            ? (event) => {
+                shortVoicePress.current =
+                  !viaCamera &&
+                  gestureRef.current.stage === 'talking' &&
+                  Date.now() - pressStartedAt.current < CENTER_HOLD_MS;
+                dispatch({ type: 'pressOut', webRelease: isWebRelease(event) });
+              }
             : undefined
         }
         onPressMove={

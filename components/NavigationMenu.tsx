@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { useIsFocused, usePathname, useRouter } from 'expo-router';
 import { Home } from 'lucide-react-native';
 import { memo, type ReactNode, useCallback, useEffect, useState } from 'react';
@@ -21,6 +20,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
 import { newBottomBarId, showBottomBar } from '@/utils/bottomBarInset';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { fitLabelFontSize, insetWidth, WORD_GLYPH_RATIO } from '@/utils/fitText';
 import { isPlated } from '@/utils/skin';
 import { canSwitchCenterAction } from '@/utils/voiceInput';
@@ -174,8 +174,16 @@ function PlatedNavSlotButton(props: NavSlotButtonProps) {
 
 function NavSlotButton(props: NavSlotButtonProps) {
   const { skin } = useTheme();
+  const onPress = () => {
+    selectionHaptic();
+    props.onPress();
+  };
 
-  return isPlated(skin) ? <PlatedNavSlotButton {...props} /> : <FlatNavSlotButton {...props} />;
+  return isPlated(skin) ? (
+    <PlatedNavSlotButton {...props} onPress={onPress} />
+  ) : (
+    <FlatNavSlotButton {...props} onPress={onPress} />
+  );
 }
 
 type NavSlotConfig = {
@@ -300,7 +308,6 @@ export const NavigationMenu = memo(function NavigationMenu({
           onPressIn={
             prefetch && !active
               ? () => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
                   router.prefetch(destination);
                 }
               : undefined
