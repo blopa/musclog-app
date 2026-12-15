@@ -36,8 +36,7 @@ jest.mock('@/hooks/useYesterdayMealData', () => ({
 }));
 const mockRecent = { recentFoods: [] };
 jest.mock('@/hooks/useNutritionLogs', () => ({
-  __esModule: true,
-  default: () => mockRecent,
+  useNutritionLogs: () => mockRecent,
 }));
 const mockSearch = {
   results: [],

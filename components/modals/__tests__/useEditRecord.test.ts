@@ -7,6 +7,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { database } from '@/database';
 import { getInitialValues } from '@/components/modals/GenericEditModal/entityEditConfig';
 import { useEditRecord } from '@/components/modals/GenericEditModal/useEditRecord';
+import { handleError } from '@/utils/handleError';
 
 jest.mock('@/database', () => ({ database: { get: jest.fn() } }));
 
@@ -16,6 +17,8 @@ jest.mock('@/components/modals/GenericEditModal/entityEditConfig', () => ({
 }));
 
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' }) }));
+
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const mockFind = jest.fn();
 const mockGetInitialValues = getInitialValues as jest.Mock;
@@ -49,7 +52,6 @@ function setup(initialProps: Props) {
 describe('useEditRecord', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(console, 'error').mockImplementation(() => {});
     (database.get as jest.Mock).mockReturnValue({ find: mockFind });
     mockFind.mockImplementation(async (id: string) => ({ id }));
     mockGetInitialValues.mockImplementation(async (_type: string, record: { id: string }) => ({
@@ -128,6 +130,17 @@ describe('useEditRecord', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.error).toBe('Record not found or deleted');
+    expect(result.current.initialValues).toEqual({});
+    expect(handleError).toHaveBeenCalledWith(expect.any(Error), 'useEditRecord.load', {
+      showSnackbar: false,
+    });
+  });
+
+  it('loads nothing and reports not loading while the target is null', async () => {
+    const { result } = setup({ recordId: null, visible: true });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(mockFind).not.toHaveBeenCalled();
     expect(result.current.initialValues).toEqual({});
   });
 });

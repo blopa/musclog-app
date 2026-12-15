@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 
 import WorkoutLog from '@/database/models/WorkoutLog';
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { type DataLogFiltersFor, EMPTY_FILTERS, resolveDateRange } from '@/utils/dataLogFilters';
+import {
+  type DataLogFilterState,
+  EMPTY_FILTERS,
+  getRange,
+  resolveDateRange,
+  selectedIds,
+} from '@/utils/dataLogFilters';
 
 import { BATCH_SIZE } from './paginationConstants';
 import {
@@ -12,6 +18,7 @@ import {
   type DataLogEntry,
   type DataLogPageRequest,
   usePaginatedDataLog,
+  type UsePaginatedDataLogResult,
 } from './usePaginatedDataLog';
 import { useTheme } from './useTheme';
 
@@ -28,7 +35,6 @@ export type WorkoutLogDataDisplayItem = {
 export type WorkoutLogDataDayGroup = DataLogDayGroup<WorkoutLogDataDisplayItem>;
 
 type IconColors = { color: string; bg: string };
-type WorkoutLogFilters = DataLogFiltersFor<'workoutLog'>;
 type WorkoutLogDataContext = { t: TFunction; iconColors: IconColors };
 
 function workoutLogToDisplayItem(
@@ -57,14 +63,14 @@ function toEntry(
   });
 }
 
-function fetchPage({ limit, offset, filters, search }: DataLogPageRequest<WorkoutLogFilters>) {
-  const range = resolveDateRange(filters.range);
+function fetchPage({ limit, offset, filters, search }: DataLogPageRequest<DataLogFilterState>) {
+  const range = resolveDateRange(getRange(filters));
 
   return WorkoutService.getWorkoutHistory(
     range ? { startDate: range.startDate, endDate: range.endDate } : undefined,
     limit,
     offset,
-    { types: filters.types, searchTerm: search }
+    { types: selectedIds(filters, 'types'), searchTerm: search }
   );
 }
 
@@ -72,19 +78,11 @@ export interface UseWorkoutLogDataLogsParams {
   visible?: boolean;
   batchSize?: number;
   searchQuery?: string;
-  filters?: WorkoutLogFilters;
+  filters?: DataLogFilterState;
 }
 
-export interface UseWorkoutLogDataLogsResult {
-  dayGroups: WorkoutLogDataDayGroup[];
-  isLoading: boolean;
-  isLoadingMore: boolean;
-  hasMore: boolean;
-  loadMore: () => Promise<void>;
-  refresh: () => Promise<void>;
-}
+export type UseWorkoutLogDataLogsResult = UsePaginatedDataLogResult<WorkoutLogDataDisplayItem>;
 
-/** Completed workouts, newest first. Name search, type and date range run in the query. */
 export function useWorkoutLogDataLogs({
   visible = true,
   batchSize = BATCH_SIZE,

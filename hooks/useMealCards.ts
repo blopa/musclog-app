@@ -126,11 +126,12 @@ export function useMealCards(meals: Meal[], isLoading: boolean) {
     () => ({ meals, t, formatRoundedDecimal }),
     [meals, t, formatRoundedDecimal]
   );
-  const { value, isLoading: isTransforming } = useKeyedAsync(input, buildMealCards, NO_CARDS, {
-    scope: 'MyMealsModal.transformMeals',
-    enabled: !isLoading,
-    keepPrevious: true,
-  });
+  const { value, isLoading: isTransforming } = useKeyedAsync(
+    isLoading ? null : input,
+    buildMealCards,
+    NO_CARDS,
+    { scope: 'MyMealsModal.transformMeals', keepPrevious: true }
+  );
 
   return { mealCardsData: value, isTransforming };
 }

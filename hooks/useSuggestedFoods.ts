@@ -17,36 +17,30 @@ type Suggested = { titleKey: string; foods: Food[] };
 const FAILED_SUGGESTED: Suggested = { titleKey: 'foodSearch.commonFoods', foods: [] };
 
 async function readSuggestedFoods(mealType: MealType): Promise<Suggested> {
-  try {
-    const byMeal = await NutritionService.getMostEatenFoodsByMealType(mealType, SUGGESTED_LIMIT);
-    const mealFoods = byMeal.map((entry) => entry.food).filter(Boolean);
+  const byMeal = await NutritionService.getMostEatenFoodsByMealType(mealType, SUGGESTED_LIMIT);
+  const mealFoods = byMeal.map((entry) => entry.food).filter(Boolean);
 
-    if (mealFoods.length > 0) {
-      return {
-        titleKey: TITLE_KEY_BY_MEAL_TYPE[mealType] ?? 'foodSearch.commonFoods',
-        foods: mealFoods,
-      };
-    }
-
-    const most = await NutritionService.getMostEatenFoods(SUGGESTED_LIMIT);
-
+  if (mealFoods.length > 0) {
     return {
-      titleKey: 'foodSearch.yourFavoriteFoods',
-      foods: most.map((entry) => entry.food).filter(Boolean),
+      titleKey: TITLE_KEY_BY_MEAL_TYPE[mealType] ?? 'foodSearch.commonFoods',
+      foods: mealFoods,
     };
-  } catch (err) {
-    console.error('Error loading suggested foods:', err);
-
-    return FAILED_SUGGESTED;
   }
+
+  const most = await NutritionService.getMostEatenFoods(SUGGESTED_LIMIT);
+
+  return {
+    titleKey: 'foodSearch.yourFavoriteFoods',
+    foods: most.map((entry) => entry.food).filter(Boolean),
+  };
 }
 
 export function useSuggestedFoods(mealType: MealType, enabled: boolean) {
   const { value, isLoading } = useKeyedAsync<MealType, Suggested | null>(
-    mealType,
+    enabled ? mealType : null,
     readSuggestedFoods,
     null,
-    { scope: 'useSuggestedFoods.load', enabled }
+    { scope: 'useSuggestedFoods.load', onError: () => FAILED_SUGGESTED }
   );
 
   return { titleKey: value?.titleKey ?? null, foods: value?.foods ?? null, isLoading };

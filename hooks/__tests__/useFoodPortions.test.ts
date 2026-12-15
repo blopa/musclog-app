@@ -113,8 +113,12 @@ describe('useFoodPortions', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     service.getAllPortions.mockResolvedValue([portion('new')]);
 
+    let refreshing!: Promise<void>;
+    act(() => {
+      refreshing = result.current.refresh();
+    });
     await act(async () => {
-      await result.current.refresh();
+      await refreshing;
     });
 
     expect(result.current.portions.map((item) => item.id)).toEqual(['new']);

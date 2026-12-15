@@ -9,6 +9,7 @@ import { resolveMeals } from '@/database/services/mealResolution';
 import { defaultMealPortion } from '@/utils/mealPortion';
 import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+import { getMassUnitLabel } from '@/utils/unitConversion';
 
 type MealNutrientsShown = {
   calories: number;
@@ -50,82 +51,96 @@ function untouchedAmountGrams(meal: Meal): number {
   return meal.resolvedNutritionBasis === 'per_recipe' ? 100 : 1;
 }
 
-export async function readMealDetails(input: MealDetailsInput | null): Promise<MealDetails> {
-  if (input === null) {
-    return NO_MEAL_DETAILS;
-  }
+export function failedMealDetails({ meal }: MealDetailsInput): MealDetails {
+  return {
+    nutrients: { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
+    ingredientLabels: [],
+    totalGrams: 0,
+    defaultAmountGrams: untouchedAmountGrams(meal),
+  };
+}
 
-  const { meal, t } = input;
+export async function readMealDetails({ meal, t }: MealDetailsInput): Promise<MealDetails> {
+  const resolved = (await resolveMeals([meal.id])).get(meal.id);
+  const nutrients = roundedNutrients(resolved?.totalNutrients ?? ZERO_MEAL_NUTRIENTS);
 
-  try {
-    const resolved = (await resolveMeals([meal.id])).get(meal.id);
-    const nutrients = roundedNutrients(resolved?.totalNutrients ?? ZERO_MEAL_NUTRIENTS);
-
-    if (!resolved) {
-      return {
-        nutrients,
-        ingredientLabels: [],
-        totalGrams: 0,
-        defaultAmountGrams: untouchedAmountGrams(meal),
-      };
-    }
-
-    const portion = defaultMealPortion(meal, resolved.rawGrams);
-
+  if (!resolved) {
     return {
       nutrients,
-      ingredientLabels: [
-        ...resolved.foods.map(
-          ({ food, referenceGrams, nutrients: foodNutrients }): MealIngredient => ({
-            name: food?.name?.trim() || t('food.unknownFood'),
-            grams: roundToDecimalPlaces(referenceGrams),
-            kcal: roundToDecimalPlaces(foodNutrients.calories),
-            protein: roundToDecimalPlaces(foodNutrients.protein),
-            carbs: roundToDecimalPlaces(foodNutrients.carbs),
-            fat: roundToDecimalPlaces(foodNutrients.fat),
-          })
-        ),
-        ...resolved.subrecipes.map(
-          ({ row, meal: recipe, nutrients: recipeNutrients }): MealIngredient => ({
-            name: t('food.recipe.ingredientName', {
-              name: recipe?.name?.trim() || t('food.recipe.deletedName'),
-            }),
-            grams: roundToDecimalPlaces(row.amountG),
-            kcal: roundToDecimalPlaces(recipeNutrients.calories),
-            protein: roundToDecimalPlaces(recipeNutrients.protein),
-            carbs: roundToDecimalPlaces(recipeNutrients.carbs),
-            fat: roundToDecimalPlaces(recipeNutrients.fat),
-          })
-        ),
-      ],
-      totalGrams: portion.totalGrams,
-      defaultAmountGrams: portion.amount,
-    };
-  } catch (error) {
-    console.error('Error loading meal nutrients:', error);
-
-    return {
-      nutrients: { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
       ingredientLabels: [],
       totalGrams: 0,
       defaultAmountGrams: untouchedAmountGrams(meal),
     };
   }
+
+  const portion = defaultMealPortion(meal, resolved.rawGrams);
+
+  return {
+    nutrients,
+    ingredientLabels: [
+      ...resolved.foods.map(
+        ({ food, referenceGrams, nutrients: foodNutrients }): MealIngredient => ({
+          name: food?.name?.trim() || t('food.unknownFood'),
+          grams: roundToDecimalPlaces(referenceGrams),
+          kcal: roundToDecimalPlaces(foodNutrients.calories),
+          protein: roundToDecimalPlaces(foodNutrients.protein),
+          carbs: roundToDecimalPlaces(foodNutrients.carbs),
+          fat: roundToDecimalPlaces(foodNutrients.fat),
+        })
+      ),
+      ...resolved.subrecipes.map(
+        ({ row, meal: recipe, nutrients: recipeNutrients }): MealIngredient => ({
+          name: t('food.recipe.ingredientName', {
+            name: recipe?.name?.trim() || t('food.recipe.deletedName'),
+          }),
+          grams: roundToDecimalPlaces(row.amountG),
+          kcal: roundToDecimalPlaces(recipeNutrients.calories),
+          protein: roundToDecimalPlaces(recipeNutrients.protein),
+          carbs: roundToDecimalPlaces(recipeNutrients.carbs),
+          fat: roundToDecimalPlaces(recipeNutrients.fat),
+        })
+      ),
+    ],
+    totalGrams: portion.totalGrams,
+    defaultAmountGrams: portion.amount,
+  };
 }
 
-export async function readPortionName(source: PortionSource | null): Promise<string | null> {
-  if (source === null) {
-    return null;
+export async function readPortionName(source: PortionSource): Promise<string | null> {
+  const portion =
+    'food' in source
+      ? await source.food.getDefaultPortionAsync()
+      : await (source.foodLog.portionId ? source.foodLog.portion : null);
+
+  return portion?.name || null;
+}
+
+export function isServingMeal(meal: Meal | null | undefined): boolean {
+  const basis = meal?.resolvedNutritionBasis;
+
+  return basis === 'per_serving' || basis === 'per_gram';
+}
+
+export function servingUnitLabelFor({
+  meal,
+  portionSource,
+  portionName,
+  units,
+  t,
+}: {
+  meal: Meal | null | undefined;
+  portionSource: PortionSource | null;
+  portionName: string | null;
+  units: Units;
+  t: TFunction;
+}): string {
+  if (isServingMeal(meal)) {
+    return meal?.defaultPortionName || t('food.foodDetails.serving');
   }
 
-  try {
-    const portion =
-      'food' in source
-        ? await source.food.getDefaultPortionAsync()
-        : await (source.foodLog.portionId ? source.foodLog.portion : null);
-
-    return portion?.name || null;
-  } catch {
-    return null;
+  if (portionSource !== null) {
+    return portionName || t('food.foodDetails.serving');
   }
+
+  return getMassUnitLabel(units);
 }

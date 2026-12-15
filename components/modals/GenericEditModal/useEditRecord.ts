@@ -51,62 +51,53 @@ async function readEditRecord({
   recordId,
   units,
 }: EditTarget): Promise<EditRecordLoad> {
-  try {
-    const tableName = ENTITY_TABLE_MAP[entityType];
-    if (!tableName) {
-      throw new Error(`Unknown entity type: ${entityType}`);
+  const tableName = ENTITY_TABLE_MAP[entityType];
+  if (!tableName) {
+    throw new Error(`Unknown entity type: ${entityType}`);
+  }
+
+  const record = await database.get(tableName).find(recordId);
+
+  if (!record || (record as any).deletedAt) {
+    throw new Error('Record not found or deleted');
+  }
+
+  let values = await getInitialValues(entityType, record);
+
+  if (entityType === 'userMetric') {
+    const type = values.type as string;
+    if (isWeightMetricType(type) || isLengthMetricType(type)) {
+      const decrypted = await (record as UserMetric).getDecrypted();
+      const rawValue = (values.value as number) ?? 0;
+      const normalizedValue = isWeightMetricType(type)
+        ? storedWeightToKg(rawValue, decrypted.unit)
+        : storedHeightToCm(rawValue, decrypted.unit);
+      values = { ...values, value: metricValueToDisplay(normalizedValue, type, units) };
     }
+  }
 
-    const record = await database.get(tableName).find(recordId);
-
-    if (!record || (record as any).deletedAt) {
-      throw new Error('Record not found or deleted');
-    }
-
-    let values = await getInitialValues(entityType, record);
-
-    if (entityType === 'userMetric') {
-      const type = values.type as string;
-      if (isWeightMetricType(type) || isLengthMetricType(type)) {
-        const decrypted = await (record as UserMetric).getDecrypted();
-        const rawValue = (values.value as number) ?? 0;
-        const normalizedValue = isWeightMetricType(type)
-          ? storedWeightToKg(rawValue, decrypted.unit)
-          : storedHeightToCm(rawValue, decrypted.unit);
-        values = { ...values, value: metricValueToDisplay(normalizedValue, type, units) };
-      }
-    }
-
-    if (entityType === 'nutritionGoal' && values.targetWeight != null) {
-      values = {
-        ...values,
-        targetWeight: kgToDisplay(values.targetWeight as number, units),
-      };
-    }
-
-    if (entityType === 'nutritionCheckin' && values.targetWeight != null) {
-      values = {
-        ...values,
-        targetWeight: kgToDisplay(values.targetWeight as number, units),
-      };
-    }
-
-    if (entityType === 'foodPortion' && values.gramWeight != null) {
-      values = {
-        ...values,
-        gramWeight: gramsToDisplay(values.gramWeight as number, units),
-      };
-    }
-
-    return { initialValues: values, error: null };
-  } catch (err) {
-    console.error('Error fetching record for edit:', err);
-
-    return {
-      initialValues: {},
-      error: err instanceof Error ? err.message : 'Failed to load record',
+  if (entityType === 'nutritionGoal' && values.targetWeight != null) {
+    values = {
+      ...values,
+      targetWeight: kgToDisplay(values.targetWeight as number, units),
     };
   }
+
+  if (entityType === 'nutritionCheckin' && values.targetWeight != null) {
+    values = {
+      ...values,
+      targetWeight: kgToDisplay(values.targetWeight as number, units),
+    };
+  }
+
+  if (entityType === 'foodPortion' && values.gramWeight != null) {
+    values = {
+      ...values,
+      gramWeight: gramsToDisplay(values.gramWeight as number, units),
+    };
+  }
+
+  return { initialValues: values, error: null };
 }
 
 export function useEditRecord(
@@ -122,12 +113,13 @@ export function useEditRecord(
   const {
     value: { initialValues, error },
     isLoading,
-  } = useKeyedAsync(
-    target,
-    (loadTarget) => (loadTarget ? readEditRecord(loadTarget) : Promise.resolve(NO_EDIT_RECORD)),
-    NO_EDIT_RECORD,
-    { scope: 'useEditRecord.load', enabled: visible && target !== null }
-  );
+  } = useKeyedAsync(visible ? target : null, readEditRecord, NO_EDIT_RECORD, {
+    scope: 'useEditRecord.load',
+    onError: (loadError) => ({
+      initialValues: {},
+      error: loadError instanceof Error ? loadError.message : 'Failed to load record',
+    }),
+  });
 
   const save = useCallback(
     async (values: EditFormValues) => {

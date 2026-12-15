@@ -71,10 +71,10 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const cramped = useIsCramped();
   const { value: checkinData, isLoading } = useKeyedAsync(
-    checkinId ?? '',
+    checkinId,
     loadCheckinData,
     NO_CHECKIN_DATA,
-    { scope: 'CheckinDetailsModal.loadData', enabled: !!checkinId }
+    { scope: 'CheckinDetailsModal.loadData' }
   );
   const { checkin, metrics } = checkinData;
   const [isNutritionGoalsModalVisible, setIsNutritionGoalsModalVisible] =

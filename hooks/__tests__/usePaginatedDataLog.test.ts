@@ -249,12 +249,48 @@ describe('usePaginatedDataLog', () => {
     const hook = setup(fetchPage);
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
 
-    await act(async () => {
-      await hook.result.current.refresh();
+    let refreshed: Promise<void> | undefined;
+    act(() => {
+      refreshed = hook.result.current.refresh();
     });
+    await act(async () => {
+      await refreshed;
+    });
+
+    expect(hook.result.current.isLoading).toBe(false);
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+  });
+
+  it('refresh drops the "load more" pages and starts from the first page again', async () => {
+    const fetchPage = jest.fn(async ({ offset }: DataLogPageRequest<Filters>) =>
+      makeRows(3, `r${offset}`)
+    );
+    const hook = setup(fetchPage);
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    await act(async () => {
+      await hook.result.current.loadMore();
+    });
+    expect(ids(hook)).toHaveLength(6);
+
+    let refreshed: Promise<void> | undefined;
+    act(() => {
+      refreshed = hook.result.current.refresh();
+    });
+    await act(async () => {
+      await refreshed;
+    });
+
+    expect(ids(hook)).toHaveLength(3);
+  });
+
+  it('says whether the search can only match the rows already loaded', async () => {
+    const hook = setup(
+      jest.fn(async () => makeRows(1)),
+      { searchMode: 'client' }
+    );
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
 
-    expect(fetchPage).toHaveBeenCalledTimes(2);
+    expect(hook.result.current.searchesLoadedRowsOnly).toBe(true);
   });
 
   it('does not load while hidden', async () => {

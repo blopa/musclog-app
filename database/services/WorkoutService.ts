@@ -66,9 +66,7 @@ export type EnrichedWorkoutLogSet = WorkoutLogSetSnapshot & {
 };
 
 export interface WorkoutHistoryFilters {
-  /** `workout_logs.type` values to keep (`strength`, `cardio`, `free`, and so on). */
   types?: readonly string[];
-  /** Matched against `workout_name` (plaintext), every piece of the term must appear. */
   searchTerm?: string;
 }
 

@@ -53,9 +53,7 @@ import { widgetEvents } from '@/utils/widgetEvents';
 import { withRepair } from './DatabaseRepairService';
 
 export interface NutritionLogListFilters {
-  /** `nutrition_logs.type` values (`breakfast`, `lunch`, ...); empty or missing keeps every meal. */
   mealTypes?: readonly string[];
-  /** Inclusive local calendar days, as `utcDayKeyFromLocalDate` keys. */
   dayRange?: { startDayKey: number; endDayKey: number };
 }
 
@@ -308,12 +306,6 @@ export class NutritionService {
     });
   }
 
-  /**
-   * Newest first. `filters` narrows the list inside the query: meal types are a plain `IN`, and a
-   * day range goes through `dayKeyRange` (the widened SQL window, then `filterRecords` to trim the
-   * overscan with each log's own timezone). The overscan means SQL `skip`/`take` would page the
-   * untrimmed rows, so a day range is paged after the trim. Without a range paging stays in SQL.
-   */
   static async getNutritionLogsPaginated(
     limit: number,
     offset: number,

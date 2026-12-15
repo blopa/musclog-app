@@ -47,24 +47,22 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
   const historicalKey = [lookbackDays, minNutritionDays, useWeeklyFatAverages].join('|');
   const { value: historical, isLoading: historicalLoading } = useKeyedAsync<string, HistoricalLoad>(
     historicalKey,
-    async () => {
-      try {
-        const window = await getLatestHistoricalNutritionWindow({
-          lookbackDays,
-          minNutritionDays,
-          useWeeklyFatAverages,
-        });
-        return { window, error: null };
-      } catch (err) {
-        console.error('Error fetching historical nutrition data:', err);
-        return {
-          window: null,
-          error: err instanceof Error ? err.message : 'Failed to fetch historical data',
-        };
-      }
-    },
+    async () => ({
+      window: await getLatestHistoricalNutritionWindow({
+        lookbackDays,
+        minNutritionDays,
+        useWeeklyFatAverages,
+      }),
+      error: null,
+    }),
     NO_HISTORICAL_LOAD,
-    { scope: 'useEmpiricalTDEE.load' }
+    {
+      scope: 'useEmpiricalTDEE.load',
+      onError: (error) => ({
+        window: null,
+        error: error instanceof Error ? error.message : 'Failed to fetch historical data',
+      }),
+    }
   );
   const historicalWindow = historical.window;
   const historicalError = historical.error;

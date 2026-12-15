@@ -5,7 +5,12 @@ import { useTranslation } from 'react-i18next';
 import type { Units } from '@/constants/settings';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { type DataLogFiltersFor, EMPTY_FILTERS, resolveDateRange } from '@/utils/dataLogFilters';
+import {
+  type DataLogFilterState,
+  EMPTY_FILTERS,
+  getRange,
+  resolveDateRange,
+} from '@/utils/dataLogFilters';
 import { metricDisplayUnit, metricValueToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 
 import { BATCH_SIZE } from './paginationConstants';
@@ -14,6 +19,7 @@ import {
   type DataLogEntry,
   type DataLogPageRequest,
   usePaginatedDataLog,
+  type UsePaginatedDataLogResult,
 } from './usePaginatedDataLog';
 import { useSettings } from './useSettings';
 import { useTheme } from './useTheme';
@@ -31,8 +37,7 @@ export type UserMetricDataDisplayItem = {
 export type UserMetricDataDayGroup = DataLogDayGroup<UserMetricDataDisplayItem>;
 
 type IconColors = Record<string, { color: string; bg: string }>;
-type UserMetricFilters = DataLogFiltersFor<'userMetric'>;
-type UserMetricRequestFilters = UserMetricFilters & { metricType?: UserMetricType };
+type UserMetricRequestFilters = DataLogFilterState & { metricType?: UserMetricType };
 type UserMetricDataContext = { t: TFunction; iconColors: IconColors; units: Units };
 
 const ICON_BY_TYPE: Partial<Record<UserMetricType, string>> = {
@@ -113,7 +118,7 @@ async function toEntry(
 }
 
 function fetchPage({ limit, offset, filters }: DataLogPageRequest<UserMetricRequestFilters>) {
-  const range = resolveDateRange(filters.range);
+  const range = resolveDateRange(getRange(filters));
 
   return UserMetricService.getMetricsHistory(
     filters.metricType,
@@ -128,22 +133,11 @@ export interface UseUserMetricDataLogsParams {
   batchSize?: number;
   searchQuery?: string;
   metricType?: UserMetricType;
-  filters?: UserMetricFilters;
+  filters?: DataLogFilterState;
 }
 
-export interface UseUserMetricDataLogsResult {
-  dayGroups: UserMetricDataDayGroup[];
-  isLoading: boolean;
-  isLoadingMore: boolean;
-  hasMore: boolean;
-  loadMore: () => Promise<void>;
-  refresh: () => Promise<void>;
-}
+export type UseUserMetricDataLogsResult = UsePaginatedDataLogResult<UserMetricDataDisplayItem>;
 
-/**
- * Body metric entries, newest first. The metric type and date range run in the query; the search
- * matches the translated metric name, which the database does not hold, so it stays in memory.
- */
 export function useUserMetricDataLogs({
   visible = true,
   batchSize = BATCH_SIZE,

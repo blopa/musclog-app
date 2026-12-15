@@ -46,7 +46,7 @@ import {
   UserMetricDataModal,
   WorkoutLogDataModal,
   WorkoutTemplateDataModal,
-} from '@/components/modals/DataLogModal';
+} from '@/components/modals/dataLogModals';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';

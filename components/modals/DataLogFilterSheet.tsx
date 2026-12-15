@@ -7,18 +7,13 @@ import { Chip } from '@/components/theme/Chip';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import {
+  clearSelection,
   type DataLogFilterState,
-  DATE_RANGE_PRESETS,
   EMPTY_FILTERS,
   FILTER_SECTIONS,
   type FilterSection,
-  getFavoritesOnly,
-  getListField,
-  getRange,
-  RANGE_OPTIONS,
-  setFavoritesOnly,
-  setRange,
-  toggleListValue,
+  pickOption,
+  selectedIds,
 } from '@/utils/dataLogFilters';
 
 type DataLogFilterSheetProps = {
@@ -37,26 +32,34 @@ type SectionProps = {
 function FilterSectionView({ section, draft, onChange }: SectionProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const chosen = selectedIds(draft, section.field);
+  const isSingle = section.kind === 'single';
 
-  if (section.kind === 'toggle') {
-    return (
-      <View className="flex-row flex-wrap gap-2">
+  const chips = (
+    <View className="flex-row flex-wrap gap-2">
+      {section.kind === 'single' ? (
         <Chip
-          label={t(section.labelKey)}
-          selected={getFavoritesOnly(draft)}
-          role="checkbox"
-          onPress={() => onChange(setFavoritesOnly(draft, !getFavoritesOnly(draft)))}
+          label={t(section.allLabelKey)}
+          selected={chosen.length === 0}
+          role="radio"
+          onPress={() => onChange(clearSelection(draft, section.field))}
         />
-      </View>
-    );
-  }
+      ) : null}
+      {section.options.map((option) => (
+        <Chip
+          key={option.id}
+          label={t(option.labelKey)}
+          selected={chosen.includes(option.id)}
+          role={isSingle ? 'radio' : 'checkbox'}
+          onPress={() => onChange(pickOption(draft, section, option.id))}
+        />
+      ))}
+    </View>
+  );
 
-  const isRange = section.kind === 'range';
-  const options = isRange ? RANGE_OPTIONS : section.options;
-  const order = options.map((option) => option.id);
-  const selected: readonly string[] = isRange
-    ? [getRange(draft)]
-    : getListField(draft, section.field);
+  if (!section.titleKey) {
+    return chips;
+  }
 
   return (
     <View>
@@ -71,32 +74,11 @@ function FilterSectionView({ section, draft, onChange }: SectionProps) {
       >
         {t(section.titleKey)}
       </Text>
-      <View className="flex-row flex-wrap gap-2">
-        {options.map((option) => (
-          <Chip
-            key={option.id}
-            label={t(option.labelKey)}
-            selected={selected.includes(option.id)}
-            role={isRange ? 'radio' : 'checkbox'}
-            onPress={() => {
-              const preset = DATE_RANGE_PRESETS.find((candidate) => candidate === option.id);
-              onChange(
-                isRange && preset
-                  ? setRange(draft, preset)
-                  : toggleListValue(draft, section.field, option.id, order)
-              );
-            }}
-          />
-        ))}
-      </View>
+      {chips}
     </View>
   );
 }
 
-/**
- * The filter sheet of a data-management list: sections from `FILTER_SECTIONS`, edited as a draft
- * and committed with Apply. Reset commits the empty filters and closes.
- */
 export function DataLogFilterSheet({
   visible,
   onClose,
@@ -154,7 +136,7 @@ export function DataLogFilterSheet({
       <View style={{ gap: theme.spacing.gap['2xl'] }}>
         {FILTER_SECTIONS[draft.variant].map((section) => (
           <FilterSectionView
-            key={section.kind === 'toggle' ? section.field : section.titleKey}
+            key={section.field}
             section={section}
             draft={draft}
             onChange={setDraft}

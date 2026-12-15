@@ -5,7 +5,13 @@ import { useTranslation } from 'react-i18next';
 import NutritionLog from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
-import { type DataLogFiltersFor, EMPTY_FILTERS, resolveDateRange } from '@/utils/dataLogFilters';
+import {
+  type DataLogFilterState,
+  EMPTY_FILTERS,
+  getRange,
+  resolveDateRange,
+  selectedIds,
+} from '@/utils/dataLogFilters';
 
 import { BATCH_SIZE } from './paginationConstants';
 import {
@@ -13,6 +19,7 @@ import {
   type DataLogEntry,
   type DataLogPageRequest,
   usePaginatedDataLog,
+  type UsePaginatedDataLogResult,
 } from './usePaginatedDataLog';
 import { useTheme } from './useTheme';
 
@@ -32,7 +39,6 @@ export type FoodDataDisplayItem = {
 export type FoodDataDayGroup = DataLogDayGroup<FoodDataDisplayItem>;
 
 type IconColors = Record<string, { color: string; bg: string }>;
-type NutritionLogFilters = DataLogFiltersFor<'nutrition_log'>;
 type FoodDataContext = { t: TFunction; iconColors: IconColors };
 
 function pickIconForFood(name: string): FoodDataDisplayItem['icon'] {
@@ -97,11 +103,11 @@ async function toEntry(
   return item ? { item, dateTimestamp: localDayStartFromUtcMs(log.date) } : null;
 }
 
-function fetchPage({ limit, offset, filters }: DataLogPageRequest<NutritionLogFilters>) {
-  const range = resolveDateRange(filters.range);
+function fetchPage({ limit, offset, filters }: DataLogPageRequest<DataLogFilterState>) {
+  const range = resolveDateRange(getRange(filters));
 
   return NutritionService.getNutritionLogsPaginated(limit, offset, {
-    mealTypes: filters.mealTypes,
+    mealTypes: selectedIds(filters, 'mealTypes'),
     dayRange: range ? { startDayKey: range.startDayKey, endDayKey: range.endDayKey } : undefined,
   });
 }
@@ -110,22 +116,11 @@ export interface UseFoodDataLogsParams {
   visible?: boolean;
   batchSize?: number;
   searchQuery?: string;
-  filters?: NutritionLogFilters;
+  filters?: DataLogFilterState;
 }
 
-export interface UseFoodDataLogsResult {
-  dayGroups: FoodDataDayGroup[];
-  isLoading: boolean;
-  isLoadingMore: boolean;
-  hasMore: boolean;
-  loadMore: () => Promise<void>;
-  refresh: () => Promise<void>;
-}
+export type UseFoodDataLogsResult = UsePaginatedDataLogResult<FoodDataDisplayItem>;
 
-/**
- * The diary's logged foods. The name is encrypted, so the search filters the rows already loaded
- * (`searchMode: 'client'`); the meal type and date range run in the query.
- */
 export function useFoodDataLogs({
   visible = true,
   batchSize = BATCH_SIZE,

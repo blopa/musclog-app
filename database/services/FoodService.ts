@@ -22,7 +22,6 @@ import { FoodPortionService } from './FoodPortionService';
 const LIKE_WILDCARD_PATTERN = /[\\%_]/;
 
 export interface FoodListFilters {
-  /** `foods.source` values (`user`, `usda`, `ai`, `openfood`, `foundation`, `musclog`, `cnf`). */
   sources?: readonly string[];
   favoritesOnly?: boolean;
   searchTerm?: string;
@@ -439,13 +438,6 @@ export class FoodService {
       .fetch();
   }
 
-  /**
-   * Newest first. `filters` runs inside the query: `sources` is an `IN`, `favoritesOnly` an
-   * `is_favorite` match, and `searchTerm` the same name match as `searchFoodsByTerms` plus the
-   * bundled foundation foods whose app-language or English text matches (their stored `name` may
-   * be in another language). `%`, `_` and `\` in the term are never wildcards: a term made only of
-   * them is ignored, and one with them inside searches the pieces around them.
-   */
   static async getFoodsPaginated(
     limit: number,
     offset: number,

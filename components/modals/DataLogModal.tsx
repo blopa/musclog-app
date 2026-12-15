@@ -2,13 +2,7 @@ import { Q } from '@nozbe/watermelondb';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import type { TFunction } from 'i18next';
 import { Inbox, SearchX } from 'lucide-react-native';
-import {
-  type ComponentProps,
-  type ComponentType,
-  type ReactNode,
-  useCallback,
-  useState,
-} from 'react';
+import { type ComponentProps, type ComponentType, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -22,7 +16,6 @@ import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
 import { database } from '@/database';
-import type { UserMetricType } from '@/database/models/UserMetric';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
@@ -34,29 +27,12 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
-import { useChatMessageDataLogs } from '@/hooks/useChatMessageDataLogs';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useExerciseDataLogs } from '@/hooks/useExerciseDataLogs';
-import { useFoodDataLogs } from '@/hooks/useFoodDataLogs';
 import { useFoodMass } from '@/hooks/useFoodMass';
-import { useFoodPortionDataLogs } from '@/hooks/useFoodPortionDataLogs';
-import { useFoodsDataLogs } from '@/hooks/useFoodsDataLogs';
-import { useMealDataLogs } from '@/hooks/useMealDataLogs';
-import { useNutritionCheckinDataLogs } from '@/hooks/useNutritionCheckinDataLogs';
-import { useNutritionGoalDataLogs } from '@/hooks/useNutritionGoalDataLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { useUserMetricDataLogs } from '@/hooks/useUserMetricDataLogs';
-import { useWorkoutLogDataLogs } from '@/hooks/useWorkoutLogDataLogs';
-import { useWorkoutTemplateDataLogs } from '@/hooks/useWorkoutTemplateDataLogs';
-import {
-  type DataLogFiltersFor,
-  type DataLogFilterState,
-  type DataLogFilterVariant,
-  EMPTY_FILTERS,
-  isFiltered,
-} from '@/utils/dataLogFilters';
+import { type DataLogFilterState, EMPTY_FILTERS, isFiltered } from '@/utils/dataLogFilters';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { isPlated } from '@/utils/skin';
@@ -556,10 +532,10 @@ export type DataLogDisplayItem = {
   portionGramWeight?: number;
   goalCalories?: number;
   goalEatingPhase?: string;
-  goalTargetWeight?: number;
+  goalTargetWeight?: number | null;
   isDynamic?: boolean;
-  checkinTargetWeight?: number;
-  checkinTargetBodyFat?: number;
+  checkinTargetWeight?: number | null;
+  checkinTargetBodyFat?: number | null;
   status?: string;
   chatMessageText?: string;
 };
@@ -569,6 +545,7 @@ export type DataLogModalData = {
   isLoading: boolean;
   isLoadingMore: boolean;
   hasMore: boolean;
+  searchesLoadedRowsOnly?: boolean;
   loadMore: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -592,37 +569,19 @@ const FavoriteStarBorderIcon: ComponentType<ItemIconProps> = (props) => (
   <MaterialIcons name="star-border" {...props} />
 );
 
+export type DataLogFiltering = {
+  value: DataLogFilterState;
+  onChange: (filters: DataLogFilterState) => void;
+};
+
 type DataLogModalProps = {
   visible: boolean;
   onClose: () => void;
   variant: DataLogModalVariant;
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
-  /** The list's filters; the filter button, chips and sheet appear only when this is given. */
-  filters?: DataLogFilterState;
-  onFiltersChange?: (filters: DataLogFilterState) => void;
+  filtering?: DataLogFiltering;
 } & DataLogModalData;
-
-/** Lists whose search matches only the rows already loaded (the name is not in the database). */
-const LOADED_ROWS_SEARCH_VARIANTS: readonly DataLogModalVariant[] = ['nutrition_log', 'userMetric'];
-
-/**
- * A list's filters as state, narrowed to its variant: `DataLogModal` hands back a plain
- * `DataLogFilterState`, and a state for another variant is ignored.
- */
-function useVariantFilters<V extends DataLogFilterVariant>(variant: V) {
-  const [filters, setFilters] = useState<DataLogFiltersFor<V>>(EMPTY_FILTERS[variant]);
-  const onFiltersChange = useCallback(
-    (next: DataLogFilterState) => {
-      if (next.variant === variant) {
-        setFilters(next as DataLogFiltersFor<V>);
-      }
-    },
-    [variant]
-  );
-
-  return { filters, onFiltersChange };
-}
 
 function NoResults({ onClearFilters }: { onClearFilters?: () => void }) {
   const theme = useTheme();
@@ -656,12 +615,12 @@ export function DataLogModal({
   variant,
   searchQuery,
   onSearchQueryChange,
-  filters,
-  onFiltersChange,
+  filtering,
   dayGroups: typedDayGroups,
   isLoading,
   isLoadingMore,
   hasMore,
+  searchesLoadedRowsOnly = false,
   loadMore,
   refresh,
 }: DataLogModalProps) {
@@ -1330,7 +1289,7 @@ export function DataLogModal({
 
   const createAction = getCreateAction();
 
-  const hasActiveFilters = filters ? isFiltered(filters) : false;
+  const hasActiveFilters = filtering ? isFiltered(filtering.value) : false;
   const searching = searchQuery.trim().length > 0;
 
   const loadingLabel = isLoadingMore ? t('common.loading') : t('bodyMetrics.history.loadMore');
@@ -1340,8 +1299,8 @@ export function DataLogModal({
     emptyState = (
       <NoResults
         onClearFilters={
-          hasActiveFilters && filters && onFiltersChange
-            ? () => onFiltersChange(EMPTY_FILTERS[filters.variant])
+          filtering && hasActiveFilters
+            ? () => filtering.onChange(EMPTY_FILTERS[filtering.value.variant])
             : undefined
         }
       />
@@ -1404,14 +1363,17 @@ export function DataLogModal({
                 icon={<MaterialIcons name="search" size={20} color={theme.colors.text.tertiary} />}
               />
             </View>
-            {filters && onFiltersChange ? (
-              <DataLogFilterButton filters={filters} onPress={() => setFilterSheetVisible(true)} />
+            {filtering ? (
+              <DataLogFilterButton
+                filters={filtering.value}
+                onPress={() => setFilterSheetVisible(true)}
+              />
             ) : null}
           </View>
-          {filters && onFiltersChange ? (
-            <DataLogFilterChips filters={filters} onChange={onFiltersChange} />
+          {filtering ? (
+            <DataLogFilterChips filters={filtering.value} onChange={filtering.onChange} />
           ) : null}
-          {searching && hasMore && LOADED_ROWS_SEARCH_VARIANTS.includes(variant) ? (
+          {searching && hasMore && searchesLoadedRowsOnly ? (
             <Text className="text-xs text-text-tertiary">
               {t('common.dataLogFilters.searchLoadedOnly')}
             </Text>
@@ -1476,12 +1438,12 @@ export function DataLogModal({
         </View>
       </KeyboardAwareScrollView>
 
-      {filters && onFiltersChange ? (
+      {filtering ? (
         <DataLogFilterSheet
           visible={filterSheetVisible}
           onClose={() => setFilterSheetVisible(false)}
-          filters={filters}
-          onApply={onFiltersChange}
+          filters={filtering.value}
+          onApply={filtering.onChange}
         />
       ) : null}
       <BottomPopUpMenu
@@ -1586,367 +1548,5 @@ export function DataLogModal({
         />
       ) : null}
     </FullScreenModal>
-  );
-}
-
-type MealDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function MealDataModal({ visible, onClose }: MealDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useMealDataLogs({
-    visible,
-    batchSize: 20,
-    searchQuery,
-  });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="meal"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type NutritionLogModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function NutritionLogModal({ visible, onClose }: NutritionLogModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { filters, onFiltersChange } = useVariantFilters('nutrition_log');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useFoodDataLogs({
-    visible,
-    batchSize: 20,
-    searchQuery,
-    filters,
-  });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="nutrition_log"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      filters={filters}
-      onFiltersChange={onFiltersChange}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type FoodDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function FoodDataModal({ visible, onClose }: FoodDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { filters, onFiltersChange } = useVariantFilters('food');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useFoodsDataLogs({
-    visible,
-    batchSize: 20,
-    searchQuery,
-    filters,
-  });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="food"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      filters={filters}
-      onFiltersChange={onFiltersChange}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type FoodPortionDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function FoodPortionDataModal({ visible, onClose }: FoodPortionDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } =
-    useFoodPortionDataLogs({
-      visible,
-      batchSize: 20,
-      searchQuery,
-    });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="foodPortion"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type ExerciseDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function ExerciseDataModal({ visible, onClose }: ExerciseDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { filters, onFiltersChange } = useVariantFilters('exercise');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useExerciseDataLogs({
-    visible,
-    batchSize: 20,
-    searchQuery,
-    filters,
-  });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="exercise"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      filters={filters}
-      onFiltersChange={onFiltersChange}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type WorkoutLogDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function WorkoutLogDataModal({ visible, onClose }: WorkoutLogDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { filters, onFiltersChange } = useVariantFilters('workoutLog');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useWorkoutLogDataLogs(
-    {
-      visible,
-      batchSize: 20,
-      searchQuery,
-      filters,
-    }
-  );
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="workoutLog"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      filters={filters}
-      onFiltersChange={onFiltersChange}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type WorkoutTemplateDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function WorkoutTemplateDataModal({ visible, onClose }: WorkoutTemplateDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } =
-    useWorkoutTemplateDataLogs({
-      visible,
-      batchSize: 20,
-      searchQuery,
-    });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="workoutTemplate"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type UserMetricDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-  metricType?: UserMetricType;
-};
-
-export function UserMetricDataModal({ visible, onClose, metricType }: UserMetricDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { filters, onFiltersChange } = useVariantFilters('userMetric');
-
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useUserMetricDataLogs(
-    {
-      visible,
-      batchSize: 20,
-      searchQuery,
-      metricType,
-      filters,
-    }
-  );
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="userMetric"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      filters={filters}
-      onFiltersChange={onFiltersChange}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type ChatMessageDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function ChatMessageDataModal({ visible, onClose }: ChatMessageDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } =
-    useChatMessageDataLogs({
-      visible,
-      batchSize: 30,
-      searchQuery,
-    });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="chatMessage"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type NutritionGoalDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function NutritionGoalDataModal({ visible, onClose }: NutritionGoalDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } =
-    useNutritionGoalDataLogs({
-      visible,
-      batchSize: 20,
-      searchQuery,
-    });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="nutritionGoal"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
-  );
-}
-
-type NutritionCheckinDataModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-export function NutritionCheckinDataModal({ visible, onClose }: NutritionCheckinDataModalProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { dayGroups, isLoading, isLoadingMore, hasMore, loadMore, refresh } =
-    useNutritionCheckinDataLogs({
-      visible,
-      batchSize: 20,
-      searchQuery,
-    });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="nutritionCheckin"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      dayGroups={dayGroups as DataLogModalData['dayGroups']}
-      isLoading={isLoading}
-      isLoadingMore={isLoadingMore}
-      hasMore={hasMore}
-      loadMore={loadMore}
-      refresh={refresh}
-    />
   );
 }

@@ -1,4 +1,5 @@
-import type { ExerciseSource } from '@/database/models/Exercise';
+import type { EquipmentType, ExerciseSource } from '@/database/models/Exercise';
+import type { MuscleGroupFilterId } from '@/database/models/muscleGroupFamily';
 import type { MealType } from '@/database/models/NutritionLog';
 import {
   localDayClosedRangeMaxMs,
@@ -6,13 +7,6 @@ import {
   localDayStartMs,
   utcDayKeyFromLocalDate,
 } from '@/utils/calendarDate';
-
-/**
- * Filters of the Settings → Data management lists (`DataLogModal`). Pure model: the state per list,
- * the section table the filter sheet draws, the chips that show what is active, and the ranges the
- * queries take. Every value is a stable id (never a display string); labels are whole translation
- * keys resolved where they are drawn.
- */
 
 export const DATE_RANGE_PRESETS = ['all', '7d', '30d', '90d'] as const;
 export type DateRangePreset = (typeof DATE_RANGE_PRESETS)[number];
@@ -23,121 +17,44 @@ const PRESET_DAYS: Record<Exclude<DateRangePreset, 'all'>, number> = {
   '90d': 90,
 };
 
-export const MEAL_TYPE_FILTER_IDS = [
-  'breakfast',
-  'lunch',
-  'dinner',
-  'snack',
-  'other',
-] as const satisfies readonly MealType[];
-
-export const FOOD_SOURCE_FILTER_IDS = [
-  'user',
-  'foundation',
-  'openfood',
-  'usda',
-  'cnf',
-  'musclog',
-  'ai',
-] as const;
-
-export const EXERCISE_SOURCE_FILTER_IDS = [
-  'app',
-  'user',
-] as const satisfies readonly ExerciseSource[];
-
-export const MUSCLE_GROUP_FILTER_IDS = [
-  'chest',
-  'back',
-  'shoulders',
-  'arms',
-  'biceps',
-  'triceps',
-  'forearms',
-  'abs',
-  'core',
-  'quads',
-  'hamstrings',
-  'glutes',
-  'calves',
-  'legs',
-  'full_body',
-  'cardio',
-  'other',
-] as const;
-
-export const EQUIPMENT_FILTER_IDS = [
-  'dumbbell',
-  'barbell',
-  'bodyweight',
-  'plate_machine',
-  'cable',
-  'kettlebell',
-  'cardio',
-  'smith_machine',
-  'medicine_ball',
-  'pneumatic_machine',
-  'resistance_band',
-  'other',
-] as const;
-
-export const WORKOUT_TYPE_FILTER_IDS = [
-  'strength',
-  'cardio',
-  'calisthenics',
-  'flexibility',
-  'free',
-  'other',
-] as const;
-
 export type DataLogFilterVariant =
   'nutrition_log' | 'food' | 'exercise' | 'workoutLog' | 'userMetric';
 
-export type DataLogFilterState =
-  | { variant: 'nutrition_log'; range: DateRangePreset; mealTypes: readonly string[] }
-  | { variant: 'food'; sources: readonly string[]; favoritesOnly: boolean }
-  | {
-      variant: 'exercise';
-      muscleGroups: readonly string[];
-      equipmentTypes: readonly string[];
-      sources: readonly string[];
-    }
-  | { variant: 'workoutLog'; range: DateRangePreset; types: readonly string[] }
-  | { variant: 'userMetric'; range: DateRangePreset };
+export type FilterField =
+  'range' | 'mealTypes' | 'sources' | 'favorites' | 'muscleGroups' | 'equipmentTypes' | 'types';
 
-export type DataLogFiltersFor<V extends DataLogFilterVariant> = Extract<
-  DataLogFilterState,
-  { variant: V }
->;
+export type DataLogFilterState = {
+  readonly variant: DataLogFilterVariant;
+  readonly selected: Readonly<Partial<Record<FilterField, readonly string[]>>>;
+};
 
-export const EMPTY_FILTERS: { [V in DataLogFilterVariant]: DataLogFiltersFor<V> } = {
-  nutrition_log: { variant: 'nutrition_log', range: 'all', mealTypes: [] },
-  food: { variant: 'food', sources: [], favoritesOnly: false },
-  exercise: { variant: 'exercise', muscleGroups: [], equipmentTypes: [], sources: [] },
-  workoutLog: { variant: 'workoutLog', range: 'all', types: [] },
-  userMetric: { variant: 'userMetric', range: 'all' },
+export const EMPTY_FILTERS: Record<DataLogFilterVariant, DataLogFilterState> = {
+  nutrition_log: { variant: 'nutrition_log', selected: {} },
+  food: { variant: 'food', selected: {} },
+  exercise: { variant: 'exercise', selected: {} },
+  workoutLog: { variant: 'workoutLog', selected: {} },
+  userMetric: { variant: 'userMetric', selected: {} },
 };
 
 type FilterOption = { id: string; labelKey: string };
 
 export type FilterSection =
-  | { kind: 'range'; field: 'range'; titleKey: string }
-  | { kind: 'multi'; field: string; titleKey: string; options: readonly FilterOption[] }
-  | { kind: 'toggle'; field: 'favoritesOnly'; labelKey: string };
+  | {
+      kind: 'single';
+      field: FilterField;
+      titleKey: string;
+      allLabelKey: string;
+      options: readonly FilterOption[];
+    }
+  | { kind: 'multi'; field: FilterField; titleKey?: string; options: readonly FilterOption[] };
 
-const RANGE_LABEL_KEYS: Record<DateRangePreset, string> = {
-  all: 'common.dataLogFilters.range.all',
+const RANGE_LABEL_KEYS: Record<Exclude<DateRangePreset, 'all'>, string> = {
   '7d': 'common.dataLogFilters.range.7d',
   '30d': 'common.dataLogFilters.range.30d',
   '90d': 'common.dataLogFilters.range.90d',
 };
 
-export const RANGE_OPTIONS: readonly FilterOption[] = DATE_RANGE_PRESETS.map((id) => ({
-  id,
-  labelKey: RANGE_LABEL_KEYS[id],
-}));
-
-const MEAL_TYPE_LABEL_KEYS: Record<(typeof MEAL_TYPE_FILTER_IDS)[number], string> = {
+const MEAL_TYPE_LABEL_KEYS: Record<MealType, string> = {
   breakfast: 'food.meals.breakfast',
   lunch: 'food.meals.lunch',
   dinner: 'food.meals.dinner',
@@ -145,7 +62,7 @@ const MEAL_TYPE_LABEL_KEYS: Record<(typeof MEAL_TYPE_FILTER_IDS)[number], string
   other: 'food.meals.other',
 };
 
-const FOOD_SOURCE_LABEL_KEYS: Record<(typeof FOOD_SOURCE_FILTER_IDS)[number], string> = {
+const FOOD_SOURCE_LABEL_KEYS = {
   user: 'common.dataLogFilters.foodSource.user',
   foundation: 'common.dataLogFilters.foodSource.foundation',
   openfood: 'common.dataLogFilters.foodSource.openfood',
@@ -155,32 +72,25 @@ const FOOD_SOURCE_LABEL_KEYS: Record<(typeof FOOD_SOURCE_FILTER_IDS)[number], st
   ai: 'common.dataLogFilters.foodSource.ai',
 };
 
-const EXERCISE_SOURCE_LABEL_KEYS: Record<(typeof EXERCISE_SOURCE_FILTER_IDS)[number], string> = {
+const EXERCISE_SOURCE_LABEL_KEYS: Record<ExerciseSource, string> = {
   app: 'common.dataLogFilters.exerciseSource.app',
   user: 'common.dataLogFilters.exerciseSource.user',
 };
 
-const MUSCLE_GROUP_LABEL_KEYS: Record<(typeof MUSCLE_GROUP_FILTER_IDS)[number], string> = {
+const MUSCLE_GROUP_LABEL_KEYS: Record<MuscleGroupFilterId, string> = {
   chest: 'exercises.muscleGroups.chest',
   back: 'exercises.muscleGroups.back',
   shoulders: 'exercises.muscleGroups.shoulders',
   arms: 'exercises.muscleGroups.arms',
-  biceps: 'exercises.muscleGroups.biceps',
-  triceps: 'exercises.muscleGroups.triceps',
-  forearms: 'exercises.muscleGroups.forearms',
-  abs: 'exercises.muscleGroups.abs',
   core: 'exercises.muscleGroups.core',
-  quads: 'exercises.muscleGroups.quads',
-  hamstrings: 'exercises.muscleGroups.hamstrings',
-  glutes: 'exercises.muscleGroups.glutes',
-  calves: 'exercises.muscleGroups.calves',
   legs: 'exercises.muscleGroups.legs',
+  glutes: 'exercises.muscleGroups.glutes',
   full_body: 'exercises.muscleGroups.full_body',
   cardio: 'exercises.muscleGroups.cardio',
   other: 'exercises.muscleGroups.other',
 };
 
-const EQUIPMENT_LABEL_KEYS: Record<(typeof EQUIPMENT_FILTER_IDS)[number], string> = {
+const EQUIPMENT_LABEL_KEYS: Record<EquipmentType, string> = {
   dumbbell: 'exercises.equipmentTypes.dumbbell',
   barbell: 'exercises.equipmentTypes.barbell',
   bodyweight: 'exercises.equipmentTypes.bodyweight',
@@ -195,7 +105,7 @@ const EQUIPMENT_LABEL_KEYS: Record<(typeof EQUIPMENT_FILTER_IDS)[number], string
   other: 'exercises.equipmentTypes.other',
 };
 
-const WORKOUT_TYPE_LABEL_KEYS: Record<(typeof WORKOUT_TYPE_FILTER_IDS)[number], string> = {
+const WORKOUT_TYPE_LABEL_KEYS = {
   strength: 'workout.type.strength',
   cardio: 'workout.type.cardio',
   calisthenics: 'workout.type.calisthenics',
@@ -204,28 +114,26 @@ const WORKOUT_TYPE_LABEL_KEYS: Record<(typeof WORKOUT_TYPE_FILTER_IDS)[number], 
   other: 'workout.type.other',
 };
 
-function options<K extends string>(
-  ids: readonly K[],
-  labelKeys: Record<K, string>
-): readonly FilterOption[] {
-  return ids.map((id) => ({ id, labelKey: labelKeys[id] }));
+function optionsOf(labelKeys: Readonly<Record<string, string>>): readonly FilterOption[] {
+  return Object.entries(labelKeys).map(([id, labelKey]) => ({ id, labelKey }));
 }
 
-const RANGE_SECTION: FilterSection = {
-  kind: 'range',
+const DATE_RANGE_SECTION: FilterSection = {
+  kind: 'single',
   field: 'range',
   titleKey: 'common.dataLogFilters.sections.dateRange',
+  allLabelKey: 'common.dataLogFilters.range.all',
+  options: optionsOf(RANGE_LABEL_KEYS),
 };
 
-/** What the filter sheet draws per list; exhaustive over the lists that have filters. */
 export const FILTER_SECTIONS: Record<DataLogFilterVariant, readonly FilterSection[]> = {
   nutrition_log: [
-    RANGE_SECTION,
+    DATE_RANGE_SECTION,
     {
       kind: 'multi',
       field: 'mealTypes',
       titleKey: 'common.dataLogFilters.sections.mealType',
-      options: options(MEAL_TYPE_FILTER_IDS, MEAL_TYPE_LABEL_KEYS),
+      options: optionsOf(MEAL_TYPE_LABEL_KEYS),
     },
   ],
   food: [
@@ -233,12 +141,12 @@ export const FILTER_SECTIONS: Record<DataLogFilterVariant, readonly FilterSectio
       kind: 'multi',
       field: 'sources',
       titleKey: 'common.dataLogFilters.sections.source',
-      options: options(FOOD_SOURCE_FILTER_IDS, FOOD_SOURCE_LABEL_KEYS),
+      options: optionsOf(FOOD_SOURCE_LABEL_KEYS),
     },
     {
-      kind: 'toggle',
-      field: 'favoritesOnly',
-      labelKey: 'common.dataLogFilters.favoritesOnly',
+      kind: 'multi',
+      field: 'favorites',
+      options: [{ id: 'only', labelKey: 'common.dataLogFilters.favoritesOnly' }],
     },
   ],
   exercise: [
@@ -246,101 +154,79 @@ export const FILTER_SECTIONS: Record<DataLogFilterVariant, readonly FilterSectio
       kind: 'multi',
       field: 'muscleGroups',
       titleKey: 'common.dataLogFilters.sections.muscleGroup',
-      options: options(MUSCLE_GROUP_FILTER_IDS, MUSCLE_GROUP_LABEL_KEYS),
+      options: optionsOf(MUSCLE_GROUP_LABEL_KEYS),
     },
     {
       kind: 'multi',
       field: 'equipmentTypes',
       titleKey: 'common.dataLogFilters.sections.equipment',
-      options: options(EQUIPMENT_FILTER_IDS, EQUIPMENT_LABEL_KEYS),
+      options: optionsOf(EQUIPMENT_LABEL_KEYS),
     },
     {
       kind: 'multi',
       field: 'sources',
       titleKey: 'common.dataLogFilters.sections.source',
-      options: options(EXERCISE_SOURCE_FILTER_IDS, EXERCISE_SOURCE_LABEL_KEYS),
+      options: optionsOf(EXERCISE_SOURCE_LABEL_KEYS),
     },
   ],
   workoutLog: [
-    RANGE_SECTION,
+    DATE_RANGE_SECTION,
     {
       kind: 'multi',
       field: 'types',
       titleKey: 'common.dataLogFilters.sections.workoutType',
-      options: options(WORKOUT_TYPE_FILTER_IDS, WORKOUT_TYPE_LABEL_KEYS),
+      options: optionsOf(WORKOUT_TYPE_LABEL_KEYS),
     },
   ],
-  userMetric: [RANGE_SECTION],
+  userMetric: [DATE_RANGE_SECTION],
 };
 
-type FieldBag = Record<string, unknown>;
+const NOTHING_SELECTED: readonly string[] = [];
 
-function asBag(state: DataLogFilterState): FieldBag {
-  return state as unknown as FieldBag;
-}
-
-export function getListField(state: DataLogFilterState, field: string): readonly string[] {
-  const value = asBag(state)[field];
-
-  return Array.isArray(value) ? (value as string[]) : [];
-}
-
-function withField<S extends DataLogFilterState>(state: S, field: string, value: unknown): S {
-  return { ...asBag(state), [field]: value } as unknown as S;
+export function selectedIds(state: DataLogFilterState, field: FilterField): readonly string[] {
+  return state.selected[field] ?? NOTHING_SELECTED;
 }
 
 export function getRange(state: DataLogFilterState): DateRangePreset {
-  const range = asBag(state).range;
+  const [chosen] = selectedIds(state, 'range');
 
-  return DATE_RANGE_PRESETS.find((preset) => preset === range) ?? 'all';
+  return DATE_RANGE_PRESETS.find((preset) => preset === chosen) ?? 'all';
 }
 
-export function getFavoritesOnly(state: DataLogFilterState): boolean {
-  return asBag(state).favoritesOnly === true;
+function withSelection(
+  state: DataLogFilterState,
+  field: FilterField,
+  ids: readonly string[]
+): DataLogFilterState {
+  return { ...state, selected: { ...state.selected, [field]: ids } };
 }
 
-export function setRange<S extends DataLogFilterState>(state: S, range: DateRangePreset): S {
-  return withField(state, 'range', range);
+export function clearSelection(state: DataLogFilterState, field: FilterField): DataLogFilterState {
+  return withSelection(state, field, NOTHING_SELECTED);
 }
 
-export function setFavoritesOnly<S extends DataLogFilterState>(state: S, value: boolean): S {
-  return withField(state, 'favoritesOnly', value);
-}
+export function pickOption(
+  state: DataLogFilterState,
+  section: FilterSection,
+  id: string
+): DataLogFilterState {
+  if (section.kind === 'single') {
+    return withSelection(state, section.field, [id]);
+  }
 
-/** Adds the id when absent, removes it when present; the order follows the section's options. */
-export function toggleListValue<S extends DataLogFilterState>(
-  state: S,
-  field: string,
-  id: string,
-  order: readonly string[]
-): S {
-  const current = getListField(state, field);
+  const current = selectedIds(state, section.field);
   const next = current.includes(id) ? current.filter((value) => value !== id) : [...current, id];
+  const order = section.options.map((option) => option.id);
 
-  return withField(
+  return withSelection(
     state,
-    field,
+    section.field,
     [...next].sort((a, b) => order.indexOf(a) - order.indexOf(b))
   );
 }
 
 export function countActiveFilters(state: DataLogFilterState): number {
-  let count = 0;
-  for (const [key, value] of Object.entries(asBag(state))) {
-    if (key === 'variant') {
-      continue;
-    }
-
-    if (Array.isArray(value)) {
-      count += value.length;
-    } else if (key === 'range') {
-      count += value === 'all' ? 0 : 1;
-    } else if (value === true) {
-      count += 1;
-    }
-  }
-
-  return count;
+  return Object.values(state.selected).reduce((total, ids) => total + (ids?.length ?? 0), 0);
 }
 
 export function isFiltered(state: DataLogFilterState): boolean {
@@ -350,61 +236,34 @@ export function isFiltered(state: DataLogFilterState): boolean {
 export type FilterChipDescriptor = {
   key: string;
   labelKey: string;
-  /** The same filters without this one. */
   without: DataLogFilterState;
 };
 
-/** One chip per active value (a list of three meal types is three chips), in section order. */
 export function describeFilters(state: DataLogFilterState): FilterChipDescriptor[] {
-  const chips: FilterChipDescriptor[] = [];
+  return FILTER_SECTIONS[state.variant].flatMap((section) => {
+    const chosen = selectedIds(state, section.field);
 
-  for (const section of FILTER_SECTIONS[state.variant]) {
-    if (section.kind === 'range') {
-      const range = getRange(state);
-      if (range !== 'all') {
-        chips.push({
-          key: `range:${range}`,
-          labelKey: RANGE_LABEL_KEYS[range],
-          without: setRange(state, 'all'),
-        });
-      }
-    } else if (section.kind === 'toggle') {
-      if (getFavoritesOnly(state)) {
-        chips.push({
-          key: section.field,
-          labelKey: section.labelKey,
-          without: setFavoritesOnly(state, false),
-        });
-      }
-    } else {
-      const order = section.options.map((option) => option.id);
-      for (const id of getListField(state, section.field)) {
-        const option = section.options.find((candidate) => candidate.id === id);
-        if (option) {
-          chips.push({
-            key: `${section.field}:${id}`,
-            labelKey: option.labelKey,
-            without: toggleListValue(state, section.field, id, order),
-          });
-        }
-      }
-    }
-  }
-
-  return chips;
+    return section.options
+      .filter((option) => chosen.includes(option.id))
+      .map((option) => ({
+        key: `${section.field}:${option.id}`,
+        labelKey: option.labelKey,
+        without: withSelection(
+          state,
+          section.field,
+          chosen.filter((id) => id !== option.id)
+        ),
+      }));
+  });
 }
 
 export type ResolvedDateRange = {
-  /** Local start of the first day, ms. */
   startDate: number;
-  /** Last millisecond of today, ms. */
   endDate: number;
-  /** The same days as `utcDayKeyFromLocalDate` keys, for `dayKeyRange`. */
   startDayKey: number;
   endDayKey: number;
 };
 
-/** The days a preset covers, counting today as the last one; undefined for `all`. */
 export function resolveDateRange(
   preset: DateRangePreset,
   now: Date = new Date()

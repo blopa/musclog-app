@@ -24,12 +24,7 @@ export interface ExerciseListFilters {
    */
   excludeIds?: readonly string[];
   searchTerm?: string;
-  /** Keep only exercises of these sources (`app` = bundled catalogue, `user` = custom). */
-  sources?: readonly ExerciseSource[];
-  /**
-   * `catalogue` (default) is the picker order: source, `order_index`, name. `newest` is the
-   * data-management list: `created_at` descending, id as the tie-break.
-   */
+  sources?: readonly string[];
   order?: 'catalogue' | 'newest';
 }
 

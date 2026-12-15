@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
-import { type DataLogFiltersFor, EMPTY_FILTERS } from '@/utils/dataLogFilters';
+import { type DataLogFilterState, EMPTY_FILTERS, selectedIds } from '@/utils/dataLogFilters';
 
 import { BATCH_SIZE } from './paginationConstants';
 import {
@@ -12,6 +12,7 @@ import {
   type DataLogEntry,
   type DataLogPageRequest,
   usePaginatedDataLog,
+  type UsePaginatedDataLogResult,
 } from './usePaginatedDataLog';
 import { useTheme } from './useTheme';
 
@@ -31,7 +32,6 @@ export type FoodLibraryDisplayItem = {
 export type FoodLibraryDayGroup = DataLogDayGroup<FoodLibraryDisplayItem>;
 
 type IconColors = Record<string, { color: string; bg: string }>;
-type FoodFilters = DataLogFiltersFor<'food'>;
 type FoodLibraryContext = { t: TFunction; iconColors: IconColors };
 
 function pickIconForFoodName(name: string): string {
@@ -87,10 +87,10 @@ function toEntry(
   });
 }
 
-function fetchPage({ limit, offset, filters, search }: DataLogPageRequest<FoodFilters>) {
+function fetchPage({ limit, offset, filters, search }: DataLogPageRequest<DataLogFilterState>) {
   return FoodService.getFoodsPaginated(limit, offset, {
-    sources: filters.sources,
-    favoritesOnly: filters.favoritesOnly,
+    sources: selectedIds(filters, 'sources'),
+    favoritesOnly: selectedIds(filters, 'favorites').length > 0,
     searchTerm: search,
   });
 }
@@ -99,19 +99,11 @@ export interface UseFoodsDataLogsParams {
   visible?: boolean;
   batchSize?: number;
   searchQuery?: string;
-  filters?: FoodFilters;
+  filters?: DataLogFilterState;
 }
 
-export interface UseFoodsDataLogsResult {
-  dayGroups: FoodLibraryDayGroup[];
-  isLoading: boolean;
-  isLoadingMore: boolean;
-  hasMore: boolean;
-  loadMore: () => Promise<void>;
-  refresh: () => Promise<void>;
-}
+export type UseFoodsDataLogsResult = UsePaginatedDataLogResult<FoodLibraryDisplayItem>;
 
-/** The food library. Name search and every filter run in the query. */
 export function useFoodsDataLogs({
   visible = true,
   batchSize = BATCH_SIZE,

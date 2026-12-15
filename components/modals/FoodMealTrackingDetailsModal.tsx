@@ -116,10 +116,13 @@ import { DatePickerModal } from './DatePickerModal';
 import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
 import {
+  failedMealDetails,
+  isServingMeal,
   NO_MEAL_DETAILS,
   type PortionSource,
   readMealDetails,
   readPortionName,
+  servingUnitLabelFor,
 } from './mealDetailsLoad';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
@@ -301,7 +304,10 @@ export function FoodMealTrackingDetailsModal({
     mealDetailsInput,
     readMealDetails,
     NO_MEAL_DETAILS,
-    { scope: 'FoodMealTrackingDetailsModal.loadMealNutrients', enabled: mealDetailsInput !== null }
+    {
+      scope: 'FoodMealTrackingDetailsModal.loadMealNutrients',
+      onError: (_error, failed) => failedMealDetails(failed),
+    }
   );
   const {
     nutrients: mealNutrients,
@@ -309,10 +315,13 @@ export function FoodMealTrackingDetailsModal({
     totalGrams: totalMealGrams,
   } = mealDetails;
   const mealAmountGrams = mealAmountOverride ?? mealDetails.defaultAmountGrams;
+  const defaultMealAmountGrams = mealDetails.defaultAmountGrams;
   const setMealAmountGrams = useCallback<Dispatch<SetStateAction<number>>>(
     (action) =>
-      setMealAmountOverride(typeof action === 'function' ? action(mealAmountGrams) : action),
-    [mealAmountGrams, setMealAmountOverride]
+      setMealAmountOverride((current) =>
+        typeof action === 'function' ? action(current ?? defaultMealAmountGrams) : action
+      ),
+    [defaultMealAmountGrams, setMealAmountOverride]
   );
   const [foodLogDecrypted, setFoodLogDecrypted] =
     useKeyedState<DecryptedNutritionLogSnapshot | null>(
@@ -1247,9 +1256,9 @@ export function FoodMealTrackingDetailsModal({
     return result.length > 0 ? result : undefined;
   }, [productFromSearch, productDetails]);
 
-  const mealBasis = meal?.resolvedNutritionBasis;
+  const mealIsServings = isServingMeal(meal);
   const portionSource = useMemo<PortionSource | null>(() => {
-    if (mealBasis === 'per_serving' || mealBasis === 'per_gram') {
+    if (mealIsServings) {
       return null;
     }
 
@@ -1259,18 +1268,12 @@ export function FoodMealTrackingDetailsModal({
 
     const targetFood = food || localFood;
     return targetFood?.resolvedNutritionBasis === 'per_serving' ? { food: targetFood } : null;
-  }, [mealBasis, foodLog, food, localFood]);
+  }, [mealIsServings, foodLog, food, localFood]);
   const { value: portionName } = useKeyedAsync(portionSource, readPortionName, null, {
     scope: 'FoodMealTrackingDetailsModal.loadServingUnit',
-    enabled: portionSource !== null,
   });
 
-  let servingUnitLabel: string = getMassUnitLabel(units);
-  if (mealBasis === 'per_serving' || mealBasis === 'per_gram') {
-    servingUnitLabel = meal?.defaultPortionName || t('food.foodDetails.serving');
-  } else if (portionSource !== null) {
-    servingUnitLabel = portionName || t('food.foodDetails.serving');
-  }
+  const servingUnitLabel = servingUnitLabelFor({ meal, portionSource, portionName, units, t });
 
   const mealScaleFactor = computeMealScaleFactor(meal, mealAmountGrams, totalMealGrams);
 

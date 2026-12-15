@@ -16,7 +16,6 @@ type DataLogFilterButtonProps = {
   onPress: () => void;
 };
 
-/** The button beside the search box; a count badge says how many filters are on. */
 export function DataLogFilterButton({ filters, onPress }: DataLogFilterButtonProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -43,7 +42,7 @@ export function DataLogFilterButton({ filters, onPress }: DataLogFilterButtonPro
           style={{ backgroundColor: theme.colors.accent.primary }}
         >
           <Text
-            className="text-xs font-bold"
+            className="text-xs font-semibold"
             style={{ color: theme.colors.text.onAccent }}
             accessible={false}
           >
@@ -60,7 +59,6 @@ type DataLogFilterChipsProps = {
   onChange: (filters: DataLogFilterState) => void;
 };
 
-/** One removable chip per active filter value, wrapping onto as many rows as it needs. */
 export function DataLogFilterChips({ filters, onChange }: DataLogFilterChipsProps) {
   const { t } = useTranslation();
   const chips = describeFilters(filters);

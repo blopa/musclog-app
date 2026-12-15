@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import type { MealType } from '@/database/models/NutritionLog';
 import {
@@ -8,6 +8,7 @@ import {
   observedNutritionLogsQuery,
   readNutritionLogs,
 } from '@/database/nutritionLogsRead';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 
@@ -37,10 +38,6 @@ export type UseNutritionLogsResult =
   | UseNutritionLogsResultRange
   | UseNutritionLogsResultRecent
   | UseNutritionLogsResultRecentLogs;
-
-type LoadRequest = NutritionLogsRequest & { visible: boolean };
-
-type Loaded = { request: LoadRequest; data: NutritionLogsData };
 
 const DEFAULT_RECENT_LIMIT = 20;
 
@@ -92,56 +89,23 @@ export function useNutritionLogs(params: UseNutritionLogsParams): UseNutritionLo
   const { mode = 'daily', date, startDate, endDate, mealType, initialLimit } = params;
   const { enableReactivity = true, visible = true } = params;
 
-  const request = useMemo<LoadRequest>(
-    () => ({
-      ...requestFrom({ mode, date, startDate, endDate, mealType, initialLimit }),
-      visible,
-    }),
-    [visible, mode, date, startDate, endDate, mealType, initialLimit]
+  const request = useMemo(
+    () => requestFrom({ mode, date, startDate, endDate, mealType, initialLimit }),
+    [mode, date, startDate, endDate, mealType, initialLimit]
   );
 
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [isReloading, setIsReloading] = useState(false);
-  const latestLoadRef = useRef(0);
-
-  const isLoading = visible && (isReloading || loaded?.request !== request);
-
-  const load = useCallback(async (target: LoadRequest) => {
-    const loadId = ++latestLoadRef.current;
-    let data = emptyNutritionLogs(target.mode);
-
-    try {
-      data = await readNutritionLogs(target);
-    } catch (err) {
-      handleError(err, 'useNutritionLogs.loadLogs');
-    }
-
-    if (loadId !== latestLoadRef.current) {
-      return;
-    }
-
-    setLoaded({ request: target, data });
-    setIsReloading(false);
-  }, []);
-
-  const refresh = useCallback(async () => {
-    if (!visible) {
-      return;
-    }
-
-    setIsReloading(true);
-    await load(request);
-  }, [visible, load, request]);
-
-  const onChange = useEffectEvent(refresh);
+  const {
+    value: loaded,
+    isLoading,
+    reload,
+  } = useKeyedAsync(visible ? request : null, readNutritionLogs, emptyNutritionLogs(mode), {
+    scope: 'useNutritionLogs.loadLogs',
+    keepPrevious: true,
+    onError: (_error, failed) => emptyNutritionLogs(failed.mode),
+  });
 
   useEffect(() => {
-    if (!request.visible) {
-      return;
-    }
-
-    if (!enableReactivity) {
-      inBackground(load(request), 'useNutritionLogs.load');
+    if (!visible || !enableReactivity) {
       return;
     }
 
@@ -155,30 +119,26 @@ export function useNutritionLogs(params: UseNutritionLogsParams): UseNutritionLo
             return;
           }
 
-          inBackground(onChange(), 'useNutritionLogs.refresh');
+          inBackground(reload(), 'useNutritionLogs.refresh');
         },
         error: (err) => {
           handleError(err, 'useNutritionLogs.observe', { showSnackbar: false });
         },
       });
 
-    inBackground(load(request), 'useNutritionLogs.load');
-
     return () => subscription.unsubscribe();
-  }, [enableReactivity, request, load]);
+  }, [visible, enableReactivity, request, reload]);
 
-  const data = loaded?.data.mode === mode ? loaded.data : emptyNutritionLogs(mode);
+  const data = loaded.mode === mode ? loaded : emptyNutritionLogs(mode);
 
   switch (data.mode) {
     case 'daily':
-      return { ...data, isLoading, refresh };
+      return { ...data, isLoading, refresh: reload };
     case 'range':
-      return { ...data, isLoading, refresh };
+      return { ...data, isLoading, refresh: reload };
     case 'recent':
-      return { ...data, isLoading, refresh };
+      return { ...data, isLoading, refresh: reload };
     case 'recent-logs':
-      return { ...data, isLoading, refresh };
+      return { ...data, isLoading, refresh: reload };
   }
 }
-
-export default useNutritionLogs;

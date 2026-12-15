@@ -2,7 +2,7 @@ import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { UserMetricDataModal } from '@/components/modals/DataLogModal';
+import { UserMetricDataModal } from '@/components/modals/dataLogModals';
 import { StatStrip, type StatStripItem } from '@/components/StatStrip';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
 import { useDailySteps } from '@/hooks/useDailySteps';

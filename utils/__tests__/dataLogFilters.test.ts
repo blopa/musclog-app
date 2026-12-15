@@ -1,15 +1,31 @@
 import {
+  MUSCLE_GROUP_FILTER,
+  MUSCLE_GROUP_FILTER_IDS,
+  muscleGroupsOfFilters,
+} from '@/database/models/muscleGroupFamily';
+import {
+  clearSelection,
   countActiveFilters,
   DATE_RANGE_PRESETS,
   describeFilters,
   EMPTY_FILTERS,
   FILTER_SECTIONS,
+  type FilterSection,
+  getRange,
   isFiltered,
+  pickOption,
   resolveDateRange,
-  setFavoritesOnly,
-  setRange,
-  toggleListValue,
+  selectedIds,
 } from '@/utils/dataLogFilters';
+
+function sectionOf(variant: keyof typeof FILTER_SECTIONS, field: string): FilterSection {
+  const section = FILTER_SECTIONS[variant].find((candidate) => candidate.field === field);
+  if (!section) {
+    throw new Error(`no ${field} section in ${variant}`);
+  }
+
+  return section;
+}
 
 describe('countActiveFilters / isFiltered', () => {
   it('counts nothing for the empty filters of every list', () => {
@@ -19,17 +35,17 @@ describe('countActiveFilters / isFiltered', () => {
     }
   });
 
-  it('counts one per range, per list value and per switch', () => {
-    const nutrition = setRange(
-      toggleListValue(
-        toggleListValue(EMPTY_FILTERS.nutrition_log, 'mealTypes', 'lunch', []),
-        'mealTypes',
-        'dinner',
-        []
+  it('counts one per chosen value, whichever kind of section holds it', () => {
+    const nutrition = pickOption(
+      pickOption(
+        pickOption(EMPTY_FILTERS.nutrition_log, sectionOf('nutrition_log', 'mealTypes'), 'lunch'),
+        sectionOf('nutrition_log', 'mealTypes'),
+        'dinner'
       ),
+      sectionOf('nutrition_log', 'range'),
       '30d'
     );
-    const food = setFavoritesOnly(EMPTY_FILTERS.food, true);
+    const food = pickOption(EMPTY_FILTERS.food, sectionOf('food', 'favorites'), 'only');
 
     expect(countActiveFilters(nutrition)).toBe(3);
     expect(countActiveFilters(food)).toBe(1);
@@ -37,24 +53,38 @@ describe('countActiveFilters / isFiltered', () => {
   });
 });
 
-describe('toggleListValue', () => {
-  const order = ['breakfast', 'lunch', 'dinner'];
+describe('pickOption', () => {
+  const mealTypes = sectionOf('nutrition_log', 'mealTypes');
 
   it('adds, removes and keeps the options order', () => {
-    const withDinner = toggleListValue(EMPTY_FILTERS.nutrition_log, 'mealTypes', 'dinner', order);
-    const withBoth = toggleListValue(withDinner, 'mealTypes', 'breakfast', order);
+    const withDinner = pickOption(EMPTY_FILTERS.nutrition_log, mealTypes, 'dinner');
+    const withBoth = pickOption(withDinner, mealTypes, 'breakfast');
 
-    expect(withBoth.mealTypes).toEqual(['breakfast', 'dinner']);
-    expect(toggleListValue(withBoth, 'mealTypes', 'dinner', order).mealTypes).toEqual([
+    expect(selectedIds(withBoth, 'mealTypes')).toEqual(['breakfast', 'dinner']);
+    expect(selectedIds(pickOption(withBoth, mealTypes, 'dinner'), 'mealTypes')).toEqual([
       'breakfast',
     ]);
   });
 
   it('does not touch the state it was given', () => {
-    const next = toggleListValue(EMPTY_FILTERS.nutrition_log, 'mealTypes', 'lunch', order);
+    const next = pickOption(EMPTY_FILTERS.nutrition_log, mealTypes, 'lunch');
 
     expect(next).not.toBe(EMPTY_FILTERS.nutrition_log);
-    expect(EMPTY_FILTERS.nutrition_log.mealTypes).toEqual([]);
+    expect(selectedIds(EMPTY_FILTERS.nutrition_log, 'mealTypes')).toEqual([]);
+  });
+
+  it('keeps one choice in a single-choice section and clears it back to all', () => {
+    const range = sectionOf('workoutLog', 'range');
+    const week = pickOption(EMPTY_FILTERS.workoutLog, range, '7d');
+    const month = pickOption(week, range, '30d');
+
+    expect(getRange(month)).toBe('30d');
+    expect(selectedIds(month, 'range')).toEqual(['30d']);
+    expect(getRange(clearSelection(month, 'range'))).toBe('all');
+  });
+
+  it('reads a range that is not a preset as all time', () => {
+    expect(getRange({ variant: 'workoutLog', selected: { range: ['last-century'] } })).toBe('all');
   });
 });
 
@@ -64,13 +94,10 @@ describe('describeFilters', () => {
   });
 
   it('makes one chip per value, in section order, each removing only itself', () => {
-    const state = setRange(
-      toggleListValue(
-        toggleListValue(EMPTY_FILTERS.workoutLog, 'types', 'cardio', ['strength', 'cardio']),
-        'types',
-        'strength',
-        ['strength', 'cardio']
-      ),
+    const types = sectionOf('workoutLog', 'types');
+    const state = pickOption(
+      pickOption(pickOption(EMPTY_FILTERS.workoutLog, types, 'cardio'), types, 'strength'),
+      sectionOf('workoutLog', 'range'),
       '7d'
     );
 
@@ -82,11 +109,14 @@ describe('describeFilters', () => {
       'workout.type.cardio',
     ]);
     expect(countActiveFilters(chips[0].without)).toBe(2);
-    expect(chips[1].without).toMatchObject({ range: '7d', types: ['cardio'] });
+    expect(selectedIds(chips[1].without, 'types')).toEqual(['cardio']);
+    expect(getRange(chips[1].without)).toBe('7d');
   });
 
   it('describes the favourites switch', () => {
-    const [chip] = describeFilters(setFavoritesOnly(EMPTY_FILTERS.food, true));
+    const [chip] = describeFilters(
+      pickOption(EMPTY_FILTERS.food, sectionOf('food', 'favorites'), 'only')
+    );
 
     expect(chip.labelKey).toBe('common.dataLogFilters.favoritesOnly');
     expect(isFiltered(chip.without)).toBe(false);
@@ -94,16 +124,50 @@ describe('describeFilters', () => {
 });
 
 describe('FILTER_SECTIONS', () => {
-  it('only offers fields the list actually has', () => {
-    for (const [variant, sections] of Object.entries(FILTER_SECTIONS)) {
-      const state = EMPTY_FILTERS[variant as keyof typeof EMPTY_FILTERS] as unknown as Record<
-        string,
-        unknown
-      >;
+  it('draws every option with its own label key and no duplicate ids', () => {
+    for (const sections of Object.values(FILTER_SECTIONS)) {
       for (const section of sections) {
-        expect(Object.keys(state)).toContain(section.field);
+        const ids = section.options.map((option) => option.id);
+
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(section.options.every((option) => option.labelKey.length > 0)).toBe(true);
       }
     }
+  });
+
+  it('lists one section per field in a list', () => {
+    for (const sections of Object.values(FILTER_SECTIONS)) {
+      const fields = sections.map((section) => section.field);
+
+      expect(new Set(fields).size).toBe(fields.length);
+    }
+  });
+});
+
+describe('muscle group filters', () => {
+  it('offers exactly the chips the stored names fold into', () => {
+    const offered = sectionOf('exercise', 'muscleGroups').options.map((option) => option.id);
+
+    expect(offered).toEqual([...MUSCLE_GROUP_FILTER_IDS]);
+    expect(new Set(Object.values(MUSCLE_GROUP_FILTER))).toEqual(new Set(offered));
+  });
+
+  it('expands a chip into every stored name of both vocabularies', () => {
+    expect(muscleGroupsOfFilters(['core']).sort()).toEqual(['abdomen', 'abs', 'core']);
+    expect(muscleGroupsOfFilters(['arms']).sort()).toEqual([
+      'arms',
+      'biceps',
+      'forearms',
+      'triceps',
+    ]);
+    expect(muscleGroupsOfFilters(['legs']).sort()).toEqual([
+      'calves',
+      'hamstrings',
+      'legs',
+      'quads',
+    ]);
+    expect(muscleGroupsOfFilters(['chest', 'glutes']).sort()).toEqual(['chest', 'glutes']);
+    expect(muscleGroupsOfFilters([])).toEqual([]);
   });
 });
 

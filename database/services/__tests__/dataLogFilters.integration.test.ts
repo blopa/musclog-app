@@ -12,6 +12,7 @@ import { addDays } from 'date-fns';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
 import Food from '@/database/models/Food';
+import { muscleGroupsOfFilters } from '@/database/models/muscleGroupFamily';
 import type { MealType } from '@/database/models/NutritionLog';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import { ExerciseService } from '@/database/services/ExerciseService';
@@ -231,6 +232,32 @@ describe('getExercisesPaginatedFiltered for the data list', () => {
 
     expect(chest.map((exercise) => exercise.name)).toEqual(['Floor press', 'Cable fly']);
     expect(catalogueOnly).toEqual([]);
+  });
+
+  it('finds every stored name of a muscle group chip, the catalogue abdomen included', async () => {
+    for (const [name, muscleGroup] of [
+      ['Crunch', 'abdomen'],
+      ['Sit up', 'abs'],
+      ['Plank', 'core'],
+      ['Squat', 'legs'],
+    ] as const) {
+      await ExerciseService.createExercise(
+        name,
+        '',
+        muscleGroup,
+        'bodyweight',
+        'compound',
+        1,
+        undefined,
+        'user'
+      );
+    }
+
+    const core = await ExerciseService.getExercisesPaginatedFiltered(20, 0, {
+      muscleGroups: muscleGroupsOfFilters(['core']),
+    });
+
+    expect(core.map((exercise) => exercise.name).sort()).toEqual(['Crunch', 'Plank', 'Sit up']);
   });
 
   it('searches names with non-ASCII text inside the query', async () => {

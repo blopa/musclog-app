@@ -77,7 +77,7 @@ import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
-import useNutritionLogs from '@/hooks/useNutritionLogs';
+import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useStorageSizeFormatter } from '@/hooks/useStorageSizeFormatter';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';

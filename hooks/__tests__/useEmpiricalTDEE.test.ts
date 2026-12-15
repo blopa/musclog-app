@@ -5,6 +5,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
+import { handleError } from '@/utils/handleError';
 import { getLatestHistoricalNutritionWindow } from '@/utils/historicalNutritionParams';
 import type { HistoricalNutritionWindow } from '@/utils/historicalNutritionParams';
 
@@ -23,6 +24,7 @@ jest.mock('@/hooks/useUserMetrics', () => ({
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ useBfForCalculations: false }),
 }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 type Deferred<T> = {
   promise: Promise<T>;
@@ -56,7 +58,6 @@ const mockedLoad = getLatestHistoricalNutritionWindow as jest.MockedFunction<
 describe('useEmpiricalTDEE', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
@@ -121,5 +122,8 @@ describe('useEmpiricalTDEE', () => {
     expect(result.current.error).toBe('db down');
     expect(result.current.historicalWindow).toBeNull();
     expect(result.current.usedEmpiricalData).toBe(false);
+    expect(handleError).toHaveBeenCalledWith(new Error('db down'), 'useEmpiricalTDEE.load', {
+      showSnackbar: false,
+    });
   });
 });

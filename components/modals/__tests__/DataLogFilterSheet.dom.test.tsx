@@ -6,9 +6,9 @@ import { DataLogFilterSheet } from '@/components/modals/DataLogFilterSheet';
 import {
   type DataLogFilterState,
   EMPTY_FILTERS,
-  setFavoritesOnly,
-  setRange,
-  toggleListValue,
+  FILTER_SECTIONS,
+  type FilterField,
+  pickOption,
 } from '@/utils/dataLogFilters';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
@@ -84,6 +84,15 @@ jest.mock('@/components/skin/SkinBox', () => ({
   ),
 }));
 
+function pick(state: DataLogFilterState, field: FilterField, ...ids: string[]): DataLogFilterState {
+  const section = FILTER_SECTIONS[state.variant].find((candidate) => candidate.field === field);
+  if (!section) {
+    throw new Error(`no ${field} section`);
+  }
+
+  return ids.reduce((current, id) => pickOption(current, section, id), state);
+}
+
 describe('DataLogFilterSheet', () => {
   it('commits draft edits only when Apply is pressed and closes', () => {
     const onApply = jest.fn();
@@ -106,8 +115,7 @@ describe('DataLogFilterSheet', () => {
 
     expect(onApply).toHaveBeenCalledWith({
       variant: 'nutrition_log',
-      range: '7d',
-      mealTypes: ['breakfast'],
+      selected: { range: ['7d'], mealTypes: ['breakfast'] },
     });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -115,10 +123,7 @@ describe('DataLogFilterSheet', () => {
   it('resets back to the variant empty filters when Reset is pressed', () => {
     const onApply = jest.fn();
     const onClose = jest.fn();
-    const active: DataLogFilterState = setFavoritesOnly(
-      toggleListValue(EMPTY_FILTERS.food, 'sources', 'user', ['user', 'usda']),
-      true
-    );
+    const active = pick(pick(EMPTY_FILTERS.food, 'sources', 'user'), 'favorites', 'only');
 
     render(<DataLogFilterSheet visible onClose={onClose} filters={active} onApply={onApply} />);
 
@@ -139,10 +144,7 @@ describe('DataLogFilterButton and DataLogFilterChips', () => {
     expect(screen.getByLabelText('common.a11y.filter')).toBeTruthy();
     expect(screen.queryByText('2')).toBeNull();
 
-    const active = setRange(
-      toggleListValue(EMPTY_FILTERS.workoutLog, 'types', 'strength', ['strength', 'cardio']),
-      '30d'
-    );
+    const active = pick(pick(EMPTY_FILTERS.workoutLog, 'types', 'strength'), 'range', '30d');
     rerender(<DataLogFilterButton filters={active} onPress={onPress} />);
 
     expect(screen.getByLabelText('common.dataLogFilters.buttonActive:{"count":2}')).toBeTruthy();
@@ -151,14 +153,7 @@ describe('DataLogFilterButton and DataLogFilterChips', () => {
 
   it('renders a removable chip per active filter and removes only the tapped one', () => {
     const onChange = jest.fn();
-    const active = setRange(
-      toggleListValue(EMPTY_FILTERS.nutrition_log, 'mealTypes', 'lunch', [
-        'breakfast',
-        'lunch',
-        'dinner',
-      ]),
-      '7d'
-    );
+    const active = pick(pick(EMPTY_FILTERS.nutrition_log, 'mealTypes', 'lunch'), 'range', '7d');
 
     render(<DataLogFilterChips filters={active} onChange={onChange} />);
 
@@ -166,8 +161,7 @@ describe('DataLogFilterButton and DataLogFilterChips', () => {
 
     expect(onChange).toHaveBeenCalledWith({
       variant: 'nutrition_log',
-      range: '7d',
-      mealTypes: [],
+      selected: { range: ['7d'], mealTypes: [] },
     });
   });
 });

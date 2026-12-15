@@ -7,8 +7,9 @@ import Exercise, {
   type ExerciseSource,
   type MuscleGroup,
 } from '@/database/models/Exercise';
+import { muscleGroupsOfFilters } from '@/database/models/muscleGroupFamily';
 import { ExerciseService } from '@/database/services/ExerciseService';
-import { type DataLogFiltersFor, EMPTY_FILTERS } from '@/utils/dataLogFilters';
+import { type DataLogFilterState, EMPTY_FILTERS, selectedIds } from '@/utils/dataLogFilters';
 
 import { BATCH_SIZE } from './paginationConstants';
 import {
@@ -16,6 +17,7 @@ import {
   type DataLogEntry,
   type DataLogPageRequest,
   usePaginatedDataLog,
+  type UsePaginatedDataLogResult,
 } from './usePaginatedDataLog';
 import { useTheme } from './useTheme';
 
@@ -33,7 +35,6 @@ export type ExerciseDataDisplayItem = {
 export type ExerciseDataDayGroup = DataLogDayGroup<ExerciseDataDisplayItem>;
 
 type IconColors = Record<string, { color: string; bg: string }>;
-type ExerciseFilters = DataLogFiltersFor<'exercise'>;
 type ExerciseDataContext = { t: TFunction; iconColors: IconColors };
 
 function exerciseToDisplayItem(
@@ -66,11 +67,14 @@ function toEntry(
   });
 }
 
-function fetchPage({ limit, offset, filters, search }: DataLogPageRequest<ExerciseFilters>) {
+function fetchPage({ limit, offset, filters, search }: DataLogPageRequest<DataLogFilterState>) {
+  const muscleGroups = muscleGroupsOfFilters(selectedIds(filters, 'muscleGroups'));
+  const equipmentTypes = selectedIds(filters, 'equipmentTypes');
+
   return ExerciseService.getExercisesPaginatedFiltered(limit, offset, {
-    muscleGroups: filters.muscleGroups.length > 0 ? filters.muscleGroups : undefined,
-    equipmentTypes: filters.equipmentTypes.length > 0 ? filters.equipmentTypes : undefined,
-    sources: filters.sources as readonly ExerciseSource[],
+    muscleGroups: muscleGroups.length > 0 ? muscleGroups : undefined,
+    equipmentTypes: equipmentTypes.length > 0 ? equipmentTypes : undefined,
+    sources: selectedIds(filters, 'sources'),
     searchTerm: search,
     order: 'newest',
   });
@@ -80,19 +84,11 @@ export interface UseExerciseDataLogsParams {
   visible?: boolean;
   batchSize?: number;
   searchQuery?: string;
-  filters?: ExerciseFilters;
+  filters?: DataLogFilterState;
 }
 
-export interface UseExerciseDataLogsResult {
-  dayGroups: ExerciseDataDayGroup[];
-  isLoading: boolean;
-  isLoadingMore: boolean;
-  hasMore: boolean;
-  loadMore: () => Promise<void>;
-  refresh: () => Promise<void>;
-}
+export type UseExerciseDataLogsResult = UsePaginatedDataLogResult<ExerciseDataDisplayItem>;
 
-/** The exercise library, newest first. Name search (any language) and filters run in the query. */
 export function useExerciseDataLogs({
   visible = true,
   batchSize = BATCH_SIZE,

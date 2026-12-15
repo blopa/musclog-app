@@ -21,18 +21,24 @@ function deferred<T>(): Deferred<T> {
 
 const INITIAL = 'initial';
 
-type Render = { input: string; value: string; isLoading: boolean };
+type Props = { input: string | null; keepPrevious?: boolean };
 
-function setup(load: (input: string) => Promise<string>, initialProps: Props) {
+type Render = { input: string | null; value: string; isLoading: boolean };
+
+function setup(
+  load: (input: string) => Promise<string>,
+  initialProps: Props,
+  onError?: (error: unknown, input: string) => string
+) {
   const renders: Render[] = [];
   const hook = renderHook(
-    ({ input, enabled, keepPrevious }: Props) => {
+    ({ input, keepPrevious }: Props) => {
       const result = useKeyedAsync(input, load, INITIAL, {
         scope: 'test.scope',
-        enabled,
         keepPrevious,
+        onError,
       });
-      renders.push({ input, ...result });
+      renders.push({ input, value: result.value, isLoading: result.isLoading });
       return result;
     },
     { initialProps }
@@ -40,7 +46,19 @@ function setup(load: (input: string) => Promise<string>, initialProps: Props) {
   return { ...hook, renders };
 }
 
-type Props = { input: string; enabled?: boolean; keepPrevious?: boolean };
+function shown(result: { current: { value: string; isLoading: boolean } }) {
+  return { value: result.current.value, isLoading: result.current.isLoading };
+}
+
+async function reloadAndWait(result: { current: { reload: () => Promise<void> } }) {
+  let reloading!: Promise<void>;
+  act(() => {
+    reloading = result.current.reload();
+  });
+  await act(async () => {
+    await reloading;
+  });
+}
 
 describe('useKeyedAsync', () => {
   beforeEach(() => {
@@ -50,7 +68,7 @@ describe('useKeyedAsync', () => {
   it('starts loading with the initial value and then settles', async () => {
     const { result } = setup(async (input) => `loaded ${input}`, { input: 'a' });
 
-    expect(result.current).toEqual({ value: INITIAL, isLoading: true });
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: true });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.value).toBe('loaded a');
@@ -90,7 +108,7 @@ describe('useKeyedAsync', () => {
       pending.a.resolve('late a');
       await pending.a.promise;
     });
-    expect(result.current).toEqual({ value: INITIAL, isLoading: true });
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: true });
 
     await act(async () => {
       pending.b.resolve('b');
@@ -121,23 +139,35 @@ describe('useKeyedAsync', () => {
     expect(handleError).toHaveBeenCalledWith(error, 'test.scope', { showSnackbar: false });
   });
 
-  it('loads nothing while disabled and treats a re-enable as unsettled', async () => {
-    const load = jest.fn(async (input: string) => `loaded ${input}`);
-    const { result, rerender } = setup(load, { input: 'a', enabled: false });
+  it('settles a failure with what onError makes of it for that input', async () => {
+    const error = new Error('db down');
+    const onError = jest.fn((failure: unknown, input: string) => `failed ${input}`);
+    const { result } = setup(() => Promise.reject(error), { input: 'a' }, onError);
 
-    expect(result.current).toEqual({ value: INITIAL, isLoading: false });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.value).toBe('failed a');
+    expect(onError).toHaveBeenCalledWith(error, 'a');
+    expect(handleError).toHaveBeenCalledWith(error, 'test.scope', { showSnackbar: false });
+  });
+
+  it('loads nothing while the input is null and treats a re-enable as unsettled', async () => {
+    const load = jest.fn(async (input: string) => `loaded ${input}`);
+    const { result, rerender } = setup(load, { input: null });
+
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: false });
     expect(load).not.toHaveBeenCalled();
 
-    rerender({ input: 'a', enabled: true });
-    expect(result.current).toEqual({ value: INITIAL, isLoading: true });
+    rerender({ input: 'a' });
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: true });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.value).toBe('loaded a');
 
-    rerender({ input: 'a', enabled: false });
-    expect(result.current.isLoading).toBe(false);
+    rerender({ input: null });
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: false });
 
-    rerender({ input: 'a', enabled: true });
-    expect(result.current).toEqual({ value: INITIAL, isLoading: true });
+    rerender({ input: 'a' });
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: true });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(load).toHaveBeenCalledTimes(2);
   });
@@ -164,7 +194,7 @@ describe('useKeyedAsync', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     rerender({ input: 'b', keepPrevious: true });
-    expect(result.current).toEqual({ value: 'loaded a', isLoading: true });
+    expect(shown(result)).toEqual({ value: 'loaded a', isLoading: true });
 
     await act(async () => {
       pending.resolve('loaded b');
@@ -173,14 +203,98 @@ describe('useKeyedAsync', () => {
     expect(result.current.value).toBe('loaded b');
   });
 
-  it('drops the kept value when it is disabled and enabled again', async () => {
-    const { result, rerender } = setup(async (input) => `loaded ${input}`, {
-      input: 'a',
-      keepPrevious: true,
-    });
+  it('keeps the previous value while disabled and loads again, unsettled, when enabled', async () => {
+    const pending = deferred<string>();
+    let calls = 0;
+    const { result, rerender } = setup(
+      async (input) => {
+        calls += 1;
+        return calls === 1 ? `loaded ${input}` : pending.promise;
+      },
+      { input: 'a', keepPrevious: true }
+    );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    rerender({ input: 'a', enabled: false, keepPrevious: true });
-    expect(result.current).toEqual({ value: INITIAL, isLoading: false });
+    rerender({ input: null, keepPrevious: true });
+    expect(shown(result)).toEqual({ value: 'loaded a', isLoading: false });
+
+    rerender({ input: 'a', keepPrevious: true });
+    expect(shown(result)).toEqual({ value: 'loaded a', isLoading: true });
+
+    await act(async () => {
+      pending.resolve('again a');
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.value).toBe('again a');
+  });
+
+  describe('reload', () => {
+    it('loads the same input again, reports loading and resolves once it has landed', async () => {
+      let version = 1;
+      const pending = deferred<string>();
+      const { result } = setup(
+        (input) => (version === 1 ? Promise.resolve(`v1 ${input}`) : pending.promise),
+        { input: 'a', keepPrevious: true }
+      );
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      version = 2;
+      let landed = false;
+      let reloading!: Promise<void>;
+      act(() => {
+        reloading = result.current.reload().then(() => {
+          landed = true;
+        });
+      });
+
+      expect(shown(result)).toEqual({ value: 'v1 a', isLoading: true });
+      expect(landed).toBe(false);
+
+      await act(async () => {
+        pending.resolve('v2 a');
+        await reloading;
+      });
+
+      expect(landed).toBe(true);
+      expect(shown(result)).toEqual({ value: 'v2 a', isLoading: false });
+    });
+
+    it('lets a reload supersede a load that is still running', async () => {
+      const first = deferred<string>();
+      const load = jest
+        .fn<Promise<string>, [string]>()
+        .mockImplementationOnce(() => first.promise)
+        .mockResolvedValue('second');
+      const { result } = setup(load, { input: 'a' });
+
+      await reloadAndWait(result);
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(shown(result)).toEqual({ value: 'second', isLoading: false });
+
+      await act(async () => {
+        first.resolve('late first');
+        await first.promise;
+      });
+      expect(shown(result)).toEqual({ value: 'second', isLoading: false });
+    });
+
+    it('resolves at once while the input is null, without loading', async () => {
+      const load = jest.fn(async (input: string) => `loaded ${input}`);
+      const { result } = setup(load, { input: null });
+
+      await reloadAndWait(result);
+
+      expect(load).not.toHaveBeenCalled();
+      expect(shown(result)).toEqual({ value: INITIAL, isLoading: false });
+    });
+
+    it('keeps the same function between renders', async () => {
+      const { result, rerender } = setup(async (input) => `loaded ${input}`, { input: 'a' });
+      const first = result.current.reload;
+
+      rerender({ input: 'b' });
+
+      expect(result.current.reload).toBe(first);
+    });
   });
 });

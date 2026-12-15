@@ -1,6 +1,6 @@
 import type { Locale } from 'date-fns';
 import type { TFunction } from 'i18next';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
@@ -9,15 +9,14 @@ import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
+import { handleError } from '@/utils/handleError';
 
 export const DATA_LOG_SEARCH_DEBOUNCE_MS = 250;
 
-/** What the list needs from every row: a stable id and the name the search matches. */
 export type DataLogEntryItem = { id: string; name: string };
 
 export type DataLogEntry<Item extends DataLogEntryItem> = {
   item: Item;
-  /** Any instant on the day the row belongs to; rows are grouped by the local day it falls on. */
   dateTimestamp: number;
 };
 
@@ -31,30 +30,17 @@ export type DataLogPageRequest<Filters> = {
   limit: number;
   offset: number;
   filters: Filters;
-  /** Trimmed and debounced; empty when the list searches in memory (`searchMode: 'client'`). */
   search: string;
 };
 
 export type UsePaginatedDataLogParams<Row, Item extends DataLogEntryItem, Filters, Context> = {
   visible: boolean;
   batchSize: number;
-  /** Must be stable between renders (state, or memoized): a new object restarts the list. */
   filters: Filters;
   searchQuery: string;
-  /**
-   * `query`: the term goes to `fetchPage`, so it finds rows that were never loaded.
-   * `client`: the term filters the loaded rows by `item.name`; for names the database cannot match
-   * (encrypted, or built from a translation).
-   */
   searchMode: 'query' | 'client';
-  /**
-   * Everything `toEntry` reads besides the row (theme colours, `t`, units). Memoize it: when it
-   * changes the list reloads from the first page.
-   */
   context: Context;
-  /** Module-level function: one page, filters and search already in the query. */
   fetchPage: (request: DataLogPageRequest<Filters>) => Promise<Row[]>;
-  /** Module-level function: null drops a row that cannot be shown. */
   toEntry: (row: Row, context: Context) => Promise<DataLogEntry<Item> | null>;
 };
 
@@ -63,6 +49,7 @@ export type UsePaginatedDataLogResult<Item extends DataLogEntryItem> = {
   isLoading: boolean;
   isLoadingMore: boolean;
   hasMore: boolean;
+  searchesLoadedRowsOnly: boolean;
   loadMore: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -73,9 +60,8 @@ type Page<Item extends DataLogEntryItem> = {
   hasMore: boolean;
 };
 
-type MoreState<Item extends DataLogEntryItem> = {
-  /** The request the pages belong to; a page that lands after the request changed is dropped. */
-  input: unknown;
+type MorePages<Item extends DataLogEntryItem> = {
+  base: Page<Item> | null;
   entries: DataLogEntry<Item>[];
   rowCount: number;
   hasMore: boolean | null;
@@ -83,8 +69,8 @@ type MoreState<Item extends DataLogEntryItem> = {
 };
 
 const EMPTY_PAGE: Page<never> = { entries: [], rowCount: 0, hasMore: false };
-const EMPTY_MORE: MoreState<never> = {
-  input: null,
+const NO_MORE_PAGES: MorePages<never> = {
+  base: null,
   entries: [],
   rowCount: 0,
   hasMore: null,
@@ -123,11 +109,6 @@ function groupEntries<Item extends DataLogEntryItem>(
     }));
 }
 
-/**
- * One paginated list for the data-management screens. A page is `batchSize` rows; the first page
- * reloads whenever the filters, the (debounced) search, the context or a `refresh` change, which
- * also throws away the "load more" pages, and an answer to an older request never lands.
- */
 export function usePaginatedDataLog<Row, Item extends DataLogEntryItem, Filters, Context>({
   visible,
   batchSize,
@@ -145,11 +126,10 @@ export function usePaginatedDataLog<Row, Item extends DataLogEntryItem, Filters,
     searchMode === 'query' ? trimmedSearch : '',
     DATA_LOG_SEARCH_DEBOUNCE_MS
   );
-  const [refreshCount, setRefreshCount] = useState(0);
 
   const input = useMemo(
-    () => ({ filters, search: querySearch, context, refreshCount }),
-    [filters, querySearch, context, refreshCount]
+    () => ({ filters, search: querySearch, context }),
+    [filters, querySearch, context]
   );
 
   const loadPage = useCallback(
@@ -172,12 +152,12 @@ export function usePaginatedDataLog<Row, Item extends DataLogEntryItem, Filters,
   );
 
   const first = useKeyedAsync<typeof input, Page<Item>>(
-    input,
+    visible ? input : null,
     (forInput) => loadPage(forInput, 0),
     EMPTY_PAGE,
-    { scope: 'usePaginatedDataLog', enabled: visible }
+    { scope: 'usePaginatedDataLog' }
   );
-  const [more, setMore] = useKeyedState<MoreState<Item>>(() => EMPTY_MORE, [input]);
+  const [more, setMore] = useKeyedState<MorePages<Item>>(() => NO_MORE_PAGES, [first.value]);
 
   const hasMore = more.hasMore ?? first.value.hasMore;
   const isLoading = first.isLoading;
@@ -187,15 +167,15 @@ export function usePaginatedDataLog<Row, Item extends DataLogEntryItem, Filters,
       return;
     }
 
-    const offset = first.value.rowCount + more.rowCount;
-    setMore((previous) => ({ ...previous, input, isLoading: true }));
+    const base = first.value;
+    setMore((previous) => ({ ...previous, base, isLoading: true }));
 
     try {
-      const page = await loadPage(input, offset);
+      const page = await loadPage(input, base.rowCount + more.rowCount);
       setMore((previous) =>
-        previous.input === input
+        previous.base === base
           ? {
-              input,
+              base,
               entries: [...previous.entries, ...page.entries],
               rowCount: previous.rowCount + page.rowCount,
               hasMore: page.hasMore,
@@ -204,16 +184,12 @@ export function usePaginatedDataLog<Row, Item extends DataLogEntryItem, Filters,
           : previous
       );
     } catch (error) {
-      console.error('Error loading more data log rows:', error);
+      handleError(error, 'usePaginatedDataLog.loadMore', { showSnackbar: false });
       setMore((previous) =>
-        previous.input === input ? { ...previous, hasMore: false, isLoading: false } : previous
+        previous.base === base ? { ...previous, hasMore: false, isLoading: false } : previous
       );
     }
-  }, [visible, isLoading, more, hasMore, first.value.rowCount, input, loadPage, setMore]);
-
-  const refresh = useCallback(async () => {
-    setRefreshCount((count) => count + 1);
-  }, []);
+  }, [visible, isLoading, more, hasMore, first.value, input, loadPage, setMore]);
 
   const dayGroups = useMemo(() => {
     const needle = searchMode === 'client' ? trimmedSearch.toLowerCase() : '';
@@ -231,7 +207,8 @@ export function usePaginatedDataLog<Row, Item extends DataLogEntryItem, Filters,
     isLoading,
     isLoadingMore: more.isLoading,
     hasMore,
+    searchesLoadedRowsOnly: searchMode === 'client',
     loadMore,
-    refresh,
+    refresh: first.reload,
   };
 }

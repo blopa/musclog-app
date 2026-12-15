@@ -60,7 +60,7 @@ import {
   UserMetricDataModal,
   WorkoutLogDataModal,
   WorkoutTemplateDataModal,
-} from './DataLogModal';
+} from './dataLogModals';
 import { FullScreenModal } from './FullScreenModal';
 import { LocalBackupsModal } from './LocalBackupsModal';
 import { OpticalTransferModal } from './OpticalTransferModal';

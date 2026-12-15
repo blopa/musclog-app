@@ -105,6 +105,16 @@ function setup(initialProps: UseNutritionLogsParams) {
   return { ...hook, renders };
 }
 
+async function refreshAndWait(result: { current: { refresh: () => Promise<void> } }) {
+  let refreshing!: Promise<void>;
+  act(() => {
+    refreshing = result.current.refresh();
+  });
+  await act(async () => {
+    await refreshing;
+  });
+}
+
 describe('useNutritionLogs', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -197,9 +207,7 @@ describe('useNutritionLogs', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     service.getNutritionLogsForDate.mockResolvedValue(LOGS_B);
 
-    await act(async () => {
-      await result.current.refresh();
-    });
+    await refreshAndWait(result);
 
     expect(result.current.logs.map((log) => log.id)).toEqual(['b1']);
   });
@@ -210,9 +218,7 @@ describe('useNutritionLogs', () => {
     service.getNutritionLogsForDate.mockResolvedValue(LOGS_B);
     const { result } = setup({ mode: 'daily', date: DAY_A });
 
-    await act(async () => {
-      await result.current.refresh();
-    });
+    await refreshAndWait(result);
     expect(service.getNutritionLogsForDate).toHaveBeenCalledTimes(2);
     expect(result.current.logs.map((log) => log.id)).toEqual(['b1']);
 
@@ -282,7 +288,9 @@ describe('useNutritionLogs', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.logs).toEqual([]);
-    expect(handleError).toHaveBeenCalledWith(error, 'useNutritionLogs.loadLogs');
+    expect(handleError).toHaveBeenCalledWith(error, 'useNutritionLogs.loadLogs', {
+      showSnackbar: false,
+    });
   });
 
   it('settles a failed read with an empty day, nutrients and count included', async () => {

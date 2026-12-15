@@ -7,10 +7,12 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { MealType } from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
 import { useSuggestedFoods } from '@/hooks/useSuggestedFoods';
+import { handleError } from '@/utils/handleError';
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: { getMostEatenFoodsByMealType: jest.fn(), getMostEatenFoods: jest.fn() },
 }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const service = NutritionService as unknown as Record<string, jest.Mock>;
 
@@ -41,7 +43,6 @@ function setup(initialProps: Props) {
 describe('useSuggestedFoods', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(console, 'error').mockImplementation(() => {});
     service.getMostEatenFoodsByMealType.mockImplementation(async (mealType: MealType) =>
       entries(`${mealType}-food`)
     );
@@ -99,6 +100,10 @@ describe('useSuggestedFoods', () => {
     const { result } = setup({ mealType: 'lunch', enabled: true });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
+    expect(result.current.titleKey).toBe('foodSearch.commonFoods');
     expect(result.current.foods).toEqual([]);
+    expect(handleError).toHaveBeenCalledWith(new Error('db down'), 'useSuggestedFoods.load', {
+      showSnackbar: false,
+    });
   });
 });
