@@ -385,7 +385,14 @@ async function fetchFile({
 
   checkpoint(task, true);
 
-  if (!result || result.status < 200 || result.status >= 300) {
+  // Android's expo-file-system opens the destination in append mode whenever resumeData is set,
+  // so a 200 OK (full body) appends onto the partial file and corrupts it.
+  const expectedPartial = Platform.OS === 'android' && resumeData !== undefined;
+  const okStatus = expectedPartial
+    ? result?.status === 206
+    : Boolean(result && result.status >= 200 && result.status < 300);
+
+  if (!result || !okStatus) {
     if (result) {
       await removeQuietly(destination);
     }

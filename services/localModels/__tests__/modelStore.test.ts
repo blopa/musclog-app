@@ -596,6 +596,30 @@ describe('resuming on Android, where the download appends to the file on disk', 
     expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'http' });
     expect(mockFs.has(dest)).toBe(false);
   });
+
+  it('discards the partial and restarts cleanly when a resumed request returns HTTP 200 instead of 206', async () => {
+    const fs = jest.requireMock('expo-file-system/legacy');
+    mockFs.set(dest, { dir: false, size: 3000 });
+    savePause(3000);
+    fs.createDownloadResumable.mockImplementationOnce(
+      (_url: string, to: string, _options: object, _progress: unknown, offset?: string) => ({
+        downloadAsync: async () => {
+          resumeData.push(offset);
+          const kept = offset === undefined ? 0 : (mockFs.get(to)?.size ?? 0);
+          mockFs.set(to, { dir: false, size: kept + file.bytes });
+
+          return { status: 200, uri: to };
+        },
+      })
+    );
+    appendLikeAndroid();
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(resumeData).toStrictEqual(['3000', undefined]);
+    expect(localModelStore.getSnapshot().state.kind).toBe('ready');
+    expect(mockFs.get(`${FOLDER}/${file.path}`)?.size).toBe(file.bytes);
+  });
 });
 
 describe('refresh', () => {
