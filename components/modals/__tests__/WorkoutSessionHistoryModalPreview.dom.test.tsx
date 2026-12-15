@@ -41,8 +41,30 @@ jest.mock('@/database/services/WorkoutProgressionService', () => ({
   WorkoutProgressionService: { projectTemplate: jest.fn() },
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
-  FullScreenModal: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
-    visible ? <div>{children}</div> : null,
+  FullScreenModal: ({
+    visible,
+    headerRight,
+    children,
+  }: {
+    visible: boolean;
+    headerRight: React.ReactNode;
+    children: React.ReactNode;
+  }) =>
+    visible ? (
+      <div>
+        {headerRight}
+        {children}
+      </div>
+    ) : null,
+}));
+jest.mock('@/components/theme/IconButton', () => ({
+  IconButton: ({
+    accessibilityLabel,
+    accessibilityHint,
+  }: {
+    accessibilityLabel: string;
+    accessibilityHint?: string;
+  }) => <button aria-label={accessibilityLabel} data-hint={accessibilityHint} />,
 }));
 jest.mock('@/components/modals/PastWorkoutsHistoryModal', () => ({
   __esModule: true,
@@ -155,6 +177,22 @@ describe('WorkoutSessionHistoryModal summary', () => {
     );
 
     expect(await screen.findByText('int:2 workoutHistory.setsDone')).toBeTruthy();
+  });
+
+  it('says what the share button does', async () => {
+    render(
+      <WorkoutSessionHistoryModal
+        visible
+        onClose={jest.fn()}
+        workoutLog={{ workoutName: 'Workout A' } as never}
+        sets={[]}
+        exercises={[]}
+      />
+    );
+
+    const share = await screen.findByLabelText('workoutHistory.share');
+
+    expect(share.getAttribute('data-hint')).toBe('workoutHistory.shareDescription');
   });
 
   it('trims the template description', async () => {

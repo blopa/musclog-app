@@ -17,6 +17,7 @@ type IconButtonInk =
 type IconButtonProps = IconButtonInk & {
   icon: LucideIcon;
   accessibilityLabel: string;
+  accessibilityHint?: string;
   onPress?: () => void;
   size?: IconButtonSize;
   disabled?: boolean;
@@ -52,6 +53,7 @@ export function IconButton(props: IconButtonProps) {
 function PlatedIconButton({
   icon: Icon,
   accessibilityLabel,
+  accessibilityHint,
   onPress,
   size = 'md',
   variant = 'filled',
@@ -71,6 +73,7 @@ function PlatedIconButton({
       tone={variant === 'media' ? 'paper' : 'dark'}
       radius={theme.borderRadius.control}
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ ...accessibilityState, disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -92,6 +95,7 @@ function PlatedIconButton({
 function FlatIconButton({
   icon: Icon,
   accessibilityLabel,
+  accessibilityHint,
   onPress,
   size = 'md',
   variant = 'filled',
@@ -115,6 +119,7 @@ function FlatIconButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ ...accessibilityState, disabled }}
       disabled={disabled}
       onPress={onPress}

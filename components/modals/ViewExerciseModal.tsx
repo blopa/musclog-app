@@ -610,9 +610,7 @@ export default function ViewExerciseModal({
                     {formatRoundedDecimal(avgFrequency.value, 1)}
                   </Text>
                   <Text className="text-xl" style={{ color: theme.colors.text.secondary }}>
-                    {t(`exercises.frequency.${avgFrequency.unit}`, {
-                      value: formatRoundedDecimal(avgFrequency.value, 1),
-                    })}
+                    {t(`exercises.frequency.${avgFrequency.unit}`)}
                   </Text>
                 </View>
               </View>

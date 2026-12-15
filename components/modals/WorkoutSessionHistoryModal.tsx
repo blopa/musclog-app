@@ -480,6 +480,7 @@ export function WorkoutSessionHistoryModal({
           variant="header"
           flatInk={theme.colors.text.secondary}
           accessibilityLabel={t('workoutHistory.share')}
+          accessibilityHint={t('workoutHistory.shareDescription')}
           onPress={() => void handleShare()}
           disabled={isSharing}
         />
