@@ -8,6 +8,7 @@ import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { SmartCameraTopActions } from '@/components/SmartCameraActions';
 import { Button } from '@/components/theme/Button';
+import { ProgressBar } from '@/components/theme/ProgressBar';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { SecretInput } from '@/components/theme/SecretInput';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -285,18 +286,7 @@ export function OpticalReceiveModal({
                       percent: formatRoundedDecimal(fraction * 100, 2),
                     })}
               </Text>
-              <View
-                className="h-2 overflow-hidden rounded-full"
-                style={{ backgroundColor: theme.colors.background.cardElevated }}
-              >
-                <View
-                  style={{
-                    backgroundColor: theme.colors.accent.primary,
-                    height: '100%',
-                    width: `${Math.min(100, fraction * 100)}%`,
-                  }}
-                />
-              </View>
+              <ProgressBar percent={fraction * 100} />
               {receiver.averageBytesPerSecond > 0 ? (
                 <Text className="text-xs text-text-tertiary">
                   {t('opticalTransfer.receive.speed', {
