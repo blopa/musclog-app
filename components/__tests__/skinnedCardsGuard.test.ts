@@ -21,7 +21,6 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   'components/MacroInput.tsx': [1, BRANCHES],
   'components/NavigationMenu.tsx': [1, BRANCHES],
   'components/OptionsSelector.tsx': [1, BRANCHES],
-  'components/WorkoutHistoryExerciseItem.tsx': [1, THUMBNAIL],
   'components/cards/AdditionalNutritionCard.tsx': [1, BRANCHES],
   'components/cards/FoodInfoCard.tsx': [1, BRANCHES],
   'components/cards/FoodSearchItemCard.tsx': [2, BRANCHES],

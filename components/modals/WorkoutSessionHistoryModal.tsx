@@ -465,6 +465,9 @@ export function WorkoutSessionHistoryModal({
     ? t('workoutHistory.previewSubtitle')
     : t('workoutHistory.workoutInProgress');
   const volumeLabel = `${totalVolumeDisplay} ${t(weightUnitKey)} ${t('workoutHistory.volume')}`;
+  const setsDoneLabel = isPreview
+    ? null
+    : `${formatInteger(completedSetsCount)} ${t('workoutHistory.setsDone')}`;
 
   return (
     <FullScreenModal
@@ -475,7 +478,7 @@ export function WorkoutSessionHistoryModal({
         <IconButton
           icon={Share2}
           variant="header"
-          color={theme.colors.text.secondary}
+          flatInk={theme.colors.text.secondary}
           accessibilityLabel={t('workoutHistory.share')}
           onPress={() => void handleShare()}
           disabled={isSharing}
@@ -491,11 +494,7 @@ export function WorkoutSessionHistoryModal({
             description={previewDescription}
             timer={showsTimer ? { value: timerValue, label: t('workoutHistory.duration') } : null}
             volume={volumeLabel}
-            setsDone={
-              isPreview
-                ? null
-                : `${formatInteger(completedSetsCount)} ${t('workoutHistory.setsDone')}`
-            }
+            setsDone={setsDoneLabel}
           />
         ) : (
           <View className="gap-2">
@@ -505,15 +504,11 @@ export function WorkoutSessionHistoryModal({
                   className="mb-0.5 block text-sm font-semibold"
                   style={{ color: theme.colors.accent.primary }}
                 >
-                  {isPreview
-                    ? t('workoutHistory.previewSubtitle')
-                    : t('workoutHistory.workoutInProgress')}
+                  {eyebrow}
                 </Text>
                 <Text className="text-xl font-semibold text-text-primary">{workoutName}</Text>
-                {(isPreview ? workoutTemplate?.description : null) ? (
-                  <Text className="mt-1 text-sm text-text-secondary">
-                    {workoutTemplate!.description}
-                  </Text>
+                {previewDescription ? (
+                  <Text className="mt-1 text-sm text-text-secondary">{previewDescription}</Text>
                 ) : null}
               </View>
               {showsTimer ? (
@@ -539,16 +534,14 @@ export function WorkoutSessionHistoryModal({
                   {volumeLabel}
                 </Text>
               </SkinBox>
-              {!isPreview ? (
+              {setsDoneLabel ? (
                 <SkinBox
                   nested
                   className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
                   style={{ backgroundColor: theme.colors.background.ink5 }}
                 >
                   <Dumbbell size={theme.iconSize.md} color={theme.colors.text.secondary} />
-                  <Text className="text-sm font-semibold text-text-secondary">
-                    {completedSetsCount} {t('workoutHistory.setsDone')}
-                  </Text>
+                  <Text className="text-sm font-semibold text-text-secondary">{setsDoneLabel}</Text>
                 </SkinBox>
               ) : null}
             </View>

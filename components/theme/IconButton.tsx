@@ -10,14 +10,16 @@ export type IconButtonSize = 'sm' | 'md' | 'lg';
 
 export type IconButtonVariant = 'filled' | 'elevated' | 'ghost' | 'header' | 'media';
 
-type IconButtonProps = {
+type IconButtonInk =
+  | { variant: 'header'; flatInk?: string; color?: never }
+  | { variant?: Exclude<IconButtonVariant, 'header'>; color?: string; flatInk?: never };
+
+type IconButtonProps = IconButtonInk & {
   icon: LucideIcon;
   accessibilityLabel: string;
   onPress?: () => void;
   size?: IconButtonSize;
-  variant?: IconButtonVariant;
   disabled?: boolean;
-  color?: string;
   filled?: boolean;
   accessibilityState?: AccessibilityState;
   testID?: string;
@@ -76,17 +78,13 @@ function PlatedIconButton({
       testID={testID}
       style={disabled ? { opacity: theme.colors.opacity.medium } : undefined}
     >
-      {(ink) => {
-        const iconColor = variant === 'header' ? ink : (color ?? ink);
-
-        return (
-          <Icon
-            size={theme.iconSize[config.icon]}
-            color={iconColor}
-            fill={filled ? iconColor : 'none'}
-          />
-        );
-      }}
+      {(ink) => (
+        <Icon
+          size={theme.iconSize[config.icon]}
+          color={color ?? ink}
+          fill={filled ? (color ?? ink) : 'none'}
+        />
+      )}
     </PlatedKey>
   );
 }
@@ -99,6 +97,7 @@ function FlatIconButton({
   variant = 'filled',
   disabled = false,
   color,
+  flatInk,
   filled = false,
   accessibilityState,
   testID,
@@ -106,7 +105,8 @@ function FlatIconButton({
   const theme = useTheme();
   const config = SIZE[size];
   const isMedia = variant === 'media';
-  let ink = color ?? (isMedia ? theme.colors.text.alwaysWhite : theme.colors.text.primary);
+  let ink =
+    color ?? flatInk ?? (isMedia ? theme.colors.text.alwaysWhite : theme.colors.text.primary);
   if (disabled) {
     ink = isMedia ? theme.colors.overlay.alwaysWhite70 : theme.colors.text.tertiary;
   }

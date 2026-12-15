@@ -19,7 +19,7 @@ jest.mock('@/hooks/useExerciseUserSettings', () => ({
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({
     locale: 'en-US',
-    formatInteger: (n: number) => String(n),
+    formatInteger: (n: number) => `int:${n}`,
     formatNumber: (n: number) => String(n),
   }),
 }));
@@ -129,5 +129,46 @@ describe('WorkoutSessionHistoryModal preview', () => {
 
     expect(await screen.findByText('recommended:Bench Press')).toBeTruthy();
     await waitFor(() => expect(screen.queryByText(/^planned:/)).toBeNull());
+  });
+});
+
+describe('WorkoutSessionHistoryModal summary', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    projectTemplate.mockResolvedValue([]);
+  });
+
+  it('formats the number of performed sets', async () => {
+    render(
+      <WorkoutSessionHistoryModal
+        visible
+        onClose={jest.fn()}
+        workoutLog={{ workoutName: 'Workout A' } as never}
+        sets={
+          [
+            { id: 's1', exerciseId: 'ex-bench', setOrder: 1, completionStatus: 'performed' },
+            { id: 's2', exerciseId: 'ex-bench', setOrder: 2, completionStatus: 'performed' },
+          ] as never
+        }
+        exercises={exercises as never}
+      />
+    );
+
+    expect(await screen.findByText('int:2 workoutHistory.setsDone')).toBeTruthy();
+  });
+
+  it('trims the template description', async () => {
+    render(
+      <WorkoutSessionHistoryModal
+        visible
+        onClose={jest.fn()}
+        isPreview
+        workoutTemplate={{ ...template, description: '  Push day  ' } as never}
+        templateSets={[]}
+        exercises={[]}
+      />
+    );
+
+    expect((await screen.findByText('Push day')).textContent).toBe('Push day');
   });
 });

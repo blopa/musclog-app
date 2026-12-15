@@ -81,16 +81,8 @@ function ExerciseListItem({
             <>
               <PlatedOptionTile
                 index={index}
-                imageUrl={imageUrl?.trim() || undefined}
-                art={
-                  imageUrl?.trim() ? undefined : (
-                    <Image
-                      source={FALLBACK_EXERCISE_IMAGE}
-                      style={{ width: '100%', height: '100%' }}
-                      resizeMode="cover"
-                    />
-                  )
-                }
+                imageUrl={imageUrl}
+                fallbackSource={FALLBACK_EXERCISE_IMAGE}
               />
               <View className="min-w-0 flex-1 gap-1.5">
                 <Text className="text-base font-semibold text-text-primary">{name}</Text>

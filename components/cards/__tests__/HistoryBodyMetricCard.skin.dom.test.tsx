@@ -145,7 +145,7 @@ describe('HistoryBodyMetricCard skin', () => {
 
     const note = screen.getByText('Baseline');
     expect(note.style.fontStyle).toBe('italic');
-    expect(note.style.color).toBe('');
+    expect(note.style.color).toBe(cssColor(retro.colors.text.primary));
     expect(
       Array.from(container.querySelectorAll('div')).some(
         (node) =>

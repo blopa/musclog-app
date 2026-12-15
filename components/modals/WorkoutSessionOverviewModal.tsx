@@ -4,7 +4,6 @@ import {
   ChevronRight,
   Clock,
   Dumbbell,
-  MoreVertical,
   Play,
   Tag,
   XCircle,
@@ -19,7 +18,7 @@ import { PlatedChip } from '@/components/skin/PlatedChip';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { SkinTag } from '@/components/theme/SkinTag';
 import { isWorkoutType } from '@/constants/workoutTypes';
 import WorkoutLog from '@/database/models/WorkoutLog';
@@ -214,16 +213,8 @@ function ExerciseCard({
           <>
             <PlatedOptionTile
               index={index}
-              imageUrl={imageUrl?.trim() || undefined}
-              art={
-                imageUrl?.trim() ? undefined : (
-                  <Image
-                    source={FALLBACK_EXERCISE_IMAGE}
-                    style={{ width: '100%', height: '100%' }}
-                    resizeMode="cover"
-                  />
-                )
-              }
+              imageUrl={imageUrl}
+              fallbackSource={FALLBACK_EXERCISE_IMAGE}
             />
             <View className="min-w-0 flex-1 gap-2">
               <Text className={`text-base font-semibold ${titleClassName}`} style={displayFont}>
@@ -522,10 +513,8 @@ export default function WorkoutSessionOverviewModal({
       title={t('workout.sessionOverview')}
       scrollable={false}
       headerRight={
-        <IconButton
-          icon={MoreVertical}
-          variant="header"
-          accessibilityLabel={t('common.a11y.moreOptions')}
+        <HeaderMenuButton
+          flatInk={theme.colors.text.primary}
           onPress={() => setIsMenuVisible(true)}
         />
       }

@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import {
+  Image,
+  type ImageSourcePropType,
+  type StyleProp,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
@@ -58,5 +64,13 @@ export function Sticker({
     >
       {children(skin.tones[tone].ink)}
     </SkinSurface>
+  );
+}
+
+export function StickerPhoto({ source }: { source: ImageSourcePropType }) {
+  return (
+    <View className="h-full w-full overflow-hidden rounded-inner">
+      <Image source={source} className="h-full w-full" resizeMode="cover" />
+    </View>
   );
 }

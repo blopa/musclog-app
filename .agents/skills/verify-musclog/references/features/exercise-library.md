@@ -11,6 +11,7 @@ routes: [/app/workout/workouts]
 sources:
   - components/modals/ExercisesModal.tsx
   - components/modals/ViewExerciseModal.tsx
+  - components/modals/ExerciseFactChips.tsx
   - components/modals/AddExerciseModal.tsx
   - components/modals/exercisePicker/*.ts*
   - components/modals/CreateExerciseModal.tsx

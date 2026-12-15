@@ -1,11 +1,11 @@
-import { Bookmark, MoreVertical } from 'lucide-react-native';
+import { Bookmark } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedStatStrip } from '@/components/skin/PlatedStatStrip';
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { IconButton } from '@/components/theme/IconButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -13,43 +13,14 @@ import { useImageFailed } from '@/hooks/useImageFailed';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import type { MacroGrams } from '@/utils/dominantMacro';
-import { isPlated, LIST_CARD_TONES, tiltFor } from '@/utils/skin';
+import { isPlated, listCardTone, tiltFor } from '@/utils/skin';
 
+import { CardStatRow } from './CardStatRow';
 import { GenericCard } from './GenericCard';
 
 const PHOTO_SIZE = 56;
 const MIN_WIDTH_WITH_FAVORITE = 306;
-
-type MacroProps = {
-  label: string;
-  value: string;
-  color: string;
-  blurred?: boolean;
-  divided?: boolean;
-};
-
-const Macro = ({ label, value, color, blurred = false, divided = false }: MacroProps) => {
-  const theme = useTheme();
-
-  return (
-    <View
-      className={`grow items-center px-1 py-2.5 ${divided ? 'border-l' : ''}`}
-      style={divided ? { borderLeftColor: theme.colors.border.light } : undefined}
-    >
-      <Text className="text-xs font-semibold" style={{ color }}>
-        {label}
-      </Text>
-      <Text
-        className="text-base font-semibold tabular-nums text-text-primary"
-        style={blurred ? blurFilter(4) : undefined}
-      >
-        {value}
-      </Text>
-    </View>
-  );
-};
 
 type MealItemCardProps = {
   title: string;
@@ -113,13 +84,51 @@ export function MealItemCard({
     second: title,
   });
 
+  const stats = [
+    { label: unitLabel, value: calorieValue, labelColor: theme.colors.text.tertiary },
+    {
+      label: t('food.macros.proteinLegend'),
+      value: macro(macros.protein),
+      labelColor: theme.colors.status.errorLight,
+    },
+    {
+      label: t('food.macros.carbsLegend'),
+      value: macro(macros.carbs),
+      labelColor: theme.colors.status.brandPale,
+    },
+    {
+      label: t('food.macros.fatLegend'),
+      value: macro(macros.fat),
+      labelColor: theme.colors.status.amber,
+    },
+  ];
+  const figures = (
+    <CardStatRow stats={stats} blurred={intuitiveEatingMode} compact={!hasRoomForFavorite} />
+  );
+  const actions = (
+    <>
+      {onToggleFavorite && hasRoomForFavorite ? (
+        <IconButton
+          icon={Bookmark}
+          filled={isFavorite}
+          variant="header"
+          flatInk={isFavorite ? theme.colors.accent.primary : theme.colors.text.secondary}
+          size="sm"
+          accessibilityLabel={favoriteLabel}
+          accessibilityState={{ selected: isFavorite }}
+          onPress={onToggleFavorite}
+        />
+      ) : null}
+      <HeaderMenuButton size="sm" onPress={onMenuPress} testID={`meal-menu-${title}`} />
+    </>
+  );
+
   if (isPlated(theme.skin)) {
-    const tone = LIST_CARD_TONES[index % LIST_CARD_TONES.length];
     return (
       <View onLayout={onLayout}>
         <PlatedBandCard
           trailingStaysBeside
-          tone={tone}
+          tone={listCardTone(index)}
           title={title}
           subtitle={joinedTags}
           leading={
@@ -139,40 +148,9 @@ export function MealItemCard({
               {photo}
             </SkinSurface>
           }
-          trailing={
-            <>
-              {onToggleFavorite && hasRoomForFavorite ? (
-                <IconButton
-                  icon={Bookmark}
-                  filled={isFavorite}
-                  variant="header"
-                  size="sm"
-                  accessibilityLabel={favoriteLabel}
-                  accessibilityState={{ selected: isFavorite }}
-                  onPress={onToggleFavorite}
-                />
-              ) : null}
-              <IconButton
-                icon={MoreVertical}
-                variant="header"
-                size="sm"
-                accessibilityLabel={t('common.a11y.moreOptions')}
-                onPress={onMenuPress}
-                testID={`meal-menu-${title}`}
-              />
-            </>
-          }
+          trailing={actions}
         >
-          <PlatedStatStrip
-            blurred={intuitiveEatingMode}
-            compact={!hasRoomForFavorite}
-            stats={[
-              { label: unitLabel, value: calorieValue },
-              { label: t('food.macros.proteinLegend'), value: macro(macros.protein) },
-              { label: t('food.macros.carbsLegend'), value: macro(macros.carbs) },
-              { label: t('food.macros.fatLegend'), value: macro(macros.fat) },
-            ]}
-          />
+          {figures}
         </PlatedBandCard>
       </View>
     );
@@ -198,62 +176,9 @@ export function MealItemCard({
               <Text className="text-xs font-medium text-text-tertiary">{joinedTags}</Text>
             ) : null}
           </View>
-          <View className="shrink-0 flex-row">
-            {onToggleFavorite && hasRoomForFavorite ? (
-              <IconButton
-                icon={Bookmark}
-                filled={isFavorite}
-                color={isFavorite ? theme.colors.accent.primary : theme.colors.text.secondary}
-                variant="ghost"
-                size="sm"
-                accessibilityLabel={favoriteLabel}
-                accessibilityState={{ selected: isFavorite }}
-                onPress={onToggleFavorite}
-              />
-            ) : null}
-            <IconButton
-              icon={MoreVertical}
-              color={theme.colors.text.secondary}
-              variant="ghost"
-              size="sm"
-              accessibilityLabel={t('common.a11y.moreOptions')}
-              onPress={onMenuPress}
-              testID={`meal-menu-${title}`}
-            />
-          </View>
+          <View className="shrink-0 flex-row">{actions}</View>
         </View>
-        <View
-          className="flex-row flex-wrap border-t"
-          style={{ borderTopColor: theme.colors.border.light }}
-        >
-          <Macro
-            label={unitLabel}
-            value={calorieValue}
-            color={theme.colors.text.tertiary}
-            blurred={intuitiveEatingMode}
-          />
-          <Macro
-            label={t('food.macros.proteinLegend')}
-            value={macro(macros.protein)}
-            color={theme.colors.status.errorLight}
-            blurred={intuitiveEatingMode}
-            divided
-          />
-          <Macro
-            label={t('food.macros.carbsLegend')}
-            value={macro(macros.carbs)}
-            color={theme.colors.status.brandPale}
-            blurred={intuitiveEatingMode}
-            divided
-          />
-          <Macro
-            label={t('food.macros.fatLegend')}
-            value={macro(macros.fat)}
-            color={theme.colors.status.amber}
-            blurred={intuitiveEatingMode}
-            divided
-          />
-        </View>
+        {figures}
       </GenericCard>
     </View>
   );

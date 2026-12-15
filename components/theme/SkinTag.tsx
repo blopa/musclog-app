@@ -33,18 +33,14 @@ export function SkinTag({
 }: SkinTagProps) {
   const theme = useTheme();
   const displayFont = useDisplayFont();
-  const skinInk = useSkinInk(tone);
+  const ink = useSkinInk(tone, theme.colors.text.primary);
 
   if (isPlated(theme.skin)) {
     return (
       <SkinBox tone={tone} className={className} style={style}>
         <Text
           className={textClassName}
-          style={[
-            skinInk ? { color: skinInk } : undefined,
-            textStyle,
-            displayFontOnPlated ? displayFont : undefined,
-          ]}
+          style={[{ color: ink }, textStyle, displayFontOnPlated ? displayFont : undefined]}
         >
           {label}
         </Text>

@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { CardStatRow } from '@/components/cards/CardStatRow';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { FilterTabs } from '@/components/FilterTabs';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedStatStrip } from '@/components/skin/PlatedStatStrip';
 import { Sticker } from '@/components/skin/Sticker';
 import { TextInput } from '@/components/theme/TextInput';
 import {
@@ -196,7 +196,7 @@ export function BrowseTemplatesModal({
             )
           }
         >
-          <PlatedStatStrip
+          <CardStatRow
             stats={[
               {
                 label: t('workouts.browseTemplatesModal.stats.duration'),

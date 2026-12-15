@@ -3,14 +3,14 @@ import { createElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { CardStatRow } from '@/components/cards/CardStatRow';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { PlatedChip } from '@/components/skin/PlatedChip';
-import { PlatedStatStrip } from '@/components/skin/PlatedStatStrip';
 import { Sticker } from '@/components/skin/Sticker';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { LIST_CARD_TONES, tiltFor } from '@/utils/skin';
+import { listCardTone, tiltFor } from '@/utils/skin';
 import type { WorkoutHistoryItem } from '@/utils/workoutHistory';
 
 const STICKER_SIZE = 36;
@@ -25,7 +25,7 @@ export function PlatedHistoryCard({ workout, index, onPress }: PlatedHistoryCard
   const theme = useTheme();
   const { t } = useTranslation();
   const isCramped = useIsCramped();
-  const tone = LIST_CARD_TONES[index % LIST_CARD_TONES.length];
+  const tone = listCardTone(index);
 
   return (
     <PlatedBandCard
@@ -56,14 +56,14 @@ export function PlatedHistoryCard({ workout, index, onPress }: PlatedHistoryCard
         ) : null
       }
     >
-      <PlatedStatStrip stats={workout.stats} />
+      <CardStatRow stats={workout.stats} />
     </PlatedBandCard>
   );
 }
 
 export function PlatedHistoryCardSkeleton({ index }: { index: number }) {
   const theme = useTheme();
-  const tone = LIST_CARD_TONES[index % LIST_CARD_TONES.length];
+  const tone = listCardTone(index);
 
   return (
     <PlatedBandCard

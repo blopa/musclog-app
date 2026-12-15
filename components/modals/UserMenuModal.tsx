@@ -16,7 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import { SkinPressable } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
+import { Sticker, StickerPhoto } from '@/components/skin/Sticker';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import { Modal } from '@/components/theme/Modal';
@@ -173,11 +173,7 @@ export function UserMenuModal({
         }
 
         if (user.avatar) {
-          return (
-            <View className="h-full w-full overflow-hidden rounded-inner">
-              <Image source={user.avatar} className="h-full w-full" resizeMode="cover" />
-            </View>
-          );
+          return <StickerPhoto source={user.avatar} />;
         }
 
         return (

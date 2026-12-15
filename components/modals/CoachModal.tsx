@@ -9,7 +9,6 @@ import {
   Flag,
   Images,
   Info,
-  MoreVertical,
   Paperclip,
   Send as SendIcon,
   Share2,
@@ -55,7 +54,7 @@ import { CoachContextSheet } from '@/components/coach/CoachContextSheet';
 import { COACH_INTENTIONS, intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
-import { IconButton } from '@/components/theme/IconButton';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import {
@@ -1278,16 +1277,8 @@ export function CoachModal({
   }, [aiProvider, pendingIntention, photoSendInProgress, t, theme, toggleIntention]);
 
   const headerRight = useMemo(
-    () => (
-      <IconButton
-        icon={MoreVertical}
-        variant="header"
-        color={theme.colors.text.secondary}
-        accessibilityLabel={t('common.a11y.moreOptions')}
-        onPress={() => setIsMenuVisible(true)}
-      />
-    ),
-    [setIsMenuVisible, t, theme.colors.text.secondary]
+    () => <HeaderMenuButton onPress={() => setIsMenuVisible(true)} />,
+    [setIsMenuVisible]
   );
 
   const gcRenderBubble = useCallback(

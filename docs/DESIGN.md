@@ -91,17 +91,23 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
 - **A titled section is a band card.** `PlatedBandCard` (`components/skin/PlatedBandCard.tsx`) is a plated card with its title in the display face on a coloured band, and optional sticker, subtitle and square keys, which drop under the title when it needs the room. Past workout details uses it for the volume trend, the muscles worked and every exercise (tones cycle down the list, with the plate matching); above them the total time is a primary-tone hero slab over two `PlatedStatTile`s, and a best set is a yellow sticker row.
 - **Lists of workouts, sessions and templates are band cards too.** The workout history list (`PlatedHistoryCard`),
   Browse templates (band colour = difficulty, named in the subtitle), the workout preview's exercises and set tables,
-  and its recommendation rows are `PlatedBandCard`s. Figures under a band are a `PlatedStatStrip` (ruled cells, not
+  and its recommendation rows are `PlatedBandCard`s. Figures under a band are a `CardStatRow` (ruled cells, not
   boxes), small facts are tilted `PlatedChip`s, `onPress` makes the whole card press into its plate, and list tones
-  cycle through `LIST_CARD_TONES`. The preview's name, description and volume sit on a primary hero slab
-  (`PlatedSessionHero`).
+  cycle through `listCardTone(index)` (`utils/skin.ts`). The preview's name, description and volume sit on a primary
+  hero slab (`PlatedSessionHero`).
 - **No bare tiles or pill clusters on Retro.** A list row is a plated option card with a sticker or plated
   thumbnail (data lists, exercise lists, the session overview, food results); a round icon tile is a `Sticker`
-  (notifications, modal headers, avatars, accordion icons); profile stats are toned cards and Progress figures
+  (notifications, modal headers, avatars, accordion icons; a picture inside one is `StickerPhoto`); profile stats are
+  toned cards and Progress figures
   are `PlatedStatTile`s under `PlatedHeadingTag`s, with chart sections as band cards. An exercise's facts over
   its photo are `PlatedChip`s with a caption.
 - **A header's icon action is `IconButton variant="header"`**: a bare icon on flat themes, a square plated key on
-  Retro, so it matches the back button. Don't put a `MenuButton` in a screen or modal header.
+  Retro, so it matches the back button. It takes `flatInk`, not `color`, because the Retro key always draws its own
+  ink. A header's three-dot menu is `HeaderMenuButton` (`components/theme/HeaderMenuButton.tsx`). Don't put a
+  `MenuButton` in a screen or modal header.
+- **Build a figure or a row once and let the skin choose only the drawing.** A component that draws both skins
+  computes its labels, values, tones and order one time (`buildProgressInsightGroups`, `SetRow`'s look) and forks
+  only the surfaces, so a photo, a status colour or a current-item mark cannot exist in one skin and not the other.
 - **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
   and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
   one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.
@@ -596,7 +602,8 @@ Place `components/theme/ScreenHeader.tsx` above the scroll view so the way back 
 A screen that shows the bottom bar passes its `destination` and the header picks the form from the
 user's slots (`resolveScreenHeaderForm`), since the same screen can be a tab for one person and a
 pushed screen for another. A screen that hides the bar (Progress, Settings) passes none and is
-always pushed. Trailing actions are `IconButton variant="header"` with an accessible label;
+always pushed. Trailing actions are `IconButton variant="header"` with an accessible label (the three-dot menu is
+`HeaderMenuButton`);
 a list screen's create button is the exception, a labelled accent text button (`HeaderCreateButton`).
 `subtitle` is one line on where in the screen's content you are (Cycle's phase, the reviewed
 week); `center` replaces the title with a control that already says that (Food's day navigator),
@@ -646,6 +653,10 @@ and its sentence-case label under it (`text-xs`, no tracking). The component rea
 `StatStripPalette` so the same row works on a plain card and on the summary card. Do not draw a
 second variant of this row. `size="lg"` (`2xl` figures, `sm` labels) is for a strip that is the
 screen's main read: an import's results, where a lift stands against its next level.
+
+The figures along the foot of a list card (a meal's macros, a past workout, a template) are a different
+row, `components/cards/CardStatRow.tsx`: the label first, ruled from the card above it, and read from
+the theme in both skins. A card passes `labelColor` for a figure with its own colour on flat themes.
 
 On the summary card that palette's fill is `colorfulCard.panel`, the one translucent surface that
 sits on the card itself. It washes away from the ink — towards the scrim under light ink, towards

@@ -4,14 +4,11 @@ import type { TFunction } from 'i18next';
 import { Inbox } from 'lucide-react-native';
 import { type ComponentProps, type ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
-import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
@@ -32,14 +29,12 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useChatMessageDataLogs } from '@/hooks/useChatMessageDataLogs';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useExerciseDataLogs } from '@/hooks/useExerciseDataLogs';
 import { useFoodDataLogs } from '@/hooks/useFoodDataLogs';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoodPortionDataLogs } from '@/hooks/useFoodPortionDataLogs';
 import { useFoodsDataLogs } from '@/hooks/useFoodsDataLogs';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMealDataLogs } from '@/hooks/useMealDataLogs';
 import { useNutritionCheckinDataLogs } from '@/hooks/useNutritionCheckinDataLogs';
 import { useNutritionGoalDataLogs } from '@/hooks/useNutritionGoalDataLogs';
@@ -61,6 +56,7 @@ import CreateExerciseModal from './CreateExerciseModal';
 import { CreateFoodPortionModal } from './CreateFoodPortionModal';
 import { CreateMealModal } from './CreateMealModal';
 import CreateWorkoutModal from './CreateWorkoutModal';
+import { DataLogItemCard, DataLogItemCardSkeleton } from './DataLogItemCard';
 import { FullScreenModal } from './FullScreenModal';
 import { GenericEditModal } from './GenericEditModal';
 import {
@@ -603,8 +599,6 @@ export function DataLogModal({
   refresh,
 }: DataLogModalProps) {
   const theme = useTheme();
-  const cramped = useIsCramped();
-  const displayFont = useDisplayFont();
   const plated = isPlated(theme.skin);
   const { t } = useTranslation();
   const { isAiConfigured, units } = useSettings();
@@ -1189,84 +1183,28 @@ export function DataLogModal({
     return menuItems;
   };
 
-  const renderItem = (item: DataLogDisplayItem, index: number) => {
-    const icon = ({ size, color }: { size: number; color: string }) => (
-      <MaterialIcons name={item.icon as any} size={size} color={color} />
-    );
-    const details = (
-      <>
-        <View className="flex-row items-center gap-2">
-          <Text
-            className="min-w-0 flex-1 text-base font-semibold leading-snug text-text-primary"
-            style={plated ? displayFont : undefined}
-          >
-            {item.name}
-          </Text>
-          {(variant === 'meal' || variant === 'food') && item.isFavorite ? (
-            <MaterialIcons name="star" size={16} color={theme.colors.accent.primary} />
-          ) : null}
-        </View>
-        <Text className="text-sm font-medium text-text-secondary">
-          {translations.formatItemSubtitle
-            ? translations.formatItemSubtitle(item)
-            : translations.formatCaloriesMacros({
-                calories: formatEnergyWithUnit(item.calories ?? 0),
-                protein: Number((item.protein ?? 0).toFixed(1)),
-                carbs: Number((item.carbs ?? 0).toFixed(1)),
-                fat: Number((item.fat ?? 0).toFixed(1)),
-              })}
-        </Text>
-      </>
-    );
-    const moreButton = (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('common.a11y.moreOptions')}
-        className="size-8 shrink-0 items-center justify-center rounded-full active:opacity-70"
-        onPress={() => handleItemPress(item)}
-      >
-        <MaterialIcons name="more-vert" size={20} color={theme.colors.text.secondary} />
-      </Pressable>
-    );
-
-    if (plated) {
-      return (
-        <PlatedOptionCard
-          key={item.id}
-          index={index}
-          selected={false}
-          onPress={() => handleItemPress(item)}
-        >
-          {() => (
-            <>
-              {cramped ? null : <PlatedOptionTile index={index} icon={icon} />}
-              <View className="min-w-0 flex-1">{details}</View>
-              {moreButton}
-            </>
-          )}
-        </PlatedOptionCard>
-      );
-    }
-
-    return (
-      <GenericCard key={item.id} variant="flat" isPressable onPress={() => handleItemPress(item)}>
-        <View className="flex-row items-center gap-2 px-4 py-3">
-          <View className="min-w-0 flex-1 flex-row items-center gap-4">
-            {cramped ? null : (
-              <View
-                className="size-10 shrink-0 items-center justify-center rounded-full"
-                style={{ backgroundColor: item.iconBgColor }}
-              >
-                <MaterialIcons name={item.icon as any} size={20} color={item.iconColor} />
-              </View>
-            )}
-            <View className="min-w-0 flex-1">{details}</View>
-          </View>
-          {moreButton}
-        </View>
-      </GenericCard>
-    );
-  };
+  const renderItem = (item: DataLogDisplayItem, index: number) => (
+    <DataLogItemCard
+      key={item.id}
+      index={index}
+      name={item.name}
+      subtitle={
+        translations.formatItemSubtitle
+          ? translations.formatItemSubtitle(item)
+          : translations.formatCaloriesMacros({
+              calories: formatEnergyWithUnit(item.calories ?? 0),
+              protein: Number((item.protein ?? 0).toFixed(1)),
+              carbs: Number((item.carbs ?? 0).toFixed(1)),
+              fat: Number((item.fat ?? 0).toFixed(1)),
+            })
+      }
+      icon={item.icon}
+      iconColor={item.iconColor}
+      iconBgColor={item.iconBgColor}
+      isFavorite={Boolean((variant === 'meal' || variant === 'food') && item.isFavorite)}
+      onPress={() => handleItemPress(item)}
+    />
+  );
 
   const getCreateAction = (): { title: string; onPress: () => void } | null => {
     switch (variant) {
@@ -1357,26 +1295,7 @@ export function DataLogModal({
                 <View className="flex flex-col gap-4">
                   <SkeletonLoader width={80} height={16} className="mb-2" />
                   {[1, 2, 3].map((i) => (
-                    <SkinBox
-                      key={i}
-                      className="rounded-card border p-4"
-                      style={{
-                        backgroundColor: theme.colors.background.card,
-                        borderColor: theme.colors.background.ink5,
-                      }}
-                    >
-                      <View className="flex-row items-center gap-4">
-                        <SkeletonLoader
-                          width={plated ? 44 : 40}
-                          height={plated ? 44 : 40}
-                          borderRadius={plated ? theme.borderRadius.inner : 20}
-                        />
-                        <View className="flex-1 gap-2">
-                          <SkeletonLoader width="70%" height={16} />
-                          <SkeletonLoader width="50%" height={14} />
-                        </View>
-                      </View>
-                    </SkinBox>
+                    <DataLogItemCardSkeleton key={i} />
                   ))}
                 </View>
               }

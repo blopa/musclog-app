@@ -62,7 +62,7 @@ import { resolveTrackingToggle } from '@/utils/cycle/trackingToggle';
 import { persistFitnessDetails } from '@/utils/fitnessProfilePersistence';
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
-import { isPlated, LIST_CARD_TONES } from '@/utils/skin';
+import { isPlated, listCardTone } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 
 const getGenderKey = (gender: string): string => {
@@ -485,7 +485,7 @@ export default function ProfileScreen() {
                       icon={stat.icon}
                       iconColor={stat.iconColor}
                       action={stat.action}
-                      tone={LIST_CARD_TONES[index % LIST_CARD_TONES.length]}
+                      tone={listCardTone(index)}
                     />
                   </View>
                 ))}

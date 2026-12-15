@@ -175,7 +175,7 @@ export function WorkoutMusclesModal({
           <IconButton
             icon={Platform.OS === 'web' ? Download : Share2}
             variant="header"
-            color={theme.colors.text.tertiary}
+            flatInk={theme.colors.text.tertiary}
             accessibilityLabel={
               Platform.OS === 'web' ? t('common.a11y.downloadImage') : t('common.a11y.shareImage')
             }

@@ -3,10 +3,10 @@ import { createElement, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, Text, View } from 'react-native';
 
+import { CardStatRow } from '@/components/cards/CardStatRow';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedStatStrip } from '@/components/skin/PlatedStatStrip';
-import { Sticker } from '@/components/skin/Sticker';
+import { Sticker, StickerPhoto } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import type { Units } from '@/constants/settings';
 import { UserMetricService } from '@/database/services/UserMetricService';
@@ -64,7 +64,7 @@ export function FreeSessionExerciseCompleteModal({
     () => getExerciseIconConfig(theme, isBodyweightExercise(equipmentType ?? undefined)),
     [theme, equipmentType]
   );
-  const showImage = Boolean(exerciseImageUrl?.trim());
+  const photo = exerciseImageUrl?.trim() ? { uri: exerciseImageUrl } : null;
 
   const [bodyWeightKg, setBodyWeightKg] = useState(0);
   useEffect(() => {
@@ -180,14 +180,18 @@ export function FreeSessionExerciseCompleteModal({
                 tone="cyan"
                 title={exerciseName}
                 leading={
-                  <Sticker size={theme.size['10']} tone="paper" tilt={-4}>
+                  <Sticker size={theme.size[photo ? '14' : '10']} tone="paper" tilt={-4}>
                     {(ink) =>
-                      createElement(iconConfig.icon, { size: theme.iconSize.lg, color: ink })
+                      photo ? (
+                        <StickerPhoto source={photo} />
+                      ) : (
+                        createElement(iconConfig.icon, { size: theme.iconSize.lg, color: ink })
+                      )
                     }
                   </Sticker>
                 }
               >
-                <PlatedStatStrip
+                <CardStatRow
                   stats={[
                     {
                       label: t('freeTraining.exerciseComplete.totalVolume'),
@@ -214,13 +218,13 @@ export function FreeSessionExerciseCompleteModal({
                   style={{
                     width: CARD_IMAGE_SIZE,
                     height: CARD_IMAGE_SIZE,
-                    backgroundColor: showImage ? undefined : iconConfig.iconBgColor,
+                    backgroundColor: photo ? undefined : iconConfig.iconBgColor,
                     borderColor: borderDark,
                   }}
                 >
-                  {showImage ? (
+                  {photo ? (
                     <Image
-                      source={{ uri: exerciseImageUrl! }}
+                      source={photo}
                       style={{ width: CARD_IMAGE_SIZE, height: CARD_IMAGE_SIZE }}
                       resizeMode="cover"
                     />

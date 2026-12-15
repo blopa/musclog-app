@@ -12,6 +12,7 @@ sources:
   - components/modals/BodyMetricsHistoryModal.tsx
   - components/modals/BodyMetricsHistoryFilterMenu.tsx
   - components/modals/DataLogModal.tsx
+  - components/modals/DataLogItemCard.tsx
   - components/cards/HistoryBodyMetricCard.tsx
   - components/cards/HomeMoodPrompt.tsx
   - database/models/UserMetric.ts

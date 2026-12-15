@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { Download, Edit, Info, MoreVertical, RefreshCw, Share2, Trophy } from 'lucide-react-native';
+import { Download, Edit, Info, RefreshCw, Share2, Trophy } from 'lucide-react-native';
 import { type ComponentProps, createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
@@ -12,7 +12,7 @@ import { PlatedKey } from '@/components/skin/PlatedKey';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
 import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary';
@@ -45,7 +45,7 @@ import { layoutTableColumns } from '@/utils/fitText';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated, LIST_CARD_TONES, tiltFor } from '@/utils/skin';
+import { isPlated, listCardTone, tiltFor } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -362,7 +362,7 @@ function PlatedExerciseCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const isCramped = useIsCramped();
-  const tone = LIST_CARD_TONES[index % LIST_CARD_TONES.length];
+  const tone = listCardTone(index);
 
   return (
     <View style={{ opacity: exercise.isSkipped ? 0.7 : 1 }}>
@@ -827,12 +827,7 @@ export default function PastWorkoutDetailModal({
   };
 
   const headerRight = (
-    <IconButton
-      icon={MoreVertical}
-      variant="header"
-      accessibilityLabel={t('common.a11y.moreOptions')}
-      onPress={() => setIsMenuVisible(true)}
-    />
+    <HeaderMenuButton flatInk={theme.colors.text.primary} onPress={() => setIsMenuVisible(true)} />
   );
 
   if (!workout) {
