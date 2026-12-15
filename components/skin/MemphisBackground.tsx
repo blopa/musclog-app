@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
+import { LAUNCH_ART, MEMPHIS_ART } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -46,12 +47,12 @@ export function MemphisBackground({ repeat = false }: { repeat?: boolean }) {
         grainInkOpacity: 0.1,
         grainTint: skin.tones.lilac.fill,
         grainTintOpacity: 0.15,
-        zigzag: skin.swatches.pink,
-        zigzagOpacity: 0.24,
-        triangle: skin.swatches.yellow,
-        triangleOpacity: 0.2,
-        arc: skin.swatches.lightCyan,
-        arcOpacity: 0.15,
+        line: skin.swatches.pink,
+        lineOpacity: 0.24,
+        outline: skin.swatches.yellow,
+        outlineOpacity: 0.2,
+        curve: skin.swatches.lightCyan,
+        curveOpacity: 0.15,
         dots: skin.swatches.yellow,
         dotsOpacity: 0.23,
       }
@@ -60,44 +61,45 @@ export function MemphisBackground({ repeat = false }: { repeat?: boolean }) {
         grainInkOpacity: 0.08,
         grainTint: skin.swatches.purple,
         grainTintOpacity: 0.12,
-        zigzag: skin.swatches.pink,
-        zigzagOpacity: 0.42,
-        triangle: skin.swatches.yellow,
-        triangleOpacity: 0.55,
-        arc: skin.swatches.blue,
-        arcOpacity: 0.22,
+        line: skin.swatches.pink,
+        lineOpacity: 0.42,
+        outline: skin.swatches.yellow,
+        outlineOpacity: 0.55,
+        curve: skin.swatches.blue,
+        curveOpacity: 0.22,
         dots: skin.swatches.yellow,
         dotsOpacity: 0.6,
       };
 
+  const shapes = repeat ? MEMPHIS_ART[0] : LAUNCH_ART;
   const art = (
     <>
       <Path
-        d="M75 26l12 -13 14 8 12 -14 14 7 11 -12 M270 492l12 -13 14 8 12 -14"
+        d={shapes.line}
         fill="none"
-        stroke={palette.zigzag}
+        stroke={palette.line}
         strokeWidth={2.5}
-        strokeOpacity={palette.zigzagOpacity}
+        strokeOpacity={palette.lineOpacity}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Path
-        d="M-12 312l38 8 -25 28z M22 682l29 8 -23 20z"
+        d={shapes.outline}
         fill="none"
-        stroke={palette.triangle}
+        stroke={palette.outline}
         strokeWidth={2}
-        strokeOpacity={palette.triangleOpacity}
+        strokeOpacity={palette.outlineOpacity}
         strokeLinejoin="round"
       />
       <Path
-        d="M300 177a70 70 0 0 1 70 -70 M294 663a84 84 0 0 1 84 -84"
+        d={shapes.curve}
         fill="none"
-        stroke={palette.arc}
+        stroke={palette.curve}
         strokeWidth={6}
-        strokeOpacity={palette.arcOpacity}
+        strokeOpacity={palette.curveOpacity}
       />
       <Path
-        d="M304 56h0.5 M314 56h0.5 M324 56h0.5 M334 56h0.5 M344 56h0.5 M309 66h0.5 M319 66h0.5 M329 66h0.5 M339 66h0.5 M314 76h0.5 M324 76h0.5 M334 76h0.5 M319 86h0.5 M329 86h0.5 M324 96h0.5 M4 545h0.5 M14 545h0.5 M24 545h0.5 M9 555h0.5 M19 555h0.5 M14 565h0.5"
+        d={shapes.dots}
         fill="none"
         stroke={palette.dots}
         strokeWidth={2.4}

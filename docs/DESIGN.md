@@ -114,7 +114,10 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
   stylesheet (`components/website/retroSkinCss.ts`) keyed on `<html data-skin="memphis">`: pages name their blocks with
   inert `site-*` classes and carry no Retro styles of their own. Behind every page `WebsiteWrapper` draws the app's
   `MemphisBackground`, repeated at its own 360 by 760 size (stretched over a desktop window it would grow about five
-  times), so an outlined control with no solid fill of its own takes `site-solid` to stay opaque. Shapes are limited to
+  times), so an outlined control with no solid fill of its own takes `site-solid` to stay opaque. The background has
+  four drawings (`components/skin/memphisArt.ts`) sharing its colours and line weights: the app picks one when it
+  starts and keeps it until it is closed, while the website always repeats the first, so it does not change from page
+  to page. A new element goes near an edge of the 360 by 760 canvas, where content leaves it visible. Shapes are limited to
   the home page's hero and closing block, and every other theme keeps the plain website.
 
 ### Surfaces that do not follow the theme

@@ -2,10 +2,15 @@ import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
+import { MEMPHIS_ART } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeMode: jest.fn() }));
+jest.mock('@/components/skin/memphisArt', () => {
+  const actual = jest.requireActual('@/components/skin/memphisArt');
+  return { ...actual, LAUNCH_ART: actual.MEMPHIS_ART[2] };
+});
 jest.mock('@/components/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
@@ -103,7 +108,7 @@ describe('MemphisBackground', () => {
     ).toEqual(paths);
   });
 
-  it('scales one drawing to the screen, or repeats it at its own size for wide pages', () => {
+  it("scales this launch's drawing to the screen, and repeats the first one on wide pages", () => {
     mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
     mockedMode.mockReturnValue('dark');
     const { container, rerender } = render(<MemphisBackground />);
@@ -112,7 +117,7 @@ describe('MemphisBackground', () => {
       p.getAttribute('d')
     );
     expect(screen.getAttribute('viewBox')).toBe('0 0 360 760');
-    expect(shapes).toHaveLength(4);
+    expect(shapes).toEqual(Object.values(MEMPHIS_ART[2]));
 
     rerender(<MemphisBackground repeat />);
     const page = container.querySelector('svg')!;
@@ -132,7 +137,7 @@ describe('MemphisBackground', () => {
     ]);
     for (const column of columns) {
       expect(Array.from(column.querySelectorAll('path')).map((p) => p.getAttribute('d'))).toEqual(
-        shapes
+        Object.values(MEMPHIS_ART[0])
       );
     }
   });

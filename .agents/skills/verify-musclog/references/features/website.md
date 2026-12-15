@@ -33,6 +33,7 @@ sources:
   - components/website/WebsitePreferences.tsx
   - components/website/retroSkinCss.ts
   - components/skin/MemphisBackground.tsx
+  - components/skin/memphisArt.ts
   - public/images/themes/*.webp
   - components/website/useWebsiteHref.ts
   - components/website/websiteMetadata.ts
