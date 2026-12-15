@@ -58,20 +58,12 @@ describe('food screen loading gate', () => {
   });
 });
 
-describe('the diary derives its loading flags from the input they were loaded for', () => {
+describe('useResolvedDiaryLogs derives isResolving from the settled source', () => {
   it('useResolvedDiaryLogs delegates to useKeyedAsync keyed on the logs array', () => {
     expect(source(HOOK)).toContain('useKeyedAsync(logs,');
   });
 
   it('holds no setIsResolving state', () => {
     expect(source(HOOK)).not.toContain('setIsResolving');
-  });
-
-  it('useKeyedAsync compares the settled input with the current one', () => {
-    expect(source(join('hooks', 'useKeyedAsync.ts'))).toContain('Object.is(settled.input, input)');
-  });
-
-  it('useNutritionLogs compares the request it loaded with the current one', () => {
-    expect(source(join('hooks', 'useNutritionLogs.ts'))).toContain('loadedRequest !== request');
   });
 });

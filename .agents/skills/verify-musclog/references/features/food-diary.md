@@ -37,6 +37,7 @@ sources:
   - hooks/useResolvedDiaryLogs.ts
   - hooks/useKeyedAsync.ts
   - hooks/useNutritionLogs.ts
+  - database/nutritionLogsRead.ts
   - components/theme/SkeletonCrossfade.tsx
   - database/nutritionDayCoverage.ts
   - database/nutritionDayStatusRange.ts
@@ -145,7 +146,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 - Screen and orchestration: `app/app/(tabs)/nutrition/food.tsx` (reads `date`, `open`, `openKey`).
 - Grouping: `components/nutrition/MealSectionsList.tsx` dispatches to `CategoryGroupedDiary.tsx` or `TimeGroupedDiary.tsx`; time buckets in `foodDiaryLayout.ts`; shared cards in `DiaryCards.tsx`.
-- Loading: `hooks/useResolvedDiaryLogs.ts` resolves each log's food, nutrients and name and reports `isResolving` derived in render through `hooks/useKeyedAsync.ts` (the result is kept with the `logs` array it was computed for), and `hooks/useNutritionLogs.ts` derives its own `isLoading` the same way from the request it last loaded (a reload of the same day, from an edit or `refresh`, still reports loading), so the screen's loading flag has no gap between the data arriving and the skeleton leaving, and none when the day changes; `components/theme/SkeletonCrossfade.tsx` fades the loaded diary in over the skeleton, which stays mounted until the fade ends.
+- Loading: `hooks/useResolvedDiaryLogs.ts` resolves each log's food, nutrients and name and reports `isResolving` derived in render through `hooks/useKeyedAsync.ts` (the result is kept with the `logs` array it was computed for), and `hooks/useNutritionLogs.ts` derives its own `isLoading` the same way from the request it last loaded (a reload of the same day, from an edit or `refresh`, still reports loading; a `refresh` during a load supersedes it) and reads through `database/nutritionLogsRead.ts`, so the screen's loading flag has no gap between the data arriving and the skeleton leaving, and none when the day changes; `components/theme/SkeletonCrossfade.tsx` fades the loaded diary in over the skeleton, which stays mounted until the fade ends.
 - Selection: `hooks/useFoodDiarySelection.ts` stores keys only; `foodDiarySelection.ts` derives the selection from the lists each render.
 - Bulk actions: `BulkFoodActions.tsx`, `FoodSelectionBar.tsx`, `diaryActions.ts`, `MoveCopyMealModal.tsx`.
 - Fasting: `hooks/useFastingDay.ts`, `FastingDayCard.tsx`, `database/repositories/FastedDayRepository.ts`, `database/models/FastedDay.ts`, `database/nutritionDayCoverage.ts`, `database/nutritionDayStatusRange.ts`.

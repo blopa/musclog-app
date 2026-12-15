@@ -7,7 +7,6 @@ import { Button } from '@/components/theme/Button';
 import { MealType } from '@/database/models';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -61,7 +60,7 @@ export function RecentNutritionHistoryModal({
     visible,
     enableReactivity: true,
     initialLimit: limit,
-  }) as UseMealsResultBasic & { recentFoods: any[] };
+  });
 
   const foods = useMemo(() => {
     return (recentFoodsRaw || []).map((item) => {

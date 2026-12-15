@@ -118,20 +118,6 @@ tester.run('no-set-state-in-effect-wrapper', rule, {
         void run();
       }, []);
     }`,
-    {
-      code: `function Screen() {
-        const [resolving, setResolving] = useState(false);
-        useEffect(() => {
-          const resolve = async () => {
-            setResolving(true);
-            await load(logs);
-            setResolving(false);
-          };
-          inBackground(resolve(), 'x');
-        }, []);
-      }`,
-      options: [{ checkAsyncPrefix: false }],
-    },
   ],
   invalid: [
     {

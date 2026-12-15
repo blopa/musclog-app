@@ -3,7 +3,7 @@
  */
 
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 import { database } from '@/database';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -29,7 +29,6 @@ jest.mock('@/database/services/NutritionService', () => ({
     getDailyNutrients: jest.fn(),
     getNutritionLogsForDateRange: jest.fn(),
     getRangeNutrients: jest.fn(),
-    getNutritionLogsForMeal: jest.fn(),
     getRecentFoods: jest.fn(),
     getRecentNutritionLogs: jest.fn(),
   },
@@ -69,7 +68,7 @@ const NUTRIENTS = {
 };
 
 function mockTable(liveLogCount = 7) {
-  const changes = new Subject<unknown[]>();
+  const changes = new BehaviorSubject<unknown[]>([]);
   const query = {
     extend: jest.fn(() => query),
     fetchCount: jest.fn(async () => liveLogCount),
@@ -84,20 +83,15 @@ function logsForDay(date: Date) {
   return date.getTime() === DAY_A.getTime() ? LOGS_A : LOGS_B;
 }
 
+type DailyProps = UseNutritionLogsParams & { mode: 'daily'; date: Date };
+
 type Render = { date?: Date; isLoading: boolean; logIds: string[] };
 
 function setup(initialProps: UseNutritionLogsParams) {
   const renders: Render[] = [];
   const hook = renderHook(
     (props: UseNutritionLogsParams) => {
-      const result = useNutritionLogs(props) as {
-        logs: { id: string }[];
-        isLoading: boolean;
-        refresh: () => Promise<void>;
-        loadMore: () => Promise<void>;
-        hasMore: boolean;
-        totalCount?: number;
-      };
+      const result = useNutritionLogs(props as DailyProps);
       renders.push({
         date: props.date,
         isLoading: result.isLoading,
@@ -210,21 +204,31 @@ describe('useNutritionLogs', () => {
     expect(result.current.logs.map((log) => log.id)).toEqual(['b1']);
   });
 
-  it('ignores a refresh requested while the first load is still running', async () => {
-    const pending = deferred<typeof LOGS_A>();
-    service.getNutritionLogsForDate.mockImplementation(() => pending.promise);
+  it('lets a refresh requested during the first load supersede it', async () => {
+    const first = deferred<typeof LOGS_A>();
+    service.getNutritionLogsForDate.mockImplementationOnce(() => first.promise);
+    service.getNutritionLogsForDate.mockResolvedValue(LOGS_B);
     const { result } = setup({ mode: 'daily', date: DAY_A });
 
     await act(async () => {
       await result.current.refresh();
     });
-    expect(service.getNutritionLogsForDate).toHaveBeenCalledTimes(1);
+    expect(service.getNutritionLogsForDate).toHaveBeenCalledTimes(2);
+    expect(result.current.logs.map((log) => log.id)).toEqual(['b1']);
 
     await act(async () => {
-      pending.resolve(LOGS_A);
-      await pending.promise;
+      first.resolve(LOGS_A);
+      await first.promise;
     });
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.logs.map((log) => log.id)).toEqual(['b1']);
+  });
+
+  it('reads the day once: the observer announcing the current rows is not a change', async () => {
+    const { result } = setup({ mode: 'daily', date: DAY_A });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(service.getNutritionLogsForDate).toHaveBeenCalledTimes(1);
   });
 
   it('reloads and reports loading when the observed table changes', async () => {
@@ -262,6 +266,14 @@ describe('useNutritionLogs', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
   });
 
+  it('reads nothing and reports nothing while hidden from the start', () => {
+    const { result } = setup({ mode: 'daily', date: DAY_A, visible: false });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.logs).toEqual([]);
+    expect(service.getNutritionLogsForDate).not.toHaveBeenCalled();
+  });
+
   it('settles with no logs and reports the failure when the read fails', async () => {
     const error = new Error('db down');
     service.getNutritionLogsForDate.mockRejectedValue(error);
@@ -273,15 +285,43 @@ describe('useNutritionLogs', () => {
     expect(handleError).toHaveBeenCalledWith(error, 'useNutritionLogs.loadLogs');
   });
 
-  it('reads one meal type of a day', async () => {
-    service.getNutritionLogsForMeal.mockResolvedValue(LOGS_B);
+  it('settles a failed read with an empty day, nutrients and count included', async () => {
+    const { result, rerender } = setup({ mode: 'daily', date: DAY_A });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.dailyNutrients.calories).toBe(100);
 
-    const { result, renders } = setup({ mode: 'meal-type', date: DAY_A, mealType: 'lunch' });
+    service.getNutritionLogsForDate.mockRejectedValue(new Error('db down'));
+    rerender({ mode: 'daily', date: DAY_B });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    expect(service.getNutritionLogsForMeal).toHaveBeenCalledWith(DAY_A, 'lunch');
+    expect(result.current.logs).toEqual([]);
+    expect(result.current.dailyNutrients.calories).toBe(0);
+    expect(result.current.totalCount).toBe(0);
+  });
+
+  it('reads a range with its nutrients', async () => {
+    service.getNutritionLogsForDateRange.mockResolvedValue(LOGS_B);
+    service.getRangeNutrients.mockResolvedValue({ calories: 5 });
+
+    const { result } = renderHook(() =>
+      useNutritionLogs({ mode: 'range', startDate: DAY_A, endDate: DAY_B })
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(service.getNutritionLogsForDateRange).toHaveBeenCalledWith(DAY_A, DAY_B);
     expect(result.current.logs.map((log) => log.id)).toEqual(['b1']);
-    expect(result.current.hasMore).toBe(false);
-    expect(renders[0].isLoading).toBe(true);
+    expect(result.current.rangeNutrients).toEqual({ calories: 5 });
+  });
+
+  it('reads recent foods up to the limit for a meal type', async () => {
+    service.getRecentFoods.mockResolvedValue([{ food: { id: 'f1' }, lastGramWeight: 10 }]);
+
+    const { result } = renderHook(() =>
+      useNutritionLogs({ mode: 'recent', mealType: 'lunch', initialLimit: 5 })
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(service.getRecentFoods).toHaveBeenCalledWith(5, undefined, 'lunch');
+    expect(result.current.recentFoods).toHaveLength(1);
   });
 });

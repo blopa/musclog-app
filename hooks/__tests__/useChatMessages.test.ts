@@ -136,6 +136,41 @@ describe('useChatMessages with the reply service', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
+  describe('switching conversation', () => {
+    it('reports loading from the first render of the new context and loads no older page for it', async () => {
+      mockGetMessagesByContext.mockResolvedValue(
+        Array.from({ length: 31 }, (_, index) => record(`g${index}`, 'user', `message ${index}`))
+      );
+      const renders: { context: string; isLoading: boolean }[] = [];
+      const hook = renderHook(
+        ({ context }: { context: 'general' | 'nutrition' }) => {
+          const result = useChatMessages(context);
+          renders.push({ context, isLoading: result.isLoading });
+          return result;
+        },
+        { initialProps: { context: 'general' as 'general' | 'nutrition' } }
+      );
+      await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+      expect(hook.result.current.hasMore).toBe(true);
+      const before = renders.length;
+      mockGetMessagesByContext.mockClear();
+
+      hook.rerender({ context: 'nutrition' });
+
+      const firstForNutrition = renders
+        .slice(before)
+        .find((render) => render.context === 'nutrition');
+      expect(firstForNutrition?.isLoading).toBe(true);
+
+      await act(async () => {
+        await hook.result.current.loadMore();
+      });
+      expect(mockGetMessagesByContext).not.toHaveBeenCalledWith('nutrition', expect.anything(), 30);
+
+      await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    });
+  });
+
   describe('the reply being written', () => {
     it('shows its text as a draft message, and only in the conversation it belongs to', async () => {
       const general = await loaded('general');

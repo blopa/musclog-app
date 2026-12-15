@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
+import { useKeyedState } from '@/hooks/useKeyedState';
+import { inBackground } from '@/utils/inBackground';
 
 export const FoodPortionUtils = {
   getDefaultPortion: (portions: FoodPortion[]): FoodPortion | null => {
@@ -62,6 +65,46 @@ export type UseFoodPortionsResultPaginated = {
 
 export type UseFoodPortionsResult = UseFoodPortionsResultAll | UseFoodPortionsResultPaginated;
 
+type PortionsPage = {
+  portions: FoodPortion[];
+  offset: number;
+  hasMore: boolean;
+  error: string | null;
+  isLoaded: boolean;
+};
+
+const NO_PORTIONS: FoodPortion[] = [];
+
+async function readFirstPage(
+  loadsEverything: boolean,
+  initialLimit: number,
+  includeAllPortionSources: boolean
+): Promise<Omit<PortionsPage, 'isLoaded'>> {
+  try {
+    if (loadsEverything) {
+      const portions = await FoodPortionService.getAllPortions();
+
+      return { portions, offset: 0, hasMore: false, error: null };
+    }
+
+    const sourceOpt = includeAllPortionSources ? undefined : { source: 'basic' as const };
+    const batch = await FoodPortionService.getPortionsPaginated(initialLimit + 1, 0, sourceOpt);
+    const hasMore = batch.length > initialLimit;
+    const portions = hasMore ? batch.slice(0, initialLimit) : batch;
+
+    return { portions, offset: portions.length, hasMore, error: null };
+  } catch (err) {
+    console.error('Error loading food portions:', err);
+
+    return {
+      portions: [],
+      offset: 0,
+      hasMore: false,
+      error: err instanceof Error ? err.message : 'Failed to load food portions',
+    };
+  }
+}
+
 export function useFoodPortions(
   params?: UseFoodPortionsParams & { mode?: 'all' }
 ): UseFoodPortionsResultAll;
@@ -80,70 +123,61 @@ export function useFoodPortions({
   visible = true,
   food,
 }: UseFoodPortionsParams = {}): UseFoodPortionsResult {
-  const [allPortions, setAllPortions] = useState<FoodPortion[]>([]);
-  const [isLoadingAll, setIsLoadingAll] = useState(true);
-  const [errorAll, setErrorAll] = useState<string | null>(null);
+  const loadsEverything = mode === 'all' || getAll;
+  const loadsFirstPage = enableReactivity && visible;
 
-  const [foodSpecificPortions, setFoodSpecificPortions] = useState<FoodPortion[]>([]);
-  const [isLoadingFood, setIsLoadingFood] = useState(false);
-
-  const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useKeyedState<PortionsPage>(
+    (previous) => ({
+      portions: previous?.value.portions ?? NO_PORTIONS,
+      offset: 0,
+      hasMore: true,
+      error: null,
+      isLoaded: false,
+    }),
+    [mode, loadsEverything, initialLimit, includeAllPortionSources, loadsFirstPage]
+  );
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  const [currentOffset, setCurrentOffset] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const latestLoadRef = useRef(0);
 
-  const loadInitialPortions = useCallback(async () => {
-    if (!visible) {
-      setIsLoading(false);
+  const { value: foodSpecificPortions, isLoading: isLoadingFood } = useKeyedAsync(
+    food,
+    async (target) => (target ? target.getPortionsAsync() : NO_PORTIONS),
+    NO_PORTIONS,
+    { scope: 'useFoodPortions.food', enabled: food !== undefined }
+  );
+
+  const loadFirstPage = useCallback(async () => {
+    const loadId = ++latestLoadRef.current;
+    const first = await readFirstPage(loadsEverything, initialLimit, includeAllPortionSources);
+
+    if (loadId === latestLoadRef.current) {
+      setPage({ ...first, isLoaded: true });
+    }
+  }, [loadsEverything, initialLimit, includeAllPortionSources, setPage]);
+
+  useEffect(() => {
+    if (!loadsFirstPage) {
       return;
     }
 
-    setIsLoading(true);
-    setCurrentOffset(0);
-    setError(null);
+    inBackground(loadFirstPage(), 'useFoodPortions.load');
 
-    try {
-      if (getAll) {
-        const allPortionsData = await FoodPortionService.getAllPortions();
-        setAllPortions(allPortionsData);
-        setHasMore(false);
-      } else {
-        const pageSize = initialLimit;
-        const sourceOpt = includeAllPortionSources ? undefined : { source: 'basic' as const };
-        const batch = await FoodPortionService.getPortionsPaginated(pageSize + 1, 0, sourceOpt);
+    return () => {
+      latestLoadRef.current += 1;
+    };
+  }, [loadsFirstPage, loadFirstPage]);
 
-        if (batch.length === 0) {
-          setAllPortions([]);
-          setHasMore(false);
-          setIsLoading(false);
-          return;
-        }
-
-        const hasMoreItems = batch.length > pageSize;
-        const initialPortions = hasMoreItems ? batch.slice(0, pageSize) : batch;
-
-        setAllPortions(initialPortions);
-        setCurrentOffset(initialPortions.length);
-        setHasMore(hasMoreItems);
-      }
-    } catch (err) {
-      console.error('Error loading food portions:', err);
-      setAllPortions([]);
-      setHasMore(false);
-      setError(err instanceof Error ? err.message : 'Failed to load food portions');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [visible, initialLimit, getAll, includeAllPortionSources]);
+  const refresh = useCallback(async () => {
+    setPage((previous) => ({ ...previous, isLoaded: false }));
+    await loadFirstPage();
+  }, [loadFirstPage, setPage]);
 
   const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore || !visible || getAll) {
+    if (isLoadingMore || !page.hasMore || !visible || getAll) {
       return;
     }
 
     setIsLoadingMore(true);
-    setError(null);
 
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
@@ -151,152 +185,65 @@ export function useFoodPortions({
       const sourceOpt = includeAllPortionSources ? undefined : { source: 'basic' as const };
       const batch = await FoodPortionService.getPortionsPaginated(
         batchSize + 1,
-        currentOffset,
+        page.offset,
         sourceOpt
       );
+      const hasMore = batch.length > batchSize;
+      const nextBatch = hasMore ? batch.slice(0, batchSize) : batch;
 
-      if (batch.length === 0) {
-        setHasMore(false);
-        setIsLoadingMore(false);
-        return;
-      }
-
-      const hasMoreItems = batch.length > batchSize;
-      const nextBatch = hasMoreItems ? batch.slice(0, batchSize) : batch;
-
-      setAllPortions((prev) => [...prev, ...nextBatch]);
-
-      const newOffset = currentOffset + nextBatch.length;
-      setCurrentOffset(newOffset);
-      setHasMore(hasMoreItems);
+      setPage((previous) => ({
+        ...previous,
+        portions: [...previous.portions, ...nextBatch],
+        offset: page.offset + nextBatch.length,
+        hasMore: batch.length > 0 && hasMore,
+        error: null,
+      }));
     } catch (err) {
       console.error('Error loading more food portions:', err);
-      setHasMore(false);
-      setError(err instanceof Error ? err.message : 'Failed to load more food portions');
+      setPage((previous) => ({
+        ...previous,
+        hasMore: false,
+        error: err instanceof Error ? err.message : 'Failed to load more food portions',
+      }));
     } finally {
       setIsLoadingMore(false);
     }
-  }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, getAll, includeAllPortionSources]);
+  }, [
+    isLoadingMore,
+    page.hasMore,
+    page.offset,
+    visible,
+    batchSize,
+    getAll,
+    includeAllPortionSources,
+    setPage,
+  ]);
 
-  useEffect(() => {
-    const loadFoodPortions = async () => {
-      if (!food) {
-        setFoodSpecificPortions([]);
-        setIsLoadingFood(false);
-        return;
-      }
+  const globalPortions = includeAllPortionSources
+    ? page.portions
+    : page.portions.filter((portion) => portion.resolvedSource === 'basic');
+  const effectivePortions =
+    food && foodSpecificPortions.length > 0 ? foodSpecificPortions : globalPortions;
 
-      setIsLoadingFood(true);
-      try {
-        const portions = await food.getPortionsAsync();
-        setFoodSpecificPortions(portions);
-      } catch (err) {
-        console.warn('Error loading food portions:', err);
-        setFoodSpecificPortions([]);
-      } finally {
-        setIsLoadingFood(false);
-      }
-    };
-
-    void loadFoodPortions();
-  }, [food]);
-
-  useEffect(() => {
-    if (mode !== 'all') {
-      return;
-    }
-
-    if (!visible || !enableReactivity) {
-      return;
-    }
-
-    const loadAllPortions = async () => {
-      setIsLoadingAll(true);
-      setErrorAll(null);
-
-      try {
-        const allPortionsData = await FoodPortionService.getAllPortions();
-        setAllPortions(allPortionsData);
-      } catch (err) {
-        console.error('Error loading all food portions:', err);
-        setAllPortions([]);
-        setErrorAll(err instanceof Error ? err.message : 'Failed to load food portions');
-      } finally {
-        setIsLoadingAll(false);
-      }
-    };
-
-    void loadAllPortions();
-  }, [mode, visible, enableReactivity]);
-
-  useEffect(() => {
-    if (mode !== 'paginated') {
-      return;
-    }
-
-    if (!enableReactivity) {
-      return;
-    }
-
-    const run = () => {
-      void loadInitialPortions();
-    };
-
-    run();
-  }, [mode, enableReactivity, loadInitialPortions]);
-
-  const refreshAll = useCallback(async () => {
-    setIsLoadingAll(true);
-    setErrorAll(null);
-
-    try {
-      const allPortionsData = await FoodPortionService.getAllPortions();
-      setAllPortions(allPortionsData);
-    } catch (err) {
-      console.error('Error refreshing food portions:', err);
-      setAllPortions([]);
-      setErrorAll(err instanceof Error ? err.message : 'Failed to refresh food portions');
-    } finally {
-      setIsLoadingAll(false);
-    }
-  }, []);
-
-  const refreshPaginated = useCallback(async () => {
-    await loadInitialPortions();
-  }, [loadInitialPortions]);
-
-  const getEffectivePortions = useCallback(() => {
-    if (food && foodSpecificPortions.length > 0) {
-      return foodSpecificPortions;
-    }
-
-    if (includeAllPortionSources) {
-      return allPortions;
-    }
-
-    return allPortions.filter((portion) => portion.resolvedSource === 'basic');
-  }, [food, foodSpecificPortions, allPortions, includeAllPortionSources]);
+  const isLoading = (visible && !page.isLoaded) || isLoadingFood;
 
   if (mode === 'all') {
-    const effectivePortions = getEffectivePortions();
-
     return {
       portions: effectivePortions,
-      allGlobalPortions: allPortions,
-      isLoading: isLoadingAll || isLoadingFood,
-      error: errorAll,
-      refresh: refreshAll,
+      allGlobalPortions: page.portions,
+      isLoading,
+      error: page.error,
+      refresh,
     };
   }
 
-  const effectivePortions = getEffectivePortions();
   return {
     portions: effectivePortions,
-    isLoading: isLoading || isLoadingFood,
+    isLoading,
     isLoadingMore,
-    hasMore,
+    hasMore: page.hasMore,
     loadMore,
-    refresh: refreshPaginated,
-    error,
+    refresh,
+    error: page.error,
   };
 }

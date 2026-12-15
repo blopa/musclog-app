@@ -16,13 +16,7 @@ module.exports = {
       description:
         'Disallow wrapping a state setter in a local function that an effect calls synchronously',
     },
-    schema: [
-      {
-        type: 'object',
-        properties: { checkAsyncPrefix: { type: 'boolean' } },
-        additionalProperties: false,
-      },
-    ],
+    schema: [],
     messages: {
       wrapper:
         '`{{name}}()` sets state synchronously inside this effect (for an async function: before its first await), which react-hooks/set-state-in-effect cannot see through a local function. Derive the value during render, set it in the event handler that causes it, or keep it in useKeyedState; a justified one-off takes an eslint-disable naming the reason.',
@@ -31,7 +25,6 @@ module.exports = {
   create(context) {
     const { sourceCode } = context;
     const { visitorKeys } = sourceCode;
-    const checkAsyncPrefix = context.options[0]?.checkAsyncPrefix !== false;
 
     const ownCalls = (root) => {
       const calls = [];
@@ -104,7 +97,7 @@ module.exports = {
     };
 
     const setsStateSynchronously = (fn, effect, seen) => {
-      if (seen.has(fn) || (fn.async && !checkAsyncPrefix)) {
+      if (seen.has(fn)) {
         return false;
       }
 

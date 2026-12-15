@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import type Meal from '@/database/models/Meal';
@@ -22,8 +22,22 @@ jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').enUS,
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+let mockUnits = 'metric';
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ units: 'metric', foodSearchSource: 'openfood' }),
+  useSettings: () => ({ units: mockUnits, foodSearchSource: 'openfood' }),
+}));
+jest.mock('@/components/modals/TrackedAmountInput', () => ({
+  TrackedAmountInput: ({
+    value,
+    onChange,
+  }: {
+    value: number;
+    onChange: (update: (previous: number) => number) => void;
+  }) => (
+    <button onClick={() => onChange((previous) => previous + 10)} type="button">
+      amount {value}
+    </button>
+  ),
 }));
 jest.mock('@/hooks/useEnergyUnit', () => {
   const value = { energyUnit: 'kcal', unitLabel: 'kcal', toDisplay: (v: number) => v };
@@ -157,5 +171,33 @@ describe('FoodMealTrackingDetailsModal saved meal', () => {
 
     expect(await screen.findByText('Oats 80 300')).toBeTruthy();
     expect(screen.getByText('total 300')).toBeTruthy();
+  });
+
+  it('keeps the amount the person typed when the units or language change under it', async () => {
+    const meal = { id: 'meal-1', isFavorite: false, resolvedNutritionBasis: 'per_recipe' };
+    const nutrients = { calories: 300, protein: 10, carbs: 50, fat: 5, fiber: 8 };
+    mockResolveMeals.mockResolvedValue(
+      new Map([[meal.id, { totalNutrients: nutrients, rawGrams: 80, foods: [], subrecipes: [] }]])
+    );
+    const element = (
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal visible meal={meal as unknown as Meal} onClose={jest.fn()} />
+      </QueryClientProvider>
+    );
+
+    mockUnits = 'metric';
+    const { rerender } = render(element);
+    expect(await screen.findByText('amount 80')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('amount 80'));
+    expect(screen.getByText('amount 90')).toBeTruthy();
+
+    mockUnits = 'imperial';
+    rerender(element);
+    await waitFor(() => expect(mockResolveMeals).toHaveBeenCalledTimes(2));
+
+    expect(await screen.findByText('amount 90')).toBeTruthy();
+    expect(screen.queryByText('amount 80')).toBeNull();
+    mockUnits = 'metric';
   });
 });

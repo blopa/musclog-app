@@ -71,8 +71,6 @@ export function useWeightPrediction(): UseWeightPredictionResult {
   useEffect(() => {
     const check = async () => {
       try {
-        setDataLoading(true);
-
         const today = new Date();
         const todayStart = localDayStartMs(today);
         const windowStart = localDayKeyPlusCalendarDays(todayStart, -MIN_DAYS_SINCE_WEIGHT);

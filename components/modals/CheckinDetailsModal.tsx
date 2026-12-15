@@ -1,5 +1,5 @@
 import { AlertCircle } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
@@ -21,6 +21,7 @@ import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIsCramped } from '@/hooks/useIsCramped';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -28,7 +29,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayPlusDays, localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
-import { inBackground } from '@/utils/inBackground';
 import {
   isDynamicNutritionGoalValid,
   normalizeNutritionGoalTargetWeight,
@@ -45,6 +45,20 @@ type CheckinModalProps = {
   onClose: () => void;
 };
 
+type CheckinData = { checkin: NutritionCheckin | null; metrics: CheckinMetrics | null };
+
+const NO_CHECKIN_DATA: CheckinData = { checkin: null, metrics: null };
+
+async function loadCheckinData(checkinId: string): Promise<CheckinData> {
+  const checkin = await NutritionCheckinService.getById(checkinId);
+  if (!checkin) {
+    return NO_CHECKIN_DATA;
+  }
+
+  const metrics = await NutritionCheckinService.getCheckinMetrics(checkin);
+  return { checkin, metrics };
+}
+
 export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
@@ -56,9 +70,13 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
   const { formatEnergy, formatEnergyWithUnit, unitLabel } = useEnergyUnit();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const cramped = useIsCramped();
-  const [checkin, setCheckin] = useState<NutritionCheckin | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [metrics, setMetrics] = useState<CheckinMetrics | null>(null);
+  const { value: checkinData, isLoading } = useKeyedAsync(
+    checkinId ?? '',
+    loadCheckinData,
+    NO_CHECKIN_DATA,
+    { scope: 'CheckinDetailsModal.loadData', enabled: !!checkinId }
+  );
+  const { checkin, metrics } = checkinData;
   const [isNutritionGoalsModalVisible, setIsNutritionGoalsModalVisible] =
     useSubModalVisibility(visible);
 
@@ -96,30 +114,6 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       targetMode: currentGoal.targetMode ?? (currentGoal.isDynamic ? 'daily' : 'manual'),
     };
   }, [currentGoal, computedDefaults]);
-
-  useEffect(() => {
-    async function loadData() {
-      if (!checkinId) {
-        return;
-      }
-
-      setIsLoading(true);
-      try {
-        const c = await NutritionCheckinService.getById(checkinId);
-        if (c) {
-          setCheckin(c);
-          const m = await NutritionCheckinService.getCheckinMetrics(c);
-          setMetrics(m);
-        }
-      } catch (err) {
-        console.error('Failed to load check-in data:', err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    inBackground(loadData(), 'CheckinDetailsModal.loadData');
-  }, [checkinId]);
 
   const handleReadjust = async () => {
     if (!checkin || !metrics) {

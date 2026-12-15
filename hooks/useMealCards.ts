@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import type { TFunction } from 'i18next';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type Meal from '@/database/models/Meal';
 import { withMealTotals } from '@/database/services/mealResolution';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useKeyedState } from '@/hooks/useKeyedState';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import i18n from '@/lang/lang';
 import type { MacroGrams } from '@/utils/dominantMacro';
-import { handleError } from '@/utils/handleError';
 
 export type MealTagId = 'breakfast' | 'dinner' | 'high-protein' | 'keto' | 'lunch' | 'vegetarian';
 
@@ -76,72 +76,61 @@ const deriveTags = (
   return ids.map((id) => ({ id, label: i18n.t(MEAL_TAG_LABEL_KEYS[id]) }));
 };
 
+type MealCardsInput = {
+  meals: Meal[];
+  t: TFunction;
+  formatRoundedDecimal: ReturnType<typeof useFormatAppNumber>['formatRoundedDecimal'];
+};
+
+const NO_CARDS: MealCardData[] = [];
+
+const buildMealCards = async ({
+  meals,
+  t,
+  formatRoundedDecimal,
+}: MealCardsInput): Promise<MealCardData[]> => {
+  if (meals.length === 0) {
+    return NO_CARDS;
+  }
+
+  return (await withMealTotals(meals)).map(({ meal, totals: nutrients }) => {
+    const tags = deriveTags(nutrients, meal.name ?? '', meal.description);
+
+    return {
+      id: meal.id,
+      isFavorite: meal.isFavorite,
+      title: meal.name ?? t('meals.untitledMeal'),
+      tags,
+      calories: nutrients.calories,
+      macros: {
+        protein: t('common.weightFormatG', {
+          value: formatRoundedDecimal(nutrients.protein, 2),
+        }),
+        carbs: t('common.weightFormatG', {
+          value: formatRoundedDecimal(nutrients.carbs, 2),
+        }),
+        fat: t('common.weightFormatG', {
+          value: formatRoundedDecimal(nutrients.fat, 2),
+        }),
+      },
+      imageUrl: meal.imageUrl ?? undefined,
+      macroGrams: nutrients,
+    };
+  });
+};
+
 export function useMealCards(meals: Meal[], isLoading: boolean) {
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const [mealCardsData, setMealCardsData] = useKeyedState<MealCardData[]>(
-    (previous) => (isLoading ? [] : (previous?.value ?? [])),
-    [isLoading]
+  const input = useMemo<MealCardsInput>(
+    () => ({ meals, t, formatRoundedDecimal }),
+    [meals, t, formatRoundedDecimal]
   );
-  const [isTransforming, setIsTransforming] = useState(false);
+  const { value, isLoading: isTransforming } = useKeyedAsync(input, buildMealCards, NO_CARDS, {
+    scope: 'MyMealsModal.transformMeals',
+    enabled: !isLoading,
+    keepPrevious: true,
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    const transformMeals = async () => {
-      if (meals.length === 0) {
-        setMealCardsData([]);
-        setIsTransforming(false);
-        return;
-      }
-
-      setIsTransforming(true);
-      try {
-        const transformedMeals = (await withMealTotals(meals)).map(
-          ({ meal, totals: nutrients }) => {
-            const tags = deriveTags(nutrients, meal.name ?? '', meal.description);
-
-            return {
-              id: meal.id,
-              isFavorite: meal.isFavorite,
-              title: meal.name ?? t('meals.untitledMeal'),
-              tags,
-              calories: nutrients.calories,
-              macros: {
-                protein: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.protein, 2),
-                }),
-                carbs: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.carbs, 2),
-                }),
-                fat: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.fat, 2),
-                }),
-              },
-              imageUrl: meal.imageUrl ?? undefined,
-              macroGrams: nutrients,
-            };
-          }
-        );
-        if (!cancelled) {
-          setMealCardsData(transformedMeals);
-        }
-      } catch (error) {
-        handleError(error, 'MyMealsModal.transformMeals', {
-          showSnackbar: false,
-        });
-      } finally {
-        if (!cancelled) {
-          setIsTransforming(false);
-        }
-      }
-    };
-
-    void transformMeals();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [meals, t, formatRoundedDecimal, setMealCardsData]);
-
-  return { mealCardsData, isTransforming };
+  return { mealCardsData: value, isTransforming };
 }

@@ -17,22 +17,6 @@ const ROOT = path.dirname(require.resolve('./package.json'));
 
 const TEST_FILES = ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx'];
 
-const ASYNC_EFFECT_PREFIX_LEGACY = [
-  'app/app/workout/workout-summary.tsx',
-  'components/modals/CheckinDetailsModal.tsx',
-  'components/modals/FoodMealTrackingDetailsModal.tsx',
-  'components/modals/FoodSearchModal.tsx',
-  'components/modals/GenericEditModal/useEditRecord.ts',
-  'components/optical/OpticalScannerCamera.web.tsx',
-  'hooks/useChatMessages.ts',
-  'hooks/useDefaultNutritionGoals.ts',
-  'hooks/useEmpiricalTDEE.ts',
-  'hooks/useFoodPortions.ts',
-  'hooks/useMealCards.ts',
-  'hooks/useNutritionCheckins.ts',
-  'hooks/useWeightPrediction.ts',
-];
-
 const TYPE_AWARE_FILES = require('./tsconfig.json').include.map((entry) =>
   /\.tsx?$/.test(entry) ? entry : `${entry}/**/*.{ts,tsx}`
 );
@@ -354,11 +338,6 @@ module.exports = defineConfig([
       'regexp/no-dupe-disjunctions': 'warn',
       'regexp/no-contradiction-with-assertion': 'warn',
     },
-  },
-  {
-    files: ASYNC_EFFECT_PREFIX_LEGACY,
-    ignores: TEST_FILES,
-    rules: { 'local/no-set-state-in-effect-wrapper': ['error', { checkAsyncPrefix: false }] },
   },
   ...restrictionBlocks(RESTRICTED_IMPORTS, 'no-restricted-imports', (items) => [{ paths: items }]),
   ...restrictionBlocks(RESTRICTED_SYNTAX, 'no-restricted-syntax', (items) => items),

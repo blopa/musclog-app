@@ -9,6 +9,7 @@ keywords: [food search, food library, custom food, portion, serving, barcode, nu
 routes: [/app/nutrition/food]
 sources:
   - components/modals/FoodSearchModal.tsx
+  - hooks/useSuggestedFoods.ts
   - components/modals/BasicSettingsModal.tsx
   - components/modals/CreateCustomFoodModal.tsx
   - components/modals/CreateFoodPortionModal.tsx
@@ -55,6 +56,8 @@ tests:
   - constants/__tests__/foodSearchSources.test.ts
   - components/settings/__tests__/CnfDatasetControls.dom.test.tsx
   - components/modals/__tests__/CreateCustomFoodModal.dom.test.tsx
+  - hooks/__tests__/useSuggestedFoods.test.ts
+  - hooks/__tests__/useFoodPortions.test.ts
 tables: [foods, food_portions, food_food_portions, food_aliases]
 settings: [food_search_source, include_fiber_in_carbs]
 related: [food-logging, meals, nutrition-goals, settings, data-management]

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import {
   getLatestHistoricalNutritionWindow,
   type HistoricalNutritionParams,
@@ -27,6 +28,10 @@ export interface UseEmpiricalTDEEResult {
   error: string | null;
 }
 
+type HistoricalLoad = { window: HistoricalNutritionWindow | null; error: string | null };
+
+const NO_HISTORICAL_LOAD: HistoricalLoad = { window: null, error: null };
+
 export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiricalTDEEResult {
   const {
     lookbackDays = 30,
@@ -38,35 +43,32 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
   const { user, isLoading: userLoading } = useUser();
   const { metrics, isLoading: metricsLoading } = useUserMetrics();
   const { useBfForCalculations } = useSettings();
-  const [historicalWindow, setHistoricalWindow] = useState<HistoricalNutritionWindow | null>(null);
-  const historicalData = historicalWindow?.params ?? null;
-  const [historicalLoading, setHistoricalLoading] = useState(true);
-  const [historicalError, setHistoricalError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchHistoricalData = async () => {
+  const historicalKey = [lookbackDays, minNutritionDays, useWeeklyFatAverages].join('|');
+  const { value: historical, isLoading: historicalLoading } = useKeyedAsync<string, HistoricalLoad>(
+    historicalKey,
+    async () => {
       try {
-        setHistoricalLoading(true);
-        setHistoricalError(null);
-
         const window = await getLatestHistoricalNutritionWindow({
           lookbackDays,
           minNutritionDays,
           useWeeklyFatAverages,
         });
-
-        setHistoricalWindow(window);
+        return { window, error: null };
       } catch (err) {
         console.error('Error fetching historical nutrition data:', err);
-        setHistoricalError(err instanceof Error ? err.message : 'Failed to fetch historical data');
-        setHistoricalWindow(null);
-      } finally {
-        setHistoricalLoading(false);
+        return {
+          window: null,
+          error: err instanceof Error ? err.message : 'Failed to fetch historical data',
+        };
       }
-    };
-
-    void fetchHistoricalData();
-  }, [lookbackDays, minNutritionDays, useWeeklyFatAverages]);
+    },
+    NO_HISTORICAL_LOAD,
+    { scope: 'useEmpiricalTDEE.load' }
+  );
+  const historicalWindow = historical.window;
+  const historicalError = historical.error;
+  const historicalData = historicalWindow?.params ?? null;
 
   const { tdee, usedEmpiricalData, calculationError } = useMemo(() => {
     const result = {
