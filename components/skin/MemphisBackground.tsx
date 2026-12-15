@@ -5,6 +5,7 @@ import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { LAUNCH_ART, MEMPHIS_ART, type MemphisSurface } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
+import { MEMPHIS_BACKGROUND_STRENGTH } from '@/theme.skin';
 import { isPlated } from '@/utils/skin';
 
 const TILE_SIZE = 96;
@@ -120,7 +121,7 @@ export function MemphisBackground({ surface = 'screen', repeat = false }: Memphi
       accessible={false}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, { opacity: MEMPHIS_BACKGROUND_STRENGTH[mode] }]}
     >
       <Svg
         {...DECORATIVE_SVG_PROPS}

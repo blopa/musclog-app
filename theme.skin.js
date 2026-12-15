@@ -43,6 +43,11 @@ const MEMPHIS_SKIN = Object.freeze({
 
 const SKINS = Object.freeze({ flat: FLAT_SKIN, memphis: MEMPHIS_SKIN });
 
+const MEMPHIS_BACKGROUND_STRENGTH = Object.freeze({
+  light: 0.45,
+  dark: 0.6,
+});
+
 function createMemphisTones() {
   const swatches = MEMPHIS_SWATCHES;
   const white = '#ffffff';
@@ -74,6 +79,7 @@ const MEMPHIS_TONES = createMemphisTones();
 module.exports = {
   DEFAULT_SKIN_ID,
   FLAT_SKIN,
+  MEMPHIS_BACKGROUND_STRENGTH,
   MEMPHIS_SKIN,
   MEMPHIS_SWATCHES,
   MEMPHIS_TONES,

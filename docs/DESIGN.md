@@ -134,6 +134,8 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
   element goes near an edge of the 360 by 760 canvas, where content leaves it visible; a bottom sheet is short and
   takes the top of the drawing, so every drawing needs elements in its first 250 units. Shapes are limited to
   the home page's hero and closing block, and every other theme keeps the plain website.
+  How faint the whole background is (grain and shapes, app and website) is `MEMPHIS_BACKGROUND_STRENGTH` in
+  `theme.skin.js`, one number per mode: 1 draws the colours at full strength, 0 hides it.
 
 ### Surfaces that do not follow the theme
 

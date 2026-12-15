@@ -5,6 +5,7 @@ import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { MEMPHIS_ART } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
+import { MEMPHIS_BACKGROUND_STRENGTH } from '@/theme.skin';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeMode: jest.fn() }));
 jest.mock('@/components/skin/memphisArt', () => {
@@ -70,6 +71,19 @@ describe('MemphisBackground', () => {
     mockedMode.mockReturnValue('light');
     rerender(<MemphisBackground />);
     expect(container.firstChild).toBeNull();
+  });
+
+  it('fades the whole background by the strength of the current mode', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+    mockedMode.mockReturnValue('dark');
+    const { container, rerender } = render(<MemphisBackground />);
+    const opacity = () => (container.firstChild as HTMLElement).style.opacity;
+    expect(opacity()).toBe(String(MEMPHIS_BACKGROUND_STRENGTH.dark));
+
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro-light']);
+    mockedMode.mockReturnValue('light');
+    rerender(<MemphisBackground />);
+    expect(opacity()).toBe(String(MEMPHIS_BACKGROUND_STRENGTH.light));
   });
 
   it('uses stable grain and distinct pattern ids for simultaneously mounted screens', () => {
