@@ -3,6 +3,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import { runDatabaseBootSequence } from '@/database/dbBootCoordinator';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -68,6 +69,9 @@ jest.mock('@/database/services/CycleDataEncryptionMigration', () => ({
 jest.mock('@/database/services/CycleRecordPurge', () => ({
   CycleRecordPurge: { purgeDeleted: noop() },
 }));
+jest.mock('@/database/services/ImportedActiveCaloriesPurge', () => ({
+  ImportedActiveCaloriesPurge: { run: noop() },
+}));
 jest.mock('@/database/services/NutritionHealthOwnershipMigration', () => ({
   NutritionHealthOwnershipMigration: { run: noop() },
 }));
@@ -114,6 +118,19 @@ describe('negative-fiber boot repairs', () => {
     await runDatabaseBootSequence(() => false);
 
     expect(NutritionService.fixNegativeFiber).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('imported active calories purge boot task', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+  });
+
+  it('runs the imported active calories purge once on a normal boot', async () => {
+    await runDatabaseBootSequence(() => false);
+
+    expect(ImportedActiveCaloriesPurge.run).toHaveBeenCalledTimes(1);
   });
 });
 

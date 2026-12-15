@@ -16,7 +16,6 @@ export enum MetricType {
   LEAN_BODY_MASS = 'lean_body_mass',
   BMR = 'basal_metabolic_rate',
   TOTAL_CALORIES = 'total_calories_burned',
-  ACTIVE_CALORIES = 'active_calories_burned',
   NUTRITION = 'nutrition',
   EXERCISE = 'exercise',
   STEPS = 'daily_steps',
@@ -34,7 +33,6 @@ export const HC_TO_APP_METRIC_MAP: Record<string, MetricType> = {
   LeanBodyMass: MetricType.LEAN_BODY_MASS,
   BasalMetabolicRate: MetricType.BMR,
   TotalCaloriesBurned: MetricType.TOTAL_CALORIES,
-  ActiveCaloriesBurned: MetricType.ACTIVE_CALORIES,
   Nutrition: MetricType.NUTRITION,
   ExerciseSession: MetricType.EXERCISE,
   Steps: MetricType.STEPS,
@@ -50,7 +48,6 @@ export const METRIC_VALIDATION_RANGES: Record<
   [MetricType.LEAN_BODY_MASS]: { min: 10, max: 300, unit: 'kg' },
   [MetricType.BMR]: { min: 500, max: 10000, unit: 'kcal/day' },
   [MetricType.TOTAL_CALORIES]: { min: 0, max: 20000, unit: 'kcal' },
-  [MetricType.ACTIVE_CALORIES]: { min: 0, max: 15000, unit: 'kcal' },
   [MetricType.NUTRITION]: { min: 0, max: 100000, unit: 'kcal' },
   [MetricType.EXERCISE]: { min: 0, max: 86400000, unit: 'ms' },
   [MetricType.STEPS]: { min: 0, max: 200000, unit: 'steps' },
@@ -333,29 +330,6 @@ export class HealthDataTransformer {
 
     return {
       type: MetricType.TOTAL_CALORIES,
-      value: caloriesKcal,
-      unit: 'kcal',
-      date: timestamp,
-      timezone: TimestampConverter.getTimezone(),
-    };
-  }
-
-  static transformActiveCalories(hcRecord: RecordResult<'ActiveCaloriesBurned'>): {
-    type: MetricType;
-    value: number;
-    unit: string;
-    date: number;
-    timezone: string;
-  } {
-    // Health Connect returns energy in kilocalories
-    const caloriesKcal = hcRecord.energy.inKilocalories;
-
-    DataValidator.validateMetricValue(MetricType.ACTIVE_CALORIES, caloriesKcal);
-    const timestamp = TimestampConverter.isoToUnix(hcRecord.startTime);
-    DataValidator.validateTimestamp(timestamp);
-
-    return {
-      type: MetricType.ACTIVE_CALORIES,
       value: caloriesKcal,
       unit: 'kcal',
       date: timestamp,

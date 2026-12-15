@@ -19,6 +19,7 @@ import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodDensityBackfill } from '@/database/services/FoodDensityBackfill';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
+import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
 import { LegacyExerciseCatalogueMigration } from '@/database/services/LegacyExerciseCatalogueMigration';
 import { LegacyWorkoutTemplateIdRepair } from '@/database/services/LegacyWorkoutTemplateIdRepair';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -144,6 +145,10 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   {
     tag: 'CycleRecordPurge.purgeDeleted',
     run: () => CycleRecordPurge.purgeDeleted(),
+  },
+  {
+    tag: 'ImportedActiveCaloriesPurge.run',
+    run: () => ImportedActiveCaloriesPurge.run(),
   },
   {
     tag: 'LegacyWorkoutTemplateIdRepair.run',

@@ -135,6 +135,17 @@ beforeEach(async () => {
   mockInsertRecords.mockResolvedValue(['hc-written']);
 });
 
+describe('active calories are never read', () => {
+  it('does not ask Health Connect for active energy during a sync', async () => {
+    healthReturns({});
+
+    await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    expect(mockReadRecords).toHaveBeenCalled();
+    expect(mockReadRecords).not.toHaveBeenCalledWith('ActiveCaloriesBurned', expect.anything());
+  });
+});
+
 describe('importing weights from Health Connect', () => {
   it('writes a weight it has not seen', async () => {
     healthReturns({ Weight: [weightRecord({ id: 'hc-1', kg: 80, time: T })] });

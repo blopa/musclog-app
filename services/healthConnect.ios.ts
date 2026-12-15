@@ -40,7 +40,6 @@ export type HealthRecordType =
   | 'BodyFat'
   | 'Nutrition'
   | 'TotalCaloriesBurned'
-  | 'ActiveCaloriesBurned'
   | 'BasalMetabolicRate'
   | 'ExerciseSession'
   | 'LeanBodyMass'
@@ -68,8 +67,6 @@ function hkReadTypesForRecord(recordType: string): ObjectTypeIdentifier[] {
       return ['HKQuantityTypeIdentifierLeanBodyMass'];
     case 'Nutrition':
       return ['HKCorrelationTypeIdentifierFood'];
-    case 'ActiveCaloriesBurned':
-      return ['HKQuantityTypeIdentifierActiveEnergyBurned'];
     case 'BasalMetabolicRate':
       return ['HKQuantityTypeIdentifierBasalEnergyBurned'];
     case 'TotalCaloriesBurned':

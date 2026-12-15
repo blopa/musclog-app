@@ -114,6 +114,18 @@ beforeEach(async () => {
   await seedSettings();
 });
 
+describe('iOS metric sync: active energy is never read', () => {
+  it('does not query HealthKit for active energy burned during a sync', async () => {
+    await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    expect(mockQuerySamples).toHaveBeenCalled();
+    expect(mockQuerySamples).not.toHaveBeenCalledWith(
+      'HKQuantityTypeIdentifierActiveEnergyBurned',
+      expect.anything()
+    );
+  });
+});
+
 describe('iOS metric sync: deleted and edited rows', () => {
   it('does not re-import a sample whose uuid matches a deleted local row', async () => {
     await seedMetric({

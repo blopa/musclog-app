@@ -370,7 +370,6 @@
         "android.permission.health.READ_NUTRITION",
         "android.permission.health.WRITE_NUTRITION",
         "android.permission.health.READ_TOTAL_CALORIES_BURNED",
-        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "android.permission.health.READ_BASAL_METABOLIC_RATE",
         "android.permission.health.WRITE_EXERCISE",
         "android.permission.health.WRITE_DISTANCE",

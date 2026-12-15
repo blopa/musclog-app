@@ -190,7 +190,6 @@ const FITNESS_METRIC_TYPES: {
   { hcType: 'BodyFat', transformer: HealthDataTransformer.transformBodyFat },
   { hcType: 'LeanBodyMass', transformer: HealthDataTransformer.transformLeanBodyMass },
   { hcType: 'TotalCaloriesBurned', transformer: HealthDataTransformer.transformTotalCalories },
-  { hcType: 'ActiveCaloriesBurned', transformer: HealthDataTransformer.transformActiveCalories },
   { hcType: 'BasalMetabolicRate', transformer: HealthDataTransformer.transformBMR },
 ];
 
