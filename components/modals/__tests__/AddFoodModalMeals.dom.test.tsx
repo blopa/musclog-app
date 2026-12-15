@@ -172,6 +172,26 @@ describe('AddFoodModal meal destination', () => {
     expect(search).toHaveBeenCalledWith('other');
   });
 
+  it('seeds the chip from a preselected meal without locking the chips', () => {
+    const search = jest.fn();
+    render(
+      <AddFoodModal
+        visible
+        onClose={jest.fn()}
+        preselectedMealType="dinner"
+        onSearchFoodPress={search}
+      />
+    );
+    expect(
+      screen.getByRole('radio', { name: 'food.meals.dinner' }).getAttribute('aria-checked')
+    ).toBe('true');
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.getByText('food.meals.lunch')).toBeTruthy();
+    expect(screen.getByText('food.addFoodModal.subtitle')).toBeTruthy();
+    fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+    expect(search).toHaveBeenCalledWith('dinner');
+  });
+
   it('keeps the chips and the plain title when nothing preselected the meal, even if the lock is asked for', () => {
     render(<AddFoodModal visible onClose={jest.fn()} lockMealType />);
     expect(screen.getAllByRole('radio')).toHaveLength(5);

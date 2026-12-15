@@ -20,6 +20,9 @@ const INITIAL_LOADING: MealLoadingState = {
 export function useMealUi() {
   const [addFoodModalPreselectedMealType, setAddFoodModalPreselectedMealType] =
     useState<MealType | null>(null);
+  const [addFoodModalRestoredMealType, setAddFoodModalRestoredMealType] = useState<MealType | null>(
+    null
+  );
   const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
   const [selectedMealForMenu, setSelectedMealForMenu] = useState<MealType | null>(null);
   const [createMealInitialFoods, setCreateMealInitialFoods] = useState<CreateMealItem[]>([]);
@@ -28,6 +31,7 @@ export function useMealUi() {
 
   return {
     addFoodModalPreselectedMealType,
+    addFoodModalRestoredMealType,
     selectedMealType,
     selectedMealForMenu,
     createMealInitialFoods,
@@ -44,12 +48,19 @@ export function useMealUi() {
     },
     handleAddFoodToMeal: (mealType: MealType) => {
       setAddFoodModalPreselectedMealType(mealType);
+      setAddFoodModalRestoredMealType(null);
       setSelectedMealType(mealType);
       setDialog('addFood');
     },
     openAddFoodModal: (mealType: MealType | null = null) => {
       setAddFoodModalPreselectedMealType(mealType);
+      setAddFoodModalRestoredMealType(null);
       setSelectedMealType(mealType ?? undefined);
+      setDialog('addFood');
+    },
+    reopenAddFoodModal: (mealType: MealType) => {
+      setAddFoodModalRestoredMealType(mealType);
+      setSelectedMealType(mealType);
       setDialog('addFood');
     },
     closeAddFoodModal: () => setDialog(null),

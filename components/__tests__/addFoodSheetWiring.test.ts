@@ -13,7 +13,7 @@ describe('Add food sheet wiring', () => {
   it.each(SCREENS)('%s builds the sheet from one hook and renders its modals', (path) => {
     const text = source(path);
 
-    expect(text).toMatch(/useAddFoodSheet\(\w+\)/);
+    expect(text).toMatch(/useAddFoodSheet\(\w+, \w+\)/);
     expect(text).toContain('{...addFoodSheet.rows}');
     expect(text).toContain('<AddFoodSheetModals');
   });
@@ -25,6 +25,46 @@ describe('Add food sheet wiring', () => {
     expect(text).not.toMatch(/onTrackWithExternalAiPress=/);
     expect(text).not.toMatch(/onTrackFromSavedPress=/);
     expect(text).not.toMatch(/hasSavedMeals=/);
+  });
+
+  it.each(SCREENS)('%s returns to the sheet from a method closed unfinished', (path) => {
+    const text = source(path);
+
+    expect(text).toContain('onSearchFoodPress={addFoodSheet.withReturn(');
+    expect(text).toContain('onCreateCustomFoodPress={addFoodSheet.withReturn(');
+    expect(text).toContain('onTrackCustomMealPress={addFoodSheet.withReturn(');
+    expect(text.split('addFoodSheet.returnToSheet()').length - 1).toBe(2);
+    expect(text).toContain('onSave={addFoodSheet.stayClosed}');
+    expect(text).toMatch(
+      /onFoodTracked=\{(addFoodSheet\.stayClosed|\(\) => \{ addFoodSheet\.stayClosed\(\);)/
+    );
+  });
+
+  it.each(SCREENS)('%s lets the camera rows end the chain instead of returning', (path) => {
+    const text = source(path);
+
+    expect(text).not.toMatch(/onScanBarcodePress=\{addFoodSheet\.withReturn/);
+    expect(text).not.toMatch(/onAiCameraPress=\{addFoodSheet\.withReturn/);
+    expect(text).toMatch(
+      /addFoodSheet\.stayClosed\(\); (screenModals\.foodSearch\.close\(\)|setIsFoodSearchVisible\(false\)); (openDiaryCamera|openCamera)\(/
+    );
+  });
+
+  it('AddFoodSheetModals ends the chain once something was logged', () => {
+    const text = source('components/nutrition/AddFoodSheetModals.tsx');
+
+    expect(text).toContain('sheet.completePanel()');
+    expect(text).toContain('sheet.stayClosed()');
+    expect(text).toContain('onClose={sheet.closePanel}');
+  });
+
+  it('the diary keeps the chip of a reopened sheet without locking it', () => {
+    const text = source('app/app/(tabs)/nutrition/food.tsx');
+
+    expect(text).toContain(
+      'preselectedMealType={addFoodModalPreselectedMealType ?? addFoodModalRestoredMealType}'
+    );
+    expect(text).toContain('useAddFoodSheet(isAddFoodModalVisible, reopenAddFoodModal)');
   });
 
   it('only the diary locks the meal, and only when a meal section started the add', () => {

@@ -45,7 +45,10 @@ export function AddFoodSheetModals({
           initialMealType={panel.mealType}
           initialDate={logDate ?? today}
           onClose={sheet.closePanel}
-          onFoodTracked={onLogged}
+          onFoodTracked={() => {
+            sheet.stayClosed();
+            onLogged();
+          }}
           onNutritionLogTracked={onFirstNutritionLog}
         />
       );
@@ -61,6 +64,7 @@ export function AddFoodSheetModals({
           logDate={logDate ?? today}
           initialMealType={panel.mealType}
           onLogged={() => {
+            sheet.stayClosed();
             onLogged();
             onFirstNutritionLog();
           }}
@@ -76,7 +80,7 @@ export function AddFoodSheetModals({
           initialMealType={panel.mealType}
           onTracked={() => {
             onLogged();
-            sheet.closePanel();
+            sheet.completePanel();
           }}
           onFirstNutritionLog={onFirstNutritionLog}
           onFirstMealCreated={onFirstMealCreated}
@@ -88,6 +92,7 @@ export function AddFoodSheetModals({
           visible
           onClose={sheet.closePanel}
           onTracked={() => {
+            sheet.stayClosed();
             onLogged();
             void sheet.refreshSavedMeals();
           }}

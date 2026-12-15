@@ -107,6 +107,7 @@ Home shows what matters today in one screen: how much has been eaten against the
 ## Gotchas
 
 - Intended: Home and the Food diary build the Add food sheet's extra rows from the same `useAddFoodSheet`; the saved-for-later row is re-read each time the sheet opens and is hidden while nothing is saved.
+- Intended: a method opened from the Add food sheet on Home and then closed without finishing brings the sheet back on the same meal chip (Home keeps the chip in its own state; `hooks/useAddFoodSheet.ts` schedules the reopen). The camera rows do not return.
 - Intended: "Burned so far" is energy spent up to now, not the whole day's expenditure.
 - Intended: the scan barcode action is hidden on the web and when no camera is present.
 - Intended: `homeActions` stores only a fixed list of 2 to 4 keys; a stored choice that the device cannot offer is dropped at render, not edited in storage.

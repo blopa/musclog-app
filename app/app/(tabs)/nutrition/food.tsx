@@ -189,6 +189,7 @@ export default function FoodScreen() {
 
   const {
     addFoodModalPreselectedMealType,
+    addFoodModalRestoredMealType,
     clearMealSelection,
     clearMealType,
     closeAddFoodModal,
@@ -210,6 +211,7 @@ export default function FoodScreen() {
     openCreateMeal,
     openMealInsights,
     openMergeDuplicates,
+    reopenAddFoodModal,
     selectedMealForMenu,
     selectedMealType,
     selectMealType,
@@ -235,7 +237,7 @@ export default function FoodScreen() {
   } = useMealGroupUi();
 
   const screenModals = useFoodScreenModals();
-  const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible);
+  const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible, reopenAddFoodModal);
   const { incoming: incomingFoodLog, clearIncoming: clearIncomingFoodLog } = useIncomingOpenLink(
     'food',
     addFoodSheet.openExternalLog
@@ -1263,6 +1265,7 @@ export default function FoodScreen() {
 
   const handleSearchBarcode = hasCamera
     ? () => {
+        addFoodSheet.stayClosed();
         screenModals.foodSearch.close();
         openDiaryCamera('barcode-scan', { hideCameraModePicker: true });
       }
@@ -1453,7 +1456,7 @@ export default function FoodScreen() {
         <AddFoodModal
           isAiEnabled={isAiConfigured}
           visible={isAddFoodModalVisible}
-          preselectedMealType={addFoodModalPreselectedMealType}
+          preselectedMealType={addFoodModalPreselectedMealType ?? addFoodModalRestoredMealType}
           lockMealType={addFoodModalPreselectedMealType !== null}
           {...addFoodSheet.rows}
           favorites={{
@@ -1463,18 +1466,18 @@ export default function FoodScreen() {
           onClose={closeAddFoodModal}
           onAiCameraPress={handleAddFoodAiCamera}
           onScanBarcodePress={handleAddFoodBarcode}
-          onSearchFoodPress={(mealType) => {
+          onSearchFoodPress={addFoodSheet.withReturn((mealType) => {
             selectMealType(mealType);
             screenModals.foodSearch.open('all');
-          }}
-          onCreateCustomFoodPress={(mealType) => {
+          })}
+          onCreateCustomFoodPress={addFoodSheet.withReturn((mealType) => {
             selectMealType(mealType);
             screenModals.createCustomFood.open();
-          }}
-          onTrackCustomMealPress={(mealType) => {
+          })}
+          onTrackCustomMealPress={addFoodSheet.withReturn((mealType) => {
             selectMealType(mealType);
             screenModals.foodSearch.open('meals');
-          }}
+          })}
         />
 
         <AddFoodSheetModals
@@ -1520,7 +1523,11 @@ export default function FoodScreen() {
         <CreateCustomFoodModal
           visible={screenModals.createCustomFood.visible}
           trackFoodAfterSave={true}
-          onClose={screenModals.createCustomFood.close}
+          onSave={addFoodSheet.stayClosed}
+          onClose={() => {
+            screenModals.createCustomFood.close();
+            addFoodSheet.returnToSheet();
+          }}
           isAiEnabled={isAiConfigured}
           initialMealType={selectedMealType}
           initialName={screenModals.createCustomFood.initialName}
@@ -1528,12 +1535,18 @@ export default function FoodScreen() {
 
         <FoodSearchModal
           visible={screenModals.foodSearch.visible}
-          onClose={screenModals.foodSearch.close}
+          onClose={() => {
+            screenModals.foodSearch.close();
+            addFoodSheet.returnToSheet();
+          }}
           mealType={selectedMealType}
           logDate={selectedDate}
           initialTab={screenModals.foodSearch.initialTab}
           initialQuery={screenModals.foodSearch.initialQuery}
-          onFoodTracked={refresh}
+          onFoodTracked={() => {
+            addFoodSheet.stayClosed();
+            foodLogCallbacks.onLogged();
+          }}
           onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
           onCreatePress={(name) => {
             screenModals.foodSearch.close();

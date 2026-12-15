@@ -189,7 +189,12 @@ export default function HomeScreen() {
   const [isGoalsManagementModalVisible, setIsGoalsManagementModalVisible] = useState(false);
   const [goalsManagementTab, setGoalsManagementTab] = useState<GoalsManagementTab>('nutrition');
   const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
-  const addFoodSheet = useAddFoodSheet(isAddFoodVisible);
+  const [addFoodMealType, setAddFoodMealType] = useState<MealType | undefined>(undefined);
+  const reopenAddFood = useCallback((mealType: MealType) => {
+    setAddFoodMealType(mealType);
+    setIsAddFoodVisible(true);
+  }, []);
+  const addFoodSheet = useAddFoodSheet(isAddFoodVisible, reopenAddFood);
   const [isMoodPromptVisible, setIsMoodPromptVisible] = useState(false);
   const [isWaterPromptVisible, setIsWaterPromptVisible] = useState(false);
   const [selectedLogEntry, setSelectedLogEntry] = useState<{
@@ -224,13 +229,23 @@ export default function HomeScreen() {
   const handleCloseNotifications = useCallback(() => setIsNotificationsVisible(false), []);
   const handleCloseWorkoutHistory = useCallback(() => setIsWorkoutHistoryVisible(false), []);
   const handleCloseAddFood = useCallback(() => setIsAddFoodVisible(false), []);
+  const openAddFood = useCallback(() => {
+    setAddFoodMealType(undefined);
+    setIsAddFoodVisible(true);
+  }, []);
   const handleCloseNutritionGoals = useCallback(() => setIsNutritionGoalsVisible(false), []);
   const handleCloseEditCurrentGoal = useCallback(() => setIsEditCurrentGoalVisible(false), []);
-  const handleCloseFoodSearch = useCallback(() => setIsFoodSearchVisible(false), []);
+  const handleCloseFoodSearch = useCallback(() => {
+    setIsFoodSearchVisible(false);
+    addFoodSheet.returnToSheet();
+  }, [addFoodSheet]);
   const handleCloseMyMeals = useCallback(() => setIsMyMealsVisible(false), []);
   const handleCloseDailySummaryMenu = useCallback(() => setIsDailySummaryMenuVisible(false), []);
   const handleCloseGoalsManagement = useCallback(() => setIsGoalsManagementModalVisible(false), []);
-  const handleCloseCreateCustomFood = useCallback(() => setIsCreateCustomFoodVisible(false), []);
+  const handleCloseCreateCustomFood = useCallback(() => {
+    setIsCreateCustomFoodVisible(false);
+    addFoodSheet.returnToSheet();
+  }, [addFoodSheet]);
   const handleCloseWorkoutDetail = useCallback(() => setSelectedWorkoutId(undefined), []);
 
   const handleOpenGoalsManagement = useCallback((tab: GoalsManagementTab) => {
@@ -249,14 +264,14 @@ export default function HomeScreen() {
   const homeActionHandlers: Record<HomeActionKey, () => void> = useMemo(
     () => ({
       start_workout: () => router.navigate('/app/workout/workouts'),
-      track_food: () => setIsAddFoodVisible(true),
+      track_food: openAddFood,
       scan_barcode: () => openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true }),
       ai_photo: () => openCamera({ mode: 'ai-meal-photo' }),
       my_meals: () => setIsMyMealsVisible(true),
       add_note: () => router.navigate({ pathname: '/app/notes', params: { create: '1' } }),
       log_cardio: () => setIsLogCardioVisible(true),
     }),
-    [router, openCamera]
+    [router, openCamera, openAddFood]
   );
 
   const handleAiCameraPress = useCallback(
@@ -338,9 +353,10 @@ export default function HomeScreen() {
   }, []);
 
   const handleFoodSearchBarcodePress = useCallback(() => {
+    addFoodSheet.stayClosed();
     setIsFoodSearchVisible(false);
     openCamera({ mode: 'barcode-scan', mealType: selectedMealType, showBarcodeTextSearch: true });
-  }, [openCamera, selectedMealType]);
+  }, [addFoodSheet, openCamera, selectedMealType]);
 
   useEffect(() => {
     if (!navigationState?.key) {
@@ -534,7 +550,7 @@ export default function HomeScreen() {
             entries={recentNutritionLogs}
             isLoading={isLoadingRecentFoods}
             intuitiveMode={intuitiveEatingMode}
-            onAddFood={() => setIsAddFoodVisible(true)}
+            onAddFood={openAddFood}
             onSelectEntry={(entry) =>
               setSelectedLogEntry({
                 log: entry.log,
@@ -612,9 +628,10 @@ export default function HomeScreen() {
         onClose={handleCloseAddFood}
         onAiCameraPress={hasCamera && isAiMealPhotoEnabled ? handleAiCameraPress : undefined}
         onScanBarcodePress={hasCamera ? handleScanBarcodePress : undefined}
-        onSearchFoodPress={handleSearchFoodPress}
-        onCreateCustomFoodPress={handleCreateCustomFoodPress}
-        onTrackCustomMealPress={handleTrackCustomMealPress}
+        preselectedMealType={addFoodMealType}
+        onSearchFoodPress={addFoodSheet.withReturn(handleSearchFoodPress)}
+        onCreateCustomFoodPress={addFoodSheet.withReturn(handleCreateCustomFoodPress)}
+        onTrackCustomMealPress={addFoodSheet.withReturn(handleTrackCustomMealPress)}
         {...addFoodSheet.rows}
         favorites={{
           ...foodLogCallbacks,
@@ -655,6 +672,7 @@ export default function HomeScreen() {
         initialTab={foodSearchInitialTab}
         onCreatePress={handleFoodSearchCreatePress}
         onBarcodeScanPress={hasCamera ? handleFoodSearchBarcodePress : undefined}
+        onFoodTracked={addFoodSheet.stayClosed}
         onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
         isAiEnabled={isAiConfigured}
       />
@@ -682,6 +700,7 @@ export default function HomeScreen() {
       <CreateCustomFoodModal
         visible={isCreateCustomFoodVisible}
         trackFoodAfterSave={true}
+        onSave={addFoodSheet.stayClosed}
         onClose={handleCloseCreateCustomFood}
         isAiEnabled={isAiConfigured}
         initialName={createFoodName}
