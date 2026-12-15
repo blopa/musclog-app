@@ -4,12 +4,17 @@ import { parseWorkoutPlanText } from '@/utils/aiWorkoutPlan/parse';
 import { parseOpenLink } from '@/utils/openLink';
 
 import {
+  PROGRAM_GUIDE_POSTS,
+  PROGRAM_RELATED,
   PROGRAM_SLUGS,
   PROGRAM_SLUGS_BY_TEMPLATE_TITLE,
   programPath,
   SAFE_PROGRAM_SLUG,
 } from '../../programRoutes';
 import { getProgram, listPrograms, programOpenUrl, programToPlanDocument } from '../programsModel';
+
+import fs from 'fs';
+import path from 'path';
 
 const LOCALES = ['en-US', 'es-ES', 'nl-NL', 'pt-BR', 'ru-RU'];
 const dayLabel = (position: number) => `Day ${position}`;
@@ -115,5 +120,52 @@ describe('open links', () => {
 
   it('returns null for an unknown slug', () => {
     expect(getProgram('nope', 'en-US')).toBeNull();
+  });
+});
+
+describe('program guide posts', () => {
+  it('only names real programs and existing blog posts', () => {
+    for (const [slug, post] of Object.entries(PROGRAM_GUIDE_POSTS)) {
+      expect(PROGRAM_SLUGS).toContain(slug);
+      expect(
+        fs.existsSync(path.join(__dirname, '../../../../app/(website)/posts', `${post}.md`))
+      ).toBe(true);
+    }
+  });
+});
+
+describe('program about copy', () => {
+  const localeFolders = fs
+    .readdirSync(path.join(__dirname, '../../../../lang/locales'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  const readAbout = (folder: string) =>
+    JSON.parse(
+      fs.readFileSync(
+        path.join(__dirname, '../../../../lang/locales', folder, 'websitePrograms.json'),
+        'utf8'
+      )
+    ).websitePrograms.about as Record<string, { faq: unknown[] }>;
+  const english = readAbout('en-us');
+
+  it('covers real programs and relates them only to real programs', () => {
+    expect(Object.keys(english).sort()).toEqual(Object.keys(PROGRAM_RELATED).sort());
+    for (const [slug, related] of Object.entries(PROGRAM_RELATED)) {
+      expect(PROGRAM_SLUGS).toContain(slug);
+      for (const other of related) {
+        expect(PROGRAM_SLUGS).toContain(other);
+        expect(other).not.toBe(slug);
+      }
+    }
+  });
+
+  it('has the same programs and the same number of questions in every language', () => {
+    for (const folder of localeFolders.filter((name) => name !== 'en-us')) {
+      const about = readAbout(folder);
+      expect(Object.keys(about).sort()).toEqual(Object.keys(english).sort());
+      for (const slug of Object.keys(english)) {
+        expect(about[slug].faq).toHaveLength(english[slug].faq.length);
+      }
+    }
   });
 });

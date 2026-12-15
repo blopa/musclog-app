@@ -32,6 +32,14 @@
         "İyi formla kaldırabildiğin ve birkaç tekrar kala bitirebildiğin ağırlıklarla başla. Her sette tekrar aralığının üst sınırına ulaştığında, bir sonraki seferde ağırlık ekle.",
         "Bu programlar genel örneklerdir, tıbbi tavsiye değildir. Bir sakatlığın ya da sağlık durumun varsa önce bir uzmana danış."
       ],
+      "guideTitle": "Rehberi okuyun",
+      "guideBody": "Bu programın daha uzun bir anlatımı: kime uygun olduğu ve haftanıza nasıl sığdıracağınız. Rehberler yalnızca İngilizce olarak sunulmaktadır.",
+      "guideLink": "Rehber: {{title}} (İngilizce)",
+      "whoTitle": "Kimler için",
+      "weekTitle": "Bir hafta nasıl görünür",
+      "progressTitle": "Nasıl ilerletilir",
+      "faqTitle": "Bu program hakkında sorular",
+      "relatedTitle": "Benzer programlar",
       "notFoundTitle": "Program bulunamadı",
       "notFoundBody": "Bu adreste bir program yok.",
       "metaTitle": "{{title}}: ücretsiz antrenman programı"
@@ -52,6 +60,65 @@
       "short-full-body-gym": "Spor salonu makineleri ve serbest ağırlıklarla iki kısa tam vücut antrenmanı, A ve B: yaklaşık 30 dakika, set başına 2 set, bilerek kolay. Bir aradan sonra geri dönmek için iyi bir yol.",
       "short-full-body-home": "Dambıllar, kettlebell ve direnç bantlarıyla iki kısa tam vücut antrenmanı, A ve B: yaklaşık 30 dakika, egzersiz başına 2 set, bilerek kolay.",
       "short-full-body-no-equipment": "Yalnızca vücut ağırlığın ve bir direnç bandıyla iki kısa tam vücut antrenmanı, A ve B: yaklaşık 30 dakika, egzersiz başına 2 set, bilerek kolay."
+    },
+    "about": {
+      "bro-split": {
+        "who": "Her kas grubu için tek ve odaklı bir antrenman isteyen, haftada beş gün ve her biri yaklaşık 55 dakika çalışabilen kişiler için. Her antrenmanın tek bir amacı var, bu yüzden haftayı akılda tutmak kolay.",
+        "week": "Pazartesiden cumaya şöyle işler: göğüs, sırt, bacak, omuz, kol. Her kas haftada bir kez doğrudan çalışılır, bu yüzden bir seans çabanın çoğunu o tek kasa ayırabilir. Bir günü kaçırırsan, iki kası tek seansta birleştirmek yerine sıralamayı öne kaydır.",
+        "progress": "İyi formla kaldırabildiğin ve birkaç tekrar daha yapabileceğin ağırlıkları seç. Bir egzersizin her setinde tekrar aralığının üst sınırına ulaştığında, bir sonraki seferde biraz ekle. Sırt günü deadlift, bacak günü squat ile başlar; bu yüzden ilerletirken en dikkatli olman gereken iki hareket bunlar.",
+        "faq": [
+          {
+            "q": "Bro bölümü yeni başlayanlar için uygun mu?",
+            "a": "Haftada beş gün salona gidebilen herkes için işe yarar, ancak her kas haftada yalnızca bir kez çalışılır. Üç ya da dört gün çalışabiliyorsan, Tüm Vücut (3 Gün), Üst/Alt 4 Günlük Bölüm ya da PHUL her kası daha sık kapsar."
+          },
+          {
+            "q": "Bro bölümünü dört günde yapabilir miyim?",
+            "a": "Bir şeyi çıkarmadan olmaz. Bu programda her kas grubu için bir tane olmak üzere beş antrenman var. Dört gün için Üst/Alt 4 Günlük Bölüm daha uygun."
+          },
+          {
+            "q": "Her antrenman ne kadar sürer?",
+            "a": "Yaklaşık 55 dakika."
+          }
+        ]
+      },
+      "phul": {
+        "who": "Aynı programda hem güçlenmek hem kas kazanmak isteyen, haftada dört gün ve her biri yaklaşık 60 dakika çalışabilen kişiler için. İki gün ağır ve az tekrarlı, iki gün daha hafif ve çok tekrarlı çalışılır; her kas haftada iki kez çalışılır.",
+        "week": "Tipik bir hafta: üst vücut güç, alt vücut güç, dinlenme, üst vücut hipertrofi, alt vücut hipertrofi, sonra dinlenme. Güç günlerinde bench press ve squat için 4 set x 5 tekrar yapılır. Hipertrofi günlerinde 10 ila 15 tekrar kullanılır.",
+        "progress": "Önce ağır hareketleri ilerlet: iyi formla 4 set x 5 tamamladığında bir sonraki seferde ağırlık ekle. Hipertrofi günlerinde her sette tekrar aralığının üst sınırına ulaştığında ağırlık ekle. Her hafta dört antrenmanı sırasıyla yap.",
+        "faq": [
+          {
+            "q": "PHUL neyin kısaltması?",
+            "a": "Power Hypertrophy Upper Lower. İki antrenman ağır, az tekrarlı setlerle gücü geliştirir; iki antrenman daha hafif, çok tekrarlı setlerle kas hacmini geliştirir. Bunlar üst ve alt vücut arasında bölünür."
+          },
+          {
+            "q": "PHUL haftada kaç gün?",
+            "a": "Dört. Her antrenman, yapılacağı sırayla bu sayfada listelenmiştir."
+          },
+          {
+            "q": "Bunun yerine haftada üç gün çalışabilir miyim?",
+            "a": "Bu program dört antrenman üzerine kurulu. Üç gün için Tüm Vücut (3 Gün) veya 3 Günlük Kuvvet Programı yazılmıştır."
+          }
+        ]
+      },
+      "arnold-split": {
+        "who": "Çok hacim isteyen ve seans başına yaklaşık 70 dakika ayırabilen deneyimli sporcular için. Program ileri seviye olarak işaretli: her antrenmanda 3 veya 4 setlik 6 ila 8 egzersiz var.",
+        "week": "Üç antrenman: göğüs ve sırt, omuz ve kol, sonra bacak. Arnold tarzı bunları iki kez çalıştırır; altı antrenman günü ve bir dinlenme günü eder, böylece her kas haftada iki kez çalışılır.",
+        "progress": "Hacim yüksek olduğu için her seferinde tek bir hareketi ilerlet, her yere birden ağırlık ekleme. Bir egzersizin her setinde tekrar aralığının üst sınırına ulaştığında o egzersize ağırlık ekle; her günün ana hareketlerini yardımcı hareketlerden önce tut.",
+        "faq": [
+          {
+            "q": "Arnold bölümü yeni başlayanlar için mi?",
+            "a": "Hacmi yüzünden ileri seviye olarak işaretli. Tüm Vücut (3 Gün) ya da PHUL daha kolay başlangıç noktalarıdır."
+          },
+          {
+            "q": "Arnold bölümü haftada kaç gün?",
+            "a": "Program üç antrenman listeler. Altı gün için iki kez, üç günlük bir hafta için bir kez çalıştır."
+          },
+          {
+            "q": "Biceps ve triceps çalışıyor mu?",
+            "a": "Evet. 2. gün omuzları biceps ve triceps ile birleştirir."
+          }
+        ]
+      }
     }
   }
 }

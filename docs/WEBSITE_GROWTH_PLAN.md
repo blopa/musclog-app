@@ -165,6 +165,22 @@ review date, so its effect is measured. Off-site (no code): post the engineering
 the lifter posts where people ask these questions (r/fitness daily threads, r/weightroom, r/GYM), tagged with
 `utm_source`, which `presence:snapshot` then shows in GA4's sources.
 
+## Deferred: a printable PDF for each program (decided 2026-12-15, not started)
+
+The printable logs are what win clicks in Italian and Russian (`diario alimentare pdf`, `журнал тренировок`,
+`фитнес дневник скачать бесплатно`, 28 days to 2026-12-12), and the generator already exists
+(`npm run generate-workout-log`, `pdfkit`, deterministic output pinned by a test). Idea: each `/programs/<slug>`
+page offers the program as an A4 and US Letter PDF (days, exercises, sets, reps, a column to write the weight in),
+built from the same `data/workoutTemplatesData.json` as the page.
+
+Not built yet because the demand is unverified: nothing in Search Console asks for a program PDF so far. Before
+building, check `presence:snapshot` for queries containing `pdf`, `printable`, `скачать`, `imprimir` or `stampabile`
+next to a program name; if there are none, build one program (Push Pull Legs) as the test and watch for the first
+`pdf` query. Rules when it is built: fifteen programs times two paper sizes times ten languages is 300 files, so
+generate them at build time into the git-ignored `public/` output rather than committing them (the committed log
+templates are a handful of files); a test fails on a program with no PDF; and the page copy never promises a PDF
+the build did not draw.
+
 ## Status
 
 | Phase                               | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -176,3 +192,4 @@ the lifter posts where people ask these questions (r/fitness daily threads, r/we
 | Share links (optional)              | routine link done; the image card from the workout summary is not started                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Phase 2 (long-tail backlog)         | researched 2026-11-19. Done 2026-11-19: #19 `/tools/progressive-overload-calculator`, #25 `/tools/deload-calculator`, #20 `/tools/workout-log-template` (PDF and spreadsheet from `npm run generate-workout-log`). Also done 2026-11-19: a free printable food diary at `/tools/nutrition-log-template` (PDF in two versions, XLSX; `npm run generate-nutrition-log`). Rest of the table not written. Per-locale URLs (`/es/…`, `hreflang`, sitemap alternates) done 2026-11-20                                                                                 |
 | Phase 2 posts                       | "How many sets per muscle per week? A table by goal" (`/blog/2026/02/how-many-sets-per-muscle-per-week`, #16) and "How many reps before adding weight? Three simple rules" (`/blog/2026/01/how-many-reps-before-adding-weight`, #17) written 2026-11-19; "How much rest between sets? Muscle, strength, endurance" (`/blog/2026/03/how-much-rest-between-sets-muscle-strength-endurance`, #18) and "Body recomposition: how to eat, lift and track it" (`/blog/2026/01/body-recomposition-eat-at-maintenance-lift-and-track-the-trend`, #21) written 2026-11-20 |
+| Program pages (2026-12-15)          | guide links on Push Pull Legs and Upper/Lower 4-Day; pilot of an about section, FAQ and related programs on Bro Split, PHUL and Arnold Split (ten languages). A printable PDF per program is deferred (section above)                                                                                                                                                                                                                                                                                                                                           |

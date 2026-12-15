@@ -32,6 +32,14 @@
         "Empieza con pesos que puedas levantar con buena técnica y dejando un par de repeticiones en reserva. Cuando llegues al límite superior del rango de repeticiones en todas las series, sube el peso la próxima vez.",
         "Estos programas son ejemplos generales, no consejo médico. Si tienes una lesión o una condición de salud, consulta primero con un profesional."
       ],
+      "guideTitle": "Lee la guía",
+      "guideBody": "Una explicación más larga de este programa: a quién le conviene y cómo encajarlo en tu semana. Las guías solo están disponibles en inglés.",
+      "guideLink": "Guía: {{title}} (en inglés)",
+      "whoTitle": "Para quién es",
+      "weekTitle": "Cómo es una semana",
+      "progressTitle": "Cómo progresar",
+      "faqTitle": "Preguntas sobre este programa",
+      "relatedTitle": "Programas parecidos",
       "notFoundTitle": "Programa no encontrado",
       "notFoundBody": "No hay ningún programa en esta dirección.",
       "metaTitle": "{{title}}: programa de entrenamiento gratuito"
@@ -52,6 +60,65 @@
       "short-full-body-gym": "Dos entrenamientos cortos de cuerpo completo, A y B, con máquinas y peso libre del gimnasio: unos 30 minutos, 2 series por ejercicio y deliberadamente fáciles. Una buena forma de volver después de una pausa.",
       "short-full-body-home": "Dos entrenamientos cortos de cuerpo completo, A y B, con mancuernas, una kettlebell y bandas: unos 30 minutos, 2 series por ejercicio y deliberadamente fáciles.",
       "short-full-body-no-equipment": "Dos entrenamientos cortos de cuerpo completo, A y B, solo con tu cuerpo y una banda: unos 30 minutos, 2 series por ejercicio y deliberadamente fáciles."
+    },
+    "about": {
+      "bro-split": {
+        "who": "Personas que quieren una sesión enfocada en cada grupo muscular y pueden entrenar cinco días a la semana, unos 55 minutos cada día. Cada entrenamiento tiene un solo objetivo, así que la semana es fácil de recordar.",
+        "week": "De lunes a viernes funciona bien: pecho, espalda, piernas, hombros y brazos. Cada músculo recibe trabajo directo una vez por semana, así que una sesión puede dedicar la mayor parte del esfuerzo a ese músculo. Si te saltas un día, adelanta el orden en lugar de juntar dos músculos en una misma sesión.",
+        "progress": "Elige pesos con los que puedas levantar con buena técnica y con un par de repeticiones en reserva. Cuando llegues al límite superior del rango de repeticiones en todas las series de un ejercicio, sube un poco el peso la próxima vez. El día de espalda empieza con peso muerto y el de piernas con sentadilla, así que son los dos levantamientos que conviene progresar con más cuidado.",
+        "faq": [
+          {
+            "q": "¿Es buena la rutina por grupos musculares para principiantes?",
+            "a": "Sirve para cualquiera que pueda ir al gimnasio cinco días a la semana, pero cada músculo se entrena solo una vez por semana. Si puedes entrenar tres o cuatro días, Rutina de cuerpo completo (3 días), Rutina torso-pierna de 4 días o PHUL trabajan cada músculo con más frecuencia."
+          },
+          {
+            "q": "¿Puedo hacer la rutina por grupos musculares en cuatro días?",
+            "a": "No sin dejar algo fuera. Este programa tiene cinco entrenamientos, uno por cada grupo muscular. Con cuatro días, la Rutina torso-pierna de 4 días encaja mejor."
+          },
+          {
+            "q": "¿Cuánto dura cada entrenamiento?",
+            "a": "Unos 55 minutos."
+          }
+        ]
+      },
+      "phul": {
+        "who": "Personas que quieren ganar fuerza y músculo en el mismo programa y pueden entrenar cuatro días a la semana, unos 60 minutos cada día. Dos días son pesados, con pocas repeticiones; dos son más ligeros, con más repeticiones, y cada músculo se entrena dos veces por semana.",
+        "week": "Una semana típica es fuerza de tren superior, fuerza de tren inferior, descanso, hipertrofia de tren superior, hipertrofia de tren inferior y descanso. Los días de fuerza usan 4 series de 5 en press de banca y en sentadilla. Los días de hipertrofia usan de 10 a 15 repeticiones.",
+        "progress": "Progresa primero en los levantamientos pesados: cuando completes 4 series de 5 con buena técnica, sube el peso la próxima vez. En los días de hipertrofia, sube el peso cuando llegues al límite superior del rango de repeticiones en todas las series. Haz los cuatro entrenamientos en orden cada semana.",
+        "faq": [
+          {
+            "q": "¿Qué significa PHUL?",
+            "a": "Power Hypertrophy Upper Lower. Dos entrenamientos desarrollan la fuerza con series pesadas y pocas repeticiones, y dos desarrollan el tamaño muscular con series más ligeras y más repeticiones, repartidos entre tren superior e inferior."
+          },
+          {
+            "q": "¿Cuántos días a la semana es PHUL?",
+            "a": "Cuatro. Cada entrenamiento aparece en esta página en el orden en que debes hacerlos."
+          },
+          {
+            "q": "¿Puedo entrenar tres días a la semana en su lugar?",
+            "a": "Este programa está pensado para cuatro entrenamientos. Para tres días están escritos la Rutina de cuerpo completo (3 días) y el Programa de fuerza de 3 días."
+          }
+        ]
+      },
+      "arnold-split": {
+        "who": "Personas con experiencia que quieren mucho volumen y pueden dedicar unos 70 minutos por sesión. El programa está marcado como avanzado: cada entrenamiento tiene de 6 a 8 ejercicios, con 3 o 4 series cada uno.",
+        "week": "Tres entrenamientos: pecho y espalda, hombros y brazos, y después piernas. El estilo Arnold los hace dos veces seguidas, para seis días de entrenamiento y un día de descanso, así que cada músculo se entrena dos veces por semana.",
+        "progress": "Como el volumen es alto, progresa un levantamiento a la vez en lugar de subir el peso en todos a la vez. Sube el peso de un ejercicio cuando llegues al límite superior del rango de repeticiones en todas las series, y mantén los levantamientos principales de cada día por delante de los accesorios.",
+        "faq": [
+          {
+            "q": "¿La Rutina Arnold (6 días) es para principiantes?",
+            "a": "Está marcada como avanzada por el volumen. Rutina de cuerpo completo (3 días) o PHUL son puntos de partida más fáciles."
+          },
+          {
+            "q": "¿Cuántos días a la semana es la Rutina Arnold (6 días)?",
+            "a": "El programa tiene tres entrenamientos. Hazlos dos veces seguidas para seis días, o una vez para una semana de tres días."
+          },
+          {
+            "q": "¿Entrena bíceps y tríceps?",
+            "a": "Sí. El día 2 combina hombros con bíceps y tríceps."
+          }
+        ]
+      }
     }
   }
 }

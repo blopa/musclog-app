@@ -32,9 +32,17 @@
         "Commence avec des charges que tu peux soulever avec une bonne technique et encore deux répétitions en réserve. Quand tu atteins le haut de la plage de répétitions sur toutes les séries, augmente la charge la fois suivante.",
         "Ces programmes sont des exemples généraux, pas un avis médical. Si tu as une blessure ou un problème de santé, consulte d'abord un professionnel."
       ],
+      "guideTitle": "Lire le guide",
+      "guideBody": "Une présentation plus détaillée de ce programme : à qui il convient et comment l'intégrer à votre semaine. Les guides sont disponibles uniquement en anglais.",
+      "guideLink": "Guide : {{title}} (en anglais)",
       "notFoundTitle": "Programme introuvable",
       "notFoundBody": "Il n'existe aucun programme à cette adresse.",
-      "metaTitle": "{{title}} : programme d'entraînement gratuit"
+      "metaTitle": "{{title}} : programme d'entraînement gratuit",
+      "whoTitle": "À qui s'adresse ce programme",
+      "weekTitle": "À quoi ressemble une semaine",
+      "progressTitle": "Comment le faire progresser",
+      "faqTitle": "Questions sur ce programme",
+      "relatedTitle": "Programmes similaires"
     },
     "summaries": {
       "push-pull-legs": "Trois séances : poussée (pectoraux, épaules et triceps), tirage (dos et biceps) et jambes. Enchaîne les trois une fois par semaine, ou fais-les deux fois pour la version classique sur six jours.",
@@ -52,6 +60,65 @@
       "short-full-body-gym": "Deux courtes séances complètes, A et B, aux machines et avec poids libres : environ 30 minutes, 2 séries chacune, volontairement faciles. Une bonne façon de reprendre après une pause.",
       "short-full-body-home": "Deux courtes séances complètes, A et B, avec haltères, kettlebell et élastiques : environ 30 minutes, 2 séries chacune, volontairement faciles.",
       "short-full-body-no-equipment": "Deux courtes séances complètes, A et B, avec seulement ton corps et un élastique : environ 30 minutes, 2 séries chacune, volontairement faciles."
+    },
+    "about": {
+      "bro-split": {
+        "who": "Pour ceux qui aiment une séance ciblée par groupe musculaire et qui peuvent s'entraîner cinq jours par semaine, environ 55 minutes chacun. Chaque séance a un seul objectif, la semaine est donc facile à retenir.",
+        "week": "Du lundi au vendredi fonctionne bien : pectoraux, dos, jambes, épaules, bras. Chaque muscle reçoit un travail direct une fois par semaine, donc une séance peut consacrer l'essentiel de l'effort à un seul muscle. Si tu manques un jour, décale l'ordre plutôt que de cumuler deux muscles dans une même séance.",
+        "progress": "Choisis des charges avec lesquelles tu peux bien exécuter le mouvement et il te reste quelques répétitions en réserve. Quand tu atteins le haut de la fourchette de répétitions sur toutes les séries d'un exercice, ajoute un peu de charge la fois suivante. La séance dos commence par le soulevé de terre et la séance jambes par les squats : ce sont les deux mouvements à faire progresser avec le plus de prudence.",
+        "faq": [
+          {
+            "q": "Le bro split convient-il aux débutants ?",
+            "a": "Il convient à quiconque peut aller à la salle cinq jours par semaine, mais chaque muscle n'est entraîné qu'une fois par semaine. Si tu peux t'entraîner trois ou quatre jours, Corps entier (3 jours), Split Haut/Bas sur 4 jours ou PHUL couvrent chaque muscle plus souvent."
+          },
+          {
+            "q": "Peut-on faire un bro split en quatre jours ?",
+            "a": "Pas sans supprimer quelque chose. Ce programme comporte cinq séances, une pour chaque groupe musculaire. Sur quatre jours, le Split Haut/Bas sur 4 jours est plus adapté."
+          },
+          {
+            "q": "Combien de temps dure chaque séance ?",
+            "a": "Environ 55 minutes."
+          }
+        ]
+      },
+      "phul": {
+        "who": "Pour les pratiquants qui veulent gagner en force et en muscle dans le même programme et qui peuvent s'entraîner quatre jours par semaine, environ 60 minutes chacun. Deux jours sont lourds avec peu de répétitions, deux sont plus légers avec davantage de répétitions, et chaque muscle est entraîné deux fois par semaine.",
+        "week": "Une semaine type : force haut du corps, force bas du corps, repos, hypertrophie haut du corps, hypertrophie bas du corps, repos. Les jours de force utilisent 4 séries de 5 au développé couché et au squat. Les jours d'hypertrophie utilisent 10 à 15 répétitions.",
+        "progress": "Fais progresser d'abord les mouvements lourds : quand tu réalises 4 séries de 5 avec une bonne technique, ajoute de la charge la fois suivante. Les jours d'hypertrophie, ajoute du poids quand tu atteins le haut de la fourchette sur toutes les séries. Fais les quatre séances dans l'ordre chaque semaine.",
+        "faq": [
+          {
+            "q": "Que signifie PHUL ?",
+            "a": "Power Hypertrophy Upper Lower. Deux séances travaillent la force avec des séries lourdes et peu de répétitions, deux travaillent le volume musculaire avec des séries plus légères et plus de répétitions, réparties entre haut et bas du corps."
+          },
+          {
+            "q": "Combien de jours par semaine fait PHUL ?",
+            "a": "Quatre. Chaque séance est listée sur cette page dans l'ordre où la faire."
+          },
+          {
+            "q": "Puis-je m'entraîner trois jours par semaine à la place ?",
+            "a": "Ce programme est conçu autour de quatre séances. Pour trois jours, Corps entier (3 jours) ou le Développement de la force sur 3 jours sont prévus pour cela."
+          }
+        ]
+      },
+      "arnold-split": {
+        "who": "Pour les pratiquants expérimentés qui veulent beaucoup de volume et peuvent consacrer environ 70 minutes par séance. Le programme est marqué avancé : chaque séance comporte 6 à 8 exercices de 3 ou 4 séries chacun.",
+        "week": "Trois séances : pectoraux et dos, épaules et bras, puis jambes. Le style Arnold les enchaîne deux fois, soit six jours d'entraînement et un jour de repos, si bien que chaque muscle est entraîné deux fois par semaine.",
+        "progress": "Comme le volume est élevé, fais progresser un exercice à la fois plutôt que d'ajouter de la charge partout en même temps. Ajoute du poids à un exercice quand tu atteins le haut de la fourchette sur toutes les séries, et garde les mouvements principaux de chaque jour avant les exercices d'accessoires.",
+        "faq": [
+          {
+            "q": "Le split Arnold est-il pour les débutants ?",
+            "a": "Il est marqué avancé à cause du volume. Corps entier (3 jours) ou PHUL sont des points de départ plus faciles."
+          },
+          {
+            "q": "Combien de jours par semaine fait le split Arnold ?",
+            "a": "Le programme liste trois séances. Enchaîne-les deux fois pour six jours, ou une fois pour une semaine de trois jours."
+          },
+          {
+            "q": "Entraîne-t-il les biceps et les triceps ?",
+            "a": "Oui. Le jour 2 associe les épaules aux biceps et aux triceps."
+          }
+        ]
+      }
     }
   }
 }

@@ -3,9 +3,15 @@ import type { GenerateMetadataFunction } from 'expo-router/server';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { blogPostPath } from '@/components/website/blogRoutes';
 import { exerciseSearchPath } from '@/components/website/exerciseSearchParam';
 import { WEBSITE_LOCALES } from '@/components/website/localeRoutes';
-import { PROGRAM_SLUGS, programPath } from '@/components/website/programRoutes';
+import {
+  PROGRAM_GUIDE_POSTS,
+  PROGRAM_RELATED,
+  PROGRAM_SLUGS,
+  programPath,
+} from '@/components/website/programRoutes';
 import {
   getProgram,
   programOpenUrl,
@@ -29,6 +35,7 @@ import {
   websiteCopy,
 } from '@/components/website/websiteMetadata';
 import { WebsitePageSeo } from '@/components/website/WebsiteSeo';
+import { FaqPageJsonLd } from '@/components/website/WebsiteStructuredData';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import dePrograms from '@/lang/locales/de-de/websitePrograms.json';
 import enPrograms from '@/lang/locales/en-us/websitePrograms.json';
@@ -40,6 +47,13 @@ import plPrograms from '@/lang/locales/pl-pl/websitePrograms.json';
 import ptPrograms from '@/lang/locales/pt-br/websitePrograms.json';
 import ruPrograms from '@/lang/locales/ru-ru/websitePrograms.json';
 import trPrograms from '@/lang/locales/tr-tr/websitePrograms.json';
+
+interface ProgramAbout {
+  who: string;
+  week: string;
+  progress: string;
+  faq: { q: string; a: string }[];
+}
 
 export async function generateStaticParams(): Promise<{ locale: string; slug: string }[]> {
   return WEBSITE_LOCALES.flatMap(({ prefix }) =>
@@ -82,6 +96,13 @@ export default function ProgramPage() {
   const dayLabel = (position: number) => t('detail.dayLabel', { n: formatInteger(position) });
   const summary = summaries[program.slug] ?? program.description ?? '';
   const copy = websiteCopy(language);
+  const about = (t('about', { returnObjects: true }) as Record<string, ProgramAbout | undefined>)[
+    program.slug
+  ];
+  const related = ((PROGRAM_RELATED as Record<string, string[] | undefined>)[program.slug] ?? [])
+    .map((slug) => getProgram(slug, language))
+    .filter((item) => item !== null);
+  const guidePost = (PROGRAM_GUIDE_POSTS as Record<string, string | undefined>)[program.slug];
   const reps = (min: number | undefined, top: number) =>
     min === undefined ? formatInteger(top) : `${formatInteger(min)}–${formatInteger(top)}`;
 
@@ -94,6 +115,9 @@ export default function ProgramPage() {
           canonicalPath: programPath(program.slug),
         }}
       />
+      {about ? (
+        <FaqPageJsonLd items={about.faq.map((item) => ({ question: item.q, answer: item.a }))} />
+      ) : null}
       <div className="container mx-auto max-w-5xl px-4">
         <a
           href={href('/programs')}
@@ -195,6 +219,63 @@ export default function ProgramPage() {
           </section>
         ))}
 
+        {about ? (
+          <section
+            className="site-section mt-10 max-w-3xl border-t pt-8"
+            style={{ borderColor: ink(0.08) }}
+          >
+            {(
+              [
+                ['whoTitle', about.who],
+                ['weekTitle', about.week],
+                ['progressTitle', about.progress],
+              ] as const
+            ).map(([titleKey, body]) => (
+              <div key={titleKey} className="mb-6">
+                <h2 className="mb-2 text-2xl font-bold text-text-primary">
+                  {t(`detail.${titleKey}`)}
+                </h2>
+                <p className="text-base leading-relaxed" style={{ color: BODY_TEXT }}>
+                  {body}
+                </p>
+              </div>
+            ))}
+            <h2 className="mb-3 mt-8 text-2xl font-bold text-text-primary">
+              {t('detail.faqTitle')}
+            </h2>
+            <dl>
+              {about.faq.map((item) => (
+                <div key={item.q} className="mb-4">
+                  <dt className="mb-1 text-base font-semibold text-text-primary">{item.q}</dt>
+                  <dd className="text-base leading-relaxed" style={{ color: BODY_TEXT }}>
+                    {item.a}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {related.length > 0 ? (
+              <>
+                <h2 className="mb-2 mt-8 text-2xl font-bold text-text-primary">
+                  {t('detail.relatedTitle')}
+                </h2>
+                <ul>
+                  {related.map((item) => (
+                    <li key={item.slug} className="mb-1">
+                      <a
+                        href={href(programPath(item.slug))}
+                        className="font-semibold underline"
+                        style={{ color: BRAND_GREEN_BRIGHT }}
+                      >
+                        {item.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </section>
+        ) : null}
+
         <section
           className="site-section mt-10 max-w-3xl border-t pt-8"
           style={{ borderColor: ink(0.08) }}
@@ -210,6 +291,25 @@ export default function ProgramPage() {
             </p>
           ))}
         </section>
+
+        {guidePost ? (
+          <section
+            className="site-section mt-10 max-w-3xl border-t pt-8"
+            style={{ borderColor: ink(0.08) }}
+          >
+            <h2 className="mb-2 text-2xl font-bold text-text-primary">{t('detail.guideTitle')}</h2>
+            <p className="mb-3 text-base leading-relaxed" style={{ color: BODY_TEXT }}>
+              {t('detail.guideBody')}
+            </p>
+            <a
+              href={href(blogPostPath(guidePost))}
+              className="font-semibold underline"
+              style={{ color: BRAND_GREEN_BRIGHT }}
+            >
+              {t('detail.guideLink', { title: program.title })}
+            </a>
+          </section>
+        ) : null}
 
         <section
           className="site-section mt-10 max-w-3xl border-t pt-8"
