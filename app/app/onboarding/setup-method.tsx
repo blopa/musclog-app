@@ -7,6 +7,7 @@ import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScro
 import { Button } from '@/components/theme/Button';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
+import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { aiSetupRoute, onboardingStepCount } from '@/utils/onboardingRoutes';
@@ -29,13 +30,14 @@ type SetupOptionProps = {
 
 function SetupOption({ label, note, icon, variant, testID, onPress }: SetupOptionProps) {
   const theme = useTheme();
+  const isCramped = useIsCramped();
 
   return (
     <View className="gap-1.5">
       <Button
         label={label}
         onPress={onPress}
-        icon={icon}
+        icon={isCramped ? undefined : icon}
         iconPosition="left"
         variant={variant}
         size="md"

@@ -5,8 +5,10 @@ import { type TrackingFocus } from '@/constants/trackingFocus';
 
 let mockParams: { focus?: string } = {};
 let mockStoredFocus: TrackingFocus = 'both';
+let mockCramped = false;
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => mockCramped }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ trackingFocus: mockStoredFocus }),
 }));
@@ -26,7 +28,9 @@ jest.mock('@/components/onboarding/OnboardingScrollScaffold', () => ({
 }));
 jest.mock('@/components/theme/ScreenHeader', () => ({ ScreenHeader: () => null }));
 jest.mock('@/components/theme/Button', () => ({
-  Button: ({ label }: { label: string }) => <button>{label}</button>,
+  Button: ({ label, icon }: { label: string; icon?: unknown }) => (
+    <button data-icon={icon ? 'yes' : 'no'}>{label}</button>
+  ),
 }));
 
 const renderScreen = () => render(<SetupMethodScreen />);
@@ -40,6 +44,7 @@ describe('SetupMethodScreen', () => {
   beforeEach(() => {
     mockParams = {};
     mockStoredFocus = 'both';
+    mockCramped = false;
   });
 
   it.each([
@@ -74,5 +79,19 @@ describe('SetupMethodScreen', () => {
     expect(
       screen.getByText(noteText('onboarding.setupMethod.personalizedNote.nutrition', 9))
     ).toBeTruthy();
+  });
+
+  it('draws the option icons, and drops them when the layout is cramped', () => {
+    const { unmount } = renderScreen();
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('data-icon'))).toEqual(
+      ['yes', 'yes', 'yes']
+    );
+    unmount();
+
+    mockCramped = true;
+    renderScreen();
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('data-icon'))).toEqual(
+      ['no', 'no', 'no']
+    );
   });
 });
