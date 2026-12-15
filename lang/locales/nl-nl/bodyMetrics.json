@@ -95,6 +95,11 @@
       "yesterday": "Gisteren"
     },
     "noDataAvailable": "Geen gegevens beschikbaar",
+    "emptyPeriod": {
+      "title": "Geen metingen in deze periode",
+      "lastEntry": "Laatste meting: {{value}} op {{date}}",
+      "lastEntryDateOnly": "Laatste meting op {{date}}"
+    },
     "noHistoryDataAvailable": "Geen geschiedenis beschikbaar",
     "manageMetricData": {
       "title": "Metingsgeschiedenis",

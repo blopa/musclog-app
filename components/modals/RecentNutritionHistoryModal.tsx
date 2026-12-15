@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ImageSourcePropType, ScrollView, Text, View } from 'react-native';
 
 import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
+import { Button } from '@/components/theme/Button';
 import { MealType } from '@/database/models';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
@@ -15,6 +17,8 @@ import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
 import { FullScreenModal } from './FullScreenModal';
+
+const RECENT_FOODS_PAGE_SIZE = 50;
 
 type FoodItem = UnifiedFoodResult & {
   iconName?: string;
@@ -47,12 +51,16 @@ export function RecentNutritionHistoryModal({
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { units } = useSettings();
+  const [limit, setLimit] = useKeyedState<number>(
+    () => RECENT_FOODS_PAGE_SIZE,
+    [visible, mealType]
+  );
   const { recentFoods: recentFoodsRaw, isLoading } = useNutritionLogs({
     mode: 'recent',
     mealType,
     visible,
     enableReactivity: true,
-    initialLimit: 50,
+    initialLimit: limit,
   }) as UseMealsResultBasic & { recentFoods: any[] };
 
   const foods = useMemo(() => {
@@ -151,6 +159,19 @@ export function RecentNutritionHistoryModal({
           }}
         >
           <View className="gap-1.5">{renderRecentFoods()}</View>
+
+          {foods.length >= limit ? (
+            <View className="items-center pt-6">
+              <Button
+                label={t(isLoading ? 'common.loading' : 'common.loadMore')}
+                variant="outline"
+                size="sm"
+                width="auto"
+                disabled={isLoading}
+                onPress={() => setLimit(limit + RECENT_FOODS_PAGE_SIZE)}
+              />
+            </View>
+          ) : null}
         </ScrollView>
       </View>
     </FullScreenModal>

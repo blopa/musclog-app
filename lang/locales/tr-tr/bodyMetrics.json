@@ -95,6 +95,11 @@
       "yesterday": "Dün"
     },
     "noDataAvailable": "Veri yok",
+    "emptyPeriod": {
+      "title": "Bu dönemde kayıt yok",
+      "lastEntry": "Son kayıt: {{value}}, {{date}}",
+      "lastEntryDateOnly": "Son kayıt: {{date}}"
+    },
     "noHistoryDataAvailable": "Geçmiş verisi yok",
     "manageMetricData": {
       "title": "Ölçüm geçmişi",

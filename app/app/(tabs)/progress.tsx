@@ -22,6 +22,7 @@ import { MuscleLoadCard } from '@/components/progress/MuscleLoadCard';
 import { NutritionCharts } from '@/components/progress/NutritionCharts';
 import { ProgressChartSection } from '@/components/progress/ProgressChartSection';
 import { ProgressDateFilter } from '@/components/progress/ProgressDateFilter';
+import { ProgressEmptyPeriodNotice } from '@/components/progress/ProgressEmptyPeriodNotice';
 import { ProgressInsightsSection } from '@/components/progress/ProgressInsightsSection';
 import { RecoveryTrainingChart } from '@/components/progress/RecoveryTrainingChart';
 import { StrengthLevelsCard } from '@/components/progress/StrengthLevelsCard';
@@ -42,6 +43,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
+import { emptyProgressSections } from '@/utils/progressEmptyPeriod';
 
 export default function ProgressScreen() {
   const { t } = useTranslation();
@@ -254,6 +256,13 @@ function ProgressScreenContent({
           contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
           onScrollBeginDrag={dismissAll}
         >
+          {preset !== 'all' ? (
+            <ProgressEmptyPeriodNotice
+              sections={emptyProgressSections(data)}
+              onShowAll={() => changePreset('all')}
+            />
+          ) : null}
+
           <AnimatedContent>
             <View className="px-4">
               {data?.insights ? <ProgressInsightsSection insights={data.insights} /> : null}

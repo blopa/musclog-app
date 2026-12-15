@@ -15,6 +15,7 @@ sources:
   - components/modals/GoalsManagementModal.tsx
   - components/modals/CheckinDetailsModal.tsx
   - components/cards/CurrentGoalsCard.tsx
+  - components/modals/NutritionGoalsTabContent.tsx
   - database/services/NutritionGoalService.ts
   - database/services/NutritionTargetService.ts
   - database/services/NutritionCheckinService.ts
@@ -28,6 +29,7 @@ tests:
   - database/services/__tests__/NutritionGoalService.test.ts
   - database/services/__tests__/NutritionCheckinService.test.ts
   - components/__tests__/NutritionGoalsBody.dom.test.tsx
+  - components/modals/__tests__/NutritionGoalsTabContent.loadMore.dom.test.tsx
   - components/__tests__/nutritionGoalsMacroDraft.test.ts
   - utils/__tests__/nutritionCalculator.test.ts
   - utils/__tests__/nutritionSafety.test.ts
@@ -69,7 +71,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 ## User navigation
 
 - Settings → Profile (or the goal card) → "Set nutrition & body goals" (new goal) or "Edit goal" (`nutritionGoals.editTitle`).
-- Goals management (`GoalsManagementModal`) from the food screen, Home, Workouts and Weekly Review. Its tabs are "Nutrition & body" and "Fitness & exercise". The nutrition tab shows "Current goals", "Goals history", "New goal" and the check-in list.
+- Goals management (`GoalsManagementModal`) from the food screen, Home, Workouts and Weekly Review. Its tabs are "Nutrition & body" and "Fitness & exercise". The nutrition tab shows "Current goals", "Goals history" (with "Load more" while older goals remain), "New goal" and the check-in list.
 - From the day summary card, the empty state button "Set goals" (`dailySummaryCard.setGoals`) opens the goal form.
 - Goal form buttons: "Save goals" for a new goal, "Update goal" when editing; "Adjust goals manually" switches to manual fields.
 - Leave with the Close button or the header back action.

@@ -174,9 +174,16 @@ type EmptyStateProps = {
   isRangeLimited: boolean;
   createLabel?: string;
   onCreate?: () => void;
+  onShowAll?: () => void;
 };
 
-function EmptyState({ hasSearchQuery, isRangeLimited, createLabel, onCreate }: EmptyStateProps) {
+function EmptyState({
+  hasSearchQuery,
+  isRangeLimited,
+  createLabel,
+  onCreate,
+  onShowAll,
+}: EmptyStateProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -202,6 +209,14 @@ function EmptyState({ hasSearchQuery, isRangeLimited, createLabel, onCreate }: E
       </Text>
       {hasSearchQuery && createLabel && onCreate ? (
         <Button label={createLabel} variant="secondary" width="auto" onPress={onCreate} />
+      ) : null}
+      {!hasSearchQuery && isRangeLimited && onShowAll ? (
+        <Button
+          label={t('common.showAllTime')}
+          variant="secondary"
+          width="auto"
+          onPress={onShowAll}
+        />
       ) : null}
     </View>
   );
@@ -479,6 +494,7 @@ function PastWorkoutsHistoryModal({
                   : undefined
               }
               onCreate={canCreateFromSearch ? () => setCreateWorkoutName(trimmedSearch) : undefined}
+              onShowAll={() => handleApplyFilters({ dateRange: 'all' })}
             />
           }
         >

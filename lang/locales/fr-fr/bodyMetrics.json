@@ -95,6 +95,11 @@
       "yesterday": "Hier"
     },
     "noDataAvailable": "Aucune donnée disponible",
+    "emptyPeriod": {
+      "title": "Aucune saisie sur cette période",
+      "lastEntry": "Dernière saisie : {{value}} le {{date}}",
+      "lastEntryDateOnly": "Dernière saisie le {{date}}"
+    },
     "noHistoryDataAvailable": "Aucun historique disponible",
     "manageMetricData": {
       "title": "Historique des mesures",

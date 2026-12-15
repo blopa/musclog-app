@@ -6,6 +6,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { CurrentGoalsCard } from '@/components/cards/CurrentGoalsCard';
 import { GoalHistoryCard } from '@/components/cards/GoalHistoryCard';
+import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import NutritionGoal from '@/database/models/NutritionGoal';
 import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
@@ -67,10 +68,11 @@ export function NutritionGoalsTabContent({
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
 
-  const { goals, current, resolvedMacros, isLoading, refresh } = useCurrentNutritionGoal({
-    mode: 'history',
-    visible,
-  });
+  const { goals, current, resolvedMacros, isLoading, isLoadingMore, hasMore, loadMore, refresh } =
+    useCurrentNutritionGoal({
+      mode: 'history',
+      visible,
+    });
 
   useEffect(() => {
     if (refreshRef) {
@@ -185,6 +187,32 @@ export function NutritionGoalsTabContent({
                 );
               })}
             </View>
+
+            {hasMore ? (
+              <View className="items-center pt-6">
+                <Button
+                  label={isLoadingMore ? t('common.loading') : t('common.loadMore')}
+                  variant="outline"
+                  size="sm"
+                  width="auto"
+                  loading={isLoadingMore}
+                  onPress={loadMore}
+                />
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {historyWithRaw.length === 0 && hasMore ? (
+          <View className="items-center pb-6">
+            <Button
+              label={isLoadingMore ? t('common.loading') : t('common.loadMore')}
+              variant="outline"
+              size="sm"
+              width="auto"
+              loading={isLoadingMore}
+              onPress={loadMore}
+            />
           </View>
         ) : null}
 

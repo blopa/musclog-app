@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import BodyMetricsHistoryModal from '@/components/modals/BodyMetricsHistoryModal';
 import type UserMetric from '@/database/models/UserMetric';
+import { UserMetricService } from '@/database/services/UserMetricService';
 import { useTheme } from '@/hooks/useTheme';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
 import { THEMES } from '@/theme';
@@ -44,7 +45,10 @@ jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getLatest: jest.fn(() => Promise.resolve(null)) },
 }));
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) =>
+      options ? `${key}:${JSON.stringify(options)}` : key,
+  }),
 }));
 jest.mock('@/components/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
@@ -165,7 +169,7 @@ describe('BodyMetricsHistoryModal skin', () => {
     expect(currentValue.style.fontStyle).not.toBe('italic');
     expect(currentUnit.style.fontStyle).not.toBe('italic');
 
-    for (const period of ['30D', '3M', '6M', '1Y']) {
+    for (const period of ['30D', '3M', '6M', '1Y', 'ALL']) {
       const radio = screen.getByRole('radio', { name: period });
       expect(hasPlatePadding(radio, retro.skin.plateOffset.sm)).toBe(false);
     }
@@ -202,7 +206,7 @@ describe('BodyMetricsHistoryModal skin', () => {
     expect(activeLabel.style.fontStyle).toBe('italic');
     expect(activeLabel.style.color).toBe(cssColor(tones.primary.ink));
 
-    for (const period of ['3M', '6M', '1Y']) {
+    for (const period of ['3M', '6M', '1Y', 'ALL']) {
       const inactiveRadio = screen.getByRole('radio', { name: period });
       const inactiveLabel = screen.getByText(period);
       expect(hasPlatePadding(inactiveRadio, plateOffset)).toBe(false);
@@ -214,7 +218,6 @@ describe('BodyMetricsHistoryModal skin', () => {
       expect(inactiveLabel.style.fontStyle).toBe('italic');
     }
 
-    // Track wrapping the 4 radios is a single outlined dark SkinSurface
     const trackFace = activeRadio.parentElement!;
     expect(trackFace.style.backgroundColor).toBe(cssColor(tones.dark.fill));
     expect(trackFace.style.borderRightWidth).toBe(`${retro.skin.outline.regular}px`);
@@ -231,9 +234,85 @@ describe('BodyMetricsHistoryModal skin', () => {
     expect(hasPlatePadding(filterButton, plateOffset)).toBe(true);
     expect(filterText.style.fontStyle).toBe('italic');
 
-    // Switching period moves the primary plate to the newly selected period
     fireEvent.click(screen.getByRole('radio', { name: '3M' }));
     expect(hasPlatePadding(screen.getByRole('radio', { name: '3M' }), plateOffset)).toBe(true);
     expect(hasPlatePadding(screen.getByRole('radio', { name: '30D' }), plateOffset)).toBe(false);
+  });
+});
+
+describe('BodyMetricsHistoryModal with nothing in the selected period', () => {
+  const lastEntry = {
+    getDecrypted: () =>
+      Promise.resolve({ value: 85.9, unit: 'kg', date: new Date(2026, 6, 3, 9, 5).getTime() }),
+  } as unknown as UserMetric;
+
+  beforeEach(() => {
+    mockedTheme.mockReturnValue(depth);
+    jest.mocked(UserMetricService.getLatest).mockReset();
+    jest.mocked(UserMetricService.getLatest).mockResolvedValue(lastEntry);
+    mockedUseUserMetrics.mockReturnValue({
+      metrics: [],
+      latest: null,
+      isLoading: false,
+      isLoadingMore: false,
+      hasMore: false,
+      loadMore: jest.fn(),
+    });
+  });
+
+  it('keeps every period selectable, ending with all time', async () => {
+    render(<BodyMetricsHistoryModal visible onClose={jest.fn()} />);
+
+    for (const period of ['30D', '3M', '6M', '1Y', 'ALL']) {
+      expect(screen.getByRole('radio', { name: period })).toBeTruthy();
+    }
+
+    expect(mockedUseUserMetrics.mock.calls.at(-1)?.[0].dateRange).toBeDefined();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+  });
+
+  it('names the newest entry and offers to show all time', async () => {
+    render(<BodyMetricsHistoryModal visible onClose={jest.fn()} />);
+
+    expect(await screen.findByText(/bodyMetrics\.emptyPeriod\.lastEntry:/)).toBeTruthy();
+    const hint = screen.getByText(/bodyMetrics\.emptyPeriod\.lastEntry:/).textContent ?? '';
+    expect(hint).toContain('"value":"85.9 kg"');
+    expect(hint).toContain('"date":"Jul 3, 2026"');
+    expect(UserMetricService.getLatest).toHaveBeenCalledWith('weight');
+    expect(screen.getAllByText('bodyMetrics.emptyPeriod.title').length).toBeGreaterThan(0);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.showAllTime'));
+    });
+
+    const lastCall = mockedUseUserMetrics.mock.calls.at(-1)?.[0];
+    expect(lastCall).toMatchObject({ mode: 'history' });
+    expect(lastCall?.dateRange).toBeUndefined();
+  });
+
+  it('asks for no date window at all while on all time', async () => {
+    render(<BodyMetricsHistoryModal visible onClose={jest.fn()} />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('radio', { name: 'ALL' }));
+    });
+
+    expect(mockedUseUserMetrics.mock.calls.at(-1)?.[0].dateRange).toBeUndefined();
+    expect(screen.queryByText('common.showAllTime')).toBeNull();
+    expect(screen.getAllByText('bodyMetrics.noDataAvailable').length).toBeGreaterThan(0);
+  });
+
+  it('shows the plain no-data text and no button when the metric has no entries anywhere', async () => {
+    jest.mocked(UserMetricService.getLatest).mockResolvedValue(null);
+    render(<BodyMetricsHistoryModal visible onClose={jest.fn()} />);
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByText('common.showAllTime')).toBeNull();
   });
 });

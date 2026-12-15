@@ -90,3 +90,46 @@ describe('PastWorkoutsHistoryModal create from an empty search', () => {
     expect(screen.queryByText('pastWorkoutHistory.createNamed')).toBeNull();
   });
 });
+
+function historyWithRange(dateRange: string, handleApplyFilters: jest.Mock) {
+  return {
+    ...historyFor(''),
+    filters: { dateRange, workoutType: 'all', muscleGroups: [], minDuration: 0 },
+    handleApplyFilters,
+  };
+}
+
+describe('PastWorkoutsHistoryModal show all time', () => {
+  beforeEach(() => {
+    mockUseWorkoutHistory.mockReset();
+  });
+
+  it('widens a limited date range to all time from the empty state', () => {
+    const handleApplyFilters = jest.fn();
+    mockUseWorkoutHistory.mockReturnValue(historyWithRange('30', handleApplyFilters));
+    render(<PastWorkoutsHistoryModal visible onClose={jest.fn()} />);
+
+    expect(screen.getByText('pastWorkoutHistory.noWorkoutsInRange')).toBeTruthy();
+    fireEvent.click(screen.getByText('common.showAllTime'));
+
+    expect(handleApplyFilters).toHaveBeenCalledWith({ dateRange: 'all' });
+  });
+
+  it('is not offered once the range is already all time', () => {
+    mockUseWorkoutHistory.mockReturnValue(historyWithRange('all', jest.fn()));
+    render(<PastWorkoutsHistoryModal visible onClose={jest.fn()} />);
+
+    expect(screen.queryByText('common.showAllTime')).toBeNull();
+  });
+
+  it('is not offered for a search that found nothing', () => {
+    mockUseWorkoutHistory.mockReturnValue({
+      ...historyWithRange('30', jest.fn()),
+      searchQuery: 'Leg day',
+    });
+    render(<PastWorkoutsHistoryModal visible onClose={jest.fn()} />);
+
+    expect(screen.getByText('pastWorkoutHistory.noWorkoutsFound')).toBeTruthy();
+    expect(screen.queryByText('common.showAllTime')).toBeNull();
+  });
+});

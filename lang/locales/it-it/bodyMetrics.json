@@ -95,6 +95,11 @@
       "yesterday": "Ieri"
     },
     "noDataAvailable": "Nessun dato disponibile",
+    "emptyPeriod": {
+      "title": "Nessuna voce in questo periodo",
+      "lastEntry": "Ultima voce: {{value}} il {{date}}",
+      "lastEntryDateOnly": "Ultima voce il {{date}}"
+    },
     "noHistoryDataAvailable": "Nessuna cronologia disponibile",
     "manageMetricData": {
       "title": "Cronologia delle metriche",

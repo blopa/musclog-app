@@ -108,6 +108,11 @@
     "empiricalTdee": "TDEE empirique",
     "statisticalTdee": "TDEE statistique",
     "noDataAvailable": "Aucune donnée disponible",
+    "emptyPeriod": {
+      "bodyMetrics": "Aucune pesée ni saisie de masse grasse sur cette période.",
+      "nutrition": "Aucun aliment enregistré sur cette période.",
+      "workouts": "Aucune séance enregistrée sur cette période."
+    },
     "workoutVolume": "Volume d'entraînement",
     "workoutVolumeSubtitle": "Volume total par séance",
     "setsPerMuscleGroup": "Séries par groupe musculaire",

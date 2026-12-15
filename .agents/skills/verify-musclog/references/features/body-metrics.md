@@ -11,6 +11,8 @@ sources:
   - components/modals/AddUserMetricEntryModal.tsx
   - components/modals/BodyMetricsHistoryModal.tsx
   - components/modals/BodyMetricsHistoryFilterMenu.tsx
+  - components/HistoryPeriodSelector.tsx
+  - utils/historyPeriod.ts
   - components/modals/DataLogModal.tsx
   - components/modals/DataLogItemCard.tsx
   - components/cards/HistoryBodyMetricCard.tsx
@@ -26,6 +28,8 @@ tests:
   - database/services/__tests__/UserMetricService.integration.test.ts
   - database/services/__tests__/UserMetricServiceScale.integration.test.ts
   - components/modals/__tests__/AddUserMetricEntryModal.dom.test.tsx
+  - components/modals/__tests__/BodyMetricsHistoryModal.skin.dom.test.tsx
+  - utils/__tests__/historyPeriod.test.ts
   - utils/__tests__/userMetricEntry.test.ts
   - hooks/__tests__/useDailySteps.test.ts
 tables: [user_metrics, user_metrics_notes]
@@ -54,7 +58,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 - `log-weight`, `log-body-fat`, `log-height`: the add-entry sheet has three metric choices (Weight, Body fat, Height).
 - `history`: list of every entry, newest first by default, with a trend note per entry (baseline, no change, increased, decreased).
 - `history-filters`: sort order (newest or oldest first) and trend filter (all, increased, decreased, no change).
-- `charts`: the Body metrics charts with 30D, 3M, 6M and 1Y periods, for the metric chosen from its selector (Weight, Body fat, BMI, FFMI).
+- `charts`: the Body metrics charts with 30D, 3M, 6M, 1Y and ALL periods, for the metric chosen from its selector (Weight, Body fat, BMI, FFMI). The period selector stays visible when the chosen period holds no entries.
 - `data-log`: `DataLogModal` lists entries for any metric type through `UserMetricDataModal`, with search (`metricType` filters the query; search is a separate text filter).
 - `mood`: the Home mood prompt saves a `mood` metric row.
 - `daily-steps`: a `daily_steps` row per day, written by the platform sync; tapping the steps stat on Home opens the history filtered to that type.
@@ -79,6 +83,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 6. Failed save. If saving fails the sheet stays open and shows a snackbar error (`bodyMetrics.addEntry.errorSaving`).
 7. Mood. On Home answer "How do you feel today?"; the value is saved as a `mood` entry and appears in the mood history.
 8. Steps. On Home tap the steps stat; the history opens with only `daily_steps` rows. Steps come from the health sync, not from manual entry.
+9. Older entries. The chart opens on 30D. If that period has no entries for the chosen metric, the card says "No entries in this period" (`bodyMetrics.emptyPeriod.title`), names the latest entry ("Last entry: {{value}} on {{date}}") and offers "Show all time"; the 30D/3M/6M/1Y/ALL selector stays on the card, so a wider period can be picked instead. With ALL selected and no entries at all, the card reads "No data available".
 
 ## Programmatic interaction
 
@@ -99,6 +104,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 - Entry sheet: `components/modals/AddUserMetricEntryModal.tsx`.
 - History: `components/modals/BodyMetricsHistoryModal.tsx`, `components/modals/BodyMetricsHistoryFilterMenu.tsx`, `components/cards/HistoryBodyMetricCard.tsx`.
+- Periods: `components/HistoryPeriodSelector.tsx` and `utils/historyPeriod.ts` (`historyPeriodRange`; ALL returns no range, so the service reads without a date filter).
 - Data log: `components/modals/DataLogModal.tsx` (`UserMetricDataModal`), `hooks/useUserMetricDataLogs.ts`.
 - Data: `database/models/UserMetric.ts`, `database/services/UserMetricService.ts` (`getMetricsHistory`, `createMetric`, `encryptMetrics`), `hooks/useUserMetrics.ts`.
 - Encryption: `database/encryptionHelpers.ts` (`encryptUserMetricFields`).
@@ -119,5 +125,5 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 ## Verification status
 
 - Source: inspected the entry, history, data-log, model, service and Home mood and steps code.
-- Tests: service integration tests and one dom test for the add sheet exist; the filter menu, the mood prompt and the steps tap path have no automated test.
+- Tests: service integration tests, one dom test for the add sheet and one for the history period selector and empty state exist; the filter menu, the mood prompt and the steps tap path have no automated test.
 - Runtime: not exercised.

@@ -95,6 +95,11 @@
       "yesterday": "Yesterday"
     },
     "noDataAvailable": "No data available",
+    "emptyPeriod": {
+      "title": "No entries in this period",
+      "lastEntry": "Last entry: {{value}} on {{date}}",
+      "lastEntryDateOnly": "Last entry on {{date}}"
+    },
     "noHistoryDataAvailable": "No history data available",
     "manageMetricData": {
       "title": "Metric history",

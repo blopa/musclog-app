@@ -95,6 +95,11 @@
       "yesterday": "Wczoraj"
     },
     "noDataAvailable": "Brak danych",
+    "emptyPeriod": {
+      "title": "Brak wpisów w tym okresie",
+      "lastEntry": "Ostatni wpis: {{value}}, {{date}}",
+      "lastEntryDateOnly": "Ostatni wpis: {{date}}"
+    },
     "noHistoryDataAvailable": "Brak historii danych",
     "manageMetricData": {
       "title": "Historia pomiarów",

@@ -95,6 +95,11 @@
       "yesterday": "Вчера"
     },
     "noDataAvailable": "Данные недоступны",
+    "emptyPeriod": {
+      "title": "Нет записей за этот период",
+      "lastEntry": "Последняя запись: {{value}}, {{date}}",
+      "lastEntryDateOnly": "Последняя запись: {{date}}"
+    },
     "noHistoryDataAvailable": "Исторические данные недоступны",
     "manageMetricData": {
       "title": "История показателей",
