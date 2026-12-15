@@ -150,7 +150,8 @@
     "ios-simulator": "expo run:ios --device",
     "prebuild:ios": "expo prebuild -p ios --clean",
     "check-widget-bundles": "node scripts/check-widget-bundles.js",
-    "test:upgrade:web": "node tests/run-tests.js --grep \"SDK 58 compatibility\" --project portrait-6.7"
+    "test:upgrade:web": "node tests/run-tests.js --grep \"SDK 58 compatibility\" --project portrait-6.7",
+    "check:unused": "knip --include files,exports --no-exit-code"
   },
   "optionalDependencies": {
     "fontkit": "^2.0.4",
@@ -329,6 +330,7 @@
     "jest": "~30.5.2",
     "jest-environment-jsdom": "^29.7.0",
     "jiti": "^1.21.7",
+    "knip": "^6.56.0",
     "npm-check-updates": "^23.1.1",
     "patch-package": "^8.0.1",
     "prettier": "3.10.2",
