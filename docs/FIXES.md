@@ -3,6 +3,14 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Locally served web exports sent production errors to Sentry (2026-12-15)
+
+**Symptom** (Sentry WORKOUT-NF, `AsyncRequireError` loading a `/_expo/static/js/web/workouts-*.js` chunk from `http://localhost:8081`, release `Musclog - Lift, Log, Repeat@2.20.13`, `environment: production`, `level: fatal`, context `app.errorBoundary`): a local web export served on `localhost` filed a production crash when a lazy route chunk failed to load.
+
+**Cause**: exported web builds (`npm run build-android-web`, `npm run screenshots:build`, `npm run web:serve-build`, Playwright and `verify-musclog` runs) compile with `__DEV__` off, so `isProduction()` returns `true` and `sentry-init.ts` started Sentry with `enabled: true` and `environment: 'production'` whenever `.env` supplied `EXPO_PUBLIC_SENTRY_DSN`.
+
+**Fix**: `sentry-init.ts` now gates live production reporting (`isLiveProduction`) on `!isLocalWebHost()` (web loopback hosts `localhost`, `*.localhost`, `127.0.0.0/8`, `::1`, `[::1]`, `0.0.0.0`, and `file:` origins) and `EXPO_PUBLIC_SCREENSHOT_MODE !== '1'`. Locally served exports and screenshot builds stay off unless `EXPO_PUBLIC_SENTRY_IN_DEV=1` is set, in which case they report under `environment: 'development'`. Pinned by `utils/__tests__/sentryDevBuild.test.ts`.
+
 ## Creating a custom food flooded the console with "Maximum update depth exceeded" (2026-12-15)
 
 Opening Create custom food mounted `PortionSizesPickerModal`, which logged the error over and over

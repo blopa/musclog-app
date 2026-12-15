@@ -1,12 +1,34 @@
 import * as Sentry from '@sentry/react-native';
 import * as Application from 'expo-application';
 import * as Device from 'expo-device';
+import { Platform } from 'react-native';
 
 import { isStaticExport } from '@/constants/platform';
 import { isProduction } from '@/utils/app';
 import { scrubErrorText } from '@/utils/scrubErrorText';
 
 let isInitialized = false;
+
+function isLocalWebHost(): boolean {
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.location) {
+    return false;
+  }
+
+  if (window.location.protocol === 'file:') {
+    return true;
+  }
+
+  const host = (window.location.hostname ?? '').toLowerCase();
+
+  return (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(host) ||
+    host === '::1' ||
+    host === '[::1]' ||
+    host === '0.0.0.0'
+  );
+}
 
 export function initializeSentry() {
   if (isInitialized || isStaticExport) {
@@ -15,11 +37,13 @@ export function initializeSentry() {
 
   const appVersion = Application.nativeApplicationVersion ?? 'unknown';
   const phoneModel = Device.modelName ?? 'unknown';
-  const enabled = isProduction() || process.env.EXPO_PUBLIC_SENTRY_IN_DEV === '1';
+  const isLiveProduction =
+    isProduction() && !isLocalWebHost() && process.env.EXPO_PUBLIC_SCREENSHOT_MODE !== '1';
+  const enabled = isLiveProduction || process.env.EXPO_PUBLIC_SENTRY_IN_DEV === '1';
 
   Sentry.init({
     dsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? undefined,
-    environment: isProduction() ? 'production' : 'development',
+    environment: isLiveProduction ? 'production' : 'development',
     enabled,
     // @sentry/react-native's native Android SDK never reads `enabled`; only this keeps it from
     // starting and reporting an ANR from ApplicationExitInfo on its own.
