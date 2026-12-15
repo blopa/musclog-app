@@ -7,7 +7,6 @@ import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { PlatedStatStrip } from '@/components/skin/PlatedStatStrip';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { IconButton } from '@/components/theme/IconButton';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
@@ -20,37 +19,33 @@ import { isPlated, LIST_CARD_TONES, tiltFor } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
 
-const PLATED_PHOTO_SIZE = 56;
+const PHOTO_SIZE = 56;
 const MIN_WIDTH_WITH_FAVORITE = 306;
 
 type MacroProps = {
   label: string;
   value: string;
   color: string;
-  intuitiveMode?: boolean;
+  blurred?: boolean;
   divided?: boolean;
 };
 
-const Macro = ({ label, value, color, intuitiveMode = false, divided = false }: MacroProps) => {
+const Macro = ({ label, value, color, blurred = false, divided = false }: MacroProps) => {
   const theme = useTheme();
-  const { t } = useTranslation();
 
   return (
     <View
-      className={divided ? 'ml-3 flex-col gap-y-0.5 border-l pl-3' : 'flex-col gap-y-0.5'}
-      style={divided ? { borderLeftColor: theme.colors.border.subtle } : undefined}
+      className={`grow items-center px-1 py-2.5 ${divided ? 'border-l' : ''}`}
+      style={divided ? { borderLeftColor: theme.colors.border.light } : undefined}
     >
-      <Text className="font-bold" style={{ color, fontSize: theme.typography.fontSize.xs }}>
+      <Text className="text-xs font-semibold" style={{ color }}>
         {label}
       </Text>
       <Text
-        className="font-bold"
-        style={[
-          { color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm },
-          intuitiveMode ? blurFilter(4) : undefined,
-        ]}
+        className="text-base font-semibold tabular-nums text-text-primary"
+        style={blurred ? blurFilter(4) : undefined}
       >
-        {intuitiveMode ? t('common.weightFormatG', { value: 0 }) : value}
+        {value}
       </Text>
     </View>
   );
@@ -97,7 +92,9 @@ export function MealItemCard({
     (first, second) => (first ? t('common.joinBullet', { first, second }) : second),
     ''
   );
-  const calorieText = `${intuitiveEatingMode ? '0' : formatRoundedDecimal(toDisplay(calories), 2)} ${unitLabel}`;
+  const calorieValue = intuitiveEatingMode ? '0' : formatRoundedDecimal(toDisplay(calories), 2);
+  const macro = (value: string) =>
+    intuitiveEatingMode ? t('common.weightFormatG', { value: 0 }) : value;
   const photo =
     imageUrl && !imageFailed ? (
       <Image
@@ -107,10 +104,7 @@ export function MealItemCard({
         onError={handleImageError}
       />
     ) : (
-      <MealMacroIcon
-        macros={macroGrams}
-        size={isPlated(theme.skin) ? PLATED_PHOTO_SIZE : theme.size[24]}
-      />
+      <MealMacroIcon macros={macroGrams} size={PHOTO_SIZE} />
     );
   const favoriteLabel = t('common.joinBullet', {
     first: isFavorite
@@ -121,9 +115,6 @@ export function MealItemCard({
 
   if (isPlated(theme.skin)) {
     const tone = LIST_CARD_TONES[index % LIST_CARD_TONES.length];
-    const macro = (value: string) =>
-      intuitiveEatingMode ? t('common.weightFormatG', { value: 0 }) : value;
-
     return (
       <View onLayout={onLayout}>
         <PlatedBandCard
@@ -140,9 +131,9 @@ export function MealItemCard({
               radius={theme.borderRadius.inner}
               style={{ transform: [{ rotate: `${tiltFor(index)}deg` }] }}
               faceStyle={{
-                height: PLATED_PHOTO_SIZE,
+                height: PHOTO_SIZE,
                 overflow: 'hidden',
-                width: PLATED_PHOTO_SIZE,
+                width: PHOTO_SIZE,
               }}
             >
               {photo}
@@ -176,7 +167,7 @@ export function MealItemCard({
             blurred={intuitiveEatingMode}
             compact={!hasRoomForFavorite}
             stats={[
-              { label: unitLabel, value: calorieText.replace(` ${unitLabel}`, '') },
+              { label: unitLabel, value: calorieValue },
               { label: t('food.macros.proteinLegend'), value: macro(macros.protein) },
               { label: t('food.macros.carbsLegend'), value: macro(macros.carbs) },
               { label: t('food.macros.fatLegend'), value: macro(macros.fat) },
@@ -188,110 +179,82 @@ export function MealItemCard({
   }
 
   return (
-    <GenericCard variant="flat">
-      <View className="flex-row gap-x-4 p-4">
-        <View className="relative">
+    <View onLayout={onLayout}>
+      <GenericCard variant="flat">
+        <View className="flex-row items-center gap-3 p-3">
           <View
             className="overflow-hidden rounded-control"
             style={{
               backgroundColor: theme.colors.background.separatorLight,
-              height: theme.size[24],
-              width: theme.size[24],
+              height: PHOTO_SIZE,
+              width: PHOTO_SIZE,
             }}
           >
             {photo}
           </View>
-          <View
-            className="absolute rounded-tag px-2 py-1"
-            style={{
-              bottom: theme.offset.badge,
-              right: theme.offset.badge,
-              borderWidth: theme.borderWidth.medium,
-              borderColor: theme.colors.background.separatorLight,
-              backgroundColor: theme.colors.accent.primary,
-            }}
-          >
-            <Text
-              className="font-bold"
-              style={[
-                { color: theme.colors.text.onAccent, fontSize: theme.typography.fontSize.xs },
-                intuitiveEatingMode ? blurFilter(4) : undefined,
-              ]}
-            >
-              {calorieText}
-            </Text>
+          <View className="min-w-0 flex-1">
+            <Text className="text-base font-semibold text-text-primary">{title}</Text>
+            {joinedTags ? (
+              <Text className="text-xs font-medium text-text-tertiary">{joinedTags}</Text>
+            ) : null}
           </View>
-          {onToggleFavorite ? (
-            <View
-              className="absolute"
-              style={{ top: theme.offset.badge, left: theme.offset.badge }}
-            >
+          <View className="shrink-0 flex-row">
+            {onToggleFavorite && hasRoomForFavorite ? (
               <IconButton
                 icon={Bookmark}
                 filled={isFavorite}
-                variant="media"
+                color={isFavorite ? theme.colors.accent.primary : theme.colors.text.secondary}
+                variant="ghost"
                 size="sm"
                 accessibilityLabel={favoriteLabel}
                 accessibilityState={{ selected: isFavorite }}
                 onPress={onToggleFavorite}
               />
-            </View>
-          ) : null}
-        </View>
-        <View className="flex-1">
-          <View className="flex-row items-start justify-between gap-x-1">
-            <View className="min-w-0 flex-1">
-              <Text
-                className="mb-0.5 font-bold"
-                style={{
-                  color: theme.colors.text.secondary,
-                  fontSize: theme.typography.fontSize.base,
-                }}
-              >
-                {title}
-              </Text>
-              <Text
-                className="font-medium"
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.xs,
-                }}
-              >
-                {joinedTags}
-              </Text>
-            </View>
-            <MenuButton
-              accessibilityLabel={t('common.a11y.moreOptions')}
-              size="sm"
-              onPress={onMenuPress}
+            ) : null}
+            <IconButton
+              icon={MoreVertical}
               color={theme.colors.text.secondary}
+              variant="ghost"
+              size="sm"
+              accessibilityLabel={t('common.a11y.moreOptions')}
+              onPress={onMenuPress}
               testID={`meal-menu-${title}`}
             />
           </View>
-          <View className="flex-row flex-wrap gap-y-1 pt-2">
-            <Macro
-              label={t('food.macros.proteinLegend')}
-              value={macros.protein}
-              color={theme.colors.status.errorLight}
-              intuitiveMode={intuitiveEatingMode}
-            />
-            <Macro
-              label={t('food.macros.carbsLegend')}
-              value={macros.carbs}
-              color={theme.colors.status.brandPale}
-              intuitiveMode={intuitiveEatingMode}
-              divided
-            />
-            <Macro
-              label={t('food.macros.fatLegend')}
-              value={macros.fat}
-              color={theme.colors.status.amber}
-              intuitiveMode={intuitiveEatingMode}
-              divided
-            />
-          </View>
         </View>
-      </View>
-    </GenericCard>
+        <View
+          className="flex-row flex-wrap border-t"
+          style={{ borderTopColor: theme.colors.border.light }}
+        >
+          <Macro
+            label={unitLabel}
+            value={calorieValue}
+            color={theme.colors.text.tertiary}
+            blurred={intuitiveEatingMode}
+          />
+          <Macro
+            label={t('food.macros.proteinLegend')}
+            value={macro(macros.protein)}
+            color={theme.colors.status.errorLight}
+            blurred={intuitiveEatingMode}
+            divided
+          />
+          <Macro
+            label={t('food.macros.carbsLegend')}
+            value={macro(macros.carbs)}
+            color={theme.colors.status.brandPale}
+            blurred={intuitiveEatingMode}
+            divided
+          />
+          <Macro
+            label={t('food.macros.fatLegend')}
+            value={macro(macros.fat)}
+            color={theme.colors.status.amber}
+            blurred={intuitiveEatingMode}
+            divided
+          />
+        </View>
+      </GenericCard>
+    </View>
   );
 }
