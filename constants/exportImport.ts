@@ -33,8 +33,11 @@ import {
   USE_MUSCLOG_FREE_TIER_SETTING_TYPE,
 } from '@/constants/settings';
 
+export const PRE_MIGRATION_BACKUPS_KEY = 'pre_migration_backups_v1';
+
 export const ASYNC_STORAGE_EXCLUDED_KEYS = new Set([
   ENCRYPTION_KEY,
+  PRE_MIGRATION_BACKUPS_KEY,
   ENCRYPTION_KEY_SEEN,
   TEMP_NUTRITION_PLAN,
   CYCLE_BACKUP_STATUS_KEY,
@@ -60,6 +63,7 @@ export const ASYNC_STORAGE_EXCLUDED_KEYS = new Set([
 ]);
 
 export const ASYNC_STORAGE_NEVER_RESTORED_KEYS: ReadonlySet<string> = new Set([
+  PRE_MIGRATION_BACKUPS_KEY,
   SUPPORTER_DEVICE_STATE,
 ]);
 

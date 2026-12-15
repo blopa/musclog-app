@@ -2679,3 +2679,7 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 ## EAS iOS build could not resolve `React-Core-prebuilt` (2.20.10)
 
 **Symptom:** `pod install` failed on EAS with "CocoaPods could not find compatible versions for pod React-Core-prebuilt". **Cause:** React Native and several Expo packages were upgraded without updating the committed `ios/Podfile.lock`, which still locked the old versions, and EAS installs from that lock. **Fix:** run `pod install` after changing a native dependency and commit the lock; on a checkout with no `ios/Pods`, `pod update <pod>` each pod it names. CocoaPods writes its own `onnxruntime-c` checksum: keep the SHA-1 of the podspec file (`iosOnnxRuntimePod.test.ts`). `utils/__tests__/iosPodfileLock.test.ts` now fails when a React Native or Expo pod is locked at a version other than the installed one.
+
+## A restore erased the native local backup list (2026-12)
+
+`pre_migration_backups_v1` (the list Settings → Local backups reads) was not in `ASYNC_STORAGE_EXCLUDED_KEYS`, so `replaceAppAsyncStorage` overwrote or pruned it on every restore: the migration snapshots and the pre-restore copy stayed on disk but left the list, and the export carried the list to other devices. The key is now `PRE_MIGRATION_BACKUPS_KEY` in `constants/exportImport.ts`, excluded from exports, preserved on restore and listed in `ASYNC_STORAGE_NEVER_RESTORED_KEYS` so an older export cannot replace the live list. Pinned by `database/__tests__/importDbAsyncStorageOrder.test.ts` and `asyncStorageBackupExclusions.test.ts`.

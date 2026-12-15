@@ -8,6 +8,7 @@ import {
   TEMP_NUTRITION_PLAN,
 } from '@/constants/misc';
 import {
+  PRE_MIGRATION_BACKUPS_KEY,
   WEB_BACKUP_DATA_PREFIX,
   WEB_BACKUP_DB_VERSION_KEY,
   WEB_BACKUP_INDEX_KEY,
@@ -15,6 +16,15 @@ import {
 import { captureAsyncStorageDump } from '@/database/asyncStorageBackup';
 
 describe('captureAsyncStorageDump', () => {
+  it('leaves the native local backup list out of the dump', async () => {
+    await AsyncStorage.multiSet([
+      [PRE_MIGRATION_BACKUPS_KEY, '[{"uri":"file:///a.db"}]'],
+      ['onboardingCompleted', 'true'],
+    ]);
+
+    expect(await captureAsyncStorageDump()).toEqual({ onboardingCompleted: 'true' });
+  });
+
   beforeEach(async () => {
     const keys = await AsyncStorage.getAllKeys();
     if (keys.length > 0) {
