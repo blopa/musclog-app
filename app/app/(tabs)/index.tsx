@@ -38,7 +38,6 @@ import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryMod
 import { UserMenuModal } from '@/components/modals/UserMenuModal';
 import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
 import ShowMoreButton from '@/components/ShowMoreButton';
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -105,8 +104,7 @@ type GoalsManagementTab = (typeof GOALS_MANAGEMENT_TAB)[keyof typeof GOALS_MANAG
 export default function HomeScreen() {
   const [widgetCameraLaunch] = useState(() => global.__PENDING_WIDGET_ACTION === 'open-camera');
   const theme = useTheme();
-  const { skin } = theme;
-  const plated = isPlated(skin);
+  const plated = isPlated(theme.skin);
   const displayFont = useDisplayFont();
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -446,41 +444,14 @@ export default function HomeScreen() {
               </>
             )}
           </Pressable>
-          {plated ? (
-            <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end' }}>
-              <SkinSurface
-                tone="yellow"
-                plate="sm"
-                tier="slab"
-                seed="home-date"
-                style={{ maxWidth: '100%' }}
-                faceStyle={{ paddingHorizontal: 12, paddingVertical: 7 }}
-              >
-                <Text
-                  accessibilityRole="header"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  style={[
-                    displayFont,
-                    {
-                      color: skin.tones.yellow.ink,
-                      fontSize: 20,
-                    },
-                  ]}
-                >
-                  {headerDate}
-                </Text>
-              </SkinSurface>
-            </View>
-          ) : (
-            <Text
-              accessibilityRole="header"
-              className="min-w-0 flex-1 text-right text-2xl font-bold text-text-primary"
-              numberOfLines={1}
-            >
-              {headerDate}
-            </Text>
-          )}
+          <Text
+            accessibilityRole="header"
+            className={`min-w-0 flex-1 text-right ${plated ? 'text-base text-text-secondary' : 'text-2xl font-bold text-text-primary'}`}
+            style={plated ? displayFont : null}
+            numberOfLines={1}
+          >
+            {headerDate}
+          </Text>
           {SHOW_NOTIFICATIONS ? (
             <Pressable
               accessibilityRole="button"
