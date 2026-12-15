@@ -296,6 +296,12 @@
     "addFoodModal": {
       "title": "Ne yedin?",
       "subtitle": "Öğününü kaydetmek için bir yöntem seç",
+      "titleForMeal": {
+        "breakfast": "Kahvaltıda ne yedin?",
+        "lunch": "Öğle yemeğinde ne yedin?",
+        "dinner": "Akşam yemeğinde ne yedin?",
+        "snack": "Atıştırmalık olarak ne yedin?"
+      },
       "trackByMealType": "Öğün",
       "trackingMethod": "Kayıt yöntemi",
       "aiCamera": {

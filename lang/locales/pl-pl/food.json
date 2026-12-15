@@ -296,6 +296,12 @@
     "addFoodModal": {
       "title": "Co jadłeś?",
       "subtitle": "Wybierz sposób zapisania posiłku",
+      "titleForMeal": {
+        "breakfast": "Co jadłeś na śniadanie?",
+        "lunch": "Co jadłeś na obiad?",
+        "dinner": "Co jadłeś na kolację?",
+        "snack": "Co jadłeś jako przekąskę?"
+      },
       "trackByMealType": "Posiłek",
       "trackingMethod": "Sposób zapisu",
       "aiCamera": {

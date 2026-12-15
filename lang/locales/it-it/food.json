@@ -296,6 +296,12 @@
     "addFoodModal": {
       "title": "Cosa hai mangiato?",
       "subtitle": "Scegli un metodo per registrare il pasto",
+      "titleForMeal": {
+        "breakfast": "Cosa hai mangiato a colazione?",
+        "lunch": "Cosa hai mangiato a pranzo?",
+        "dinner": "Cosa hai mangiato a cena?",
+        "snack": "Cosa hai mangiato come spuntino?"
+      },
       "trackByMealType": "Pasto",
       "trackingMethod": "Metodo di registrazione",
       "aiCamera": {

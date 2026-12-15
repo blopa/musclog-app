@@ -296,6 +296,12 @@
     "addFoodModal": {
       "title": "Что вы съели?",
       "subtitle": "Выберите способ записи приёма пищи",
+      "titleForMeal": {
+        "breakfast": "Что вы съели на завтрак?",
+        "lunch": "Что вы съели на обед?",
+        "dinner": "Что вы съели на ужин?",
+        "snack": "Что вы съели на перекус?"
+      },
       "trackByMealType": "Приём пищи",
       "trackingMethod": "Способ записи",
       "aiCamera": {

@@ -296,6 +296,12 @@
     "addFoodModal": {
       "title": "What did you eat?",
       "subtitle": "Choose a method to track your meal",
+      "titleForMeal": {
+        "breakfast": "What did you eat for breakfast?",
+        "lunch": "What did you eat for lunch?",
+        "dinner": "What did you eat for dinner?",
+        "snack": "What did you have as a snack?"
+      },
       "trackByMealType": "Meal",
       "trackingMethod": "Tracking method",
       "aiCamera": {

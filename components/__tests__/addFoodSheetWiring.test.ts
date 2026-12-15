@@ -27,6 +27,14 @@ describe('Add food sheet wiring', () => {
     expect(text).not.toMatch(/hasSavedMeals=/);
   });
 
+  it('only the diary locks the meal, and only when a meal section started the add', () => {
+    expect(source('app/app/(tabs)/nutrition/food.tsx')).toContain(
+      'lockMealType={addFoodModalPreselectedMealType !== null}'
+    );
+    expect(source('app/app/(tabs)/index.tsx')).not.toContain('lockMealType');
+    expect(source('components/modals/SmartCameraModal.tsx')).not.toContain('lockMealType');
+  });
+
   it('AddFoodSheetModals owns the follow-up modals', () => {
     const text = source('components/nutrition/AddFoodSheetModals.tsx');
 

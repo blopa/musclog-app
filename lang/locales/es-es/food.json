@@ -296,6 +296,12 @@
     "addFoodModal": {
       "title": "¿Qué has comido?",
       "subtitle": "Elige un método para registrar tu comida",
+      "titleForMeal": {
+        "breakfast": "¿Qué has desayunado?",
+        "lunch": "¿Qué has almorzado?",
+        "dinner": "¿Qué has cenado?",
+        "snack": "¿Qué has merendado?"
+      },
       "trackByMealType": "Comida",
       "trackingMethod": "Método de Seguimiento",
       "aiCamera": {

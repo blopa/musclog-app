@@ -20,15 +20,18 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
   BottomPopUpMenu: ({
     visible,
     children,
+    title,
     subtitle,
   }: {
     visible: boolean;
     children: React.ReactNode;
+    title: string;
     subtitle: string;
   }) =>
     visible ? (
       <div>
-        {subtitle}
+        <h1>{title}</h1>
+        <p>{subtitle}</p>
         {children}
       </div>
     ) : null,
@@ -126,6 +129,54 @@ describe('AddFoodModal meal destination', () => {
     );
     fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
     expect(search).toHaveBeenLastCalledWith('dinner');
+  });
+
+  it.each(['breakfast', 'lunch', 'dinner', 'snack'] as const)(
+    'names the %s in the title and drops the chips when the meal is locked',
+    (meal) => {
+      const search = jest.fn();
+      render(
+        <AddFoodModal
+          visible
+          onClose={jest.fn()}
+          preselectedMealType={meal}
+          lockMealType
+          onSearchFoodPress={search}
+        />
+      );
+      expect(screen.queryByRole('radio')).toBeNull();
+      expect(screen.getByRole('heading').textContent).toBe(
+        `food.addFoodModal.titleForMeal.${meal}`
+      );
+      expect(screen.getByText('food.addFoodModal.subtitle')).toBeTruthy();
+      fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+      expect(search).toHaveBeenCalledWith(meal);
+    }
+  );
+
+  it('keeps the plain title for other and names the meal in the subtitle', () => {
+    const search = jest.fn();
+    render(
+      <AddFoodModal
+        visible
+        onClose={jest.fn()}
+        preselectedMealType="other"
+        lockMealType
+        onSearchFoodPress={search}
+      />
+    );
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.title');
+    expect(screen.getByText('food.meals.addFoodTo')).toBeTruthy();
+    fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+    expect(search).toHaveBeenCalledWith('other');
+  });
+
+  it('keeps the chips and the plain title when nothing preselected the meal, even if the lock is asked for', () => {
+    render(<AddFoodModal visible onClose={jest.fn()} lockMealType />);
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.title');
+    expect(screen.getByText('food.addFoodModal.subtitle')).toBeTruthy();
   });
 
   it('hides every method without its handler, including search and saved', () => {

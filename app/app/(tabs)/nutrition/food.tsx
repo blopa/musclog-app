@@ -1454,6 +1454,7 @@ export default function FoodScreen() {
           isAiEnabled={isAiConfigured}
           visible={isAddFoodModalVisible}
           preselectedMealType={addFoodModalPreselectedMealType}
+          lockMealType={addFoodModalPreselectedMealType !== null}
           {...addFoodSheet.rows}
           favorites={{
             ...foodLogCallbacks,
