@@ -7,6 +7,7 @@ import type {
   WitMotionLink,
   WitMotionLinkEnd,
 } from '@/modules/witmotion-ble/src/types';
+import { isProduction } from '@/utils/app';
 import { createListeners } from '@/utils/createListeners';
 import type { DeviceErrorCode } from '@/utils/devices/deviceErrors';
 import {
@@ -107,7 +108,7 @@ class SensorLink {
       return;
     }
 
-    if (owner === 'workout' && this.state.phase === 'reconnecting') {
+    if (owner === 'workout' && this.state.phase === 'reconnecting' && !isProduction()) {
       this.report('device-reconnect-gave-up', this.state.lastError);
     }
 

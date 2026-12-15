@@ -17,10 +17,12 @@ import {
 } from '@/services/devices/sensorLink';
 import { setSensorTransport } from '@/services/devices/transport';
 import type { SensorTransport } from '@/services/devices/types';
+import { isProduction } from '@/utils/app';
 import type { BluetoothAccess } from '@/utils/devices/bluetoothReadiness';
 import { deviceStatus } from '@/utils/devices/linkMachine';
 import { reportMessage } from '@/utils/sentry';
 
+jest.mock('@/utils/app', () => ({ isProduction: jest.fn(() => false) }));
 jest.mock('@/database/services/BleDeviceService', () => ({
   BleDeviceService: { markUsed: jest.fn(async () => {}) },
 }));
@@ -110,6 +112,7 @@ const status = (deviceId = SENSOR) => deviceStatus(sensorLink.getSnapshot(), dev
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
+  jest.mocked(isProduction).mockReturnValue(false);
   const created = createFakeTransport();
   fake = created.fake;
   setSensorTransport(created.transport);
@@ -329,6 +332,19 @@ describe('sensorLink', () => {
     expect(fake.disconnect).toHaveBeenCalled();
     expect(status()).toBe('notConnected');
     expect(reportMessage).toHaveBeenCalledWith('device-reconnect-gave-up', expect.anything());
+  });
+
+  it('reports a workout that never got its sensor back only from a development build', async () => {
+    jest.mocked(isProduction).mockReturnValue(true);
+    sensorLink.acquire('workout', SENSOR);
+    await flush();
+    fake.stream();
+    fake.link(null, LOST);
+
+    sensorLink.release('workout');
+
+    expect(fake.disconnect).toHaveBeenCalled();
+    expect(reportMessage).not.toHaveBeenCalledWith('device-reconnect-gave-up', expect.anything());
   });
 
   it('keeps the workout link when another screen releases it', async () => {
