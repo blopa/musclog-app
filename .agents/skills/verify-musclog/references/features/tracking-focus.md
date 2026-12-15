@@ -13,10 +13,12 @@ sources:
   - constants/trackingFocus.ts
   - utils/trackingFocusPreset.ts
   - services/trackingFocus.ts
+  - database/services/SettingsService.ts
   - components/weeklyReview/ComebackCheckinPrompt.tsx
 tests:
   - utils/__tests__/trackingFocusPreset.test.ts
   - services/__tests__/trackingFocus.test.ts
+  - database/services/__tests__/trackingFocus.integration.test.ts
   - components/home/__tests__/HomeBody.dom.test.tsx
   - components/home/__tests__/homeSections.test.ts
   - components/onboarding/__tests__/setupMethod.dom.test.tsx
@@ -83,7 +85,7 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 
 - Constants and helpers: `constants/trackingFocus.ts` (`TRACKING_FOCUSES`, `DEFAULT_TRACKING_FOCUS`, `parseTrackingFocus`, `tracksWorkouts`, `tracksNutrition`), `constants/settings.ts` (`TRACKING_FOCUS_SETTING_TYPE`), `constants/settingDefinitions.ts` (`SETTINGS.trackingFocus`).
 - Preset patching: `utils/trackingFocusPreset.ts` (`FOCUS_PRESETS`, `focusSwitchPatch`).
-- Single writer: `services/trackingFocus.ts` (`setTrackingFocus`, serialized via `createSerialQueue`).
+- `setTrackingFocus` in `services/trackingFocus.ts` reads the current shortcuts and defaults inside the database writer. `SettingsService.updateSettingValues` saves the patch in one batch. If it fails, retrying starts from the original settings and no notification refresh runs.
 - First-frame mirror: `utils/settingsMirror.ts`.
 - Entry points: `app/app/onboarding/landing.tsx`, `components/modals/VisualSettingsModal.tsx`, `data/whatsNew/2.20.16.json`, `utils/whatsNew/settingIO.ts`.
 
@@ -100,5 +102,5 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 ## Verification status
 
 - Source: read `constants/trackingFocus.ts`, `utils/trackingFocusPreset.ts`, `services/trackingFocus.ts`, `utils/settingsMirror.ts`, `app/app/onboarding/landing.tsx`, `components/modals/VisualSettingsModal.tsx`, and `data/whatsNew/2.20.16.json`.
-- Tests: unit tests exist for preset patching, `setTrackingFocus` batching, and the Home sections of each focus; no end-to-end device test drives focus switching across all screens.
+- Tests: unit tests cover preset patching and Home sections. Database tests cover a rejected batch, rollback and retry; no end-to-end device test drives focus switching across all screens.
 - Runtime: not exercised.

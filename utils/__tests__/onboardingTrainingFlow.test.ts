@@ -104,10 +104,8 @@ describe('onboarding training flow wiring', () => {
     expect(read('app/app/onboarding/first-workout.tsx')).toContain('finishOnboarding(');
     const completion = read('services/onboardingCompletion.ts');
     expect(completion).toContain('applyTrainingSetup(training, focus)');
-    expect(completion).toContain('resolveResultsCompletion');
-    const routes = read('utils/onboardingRoutes.ts');
-    expect(routes).toContain('/app/onboarding/first-workout');
-    expect(routes).toContain('/app/onboarding/health-connect?nextRoute=/app');
+    expect(completion).toContain('setOnboardingCompleted(CURRENT_ONBOARDING_VERSION)');
+    expect(completion).toContain('resolveResultsCompletion({');
   });
 
   it('keeps a profile update from finishing onboarding or applying training', () => {

@@ -8,6 +8,7 @@ import Exercise, {
   type MuscleGroup,
 } from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import {
   type DataLogFilterState,
   EMPTY_FILTERS,
@@ -59,7 +60,7 @@ function present(
 }
 
 function read(exercise: Exercise) {
-  return { source: exercise, dateTimestamp: exercise.createdAt };
+  return { source: exercise, dateTimestamp: localDayStartFromUtcMs(exercise.createdAt) };
 }
 
 function fetchPage({ limit, offset, query, search }: DataLogPageRequest<DataLogFilterState>) {

@@ -19,15 +19,21 @@ export class ImportedActiveCaloriesPurge {
 
     return database.write(async () => {
       const rows = await importedActiveCalories().fetch();
-      const notes = await fetchByIds<UserMetricsNote>(
-        'user_metrics_notes',
-        'user_metric_id',
-        rows.map((row) => row.id)
-      );
+      for (const metricChunk of chunked(rows, MAX_BATCH_OPERATIONS)) {
+        const notes = await fetchByIds<UserMetricsNote>(
+          'user_metrics_notes',
+          'user_metric_id',
+          metricChunk.map((row) => row.id)
+        );
 
-      for (const chunk of chunked([...rows, ...notes], MAX_BATCH_OPERATIONS)) {
-        await commitPrepared(database, chunk, () =>
-          chunk.map((record) => record.prepareDestroyPermanently())
+        for (const noteChunk of chunked(notes, MAX_BATCH_OPERATIONS)) {
+          await commitPrepared(database, noteChunk, () =>
+            noteChunk.map((note) => note.prepareDestroyPermanently())
+          );
+        }
+
+        await commitPrepared(database, metricChunk, () =>
+          metricChunk.map((row) => row.prepareDestroyPermanently())
         );
       }
 

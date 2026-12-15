@@ -1,4 +1,4 @@
-import { type ComponentProps, useState } from 'react';
+import { useState } from 'react';
 
 import type { UserMetricType } from '@/database/models/UserMetric';
 import { useChatMessageDataLogs } from '@/hooks/useChatMessageDataLogs';
@@ -18,17 +18,13 @@ import {
   EMPTY_FILTERS,
 } from '@/utils/dataLogFilters';
 
-import { DataLogModal, type DataLogModalVariant } from './DataLogModal';
+import { dataLogActions } from './dataLogActions';
+import { DataLogModal, type DataLogModalData, type DataLogModalVariant } from './DataLogModal';
 
 type DataLogLauncherProps = {
   visible: boolean;
   onClose: () => void;
 };
-
-type DataLogList = Omit<
-  ComponentProps<typeof DataLogModal>,
-  'visible' | 'onClose' | 'variant' | 'searchQuery' | 'onSearchQueryChange' | 'filtering'
->;
 
 type DataLogListParams = {
   visible: boolean;
@@ -56,16 +52,19 @@ function useDataLogControls(filterVariant?: DataLogFilterVariant) {
   };
 }
 
-function createDataLogModal<Extra extends object = object>({
+function createDataLogModal<Variant extends DataLogModalVariant, Extra extends object = object>({
   variant,
   filterVariant,
   batchSize = BATCH_SIZE,
   useLogs,
 }: {
-  variant: DataLogModalVariant;
+  variant: Variant;
   filterVariant?: DataLogFilterVariant;
   batchSize?: number;
-  useLogs: (params: DataLogListParams, props: DataLogLauncherProps & Extra) => DataLogList;
+  useLogs: (
+    params: DataLogListParams,
+    props: DataLogLauncherProps & Extra
+  ) => DataLogModalData<Variant>;
 }) {
   return function DataLogLauncher(props: DataLogLauncherProps & Extra) {
     const { visible, onClose } = props;
@@ -77,6 +76,7 @@ function createDataLogModal<Extra extends object = object>({
         visible={visible}
         onClose={onClose}
         variant={variant}
+        actions={dataLogActions[variant]}
         {...modalProps}
         {...logs}
       />
@@ -136,7 +136,10 @@ export const NutritionCheckinDataModal = createDataLogModal({
   useLogs: useNutritionCheckinDataLogs,
 });
 
-export const UserMetricDataModal = createDataLogModal<{ metricType?: UserMetricType }>({
+export const UserMetricDataModal = createDataLogModal<
+  'userMetric',
+  { metricType?: UserMetricType }
+>({
   variant: 'userMetric',
   filterVariant: 'userMetric',
   useLogs: (params, { metricType }) => useUserMetricDataLogs({ ...params, metricType }),

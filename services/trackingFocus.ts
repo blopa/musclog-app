@@ -10,13 +10,10 @@ import { type TrackingFocus } from '@/constants/trackingFocus';
 import { SettingsService } from '@/database/services/SettingsService';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { inBackground } from '@/utils/inBackground';
-import { createSerialQueue } from '@/utils/serialQueue';
 import { focusSwitchPatch } from '@/utils/trackingFocusPreset';
 
-const trackingFocusQueue = createSerialQueue();
-
-export function setTrackingFocus(next: TrackingFocus): Promise<void> {
-  return trackingFocusQueue.run(async () => {
+export async function setTrackingFocus(next: TrackingFocus): Promise<void> {
+  await SettingsService.updateSettingValues(async () => {
     const [currentFocus, navSlot1, navSlot2, navSlot3, homeActionsRaw, homeHeatmaps] =
       await Promise.all([
         SettingsService.get(SETTINGS.trackingFocus),
@@ -72,7 +69,7 @@ export function setTrackingFocus(next: TrackingFocus): Promise<void> {
       });
     }
 
-    await SettingsService.setSettingValues(updates);
-    inBackground(refreshAllNotifications(), 'trackingFocus.refreshAllNotifications');
+    return updates;
   });
+  inBackground(refreshAllNotifications(), 'trackingFocus.refreshAllNotifications');
 }

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import NutritionLog from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
-import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { calendarDateFromRecordDay } from '@/utils/calendarDate';
 import {
   type DataLogFilterState,
   EMPTY_FILTERS,
@@ -66,7 +66,7 @@ async function readLog(log: NutritionLog): Promise<DataLogEntry<FoodDataSource> 
         carbs: Math.round(nutrients.carbs),
         fat: Math.round(nutrients.fat),
       },
-      dateTimestamp: localDayStartFromUtcMs(log.date),
+      dateTimestamp: calendarDateFromRecordDay(log.date, log.timezone).getTime(),
     };
   } catch (error) {
     handleError(error, 'useFoodDataLogs.read', { showSnackbar: false });

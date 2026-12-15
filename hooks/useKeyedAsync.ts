@@ -1,10 +1,19 @@
-import { type RefObject, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 
-type Settled<I, T> = { input: I; generation: number; value: T; failed: boolean };
+type RequestKey<I> = { input: I | null; revision: number };
+
+type Settled<I, T> = { request: RequestKey<I>; value: T; failed: boolean };
 
 type KeyedAsyncOptions<I, T> = {
   scope: string;
@@ -35,10 +44,9 @@ export function useKeyedAsync<I, T>(
   { scope, onError }: KeyedAsyncOptions<I, T>
 ): KeyedAsyncResult<T> {
   const enabled = input !== null;
-  const [generation, setGeneration] = useKeyedState<number>(
-    (previous) => (previous?.value ?? 0) + 1,
-    [enabled]
-  );
+  const [revision, setRevision] = useState(0);
+  // A → B → A is a new request for A even if B never settled.
+  const request = useMemo(() => ({ input, revision }), [input, revision]);
   const [settled, setSettled] = useState<Settled<I, T> | null>(null);
   const waiters = useRef<(() => void)[]>([]);
 
@@ -53,7 +61,7 @@ export function useKeyedAsync<I, T>(
   });
 
   useEffect(() => {
-    if (input === null) {
+    if (request.input === null) {
       releaseWaiters(waiters);
 
       return;
@@ -61,12 +69,12 @@ export function useKeyedAsync<I, T>(
 
     let cancelled = false;
     inBackground(
-      read(input).then(({ value, failed }) => {
+      read(request.input).then(({ value, failed }) => {
         if (cancelled) {
           return;
         }
 
-        setSettled({ input, generation, value, failed });
+        setSettled({ request, value, failed });
         releaseWaiters(waiters);
       }),
       scope
@@ -75,7 +83,7 @@ export function useKeyedAsync<I, T>(
     return () => {
       cancelled = true;
     };
-  }, [input, generation, scope]);
+  }, [request, scope]);
 
   useEffect(() => () => releaseWaiters(waiters), []);
 
@@ -83,23 +91,16 @@ export function useKeyedAsync<I, T>(
     () =>
       new Promise<void>((resolve) => {
         waiters.current.push(resolve);
-        setGeneration((count) => count + 1);
+        setRevision((count) => count + 1);
       }),
-    [setGeneration]
+    []
   );
 
-  const current =
-    enabled &&
-    settled !== null &&
-    Object.is(settled.input, input) &&
-    settled.generation === generation
-      ? settled
-      : null;
-  const latest = current ?? settled;
+  const current = enabled && settled?.request === request ? settled : null;
 
   return {
     value: current === null ? initial : current.value,
-    previous: latest === null ? initial : latest.value,
+    previous: settled === null ? initial : settled.value,
     isLoading: enabled && current === null,
     failed: current?.failed ?? false,
     reload,

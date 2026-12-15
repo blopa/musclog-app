@@ -13,6 +13,7 @@ sources:
   - components/modals/BodyMetricsHistoryFilterMenu.tsx
   - components/theme/SegmentedControl.tsx
   - utils/historyPeriod.ts
+  - utils/calendarDate.ts
   - components/modals/DataLogModal.tsx
   - components/modals/dataLogModals.tsx
   - components/modals/DataLogItemCard.tsx
@@ -31,6 +32,7 @@ tests:
   - components/modals/__tests__/AddUserMetricEntryModal.dom.test.tsx
   - components/modals/__tests__/BodyMetricsHistoryModal.skin.dom.test.tsx
   - utils/__tests__/historyPeriod.test.ts
+  - hooks/__tests__/useUserMetricDataLogs.test.ts
   - utils/__tests__/userMetricEntry.test.ts
   - hooks/__tests__/useDailySteps.test.ts
 tables: [user_metrics, user_metrics_notes]
@@ -59,7 +61,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 - `log-weight`, `log-body-fat`, `log-height`: the add-entry sheet has three metric choices (Weight, Body fat, Height).
 - `history`: list of every entry, newest first by default, with a trend note per entry (baseline, no change, increased, decreased).
 - `history-filters`: sort order (newest or oldest first) and trend filter (all, increased, decreased, no change).
-- `charts`: the Body metrics charts with 30D, 3M, 6M, 1Y and ALL periods, for the metric chosen from its selector (Weight, Body fat, BMI, FFMI). The period selector stays visible when the chosen period holds no entries.
+- `charts`: the Body metrics charts with 30D, 3M, 6M, 1Y and ALL periods, for the metric chosen from its selector (Weight, Body fat, BMI, FFMI). The period selector stays visible when the chosen period holds no entries. Both 30D and the 30-day data filter include today and the previous 29 calendar dates. The list groups measurements by the day in the recorded time zone.
 - `data-log`: `DataLogModal` lists entries for any metric type through `UserMetricDataModal`, with query-backed date-range filters (`DataLogFilterSheet`: all time, 7/30/90 days) and `metricType` filtering alongside client-side search over translated metric names.
 - `mood`: the Home mood prompt saves a `mood` metric row.
 - `daily-steps`: a `daily_steps` row per day, written by the platform sync; tapping the steps stat on Home opens the history filtered to that type.

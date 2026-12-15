@@ -118,6 +118,17 @@ export function localDayKeyPlusCalendarDays(dayKeyMs: number, deltaDays: number)
   return localDayStartMs(addDays(new Date(dayKeyMs), deltaDays));
 }
 
+export function localDayClosedRangeForLastCalendarDays(
+  now: Date,
+  days: number
+): { startDate: number; endDate: number } {
+  const today = localDayStartMs(now);
+  return {
+    startDate: localDayKeyPlusCalendarDays(today, -(days - 1)),
+    endDate: localDayClosedRangeMaxMs(now),
+  };
+}
+
 export function localDayKeyPlusCalendarDaysFromNow(deltaDays: number): number {
   return localDayKeyPlusCalendarDays(localDayStartMs(new Date()), deltaDays);
 }

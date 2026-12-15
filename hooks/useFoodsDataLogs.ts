@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
+import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { type DataLogFilterState, EMPTY_FILTERS, foodListFilters } from '@/utils/dataLogFilters';
 import { type FoodLogIcon, pickFoodLogIcon } from '@/utils/foodLogIcon';
 
@@ -35,7 +36,7 @@ export type FoodLibraryDayGroup = DataLogDayGroup<FoodLibraryDisplayItem>;
 type FoodLibraryContext = { t: TFunction; iconColors: FoodIconColors };
 
 function readFood(food: Food): DataLogEntry<Food> {
-  return { source: food, dateTimestamp: food.createdAt };
+  return { source: food, dateTimestamp: localDayStartFromUtcMs(food.createdAt) };
 }
 
 function presentFood(food: Food, { t, iconColors }: FoodLibraryContext): FoodLibraryDisplayItem {

@@ -1,8 +1,8 @@
 import { subMonths, subYears } from 'date-fns';
 
 import {
+  localDayClosedRangeForLastCalendarDays,
   localDayClosedRangeMaxMs,
-  localDayKeyPlusCalendarDays,
   localDayStartMs,
 } from '@/utils/calendarDate';
 
@@ -26,10 +26,7 @@ export function historyPeriodRange(
 
   switch (period) {
     case '30D':
-      return {
-        startDate: localDayKeyPlusCalendarDays(localDayStartMs(now), -30),
-        endDate,
-      };
+      return localDayClosedRangeForLastCalendarDays(now, 30);
     case '3M':
       return { startDate: localDayStartMs(subMonths(now, 3)), endDate };
     case '6M':

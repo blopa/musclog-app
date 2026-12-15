@@ -17,7 +17,7 @@ describe('historyPeriodRange', () => {
     const endOfToday = new Date(2026, 11, 15, 23, 59, 59, 999).getTime();
 
     expect(historyPeriodRange('30D', now)).toEqual({
-      startDate: new Date(2026, 10, 15).getTime(),
+      startDate: new Date(2026, 10, 16).getTime(),
       endDate: endOfToday,
     });
     expect(historyPeriodRange('3M', now)).toEqual({

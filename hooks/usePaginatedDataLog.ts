@@ -7,7 +7,6 @@ import { type AppendedPage, useAppendedPages } from '@/hooks/useAppendedPages';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
-import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
 
 export const DATA_LOG_SEARCH_DEBOUNCE_MS = 250;
@@ -16,6 +15,7 @@ export type DataLogEntryItem = { id: string; name: string };
 
 export type DataLogEntry<Source> = {
   source: Source;
+  /** Local midnight of the calendar day used by this list’s date filter. */
   dateTimestamp: number;
 };
 
@@ -74,14 +74,13 @@ function groupEntries<Source, Item extends DataLogEntryItem, Context>(
   const groups = new Map<number, Item[]>();
   const seen = new Set<string>();
 
-  for (const { source, dateTimestamp } of entries) {
+  for (const { source, dateTimestamp: day } of entries) {
     const item = present(source, context);
     if (seen.has(item.id) || (needle && !item.name.toLowerCase().includes(needle))) {
       continue;
     }
 
     seen.add(item.id);
-    const day = localDayStartFromUtcMs(dateTimestamp);
     const group = groups.get(day);
     if (group) {
       group.push(item);

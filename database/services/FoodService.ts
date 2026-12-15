@@ -3,7 +3,7 @@ import convert from 'convert';
 
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { database } from '@/database/database-instance';
-import { splitSafeLikeChunks } from '@/database/likeSearch';
+import { fetchSearchPage, nameSearch, splitSafeLikeChunks } from '@/database/likeSearch';
 import Food, { type MicrosData } from '@/database/models/Food';
 import FoodAlias from '@/database/models/FoodAlias';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
@@ -449,7 +449,11 @@ export class FoodService {
 
     let query = database
       .get<Food>('foods')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc));
+      .query(
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy('created_at', Q.desc),
+        Q.sortBy('id', Q.asc)
+      );
 
     if (filters?.sources?.length) {
       query = query.extend(Q.where('source', Q.oneOf([...filters.sources])));
@@ -459,29 +463,39 @@ export class FoodService {
       query = query.extend(Q.where('is_favorite', true));
     }
 
-    const searchTerm = filters?.searchTerm?.trim();
-    const nameCondition = searchTerm ? buildTermSearchCondition(searchTerm, false) : null;
-    if (searchTerm && nameCondition) {
-      const foundationIds = findFoundationFoodExternalIds(searchTerm, {
-        includeDescription: false,
-      }).slice(0, MAX_QUERY_IDS);
+    const term = filters?.searchTerm?.trim() ?? '';
+    const search = nameSearch('name', term);
+    if (!search) {
+      return fetchSearchPage(query, limit, offset);
+    }
+
+    const ids = findFoundationFoodExternalIds(term, { includeDescription: false });
+    const overflow = ids.length > MAX_QUERY_IDS;
+    if (ids.length) {
+      const foundation = Q.where('source', 'foundation');
       query = query.extend(
-        foundationIds.length === 0
-          ? nameCondition
-          : Q.or(
-              nameCondition,
-              Q.and(Q.where('source', 'foundation'), Q.where('external_id', Q.oneOf(foundationIds)))
-            )
+        Q.or(
+          search.condition,
+          overflow ? foundation : Q.and(foundation, Q.where('external_id', Q.oneOf(ids)))
+        )
       );
-    }
-
-    if (offset > 0) {
-      query = query.extend(Q.skip(offset), Q.take(limit));
     } else {
-      query = query.extend(Q.take(limit));
+      query = query.extend(search.condition);
     }
 
-    return await query.fetch();
+    if (!overflow && !search.needsVerification) {
+      return fetchSearchPage(query, limit, offset);
+    }
+
+    const foundationIds = new Set(ids);
+    return fetchSearchPage(
+      query,
+      limit,
+      offset,
+      (food) =>
+        search.matches(food.name) ||
+        (food.source === 'foundation' && foundationIds.has(food.externalId ?? ''))
+    );
   }
 
   static async getFavoriteFoods(): Promise<Food[]> {

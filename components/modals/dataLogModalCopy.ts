@@ -4,9 +4,9 @@ import type { Units } from '@/constants/settings';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
-import type { DataLogDisplayItem, DataLogModalVariant } from './DataLogModal';
+import type { DataLogItems, DataLogModalVariant } from './DataLogModal';
 
-export type DataLogModalTranslations = {
+export type DataLogModalTranslations<Variant extends DataLogModalVariant> = {
   title: string;
   searchPlaceholder: string;
   noItemsText: string;
@@ -24,7 +24,7 @@ export type DataLogModalTranslations = {
   duplicate?: { title: string; description: string };
   deleteTitle: string;
   deleteDesc: string;
-  formatItemSubtitle: (item: DataLogDisplayItem) => string;
+  formatItemSubtitle: (item: DataLogItems[Variant]) => string;
 };
 
 function formatWorkoutVolume(
@@ -56,7 +56,7 @@ type CopyInput = {
 
 const caloriesMacrosSubtitle =
   (t: TFunction, key: string, formatEnergyWithUnit: (kcal: number) => string) =>
-  (item: DataLogDisplayItem) =>
+  (item: Pick<DataLogItems['food'], 'calories' | 'protein' | 'carbs' | 'fat'>) =>
     t(key, {
       calories: formatEnergyWithUnit(item.calories ?? 0),
       protein: Number((item.protein ?? 0).toFixed(1)),
@@ -64,7 +64,9 @@ const caloriesMacrosSubtitle =
       fat: Number((item.fat ?? 0).toFixed(1)),
     });
 
-const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTranslations> = {
+const COPY: {
+  [Variant in DataLogModalVariant]: (input: CopyInput) => DataLogModalTranslations<Variant>;
+} = {
   meal: ({ t, formatEnergyWithUnit }) => ({
     title: t('food.meals.manageMealData.title'),
     searchPlaceholder: t('food.meals.manageMealData.searchPlaceholder'),
@@ -320,19 +322,19 @@ const COPY: Record<DataLogModalVariant, (input: CopyInput) => DataLogModalTransl
     editDesc: t('coach.chatMessages.editMessageDesc'),
     deleteTitle: t('coach.chatMessages.deleteMessage'),
     deleteDesc: t('coach.chatMessages.deleteMessageDesc'),
-    formatItemSubtitle: (item) => item.chatMessageText ?? '',
+    formatItemSubtitle: (item) => item.messageText,
   }),
 };
 
-export function getDataLogModalTranslations(
-  variant: DataLogModalVariant,
+export function getDataLogModalTranslations<Variant extends DataLogModalVariant>(
+  variant: Variant,
   t: TFunction,
   options: {
     units: Units;
     formatEnergyWithUnit: (kcal: number) => string;
     formatMass: (grams: number) => string;
   }
-): DataLogModalTranslations {
+): DataLogModalTranslations<Variant> {
   const weightUnitKey = options.units != null ? getWeightUnitI18nKey(options.units) : null;
 
   return COPY[variant]({

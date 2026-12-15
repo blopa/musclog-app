@@ -85,6 +85,24 @@ describe('useFoodDataLogs', () => {
     ]);
   });
 
+  it.each([
+    ['-05:00', 9],
+    ['+09:00', 10],
+  ] as const)(
+    'groups a log by its stored %s timezone calendar day',
+    async (timezone, expectedDay) => {
+      const date = Date.UTC(2026, 5, 10, 1);
+      getLogs.mockResolvedValue([{ ...makeLog('log-tz', 'Egg'), date, timezone }]);
+
+      const { result } = renderHook(() => useFoodDataLogs());
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      expect(result.current.dayGroups[0].dateTimestamp).toBe(
+        new Date(2026, 5, expectedDay).getTime()
+      );
+    }
+  );
+
   it('passes the meal type and day range of the filters to the service', async () => {
     getLogs.mockResolvedValue([]);
 

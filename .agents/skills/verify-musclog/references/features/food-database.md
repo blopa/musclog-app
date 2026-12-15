@@ -128,6 +128,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 - Search and create: `components/modals/FoodSearchModal.tsx`, `CreateCustomFoodModal.tsx`, `components/cards/FoodSearchItemCard.tsx`.
 - Portions: `database/services/FoodPortionService.ts`, `components/modals/PortionSizesPickerModal.tsx`, `CreateFoodPortionModal.tsx`, `components/ServingSizeSelector.tsx`.
+- The food library in Data management uses `getFoodsPaginated` to match stored names and the English and localized foundation catalogue before paging. See [Data management](data-management.md).
 - Data: `database/services/FoodService.ts` (`searchFoodsByTerms`, `createCustomFood`), `FoodAliasService.ts`, `CatalogueTranslationService.ts`, `FoodDensityBackfill.ts`.
 - Built-in foods: `data/foundationFoodCatalogue.ts` (the one reader of localized foundation foods).
 - Badges: `utils/foodDisplayQuality.ts` (normalized once per source by `utils/openFoodFactsMapper.ts` and `utils/musclogProduct.ts`).

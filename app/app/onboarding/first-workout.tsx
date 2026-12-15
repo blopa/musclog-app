@@ -90,7 +90,6 @@ export default function FirstWorkoutScreen() {
       if (!completionPromiseRef.current) {
         completionPromiseRef.current = finishOnboarding({
           focus: trackingFocus,
-          context: 'onboarding',
           training,
           isWeb: Platform.OS === 'web',
           mode: mode === 'personalized' ? 'personalized' : 'quick',

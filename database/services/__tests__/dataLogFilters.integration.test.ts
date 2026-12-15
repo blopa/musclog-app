@@ -7,6 +7,10 @@ jest.mock('@/utils/widgetEvents', () => ({
 }));
 import '@/database/services/__tests__/cycleTestSetup';
 
+import { DatabaseSync } from 'node:sqlite';
+import { Query } from '@nozbe/watermelondb';
+import encodeQuery from '@nozbe/watermelondb/adapters/sqlite/encodeQuery';
+
 import { addDays } from 'date-fns';
 
 import { database } from '@/database/database-instance';
@@ -15,6 +19,8 @@ import Food from '@/database/models/Food';
 import { muscleGroupsOfFilters } from '@/database/models/muscleGroupFamily';
 import type { MealType } from '@/database/models/NutritionLog';
 import WorkoutLog from '@/database/models/WorkoutLog';
+import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
+import { MAX_QUERY_IDS } from '@/database/queryByIds';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -171,6 +177,41 @@ describe('getFoodsPaginated filters', () => {
     expect(await names('zzz')).toEqual([]);
   });
 
+  it('searches English foundation names beyond the ID cap with filters and paging', async () => {
+    const ids = findFoundationFoodExternalIds('e', { locale: 'en-us' });
+    const externalId = ids[MAX_QUERY_IDS];
+    const secondExternalId = ids[MAX_QUERY_IDS + 1];
+    expect(externalId).toBeDefined();
+    expect(secondExternalId).toBeDefined();
+    const foundation = await createFood('Каша', {
+      source: 'foundation',
+      externalId,
+      isFavorite: true,
+    });
+    await setCreatedAt(foundation, 2000);
+    const secondFoundation = await createFood('Каша 2', {
+      source: 'foundation',
+      externalId: secondExternalId,
+    });
+    await setCreatedAt(secondFoundation, 1000);
+    await createFood('Жир', { source: 'foundation', externalId: 'unknown-id' });
+    await createFood('Duplicate non-foundation', { source: 'user', externalId });
+    await createFood('Unrelated favorite', { source: 'user', isFavorite: true });
+
+    const found = await FoodService.getFoodsPaginated(1, 0, {
+      searchTerm: 'e',
+      favoritesOnly: true,
+      sources: ['foundation'],
+    });
+    const secondPage = await FoodService.getFoodsPaginated(1, 1, {
+      searchTerm: 'e',
+      sources: ['foundation'],
+    });
+
+    expect(found.map((food) => food.id)).toEqual([foundation.id]);
+    expect(secondPage.map((food) => food.id)).toEqual([secondFoundation.id]);
+  });
+
   it('pages the filtered list beyond the first page', async () => {
     for (let index = 0; index < 5; index += 1) {
       await setCreatedAt(await createFood(`Snack ${index}`, { source: 'user' }), 1000 + index);
@@ -288,6 +329,88 @@ describe('getExercisesPaginatedFiltered for the data list', () => {
     });
 
     expect(found.map((exercise) => exercise.name)).toEqual(['Жим лёжа']);
+  });
+});
+
+describe('SQLite name search case behavior', () => {
+  it('matches mixed-case Cyrillic food and workout names across pages', async () => {
+    const food = await createFood('МоЛоКо');
+    const newerNonmatch = await createFood('Масло');
+    await setCreatedAt(newerNonmatch, Date.now() + 10_000);
+    const uppercaseAccented = await createFood('PÃO');
+    await createFood('PÃES');
+    const workout = await createWorkoutLog('Жим', NOW.getTime());
+    await createWorkoutLog('Жест', NOW.getTime() + 1);
+
+    const sqlite = new DatabaseSync(':memory:');
+    sqlite.exec(`
+      CREATE TABLE foods (id TEXT, _status TEXT, deleted_at INTEGER, name TEXT, source TEXT,
+        external_id TEXT, is_favorite INTEGER, created_at INTEGER);
+      CREATE TABLE workout_logs (id TEXT, _status TEXT, deleted_at INTEGER, workout_name TEXT,
+        started_at INTEGER, completed_at INTEGER, type TEXT, created_at INTEGER);
+    `);
+    const foods = sqlite.prepare(
+      'INSERT INTO foods (id, _status, deleted_at, name, source, external_id, is_favorite, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    for (const row of await database.get<Food>('foods').query().fetch()) {
+      foods.run(
+        row.id,
+        'created',
+        null,
+        row.name,
+        row.source,
+        row.externalId ?? null,
+        +row.isFavorite,
+        row.createdAt
+      );
+    }
+    const workouts = sqlite.prepare(
+      'INSERT INTO workout_logs (id, _status, deleted_at, workout_name, started_at, completed_at, type, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    for (const row of await database.get<WorkoutLog>('workout_logs').query().fetch()) {
+      workouts.run(
+        row.id,
+        'created',
+        null,
+        row.workoutName,
+        row.startedAt,
+        row.completedAt ?? null,
+        row.type ?? null,
+        row.createdAt
+      );
+    }
+
+    const fetch = jest.spyOn(Query.prototype, 'fetch').mockImplementation(async function () {
+      const { table } = this.serialize();
+      const [sql, args] = encodeQuery(this.serialize());
+      const ids = sqlite
+        .prepare(sql)
+        .all(...args)
+        .map((row: { id: string }) => row.id);
+      return Promise.all(ids.map((id) => database.get(table).find(id)));
+    });
+
+    try {
+      expect(
+        (await FoodService.getFoodsPaginated(1, 0, { searchTerm: 'молоко' })).map((row) => row.id)
+      ).toEqual([food.id]);
+      expect(await FoodService.getFoodsPaginated(1, 1, { searchTerm: 'молоко' })).toEqual([]);
+      expect(
+        (await FoodService.getFoodsPaginated(1, 0, { searchTerm: 'pão' })).map((row) => row.id)
+      ).toEqual([uppercaseAccented.id]);
+      expect(await FoodService.getFoodsPaginated(1, 1, { searchTerm: 'pão' })).toEqual([]);
+      expect(
+        (await WorkoutService.getWorkoutHistory(undefined, 1, 0, { searchTerm: 'жИМ' })).map(
+          (row) => row.id
+        )
+      ).toEqual([workout.id]);
+      expect(
+        await WorkoutService.getWorkoutHistory(undefined, 1, 1, { searchTerm: 'жИМ' })
+      ).toEqual([]);
+    } finally {
+      fetch.mockRestore();
+      sqlite.close();
+    }
   });
 });
 

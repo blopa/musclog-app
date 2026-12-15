@@ -2,7 +2,7 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { database } from '@/database/database-instance';
-import { containsAllChunks } from '@/database/likeSearch';
+import { fetchSearchPage, nameSearch } from '@/database/likeSearch';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
@@ -292,14 +292,15 @@ export class WorkoutService {
   }
 
   private static async fetchCompletedLogs(query: CompletedLogsQuery): Promise<WorkoutLog[]> {
-    const build = () => {
+    return withWorkoutRepair(() => {
       const { timeframe, limit, offset, templateId, filters } = query;
       let logs = database
         .get<WorkoutLog>('workout_logs')
         .query(
           Q.where('completed_at', Q.notEq(null)),
           Q.where('deleted_at', Q.eq(null)),
-          Q.sortBy('started_at', Q.desc)
+          Q.sortBy('started_at', Q.desc),
+          Q.sortBy('id', Q.asc)
         );
 
       if (timeframe) {
@@ -317,22 +318,18 @@ export class WorkoutService {
         logs = logs.extend(Q.where('type', Q.oneOf([...filters.types])));
       }
 
-      const nameCondition = filters?.searchTerm
-        ? containsAllChunks('workout_name', filters.searchTerm)
-        : null;
-      if (nameCondition) {
-        logs = logs.extend(nameCondition);
+      const search = nameSearch('workout_name', filters?.searchTerm ?? '');
+      if (search) {
+        logs = logs.extend(search.condition);
       }
 
-      // WatermelonDB requires Q.take() when using Q.skip(), and skip must come before take.
-      if (limit) {
-        logs = logs.extend(...(offset ? [Q.skip(offset)] : []), Q.take(limit));
-      }
-
-      return logs;
-    };
-
-    return withWorkoutRepair(() => build().fetch());
+      return fetchSearchPage(
+        logs,
+        limit,
+        offset,
+        search?.needsVerification ? (log) => search.matches(log.workoutName) : undefined
+      );
+    });
   }
 
   static async getWorkoutLogsByWorkoutName(

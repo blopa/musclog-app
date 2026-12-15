@@ -4,10 +4,9 @@ import { CURRENT_ONBOARDING_VERSION, TEMP_NUTRITION_PLAN } from '@/constants/mis
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { finishOnboarding } from '@/services/onboardingCompletion';
+import { finishOnboarding, saveAcceptedNutritionPlan } from '@/services/onboardingCompletion';
 import { applyTrainingSetup } from '@/utils/applyTrainingSetup';
 import type { NutritionPlan } from '@/utils/nutritionCalculator';
-import { PROFILE_ROUTE } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
 import type { TrainingSetupData } from '@/utils/onboardingTraining';
 
@@ -81,7 +80,6 @@ describe('finishOnboarding', () => {
   it('on workout focus, saves no nutrition goal, applies training with workout track, and completes onboarding', async () => {
     await finishOnboarding({
       focus: 'workout',
-      context: 'onboarding',
       training: SAMPLE_TRAINING,
       plan: SAMPLE_PLAN,
       mode: 'quick',
@@ -97,7 +95,6 @@ describe('finishOnboarding', () => {
   it('on nutrition focus, saves the nutrition goal, skips training setup even if passed, completes onboarding, and routes to health-connect/home', async () => {
     const nativeResult = await finishOnboarding({
       focus: 'nutrition',
-      context: 'onboarding',
       training: SAMPLE_TRAINING,
       plan: SAMPLE_PLAN,
       eatingPhase: 'cut',
@@ -121,7 +118,6 @@ describe('finishOnboarding', () => {
 
     const webResult = await finishOnboarding({
       focus: 'nutrition',
-      context: 'onboarding',
       training: null,
       plan: SAMPLE_PLAN,
       isWeb: true,
@@ -132,7 +128,6 @@ describe('finishOnboarding', () => {
   it('on both focus, saves the goal, applies training with both track, completes onboarding, and routes to first-workout', async () => {
     const result = await finishOnboarding({
       focus: 'both',
-      context: 'onboarding',
       training: SAMPLE_TRAINING,
       plan: SAMPLE_PLAN,
       mode: 'personalized',
@@ -146,18 +141,22 @@ describe('finishOnboarding', () => {
     expect(result.route).toBe('/app/onboarding/first-workout?mode=personalized&quickTotal=10');
   });
 
-  it('on profile context, saves the goal, cleans up TEMP_NUTRITION_PLAN, never completes onboarding or applies training, and returns PROFILE_ROUTE', async () => {
-    const result = await finishOnboarding({
-      focus: 'both',
-      context: 'profile',
-      training: SAMPLE_TRAINING,
-      plan: SAMPLE_PLAN,
-    });
+  it('saves an explicitly accepted profile plan and clears temp after save', async () => {
+    await saveAcceptedNutritionPlan(SAMPLE_PLAN, 'cut', true);
 
     expect(mockSaveGoals).toHaveBeenCalledTimes(1);
     expect(mockApplyTrainingSetup).not.toHaveBeenCalled();
     expect(mockSetOnboardingCompleted).not.toHaveBeenCalled();
     expect(mockRemoveItem).toHaveBeenCalledWith(TEMP_NUTRITION_PLAN);
-    expect(result.route).toBe(PROFILE_ROUTE);
+  });
+
+  it('preserves TEMP_NUTRITION_PLAN when saving an accepted profile plan fails', async () => {
+    mockSaveGoals.mockRejectedValueOnce(new Error('save failed'));
+
+    await expect(saveAcceptedNutritionPlan(SAMPLE_PLAN, 'maintain', false)).rejects.toThrow(
+      'save failed'
+    );
+
+    expect(mockRemoveItem).not.toHaveBeenCalled();
   });
 });

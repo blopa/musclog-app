@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { Units } from '@/constants/settings';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { calendarDateFromRecordDay } from '@/utils/calendarDate';
 import { type DataLogFilterState, EMPTY_FILTERS, selectedDateRange } from '@/utils/dataLogFilters';
 import { metricDisplayUnit, metricValueToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 
@@ -84,7 +85,7 @@ async function readMetric(metric: UserMetric): Promise<DataLogEntry<UserMetricSo
 
   return {
     source: { id: metric.id, type, valueInMetric, unit: decrypted.unit },
-    dateTimestamp: decrypted.date,
+    dateTimestamp: calendarDateFromRecordDay(decrypted.date, metric.timezone).getTime(),
   };
 }
 

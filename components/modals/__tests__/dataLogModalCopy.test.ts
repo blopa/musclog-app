@@ -20,7 +20,10 @@ const t = ((key: string, options?: unknown) =>
     ? `${key}|${JSON.stringify(options)}`
     : key) as never;
 
-function copyFor(variant: DataLogModalVariant, units: 'metric' | 'imperial' = 'metric') {
+function copyFor<Variant extends DataLogModalVariant>(
+  variant: Variant,
+  units: 'metric' | 'imperial' = 'metric'
+) {
   return getDataLogModalTranslations(variant, t, {
     units,
     formatEnergyWithUnit: (kcal) => `${kcal} kcal`,
@@ -59,7 +62,21 @@ describe('getDataLogModalTranslations', () => {
   });
 
   it('writes calories and macros under a food, a meal and a logged entry', () => {
-    const item = { id: '1', name: 'Oats', calories: 380, protein: 13.04, carbs: 66, fat: 6.9 };
+    const item = {
+      id: '1',
+      name: 'Oats',
+      icon: 'restaurant' as const,
+      iconColor: '#111111',
+      iconBgColor: '#eeeeee',
+      calories: 380,
+      protein: 13.04,
+      carbs: 66,
+      fat: 6.9,
+      mealId: 'meal-1',
+      logId: 'log-1',
+      isFavorite: false,
+      isAiGenerated: false,
+    };
 
     for (const variant of ['meal', 'food', 'nutrition_log'] as const) {
       const subtitle = copyFor(variant).formatItemSubtitle(item);
@@ -74,6 +91,9 @@ describe('getDataLogModalTranslations', () => {
     const subtitle = copyFor('exercise').formatItemSubtitle({
       id: '1',
       name: 'Row',
+      icon: 'fitness_center',
+      iconColor: '#111111',
+      iconBgColor: '#eeeeee',
       muscleGroup: 'Back',
       equipmentType: 'Cable',
     });
@@ -83,11 +103,27 @@ describe('getDataLogModalTranslations', () => {
     expect(subtitle).toContain('exercises.equipmentTypes.cable');
   });
 
+  it('shows the chat message preview as its subtitle', () => {
+    const subtitle = copyFor('chatMessage').formatItemSubtitle({
+      id: 'chat-1',
+      name: 'Coach',
+      icon: 'chat',
+      iconColor: '#111111',
+      iconBgColor: '#eeeeee',
+      messageText: 'Preview',
+    });
+
+    expect(subtitle).toBe('Preview');
+  });
+
   it('shows a metric value with its unit', () => {
     expect(
       copyFor('userMetric').formatItemSubtitle({
         id: '1',
         name: 'Weight',
+        icon: 'monitor_weight',
+        iconColor: '#111111',
+        iconBgColor: '#eeeeee',
         metricValue: 80.04,
         metricUnit: 'kg',
       })
@@ -95,7 +131,16 @@ describe('getDataLogModalTranslations', () => {
   });
 
   it('puts a goal target weight in the units the person chose', () => {
-    const goal = { id: '1', name: 'Goal', goalCalories: 2000, goalTargetWeight: 100 };
+    const goal = {
+      id: '1',
+      name: 'Goal',
+      icon: 'restaurant' as const,
+      iconColor: '#111111',
+      iconBgColor: '#eeeeee',
+      goalCalories: 2000,
+      goalEatingPhase: 'cut',
+      goalTargetWeight: 100,
+    };
 
     expect(copyFor('nutritionGoal', 'metric').formatItemSubtitle(goal)).toContain(
       '"targetWeight":100'

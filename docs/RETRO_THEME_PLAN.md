@@ -1,7 +1,7 @@
 # Retro theme plan: a Memphis skin for Musclog
 
 Status: P0 to P5 shipped, P6 and P7 in progress (written 2026-12-11, updated 2026-12-12). An active plan (see "Keep documentation in sync" in `AGENTS.md`):
-update the status table as phases ship, fold the lasting rules into `AGENTS.md` (Theme) and `docs/DESIGN.md` (Skins),
+update the status table as phases ship, fold the lasting rules into `AGENTS.md` (Theme) and `docs/DESIGN_SKINS.md`,
 move the library review into `docs/RESEARCH.md`, and delete this file when it is done.
 
 ## Why
@@ -116,8 +116,7 @@ layer.**
 - `AGENTS.md` (Theme): the sentence "A theme carries no component-level presentation flags" gives way to the skin rule:
   a theme may carry a skin, which is geometry as numbers; components never branch on a theme id; palette-only themes use
   `flat`; Retro-only literals (the swatches) live in `theme.skin.js`, not in components.
-- `docs/DESIGN.md`: a "Skins" section next to the palettes (the numbers above, the two tiers, the plate rule, decoration
-  and type rules, the website exception).
+- `docs/DESIGN_SKINS.md` covers the numbers above, the two tiers, the plate rule, decoration and type rules, and the website exception.
 - `components/__tests__/deslopGuards.test.ts`: every ceiling stays where it is. Files under `components/skin/` get a
   named, reasoned allowlist for the few things the skin legitimately needs (an outline, an offset layer, the display
   family), and a new guard fails on `themeId ===` or a theme id string in a component.
@@ -188,7 +187,7 @@ Screens do not change; only the shared components do, plus decoration presets on
 - [x] `theme.color.js`, `theme.skin.js`, `skinIdOf`, `utils/skin.ts`, `Theme.skin`.
 - [x] The dark Retro palette; the summary card's ink tokens and audit; Loggy's greens; `npm run check-palette` passes.
 - [x] `utils/__tests__/skin.test.ts`.
-- [ ] `AGENTS.md`, `docs/DESIGN.md` and `README.md` for the skin rule and the dark Retro.
+- [ ] `AGENTS.md`, `docs/DESIGN.md`, `docs/DESIGN_SKINS.md` and `README.md` for the skin rule and the dark Retro.
 - [ ] `deslopGuards` scoped allowlist for `components/skin/`, and the theme-id guard.
 - [ ] The ten locale descriptions of Retro (the first draft described a light theme).
 - [ ] Regenerate the Game Boy palette (`npm run gb:gen-themes`).

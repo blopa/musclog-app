@@ -29,7 +29,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { finishOnboarding } from '@/services/onboardingCompletion';
+import { finishOnboarding, saveAcceptedNutritionPlan } from '@/services/onboardingCompletion';
 import { inBackground } from '@/utils/inBackground';
 import { type NutritionPlan } from '@/utils/nutritionCalculator';
 import {
@@ -311,15 +311,22 @@ export default function NutritionGoalsResults() {
 
     setIsSaving(true);
     try {
-      const training = isProfileContext
-        ? null
-        : parseTrainingSetup(await AsyncStorage.getItem(TRAINING_SETUP_DATA));
+      if (isProfileContext) {
+        if (aiGenerated && parsedPlan) {
+          await saveAcceptedNutritionPlan(parsedPlan, eatingPhase, useBfForCalculations);
+        } else {
+          await AsyncStorage.removeItem(TEMP_NUTRITION_PLAN);
+        }
+
+        router.replace(toHref(PROFILE_ROUTE));
+        return;
+      }
+
+      const training = parseTrainingSetup(await AsyncStorage.getItem(TRAINING_SETUP_DATA));
       const result = await finishOnboarding({
         focus: trackingFocus,
-        context: isProfileContext ? 'profile' : 'onboarding',
         training,
         plan: aiGenerated ? parsedPlan : null,
-        saveNutritionGoal: aiGenerated,
         eatingPhase,
         useBfForCalculations,
         isWeb: Platform.OS === 'web',

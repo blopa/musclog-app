@@ -13,6 +13,9 @@ sources:
   - components/modals/DataLogModal.tsx
   - components/modals/dataLogModals.tsx
   - components/modals/dataLogModalCopy.ts
+  - components/modals/dataLogActions.ts
+  - database/services/dataLogDependencies.ts
+  - database/services/WorkoutService.ts
   - components/modals/DataLogFilterSheet.tsx
   - components/modals/DataLogFilterChips.tsx
   - components/modals/DataSettingsModal.tsx
@@ -65,6 +68,10 @@ tests:
   - utils/__tests__/dataLogFilters.test.ts
   - hooks/__tests__/usePaginatedDataLog.test.ts
   - database/services/__tests__/dataLogFilters.integration.test.ts
+  - database/services/__tests__/dataLogDependencies.integration.test.ts
+  - components/modals/__tests__/dataLogActions.test.ts
+  - components/modals/__tests__/dataLogModalCopy.test.ts
+  - hooks/__tests__/useFoodDataLogs.test.ts
   - components/modals/__tests__/DataLogFilterSheet.dom.test.tsx
   - components/modals/__tests__/GenericEditModal.dom.test.tsx
 settings: [require_export_encryption, advanced_data_management]
@@ -97,7 +104,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - `storage`: "Storage" ("See what Musclog keeps on this device and free up space") shows the database, photos and caches, and can clear the caches that can be rebuilt.
 - `clear-app-data`: "Clear app data" (red) deletes the database, settings, cached files and saved media after authentication.
 - `optical-transfer`: a pointer to [sharing-and-transfer](sharing-and-transfer.md), the device-to-device copy.
-- `data-lists`: the "Manage … data" lists (`DataLogModal`) paginate 20 rows per page. Five lists (nutrition logs, foods, exercises, workout logs, body metrics) have a filter button next to the search box that opens `DataLogFilterSheet` (draft edits, Apply/Reset) and renders removable active-filter chips (`DataLogFilterChips`). The exercise list's muscle-group chips are families of stored names (Core also finds `abdomen` and `abs`, Arms `biceps` and `triceps`, Legs `quads`). All filters run in the database query; name search runs in the query for foods, exercises and workout logs, and stays on loaded rows for nutrition logs (encrypted names) and body metrics (translated labels), showing a hint when more rows exist. A list that fails to load shows "Something went wrong" with a "Try again" button (`data-log-load-failed`) in place of the empty state, whether the first page or a later one failed.
+- `data-lists`: the "Manage … data" lists (`DataLogModal`) paginate 20 rows per page. Five lists (nutrition logs, foods, exercises, workout logs, body metrics) have a filter button next to the search box that opens `DataLogFilterSheet` (draft edits, Apply/Reset) and renders removable active-filter chips (`DataLogFilterChips`). The exercise list's muscle-group chips are families of stored names (Core also finds `abdomen` and `abs`, Arms `biceps` and `triceps`, Legs `quads`). Food, exercise and workout searches cover the whole filtered list. Food and workout names match mixed case, including Cyrillic and accented letters. Food search includes all matching English and app-language foundation names. Nutrition logs and body metrics group by the day in each entry’s recorded time zone. They search loaded rows only and show a hint when more rows exist. Chat messages show a preview below the sender. A list that fails to load shows "Something went wrong" with a "Try again" button (`data-log-load-failed`) in place of the empty state, whether the first page or a later one failed.
 
 ## User navigation
 
@@ -140,6 +147,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 ## Implementation references
 
 - Screens: `components/modals/DataSettingsModal.tsx` (entry), `DataLogModal.tsx` (one launcher per list in `dataLogModals.tsx`, each list's wording in `dataLogModalCopy.ts`), `DataLogFilterSheet.tsx`, `DataLogFilterChips.tsx`, `LocalBackupsModal.tsx`, `StorageUsageModal.tsx`, `WorkoutImportModal.tsx`, `ImportWorkoutsModal.tsx`.
+- Each list pairs its own row type with a subtitle formatter. `components/modals/dataLogActions.ts` defines the supported actions and builds deletion warnings from the live counts in `database/services/dataLogDependencies.ts`.
 - Data-list paging and filters: `utils/dataLogFilters.ts`, `database/models/muscleGroupFamily.ts` (`MUSCLE_GROUP_FILTER`), `hooks/usePaginatedDataLog.ts`, `hooks/useAppendedPages.ts`, `hooks/useDebouncedValue.ts`, `hooks/useFoodDataLogs.ts`, `hooks/useFoodsDataLogs.ts`, `hooks/useExerciseDataLogs.ts`, `hooks/useWorkoutLogDataLogs.ts`, `hooks/useUserMetricDataLogs.ts`, `database/likeSearch.ts`.
 - Export and restore: `database/exportDb.ts`, `database/exportDbCore.ts`, `database/importDb.ts`, `database/legacyV1Import.ts`.
 - Safety copies: `database/preMigrationBackup.ts` (`createPreRestoreBackup`), `database/webBackupPayloadStore.ts`.

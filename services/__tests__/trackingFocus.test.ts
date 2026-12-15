@@ -11,6 +11,7 @@ import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 const mockGet = jest.fn();
 const mockGetNavSlot = jest.fn();
 const mockGetHomeActions = jest.fn();
+const mockUpdateSettingValues = jest.fn();
 const mockSetSettingValues = jest.fn();
 const mockRefreshAllNotifications = jest.fn();
 
@@ -19,7 +20,7 @@ jest.mock('@/database/services/SettingsService', () => ({
     get: (...args: unknown[]) => mockGet(...args),
     getNavSlot: (...args: unknown[]) => mockGetNavSlot(...args),
     getHomeActions: () => mockGetHomeActions(),
-    setSettingValues: (...args: unknown[]) => mockSetSettingValues(...args),
+    updateSettingValues: (...args: unknown[]) => mockUpdateSettingValues(...args),
   },
 }));
 
@@ -30,7 +31,9 @@ jest.mock('@/services/notificationRefresh', () => ({
 describe('setTrackingFocus', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockSetSettingValues.mockResolvedValue(undefined);
+    mockUpdateSettingValues.mockImplementation(async (readUpdates: () => Promise<unknown[]>) => {
+      mockSetSettingValues(await readUpdates());
+    });
     mockRefreshAllNotifications.mockResolvedValue(undefined);
   });
 
@@ -64,6 +67,8 @@ describe('setTrackingFocus', () => {
     expect(mockGetNavSlot).toHaveBeenCalledWith(3);
     expect(mockGetHomeActions).toHaveBeenCalledTimes(1);
 
+    expect(mockUpdateSettingValues).toHaveBeenCalledTimes(1);
+    expect(mockUpdateSettingValues).toHaveBeenCalledWith(expect.any(Function));
     expect(mockSetSettingValues).toHaveBeenCalledTimes(1);
     expect(mockSetSettingValues).toHaveBeenCalledWith([
       { type: TRACKING_FOCUS_SETTING_TYPE, value: 'workout' },
@@ -100,6 +105,7 @@ describe('setTrackingFocus', () => {
 
     await setTrackingFocus('nutrition');
 
+    expect(mockUpdateSettingValues).toHaveBeenCalledTimes(1);
     expect(mockSetSettingValues).toHaveBeenCalledTimes(1);
     expect(mockSetSettingValues).toHaveBeenCalledWith([
       { type: TRACKING_FOCUS_SETTING_TYPE, value: 'nutrition' },

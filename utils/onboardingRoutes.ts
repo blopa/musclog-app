@@ -257,38 +257,28 @@ export function routeAfterCycleQuestion(
   return routeAfter('personalized', focus, 'cycleQuestion', { path, cycleTracking });
 }
 
-export type ResultsContext = 'onboarding' | 'profile';
-
 export function resolveResultsCompletion({
-  context,
   hasTraining,
   focus,
   isWeb,
   mode,
   total,
 }: {
-  context: ResultsContext;
   hasTraining: boolean;
   focus: TrackingFocus;
   isWeb: boolean;
   mode: OnboardingMethod;
   total?: number;
-}): { applyTraining: boolean; completeOnboarding: boolean; route: string } {
-  if (context === 'profile') {
-    return { applyTraining: false, completeOnboarding: false, route: PROFILE_ROUTE };
-  }
-
+}): { applyTraining: boolean; route: string } {
   if (hasTraining && tracksWorkouts(focus)) {
     return {
       applyTraining: true,
-      completeOnboarding: true,
       route: onboardingRoute(mode, focus, 'firstWorkout', { total }),
     };
   }
 
   return {
     applyTraining: false,
-    completeOnboarding: true,
     route: isWeb ? HOME_ROUTE : '/app/onboarding/health-connect?nextRoute=/app',
   };
 }

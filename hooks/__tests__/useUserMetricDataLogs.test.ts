@@ -33,10 +33,16 @@ const getMetricsHistory = UserMetricService.getMetricsHistory as jest.Mock;
 
 const TIMESTAMP = new Date(2026, 5, 10).getTime();
 
-function makeMetric(id: string, value: number, type = 'weight') {
-  const getDecrypted = jest.fn(async () => ({ value, unit: 'kg', date: TIMESTAMP }));
+function makeMetric(
+  id: string,
+  value: number,
+  type = 'weight',
+  date = TIMESTAMP,
+  timezone?: string
+) {
+  const getDecrypted = jest.fn(async () => ({ value, unit: 'kg', date }));
 
-  return { id, type, getDecrypted } as unknown as UserMetric & {
+  return { id, type, date, timezone, getDecrypted } as unknown as UserMetric & {
     getDecrypted: jest.Mock;
   };
 }
@@ -72,6 +78,23 @@ describe('useUserMetricDataLogs', () => {
     expect(imperial.value).toBeCloseTo(176.4, 0);
     expect(imperial.unit).toBe('lbs');
   });
+
+  it.each([
+    ['-05:00', 9],
+    ['+09:00', 10],
+  ] as const)(
+    'groups a metric by its stored %s timezone calendar day',
+    async (timezone, expectedDay) => {
+      const date = Date.UTC(2026, 5, 10, 1);
+      getMetricsHistory.mockResolvedValue([makeMetric('tz', 80, 'weight', date, timezone)]);
+      const hook = render();
+      await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+
+      expect(hook.result.current.dayGroups[0].dateTimestamp).toBe(
+        new Date(2026, 5, expectedDay).getTime()
+      );
+    }
+  );
 
   it('re-presents loaded rows on a units change without reading or fetching again', async () => {
     const metric = makeMetric('w1', 80);

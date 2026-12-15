@@ -117,6 +117,42 @@ describe('useKeyedAsync', () => {
     expect(result.current.value).toBe('b');
   });
 
+  it('treats a return to the same input as a new load generation', async () => {
+    const secondA = deferred<string>();
+    const pendingB = deferred<string>();
+    let aCalls = 0;
+    const { result, rerender } = setup(
+      (input) => {
+        if (input === 'b') {
+          return pendingB.promise;
+        }
+
+        return aCalls++ === 0 ? Promise.resolve('first a') : secondA.promise;
+      },
+      { input: 'a' }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    rerender({ input: 'b' });
+    rerender({ input: 'a' });
+
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: true });
+    expect(shownPrevious(result)).toEqual({ previous: 'first a', isLoading: true });
+
+    await act(async () => {
+      pendingB.resolve('superseded b');
+      await pendingB.promise;
+    });
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: true });
+    expect(shownPrevious(result)).toEqual({ previous: 'first a', isLoading: true });
+
+    await act(async () => {
+      secondA.resolve('second a');
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.value).toBe('second a');
+  });
+
   it('does not load again for the same input', async () => {
     const load = jest.fn(async (input: string) => `loaded ${input}`);
     const { result, rerender } = setup(load, { input: 'a' });

@@ -11,9 +11,7 @@ import type { FoodListFilters } from '@/database/services/FoodService';
 import type { NutritionLogListFilters } from '@/database/services/NutritionService';
 import type { WorkoutHistoryFilters } from '@/database/services/WorkoutService';
 import {
-  localDayClosedRangeMaxMs,
-  localDayKeyPlusCalendarDays,
-  localDayStartMs,
+  localDayClosedRangeForLastCalendarDays,
   utcDayKeyFromLocalDate,
 } from '@/utils/calendarDate';
 
@@ -290,11 +288,11 @@ export function resolveDateRange(
   }
 
   const days = PRESET_DAYS[preset];
-  const startDate = localDayKeyPlusCalendarDays(localDayStartMs(now), -(days - 1));
+  const { startDate, endDate } = localDayClosedRangeForLastCalendarDays(now, days);
 
   return {
     startDate,
-    endDate: localDayClosedRangeMaxMs(now),
+    endDate,
     startDayKey: utcDayKeyFromLocalDate(new Date(startDate)),
     endDayKey: utcDayKeyFromLocalDate(now),
   };

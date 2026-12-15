@@ -1,4 +1,3 @@
-import { Q } from '@nozbe/watermelondb';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import type { TFunction } from 'i18next';
 import { Inbox, SearchX } from 'lucide-react-native';
@@ -14,23 +13,22 @@ import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
-import { database } from '@/database';
-import { ChatService } from '@/database/services/ChatService';
-import { ExerciseService } from '@/database/services/ExerciseService';
-import { FoodPortionService } from '@/database/services/FoodPortionService';
-import { FoodService } from '@/database/services/FoodService';
-import { MealService } from '@/database/services/MealService';
-import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
-import { NutritionGoalService } from '@/database/services/NutritionGoalService';
-import { NutritionService } from '@/database/services/NutritionService';
-import { UserMetricService } from '@/database/services/UserMetricService';
-import { WorkoutService } from '@/database/services/WorkoutService';
-import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
+import type { ChatMessageDataDisplayItem } from '@/hooks/useChatMessageDataLogs';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import type { ExerciseDataDisplayItem } from '@/hooks/useExerciseDataLogs';
+import type { FoodDataDisplayItem } from '@/hooks/useFoodDataLogs';
 import { useFoodMass } from '@/hooks/useFoodMass';
+import type { FoodPortionDisplayItem } from '@/hooks/useFoodPortionDataLogs';
+import type { FoodLibraryDisplayItem } from '@/hooks/useFoodsDataLogs';
+import type { MealDataDisplayItem } from '@/hooks/useMealDataLogs';
+import type { NutritionCheckinDisplayItem } from '@/hooks/useNutritionCheckinDataLogs';
+import type { NutritionGoalDisplayItem } from '@/hooks/useNutritionGoalDataLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import type { UserMetricDataDisplayItem } from '@/hooks/useUserMetricDataLogs';
+import type { WorkoutLogDataDisplayItem } from '@/hooks/useWorkoutLogDataLogs';
+import type { WorkoutTemplateDataDisplayItem } from '@/hooks/useWorkoutTemplateDataLogs';
 import { type DataLogFilterState, EMPTY_FILTERS, isFiltered } from '@/utils/dataLogFilters';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -42,6 +40,7 @@ import CreateExerciseModal from './CreateExerciseModal';
 import { CreateFoodPortionModal } from './CreateFoodPortionModal';
 import { CreateMealModal } from './CreateMealModal';
 import CreateWorkoutModal from './CreateWorkoutModal';
+import type { DataLogActions } from './dataLogActions';
 import { DataLogFilterButton, DataLogFilterChips } from './DataLogFilterChips';
 import { DataLogFilterSheet } from './DataLogFilterSheet';
 import { DataLogItemCard, DataLogItemCardSkeleton } from './DataLogItemCard';
@@ -54,26 +53,29 @@ import {
   getCreateInitialValues,
   getEditFields,
 } from './GenericEditModal/entityEditConfig';
+import type { EditFormValues } from './GenericEditModal/types';
 import { useEditRecord } from './GenericEditModal/useEditRecord';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 
-export type DataLogModalVariant =
-  | 'meal'
-  | 'nutrition_log'
-  | 'food'
-  | 'foodPortion'
-  | 'exercise'
-  | 'workoutLog'
-  | 'workoutTemplate'
-  | 'userMetric'
-  | 'nutritionGoal'
-  | 'nutritionCheckin'
-  | 'chatMessage';
+export type DataLogItems = {
+  meal: MealDataDisplayItem;
+  nutrition_log: FoodDataDisplayItem;
+  food: FoodLibraryDisplayItem;
+  foodPortion: FoodPortionDisplayItem;
+  exercise: ExerciseDataDisplayItem;
+  workoutLog: WorkoutLogDataDisplayItem;
+  workoutTemplate: WorkoutTemplateDataDisplayItem;
+  userMetric: UserMetricDataDisplayItem;
+  nutritionGoal: NutritionGoalDisplayItem;
+  nutritionCheckin: NutritionCheckinDisplayItem;
+  chatMessage: ChatMessageDataDisplayItem;
+};
+
+export type DataLogModalVariant = keyof DataLogItems;
 
 export function getEmptyStateIconName(
   variant: DataLogModalVariant
 ): ComponentProps<typeof MaterialIcons>['name'] {
-  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (variant) {
     case 'exercise':
     case 'workoutLog':
@@ -89,14 +91,25 @@ export function getEmptyStateIconName(
       return 'event-note';
     case 'chatMessage':
       return 'chat';
-    default:
+    case 'meal':
+    case 'food':
+    case 'nutrition_log':
       return 'restaurant-menu';
   }
 }
 
-function getCreateModalTitle(variant: DataLogModalVariant, t: TFunction): string {
-  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
+function getCreateModalTitle(variant: DataLogModalVariant, t: TFunction): string | null {
   switch (variant) {
+    case 'meal':
+      return t('food.createMeal.title');
+    case 'food':
+      return t('food.createFood.title');
+    case 'foodPortion':
+      return t('food.createPortion.title');
+    case 'exercise':
+      return t('exercises.createExercise.title');
+    case 'workoutTemplate':
+      return t('workouts.createTemplate.title');
     case 'chatMessage':
       return t('coach.chatMessages.createMessage');
     case 'userMetric':
@@ -105,43 +118,14 @@ function getCreateModalTitle(variant: DataLogModalVariant, t: TFunction): string
       return t('goalsManagement.newGoal');
     case 'nutritionCheckin':
       return t('goalsManagement.createCheckin');
-    default:
-      return t('common.createNew');
+    case 'workoutLog':
+    case 'nutrition_log':
+      return null;
   }
 }
 
-export type DataLogDisplayItem = {
-  id: string;
-  name: string;
-  calories?: number;
-  protein?: number;
-  carbs?: number;
-  fat?: number;
-  icon: string;
-  iconColor: string;
-  iconBgColor: string;
-  isFavorite?: boolean;
-  muscleGroup?: string;
-  equipmentType?: string;
-  source?: string;
-  isCompleted?: boolean;
-  totalVolume?: number;
-  description?: string;
-  metricValue?: number;
-  metricUnit?: string;
-  portionGramWeight?: number;
-  goalCalories?: number;
-  goalEatingPhase?: string;
-  goalTargetWeight?: number | null;
-  isDynamic?: boolean;
-  checkinTargetWeight?: number | null;
-  checkinTargetBodyFat?: number | null;
-  status?: string;
-  chatMessageText?: string;
-};
-
-export type DataLogModalData = {
-  dayGroups: { date: string; dateTimestamp: number; items: DataLogDisplayItem[] }[];
+export type DataLogModalData<Variant extends DataLogModalVariant> = {
+  dayGroups: { date: string; dateTimestamp: number; items: DataLogItems[Variant][] }[];
   isLoading: boolean;
   isLoadingMore: boolean;
   hasMore: boolean;
@@ -175,14 +159,15 @@ export type DataLogFiltering = {
   onChange: (filters: DataLogFilterState) => void;
 };
 
-type DataLogModalProps = {
+type DataLogModalProps<Variant extends DataLogModalVariant> = {
   visible: boolean;
   onClose: () => void;
-  variant: DataLogModalVariant;
+  variant: Variant;
+  actions: DataLogActions;
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
   filtering?: DataLogFiltering;
-} & DataLogModalData;
+} & DataLogModalData<Variant>;
 
 function NoResults({ onClearFilters }: { onClearFilters?: () => void }) {
   const theme = useTheme();
@@ -210,10 +195,11 @@ function NoResults({ onClearFilters }: { onClearFilters?: () => void }) {
   );
 }
 
-export function DataLogModal({
+export function DataLogModal<Variant extends DataLogModalVariant>({
   visible,
   onClose,
   variant,
+  actions,
   searchQuery,
   onSearchQueryChange,
   filtering,
@@ -225,14 +211,14 @@ export function DataLogModal({
   searchesLoadedRowsOnly = false,
   loadMore,
   refresh,
-}: DataLogModalProps) {
+}: DataLogModalProps<Variant>) {
   const theme = useTheme();
   const plated = isPlated(theme.skin);
   const { t } = useTranslation();
   const { isAiConfigured, units } = useSettings();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { formatMass } = useFoodMass();
-  const [selectedItem, setSelectedItem] = useState<DataLogDisplayItem | null>(null);
+  const [selectedItem, setSelectedItem] = useState<DataLogItems[Variant] | null>(null);
   const [showMenu, setShowMenu] = useSubModalVisibility(visible);
   const [deleteModalVisible, setDeleteModalVisible] = useSubModalVisibility(visible);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -244,14 +230,7 @@ export function DataLogModal({
   const [dependencyWarning, setDependencyWarning] = useState<string | null>(null);
   const [isRegenerating, setIsRegenerating] = useState(false);
 
-  const [createMealModalVisible, setCreateMealModalVisible] = useSubModalVisibility(visible);
-  const [createFoodModalVisible, setCreateFoodModalVisible] = useSubModalVisibility(visible);
-  const [createExerciseModalVisible, setCreateExerciseModalVisible] =
-    useSubModalVisibility(visible);
-  const [createFoodPortionModalVisible, setCreateFoodPortionModalVisible] =
-    useSubModalVisibility(visible);
-  const [createWorkoutModalVisible, setCreateWorkoutModalVisible] = useSubModalVisibility(visible);
-  const [createGenericModalVisible, setCreateGenericModalVisible] = useSubModalVisibility(visible);
+  const [createVisible, setCreateVisible] = useSubModalVisibility(visible);
   const [filterSheetVisible, setFilterSheetVisible] = useSubModalVisibility(visible);
 
   const translations = getDataLogModalTranslations(variant, t, {
@@ -274,243 +253,12 @@ export function DataLogModal({
     setEditRecordId(null);
   };
 
-  const handleSaveEdit = async (values: any) => {
+  const handleSaveEdit = async (values: EditFormValues) => {
     await saveEdit(values);
     await refresh();
   };
 
-  const checkMealDependencies = async (mealId: string): Promise<string | null> => {
-    try {
-      const mealFoods = await database
-        .get('meal_foods')
-        .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      if (mealFoods.length > 0) {
-        return t('food.meals.manageMealData.deleteMealWarning', {
-          count: mealFoods.length,
-        });
-      }
-
-      return null;
-    } catch (error) {
-      console.error('Error checking meal dependencies:', error);
-      return null;
-    }
-  };
-
-  const checkFoodDependencies = async (foodId: string): Promise<string | null> => {
-    try {
-      const mealFoods = await database
-        .get('meal_foods')
-        .query(Q.where('food_id', foodId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      const nutritionLogs = await database
-        .get('nutrition_logs')
-        .query(Q.where('food_id', foodId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      if (mealFoods.length > 0 || nutritionLogs.length > 0) {
-        const parts = [];
-        if (mealFoods.length > 0) {
-          parts.push(
-            t('food.manageFoodLibrary.usedInMeals', {
-              count: mealFoods.length,
-            })
-          );
-        }
-
-        if (nutritionLogs.length > 0) {
-          parts.push(
-            t('food.manageFoodLibrary.usedInLogs', {
-              count: nutritionLogs.length,
-            })
-          );
-        }
-
-        return t('food.manageFoodLibrary.deleteFoodWarning', {
-          usage: parts.join(', '),
-        });
-      }
-
-      return null;
-    } catch (error) {
-      console.error('Error checking food dependencies:', error);
-      return null;
-    }
-  };
-
-  const checkFoodPortionDependencies = async (portionId: string): Promise<string | null> => {
-    try {
-      const foodFoodPortions = await database
-        .get('food_food_portions')
-        .query(Q.where('food_portion_id', portionId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      const mealFoods = await database
-        .get('meal_foods')
-        .query(Q.where('portion_id', portionId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      const mealFoodPortions = await database
-        .get('meal_food_portions')
-        .query(Q.where('food_portion_id', portionId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      const nutritionLogs = await database
-        .get('nutrition_logs')
-        .query(Q.where('portion_id', portionId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      if (
-        foodFoodPortions.length > 0 ||
-        mealFoods.length > 0 ||
-        mealFoodPortions.length > 0 ||
-        nutritionLogs.length > 0
-      ) {
-        const parts = [];
-        if (foodFoodPortions.length > 0) {
-          parts.push(
-            t('food.managePortionData.usedInFoods', {
-              count: foodFoodPortions.length,
-            })
-          );
-        }
-
-        if (mealFoods.length > 0 || mealFoodPortions.length > 0) {
-          parts.push(
-            t('food.managePortionData.usedInMeals', {
-              count: mealFoods.length + mealFoodPortions.length,
-            })
-          );
-        }
-
-        if (nutritionLogs.length > 0) {
-          parts.push(
-            t('food.managePortionData.usedInLogs', {
-              count: nutritionLogs.length,
-            })
-          );
-        }
-
-        return t('food.managePortionData.deletePortionWarning', {
-          usage: parts.join(', '),
-        });
-      }
-
-      return null;
-    } catch (error) {
-      console.error('Error checking food portion dependencies:', error);
-      return null;
-    }
-  };
-
-  const checkExerciseDependencies = async (exerciseId: string): Promise<string | null> => {
-    try {
-      const templateExercises = await database
-        .get('workout_template_exercises')
-        .query(Q.where('exercise_id', exerciseId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      const templateExerciseIds = templateExercises.map((te) => te.id);
-      const templateSets =
-        templateExerciseIds.length > 0
-          ? await database
-              .get('workout_template_sets')
-              .query(
-                Q.where('template_exercise_id', Q.oneOf(templateExerciseIds)),
-                Q.where('deleted_at', Q.eq(null))
-              )
-              .fetch()
-          : [];
-
-      const logExercises = await database
-        .get('workout_log_exercises')
-        .query(Q.where('exercise_id', exerciseId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      const logExerciseIds = logExercises.map((le) => le.id);
-      const logSets =
-        logExerciseIds.length > 0
-          ? await database
-              .get('workout_log_sets')
-              .query(
-                Q.where('log_exercise_id', Q.oneOf(logExerciseIds)),
-                Q.where('deleted_at', Q.eq(null))
-              )
-              .fetch()
-          : [];
-
-      if (templateSets.length > 0 || logSets.length > 0) {
-        const parts = [];
-        if (templateSets.length > 0) {
-          parts.push(
-            t('exercises.manageExerciseData.usedInTemplates', {
-              count: templateSets.length,
-            })
-          );
-        }
-
-        if (logSets.length > 0) {
-          parts.push(
-            t('exercises.manageExerciseData.usedInLogs', {
-              count: logSets.length,
-            })
-          );
-        }
-
-        return t('exercises.manageExerciseData.deleteExerciseWarning', {
-          usage: parts.join(', '),
-        });
-      }
-
-      return null;
-    } catch (error) {
-      console.error('Error checking exercise dependencies:', error);
-      return null;
-    }
-  };
-
-  const checkWorkoutTemplateDependencies = async (templateId: string): Promise<string | null> => {
-    try {
-      const schedules = await database
-        .get('schedules')
-        .query(Q.where('template_id', templateId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      if (schedules.length > 0) {
-        return t('workouts.manageWorkoutTemplateData.deleteTemplateWarning', {
-          count: schedules.length,
-        });
-      }
-
-      return null;
-    } catch (error) {
-      console.error('Error checking workout template dependencies:', error);
-      return null;
-    }
-  };
-
-  const checkWorkoutLogDependencies = async (logId: string): Promise<string | null> => {
-    try {
-      return t('workoutLog.manageWorkoutLogData.deleteLogWarning');
-    } catch (error) {
-      console.error('Error checking workout log dependencies:', error);
-      return null;
-    }
-  };
-
-  const checkNutritionGoalDependencies = async (goalId: string): Promise<string | null> => {
-    try {
-      return t('goalsManagement.manageGoalData.deleteGoalWarning');
-    } catch (error) {
-      console.error('Error checking nutrition goal dependencies:', error);
-      return null;
-    }
-  };
-
-  const handleItemPress = (item: DataLogDisplayItem) => {
+  const handleItemPress = (item: DataLogItems[Variant]) => {
     if (isDuplicating) {
       return;
     }
@@ -520,19 +268,13 @@ export function DataLogModal({
   };
 
   const handleToggleFavorite = async () => {
-    if (!selectedItem) {
+    if (!selectedItem || !actions.toggleFavorite) {
       return;
     }
 
     setShowMenu(false);
-
     try {
-      if (variant === 'meal') {
-        await MealService.toggleMealFavorite(selectedItem.id);
-      } else if (variant === 'food') {
-        await FoodService.toggleFavorite(selectedItem.id);
-      }
-
+      await actions.toggleFavorite(selectedItem.id);
       await refresh();
     } catch (error) {
       handleError(error, 'DataLogModal.handleToggleFavorite', {
@@ -559,28 +301,24 @@ export function DataLogModal({
   };
 
   const handleRegenerateCheckins = async () => {
-    if (!selectedItem) {
+    if (!selectedItem || !actions.regenerateCheckins) {
       return;
     }
 
     setIsRegenerating(true);
-
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises
-    setTimeout(async () => {
-      try {
-        await NutritionGoalService.regenerateCheckins(selectedItem.id);
-      } catch (error) {
-        handleError(error, 'DataLogModal.handleRegenerateCheckins', {
-          snackbarMessage: t('common.error'),
-        });
-      } finally {
-        setIsRegenerating(false);
-      }
-    }, 100);
+    try {
+      await actions.regenerateCheckins(selectedItem.id);
+    } catch (error) {
+      handleError(error, 'DataLogModal.handleRegenerateCheckins', {
+        snackbarMessage: t('common.error'),
+      });
+    } finally {
+      setIsRegenerating(false);
+    }
   };
 
   const handleDuplicate = async () => {
-    if (!selectedItem) {
+    if (!selectedItem || !actions.duplicate) {
       return;
     }
 
@@ -588,35 +326,7 @@ export function DataLogModal({
     setIsDuplicating(true);
 
     try {
-      // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
-      switch (variant) {
-        case 'meal':
-          await MealService.duplicateMeal(selectedItem.id);
-          break;
-        case 'food':
-          await FoodService.duplicateFood(selectedItem.id);
-          break;
-        case 'foodPortion':
-          await FoodPortionService.duplicatePortion(selectedItem.id);
-          break;
-        case 'exercise':
-          await ExerciseService.duplicateExercise(selectedItem.id);
-          break;
-        case 'workoutTemplate':
-          await WorkoutTemplateService.duplicateTemplate(selectedItem.id);
-          break;
-        case 'workoutLog':
-          await WorkoutService.duplicateWorkoutLog(selectedItem.id);
-          break;
-        case 'nutrition_log':
-          await NutritionService.duplicateNutritionLog(selectedItem.id);
-          break;
-        case 'userMetric':
-        case 'nutritionGoal':
-        case 'chatMessage':
-          break;
-      }
-
+      await actions.duplicate(selectedItem.id);
       await refresh();
     } catch (error) {
       handleError(error, 'DataLogModal.handleDuplicate', {
@@ -634,30 +344,11 @@ export function DataLogModal({
 
     setShowMenu(false);
 
-    let warning: string | null = null;
-    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
-    switch (variant) {
-      case 'meal':
-        warning = await checkMealDependencies(selectedItem.id);
-        break;
-      case 'food':
-        warning = await checkFoodDependencies(selectedItem.id);
-        break;
-      case 'foodPortion':
-        warning = await checkFoodPortionDependencies(selectedItem.id);
-        break;
-      case 'exercise':
-        warning = await checkExerciseDependencies(selectedItem.id);
-        break;
-      case 'workoutTemplate':
-        warning = await checkWorkoutTemplateDependencies(selectedItem.id);
-        break;
-      case 'workoutLog':
-        warning = await checkWorkoutLogDependencies(selectedItem.id);
-        break;
-      case 'nutritionGoal':
-        warning = await checkNutritionGoalDependencies(selectedItem.id);
-        break;
+    let warning = null;
+    try {
+      warning = (await actions.deleteWarning?.(selectedItem.id, t)) ?? null;
+    } catch (error) {
+      handleError(error, 'DataLogModal.deleteWarning', { showSnackbar: false });
     }
 
     setDependencyWarning(warning);
@@ -672,42 +363,7 @@ export function DataLogModal({
     setIsDeleting(true);
 
     try {
-      switch (variant) {
-        case 'meal':
-          await MealService.deleteMeal(selectedItem.id);
-          break;
-        case 'food':
-          await FoodService.deleteFood(selectedItem.id);
-          break;
-        case 'foodPortion':
-          await FoodPortionService.deleteFoodPortion(selectedItem.id);
-          break;
-        case 'exercise':
-          await ExerciseService.deleteExercise(selectedItem.id);
-          break;
-        case 'workoutTemplate':
-          await WorkoutTemplateService.deleteTemplate(selectedItem.id);
-          break;
-        case 'workoutLog':
-          await WorkoutService.deleteWorkoutLog(selectedItem.id);
-          break;
-        case 'nutrition_log':
-          await NutritionService.deleteNutritionLog(selectedItem.id);
-          break;
-        case 'userMetric':
-          await UserMetricService.deleteMetric(selectedItem.id);
-          break;
-        case 'nutritionGoal':
-          await NutritionGoalService.deleteGoal(selectedItem.id);
-          break;
-        case 'nutritionCheckin':
-          await NutritionCheckinService.delete(selectedItem.id);
-          break;
-        case 'chatMessage':
-          await ChatService.deleteMessage(selectedItem.id);
-          break;
-      }
-
+      await actions.remove(selectedItem.id);
       await refresh();
       setDeleteModalVisible(false);
     } catch (error) {
@@ -727,14 +383,13 @@ export function DataLogModal({
     const menuItems: BottomPopUpMenuItem[] = [];
 
     const { favorite, duplicate } = translations;
-    if (favorite) {
+    if (favorite && actions.toggleFavorite && 'isFavorite' in selectedItem) {
       menuItems.push({
         icon: selectedItem.isFavorite ? FavoriteStarIcon : FavoriteStarBorderIcon,
         iconColor: theme.colors.text.primary,
         title: selectedItem.isFavorite ? favorite.removeTitle : favorite.addTitle,
         description: selectedItem.isFavorite ? favorite.removeDesc : favorite.addDesc,
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onPress: handleToggleFavorite,
+        onPress: () => inBackground(handleToggleFavorite(), 'DataLogModal.handleToggleFavorite'),
       });
     }
 
@@ -746,45 +401,43 @@ export function DataLogModal({
       onPress: handleEdit,
     });
 
-    if (variant === 'nutritionGoal') {
+    if (actions.regenerateCheckins) {
       menuItems.push({
         icon: RegenerateIcon,
         iconColor: theme.colors.text.primary,
         title: t('goalsManagement.manageGoalData.regenerateCheckins'),
         description: t('goalsManagement.manageGoalData.regenerateCheckinsDesc'),
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onPress: handleRegenerateCheckins,
+        onPress: () =>
+          inBackground(handleRegenerateCheckins(), 'DataLogModal.handleRegenerateCheckins'),
         keepOpenOnPress: true,
       });
     }
 
-    if (duplicate) {
+    if (duplicate && actions.duplicate) {
       menuItems.push({
         icon: DuplicateIcon,
         iconColor: theme.colors.text.primary,
         title: duplicate.title,
         description: duplicate.description,
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onPress: handleDuplicate,
+        onPress: () => inBackground(handleDuplicate(), 'DataLogModal.handleDuplicate'),
       });
     }
 
-    const isAppExercise = variant === 'exercise' && selectedItem.source === 'app';
+    const isAppExercise = 'source' in selectedItem && selectedItem.source === 'app';
     if (!isAppExercise) {
       menuItems.push({
         icon: DeleteIcon,
         iconColor: theme.colors.status.error50,
         title: translations.deleteTitle,
         description: translations.deleteDesc,
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onPress: handleDelete,
+        onPress: () => inBackground(handleDelete(), 'DataLogModal.handleDelete'),
       });
     }
 
     return menuItems;
   };
 
-  const renderItem = (item: DataLogDisplayItem, index: number) => (
+  const renderItem = (item: DataLogItems[Variant], index: number) => (
     <DataLogItemCard
       key={item.id}
       index={index}
@@ -793,66 +446,73 @@ export function DataLogModal({
       icon={item.icon}
       iconColor={item.iconColor}
       iconBgColor={item.iconBgColor}
-      isFavorite={Boolean(translations.favorite && item.isFavorite)}
+      isFavorite={Boolean(translations.favorite && 'isFavorite' in item && item.isFavorite)}
       onPress={() => handleItemPress(item)}
     />
   );
 
-  const getCreateAction = (): { title: string; onPress: () => void } | null => {
-    switch (variant) {
-      case 'meal':
-        return {
-          title: t('food.createMeal.title'),
-          onPress: () => setCreateMealModalVisible(true),
-        };
-      case 'food':
-        return {
-          title: t('food.createFood.title'),
-          onPress: () => setCreateFoodModalVisible(true),
-        };
-      case 'foodPortion':
-        return {
-          title: t('food.createPortion.title'),
-          onPress: () => setCreateFoodPortionModalVisible(true),
-        };
-      case 'exercise':
-        return {
-          title: t('exercises.createExercise.title'),
-          onPress: () => setCreateExerciseModalVisible(true),
-        };
-      case 'workoutTemplate':
-        return {
-          title: t('workouts.createTemplate.title'),
-          onPress: () => setCreateWorkoutModalVisible(true),
-        };
-      case 'userMetric':
-        return {
-          title: t('bodyMetrics.addEntry.title'),
-          onPress: () => setCreateGenericModalVisible(true),
-        };
-      case 'nutritionGoal':
-        return {
-          title: t('goalsManagement.newGoal'),
-          onPress: () => setCreateGenericModalVisible(true),
-        };
-      case 'nutritionCheckin':
-        return {
-          title: t('goalsManagement.createCheckin'),
-          onPress: () => setCreateGenericModalVisible(true),
-        };
-      case 'chatMessage':
-        return {
-          title: t('coach.chatMessages.createMessage'),
-          onPress: () => setCreateGenericModalVisible(true),
-        };
-      case 'nutrition_log':
-      case 'workoutLog':
-      default:
-        return null;
-    }
+  const createTitle = getCreateModalTitle(variant, t);
+  const createAction = createTitle
+    ? { title: createTitle, onPress: () => setCreateVisible(true) }
+    : null;
+  const closeCreate = () => setCreateVisible(false);
+  const refreshAfterCreate = () => {
+    inBackground(refresh(), 'DataLogModal.refresh');
+    closeCreate();
   };
 
-  const createAction = getCreateAction();
+  const renderCreateModal = () => {
+    if (!createVisible || !createTitle) {
+      return null;
+    }
+
+    switch (variant) {
+      case 'meal':
+        return <CreateMealModal visible onClose={closeCreate} onSave={refreshAfterCreate} />;
+      case 'food':
+        return (
+          <CreateCustomFoodModal
+            visible
+            trackFoodAfterSave
+            onClose={refreshAfterCreate}
+            isAiEnabled={isAiConfigured}
+          />
+        );
+      case 'exercise':
+        return <CreateExerciseModal visible onClose={closeCreate} />;
+      case 'foodPortion':
+        return (
+          <CreateFoodPortionModal
+            visible
+            onClose={closeCreate}
+            onCreatePortion={refreshAfterCreate}
+          />
+        );
+      case 'workoutTemplate':
+        return <CreateWorkoutModal visible onClose={closeCreate} />;
+      case 'nutrition_log':
+      case 'workoutLog':
+        return null;
+      case 'userMetric':
+      case 'nutritionGoal':
+      case 'nutritionCheckin':
+      case 'chatMessage':
+        return (
+          <GenericEditModal
+            visible
+            onClose={closeCreate}
+            title={createTitle}
+            fields={getCreateFields(variant, units)}
+            initialValues={getCreateInitialValues(variant, units)}
+            hint={variant === 'chatMessage' ? t('ai.disclaimer.editHint') : undefined}
+            onSave={async (values) => {
+              await createRecord(variant, values, { units });
+              await refresh();
+            }}
+          />
+        );
+    }
+  };
 
   const hasActiveFilters = filtering ? isFiltered(filtering.value) : false;
   const searching = searchQuery.trim().length > 0;
@@ -1069,63 +729,7 @@ export function DataLogModal({
           workoutId={pastWorkoutDetailId}
         />
       ) : null}
-      {createMealModalVisible ? (
-        <CreateMealModal
-          visible={createMealModalVisible}
-          onClose={() => setCreateMealModalVisible(false)}
-          onSave={() => {
-            inBackground(refresh(), 'DataLogModal.refresh');
-            setCreateMealModalVisible(false);
-          }}
-        />
-      ) : null}
-      {createFoodModalVisible ? (
-        <CreateCustomFoodModal
-          visible={createFoodModalVisible}
-          trackFoodAfterSave={true}
-          onClose={() => {
-            inBackground(refresh(), 'DataLogModal.refresh');
-            setCreateFoodModalVisible(false);
-          }}
-          isAiEnabled={isAiConfigured}
-        />
-      ) : null}
-      {createExerciseModalVisible ? (
-        <CreateExerciseModal
-          visible={createExerciseModalVisible}
-          onClose={() => setCreateExerciseModalVisible(false)}
-        />
-      ) : null}
-      {createFoodPortionModalVisible ? (
-        <CreateFoodPortionModal
-          visible={createFoodPortionModalVisible}
-          onClose={() => setCreateFoodPortionModalVisible(false)}
-          onCreatePortion={() => {
-            inBackground(refresh(), 'DataLogModal.refresh');
-            setCreateFoodPortionModalVisible(false);
-          }}
-        />
-      ) : null}
-      {createWorkoutModalVisible ? (
-        <CreateWorkoutModal
-          visible={createWorkoutModalVisible}
-          onClose={() => setCreateWorkoutModalVisible(false)}
-        />
-      ) : null}
-      {createGenericModalVisible ? (
-        <GenericEditModal
-          visible={createGenericModalVisible}
-          onClose={() => setCreateGenericModalVisible(false)}
-          title={getCreateModalTitle(variant, t)}
-          fields={getCreateFields(variant, units)}
-          initialValues={getCreateInitialValues(variant, units)}
-          hint={variant === 'chatMessage' ? t('ai.disclaimer.editHint') : undefined}
-          onSave={async (values) => {
-            await createRecord(variant, values, { units });
-            await refresh();
-          }}
-        />
-      ) : null}
+      {renderCreateModal()}
     </FullScreenModal>
   );
 }

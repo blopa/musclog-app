@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import WorkoutLog from '@/database/models/WorkoutLog';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import {
   type DataLogFilterState,
   EMPTY_FILTERS,
@@ -51,7 +52,7 @@ function present(
 }
 
 function read(log: WorkoutLog) {
-  return { source: log, dateTimestamp: log.startedAt };
+  return { source: log, dateTimestamp: localDayStartFromUtcMs(log.startedAt) };
 }
 
 function fetchPage({ limit, offset, query, search }: DataLogPageRequest<DataLogFilterState>) {

@@ -6,6 +6,7 @@ import { database } from '@/database/database-instance';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import type UserMetric from '@/database/models/UserMetric';
 import type UserMetricsNote from '@/database/models/UserMetricsNote';
+import { MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
 import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
 
 const DAY = new Date(2026, 10, 26).getTime();
@@ -120,6 +121,52 @@ describe('ImportedActiveCaloriesPurge', () => {
     expect(purged).toBe(1200);
     const ids = await allMetricIds();
     expect(ids).toEqual([keptRow.id]);
+  });
+
+  it('can retry after an interrupted batch without orphaning notes', async () => {
+    const rows = [];
+    for (let index = 0; index < MAX_BATCH_OPERATIONS; index += 1) {
+      rows.push(await seedMetric({ type: 'active_calories_burned', externalId: `hc-${index}` }));
+    }
+    const manual = await seedMetric({ type: 'active_calories_burned' });
+    await seedNote(rows[0].id, 'imported note');
+    const manualNote = await seedNote(manual.id, 'manual note');
+
+    const realBatch = database.batch.bind(database);
+    const batchSpy = jest.spyOn(database, 'batch');
+    batchSpy.mockImplementationOnce((...records) => realBatch(...records));
+    batchSpy.mockImplementationOnce(async () => {
+      throw new Error('injected batch interruption');
+    });
+
+    try {
+      await expect(ImportedActiveCaloriesPurge.run()).rejects.toThrow(
+        'injected batch interruption'
+      );
+    } finally {
+      batchSpy.mockRestore();
+    }
+
+    const afterFailureMetrics = await database
+      .get<UserMetric>('user_metrics')
+      .query(Q.where('type', 'active_calories_burned'), Q.where('external_id', Q.notEq(null)))
+      .fetch();
+    expect(afterFailureMetrics).toHaveLength(MAX_BATCH_OPERATIONS);
+    const afterFailureNotes = await database
+      .get<UserMetricsNote>('user_metrics_notes')
+      .query()
+      .fetch();
+    expect(afterFailureNotes.map((note) => note.id)).toEqual([manualNote.id]);
+
+    await ImportedActiveCaloriesPurge.run();
+
+    const remainingMetrics = await database.get<UserMetric>('user_metrics').query().fetch();
+    const remainingNotes = await database
+      .get<UserMetricsNote>('user_metrics_notes')
+      .query()
+      .fetch();
+    expect(remainingMetrics.map((row) => row.id)).toEqual([manual.id]);
+    expect(remainingNotes.map((note) => note.id)).toEqual([manualNote.id]);
   });
 
   it('returns 0 on a second run after the rows are gone', async () => {

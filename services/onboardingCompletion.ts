@@ -15,20 +15,14 @@ import {
   inchesToCm,
   type NutritionPlan,
 } from '@/utils/nutritionCalculator';
-import {
-  type OnboardingMethod,
-  resolveResultsCompletion,
-  type ResultsContext,
-} from '@/utils/onboardingRoutes';
+import { type OnboardingMethod, resolveResultsCompletion } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { type TrainingSetupData } from '@/utils/onboardingTraining';
 
 export type FinishOnboardingParams = {
   focus: TrackingFocus;
-  context?: ResultsContext;
   training?: TrainingSetupData | null;
   plan?: NutritionPlan | null;
-  saveNutritionGoal?: boolean;
   eatingPhase?: EatingPhase;
   useBfForCalculations?: boolean;
   isWeb?: boolean;
@@ -106,28 +100,34 @@ async function saveNutritionGoalWithCheckins(
   }
 }
 
+export async function saveAcceptedNutritionPlan(
+  plan: NutritionPlan,
+  eatingPhase: EatingPhase,
+  useBfForCalculations: boolean
+): Promise<void> {
+  await saveNutritionGoalWithCheckins(plan, eatingPhase, useBfForCalculations);
+  await AsyncStorage.removeItem(TEMP_NUTRITION_PLAN);
+}
+
 /**
  * Persists final onboarding state (nutrition goal, training setup, completion flag) according to
  * the chosen tracking focus and returns the next route.
  */
 export async function finishOnboarding({
   focus,
-  context = 'onboarding',
   training = null,
   plan = null,
-  saveNutritionGoal = true,
   eatingPhase = 'maintain',
   useBfForCalculations = false,
   isWeb = false,
   mode = 'quick',
   total,
 }: FinishOnboardingParams): Promise<FinishOnboardingResult> {
-  if (tracksNutrition(focus) && saveNutritionGoal && plan) {
+  if (tracksNutrition(focus) && plan) {
     await saveNutritionGoalWithCheckins(plan, eatingPhase, useBfForCalculations);
   }
 
   const completion = resolveResultsCompletion({
-    context,
     hasTraining: training !== null,
     focus,
     isWeb,
@@ -135,17 +135,11 @@ export async function finishOnboarding({
     total,
   });
 
-  if (context === 'onboarding') {
-    if (completion.applyTraining && training !== null) {
-      await applyTrainingSetup(training, focus);
-    }
-
-    if (completion.completeOnboarding) {
-      await setOnboardingCompleted(CURRENT_ONBOARDING_VERSION);
-    }
-  } else {
-    await AsyncStorage.removeItem(TEMP_NUTRITION_PLAN);
+  if (completion.applyTraining && training !== null) {
+    await applyTrainingSetup(training, focus);
   }
+
+  await setOnboardingCompleted(CURRENT_ONBOARDING_VERSION);
 
   return { route: completion.route };
 }

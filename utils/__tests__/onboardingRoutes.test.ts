@@ -17,9 +17,8 @@ import {
   type PersonalizedPath,
   type PersonalizedScreen,
   PROFILE_RESULTS_ROUTE,
-  PROFILE_ROUTE,
-  resolveAiSetupMode,
   resolveResultsCompletion,
+  resolveAiSetupMode,
   routeAfter,
   routeAfterCycleQuestion,
   routeAfterLocalAi,
@@ -328,6 +327,13 @@ describe('onboardingScreens and onboardingProgress by focus', () => {
   });
 });
 
+describe('route constants', () => {
+  it('points the profile results at the profile context', () => {
+    expect(PROFILE_RESULTS_ROUTE).toContain('context=profile');
+    expect(AI_SETUP_ROUTE).toBe('/app/onboarding/ai-setup');
+  });
+});
+
 describe('resolveResultsCompletion', () => {
   const base = {
     hasTraining: true,
@@ -336,68 +342,37 @@ describe('resolveResultsCompletion', () => {
     mode: 'personalized' as const,
   };
 
-  it('finishes onboarding and goes to the first workout when training was answered', () => {
-    expect(resolveResultsCompletion({ ...base, context: 'onboarding' })).toEqual({
+  it('applies training and routes to the first workout when training was answered', () => {
+    expect(resolveResultsCompletion(base)).toEqual({
       applyTraining: true,
-      completeOnboarding: true,
       route: '/app/onboarding/first-workout?mode=personalized&quickTotal=11',
     });
-    expect(resolveResultsCompletion({ ...base, context: 'onboarding', mode: 'quick' }).route).toBe(
+    expect(resolveResultsCompletion({ ...base, mode: 'quick' }).route).toBe(
       '/app/onboarding/first-workout?mode=quick&quickTotal=7'
     );
   });
 
-  it('hands the personalized total on to the first workout', () => {
-    expect(resolveResultsCompletion({ ...base, context: 'onboarding', total: 9 }).route).toBe(
+  it('passes a supplied total to the first workout route', () => {
+    expect(resolveResultsCompletion({ ...base, total: 9 }).route).toBe(
       '/app/onboarding/first-workout?mode=personalized&quickTotal=9'
     );
-    expect(
-      resolveResultsCompletion({ ...base, context: 'onboarding', mode: 'quick', total: 9 }).route
-    ).toBe('/app/onboarding/first-workout?mode=quick&quickTotal=9');
   });
 
-  it('without training answers, ends on the Health prompt (native) or home (web)', () => {
-    expect(
-      resolveResultsCompletion({ ...base, context: 'onboarding', hasTraining: false })
-    ).toEqual({
+  it('routes without training to the Health prompt on native and home on web', () => {
+    expect(resolveResultsCompletion({ ...base, hasTraining: false })).toEqual({
       applyTraining: false,
-      completeOnboarding: true,
       route: '/app/onboarding/health-connect?nextRoute=/app',
     });
-    expect(
-      resolveResultsCompletion({ ...base, context: 'onboarding', hasTraining: false, isWeb: true })
-        .route
-    ).toBe('/app');
+    expect(resolveResultsCompletion({ ...base, hasTraining: false, isWeb: true }).route).toBe(
+      '/app'
+    );
   });
 
-  it('skips nutrition results when focus is workout on resolveResultsCompletion', () => {
-    expect(
-      resolveResultsCompletion({
-        ...base,
-        context: 'onboarding',
-        focus: 'nutrition',
-        hasTraining: true,
-      })
-    ).toEqual({
+  it('does not apply training for nutrition-only focus', () => {
+    expect(resolveResultsCompletion({ ...base, focus: 'nutrition' })).toEqual({
       applyTraining: false,
-      completeOnboarding: true,
       route: '/app/onboarding/health-connect?nextRoute=/app',
     });
-  });
-
-  it('a profile update applies no training, never completes onboarding and returns to the profile', () => {
-    for (const hasTraining of [true, false]) {
-      expect(
-        resolveResultsCompletion({ ...base, context: 'profile', hasTraining, isWeb: true })
-      ).toEqual({ applyTraining: false, completeOnboarding: false, route: PROFILE_ROUTE });
-    }
-  });
-});
-
-describe('route constants', () => {
-  it('points the profile results at the profile context', () => {
-    expect(PROFILE_RESULTS_ROUTE).toContain('context=profile');
-    expect(AI_SETUP_ROUTE).toBe('/app/onboarding/ai-setup');
   });
 });
 
