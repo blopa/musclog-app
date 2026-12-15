@@ -35,4 +35,13 @@ export const MEMPHIS_ART: readonly MemphisArt[] = [
   },
 ];
 
-export const LAUNCH_ART = MEMPHIS_ART[Math.floor(Math.random() * MEMPHIS_ART.length)];
+export type MemphisSurface = 'screen' | 'modal' | 'sheet';
+
+function drawLaunchArt(): Record<MemphisSurface, MemphisArt> {
+  const pool = [...MEMPHIS_ART];
+  const draw = () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+
+  return { screen: draw(), modal: draw(), sheet: draw() };
+}
+
+export const LAUNCH_ART = drawLaunchArt();

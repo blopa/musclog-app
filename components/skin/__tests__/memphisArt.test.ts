@@ -1,8 +1,14 @@
-import { MEMPHIS_ART } from '@/components/skin/memphisArt';
+import { MEMPHIS_ART, type MemphisSurface } from '@/components/skin/memphisArt';
 
-function artPickedWith(random: number) {
-  const spy = jest.spyOn(Math, 'random').mockReturnValue(random);
-  let art: unknown;
+const SURFACES: MemphisSurface[] = ['screen', 'modal', 'sheet'];
+const DRAWS = [0, 1 / 4, 1 / 2, 3 / 4].flatMap((first) =>
+  [0, 1 / 3, 2 / 3].flatMap((second) => [0, 1 / 2].map((third) => [first, second, third]))
+);
+
+function launchArtFor(draws: number[]) {
+  const spy = jest.spyOn(Math, 'random');
+  draws.forEach((value) => spy.mockReturnValueOnce(value));
+  let art!: typeof import('@/components/skin/memphisArt').LAUNCH_ART;
   jest.isolateModules(() => {
     art = require('@/components/skin/memphisArt').LAUNCH_ART;
   });
@@ -11,6 +17,8 @@ function artPickedWith(random: number) {
 }
 
 describe('memphisArt', () => {
+  const launches = DRAWS.map(launchArtFor);
+
   it('has four different drawings', () => {
     expect(MEMPHIS_ART).toHaveLength(4);
     for (const key of ['line', 'outline', 'curve', 'dots'] as const) {
@@ -18,7 +26,17 @@ describe('memphisArt', () => {
     }
   });
 
-  it('can launch with any of them', () => {
-    expect([0, 0.25, 0.5, 0.999].map(artPickedWith)).toEqual(MEMPHIS_ART);
+  it('gives screens, modals and sheets three different drawings at every launch', () => {
+    for (const art of launches) {
+      expect(new Set(SURFACES.map((surface) => art[surface])).size).toBe(3);
+    }
+  });
+
+  it('can put any drawing on any surface', () => {
+    for (const surface of SURFACES) {
+      expect(new Set(launches.map((art) => art[surface].line))).toEqual(
+        new Set(MEMPHIS_ART.map((art) => art.line))
+      );
+    }
   });
 });

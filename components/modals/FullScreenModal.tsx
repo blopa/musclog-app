@@ -170,7 +170,7 @@ export function FullScreenModal({
           ) : null}
 
           <View className="flex-1" pointerEvents="box-none">
-            <MemphisBackground />
+            <MemphisBackground surface="modal" />
             {scrollable ? (
               <KeyboardAwareScrollView
                 ref={bodyRef}

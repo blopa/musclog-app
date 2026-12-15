@@ -34,7 +34,9 @@ jest.mock('@/components/BottomButtonWrapper', () => ({
 }));
 jest.mock('@/components/ConfettiOverlay', () => () => null);
 jest.mock('@/components/skin/MemphisBackground', () => ({
-  MemphisBackground: () => <div data-testid="memphis-background" />,
+  MemphisBackground: ({ surface }: { surface: string }) => (
+    <div data-testid="memphis-background" data-surface={surface} />
+  ),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -57,6 +59,7 @@ describe('FullScreenModal skin', () => {
     expect(screen.getByText('Footer')).toBeTruthy();
     expect(container.querySelector('svg')).toBeNull();
     expect(screen.getByTestId('memphis-background').parentElement?.textContent).toContain('Body');
+    expect(screen.getByTestId('memphis-background').dataset.surface).toBe('modal');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onClose).toHaveBeenCalledTimes(1);
     if (theme === retro) {

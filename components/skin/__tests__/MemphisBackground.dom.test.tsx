@@ -9,7 +9,8 @@ import { THEMES } from '@/theme';
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeMode: jest.fn() }));
 jest.mock('@/components/skin/memphisArt', () => {
   const actual = jest.requireActual('@/components/skin/memphisArt');
-  return { ...actual, LAUNCH_ART: actual.MEMPHIS_ART[2] };
+  const [first, second, third, fourth] = actual.MEMPHIS_ART;
+  return { ...actual, LAUNCH_ART: { screen: third, modal: second, sheet: fourth } };
 });
 jest.mock('@/components/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
@@ -106,6 +107,26 @@ describe('MemphisBackground', () => {
         p.getAttribute('d')
       )
     ).toEqual(paths);
+  });
+
+  it('gives each surface its own drawing and takes the top of it for a sheet', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+    mockedMode.mockReturnValue('dark');
+    const { container, rerender } = render(<MemphisBackground />);
+    const drawn = () => {
+      const svg = container.querySelector('svg')!;
+      return [
+        svg.getAttribute('preserveAspectRatio'),
+        ...Array.from(svg.querySelectorAll(':scope > path')).map((p) => p.getAttribute('d')),
+      ];
+    };
+    expect(drawn()).toEqual(['xMidYMid slice', ...Object.values(MEMPHIS_ART[2])]);
+
+    rerender(<MemphisBackground surface="modal" />);
+    expect(drawn()).toEqual(['xMidYMid slice', ...Object.values(MEMPHIS_ART[1])]);
+
+    rerender(<MemphisBackground surface="sheet" />);
+    expect(drawn()).toEqual(['xMidYMin slice', ...Object.values(MEMPHIS_ART[3])]);
   });
 
   it("scales this launch's drawing to the screen, and repeats the first one on wide pages", () => {

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
-import { LAUNCH_ART, MEMPHIS_ART } from '@/components/skin/memphisArt';
+import { LAUNCH_ART, MEMPHIS_ART, type MemphisSurface } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -29,7 +29,12 @@ function grainPath(seed: number, count: number): string {
 const LIGHT_GRAIN = grainPath(19, 650);
 const TINT_GRAIN = grainPath(73, 450);
 
-export function MemphisBackground({ repeat = false }: { repeat?: boolean }) {
+type MemphisBackgroundProps = {
+  surface?: MemphisSurface;
+  repeat?: boolean;
+};
+
+export function MemphisBackground({ surface = 'screen', repeat = false }: MemphisBackgroundProps) {
   const { skin, colors } = useTheme();
   const mode = useThemeMode();
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -71,7 +76,7 @@ export function MemphisBackground({ repeat = false }: { repeat?: boolean }) {
         dotsOpacity: 0.6,
       };
 
-  const shapes = repeat ? MEMPHIS_ART[0] : LAUNCH_ART;
+  const shapes = repeat ? MEMPHIS_ART[0] : LAUNCH_ART[surface];
   const art = (
     <>
       <Path
@@ -124,7 +129,10 @@ export function MemphisBackground({ repeat = false }: { repeat?: boolean }) {
         height="100%"
         {...(repeat
           ? null
-          : { viewBox: `0 0 ${ART_WIDTH} ${ART_HEIGHT}`, preserveAspectRatio: 'xMidYMid slice' })}
+          : {
+              viewBox: `0 0 ${ART_WIDTH} ${ART_HEIGHT}`,
+              preserveAspectRatio: surface === 'sheet' ? 'xMidYMin slice' : 'xMidYMid slice',
+            })}
       >
         <Defs>
           <Pattern id={grainId} width={TILE_SIZE} height={TILE_SIZE} patternUnits="userSpaceOnUse">

@@ -97,7 +97,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Verification
 
-- On Home, Food, Workouts and a full-screen modal (Food details, Goals), switch to Retro Dark or Retro Light and check that the pattern appears in the gaps, remains fixed when scrolling and does not intercept taps. Switch to a flat theme and check that the pattern disappears. Restart the app (on web, reload) a few times: one of four patterns is drawn, and it stays the same across screens until the next restart. `components/skin/__tests__/MemphisBackground.dom.test.tsx` covers the theme gate, dark/light palette tuning and decorative accessibility props, and `memphisArt.test.ts` the pick.
+- On Home, Food, Workouts and a full-screen modal (Food details, Goals), switch to Retro Dark or Retro Light and check that the pattern appears in the gaps, remains fixed when scrolling and does not intercept taps. Switch to a flat theme and check that the pattern disappears. Open a bottom sheet too (a food diary menu): screens, full-screen modals and bottom sheets each draw a different one of four patterns. Restart the app (on web, reload) a few times: the three picks stay the same until the next restart. `components/skin/__tests__/MemphisBackground.dom.test.tsx` covers the theme gate, dark/light palette tuning and decorative accessibility props, and `memphisArt.test.ts` the pick.
 - Picking a theme changes the background colour of the Settings screen at once and survives a reload (`settings` row with `type` `theme`).
 - Android: after picking a theme, background the app and check the launcher icon. iOS: the system alert appears on every switch.
 - Loggy: with "Show Loggy" off, a welcome or empty screen shows no mascot; the setting survives a reload (`show_loggy`).

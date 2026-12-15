@@ -11,6 +11,11 @@ jest.mock('@/components/theme/Modal', () => ({
   Modal: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 jest.mock('@/utils/webPhoneFrame', () => ({ useWebModalLayerStyle: () => ({}) }));
+jest.mock('@/components/skin/MemphisBackground', () => ({
+  MemphisBackground: ({ surface }: { surface: string }) => (
+    <div data-testid="memphis-background" data-surface={surface} />
+  ),
+}));
 
 const mockedTheme = jest.mocked(useTheme);
 const retro = THEMES['kinetic-retro'];
@@ -39,8 +44,10 @@ describe('BottomPopUp skin', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     const surface = screen.queryByTestId('sheet-surface');
     const titleEl = screen.getByText('Title') as HTMLElement;
+    const background = screen.queryByTestId('memphis-background');
     if (theme === depth) {
       expect(surface).toBeNull();
+      expect(background).toBeNull();
       expect(titleEl.style.fontStyle).toBe('');
     } else {
       expect(titleEl.style.fontStyle).toBe('italic');
@@ -52,7 +59,9 @@ describe('BottomPopUp skin', () => {
       expect(face.style.borderTopWidth).toBe(`${retro.skin.outline.strong}px`);
       expect(face.style.borderBottomWidth).toBe('0px');
       expect(face.style.borderTopColor).toBeTruthy();
-      const handle = face.firstElementChild as HTMLElement;
+      expect(background).toBe(face.firstElementChild);
+      expect(background?.dataset.surface).toBe('sheet');
+      const handle = face.children[1] as HTMLElement;
       color.style.backgroundColor = retro.skin.tones!.primary.fill;
       expect(handle.style.backgroundColor).toBe(color.style.backgroundColor);
       expect(handle.style.borderTopColor).toBeTruthy();

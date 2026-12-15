@@ -19,6 +19,7 @@ import Animated, {
 
 import { computeKeyboardSheetLift } from '@/components/keyboardSheetLift';
 import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
+import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { SkinPressable } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
@@ -307,6 +308,7 @@ export function BottomPopUp({
                     borderBottomRightRadius: 0,
                   }}
                 >
+                  <MemphisBackground surface="sheet" />
                   <View
                     pointerEvents="none"
                     style={{
