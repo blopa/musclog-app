@@ -30,7 +30,20 @@ export interface UseEmpiricalTDEEResult {
 
 type HistoricalLoad = { window: HistoricalNutritionWindow | null; error: string | null };
 
+type HistoricalRequest = {
+  lookbackDays: number;
+  minNutritionDays: number;
+  useWeeklyFatAverages: boolean;
+};
+
 const NO_HISTORICAL_LOAD: HistoricalLoad = { window: null, error: null };
+
+async function readHistorical(request: HistoricalRequest): Promise<HistoricalLoad> {
+  return {
+    window: await getLatestHistoricalNutritionWindow(request),
+    error: null,
+  };
+}
 
 export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiricalTDEEResult {
   const {
@@ -44,26 +57,20 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
   const { metrics, isLoading: metricsLoading } = useUserMetrics();
   const { useBfForCalculations } = useSettings();
 
-  const historicalKey = [lookbackDays, minNutritionDays, useWeeklyFatAverages].join('|');
-  const { value: historical, isLoading: historicalLoading } = useKeyedAsync<string, HistoricalLoad>(
-    historicalKey,
-    async () => ({
-      window: await getLatestHistoricalNutritionWindow({
-        lookbackDays,
-        minNutritionDays,
-        useWeeklyFatAverages,
-      }),
-      error: null,
-    }),
-    NO_HISTORICAL_LOAD,
-    {
-      scope: 'useEmpiricalTDEE.load',
-      onError: (error) => ({
-        window: null,
-        error: error instanceof Error ? error.message : 'Failed to fetch historical data',
-      }),
-    }
+  const request = useMemo<HistoricalRequest>(
+    () => ({ lookbackDays, minNutritionDays, useWeeklyFatAverages }),
+    [lookbackDays, minNutritionDays, useWeeklyFatAverages]
   );
+  const { value: historical, isLoading: historicalLoading } = useKeyedAsync<
+    HistoricalRequest,
+    HistoricalLoad
+  >(request, readHistorical, NO_HISTORICAL_LOAD, {
+    scope: 'useEmpiricalTDEE.load',
+    onError: (error) => ({
+      window: null,
+      error: error instanceof Error ? error.message : 'Failed to fetch historical data',
+    }),
+  });
   const historicalWindow = historical.window;
   const historicalError = historical.error;
   const historicalData = historicalWindow?.params ?? null;

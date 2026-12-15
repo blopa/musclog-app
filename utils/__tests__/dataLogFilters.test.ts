@@ -9,13 +9,18 @@ import {
   DATE_RANGE_PRESETS,
   describeFilters,
   EMPTY_FILTERS,
+  exerciseListFilters,
   FILTER_SECTIONS,
   type FilterSection,
   getRange,
+  foodListFilters,
   isFiltered,
+  nutritionLogListFilters,
   pickOption,
   resolveDateRange,
+  selectedDateRange,
   selectedIds,
+  workoutHistoryListFilters,
 } from '@/utils/dataLogFilters';
 
 function sectionOf(variant: keyof typeof FILTER_SECTIONS, field: string): FilterSection {
@@ -195,5 +200,59 @@ describe('resolveDateRange', () => {
 
   it('has a preset for every range the sections offer', () => {
     expect(DATE_RANGE_PRESETS).toEqual(['all', '7d', '30d', '90d']);
+  });
+});
+
+describe('the filters a list reads', () => {
+  const withSelected = (
+    base: (typeof EMPTY_FILTERS)[keyof typeof EMPTY_FILTERS],
+    selected: Record<string, readonly string[]>
+  ) => ({ ...base, selected });
+
+  it('asks for nothing when nothing is chosen', () => {
+    expect(selectedDateRange(EMPTY_FILTERS.userMetric)).toBeUndefined();
+    expect(nutritionLogListFilters(EMPTY_FILTERS.nutrition_log)).toEqual({
+      mealTypes: [],
+      dayRange: undefined,
+    });
+    expect(foodListFilters(EMPTY_FILTERS.food)).toEqual({ sources: [], favoritesOnly: false });
+    expect(exerciseListFilters(EMPTY_FILTERS.exercise)).toEqual({
+      muscleGroups: [],
+      equipmentTypes: [],
+      sources: [],
+    });
+    expect(workoutHistoryListFilters(EMPTY_FILTERS.workoutLog)).toEqual({ types: [] });
+  });
+
+  it('keeps only the ids the list offers', () => {
+    const food = withSelected(EMPTY_FILTERS.food, {
+      sources: ['usda', 'toString', 'nonsense'],
+      favorites: ['only'],
+    });
+    const exercise = withSelected(EMPTY_FILTERS.exercise, {
+      muscleGroups: ['legs', 'nonsense'],
+      equipmentTypes: ['cable', 'nonsense'],
+      sources: ['user'],
+    });
+    const workout = withSelected(EMPTY_FILTERS.workoutLog, { types: ['cardio', 'nonsense'] });
+    const nutrition = withSelected(EMPTY_FILTERS.nutrition_log, {
+      mealTypes: ['lunch', 'nonsense'],
+      range: ['7d'],
+    });
+
+    expect(foodListFilters(food)).toEqual({ sources: ['usda'], favoritesOnly: true });
+    expect(exerciseListFilters(exercise)).toEqual({
+      muscleGroups: muscleGroupsOfFilters(['legs']),
+      equipmentTypes: ['cable'],
+      sources: ['user'],
+    });
+    expect(workoutHistoryListFilters(workout)).toEqual({ types: ['cardio'] });
+    expect(nutritionLogListFilters(nutrition)).toEqual({
+      mealTypes: ['lunch'],
+      dayRange: expect.objectContaining({
+        startDayKey: expect.any(Number),
+        endDayKey: expect.any(Number),
+      }),
+    });
   });
 });

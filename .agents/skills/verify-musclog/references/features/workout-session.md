@@ -23,6 +23,7 @@ sources:
   - components/modals/SessionFeedbackModal.tsx
   - components/modals/WorkoutSettingsModal.tsx
   - components/modals/WorkoutSessionOverviewModal.tsx
+  - components/workout/PlatedSessionOverview.tsx
   - database/services/WorkoutSessionService.ts
   - database/services/WorkoutProgressionService.ts
   - database/services/WorkoutLogExerciseService.ts

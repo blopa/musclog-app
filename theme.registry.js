@@ -4,10 +4,10 @@
  * The canonical catalogue of selectable themes.
  *
  * This file stays plain JavaScript because both the React Native bundle and
- * Tailwind's Node process consume it. A theme is one JSON file in `data/themes/`
- * (a bundled one and, later, one a person shares): `mode`, the `extends` base it
- * starts from, `isPlated`, `hasBackground` and `colorScheme`, the colours it
- * changes. Every downstream representation is derived from the objects built here.
+ * Tailwind's Node process consume it. A theme is one JSON file in `data/themes/`:
+ * `mode`, the `extends` base it starts from, `isPlated`, `hasBackground` and
+ * `colorScheme`, the colours it changes. Every downstream representation is
+ * derived from the objects built here.
  *
  * Every theme starts from the neutral base of its mode (grey surfaces, neutral
  * ink) and declares only what makes it different: its brand and status hues.

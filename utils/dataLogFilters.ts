@@ -1,6 +1,14 @@
+import type { WorkoutType } from '@/constants/workoutTypes';
 import type { EquipmentType, ExerciseSource } from '@/database/models/Exercise';
-import type { MuscleGroupFilterId } from '@/database/models/muscleGroupFamily';
+import {
+  type MuscleGroupFilterId,
+  muscleGroupsOfFilters,
+} from '@/database/models/muscleGroupFamily';
 import type { MealType } from '@/database/models/NutritionLog';
+import type { ExerciseListFilters } from '@/database/services/ExerciseService';
+import type { FoodListFilters } from '@/database/services/FoodService';
+import type { NutritionLogListFilters } from '@/database/services/NutritionService';
+import type { WorkoutHistoryFilters } from '@/database/services/WorkoutService';
 import {
   localDayClosedRangeMaxMs,
   localDayKeyPlusCalendarDays,
@@ -62,7 +70,9 @@ const MEAL_TYPE_LABEL_KEYS: Record<MealType, string> = {
   other: 'food.meals.other',
 };
 
-const FOOD_SOURCE_LABEL_KEYS = {
+type FoodSource = 'user' | 'foundation' | 'openfood' | 'usda' | 'cnf' | 'musclog' | 'ai';
+
+const FOOD_SOURCE_LABEL_KEYS: Record<FoodSource, string> = {
   user: 'common.dataLogFilters.foodSource.user',
   foundation: 'common.dataLogFilters.foodSource.foundation',
   openfood: 'common.dataLogFilters.foodSource.openfood',
@@ -105,7 +115,7 @@ const EQUIPMENT_LABEL_KEYS: Record<EquipmentType, string> = {
   other: 'exercises.equipmentTypes.other',
 };
 
-const WORKOUT_TYPE_LABEL_KEYS = {
+const WORKOUT_TYPE_LABEL_KEYS: Record<WorkoutType, string> = {
   strength: 'workout.type.strength',
   cardio: 'workout.type.cardio',
   calisthenics: 'workout.type.calisthenics',
@@ -185,6 +195,14 @@ const NOTHING_SELECTED: readonly string[] = [];
 
 export function selectedIds(state: DataLogFilterState, field: FilterField): readonly string[] {
   return state.selected[field] ?? NOTHING_SELECTED;
+}
+
+function selectedAmong<Id extends string>(
+  state: DataLogFilterState,
+  field: FilterField,
+  options: Readonly<Record<Id, string>>
+): Id[] {
+  return selectedIds(state, field).filter((id): id is Id => Object.hasOwn(options, id));
 }
 
 export function getRange(state: DataLogFilterState): DateRangePreset {
@@ -281,4 +299,38 @@ export function resolveDateRange(
     startDayKey: utcDayKeyFromLocalDate(new Date(startDate)),
     endDayKey: utcDayKeyFromLocalDate(now),
   };
+}
+
+export function selectedDateRange(state: DataLogFilterState): ResolvedDateRange | undefined {
+  return resolveDateRange(getRange(state));
+}
+
+export function nutritionLogListFilters(state: DataLogFilterState): NutritionLogListFilters {
+  const range = selectedDateRange(state);
+
+  return {
+    mealTypes: selectedAmong(state, 'mealTypes', MEAL_TYPE_LABEL_KEYS),
+    dayRange: range && { startDayKey: range.startDayKey, endDayKey: range.endDayKey },
+  };
+}
+
+export function foodListFilters(state: DataLogFilterState): FoodListFilters {
+  return {
+    sources: selectedAmong(state, 'sources', FOOD_SOURCE_LABEL_KEYS),
+    favoritesOnly: selectedIds(state, 'favorites').length > 0,
+  };
+}
+
+export function exerciseListFilters(state: DataLogFilterState): ExerciseListFilters {
+  return {
+    muscleGroups: muscleGroupsOfFilters(
+      selectedAmong(state, 'muscleGroups', MUSCLE_GROUP_LABEL_KEYS)
+    ),
+    equipmentTypes: selectedAmong(state, 'equipmentTypes', EQUIPMENT_LABEL_KEYS),
+    sources: selectedAmong(state, 'sources', EXERCISE_SOURCE_LABEL_KEYS),
+  };
+}
+
+export function workoutHistoryListFilters(state: DataLogFilterState): WorkoutHistoryFilters {
+  return { types: selectedAmong(state, 'types', WORKOUT_TYPE_LABEL_KEYS) };
 }

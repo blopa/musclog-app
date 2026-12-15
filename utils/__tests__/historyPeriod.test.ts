@@ -1,4 +1,9 @@
-import { DEFAULT_HISTORY_PERIOD, HISTORY_PERIODS, historyPeriodRange } from '@/utils/historyPeriod';
+import {
+  DEFAULT_HISTORY_PERIOD,
+  HISTORY_PERIODS,
+  historyPeriodRange,
+  isHistoryPeriod,
+} from '@/utils/historyPeriod';
 
 describe('historyPeriodRange', () => {
   const now = new Date(2026, 11, 15, 14, 30);
@@ -39,5 +44,17 @@ describe('historyPeriodRange', () => {
 
     expect(range).toBeDefined();
     expect(new Date(2026, 11, 15, 22, 0).getTime()).toBeLessThanOrEqual(range!.endDate);
+  });
+});
+
+describe('isHistoryPeriod', () => {
+  it('accepts the offered periods and nothing else', () => {
+    for (const period of HISTORY_PERIODS) {
+      expect(isHistoryPeriod(period)).toBe(true);
+    }
+
+    expect(isHistoryPeriod('2Y')).toBe(false);
+    expect(isHistoryPeriod('')).toBe(false);
+    expect(isHistoryPeriod('30d')).toBe(false);
   });
 });

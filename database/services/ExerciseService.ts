@@ -239,7 +239,7 @@ export class ExerciseService {
       query = query.extend(Q.where('muscle_group', Q.oneOf([...filters.muscleGroups])));
     }
 
-    if (filters?.equipmentTypes) {
+    if (filters?.equipmentTypes?.length) {
       query = query.extend(Q.where('equipment_type', Q.oneOf([...filters.equipmentTypes])));
     }
 

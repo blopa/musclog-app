@@ -5,12 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { Units } from '@/constants/settings';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import {
-  type DataLogFilterState,
-  EMPTY_FILTERS,
-  getRange,
-  resolveDateRange,
-} from '@/utils/dataLogFilters';
+import { type DataLogFilterState, EMPTY_FILTERS, selectedDateRange } from '@/utils/dataLogFilters';
 import { metricDisplayUnit, metricValueToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 
 import { BATCH_SIZE } from './paginationConstants';
@@ -37,8 +32,14 @@ export type UserMetricDataDisplayItem = {
 export type UserMetricDataDayGroup = DataLogDayGroup<UserMetricDataDisplayItem>;
 
 type IconColors = Record<string, { color: string; bg: string }>;
-type UserMetricRequestFilters = DataLogFilterState & { metricType?: UserMetricType };
+type UserMetricQuery = { filters: DataLogFilterState; metricType?: UserMetricType };
 type UserMetricDataContext = { t: TFunction; iconColors: IconColors; units: Units };
+type UserMetricSource = {
+  id: string;
+  type: UserMetricType;
+  valueInMetric: number;
+  unit?: string;
+};
 
 const ICON_BY_TYPE: Partial<Record<UserMetricType, string>> = {
   weight: 'monitor-weight',
@@ -75,53 +76,41 @@ function getMetricTypeLabel(type: string, t: TFunction): string {
   return translated;
 }
 
-function metricToDisplayItem(
-  metric: UserMetric,
-  decrypted: { value: number; unit?: string },
-  t: TFunction,
-  iconColors: IconColors,
-  units: Units
-): UserMetricDataDisplayItem {
-  const icon = ICON_BY_TYPE[metric.type as UserMetricType] ?? 'monitor-weight';
-  const colors = iconColors[icon] ?? iconColors['monitor-weight'];
-
-  const type = metric.type;
-  let valueInMetric = decrypted.value;
-  if (type === 'weight') {
-    valueInMetric = storedWeightToKg(decrypted.value, decrypted.unit);
-  }
-
-  const displayValue = metricValueToDisplay(valueInMetric, type, units);
-  const displayUnit = metricDisplayUnit(type, units, decrypted.unit);
-
-  return {
-    id: metric.id,
-    name: getMetricTypeLabel(metric.type, t),
-    icon,
-    iconColor: colors.color,
-    iconBgColor: colors.bg,
-    metricValue: displayValue,
-    metricUnit: displayUnit,
-  };
-}
-
-async function toEntry(
-  metric: UserMetric,
-  { t, iconColors, units }: UserMetricDataContext
-): Promise<DataLogEntry<UserMetricDataDisplayItem>> {
+async function readMetric(metric: UserMetric): Promise<DataLogEntry<UserMetricSource>> {
   const decrypted = await metric.getDecrypted();
+  const type = metric.type as UserMetricType;
+  const valueInMetric =
+    type === 'weight' ? storedWeightToKg(decrypted.value, decrypted.unit) : decrypted.value;
 
   return {
-    item: metricToDisplayItem(metric, decrypted, t, iconColors, units),
+    source: { id: metric.id, type, valueInMetric, unit: decrypted.unit },
     dateTimestamp: decrypted.date,
   };
 }
 
-function fetchPage({ limit, offset, filters }: DataLogPageRequest<UserMetricRequestFilters>) {
-  const range = resolveDateRange(getRange(filters));
+function presentMetric(
+  source: UserMetricSource,
+  { t, iconColors, units }: UserMetricDataContext
+): UserMetricDataDisplayItem {
+  const icon = ICON_BY_TYPE[source.type] ?? 'monitor-weight';
+  const colors = iconColors[icon] ?? iconColors['monitor-weight'];
+
+  return {
+    id: source.id,
+    name: getMetricTypeLabel(source.type, t),
+    icon,
+    iconColor: colors.color,
+    iconBgColor: colors.bg,
+    metricValue: metricValueToDisplay(source.valueInMetric, source.type, units),
+    metricUnit: metricDisplayUnit(source.type, units, source.unit),
+  };
+}
+
+function fetchPage({ limit, offset, query }: DataLogPageRequest<UserMetricQuery>) {
+  const range = selectedDateRange(query.filters);
 
   return UserMetricService.getMetricsHistory(
-    filters.metricType,
+    query.metricType,
     range ? { startDate: range.startDate, endDate: range.endDate } : undefined,
     limit,
     offset
@@ -171,19 +160,17 @@ export function useUserMetricDataLogs({
     }),
     [theme, t, units]
   );
-  const requestFilters = useMemo<UserMetricRequestFilters>(
-    () => ({ ...filters, metricType }),
-    [filters, metricType]
-  );
+  const query = useMemo<UserMetricQuery>(() => ({ filters, metricType }), [filters, metricType]);
 
   return usePaginatedDataLog({
     visible,
     batchSize,
-    filters: requestFilters,
+    query,
     searchQuery,
     searchMode: 'client',
     context,
     fetchPage,
-    toEntry,
+    read: readMetric,
+    present: presentMetric,
   });
 }

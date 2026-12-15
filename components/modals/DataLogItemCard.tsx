@@ -1,4 +1,5 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
+import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -10,6 +11,8 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
+
+type MaterialIconName = ComponentProps<typeof MaterialIcons>['name'];
 
 type DataLogItemCardProps = {
   index: number;
@@ -37,9 +40,10 @@ export function DataLogItemCard({
   const cramped = useIsCramped();
   const displayFont = useDisplayFont();
   const plated = isPlated(theme.skin);
+  const iconName = icon as MaterialIconName;
 
   const iconElement = ({ size, color }: { size: number; color: string }) => (
-    <MaterialIcons name={icon as any} size={size} color={color} />
+    <MaterialIcons name={iconName} size={size} color={color} />
   );
   const details = (
     <>
@@ -91,7 +95,7 @@ export function DataLogItemCard({
               className="size-10 shrink-0 items-center justify-center rounded-full"
               style={{ backgroundColor: iconBgColor }}
             >
-              <MaterialIcons name={icon as any} size={20} color={iconColor} />
+              <MaterialIcons name={iconName} size={20} color={iconColor} />
             </View>
           )}
           <View className="min-w-0 flex-1">{details}</View>

@@ -27,6 +27,7 @@ sources:
   - utils/mealPortion.ts
   - components/modals/ScannedFoodDetailsModal.tsx
   - components/modals/FoodMealTrackingDetailsModal.tsx
+  - components/modals/mealDetailsLoad.ts
   - components/modals/FoodMealDetailsModal.tsx
   - components/modals/LogMealModal.tsx
   - components/modals/ExternalFoodLogModal.tsx

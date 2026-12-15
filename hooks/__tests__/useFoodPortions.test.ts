@@ -142,4 +142,28 @@ describe('useFoodPortions', () => {
     expect(result.current.portions.map((item) => item.id)).toEqual(['a', 'b', 'c']);
     expect(result.current.hasMore).toBe(false);
   });
+
+  it('reads one page when loadMore is called twice before the first answer lands', async () => {
+    service.getPortionsPaginated.mockResolvedValueOnce([portion('a'), portion('b'), portion('c')]);
+    const pending = deferred<ReturnType<typeof portion>[]>();
+
+    const { result } = setup({ mode: 'paginated', initialLimit: 2, batchSize: 2 });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    service.getPortionsPaginated.mockReturnValueOnce(pending.promise);
+
+    let calls!: Promise<void>[];
+    act(() => {
+      calls = [
+        result.current.loadMore?.() as Promise<void>,
+        result.current.loadMore?.() as Promise<void>,
+      ];
+    });
+    await act(async () => {
+      pending.resolve([portion('c')]);
+      await Promise.all(calls);
+    });
+
+    expect(service.getPortionsPaginated).toHaveBeenCalledTimes(2);
+    expect(result.current.portions.map((item) => item.id)).toEqual(['a', 'b', 'c']);
+  });
 });

@@ -7,7 +7,6 @@ import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native
 import { GenericCard } from '@/components/cards/GenericCard';
 import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard';
 import { LineChart } from '@/components/charts/LineChart';
-import { HistoryPeriodSelector } from '@/components/HistoryPeriodSelector';
 import { LoadableContent } from '@/components/LoadableContent';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
@@ -19,6 +18,7 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -30,8 +30,10 @@ import { getXAxisLabels } from '@/utils/chartUtils';
 import { formatMetricEntryDate } from '@/utils/formatDateLabels';
 import {
   DEFAULT_HISTORY_PERIOD,
+  HISTORY_PERIODS,
   type HistoryPeriod,
   historyPeriodRange,
+  isHistoryPeriod,
 } from '@/utils/historyPeriod';
 import { inBackground } from '@/utils/inBackground';
 import { isPlated } from '@/utils/skin';
@@ -71,11 +73,33 @@ type BodyMetricsHistoryModalProps = {
 };
 
 type LatestEntry = {
-  metric: UiMetricType;
   value: number;
   unit?: string | null;
   date: number;
 };
+
+const PERIOD_OPTIONS = HISTORY_PERIODS.map((period) => ({ label: period, value: period }));
+
+function PeriodPicker({
+  value,
+  onChange,
+}: {
+  value: HistoryPeriod;
+  onChange: (period: HistoryPeriod) => void;
+}) {
+  return (
+    <SegmentedControl
+      options={PERIOD_OPTIONS}
+      value={value}
+      onValueChange={(next) => {
+        if (isHistoryPeriod(next)) {
+          onChange(next);
+        }
+      }}
+      variant="pill"
+    />
+  );
+}
 
 function mapUiMetricToAppMetric(metric: UiMetricType): AppMetricType {
   switch (metric) {
@@ -87,6 +111,16 @@ function mapUiMetricToAppMetric(metric: UiMetricType): AppMetricType {
     case 'ffmi':
       return AppMetricType.WEIGHT;
   }
+}
+
+async function readLatestEntry(metric: UiMetricType): Promise<LatestEntry | null> {
+  const latest = await UserMetricService.getLatest(mapUiMetricToAppMetric(metric));
+  if (!latest) {
+    return null;
+  }
+
+  const dec = await latest.getDecrypted();
+  return { value: dec.value, unit: dec.unit, date: dec.date };
 }
 
 export default function BodyMetricsHistoryModal({
@@ -187,33 +221,14 @@ export default function BodyMetricsHistoryModal({
   });
 
   const isWindowEmpty = !isLoading && (!paginatedMetrics || paginatedMetrics.length === 0);
-  const needsLatestEntry = visible && isWindowEmpty && selectedPeriod !== 'ALL';
-  const [latestEntry, setLatestEntry] = useState<LatestEntry | null>(null);
-
-  useEffect(() => {
-    if (!needsLatestEntry) {
-      return;
-    }
-
-    let cancelled = false;
-    inBackground(
-      UserMetricService.getLatest(mapUiMetricToAppMetric(selectedMetric)).then(async (m) => {
-        const dec = m ? await m.getDecrypted() : null;
-        if (!cancelled) {
-          setLatestEntry(
-            dec
-              ? { metric: selectedMetric, value: dec.value, unit: dec.unit, date: dec.date }
-              : null
-          );
-        }
-      }),
-      'BodyMetricsHistoryModal.latestEntry'
-    );
-
-    return () => {
-      cancelled = true;
-    };
-  }, [needsLatestEntry, selectedMetric]);
+  const showEmptyPeriodTitle = isWindowEmpty && selectedPeriod !== 'ALL';
+  const needsLatestEntry = visible && showEmptyPeriodTitle;
+  const latestEntry = useKeyedAsync(
+    needsLatestEntry ? selectedMetric : null,
+    readLatestEntry,
+    null,
+    { scope: 'BodyMetricsHistoryModal.latestEntry' }
+  ).value;
 
   const getMetricUnit = useCallback(
     (type: UiMetricType): string => {
@@ -414,7 +429,7 @@ export default function BodyMetricsHistoryModal({
   ]);
 
   const lastEntryHint = useMemo(() => {
-    if (!needsLatestEntry || latestEntry?.metric !== selectedMetric) {
+    if (!needsLatestEntry || !latestEntry) {
       return null;
     }
 
@@ -587,7 +602,7 @@ export default function BodyMetricsHistoryModal({
             </View>
           ) : (
             <Text className="px-4 py-4 text-center text-text-secondary">
-              {isWindowEmpty && selectedPeriod !== 'ALL'
+              {showEmptyPeriodTitle
                 ? t('bodyMetrics.emptyPeriod.title')
                 : t('bodyMetrics.noHistoryDataAvailable')}
             </Text>
@@ -657,14 +672,11 @@ export default function BodyMetricsHistoryModal({
                   <GenericCard variant="flat">
                     <View className="gap-4 p-5">
                       <View className="flex-row justify-end">
-                        <HistoryPeriodSelector
-                          value={selectedPeriod}
-                          onChange={setSelectedPeriod}
-                        />
+                        <PeriodPicker value={selectedPeriod} onChange={setSelectedPeriod} />
                       </View>
                       <View className="items-center gap-3 pb-2">
                         <Text className="text-center text-text-secondary">
-                          {isWindowEmpty && selectedPeriod !== 'ALL'
+                          {showEmptyPeriodTitle
                             ? t('bodyMetrics.emptyPeriod.title')
                             : t('bodyMetrics.noDataAvailable')}
                         </Text>
@@ -711,10 +723,7 @@ export default function BodyMetricsHistoryModal({
                             ) : null}
                           </View>
                         </View>
-                        <HistoryPeriodSelector
-                          value={selectedPeriod}
-                          onChange={setSelectedPeriod}
-                        />
+                        <PeriodPicker value={selectedPeriod} onChange={setSelectedPeriod} />
                       </View>
 
                       <LineChart

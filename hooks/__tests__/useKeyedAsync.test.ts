@@ -21,7 +21,7 @@ function deferred<T>(): Deferred<T> {
 
 const INITIAL = 'initial';
 
-type Props = { input: string | null; keepPrevious?: boolean };
+type Props = { input: string | null };
 
 type Render = { input: string | null; value: string; isLoading: boolean };
 
@@ -32,12 +32,8 @@ function setup(
 ) {
   const renders: Render[] = [];
   const hook = renderHook(
-    ({ input, keepPrevious }: Props) => {
-      const result = useKeyedAsync(input, load, INITIAL, {
-        scope: 'test.scope',
-        keepPrevious,
-        onError,
-      });
+    ({ input }: Props) => {
+      const result = useKeyedAsync(input, load, INITIAL, { scope: 'test.scope', onError });
       renders.push({ input, value: result.value, isLoading: result.isLoading });
       return result;
     },
@@ -48,6 +44,10 @@ function setup(
 
 function shown(result: { current: { value: string; isLoading: boolean } }) {
   return { value: result.current.value, isLoading: result.current.isLoading };
+}
+
+function shownPrevious(result: { current: { previous: string; isLoading: boolean } }) {
+  return { previous: result.current.previous, isLoading: result.current.isLoading };
 }
 
 async function reloadAndWait(result: { current: { reload: () => Promise<void> } }) {
@@ -185,22 +185,31 @@ describe('useKeyedAsync', () => {
     await waitFor(() => expect(result.current.value).toBe('b two'));
   });
 
-  it('keeps showing the previous value while a new input loads when asked to', async () => {
+  it('offers the previous result while a new input loads and never mistakes it for the value', async () => {
     const pending = deferred<string>();
     const { result, rerender } = setup(
       (input) => (input === 'a' ? Promise.resolve('loaded a') : pending.promise),
-      { input: 'a', keepPrevious: true }
+      { input: 'a' }
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.previous).toBe('loaded a');
 
-    rerender({ input: 'b', keepPrevious: true });
-    expect(shown(result)).toEqual({ value: 'loaded a', isLoading: true });
+    rerender({ input: 'b' });
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: true });
+    expect(shownPrevious(result)).toEqual({ previous: 'loaded a', isLoading: true });
 
     await act(async () => {
       pending.resolve('loaded b');
     });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.value).toBe('loaded b');
+    expect(result.current.previous).toBe('loaded b');
+  });
+
+  it('starts with the initial value as its previous one', () => {
+    const { result } = setup(() => new Promise<string>(() => undefined), { input: 'a' });
+
+    expect(shownPrevious(result)).toEqual({ previous: INITIAL, isLoading: true });
   });
 
   it('keeps the previous value while disabled and loads again, unsettled, when enabled', async () => {
@@ -211,15 +220,17 @@ describe('useKeyedAsync', () => {
         calls += 1;
         return calls === 1 ? `loaded ${input}` : pending.promise;
       },
-      { input: 'a', keepPrevious: true }
+      { input: 'a' }
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    rerender({ input: null, keepPrevious: true });
-    expect(shown(result)).toEqual({ value: 'loaded a', isLoading: false });
+    rerender({ input: null });
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: false });
+    expect(shownPrevious(result)).toEqual({ previous: 'loaded a', isLoading: false });
 
-    rerender({ input: 'a', keepPrevious: true });
-    expect(shown(result)).toEqual({ value: 'loaded a', isLoading: true });
+    rerender({ input: 'a' });
+    expect(shown(result)).toEqual({ value: INITIAL, isLoading: true });
+    expect(shownPrevious(result)).toEqual({ previous: 'loaded a', isLoading: true });
 
     await act(async () => {
       pending.resolve('again a');
@@ -234,7 +245,7 @@ describe('useKeyedAsync', () => {
       const pending = deferred<string>();
       const { result } = setup(
         (input) => (version === 1 ? Promise.resolve(`v1 ${input}`) : pending.promise),
-        { input: 'a', keepPrevious: true }
+        { input: 'a' }
       );
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -247,7 +258,8 @@ describe('useKeyedAsync', () => {
         });
       });
 
-      expect(shown(result)).toEqual({ value: 'v1 a', isLoading: true });
+      expect(shown(result)).toEqual({ value: INITIAL, isLoading: true });
+      expect(shownPrevious(result)).toEqual({ previous: 'v1 a', isLoading: true });
       expect(landed).toBe(false);
 
       await act(async () => {

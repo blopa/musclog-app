@@ -1,3 +1,4 @@
+import type { Model } from '@nozbe/watermelondb';
 import { useCallback, useMemo } from 'react';
 
 import type { DataLogModalVariant } from '@/components/modals/DataLogModal';
@@ -46,6 +47,10 @@ type EditRecordLoad = { initialValues: EditFormValues; error: string | null };
 
 const NO_EDIT_RECORD: EditRecordLoad = { initialValues: {}, error: null };
 
+function isDeleted(record: Model): boolean {
+  return 'deletedAt' in record && Boolean(record.deletedAt);
+}
+
 async function readEditRecord({
   entityType,
   recordId,
@@ -58,7 +63,7 @@ async function readEditRecord({
 
   const record = await database.get(tableName).find(recordId);
 
-  if (!record || (record as any).deletedAt) {
+  if (isDeleted(record)) {
     throw new Error('Record not found or deleted');
   }
 
@@ -76,14 +81,10 @@ async function readEditRecord({
     }
   }
 
-  if (entityType === 'nutritionGoal' && values.targetWeight != null) {
-    values = {
-      ...values,
-      targetWeight: kgToDisplay(values.targetWeight as number, units),
-    };
-  }
-
-  if (entityType === 'nutritionCheckin' && values.targetWeight != null) {
+  if (
+    (entityType === 'nutritionGoal' || entityType === 'nutritionCheckin') &&
+    values.targetWeight != null
+  ) {
     values = {
       ...values,
       targetWeight: kgToDisplay(values.targetWeight as number, units),

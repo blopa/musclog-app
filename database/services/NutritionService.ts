@@ -1,4 +1,4 @@
-import { Q } from '@nozbe/watermelondb';
+import { Q, type Query } from '@nozbe/watermelondb';
 import { differenceInCalendarDays } from 'date-fns';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
@@ -55,6 +55,43 @@ import { withRepair } from './DatabaseRepairService';
 export interface NutritionLogListFilters {
   mealTypes?: readonly string[];
   dayRange?: { startDayKey: number; endDayKey: number };
+}
+
+function newestNutritionLogsQuery(mealTypes?: readonly string[]): Query<NutritionLog> {
+  const query = database
+    .get<NutritionLog>('nutrition_logs')
+    .query(
+      Q.where('deleted_at', Q.eq(null)),
+      Q.sortBy('date', Q.desc),
+      Q.sortBy('created_at', Q.desc)
+    );
+
+  return mealTypes?.length ? query.extend(Q.where('type', Q.oneOf([...mealTypes]))) : query;
+}
+
+async function readDayRangePage(
+  query: Query<NutritionLog>,
+  { startDayKey, endDayKey }: NonNullable<NutritionLogListFilters['dayRange']>,
+  limit: number,
+  offset: number
+): Promise<NutritionLog[]> {
+  const range = dayKeyRange(startDayKey, endDayKey);
+  const inRange = range.filterRecords(await query.extend(...dayRangeClauses(range)).fetch());
+  const start = Math.max(offset, 0);
+
+  return limit > 0 ? inRange.slice(start, start + limit) : inRange;
+}
+
+function readSqlPage(
+  query: Query<NutritionLog>,
+  limit: number,
+  offset: number
+): Promise<NutritionLog[]> {
+  if (limit <= 0) {
+    return query.fetch();
+  }
+
+  return query.extend(...(offset > 0 ? [Q.skip(offset), Q.take(limit)] : [Q.take(limit)])).fetch();
 }
 
 function triggerWidgetUpdate(): void {
@@ -311,34 +348,11 @@ export class NutritionService {
     offset: number,
     filters?: NutritionLogListFilters
   ): Promise<NutritionLog[]> {
-    let query = database
-      .get<NutritionLog>('nutrition_logs')
-      .query(
-        Q.where('deleted_at', Q.eq(null)),
-        Q.sortBy('date', Q.desc),
-        Q.sortBy('created_at', Q.desc)
-      );
+    const query = newestNutritionLogsQuery(filters?.mealTypes);
 
-    if (filters?.mealTypes?.length) {
-      query = query.extend(Q.where('type', Q.oneOf([...filters.mealTypes])));
-    }
-
-    if (filters?.dayRange) {
-      const range = dayKeyRange(filters.dayRange.startDayKey, filters.dayRange.endDayKey);
-      const inRange = range.filterRecords(await query.extend(...dayRangeClauses(range)).fetch());
-
-      return limit > 0 ? inRange.slice(Math.max(offset, 0), Math.max(offset, 0) + limit) : inRange;
-    }
-
-    if (limit > 0) {
-      if (offset > 0) {
-        query = query.extend(Q.skip(offset), Q.take(limit));
-      } else {
-        query = query.extend(Q.take(limit));
-      }
-    }
-
-    return await query.fetch();
+    return filters?.dayRange
+      ? readDayRangePage(query, filters.dayRange, limit, offset)
+      : readSqlPage(query, limit, offset);
   }
 
   static async getLatestLogOnOrBefore(maxDate: number): Promise<NutritionLog | null> {

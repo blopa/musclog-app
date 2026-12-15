@@ -1,22 +1,21 @@
 import type { Locale } from 'date-fns';
 import type { TFunction } from 'i18next';
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { type AppendedPage, useAppendedPages } from '@/hooks/useAppendedPages';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
-import { handleError } from '@/utils/handleError';
 
 export const DATA_LOG_SEARCH_DEBOUNCE_MS = 250;
 
 export type DataLogEntryItem = { id: string; name: string };
 
-export type DataLogEntry<Item extends DataLogEntryItem> = {
-  item: Item;
+export type DataLogEntry<Source> = {
+  source: Source;
   dateTimestamp: number;
 };
 
@@ -26,22 +25,29 @@ export type DataLogDayGroup<Item extends DataLogEntryItem> = {
   items: Item[];
 };
 
-export type DataLogPageRequest<Filters> = {
+export type DataLogPageRequest<Query> = {
   limit: number;
   offset: number;
-  filters: Filters;
+  query: Query;
   search: string;
 };
 
-export type UsePaginatedDataLogParams<Row, Item extends DataLogEntryItem, Filters, Context> = {
+export type UsePaginatedDataLogParams<
+  Row,
+  Source,
+  Item extends DataLogEntryItem,
+  Query,
+  Context,
+> = {
   visible: boolean;
   batchSize: number;
-  filters: Filters;
+  query: Query;
   searchQuery: string;
   searchMode: 'query' | 'client';
   context: Context;
-  fetchPage: (request: DataLogPageRequest<Filters>) => Promise<Row[]>;
-  toEntry: (row: Row, context: Context) => Promise<DataLogEntry<Item> | null>;
+  fetchPage: (request: DataLogPageRequest<Query>) => Promise<Row[]>;
+  read: (row: Row) => DataLogEntry<Source> | null | Promise<DataLogEntry<Source> | null>;
+  present: (source: Source, context: Context) => Item;
 };
 
 export type UsePaginatedDataLogResult<Item extends DataLogEntryItem> = {
@@ -54,39 +60,22 @@ export type UsePaginatedDataLogResult<Item extends DataLogEntryItem> = {
   refresh: () => Promise<void>;
 };
 
-type Page<Item extends DataLogEntryItem> = {
-  entries: DataLogEntry<Item>[];
-  rowCount: number;
-  hasMore: boolean;
-};
+const EMPTY_PAGE: AppendedPage<never> = { items: [], rowCount: 0, hasMore: false };
 
-type MorePages<Item extends DataLogEntryItem> = {
-  base: Page<Item> | null;
-  entries: DataLogEntry<Item>[];
-  rowCount: number;
-  hasMore: boolean | null;
-  isLoading: boolean;
-};
-
-const EMPTY_PAGE: Page<never> = { entries: [], rowCount: 0, hasMore: false };
-const NO_MORE_PAGES: MorePages<never> = {
-  base: null,
-  entries: [],
-  rowCount: 0,
-  hasMore: null,
-  isLoading: false,
-};
-
-function groupEntries<Item extends DataLogEntryItem>(
-  entries: readonly DataLogEntry<Item>[],
+function groupEntries<Source, Item extends DataLogEntryItem, Context>(
+  entries: readonly DataLogEntry<Source>[],
+  present: (source: Source, context: Context) => Item,
+  context: Context,
+  needle: string,
   t: TFunction,
   locale: Locale
 ): DataLogDayGroup<Item>[] {
   const groups = new Map<number, Item[]>();
   const seen = new Set<string>();
 
-  for (const { item, dateTimestamp } of entries) {
-    if (seen.has(item.id)) {
+  for (const { source, dateTimestamp } of entries) {
+    const item = present(source, context);
+    if (seen.has(item.id) || (needle && !item.name.toLowerCase().includes(needle))) {
       continue;
     }
 
@@ -109,16 +98,17 @@ function groupEntries<Item extends DataLogEntryItem>(
     }));
 }
 
-export function usePaginatedDataLog<Row, Item extends DataLogEntryItem, Filters, Context>({
+export function usePaginatedDataLog<Row, Source, Item extends DataLogEntryItem, Query, Context>({
   visible,
   batchSize,
-  filters,
+  query,
   searchQuery,
   searchMode,
   context,
   fetchPage,
-  toEntry,
-}: UsePaginatedDataLogParams<Row, Item, Filters, Context>): UsePaginatedDataLogResult<Item> {
+  read,
+  present,
+}: UsePaginatedDataLogParams<Row, Source, Item, Query, Context>): UsePaginatedDataLogResult<Item> {
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const trimmedSearch = searchQuery.trim();
@@ -126,89 +116,64 @@ export function usePaginatedDataLog<Row, Item extends DataLogEntryItem, Filters,
     searchMode === 'query' ? trimmedSearch : '',
     DATA_LOG_SEARCH_DEBOUNCE_MS
   );
+  const input = useMemo(() => ({ query, search: querySearch }), [query, querySearch]);
 
-  const input = useMemo(
-    () => ({ filters, search: querySearch, context }),
-    [filters, querySearch, context]
-  );
+  const loadPage = async (
+    forInput: typeof input,
+    offset: number
+  ): Promise<AppendedPage<DataLogEntry<Source>>> => {
+    const rows = await fetchPage({
+      limit: batchSize,
+      offset,
+      query: forInput.query,
+      search: forInput.search,
+    });
+    const entries = await Promise.all(rows.map((row) => Promise.resolve(read(row))));
 
-  const loadPage = useCallback(
-    async (forInput: typeof input, offset: number): Promise<Page<Item>> => {
-      const rows = await fetchPage({
-        limit: batchSize,
-        offset,
-        filters: forInput.filters,
-        search: forInput.search,
-      });
-      const entries = await Promise.all(rows.map((row) => toEntry(row, forInput.context)));
+    return {
+      items: entries.filter((entry): entry is DataLogEntry<Source> => entry !== null),
+      rowCount: rows.length,
+      hasMore: rows.length === batchSize,
+    };
+  };
 
-      return {
-        entries: entries.filter((entry): entry is DataLogEntry<Item> => entry !== null),
-        rowCount: rows.length,
-        hasMore: rows.length === batchSize,
-      };
-    },
-    [batchSize, fetchPage, toEntry]
-  );
-
-  const first = useKeyedAsync<typeof input, Page<Item>>(
+  const first = useKeyedAsync<typeof input, AppendedPage<DataLogEntry<Source>>>(
     visible ? input : null,
     (forInput) => loadPage(forInput, 0),
     EMPTY_PAGE,
     { scope: 'usePaginatedDataLog' }
   );
-  const [more, setMore] = useKeyedState<MorePages<Item>>(() => NO_MORE_PAGES, [first.value]);
+  const more = useAppendedPages<DataLogEntry<Source>>({
+    anchor: first.value,
+    rowsBefore: first.value.rowCount,
+    hasMoreAfterAnchor: first.value.hasMore,
+    enabled: visible && !first.isLoading,
+    scope: 'usePaginatedDataLog.loadMore',
+    failureMessage: 'Failed to load more entries',
+    fetchPage: (offset) => loadPage(input, offset),
+  });
 
-  const hasMore = more.hasMore ?? first.value.hasMore;
-  const isLoading = first.isLoading;
-
-  const loadMore = useCallback(async () => {
-    if (!visible || isLoading || more.isLoading || !hasMore) {
-      return;
-    }
-
-    const base = first.value;
-    setMore((previous) => ({ ...previous, base, isLoading: true }));
-
-    try {
-      const page = await loadPage(input, base.rowCount + more.rowCount);
-      setMore((previous) =>
-        previous.base === base
-          ? {
-              base,
-              entries: [...previous.entries, ...page.entries],
-              rowCount: previous.rowCount + page.rowCount,
-              hasMore: page.hasMore,
-              isLoading: false,
-            }
-          : previous
-      );
-    } catch (error) {
-      handleError(error, 'usePaginatedDataLog.loadMore', { showSnackbar: false });
-      setMore((previous) =>
-        previous.base === base ? { ...previous, hasMore: false, isLoading: false } : previous
-      );
-    }
-  }, [visible, isLoading, more, hasMore, first.value, input, loadPage, setMore]);
-
-  const dayGroups = useMemo(() => {
-    const needle = searchMode === 'client' ? trimmedSearch.toLowerCase() : '';
-    const entries = [...first.value.entries, ...more.entries];
-
-    return groupEntries(
-      needle ? entries.filter((entry) => entry.item.name.toLowerCase().includes(needle)) : entries,
-      t,
-      dateFnsLocale
-    );
-  }, [first.value.entries, more.entries, searchMode, trimmedSearch, t, dateFnsLocale]);
+  const needle = searchMode === 'client' ? trimmedSearch.toLowerCase() : '';
+  const dayGroups = useMemo(
+    () =>
+      groupEntries(
+        [...first.value.items, ...more.items],
+        present,
+        context,
+        needle,
+        t,
+        dateFnsLocale
+      ),
+    [first.value.items, more.items, present, context, needle, t, dateFnsLocale]
+  );
 
   return {
     dayGroups,
-    isLoading,
-    isLoadingMore: more.isLoading,
-    hasMore,
+    isLoading: first.isLoading,
+    isLoadingMore: more.isLoadingMore,
+    hasMore: more.hasMore,
     searchesLoadedRowsOnly: searchMode === 'client',
-    loadMore,
+    loadMore: more.loadMore,
     refresh: first.reload,
   };
 }

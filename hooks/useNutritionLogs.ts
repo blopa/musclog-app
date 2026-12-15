@@ -95,12 +95,11 @@ export function useNutritionLogs(params: UseNutritionLogsParams): UseNutritionLo
   );
 
   const {
-    value: loaded,
+    previous: loaded,
     isLoading,
     reload,
   } = useKeyedAsync(visible ? request : null, readNutritionLogs, emptyNutritionLogs(mode), {
     scope: 'useNutritionLogs.loadLogs',
-    keepPrevious: true,
     onError: (_error, failed) => emptyNutritionLogs(failed.mode),
   });
 
@@ -131,14 +130,5 @@ export function useNutritionLogs(params: UseNutritionLogsParams): UseNutritionLo
 
   const data = loaded.mode === mode ? loaded : emptyNutritionLogs(mode);
 
-  switch (data.mode) {
-    case 'daily':
-      return { ...data, isLoading, refresh: reload };
-    case 'range':
-      return { ...data, isLoading, refresh: reload };
-    case 'recent':
-      return { ...data, isLoading, refresh: reload };
-    case 'recent-logs':
-      return { ...data, isLoading, refresh: reload };
-  }
+  return { ...data, isLoading, refresh: reload };
 }

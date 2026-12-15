@@ -19,20 +19,23 @@ type MealNutrientsShown = {
   fiber: number;
 };
 
+export type LoadedIngredient = Omit<MealIngredient, 'name'> & {
+  name: string;
+  isRecipe: boolean;
+};
+
 export type MealDetails = {
   nutrients: MealNutrientsShown | null;
-  ingredientLabels: MealIngredient[];
+  ingredients: LoadedIngredient[];
   totalGrams: number;
   defaultAmountGrams: number;
 };
-
-export type MealDetailsInput = { meal: Meal; locale: string; units: Units; t: TFunction };
 
 export type PortionSource = { foodLog: NutritionLog } | { food: Food };
 
 export const NO_MEAL_DETAILS: MealDetails = {
   nutrients: null,
-  ingredientLabels: [],
+  ingredients: [],
   totalGrams: 0,
   defaultAmountGrams: 0,
 };
@@ -51,23 +54,23 @@ function untouchedAmountGrams(meal: Meal): number {
   return meal.resolvedNutritionBasis === 'per_recipe' ? 100 : 1;
 }
 
-export function failedMealDetails({ meal }: MealDetailsInput): MealDetails {
+export function failedMealDetails(meal: Meal): MealDetails {
   return {
     nutrients: { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
-    ingredientLabels: [],
+    ingredients: [],
     totalGrams: 0,
     defaultAmountGrams: untouchedAmountGrams(meal),
   };
 }
 
-export async function readMealDetails({ meal, t }: MealDetailsInput): Promise<MealDetails> {
+export async function readMealDetails(meal: Meal): Promise<MealDetails> {
   const resolved = (await resolveMeals([meal.id])).get(meal.id);
   const nutrients = roundedNutrients(resolved?.totalNutrients ?? ZERO_MEAL_NUTRIENTS);
 
   if (!resolved) {
     return {
       nutrients,
-      ingredientLabels: [],
+      ingredients: [],
       totalGrams: 0,
       defaultAmountGrams: untouchedAmountGrams(meal),
     };
@@ -77,10 +80,11 @@ export async function readMealDetails({ meal, t }: MealDetailsInput): Promise<Me
 
   return {
     nutrients,
-    ingredientLabels: [
+    ingredients: [
       ...resolved.foods.map(
-        ({ food, referenceGrams, nutrients: foodNutrients }): MealIngredient => ({
-          name: food?.name?.trim() || t('food.unknownFood'),
+        ({ food, referenceGrams, nutrients: foodNutrients }): LoadedIngredient => ({
+          name: food?.name?.trim() ?? '',
+          isRecipe: false,
           grams: roundToDecimalPlaces(referenceGrams),
           kcal: roundToDecimalPlaces(foodNutrients.calories),
           protein: roundToDecimalPlaces(foodNutrients.protein),
@@ -89,10 +93,9 @@ export async function readMealDetails({ meal, t }: MealDetailsInput): Promise<Me
         })
       ),
       ...resolved.subrecipes.map(
-        ({ row, meal: recipe, nutrients: recipeNutrients }): MealIngredient => ({
-          name: t('food.recipe.ingredientName', {
-            name: recipe?.name?.trim() || t('food.recipe.deletedName'),
-          }),
+        ({ row, meal: recipe, nutrients: recipeNutrients }): LoadedIngredient => ({
+          name: recipe?.name?.trim() ?? '',
+          isRecipe: true,
           grams: roundToDecimalPlaces(row.amountG),
           kcal: roundToDecimalPlaces(recipeNutrients.calories),
           protein: roundToDecimalPlaces(recipeNutrients.protein),
@@ -104,6 +107,18 @@ export async function readMealDetails({ meal, t }: MealDetailsInput): Promise<Me
     totalGrams: portion.totalGrams,
     defaultAmountGrams: portion.amount,
   };
+}
+
+export function ingredientLabels(
+  ingredients: readonly LoadedIngredient[],
+  t: TFunction
+): MealIngredient[] {
+  return ingredients.map(({ name, isRecipe, ...figures }) => ({
+    ...figures,
+    name: isRecipe
+      ? t('food.recipe.ingredientName', { name: name || t('food.recipe.deletedName') })
+      : name || t('food.unknownFood'),
+  }));
 }
 
 export async function readPortionName(source: PortionSource): Promise<string | null> {

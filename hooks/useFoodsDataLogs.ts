@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
-import { type DataLogFilterState, EMPTY_FILTERS, selectedIds } from '@/utils/dataLogFilters';
+import { type DataLogFilterState, EMPTY_FILTERS, foodListFilters } from '@/utils/dataLogFilters';
+import { type FoodLogIcon, pickFoodLogIcon } from '@/utils/foodLogIcon';
 
 import { BATCH_SIZE } from './paginationConstants';
+import { type FoodIconColors,useFoodIconColors } from './useFoodIconColors';
 import {
   type DataLogDayGroup,
   type DataLogEntry,
@@ -14,7 +16,6 @@ import {
   usePaginatedDataLog,
   type UsePaginatedDataLogResult,
 } from './usePaginatedDataLog';
-import { useTheme } from './useTheme';
 
 export type FoodLibraryDisplayItem = {
   id: string;
@@ -23,7 +24,7 @@ export type FoodLibraryDisplayItem = {
   protein: number;
   carbs: number;
   fat: number;
-  icon: string;
+  icon: FoodLogIcon;
   iconColor: string;
   iconBgColor: string;
   isFavorite: boolean;
@@ -31,37 +32,15 @@ export type FoodLibraryDisplayItem = {
 
 export type FoodLibraryDayGroup = DataLogDayGroup<FoodLibraryDisplayItem>;
 
-type IconColors = Record<string, { color: string; bg: string }>;
-type FoodLibraryContext = { t: TFunction; iconColors: IconColors };
+type FoodLibraryContext = { t: TFunction; iconColors: FoodIconColors };
 
-function pickIconForFoodName(name: string): string {
-  const lower = name.toLowerCase();
-  if (lower.includes('egg')) {
-    return 'egg';
-  }
-
-  if (lower.includes('pizza')) {
-    return 'local-pizza';
-  }
-
-  if (lower.includes('protein') || lower.includes('shake') || lower.includes('whey')) {
-    return 'fitness-center';
-  }
-
-  if (lower.includes('yogurt') || lower.includes('berry')) {
-    return 'restaurant-menu';
-  }
-
-  return 'restaurant';
+function readFood(food: Food): DataLogEntry<Food> {
+  return { source: food, dateTimestamp: food.createdAt };
 }
 
-function foodToDisplayItem(
-  food: Food,
-  t: TFunction,
-  iconColors: IconColors
-): FoodLibraryDisplayItem {
-  const icon = pickIconForFoodName(food.name);
-  const colors = iconColors[icon] ?? iconColors.restaurant;
+function presentFood(food: Food, { t, iconColors }: FoodLibraryContext): FoodLibraryDisplayItem {
+  const icon = pickFoodLogIcon(food.name);
+  const colors = iconColors[icon];
 
   return {
     id: food.id,
@@ -77,20 +56,9 @@ function foodToDisplayItem(
   };
 }
 
-function toEntry(
-  food: Food,
-  { t, iconColors }: FoodLibraryContext
-): Promise<DataLogEntry<FoodLibraryDisplayItem>> {
-  return Promise.resolve({
-    item: foodToDisplayItem(food, t, iconColors),
-    dateTimestamp: food.createdAt,
-  });
-}
-
-function fetchPage({ limit, offset, filters, search }: DataLogPageRequest<DataLogFilterState>) {
+function fetchFoodPage({ limit, offset, query, search }: DataLogPageRequest<DataLogFilterState>) {
   return FoodService.getFoodsPaginated(limit, offset, {
-    sources: selectedIds(filters, 'sources'),
-    favoritesOnly: selectedIds(filters, 'favorites').length > 0,
+    ...foodListFilters(query),
     searchTerm: search,
   });
 }
@@ -110,36 +78,19 @@ export function useFoodsDataLogs({
   searchQuery = '',
   filters = EMPTY_FILTERS.food,
 }: UseFoodsDataLogsParams = {}): UseFoodsDataLogsResult {
-  const theme = useTheme();
   const { t } = useTranslation();
-  const context = useMemo<FoodLibraryContext>(
-    () => ({
-      t,
-      iconColors: {
-        restaurant: {
-          color: theme.colors.status.brandBright,
-          bg: theme.colors.status.brandBright10,
-        },
-        egg: { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
-        'local-pizza': { color: theme.colors.status.warning, bg: theme.colors.status.warning10 },
-        'fitness-center': {
-          color: theme.colors.status.brandBright,
-          bg: theme.colors.status.brandBright10,
-        },
-        'restaurant-menu': { color: theme.colors.status.info, bg: theme.colors.status.info10 },
-      },
-    }),
-    [theme, t]
-  );
+  const iconColors = useFoodIconColors();
+  const context = useMemo<FoodLibraryContext>(() => ({ t, iconColors }), [t, iconColors]);
 
   return usePaginatedDataLog({
     visible,
     batchSize,
-    filters,
+    query: filters,
     searchQuery,
     searchMode: 'query',
     context,
-    fetchPage,
-    toEntry,
+    fetchPage: fetchFoodPage,
+    read: readFood,
+    present: presentFood,
   });
 }

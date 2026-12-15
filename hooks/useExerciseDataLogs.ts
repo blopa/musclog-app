@@ -7,14 +7,16 @@ import Exercise, {
   type ExerciseSource,
   type MuscleGroup,
 } from '@/database/models/Exercise';
-import { muscleGroupsOfFilters } from '@/database/models/muscleGroupFamily';
 import { ExerciseService } from '@/database/services/ExerciseService';
-import { type DataLogFilterState, EMPTY_FILTERS, selectedIds } from '@/utils/dataLogFilters';
+import {
+  type DataLogFilterState,
+  EMPTY_FILTERS,
+  exerciseListFilters,
+} from '@/utils/dataLogFilters';
 
 import { BATCH_SIZE } from './paginationConstants';
 import {
   type DataLogDayGroup,
-  type DataLogEntry,
   type DataLogPageRequest,
   usePaginatedDataLog,
   type UsePaginatedDataLogResult,
@@ -37,10 +39,9 @@ export type ExerciseDataDayGroup = DataLogDayGroup<ExerciseDataDisplayItem>;
 type IconColors = Record<string, { color: string; bg: string }>;
 type ExerciseDataContext = { t: TFunction; iconColors: IconColors };
 
-function exerciseToDisplayItem(
+function present(
   exercise: Exercise,
-  t: TFunction,
-  iconColors: IconColors
+  { t, iconColors }: ExerciseDataContext
 ): ExerciseDataDisplayItem {
   const muscleGroup = exercise.muscleGroup ?? 'other';
   const colors = iconColors[muscleGroup] ?? iconColors.default;
@@ -57,24 +58,13 @@ function exerciseToDisplayItem(
   };
 }
 
-function toEntry(
-  exercise: Exercise,
-  { t, iconColors }: ExerciseDataContext
-): Promise<DataLogEntry<ExerciseDataDisplayItem>> {
-  return Promise.resolve({
-    item: exerciseToDisplayItem(exercise, t, iconColors),
-    dateTimestamp: exercise.createdAt,
-  });
+function read(exercise: Exercise) {
+  return { source: exercise, dateTimestamp: exercise.createdAt };
 }
 
-function fetchPage({ limit, offset, filters, search }: DataLogPageRequest<DataLogFilterState>) {
-  const muscleGroups = muscleGroupsOfFilters(selectedIds(filters, 'muscleGroups'));
-  const equipmentTypes = selectedIds(filters, 'equipmentTypes');
-
+function fetchPage({ limit, offset, query, search }: DataLogPageRequest<DataLogFilterState>) {
   return ExerciseService.getExercisesPaginatedFiltered(limit, offset, {
-    muscleGroups: muscleGroups.length > 0 ? muscleGroups : undefined,
-    equipmentTypes: equipmentTypes.length > 0 ? equipmentTypes : undefined,
-    sources: selectedIds(filters, 'sources'),
+    ...exerciseListFilters(query),
     searchTerm: search,
     order: 'newest',
   });
@@ -121,11 +111,12 @@ export function useExerciseDataLogs({
   return usePaginatedDataLog({
     visible,
     batchSize,
-    filters,
+    query: filters,
     searchQuery,
     searchMode: 'query',
     context,
     fetchPage,
-    toEntry,
+    read,
+    present,
   });
 }

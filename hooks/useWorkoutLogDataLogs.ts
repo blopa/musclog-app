@@ -7,15 +7,13 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import {
   type DataLogFilterState,
   EMPTY_FILTERS,
-  getRange,
-  resolveDateRange,
-  selectedIds,
+  selectedDateRange,
+  workoutHistoryListFilters,
 } from '@/utils/dataLogFilters';
 
 import { BATCH_SIZE } from './paginationConstants';
 import {
   type DataLogDayGroup,
-  type DataLogEntry,
   type DataLogPageRequest,
   usePaginatedDataLog,
   type UsePaginatedDataLogResult,
@@ -37,10 +35,9 @@ export type WorkoutLogDataDayGroup = DataLogDayGroup<WorkoutLogDataDisplayItem>;
 type IconColors = { color: string; bg: string };
 type WorkoutLogDataContext = { t: TFunction; iconColors: IconColors };
 
-function workoutLogToDisplayItem(
+function present(
   log: WorkoutLog,
-  t: TFunction,
-  iconColors: IconColors
+  { t, iconColors }: WorkoutLogDataContext
 ): WorkoutLogDataDisplayItem {
   return {
     id: log.id,
@@ -53,24 +50,18 @@ function workoutLogToDisplayItem(
   };
 }
 
-function toEntry(
-  log: WorkoutLog,
-  { t, iconColors }: WorkoutLogDataContext
-): Promise<DataLogEntry<WorkoutLogDataDisplayItem>> {
-  return Promise.resolve({
-    item: workoutLogToDisplayItem(log, t, iconColors),
-    dateTimestamp: log.startedAt,
-  });
+function read(log: WorkoutLog) {
+  return { source: log, dateTimestamp: log.startedAt };
 }
 
-function fetchPage({ limit, offset, filters, search }: DataLogPageRequest<DataLogFilterState>) {
-  const range = resolveDateRange(getRange(filters));
+function fetchPage({ limit, offset, query, search }: DataLogPageRequest<DataLogFilterState>) {
+  const range = selectedDateRange(query);
 
   return WorkoutService.getWorkoutHistory(
-    range ? { startDate: range.startDate, endDate: range.endDate } : undefined,
+    range && { startDate: range.startDate, endDate: range.endDate },
     limit,
     offset,
-    { types: selectedIds(filters, 'types'), searchTerm: search }
+    { ...workoutHistoryListFilters(query), searchTerm: search }
   );
 }
 
@@ -102,11 +93,12 @@ export function useWorkoutLogDataLogs({
   return usePaginatedDataLog({
     visible,
     batchSize,
-    filters,
+    query: filters,
     searchQuery,
     searchMode: 'query',
     context,
     fetchPage,
-    toEntry,
+    read,
+    present,
   });
 }

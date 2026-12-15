@@ -22,14 +22,20 @@ jest.mock('@/utils/formatDateLabels', () => ({
 
 type Row = { id: string; name: string; at: number };
 type Item = { id: string; name: string };
-type Filters = { tag: string };
+type Query = { tag: string };
+type Context = { suffix: string };
 
 const DAY = 86_400_000;
-const context = { suffix: '' };
-const BASE_FILTERS: Filters = { tag: 'all' };
+const PLAIN: Context = { suffix: '' };
+const BASE_QUERY: Query = { tag: 'all' };
 
-const toEntry = async (row: Row): Promise<DataLogEntry<Item> | null> =>
-  row.name === 'broken' ? null : { item: { id: row.id, name: row.name }, dateTimestamp: row.at };
+const read = async (row: Row): Promise<DataLogEntry<Row> | null> =>
+  row.name === 'broken' ? null : { source: row, dateTimestamp: row.at };
+
+const present = (row: Row, context: Context): Item => ({
+  id: row.id,
+  name: `${row.name}${context.suffix}`,
+});
 
 const makeRows = (count: number, prefix = 'row', dayOffset = 0): Row[] =>
   Array.from({ length: count }, (_, index) => ({
@@ -47,28 +53,31 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
+type Props = { query: Query; searchQuery: string; visible: boolean; context?: Context };
+
 function setup(
-  fetchPage: (request: DataLogPageRequest<Filters>) => Promise<Row[]>,
-  initial: { filters?: Filters; searchQuery?: string; searchMode?: 'query' | 'client' } = {}
+  fetchPage: (request: DataLogPageRequest<Query>) => Promise<Row[]>,
+  initial: { query?: Query; searchQuery?: string; searchMode?: 'query' | 'client' } = {}
 ) {
   return renderHook(
-    (props: { filters: Filters; searchQuery: string; visible: boolean }) =>
+    (props: Props) =>
       usePaginatedDataLog({
         visible: props.visible,
         batchSize: 3,
-        filters: props.filters,
+        query: props.query,
         searchQuery: props.searchQuery,
         searchMode: initial.searchMode ?? 'query',
-        context,
+        context: props.context ?? PLAIN,
         fetchPage,
-        toEntry,
+        read,
+        present,
       }),
     {
       initialProps: {
-        filters: initial.filters ?? BASE_FILTERS,
+        query: initial.query ?? BASE_QUERY,
         searchQuery: initial.searchQuery ?? '',
         visible: true,
-      },
+      } as Props,
     }
   );
 }
@@ -87,7 +96,7 @@ describe('usePaginatedDataLog', () => {
     expect(fetchPage).toHaveBeenCalledWith({
       limit: 3,
       offset: 0,
-      filters: BASE_FILTERS,
+      query: BASE_QUERY,
       search: '',
     });
     expect(ids(hook)).toEqual(['row-0', 'row-1', 'row-2']);
@@ -102,25 +111,25 @@ describe('usePaginatedDataLog', () => {
     expect(hook.result.current.hasMore).toBe(false);
   });
 
-  it('loads more with the offset of the rows fetched and keeps the filters', async () => {
-    const fetchPage = jest.fn(async ({ offset }: DataLogPageRequest<Filters>) =>
+  it('loads more with the offset of the rows fetched and keeps the query', async () => {
+    const fetchPage = jest.fn(async ({ offset }: DataLogPageRequest<Query>) =>
       offset === 0 ? makeRows(3) : makeRows(1, 'more', 3)
     );
-    const filters = { tag: 'x' };
-    const hook = setup(fetchPage, { filters });
+    const query = { tag: 'x' };
+    const hook = setup(fetchPage, { query });
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
 
     await act(async () => {
       await hook.result.current.loadMore();
     });
 
-    expect(fetchPage).toHaveBeenLastCalledWith({ limit: 3, offset: 3, filters, search: '' });
+    expect(fetchPage).toHaveBeenLastCalledWith({ limit: 3, offset: 3, query, search: '' });
     expect(ids(hook)).toEqual(['row-0', 'row-1', 'row-2', 'more-0']);
     expect(hook.result.current.hasMore).toBe(false);
   });
 
   it('counts dropped rows toward the offset', async () => {
-    const fetchPage = jest.fn(async ({ offset }: DataLogPageRequest<Filters>) =>
+    const fetchPage = jest.fn(async ({ offset }: DataLogPageRequest<Query>) =>
       offset === 0 ? [...makeRows(2), { id: 'x', name: 'broken', at: 0 }] : makeRows(1, 'more')
     );
     const hook = setup(fetchPage);
@@ -135,9 +144,9 @@ describe('usePaginatedDataLog', () => {
     expect(fetchPage).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 3 }));
   });
 
-  it('starts over from the first page when the filters change', async () => {
-    const fetchPage = jest.fn(async ({ filters, offset }: DataLogPageRequest<Filters>) =>
-      makeRows(3, `${filters.tag}-${offset}`)
+  it('starts over from the first page when the query changes', async () => {
+    const fetchPage = jest.fn(async ({ query, offset }: DataLogPageRequest<Query>) =>
+      makeRows(3, `${query.tag}-${offset}`)
     );
     const hook = setup(fetchPage);
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
@@ -146,7 +155,7 @@ describe('usePaginatedDataLog', () => {
     });
     expect(ids(hook)).toHaveLength(6);
 
-    hook.rerender({ filters: { tag: 'b' }, searchQuery: '', visible: true });
+    hook.rerender({ query: { tag: 'b' }, searchQuery: '', visible: true });
 
     expect(hook.result.current.isLoading).toBe(true);
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
@@ -154,19 +163,19 @@ describe('usePaginatedDataLog', () => {
     expect(fetchPage).toHaveBeenLastCalledWith({
       limit: 3,
       offset: 0,
-      filters: { tag: 'b' },
+      query: { tag: 'b' },
       search: '',
     });
   });
 
   it('ignores an answer to an older request', async () => {
     const slow = deferred<Row[]>();
-    const fetchPage = jest.fn(({ filters }: DataLogPageRequest<Filters>) =>
-      filters.tag === 'slow' ? slow.promise : Promise.resolve(makeRows(1, filters.tag))
+    const fetchPage = jest.fn(({ query }: DataLogPageRequest<Query>) =>
+      query.tag === 'slow' ? slow.promise : Promise.resolve(makeRows(1, query.tag))
     );
-    const hook = setup(fetchPage, { filters: { tag: 'slow' } });
+    const hook = setup(fetchPage, { query: { tag: 'slow' } });
 
-    hook.rerender({ filters: { tag: 'fast' }, searchQuery: '', visible: true });
+    hook.rerender({ query: { tag: 'fast' }, searchQuery: '', visible: true });
     await waitFor(() => expect(ids(hook)).toEqual(['fast-0']));
 
     await act(async () => {
@@ -176,23 +185,23 @@ describe('usePaginatedDataLog', () => {
     expect(ids(hook)).toEqual(['fast-0']);
   });
 
-  it('drops a "load more" page that lands after the filters changed', async () => {
+  it('drops a "load more" page that lands after the query changed', async () => {
     const late = deferred<Row[]>();
-    const fetchPage = jest.fn(({ filters, offset }: DataLogPageRequest<Filters>) => {
+    const fetchPage = jest.fn(({ query, offset }: DataLogPageRequest<Query>) => {
       if (offset > 0) {
         return late.promise;
       }
 
-      return Promise.resolve(makeRows(3, filters.tag));
+      return Promise.resolve(makeRows(3, query.tag));
     });
-    const hook = setup(fetchPage, { filters: { tag: 'a' } });
+    const hook = setup(fetchPage, { query: { tag: 'a' } });
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
 
     let pending!: Promise<void>;
     act(() => {
       pending = hook.result.current.loadMore();
     });
-    hook.rerender({ filters: { tag: 'b' }, searchQuery: '', visible: true });
+    hook.rerender({ query: { tag: 'b' }, searchQuery: '', visible: true });
     await waitFor(() => expect(ids(hook)).toEqual(['b-0', 'b-1', 'b-2']));
 
     await act(async () => {
@@ -202,6 +211,49 @@ describe('usePaginatedDataLog', () => {
 
     expect(ids(hook)).toEqual(['b-0', 'b-1', 'b-2']);
     expect(hook.result.current.isLoadingMore).toBe(false);
+  });
+
+  it('fetches one page when "load more" is called twice before the first answer', async () => {
+    const more = deferred<Row[]>();
+    const fetchPage = jest.fn(({ offset }: DataLogPageRequest<Query>) =>
+      offset === 0 ? Promise.resolve(makeRows(3)) : more.promise
+    );
+    const hook = setup(fetchPage);
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+
+    let first!: Promise<void>;
+    let second!: Promise<void>;
+    act(() => {
+      first = hook.result.current.loadMore();
+      second = hook.result.current.loadMore();
+    });
+    await act(async () => {
+      more.resolve(makeRows(1, 'more', 3));
+      await Promise.all([first, second]);
+    });
+
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+    expect(ids(hook)).toEqual(['row-0', 'row-1', 'row-2', 'more-0']);
+  });
+
+  it('presents the loaded rows again for a new context without reading anything', async () => {
+    const fetchPage = jest.fn(async () => makeRows(2));
+    const hook = setup(fetchPage);
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    fetchPage.mockClear();
+
+    hook.rerender({
+      query: BASE_QUERY,
+      searchQuery: '',
+      visible: true,
+      context: { suffix: '!' },
+    });
+
+    expect(hook.result.current.isLoading).toBe(false);
+    expect(
+      hook.result.current.dayGroups.flatMap((group) => group.items.map((i) => i.name))
+    ).toEqual(['row 0!', 'row 1!']);
+    expect(fetchPage).not.toHaveBeenCalled();
   });
 
   it('sends a debounced, trimmed search to the query', async () => {
@@ -214,8 +266,8 @@ describe('usePaginatedDataLog', () => {
       });
       fetchPage.mockClear();
 
-      hook.rerender({ filters: BASE_FILTERS, searchQuery: ' ba', visible: true });
-      hook.rerender({ filters: BASE_FILTERS, searchQuery: ' bar ', visible: true });
+      hook.rerender({ query: BASE_QUERY, searchQuery: ' ba', visible: true });
+      hook.rerender({ query: BASE_QUERY, searchQuery: ' bar ', visible: true });
       await act(async () => {
         await jest.advanceTimersByTimeAsync(100);
       });
@@ -238,7 +290,7 @@ describe('usePaginatedDataLog', () => {
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
     fetchPage.mockClear();
 
-    hook.rerender({ filters: BASE_FILTERS, searchQuery: 'ROW 1', visible: true });
+    hook.rerender({ query: BASE_QUERY, searchQuery: 'ROW 1', visible: true });
 
     expect(ids(hook)).toEqual(['row-1']);
     expect(fetchPage).not.toHaveBeenCalled();
@@ -262,7 +314,7 @@ describe('usePaginatedDataLog', () => {
   });
 
   it('refresh drops the "load more" pages and starts from the first page again', async () => {
-    const fetchPage = jest.fn(async ({ offset }: DataLogPageRequest<Filters>) =>
+    const fetchPage = jest.fn(async ({ offset }: DataLogPageRequest<Query>) =>
       makeRows(3, `r${offset}`)
     );
     const hook = setup(fetchPage);
@@ -299,7 +351,7 @@ describe('usePaginatedDataLog', () => {
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
     fetchPage.mockClear();
 
-    hook.rerender({ filters: BASE_FILTERS, searchQuery: '', visible: false });
+    hook.rerender({ query: BASE_QUERY, searchQuery: '', visible: false });
 
     expect(hook.result.current.isLoading).toBe(false);
     expect(ids(hook)).toEqual([]);

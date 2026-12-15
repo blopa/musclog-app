@@ -6,7 +6,6 @@ import type Meal from '@/database/models/Meal';
 import { withMealTotals } from '@/database/services/mealResolution';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
-import i18n from '@/lang/lang';
 import type { MacroGrams } from '@/utils/dominantMacro';
 
 export type MealTagId = 'breakfast' | 'dinner' | 'high-protein' | 'keto' | 'lunch' | 'vegetarian';
@@ -40,6 +39,7 @@ const MEAL_TAG_LABEL_KEYS: Record<MealTagId, string> = {
 const deriveTags = (
   nutrients: { protein: number; carbs: number; fat: number },
   name: string,
+  t: TFunction,
   description?: string
 ): MealTag[] => {
   const ids: MealTagId[] = [];
@@ -73,65 +73,43 @@ const deriveTags = (
     ids.push('dinner');
   }
 
-  return ids.map((id) => ({ id, label: i18n.t(MEAL_TAG_LABEL_KEYS[id]) }));
+  return ids.map((id) => ({ id, label: t(MEAL_TAG_LABEL_KEYS[id]) }));
 };
 
-type MealCardsInput = {
-  meals: Meal[];
-  t: TFunction;
-  formatRoundedDecimal: ReturnType<typeof useFormatAppNumber>['formatRoundedDecimal'];
-};
+type MealWithTotals = Awaited<ReturnType<typeof withMealTotals<Meal>>>[number];
 
-const NO_CARDS: MealCardData[] = [];
+const NO_TOTALS: MealWithTotals[] = [];
 
-const buildMealCards = async ({
-  meals,
-  t,
-  formatRoundedDecimal,
-}: MealCardsInput): Promise<MealCardData[]> => {
-  if (meals.length === 0) {
-    return NO_CARDS;
-  }
-
-  return (await withMealTotals(meals)).map(({ meal, totals: nutrients }) => {
-    const tags = deriveTags(nutrients, meal.name ?? '', meal.description);
-
-    return {
-      id: meal.id,
-      isFavorite: meal.isFavorite,
-      title: meal.name ?? t('meals.untitledMeal'),
-      tags,
-      calories: nutrients.calories,
-      macros: {
-        protein: t('common.weightFormatG', {
-          value: formatRoundedDecimal(nutrients.protein, 2),
-        }),
-        carbs: t('common.weightFormatG', {
-          value: formatRoundedDecimal(nutrients.carbs, 2),
-        }),
-        fat: t('common.weightFormatG', {
-          value: formatRoundedDecimal(nutrients.fat, 2),
-        }),
-      },
-      imageUrl: meal.imageUrl ?? undefined,
-      macroGrams: nutrients,
-    };
-  });
-};
+const readMealTotals = async (meals: Meal[]): Promise<MealWithTotals[]> =>
+  meals.length === 0 ? NO_TOTALS : withMealTotals(meals);
 
 export function useMealCards(meals: Meal[], isLoading: boolean) {
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const input = useMemo<MealCardsInput>(
-    () => ({ meals, t, formatRoundedDecimal }),
-    [meals, t, formatRoundedDecimal]
+  const { previous: mealTotals, isLoading: isTransforming } = useKeyedAsync(
+    isLoading ? null : meals,
+    readMealTotals,
+    NO_TOTALS,
+    { scope: 'MyMealsModal.transformMeals' }
   );
-  const { value, isLoading: isTransforming } = useKeyedAsync(
-    isLoading ? null : input,
-    buildMealCards,
-    NO_CARDS,
-    { scope: 'MyMealsModal.transformMeals', keepPrevious: true }
+  const mealCardsData = useMemo<MealCardData[]>(
+    () =>
+      mealTotals.map(({ meal, totals }) => ({
+        id: meal.id,
+        isFavorite: meal.isFavorite,
+        title: meal.name ?? t('meals.untitledMeal'),
+        tags: deriveTags(totals, meal.name ?? '', t, meal.description),
+        calories: totals.calories,
+        macros: {
+          protein: t('common.weightFormatG', { value: formatRoundedDecimal(totals.protein, 2) }),
+          carbs: t('common.weightFormatG', { value: formatRoundedDecimal(totals.carbs, 2) }),
+          fat: t('common.weightFormatG', { value: formatRoundedDecimal(totals.fat, 2) }),
+        },
+        imageUrl: meal.imageUrl ?? undefined,
+        macroGrams: totals,
+      })),
+    [mealTotals, t, formatRoundedDecimal]
   );
 
-  return { mealCardsData: value, isTransforming };
+  return { mealCardsData, isTransforming };
 }

@@ -19,6 +19,7 @@ sources:
   - components/modals/MyMealsModal.tsx
   - hooks/useMeals.ts
   - hooks/useMealCards.ts
+  - components/modals/mealDetailsLoad.ts
   - hooks/useGenerateMealFromAi.ts
   - components/modals/GeneratedMealModal.tsx
   - services/generatedMealSaving.ts

@@ -117,6 +117,7 @@ import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
 import {
   failedMealDetails,
+  ingredientLabels,
   isServingMeal,
   NO_MEAL_DETAILS,
   type PortionSource,
@@ -296,12 +297,8 @@ export function FoodMealTrackingDetailsModal({
   );
 
   const [isFavorite, setIsFavorite] = useState(false);
-  const mealDetailsInput = useMemo(
-    () => (meal ? { meal, locale, units, t } : null),
-    [meal, locale, units, t]
-  );
   const { value: mealDetails, isLoading: isLoadingMealNutrients } = useKeyedAsync(
-    mealDetailsInput,
+    meal ?? null,
     readMealDetails,
     NO_MEAL_DETAILS,
     {
@@ -309,11 +306,11 @@ export function FoodMealTrackingDetailsModal({
       onError: (_error, failed) => failedMealDetails(failed),
     }
   );
-  const {
-    nutrients: mealNutrients,
-    ingredientLabels: mealIngredientLabels,
-    totalGrams: totalMealGrams,
-  } = mealDetails;
+  const { nutrients: mealNutrients, totalGrams: totalMealGrams } = mealDetails;
+  const mealIngredientLabels = useMemo(
+    () => ingredientLabels(mealDetails.ingredients, t),
+    [mealDetails.ingredients, t]
+  );
   const mealAmountGrams = mealAmountOverride ?? mealDetails.defaultAmountGrams;
   const defaultMealAmountGrams = mealDetails.defaultAmountGrams;
   const setMealAmountGrams = useCallback<Dispatch<SetStateAction<number>>>(

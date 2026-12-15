@@ -10,6 +10,10 @@ export const HISTORY_PERIODS = ['30D', '3M', '6M', '1Y', 'ALL'] as const;
 
 export type HistoryPeriod = (typeof HISTORY_PERIODS)[number];
 
+export function isHistoryPeriod(value: string): value is HistoryPeriod {
+  return HISTORY_PERIODS.some((period) => period === value);
+}
+
 export const DEFAULT_HISTORY_PERIOD: HistoryPeriod = '30D';
 
 export type HistoryDateRange = { startDate: number; endDate: number };

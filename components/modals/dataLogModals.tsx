@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 
 import type { UserMetricType } from '@/database/models/UserMetric';
 import { useChatMessageDataLogs } from '@/hooks/useChatMessageDataLogs';
@@ -18,11 +18,23 @@ import {
   EMPTY_FILTERS,
 } from '@/utils/dataLogFilters';
 
-import { DataLogModal } from './DataLogModal';
+import { DataLogModal, type DataLogModalVariant } from './DataLogModal';
 
 type DataLogLauncherProps = {
   visible: boolean;
   onClose: () => void;
+};
+
+type DataLogList = Omit<
+  ComponentProps<typeof DataLogModal>,
+  'visible' | 'onClose' | 'variant' | 'searchQuery' | 'onSearchQueryChange' | 'filtering'
+>;
+
+type DataLogListParams = {
+  visible: boolean;
+  batchSize: number;
+  searchQuery: string;
+  filters: DataLogFilterState | undefined;
 };
 
 const BATCH_SIZE = 20;
@@ -44,98 +56,84 @@ function useDataLogControls(filterVariant?: DataLogFilterVariant) {
   };
 }
 
-export function MealDataModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, modalProps } = useDataLogControls();
-  const logs = useMealDataLogs({ visible, batchSize: BATCH_SIZE, searchQuery });
+function createDataLogModal({
+  variant,
+  filterVariant,
+  batchSize = BATCH_SIZE,
+  useLogs,
+}: {
+  variant: DataLogModalVariant;
+  filterVariant?: DataLogFilterVariant;
+  batchSize?: number;
+  useLogs: (params: DataLogListParams) => DataLogList;
+}) {
+  return function DataLogLauncher({ visible, onClose }: DataLogLauncherProps) {
+    const { searchQuery, filters, modalProps } = useDataLogControls(filterVariant);
+    const logs = useLogs({ visible, batchSize, searchQuery, filters });
 
-  return (
-    <DataLogModal visible={visible} onClose={onClose} variant="meal" {...modalProps} {...logs} />
-  );
+    return (
+      <DataLogModal
+        visible={visible}
+        onClose={onClose}
+        variant={variant}
+        {...modalProps}
+        {...logs}
+      />
+    );
+  };
 }
 
-export function NutritionLogModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, filters, modalProps } = useDataLogControls('nutrition_log');
-  const logs = useFoodDataLogs({ visible, batchSize: BATCH_SIZE, searchQuery, filters });
+export const MealDataModal = createDataLogModal({ variant: 'meal', useLogs: useMealDataLogs });
 
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="nutrition_log"
-      {...modalProps}
-      {...logs}
-    />
-  );
-}
+export const NutritionLogModal = createDataLogModal({
+  variant: 'nutrition_log',
+  filterVariant: 'nutrition_log',
+  useLogs: useFoodDataLogs,
+});
 
-export function FoodDataModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, filters, modalProps } = useDataLogControls('food');
-  const logs = useFoodsDataLogs({ visible, batchSize: BATCH_SIZE, searchQuery, filters });
+export const FoodDataModal = createDataLogModal({
+  variant: 'food',
+  filterVariant: 'food',
+  useLogs: useFoodsDataLogs,
+});
 
-  return (
-    <DataLogModal visible={visible} onClose={onClose} variant="food" {...modalProps} {...logs} />
-  );
-}
+export const FoodPortionDataModal = createDataLogModal({
+  variant: 'foodPortion',
+  useLogs: useFoodPortionDataLogs,
+});
 
-export function FoodPortionDataModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, modalProps } = useDataLogControls();
-  const logs = useFoodPortionDataLogs({ visible, batchSize: BATCH_SIZE, searchQuery });
+export const ExerciseDataModal = createDataLogModal({
+  variant: 'exercise',
+  filterVariant: 'exercise',
+  useLogs: useExerciseDataLogs,
+});
 
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="foodPortion"
-      {...modalProps}
-      {...logs}
-    />
-  );
-}
+export const WorkoutLogDataModal = createDataLogModal({
+  variant: 'workoutLog',
+  filterVariant: 'workoutLog',
+  useLogs: useWorkoutLogDataLogs,
+});
 
-export function ExerciseDataModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, filters, modalProps } = useDataLogControls('exercise');
-  const logs = useExerciseDataLogs({ visible, batchSize: BATCH_SIZE, searchQuery, filters });
+export const WorkoutTemplateDataModal = createDataLogModal({
+  variant: 'workoutTemplate',
+  useLogs: useWorkoutTemplateDataLogs,
+});
 
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="exercise"
-      {...modalProps}
-      {...logs}
-    />
-  );
-}
+export const ChatMessageDataModal = createDataLogModal({
+  variant: 'chatMessage',
+  batchSize: 30,
+  useLogs: useChatMessageDataLogs,
+});
 
-export function WorkoutLogDataModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, filters, modalProps } = useDataLogControls('workoutLog');
-  const logs = useWorkoutLogDataLogs({ visible, batchSize: BATCH_SIZE, searchQuery, filters });
+export const NutritionGoalDataModal = createDataLogModal({
+  variant: 'nutritionGoal',
+  useLogs: useNutritionGoalDataLogs,
+});
 
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="workoutLog"
-      {...modalProps}
-      {...logs}
-    />
-  );
-}
-
-export function WorkoutTemplateDataModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, modalProps } = useDataLogControls();
-  const logs = useWorkoutTemplateDataLogs({ visible, batchSize: BATCH_SIZE, searchQuery });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="workoutTemplate"
-      {...modalProps}
-      {...logs}
-    />
-  );
-}
+export const NutritionCheckinDataModal = createDataLogModal({
+  variant: 'nutritionCheckin',
+  useLogs: useNutritionCheckinDataLogs,
+});
 
 export function UserMetricDataModal({
   visible,
@@ -156,51 +154,6 @@ export function UserMetricDataModal({
       visible={visible}
       onClose={onClose}
       variant="userMetric"
-      {...modalProps}
-      {...logs}
-    />
-  );
-}
-
-export function ChatMessageDataModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, modalProps } = useDataLogControls();
-  const logs = useChatMessageDataLogs({ visible, batchSize: 30, searchQuery });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="chatMessage"
-      {...modalProps}
-      {...logs}
-    />
-  );
-}
-
-export function NutritionGoalDataModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, modalProps } = useDataLogControls();
-  const logs = useNutritionGoalDataLogs({ visible, batchSize: BATCH_SIZE, searchQuery });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="nutritionGoal"
-      {...modalProps}
-      {...logs}
-    />
-  );
-}
-
-export function NutritionCheckinDataModal({ visible, onClose }: DataLogLauncherProps) {
-  const { searchQuery, modalProps } = useDataLogControls();
-  const logs = useNutritionCheckinDataLogs({ visible, batchSize: BATCH_SIZE, searchQuery });
-
-  return (
-    <DataLogModal
-      visible={visible}
-      onClose={onClose}
-      variant="nutritionCheckin"
       {...modalProps}
       {...logs}
     />

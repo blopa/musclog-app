@@ -12,6 +12,7 @@ routes:
 sources:
   - components/modals/DataLogModal.tsx
   - components/modals/dataLogModals.tsx
+  - components/modals/dataLogModalCopy.ts
   - components/modals/DataLogFilterSheet.tsx
   - components/modals/DataLogFilterChips.tsx
   - components/modals/DataSettingsModal.tsx
@@ -34,6 +35,9 @@ sources:
   - hooks/useDiscardGuard.ts
   - hooks/useDebouncedValue.ts
   - hooks/usePaginatedDataLog.ts
+  - hooks/useAppendedPages.ts
+  - hooks/useFoodIconColors.ts
+  - utils/foodLogIcon.ts
   - hooks/useFoodDataLogs.ts
   - hooks/useFoodsDataLogs.ts
   - hooks/useExerciseDataLogs.ts
@@ -135,8 +139,8 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 ## Implementation references
 
-- Screens: `components/modals/DataSettingsModal.tsx` (entry), `DataLogModal.tsx` (one launcher per list in `dataLogModals.tsx`), `DataLogFilterSheet.tsx`, `DataLogFilterChips.tsx`, `LocalBackupsModal.tsx`, `StorageUsageModal.tsx`, `WorkoutImportModal.tsx`, `ImportWorkoutsModal.tsx`.
-- Data-list paging and filters: `utils/dataLogFilters.ts`, `database/models/muscleGroupFamily.ts` (`MUSCLE_GROUP_FILTER`), `hooks/usePaginatedDataLog.ts`, `hooks/useDebouncedValue.ts`, `hooks/useFoodDataLogs.ts`, `hooks/useFoodsDataLogs.ts`, `hooks/useExerciseDataLogs.ts`, `hooks/useWorkoutLogDataLogs.ts`, `hooks/useUserMetricDataLogs.ts`, `database/likeSearch.ts`.
+- Screens: `components/modals/DataSettingsModal.tsx` (entry), `DataLogModal.tsx` (one launcher per list in `dataLogModals.tsx`, each list's wording in `dataLogModalCopy.ts`), `DataLogFilterSheet.tsx`, `DataLogFilterChips.tsx`, `LocalBackupsModal.tsx`, `StorageUsageModal.tsx`, `WorkoutImportModal.tsx`, `ImportWorkoutsModal.tsx`.
+- Data-list paging and filters: `utils/dataLogFilters.ts`, `database/models/muscleGroupFamily.ts` (`MUSCLE_GROUP_FILTER`), `hooks/usePaginatedDataLog.ts`, `hooks/useAppendedPages.ts`, `hooks/useDebouncedValue.ts`, `hooks/useFoodDataLogs.ts`, `hooks/useFoodsDataLogs.ts`, `hooks/useExerciseDataLogs.ts`, `hooks/useWorkoutLogDataLogs.ts`, `hooks/useUserMetricDataLogs.ts`, `database/likeSearch.ts`.
 - Export and restore: `database/exportDb.ts`, `database/exportDbCore.ts`, `database/importDb.ts`, `database/legacyV1Import.ts`.
 - Safety copies: `database/preMigrationBackup.ts` (`createPreRestoreBackup`), `database/webBackupPayloadStore.ts`.
 - Exclusions: `constants/exportImport.ts`, `database/asyncStorageBackup.ts`.

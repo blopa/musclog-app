@@ -16,7 +16,9 @@ jest.mock('@/components/modals/GenericEditModal/entityEditConfig', () => ({
   saveRecord: jest.fn(),
 }));
 
-jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' }) }));
+let mockUnits: 'metric' | 'imperial' = 'metric';
+
+jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: mockUnits }) }));
 
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
@@ -52,6 +54,7 @@ function setup(initialProps: Props) {
 describe('useEditRecord', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUnits = 'metric';
     (database.get as jest.Mock).mockReturnValue({ find: mockFind });
     mockFind.mockImplementation(async (id: string) => ({ id }));
     mockGetInitialValues.mockImplementation(async (_type: string, record: { id: string }) => ({
@@ -134,6 +137,16 @@ describe('useEditRecord', () => {
     expect(handleError).toHaveBeenCalledWith(expect.any(Error), 'useEditRecord.load', {
       showSnackbar: false,
     });
+  });
+
+  it('shows a nutrition check-in target weight in the account unit', async () => {
+    mockUnits = 'imperial';
+    mockGetInitialValues.mockResolvedValue({ targetWeight: 100 });
+
+    const { result } = renderHook(() => useEditRecord('nutritionCheckin', 'c', true));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.initialValues.targetWeight).toBeCloseTo(220.462, 2);
   });
 
   it('loads nothing and reports not loading while the target is null', async () => {

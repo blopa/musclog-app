@@ -8,11 +8,15 @@ type Settled<I, T> = { input: I; generation: number; value: T };
 
 type KeyedAsyncOptions<I, T> = {
   scope: string;
-  keepPrevious?: boolean;
   onError?: (error: unknown, input: I) => T;
 };
 
-type KeyedAsyncResult<T> = { value: T; isLoading: boolean; reload: () => Promise<void> };
+type KeyedAsyncResult<T> = {
+  value: T;
+  previous: T;
+  isLoading: boolean;
+  reload: () => Promise<void>;
+};
 
 function releaseWaiters(waiters: RefObject<(() => void)[]>) {
   const pending = waiters.current;
@@ -27,7 +31,7 @@ export function useKeyedAsync<I, T>(
   input: I | null,
   load: (input: I) => Promise<T>,
   initial: T,
-  { scope, keepPrevious = false, onError }: KeyedAsyncOptions<I, T>
+  { scope, onError }: KeyedAsyncOptions<I, T>
 ): KeyedAsyncResult<T> {
   const enabled = input !== null;
   const [generation, setGeneration] = useKeyedState<number>(
@@ -90,10 +94,11 @@ export function useKeyedAsync<I, T>(
     settled.generation === generation
       ? settled
       : null;
-  const shown = current ?? (keepPrevious ? settled : null);
+  const latest = current ?? settled;
 
   return {
-    value: shown === null ? initial : shown.value,
+    value: current === null ? initial : current.value,
+    previous: latest === null ? initial : latest.value,
     isLoading: enabled && current === null,
     reload,
   };

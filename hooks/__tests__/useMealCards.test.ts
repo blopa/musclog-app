@@ -8,21 +8,14 @@ import type Meal from '@/database/models/Meal';
 import { withMealTotals } from '@/database/services/mealResolution';
 import { useMealCards } from '@/hooks/useMealCards';
 
-jest.mock('react-i18next', () => {
-  const t = (key: string) => key;
-  const translation = { t };
-  return { useTranslation: () => translation };
-});
+const mockUseTranslation = jest.fn();
+
+jest.mock('react-i18next', () => ({ useTranslation: () => mockUseTranslation() }));
 
 jest.mock('@/hooks/useFormatAppNumber', () => {
   const formatter = { formatRoundedDecimal: (value: number) => String(value) };
   return { useFormatAppNumber: () => formatter };
 });
-
-jest.mock('@/lang/lang', () => ({
-  __esModule: true,
-  default: { t: (key: string) => key },
-}));
 
 jest.mock('@/database/services/mealResolution', () => ({
   withMealTotals: jest.fn(),
@@ -59,8 +52,11 @@ function totalsFor(meals: Meal[]) {
 }
 
 describe('useMealCards', () => {
+  const translation = { t: (key: string) => key };
+
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseTranslation.mockReturnValue(translation);
     mockWithMealTotals.mockImplementation(async (meals: Meal[]) => totalsFor(meals) as never);
   });
 
@@ -115,6 +111,29 @@ describe('useMealCards', () => {
     });
     expect(result.current.mealCardsData.map((card) => card.id)).toEqual(['new']);
     expect(result.current.isTransforming).toBe(false);
+  });
+
+  it('relabels the cards for a language change without reading the meals again', async () => {
+    const meals = [fakeMeal('a', 'Breakfast bowl')];
+    const { result, rerender } = renderHook(
+      ({ language }: { language: string }) => {
+        mockUseTranslation.mockReturnValue({ t: (key: string) => `${language}:${key}` });
+
+        return useMealCards(meals, false);
+      },
+      { initialProps: { language: 'en' } }
+    );
+    await waitFor(() => expect(result.current.isTransforming).toBe(false));
+    mockWithMealTotals.mockClear();
+
+    rerender({ language: 'de' });
+
+    expect(result.current.isTransforming).toBe(false);
+    expect(result.current.mealCardsData[0].tags).toContainEqual({
+      id: 'breakfast',
+      label: 'de:meals.tags.breakfast',
+    });
+    expect(mockWithMealTotals).not.toHaveBeenCalled();
   });
 
   it('reports not transforming once the cards for the current meals have settled', async () => {

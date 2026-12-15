@@ -5,7 +5,6 @@ import {
   Clock,
   Dumbbell,
   Play,
-  Tag,
   XCircle,
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
@@ -14,17 +13,13 @@ import { Image, ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
-import { PlatedChip } from '@/components/skin/PlatedChip';
-import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
-import { SkinTag } from '@/components/theme/SkinTag';
+import { PlatedExerciseCard, PlatedWorkoutInfo } from '@/components/workout/PlatedSessionOverview';
 import { isWorkoutType } from '@/constants/workoutTypes';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -61,7 +56,6 @@ function WorkoutInfo({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const displayFont = useDisplayFont();
 
   if (isLoading) {
     return (
@@ -80,42 +74,16 @@ function WorkoutInfo({
   }
 
   if (isPlated(theme.skin)) {
-    const { tones } = theme.skin;
-    const { ink } = tones.primary;
-
     return (
-      <SkinSurface
-        tone="primary"
-        plate="lg"
-        plateTone="pink"
-        outline="strong"
-        outlineColor={tones.dark.outline}
-        tier="slab"
-        seed="session-overview"
-        radius={theme.borderRadius.card}
-        faceClassName="gap-4 px-5 py-6"
-        decor={[{ shape: 'sparks', tone: 'pink', anchor: 'topRight', x: 12, y: 8, size: 22 }]}
-      >
-        <Text
-          accessibilityRole="header"
-          className="pr-6 text-2xl font-bold"
-          style={[{ color: ink }, displayFont]}
-        >
-          {workoutLog?.workoutName || t('workout.workout')}
-        </Text>
-        <View className="flex-row flex-wrap gap-2 pb-1">
-          {workoutLog?.type && isWorkoutType(workoutLog.type) ? (
-            <PlatedChip icon={Tag} label={t(`workout.type.${workoutLog.type}`)} tone="paper" />
-          ) : null}
-          <PlatedChip icon={Clock} label={t('workout.inProgress')} tone="cyan" index={1} />
-          <PlatedChip
-            icon={Dumbbell}
-            label={t('workout.exercises', { count: exerciseCount })}
-            tone="yellow"
-            index={2}
-          />
-        </View>
-      </SkinSurface>
+      <PlatedWorkoutInfo
+        title={workoutLog?.workoutName || t('workout.workout')}
+        typeLabel={
+          workoutLog?.type && isWorkoutType(workoutLog.type)
+            ? t(`workout.type.${workoutLog.type}`)
+            : null
+        }
+        exerciseCount={exerciseCount}
+      />
     );
   }
 
@@ -173,7 +141,6 @@ function ExerciseCard({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const displayFont = useDisplayFont();
 
   const isCompleted = status === 'completed';
   const isSkipped = status === 'skipped';
@@ -208,45 +175,17 @@ function ExerciseCard({
 
   if (isPlated(theme.skin)) {
     return (
-      <PlatedOptionCard index={index} selected={false} dimmed={isSkipped} onPress={onPress}>
-        {() => (
-          <>
-            <PlatedOptionTile
-              index={index}
-              imageUrl={imageUrl}
-              fallbackSource={FALLBACK_EXERCISE_IMAGE}
-            />
-            <View className="min-w-0 flex-1 gap-2">
-              <Text className={`text-base font-semibold ${titleClassName}`} style={displayFont}>
-                {name}
-              </Text>
-              {isSkipped ? (
-                <SkinTag
-                  label={t('workout.skipped')}
-                  tone="neutral"
-                  className="self-start rounded-tag px-2 py-0.5"
-                />
-              ) : (
-                <View className="flex-row flex-wrap gap-1.5">
-                  {Array.from({ length: totalSets }).map((_, i) => (
-                    <View
-                      key={i}
-                      className={`h-2.5 w-6 rounded-tag border border-text-primary ${
-                        i < setsCompleted ? 'bg-accent-primary' : ''
-                      }`}
-                    />
-                  ))}
-                </View>
-              )}
-            </View>
-            {isCompleted ? (
-              <CheckCircle size={theme.iconSize.lg} color={theme.colors.accent.primary} />
-            ) : (
-              <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.secondary} />
-            )}
-          </>
-        )}
-      </PlatedOptionCard>
+      <PlatedExerciseCard
+        index={index}
+        name={name}
+        imageUrl={imageUrl}
+        isCompleted={isCompleted}
+        isSkipped={isSkipped}
+        setsCompleted={setsCompleted}
+        totalSets={totalSets}
+        titleClassName={titleClassName}
+        onPress={onPress}
+      />
     );
   }
 

@@ -11,7 +11,7 @@ sources:
   - components/modals/AddUserMetricEntryModal.tsx
   - components/modals/BodyMetricsHistoryModal.tsx
   - components/modals/BodyMetricsHistoryFilterMenu.tsx
-  - components/HistoryPeriodSelector.tsx
+  - components/theme/SegmentedControl.tsx
   - utils/historyPeriod.ts
   - components/modals/DataLogModal.tsx
   - components/modals/dataLogModals.tsx
@@ -105,7 +105,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 - Entry sheet: `components/modals/AddUserMetricEntryModal.tsx`.
 - History: `components/modals/BodyMetricsHistoryModal.tsx`, `components/modals/BodyMetricsHistoryFilterMenu.tsx`, `components/cards/HistoryBodyMetricCard.tsx`.
-- Periods: `components/HistoryPeriodSelector.tsx` and `utils/historyPeriod.ts` (`historyPeriodRange`; ALL returns no range, so the service reads without a date filter).
+- Periods: the pill `SegmentedControl` in `components/modals/BodyMetricsHistoryModal.tsx` and `utils/historyPeriod.ts` (`historyPeriodRange`; ALL returns no range, so the service reads without a date filter).
 - Data log: `components/modals/dataLogModals.tsx` (`UserMetricDataModal`), `components/modals/DataLogModal.tsx`, `hooks/useUserMetricDataLogs.ts`.
 - Data: `database/models/UserMetric.ts`, `database/services/UserMetricService.ts` (`getMetricsHistory`, `createMetric`, `encryptMetrics`), `hooks/useUserMetrics.ts`.
 - Encryption: `database/encryptionHelpers.ts` (`encryptUserMetricFields`).

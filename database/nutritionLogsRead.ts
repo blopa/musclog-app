@@ -83,28 +83,22 @@ async function countLiveNutritionLogs(): Promise<number> {
 export async function readNutritionLogs(request: NutritionLogsRequest): Promise<NutritionLogsData> {
   switch (request.mode) {
     case 'daily': {
-      const logs = [...(await NutritionService.getNutritionLogsForDate(request.date))].sort(
-        newestFirst
-      );
-      const dailyNutrients = await NutritionService.getDailyNutrients(request.date);
-      const totalCount = await countLiveNutritionLogs();
+      const [logs, dailyNutrients, totalCount] = await Promise.all([
+        NutritionService.getNutritionLogsForDate(request.date),
+        NutritionService.getDailyNutrients(request.date),
+        countLiveNutritionLogs(),
+      ]);
 
-      return { mode: request.mode, logs, dailyNutrients, totalCount };
+      return { mode: request.mode, logs: [...logs].sort(newestFirst), dailyNutrients, totalCount };
     }
 
     case 'range': {
-      const logs = [
-        ...(await NutritionService.getNutritionLogsForDateRange(
-          request.startDate,
-          request.endDate
-        )),
-      ].sort(newestFirst);
-      const rangeNutrients = await NutritionService.getRangeNutrients(
-        request.startDate,
-        request.endDate
-      );
+      const [logs, rangeNutrients] = await Promise.all([
+        NutritionService.getNutritionLogsForDateRange(request.startDate, request.endDate),
+        NutritionService.getRangeNutrients(request.startDate, request.endDate),
+      ]);
 
-      return { mode: request.mode, logs, rangeNutrients };
+      return { mode: request.mode, logs: [...logs].sort(newestFirst), rangeNutrients };
     }
 
     case 'recent':

@@ -3,11 +3,12 @@ import { createElement, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, Text, View } from 'react-native';
 
-import { CardStatRow } from '@/components/cards/CardStatRow';
 import { GenericCard } from '@/components/cards/GenericCard';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { Sticker, StickerPhoto } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
+import {
+  PlatedExerciseBandCard,
+  PlatedSuccessSticker,
+} from '@/components/workout/PlatedFreeSessionExercise';
 import type { Units } from '@/constants/settings';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
@@ -59,6 +60,7 @@ export function FreeSessionExerciseCompleteModal({
   const { t } = useTranslation();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const weightUnitKey = getWeightUnitI18nKey(units);
+  const plated = isPlated(theme.skin);
 
   const iconConfig = useMemo(
     () => getExerciseIconConfig(theme, isBodyweightExercise(equipmentType ?? undefined)),
@@ -122,12 +124,8 @@ export function FreeSessionExerciseCompleteModal({
         </View>
 
         <View className="grow items-center justify-center">
-          {isPlated(theme.skin) ? (
-            <View className="mb-8 items-center">
-              <Sticker size={SUCCESS_ICON_SIZE} tilt={-6}>
-                {(ink) => <CheckCircle size={56} color={ink} strokeWidth={2.5} />}
-              </Sticker>
-            </View>
+          {plated ? (
+            <PlatedSuccessSticker />
           ) : (
             <View className="mb-8 items-center justify-center">
               <View
@@ -174,36 +172,15 @@ export function FreeSessionExerciseCompleteModal({
             </Text>
           </View>
 
-          {isPlated(theme.skin) ? (
-            <View className="mb-8">
-              <PlatedBandCard
-                tone="cyan"
-                title={exerciseName}
-                leading={
-                  <Sticker size={theme.size[photo ? '14' : '10']} tone="paper" tilt={-4}>
-                    {(ink) =>
-                      photo ? (
-                        <StickerPhoto source={photo} />
-                      ) : (
-                        createElement(iconConfig.icon, { size: theme.iconSize.lg, color: ink })
-                      )
-                    }
-                  </Sticker>
-                }
-              >
-                <CardStatRow
-                  stats={[
-                    {
-                      label: t('freeTraining.exerciseComplete.totalVolume'),
-                      value: `${displayVolumeStr} ${t(weightUnitKey)}`,
-                    },
-                  ]}
-                />
-                <Text className="p-3 text-center text-sm font-semibold text-text-secondary">
-                  {t('freeTraining.exerciseComplete.setsCompleted', { count: setsCompleted })}
-                </Text>
-              </PlatedBandCard>
-            </View>
+          {plated ? (
+            <PlatedExerciseBandCard
+              exerciseName={exerciseName}
+              photo={photo}
+              icon={iconConfig.icon}
+              displayVolume={displayVolumeStr}
+              weightUnitKey={weightUnitKey}
+              setsCompleted={setsCompleted}
+            />
           ) : (
             <GenericCard
               variant="flat"

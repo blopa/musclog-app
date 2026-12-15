@@ -78,10 +78,8 @@ export function FullScreenModal({
   const webModalStyle = useWebModalLayerStyle({ variant: 'fullscreen' });
   const [footerHeight, setFooterHeight] = useState(0);
 
-  // A fresh Modal for every open avoids a "ghost" native window that captures touches
-  // (https://github.com/facebook/react-native/issues/29455). The key changes in the render that
-  // turns `visible` on, so the native modal is created once: bumping it afterwards presented the
-  // modal, dismissed it and presented it again, which showed as a slide up, down and up.
+  // A fresh Modal per open avoids a ghost native window that captures touches:
+  // https://github.com/facebook/react-native/issues/29455
   const [modalInstance] = useKeyedState<number>(
     (previous) => (previous && visible ? previous.value + 1 : (previous?.value ?? 0)),
     [visible]

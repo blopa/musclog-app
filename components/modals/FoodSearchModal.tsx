@@ -673,9 +673,8 @@ export function FoodSearchModal({
     sortOrder: 'desc',
     enableReactivity: true,
   }) as UseMealsResultBasic;
-  const { value: mealCardsData } = useKeyedAsync(meals, buildMealCards, NO_MEAL_CARDS, {
+  const { previous: mealCardsData } = useKeyedAsync(meals, buildMealCards, NO_MEAL_CARDS, {
     scope: 'FoodSearchModal.transformMeals',
-    keepPrevious: true,
   });
 
   const toLocalFoodItem = useCallback(
