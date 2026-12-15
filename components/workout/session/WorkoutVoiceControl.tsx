@@ -301,6 +301,7 @@ export function WorkoutVoiceControl({
       case 'openCamera':
       case 'openMenu':
       case 'cancelMenu':
+      case 'selectionHaptic':
       case 'switchMode':
         break;
     }
