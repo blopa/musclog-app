@@ -57,7 +57,7 @@ import { isPlated, type ToneName } from '@/utils/skin';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
 const LANDING_POSE_MAX_HEIGHT = 152;
-const LANDING_RESERVED_HEIGHT = 672;
+const LANDING_RESERVED_HEIGHT = 744;
 const LANDING_KEY_FACE = 36;
 
 type LandingActionKeyProps = {
@@ -404,19 +404,10 @@ export default function LandingScreen() {
             showsVerticalScrollIndicator={false}
           >
             <View className="w-full max-w-md grow justify-between self-center px-6">
-              <View className="flex-row items-center gap-2" style={{ minHeight: theme.size['12'] }}>
-                <View className="min-w-0 flex-1 items-start">
-                  {isInitializing ? null : (
-                    <Button
-                      label={t('onboarding.landing.skipSetup')}
-                      variant="secondary"
-                      size="sm"
-                      disabled={selectingFocus}
-                      onPress={() => void handleSkipSetup()}
-                      testID="onboarding-skip-setup"
-                    />
-                  )}
-                </View>
+              <View
+                className="flex-row items-center justify-end gap-2"
+                style={{ minHeight: theme.size['12'] }}
+              >
                 <LandingActionKey
                   icon={Download}
                   tone="cyan"
@@ -484,9 +475,19 @@ export default function LandingScreen() {
                   </View>
                 ) : (
                   <>
+                    <Button
+                      label={t('onboarding.landing.skipSetup')}
+                      variant="secondary"
+                      size="md"
+                      width="full"
+                      disabled={selectingFocus}
+                      onPress={() => void handleSkipSetup()}
+                      testID="onboarding-skip-setup"
+                    />
+
                     <Text
                       accessibilityRole="header"
-                      className="text-center text-lg font-bold"
+                      className="mt-3 text-center text-lg font-bold"
                       style={{ color: theme.colors.text.primary }}
                     >
                       {t('onboarding.landing.focusTitle')}
