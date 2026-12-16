@@ -9,12 +9,12 @@ type Application = {
   'activity-alias'?: (ManifestNode & { 'intent-filter'?: IntentFilter[] })[];
 };
 
-const { ALTERNATE_APP_ICON_THEME_IDS, APP_ICON_VARIANTS, appIconName } =
-  require('../../constants/themeAppIcons') as {
-    ALTERNATE_APP_ICON_THEME_IDS: readonly string[];
-    APP_ICON_VARIANTS: readonly { themeId: string; badged: boolean }[];
-    appIconName: (themeId: string, options?: { badged?: boolean }) => string;
-  };
+type IconVariantOptions = { badged?: boolean; plated?: boolean };
+
+const { APP_ICON_VARIANTS, appIconName } = require('../../constants/themeAppIcons') as {
+  APP_ICON_VARIANTS: readonly { themeId: string; plated: boolean; badged: boolean }[];
+  appIconName: (themeId: string, options?: IconVariantOptions) => string;
+};
 const { THEME_IDS } = require('../../theme.registry') as { THEME_IDS: string[] };
 const {
   adaptiveIconXml,
@@ -23,10 +23,10 @@ const {
   iosIconSetName,
   launcherAliasName,
 } = require('../withThemeAppIcons') as {
-  adaptiveIconXml: (themeId: string, options?: { badged?: boolean }) => string;
-  androidIconResourceName: (themeId: string, options?: { badged?: boolean }) => string;
+  adaptiveIconXml: (themeId: string, options?: IconVariantOptions) => string;
+  androidIconResourceName: (themeId: string, options?: IconVariantOptions) => string;
   applyLauncherAliases: (application: Application) => Application;
-  iosIconSetName: (themeId: string, options?: { badged?: boolean }) => string;
+  iosIconSetName: (themeId: string, options?: IconVariantOptions) => string;
   launcherAliasName: (iconName: string | null) => string;
 };
 
@@ -89,8 +89,8 @@ describe('withThemeAppIcons', () => {
 
     expect(launchers.map((alias) => alias.$['android:name'])).toEqual([
       launcherAliasName(null),
-      ...APP_ICON_VARIANTS.map(({ themeId, badged }) =>
-        launcherAliasName(appIconName(themeId, { badged }))
+      ...APP_ICON_VARIANTS.map(({ themeId, plated, badged }) =>
+        launcherAliasName(appIconName(themeId, { badged, plated }))
       ),
     ]);
     expect(launchers.filter((alias) => alias.$['android:enabled'] === 'true')).toEqual([
@@ -155,15 +155,23 @@ describe('withThemeAppIcons', () => {
   });
 
   it('gives every variant its own icon and alias name, with no two sharing one', () => {
-    const iconNames = APP_ICON_VARIANTS.map(({ themeId, badged }) =>
-      appIconName(themeId, { badged })
+    const iconNames = APP_ICON_VARIANTS.map(({ themeId, plated, badged }) =>
+      appIconName(themeId, { badged, plated })
     );
-    const resourceNames = APP_ICON_VARIANTS.map(({ themeId, badged }) =>
-      androidIconResourceName(themeId, { badged })
+    const resourceNames = APP_ICON_VARIANTS.map(({ themeId, plated, badged }) =>
+      androidIconResourceName(themeId, { badged, plated })
+    );
+    const iosNames = APP_ICON_VARIANTS.map(({ themeId, plated, badged }) =>
+      iosIconSetName(themeId, { badged, plated })
+    );
+    const aliasNames = APP_ICON_VARIANTS.map(({ themeId, plated, badged }) =>
+      launcherAliasName(appIconName(themeId, { badged, plated }))
     );
 
     expect(new Set(iconNames).size).toBe(APP_ICON_VARIANTS.length);
     expect(new Set(resourceNames).size).toBe(APP_ICON_VARIANTS.length);
+    expect(new Set(iosNames).size).toBe(APP_ICON_VARIANTS.length);
+    expect(new Set(aliasNames).size).toBe(APP_ICON_VARIANTS.length);
   });
 
   it('names the badged resources with a _supporter suffix and builds the foreground from them', () => {
@@ -176,9 +184,62 @@ describe('withThemeAppIcons', () => {
     expect(xml).toContain('@color/iconBackgroundKineticDepth');
   });
 
-  it('gives all themes, the default included, a background colour the badged icons can share', () => {
+  it('names plated and flat variants relative to each theme default for Android, iOS, and launcher aliases', () => {
+    expect(androidIconResourceName('kinetic-depth', { plated: true })).toBe(
+      'ic_launcher_kinetic_depth_plated'
+    );
+    expect(androidIconResourceName('kinetic-depth', { plated: true, badged: true })).toBe(
+      'ic_launcher_kinetic_depth_plated_supporter'
+    );
+    expect(androidIconResourceName('kinetic-retro', { plated: false })).toBe(
+      'ic_launcher_kinetic_retro_flat'
+    );
+    expect(androidIconResourceName('kinetic-retro', { plated: true })).toBe(
+      'ic_launcher_kinetic_retro'
+    );
+
+    expect(iosIconSetName('kinetic-depth', { plated: true })).toBe('AppIconKineticDepthPlated');
+    expect(iosIconSetName('kinetic-retro', { plated: false })).toBe('AppIconKineticRetroFlat');
+
+    expect(adaptiveIconXml('kinetic-depth', { plated: true })).toContain(
+      '@mipmap/ic_launcher_kinetic_depth_plated_foreground'
+    );
+    expect(adaptiveIconXml('kinetic-retro', { plated: false })).toContain(
+      '@mipmap/ic_launcher_kinetic_retro_flat_foreground'
+    );
+
+    const aliases = applyLauncherAliases(manifestApplication())['activity-alias']!;
+    const names = aliases.map((alias) => alias.$['android:name']);
+    expect(names).toContain('.LauncherIconKineticDepthPlated');
+    expect(names).toContain('.LauncherIconKineticDepthPlatedSupporter');
+    expect(names).toContain('.LauncherIconKineticRetro');
+    expect(names).toContain('.LauncherIconKineticRetroFlat');
+
+    const platedDepth = aliases.find(
+      (alias) => alias.$['android:name'] === '.LauncherIconKineticDepthPlated'
+    );
+    expect(platedDepth?.$['android:icon']).toBe('@mipmap/ic_launcher_kinetic_depth_plated');
+    expect(platedDepth?.$['android:roundIcon']).toBe(
+      '@mipmap/ic_launcher_kinetic_depth_plated_round'
+    );
+
+    const flatRetro = aliases.find(
+      (alias) => alias.$['android:name'] === '.LauncherIconKineticRetroFlat'
+    );
+    expect(flatRetro?.$['android:icon']).toBe('@mipmap/ic_launcher_kinetic_retro_flat');
+    expect(flatRetro?.$['android:roundIcon']).toBe('@mipmap/ic_launcher_kinetic_retro_flat_round');
+  });
+
+  it('gives all themes, the default included, a background colour that plated, flat, and badged icons share', () => {
     for (const themeId of THEME_IDS) {
-      expect(adaptiveIconXml(themeId)).toContain(`@color/iconBackground${appIconName(themeId)}`);
+      const expectedBackground = `@color/iconBackground${appIconName(themeId)}`;
+      expect(adaptiveIconXml(themeId)).toContain(expectedBackground);
+      expect(adaptiveIconXml(themeId, { plated: true, badged: true })).toContain(
+        expectedBackground
+      );
+      expect(adaptiveIconXml(themeId, { plated: false, badged: true })).toContain(
+        expectedBackground
+      );
     }
   });
 });

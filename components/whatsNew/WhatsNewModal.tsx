@@ -21,6 +21,7 @@ import { useThemePreview } from '@/hooks/useThemePreview';
 import { useWhatsNewChoiceValues } from '@/hooks/useWhatsNewChoiceValues';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated } from '@/utils/skin';
 import {
   WHATS_NEW_ACTION_CATALOG,
   type WhatsNewAction,
@@ -72,6 +73,7 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
   const theme = useTheme();
   const themePreview = useThemePreview();
   const [openingPreference] = useKeyedState(() => themePreview.preference, [visible]);
+  const [openingPlated] = useKeyedState(() => isPlated(theme.skin), [visible]);
   const { formatInteger } = useFormatAppNumber();
   const [pageIndex, setPageIndex] = useSubModalState(visible, 0);
   const [activeAction, setActiveAction] = useSubModalState<WhatsNewModalAction | null>(
@@ -113,7 +115,7 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
     setCloseFailed(false);
     try {
       await onDismiss();
-      if (themePreview.preference !== openingPreference) {
+      if (themePreview.preference !== openingPreference || isPlated(theme.skin) !== openingPlated) {
         inBackground(syncAppIconWithTheme(themePreview.preference), 'whatsNew.syncAppIcon');
       }
 

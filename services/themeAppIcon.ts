@@ -1,7 +1,9 @@
 import { AppState, type NativeEventSubscription, Platform } from 'react-native';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { ThemeOption } from '@/constants/settings';
 import { appIconNameForPreference } from '@/constants/themeAppIcons';
+import { SettingsService } from '@/database/services/SettingsService';
 import { themeAppIconModule } from '@/modules/theme-app-icon';
 import { shouldBadgeAppIcon } from '@/services/supporter/supporterStore';
 import { handleError } from '@/utils/handleError';
@@ -58,12 +60,22 @@ async function isShownIcon(name: string | null): Promise<boolean> {
   }
 }
 
-export async function syncAppIconWithTheme(preference: ThemeOption): Promise<boolean> {
+export async function syncAppIconWithTheme(
+  preference: ThemeOption,
+  options?: { plated?: boolean | null }
+): Promise<boolean> {
   if (!themeAppIconModule) {
     return false;
   }
 
-  const name = appIconNameForPreference(preference, { badged: await shouldBadgeAppIcon() });
+  const plated =
+    options?.plated === undefined
+      ? await SettingsService.get(SETTINGS.themePlated)
+      : options.plated;
+  const name = appIconNameForPreference(preference, {
+    badged: await shouldBadgeAppIcon(),
+    plated,
+  });
   if (Platform.OS === 'android') {
     pendingAndroidIcon = name;
     ensureBackgroundSubscription();
