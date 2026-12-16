@@ -84,6 +84,17 @@ describe('onboarding training flow wiring', () => {
     expect(skip).toContain('width="full"');
   });
 
+  it('landing draws the skip as an outline button with a trailing arrow, quieter than the focus cards', () => {
+    const landing = read('app/app/onboarding/landing.tsx');
+    const testIdAt = landing.indexOf('testID="onboarding-skip-setup"');
+    const skip = landing.slice(landing.lastIndexOf('<Button', testIdAt), testIdAt);
+
+    expect(skip).toContain('variant="outline"');
+    expect(skip).toContain('icon={ArrowRight}');
+    expect(skip).toContain('iconPosition="right"');
+    expect(skip).not.toContain('variant="secondary"');
+  });
+
   it('landing lists the focus choices with the default, both, first', () => {
     const landing = read('app/app/onboarding/landing.tsx');
     const order = ['both', 'workout', 'nutrition'].map((focus) =>

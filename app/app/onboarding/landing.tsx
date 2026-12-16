@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import {
+  ArrowRight,
   ChevronRight,
   Download,
   Dumbbell,
@@ -477,9 +478,11 @@ export default function LandingScreen() {
                   <>
                     <Button
                       label={t('onboarding.landing.skipSetup')}
-                      variant="secondary"
+                      variant="outline"
                       size="md"
                       width="full"
+                      icon={ArrowRight}
+                      iconPosition="right"
                       disabled={selectingFocus}
                       onPress={() => void handleSkipSetup()}
                       testID="onboarding-skip-setup"
