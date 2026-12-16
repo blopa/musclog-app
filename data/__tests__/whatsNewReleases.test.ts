@@ -258,8 +258,8 @@ describe('the voice tour of 2.18.15', () => {
   });
 });
 
-describe('the theme style page of 2.20.18', () => {
-  const release = whatsNewReleases.find((candidate) => candidate.version === '2.20.18');
+describe('the theme style page of 2.20.19', () => {
+  const release = whatsNewReleases.find((candidate) => candidate.version === '2.20.19');
   const page = release?.pages.find((candidate) => candidate.id === 'themeStyle');
 
   it('has a single themeStyle page with an info block and two choice blocks', () => {

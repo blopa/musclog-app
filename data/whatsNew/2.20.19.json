@@ -1,0 +1,32 @@
+{
+  "version": "2.20.19",
+  "pages": [
+    {
+      "id": "themeStyle",
+      "blocks": [
+        {
+          "id": "themeStyleIntro",
+          "type": "info",
+          "icon": "layout",
+          "pose": "celebrating",
+          "titleKey": "whatsNew.releases.v2_20_19.themeStyle.title",
+          "descriptionKey": "whatsNew.releases.v2_20_19.themeStyle.description"
+        },
+        {
+          "id": "themePlated",
+          "type": "choice",
+          "setting": "themePlated",
+          "titleKey": "whatsNew.releases.v2_20_19.themeStyle.plated.title",
+          "descriptionKey": "whatsNew.releases.v2_20_19.themeStyle.plated.description"
+        },
+        {
+          "id": "themeBackground",
+          "type": "choice",
+          "setting": "themeBackground",
+          "titleKey": "whatsNew.releases.v2_20_19.themeStyle.background.title",
+          "descriptionKey": "whatsNew.releases.v2_20_19.themeStyle.background.description"
+        }
+      ]
+    }
+  ]
+}

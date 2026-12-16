@@ -59,11 +59,11 @@ Charts keep that same restraint. On Retro themes, bars and lines still use the b
 
 ## Where to try it
 
-- **What's new (version `2.20.18`)**: Right after updating, the **What's new** screen puts both **Plated style** and **Background pattern** in front of you. Flip either switch and watch your active theme update on the spot.
+- **What's new (version `2.20.19`)**: Right after updating, the **What's new** screen puts both **Plated style** and **Background pattern** in front of you. Flip either switch and watch your active theme update on the spot.
 - **In the app**: Open **Settings → Appearance and home** anytime. Both toggles sit directly above the theme picker.
 - **On the website**: On [musclog.app](https://musclog.app), open **Preferences** (at the top on desktop, or inside the menu on a phone), switch to the **Theme** tab, and flip the same two toggles above the theme list. Your browser remembers what you pick.
 
-![The What's new screen titled Mix and match your theme, with switches for Plated style and Background pattern](/images/blog/2026/12/plated-whats-new.webp "The 2.20.18 What's new screen")
+![The What's new screen titled Mix and match your theme, with switches for Plated style and Background pattern](/images/blog/2026/12/plated-whats-new.webp "The 2.20.19 What's new screen")
 ![The website Preferences panel on the Theme tab, with both switches above the list of themes](/images/blog/2026/12/plated-website-preferences.webp 'Preferences on musclog.app')
 
 If you are curious how the theme tokens, contrast checks and CSS work under the hood without multiplying every theme by four, I wrote up the technical side in [Separating theme geometry from theme colour in React Native](/blog/2026/12/separating-theme-geometry-from-theme-color-in-react-native). As always, all of the code is in [the repository](https://github.com/blopa/musclog-app).
