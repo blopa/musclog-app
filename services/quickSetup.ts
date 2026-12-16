@@ -93,7 +93,6 @@ export async function saveQuickBodyProfile(
   { buildPlan }: { buildPlan: boolean }
 ): Promise<NutritionPlan | null> {
   const measurements = [
-    // TODO: use i18n, no?
     ['weight', 'kg', input.weight],
     ['height', 'cm', input.height],
     ['body_fat', '%', input.bodyFat],
