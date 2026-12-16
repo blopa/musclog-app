@@ -802,7 +802,15 @@
           "description": "Açık renkli bir arka planda canlı renk blokları ve belirgin kenarlıklar"
         }
       },
-      "iconAppliesLater": "Uygulama simgesi, uygulamadan çıktığında değişecek."
+      "iconAppliesLater": "Uygulama simgesi, uygulamadan çıktığında değişecek.",
+      "plated": {
+        "title": "Plaka stili",
+        "description": "Kalın kenarlıklar, sert kaydırılmış plakalar ve güçlü başlıklar"
+      },
+      "background": {
+        "title": "Arka plan deseni",
+        "description": "Ekranların ve pencerelerin arkasında hafif geometrik doku"
+      }
     },
     "workoutSettings": {
       "title": "Antrenman ayarları",

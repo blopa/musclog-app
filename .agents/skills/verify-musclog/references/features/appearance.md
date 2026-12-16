@@ -1,7 +1,7 @@
 ---
 id: appearance
 title: Appearance
-summary: "Nine colour themes plus System (Scope and both Retro themes also reshape controls), Loggy, language and units; a theme change can switch the launcher icon."
+summary: "Nine colour themes plus System, plated and background toggles for any theme, Loggy, language and units; theme changes can switch the launcher icon."
 area: system
 platforms: [android, ios, web]
 status: shipped
@@ -39,7 +39,7 @@ tests:
   - utils/__tests__/installReferrerTheme.test.ts
   - database/seeders/__tests__/prodInstallTheme.test.ts
   - components/website/__tests__/playSplitPage.test.ts
-settings: [theme, show_loggy, animated_loggy, language, unit_system]
+settings: [theme, theme_plated, theme_background, show_loggy, animated_loggy, language, unit_system]
 related: [settings, navigation, onboarding, website, whats-new]
 runtime: [android, web]
 ---
@@ -60,10 +60,9 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Sub-features
 
-- Plated styling: Scope (`plated`, palette-coloured using Scope's own charcoal surfaces and lime accents) and both Retro themes (`memphis`, `skinPalette: "memphis"`, bright Memphis candy colours) share the plated geometry — sticker icons in date/time fields, tone-coloured calendar selection, outlined time-wheel highlights and italic clock numbers, plus accented fullscreen modal headings and plated close keys in centered dialogs. These are visual treatments only.
-
-- Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia, Scope, Retro Dark and Retro Light (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
-- Both Retro themes (`skinPalette: "memphis"`) add a stationary, low-contrast background with fine grain, pink zigzags, yellow triangles and halftone dots, and cyan/blue arcs (tuned to dark or light surfaces), while Scope (`skinPalette: "theme"`) draws that same grain and geometric pattern in its own charcoal surfaces and lime accents behind the content in `ScreenLayout` and `FullScreenModal`, and behind every page of the public website, where it repeats at phone size. Flat skins retain their plain background.
+- Plated style (`theme_plated`): independent toggle right above the theme picker that switches any of the nine themes (or System) between flat controls and plated geometry — thick outlines, hard offset plates, chamfered slabs, sticker icons in date/time fields, tone-coloured calendar selection, outlined time-wheel highlights and italic clock numbers, plus accented fullscreen modal headings and plated close keys in centered dialogs. Retro Dark and Retro Light (`skinPalette: "memphis"`) default to plated on using bright Memphis candy colours (`memphis`); the other seven themes (`skinPalette: "theme"`) default to plated off (`flat`) and derive plated tones from their own neutral surfaces and brand ramp (`plated`) when toggled on. These are visual treatments only.
+- Background pattern (`theme_background`): independent toggle right above the theme picker that turns on the stationary, low-contrast `MemphisBackground` texture (fine grain, zigzags, triangles, halftone dots and arcs) behind screens, `ScreenLayout`, `FullScreenModal`, and every page of the public website (where it repeats at phone size). Like Plated style, Retro Dark and Retro Light default to on (tuned to Memphis dark/light swatches) and the other seven themes default to off (drawing strokes from their own theme palette when toggled on).
+- Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia, Scope, Retro Dark and Retro Light (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme or either skin toggle crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
 - Loggy: "Show Loggy" (the mascot on welcome, empty and celebration screens) and "Animated Loggy" (he moves a little when he appears). The AI coach keeps its own picture when Loggy is hidden.
 - Launcher icon: follows the chosen theme when the theme is picked (native only).
 - Install theme (Android): a first install through the Play listing experiment's Retro link opens in Retro Light or Retro Dark to match the device's light or dark setting (defaulting to Retro Dark if unknown), from the first screen of onboarding. The experiment is off until launched (`docs/GOOGLE_PLAY.md`).
@@ -72,10 +71,10 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## User navigation
 
-- Settings → "Appearance and home" (route `/app/settings`, modal `VisualSettingsModal`) holds the "Appearance" section (its theme picker's popup is titled "Appearance" with the subtitle "Select a theme"), and the "Loggy" section with "Show Loggy" and "Animated Loggy".
+- Settings → "Appearance and home" (route `/app/settings`, modal `VisualSettingsModal`) holds the "Appearance" section — with the "Plated style" and "Background pattern" toggles right above the theme picker row (whose popup is titled "Appearance" with the subtitle "Select a theme") — and the "Loggy" section with "Show Loggy" and "Animated Loggy".
 - Settings → "Profile and units" (`BasicSettingsModal`) holds the "Language" row, the "Units" choice and "Localization".
 - The same modal also holds the navigation bar slots, center button (Automatic, Camera or Voice to text; Automatic follows the focus and what the phone can run), food diary layout and home heatmaps. Those belong to their own pages; see [navigation](navigation.md) and [home](home.md).
-- The website has its own language and theme picker. It is documented on the website pages, not here.
+- The website has its own language and theme popover (`WebsitePreferences`), which also exposes the plated style and background pattern toggles. It is documented on the website pages, not here.
 
 ## User journeys
 
@@ -86,7 +85,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 5. Hide Loggy. Turn "Show Loggy" off. He disappears from the places above; the coach keeps its picture. Turn "Animated Loggy" off to keep him still.
 6. Change language. Settings → "Profile and units" → "Language" → pick one. Labels change at once; food and exercise names stay as they were until "Translate foods" or "Translate exercises" is run.
 7. Change units. "Profile and units" → "Units" → Imperial or Metric. Weights and heights show in the chosen unit; stored values are unchanged.
-8. Plated and Retro skins. Pick "Scope" for the palette-coloured `plated` skin (using Scope's own charcoal surfaces and lime accents), or "Retro Dark" / "Retro Light" (`memphis`, `skinPalette: "memphis"`) for the same shapes in bright Memphis candy colours on dark or light surfaces. The 2.20.2 [What's new](whats-new.md) page also has a switch for Retro Dark. Buttons, cards, chips, tabs, text inputs, drop-down selectors, sheets, dialogs, the bottom bar and the charts become outlined blocks with a hard offset plate, titles and big numbers use the italic display face, and the camera button is an accented coin (yellow in Retro; Scope's own highlight tone in Scope). In the food search every food and saved meal is a sticker row with a tilted tile and a square add key; on Food details the protein, carbs and fat tiles and the "Additional nutrition" card use the skin's tones (lilac, green, yellow and cyan band in Retro; Scope's charcoal and lime palette tones in Scope); inside the camera the close, torch, gallery and note buttons are tilted square keys, the mode picker is a toned bar and the shutter is a coin. Settings lists become one outlined card with a hard plate and thick dividers: each row's icon is a tilted sticker and its arrow a chip that presses into its plate, and a subtitle may wrap to two lines. Toggles are a square switch with a plate, a track and a knob carrying a check when on, and a grey knob when off. Info, warning, error and success boxes become solid slabs with high-contrast ink, and hand-built buttons, choice cards (onboarding, goals, home actions, the food-not-found sheet), square icon keys, add rows, pill toggles and underline tabs take the same plated look. `/app/test/retro` draws every primitive whatever theme is picked. Pick one of the six flat themes and the flat look returns.
+8. Plated style and background pattern. Toggle "Plated style" (`theme_plated`) or "Background pattern" (`theme_background`) right above the theme picker, or pick "Retro Dark" / "Retro Light" (which default to both toggles on until explicitly changed, while the other seven themes and System default to both off). Any theme with Plated style on reshapes buttons, cards, chips, tabs, text inputs, drop-down selectors, sheets, dialogs, the bottom bar and the charts into outlined blocks with a hard offset plate, titles and big numbers use the italic display face, and the camera button becomes an accented coin (yellow in Retro; the theme's own highlight tone in `plated` themes). In the food search every food and saved meal is a sticker row with a tilted tile and a square add key; on Food details the protein, carbs and fat tiles and the "Additional nutrition" card use the skin's tones (lilac, green, yellow and cyan band in Retro; the theme's own palette tones in `plated` themes); inside the camera the close, torch, gallery and note buttons are tilted square keys, the mode picker is a toned bar and the shutter is a coin. Settings lists become one outlined card with a hard plate and thick dividers: each row's icon is a tilted sticker and its arrow a chip that presses into its plate, and a subtitle may wrap to two lines. Toggles are a square switch with a plate, a track and a knob carrying a check when on, and a grey knob when off. Info, warning, error and success boxes become solid slabs with high-contrast ink, and hand-built buttons, choice cards (onboarding, goals, home actions, the food-not-found sheet), square icon keys, add rows, pill toggles and underline tabs take the same plated look. `/app/test/retro` draws every primitive whatever theme is picked. Turn "Plated style" and "Background pattern" off (or pick a theme whose defaults are off without overriding them) and the flat look returns. The 2.20.2 [What's new](whats-new.md) page also has a switch for Retro Dark.
 
 9. Install from the Retro listing link (Android, fresh install, experiment active). The welcome screen is already Retro Light or Retro Dark to match the device's light or dark setting, and the choice is kept after onboarding; Appearance shows that Retro theme and any other theme can be picked. Any other install, or one whose referrer cannot be read, opens in the default theme.
 
@@ -109,15 +108,16 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 - Picker and Loggy controls: `components/modals/VisualSettingsModal.tsx`.
 - Language and units: `components/modals/BasicSettingsModal.tsx`; languages come from `lang/lang.ts` (`AVAILABLE_LANGUAGES`, `languageLabels`).
-- Palette catalogue: `theme.registry.js` (`THEME_DEFINITIONS`, `THEME_IDS`).
-- Skin (shape, outlines, plates, decoration): `theme.skin.js`, `utils/skin.ts`, `components/skin/`; `useTheme().skin` is `plated` on Scope (`skinPalette: "theme"`), `memphis` on the two Retro themes (`skinPalette: "memphis"`), and `flat` on the rest, and the website draws its own version of it from a stylesheet (see [website](website.md)).
+- Palette catalogue: `theme.registry.js` (`THEME_DEFINITIONS`, `THEME_IDS`, `defaultPlatedFor`, `defaultBackgroundFor`, `skinIdOf`).
+- Theme resolution and provider: `theme.ts` (`resolveTheme`), `context/ThemeContext.tsx`.
+- Skin (shape, outlines, plates, decoration): `theme.skin.js`, `utils/skin.ts`, `components/skin/`; `useTheme().skin` resolves to `memphis` (`skinPalette: "memphis"`) or `plated` (`skinPalette: "theme"`) when plated is active, and `flat` when off, and the website draws its own version of it from a stylesheet (see [website](website.md)).
 - Launcher icon: `services/themeAppIcon.ts`, `constants/themeAppIcons.js`, `plugins/withThemeAppIcons.js`, `modules/theme-app-icon/`.
-- First paint on web: `utils/themeMirror.ts`, `utils/themePrepaint.ts`.
+- First paint on web and native mirror: `utils/themeMirror.ts`, `utils/themePrepaint.ts`, `utils/settingsMirror.ts`.
 
 ## Gotchas
 
 - Intended: the install referrer only writes a theme when none is stored, so it never changes an existing person's choice, and it does not change the launcher icon or the splash screen.
-- Intended: the nine palettes are the list in `theme.registry.js`. Scope uses `plated` (palette-derived colours) and both Retro themes use `memphis` (Memphis candy colours); components branch on `isPlated(skin)`, never on a theme id.
+- Intended: the nine palettes are the list in `theme.registry.js`. Any theme (or System) can be combined with the user's `theme_plated` and `theme_background` toggles; when unset (`null`), `skinPalette: "memphis"` themes (Retro Dark/Light) default to both on (`memphis` candy tones/background) and `skinPalette: "theme"` themes (the other seven) default to both off (`flat`, or theme-derived `plated` tones and background strokes when turned on). Components branch on `isPlated(skin)` and `skin.hasBackground`, never on a theme id.
 - Intended: "Musclog Iron" and "Supporter" never appear as theme or icon names; the supporter badge is a separate icon variant.
 - Intended: on Android the icon switch waits until the app is backgrounded, because launchers close the task otherwise (`services/themeAppIcon.ts`).
 - Intended: on iOS each change shows a system alert, so the code never switches to the icon already shown.

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { MEMPHIS_ART } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
-import { THEMES } from '@/theme';
+import { resolveTheme, THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeMode: jest.fn() }));
 jest.mock('@/components/skin/memphisArt', () => {
@@ -194,7 +194,7 @@ describe('MemphisBackground', () => {
   });
 
   it('draws strokes from the theme background palette on non-Retro themes like kinetic-scope', () => {
-    const scope = THEMES['kinetic-scope'];
+    const scope = resolveTheme('kinetic-scope', { isPlated: true, hasBackground: true });
     const retroDark = THEMES['kinetic-retro'];
     mockedTheme.mockReturnValue(scope);
 

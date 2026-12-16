@@ -1,14 +1,19 @@
 import fs from 'fs';
 import path from 'path';
 
-import { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS, THEME_IDS } from '@/theme.registry';
+import {
+  DEFAULT_THEME_BY_MODE,
+  THEME_DEFINITIONS,
+  THEME_IDS,
+  defaultBackgroundFor,
+  defaultPlatedFor,
+  skinIdOf,
+} from '@/theme.registry';
 
 type Scheme = Record<string, unknown> & { alphas?: Record<string, unknown> };
 type ThemeFile = {
   mode: string;
   extends: string;
-  isPlated: boolean;
-  hasBackground: boolean;
   backgroundStrength: number;
   skinPalette: string;
   colorScheme: Scheme;
@@ -57,13 +62,9 @@ describe('theme files', () => {
       'backgroundStrength',
       'colorScheme',
       'extends',
-      'hasBackground',
-      'isPlated',
       'mode',
       'skinPalette',
     ]);
-    expect(typeof theme.isPlated).toBe('boolean');
-    expect(typeof theme.hasBackground).toBe('boolean');
     expect(Number.isFinite(theme.backgroundStrength)).toBe(true);
     expect(theme.backgroundStrength).toBeGreaterThanOrEqual(0);
     expect(theme.backgroundStrength).toBeLessThanOrEqual(1);
@@ -117,23 +118,35 @@ describe('theme files', () => {
     }
   });
 
-  it('plates and backgrounds Scope and the two Retro themes', () => {
-    const plated = THEME_IDS.filter((id) => THEME_DEFINITIONS[id as 'kinetic-retro'].isPlated);
+  it('defaults plating and backgrounds to the two Retro themes and derives skin ids', () => {
     const memphis = THEME_IDS.filter(
-      (id) => THEME_DEFINITIONS[id as 'kinetic-retro'].skinPalette === 'memphis'
+      (id) => THEME_DEFINITIONS[id as keyof typeof THEME_DEFINITIONS].skinPalette === 'memphis'
     );
 
-    expect(plated).toEqual(['kinetic-scope', 'kinetic-retro', 'kinetic-retro-light']);
     expect(memphis).toEqual(['kinetic-retro', 'kinetic-retro-light']);
     for (const id of THEME_IDS) {
-      const def = THEME_DEFINITIONS[id as 'kinetic-retro'];
-      expect({ id, hasBackground: def.hasBackground }).toEqual({
-        id,
-        hasBackground: def.isPlated,
-      });
+      const def = THEME_DEFINITIONS[id as keyof typeof THEME_DEFINITIONS];
+      const isMemphis = def.skinPalette === 'memphis';
+
       expect({ id, skinPalette: def.skinPalette }).toEqual({
         id,
-        skinPalette: memphis.includes(id) ? 'memphis' : 'theme',
+        skinPalette: isMemphis ? 'memphis' : 'theme',
+      });
+      expect({ id, defaultPlated: defaultPlatedFor(id) }).toEqual({
+        id,
+        defaultPlated: isMemphis,
+      });
+      expect({ id, defaultBackground: defaultBackgroundFor(id) }).toEqual({
+        id,
+        defaultBackground: isMemphis,
+      });
+      expect({ id, skinPlated: skinIdOf(id, true) }).toEqual({
+        id,
+        skinPlated: isMemphis ? 'memphis' : 'plated',
+      });
+      expect({ id, skinFlat: skinIdOf(id, false) }).toEqual({
+        id,
+        skinFlat: 'flat',
       });
     }
   });

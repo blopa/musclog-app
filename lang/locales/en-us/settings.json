@@ -798,7 +798,15 @@
           "description": "Bright colour blocks and bold outlines on a light background"
         }
       },
-      "iconAppliesLater": "The app icon will change when you leave the app."
+      "iconAppliesLater": "The app icon will change when you leave the app.",
+      "plated": {
+        "title": "Plated style",
+        "description": "Thick outlines, hard offset plates and bold display headings"
+      },
+      "background": {
+        "title": "Background pattern",
+        "description": "Subtle geometric texture behind screens and modals"
+      }
     },
     "workoutSettings": {
       "title": "Workout settings",

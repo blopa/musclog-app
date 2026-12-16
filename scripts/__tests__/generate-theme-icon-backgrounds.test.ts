@@ -5,13 +5,13 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const { skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../../theme.registry') as {
-  skinIdOf: (themeId: string) => string;
+  skinIdOf: (themeId: string, isPlated?: boolean) => string;
   THEME_DEFINITIONS: Record<string, { palette: Record<string, string> }>;
   THEME_IDS: string[];
 };
 const FLAT_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');
-const PLATED_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'plated');
-const GLOSSY_THEME_IDS = [...FLAT_THEME_IDS, ...PLATED_THEME_IDS];
+const PLATED_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, true) === 'plated');
+const GLOSSY_THEME_IDS = FLAT_THEME_IDS;
 const MEMPHIS_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memphis');
 type Placement = { cx: number; cy: number; radius: number; textLift: number };
 const { BADGE_PLACEMENT, generateThemeIconBackgrounds, iosBackdropColors, recolorPixels } =

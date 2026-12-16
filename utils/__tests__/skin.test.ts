@@ -1,8 +1,9 @@
 import { THEME_IDS } from '@/constants/settings';
-import { THEMES } from '@/theme';
+import { resolveTheme, THEMES } from '@/theme';
 import { contrastRatio } from '@/theme.color';
 import { skinIdOf, THEME_DEFINITIONS } from '@/theme.registry';
 import {
+  createBackgroundPalette,
   createPaletteTones,
   FLAT_SKIN,
   MEMPHIS_SKIN,
@@ -13,19 +14,27 @@ import {
 import { isPlated, plateOffsetFor, resolveSkin } from '@/utils/skin';
 
 const MEMPHIS_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memphis');
-const PALETTE_PLATED_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'plated');
 const FLAT_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');
 const PLATED_THEMES = THEME_IDS.filter((themeId) => isPlated(THEMES[themeId].skin));
 
 describe('theme skins', () => {
-  it('gives every theme a known skin, opts Scope into plated, and keeps both Retro themes on memphis', () => {
+  it('gives every theme a known skin, defaults non-Retro themes to flat, and keeps both Retro themes on memphis', () => {
     for (const themeId of THEME_IDS) {
       expect(SKIN_IDS).toContain(skinIdOf(themeId));
+      expect(SKIN_IDS).toContain(skinIdOf(themeId, true));
     }
 
-    expect(PALETTE_PLATED_THEMES).toEqual(['kinetic-scope']);
     expect(MEMPHIS_THEMES).toEqual(['kinetic-retro', 'kinetic-retro-light']);
-    expect(PLATED_THEMES).toEqual(['kinetic-scope', 'kinetic-retro', 'kinetic-retro-light']);
+    expect(FLAT_THEMES).toEqual([
+      'kinetic-depth',
+      'kinetic-light',
+      'kinetic-shock',
+      'kinetic-volt',
+      'kinetic-blush',
+      'kinetic-varia',
+      'kinetic-scope',
+    ]);
+    expect(PLATED_THEMES).toEqual(['kinetic-retro', 'kinetic-retro-light']);
   });
 
   it.each(FLAT_THEMES)('%s draws nothing extra: every skin number is zero', (themeId) => {
@@ -67,22 +76,41 @@ describe('theme skins', () => {
     expect(skin.swatches).toBe(MEMPHIS_SWATCHES);
   });
 
-  it.each(PALETTE_PLATED_THEMES)(
-    '%s uses the palette-derived plated skin without Retro candy colours',
+  it.each(FLAT_THEMES)(
+    '%s resolves to palette-derived plated tones with AA contrast and without Retro candy colours when plated',
     (themeId) => {
-      const { skin } = THEMES[themeId];
+      const { skin } = resolveTheme(themeId, { isPlated: true, hasBackground: true });
       const retroCandyHexes = [
         MEMPHIS_SWATCHES.pink,
         MEMPHIS_SWATCHES.yellow,
         MEMPHIS_SWATCHES.lightCyan,
       ];
 
+      expect(isPlated(skin)).toBe(true);
       expect(skin.id).toBe('plated');
+      expect(skin.hasBackground).toBe(true);
       expect(skin.swatches).toBeNull();
       expect(skin.tones?.primary.fill).toBe(THEME_DEFINITIONS[themeId].palette.brandPrimary);
+      expect(plateOffsetFor(skin, 'sm')).toBeLessThan(plateOffsetFor(skin, 'md'));
+      expect(plateOffsetFor(skin, 'md')).toBeLessThan(plateOffsetFor(skin, 'lg'));
+      expect(skin.outline.regular).toBeGreaterThan(0);
+      expect(skin.outline.strong).toBeGreaterThanOrEqual(skin.outline.regular);
+      expect(skin.cut.chamfer).toBeGreaterThan(0);
+      expect(skin.decorDensity).toBeGreaterThan(0);
+      expect(skin.displayFont?.family).toBe(PLATED_SKIN.displayFont.family);
 
-      for (const tone of Object.values(skin.tones!)) {
+      for (const [name, tone] of Object.entries(skin.tones!)) {
         expect(retroCandyHexes).not.toContain(tone.fill);
+        expect({ name, ratio: contrastRatio(tone.ink, tone.fill) >= 4.5 }).toEqual({
+          name,
+          ratio: true,
+        });
+        expect({ name, ratio: contrastRatio(tone.inkSoft, tone.fill) >= 4.5 }).toEqual({
+          name,
+          ratio: true,
+        });
+        expect(tone.plate).not.toBe(tone.fill);
+        expect(contrastRatio(tone.outline, tone.fill)).toBeGreaterThanOrEqual(3);
       }
 
       for (const stroke of [
@@ -97,6 +125,49 @@ describe('theme skins', () => {
       }
     }
   );
+
+  it('lets a Retro theme drop its plates and background when overridden off', () => {
+    const { skin } = resolveTheme('kinetic-retro', { isPlated: false, hasBackground: false });
+
+    expect(skin.id).toBe('flat');
+    expect(isPlated(skin)).toBe(false);
+    expect(skin.hasBackground).toBe(false);
+    expect(skin.decorDensity).toBe(0);
+    expect(skin.displayFont).toBeNull();
+    expect(skin.swatches).toBeNull();
+    expect(skin.tones).toBeNull();
+  });
+
+  it('lets a flat theme turn on the patterned background without plates using its own background strokes', () => {
+    const def = THEME_DEFINITIONS['kinetic-scope'];
+    const { skin } = resolveTheme('kinetic-scope', { isPlated: false, hasBackground: true });
+
+    expect(skin.id).toBe('flat');
+    expect(isPlated(skin)).toBe(false);
+    expect(skin.hasBackground).toBe(true);
+    expect(skin.decorDensity).toBe(0);
+    expect(skin.displayFont).toBeNull();
+    expect(skin.tones).toBeNull();
+    expect(skin.background).toEqual(createBackgroundPalette('theme', def.palette, def.mode));
+  });
+
+  it('caches resolved theme combinations and returns THEMES entries for defaults', () => {
+    expect(resolveTheme('kinetic-depth')).toBe(THEMES['kinetic-depth']);
+    expect(resolveTheme('kinetic-depth', { isPlated: false, hasBackground: false })).toBe(
+      THEMES['kinetic-depth']
+    );
+    expect(resolveTheme('kinetic-depth', { isPlated: null, hasBackground: null })).toBe(
+      THEMES['kinetic-depth']
+    );
+    expect(resolveTheme('kinetic-retro', { isPlated: true, hasBackground: true })).toBe(
+      THEMES['kinetic-retro']
+    );
+
+    const customA = resolveTheme('kinetic-scope', { isPlated: true, hasBackground: true });
+    const customB = resolveTheme('kinetic-scope', { isPlated: true, hasBackground: true });
+    expect(customA).toBe(customB);
+    expect(customA).not.toBe(THEMES['kinetic-scope']);
+  });
 
   it.each(PLATED_THEMES)('%s carries AA ink on every tone', (themeId) => {
     const tones = THEMES[themeId].skin.tones!;

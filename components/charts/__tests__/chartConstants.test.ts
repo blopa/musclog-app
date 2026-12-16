@@ -1,5 +1,5 @@
 import { chartSkinStyle } from '@/components/charts/chartConstants';
-import { THEMES } from '@/theme';
+import { resolveTheme, THEMES } from '@/theme';
 
 describe('chartSkinStyle', () => {
   it('leaves flat skins unchanged', () => {
@@ -33,7 +33,7 @@ describe('chartSkinStyle', () => {
   });
 
   it('keeps the theme own chart colors and outline on palette-derived plated skins', () => {
-    const theme = THEMES['kinetic-scope'];
+    const theme = resolveTheme('kinetic-scope', { isPlated: true, hasBackground: false });
     const style = chartSkinStyle(theme);
 
     expect(style).toEqual({

@@ -27,12 +27,22 @@ jest.mock('@/components/website/useWebsiteHref', () => ({
   useWebsiteHref: () => (path: string) => path,
 }));
 jest.mock('@/utils/websiteAnalytics', () => ({ resetAnalyticsConsent: jest.fn() }));
-jest.mock('@/hooks/useTheme', () => ({ useThemePreference: () => 'system' }));
+jest.mock('@/hooks/useTheme', () => ({
+  useTheme: () => require('@/theme').darkTheme,
+  useThemePreference: () => 'system',
+}));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { setTheme: jest.fn().mockResolvedValue(undefined) },
+  SettingsService: {
+    set: jest.fn().mockResolvedValue(undefined),
+    setTheme: jest.fn().mockResolvedValue(undefined),
+  },
 }));
-jest.mock('@/utils/themeMirror', () => ({ setMirroredThemePreference: jest.fn() }));
+jest.mock('@/utils/themeMirror', () => ({
+  setMirroredThemeBackground: jest.fn(),
+  setMirroredThemePlated: jest.fn(),
+  setMirroredThemePreference: jest.fn(),
+}));
 
 const matchMediaStub = () => ({
   matches: false,

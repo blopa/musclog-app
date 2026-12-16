@@ -802,7 +802,15 @@
           "description": "Blocchi di colore vivaci e contorni marcati su uno sfondo chiaro"
         }
       },
-      "iconAppliesLater": "L'icona dell'app cambierà quando esci dall'app."
+      "iconAppliesLater": "L'icona dell'app cambierà quando esci dall'app.",
+      "plated": {
+        "title": "Stile a placche",
+        "description": "Contorni spessi, pannelli sfalsati netti e titoli decisi"
+      },
+      "background": {
+        "title": "Motivo di sfondo",
+        "description": "Trama geometrica discreta dietro schermate e finestre"
+      }
     },
     "workoutSettings": {
       "title": "Impostazioni allenamento",

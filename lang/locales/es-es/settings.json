@@ -802,7 +802,15 @@
           "description": "Bloques de color vivos y contornos marcados sobre un fondo claro"
         }
       },
-      "iconAppliesLater": "El icono de la app cambiará cuando salgas de ella."
+      "iconAppliesLater": "El icono de la app cambiará cuando salgas de ella.",
+      "plated": {
+        "title": "Estilo con placas",
+        "description": "Contornos gruesos, placas desplazadas y títulos marcados"
+      },
+      "background": {
+        "title": "Patrón de fondo",
+        "description": "Textura geométrica sutil detrás de pantallas y modales"
+      }
     },
     "workoutSettings": {
       "title": "Ajustes de entrenamiento",

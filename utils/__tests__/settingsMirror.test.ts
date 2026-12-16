@@ -7,6 +7,8 @@ type Mirror = typeof import('@/utils/settingsMirror');
 
 const STORED: MirroredSettings = {
   theme: 'kinetic-volt',
+  themePlated: null,
+  themeBackground: null,
   language: 'pt-BR',
   units: 'imperial',
   appLockScopesRaw: 'cycle',
@@ -66,14 +68,24 @@ describe('settings mirror', () => {
     expect(mirror.getSettingsMirror()?.theme).toBe('kinetic-light');
   });
 
-  it('defaults trackingFocus to "both" when parsing an older mirror without it', async () => {
-    const { trackingFocus: _omitted, ...legacy } = STORED;
+  it('defaults trackingFocus, themePlated and themeBackground when parsing an older mirror without them', async () => {
+    const {
+      trackingFocus: _omittedFocus,
+      themePlated: _omittedPlated,
+      themeBackground: _omittedBackground,
+      ...legacy
+    } = STORED;
     await AsyncStorage.setItem(SETTINGS_MIRROR_STORAGE_KEY, JSON.stringify(legacy));
     const mirror = loadMirror();
 
     await mirror.hydrateSettingsMirror();
 
-    expect(mirror.getSettingsMirror()).toEqual({ ...legacy, trackingFocus: 'both' });
+    expect(mirror.getSettingsMirror()).toEqual({
+      ...legacy,
+      themePlated: null,
+      themeBackground: null,
+      trackingFocus: 'both',
+    });
   });
 
   it.each([
@@ -81,6 +93,8 @@ describe('settings mirror', () => {
     ['missing lock scopes', JSON.stringify({ ...STORED, appLockScopesRaw: undefined })],
     ['unknown units', JSON.stringify({ ...STORED, units: 'furlongs' })],
     ['empty language', JSON.stringify({ ...STORED, language: '' })],
+    ['non-boolean themePlated', JSON.stringify({ ...STORED, themePlated: 'yes' })],
+    ['non-boolean themeBackground', JSON.stringify({ ...STORED, themeBackground: 1 })],
   ])('ignores a mirror with %s instead of failing boot', async (_label, raw) => {
     await AsyncStorage.setItem(SETTINGS_MIRROR_STORAGE_KEY, raw);
     const mirror = loadMirror();
@@ -129,6 +143,24 @@ describe('settings mirror', () => {
     expect(JSON.parse((await AsyncStorage.getItem(SETTINGS_MIRROR_STORAGE_KEY)) ?? '')).toEqual({
       ...STORED,
       trackingFocus: 'nutrition',
+    });
+  });
+
+  it('writes when themePlated or themeBackground changes', async () => {
+    const setItem = jest.spyOn(AsyncStorage, 'setItem');
+    setItem.mockClear();
+    const mirror = loadMirror();
+
+    mirror.recordSettingsMirror(STORED);
+    mirror.recordSettingsMirror({ ...STORED, themePlated: true });
+    mirror.recordSettingsMirror({ ...STORED, themePlated: true, themeBackground: false });
+    await flush();
+
+    expect(setItem).toHaveBeenCalledTimes(3);
+    expect(JSON.parse((await AsyncStorage.getItem(SETTINGS_MIRROR_STORAGE_KEY)) ?? '')).toEqual({
+      ...STORED,
+      themePlated: true,
+      themeBackground: false,
     });
   });
 });

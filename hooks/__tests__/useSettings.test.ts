@@ -154,6 +154,8 @@ describe('useSettings', () => {
     it('starts from the mirrored theme, language, units and trackingFocus before the table emits', async () => {
       mockGetSettingsMirror.mockReturnValue({
         theme: 'kinetic-volt',
+        themePlated: true,
+        themeBackground: false,
         language: 'pt-BR',
         units: 'metric',
         appLockScopesRaw: '',
@@ -165,6 +167,8 @@ describe('useSettings', () => {
 
       expect(result.current.isLoading).toBe(true);
       expect(result.current.theme).toBe('kinetic-volt');
+      expect(result.current.themePlated).toBe(true);
+      expect(result.current.themeBackground).toBe(false);
       expect(result.current.language).toBe('pt-BR');
       expect(result.current.units).toBe('metric');
       expect(result.current.trackingFocus).toBe('workout');
@@ -185,6 +189,8 @@ describe('useSettings', () => {
       });
       expect(mockRecordSettingsMirror).toHaveBeenCalledWith({
         theme: 'system',
+        themePlated: null,
+        themeBackground: null,
         language: 'en-US',
         units: 'metric',
         appLockScopesRaw: 'cycle',
@@ -222,6 +228,8 @@ describe('useSettings', () => {
     it('trusts the mirrored scopes while loading', () => {
       mockGetSettingsMirror.mockReturnValue({
         theme: 'system',
+        themePlated: null,
+        themeBackground: null,
         language: 'en-US',
         units: 'metric',
         appLockScopesRaw: 'app',

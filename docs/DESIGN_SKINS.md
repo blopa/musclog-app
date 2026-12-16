@@ -4,16 +4,20 @@ See [Design system](DESIGN.md) for the broader design system.
 
 A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
 type and press motion. `theme.skin.js` defines the three skins (`FLAT_SKIN`, `PLATED_SKIN`, `MEMPHIS_SKIN`, plain JavaScript
-like `theme.shape.js`); a theme file's `isPlated`, `hasBackground` and `skinPalette` (`'theme' | 'memphis'`) flags pick its
-skin (`skinIdOf` in `theme.registry.js`), and `utils/skin.ts` (`resolveSkin`) resolves it into `useTheme().skin`. Six themes
-use `flat`, which is the app as it has always looked and has every number at zero. Scope (`kinetic-scope`) uses `plated`
-(`skinPalette: 'theme'`), and both Retro themes use `memphis` (`skinPalette: 'memphis'`). Both plated skins share the same
+like `theme.shape.js`); `isPlated` and `hasBackground` are independent user toggles (`theme_plated` and `theme_background`,
+exposed in Appearance settings above the theme picker and in the website theme popover) rather than theme JSON flags.
+When a toggle is unset (`null`), `defaultPlatedFor` and `defaultBackgroundFor` in `theme.registry.js` default both to
+`true` for `skinPalette: 'memphis'` (`kinetic-retro`, `kinetic-retro-light`) and `false` for `skinPalette: 'theme'` (the
+other seven themes, including Scope). `skinIdOf(themeId, isPlated)` picks `'flat'` when `!isPlated`, `'memphis'` when
+`skinPalette === 'memphis'`, and `'plated'` when `skinPalette === 'theme'`. `resolveTheme(themeId, { isPlated, hasBackground })`
+in `theme.ts` caches the four `(isPlated, hasBackground)` combinations per theme (returning `THEMES[themeId]` when matching
+the defaults) and resolves the skin via `resolveSkin` (`utils/skin.ts`) into `useTheme().skin`. Both plated skins share the same
 geometry and display face — thick outlines, hard offset plates instead of soft shadows, chamfered and slanted slabs,
-squiggles, triangles, halftone dots, spark dashes and stairs, sticker icons and a heavy italic display face — while
-`skinPalette` decides their colours: `plated` derives `tones` (`createPaletteTones`) and `MemphisBackground` strokes
-(`createBackgroundPalette`, stored on `skin.background`) from the theme's own neutral surfaces and brand ramp, whereas
-`memphis` uses `MEMPHIS_SWATCHES` and `MEMPHIS_TONES`. The plan and its status are in `docs/RETRO_THEME_PLAN.md`. The flags
-are independent: `isPlated` picks the plated geometry, and `hasBackground` alone draws `MemphisBackground`.
+squiggles, triangles, halftone dots, spark dashes and stairs, sticker icons and a heavy italic display face — while the
+theme file's `skinPalette` (`'theme' | 'memphis'`) decides whether `tones` (`createPaletteTones`) and `MemphisBackground`
+strokes (`createBackgroundPalette`, stored on `skin.background`) derive from the theme's own neutral surfaces and brand ramp
+(`plated`) or use `MEMPHIS_SWATCHES` and `MEMPHIS_TONES` (`memphis`). The plan and its status are in `docs/RETRO_THEME_PLAN.md`.
+The toggles are independent: `isPlated` picks the plated geometry, and `hasBackground` alone draws `MemphisBackground`.
 
 | Skin property                  | flat                              | plated                            | memphis                              |
 | ------------------------------ | --------------------------------- | --------------------------------- | ------------------------------------ |
@@ -116,7 +120,7 @@ are independent: `isPlated` picks the plated geometry, and `hasBackground` alone
   them until it is closed, while the website always repeats the first, so it does not change from page to page. A new
   element goes near an edge of the 360 by 760 canvas, where content leaves it visible; a bottom sheet is short and
   takes the top of the drawing, so every drawing needs elements in its first 250 units. Shapes are limited to
-  the home page's hero and closing block, and every other theme keeps the plain website.
-  How faint the whole background is (grain and shapes, app and website) is the theme file's
+  the home page's hero and closing block when plated (`data-skin="plated"` or `data-skin="memphis"`), and the patterned
+  background draws whenever `theme_background` resolves on. How faint the whole background is (grain and shapes, app and website) is the theme file's
   `backgroundStrength` (`data/themes/<id>.json`, read as `skin.backgroundStrength`): 1 draws the colours at full
   strength, 0 hides it.
