@@ -523,7 +523,7 @@
       "v2_20_18": {
         "themeStyle": {
           "title": "Mix and match your theme",
-          "description": "Plated borders and the background pattern are no longer tied to Retro. Turn either one on for any theme — using that theme's own colours — or turn them off on Retro. You can change both any time in Settings → Appearance and home.",
+          "description": "Plated borders and the background pattern are no longer tied to Retro. Turn either one on for any theme, in that theme's own colours, or turn them off on Retro. You can change both any time in Settings → Appearance and home.",
           "plated": {
             "title": "Plated style",
             "description": "Thick outlines, hard offset plates and bold display headings on your current theme."
