@@ -123,7 +123,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Intended: on iOS each change shows a system alert, so the code never switches to the icon already shown.
 - Observed: the theme picker writes the setting first, then switches the icon. A failed iOS icon switch is reported through the service's failure handler; the theme is not rolled back (`services/themeAppIcon.ts`, `VisualSettingsModal.tsx`).
 - Observed: web has no launcher icon, so a theme change there only recolours the page.
-- Observed: the crossfade needs a device run to see. Natively it takes a Skia snapshot of the screen (`makeImageFromView`) through each `ThemeTransitionHost`; a transparent modal is not wrapped, so nothing is drawn over it. Web uses a CSS class on `<html>` instead (`utils/themeTransition.web.ts`).
+- Observed: the crossfade needs a device run to see. Natively it takes a Skia snapshot (`makeImageFromView`) of the deepest `ThemeTransitionHost` only, the open full-screen modal or else the root screen (a screen under a full-screen modal is out of the window, and snapshotting it crashed iOS); a transparent modal is not wrapped, so nothing is drawn over it. Web uses a CSS class on `<html>` instead (`utils/themeTransition.web.ts`).
 
 ## Verification status
 
