@@ -56,16 +56,6 @@ export const ONBOARDING_ROUTES: AuditRoute[] = [
     file: 'onboarding/quick-body-stats',
   },
   {
-    name: 'quick-preferences',
-    path: '/onboarding/quick-preferences',
-    file: 'onboarding/quick-preferences',
-  },
-  {
-    name: 'training-setup-quick',
-    path: '/onboarding/training-setup?mode=quick',
-    file: 'onboarding/training-setup',
-  },
-  {
     name: 'training-setup-personalized',
     path: '/onboarding/training-setup?mode=personalized',
     file: 'onboarding/training-setup',

@@ -5,9 +5,12 @@ import {
   type AggregateResultRecordType,
   deleteRecordsByTimeRange,
   deleteRecordsByUuids,
+  FeatureStatus,
+  getFeatureStatus,
   getGrantedPermissions,
   getSdkStatus,
   type HealthConnectRecord,
+  HealthConnectFeature,
   initialize,
   insertRecords,
   openHealthConnectDataManagement,
@@ -15,6 +18,7 @@ import {
   type Permission,
   readRecords,
   type ReadRecordsResult,
+  type ReadHealthDataHistoryPermission,
   type RecordType,
   requestPermission,
   revokeAllPermissions,
@@ -46,6 +50,8 @@ export interface TimeRangeFilter {
 export const REQUIRED_PERMISSIONS: Permission[] = [
   ...(REQUIRED_HEALTH_PERMISSIONS as Permission[]),
 ];
+
+export type RequestablePermission = Permission | ReadHealthDataHistoryPermission;
 
 class HealthConnectService {
   private status: HealthConnectStatus = HealthConnectStatus.NOT_INITIALIZED;
@@ -140,16 +146,28 @@ class HealthConnectService {
     return this.initializationPromise;
   }
 
+  async isReadHistoryAvailable(): Promise<boolean> {
+    try {
+      await this.ensureInitialized();
+      return (
+        (await getFeatureStatus(HealthConnectFeature.READ_HEALTH_DATA_HISTORY)) ===
+        FeatureStatus.AVAILABLE
+      );
+    } catch {
+      return false;
+    }
+  }
+
   async requestPermissions(
-    permissions: Permission[] = REQUIRED_PERMISSIONS
-  ): Promise<{ granted: Permission[]; denied: Permission[] }> {
+    permissions: RequestablePermission[] = REQUIRED_PERMISSIONS
+  ): Promise<{ granted: RequestablePermission[]; denied: RequestablePermission[] }> {
     try {
       await this.ensureInitialized();
 
       const grantedPermissions = await requestPermission(permissions);
 
-      const granted: Permission[] = [];
-      const denied: Permission[] = [];
+      const granted: RequestablePermission[] = [];
+      const denied: RequestablePermission[] = [];
 
       for (const requested of permissions) {
         const isGranted = grantedPermissions.some(
@@ -301,7 +319,7 @@ class HealthConnectService {
   async readRecords<T extends RecordType>(
     recordType: T,
     timeRangeFilter: TimeRangeFilter,
-    options: { pageToken?: string; pageSize?: number } = {}
+    options: { pageToken?: string; pageSize?: number; ascendingOrder?: boolean } = {}
   ): Promise<ReadRecordsResult<T>> {
     try {
       await this.ensureInitialized();
@@ -318,6 +336,7 @@ class HealthConnectService {
         timeRangeFilter,
         ...(options.pageToken ? { pageToken: options.pageToken } : {}),
         ...(options.pageSize ? { pageSize: options.pageSize } : {}),
+        ...(options.ascendingOrder !== undefined ? { ascendingOrder: options.ascendingOrder } : {}),
       });
       return result as ReadRecordsResult<T>;
     } catch (error) {

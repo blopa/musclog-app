@@ -77,8 +77,25 @@ describe('finishOnboarding', () => {
     mockRemoveItem.mockResolvedValue(undefined);
   });
 
-  it('on workout focus, saves no nutrition goal, applies training with workout track, and completes onboarding', async () => {
-    await finishOnboarding({
+  it('on workout focus, saves no nutrition goal, applies training in personalized mode only, and completes onboarding', async () => {
+    const personalizedResult = await finishOnboarding({
+      focus: 'workout',
+      training: SAMPLE_TRAINING,
+      plan: SAMPLE_PLAN,
+      mode: 'personalized',
+      isWeb: false,
+    });
+
+    expect(mockSaveGoals).not.toHaveBeenCalled();
+    expect(mockCreateBatch).not.toHaveBeenCalled();
+    expect(mockApplyTrainingSetup).toHaveBeenCalledWith(SAMPLE_TRAINING, 'workout');
+    expect(mockSetOnboardingCompleted).toHaveBeenCalledWith(CURRENT_ONBOARDING_VERSION);
+    expect(personalizedResult.route).toBe(
+      '/app/onboarding/first-workout?mode=personalized&quickTotal=9'
+    );
+
+    jest.clearAllMocks();
+    const quickResult = await finishOnboarding({
       focus: 'workout',
       training: SAMPLE_TRAINING,
       plan: SAMPLE_PLAN,
@@ -88,12 +105,13 @@ describe('finishOnboarding', () => {
 
     expect(mockSaveGoals).not.toHaveBeenCalled();
     expect(mockCreateBatch).not.toHaveBeenCalled();
-    expect(mockApplyTrainingSetup).toHaveBeenCalledWith(SAMPLE_TRAINING, 'workout');
+    expect(mockApplyTrainingSetup).not.toHaveBeenCalled();
     expect(mockSetOnboardingCompleted).toHaveBeenCalledWith(CURRENT_ONBOARDING_VERSION);
+    expect(quickResult.route).toBe('/app/onboarding/first-workout?mode=quick&quickTotal=2');
   });
 
-  it('on nutrition focus, saves the nutrition goal, skips training setup even if passed, completes onboarding, and routes to health-connect/home', async () => {
-    const nativeResult = await finishOnboarding({
+  it('on nutrition focus, saves the nutrition goal, skips training setup, completes onboarding, and skips health-connect in quick or web', async () => {
+    const quickNativeResult = await finishOnboarding({
       focus: 'nutrition',
       training: SAMPLE_TRAINING,
       plan: SAMPLE_PLAN,
@@ -114,12 +132,23 @@ describe('finishOnboarding', () => {
     expect(mockCreateBatch).toHaveBeenCalledWith('goal-1', expect.any(Array));
     expect(mockApplyTrainingSetup).not.toHaveBeenCalled();
     expect(mockSetOnboardingCompleted).toHaveBeenCalledWith(CURRENT_ONBOARDING_VERSION);
-    expect(nativeResult.route).toBe('/app/onboarding/health-connect?nextRoute=/app');
+    expect(quickNativeResult.route).toBe('/app');
+
+    const personalizedNativeResult = await finishOnboarding({
+      focus: 'nutrition',
+      training: SAMPLE_TRAINING,
+      plan: SAMPLE_PLAN,
+      eatingPhase: 'cut',
+      mode: 'personalized',
+      isWeb: false,
+    });
+    expect(personalizedNativeResult.route).toBe('/app/onboarding/health-connect?nextRoute=/app');
 
     const webResult = await finishOnboarding({
       focus: 'nutrition',
       training: null,
       plan: SAMPLE_PLAN,
+      mode: 'personalized',
       isWeb: true,
     });
     expect(webResult.route).toBe('/app');

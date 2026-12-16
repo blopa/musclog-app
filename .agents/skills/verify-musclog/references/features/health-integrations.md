@@ -25,8 +25,11 @@ sources:
   - services/healthHistoryLimit.ios.ts
   - services/healthSyncScopes.ts
   - database/services/ImportedActiveCaloriesPurge.ts
+  - services/healthBodyMetricsPrefill.ts
   - services/healthBodyMetricsPrefill.android.ts
   - services/healthBodyMetricsPrefill.ios.ts
+  - services/healthSimulation.ts
+  - services/healthSimulation.web.ts
   - services/nutritionHealthExport.ts
   - services/nutritionHealthOwnership.ts
   - services/dailyStepsRefresh.ts
@@ -34,6 +37,7 @@ sources:
   - hooks/useDailySteps.ts
   - utils/healthConnectInstall.ts
   - utils/healthPermissionCancellations.ts
+  - utils/healthProfilePrefill.ts
   - utils/healthSyncFreshness.ts
   - app/app/onboarding/health-connect.tsx
   - components/modals/BasicSettingsModal.tsx
@@ -77,7 +81,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 ## Availability
 
 - Platforms: Android (`react-native-health-connect`) and iOS (`@kingstinct/react-native-healthkit`). Each platform has `.ios.ts` or `.android.ts` siblings beside the shared file.
-- Web: `services/healthConnect.web.ts` exists, but this pass did not confirm its behaviour, so no web health sync is claimed. Health screens are not reachable on web by any evidence found.
+- Web: `services/healthConnect.web.ts` exists, but this pass did not confirm its behaviour, so no web health sync is claimed. For quick-setup UI development and screenshots on web, localStorage `musclog_health_simulation` (`granted`, `partial`, `denied`, `unavailable`) simulates `services/healthBodyMetricsPrefill.ts` via `services/healthSimulation.web.ts` (inactive outside `__DEV__` and screenshot builds; `services/healthSimulation.ts` is the inert native sibling).
 - Permissions are asked by the OS. The list of requested types is `REQUIRED_HEALTH_PERMISSIONS` in `services/healthPermissionsShared.ts`; the Android manifest entries come from the `react-native-health-connect` plugin.
 - Settings that gate the sync: `connect_health_data` ("Connect health data") is the master switch. "Read health data" and "Write health data" appear only when it is on (`components/modals/BasicSettingsModal.tsx`), with per-category switches beneath them (`read_health_body_metrics`, `read_health_nutrition` under Read; `write_health_body_metrics`, `write_health_nutrition`, `write_health_workouts` under Write; all default on unless explicitly saved as `false`). Both are in Settings → Basic settings. On native, `HealthSyncPanel` appears underneath with sync freshness ("Last synced" / "Not synced yet"), a "Sync now" button, "Manage access", "Fix double counting", platform-specific notices (Android Health Connect install/update CTA, Android two-dismissal lockout notice, Android battery optimization tip, iOS limited-history notice via `getEarliestAuthorizedSampleDates`, iOS read-opacity hint), and pause-vs-revoke copy.
 - Nutrition ownership facts live in `nutrition_health_ownership`; the legacy setting `health_nutrition_takeovers` is only read by a one-time boot migration.
@@ -89,14 +93,14 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - `write-body-metrics`: a weigh-in or body measurement logged in Musclog is written to the health store (weight, height, body fat, lean body mass).
 - `write-workouts`: a finished strength session is written as an exercise session; a logged walk or run writes its distance record (Android `Distance`).
 - `nutrition-mirror`: each logged food entry is written as a nutrition record, and edits, moves and deletes follow it. Local logs win.
-- `prefill-body-metrics`: onboarding and profile can prefill weight, height and body fat from the health store.
-- `onboarding-health`: the onboarding Health screen asks for access (see User navigation).
+- `prefill-body-metrics`: quick setup (`quick-body-stats.tsx` via `HealthPrefillCard`) and personalized setup/profile (`hooks/useHealthBodyMetricsPrefill.ts`) prefill weight, height and body fat (plus DOB and biological sex on iOS) via `services/healthBodyMetricsPrefill*.ts` and `utils/healthProfilePrefill.ts`. Each metric uses its own lookback window from `data/rules/nutrition.json` → `healthPrefill` (`weightLookbackDays: 365`, `heightLookbackDays: 7300`, `bodyFatMaxAgeDays: 90`, `skipMaxWeightAgeDays: 90`). On Android, `requestHealthProfileAccess` checks `isReadHistoryAvailable()` (`getFeatureStatus(HealthConnectFeature.READ_HEALTH_DATA_HISTORY)` in `services/healthConnect.ts`) and requests `READ_HEALTH_DATA_HISTORY_PERMISSION` when supported so heights older than 30 days can be read. On iOS, `requestProfileAccess` (`services/healthConnect.ios.ts`) requests `HKCharacteristicTypeIdentifierDateOfBirth` and `HKCharacteristicTypeIdentifierBiologicalSex` alongside the standard read types (`fetchHealthProfile` reads them via `getDateOfBirth` and `getBiologicalSex`). Untouched prefilled values preserve their Health `externalId` and `measuredAtMs` (`bodyMetricSource`, checked with `UserMetricService.findByExternalId` in `services/quickSetup.ts` and `utils/fitnessProfilePersistence.ts`) so Health sync neither writes a duplicate copy back nor re-imports the record as a second weigh-in.
+- `onboarding-health`: quick setup offers Health prefill directly on `quick-body-stats.tsx`; personalized setups without training answers get `/app/onboarding/health-connect` after nutrition results, and training setups get the Health prompt once after the first workout summary unless sync is already enabled.
 
 ## User navigation
 
 - Settings → Basic settings → "Connect health data" (switch), then "Read health data" (with "Import body measurements", "Import food") and "Write health data" (with "Export body measurements", "Export food", "Export workouts") beneath it, followed on native by `HealthSyncPanel` ("Last synced", "Sync now", "Manage access", "Fix double counting"). "Health data" is the group title with the subtitle "Sync your workouts and body metrics".
-- Onboarding: the Health screen `/app/onboarding/health-connect` ("Connect Your Health"; primary button "Allow health access", "Review health access" when some access is granted, "Install Health Connect" on Android when Health Connect is missing/outdated, or "Open Health Connect settings" after two consecutive Android dismissals). Shows platform-specific priming text beforehand (reminding iOS users to allow full history). It is shown after the nutrition results for setups without training answers; a training setup gets it after the first workout summary.
-- After the first completed workout, the workout summary may show the Health Connect prompt once (`HEALTH_CONNECT_PROMPT_PENDING` is set by the first-workout screen and read by `app/app/workout/workout-summary.tsx`).
+- Onboarding: quick setup offers "Use Apple Health / Health Connect" on `/app/onboarding/quick-body-stats` (`HealthPrefillCard`). The full Health screen `/app/onboarding/health-connect` ("Connect Your Health"; primary button "Allow health access", "Review health access" when some access is granted, "Install Health Connect" on Android when Health Connect is missing/outdated, or "Open Health Connect settings" after two consecutive Android dismissals) shows platform-specific priming text beforehand (reminding iOS users to allow full history), and is shown after nutrition results for personalized setups without training answers; setups with training get it after the first workout summary.
+- After the first completed workout, the workout summary may show the Health Connect prompt once (`HEALTH_CONNECT_PROMPT_PENDING` is set by `app/app/onboarding/first-workout.tsx` only when `healthDataSyncService.isSyncEnabled()` is false, and read by `app/app/workout/workout-summary.tsx`).
 - Leave the Health screen with its back or skip control; the choice is saved in Settings.
 
 ## User journeys
@@ -133,6 +137,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - Writes: `services/healthConnectNutrition.ts`, `services/healthConnectWorkout.ts`, and the metric write in `services/healthConnectFitness.ts`.
 - Nutrition ownership: `services/nutritionHealthExport.ts`, `services/nutritionHealthOwnership.ts`, `database/repositories/NutritionHealthRepository.ts`.
 - Steps: `services/dailyStepsRefresh.ts` (refresh throttle, success-only timestamp), `hooks/useDailySteps.ts`.
+- Body metrics prefill: `services/healthBodyMetricsPrefill.ts`, `services/healthBodyMetricsPrefill.android.ts`, `services/healthBodyMetricsPrefill.ios.ts`, `services/healthSimulation.ts`, `services/healthSimulation.web.ts`, `utils/healthProfilePrefill.ts`, `hooks/useHealthBodyMetricsPrefill.ts`.
 - Permissions UI: `hooks/useHealthConnectPermissions.ts`, `app/app/onboarding/health-connect.tsx`.
 
 ## Gotchas

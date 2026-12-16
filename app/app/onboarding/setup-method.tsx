@@ -10,7 +10,13 @@ import { parseTrackingFocus, type TrackingFocus } from '@/constants/trackingFocu
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { aiSetupRoute, onboardingStepCount, toHref } from '@/utils/onboardingRoutes';
+import {
+  aiSetupRoute,
+  onboardingRoute,
+  onboardingScreens,
+  onboardingStepCount,
+  toHref,
+} from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
 const PERSONALIZED_NOTE_KEYS = {
@@ -105,7 +111,10 @@ export default function SetupMethodScreen() {
             })}
             icon={Zap}
             variant="outline"
-            onPress={() => router.navigate('/app/onboarding/quick-preferences')}
+            onPress={() => {
+              const firstScreen = onboardingScreens('quick', trackingFocus)[0];
+              router.navigate(toHref(onboardingRoute('quick', trackingFocus, firstScreen)));
+            }}
           />
           <SetupOption
             testID="setup-method-ai"

@@ -234,7 +234,20 @@
       "bodyFat": "Körperfettanteil",
       "bodyFatHelper": "Wenn du ihn kennst, hilft das bei der Kalorienberechnung",
       "continue": "Weiter",
-      "birthdayEstimated": "Aus deinem Alter geschätzt. Wähle dein Geburtsdatum, wenn du es kennst."
+      "birthdayEstimated": "Aus deinem Alter geschätzt. Wähle dein Geburtsdatum, wenn du es kennst.",
+      "health": {
+        "titleApple": "Apple Health verwenden",
+        "subtitleApple": "Gewicht, Größe und Profil automatisch ausfüllen",
+        "titleAndroid": "Health Connect verwenden",
+        "subtitleAndroid": "Gewicht und Größe automatisch ausfüllen",
+        "foundHeightOnly": "Deine Größe wurde gefunden. Trage dein Gewicht ein.",
+        "foundWeightOnly": "Dein Gewicht wurde gefunden. Trage deine Größe ein.",
+        "staleWeight": "Deine Größe und ein Gewicht vom {{date}} wurden gefunden. Aktualisiere es, falls es sich geändert hat.",
+        "noDataApple": "Kein Gewicht und keine Größe in Apple Health gefunden. Gib sie unten ein.",
+        "noDataAndroid": "Kein Gewicht und keine Größe in Health Connect gefunden. Gib sie unten ein.",
+        "deniedApple": "Daten konnten nicht aus Apple Health gelesen werden. Gib deine Angaben unten ein.",
+        "deniedAndroid": "Daten konnten nicht aus Health Connect gelesen werden. Gib deine Angaben unten ein."
+      }
     },
     "personalizedPreferences": {
       "nameLabel": "Wie sollen wir dich nennen?",
@@ -412,6 +425,9 @@
         "message": "Dein Training ist gespeichert. Gib Gewicht und Größe an, damit Musclog Startgewichte vorschlägt und deinen Kalorienverbrauch schätzt."
       },
       "notNow": "Nicht jetzt"
+    },
+    "quickSetup": {
+      "moreOptions": "Weitere Einrichtungsoptionen"
     }
   }
 }

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
-import type { Permission } from 'react-native-health-connect';
 
 import { useSnackbar } from '@/context/SnackbarContext';
 import { healthConnectService, HealthConnectStatus } from '@/services/healthConnect';
@@ -178,7 +177,7 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
       setPermissionStats(stats);
 
       if (!hasRequiredPermissions) {
-        const deniedTypes = result.denied.map((p: Permission) => p.recordType).join(', ');
+        const deniedTypes = result.denied.map((p) => p.recordType).join(', ');
         showSnackbar('error', t('healthConnect.permissionsDenied', { types: deniedTypes }), {
           action: t('healthConnect.openSettings'),
           // eslint-disable-next-line @typescript-eslint/no-misused-promises

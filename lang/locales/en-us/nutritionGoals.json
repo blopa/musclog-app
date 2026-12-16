@@ -80,7 +80,11 @@
         "generalFitness": "General fitness",
         "leanBulk": "Lean bulk strategy",
         "strengthSurplus": "Strength surplus strategy"
-      }
+      },
+      "healthSourceApple": "Based on {{weight}} and {{height}} from Apple Health, {{date}}",
+      "healthSourceAndroid": "Based on {{weight}} and {{height}} from Health Connect, {{date}}",
+      "calculatedAsGender": "Calculated as: {{gender}}",
+      "changeGender": "Change"
     },
     "errorSaving": "Error saving",
     "dietTypes": {

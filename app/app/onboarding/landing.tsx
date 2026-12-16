@@ -54,6 +54,7 @@ import {
   shouldSeedRecipeScreenshotData,
 } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
+import { onboardingRoute, onboardingScreens, toHref } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { isPlated, type ToneName } from '@/utils/skin';
 import { websitePageUrl } from '@/utils/websiteUrl';
@@ -365,7 +366,8 @@ export default function LandingScreen() {
       setSelectingFocus(true);
       try {
         await setTrackingFocus(focus);
-        router.navigate({ pathname: '/app/onboarding/setup-method', params: { focus } });
+        const firstScreen = onboardingScreens('quick', focus)[0];
+        router.navigate(toHref(onboardingRoute('quick', focus, firstScreen)));
       } catch (error) {
         handleError(error, 'landing.selectFocus', {
           snackbarMessage: t('errors.somethingWentWrong'),

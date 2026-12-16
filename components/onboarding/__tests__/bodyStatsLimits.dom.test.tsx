@@ -2,17 +2,20 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import PersonalizedBodyStatsScreen from '@/app/app/onboarding/personalized-body-stats';
 import QuickBodyStatsScreen from '@/app/app/onboarding/quick-body-stats';
-import { UserMetricService } from '@/database/services/UserMetricService';
 
-const mockInitializeUser = jest.fn(async (_data: Record<string, unknown>) => undefined);
+const mockSaveQuickBodyProfile = jest.fn(async () => null);
 const mockCommitProfile = jest.fn(async (_answers: Record<string, unknown>) => undefined);
-const mockCreateMetric = UserMetricService.createMetric as jest.Mock;
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({}) }));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ units: 'metric', trackingFocus: 'both' }),
+}));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').enUS,
+}));
+jest.mock('@/hooks/useSyncTracking', () => ({
+  useSyncTracking: () => ({ enableSync: jest.fn(async () => undefined) }),
 }));
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },
@@ -21,7 +24,10 @@ jest.mock('react-i18next', () => ({
     i18n: { language: 'en-US', resolvedLanguage: 'en-US' },
   }),
 }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ navigate: jest.fn() }),
+  useLocalSearchParams: () => ({}),
+}));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -87,26 +93,32 @@ jest.mock('@/components/modals/HeightPickerModal', () => ({ HeightPickerModal: (
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
 
-jest.mock('@/database/services/UserService', () => ({
-  UserService: {
-    getCurrentUser: jest.fn(async () => null),
-    initializeUser: (data: Record<string, unknown>) => mockInitializeUser(data),
-    updateUserProfile: jest.fn(),
-  },
-}));
-jest.mock('@/database/services/UserMetricService', () => ({
-  UserMetricService: { createMetric: jest.fn(async () => undefined) },
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: { getUnits: jest.fn(async () => 'metric') },
 }));
 jest.mock('@/hooks/useHealthBodyMetricsPrefill', () => ({
   getHealthBodyMetricsPrefill: jest.fn(async () => ({ weight: '80', height: '180' })),
+  getLocalBodyMetricsPrefill: jest.fn(async () => ({
+    weight: '80',
+    height: '180',
+    bodyFat: null,
+    health: null,
+    found: true,
+  })),
+}));
+jest.mock('@/services/healthBodyMetricsPrefill', () => ({
+  isHealthProfileAvailable: jest.fn(async () => false),
+  requestHealthProfileAccess: jest.fn(async () => ({ grantedAny: false })),
+  fetchHealthProfile: jest.fn(async () => ({})),
+}));
+jest.mock('@/services/quickSetup', () => ({
+  readQuickSetupData: jest.fn(async () => ({})),
+  saveQuickBodyProfile: (...args: unknown[]) => mockSaveQuickBodyProfile(...args),
 }));
 jest.mock('@/services/onboardingAnswersApply', () => ({
   commitOnboardingProfile: (answers: Record<string, unknown>) => mockCommitProfile(answers),
 }));
 jest.mock('@/utils/onboardingService', () => ({ setCurrentOnboardingStep: jest.fn() }));
-jest.mock('@/services/guestUsername', () => ({
-  initialUsername: jest.fn().mockResolvedValue('Guest'),
-}));
 jest.mock('@/utils/onboardingDraft', () => ({
   pickBodyStats: (answers: object) => answers,
   readBodyStatsDraft: jest.fn(async () => ({})),
@@ -159,8 +171,7 @@ describe.each([
     await press(CONTINUE);
 
     expect(screen.getByText(RANGE)).toBeTruthy();
-    expect(mockInitializeUser).not.toHaveBeenCalled();
-    expect(mockCreateMetric).not.toHaveBeenCalled();
+    expect(mockSaveQuickBodyProfile).not.toHaveBeenCalled();
     expect(mockCommitProfile).not.toHaveBeenCalled();
   });
 
@@ -173,11 +184,12 @@ describe.each([
 
     expect(screen.queryByText(RANGE)).toBeNull();
     if (_name === 'quick') {
-      expect(mockCreateMetric).toHaveBeenCalledWith(
-        expect.objectContaining({ type: 'weight', value: 70.5 })
-      );
-      expect(mockCreateMetric).toHaveBeenCalledWith(
-        expect.objectContaining({ type: 'height', value: 175 })
+      expect(mockSaveQuickBodyProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weight: expect.objectContaining({ value: 70.5 }),
+          height: expect.objectContaining({ value: 175 }),
+        }),
+        expect.any(Object)
       );
     } else {
       expect(mockCommitProfile).toHaveBeenCalledWith(

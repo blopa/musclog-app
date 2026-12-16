@@ -14,6 +14,8 @@ import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { TextInput } from '@/components/theme/TextInput';
+import type { Units } from '@/constants/settings';
+import { SettingsService } from '@/database/services/SettingsService';
 import { useBodyField } from '@/hooks/useBodyField';
 import { getHealthBodyMetricsPrefill } from '@/hooks/useHealthBodyMetricsPrefill';
 import { useSettings } from '@/hooks/useSettings';
@@ -27,6 +29,11 @@ import {
   localCalendarDayDate,
   parseLocalCalendarDate,
 } from '@/utils/calendarDate';
+import {
+  bodyMetricSource,
+  type HealthProfile,
+  usableDateOfBirthMs,
+} from '@/utils/healthProfilePrefill';
 import { inBackground } from '@/utils/inBackground';
 import {
   type PersonalizedSetupData,
@@ -46,10 +53,11 @@ export default function PersonalizedBodyStatsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
-  const { useBfForCalculations, trackingFocus } = useSettings();
+  const { units: settingUnits, useBfForCalculations, trackingFocus } = useSettings();
   const { step, total } = onboardingProgress('personalized', trackingFocus, 'bodyStats');
 
   const [setupData, setSetupData] = useState<PersonalizedSetupData>({});
+  const [units, setUnits] = useState<Units>(settingUnits);
   const [height, setHeight] = useState('');
   const [weight, setWeight] = useState('');
   const [birthday, setBirthday] = useState<Date | null>(null);
@@ -57,10 +65,13 @@ export default function PersonalizedBodyStatsScreen() {
   const [isBirthdayPickerVisible, setIsBirthdayPickerVisible] = useState(false);
   const [isHeightPickerVisible, setIsHeightPickerVisible] = useState(false);
   const [bodyFat, setBodyFat] = useState<number | null>(null);
+  const [healthProfile, setHealthProfile] = useState<HealthProfile | null>(null);
+  const [weightTouched, setWeightTouched] = useState(false);
+  const [heightTouched, setHeightTouched] = useState(false);
+  const [bodyFatTouched, setBodyFatTouched] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [submitAttempt, setSubmitAttempt] = useState(0);
 
-  const units = setupData.units ?? 'metric';
   const weightUnit = getWeightUnit(units);
   const heightUnit = getHeightUnit(units);
   const weightField = useBodyField('weight', weight, units, { submitAttempt });
@@ -68,27 +79,35 @@ export default function PersonalizedBodyStatsScreen() {
 
   useEffect(() => {
     async function load() {
-      const saved = await readPersonalizedSetup();
+      const [saved, storedUnits] = await Promise.all([
+        readPersonalizedSetup(),
+        SettingsService.getUnits(),
+      ]);
       setSetupData(saved);
-      const resolvedUnits = saved.units ?? 'metric';
+      const resolvedUnits = saved.units ?? storedUnits;
+      setUnits(resolvedUnits);
 
       const draft = await readBodyStatsDraft();
       const prefill = await getHealthBodyMetricsPrefill(resolvedUnits);
+      setHealthProfile(prefill.health);
 
       if (draft.weightKg !== undefined) {
         setWeight(toFieldText(kgToDisplay(draft.weightKg, resolvedUnits)));
+        setWeightTouched(true);
       } else if (prefill.weight) {
         setWeight(prefill.weight);
       }
 
       if (draft.heightCm !== undefined) {
         setHeight(toFieldText(cmToDisplay(draft.heightCm, resolvedUnits)));
+        setHeightTouched(true);
       } else if (prefill.height) {
         setHeight(prefill.height);
       }
 
       if (draft.bodyFatPercent !== undefined) {
         setBodyFat(draft.bodyFatPercent);
+        setBodyFatTouched(true);
       } else if (prefill.bodyFat != null) {
         setBodyFat(prefill.bodyFat);
       }
@@ -96,6 +115,12 @@ export default function PersonalizedBodyStatsScreen() {
       if (draft.birthDate) {
         setBirthday(localCalendarDayDate(parseLocalCalendarDate(draft.birthDate)));
         setBirthdayEstimated(draft.dobEstimated === true);
+      } else if (prefill.health) {
+        const dobMs = usableDateOfBirthMs(prefill.health, Date.now());
+        if (dobMs !== undefined) {
+          setBirthday(localCalendarDayDate(new Date(dobMs)));
+          setBirthdayEstimated(false);
+        }
       }
     }
 
@@ -127,8 +152,38 @@ export default function PersonalizedBodyStatsScreen() {
         weightGoal: setupData.weightGoal ?? 'maintain',
       };
 
+      const nowMs = Date.now();
       await writeBodyStatsDraft(pickBodyStats(answers));
-      await commitOnboardingProfile(answers, { useBodyFat: useBfForCalculations });
+      await commitOnboardingProfile(answers, {
+        useBodyFat: useBfForCalculations,
+        metricSources: {
+          weightSource: bodyMetricSource({
+            entered: weightKg,
+            reading: healthProfile?.weight,
+            readingValue: healthProfile?.weight?.kg,
+            touched: weightTouched,
+            nowMs,
+          }),
+          heightSource: bodyMetricSource({
+            entered: heightCm,
+            reading: healthProfile?.height,
+            readingValue: healthProfile?.height?.cm,
+            touched: heightTouched,
+            nowMs,
+          }),
+          ...(bodyFat !== null
+            ? {
+                bodyFatSource: bodyMetricSource({
+                  entered: bodyFat,
+                  reading: healthProfile?.bodyFat,
+                  readingValue: healthProfile?.bodyFat?.pct,
+                  touched: bodyFatTouched,
+                  nowMs,
+                }),
+              }
+            : {}),
+        },
+      });
       await setCurrentOnboardingStep('/app/onboarding/personalized-body-stats');
       router.navigate(toHref(routeAfter('personalized', trackingFocus, 'bodyStats')));
     } catch (e) {
@@ -143,6 +198,10 @@ export default function PersonalizedBodyStatsScreen() {
     bodyFat,
     birthday,
     birthdayEstimated,
+    healthProfile,
+    weightTouched,
+    heightTouched,
+    bodyFatTouched,
     setupData,
     router,
     trackingFocus,
@@ -198,6 +257,7 @@ export default function PersonalizedBodyStatsScreen() {
             onClose={() => setIsHeightPickerVisible(false)}
             totalInches={parseFloat(height) || 67}
             onHeightSelect={(totalInches) => {
+              setHeightTouched(true);
               setHeight(String(totalInches));
               setIsHeightPickerVisible(false);
             }}
@@ -228,6 +288,7 @@ export default function PersonalizedBodyStatsScreen() {
               value={weight}
               onChangeText={(text) => {
                 weightField.onEdit();
+                setWeightTouched(true);
                 setWeight(text);
               }}
               onBlur={weightField.onBlur}
@@ -264,6 +325,7 @@ export default function PersonalizedBodyStatsScreen() {
                   }
 
                   heightField.onEdit();
+                  setHeightTouched(true);
                   setHeight(text);
                 }}
                 onBlur={heightField.onBlur}
@@ -327,7 +389,10 @@ export default function PersonalizedBodyStatsScreen() {
               </Text>
               {bodyFat === null ? (
                 <Pressable
-                  onPress={() => setBodyFat(20)}
+                  onPress={() => {
+                    setBodyFatTouched(true);
+                    setBodyFat(20);
+                  }}
                   className="ml-auto shrink active:opacity-70"
                 >
                   <Text
@@ -338,7 +403,13 @@ export default function PersonalizedBodyStatsScreen() {
                   </Text>
                 </Pressable>
               ) : (
-                <Pressable onPress={() => setBodyFat(null)} className="active:opacity-70">
+                <Pressable
+                  onPress={() => {
+                    setBodyFatTouched(true);
+                    setBodyFat(null);
+                  }}
+                  className="active:opacity-70"
+                >
                   <Text
                     className="text-sm font-medium"
                     style={{ color: theme.colors.text.tertiary }}
@@ -354,9 +425,18 @@ export default function PersonalizedBodyStatsScreen() {
                   label={t('onboarding.quickBodyStats.bodyFat')}
                   value={bodyFat}
                   maxFractionDigits={1}
-                  onIncrement={() => setBodyFat((prev) => Math.min(50, (prev ?? 20) + 0.5))}
-                  onDecrement={() => setBodyFat((prev) => Math.max(5, (prev ?? 20) - 0.5))}
-                  onChangeValue={(value) => setBodyFat(Math.min(50, Math.max(5, value)))}
+                  onIncrement={() => {
+                    setBodyFatTouched(true);
+                    setBodyFat((prev) => Math.min(50, (prev ?? 20) + 0.5));
+                  }}
+                  onDecrement={() => {
+                    setBodyFatTouched(true);
+                    setBodyFat((prev) => Math.max(5, (prev ?? 20) - 0.5));
+                  }}
+                  onChangeValue={(value) => {
+                    setBodyFatTouched(true);
+                    setBodyFat(Math.min(50, Math.max(5, value)));
+                  }}
                   unit="%"
                 />
               </View>

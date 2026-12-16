@@ -152,7 +152,7 @@ describe('onboardingProgress on a personalized path', () => {
     expect(onboardingTotalFromParam('', 'personalized', 'both')).toBe(11);
     expect(onboardingTotalFromParam('abc', 'personalized', 'both')).toBe(11);
     expect(onboardingTotalFromParam('1', 'personalized', 'both')).toBe(11);
-    expect(onboardingTotalFromParam(undefined, 'quick', 'both')).toBe(7);
+    expect(onboardingTotalFromParam(undefined, 'quick', 'both')).toBe(4);
   });
 
   it('puts the results one step before the first workout on both, and at the end on nutrition', () => {
@@ -214,12 +214,11 @@ describe('routeAfter walks every flow', () => {
   );
 
   it('skips the screens a focus does not track', () => {
-    expect(routeAfter('quick', 'nutrition', 'preferences')).toBe('/app/onboarding/quick-goals');
-    expect(routeAfter('quick', 'workout', 'preferences')).toContain(
-      '/app/onboarding/training-setup?mode=quick'
+    expect(routeAfter('quick', 'nutrition', 'goals')).toBe('/app/onboarding/quick-body-stats');
+    expect(routeAfter('quick', 'workout', 'bodyStats')).toBe(
+      '/app/onboarding/first-workout?mode=quick&quickTotal=2'
     );
-    expect(routeAfter('quick', 'workout', 'training')).toBe('/app/onboarding/quick-body-stats');
-    expect(routeAfter('quick', 'both', 'training')).toBe('/app/onboarding/quick-goals');
+    expect(routeAfter('quick', 'nutrition', 'results')).toBe('/app');
     expect(routeAfter('personalized', 'nutrition', 'preferences')).toBe(
       '/app/onboarding/personalized-experience'
     );
@@ -231,15 +230,16 @@ describe('routeAfter walks every flow', () => {
     );
   });
 
-  it('hands the quick body stats to the AI step, which continues to the results or the first workout', () => {
-    const toResults = routeAfter('quick', 'both', 'bodyStats');
-    const toFirstWorkout = routeAfter('quick', 'workout', 'bodyStats');
-
-    expect(toResults.startsWith(`${ON_DEVICE_AI_ROUTE}?`)).toBe(true);
-    expect(nextOf(toResults)).toBe(
+  it('routes quick body stats straight to the results or the first workout', () => {
+    expect(routeAfter('quick', 'both', 'bodyStats')).toBe(
       '/app/onboarding/nutrition-goals-results?aiGenerated=true&quickSetup=true'
     );
-    expect(nextOf(toFirstWorkout)).toBe('/app/onboarding/first-workout?mode=quick&quickTotal=5');
+    expect(routeAfter('quick', 'nutrition', 'bodyStats')).toBe(
+      '/app/onboarding/nutrition-goals-results?aiGenerated=true&quickSetup=true'
+    );
+    expect(routeAfter('quick', 'workout', 'bodyStats')).toBe(
+      '/app/onboarding/first-workout?mode=quick&quickTotal=2'
+    );
   });
 
   it('refuses a screen the method does not have', () => {
@@ -250,33 +250,18 @@ describe('routeAfter walks every flow', () => {
 describe('onboardingScreens and onboardingProgress by focus', () => {
   it('returns the exact screen list and step count for each (method, focus) pair', () => {
     expect(onboardingScreens('quick', 'both')).toEqual([
-      'preferences',
-      'training',
       'goals',
       'bodyStats',
-      'aiStep',
       'results',
       'firstWorkout',
     ]);
-    expect(onboardingStepCount('quick', 'both')).toBe(7);
+    expect(onboardingStepCount('quick', 'both')).toBe(4);
 
-    expect(onboardingScreens('quick', 'workout')).toEqual([
-      'preferences',
-      'training',
-      'bodyStats',
-      'aiStep',
-      'firstWorkout',
-    ]);
-    expect(onboardingStepCount('quick', 'workout')).toBe(5);
+    expect(onboardingScreens('quick', 'workout')).toEqual(['bodyStats', 'firstWorkout']);
+    expect(onboardingStepCount('quick', 'workout')).toBe(2);
 
-    expect(onboardingScreens('quick', 'nutrition')).toEqual([
-      'preferences',
-      'goals',
-      'bodyStats',
-      'aiStep',
-      'results',
-    ]);
-    expect(onboardingStepCount('quick', 'nutrition')).toBe(5);
+    expect(onboardingScreens('quick', 'nutrition')).toEqual(['goals', 'bodyStats', 'results']);
+    expect(onboardingStepCount('quick', 'nutrition')).toBe(3);
 
     expect(onboardingScreens('personalized', 'both')).toHaveLength(11);
     expect(onboardingStepCount('personalized', 'both')).toBe(11);
@@ -312,8 +297,8 @@ describe('onboardingScreens and onboardingProgress by focus', () => {
   );
 
   it('builds the closing first-workout route of each method', () => {
-    expect(onboardingRoute('quick', 'workout', 'firstWorkout', { total: 5 })).toBe(
-      '/app/onboarding/first-workout?mode=quick&quickTotal=5'
+    expect(onboardingRoute('quick', 'workout', 'firstWorkout', { total: 2 })).toBe(
+      '/app/onboarding/first-workout?mode=quick&quickTotal=2'
     );
     expect(onboardingRoute('personalized', 'workout', 'firstWorkout', { total: 9 })).toBe(
       '/app/onboarding/first-workout?mode=personalized&quickTotal=9'
@@ -342,14 +327,15 @@ describe('resolveResultsCompletion', () => {
     mode: 'personalized' as const,
   };
 
-  it('applies training and routes to the first workout when training was answered', () => {
+  it('applies training in personalized mode and routes to the first workout', () => {
     expect(resolveResultsCompletion(base)).toEqual({
       applyTraining: true,
       route: '/app/onboarding/first-workout?mode=personalized&quickTotal=11',
     });
-    expect(resolveResultsCompletion({ ...base, mode: 'quick' }).route).toBe(
-      '/app/onboarding/first-workout?mode=quick&quickTotal=7'
-    );
+    expect(resolveResultsCompletion({ ...base, mode: 'quick' })).toEqual({
+      applyTraining: false,
+      route: '/app/onboarding/first-workout?mode=quick&quickTotal=4',
+    });
   });
 
   it('passes a supplied total to the first workout route', () => {
@@ -358,7 +344,7 @@ describe('resolveResultsCompletion', () => {
     );
   });
 
-  it('routes without training to the Health prompt on native and home on web', () => {
+  it('routes personalized without training to the Health prompt on native and home on web, and never opens health-connect in quick mode', () => {
     expect(resolveResultsCompletion({ ...base, hasTraining: false })).toEqual({
       applyTraining: false,
       route: '/app/onboarding/health-connect?nextRoute=/app',
@@ -366,12 +352,20 @@ describe('resolveResultsCompletion', () => {
     expect(resolveResultsCompletion({ ...base, hasTraining: false, isWeb: true }).route).toBe(
       '/app'
     );
+    expect(resolveResultsCompletion({ ...base, mode: 'quick', hasTraining: false })).toEqual({
+      applyTraining: false,
+      route: '/app/onboarding/first-workout?mode=quick&quickTotal=4',
+    });
   });
 
   it('does not apply training for nutrition-only focus', () => {
     expect(resolveResultsCompletion({ ...base, focus: 'nutrition' })).toEqual({
       applyTraining: false,
       route: '/app/onboarding/health-connect?nextRoute=/app',
+    });
+    expect(resolveResultsCompletion({ ...base, mode: 'quick', focus: 'nutrition' })).toEqual({
+      applyTraining: false,
+      route: '/app',
     });
   });
 });

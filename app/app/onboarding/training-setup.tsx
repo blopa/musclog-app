@@ -105,12 +105,13 @@ export default function TrainingSetupScreen() {
     quickTotal?: string;
   }>();
 
-  const mode: Mode = params.mode === 'personalized' ? 'personalized' : 'quick';
+  const mode: Mode = params.mode === 'quick' ? 'quick' : 'personalized';
+  const progressMode: Mode = 'personalized';
   const nextRoute = params.nextRoute
     ? decodeURIComponent(params.nextRoute)
-    : routeAfter(mode, trackingFocus, 'training');
+    : routeAfter(progressMode, trackingFocus, 'training');
   const { step: defaultStep, total: defaultTotal } = onboardingProgress(
-    mode,
+    progressMode,
     trackingFocus,
     'training'
   );

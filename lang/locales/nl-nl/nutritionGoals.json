@@ -80,7 +80,11 @@
         "generalFitness": "Algemene fitness",
         "leanBulk": "Lean Bulk-strategie",
         "strengthSurplus": "Kracht-overschotstrategie"
-      }
+      },
+      "healthSourceApple": "Gebaseerd op {{weight}} en {{height}} uit Apple Health, {{date}}",
+      "healthSourceAndroid": "Gebaseerd op {{weight}} en {{height}} uit Health Connect, {{date}}",
+      "calculatedAsGender": "Berekend als: {{gender}}",
+      "changeGender": "Wijzigen"
     },
     "errorSaving": "Fout bij opslaan",
     "dietTypes": {

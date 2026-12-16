@@ -17,15 +17,9 @@ export const toHref = (route: string) => route as Href;
 
 export type OnboardingMethod = 'quick' | 'personalized';
 
-const QUICK_SCREENS = [
-  'preferences',
-  'training',
-  'goals',
-  'bodyStats',
-  'aiStep',
-  'results',
-  'firstWorkout',
-] as const;
+// The quick setup asks only what the plan cannot do without: goals, body (filled by Health when it
+// can), results, then the starter plan. Units come from the locale and the AI is offered later.
+const QUICK_SCREENS = ['goals', 'bodyStats', 'results', 'firstWorkout'] as const;
 
 const PERSONALIZED_SCREENS = [
   'preferences',
@@ -166,17 +160,18 @@ type ScreenRoute = (input: ScreenRouteInput) => string;
 
 const stepParams = ({ step, total }: ScreenRouteInput) => `quickStep=${step}&quickTotal=${total}`;
 
+const aiStepScreenRoute: ScreenRoute = (input) =>
+  aiStepRoute(ON_DEVICE_AI_ROUTE, {
+    nextRoute: input.next(),
+    quickStep: input.step,
+    quickTotal: input.total,
+  });
+
+export const QUICK_BODY_STATS_ROUTE = '/app/onboarding/quick-body-stats';
+
 const QUICK_ROUTES = {
-  preferences: () => '/app/onboarding/quick-preferences',
-  training: (input) => `/app/onboarding/training-setup?mode=quick&${stepParams(input)}`,
   goals: () => '/app/onboarding/quick-goals',
-  bodyStats: () => '/app/onboarding/quick-body-stats',
-  aiStep: (input) =>
-    aiStepRoute(ON_DEVICE_AI_ROUTE, {
-      nextRoute: input.next(),
-      quickStep: input.step,
-      quickTotal: input.total,
-    }),
+  bodyStats: () => QUICK_BODY_STATS_ROUTE,
   results: () => '/app/onboarding/nutrition-goals-results?aiGenerated=true&quickSetup=true',
   firstWorkout: ({ total }) => `${FIRST_WORKOUT_ROUTE}?mode=quick&quickTotal=${total}`,
 } satisfies Record<(typeof QUICK_SCREENS)[number], ScreenRoute>;
@@ -190,7 +185,7 @@ const PERSONALIZED_ROUTES = {
   cycleQuestion: () => PERSONALIZED_CYCLE_ROUTE,
   cycleSetup: (input) =>
     `/app/onboarding/cycle-setup?tracking=${input.cycleTracking ?? ''}&nextRoute=${encodeURIComponent(input.next())}&${stepParams(input)}`,
-  aiStep: QUICK_ROUTES.aiStep,
+  aiStep: aiStepScreenRoute,
   coachPersona: (input) => `${COACH_PERSONA_ROUTE}?${stepParams(input)}`,
   results: ({ total }) => `${NUTRITION_RESULTS_ROUTE}&quickTotal=${total}`,
   firstWorkout: ({ total }) => `${FIRST_WORKOUT_ROUTE}?mode=personalized&quickTotal=${total}`,
@@ -271,6 +266,17 @@ export function resolveResultsCompletion({
   mode: OnboardingMethod;
   total?: number;
 }): { applyTraining: boolean; route: string } {
+  if (mode === 'quick') {
+    // Health was asked on the body screen and the gym and plan are created by the starter-plan
+    // screen, so quick never applies training here nor opens the Health screen.
+    return {
+      applyTraining: false,
+      route: tracksWorkouts(focus)
+        ? onboardingRoute(mode, focus, 'firstWorkout', { total })
+        : HOME_ROUTE,
+    };
+  }
+
   if (hasTraining && tracksWorkouts(focus)) {
     return {
       applyTraining: true,

@@ -78,6 +78,16 @@ const nutritionRulesSchema = z.strictObject({
   frequentFoods: z.strictObject({
     lookbackDays: z.number().int().min(7).max(365),
   }),
+  healthPrefill: z
+    .strictObject({
+      weightLookbackDays: z.number().int().min(30).max(3650),
+      heightLookbackDays: z.number().int().min(365).max(36_500),
+      bodyFatMaxAgeDays: z.number().int().min(7).max(3650),
+      skipMaxWeightAgeDays: z.number().int().min(7).max(3650),
+    })
+    .refine((rules) => rules.skipMaxWeightAgeDays <= rules.weightLookbackDays, {
+      message: 'a weight too old to skip the screen cannot be older than the lookback',
+    }),
   bodyLimits: z.strictObject({
     heightCm: range(50, 150, 200, 300),
     weightKg: range(10, 60, 150, 500),

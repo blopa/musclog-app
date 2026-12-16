@@ -9,7 +9,6 @@ keywords: [setup, first run, welcome, get started, import, quick setup, personal
 routes:
   - /app/onboarding/landing
   - /app/onboarding/setup-method
-  - /app/onboarding/quick-preferences
   - /app/onboarding/personalized-preferences
   - /app/onboarding/training-setup
   - /app/onboarding/ai-setup
@@ -39,9 +38,15 @@ sources:
   - utils/aiOnboarding/
   - services/onboardingAnswersApply.ts
   - services/onboardingCompletion.ts
+  - services/quickSetup.ts
   - services/aiOnboardingTurn.ts
   - utils/onboardingTraining.ts
   - utils/applyTrainingSetup.ts
+  - utils/healthProfilePrefill.ts
+  - components/onboarding/HealthPrefillCard.tsx
+  - components/onboarding/QuickResultsMeta.tsx
+  - components/onboarding/MoreSetupOptionsLink.tsx
+  - components/onboarding/ChoiceChips.tsx
   - hooks/useNeedsSetup.ts
   - hooks/useSetupNudge.ts
   - hooks/useDisplayName.ts
@@ -71,7 +76,7 @@ tests:
   - utils/__tests__/bodyLimits.test.ts
   - components/onboarding/__tests__/bodyStatsLimits.dom.test.tsx
   - components/onboarding/__tests__/SetupNudgeCard.dom.test.tsx
-testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, onboarding-skip-setup, setup-method-personalized, setup-method-quick, setup-method-ai, setup-nudge-finish, setup-nudge-dismiss]
+testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, onboarding-skip-setup, setup-method-personalized, setup-method-quick, setup-method-ai, setup-nudge-finish, setup-nudge-dismiss, quick-health-prefill, quick-more-setup-options, results-health-source, results-edit-body-stats, results-assumed-gender, results-change-gender]
 settings: [tracking_focus, setup_nudges_dismissed, guest_username]
 gates: [isAiConfigured]
 related: [tracking-focus, home, navigation, ai-providers, on-device-ai, premium, cycle-tracking, data-management, whats-new]
@@ -82,7 +87,7 @@ runtime: [web]
 
 ## Overview
 
-A new install opens on the landing screen, which asks "What would you like to track?" (listed as Workouts & nutrition, Workouts, Nutrition: the default first), saves via `setTrackingFocus`, and navigates to `/app/onboarding/setup-method`. From there a person chooses Personalized, Quick, or AI setup (the step count for the focus is shown in the note under each option, for example "9 steps • …", not on the button: Quick 7/5/5, Personalized 11/9/9), or imports a backup/another phone from the landing header. Above the three focus choices, a full-width "Skip setup for now" button (the first button under the intro text) finishes onboarding straight away: it creates no user and no measurement, so nothing that needs body data is calculated. Body stats stay on every guided focus, and `services/onboardingCompletion.ts` (`finishOnboarding`) commits the final state.
+A new install opens on the landing screen, which asks "What would you like to track?" (listed as Workouts & nutrition, Workouts, Nutrition: the default first), saves via `setTrackingFocus`, and goes straight into the first quick setup screen (`quick-goals` for `both` or `nutrition`, `quick-body-stats` for `workout`). From the "More setup options" link (`MoreSetupOptionsLink`) on that first quick screen — or "Finish setup" after skipping — `/app/onboarding/setup-method` offers Personalized, Quick, or AI setup (the step count for the focus is shown in the note under each option, for example "4 steps • …", not on the button: Quick 4/2/3, Personalized 11/9/9), or a person can import a backup/another phone from the landing header. Above the three focus choices, a full-width "Skip setup for now" button (the first button under the intro text) finishes onboarding straight away: it creates no user and no measurement, so nothing that needs body data is calculated. Body stats stay on every guided focus, and `services/onboardingCompletion.ts` (`finishOnboarding`) commits the final state.
 
 ## Availability
 
@@ -95,24 +100,22 @@ A new install opens on the landing screen, which asks "What would you like to tr
 
 ## Sub-features
 
-- `landing`: asks "What would you like to track?" ("Workouts", "Nutrition" or "Workouts & Nutrition"), plus header import actions ("Import data", "Import data from another phone"), "View terms", "View privacy", and the anonymous crash-reports notice (`onboarding.landing.crashReports`, filled from live Settings labels).
+- `landing`: asks "What would you like to track?" ("Workouts", "Nutrition" or "Workouts & Nutrition") and navigates straight into the first quick screen (`quick-goals` for `both`/`nutrition`, `quick-body-stats` for `workout`), plus header import actions ("Import data", "Import data from another phone"), "View terms", "View privacy", and the anonymous crash-reports notice (`onboarding.landing.crashReports`, filled from live Settings labels).
 - `skip-setup`: `onboarding-skip-setup`, the full-width outline "Skip setup for now" button with a trailing arrow (transparent with a border, so quieter than the focus cards; it was a filled secondary button), the first button on the landing screen, above the three focus choices (it was a small text link, then a small button in the header row; the header row now holds only the two import keys; a label that does not fit one line wraps to two), completes onboarding and opens Home with no profile and no welcome confetti (it spends the onboarding confetti activities first, `spendOnboardingCelebration` in `ConfettiInteractionsContext`, which Home's web effect would otherwise celebrate). It first stores a generated username (`guest_username`, `ensureGuestUsername`, the same generator as the default name of a new profile, for example `StrongLifter4821`), which Home's greeting and Profile show in place of a name (`useDisplayName`; "Guest" only if none is stored). Finishing setup gives the new profile that same name unless the person typed one (`initialUsername`). Home, the Food diary, Profile and the Progress calories-burned card then show a "Finish setup" action back to `/app/onboarding/setup-method` (`useNeedsSetup`).
 - `setup-nudge`: after "Skip setup for now", an inline card (`SetupNudgeCard`, "Finish setup" or "Not now") asks for body data once something is tracked: food on the diary and Home, a workout on its summary and Home. It needs no user record. Intuitive eating leaves the food one out (`useSetupNudge` applies it, for every caller), so a tracked workout still shows the workout one. "Not now" covers everything tracked so far (`setup_nudges_dismissed`).
-- `setup-method`: `/app/onboarding/setup-method` (`app/app/onboarding/setup-method.tsx`) offers "Personalized setup", "Quick setup", and "Set up with AI". It reads the `focus` route param first, then the stored `tracking_focus`. Each option's note shows the step count from `onboardingScreens(method, focus)` (Quick 7/5/5; Personalized 11/9/9 for `both`/`workout`/`nutrition`), and the Personalized note depends on the focus (`onboarding.setupMethod.personalizedNote.both|workout|nutrition`).
-- `quick-setup`: preferences, training setup, goals (skipped on `workout`), body stats (always kept), AI step, nutrition results (skipped on `workout`), first workout (skipped on `nutrition`).
-- `personalized-setup`: the quick path plus experience, cycle question/setup, AI step, and coach persona; up to 11 steps (`both`) or 9 (`workout`/`nutrition`).
+- `setup-method`: `/app/onboarding/setup-method` (`app/app/onboarding/setup-method.tsx`), reached from "More setup options" on the first quick screen or "Finish setup" after Skip, offers "Personalized setup", "Quick setup", and "Set up with AI". It reads the `focus` route param first, then the stored `tracking_focus`. Each option's note shows the step count from `onboardingScreens(method, focus)` (Quick 4/2/3; Personalized 11/9/9 for `both`/`workout`/`nutrition`), and the Personalized note depends on the focus (`onboarding.setupMethod.personalizedNote.both|workout|nutrition`).
+- `quick-setup`: `['goals', 'bodyStats', 'results', 'firstWorkout']` — 4 steps for `both`, 2 for `workout` (`bodyStats`, `firstWorkout`), 3 for `nutrition` (`goals`, `bodyStats`, `results`). Units come from the device locale automatically (`SettingsService.getUnits()`); `quick-preferences` is deleted, and the AI step is removed from quick setup.
+- `personalized-setup`: keeps `personalized-preferences`, `training-setup`, experience, goals, body stats, cycle question/setup, the AI step, coach persona, nutrition results and first workout; up to 11 steps (`both`) or 9 (`workout`/`nutrition`).
 - `ai-setup`: AI setup chat or a guided review (`ai-chat`, `ai-review`, `ai-provider`, `ai-external`); the answers are applied only after review.
-- `on-device-ai`: downloading or choosing the on-device model during setup.
+- `on-device-ai`: downloading or choosing the on-device model during personalized setup.
 - `import`: restore a backup on the landing screen ("Import data"); optical import from another phone.
-- `training-setup`: where the person trains (gym, home, minimal) and starts the first gym and workout (`applyTrainingSetup(training, focus)`, starting comeback with `track: focus` when coming back).
+- `training-setup`: in personalized setup (`mode=personalized`), captures where the person trains (`gym`, `home`, `minimal`), days per week, load suggestions and optional comeback state (`applyTrainingSetup(training, focus)` on acceptance in `nutrition-goals-results.tsx`). Quick setup instead collects location and experience as chips on `first-workout.tsx`.
 
-Quick setup, in order (`quick-preferences` → `training-setup` → `quick-goals` → `quick-body-stats` → AI step → `nutrition-goals-results` → `first-workout`):
-1. `quick-preferences`: units and the basics.
-2. `training-setup` (quick step 2 of 7): where the person trains.
-3. `quick-goals`: the goal.
-4. `quick-body-stats`: body stats (both setups refuse a height or weight outside the limits and show the range under the field); then the AI step (`on-device-ai`, then `musclog-api` or `on-device-ai-options`) when it is offered.
-5. `nutrition-goals-results`: the calculated plan, accepted or adjusted (`nutrition-goals` opens to adjust it).
-6. `first-workout`: the starter workout, then Home.
+Quick setup, in order (`quick-goals` → `quick-body-stats` → `nutrition-goals-results` → `first-workout`):
+1. `quick-goals` (skipped on `workout`): fitness focus and weight goal; shows "More setup options" (`MoreSetupOptionsLink`) to reach `setup-method`.
+2. `quick-body-stats` (always kept): weight, height, and gender chips (`ChoiceChips`, hidden when Health supplies gender), plus a "Use Apple Health / Health Connect" card (`HealthPrefillCard`) when Health is available (shows "More setup options" when `workout` is the focus). Birthday and body-fat controls are hidden (stored when Health provides them). Auto-advances without tapping Continue (unless `?edit=true`) when Health provides a recent weight (`<= 90` days) and height inside `bodyLimits` and age `>= 16` (or no DOB). Untouched Health values preserve `externalId` and measured date (`bodyMetricSource` in `utils/healthProfilePrefill.ts`) to prevent write-back and duplicate weigh-ins.
+3. `nutrition-goals-results` (skipped on `workout`): the calculated plan (`buildQuickNutritionPlan`), accepted or adjusted (`nutrition-goals` opens to adjust it). Shows a Health source line with Edit back to `quick-body-stats?edit=true` (`QuickResultsMeta`), and when gender was assumed (`genderAssumed`), a "Calculated as: other, Change" row opening a gender sheet that updates the profile and re-runs `buildQuickNutritionPlan`. `resolveResultsCompletion` routes quick directly to `firstWorkout` (for `both`) or `/app` (for `nutrition`).
+4. `first-workout` (skipped on `nutrition`): in quick mode (`mode=quick` with no `TRAINING_SETUP_DATA`), shows location (`gym`/`home`/`minimal`) and experience (`beginner`/`intermediate`/`advanced`) chip rows (`ChoiceChips`, defaulting to `gym` / `3` days / `suggest` / `beginner`). Creates the gym and saves experience only on "Add plan" or "Start empty" ("Not now" creates nothing), and skips setting `HEALTH_CONNECT_PROMPT_PENDING` when Health sync is already enabled. Then Home or the workout route.
 
 Personalized setup, in order (11 steps on the longest path): `personalized-preferences` (1) → `training-setup` (2) → `personalized-experience` (3) → `personalized-goals` (4) → `personalized-body-stats` (5) → `personalized-cycle` (6, asks whether to track bleeding or symptoms, or skip) → `cycle-setup` (7, only when tracking was chosen) → the AI step (8: `on-device-ai`, `on-device-ai-options` or `musclog-api`, one step over up to three screens; skipped when a provider was already set up in AI setup) → `coach-persona` (9, skipped after on-device AI is chosen) → `nutrition-goals-results` (10) → `first-workout` (11). The bar counts the screens on the path the person is on, so skipping cycle setup, the AI step or the coach question shortens the total from the cycle question on (for example 10 or 9) and the numbers stay consecutive (`onboardingProgress` in `utils/onboardingRoutes.ts`, with `routeAfter` choosing the next screen from the same screen lists; the total travels in the `quickTotal` query parameter, also through "Adjust goals manually").
 
@@ -131,8 +134,8 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 
 ## User journeys
 
-1. Quick setup. Landing → pick focus → `/app/onboarding/setup-method` → "Quick setup" (7 steps for both, 5 for workout or nutrition) → guided steps → `finishOnboarding` → Home.
-2. Personalized setup. Landing → pick focus → `/app/onboarding/setup-method` → "Personalized setup" (11 steps for both, 9 for workout or nutrition) → guided steps → `finishOnboarding` → Home. On a `workout` focus, `first-workout.tsx` calls `finishOnboarding` directly before navigating.
+1. Quick setup. Landing → pick focus → straight into the first quick screen (`quick-goals` or `quick-body-stats`, 4 steps for both, 2 for workout, 3 for nutrition) → guided steps → `finishOnboarding` → Home (or `first-workout` → Home).
+2. Personalized setup. Landing → pick focus → "More setup options" → `/app/onboarding/setup-method` → "Personalized setup" (11 steps for both, 9 for workout or nutrition) → guided steps → `finishOnboarding` → Home. On a `workout` focus, `first-workout.tsx` calls `finishOnboarding` directly before navigating.
 3. AI setup. Landing → "AI setup" → the chat asks questions; review the summary; apply. Nothing is saved until the review is accepted.
 4. Restore from a backup. Landing → "Import data", pick the backup (and enter its passphrase if it is encrypted). On success the app opens Home with the restored data.
 5. Demo data (web). Open `/app/onboarding/landing?demoModeEnabled=true`: demo data is seeded and Home opens.
@@ -161,9 +164,9 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 
 - Screens: `app/app/onboarding/landing.tsx`, `setup-method.tsx`, `quick-*.tsx`, `personalized-*.tsx`, `training-setup.tsx`, `nutrition-goals*.tsx`, `first-workout.tsx`, `ai-*.tsx`, `on-device-ai*.tsx`, `musclog-api.tsx`, `coach-persona.tsx`, `cycle-setup.tsx`, `health-connect.tsx`.
 - Routes and step numbers: `utils/onboardingRoutes.ts` (`onboardingScreens`, `onboardingStepCount`, `onboardingProgress`, `onboardingRoute`, `routeAfter`, `routeAfterCycleQuestion`, `toHref`).
-- Apply and completion: `services/onboardingCompletion.ts` (`finishOnboarding` for setup and `saveAcceptedNutritionPlan` for an explicit Profile update), `services/onboardingAnswersApply.ts`, `utils/applyTrainingSetup.ts`, `utils/onboardingTraining.ts`.
+- Apply and completion: `services/onboardingCompletion.ts` (`finishOnboarding` for setup and `saveAcceptedNutritionPlan` for an explicit Profile update), `services/quickSetup.ts` (`saveQuickBodyProfile`, `buildQuickNutritionPlan`, `changeQuickGender`), `services/onboardingAnswersApply.ts`, `utils/applyTrainingSetup.ts`, `utils/onboardingTraining.ts`, `utils/healthProfilePrefill.ts`.
 - AI setup: `utils/aiOnboarding/` (contract, prompts, draft storage), `services/aiOnboardingTurn.ts`.
-- Components: `components/onboarding/` (choice cards, `OnboardingChoiceScaffold`) and `components/aiOnboarding/` (AI setup review and chat pieces).
+- Components: `components/onboarding/` (choice cards, `OnboardingChoiceScaffold`, `HealthPrefillCard`, `QuickResultsMeta`, `MoreSetupOptionsLink`, `ChoiceChips`) and `components/aiOnboarding/` (AI setup review and chat pieces).
 - Scrolling and the "more below" cue: `components/onboarding/OnboardingScrollScaffold.tsx` is the one shell for every onboarding screen with a scroller and a pinned footer: header, scroller (keyboard-aware on request), footer measured through `onHeightChange`, the cue drawn over the scroller above the footer, and `overlays` for modals. `landing.tsx`, `health-connect.tsx` and `musclog-api.tsx` wire `useScrollFade` themselves.
 
 ## Gotchas

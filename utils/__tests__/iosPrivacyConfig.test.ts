@@ -124,6 +124,9 @@ describe('iOS privacy configuration', () => {
     expect(strings.NSBluetoothAlwaysUsageDescription).toBe(
       pluginOptions('react-native-ble-plx')?.bluetoothAlwaysPermission
     );
+    expect(strings.NSHealthShareUsageDescription).toBe(
+      pluginOptions('@kingstinct/react-native-healthkit')?.NSHealthShareUsageDescription
+    );
     expect(strings.NSFaceIDUsageDescription).toBe(expo.ios.infoPlist.NSFaceIDUsageDescription);
   });
 

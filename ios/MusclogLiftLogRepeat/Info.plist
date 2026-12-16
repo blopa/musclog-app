@@ -84,7 +84,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Musclog uses Face ID to unlock the parts of the app you choose to lock, such as cycle tracking or your workouts.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Musclog reads workouts, nutrition and body measurements, and optionally menstrual bleeding and basal temperature when you request a cycle import.</string>
+	<string>Musclog reads workouts, nutrition, body measurements, date of birth and biological sex, and optionally menstrual bleeding and basal temperature when you request a cycle import.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Musclog writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export.</string>
 	<key>NSLocalNetworkUsageDescription</key>

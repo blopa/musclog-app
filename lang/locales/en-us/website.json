@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Privacy",
       "titleHighlight": "Policy",
-      "lastUpdated": "Last updated: December 8, 2026",
+      "lastUpdated": "Last updated: December 16, 2026",
       "highlights": {
         "dataProtection": {
           "title": "Data Protection",
@@ -723,7 +723,7 @@
             "title": "Health Connect and Apple Health",
             "content": "If You connect Musclog to Health Connect (Android) or Apple Health (iOS), the application reads and writes health data on Your Device, only with the permissions You grant:",
             "items": [
-              "It can read weight, height, body fat, lean body mass, nutrition, steps, calories burned and basal metabolic rate, and, if You use cycle tracking and choose to import, menstrual cycle data.",
+              "It can read weight, height, body fat, lean body mass, nutrition, steps, calories burned and basal metabolic rate, date of birth and biological sex from Apple Health during setup, and, if You use cycle tracking and choose to import, menstrual cycle data.",
               "It can write weight, height, body fat, lean body mass, nutrition, workouts and walking or running distance, and, if You choose, menstrual cycle data.",
               "Health data read from Health Connect or Apple Health is stored on Your Device. Musclog does not sell it or use it for advertising. If You turn on an AI option, the weight, body fat and nutrition entries You imported can be part of what is sent to that AI, as described in \"Optional AI Features\".",
               "Health data is used only to provide the fitness, nutrition and body tracking features of the application.",

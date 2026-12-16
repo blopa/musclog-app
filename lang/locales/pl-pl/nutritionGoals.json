@@ -80,7 +80,11 @@
         "generalFitness": "Ogólna kondycja",
         "leanBulk": "Strategia czystej masy",
         "strengthSurplus": "Strategia nadwyżki pod siłę"
-      }
+      },
+      "healthSourceApple": "Na podstawie {{weight}} i {{height}} z Apple Health, {{date}}",
+      "healthSourceAndroid": "Na podstawie {{weight}} i {{height}} z Health Connect, {{date}}",
+      "calculatedAsGender": "Obliczono jako: {{gender}}",
+      "changeGender": "Zmień"
     },
     "errorSaving": "Błąd zapisu",
     "dietTypes": {

@@ -17,6 +17,7 @@ import {
   localDayStartMsFromIsoDateOnly,
   parseLocalCalendarDate,
 } from './calendarDate';
+import type { BodyMetricSource } from './healthProfilePrefill';
 import { getCurrentTimezone } from './timezone';
 import { displayToCm, displayToKg } from './unitConversion';
 
@@ -79,8 +80,36 @@ export type FitnessProfileWrite = {
   weightKg?: number;
   heightCm?: number;
   bodyFatPercent?: number | null;
+  weightSource?: BodyMetricSource;
+  heightSource?: BodyMetricSource;
+  bodyFatSource?: BodyMetricSource;
   units?: Units;
 };
+
+async function upsertMetricWithSource(
+  type: 'weight' | 'height' | 'body_fat',
+  value: number,
+  unit: 'kg' | 'cm' | '%',
+  source?: BodyMetricSource
+): Promise<void> {
+  if (source?.externalId) {
+    if (await UserMetricService.findByExternalId(source.externalId)) {
+      return;
+    }
+
+    await UserMetricService.createMetric({
+      type,
+      value: source.value,
+      unit,
+      date: source.date,
+      timezone: getCurrentTimezone(),
+      externalId: source.externalId,
+    });
+    return;
+  }
+
+  await upsertTodayMetric(type, value, unit);
+}
 
 async function upsertTodayMetric(
   type: 'weight' | 'height' | 'body_fat',
@@ -141,13 +170,13 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
 
   await Promise.all([
     data.weightKg !== undefined && data.weightKg > 0
-      ? upsertTodayMetric('weight', data.weightKg, 'kg')
+      ? upsertMetricWithSource('weight', data.weightKg, 'kg', data.weightSource)
       : undefined,
     data.heightCm !== undefined && data.heightCm > 0
-      ? upsertTodayMetric('height', data.heightCm, 'cm')
+      ? upsertMetricWithSource('height', data.heightCm, 'cm', data.heightSource)
       : undefined,
     data.bodyFatPercent != null && data.bodyFatPercent > 0
-      ? upsertTodayMetric('body_fat', data.bodyFatPercent, '%')
+      ? upsertMetricWithSource('body_fat', data.bodyFatPercent, '%', data.bodyFatSource)
       : undefined,
   ]);
 

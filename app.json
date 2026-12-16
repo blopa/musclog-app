@@ -186,7 +186,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Musclog reads workouts, nutrition and body measurements, and optionally menstrual bleeding and basal temperature when you request a cycle import.",
+          "NSHealthShareUsageDescription": "Musclog reads workouts, nutrition, body measurements, date of birth and biological sex, and optionally menstrual bleeding and basal temperature when you request a cycle import.",
           "NSHealthUpdateUsageDescription": "Musclog writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export."
         }
       ],

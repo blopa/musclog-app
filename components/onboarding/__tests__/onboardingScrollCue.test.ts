@@ -36,7 +36,6 @@ describe('the "more below" scroll cue in onboarding', () => {
         'app/app/onboarding/setup-method.tsx',
         'app/app/onboarding/first-workout.tsx',
         'app/app/onboarding/coach-persona.tsx',
-        'app/app/onboarding/quick-preferences.tsx',
         'app/app/onboarding/quick-goals.tsx',
         'app/app/onboarding/quick-body-stats.tsx',
         'app/app/onboarding/personalized-preferences.tsx',

@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Política de",
       "titleHighlight": "Privacidade",
-      "lastUpdated": "Última atualização: 8 de dezembro de 2026",
+      "lastUpdated": "Última atualização: 16 de dezembro de 2026",
       "highlights": {
         "dataProtection": {
           "title": "Proteção de dados",
@@ -723,7 +723,7 @@
             "title": "Health Connect e Apple Health",
             "content": "Se você conectar o Musclog ao Health Connect (Android) ou ao Apple Health (iOS), o aplicativo lê e grava dados de saúde no seu Dispositivo, somente com as permissões que você conceder:",
             "items": [
-              "Ele pode ler peso, altura, gordura corporal, massa corporal magra, nutrição, passos, calorias queimadas e taxa metabólica basal e, se você usar o acompanhamento do ciclo e optar por importar, dados do ciclo menstrual.",
+              "Ele pode ler peso, altura, gordura corporal, massa corporal magra, nutrição, passos, calorias queimadas e taxa metabólica basal, data de nascimento e sexo biológico do Apple Health durante a configuração e, se você usar o acompanhamento do ciclo e optar por importar, dados do ciclo menstrual.",
               "Ele pode gravar peso, altura, gordura corporal, massa corporal magra, nutrição, treinos e distância de caminhada ou corrida e, se você optar, dados do ciclo menstrual.",
               "Os dados de saúde lidos do Health Connect ou do Apple Health são armazenados no seu dispositivo. O Musclog não os vende nem os usa para publicidade. Se você ativar uma opção de IA, o peso, a gordura corporal e os registros de nutrição que você importou podem fazer parte do que é enviado a essa IA, como descrito em \"Recursos opcionais de IA\".",
               "Os dados de saúde são usados apenas para fornecer os recursos de acompanhamento de condicionamento físico, nutrição e corpo do aplicativo.",

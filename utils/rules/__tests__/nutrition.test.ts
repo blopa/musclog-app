@@ -55,6 +55,12 @@ describe('nutrition rules', () => {
 
   it('pins the frequent foods window', () => {
     expect(nutritionRules.frequentFoods).toEqual({ lookbackDays: 90 });
+    expect(nutritionRules.healthPrefill).toEqual({
+      weightLookbackDays: 365,
+      heightLookbackDays: 7300,
+      bodyFatMaxAgeDays: 90,
+      skipMaxWeightAgeDays: 90,
+    });
   });
 
   it('refuses a frequent foods window outside its bounds', () => {
@@ -143,6 +149,20 @@ describe('nutrition rules', () => {
       'household withinDays removed from schema',
       (raw: any) => (raw.scale.household.withinDays = 14),
     ],
+    [
+      'prefill weight lookback below bound',
+      (raw: any) => (raw.healthPrefill.weightLookbackDays = 3),
+    ],
+    [
+      'prefill height lookback not whole days',
+      (raw: any) => (raw.healthPrefill.heightLookbackDays = 400.5),
+    ],
+    ['prefill body fat age below bound', (raw: any) => (raw.healthPrefill.bodyFatMaxAgeDays = 1)],
+    [
+      'prefill skip age beyond the weight lookback',
+      (raw: any) => (raw.healthPrefill.skipMaxWeightAgeDays = 400),
+    ],
+    ['prefill key removed from schema', (raw: any) => (raw.healthPrefill.stepsLookbackDays = 30)],
     [
       'minimum days above lookback',
       (raw: any) => {

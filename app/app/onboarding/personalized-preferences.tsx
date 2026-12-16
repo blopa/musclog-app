@@ -35,10 +35,10 @@ export default function PersonalizedPreferencesScreen() {
   const router = useRouter();
   const plated = isPlated(theme.skin);
   const displayFont = useDisplayFont();
-  const { trackingFocus } = useSettings();
+  const { trackingFocus, units: settingUnits } = useSettings();
   const { step, total } = onboardingProgress('personalized', trackingFocus, 'preferences');
 
-  const [units, setUnits] = useState<Units>('metric');
+  const [units, setUnits] = useState<Units>(settingUnits);
   const [gender, setGender] = useState<Gender>('male');
   const [fullName, setFullName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -46,23 +46,23 @@ export default function PersonalizedPreferencesScreen() {
   useEffect(() => {
     let cancelled = false;
     inBackground(
-      readPersonalizedSetup().then((saved) => {
-        if (cancelled) {
-          return;
-        }
+      Promise.all([readPersonalizedSetup(), SettingsService.getUnits()]).then(
+        ([saved, storedUnits]) => {
+          if (cancelled) {
+            return;
+          }
 
-        if (saved.units) {
-          setUnits(saved.units);
-        }
+          setUnits(saved.units ?? storedUnits);
 
-        if (saved.gender) {
-          setGender(saved.gender);
-        }
+          if (saved.gender) {
+            setGender(saved.gender);
+          }
 
-        if (saved.fullName) {
-          setFullName(saved.fullName);
+          if (saved.fullName) {
+            setFullName(saved.fullName);
+          }
         }
-      }),
+      ),
       'PersonalizedPreferencesScreen.readPersonalizedSetup'
     );
 

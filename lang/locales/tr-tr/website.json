@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Gizlilik",
       "titleHighlight": "Politikası",
-      "lastUpdated": "Son güncelleme: 8 Aralık 2026",
+      "lastUpdated": "Son güncelleme: 16 Aralık 2026",
       "highlights": {
         "dataProtection": {
           "title": "Veri koruma",
@@ -723,7 +723,7 @@
             "title": "Health Connect ve Apple Health",
             "content": "Musclog'u Health Connect'e (Android) veya Apple Health'e (iOS) bağlarsan, uygulama yalnızca verdiğin izinlerle cihazındaki sağlık verilerini okur ve yazar:",
             "items": [
-              "Kilo, boy, vücut yağı, yağsız vücut kütlesi, beslenme, adım, yakılan kalori ve bazal metabolizma hızını okuyabilir; döngü takibi kullanıp içe aktarmayı seçersen adet döngüsü verilerini de okuyabilir.",
+              "Kilo, boy, vücut yağı, yağsız vücut kütlesi, beslenme, adım, yakılan kalori ve bazal metabolizma hızını, kurulum sırasında Apple Health'ten doğum tarihi ve biyolojik cinsiyeti okuyabilir; döngü takibi kullanıp içe aktarmayı seçersen adet döngüsü verilerini de okuyabilir.",
               "Kilo, boy, vücut yağı, yağsız vücut kütlesi, beslenme, antrenmanlar ve yürüme veya koşu mesafesini yazabilir; istersen adet döngüsü verilerini de yazabilir.",
               "Health Connect veya Apple Health'ten okunan sağlık verileri Cihazınızda saklanır. Musclog bunları satmaz ve reklam için kullanmaz. Bir yapay zekâ seçeneğini açarsanız, içe aktardığınız kilo, vücut yağı ve beslenme kayıtları, “İsteğe bağlı yapay zekâ özellikleri” bölümünde anlatıldığı gibi, o yapay zekâya gönderilenlerin bir parçası olabilir.",
               "Sağlık verileri yalnızca uygulamanın fitness, beslenme ve vücut takibi özelliklerini sunmak için kullanılır.",

@@ -80,7 +80,11 @@
         "generalFitness": "Общий фитнес",
         "leanBulk": "Стратегия чистого набора",
         "strengthSurplus": "Стратегия силового профицита"
-      }
+      },
+      "healthSourceApple": "На основе {{weight}} и {{height}} из Apple Health, {{date}}",
+      "healthSourceAndroid": "На основе {{weight}} и {{height}} из Health Connect, {{date}}",
+      "calculatedAsGender": "Рассчитано как: {{gender}}",
+      "changeGender": "Изменить"
     },
     "errorSaving": "Ошибка сохранения",
     "dietTypes": {

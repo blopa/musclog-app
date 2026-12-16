@@ -234,7 +234,20 @@
       "bodyFat": "Vücut yağı yüzdesi",
       "bodyFatHelper": "Biliyorsan kalori hesaplamalarına yardımcı olur",
       "continue": "Devam et",
-      "birthdayEstimated": "Yaşına göre tahmin edildi. Biliyorsan doğum tarihini seç."
+      "birthdayEstimated": "Yaşına göre tahmin edildi. Biliyorsan doğum tarihini seç.",
+      "health": {
+        "titleApple": "Apple Health kullan",
+        "subtitleApple": "Kilo, boy ve profili otomatik doldur",
+        "titleAndroid": "Health Connect kullan",
+        "subtitleAndroid": "Kilo ve boyu otomatik doldur",
+        "foundHeightOnly": "Boyun bulundu. Kilonu ekle.",
+        "foundWeightOnly": "Kilon bulundu. Boyunu ekle.",
+        "staleWeight": "Boyun ve {{date}} tarihli bir kilon bulundu. Değiştiyse güncelle.",
+        "noDataApple": "Apple Health'te kilo veya boy bulunamadı. Aşağıdan gir.",
+        "noDataAndroid": "Health Connect'te kilo veya boy bulunamadı. Aşağıdan gir.",
+        "deniedApple": "Apple Health'ten okunamadı. Bilgilerini aşağıdan gir.",
+        "deniedAndroid": "Health Connect'ten okunamadı. Bilgilerini aşağıdan gir."
+      }
     },
     "personalizedPreferences": {
       "nameLabel": "Sana nasıl hitap edelim?",
@@ -412,6 +425,9 @@
         "message": "Antrenmanın kaydedildi. Kilonu ve boyunu ekle; Musclog başlangıç ağırlıkları önersin ve yaktığın kalorileri tahmin etsin."
       },
       "notNow": "Şimdi değil"
+    },
+    "quickSetup": {
+      "moreOptions": "Diğer kurulum seçenekleri"
     }
   }
 }

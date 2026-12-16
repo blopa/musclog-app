@@ -6,27 +6,20 @@ import { onboardingStepCount, routeAfter } from '@/utils/onboardingRoutes';
 const read = (file: string) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
 
 describe('onboarding training flow wiring', () => {
-  it('sends both setups through the training screen instead of Health Connect', () => {
-    expect(routeAfter('quick', 'both', 'preferences')).toContain(
-      '/app/onboarding/training-setup?mode=quick'
-    );
+  it('sends personalized setup through the training screen instead of Health Connect', () => {
     expect(routeAfter('personalized', 'both', 'preferences')).toContain(
       '/app/onboarding/training-setup?mode=personalized'
-    );
-    expect(read('app/app/onboarding/quick-preferences.tsx')).toContain(
-      "routeAfter('quick', trackingFocus, 'preferences')"
     );
     expect(read('app/app/onboarding/personalized-preferences.tsx')).toContain(
       "routeAfter('personalized', trackingFocus, 'preferences')"
     );
-    expect(read('app/app/onboarding/quick-preferences.tsx')).not.toContain('health-connect');
     expect(read('app/app/onboarding/personalized-preferences.tsx')).not.toContain('health-connect');
   });
 
-  it('derives step counts per focus instead of hardcoding 7 or 11', () => {
-    expect(onboardingStepCount('quick', 'both')).toBe(7);
-    expect(onboardingStepCount('quick', 'workout')).toBe(5);
-    expect(onboardingStepCount('quick', 'nutrition')).toBe(5);
+  it('derives step counts per focus instead of hardcoding 4 or 11', () => {
+    expect(onboardingStepCount('quick', 'both')).toBe(4);
+    expect(onboardingStepCount('quick', 'workout')).toBe(2);
+    expect(onboardingStepCount('quick', 'nutrition')).toBe(3);
     expect(onboardingStepCount('personalized', 'both')).toBe(11);
     expect(onboardingStepCount('personalized', 'workout')).toBe(9);
     expect(onboardingStepCount('personalized', 'nutrition')).toBe(9);
@@ -34,7 +27,6 @@ describe('onboarding training flow wiring', () => {
 
   it('keeps every quick and personalized screen on the shared progress helper, with no step literals left', () => {
     for (const screen of [
-      'quick-preferences',
       'quick-goals',
       'quick-body-stats',
       'personalized-preferences',
@@ -58,10 +50,10 @@ describe('onboarding training flow wiring', () => {
     expect(setupMethod).not.toContain('labelAccessory');
   });
 
-  it('landing hands the chosen focus to setup-method and offers no skip among the focus choices', () => {
+  it('landing starts quick setup for the chosen focus and offers no skip among the focus choices', () => {
     const landing = read('app/app/onboarding/landing.tsx');
-    expect(landing).toContain("pathname: '/app/onboarding/setup-method'");
-    expect(landing).toContain('params: { focus }');
+    expect(landing).toContain("onboardingScreens('quick', focus)[0]");
+    expect(landing).toContain("onboardingRoute('quick', focus, firstScreen)");
     expect(landing).not.toContain('onboarding-focus-skip');
     expect(landing).not.toContain('skipShowBoth');
   });

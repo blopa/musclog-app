@@ -80,7 +80,11 @@
         "generalFitness": "Genel fitness",
         "leanBulk": "Yağsız kütle artışı stratejisi",
         "strengthSurplus": "Güç fazlası stratejisi"
-      }
+      },
+      "healthSourceApple": "Apple Health'ten alınan {{weight}} ve {{height}} verilerine göre, {{date}}",
+      "healthSourceAndroid": "Health Connect'ten alınan {{weight}} ve {{height}} verilerine göre, {{date}}",
+      "calculatedAsGender": "Şu şekilde hesaplandı: {{gender}}",
+      "changeGender": "Değiştir"
     },
     "errorSaving": "Kaydetme hatası",
     "dietTypes": {

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { MoreSetupOptionsLink } from '@/components/onboarding/MoreSetupOptionsLink';
 import { FITNESS_OPTIONS, WEIGHT_OPTIONS } from '@/components/onboarding/onboardingOptions';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
@@ -75,6 +76,7 @@ export default function QuickGoalsScreen() {
         disabled={isSaving}
         loading={isSaving}
       />
+      <MoreSetupOptionsLink screen="goals" />
       <View style={{ height: theme.spacing.margin.md }} />
     </>
   );

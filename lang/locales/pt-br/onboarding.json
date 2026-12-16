@@ -234,7 +234,20 @@
       "bodyFat": "Percentual de gordura corporal",
       "bodyFatHelper": "Se você souber, ajuda nos cálculos de calorias",
       "continue": "Continuar",
-      "birthdayEstimated": "Estimada a partir da sua idade. Escolha sua data de nascimento se souber."
+      "birthdayEstimated": "Estimada a partir da sua idade. Escolha sua data de nascimento se souber.",
+      "health": {
+        "titleApple": "Usar Apple Health",
+        "subtitleApple": "Preencher peso, altura e perfil automaticamente",
+        "titleAndroid": "Usar Health Connect",
+        "subtitleAndroid": "Preencher peso e altura automaticamente",
+        "foundHeightOnly": "Encontramos sua altura. Adicione seu peso.",
+        "foundWeightOnly": "Encontramos seu peso. Adicione sua altura.",
+        "staleWeight": "Encontramos sua altura e um peso de {{date}}. Atualize se tiver mudado.",
+        "noDataApple": "Nenhum peso ou altura encontrado no Apple Health. Preencha abaixo.",
+        "noDataAndroid": "Nenhum peso ou altura encontrado no Health Connect. Preencha abaixo.",
+        "deniedApple": "Não foi possível ler do Apple Health. Preencha seus dados abaixo.",
+        "deniedAndroid": "Não foi possível ler do Health Connect. Preencha seus dados abaixo."
+      }
     },
     "musclogApi": {
       "heading": "Registrar mais rápido com IA?",
@@ -412,6 +425,9 @@
         "message": "Seu treino foi salvo. Adicione seu peso e altura para o Musclog sugerir cargas iniciais e estimar as calorias que você gasta."
       },
       "notNow": "Agora não"
+    },
+    "quickSetup": {
+      "moreOptions": "Mais opções de configuração"
     }
   }
 }

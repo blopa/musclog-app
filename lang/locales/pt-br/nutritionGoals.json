@@ -80,7 +80,11 @@
         "generalFitness": "Fitness Geral",
         "leanBulk": "Estratégia de Volume Magro",
         "strengthSurplus": "Estratégia de Superávit de Força"
-      }
+      },
+      "healthSourceApple": "Com base em {{weight}} e {{height}} do Apple Health, {{date}}",
+      "healthSourceAndroid": "Com base em {{weight}} e {{height}} do Health Connect, {{date}}",
+      "calculatedAsGender": "Calculado como: {{gender}}",
+      "changeGender": "Alterar"
     },
     "errorSaving": "Erro ao Salvar",
     "dietTypes": {
