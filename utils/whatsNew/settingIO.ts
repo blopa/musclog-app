@@ -1,7 +1,12 @@
+import { Appearance } from 'react-native';
+
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
 import { setTrackingFocus } from '@/services/trackingFocus';
+import { defaultBackgroundFor, defaultPlatedFor } from '@/theme.registry';
+import { resolveThemeId } from '@/utils/themeSelection';
+import { changeThemeAnimated } from '@/utils/themeTransition';
 
 import {
   isWhatsNewSettingValue,
@@ -59,6 +64,30 @@ export const WHATS_NEW_SETTING_IO: SettingIO = {
   trackingFocus: {
     read: () => SettingsService.get(SETTINGS.trackingFocus),
     write: (v) => setTrackingFocus(v),
+  },
+  themePlated: {
+    read: async () => {
+      const stored = await SettingsService.get(SETTINGS.themePlated);
+      if (stored !== null) {
+        return stored;
+      }
+
+      const preference = await SettingsService.getThemePreference();
+      return defaultPlatedFor(resolveThemeId(preference, Appearance.getColorScheme()));
+    },
+    write: (v) => changeThemeAnimated(() => SettingsService.set(SETTINGS.themePlated, v)),
+  },
+  themeBackground: {
+    read: async () => {
+      const stored = await SettingsService.get(SETTINGS.themeBackground);
+      if (stored !== null) {
+        return stored;
+      }
+
+      const preference = await SettingsService.getThemePreference();
+      return defaultBackgroundFor(resolveThemeId(preference, Appearance.getColorScheme()));
+    },
+    write: (v) => changeThemeAnimated(() => SettingsService.set(SETTINGS.themeBackground, v)),
   },
   reviewWeekday: {
     read: () => SettingsService.get(SETTINGS.reviewWeekday),

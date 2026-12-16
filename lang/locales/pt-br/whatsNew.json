@@ -519,6 +519,20 @@
             "nutrition": "Calorias e refeições em primeiro lugar. Sem lembretes de treino."
           }
         }
+      },
+      "v2_20_18": {
+        "themeStyle": {
+          "title": "Misture e combine seu tema",
+          "description": "As bordas em placas e o padrão de fundo não estão mais presos ao Retro. Ative qualquer um dos dois em qualquer tema — usando as cores do próprio tema — ou desative-os no Retro. Você pode mudar ambos a qualquer momento em Configurações → Aparência e início.",
+          "plated": {
+            "title": "Estilo em placas",
+            "description": "Contornos grossos, placas deslocadas e títulos marcantes no seu tema atual."
+          },
+          "background": {
+            "title": "Padrão de fundo",
+            "description": "Textura geométrica sutil atrás de telas e modais."
+          }
+        }
       }
     }
   }

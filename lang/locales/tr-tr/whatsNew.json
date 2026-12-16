@@ -519,6 +519,20 @@
             "nutrition": "Kalori ve öğünler en önce gelir. Antrenman hatırlatıcısı yok."
           }
         }
+      },
+      "v2_20_18": {
+        "themeStyle": {
+          "title": "Temanı dilediğin gibi birleştir",
+          "description": "Plaka kenarlıkları ve arka plan deseni artık Retro'ya bağlı değil. Herhangi bir tema için ikisinden birini — o temanın kendi renkleriyle — açabilir ya da Retro'da kapatabilirsin. İkisini de istediğin zaman Ayarlar → Görünüm ve ana ekran bölümünden değiştirebilirsin.",
+          "plated": {
+            "title": "Plaka stili",
+            "description": "Mevcut temanda kalın kenarlıklar, sert kaydırılmış plakalar ve güçlü başlıklar."
+          },
+          "background": {
+            "title": "Arka plan deseni",
+            "description": "Ekranların ve pencerelerin arkasında hafif geometrik doku."
+          }
+        }
       }
     }
   }

@@ -519,6 +519,20 @@
             "nutrition": "Calorieën en maaltijden staan bovenaan. Geen workoutherinneringen."
           }
         }
+      },
+      "v2_20_18": {
+        "themeStyle": {
+          "title": "Combineer je thema naar wens",
+          "description": "Platenranden en het achtergrondpatroon zijn niet langer gebonden aan Retro. Zet ze elk afzonderlijk aan voor elk thema — in de eigen kleuren van dat thema — of zet ze uit op Retro. Je kunt beide op elk moment aanpassen in Instellingen → Uiterlijk en start.",
+          "plated": {
+            "title": "Stijl met platen",
+            "description": "Dikke contouren, strakke verschoven vlakken en krachtige koppen bij je huidige thema."
+          },
+          "background": {
+            "title": "Achtergrondpatroon",
+            "description": "Subtiele geometrische textuur achter schermen en vensters."
+          }
+        }
       }
     }
   }

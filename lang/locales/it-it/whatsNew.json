@@ -519,6 +519,20 @@
             "nutrition": "Calorie e pasti vengono prima. Nessun promemoria sugli allenamenti."
           }
         }
+      },
+      "v2_20_18": {
+        "themeStyle": {
+          "title": "Combina il tuo tema come preferisci",
+          "description": "I bordi a placche e il motivo di sfondo non sono più legati a Retro. Attiva l'uno o l'altro su qualsiasi tema — usando i colori del tema stesso — oppure disattivali su Retro. Puoi cambiarli entrambi in qualsiasi momento in Impostazioni → Aspetto e home.",
+          "plated": {
+            "title": "Stile a placche",
+            "description": "Contorni spessi, pannelli sfalsati netti e titoli decisi sul tuo tema attuale."
+          },
+          "background": {
+            "title": "Motivo di sfondo",
+            "description": "Trama geometrica discreta dietro schermate e finestre."
+          }
+        }
       }
     }
   }

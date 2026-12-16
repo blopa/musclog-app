@@ -519,6 +519,20 @@
             "nutrition": "Calories et repas passent en premier. Pas de rappels d'entraînement."
           }
         }
+      },
+      "v2_20_18": {
+        "themeStyle": {
+          "title": "Composez votre thème sur mesure",
+          "description": "Les bordures à plaques et le motif d'arrière-plan ne sont plus liés à Retro. Activez l'un ou l'autre pour n'importe quel thème — avec ses propres couleurs — ou désactivez-les sur Retro. Vous pouvez modifier les deux à tout moment dans Réglages → Apparence et accueil.",
+          "plated": {
+            "title": "Style à plaques",
+            "description": "Contours épais, plaques décalées nettes et titres affirmés sur votre thème actuel."
+          },
+          "background": {
+            "title": "Motif d'arrière-plan",
+            "description": "Texture géométrique subtile derrière les écrans et fenêtres."
+          }
+        }
       }
     }
   }
