@@ -1,6 +1,6 @@
 {
   "name": "musclog",
-  "version": "2.20.19",
+  "version": "2.20.20",
   "engines": {
     "node": "26.x"
   },
