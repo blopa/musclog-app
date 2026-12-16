@@ -5,11 +5,13 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const { skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../../theme.registry') as {
-  skinIdOf: (themeId: string) => string;
+  skinIdOf: (themeId: string, isPlated?: boolean) => string;
   THEME_DEFINITIONS: Record<string, { palette: Record<string, string> }>;
   THEME_IDS: string[];
 };
 const FLAT_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');
+const PLATED_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, true) === 'plated');
+const GLOSSY_THEME_IDS = FLAT_THEME_IDS;
 const MEMPHIS_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memphis');
 type Placement = { cx: number; cy: number; radius: number; textLift: number };
 const { BADGE_PLACEMENT, generateThemeIconBackgrounds, iosBackdropColors, recolorPixels } =
@@ -216,10 +218,10 @@ describe('generate-theme-icon-backgrounds', () => {
         const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
         expect(info).toMatchObject({ channels: 4, height, width });
         expect(data[3]).toBe(0);
-        const isFlat = FLAT_THEME_IDS.some((themeId) =>
+        const isGlossy = GLOSSY_THEME_IDS.some((themeId) =>
           path.basename(file).startsWith(`icon-bg-${themeId}`)
         );
-        if (!isFlat) {
+        if (!isGlossy) {
           continue;
         }
 
@@ -235,7 +237,7 @@ describe('generate-theme-icon-backgrounds', () => {
       }
 
       expect(new Set(sampleColors.map((color) => color.join(','))).size).toBe(
-        FLAT_THEME_IDS.length
+        GLOSSY_THEME_IDS.length
       );
     } finally {
       await rm(directory, { force: true, recursive: true });
@@ -468,11 +470,14 @@ describe('generate-theme-icon-backgrounds', () => {
       };
 
       expect(MEMPHIS_THEME_IDS.length).toBeGreaterThan(0);
+      expect(PLATED_THEME_IDS.length).toBeGreaterThan(0);
       for (const themeId of MEMPHIS_THEME_IDS) {
         expect(await visiblePixels(themeId)).toBeGreaterThan((size * size) / 4);
       }
 
-      expect(await visiblePixels(FLAT_THEME_IDS[0])).toBe(0);
+      for (const themeId of GLOSSY_THEME_IDS) {
+        expect(await visiblePixels(themeId)).toBe(0);
+      }
     } finally {
       await rm(directory, { force: true, recursive: true });
     }

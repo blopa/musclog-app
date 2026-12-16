@@ -257,3 +257,21 @@ describe('the voice tour of 2.18.15', () => {
     ]);
   });
 });
+
+describe('the theme style page of 2.20.19', () => {
+  const release = whatsNewReleases.find((candidate) => candidate.version === '2.20.19');
+  const page = release?.pages.find((candidate) => candidate.id === 'themeStyle');
+
+  it('has a single themeStyle page with an info block and two choice blocks', () => {
+    expect(release?.pages).toHaveLength(1);
+    expect(page).toBeDefined();
+    expect(page?.blocks.map((block) => block.type)).toEqual(['info', 'choice', 'choice']);
+  });
+
+  it('targets themePlated and themeBackground in its two choice blocks', () => {
+    const choices = (page?.blocks ?? []).filter(
+      (block): block is Extract<typeof block, { type: 'choice' }> => block.type === 'choice'
+    );
+    expect(choices.map((block) => block.setting)).toEqual(['themePlated', 'themeBackground']);
+  });
+});

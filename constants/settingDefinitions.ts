@@ -104,6 +104,8 @@ import {
   SPEECH_LOCAL_MODEL_SETTING_TYPE,
   type SpeechEngineChoice,
   type SpeechLocalModelChoice,
+  THEME_BACKGROUND_SETTING_TYPE,
+  THEME_PLATED_SETTING_TYPE,
   TRACKING_FOCUS_SETTING_TYPE,
   USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
   USE_HOSTED_AI_SETTING_TYPE,
@@ -148,6 +150,13 @@ const booleanSetting = (type: string, defaultValue: boolean): SettingDefinition<
   defaultValue,
   parse: (raw) => raw === 'true',
   serialize: (value) => String(value),
+});
+
+const optionalBooleanSetting = (type: string): SettingDefinition<boolean | null> => ({
+  type,
+  defaultValue: null,
+  parse: (raw) => (raw === 'true' ? true : raw === 'false' ? false : null),
+  serialize: (value) => (value === null ? '' : String(value)),
 });
 
 const textSetting = (type: string): SettingDefinition<string> => ({
@@ -303,6 +312,8 @@ export const SETTINGS = {
   foodDiaryCompact: booleanSetting(FOOD_DIARY_COMPACT_SETTING_TYPE, false),
   animatedLoggy: booleanSetting(ANIMATED_LOGGY_SETTING_TYPE, true),
   showLoggy: booleanSetting(SHOW_LOGGY_SETTING_TYPE, true),
+  themePlated: optionalBooleanSetting(THEME_PLATED_SETTING_TYPE),
+  themeBackground: optionalBooleanSetting(THEME_BACKGROUND_SETTING_TYPE),
   aiMealCameraFlow: choiceSetting<AiMealCameraFlow>(
     AI_MEAL_CAMERA_FLOW_SETTING_TYPE,
     parseAiMealCameraFlow

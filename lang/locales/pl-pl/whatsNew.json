@@ -519,6 +519,20 @@
             "nutrition": "Kalorie i posiłki są na początku. Bez przypomnień o treningach."
           }
         }
+      },
+      "v2_20_19": {
+        "themeStyle": {
+          "title": "Łącz elementy motywu po swojemu",
+          "description": "Obramowania płytek i wzór tła nie są już powiązane z Retro. Włącz dowolną z tych opcji w każdym motywie — w jego własnych kolorach — albo wyłącz je w Retro. Oba ustawienia zmienisz w dowolnej chwili w Ustawienia → Wygląd i ekran główny.",
+          "plated": {
+            "title": "Styl płytek",
+            "description": "Grube kontury, wyraźne przesunięte płytki i wyraziste nagłówki w bieżącym motywie."
+          },
+          "background": {
+            "title": "Wzór tła",
+            "description": "Subtelna geometryczna tekstura za ekranami i oknami."
+          }
+        }
       }
     }
   }

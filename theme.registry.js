@@ -5,16 +5,19 @@
  *
  * This file stays plain JavaScript because both the React Native bundle and
  * Tailwind's Node process consume it. A theme is one JSON file in `data/themes/`:
- * `mode`, the `extends` base it starts from, `isPlated`, `hasBackground` and
- * `colorScheme`, the colours it changes. Every downstream representation is
+ * `mode`, the `extends` base it starts from, `backgroundStrength`, `skinPalette`
+ * and `colorScheme`, the colours it changes. Every downstream representation is
  * derived from the objects built here.
  *
  * Every theme starts from the neutral base of its mode (grey surfaces, neutral
  * ink) and declares only what makes it different: its brand and status hues.
  *
- * `isPlated` turns on the plated look (outline, plate, cut corners, display
- * font, decoration, see `theme.skin.js`) and `hasBackground` the patterned
- * screen background, drawn at `backgroundStrength` (its opacity, 0 to 1). They are independent: either can be on without the other.
+ * Whether a theme is drawn plated (`theme_plated` setting) or with the patterned
+ * background (`theme_background` setting, drawn at `backgroundStrength`, 0 to 1)
+ * is chosen by the user at runtime; when unset, `skinPalette === 'memphis'`
+ * themes default to both on and `skinPalette === 'theme'` themes default to off.
+ * `skinPalette` picks whether plated tones and background strokes come from the
+ * theme's own palette (`theme`) or the Retro candy swatches (`memphis`).
  */
 
 const BASES = Object.freeze({
@@ -60,21 +63,19 @@ const BASES = Object.freeze({
  * @param {{
  *   mode: 'dark' | 'light';
  *   extends: 'dark' | 'light';
- *   isPlated: boolean;
- *   hasBackground: boolean;
  *   backgroundStrength: number;
+ *   skinPalette: 'theme' | 'memphis';
  *   colorScheme: Partial<Palette>;
  * }} file
- * @returns {{ readonly mode: 'dark' | 'light'; readonly isPlated: boolean; readonly hasBackground: boolean; readonly backgroundStrength: number; readonly palette: Readonly<Palette> }}
+ * @returns {{ readonly mode: 'dark' | 'light'; readonly backgroundStrength: number; readonly skinPalette: 'theme' | 'memphis'; readonly palette: Readonly<Palette> }}
  */
 function defineTheme(file) {
   const base = BASES[file.extends];
 
   return Object.freeze({
     mode: file.mode,
-    isPlated: file.isPlated,
-    hasBackground: file.hasBackground,
     backgroundStrength: file.backgroundStrength,
+    skinPalette: file.skinPalette ?? 'theme',
     palette: Object.freeze(/** @type {Palette} */ ({ ...base.colorScheme, ...file.colorScheme })),
   });
 }
@@ -94,9 +95,23 @@ const THEME_DEFINITIONS = Object.freeze({
 
 const THEME_IDS = Object.freeze(Object.keys(THEME_DEFINITIONS));
 
-/** The skin a theme is drawn with: `memphis` when it is plated, else `flat`. */
-function skinIdOf(themeId) {
-  return THEME_DEFINITIONS[themeId].isPlated ? 'memphis' : 'flat';
+/** Default plated state when the user has not explicitly toggled `theme_plated`. */
+function defaultPlatedFor(themeId) {
+  return THEME_DEFINITIONS[themeId].skinPalette === 'memphis';
+}
+
+/** Default patterned background state when the user has not explicitly toggled `theme_background`. */
+function defaultBackgroundFor(themeId) {
+  return THEME_DEFINITIONS[themeId].skinPalette === 'memphis';
+}
+
+/** The skin a theme is drawn with: `memphis` or `plated` when plated, else `flat`. */
+function skinIdOf(themeId, isPlated = defaultPlatedFor(themeId)) {
+  if (!isPlated) {
+    return 'flat';
+  }
+
+  return THEME_DEFINITIONS[themeId].skinPalette === 'memphis' ? 'memphis' : 'plated';
 }
 
 /**
@@ -111,4 +126,11 @@ const DEFAULT_THEME_BY_MODE = Object.freeze({
   light: 'kinetic-light',
 });
 
-module.exports = { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_DEFINITIONS, THEME_IDS };
+module.exports = {
+  DEFAULT_THEME_BY_MODE,
+  defaultBackgroundFor,
+  defaultPlatedFor,
+  skinIdOf,
+  THEME_DEFINITIONS,
+  THEME_IDS,
+};

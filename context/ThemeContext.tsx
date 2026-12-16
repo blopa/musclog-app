@@ -12,9 +12,10 @@ import { Platform, useColorScheme, View } from 'react-native';
 import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { useSettings } from '@/hooks/useSettings';
-import { type Theme, THEMES } from '@/theme';
-import { skinIdOf } from '@/theme.registry';
+import { resolveTheme, type Theme } from '@/theme';
+import { defaultBackgroundFor, defaultPlatedFor, skinIdOf } from '@/theme.registry';
 import { themeCssVariables, themeNativeCssVariables } from '@/theme.tokens';
+import type { SkinId } from '@/utils/skin';
 import {
   getServerThemeMirror,
   getThemeMirror,
@@ -59,9 +60,14 @@ function useIsHydrated(): boolean {
   );
 }
 
-function valueForTheme(themeId: ThemeId, themePreference: ThemeOption): ThemeContextValue {
+function valueForTheme(
+  themeId: ThemeId,
+  themePreference: ThemeOption,
+  isPlated?: boolean | null,
+  hasBackground?: boolean | null
+): ThemeContextValue {
   return {
-    theme: THEMES[themeId],
+    theme: resolveTheme(themeId, { isPlated, hasBackground }),
     themeId,
     themeMode: getThemeMode(themeId),
     themePreference,
@@ -75,30 +81,61 @@ export function ThemeProvider({
   children: ReactNode;
   preferMirror?: boolean;
 }) {
-  const { isLoading, theme: storedPreference } = useSettings();
+  const {
+    isLoading,
+    theme: storedPreference,
+    themePlated: storedPlated = null,
+    themeBackground: storedBackground = null,
+  } = useSettings();
   const mirror = useSyncExternalStore(subscribeToThemeMirror, getThemeMirror, getServerThemeMirror);
   const systemColorScheme = useColorScheme();
   const hydrated = useIsHydrated();
 
-  const themePreference =
-    mirror && (isLoading || preferMirror) ? mirror.preference : storedPreference;
+  const useMirror = Boolean(mirror && (isLoading || preferMirror));
+  const themePreference = useMirror && mirror ? mirror.preference : storedPreference;
+  const themePlatedPreference =
+    useMirror && mirror && mirror.plated !== undefined ? mirror.plated : storedPlated;
+  const themeBackgroundPreference =
+    useMirror && mirror && mirror.background !== undefined ? mirror.background : storedBackground;
+
   const themeId = resolveThemeId(
     themePreference,
     hydrated ? systemColorScheme : SERVER_COLOR_SCHEME
   );
-  const value = useMemo(() => valueForTheme(themeId, themePreference), [themeId, themePreference]);
+  const isPlated = themePlatedPreference ?? defaultPlatedFor(themeId);
+  const hasBackground = themeBackgroundPreference ?? defaultBackgroundFor(themeId);
+  const skinId = skinIdOf(themeId, isPlated) as SkinId;
+
+  const value = useMemo(
+    () => valueForTheme(themeId, themePreference, isPlated, hasBackground),
+    [themeId, themePreference, isPlated, hasBackground]
+  );
 
   useEffect(() => {
     if (isLoading && !mirror) {
       return;
     }
 
-    recordResolvedTheme(themePreference, themeId);
-  }, [isLoading, mirror, themeId, themePreference]);
+    recordResolvedTheme(
+      themePreference,
+      themeId,
+      skinId,
+      themePlatedPreference,
+      themeBackgroundPreference
+    );
+  }, [
+    isLoading,
+    mirror,
+    skinId,
+    themeBackgroundPreference,
+    themeId,
+    themePlatedPreference,
+    themePreference,
+  ]);
 
   useEffect(() => {
     revealThemeTransition();
-  }, [themeId]);
+  }, [themeId, isPlated, hasBackground]);
 
   useEffect(() => {
     if (!hydrated) {
@@ -122,8 +159,8 @@ export function ThemeProvider({
     }
 
     document.documentElement.setAttribute('data-theme-id', themeId);
-    document.documentElement.setAttribute('data-skin', skinIdOf(themeId));
-  }, [hydrated, themeId]);
+    document.documentElement.setAttribute('data-skin', skinId);
+  }, [hydrated, skinId, themeId]);
 
   return (
     <ThemeContext.Provider value={value}>

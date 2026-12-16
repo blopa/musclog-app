@@ -83,6 +83,7 @@ import {
   type NutritionDisplayMacro,
   selectedMacrosToBinary,
 } from '@/utils/nutritionDisplay';
+import { isPlated } from '@/utils/skin';
 import { speechCanBeSetUp } from '@/utils/speechAvailability';
 import { changeThemeAnimated } from '@/utils/themeTransition';
 
@@ -258,6 +259,14 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     if (await syncAppIconWithTheme(option)) {
       showSnackbar('success', t('settings.theme.iconAppliesLater'));
     }
+  };
+
+  const handlePlatedChange = async (value: boolean) => {
+    await changeThemeAnimated(() => SettingsService.set(SETTINGS.themePlated, value));
+  };
+
+  const handleBackgroundChange = async (value: boolean) => {
+    await changeThemeAnimated(() => SettingsService.set(SETTINGS.themeBackground, value));
   };
 
   const handleHomeSummaryCardChange = async (card: HomeSummaryCard) => {
@@ -445,6 +454,31 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
             {t('settings.theme.sectionSubtitle')}
           </Text>
+          <View className="mb-3">
+            <ToggleInput
+              items={[
+                {
+                  key: 'theme_plated',
+                  label: t('settings.theme.plated.title'),
+                  subtitle: t('settings.theme.plated.description'),
+                  value: isPlated(theme.skin),
+                  onValueChange: (v: boolean) =>
+                    inBackground(handlePlatedChange(v), 'VisualSettingsModal.setThemePlated'),
+                },
+                {
+                  key: 'theme_background',
+                  label: t('settings.theme.background.title'),
+                  subtitle: t('settings.theme.background.description'),
+                  value: theme.skin.hasBackground,
+                  onValueChange: (v: boolean) =>
+                    inBackground(
+                      handleBackgroundChange(v),
+                      'VisualSettingsModal.setThemeBackground'
+                    ),
+                },
+              ]}
+            />
+          </View>
           <PickerButton
             icon={<ThemeIcon size={theme.iconSize.md} color={theme.colors.accent.primary} />}
             label={t(`settings.theme.options.${themePreference}.label`)}

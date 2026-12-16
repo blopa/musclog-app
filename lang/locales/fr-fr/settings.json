@@ -802,7 +802,15 @@
           "description": "Blocs de couleur vifs et contours marqués sur un fond clair"
         }
       },
-      "iconAppliesLater": "L'icône de l'application changera quand tu quitteras l'application."
+      "iconAppliesLater": "L'icône de l'application changera quand tu quitteras l'application.",
+      "plated": {
+        "title": "Style à plaques",
+        "description": "Contours épais, plaques décalées nettes et titres affirmés"
+      },
+      "background": {
+        "title": "Motif d'arrière-plan",
+        "description": "Texture géométrique subtile derrière les écrans et fenêtres"
+      }
     },
     "workoutSettings": {
       "title": "Réglages des séances",

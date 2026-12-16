@@ -1,9 +1,8 @@
 {
   "mode": "dark",
   "extends": "dark",
-  "isPlated": true,
-  "hasBackground": true,
   "backgroundStrength": 0.5,
+  "skinPalette": "memphis",
   "colorScheme": {
     "inkOnAccent": "#000000",
     "cardWash": 1,

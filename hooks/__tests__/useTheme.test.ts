@@ -215,4 +215,46 @@ describe('theme context', () => {
     expect(document.documentElement.style.getPropertyValue('--c-bg-primary')).toBe(published);
     expect(mockColorSchemeSet).toHaveBeenLastCalledWith('system');
   });
+
+  it('applies plated and background toggles to a non-Retro theme', () => {
+    mockUseSettings.mockReturnValue({
+      theme: 'kinetic-scope',
+      themePlated: true,
+      themeBackground: true,
+    });
+
+    const { result } = renderHook(readTheme, { wrapper });
+
+    expect(result.current.theme.skin.id).toBe('plated');
+    expect(result.current.theme.skin.hasBackground).toBe(true);
+    expect(document.documentElement.getAttribute('data-skin')).toBe('plated');
+  });
+
+  it('turns plated style and background off on a Retro theme when toggled off', () => {
+    mockUseSettings.mockReturnValue({
+      theme: 'kinetic-retro',
+      themePlated: false,
+      themeBackground: false,
+    });
+
+    const { result } = renderHook(readTheme, { wrapper });
+
+    expect(result.current.theme.skin.id).toBe('flat');
+    expect(result.current.theme.skin.hasBackground).toBe(false);
+    expect(document.documentElement.getAttribute('data-skin')).toBe('flat');
+  });
+
+  it('defaults Retro themes to memphis and background on when toggles are null', () => {
+    mockUseSettings.mockReturnValue({
+      theme: 'kinetic-retro',
+      themePlated: null,
+      themeBackground: null,
+    });
+
+    const { result } = renderHook(readTheme, { wrapper });
+
+    expect(result.current.theme.skin.id).toBe('memphis');
+    expect(result.current.theme.skin.hasBackground).toBe(true);
+    expect(document.documentElement.getAttribute('data-skin')).toBe('memphis');
+  });
 });

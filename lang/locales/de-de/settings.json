@@ -802,7 +802,15 @@
           "description": "Leuchtende Farbblöcke und kräftige Konturen auf hellem Hintergrund"
         }
       },
-      "iconAppliesLater": "Das App-Symbol ändert sich, wenn du die App verlässt."
+      "iconAppliesLater": "Das App-Symbol ändert sich, wenn du die App verlässt.",
+      "plated": {
+        "title": "Plattenstil",
+        "description": "Dicke Konturen, harte versetzte Flächen und markante Überschriften"
+      },
+      "background": {
+        "title": "Hintergrundmuster",
+        "description": "Dezente geometrische Textur hinter Bildschirmen und Dialogen"
+      }
     },
     "workoutSettings": {
       "title": "Trainingseinstellungen",

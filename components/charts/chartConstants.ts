@@ -1,11 +1,28 @@
 import type { Theme } from '@/theme';
+import { readableInk } from '@/theme.color';
 import { isPlated } from '@/utils/skin';
 
 export function chartSkinStyle(theme: Theme) {
-  const { skin } = theme;
+  const { skin, colors } = theme;
 
   if (!isPlated(skin)) {
     return null;
+  }
+
+  if (!skin.swatches) {
+    return {
+      palette: [
+        colors.accent.primary,
+        colors.status.info,
+        colors.status.purple,
+        colors.status.warning,
+        colors.status.rose,
+        colors.status.indigo,
+      ],
+      semanticColors: new Map<string, string>(),
+      outlineColor: skin.outlineColor,
+      outlineWidth: skin.outline.regular,
+    };
   }
 
   const { tones } = skin;
@@ -20,16 +37,28 @@ export function chartSkinStyle(theme: Theme) {
       tones.lilac.fill,
     ],
     semanticColors: new Map([
-      [theme.colors.status.success, tones.primary.fill],
-      [theme.colors.status.info, tones.cyan.fill],
-      [theme.colors.status.error, tones.pink.fill],
-      [theme.colors.status.warning, tones.orange.fill],
-      [theme.colors.status.purple, tones.lilac.fill],
-      [theme.colors.status.indigo, tones.lilac.fill],
+      [colors.status.success, tones.primary.fill],
+      [colors.status.info, tones.cyan.fill],
+      [colors.status.error, tones.pink.fill],
+      [colors.status.warning, tones.orange.fill],
+      [colors.status.purple, tones.lilac.fill],
+      [colors.status.indigo, tones.lilac.fill],
     ]),
     outlineColor: skin.outlineColor,
     outlineWidth: skin.outline.regular,
   };
+}
+
+export function chartLineInk(theme: Theme, lineColor: string) {
+  const { skin, colors } = theme;
+
+  if (!isPlated(skin)) {
+    return colors.background.card;
+  }
+
+  const tone = Object.values(skin.tones).find(({ fill }) => fill === lineColor);
+
+  return tone?.ink ?? readableInk(lineColor, ['#000000', '#ffffff']);
 }
 
 export const AREA_TOOLTIP_WIDTH = 120;

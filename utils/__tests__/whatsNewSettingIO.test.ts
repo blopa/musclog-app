@@ -2,6 +2,7 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
 import { setTrackingFocus } from '@/services/trackingFocus';
+import { changeThemeAnimated } from '@/utils/themeTransition';
 
 import { WHATS_NEW_SETTING_IO, writeWhatsNewSetting } from '../whatsNew/settingIO';
 
@@ -12,6 +13,7 @@ jest.mock('@/database/services/SettingsService', () => ({
       reviewWeekday: 1,
     }),
     set: jest.fn(async () => undefined),
+    getThemePreference: jest.fn(async () => 'kinetic-depth'),
   },
 }));
 jest.mock('@/services/NutritionNotificationService', () => ({
@@ -21,6 +23,9 @@ jest.mock('@/services/NutritionNotificationService', () => ({
 }));
 jest.mock('@/services/trackingFocus', () => ({
   setTrackingFocus: jest.fn(async () => undefined),
+}));
+jest.mock('@/utils/themeTransition', () => ({
+  changeThemeAnimated: jest.fn((fn: () => Promise<void>) => fn()),
 }));
 beforeEach(() => jest.clearAllMocks());
 test('reads persisted defaults, writes only valid values', async () => {
@@ -78,4 +83,55 @@ test('restores the weekday when rescheduling fails after persistence', async () 
   expect(SettingsService.set).toHaveBeenNthCalledWith(1, SETTINGS.reviewWeekday, 5);
   expect(SettingsService.set).toHaveBeenLastCalledWith(SETTINGS.reviewWeekday, 1);
   expect(NutritionNotificationService.scheduleWeeklyReviewNotification).toHaveBeenCalledTimes(2);
+});
+
+test('themePlated and themeBackground read stored booleans when explicitly set', async () => {
+  jest.mocked(SettingsService.get).mockResolvedValueOnce(true);
+  expect(await WHATS_NEW_SETTING_IO.themePlated.read()).toBe(true);
+
+  jest.mocked(SettingsService.get).mockResolvedValueOnce(false);
+  expect(await WHATS_NEW_SETTING_IO.themePlated.read()).toBe(false);
+
+  jest.mocked(SettingsService.get).mockResolvedValueOnce(true);
+  expect(await WHATS_NEW_SETTING_IO.themeBackground.read()).toBe(true);
+
+  jest.mocked(SettingsService.get).mockResolvedValueOnce(false);
+  expect(await WHATS_NEW_SETTING_IO.themeBackground.read()).toBe(false);
+});
+
+test('themePlated and themeBackground fall back to the active theme default when unset', async () => {
+  jest
+    .mocked(SettingsService.getThemePreference)
+    .mockResolvedValueOnce('kinetic-depth')
+    .mockResolvedValueOnce('kinetic-depth');
+  expect(await WHATS_NEW_SETTING_IO.themePlated.read()).toBe(false);
+  expect(await WHATS_NEW_SETTING_IO.themeBackground.read()).toBe(false);
+
+  jest
+    .mocked(SettingsService.getThemePreference)
+    .mockResolvedValueOnce('kinetic-scope')
+    .mockResolvedValueOnce('kinetic-scope');
+  expect(await WHATS_NEW_SETTING_IO.themePlated.read()).toBe(false);
+  expect(await WHATS_NEW_SETTING_IO.themeBackground.read()).toBe(false);
+
+  jest
+    .mocked(SettingsService.getThemePreference)
+    .mockResolvedValueOnce('kinetic-retro')
+    .mockResolvedValueOnce('kinetic-retro');
+  expect(await WHATS_NEW_SETTING_IO.themePlated.read()).toBe(true);
+  expect(await WHATS_NEW_SETTING_IO.themeBackground.read()).toBe(true);
+});
+
+test('themePlated and themeBackground write booleans through changeThemeAnimated and reject non-booleans', async () => {
+  await writeWhatsNewSetting('themePlated', true);
+  await writeWhatsNewSetting('themeBackground', false);
+
+  expect(changeThemeAnimated).toHaveBeenCalledTimes(2);
+  expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.themePlated, true);
+  expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.themeBackground, false);
+
+  await expect(writeWhatsNewSetting('themePlated', 'on')).rejects.toThrow();
+  await expect(writeWhatsNewSetting('themeBackground', 'on')).rejects.toThrow();
+  expect(changeThemeAnimated).toHaveBeenCalledTimes(2);
+  expect(SettingsService.set).toHaveBeenCalledTimes(2);
 });

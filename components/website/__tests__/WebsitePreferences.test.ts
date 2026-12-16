@@ -4,11 +4,22 @@ import { createElement } from 'react';
 
 import { ENGLISH_ONLY_NOTICE_MS } from '@/components/website/EnglishOnlyNotice';
 import { WebsitePreferences } from '@/components/website/WebsitePreferences';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { THEME_IDS } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
-import { setMirroredThemePreference } from '@/utils/themeMirror';
+import {
+  setMirroredThemeBackground,
+  setMirroredThemePlated,
+  setMirroredThemePreference,
+} from '@/utils/themeMirror';
 
 const mockChangeLanguage = jest.fn().mockResolvedValue(undefined);
+const mockUseTheme = jest.fn(() => ({
+  skin: {
+    plateOffset: { sm: 0, md: 0, lg: 0 },
+    hasBackground: false,
+  },
+}));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -24,11 +35,21 @@ jest.mock('lucide-react-native', () => ({
   Monitor: () => null,
   Palette: () => null,
 }));
-jest.mock('@/hooks/useTheme', () => ({ useThemePreference: () => 'system' }));
-jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { setTheme: jest.fn().mockResolvedValue(undefined) },
+jest.mock('@/hooks/useTheme', () => ({
+  useTheme: () => mockUseTheme(),
+  useThemePreference: () => 'system',
 }));
-jest.mock('@/utils/themeMirror', () => ({ setMirroredThemePreference: jest.fn() }));
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: {
+    set: jest.fn().mockResolvedValue(undefined),
+    setTheme: jest.fn().mockResolvedValue(undefined),
+  },
+}));
+jest.mock('@/utils/themeMirror', () => ({
+  setMirroredThemeBackground: jest.fn(),
+  setMirroredThemePlated: jest.fn(),
+  setMirroredThemePreference: jest.fn(),
+}));
 jest.mock('@/utils/themeTransition', () => ({
   changeThemeAnimated: (apply: () => Promise<void>) => apply(),
 }));
@@ -53,6 +74,18 @@ afterEach(() => {
   window.localStorage.clear();
   window.history.pushState({}, '', '/');
   mockChangeLanguage.mockClear();
+  mockUseTheme.mockReset();
+  mockUseTheme.mockReturnValue({
+    skin: {
+      plateOffset: { sm: 0, md: 0, lg: 0 },
+      hasBackground: false,
+    },
+  });
+  (SettingsService.set as jest.Mock).mockClear();
+  (SettingsService.setTheme as jest.Mock).mockClear();
+  (setMirroredThemePreference as jest.Mock).mockClear();
+  (setMirroredThemePlated as jest.Mock).mockClear();
+  (setMirroredThemeBackground as jest.Mock).mockClear();
 });
 
 const goTo = (url: string) => window.history.pushState({}, '', url);
@@ -255,6 +288,53 @@ describe('website preferences', () => {
     expect(setMirroredThemePreference).toHaveBeenCalledWith(THEME_IDS[0]);
     expect(SettingsService.setTheme).toHaveBeenCalledWith(THEME_IDS[0]);
     expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('toggles plated style and background pattern in the theme tab and persists them', () => {
+    openPreferences();
+    fireEvent.click(screen.getByRole('tab', { name: 'website.navigation.theme' }));
+
+    const platedSwitch = screen.getByRole('switch', { name: 'settings.theme.plated.title' });
+    const backgroundSwitch = screen.getByRole('switch', {
+      name: 'settings.theme.background.title',
+    });
+    expect(platedSwitch.getAttribute('aria-checked')).toBe('false');
+    expect(backgroundSwitch.getAttribute('aria-checked')).toBe('false');
+
+    fireEvent.click(platedSwitch);
+    expect(setMirroredThemePlated).toHaveBeenCalledWith(true);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.themePlated, true);
+
+    fireEvent.click(backgroundSwitch);
+    expect(setMirroredThemeBackground).toHaveBeenCalledWith(true);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.themeBackground, true);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('turns plated style and background pattern off when already enabled', () => {
+    mockUseTheme.mockReturnValue({
+      skin: {
+        plateOffset: { sm: 2, md: 4, lg: 6 },
+        hasBackground: true,
+      },
+    });
+    openPreferences();
+    fireEvent.click(screen.getByRole('tab', { name: 'website.navigation.theme' }));
+
+    const platedSwitch = screen.getByRole('switch', { name: 'settings.theme.plated.title' });
+    const backgroundSwitch = screen.getByRole('switch', {
+      name: 'settings.theme.background.title',
+    });
+    expect(platedSwitch.getAttribute('aria-checked')).toBe('true');
+    expect(backgroundSwitch.getAttribute('aria-checked')).toBe('true');
+
+    fireEvent.click(platedSwitch);
+    expect(setMirroredThemePlated).toHaveBeenCalledWith(false);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.themePlated, false);
+
+    fireEvent.click(backgroundSwitch);
+    expect(setMirroredThemeBackground).toHaveBeenCalledWith(false);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.themeBackground, false);
   });
 
   it('closes on Escape and returns focus to the trigger', () => {

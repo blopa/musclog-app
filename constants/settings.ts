@@ -7,6 +7,8 @@ export const ENERGY_UNIT_SETTING_TYPE = 'energy_unit';
 export const LABEL_ENERGY_UNIT_SETTING_TYPE = 'label_energy_unit';
 
 export const THEME_SETTING_TYPE = 'theme';
+export const THEME_PLATED_SETTING_TYPE = 'theme_plated';
+export const THEME_BACKGROUND_SETTING_TYPE = 'theme_background';
 
 export const CONNECT_HEALTH_DATA_SETTING_TYPE = 'connect_health_data';
 

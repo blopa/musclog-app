@@ -210,28 +210,31 @@ async function generateThemeIconBackgrounds(options = {}) {
 
   // Each skin draws its own artwork: `adaptive` is the transparent icon, `opaque` the one that goes
   // on the iOS backdrop.
+  const drawGlossy = async (themeId, badged) => {
+    const paletteThemeId = PALETTE_THEME_ID_OVERRIDES[themeId] ?? themeId;
+    const pixels = Buffer.from(data);
+    recolorPixels(pixels, info.width, info.height, THEME_DEFINITIONS[paletteThemeId].palette);
+    const compose = (layers) =>
+      sharp(pixels, { raw: { channels: 4, height: info.height, width: info.width } })
+        .composite(layers)
+        .png()
+        .toBuffer();
+
+    if (!badged) {
+      const artwork = await compose([glassLayer, { input: textPath, blend: 'over' }]);
+
+      return { adaptive: artwork, opaque: artwork };
+    }
+
+    return {
+      adaptive: await compose([glassLayer, ...adaptiveBadge]),
+      opaque: await compose([glassLayer, ...opaqueBadge]),
+    };
+  };
+
   const drawBySkin = {
-    flat: async (themeId, badged) => {
-      const paletteThemeId = PALETTE_THEME_ID_OVERRIDES[themeId] ?? themeId;
-      const pixels = Buffer.from(data);
-      recolorPixels(pixels, info.width, info.height, THEME_DEFINITIONS[paletteThemeId].palette);
-      const compose = (layers) =>
-        sharp(pixels, { raw: { channels: 4, height: info.height, width: info.width } })
-          .composite(layers)
-          .png()
-          .toBuffer();
-
-      if (!badged) {
-        const artwork = await compose([glassLayer, { input: textPath, blend: 'over' }]);
-
-        return { adaptive: artwork, opaque: artwork };
-      }
-
-      return {
-        adaptive: await compose([glassLayer, ...adaptiveBadge]),
-        opaque: await compose([glassLayer, ...opaqueBadge]),
-      };
-    },
+    flat: drawGlossy,
+    plated: drawGlossy,
     memphis: async (themeId, badged) => {
       const draw = (surface) =>
         renderMemphisIcon({

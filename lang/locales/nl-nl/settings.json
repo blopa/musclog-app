@@ -802,7 +802,15 @@
           "description": "Heldere kleurvlakken en opvallende contouren op een lichte achtergrond"
         }
       },
-      "iconAppliesLater": "Het app-icoon verandert zodra je de app verlaat."
+      "iconAppliesLater": "Het app-icoon verandert zodra je de app verlaat.",
+      "plated": {
+        "title": "Stijl met platen",
+        "description": "Dikke contouren, strakke verschoven vlakken en krachtige koppen"
+      },
+      "background": {
+        "title": "Achtergrondpatroon",
+        "description": "Subtiele geometrische textuur achter schermen en vensters"
+      }
     },
     "workoutSettings": {
       "title": "Trainingsinstellingen",

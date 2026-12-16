@@ -138,6 +138,8 @@ const REGISTERED_SETTINGS = [
   'foodDiaryCompact',
   'animatedLoggy',
   'showLoggy',
+  'themePlated',
+  'themeBackground',
   'foodDiaryGrouping',
   'navCenterAction',
   'voiceAutoSendSeconds',
@@ -296,6 +298,8 @@ const DEFAULT_STATE: SettingsState = {
 function mirroredSettingsOf(state: SettingsState): MirroredSettings {
   return {
     theme: state.theme,
+    themePlated: state.themePlated,
+    themeBackground: state.themeBackground,
     language: state.language,
     units: state.units,
     appLockScopesRaw: state.appLockScopesRaw,

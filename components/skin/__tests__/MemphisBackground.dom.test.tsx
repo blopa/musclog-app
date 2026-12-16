@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { MEMPHIS_ART } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
-import { THEMES } from '@/theme';
+import { resolveTheme, THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeMode: jest.fn() }));
 jest.mock('@/components/skin/memphisArt', () => {
@@ -78,7 +78,7 @@ describe('MemphisBackground', () => {
 
     mockedTheme.mockReturnValue({
       ...THEMES['kinetic-depth'],
-      skin: { ...THEMES['kinetic-depth'].skin, hasBackground: true, swatches: retro.skin.swatches },
+      skin: { ...THEMES['kinetic-depth'].skin, hasBackground: true },
     });
     const { container, rerender } = render(<MemphisBackground />);
     expect(container.querySelector('svg')).not.toBeNull();
@@ -191,5 +191,26 @@ describe('MemphisBackground', () => {
         Object.values(MEMPHIS_ART[0])
       );
     }
+  });
+
+  it('draws strokes from the theme background palette on non-Retro themes like kinetic-scope', () => {
+    const scope = resolveTheme('kinetic-scope', { isPlated: true, hasBackground: true });
+    const retroDark = THEMES['kinetic-retro'];
+    mockedTheme.mockReturnValue(scope);
+
+    const { container } = render(<MemphisBackground />);
+    const strokes = Array.from(container.querySelectorAll('path')).map((p) =>
+      p.getAttribute('stroke')
+    );
+
+    expect(strokes).toContain(scope.skin.background.line);
+    expect(strokes).toContain(scope.skin.background.outline);
+    expect(strokes).toContain(scope.skin.background.curve);
+    expect(strokes).toContain(scope.skin.background.dots);
+    expect(strokes).toContain(scope.skin.background.grainInk);
+    expect(strokes).toContain(scope.skin.background.grainTint);
+    expect(strokes).not.toContain(retroDark.skin.swatches!.pink);
+    expect(strokes).not.toContain(retroDark.skin.swatches!.yellow);
+    expect(strokes).not.toContain(retroDark.skin.swatches!.lightCyan);
   });
 });

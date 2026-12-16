@@ -6216,6 +6216,9 @@
     <loc>https://musclog.app/en/blog/category/product-updates/page/3</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/category/product-updates/page/4</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/category/retro</loc>
   </url>
   <url>
@@ -6526,6 +6529,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/open-source/page/3</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/open-source/page/4</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/openrouter</loc>
@@ -6958,6 +6964,12 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/my-app-said-saved-successfully-after-every-tap-so-i-took-the-snackbars-out</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/plated-style-and-background-pattern-for-every-theme</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/separating-theme-geometry-from-theme-color-in-react-native</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/the-many-ways-i-log-food-in-musclog</loc>

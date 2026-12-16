@@ -802,7 +802,15 @@
           "description": "Jasne bloki kolorów i wyraziste kontury na jasnym tle"
         }
       },
-      "iconAppliesLater": "Ikona aplikacji zmieni się, gdy opuścisz aplikację."
+      "iconAppliesLater": "Ikona aplikacji zmieni się, gdy opuścisz aplikację.",
+      "plated": {
+        "title": "Styl płytek",
+        "description": "Grube kontury, wyraźne przesunięte płytki i wyraziste nagłówki"
+      },
+      "background": {
+        "title": "Wzór tła",
+        "description": "Subtelna geometryczna tekstura za ekranami i oknami"
+      }
     },
     "workoutSettings": {
       "title": "Ustawienia treningów",

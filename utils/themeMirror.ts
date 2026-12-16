@@ -1,13 +1,17 @@
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { themeCssVariables } from '@/theme.tokens';
 import { createListeners } from '@/utils/createListeners';
+import type { SkinId } from '@/utils/skin';
 
 export const THEME_MIRROR_STORAGE_KEY = 'musclog_theme';
 
 export type ThemeMirror = {
   preference: ThemeOption;
   themeId?: ThemeId;
+  skinId?: SkinId;
   variables?: Record<string, string>;
+  plated?: boolean | null;
+  background?: boolean | null;
 };
 
 function storage(): Storage | null {
@@ -60,8 +64,28 @@ export function setMirroredThemePreference(preference: ThemeOption): void {
   commit({ ...snapshot, preference });
 }
 
-export function recordResolvedTheme(preference: ThemeOption, themeId: ThemeId): void {
-  if (snapshot?.preference === preference && snapshot?.themeId === themeId) {
+export function setMirroredThemePlated(plated: boolean): void {
+  commit({ preference: snapshot?.preference ?? 'system', ...snapshot, plated });
+}
+
+export function setMirroredThemeBackground(background: boolean): void {
+  commit({ preference: snapshot?.preference ?? 'system', ...snapshot, background });
+}
+
+export function recordResolvedTheme(
+  preference: ThemeOption,
+  themeId: ThemeId,
+  skinId?: SkinId,
+  plated: boolean | null = null,
+  background: boolean | null = null
+): void {
+  if (
+    snapshot?.preference === preference &&
+    snapshot?.themeId === themeId &&
+    snapshot?.skinId === skinId &&
+    (snapshot?.plated ?? null) === plated &&
+    (snapshot?.background ?? null) === background
+  ) {
     return;
   }
 
@@ -70,5 +94,5 @@ export function recordResolvedTheme(preference: ThemeOption, themeId: ThemeId): 
     return;
   }
 
-  commit({ preference, themeId, variables });
+  commit({ preference, themeId, skinId, variables, plated, background });
 }

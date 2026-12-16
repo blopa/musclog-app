@@ -84,6 +84,8 @@ export const WHATS_NEW_SETTINGS = [
   'aiMealCameraFlow',
   'navCenterAction',
   'trackingFocus',
+  'themePlated',
+  'themeBackground',
 ] as const;
 export type WhatsNewSetting = (typeof WHATS_NEW_SETTINGS)[number];
 
@@ -100,6 +102,8 @@ export const WHATS_NEW_SETTING_CATALOG = {
   aiMealCameraFlow: { kind: 'enum', values: ['detailed', 'quick'] },
   navCenterAction: { kind: 'enum', values: ['camera', 'voice'] },
   trackingFocus: { kind: 'enum', values: ['both', 'workout', 'nutrition'] },
+  themePlated: { kind: 'boolean' },
+  themeBackground: { kind: 'boolean' },
 } as const satisfies Record<WhatsNewSetting, SettingSpec>;
 
 export type WhatsNewSettingValues = {

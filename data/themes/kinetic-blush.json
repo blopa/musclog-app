@@ -1,9 +1,8 @@
 {
   "mode": "light",
   "extends": "light",
-  "isPlated": false,
-  "hasBackground": false,
   "backgroundStrength": 0.5,
+  "skinPalette": "theme",
   "colorScheme": {
     "statusRose": "#b3123f",
     "statusPink": "#b5179e",

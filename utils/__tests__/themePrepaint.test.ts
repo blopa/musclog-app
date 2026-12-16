@@ -64,6 +64,8 @@ describe('themePrepainter', () => {
 
   it.each([
     ['kinetic-retro', 'memphis'],
+    ['kinetic-scope', 'flat'],
+    ['kinetic-depth', 'flat'],
     ['kinetic-volt', 'flat'],
   ] as const)('names the skin of %s before the first paint', (themeId, skin) => {
     storeMirror({
@@ -76,6 +78,25 @@ describe('themePrepainter', () => {
 
     expect(paintedSkin()).toBe(skin);
   });
+
+  it.each([
+    ['kinetic-scope', 'plated'],
+    ['kinetic-retro', 'flat'],
+  ] as const)(
+    'applies mirrored skinId (%s -> %s) before the first paint when present',
+    (themeId, skinId) => {
+      storeMirror({
+        preference: themeId,
+        themeId,
+        skinId,
+        variables: themeCssVariables[themeId] as Record<string, string>,
+      });
+
+      prepaint();
+
+      expect(paintedSkin()).toBe(skinId);
+    }
+  );
 
   it('follows the OS scheme for a first visit', () => {
     prefersLight = true;

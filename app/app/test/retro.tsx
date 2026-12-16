@@ -160,7 +160,7 @@ function RetroGallery() {
   const theme = useTheme();
   const skin = usePlatedSkin();
   const display = useDisplayFont();
-  const swatches = Object.entries(skin.swatches);
+  const swatches = Object.entries(skin.swatches ?? {});
 
   return (
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>

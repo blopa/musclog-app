@@ -14,9 +14,8 @@ import {
   getAxisTickValues,
   getComboChartGeometry,
 } from '@/utils/comboChartGeometry';
-import { isPlated } from '@/utils/skin';
 
-import { chartSkinStyle } from './chartConstants';
+import { chartLineInk, chartSkinStyle } from './chartConstants';
 
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
@@ -92,9 +91,7 @@ export function BarLineChart({
   const lineColorResolved = chartSkin
     ? (chartSkin.semanticColors.get(lineColor ?? '') ?? chartSkin.palette[4])
     : (lineColor ?? theme.colors.text.primary);
-  const lineInk = isPlated(theme.skin)
-    ? Object.values(theme.skin.tones).find((tone) => tone.fill === lineColorResolved)!.ink
-    : theme.colors.background.card;
+  const lineInk = chartLineInk(theme, lineColorResolved);
 
   if (data.length === 0) {
     return null;

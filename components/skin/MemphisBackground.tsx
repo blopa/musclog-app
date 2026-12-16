@@ -4,8 +4,7 @@ import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { LAUNCH_ART, MEMPHIS_ART, type MemphisSurface } from '@/components/skin/memphisArt';
-import { useTheme, useThemeMode } from '@/hooks/useTheme';
-import { MEMPHIS_SWATCHES as swatches, MEMPHIS_TONES } from '@/theme.skin';
+import { useTheme } from '@/hooks/useTheme';
 
 const TILE_SIZE = 96;
 const ART_WIDTH = 360;
@@ -35,8 +34,7 @@ type MemphisBackgroundProps = {
 };
 
 export function MemphisBackground({ surface = 'screen', repeat = false }: MemphisBackgroundProps) {
-  const { skin, colors } = useTheme();
-  const mode = useThemeMode();
+  const { skin } = useTheme();
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const grainId = `memphis-grain-${id}`;
   const artId = `memphis-art-${id}`;
@@ -45,36 +43,7 @@ export function MemphisBackground({ surface = 'screen', repeat = false }: Memphi
     return null;
   }
 
-  const isDark = mode === 'dark';
-  const palette = isDark
-    ? {
-        grainInk: colors.text.primary,
-        grainInkOpacity: 0.1,
-        grainTint: MEMPHIS_TONES.lilac.fill,
-        grainTintOpacity: 0.15,
-        line: swatches.pink,
-        lineOpacity: 0.24,
-        outline: swatches.yellow,
-        outlineOpacity: 0.2,
-        curve: swatches.lightCyan,
-        curveOpacity: 0.15,
-        dots: swatches.yellow,
-        dotsOpacity: 0.23,
-      }
-    : {
-        grainInk: colors.text.primary,
-        grainInkOpacity: 0.08,
-        grainTint: swatches.purple,
-        grainTintOpacity: 0.12,
-        line: swatches.pink,
-        lineOpacity: 0.42,
-        outline: swatches.yellow,
-        outlineOpacity: 0.55,
-        curve: swatches.blue,
-        curveOpacity: 0.22,
-        dots: swatches.yellow,
-        dotsOpacity: 0.6,
-      };
+  const palette = skin.background;
 
   const shapes = repeat ? MEMPHIS_ART[0] : LAUNCH_ART[surface];
   const art = (

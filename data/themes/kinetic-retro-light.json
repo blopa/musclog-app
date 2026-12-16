@@ -1,9 +1,8 @@
 {
   "mode": "light",
   "extends": "light",
-  "isPlated": true,
-  "hasBackground": true,
   "backgroundStrength": 0.5,
+  "skinPalette": "memphis",
   "colorScheme": {
     "surfaceAccent": "#e9dffb",
     "brandPrimary": "#086747",

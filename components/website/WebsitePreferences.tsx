@@ -26,15 +26,22 @@ import {
   brand,
   HEADING_TEXT,
   ink,
+  ON_BRAND,
   scrim,
   surface,
   surfaceCard,
 } from '@/components/website/websiteColors';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { THEME_IDS, type ThemeOption } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useThemePreference } from '@/hooks/useTheme';
+import { useTheme, useThemePreference } from '@/hooks/useTheme';
 import { THEME_DEFINITIONS } from '@/theme.registry';
-import { setMirroredThemePreference } from '@/utils/themeMirror';
+import { isPlated } from '@/utils/skin';
+import {
+  setMirroredThemeBackground,
+  setMirroredThemePlated,
+  setMirroredThemePreference,
+} from '@/utils/themeMirror';
 import { changeThemeAnimated } from '@/utils/themeTransition';
 
 const THEME_OPTIONS = ['system', ...THEME_IDS] as const satisfies readonly ThemeOption[];
@@ -100,6 +107,41 @@ function PreferenceOption({
   );
 }
 
+function PreferenceToggle({
+  label,
+  checked,
+  onToggle,
+}: {
+  label: string;
+  checked: boolean;
+  onToggle: (next: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onToggle(!checked)}
+      className="site-option flex min-h-12 w-full items-center justify-between gap-3 rounded-control px-3 py-3 text-left text-sm font-medium text-text-secondary transition-colors hover:bg-ink/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-primary"
+      style={checked ? { color: HEADING_TEXT } : undefined}
+    >
+      <span className="flex-1">{label}</span>
+      <span
+        aria-hidden="true"
+        className="relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors"
+        style={{ backgroundColor: checked ? brand() : ink(0.16) }}
+      >
+        <span
+          className={`inline-block h-4 w-4 rounded-full transition-transform ${
+            checked ? 'translate-x-5' : 'translate-x-1'
+          }`}
+          style={{ backgroundColor: checked ? ON_BRAND : HEADING_TEXT }}
+        />
+      </span>
+    </button>
+  );
+}
+
 interface ExternalTrigger {
   ref: RefObject<HTMLButtonElement | null>;
   isOpen: boolean;
@@ -108,6 +150,7 @@ interface ExternalTrigger {
 
 export function WebsitePreferences({ externalTrigger }: { externalTrigger?: ExternalTrigger }) {
   const { t, i18n } = useTranslation();
+  const theme = useTheme();
   const themePreference = useThemePreference();
   const [activeTab, setActiveTab] = useState<'language' | 'theme'>('language');
   const [ownIsOpen, setOwnIsOpen] = useState(false);
@@ -186,6 +229,16 @@ export function WebsitePreferences({ externalTrigger }: { externalTrigger?: Exte
   const navigates = page !== null && page.locale !== null && localeScopeOf(page.path) === 'all';
   const englishOnly = page !== null && localeScopeOf(page.path) === 'en';
   const currentLocale = page?.locale && navigates ? page.locale : i18nLocale;
+  const applyStyleToggle = (
+    setting: typeof SETTINGS.themePlated | typeof SETTINGS.themeBackground,
+    updateMirror: (value: boolean) => void,
+    next: boolean
+  ) => {
+    changeThemeAnimated(async () => {
+      updateMirror(next);
+      await SettingsService.set(setting, next);
+    }).catch((error) => console.warn('[WebsitePreferences] Failed to save theme style:', error));
+  };
 
   return (
     <>
@@ -362,42 +415,64 @@ export function WebsitePreferences({ externalTrigger }: { externalTrigger?: Exte
                     </ul>
                   </nav>
                 ) : (
-                  <div
-                    role="radiogroup"
-                    aria-label={t('website.navigation.theme')}
-                    className="flex flex-col gap-1"
-                  >
-                    {THEME_OPTIONS.map((option) => (
-                      <PreferenceOption
-                        key={option}
-                        name={`${id}-theme`}
-                        value={option}
-                        label={t(`settings.theme.options.${option}.label`)}
-                        selected={themePreference === option}
-                        onSelect={() => {
-                          changeThemeAnimated(async () => {
-                            setMirroredThemePreference(option);
-                            await SettingsService.setTheme(option);
-                          }).catch((error) =>
-                            console.warn('[WebsitePreferences] Failed to save theme:', error)
-                          );
-                        }}
-                      >
-                        {option === 'system' ? (
-                          <Monitor size={24} aria-hidden={true} />
-                        ) : (
-                          <span
-                            aria-hidden="true"
-                            className="h-6 w-6 shrink-0 rounded-full border-4"
-                            style={{
-                              backgroundColor: THEME_DEFINITIONS[option].palette.brandPrimary,
-                              borderColor: THEME_DEFINITIONS[option].palette.borderHairline,
-                            }}
-                          />
-                        )}
-                      </PreferenceOption>
-                    ))}
-                  </div>
+                  <>
+                    <div className="mb-2 flex flex-col gap-1 border-b border-border-dark pb-2">
+                      <PreferenceToggle
+                        label={t('settings.theme.plated.title')}
+                        checked={isPlated(theme.skin)}
+                        onToggle={(next) =>
+                          applyStyleToggle(SETTINGS.themePlated, setMirroredThemePlated, next)
+                        }
+                      />
+                      <PreferenceToggle
+                        label={t('settings.theme.background.title')}
+                        checked={theme.skin.hasBackground}
+                        onToggle={(next) =>
+                          applyStyleToggle(
+                            SETTINGS.themeBackground,
+                            setMirroredThemeBackground,
+                            next
+                          )
+                        }
+                      />
+                    </div>
+                    <div
+                      role="radiogroup"
+                      aria-label={t('website.navigation.theme')}
+                      className="flex flex-col gap-1"
+                    >
+                      {THEME_OPTIONS.map((option) => (
+                        <PreferenceOption
+                          key={option}
+                          name={`${id}-theme`}
+                          value={option}
+                          label={t(`settings.theme.options.${option}.label`)}
+                          selected={themePreference === option}
+                          onSelect={() => {
+                            changeThemeAnimated(async () => {
+                              setMirroredThemePreference(option);
+                              await SettingsService.setTheme(option);
+                            }).catch((error) =>
+                              console.warn('[WebsitePreferences] Failed to save theme:', error)
+                            );
+                          }}
+                        >
+                          {option === 'system' ? (
+                            <Monitor size={24} aria-hidden={true} />
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className="h-6 w-6 shrink-0 rounded-full border-4"
+                              style={{
+                                backgroundColor: THEME_DEFINITIONS[option].palette.brandPrimary,
+                                borderColor: THEME_DEFINITIONS[option].palette.borderHairline,
+                              }}
+                            />
+                          )}
+                        </PreferenceOption>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
             </div>,

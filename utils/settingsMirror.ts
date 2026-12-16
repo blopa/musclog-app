@@ -12,6 +12,8 @@ import { normalizeThemeOption } from '@/utils/themeSelection';
 
 export type MirroredSettings = {
   theme: ThemeOption;
+  themePlated: boolean | null;
+  themeBackground: boolean | null;
   language: string;
   units: Units;
   appLockScopesRaw: string;
@@ -22,10 +24,22 @@ let snapshot: MirroredSettings | null = null;
 let hydration: Promise<void> | null = null;
 const { subscribe, notify } = createListeners();
 
+function parseOptionalBoolean(value: unknown): boolean | null | undefined {
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  return typeof value === 'boolean' ? value : undefined;
+}
+
 function parseMirror(raw: string): MirroredSettings | null {
   const parsed = JSON.parse(raw) as Partial<MirroredSettings> | null;
+  const themePlated = parseOptionalBoolean(parsed?.themePlated);
+  const themeBackground = parseOptionalBoolean(parsed?.themeBackground);
   if (
     typeof parsed?.theme !== 'string' ||
+    themePlated === undefined ||
+    themeBackground === undefined ||
     typeof parsed.language !== 'string' ||
     parsed.language === '' ||
     (parsed.units !== 'metric' && parsed.units !== 'imperial') ||
@@ -37,6 +51,8 @@ function parseMirror(raw: string): MirroredSettings | null {
 
   return {
     theme: normalizeThemeOption(parsed.theme),
+    themePlated,
+    themeBackground,
     language: parsed.language,
     units: parsed.units,
     appLockScopesRaw: parsed.appLockScopesRaw,
@@ -80,6 +96,8 @@ export function getServerSettingsMirror(): null {
 export function recordSettingsMirror(next: MirroredSettings): void {
   if (
     snapshot?.theme === next.theme &&
+    snapshot.themePlated === next.themePlated &&
+    snapshot.themeBackground === next.themeBackground &&
     snapshot.language === next.language &&
     snapshot.units === next.units &&
     snapshot.appLockScopesRaw === next.appLockScopesRaw &&

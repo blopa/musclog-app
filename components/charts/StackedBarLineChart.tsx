@@ -5,9 +5,8 @@ import { CartesianChart, Line, Scatter, StackedBar } from 'victory-native';
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
-import { isPlated } from '@/utils/skin';
 
-import { chartSkinStyle } from './chartConstants';
+import { chartLineInk, chartSkinStyle } from './chartConstants';
 
 export type StackedBarLineChartDatum = {
   x: number;
@@ -116,9 +115,7 @@ export function StackedBarLineChart({
   const lineColorResolved = chartSkin
     ? (chartSkin.semanticColors.get(lineColor ?? '') ?? chartSkin.palette[4])
     : (lineColor ?? theme.colors.text.primary);
-  const lineInk = isPlated(theme.skin)
-    ? Object.values(theme.skin.tones).find((tone) => tone.fill === lineColorResolved)!.ink
-    : theme.colors.background.card;
+  const lineInk = chartLineInk(theme, lineColorResolved);
 
   if (data.length === 0) {
     return null;

@@ -29,6 +29,7 @@ export function themePrepainter(
     }
 
     document.documentElement.setAttribute('data-theme-id', themeId);
-    document.documentElement.setAttribute('data-skin', skins[themeId] || 'flat');
+    const skin = (mirrored && mirrored.skinId) || skins[themeId] || 'flat';
+    document.documentElement.setAttribute('data-skin', skin);
   } catch {}
 }
