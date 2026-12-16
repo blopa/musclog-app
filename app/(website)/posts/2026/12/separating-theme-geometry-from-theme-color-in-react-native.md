@@ -18,6 +18,9 @@ Originally, `resolveSkin()` treated `isPlated: true` as a synonym for the Memphi
 
 As long as the only plated themes were the two Retro ones, that shortcut was invisible. The moment a second theme tried to wear the same geometry, it dragged the entire 1990s candy palette along with it.
 
+![The Scope Home screen wearing the Retro candy colours: pink, cyan, purple and green plates on a charcoal theme](/images/blog/2026/12/plated-scope-candy-bug.webp 'Before: Scope with the Memphis palette (reproduced)')
+![The Scope Home screen with plates and borders in its own muted lime and charcoal](/images/blog/2026/12/plated-home-scope.webp 'After: Scope with its own palette')
+
 The fix needed two axes instead of one:
 
 1. **Geometry** (`flat` vs. `plated` / `memphis`): outlines, offset plates, corner cuts, press travel, and display font.
@@ -104,6 +107,9 @@ A few components layer tones on top of each other rather than sitting alone on t
 
 When I first mapped `yellow` and `pink` to neutral surface greys, the switch thumb disappeared into dark cards and the calorie plate merged with the surface behind it. Mapping `yellow` to a crisp off-white brand tint (`mixHex(palette.textPrimary, palette.brandPale, 0.18)` in dark mode, `mixHex(palette.surfaceCard, palette.brandPrimary, 0.08)` in light mode) and `pink` to a deep muted brand shade (`mixHex(palette.brandSurface, palette.brandDeep, 0.22)` in dark mode, `mixHex(palette.surfaceAccent, palette.brandPrimary, 0.2)` in light mode) kept nested controls and plates legible without introducing rainbow hues.
 
+![The nutrition plan on plated Scope: the calorie target card with its darker lime plate behind it](/images/blog/2026/12/plated-nutrition-plan-scope.webp 'CalorieTargetCard: a primary card on a pink-slot plate')
+![Two switches on plated Scope, each with an off-white thumb inside a lime track](/images/blog/2026/12/plated-settings-switches.webp 'Switch: a yellow-slot thumb in a primary track')
+
 ### Charts (`chartSkinStyle`)
 
 In `components/charts/chartConstants.ts`, `chartSkinStyle(theme)` remaps `colors.status.*` series onto `tones.primary.fill`, `tones.pink.fill`, `tones.cyan.fill`, `tones.orange.fill`, `tones.yellow.fill`, and `tones.lilac.fill` on Retro.
@@ -138,6 +144,9 @@ export function chartSkinStyle(theme: Theme) {
   // ...Memphis tone remapping
 }
 ```
+
+![A calories bar chart with a weight line on plated Scope, the line in a rose colour that stands out from the lime bars](/images/blog/2026/12/plated-weight-calories-scope.webp 'Palette-derived: semantic colours')
+![The same calories and weight chart on Retro Dark in candy swatch colours](/images/blog/2026/12/plated-weight-calories-retro.webp 'Memphis: swatches')
 
 ## Tri-state settings (`boolean | null`) and caching
 
@@ -211,5 +220,8 @@ document.documentElement.setAttribute('data-skin', skin);
 ```
 
 - **Website CSS (`components/website/retroSkinCss.ts`)**: Rather than duplicating selectors, I parameterised `surfaceRulesFor`, `blogRulesFor`, `stateRulesFor`, and `landingRulesFor` over a `SkinCssTokens` table, emitting both `html[data-skin="memphis"]` (`MEMPHIS_TOKENS`) and `html[data-skin="plated"]` (`PLATED_TOKENS`), plus `platedToneRules()`. Every plated rule uses only `--c-*` CSS variables (`rgb(var(--c-accent-primary))`, `rgb(var(--c-bg-card))`, and so on) with zero hex literals — enforced by `components/website/__tests__/retroSkinCss.test.ts` against both `darkCssVariables` and `lightCssVariables`.
+
+![The Musclog website home page on Scope, with chamfered buttons and lime plates](/images/blog/2026/12/plated-website-scope.webp 'The plated skin on Scope')
+![The same website home page on Retro Dark, with candy coloured plates](/images/blog/2026/12/plated-website-retro-dark.webp 'The memphis skin on Retro Dark')
 
 If you want to see how the toggles look in the app and on the website, read [Plated style and background pattern for every theme](/blog/2026/12/plated-style-and-background-pattern-for-every-theme) or the original [Retro Dark announcement](/blog/2026/12/musclog-has-a-retro-theme-and-it-is-my-1990s-childhood-on-your-phone). All of the theme, skin, and prepaint code is in [the repository](https://github.com/blopa/musclog-app).

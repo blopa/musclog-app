@@ -151,17 +151,24 @@ export function MacroSplitBar({ macros }: { macros: MacroResult[] }) {
       </View>
       <View className="mt-2 flex-row justify-between px-0.5">
         {macros.map(({ macro, initial, pct }) => (
-          <Text
-            key={macro}
-            className="text-[10px] font-medium"
-            style={{
-              color: colors[macro],
-              fontSize: theme.typography.fontSize.xxs,
-              fontWeight: theme.typography.fontWeight.medium,
-            }}
-          >
-            {initial} {pct}%
-          </Text>
+          <View key={macro} className="flex-row items-center gap-1">
+            {isPlated(skin) ? (
+              <View
+                className="size-2.5 border"
+                style={{ backgroundColor: colors[macro], borderColor: skin.tones.dark.outline }}
+              />
+            ) : null}
+            <Text
+              className="text-[10px] font-medium"
+              style={{
+                color: isPlated(skin) ? theme.colors.text.primary : colors[macro],
+                fontSize: theme.typography.fontSize.xxs,
+                fontWeight: theme.typography.fontWeight.medium,
+              }}
+            >
+              {initial} {pct}%
+            </Text>
+          </View>
         ))}
       </View>
     </View>

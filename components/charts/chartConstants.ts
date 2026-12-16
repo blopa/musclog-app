@@ -1,4 +1,5 @@
 import type { Theme } from '@/theme';
+import { readableInk } from '@/theme.color';
 import { isPlated } from '@/utils/skin';
 
 export function chartSkinStyle(theme: Theme) {
@@ -46,6 +47,18 @@ export function chartSkinStyle(theme: Theme) {
     outlineColor: skin.outlineColor,
     outlineWidth: skin.outline.regular,
   };
+}
+
+export function chartLineInk(theme: Theme, lineColor: string) {
+  const { skin, colors } = theme;
+
+  if (!isPlated(skin)) {
+    return colors.background.card;
+  }
+
+  const tone = Object.values(skin.tones).find(({ fill }) => fill === lineColor);
+
+  return tone?.ink ?? readableInk(lineColor, ['#000000', '#ffffff']);
 }
 
 export const AREA_TOOLTIP_WIDTH = 120;

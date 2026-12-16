@@ -2,7 +2,8 @@ import { render } from '@testing-library/react';
 
 import { StackedBarLineChart } from '@/components/charts/StackedBarLineChart.web';
 import { useTheme } from '@/hooks/useTheme';
-import { THEMES } from '@/theme';
+import { resolveTheme, THEMES } from '@/theme';
+import { THEME_IDS } from '@/theme.registry';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
@@ -81,5 +82,20 @@ describe('StackedBarLineChart skin', () => {
     expect(container.innerHTML).toContain(theme.skin.tones!.primary.fill);
     expect(container.innerHTML).toContain(theme.skin.tones!.yellow.fill);
     expect(container.innerHTML).toContain(theme.skin.tones!.pink.fill);
+  });
+
+  it.each(THEME_IDS)('draws %s with the plated style switched on', (themeId) => {
+    jest.mocked(useTheme).mockReturnValue(resolveTheme(themeId, { isPlated: true }));
+    const { getByText } = render(
+      <StackedBarLineChart
+        data={[
+          { x: 0, segments: [1, 2, 3, 4], lineValue: 80 },
+          { x: 1, segments: [2, 3, 4, 5], lineValue: 90 },
+        ]}
+        interactive={false}
+      />
+    );
+
+    expect(getByText('Avg Heart Rate')).toBeTruthy();
   });
 });
