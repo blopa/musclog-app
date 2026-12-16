@@ -29,6 +29,7 @@ import { useBodyField } from '@/hooks/useBodyField';
 import { getHealthBodyMetricsPrefill } from '@/hooks/useHealthBodyMetricsPrefill';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { initialUsername } from '@/services/guestUsername';
 import { ageForCalculations, asBirthday, birthdayPickerDate } from '@/utils/ageGate';
 import { readBodyText } from '@/utils/bodyLimits';
 import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
@@ -38,7 +39,6 @@ import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes
 import { parseTrainingSetup, planWeightGoal } from '@/utils/onboardingTraining';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
-import { getDefaultUsernameForGender } from '@/utils/usernameUtils';
 
 type QuickSetupData = {
   gender?: Gender;
@@ -155,7 +155,6 @@ export default function QuickBodyStatsScreen() {
       const weightGoal = setupData.weightGoal ?? 'maintain';
 
       const existingUser = await UserService.getCurrentUser();
-      const randomName = getDefaultUsernameForGender(gender);
       const dob = birthday ? localDayStartMs(birthday) : null;
 
       if (existingUser) {
@@ -169,7 +168,7 @@ export default function QuickBodyStatsScreen() {
         });
       } else {
         await UserService.initializeUser({
-          fullName: randomName,
+          fullName: await initialUsername(gender),
           dateOfBirth: dob,
           gender,
           fitnessGoal,

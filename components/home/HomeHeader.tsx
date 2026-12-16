@@ -9,6 +9,7 @@ import { Sticker } from '@/components/skin/Sticker';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useDisplayName } from '@/hooks/useDisplayName';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
 import { isProduction } from '@/utils/app';
@@ -37,7 +38,7 @@ export function HomeHeader({ today }: { today: Date }) {
   const avatar = user?.avatarIcon
     ? getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor)
     : null;
-  const displayName = user?.fullName || t('common.guest');
+  const displayName = useDisplayName(user?.fullName);
   const initial = displayName.charAt(0).toUpperCase();
 
   let avatarContent;

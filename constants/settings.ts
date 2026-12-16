@@ -509,3 +509,5 @@ export const YEAR_REVIEW_DISMISSED_YEAR_SETTING_TYPE = 'year_review_dismissed_ye
 export const TRACKING_FOCUS_SETTING_TYPE = 'tracking_focus';
 
 export const SETUP_NUDGES_DISMISSED_SETTING_TYPE = 'setup_nudges_dismissed';
+
+export const GUEST_USERNAME_SETTING_TYPE = 'guest_username';

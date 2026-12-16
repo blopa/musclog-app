@@ -30,7 +30,6 @@ import { ScreenLayout } from '@/components/ScreenLayout';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
 import { CURRENT_ONBOARDING_VERSION } from '@/constants/misc';
 import { type TrackingFocus } from '@/constants/trackingFocus';
@@ -43,6 +42,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
+import { ensureGuestUsername } from '@/services/guestUsername';
 import { setTrackingFocus } from '@/services/trackingFocus';
 import { isProduction } from '@/utils/app';
 import {
@@ -381,6 +381,7 @@ export default function LandingScreen() {
 
     setSelectingFocus(true);
     try {
+      await ensureGuestUsername();
       await setOnboardingCompleted(CURRENT_ONBOARDING_VERSION);
       router.replace('/app');
     } catch (error) {
@@ -404,11 +405,12 @@ export default function LandingScreen() {
           >
             <View className="w-full max-w-md grow justify-between self-center px-6">
               <View className="flex-row items-center gap-2" style={{ minHeight: theme.size['12'] }}>
-                <View className="min-w-0 flex-1">
+                <View className="min-w-0 flex-1 items-start">
                   {isInitializing ? null : (
-                    <TextButton
+                    <Button
                       label={t('onboarding.landing.skipSetup')}
-                      tone="muted"
+                      variant="secondary"
+                      size="sm"
                       disabled={selectingFocus}
                       onPress={() => void handleSkipSetup()}
                       testID="onboarding-skip-setup"

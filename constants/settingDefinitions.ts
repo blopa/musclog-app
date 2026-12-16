@@ -43,6 +43,7 @@ import {
   FOOD_DIARY_COMPACT_SETTING_TYPE,
   FOOD_DIARY_GROUPING_SETTING_TYPE,
   type FoodDiaryGrouping,
+  GUEST_USERNAME_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
   HOME_HEATMAPS_SETTING_TYPE,
   type HomeHeatmapLayout,
@@ -389,6 +390,7 @@ export const SETTINGS = {
     parse: parseDismissedSetupNudges,
     serialize: serializeDismissedSetupNudges,
   } satisfies SettingDefinition<SetupNudgeTrigger[]>,
+  guestUsername: textSetting(GUEST_USERNAME_SETTING_TYPE),
 } as const;
 
 export type SettingName = keyof typeof SETTINGS;

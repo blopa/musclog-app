@@ -45,6 +45,7 @@ import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { type Gender } from '@/database/models';
 import { UserService } from '@/database/services/UserService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useDisplayName } from '@/hooks/useDisplayName';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
@@ -143,6 +144,7 @@ export default function ProfileScreen() {
   const { metrics, isLoading: isLoadingMetrics } = useUserMetrics();
   const { isSyncing, syncInBackground } = useSyncTracking();
   const { needsSetup, finishSetup } = useNeedsSetup();
+  const displayName = useDisplayName(dbUser?.fullName);
   const weightPrediction = useWeightPrediction();
   const [metricsSheet, setMetricsSheet] = useState<keyof typeof METRICS_MODALS | null>(null);
   const ActiveMetricsModal = metricsSheet ? METRICS_MODALS[metricsSheet] : null;
@@ -445,7 +447,7 @@ export default function ProfileScreen() {
                     className="shrink px-1 text-center text-xl font-semibold text-text-primary"
                     style={displayFont}
                   >
-                    {dbUser?.fullName || t('common.guest')}
+                    {displayName}
                   </Text>
                   {isSupporter ? <SupporterBadge /> : null}
                 </View>

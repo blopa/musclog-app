@@ -5,6 +5,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { DEFAULT_LANG } from '@/lang/lang';
+import { initialUsername } from '@/services/guestUsername';
 import type { FitnessDetails } from '@/types/fitnessDetails';
 
 import { asBirthday } from './ageGate';
@@ -26,7 +27,6 @@ import {
   storedHeightToCm,
   storedWeightToKg,
 } from './unitConversion';
-import { getDefaultUsernameForGender } from './usernameUtils';
 
 export function formatDateOfBirthFromTimestamp(
   timestamp: number,
@@ -185,7 +185,7 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
     }
 
     user = await UserService.initializeUser({
-      fullName: fullName ?? getDefaultUsernameForGender(data.gender),
+      fullName: fullName ?? (await initialUsername(data.gender)),
       dateOfBirth: data.dateOfBirthMs ?? null,
       gender: data.gender,
       fitnessGoal: data.fitnessGoal,

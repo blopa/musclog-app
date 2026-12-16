@@ -13,7 +13,7 @@ import {
 } from '@/utils/fitnessProfilePersistence';
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { setUnits: jest.fn() },
+  SettingsService: { setUnits: jest.fn(), get: jest.fn() },
 }));
 
 jest.mock('@/database/services/UserMetricService', () => ({
@@ -36,6 +36,7 @@ const mockGetMetricsHistory = UserMetricService.getMetricsHistory as jest.Mocked
 const mockCreateMetric = UserMetricService.createMetric as jest.MockedFunction<any>;
 const mockUpdateMetric = UserMetricService.updateMetric as jest.MockedFunction<any>;
 const mockSetUnits = SettingsService.setUnits as jest.MockedFunction<any>;
+const mockSettingsGet = SettingsService.get as jest.MockedFunction<any>;
 
 const metric = (value: number, unit: string) => ({
   getDecrypted: jest.fn(async () => ({ value, unit })),
@@ -444,6 +445,24 @@ describe('persistFitnessProfile', () => {
     const arg = mockInitializeUser.mock.calls[0][0];
     expect(arg.fullName.length).toBeGreaterThan(0);
     expect(arg.dateOfBirth).toBeNull();
+  });
+
+  it('keeps the username shown while setup was skipped when the person gave no name', async () => {
+    mockGetCurrentUser.mockResolvedValue(null);
+    mockSettingsGet.mockResolvedValueOnce('PowerBuilder4821');
+
+    await persistFitnessProfile({ ...full, fullName: undefined });
+
+    expect(mockInitializeUser.mock.calls[0][0].fullName).toBe('PowerBuilder4821');
+  });
+
+  it('prefers a name the person typed over the stored username', async () => {
+    mockGetCurrentUser.mockResolvedValue(null);
+    mockSettingsGet.mockResolvedValueOnce('PowerBuilder4821');
+
+    await persistFitnessProfile({ ...full, fullName: 'Ana' });
+
+    expect(mockInitializeUser.mock.calls[0][0].fullName).toBe('Ana');
   });
 
   it('keeps a stored birthday when none is given for an existing user', async () => {
