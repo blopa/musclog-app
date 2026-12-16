@@ -73,6 +73,19 @@ describe('onboarding training flow wiring', () => {
     expect(landing).not.toContain('initializeUser');
   });
 
+  it('landing spends the onboarding celebration when it skips setup, before opening Home, so Home draws no confetti', () => {
+    const landing = read('app/app/onboarding/landing.tsx');
+    const skipAt = landing.indexOf('const handleSkipSetup');
+    const skip = landing.slice(skipAt, landing.indexOf('router.replace', skipAt));
+
+    expect(skip).toContain('setOnboardingCompleted(CURRENT_ONBOARDING_VERSION)');
+    expect(skip).toContain('completeActivity(ConfettiActivity.ONBOARDING_CONFIRMED)');
+    expect(skip).toContain('completeActivity(ConfettiActivity.ONBOARDING_COMPLETED)');
+    expect(skip.indexOf('setOnboardingCompleted')).toBeLessThan(
+      skip.indexOf('completeActivity(ConfettiActivity.ONBOARDING_CONFIRMED)')
+    );
+  });
+
   it('landing shows the skip as the first full-width button above the focus choices, not in the header row', () => {
     const landing = read('app/app/onboarding/landing.tsx');
     const testIdAt = landing.indexOf('testID="onboarding-skip-setup"');

@@ -34,6 +34,7 @@ import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import { CURRENT_ONBOARDING_VERSION } from '@/constants/misc';
 import { type TrackingFocus } from '@/constants/trackingFocus';
+import { ConfettiActivity, useConfettiInteractions } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { seedDevData } from '@/database/seeders/dev';
 import { seedProductionData } from '@/database/seeders/prod';
@@ -255,6 +256,7 @@ export default function LandingScreen() {
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
+  const { completeActivity } = useConfettiInteractions();
   const { height: windowHeight, fontScale } = useWindowDimensions();
   const poseHeight = Math.min(
     LANDING_POSE_MAX_HEIGHT,
@@ -384,6 +386,8 @@ export default function LandingScreen() {
     try {
       await ensureGuestUsername();
       await setOnboardingCompleted(CURRENT_ONBOARDING_VERSION);
+      await completeActivity(ConfettiActivity.ONBOARDING_COMPLETED);
+      await completeActivity(ConfettiActivity.ONBOARDING_CONFIRMED);
       router.replace('/app');
     } catch (error) {
       handleError(error, 'landing.skipSetup', {
@@ -392,7 +396,7 @@ export default function LandingScreen() {
     } finally {
       setSelectingFocus(false);
     }
-  }, [router, selectingFocus, t]);
+  }, [completeActivity, router, selectingFocus, t]);
 
   return (
     <ScreenLayout>
