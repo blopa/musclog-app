@@ -14,7 +14,10 @@
  *
  * `isPlated` turns on the plated look (outline, plate, cut corners, display
  * font, decoration, see `theme.skin.js`) and `hasBackground` the patterned
- * screen background, drawn at `backgroundStrength` (its opacity, 0 to 1). They are independent: either can be on without the other.
+ * screen background, drawn at `backgroundStrength` (its opacity, 0 to 1). They
+ * are independent: either can be on without the other. `skinPalette` picks
+ * whether plated tones and background strokes come from the theme's own palette
+ * (`theme`) or the Retro candy swatches (`memphis`).
  */
 
 const BASES = Object.freeze({
@@ -63,9 +66,10 @@ const BASES = Object.freeze({
  *   isPlated: boolean;
  *   hasBackground: boolean;
  *   backgroundStrength: number;
+ *   skinPalette: 'theme' | 'memphis';
  *   colorScheme: Partial<Palette>;
  * }} file
- * @returns {{ readonly mode: 'dark' | 'light'; readonly isPlated: boolean; readonly hasBackground: boolean; readonly backgroundStrength: number; readonly palette: Readonly<Palette> }}
+ * @returns {{ readonly mode: 'dark' | 'light'; readonly isPlated: boolean; readonly hasBackground: boolean; readonly backgroundStrength: number; readonly skinPalette: 'theme' | 'memphis'; readonly palette: Readonly<Palette> }}
  */
 function defineTheme(file) {
   const base = BASES[file.extends];
@@ -75,6 +79,7 @@ function defineTheme(file) {
     isPlated: file.isPlated,
     hasBackground: file.hasBackground,
     backgroundStrength: file.backgroundStrength,
+    skinPalette: file.skinPalette ?? 'theme',
     palette: Object.freeze(/** @type {Palette} */ ({ ...base.colorScheme, ...file.colorScheme })),
   });
 }
@@ -94,9 +99,14 @@ const THEME_DEFINITIONS = Object.freeze({
 
 const THEME_IDS = Object.freeze(Object.keys(THEME_DEFINITIONS));
 
-/** The skin a theme is drawn with: `memphis` when it is plated, else `flat`. */
+/** The skin a theme is drawn with: `memphis` or `plated` when plated, else `flat`. */
 function skinIdOf(themeId) {
-  return THEME_DEFINITIONS[themeId].isPlated ? 'memphis' : 'flat';
+  const definition = THEME_DEFINITIONS[themeId];
+  if (!definition.isPlated) {
+    return 'flat';
+  }
+
+  return definition.skinPalette === 'memphis' ? 'memphis' : 'plated';
 }
 
 /**

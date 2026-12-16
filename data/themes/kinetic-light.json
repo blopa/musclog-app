@@ -4,6 +4,7 @@
   "isPlated": false,
   "hasBackground": false,
   "backgroundStrength": 0.5,
+  "skinPalette": "theme",
   "colorScheme": {
     "surfaceAccent": "#d1eee0",
     "brandPrimary": "#047857",

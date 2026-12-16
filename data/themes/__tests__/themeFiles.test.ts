@@ -10,6 +10,7 @@ type ThemeFile = {
   isPlated: boolean;
   hasBackground: boolean;
   backgroundStrength: number;
+  skinPalette: string;
   colorScheme: Scheme;
 };
 
@@ -59,6 +60,7 @@ describe('theme files', () => {
       'hasBackground',
       'isPlated',
       'mode',
+      'skinPalette',
     ]);
     expect(typeof theme.isPlated).toBe('boolean');
     expect(typeof theme.hasBackground).toBe('boolean');
@@ -67,6 +69,10 @@ describe('theme files', () => {
     expect(theme.backgroundStrength).toBeLessThanOrEqual(1);
     expect(THEME_DEFINITIONS[name.replace('.json', '') as 'kinetic-depth'].backgroundStrength).toBe(
       theme.backgroundStrength
+    );
+    expect(['theme', 'memphis']).toContain(theme.skinPalette);
+    expect(THEME_DEFINITIONS[name.replace('.json', '') as 'kinetic-depth'].skinPalette).toBe(
+      theme.skinPalette
     );
     expect(theme.extends).toBe(theme.mode);
     expect(base).toBeDefined();
@@ -111,15 +117,23 @@ describe('theme files', () => {
     }
   });
 
-  it('plates and backgrounds only the two Retro themes', () => {
+  it('plates and backgrounds Scope and the two Retro themes', () => {
     const plated = THEME_IDS.filter((id) => THEME_DEFINITIONS[id as 'kinetic-retro'].isPlated);
+    const memphis = THEME_IDS.filter(
+      (id) => THEME_DEFINITIONS[id as 'kinetic-retro'].skinPalette === 'memphis'
+    );
 
-    expect(plated).toEqual(['kinetic-retro', 'kinetic-retro-light']);
+    expect(plated).toEqual(['kinetic-scope', 'kinetic-retro', 'kinetic-retro-light']);
+    expect(memphis).toEqual(['kinetic-retro', 'kinetic-retro-light']);
     for (const id of THEME_IDS) {
       const def = THEME_DEFINITIONS[id as 'kinetic-retro'];
       expect({ id, hasBackground: def.hasBackground }).toEqual({
         id,
         hasBackground: def.isPlated,
+      });
+      expect({ id, skinPalette: def.skinPalette }).toEqual({
+        id,
+        skinPalette: memphis.includes(id) ? 'memphis' : 'theme',
       });
     }
   });

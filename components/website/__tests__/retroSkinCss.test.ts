@@ -44,23 +44,29 @@ describe('retroSkinCss', () => {
     expect(used.filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css))).toEqual([]);
   });
 
-  it('styles nothing unless the page is drawn with the memphis skin', () => {
+  it('styles nothing unless the page is drawn with the memphis or plated skin', () => {
     const selectors = selectorsOf(css);
 
     expect(selectors.length).toBeGreaterThan(40);
-    expect(selectors.filter((s) => !s.startsWith('html[data-skin="memphis"]'))).toEqual([]);
+    expect(
+      selectors.filter(
+        (s) =>
+          !s.startsWith('html[data-skin="memphis"]') && !s.startsWith('html[data-skin="plated"]')
+      )
+    ).toEqual([]);
   });
 
   it('keeps the app pages out of every rule but the desktop landing panel', () => {
-    expect(
-      selectorsOf(css).filter(
-        (s) =>
-          s !== 'html[data-skin="memphis"].hide-desktop-wrapper' &&
-          !s.startsWith('html[data-skin="memphis"].hide-desktop-wrapper ') &&
-          !s.startsWith('html[data-skin="memphis"].hide-desktop-wrapper[data-theme-id=') &&
-          !s.startsWith('html[data-skin="memphis"] .expo-web-landing-')
-      )
-    ).toEqual([]);
+    const isAllowedSelector = (s: string) =>
+      ['html[data-skin="memphis"]', 'html[data-skin="plated"]'].some(
+        (skin) =>
+          s === `${skin}.hide-desktop-wrapper` ||
+          s.startsWith(`${skin}.hide-desktop-wrapper `) ||
+          s.startsWith(`${skin}.hide-desktop-wrapper[data-theme-id=`) ||
+          s.startsWith(`${skin} .expo-web-landing-`)
+      );
+
+    expect(selectorsOf(css).filter((s) => !isAllowedSelector(s))).toEqual([]);
   });
 
   it('draws hard offset plates, never a blurred halo', () => {
@@ -107,5 +113,26 @@ describe('retroSkinCss', () => {
       `html[data-skin="memphis"].hide-desktop-wrapper[data-theme-id="kinetic-retro-light"] :focus-visible`
     );
     expect(css).toContain(`outline:3px solid ${MEMPHIS_SWATCHES.purple} !important`);
+  });
+
+  it('emits plated skin rules with zero hex literals and only real theme CSS variables', () => {
+    const platedLines = css.split('\n').filter((line) => line.includes('html[data-skin="plated"]'));
+
+    expect(platedLines.length).toBeGreaterThan(30);
+    const platedCss = platedLines.join('\n');
+    expect(platedCss).toContain('html[data-skin="plated"].hide-desktop-wrapper .site-card');
+    expect(platedCss).toContain('html[data-skin="plated"].hide-desktop-wrapper .site-tone-primary');
+    expect(platedCss).toContain('html[data-skin="plated"] .expo-web-landing-name');
+    expect(platedCss.match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();
+
+    const referencedVars = Array.from(
+      platedCss.matchAll(/var\((--c-[a-zA-Z0-9-]+)\)/g),
+      (match) => match[1]
+    );
+    expect(referencedVars.length).toBeGreaterThan(10);
+    for (const variable of referencedVars) {
+      expect(variable in darkCssVariables).toBe(true);
+      expect(variable in lightCssVariables).toBe(true);
+    }
   });
 });

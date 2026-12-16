@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 
-const mockTheme = () => require('@/theme').THEMES['kinetic-scope'];
+const mockTheme = () => require('@/theme').THEMES['kinetic-depth'];
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => mockTheme() }));
 

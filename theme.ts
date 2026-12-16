@@ -427,11 +427,7 @@ export type Theme = ReturnType<typeof createTheme>;
 export const THEMES = Object.fromEntries(
   THEME_IDS.map((themeId) => {
     const palette = themeColorsById[themeId];
-    const skin = resolveSkin(THEME_DEFINITIONS[themeId], {
-      card: palette.background.card,
-      ink: palette.text.primary,
-      inkSecondary: palette.text.secondary,
-    });
+    const skin = resolveSkin(THEME_DEFINITIONS[themeId]);
 
     return [themeId, createTheme(palette, skin)];
   })

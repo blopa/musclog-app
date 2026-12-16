@@ -64,6 +64,8 @@ describe('themePrepainter', () => {
 
   it.each([
     ['kinetic-retro', 'memphis'],
+    ['kinetic-scope', 'plated'],
+    ['kinetic-depth', 'flat'],
     ['kinetic-volt', 'flat'],
   ] as const)('names the skin of %s before the first paint', (themeId, skin) => {
     storeMirror({

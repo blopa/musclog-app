@@ -31,4 +31,24 @@ describe('chartSkinStyle', () => {
       outlineWidth: theme.skin.outline.regular,
     });
   });
+
+  it('keeps the theme own chart colors and outline on palette-derived plated skins', () => {
+    const theme = THEMES['kinetic-scope'];
+    const style = chartSkinStyle(theme);
+
+    expect(style).toEqual({
+      palette: [
+        theme.colors.accent.primary,
+        theme.colors.status.info,
+        theme.colors.status.purple,
+        theme.colors.status.warning,
+        theme.colors.status.rose,
+        theme.colors.status.indigo,
+      ],
+      semanticColors: new Map(),
+      outlineColor: theme.skin.outlineColor,
+      outlineWidth: theme.skin.outline.regular,
+    });
+    expect(style?.palette).not.toContain(theme.skin.tones!.paper.fill);
+  });
 });

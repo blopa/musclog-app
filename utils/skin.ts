@@ -1,6 +1,17 @@
-import { FLAT_SKIN, MEMPHIS_SKIN, MEMPHIS_SWATCHES, MEMPHIS_TONES } from '@/theme.skin';
+import { THEME_DEFINITIONS } from '@/theme.registry';
+import {
+  createBackgroundPalette,
+  createPaletteTones,
+  FLAT_SKIN,
+  MEMPHIS_SKIN,
+  MEMPHIS_SWATCHES,
+  MEMPHIS_TONES,
+  PLATED_SKIN,
+} from '@/theme.skin';
 
 export type SkinId = Skin['id'];
+
+export type SkinPaletteId = 'theme' | 'memphis';
 
 export type PlateSize = 'sm' | 'md' | 'lg';
 
@@ -10,6 +21,21 @@ export type SkinTone = {
   inkSoft: string;
   outline: string;
   plate: string;
+};
+
+export type SkinBackground = {
+  grainInk: string;
+  grainInkOpacity: number;
+  grainTint: string;
+  grainTintOpacity: number;
+  line: string;
+  lineOpacity: number;
+  outline: string;
+  outlineOpacity: number;
+  curve: string;
+  curveOpacity: number;
+  dots: string;
+  dotsOpacity: number;
 };
 
 export type ToneName = keyof typeof MEMPHIS_TONES | 'dark';
@@ -29,6 +55,7 @@ type SkinShape = {
   decorDensity: number;
   hasBackground: boolean;
   backgroundStrength: number;
+  background: SkinBackground;
 };
 
 export type FlatSkin = SkinShape & {
@@ -39,9 +66,9 @@ export type FlatSkin = SkinShape & {
 };
 
 export type PlatedSkin = SkinShape & {
-  id: 'memphis';
+  id: 'plated' | 'memphis';
   displayFont: { family: string };
-  swatches: typeof MEMPHIS_SWATCHES;
+  swatches: typeof MEMPHIS_SWATCHES | null;
   tones: Record<ToneName, SkinTone>;
 };
 
@@ -65,30 +92,62 @@ type SkinGround = {
   inkSecondary: string;
 };
 
+type ThemePalette = (typeof THEME_DEFINITIONS)['kinetic-depth']['palette'];
+
 export type SkinLook = {
   isPlated: boolean;
   hasBackground: boolean;
   backgroundStrength: number;
+  skinPalette?: SkinPaletteId;
+  mode?: 'dark' | 'light';
+  palette?: ThemePalette;
 };
 
 export function resolveSkin(
-  { isPlated: plated, hasBackground, backgroundStrength }: SkinLook,
-  ground: SkinGround
+  {
+    isPlated: plated,
+    hasBackground,
+    backgroundStrength,
+    skinPalette = 'memphis',
+    mode = 'dark',
+    palette,
+  }: SkinLook,
+  ground?: SkinGround
 ): Skin {
+  const effectivePalette = palette ?? THEME_DEFINITIONS['kinetic-depth'].palette;
+  const background = createBackgroundPalette(skinPalette, effectivePalette, mode);
+
   if (plated) {
+    if (skinPalette === 'theme' && palette) {
+      return {
+        ...PLATED_SKIN,
+        hasBackground,
+        backgroundStrength,
+        background,
+        outlineColor: mode === 'dark' ? palette.surfaceBase : palette.textPrimary,
+        swatches: null,
+        tones: createPaletteTones(palette, mode),
+      };
+    }
+
+    const card = ground?.card ?? effectivePalette.surfaceCard;
+    const ink = ground?.ink ?? effectivePalette.textPrimary;
+    const inkSecondary = ground?.inkSecondary ?? effectivePalette.textSecondary;
+
     return {
       ...MEMPHIS_SKIN,
       hasBackground,
       backgroundStrength,
+      background,
       outlineColor: MEMPHIS_SWATCHES.black,
       swatches: MEMPHIS_SWATCHES,
       tones: {
         ...MEMPHIS_TONES,
         dark: {
-          fill: ground.card,
-          ink: ground.ink,
-          inkSoft: ground.inkSecondary,
-          outline: ground.ink,
+          fill: card,
+          ink,
+          inkSoft: inkSecondary,
+          outline: ink,
           plate: MEMPHIS_SWATCHES.purple,
         },
       },
@@ -99,6 +158,7 @@ export function resolveSkin(
     ...FLAT_SKIN,
     hasBackground,
     backgroundStrength,
+    background,
     outlineColor: 'transparent',
     swatches: null,
     tones: null,

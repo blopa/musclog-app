@@ -3,32 +3,41 @@
 See [Design system](DESIGN.md) for the broader design system.
 
 A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
-type and press motion. `theme.skin.js` defines them (plain JavaScript, like `theme.shape.js`), a theme file's `isPlated`
-and `hasBackground` flags pick its skin and `utils/skin.ts` resolves it into `useTheme().skin`. Seven themes use `flat`, which is the
-app as it has always looked and has every number at zero. Both Retro themes use `memphis`: thick black outlines, hard
-coloured offset plates instead of soft shadows, chamfered and slanted slabs, squiggles, triangles, halftone dots, spark
-dashes and stairs, sticker icons and a heavy italic display face. The plan and its status are in
-`docs/RETRO_THEME_PLAN.md`. The two flags are independent: `isPlated` picks the plated geometry, and `hasBackground` alone draws `MemphisBackground`.
+type and press motion. `theme.skin.js` defines the three skins (`FLAT_SKIN`, `PLATED_SKIN`, `MEMPHIS_SKIN`, plain JavaScript
+like `theme.shape.js`); a theme file's `isPlated`, `hasBackground` and `skinPalette` (`'theme' | 'memphis'`) flags pick its
+skin (`skinIdOf` in `theme.registry.js`), and `utils/skin.ts` (`resolveSkin`) resolves it into `useTheme().skin`. Six themes
+use `flat`, which is the app as it has always looked and has every number at zero. Scope (`kinetic-scope`) uses `plated`
+(`skinPalette: 'theme'`), and both Retro themes use `memphis` (`skinPalette: 'memphis'`). Both plated skins share the same
+geometry and display face — thick outlines, hard offset plates instead of soft shadows, chamfered and slanted slabs,
+squiggles, triangles, halftone dots, spark dashes and stairs, sticker icons and a heavy italic display face — while
+`skinPalette` decides their colours: `plated` derives `tones` (`createPaletteTones`) and `MemphisBackground` strokes
+(`createBackgroundPalette`, stored on `skin.background`) from the theme's own neutral surfaces and brand ramp, whereas
+`memphis` uses `MEMPHIS_SWATCHES` and `MEMPHIS_TONES`. The plan and its status are in `docs/RETRO_THEME_PLAN.md`. The flags
+are independent: `isPlated` picks the plated geometry, and `hasBackground` alone draws `MemphisBackground`.
 
-| Skin number                    | flat | memphis          |
-| ------------------------------ | ---- | ---------------- |
-| `outline` regular / strong     | 0    | 2 / 3            |
-| `plateOffset` sm / md / lg     | 0    | 4 / 6 / 8        |
-| `cut` chamfer / slant / jitter | 0    | 12 / 8 / 3       |
-| `pressTravel`                  | 0    | 1                |
-| `decorDensity`                 | 0    | 1                |
-| `displayFont`                  | none | Rubik 800 italic |
+| Skin property                  | flat                              | plated                            | memphis                              |
+| ------------------------------ | --------------------------------- | --------------------------------- | ------------------------------------ |
+| `outline` regular / strong     | 0                                 | 2 / 3                             | 2 / 3                                |
+| `plateOffset` sm / md / lg     | 0                                 | 4 / 6 / 8                         | 4 / 6 / 8                            |
+| `cut` chamfer / slant / jitter | 0                                 | 12 / 8 / 3                        | 12 / 8 / 3                           |
+| `pressTravel`                  | 0                                 | 1                                 | 1                                    |
+| `decorDensity`                 | 0                                 | 1                                 | 1                                    |
+| `displayFont`                  | none                              | Rubik 800 italic                  | Rubik 800 italic                     |
+| `tones` / `swatches`           | `null` / `null`                   | `createPaletteTones` / `null`     | `MEMPHIS_TONES` / `MEMPHIS_SWATCHES` |
+| `skin.background`              | theme (`createBackgroundPalette`) | theme (`createBackgroundPalette`) | memphis (`createBackgroundPalette`)  |
 
 - **Components read numbers, never a theme id.** `isPlated(skin)` and the offsets decide what is drawn; a new look is a
   new skin, not a branch. `deslopGuards.test.ts` fails on a theme id spelled in a component outside the theme picker.
-- **The type says which skin it is.** `Skin` is `FlatSkin | PlatedSkin`, and only a plated one has `tones`, `swatches`
-  and a display face. `isPlated(skin)` narrows to it, so a component drawn under both writes its flat colour in the other
-  arm; a component drawn only when plated calls `usePlatedSkin()` (it throws on a flat skin) and needs no fallback.
-- **A skin's colours are its own.** `MEMPHIS_SWATCHES` (the twelve Memphi colours) and `MEMPHIS_TONES` (a fill, its ink,
-  a softer ink and the plate behind it) live in `theme.skin.js`; ink is black on every swatch except purple, which takes
-  white. Components receive a tone and never write a hex (the guard fails on one under `components/skin/`). Bright
-  surfaces carry their own ink: the Daily Summary card reads `colorfulCard.ink`, which equals the text ink on the flat
-  themes, and `theme.audit.js` checks it.
+- **The type says which skin it is.** `Skin` is `FlatSkin | PlatedSkin`, and only a plated one (`id: 'plated' | 'memphis'`)
+  has `tones` and a display face (`swatches` is non-null only on `memphis`). `isPlated(skin)` narrows to `PlatedSkin`, so a
+  component drawn under both writes its flat colour in the other arm; a component drawn only when plated calls
+  `usePlatedSkin()` (it throws on a flat skin) and needs no fallback.
+- **A skin's colours are its own.** For `memphis`, `MEMPHIS_SWATCHES` (the twelve Memphi colours) and `MEMPHIS_TONES` (a
+  fill, its ink, a softer ink and the plate behind it) live in `theme.skin.js`; ink is black on every swatch except purple,
+  which takes white. For `plated`, `createPaletteTones` derives the same tone slots from the theme's neutral surfaces and
+  brand ramp, and `createBackgroundPalette` populates `skin.background` for both palettes. Components receive a tone and
+  never write a hex (the guard fails on one under `components/skin/`). Bright surfaces carry their own ink: the Daily
+  Summary card reads `colorfulCard.ink`, which equals the text ink on the flat themes, and `theme.audit.js` checks it.
 - **The plate is a layer, never a shadow.** A sibling `View` or a path in the slab's SVG, offset down and right, with the
   wrapper padded by the offset so a press (the face moving by `pressTravel` times the offset) never moves the layout.
   No `shadowColor`, `boxShadow` or `elevation`, so the halo rule stands and Android 8 draws the same thing. Reduced
@@ -89,15 +98,19 @@ dashes and stairs, sticker icons and a heavy italic display face. The plan and i
   (`components/modals/DialogSurface.tsx`) in both skins, and rows that lean in turn take `tiltFor(index)`.
 - **Decoration is furniture.** Static, hidden from assistive technology (`DECORATIVE_SVG_PROPS`), `pointerEvents="none"`,
   behind the content, and nothing at all when `decorDensity` is 0. A guard checks every file under `components/skin/decor/`.
-- **One display face, for headings and hero numerals.** Rubik ExtraBold Italic, loaded only while the memphis skin is
-  active, with the system bold italic until it arrives; body text, inputs and tabular numbers keep the system font.
-- **The launcher icon follows the skin.** A flat theme recolours the glossy tile; the memphis icon is drawn from the
-  skin's own tones (`scripts/theme-icon-memphis.js`): the cut slab on its plate, sticker lettering and a little decoration.
-- Radii and border widths stay the global ones. The public website draws the same skin when Retro is picked, from one
-  stylesheet (`components/website/retroSkinCss.ts`) keyed on `<html data-skin="memphis">`: pages name their blocks with
-  inert `site-*` classes and carry no Retro styles of their own. Behind every page `WebsiteWrapper` draws the app's
-  `MemphisBackground`, repeated at its own 360 by 760 size (stretched over a desktop window it would grow about five
-  times), so an outlined control with no solid fill of its own takes `site-solid` to stay opaque. The background has
+- **One display face, for headings and hero numerals.** Rubik ExtraBold Italic, loaded only while a plated skin
+  (`plated` or `memphis`) is active, with the system bold italic until it arrives; body text, inputs and tabular numbers
+  keep the system font.
+- **The launcher icon follows the skin.** A `flat` or `plated` theme recolours the glossy tile from its palette; the
+  `memphis` icon is drawn from its own tones (`scripts/theme-icon-memphis.js`): the cut slab on its plate, sticker
+  lettering and a little decoration.
+- Radii and border widths stay the global ones. The public website draws the same plated look from one stylesheet
+  (`components/website/retroSkinCss.ts`): `memphis` styles `<html data-skin="memphis">` with `MEMPHIS_SWATCHES` and
+  `MEMPHIS_TONES`, and `plated` uses CSS variables derived from the theme under `html[data-skin="plated"]`. Pages name
+  their blocks with inert `site-*` classes and carry no skin styles of their own. Behind every page `WebsiteWrapper` draws
+  the app's `MemphisBackground` (coloured from `skin.background`), repeated at its own 360 by 760 size (stretched over a
+  desktop window it would grow about five times), so an outlined control with no solid fill of its own takes `site-solid`
+  to stay opaque. The background has
   four drawings (`components/skin/memphisArt.ts`) sharing its colours and line weights: when the app starts it picks
   three different ones, for screens, full-screen modals and bottom sheets (`MemphisBackground`'s `surface`), and keeps
   them until it is closed, while the website always repeats the first, so it does not change from page to page. A new
