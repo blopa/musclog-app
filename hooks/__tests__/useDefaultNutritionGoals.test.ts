@@ -24,6 +24,22 @@ jest.mock('@/hooks/useUser', () => ({
   useUser: () => ({ user: mockUser }),
 }));
 
+type MockUserMetrics = {
+  metrics: { weight?: number; height?: number; bodyFat?: number } | null;
+  isLoading: boolean;
+};
+
+const defaultUserMetrics: MockUserMetrics = {
+  metrics: { weight: 80, height: 180 },
+  isLoading: false,
+};
+
+let mockUserMetrics: MockUserMetrics = defaultUserMetrics;
+
+jest.mock('@/hooks/useUserMetrics', () => ({
+  useUserMetrics: () => mockUserMetrics,
+}));
+
 type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void };
 
 function deferred<T>(): Deferred<T> {
@@ -65,6 +81,7 @@ describe('useDefaultNutritionGoals', () => {
     jest.clearAllMocks();
     weightGates.length = 0;
     mockUser = makeUser();
+    mockUserMetrics = defaultUserMetrics;
     getLatest.mockImplementation((type: string) => {
       if (type === 'weight') {
         return nextWeightGate().promise;
@@ -147,5 +164,44 @@ describe('useDefaultNutritionGoals', () => {
 
     expect(result.current.isLoading).toBe(true);
     expect(result.current.needsBodyData).toBe(false);
+  });
+
+  it('computes the plan once weight and height are written after the profile was created', async () => {
+    mockUserMetrics = { metrics: null, isLoading: false };
+    getLatest.mockResolvedValue(null);
+
+    const { result, rerender } = renderHook(() => useDefaultNutritionGoals('maintain'));
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.planData).toBeNull();
+    expect(result.current.needsBodyData).toBe(true);
+
+    getLatest.mockImplementation((type: string) => {
+      if (type === 'weight') {
+        return Promise.resolve(weightMetric(80));
+      }
+
+      if (type === 'height') {
+        return Promise.resolve(height);
+      }
+
+      return Promise.resolve(null);
+    });
+    mockUserMetrics = { metrics: { weight: 80, height: 180 }, isLoading: false };
+    rerender();
+
+    await waitFor(() => expect(result.current.planData).not.toBeNull());
+    expect(result.current.needsBodyData).toBe(false);
+    expect(result.current.planData?.currentWeightKg).toBe(80);
+  });
+
+  it('does not read body data or report it missing while the metrics are still loading', () => {
+    mockUserMetrics = { metrics: null, isLoading: true };
+
+    const { result } = renderHook(() => useDefaultNutritionGoals('maintain'));
+
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.needsBodyData).toBe(false);
+    expect(getLatest).not.toHaveBeenCalled();
   });
 });

@@ -11,6 +11,7 @@ routes:
   - /app/progress
 sources:
   - components/modals/CircadianScienceModal.tsx
+  - components/cards/CaloriesBurnedCard.tsx
   - app/app/(tabs)/progress.tsx
   - components/progress/
   - components/strength/StrengthLevelSummary.tsx
@@ -33,6 +34,7 @@ tests:
   - components/progress/__tests__/muscleLoadCopy.test.ts
   - components/progress/__tests__/weightTrendChartModel.test.ts
   - components/progress/__tests__/ProgressEmptyPeriodNotice.dom.test.tsx
+  - components/cards/__tests__/CaloriesBurnedCard.needsData.dom.test.tsx
   - utils/__tests__/progressEmptyPeriod.test.ts
   - database/repositories/__tests__/MuscleLoadRepository.integration.test.ts
 settings: [chart_tooltip_position]
@@ -58,7 +60,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 - `date-range`: presets 7D, 30D, 90D, 6M, 1Y and ALL, plus "Custom" with start and end date. "Weekly averages" averages each week before drawing (`ProgressDateFilter`). When a range other than ALL holds no weigh-ins or body fat, no food, or no workouts, a notice at the top of the scroll names each missing kind (`progress.emptyPeriod.*`) with a "Show all time" button (`ProgressEmptyPeriodNotice`).
 - `weight-trend`: "Weight trend" card with the trend line, "Scale weight", and a seven-day change. Body fat ("Body fat") and FFMI ("FFMI") sit beside it.
-- `calories-burned`: "Calories burned today" card (`CaloriesBurnedCard`) with the energy the body spent so far today. With no profile and not enough history there is no figure: the card says what is missing and offers "Finish setup" (`burned-finish-setup`). The expenditure figures in the metabolic summary are left out the same way when unknown.
+- `calories-burned`: "Calories burned today" card (`CaloriesBurnedCard`) with the energy the body spent so far today. With no profile and not enough history there is no figure: the card says what is missing and offers "Finish setup" (`burned-finish-setup`). With a profile that lacks a weight or height (a restored or imported one) it offers "Open profile" (`burned-open-profile`) instead, which opens Profile and never restarts setup. The expenditure figures in the metabolic summary are left out the same way when unknown.
 - `nutrition-charts`: calories and macros over time, and the combined "Weight/calories" and "Macros/weight" views.
 - `workout-charts`: "Workout volume" per session and "Sets per muscle group" for the period.
 - `muscle-load`: "Recent training load" card (`MuscleLoadCard`) and "Weekly sets per muscle" (`WeeklyMuscleSetsCard`). These count training, they do not say whether a muscle is recovered.

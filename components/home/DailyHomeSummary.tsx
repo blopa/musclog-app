@@ -11,6 +11,9 @@ import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSetupNudge } from '@/hooks/useSetupNudge';
 
+const SETUP_NUDGE_TRIGGERS_WITH_FOOD = ['food', 'workout'] as const;
+const SETUP_NUDGE_TRIGGERS_WITHOUT_FOOD = ['workout'] as const;
+
 type DailyHomeSummaryProps = {
   date: Date;
   summary: DailyNutritionSummary;
@@ -30,7 +33,9 @@ export function DailyHomeSummary({
 }: DailyHomeSummaryProps) {
   const { t } = useTranslation();
   const { needsSetup, finishSetup } = useNeedsSetup();
-  const { trigger: setupNudge, dismiss: dismissSetupNudge } = useSetupNudge(['food', 'workout']);
+  const { trigger: setupNudge, dismiss: dismissSetupNudge } = useSetupNudge(
+    intuitiveEatingMode ? SETUP_NUDGE_TRIGGERS_WITHOUT_FOOD : SETUP_NUDGE_TRIGGERS_WITH_FOOD
+  );
   const {
     calories: dailyCalories,
     macros: dailyMacros,
@@ -59,11 +64,9 @@ export function DailyHomeSummary({
   }
 
   if (!nutritionGoal) {
-    const hideNudge = intuitiveEatingMode && setupNudge === 'food';
-
     return (
       <AnimatedContent>
-        {setupNudge && !hideNudge ? (
+        {setupNudge ? (
           <SetupNudgeCard
             trigger={setupNudge}
             onFinish={finishSetup}

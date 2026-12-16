@@ -1,14 +1,22 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Text, View } from 'react-native';
 
 import { EditFitnessDetailsBody } from '@/components/EditFitnessDetailsBody';
 import { FormFooter } from '@/components/theme/FormFooter';
 import type { FitnessDetails } from '@/types/fitnessDetails';
-import { isBodyTextWrong } from '@/utils/bodyLimits';
+import { type BodyMeasure, bodyRangeText, isBodyTextWrong } from '@/utils/bodyLimits';
 
 import { FullScreenModal } from './FullScreenModal';
 
 export type { FitnessDetails } from '../../types/fitnessDetails';
+
+const BODY_MEASURES = ['weight', 'height'] as const;
+
+const BODY_LABEL_KEYS = {
+  weight: 'editFitnessDetails.currentWeight',
+  height: 'editFitnessDetails.height',
+} as const satisfies Record<BodyMeasure, string>;
 
 type EditFitnessDetailsModalProps = {
   visible: boolean;
@@ -34,14 +42,15 @@ export function EditFitnessDetailsModal({
     onClose();
   };
 
-  const handleFloatingSave = () => {
-    const units = currentFormData?.units;
-    const isBodyWrong =
+  const units = currentFormData?.units;
+  const wrongMeasures = BODY_MEASURES.filter(
+    (measure) =>
       units !== undefined &&
-      (['weight', 'height'] as const).some((measure) =>
-        isBodyTextWrong(measure, currentFormData?.[measure] ?? '', units, { zeroIsUnset: true })
-      );
-    if (isBodyWrong) {
+      isBodyTextWrong(measure, currentFormData?.[measure] ?? '', units, { zeroIsUnset: true })
+  );
+
+  const handleFloatingSave = () => {
+    if (wrongMeasures.length > 0) {
       setSubmitAttempt((attempt) => attempt + 1);
       return;
     }
@@ -67,7 +76,20 @@ export function EditFitnessDetailsModal({
       onClose={onClose}
       title={t('editFitnessDetails.title')}
       footer={
-        <FormFooter label={t('editFitnessDetails.saveChanges')} onPress={handleFloatingSave} />
+        <View className="gap-2">
+          {units !== undefined && submitAttempt > 0
+            ? wrongMeasures.map((measure) => (
+                <Text
+                  key={measure}
+                  accessibilityRole="alert"
+                  className="text-center text-sm text-status-error"
+                >
+                  {t(BODY_LABEL_KEYS[measure])}: {bodyRangeText(t, measure, units)}
+                </Text>
+              ))
+            : null}
+          <FormFooter label={t('editFitnessDetails.saveChanges')} onPress={handleFloatingSave} />
+        </View>
       }
     >
       <EditFitnessDetailsBody

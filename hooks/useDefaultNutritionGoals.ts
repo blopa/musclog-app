@@ -5,6 +5,7 @@ import { EatingPhase, FitnessGoal, Gender, LiftingExperience } from '@/database/
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useSettings } from '@/hooks/useSettings';
+import { useUserMetrics } from '@/hooks/useUserMetrics';
 import {
   calculateNutritionPlan,
   eatingPhaseToWeightGoal,
@@ -45,6 +46,7 @@ type LoadInput = {
   eatingPhase: EatingPhase;
   disableMinimumCalories: boolean;
   useBfForCalculations: boolean;
+  bodyMetricsKey: string;
 };
 
 function getEmptyDefaults(eatingPhase: EatingPhase): Defaults {
@@ -145,19 +147,33 @@ async function loadDefaults(input: LoadInput): Promise<Loaded> {
 
 export function useDefaultNutritionGoals(eatingPhase: EatingPhase = 'maintain') {
   const { user, isLoading: isLoadingUser } = useUser();
+  const { metrics, isLoading: isLoadingMetrics } = useUserMetrics();
   const { disableMinimumCalories, useBfForCalculations } = useSettings();
 
-  const input = useMemo<LoadInput>(
-    () => ({ user, eatingPhase, disableMinimumCalories, useBfForCalculations }),
-    [user, eatingPhase, disableMinimumCalories, useBfForCalculations]
+  const bodyMetricsKey = `${metrics?.weight ?? ''}/${metrics?.height ?? ''}/${metrics?.bodyFat ?? ''}`;
+
+  const input = useMemo<LoadInput | null>(
+    () =>
+      isLoadingMetrics
+        ? null
+        : { user, eatingPhase, disableMinimumCalories, useBfForCalculations, bodyMetricsKey },
+    [
+      user,
+      eatingPhase,
+      disableMinimumCalories,
+      useBfForCalculations,
+      bodyMetricsKey,
+      isLoadingMetrics,
+    ]
   );
 
   const initial = useMemo(() => emptyLoaded(eatingPhase), [eatingPhase]);
 
-  const { value, isLoading } = useKeyedAsync(input, loadDefaults, initial, {
+  const { value, isLoading: isComputing } = useKeyedAsync(input, loadDefaults, initial, {
     scope: 'useDefaultNutritionGoals.compute',
   });
 
+  const isLoading = isLoadingMetrics || isComputing;
   const needsBodyData = !isLoadingUser && !isLoading && value.planData === null;
 
   return { defaults: value.defaults, isLoading, planData: value.planData, needsBodyData };

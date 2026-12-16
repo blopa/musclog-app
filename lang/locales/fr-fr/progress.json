@@ -9,6 +9,7 @@
     "caloriesBurnedToday": "Calories brûlées aujourd'hui",
     "caloriesBurnedSubtitle": "Basé sur une TDEE de {{tdee}}/jour",
     "caloriesBurnedNeedsData": "Musclog a besoin de ton poids, de ta taille et de ton profil pour estimer les calories que tu dépenses.",
+    "caloriesBurnedOpenProfile": "Ouvrir le profil",
     "pastTdeeWindow": "Mesuré d'après ton suivi entre le {{start}} et le {{end}}. Note ton alimentation et pèse-toi pendant une ou deux semaines pour la mettre à jour.",
     "caloriesBurnedProgress": "{{percent}} % de la journée écoulée",
     "circadianModal": {

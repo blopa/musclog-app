@@ -1,6 +1,7 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
+import { useRouter } from 'expo-router';
 import { Flame, Info } from 'lucide-react-native';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -18,6 +19,7 @@ import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useTheme } from '@/hooks/useTheme';
+import { PROFILE_ROUTE, toHref } from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
@@ -33,7 +35,9 @@ export function CaloriesBurnedCard() {
     historicalWindow,
     isLoading: isLoadingTdee,
   } = useEmpiricalTDEE({ fallbackValue: planData?.tdee ?? null });
-  const { finishSetup } = useNeedsSetup();
+  const { needsSetup, finishSetup } = useNeedsSetup();
+  const router = useRouter();
+  const openProfile = useCallback(() => router.navigate(toHref(PROFILE_ROUTE)), [router]);
 
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -68,9 +72,9 @@ export function CaloriesBurnedCard() {
     <View className="gap-3">
       <Text className="text-sm text-text-secondary">{t('progress.caloriesBurnedNeedsData')}</Text>
       <Button
-        label={t('common.finishSetup')}
-        onPress={finishSetup}
-        testID="burned-finish-setup"
+        label={needsSetup ? t('common.finishSetup') : t('progress.caloriesBurnedOpenProfile')}
+        onPress={needsSetup ? finishSetup : openProfile}
+        testID={needsSetup ? 'burned-finish-setup' : 'burned-open-profile'}
         variant="secondary"
         size="sm"
         width="full"

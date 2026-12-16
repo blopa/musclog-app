@@ -137,4 +137,81 @@ describe('EditFitnessDetailsModal body limits', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ height: '175', weight: '70' }));
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('shows no alert before the first save attempt', async () => {
+    await act(async () => {
+      render(
+        <EditFitnessDetailsModal
+          visible
+          onClose={onClose}
+          onSave={onSave}
+          initialData={initialData}
+        />
+      );
+    });
+
+    expect(screen.queryAllByRole('alert')).toHaveLength(0);
+  });
+
+  it('shows one alert line for an out-of-range height after Save', async () => {
+    await act(async () => {
+      render(
+        <EditFitnessDetailsModal
+          visible
+          onClose={onClose}
+          onSave={onSave}
+          initialData={initialData}
+        />
+      );
+    });
+
+    await press(SAVE);
+
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].textContent).toBe(`editFitnessDetails.height: ${RANGE}`);
+  });
+
+  it('shows an alert line for an out-of-range weight after Save', async () => {
+    await act(async () => {
+      render(
+        <EditFitnessDetailsModal
+          visible
+          onClose={onClose}
+          onSave={onSave}
+          initialData={{ ...initialData, weight: '5', height: '170' }}
+        />
+      );
+    });
+
+    await press(SAVE);
+
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].textContent).toBe(`editFitnessDetails.currentWeight: ${RANGE}`);
+  });
+
+  it('removes the alert once the wrong height is corrected', async () => {
+    await act(async () => {
+      render(
+        <EditFitnessDetailsModal
+          visible
+          onClose={onClose}
+          onSave={onSave}
+          initialData={initialData}
+        />
+      );
+    });
+
+    await press(SAVE);
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText('editFitnessDetails.height'), {
+        target: { value: '175' },
+      });
+    });
+
+    expect(screen.queryAllByRole('alert')).toHaveLength(0);
+  });
 });

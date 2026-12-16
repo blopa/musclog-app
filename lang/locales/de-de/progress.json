@@ -9,6 +9,7 @@
     "caloriesBurnedToday": "Heute verbrannte Kalorien",
     "caloriesBurnedSubtitle": "Basierend auf einem Gesamtumsatz von {{tdee}}/Tag",
     "caloriesBurnedNeedsData": "Musclog braucht dein Gewicht, deine Größe und deine Profildaten, um deinen Kalorienverbrauch zu schätzen.",
+    "caloriesBurnedOpenProfile": "Profil öffnen",
     "pastTdeeWindow": "Gemessen anhand deiner Erfassung zwischen {{start}} und {{end}}. Erfasse eine oder zwei Wochen lang dein Essen und wiege dich, um das zu aktualisieren.",
     "caloriesBurnedProgress": "{{percent}} % des Tages vergangen",
     "circadianModal": {

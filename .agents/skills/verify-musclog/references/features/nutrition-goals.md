@@ -20,6 +20,7 @@ sources:
   - database/services/NutritionTargetService.ts
   - database/services/NutritionCheckinService.ts
   - hooks/useEmpiricalTDEE.ts
+  - hooks/useDefaultNutritionGoals.ts
   - utils/nutritionCalculator.ts
   - utils/nutritionSafety.ts
   - utils/nutritionGoalHelpers.ts
@@ -28,6 +29,7 @@ sources:
 tests:
   - database/services/__tests__/NutritionGoalService.test.ts
   - database/services/__tests__/NutritionCheckinService.test.ts
+  - hooks/__tests__/useDefaultNutritionGoals.test.ts
   - components/__tests__/NutritionGoalsBody.dom.test.tsx
   - components/modals/__tests__/NutritionGoalsTabContent.loadMore.dom.test.tsx
   - components/__tests__/nutritionGoalsMacroDraft.test.ts
@@ -111,7 +113,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - Form and modals: `components/NutritionGoalsBody.tsx`, `components/modals/NutritionGoalsModal.tsx`, `components/modals/GoalsManagementModal.tsx`, `components/modals/CheckinDetailsModal.tsx`.
 - Writers: `database/services/NutritionGoalService.ts` (`updateGoal` is the one edit path), `NutritionTargetService.ts` (resolves the target on every consumer), `NutritionCheckinService.ts`.
 - Calculation: `utils/nutritionCalculator.ts` (`getMinCalories`, the formula), `utils/nutritionSafety.ts` (`goalSafetyWarnings`), `utils/dynamicNutritionTarget.ts`.
-- Empirical TDEE: `hooks/useEmpiricalTDEE.ts`, `utils/historicalNutritionParams.ts`.
+- Empirical TDEE: `hooks/useEmpiricalTDEE.ts`, `utils/historicalNutritionParams.ts`. The formula plan Home, Progress and the goal sheets read is `hooks/useDefaultNutritionGoals.ts`, which reloads when the latest weight, height or body fat changes and reports `needsBodyData` while there is no weight and height.
 - Fasted-day coverage: `database/nutritionDayCoverage.ts`.
 
 ## Gotchas

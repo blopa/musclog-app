@@ -31,6 +31,7 @@ tests:
   - components/home/__tests__/homeNutritionOwnership.test.ts
   - components/home/__tests__/HomeBody.dom.test.tsx
   - components/home/__tests__/homeSections.test.ts
+  - components/home/__tests__/DailyHomeSummary.setupNudge.dom.test.tsx
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
   - constants/__tests__/homeActions.test.ts
