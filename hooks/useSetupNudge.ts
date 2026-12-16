@@ -4,6 +4,7 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
+import { useSettings } from '@/hooks/useSettings';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import { inBackground } from '@/utils/inBackground';
 import { pickSetupNudge, type SetupNudgeTrigger, trackedSetupNudges } from '@/utils/setupNudge';
@@ -22,7 +23,9 @@ async function dismissTrackedSetupNudges() {
 }
 
 export function useSetupNudge(triggers: readonly SetupNudgeTrigger[]) {
+  const { intuitiveEatingMode } = useSettings();
   const { needsSetup, finishSetup } = useNeedsSetup();
+  const offered = intuitiveEatingMode ? triggers.filter((trigger) => trigger !== 'food') : triggers;
   const { data: trigger } = useTableQuery<SetupNudgeTrigger | null>({
     tables: TABLES,
     load: async () => {
@@ -31,10 +34,11 @@ export function useSetupNudge(triggers: readonly SetupNudgeTrigger[]) {
         SettingsService.get(SETTINGS.setupNudgesDismissed),
       ]);
 
-      return pickSetupNudge(triggers, activity, dismissed);
+      return pickSetupNudge(offered, activity, dismissed);
     },
     empty: null,
     scope: 'useSetupNudge',
+    key: offered.join(','),
     enabled: needsSetup,
   });
 

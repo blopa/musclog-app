@@ -65,10 +65,10 @@ describe('DailyHomeSummary setup nudge', () => {
     expect(useSetupNudge).toHaveBeenCalledWith(['food', 'workout']);
   });
 
-  it('considers only the workout nudge in intuitive eating mode', () => {
+  it('passes the same triggers in intuitive eating mode, leaving the food rule to useSetupNudge', () => {
     renderSummary(true);
 
-    expect(useSetupNudge).toHaveBeenCalledWith(['workout']);
+    expect(useSetupNudge).toHaveBeenCalledWith(['food', 'workout']);
   });
 
   it('shows the returned workout nudge in intuitive eating mode', () => {

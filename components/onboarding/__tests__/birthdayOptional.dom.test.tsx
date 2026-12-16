@@ -98,6 +98,9 @@ jest.mock('@/services/onboardingAnswersApply', () => ({
   commitOnboardingProfile: (answers: Record<string, unknown>) => mockCommitProfile(answers),
 }));
 jest.mock('@/utils/onboardingService', () => ({ setCurrentOnboardingStep: jest.fn() }));
+jest.mock('@/services/guestUsername', () => ({
+  initialUsername: jest.fn().mockResolvedValue('Guest'),
+}));
 jest.mock('@/utils/onboardingDraft', () => ({
   pickBodyStats: (answers: object) => answers,
   readBodyStatsDraft: () => mockReadBodyStatsDraft(),

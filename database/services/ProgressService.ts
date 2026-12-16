@@ -11,7 +11,7 @@ import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { withFastedZeroDays } from '@/database/nutritionDayCoverage';
 import { CycleRepository, readPeriods } from '@/database/repositories/CycleRepository';
-import { ageForCalculations } from '@/utils/ageGate';
+import { calculationProfile } from '@/utils/calculationProfile';
 import {
   dayKeyRange,
   localDayKeyPlusCalendarDays,
@@ -756,15 +756,14 @@ export class ProgressService {
         ? empiricalDayEntries.length
         : empiricalDays;
 
-    const gender = user?.gender || 'other';
+    const profile = calculationProfile(user);
     const weightKg = finalWeight || initialWeight || (await UserMetricService.getLatestWeightKg());
-    const age = ageForCalculations(user?.dateOfBirth);
 
     let bmr: number | null = null;
     if (weightKg && isValidBodyFat(finalFat)) {
       bmr = calculateBMRKatchMcArdle(weightKg, finalFat);
     } else if (weightKg && heightCm > 0) {
-      bmr = calculateBMR(gender, weightKg, heightCm, age);
+      bmr = calculateBMR(profile.gender, weightKg, heightCm, profile.age);
     }
 
     const usedEmpirical =
@@ -778,12 +777,13 @@ export class ProgressService {
           finalWeight,
           initialFatPercentage: initialFat,
           finalFatPercentage: finalFat,
-          liftingExperience: user?.liftingExperience || 'intermediate',
+          liftingExperience: profile.liftingExperience,
         })
       : null;
 
-    const statisticalTdee =
-      user && bmr ? calculateTDEE({ bmr, activityLevel: user.activityLevel || 2 }) : null;
+    const statisticalTdee = bmr
+      ? calculateTDEE({ bmr, activityLevel: profile.activityLevel })
+      : null;
     const tdee = empiricalTdee ?? statisticalTdee;
 
     let weightChangeWeekly = 0;

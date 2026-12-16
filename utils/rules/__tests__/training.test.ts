@@ -266,8 +266,24 @@ describe('assumedProfile rules', () => {
   it('pins what the plan loads assume about a person who has given no details', () => {
     expect(trainingRules.assumedProfile).toEqual({
       bodyWeightKg: 70,
+      heightCm: 170,
+      gender: 'other',
+      activityLevel: 2,
+      fitnessGoal: 'general',
       liftingExperience: 'beginner',
     });
+  });
+
+  it.each([99, 251])('rejects heightCm %s', (value) => {
+    const raw = clone();
+    raw.assumedProfile.heightCm = value;
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+
+  it.each([0, 6])('rejects activityLevel %s', (value) => {
+    const raw = clone();
+    (raw.assumedProfile as Record<string, unknown>).activityLevel = value;
+    expect(() => parseTrainingRules(raw)).toThrow();
   });
 
   it.each([29, 151])('rejects bodyWeightKg %s', (value) => {

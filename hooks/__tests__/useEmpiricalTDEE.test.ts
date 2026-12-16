@@ -131,27 +131,21 @@ describe('useEmpiricalTDEE', () => {
     });
   });
 
-  describe('without a user', () => {
-    it('reports no TDEE by default', async () => {
-      mockUser = null;
+  describe('without a user row', () => {
+    it('reports the same TDEE as a user row with the assumed profile', async () => {
       mockedLoad.mockResolvedValue(null);
 
-      const { result } = renderHook(() => useEmpiricalTDEE());
+      mockUser = defaultMockUser;
+      const withRow = renderHook(() => useEmpiricalTDEE({ fallbackValue: 2300 }));
+      await waitFor(() => expect(withRow.result.current.isLoading).toBe(false));
 
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-      expect(result.current.tdee).toBeNull();
-      expect(result.current.usedEmpiricalData).toBe(false);
-    });
-
-    it('reports the fallback value as the TDEE', async () => {
       mockUser = null;
-      mockedLoad.mockResolvedValue(null);
+      const withoutRow = renderHook(() => useEmpiricalTDEE({ fallbackValue: 2300 }));
+      await waitFor(() => expect(withoutRow.result.current.isLoading).toBe(false));
 
-      const { result } = renderHook(() => useEmpiricalTDEE({ fallbackValue: 2300 }));
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-      expect(result.current.tdee).toBe(2300);
-      expect(result.current.usedEmpiricalData).toBe(false);
+      expect(withoutRow.result.current.error).toBeNull();
+      expect(withoutRow.result.current.tdee).toBe(withRow.result.current.tdee);
+      expect(withoutRow.result.current.usedEmpiricalData).toBe(false);
     });
   });
 });

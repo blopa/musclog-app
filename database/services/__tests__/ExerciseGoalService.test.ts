@@ -405,6 +405,15 @@ describe('1RM goal evaluation', () => {
     expect(await ExerciseGoalService.evaluate1rmGoal(goal({ exerciseId: null }))).toBeNull();
   });
 
+  it('uses the assumed gender when there is no user row', async () => {
+    (UserService.getCurrentUser as jest.Mock).mockResolvedValue(null);
+    (WorkoutAnalytics.getProgressiveOverloadData as jest.Mock).mockResolvedValue([]);
+
+    const inputs = await ExerciseGoalService.load1rmGoalInputs(goal());
+
+    expect(inputs?.userGender).toBe('other');
+  });
+
   it('gathers what the projection needs', async () => {
     (WorkoutAnalytics.getProgressiveOverloadData as jest.Mock).mockResolvedValue([point(30, 100)]);
     const inputs = await ExerciseGoalService.load1rmGoalInputs(goal());

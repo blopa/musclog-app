@@ -8,7 +8,6 @@ import { DEFAULT_LANG } from '@/lang/lang';
 import { initialUsername } from '@/services/guestUsername';
 import type { FitnessDetails } from '@/types/fitnessDetails';
 
-import { asBirthday } from './ageGate';
 import { parseBodyText } from './bodyLimits';
 import {
   formatLocalCalendarDayNumericIntl,
@@ -19,14 +18,7 @@ import {
   parseLocalCalendarDate,
 } from './calendarDate';
 import { getCurrentTimezone } from './timezone';
-import {
-  cmToDisplay,
-  displayToCm,
-  displayToKg,
-  kgToDisplay,
-  storedHeightToCm,
-  storedWeightToKg,
-} from './unitConversion';
+import { displayToCm, displayToKg } from './unitConversion';
 
 export function formatDateOfBirthFromTimestamp(
   timestamp: number,
@@ -74,64 +66,6 @@ export function parseDobDisplayStringToPickerDate(dobString: string): Date {
   }
 
   return localCalendarDayDate(new Date());
-}
-
-export async function loadFitnessDetailsInitialData(
-  units: 'imperial' | 'metric',
-  localeTag: string = DEFAULT_LANG
-): Promise<Partial<FitnessDetails>> {
-  const user = await UserService.getCurrentUser();
-  const latestWeight = await UserMetricService.getLatest('weight');
-  const latestHeight = await UserMetricService.getLatest('height');
-  const latestBodyFat = await UserMetricService.getLatest('body_fat');
-
-  const [weightDec, heightDec, bodyFatDec] = await Promise.all([
-    latestWeight?.getDecrypted(),
-    latestHeight?.getDecrypted(),
-    latestBodyFat?.getDecrypted(),
-  ]);
-
-  const defaultWeightKg = 70;
-  const defaultHeightCm = 170;
-  const weightDisplay =
-    weightDec != null
-      ? kgToDisplay(storedWeightToKg(weightDec.value, weightDec.unit), units)
-      : kgToDisplay(defaultWeightKg, units);
-  const heightDisplay =
-    heightDec != null
-      ? cmToDisplay(storedHeightToCm(heightDec.value, heightDec.unit), units)
-      : cmToDisplay(defaultHeightCm, units);
-
-  if (user) {
-    return {
-      dob:
-        asBirthday(user.dateOfBirth) !== null
-          ? formatDateOfBirthFromTimestamp(user.dateOfBirth as number, localeTag)
-          : '',
-      units,
-      weight: String(weightDisplay),
-      height: String(heightDisplay),
-      fatPercentage: bodyFatDec ? bodyFatDec.value : undefined,
-      weightGoal: user.weightGoal ?? 'maintain',
-      fitnessGoal: user.fitnessGoal,
-      activityLevel: user.activityLevel ?? 2,
-      gender: user.gender,
-      experience: user.liftingExperience ?? 'intermediate',
-    };
-  }
-
-  return {
-    dob: '',
-    units,
-    weight: String(weightDisplay),
-    height: String(heightDisplay),
-    fatPercentage: bodyFatDec ? bodyFatDec.value : undefined,
-    weightGoal: 'maintain',
-    fitnessGoal: 'general',
-    activityLevel: 2,
-    gender: 'other',
-    experience: 'intermediate',
-  };
 }
 
 export type FitnessProfileWrite = {

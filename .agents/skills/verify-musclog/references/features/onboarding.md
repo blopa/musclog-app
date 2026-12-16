@@ -47,6 +47,7 @@ sources:
   - hooks/useDisplayName.ts
   - services/guestUsername.ts
   - utils/setupNudge.ts
+  - utils/calculationProfile.ts
   - utils/bodyLimits.ts
   - hooks/useBodyField.ts
   - components/modals/HeightPickerInput.tsx
@@ -66,6 +67,7 @@ tests:
   - hooks/__tests__/useDisplayName.test.ts
   - services/__tests__/guestUsername.test.ts
   - utils/__tests__/setupNudge.test.ts
+  - utils/__tests__/calculationProfile.test.ts
   - utils/__tests__/bodyLimits.test.ts
   - components/onboarding/__tests__/bodyStatsLimits.dom.test.tsx
   - components/onboarding/__tests__/SetupNudgeCard.dom.test.tsx
@@ -88,14 +90,14 @@ A new install opens on the landing screen, which asks "What would you like to tr
 - Landing demo seed: on web only, `/app/onboarding/landing?demoModeEnabled=true` seeds demo data and goes to Home (`utils/file.web.ts`). On native the seed is off (`utils/file.ts`).
 - The landing screen's import actions are shown on the landing screen; the "from another phone" option is the optical transfer receiver.
 - The Musclog AI step appears only while the free tier is available; Musclog Iron (premium) is offered only where the UI flag allows it.
-- Onboarding ends by setting `onboardingCompleted`; until then the tabs are not reachable. Skipping sets it too, so every screen has to work with no user record.
+- Onboarding ends by setting `onboardingCompleted`; until then the tabs are not reachable. Skipping sets it too, so every screen has to work with no user record: a calculation needs only the logged weight and height and reads gender, age, activity, experience and goal through `calculationProfile` (`utils/calculationProfile.ts`, defaults from `assumedProfile`), never from a user row.
 - Age: the setup says "16 or older" on the landing screen. Birthday is optional; an unanswered birthday is not treated as an age.
 
 ## Sub-features
 
 - `landing`: asks "What would you like to track?" ("Workouts", "Nutrition" or "Workouts & Nutrition"), plus header import actions ("Import data", "Import data from another phone"), "View terms", "View privacy", and the anonymous crash-reports notice (`onboarding.landing.crashReports`, filled from live Settings labels).
-- `skip-setup`: `onboarding-skip-setup`, the full-width outline "Skip setup for now" button with a trailing arrow (transparent with a border, so quieter than the focus cards; it was a filled secondary button), the first button on the landing screen, above the three focus choices (it was a small text link, then a small button in the header row; the header row now holds only the two import keys; a label that does not fit one line wraps to two), completes onboarding and opens Home with no profile and no welcome confetti (it spends the two onboarding confetti activities first, `ConfettiActivity.ONBOARDING_COMPLETED` and `ONBOARDING_CONFIRMED`, which Home's web effect would otherwise celebrate). It first stores a generated username (`guest_username`, `ensureGuestUsername`, the same generator as the default name of a new profile, for example `StrongLifter4821`), which Home's greeting and Profile show in place of a name (`useDisplayName`; "Guest" only if none is stored). Finishing setup gives the new profile that same name unless the person typed one (`initialUsername`). Home, the Food diary, Profile and the Progress calories-burned card then show a "Finish setup" action back to `/app/onboarding/setup-method` (`useNeedsSetup`).
-- `setup-nudge`: after "Skip setup for now", an inline card (`SetupNudgeCard`, "Finish setup" or "Not now") asks for body data once something is tracked: food on the diary and Home, a workout on its summary and Home. It needs no user record. Intuitive eating leaves the food one out, so a tracked workout still shows the workout one. "Not now" covers everything tracked so far (`setup_nudges_dismissed`).
+- `skip-setup`: `onboarding-skip-setup`, the full-width outline "Skip setup for now" button with a trailing arrow (transparent with a border, so quieter than the focus cards; it was a filled secondary button), the first button on the landing screen, above the three focus choices (it was a small text link, then a small button in the header row; the header row now holds only the two import keys; a label that does not fit one line wraps to two), completes onboarding and opens Home with no profile and no welcome confetti (it spends the onboarding confetti activities first, `spendOnboardingCelebration` in `ConfettiInteractionsContext`, which Home's web effect would otherwise celebrate). It first stores a generated username (`guest_username`, `ensureGuestUsername`, the same generator as the default name of a new profile, for example `StrongLifter4821`), which Home's greeting and Profile show in place of a name (`useDisplayName`; "Guest" only if none is stored). Finishing setup gives the new profile that same name unless the person typed one (`initialUsername`). Home, the Food diary, Profile and the Progress calories-burned card then show a "Finish setup" action back to `/app/onboarding/setup-method` (`useNeedsSetup`).
+- `setup-nudge`: after "Skip setup for now", an inline card (`SetupNudgeCard`, "Finish setup" or "Not now") asks for body data once something is tracked: food on the diary and Home, a workout on its summary and Home. It needs no user record. Intuitive eating leaves the food one out (`useSetupNudge` applies it, for every caller), so a tracked workout still shows the workout one. "Not now" covers everything tracked so far (`setup_nudges_dismissed`).
 - `setup-method`: `/app/onboarding/setup-method` (`app/app/onboarding/setup-method.tsx`) offers "Personalized setup", "Quick setup", and "Set up with AI". It reads the `focus` route param first, then the stored `tracking_focus`. Each option's note shows the step count from `onboardingScreens(method, focus)` (Quick 7/5/5; Personalized 11/9/9 for `both`/`workout`/`nutrition`), and the Personalized note depends on the focus (`onboarding.setupMethod.personalizedNote.both|workout|nutrition`).
 - `quick-setup`: preferences, training setup, goals (skipped on `workout`), body stats (always kept), AI step, nutrition results (skipped on `workout`), first workout (skipped on `nutrition`).
 - `personalized-setup`: the quick path plus experience, cycle question/setup, AI step, and coach persona; up to 11 steps (`both`) or 9 (`workout`/`nutrition`).
@@ -136,7 +138,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 5. Demo data (web). Open `/app/onboarding/landing?demoModeEnabled=true`: demo data is seeded and Home opens.
 6. Skip AI. Choose no AI in the Musclog AI step (the three choices are Musclog Iron, the free tier, or no AI): the rest of Musclog works without AI.
 7. Recovery. A failed import shows an error and should leave the current data in place; the backup is read before any wipe (per AGENTS.md; not run here).
-8. Skip setup. Landing → "Skip setup for now" → Home. The summary card says to add your details and offers "Finish setup"; the Food diary shows what was eaten without targets; Home and Profile show the generated username (for example `StrongLifter4821`). Logging food, workouts and notes works. Suggested workout loads assume the values in `data/rules/training.json` → `assumedProfile` and age 30, and the app does not say so.
+8. Skip setup. Landing → "Skip setup for now" → Home. The summary card says to add your details and offers "Finish setup"; the Food diary shows what was eaten without targets; Home and Profile show the generated username (for example `StrongLifter4821`). Logging food, workouts and notes works. Suggested workout loads assume the values in `data/rules/training.json` → `assumedProfile` and age 30, and the app does not say so. Logging a weight and a height by hand (Profile → body metrics) is enough for targets, the formula TDEE, calories burned and the workout energy estimate to appear, calculated with the same assumed values.
 
 ## Programmatic interaction
 

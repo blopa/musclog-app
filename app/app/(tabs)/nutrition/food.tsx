@@ -362,7 +362,7 @@ export default function FoodScreen() {
   };
   const { needsSetup, finishSetup } = useNeedsSetup();
   const setupNudge = useSetupNudge(['food']);
-  const showSetupNudge = setupNudge.trigger !== null && !intuitiveEatingMode;
+  const showSetupNudge = setupNudge.trigger !== null;
   const intakePrompt = needsSetup
     ? {
         note: t('dailySummaryCard.finishSetupNote'),

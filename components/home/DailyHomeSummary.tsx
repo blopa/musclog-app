@@ -7,12 +7,10 @@ import { DailySummaryEmptyState } from '@/components/cards/DailySummaryCard/Dail
 import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import type { DailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
-import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSetupNudge } from '@/hooks/useSetupNudge';
 
-const SETUP_NUDGE_TRIGGERS_WITH_FOOD = ['food', 'workout'] as const;
-const SETUP_NUDGE_TRIGGERS_WITHOUT_FOOD = ['workout'] as const;
+const SETUP_NUDGE_TRIGGERS = ['food', 'workout'] as const;
 
 type DailyHomeSummaryProps = {
   date: Date;
@@ -32,10 +30,11 @@ export function DailyHomeSummary({
   onSetGoals,
 }: DailyHomeSummaryProps) {
   const { t } = useTranslation();
-  const { needsSetup, finishSetup } = useNeedsSetup();
-  const { trigger: setupNudge, dismiss: dismissSetupNudge } = useSetupNudge(
-    intuitiveEatingMode ? SETUP_NUDGE_TRIGGERS_WITHOUT_FOOD : SETUP_NUDGE_TRIGGERS_WITH_FOOD
-  );
+  const {
+    trigger: setupNudge,
+    dismiss: dismissSetupNudge,
+    finishSetup,
+  } = useSetupNudge(SETUP_NUDGE_TRIGGERS);
   const {
     calories: dailyCalories,
     macros: dailyMacros,
@@ -73,10 +72,7 @@ export function DailyHomeSummary({
             onDismiss={dismissSetupNudge}
           />
         ) : (
-          <DailySummaryEmptyState
-            needsSetup={needsSetup}
-            onSetGoals={needsSetup ? finishSetup : onSetGoals}
-          />
+          <DailySummaryEmptyState onSetGoals={onSetGoals} />
         )}
       </AnimatedContent>
     );

@@ -79,10 +79,9 @@ describe('onboarding training flow wiring', () => {
     const skip = landing.slice(skipAt, landing.indexOf('router.replace', skipAt));
 
     expect(skip).toContain('setOnboardingCompleted(CURRENT_ONBOARDING_VERSION)');
-    expect(skip).toContain('completeActivity(ConfettiActivity.ONBOARDING_CONFIRMED)');
-    expect(skip).toContain('completeActivity(ConfettiActivity.ONBOARDING_COMPLETED)');
+    expect(skip).toContain('spendOnboardingCelebration()');
     expect(skip.indexOf('setOnboardingCompleted')).toBeLessThan(
-      skip.indexOf('completeActivity(ConfettiActivity.ONBOARDING_CONFIRMED)')
+      skip.indexOf('spendOnboardingCelebration()')
     );
   });
 

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
+import { calculationProfile } from '@/utils/calculationProfile';
 import {
   getLatestHistoricalNutritionWindow,
   type HistoricalNutritionParams,
@@ -82,7 +83,7 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
       calculationError: null as string | null,
     };
 
-    if (!user || !metrics?.weight || !metrics?.height) {
+    if (!metrics?.weight || !metrics?.height) {
       return result;
     }
 
@@ -91,9 +92,10 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
     }
 
     try {
+      const profile = calculationProfile(user);
       const tdeeParams: TDEEParams = {
-        activityLevel: user.activityLevel,
-        liftingExperience: user.liftingExperience,
+        activityLevel: profile.activityLevel,
+        liftingExperience: profile.liftingExperience,
       };
 
       if (historicalData) {

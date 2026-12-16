@@ -4,6 +4,7 @@ import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
 import type { MuscleGroup } from '@/database/models/Exercise';
 import ExerciseGoal, { type ExerciseGoalType } from '@/database/models/ExerciseGoal';
+import { calculationProfile } from '@/utils/calculationProfile';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { projectGoal, type ProjectionResult } from '@/utils/exerciseGoalProjection';
 import { getCurrentTimezone } from '@/utils/timezone';
@@ -75,7 +76,7 @@ export class ExerciseGoalService {
       recentAverage1RM: recentSpansExcluded ? null : (recentAverage?.average1RM ?? null),
       bodyWeight,
       loadMultiplier: exercise.loadMultiplier ?? 1.0,
-      userGender: user?.gender ?? 'other',
+      userGender: calculationProfile(user).gender,
       muscleGroup: exercise.muscleGroup ?? null,
     };
   }

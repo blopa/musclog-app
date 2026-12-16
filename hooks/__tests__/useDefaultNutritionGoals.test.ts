@@ -19,9 +19,10 @@ jest.mock('@/hooks/useSettings', () => ({
 }));
 
 let mockUser: unknown = null;
+let mockUserLoading = false;
 
 jest.mock('@/hooks/useUser', () => ({
-  useUser: () => ({ user: mockUser }),
+  useUser: () => ({ user: mockUser, isLoading: mockUserLoading }),
 }));
 
 type MockUserMetrics = {
@@ -81,6 +82,7 @@ describe('useDefaultNutritionGoals', () => {
     jest.clearAllMocks();
     weightGates.length = 0;
     mockUser = makeUser();
+    mockUserLoading = false;
     mockUserMetrics = defaultUserMetrics;
     getLatest.mockImplementation((type: string) => {
       if (type === 'weight') {
@@ -140,8 +142,25 @@ describe('useDefaultNutritionGoals', () => {
     expect(result.current.planData?.currentWeightKg).toBe(80);
   });
 
-  it('offers no invented targets and flags the missing data when there is no user', async () => {
+  it('computes a plan from weight and height alone when there is no user row', async () => {
     mockUser = null;
+
+    const { result } = renderHook(() => useDefaultNutritionGoals('maintain'));
+
+    await act(async () => {
+      weightGates[0].resolve(weightMetric(80));
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.planData).not.toBeNull();
+    expect(result.current.needsBodyData).toBe(false);
+    expect(result.current.defaults.totalCalories).toBeGreaterThan(0);
+    expect(handleError).not.toHaveBeenCalled();
+  });
+
+  it('flags missing body data when there is no user row and no weight', async () => {
+    mockUser = null;
+    getLatest.mockResolvedValue(null);
 
     const { result } = renderHook(() => useDefaultNutritionGoals('maintain'));
 
@@ -155,8 +174,17 @@ describe('useDefaultNutritionGoals', () => {
       fats: 0,
       fiber: 0,
     });
+  });
+
+  it('does not compute a plan while the user row is still loading', () => {
+    mockUser = null;
+    mockUserLoading = true;
+
+    const { result } = renderHook(() => useDefaultNutritionGoals('maintain'));
+
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.needsBodyData).toBe(false);
     expect(getLatest).not.toHaveBeenCalled();
-    expect(handleError).not.toHaveBeenCalled();
   });
 
   it('does not report missing body data while the plan is still being computed', () => {

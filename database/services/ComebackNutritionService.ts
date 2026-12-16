@@ -4,6 +4,7 @@ import { NutritionTargetService } from '@/database/services/NutritionTargetServi
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
+import { calculationProfile } from '@/utils/calculationProfile';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
   type ComebackNutritionProfile,
@@ -41,7 +42,7 @@ export class ComebackNutritionService {
       SettingsService.getUseBfForCalculations(),
       NutritionGoalService.getCurrent(),
     ]);
-    if (!user || !weight || !height) {
+    if (!weight || !height) {
       return null;
     }
 
@@ -52,14 +53,16 @@ export class ComebackNutritionService {
     ]);
     const targetWeightKg = goal?.targetWeight ? goal.targetWeight : undefined;
 
+    const profile = calculationProfile(user);
+
     return {
-      gender: user.gender,
+      gender: profile.gender,
       weightKg: storedWeightToKg(weightValue.value, weightValue.unit),
       heightCm: storedHeightToCm(heightValue.value, heightValue.unit),
-      age: user.getAge(),
-      activityLevel: (user.activityLevel || 2) as ComebackNutritionProfile['activityLevel'],
-      liftingExperience: user.liftingExperience,
-      fitnessGoal: user.fitnessGoal,
+      age: profile.age,
+      activityLevel: profile.activityLevel,
+      liftingExperience: profile.liftingExperience,
+      fitnessGoal: profile.fitnessGoal,
       bodyFatPercent: bodyFatValue?.value,
       goalWeightKg: targetWeightKg,
     };

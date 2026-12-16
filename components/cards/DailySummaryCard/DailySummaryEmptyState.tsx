@@ -4,19 +4,17 @@ import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { Button } from '@/components/theme/Button';
+import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useTheme } from '@/hooks/useTheme';
 
 interface DailySummaryEmptyStateProps {
   onSetGoals?: () => void;
-  needsSetup?: boolean;
 }
 
-export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({
-  onSetGoals,
-  needsSetup = false,
-}) => {
+export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({ onSetGoals }) => {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { needsSetup, finishSetup } = useNeedsSetup();
 
   return (
     <GenericCard variant="hero">
@@ -48,7 +46,7 @@ export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({
             variant="accent"
             size="sm"
             width="full"
-            onPress={onSetGoals}
+            onPress={needsSetup ? finishSetup : onSetGoals}
           />
         </View>
       </View>

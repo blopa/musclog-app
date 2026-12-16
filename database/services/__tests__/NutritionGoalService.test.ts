@@ -2,6 +2,7 @@ import { database } from '@/database/database-instance';
 import { NutritionGoalInput, NutritionGoalService } from '@/database/services/NutritionGoalService';
 
 import { NutritionCheckinService } from '../NutritionCheckinService';
+import { SettingsService } from '../SettingsService';
 import { UserService } from '../UserService';
 
 import { createMockNutritionGoal } from './helpers';
@@ -11,13 +12,25 @@ jest.mock('../UserService', () => ({
 }));
 
 jest.mock('../NutritionCheckinService', () => ({
-  NutritionCheckinService: { deleteByGoalId: jest.fn() },
+  NutritionCheckinService: {
+    deleteByGoalId: jest.fn(),
+    getByGoalId: jest.fn().mockResolvedValue([]),
+    createBatch: jest.fn().mockResolvedValue(undefined),
+  },
+}));
+
+jest.mock('../SettingsService', () => ({
+  SettingsService: {
+    getDisableMinimumCalories: jest.fn(),
+    getUseBfForCalculations: jest.fn(),
+  },
 }));
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
     where: jest.fn((field: string, condition: any) => ({ field, condition })),
     eq: jest.fn((value: any) => value),
+    lte: jest.fn((value: any) => ({ lte: value })),
     or: jest.fn((...clauses: any[]) => ({ or: clauses })),
     desc: 'desc' as const,
     take: jest.fn((count: number) => count),
@@ -443,16 +456,50 @@ describe('NutritionGoalService', () => {
   });
 
   describe('regenerateCheckins', () => {
-    it('does nothing and resolves when there is no current user', async () => {
+    it('creates check-ins from the weight and height metrics when there is no user row', async () => {
+      const goal = createMockNutritionGoal({
+        targetMode: 'daily',
+        deletedAt: null,
+        createdAt: Date.UTC(2026, 0, 5),
+        eatingPhase: 'cut',
+        targetWeight: null,
+      });
+      const metricWith = (value: number, unit: string) => ({
+        getDecrypted: jest.fn().mockResolvedValue({ value, unit }),
+      });
+      const userMetricsQuery = jest
+        .fn()
+        .mockReturnValueOnce({ fetch: jest.fn().mockResolvedValue([metricWith(180, 'cm')]) })
+        .mockReturnValueOnce({ fetch: jest.fn().mockResolvedValue([metricWith(80, 'kg')]) })
+        .mockReturnValueOnce({ fetch: jest.fn().mockResolvedValue([]) });
+      mockDatabase.get.mockImplementation(((table: string) =>
+        table === 'nutrition_goals'
+          ? { find: jest.fn().mockResolvedValue(goal) }
+          : { query: userMetricsQuery }) as never);
+      (UserService.getCurrentUser as jest.Mock).mockResolvedValueOnce(null);
+      (SettingsService.getDisableMinimumCalories as jest.Mock).mockResolvedValue(false);
+      (SettingsService.getUseBfForCalculations as jest.Mock).mockResolvedValue(false);
+
+      await NutritionGoalService.regenerateCheckins(goal.id);
+
+      expect(NutritionCheckinService.deleteByGoalId).toHaveBeenCalledWith(goal.id, true);
+      expect(NutritionCheckinService.createBatch).toHaveBeenCalledWith(
+        goal.id,
+        expect.arrayContaining([expect.objectContaining({ checkinDate: expect.any(Number) })])
+      );
+    });
+
+    it('does nothing without a weight metric', async () => {
       const goal = createMockNutritionGoal({ targetMode: 'daily', deletedAt: null });
-      mockDatabase.get.mockReturnValueOnce({
-        find: jest.fn().mockResolvedValue(goal),
-      } as any);
+      mockDatabase.get.mockImplementation(((table: string) =>
+        table === 'nutrition_goals'
+          ? { find: jest.fn().mockResolvedValue(goal) }
+          : { query: () => ({ fetch: jest.fn().mockResolvedValue([]) }) }) as never);
       (UserService.getCurrentUser as jest.Mock).mockResolvedValueOnce(null);
 
-      await expect(NutritionGoalService.regenerateCheckins(goal.id)).resolves.toBeUndefined();
+      await NutritionGoalService.regenerateCheckins(goal.id);
 
-      expect(NutritionCheckinService.deleteByGoalId).not.toHaveBeenCalled();
+      expect(NutritionCheckinService.createBatch).not.toHaveBeenCalled();
     });
   });
 });

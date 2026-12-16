@@ -40,6 +40,7 @@ import {
 } from '@/utils/onboardingRoutes';
 import { parseTrainingSetup } from '@/utils/onboardingTraining';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+import { trainingRules } from '@/utils/rules/training';
 import { showSnackbar } from '@/utils/snackbarService';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -254,14 +255,14 @@ export default function NutritionGoalsResults() {
   const isMaintenance = displayData != null && displayData.weightChange === 0;
 
   const maintenanceMuscleRange = useMemo(() => {
-    const exp = parsedPlan?.liftingExperience ?? 'intermediate';
+    const exp = parsedPlan?.liftingExperience ?? trainingRules.assumedProfile.liftingExperience;
     const ranges: Record<string, string> = {
       beginner: '0.5–2',
       intermediate: '0.25–1',
       advanced: '0.1–0.5',
     };
 
-    return ranges[exp] ?? ranges.intermediate;
+    return ranges[exp] ?? ranges[trainingRules.assumedProfile.liftingExperience];
   }, [parsedPlan?.liftingExperience]);
 
   const maintenanceMuscleRangeDisplay = useMemo(() => {

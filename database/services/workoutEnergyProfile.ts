@@ -1,8 +1,8 @@
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
+import { calculationProfile } from '@/utils/calculationProfile';
+import { trainingRules } from '@/utils/rules/training';
 import type { WorkoutEnergyProfile } from '@/utils/workoutKcalEstimate';
-
-const FALLBACK_HEIGHT_CM = 175;
 
 export async function loadWorkoutEnergyProfile(): Promise<WorkoutEnergyProfile | null> {
   const [user, weightKg, heightCm] = await Promise.all([
@@ -11,12 +11,12 @@ export async function loadWorkoutEnergyProfile(): Promise<WorkoutEnergyProfile |
     UserMetricService.getLatestHeightCm(),
   ]);
 
-  if (!user || !(weightKg != null && weightKg > 0)) {
+  if (!(weightKg != null && weightKg > 0)) {
     return null;
   }
 
-  const resolvedHeightCm = heightCm ?? FALLBACK_HEIGHT_CM;
+  const resolvedHeightCm = heightCm ?? trainingRules.assumedProfile.heightCm;
   return resolvedHeightCm > 0
-    ? { weightKg, heightCm: resolvedHeightCm, gender: user.gender || 'other' }
+    ? { weightKg, heightCm: resolvedHeightCm, gender: calculationProfile(user).gender }
     : null;
 }

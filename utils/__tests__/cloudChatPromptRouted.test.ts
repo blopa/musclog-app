@@ -129,6 +129,16 @@ describe.each(['claude', 'gemini'] as const)(
       expect(prompt).toContain('Some details about the user:');
     });
 
+    it('omits the user-details label when there is no user row and nothing to say', async () => {
+      mockUser.mockResolvedValue(null);
+
+      const prompt = await cloud(provider, 'general');
+
+      expect(prompt).not.toContain('Some details about the user');
+      expect(prompt).not.toContain('User profile information');
+      expect(prompt).toContain('SNAPSHOT-LINE');
+    });
+
     it('equals the prompt without routed exactly for a fallback decision', async () => {
       const withFallback = await cloud(provider, 'exercise', { routed: { kind: 'fallback' } });
       const without = await cloud(provider, 'exercise');

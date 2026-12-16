@@ -43,16 +43,17 @@ jest.mock('@/hooks/useFormatAppNumber', () => {
   };
   return { useFormatAppNumber: () => value };
 });
-jest.mock('@/hooks/useUser', () => {
-  const mockUser = {
-    getAge: () => 30,
-    gender: 'male',
-    activityLevel: 3,
-    fitnessGoal: 'general',
-    liftingExperience: 'intermediate',
-  };
-  return { useUser: () => ({ user: mockUser }) };
-});
+const mockUserRow = {
+  getAge: () => 30,
+  gender: 'male',
+  activityLevel: 3,
+  fitnessGoal: 'general',
+  liftingExperience: 'intermediate',
+};
+let mockUserState: typeof mockUserRow | null = mockUserRow;
+jest.mock('@/hooks/useUser', () => ({
+  useUser: () => ({ user: mockUserState }),
+}));
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getLatest: jest.fn() },
 }));
@@ -161,11 +162,37 @@ function lastGoals(onFormChange: jest.Mock): NutritionGoals {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockUserState = mockUserRow;
   mockMetrics();
   mockResolveDynamicGoalPreview.mockResolvedValue(null);
 });
 
 describe('NutritionGoalsBody', () => {
+  it('does not ask for body data when weight and height exist without a user row', async () => {
+    mockUserState = null;
+    mockMetrics({ weightKg: 80 });
+    render(
+      <NutritionGoalsBody
+        initialGoals={{
+          ...baseGoals,
+          totalCalories: 0,
+          protein: 0,
+          carbs: 0,
+          fats: 0,
+          fiber: 0,
+          targetMode: 'daily',
+          isDynamic: true,
+          targetWeight: 70,
+          targetDate: Date.now() + 60 * 86400000,
+        }}
+        onSave={jest.fn()}
+      />
+    );
+
+    await flushPromises();
+    expect(screen.queryByText('nutritionGoals.dynamicNeedsBodyData')).toBeNull();
+  });
+
   it('recalculates the plan and its macros when the eating phase changes while they are untouched', async () => {
     mockMetrics({ weightKg: 80 });
     const onFormChange = jest.fn();

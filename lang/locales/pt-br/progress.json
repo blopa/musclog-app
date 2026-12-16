@@ -8,7 +8,7 @@
     "averageIntakeFiber": "Fibra",
     "caloriesBurnedToday": "Calorias Queimadas Hoje",
     "caloriesBurnedSubtitle": "Baseado no TDEE de {{tdee}}/dia",
-    "caloriesBurnedNeedsData": "O Musclog precisa do seu peso, altura e dados de perfil para estimar as calorias que você gasta.",
+    "caloriesBurnedNeedsData": "O Musclog precisa do seu peso e altura para estimar as calorias que você gasta.",
     "caloriesBurnedOpenProfile": "Abrir perfil",
     "pastTdeeWindow": "Calculado com seus registros entre {{start}} e {{end}}. Registre sua alimentação e se pese por uma ou duas semanas para atualizá-lo.",
     "caloriesBurnedProgress": "{{percent}}% do dia passou",

@@ -335,6 +335,49 @@ describe('resolveDailyMacros', () => {
     expect(result?.tdee).toBe(2899);
   });
 
+  it('resolves macros with no user row when the weight and height are known', async () => {
+    (UserService.getCurrentUser as jest.Mock).mockResolvedValue(null);
+    (UserMetricService.getLatestOnOrBefore as jest.Mock).mockImplementation((type) => {
+      if (type === 'height') {
+        return Promise.resolve(mockHeightMetric);
+      }
+      if (type === 'weight') {
+        return Promise.resolve(mockWeightMetric);
+      }
+      return Promise.resolve(null);
+    });
+    mockDailyHistory(null);
+    (calculateNutritionPlan as jest.Mock).mockReturnValue({
+      targetCalories: 2300,
+      tdee: 2500,
+      bmr: 1800,
+    });
+
+    const result = await resolveDailyMacros(mockGoal, new Date('2026-02-11T15:00:00.000Z'));
+
+    expect(result).not.toBeNull();
+    expect(calculateNutritionPlan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        activityLevel: 2,
+        gender: 'other',
+        age: 30,
+        fitnessGoal: 'general',
+        liftingExperience: 'beginner',
+      })
+    );
+  });
+
+  it('returns null with no user row and no weight', async () => {
+    (UserService.getCurrentUser as jest.Mock).mockResolvedValue(null);
+    (UserMetricService.getLatestOnOrBefore as jest.Mock).mockImplementation((type) =>
+      Promise.resolve(type === 'height' ? mockHeightMetric : null)
+    );
+    mockDailyHistory(null);
+
+    await expect(resolveDailyMacros(mockGoal, new Date())).resolves.toBeNull();
+    expect(calculateNutritionPlan).not.toHaveBeenCalled();
+  });
+
   it('uses the same fallback activity and gender defaults as the setup flow', async () => {
     (UserService.getCurrentUser as jest.Mock).mockResolvedValue({
       ...mockUser,

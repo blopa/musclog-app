@@ -5,6 +5,7 @@ import { fetchByIds } from '@/database/queryByIds';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
+import { calculationProfile } from '@/utils/calculationProfile';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import {
   bestEstimated1RmKg,
@@ -87,7 +88,7 @@ export class StrengthLevelRepository {
       return { grades: new Map(), performedWithoutWeighIn: true };
     }
 
-    const gender = user?.gender ?? 'other';
+    const gender = calculationProfile(user).gender;
     const grades = new Map<string, ExerciseStrengthGrade>();
     for (const exercise of exercises) {
       const estimated1RmKg = bestEstimated1RmKg(setsByExercise.get(exercise.id) ?? []);

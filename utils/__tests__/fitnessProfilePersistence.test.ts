@@ -4,7 +4,6 @@ import { UserService } from '@/database/services/UserService';
 import type { FitnessDetails } from '@/types/fitnessDetails';
 import {
   formatDateOfBirthFromTimestamp,
-  loadFitnessDetailsInitialData,
   parseDobDisplayStringToPickerDate,
   parseDobStringToLocalDayStartMs,
   parseMmDdYyyyDateOfBirthToLocalDayStartMs,
@@ -31,16 +30,11 @@ jest.mock('@/database/services/UserService', () => ({
 
 const mockGetCurrentUser = UserService.getCurrentUser as jest.MockedFunction<any>;
 const mockInitializeUser = UserService.initializeUser as jest.MockedFunction<any>;
-const mockGetLatest = UserMetricService.getLatest as jest.MockedFunction<any>;
 const mockGetMetricsHistory = UserMetricService.getMetricsHistory as jest.MockedFunction<any>;
 const mockCreateMetric = UserMetricService.createMetric as jest.MockedFunction<any>;
 const mockUpdateMetric = UserMetricService.updateMetric as jest.MockedFunction<any>;
 const mockSetUnits = SettingsService.setUnits as jest.MockedFunction<any>;
 const mockSettingsGet = SettingsService.get as jest.MockedFunction<any>;
-
-const metric = (value: number, unit: string) => ({
-  getDecrypted: jest.fn(async () => ({ value, unit })),
-});
 
 const details = (overrides: Partial<FitnessDetails> = {}): FitnessDetails => ({
   dob: '1990-06-15',
@@ -107,112 +101,6 @@ describe('date-of-birth parsing and formatting', () => {
       expect(parseDobDisplayStringToPickerDate('').getTime()).toBe(todayStart.getTime());
       expect(parseDobDisplayStringToPickerDate('   ').getTime()).toBe(todayStart.getTime());
       expect(parseDobDisplayStringToPickerDate('nonsense').getTime()).toBe(todayStart.getTime());
-    });
-  });
-});
-
-describe('loadFitnessDetailsInitialData', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockGetLatest.mockResolvedValue(null);
-  });
-
-  it('falls back to 70 kg / 170 cm and a neutral profile when there is no user or metrics', async () => {
-    mockGetCurrentUser.mockResolvedValue(null);
-
-    await expect(loadFitnessDetailsInitialData('metric')).resolves.toEqual({
-      dob: '',
-      units: 'metric',
-      weight: '70',
-      height: '170',
-      fatPercentage: undefined,
-      weightGoal: 'maintain',
-      fitnessGoal: 'general',
-      activityLevel: 2,
-      gender: 'other',
-      experience: 'intermediate',
-    });
-  });
-
-  it('converts stored metric values into the requested display units', async () => {
-    mockGetCurrentUser.mockResolvedValue(null);
-    mockGetLatest.mockImplementation(async (type: string) => {
-      if (type === 'weight') return metric(80, 'kg');
-      if (type === 'height') return metric(180, 'cm');
-      return metric(18, '%');
-    });
-
-    const metricUnits = await loadFitnessDetailsInitialData('metric');
-    expect(metricUnits.weight).toBe('80');
-    expect(metricUnits.height).toBe('180');
-    expect(metricUnits.fatPercentage).toBe(18);
-
-    const imperial = await loadFitnessDetailsInitialData('imperial');
-    expect(Number(imperial.weight)).toBeCloseTo(176.4, 1);
-    expect(Number(imperial.height)).toBeCloseTo(70.87, 1);
-  });
-
-  it('normalizes legacy lbs/in stored units before converting for display', async () => {
-    mockGetCurrentUser.mockResolvedValue(null);
-    mockGetLatest.mockImplementation(async (type: string) => {
-      if (type === 'weight') return metric(176.37, 'lbs');
-      if (type === 'height') return metric(70.87, 'in');
-      return null;
-    });
-
-    const result = await loadFitnessDetailsInitialData('metric');
-
-    expect(Number(result.weight)).toBeCloseTo(80, 1);
-    expect(Number(result.height)).toBeCloseTo(180, 1);
-  });
-
-  it('reads the profile fields from the current user and formats the DOB with the locale', async () => {
-    mockGetCurrentUser.mockResolvedValue({
-      dateOfBirth: new Date(1990, 5, 15).getTime(),
-      getAge: () => 36,
-      gender: 'female',
-      fitnessGoal: 'strength',
-      weightGoal: 'lose',
-      activityLevel: 4,
-      liftingExperience: 'advanced',
-    });
-
-    const result = await loadFitnessDetailsInitialData('metric', 'de-DE');
-
-    expect(result.dob).toBe('15.6.1990');
-    expect(result.gender).toBe('female');
-    expect(result.fitnessGoal).toBe('strength');
-    expect(result.weightGoal).toBe('lose');
-    expect(result.activityLevel).toBe(4);
-    expect(result.experience).toBe('advanced');
-  });
-
-  it('leaves the DOB blank when the user has no usable date of birth', async () => {
-    mockGetCurrentUser.mockResolvedValue({
-      dateOfBirth: null,
-      getAge: () => 30,
-      gender: 'other',
-      fitnessGoal: 'general',
-    });
-
-    await expect(loadFitnessDetailsInitialData('metric')).resolves.toMatchObject({ dob: '' });
-  });
-
-  it('defaults a user’s missing weightGoal / activityLevel / experience', async () => {
-    mockGetCurrentUser.mockResolvedValue({
-      dateOfBirth: new Date(1990, 5, 15).getTime(),
-      getAge: () => 36,
-      gender: 'male',
-      fitnessGoal: 'general',
-      weightGoal: null,
-      activityLevel: null,
-      liftingExperience: null,
-    });
-
-    await expect(loadFitnessDetailsInitialData('metric')).resolves.toMatchObject({
-      weightGoal: 'maintain',
-      activityLevel: 2,
-      experience: 'intermediate',
     });
   });
 });

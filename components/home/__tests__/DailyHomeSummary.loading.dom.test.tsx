@@ -11,6 +11,7 @@ jest.mock('@/lang/lang', () => ({
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useNutritionLogs', () => ({ useNutritionLogs: () => ({}) }));
+jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/theme/MenuButton', () => ({ MenuButton: () => null }));
 jest.mock('@/components/cards/DailySummaryCard/DailySummaryCard', () => ({

@@ -34,6 +34,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
 import i18n from '@/lang/lang';
+import { calculationProfile } from '@/utils/calculationProfile';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
   type ResolvedMacros,
@@ -445,30 +446,26 @@ export function NutritionGoalsBody({
   }, []);
 
   const { user } = useUser();
+  const profile = calculationProfile(user);
   const { disableMinimumCalories, useBfForCalculations } = useSettings();
 
   const planForPhase = (nextPhase: EatingPhase): MacroPlan | null => {
-    if (!user || latestWeightKg == null || userHeightM == null) {
+    if (latestWeightKg == null || userHeightM == null) {
       return null;
     }
 
     const heightCm = userHeightM * 100;
-    const age = user.getAge();
-    const fitnessGoal = user.fitnessGoal ?? 'general';
-    const activityLevel = Math.max(1, Math.min(5, user.activityLevel ?? 2)) as 1 | 2 | 3 | 4 | 5;
-    const liftingExperience = user.liftingExperience ?? 'intermediate';
-    const gender = user.gender ?? 'other';
 
     try {
       const plan = calculateNutritionPlan({
-        gender,
+        gender: profile.gender,
         weightKg: latestWeightKg,
         heightCm,
-        age,
-        activityLevel,
+        age: profile.age,
+        activityLevel: profile.activityLevel,
         weightGoal: eatingPhaseToWeightGoal(nextPhase),
-        fitnessGoal,
-        liftingExperience,
+        fitnessGoal: profile.fitnessGoal,
+        liftingExperience: profile.liftingExperience,
         bodyFatPercent: useBfForCalculations ? (latestBodyFatPercent ?? undefined) : undefined,
         disableMinimumCalories,
       });
@@ -490,15 +487,15 @@ export function NutritionGoalsBody({
             currentWeightKg: latestWeightKg,
             targetWeightKg,
             remainingDays: daysToGoal,
-            gender,
-            liftingExperience,
+            gender: profile.gender,
+            liftingExperience: profile.liftingExperience,
             bodyFatPercent: useBfForCalculations ? (latestBodyFatPercent ?? undefined) : undefined,
             disableMinimumCalories,
           });
         }
       }
 
-      const macros = calculateMacros(finalCalories, fitnessGoal, {
+      const macros = calculateMacros(finalCalories, profile.fitnessGoal, {
         weightKg: latestWeightKg,
         bodyFatPercent: useBfForCalculations ? (latestBodyFatPercent ?? undefined) : undefined,
         heightCm,
@@ -529,20 +526,20 @@ export function NutritionGoalsBody({
   };
 
   const tdeeEstimate = useMemo<number | null>(() => {
-    if (!user || latestWeightKg == null || userHeightM == null) {
+    if (latestWeightKg == null || userHeightM == null) {
       return null;
     }
 
     try {
       const plan = calculateNutritionPlan({
-        gender: user.gender ?? 'other',
+        gender: profile.gender,
         weightKg: latestWeightKg,
         heightCm: userHeightM * 100,
-        age: user.getAge(),
-        activityLevel: Math.max(1, Math.min(5, user.activityLevel ?? 2)) as 1 | 2 | 3 | 4 | 5,
+        age: profile.age,
+        activityLevel: profile.activityLevel,
         weightGoal: 'maintain',
-        fitnessGoal: user.fitnessGoal ?? 'general',
-        liftingExperience: user.liftingExperience ?? 'intermediate',
+        fitnessGoal: profile.fitnessGoal,
+        liftingExperience: profile.liftingExperience,
         bodyFatPercent: useBfForCalculations ? (latestBodyFatPercent ?? undefined) : undefined,
         disableMinimumCalories,
       });
@@ -552,7 +549,11 @@ export function NutritionGoalsBody({
       return null;
     }
   }, [
-    user,
+    profile.gender,
+    profile.age,
+    profile.activityLevel,
+    profile.fitnessGoal,
+    profile.liftingExperience,
     latestWeightKg,
     userHeightM,
     useBfForCalculations,
@@ -576,8 +577,8 @@ export function NutritionGoalsBody({
       latestWeightKg,
       targetWeightKg,
       useBfForCalculations ? (latestBodyFatPercent ?? undefined) : undefined,
-      user?.gender ?? 'other',
-      user?.liftingExperience ?? 'intermediate'
+      profile.gender,
+      profile.liftingExperience
     );
 
     if (kcalPerKg == null || !Number.isFinite(kcalPerKg)) {
@@ -594,8 +595,8 @@ export function NutritionGoalsBody({
     targetWeight,
     units,
     useBfForCalculations,
-    user?.gender,
-    user?.liftingExperience,
+    profile.gender,
+    profile.liftingExperience,
   ]);
 
   const handleCaloriesChange = (kcal: number) => {
@@ -802,7 +803,7 @@ export function NutritionGoalsBody({
 
   const renderDynamicPreview = () => {
     if (previewUnavailable && previewState.status === 'error') {
-      if (!user || latestWeightKg === null || userHeightM === null) {
+      if (latestWeightKg === null || userHeightM === null) {
         return (
           <Text className="text-sm text-text-secondary">
             {t('nutritionGoals.dynamicNeedsBodyData')}
@@ -1273,7 +1274,7 @@ export function NutritionGoalsBody({
           {!isIncomplete
             ? goalSafetyWarnings({
                 calories: effectiveCalories,
-                gender: user?.gender ?? 'other',
+                gender: profile.gender,
                 isCut: eatingPhase === 'cut',
                 weightKg: latestWeightKg,
                 heightM: userHeightM,

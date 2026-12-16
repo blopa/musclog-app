@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { WorkoutLogRepository } from '@/database/repositories/WorkoutLogRepository';
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { calculationProfile } from '@/utils/calculationProfile';
 import {
   localDayKeyPlusCalendarDays,
   localDayStartMs,
@@ -165,13 +166,14 @@ export function useWeightPrediction(): UseWeightPredictionResult {
     void check();
   }, []);
 
+  const profile = calculationProfile(user);
+
   const stepCalorieAdjustmentKcal = useMemo(() => {
     if (
       !conditionsMet ||
       lastWeightKg === null ||
       heightCm === null ||
       recentCalories === null ||
-      !user ||
       currentStepCounts === null ||
       baselineStepCounts === null
     ) {
@@ -180,14 +182,14 @@ export function useWeightPrediction(): UseWeightPredictionResult {
 
     const currentAverageStepCalories = getAverageStepCalories(
       currentStepCounts,
-      user.gender,
+      profile.gender,
       lastWeightKg,
       heightCm
     );
 
     const baselineAverageStepCalories = getAverageStepCalories(
       baselineStepCounts,
-      user.gender,
+      profile.gender,
       lastWeightKg,
       heightCm
     );
@@ -202,7 +204,7 @@ export function useWeightPrediction(): UseWeightPredictionResult {
     lastWeightKg,
     heightCm,
     recentCalories,
-    user,
+    profile.gender,
     currentStepCounts,
     baselineStepCounts,
   ]);
@@ -224,12 +226,9 @@ export function useWeightPrediction(): UseWeightPredictionResult {
       recentCalories.reduce((sum, dayCalories) => sum + (dayCalories - tdee), 0) -
       stepCalorieAdjustmentKcal;
 
-    const inferredExperience =
-      user?.liftingExperience ?? (hadWorkouts ? 'intermediate' : undefined);
-
     const weightChangeKg = computeWeightChangeFromCalorieDelta(totalDeltaKcal, lastWeightKg, {
       bodyFatPercent: useBfForCalculations ? (metrics?.bodyFat ?? undefined) : undefined,
-      liftingExperience: inferredExperience,
+      liftingExperience: profile.liftingExperience,
     });
 
     return lastWeightKg + weightChangeKg;
@@ -242,8 +241,7 @@ export function useWeightPrediction(): UseWeightPredictionResult {
     userLoading,
     metricsLoading,
     metrics?.bodyFat,
-    user?.liftingExperience,
-    hadWorkouts,
+    profile.liftingExperience,
     stepCalorieAdjustmentKcal,
     useBfForCalculations,
   ]);

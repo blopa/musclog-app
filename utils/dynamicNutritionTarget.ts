@@ -6,6 +6,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 
+import { calculationProfile } from './calculationProfile';
 import { localDayClosedRangeMaxMs, localDayStartMs } from './calendarDate';
 import {
   getHistoricalNutritionParams,
@@ -154,7 +155,7 @@ async function resolveDynamicGoalLike(
     SettingsService.getUseBfForCalculations(),
   ]);
 
-  if (!user || !weightMetric || !heightMetric) {
+  if (!weightMetric || !heightMetric) {
     return null;
   }
 
@@ -173,10 +174,8 @@ async function resolveDynamicGoalLike(
 
   const bodyFatPercent = useBfForCalculations ? rawBodyFatPercent : undefined;
 
-  const activityLevel = Math.max(1, Math.min(5, user.activityLevel ?? 2)) as 1 | 2 | 3 | 4 | 5;
-  const gender = user.gender ?? 'other';
-  const fitnessGoal = user.fitnessGoal ?? 'general';
-  const liftingExperience = user.liftingExperience ?? 'intermediate';
+  const profile = calculationProfile(user);
+  const { activityLevel, gender, fitnessGoal, liftingExperience } = profile;
 
   const effectiveHistoricalParams = useBfForCalculations
     ? (historicalParams ?? {})
@@ -190,7 +189,7 @@ async function resolveDynamicGoalLike(
     gender,
     weightKg,
     heightCm,
-    age: user.getAge(),
+    age: profile.age,
     activityLevel,
     weightGoal: eatingPhaseToWeightGoal(goal.eatingPhase),
     fitnessGoal,

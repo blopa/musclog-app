@@ -22,6 +22,7 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { calculationProfile } from '@/utils/calculationProfile';
 import {
   estimateConservativeTargetDate,
   projectGoal,
@@ -162,7 +163,7 @@ export default function ExerciseGoalCreationModal({
         .then(([data, recentAverage, bw, user]) => {
           setExerciseDataPoints(data);
           setBodyWeight(bw);
-          setUserGender(user?.gender ?? 'other');
+          setUserGender(calculationProfile(user).gender);
 
           const recent1RM = recentAverage?.average1RM;
           let nextTargetDisplay: string | undefined;
