@@ -4,13 +4,11 @@ import { useTheme } from '@/hooks/useTheme';
 
 type ChoiceChipsProps<T extends string> = {
   options: { value: T; label: string }[];
-  /** Null leaves every chip unselected, for an answer that has not been given yet. */
   value: T | null;
   onChange: (value: T) => void;
   testIDPrefix?: string;
 };
 
-/** A row of exclusive chips for a short, optional answer (gender, where you train, experience). */
 export function ChoiceChips<T extends string>({
   options,
   value,

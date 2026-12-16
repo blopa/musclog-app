@@ -86,7 +86,7 @@ export type FitnessProfileWrite = {
   units?: Units;
 };
 
-async function upsertMetricWithSource(
+export async function upsertMetricWithSource(
   type: 'weight' | 'height' | 'body_fat',
   value: number,
   unit: 'kg' | 'cm' | '%',

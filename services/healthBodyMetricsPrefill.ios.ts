@@ -14,7 +14,7 @@ import {
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 import { healthConnectService } from './healthConnect.ios';
-import { HeightConverter } from './healthDataTransform';
+import { HealthKitBodyFatConverter, HeightConverter } from './healthDataTransform';
 
 export async function isHealthProfileAvailable(): Promise<boolean> {
   try {
@@ -70,10 +70,6 @@ async function newestSample(
 const settledValue = <T>(result: PromiseSettledResult<T>): T | undefined =>
   result.status === 'fulfilled' ? result.value : undefined;
 
-/**
- * The newest weight, height and body fat inside their own windows, with the sample uuid the Health
- * sync matches on, plus the date of birth and biological sex Apple keeps on the profile.
- */
 export async function fetchHealthProfile(nowMs: number = Date.now()): Promise<HealthProfile> {
   const { weightLookbackDays, heightLookbackDays, bodyFatMaxAgeDays } =
     nutritionRules.healthPrefill;
@@ -116,7 +112,7 @@ export async function fetchHealthProfile(nowMs: number = Date.now()): Promise<He
       ...(bodyFat
         ? {
             bodyFat: {
-              pct: bodyFat.quantity,
+              pct: HealthKitBodyFatConverter.toPercent(bodyFat.quantity),
               measuredAtMs: bodyFat.startDate.getTime(),
               externalId: bodyFat.uuid,
             },

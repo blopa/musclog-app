@@ -53,10 +53,10 @@ export function QuickResultsMeta({
   const weightUnit = getWeightUnit(units);
   const heightUnit = getHeightUnit(units);
   const formatMeasure = (value: number) => {
-    const rounded = roundToDecimalPlaces(value, 1);
-    return rounded % 1 === 0
-      ? formatInteger(rounded, { useGrouping: false })
-      : formatDecimal(rounded, 1);
+    const oneDecimal = roundToDecimalPlaces(value, 1);
+    return oneDecimal % 1 === 0
+      ? formatInteger(oneDecimal, { useGrouping: false })
+      : formatDecimal(oneDecimal, 1);
   };
 
   const healthSummary = healthSource

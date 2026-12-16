@@ -10,10 +10,6 @@ import {
   toHref,
 } from '@/utils/onboardingRoutes';
 
-/**
- * The landing goes straight into the quick setup, so the way to the personalized or AI setup lives
- * on the first quick screen only.
- */
 export function MoreSetupOptionsLink({ screen }: { screen: PersonalizedScreen }) {
   const { t } = useTranslation();
   const router = useRouter();

@@ -242,11 +242,6 @@ class HealthKitBridgeService {
     return { granted, denied };
   }
 
-  /**
-   * The one place the app also asks for date of birth and biological sex, so the quick setup can
-   * fill in an age and gender. Settings and sync flows keep using `requestFullAuthorization`, so
-   * they never show a sheet with these two extra rows.
-   */
   async requestProfileAccess(): Promise<boolean> {
     await this.ensureInitialized();
     const { toRead } = allAuthTypesForRequest();

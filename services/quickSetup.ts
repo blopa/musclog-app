@@ -4,16 +4,15 @@ import { QUICK_SETUP_DATA, TEMP_NUTRITION_PLAN } from '@/constants/misc';
 import type { Units } from '@/constants/settings';
 import type { FitnessGoal, Gender, WeightGoal } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
-import { type NewMetric, UserMetricService } from '@/database/services/UserMetricService';
+import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { initialUsername } from '@/services/guestUsername';
 import { ageForCalculations } from '@/utils/ageGate';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { upsertMetricWithSource } from '@/utils/fitnessProfilePersistence';
 import { type BodyMetricSource } from '@/utils/healthProfilePrefill';
 import { calculateNutritionPlan, type NutritionPlan } from '@/utils/nutritionCalculator';
-import { getCurrentTimezone } from '@/utils/timezone';
 
-/** What the quick setup shows on its results screen about values that came from Health. */
 export type QuickHealthSource = {
   weightKg: number;
   heightCm: number;
@@ -22,7 +21,6 @@ export type QuickHealthSource = {
 
 export type QuickSetupData = {
   gender?: Gender;
-  /** The gender was never answered: the plan assumes `other` until the results screen changes it. */
   genderAssumed?: boolean;
   units?: Units;
   fitnessGoal?: FitnessGoal;
@@ -48,10 +46,9 @@ export async function mergeQuickSetupData(patch: Partial<QuickSetupData>): Promi
 }
 
 export type QuickBodyProfileInput = {
-  weight: BodyMetricSource;
-  height: BodyMetricSource;
+  weight?: BodyMetricSource;
+  height?: BodyMetricSource;
   bodyFat?: BodyMetricSource;
-  /** Undefined when nobody answered; the plan then assumes `other`. */
   gender?: Gender;
   dateOfBirthMs?: number;
   healthSource?: QuickHealthSource;
@@ -61,25 +58,6 @@ const ASSUMED_GENDER: Gender = 'other';
 const QUICK_ACTIVITY_LEVEL = 2;
 const DEFAULT_QUICK_EXPERIENCE = 'beginner';
 
-async function createMetricsOnce(metrics: NewMetric[]): Promise<void> {
-  const fresh: NewMetric[] = [];
-  for (const metric of metrics) {
-    if (metric.externalId && (await UserMetricService.findByExternalId(metric.externalId))) {
-      continue;
-    }
-
-    fresh.push(metric);
-  }
-
-  await UserMetricService.createMetrics(fresh);
-}
-
-/**
- * Re-runs the nutrition plan from what is stored (latest weight, height and body fat, the profile
- * and the quick answers) and leaves it where the results screen reads it. Both the body screen and
- * the results screen's "change gender" use it, so the two always agree. Null when a measurement
- * or the profile is missing.
- */
 export async function buildQuickNutritionPlan(): Promise<NutritionPlan | null> {
   const [user, weightKg, heightCm, bodyFatMetric, setup, useBf] = await Promise.all([
     UserService.getCurrentUser(),
@@ -110,35 +88,21 @@ export async function buildQuickNutritionPlan(): Promise<NutritionPlan | null> {
   return plan;
 }
 
-/**
- * Stores what the quick body screen collected: the body measurements (a Health value the person
- * did not touch keeps its Health id and date, see `bodyMetricSource`), the profile, and the
- * answers the results screen needs. Returns the nutrition plan when asked for one.
- */
 export async function saveQuickBodyProfile(
   input: QuickBodyProfileInput,
   { buildPlan }: { buildPlan: boolean }
 ): Promise<NutritionPlan | null> {
-  const timezone = getCurrentTimezone();
-  const metric = (type: string, unit: string, source: BodyMetricSource | undefined): NewMetric[] =>
-    source
-      ? [
-          {
-            type,
-            unit,
-            value: source.value,
-            date: source.date,
-            timezone,
-            ...(source.externalId ? { externalId: source.externalId } : {}),
-          },
-        ]
-      : [];
-
-  await createMetricsOnce([
-    ...metric('weight', 'kg', input.weight),
-    ...metric('height', 'cm', input.height),
-    ...metric('body_fat', '%', input.bodyFat),
-  ]);
+  const measurements = [
+    // TODO: use i18n, no?
+    ['weight', 'kg', input.weight],
+    ['height', 'cm', input.height],
+    ['body_fat', '%', input.bodyFat],
+  ] as const;
+  for (const [type, unit, source] of measurements) {
+    if (source) {
+      await upsertMetricWithSource(type, source.value, unit, source);
+    }
+  }
 
   const setup = await readQuickSetupData();
   const gender = input.gender ?? setup.gender ?? ASSUMED_GENDER;
@@ -169,12 +133,16 @@ export async function saveQuickBodyProfile(
     });
   }
 
-  await mergeQuickSetupData({ gender, genderAssumed, healthSource: input.healthSource });
+  const measurementsChanged = Boolean(input.weight || input.height);
+  await mergeQuickSetupData({
+    gender,
+    genderAssumed,
+    healthSource: input.healthSource ?? (measurementsChanged ? undefined : setup.healthSource),
+  });
 
   return buildPlan ? buildQuickNutritionPlan() : null;
 }
 
-/** The results screen's "calculated as: other, change": the answer is now real, so redo the plan. */
 export async function changeQuickGender(gender: Gender): Promise<NutritionPlan | null> {
   await UserService.updateUserProfile({ gender });
   await mergeQuickSetupData({ gender, genderAssumed: false });

@@ -1,7 +1,12 @@
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { fetchHealthProfile } from '@/services/healthBodyMetricsPrefill';
 import { healthConnectService } from '@/services/healthConnect';
-import { freshBodyFat, type HealthProfile, toDisplayPrefill } from '@/utils/healthProfilePrefill';
+import {
+  freshBodyFat,
+  type HealthProfile,
+  toDisplayPrefill,
+  usableHealthProfile,
+} from '@/utils/healthProfilePrefill';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import {
   cmToDisplay,
@@ -14,13 +19,11 @@ export interface HealthPrefillResult {
   weight: string;
   height: string;
   bodyFat: number | null;
-  /** The Health profile the values came from; null when they came from the app's own history. */
   health: HealthProfile | null;
 }
 
 const EMPTY_PREFILL: HealthPrefillResult = { weight: '', height: '', bodyFat: null, health: null };
 
-/** What this app already stores, in the display units; `found` is false when it holds none of it. */
 export async function getLocalBodyMetricsPrefill(
   units: 'metric' | 'imperial'
 ): Promise<HealthPrefillResult & { found: boolean }> {
@@ -56,10 +59,6 @@ export async function getLocalBodyMetricsPrefill(
   }
 }
 
-/**
- * Prefill for a body screen: the app's own latest values first, then Health, which is only
- * readable when the person already allowed it (the quick setup asks on its body screen).
- */
 export async function getHealthBodyMetricsPrefill(
   units: 'metric' | 'imperial'
 ): Promise<HealthPrefillResult> {
@@ -76,7 +75,7 @@ export async function getHealthBodyMetricsPrefill(
     }
 
     const now = Date.now();
-    const health = await fetchHealthProfile(now);
+    const health = usableHealthProfile(await fetchHealthProfile(now));
     const display = toDisplayPrefill(health, units);
     const bodyFat = freshBodyFat(health, now);
 

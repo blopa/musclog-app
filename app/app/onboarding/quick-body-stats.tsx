@@ -43,6 +43,7 @@ import {
   isWeightFreshEnoughToSkip,
   toDisplayPrefill,
   usableDateOfBirthMs,
+  usableHealthProfile,
 } from '@/utils/healthProfilePrefill';
 import { inBackground } from '@/utils/inBackground';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
@@ -154,20 +155,26 @@ export default function QuickBodyStatsScreen() {
       selectedBirthday: Date | null;
       nowMs: number;
     }) => {
-      const weightSource = bodyMetricSource({
-        entered: weightKg,
-        reading: profile?.weight,
-        readingValue: profile?.weight?.kg,
-        touched: touchedWeight,
-        nowMs,
-      });
-      const heightSource = bodyMetricSource({
-        entered: heightCm,
-        reading: profile?.height,
-        readingValue: profile?.height?.cm,
-        touched: touchedHeight,
-        nowMs,
-      });
+      const weightNeedsSaving = touchedWeight || profile?.weight !== undefined;
+      const heightNeedsSaving = touchedHeight || profile?.height !== undefined;
+      const weightSource = weightNeedsSaving
+        ? bodyMetricSource({
+            entered: weightKg,
+            reading: profile?.weight,
+            readingValue: profile?.weight?.kg,
+            touched: touchedWeight,
+            nowMs,
+          })
+        : undefined;
+      const heightSource = heightNeedsSaving
+        ? bodyMetricSource({
+            entered: heightCm,
+            reading: profile?.height,
+            readingValue: profile?.height?.cm,
+            touched: touchedHeight,
+            nowMs,
+          })
+        : undefined;
       const bodyFatReading = profile ? freshBodyFat(profile, nowMs) : undefined;
       const bodyFatSource = bodyFatReading
         ? {
@@ -201,9 +208,14 @@ export default function QuickBodyStatsScreen() {
         inBackground(enableSync(), 'QuickBodyStatsScreen.enableSync');
       }
 
+      if (isEditMode && router.canGoBack()) {
+        router.back();
+        return;
+      }
+
       router.navigate(toHref(routeAfter('quick', trackingFocus, 'bodyStats')));
     },
-    [enableSync, router, trackingFocus]
+    [enableSync, isEditMode, router, trackingFocus]
   );
 
   const handleUseHealth = useCallback(async () => {
@@ -223,7 +235,7 @@ export default function QuickBodyStatsScreen() {
 
       healthGrantedRef.current = true;
       const now = Date.now();
-      const profile = await fetchHealthProfile(now);
+      const profile = usableHealthProfile(await fetchHealthProfile(now));
       const display = toDisplayPrefill(profile, units);
       const dobMs = usableDateOfBirthMs(profile, now);
       const nextBirthday = dobMs === undefined ? null : new Date(dobMs);

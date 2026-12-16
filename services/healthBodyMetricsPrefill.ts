@@ -6,7 +6,6 @@ import {
 
 import { readHealthSimulation, simulatedHealthProfile } from './healthSimulation';
 
-/** Web has no Health platform; only the dev simulation (`musclog_health_simulation`) answers. */
 export async function isHealthProfileAvailable(): Promise<boolean> {
   const simulation = readHealthSimulation();
 

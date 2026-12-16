@@ -1,3 +1,5 @@
+import type { ReadHealthDataHistoryPermission } from 'react-native-health-connect';
+
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import {
   getPermissionDismissals,
@@ -12,21 +14,16 @@ import {
 } from '@/utils/healthProfilePrefill';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-import type { ReadHealthDataHistoryPermission } from 'react-native-health-connect';
-
 import {
   healthConnectService,
   HealthConnectStatus,
-  REQUIRED_PERMISSIONS,
   type RequestablePermission,
+  REQUIRED_PERMISSIONS,
 } from './healthConnect';
 import { HealthDataTransformer, TimestampConverter } from './healthDataTransform';
 
-/**
- * Lets the app read data older than 30 days before the first grant, such as a height recorded years
- * ago. Never added to `REQUIRED_PERMISSIONS`: devices without the feature could otherwise never
- * satisfy `hasAllRequiredPermissions`.
- */
+// Health Connect hides data older than 30 days before the first grant without this. Devices can lack
+// the feature, so it stays out of `REQUIRED_PERMISSIONS`.
 const READ_HEALTH_DATA_HISTORY_PERMISSION: ReadHealthDataHistoryPermission = {
   accessType: 'read',
   recordType: 'ReadHealthDataHistory',
@@ -42,11 +39,6 @@ export async function isHealthProfileAvailable(): Promise<boolean> {
   }
 }
 
-/**
- * Asks for the full set the app uses today (a partial grant is fine) and, on devices whose Health
- * Connect has the feature, for the history permission, so a height recorded years ago is readable.
- * Dismissals are recorded like the Health screen does, so its two-dismissal lock stays right.
- */
 export async function requestHealthProfileAccess(): Promise<HealthProfileAccess> {
   try {
     if (isPermissionPromptLocked(await getPermissionDismissals())) {
@@ -109,7 +101,6 @@ async function readNewest(
 const settledValue = <T>(result: PromiseSettledResult<T | undefined>): T | undefined =>
   result.status === 'fulfilled' ? result.value : undefined;
 
-/** The newest weight, height and body fat, each looked up inside its own window. */
 export async function fetchHealthProfile(nowMs: number = Date.now()): Promise<HealthProfile> {
   const { weightLookbackDays, heightLookbackDays, bodyFatMaxAgeDays } =
     nutritionRules.healthPrefill;

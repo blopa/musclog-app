@@ -8,7 +8,6 @@ export type HealthSimulation = 'granted' | 'partial' | 'denied' | 'unavailable';
 const isSimulation = (value: string | null): value is HealthSimulation =>
   value === 'granted' || value === 'partial' || value === 'denied' || value === 'unavailable';
 
-/** The simulated Health state a developer set in localStorage; null outside dev and screenshot builds. */
 export function readHealthSimulation(): HealthSimulation | null {
   const allowed = __DEV__ || process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1';
   if (!allowed || typeof window === 'undefined') {
@@ -27,7 +26,6 @@ export function readHealthSimulation(): HealthSimulation | null {
 const SIMULATED_WEIGHT_AGE_DAYS = 10;
 const SIMULATED_HEIGHT_AGE_DAYS = 900;
 
-/** What the simulated Health holds once access was granted (`partial`: a height and nothing else). */
 export function simulatedHealthProfile(
   simulation: HealthSimulation,
   nowMs: number = Date.now()

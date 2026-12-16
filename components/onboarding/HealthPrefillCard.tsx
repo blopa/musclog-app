@@ -6,7 +6,6 @@ import { useTheme } from '@/hooks/useTheme';
 
 type HealthPrefillCardProps = {
   loading: boolean;
-  /** One line about the last try ("Found your height, add your weight"). */
   note?: string | null;
   onPress: () => void;
 };

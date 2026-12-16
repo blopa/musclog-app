@@ -9,7 +9,6 @@ import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 
 export type HealthPrefillRules = NutritionRules['healthPrefill'];
 
-/** When a Health platform measured a value, and the id its record carries on that platform. */
 export type HealthReading = { measuredAtMs: number; externalId?: string };
 
 export interface HealthProfile {
@@ -38,6 +37,14 @@ const usableWeight = (profile: HealthProfile): HealthProfile['weight'] =>
 const usableHeight = (profile: HealthProfile): HealthProfile['height'] =>
   profile.height && isPlausibleBodyValue('height', profile.height.cm) ? profile.height : undefined;
 
+export function usableHealthProfile(profile: HealthProfile): HealthProfile {
+  const { weight: _weight, height: _height, ...rest } = profile;
+  const weight = usableWeight(profile);
+  const height = usableHeight(profile);
+
+  return { ...rest, ...(weight ? { weight } : {}), ...(height ? { height } : {}) };
+}
+
 export function isHealthProfileEmpty(profile: HealthProfile): boolean {
   return (
     profile.weight === undefined &&
@@ -48,7 +55,6 @@ export function isHealthProfileEmpty(profile: HealthProfile): boolean {
   );
 }
 
-/** A birthday the app would accept, or undefined when Health has none or it makes no sense. */
 export function usableDateOfBirthMs(profile: HealthProfile, nowMs: number): number | undefined {
   if (profile.dateOfBirthMs === undefined) {
     return undefined;
@@ -69,11 +75,6 @@ export function isWeightFreshEnoughToSkip(
   );
 }
 
-/**
- * The body screen is skipped when Health already holds what the plan needs: a weight and a height
- * inside the body limits, the weight recent (height can be any age). A date of birth under the
- * minimum age keeps the screen, so `BirthdayNotes` can still tell the person why.
- */
 export function canSkipBodyScreen(
   profile: HealthProfile,
   nowMs: number,
@@ -99,7 +100,6 @@ export function freshBodyFat(
     : undefined;
 }
 
-/** The text the weight and height fields show for what Health delivered, in the display units. */
 export function toDisplayPrefill(profile: HealthProfile, units: Units): HealthPrefillText {
   const weight = usableWeight(profile);
   const height = usableHeight(profile);
@@ -113,12 +113,6 @@ export function toDisplayPrefill(profile: HealthProfile, units: Units): HealthPr
 
 export type BodyMetricSource = { value: number; date: number; externalId?: string };
 
-/**
- * Where a saved body value comes from. A Health value the person did not touch is stored with the
- * Health record's id and its measured date, so the Health sync recognises it and neither writes a
- * copy back nor imports it as a second weigh-in. A typed or edited value is a new measurement
- * dated now, without an id.
- */
 export function bodyMetricSource({
   entered,
   reading,

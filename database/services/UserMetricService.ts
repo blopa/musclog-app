@@ -106,7 +106,6 @@ export class UserMetricService {
     return withRepair(REPAIR_DESCRIPTORS.userMetrics, () => queryLatest(type));
   }
 
-  /** The stored metric a Health record was imported as (or saved as), if any. */
   static async findByExternalId(externalId: string): Promise<UserMetric | null> {
     const [metric] = await database
       .get<UserMetric>('user_metrics')

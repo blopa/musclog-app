@@ -6,6 +6,8 @@ import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import type { HealthProfile } from '@/utils/healthProfilePrefill';
 
 const mockNavigate = jest.fn();
+const mockBack = jest.fn();
+let mockParams: { edit?: string } = {};
 const mockEnableSync = jest.fn(async () => undefined);
 const mockIsHealthProfileAvailable = jest.fn(async () => true);
 const mockRequestHealthProfileAccess = jest.fn(async () => ({ grantedAny: true }));
@@ -51,8 +53,8 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ navigate: mockNavigate }),
-  useLocalSearchParams: () => ({}),
+  useRouter: () => ({ navigate: mockNavigate, back: mockBack, canGoBack: () => true }),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock('@/components/onboarding/OnboardingScrollScaffold', () => ({
   OnboardingScrollScaffold: ({
@@ -110,6 +112,84 @@ describe('QuickBodyStatsScreen Health prefill', () => {
     mockIsHealthProfileAvailable.mockResolvedValue(true);
     mockRequestHealthProfileAccess.mockResolvedValue({ grantedAny: true });
     mockFetchHealthProfile.mockResolvedValue({});
+    mockParams = {};
+  });
+
+  const storedPrefill = { weight: '72', height: '178', bodyFat: null, health: null, found: true };
+
+  const fieldValue = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value;
+
+  const continueWhenFilled = async () => {
+    await waitFor(() => {
+      expect(fieldValue('onboarding.quickBodyStats.weight')).toBe('72');
+    });
+    fireEvent.click(screen.getByText('onboarding.quickBodyStats.continue'));
+    await waitFor(() => {
+      expect(mockSaveQuickBodyProfile).toHaveBeenCalledTimes(1);
+    });
+  };
+
+  it('saves no measurement when the stored values are left untouched', async () => {
+    mockGetLocalBodyMetricsPrefill.mockResolvedValueOnce(storedPrefill);
+
+    render(<QuickBodyStatsScreen />);
+    await continueWhenFilled();
+
+    expect(mockSaveQuickBodyProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ weight: undefined, height: undefined }),
+      { buildPlan: true }
+    );
+  });
+
+  it('goes back to the results screen after an edit', async () => {
+    mockParams = { edit: 'true' };
+    mockGetLocalBodyMetricsPrefill.mockResolvedValueOnce(storedPrefill);
+
+    render(<QuickBodyStatsScreen />);
+    await waitFor(() => {
+      expect(fieldValue('onboarding.quickBodyStats.weight')).toBe('72');
+    });
+    fireEvent.change(screen.getByLabelText('onboarding.quickBodyStats.weight'), {
+      target: { value: '80' },
+    });
+    fireEvent.click(screen.getByText('onboarding.quickBodyStats.continue'));
+
+    await waitFor(() => {
+      expect(mockBack).toHaveBeenCalledTimes(1);
+    });
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockSaveQuickBodyProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        weight: expect.objectContaining({ value: 80 }),
+        height: undefined,
+      }),
+      { buildPlan: true }
+    );
+  });
+
+  it('does not save a Health value outside the body limits', async () => {
+    const now = Date.now();
+    mockGetLocalBodyMetricsPrefill.mockResolvedValueOnce(storedPrefill);
+    mockFetchHealthProfile.mockResolvedValue({
+      weight: { kg: 900, measuredAtMs: now - MS_PER_SOLAR_DAY, externalId: 'hc-bad' },
+      height: { cm: 178, measuredAtMs: now - 1000 * MS_PER_SOLAR_DAY, externalId: 'hc-h' },
+    });
+
+    render(<QuickBodyStatsScreen />);
+    await waitFor(() => {
+      expect(fieldValue('onboarding.quickBodyStats.weight')).toBe('72');
+    });
+    fireEvent.click(screen.getByTestId('quick-health-prefill'));
+    await screen.findByTestId('quick-health-note');
+    await continueWhenFilled();
+
+    expect(mockSaveQuickBodyProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        weight: undefined,
+        height: expect.objectContaining({ externalId: 'hc-h' }),
+      }),
+      { buildPlan: true }
+    );
   });
 
   it('auto-continues when Health delivers a recent weight and height', async () => {

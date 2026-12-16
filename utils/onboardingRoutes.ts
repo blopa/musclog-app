@@ -17,8 +17,6 @@ export const toHref = (route: string) => route as Href;
 
 export type OnboardingMethod = 'quick' | 'personalized';
 
-// The quick setup asks only what the plan cannot do without: goals, body (filled by Health when it
-// can), results, then the starter plan. Units come from the locale and the AI is offered later.
 const QUICK_SCREENS = ['goals', 'bodyStats', 'results', 'firstWorkout'] as const;
 
 const PERSONALIZED_SCREENS = [
@@ -267,8 +265,6 @@ export function resolveResultsCompletion({
   total?: number;
 }): { applyTraining: boolean; route: string } {
   if (mode === 'quick') {
-    // Health was asked on the body screen and the gym and plan are created by the starter-plan
-    // screen, so quick never applies training here nor opens the Health screen.
     return {
       applyTraining: false,
       route: tracksWorkouts(focus)

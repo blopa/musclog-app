@@ -211,6 +211,18 @@ describe('healthBodyMetricsPrefill', () => {
       expect(unsetProfile.gender).toBeUndefined();
     });
 
+    it('reads the body fat fraction as a percentage', async () => {
+      mockQueryQuantitySamples.mockImplementation(async (id: string) =>
+        id === 'HKQuantityTypeIdentifierBodyFatPercentage'
+          ? [{ quantity: 0.18, startDate: new Date(NOW - MS_PER_SOLAR_DAY), uuid: 'hk-bf' }]
+          : []
+      );
+
+      const profile = await iosPrefill.fetchHealthProfile(NOW);
+
+      expect(profile.bodyFat?.pct).toBeCloseTo(18);
+    });
+
     it('requests profile access through healthConnectService.requestProfileAccess', async () => {
       mockRequestProfileAccess.mockResolvedValue(true);
 
