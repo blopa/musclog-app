@@ -73,7 +73,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 ## User navigation
 
 - Home is the first bottom-bar item and the target of back from any tab (see [navigation](navigation.md)).
-- Account button (test id `home-account-menu`) opens the user menu; the bell button (accessibility label "Notifications") opens the notification list.
+- Account button (test id `home-account-menu`) opens the user menu with subtle selection feedback on supported devices; the bell button (accessibility label "Notifications") opens the notification list.
 - Tapping a quick action opens its screen: `/app/workout/workouts` for "Start workout", `/app/notes?create=1` for "Add note", which opens the new-note form (see [notes](notes.md)). "Track food" opens the Add food sheet over Home, with the same extra rows as the Food diary: "Quick track meal", "Track with ChatGPT or Claude" and, while saved-for-later items exist, "Track from saved for later" (see [food-logging](food-logging.md)).
 - Recent sections: "See all" opens the matching list (Food diary for foods; the workouts area for workouts).
 - Heatmaps: the hint "Tap a day for details" (`home.heatmaps.tapHint`) marks days as tappable.

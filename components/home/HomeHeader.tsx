@@ -15,6 +15,7 @@ import { useUser } from '@/hooks/useUser';
 import { isProduction } from '@/utils/app';
 import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { isPlated } from '@/utils/skin';
 
 export function HomeHeader({ today }: { today: Date }) {
@@ -86,7 +87,10 @@ export function HomeHeader({ today }: { today: Date }) {
           accessibilityRole="button"
           accessibilityLabel={t('home.accountMenu')}
           className="active:opacity-70"
-          onPress={() => setIsMenuVisible(true)}
+          onPress={() => {
+            selectionHaptic();
+            setIsMenuVisible(true);
+          }}
           testID="home-account-menu"
         >
           {avatarContent}
