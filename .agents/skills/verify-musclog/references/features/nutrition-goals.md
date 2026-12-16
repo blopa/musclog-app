@@ -65,6 +65,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - `dynamic`: the target follows your weight trend and empirical TDEE (`useEmpiricalTDEE`, `utils/dynamicNutritionTarget.ts`).
 - `weekly`: the weekly goal mode; weekly periods are approved in [weekly-review](weekly-review.md). Each approved period is a dated target in `nutrition_target_periods`, effective from the day after the approval, and the app reads the target for a given day from these periods.
 - `check-ins`: nutrition check-ins listed under "Nutrition check-ins" in Goals management ("Check-ins are created when you set up a nutrition goal").
+- `no-body-data`: without a profile, weight and height, "New goal" offers only manual entry and says why, and Daily mode says what is missing instead of a retry. A goal with no calories cannot be saved.
 - `safety`: warnings for a target below the minimum, a cut while underweight, or an underweight target goal.
 - `intuitive-tracking`: hides numbers on the summary card while you still log food.
 

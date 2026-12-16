@@ -21,6 +21,7 @@ type EditFitnessDetailsBodyProps = {
   hideSaveButton?: boolean;
   hideMaybeLaterButton?: boolean;
   mode?: 'physical' | 'goals' | 'both';
+  submitAttempt?: number;
 };
 
 export type { FitnessDetails };
@@ -35,6 +36,7 @@ export function EditFitnessDetailsBody({
   hideSaveButton = false,
   hideMaybeLaterButton = false,
   mode = 'both',
+  submitAttempt,
 }: EditFitnessDetailsBodyProps) {
   const { t } = useTranslation();
   const showPhysical = mode === 'physical' || mode === 'both';
@@ -114,6 +116,7 @@ export function EditFitnessDetailsBody({
         <EditPhysicalStatsBody
           initialData={physicalInitial}
           units={units}
+          submitAttempt={submitAttempt}
           onFormChange={handlePhysicalStatsChange}
           onUnitsChange={(val) => {
             setUnits(val);

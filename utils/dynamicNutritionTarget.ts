@@ -154,23 +154,16 @@ async function resolveDynamicGoalLike(
     SettingsService.getUseBfForCalculations(),
   ]);
 
-  if (!user) {
+  if (!user || !weightMetric || !heightMetric) {
     return null;
   }
 
   const historicalParams = history?.params ?? null;
 
-  let weightKg = 70;
-  if (weightMetric) {
-    const d = await weightMetric.getDecrypted();
-    weightKg = storedWeightToKg(d.value, d.unit);
-  }
-
-  let heightCm = 170;
-  if (heightMetric) {
-    const d = await heightMetric.getDecrypted();
-    heightCm = storedHeightToCm(d.value, d.unit);
-  }
+  const weight = await weightMetric.getDecrypted();
+  const weightKg = storedWeightToKg(weight.value, weight.unit);
+  const height = await heightMetric.getDecrypted();
+  const heightCm = storedHeightToCm(height.value, height.unit);
 
   let rawBodyFatPercent: number | undefined;
   if (bodyFatMetric) {

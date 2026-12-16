@@ -13,6 +13,10 @@ sources:
   - components/DailySummaryBottomMenu.tsx
   - components/modals/MealInsightsModal.tsx
   - app/app/(tabs)/nutrition/food.tsx
+  - components/cards/DailySummaryCard/DailyIntakeCard.tsx
+  - hooks/useNeedsSetup.ts
+  - hooks/useSetupNudge.ts
+  - components/onboarding/SetupNudgeCard.tsx
   - components/nutrition/MealSectionsList.tsx
   - components/nutrition/CategoryGroupedDiary.tsx
   - components/nutrition/TimeGroupedDiary.tsx
@@ -62,7 +66,7 @@ tests:
   - components/nutrition/__tests__/foodScreenLoadingGate.test.ts
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
-testIds: [food-selection-bar, food-selection-actions]
+testIds: [food-selection-bar, food-selection-actions, diary-set-goals, diary-finish-setup]
 settings: [food_diary_compact, food_diary_grouping, enable_fasted_day]
 tables: [nutrition_logs, fasted_days]
 related: [food-logging, food-database, meals, nutrition-goals, navigation, smart-camera]
@@ -85,6 +89,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 ## Sub-features
 
+- `no-goal`: with no calculable target and no saved goal, the summary card (`DailyIntakeCard`) shows only what was eaten, with "Set goals" (`diary-set-goals`), or "Finish setup" (`diary-finish-setup`) for someone who skipped onboarding. No target or progress bar is invented. Once that person has logged a food, a setup card takes the place of the button (see [onboarding](onboarding.md)).
 - `by-meal`: the default grouping. Cards sit under each meal type; a meal logged as one group shows as one card.
 - `by-time`: `food_diary_grouping = time`. Hourly sections from each entry's own time; entries with no usable time go to a trailing "No time" section. Adding from this view pre-fills the category from the hour.
 - Retro themes: the diary uses the shared patterned background behind the list; its cards retain their own surfaces (see [appearance](appearance.md)).

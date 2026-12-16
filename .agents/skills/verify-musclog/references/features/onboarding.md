@@ -1,7 +1,7 @@
 ---
 id: onboarding
 title: Onboarding
-summary: "First-run setup on the landing screen: a quick or personalized guided setup, an AI-assisted setup, or importing an existing backup or another phone's data."
+summary: "First-run setup on the landing screen: quick or personalized setup, AI-assisted setup, skipping it, or importing a backup or another phone's data."
 area: shell
 platforms: [android, ios, web]
 status: shipped
@@ -42,6 +42,12 @@ sources:
   - services/aiOnboardingTurn.ts
   - utils/onboardingTraining.ts
   - utils/applyTrainingSetup.ts
+  - hooks/useNeedsSetup.ts
+  - hooks/useSetupNudge.ts
+  - utils/setupNudge.ts
+  - utils/bodyLimits.ts
+  - hooks/useBodyField.ts
+  - components/modals/HeightPickerInput.tsx
 tests:
   - utils/__tests__/onboardingRoutes.test.ts
   - utils/__tests__/onboardingTrainingFlow.test.ts
@@ -53,18 +59,24 @@ tests:
   - components/onboarding/__tests__/OnboardingScrollScaffold.dom.test.tsx
   - components/onboarding/__tests__/onboardingScrollCue.test.ts
   - utils/__tests__/onboardingCycleLayout.test.ts
-testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, setup-method-personalized, setup-method-quick, setup-method-ai]
-settings: [tracking_focus]
+  - hooks/__tests__/useNeedsSetup.test.ts
+  - hooks/__tests__/useSetupNudge.test.ts
+  - utils/__tests__/setupNudge.test.ts
+  - utils/__tests__/bodyLimits.test.ts
+  - components/onboarding/__tests__/bodyStatsLimits.dom.test.tsx
+  - components/onboarding/__tests__/SetupNudgeCard.dom.test.tsx
+testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, onboarding-skip-setup, setup-method-personalized, setup-method-quick, setup-method-ai, setup-nudge-finish, setup-nudge-dismiss]
+settings: [tracking_focus, setup_nudges_dismissed]
 gates: [isAiConfigured]
 related: [tracking-focus, home, navigation, ai-providers, on-device-ai, premium, cycle-tracking, data-management, whats-new]
-runtime: []
+runtime: [web]
 ---
 
 # Onboarding
 
 ## Overview
 
-A new install opens on the landing screen, which asks "What would you like to track?" (listed as Workouts & nutrition, Workouts, Nutrition: the default first), saves via `setTrackingFocus`, and navigates to `/app/onboarding/setup-method`. From there a person chooses Personalized, Quick, or AI setup (the step count for the focus is shown in the note under each option, for example "9 steps • …", not on the button: Quick 7/5/5, Personalized 11/9/9), or imports a backup/another phone from the landing header. Body stats stay on every guided focus, and `services/onboardingCompletion.ts` (`finishOnboarding`) commits the final state.
+A new install opens on the landing screen, which asks "What would you like to track?" (listed as Workouts & nutrition, Workouts, Nutrition: the default first), saves via `setTrackingFocus`, and navigates to `/app/onboarding/setup-method`. From there a person chooses Personalized, Quick, or AI setup (the step count for the focus is shown in the note under each option, for example "9 steps • …", not on the button: Quick 7/5/5, Personalized 11/9/9), or imports a backup/another phone from the landing header. At the top of the screen, "Set up later" finishes onboarding straight away: it creates no user and no measurement, so nothing that needs body data is calculated. Body stats stay on every guided focus, and `services/onboardingCompletion.ts` (`finishOnboarding`) commits the final state.
 
 ## Availability
 
@@ -72,12 +84,14 @@ A new install opens on the landing screen, which asks "What would you like to tr
 - Landing demo seed: on web only, `/app/onboarding/landing?demoModeEnabled=true` seeds demo data and goes to Home (`utils/file.web.ts`). On native the seed is off (`utils/file.ts`).
 - The landing screen's import actions are shown on the landing screen; the "from another phone" option is the optical transfer receiver.
 - The Musclog AI step appears only while the free tier is available; Musclog Iron (premium) is offered only where the UI flag allows it.
-- Onboarding ends by setting `onboardingCompleted`; until then the tabs are not reachable.
+- Onboarding ends by setting `onboardingCompleted`; until then the tabs are not reachable. Skipping sets it too, so every screen has to work with no user record.
 - Age: the setup says "16 or older" on the landing screen. Birthday is optional; an unanswered birthday is not treated as an age.
 
 ## Sub-features
 
 - `landing`: asks "What would you like to track?" ("Workouts", "Nutrition" or "Workouts & Nutrition"), plus header import actions ("Import data", "Import data from another phone"), "View terms", "View privacy", and the anonymous crash-reports notice (`onboarding.landing.crashReports`, filled from live Settings labels).
+- `skip-setup`: `onboarding-skip-setup` on the landing screen completes onboarding and opens Home with no profile. Home, the Food diary, Profile and the Progress calories-burned card then show a "Finish setup" action back to `/app/onboarding/setup-method` (`useNeedsSetup`).
+- `setup-nudge`: after "Set up later", an inline card (`SetupNudgeCard`, "Finish setup" or "Not now") asks for body data once something is tracked: food on the diary and Home, a workout on its summary and Home. It needs no user record and intuitive eating hides the food one. "Not now" covers everything tracked so far (`setup_nudges_dismissed`).
 - `setup-method`: `/app/onboarding/setup-method` (`app/app/onboarding/setup-method.tsx`) offers "Personalized setup", "Quick setup", and "Set up with AI". It reads the `focus` route param first, then the stored `tracking_focus`. Each option's note shows the step count from `onboardingScreens(method, focus)` (Quick 7/5/5; Personalized 11/9/9 for `both`/`workout`/`nutrition`), and the Personalized note depends on the focus (`onboarding.setupMethod.personalizedNote.both|workout|nutrition`).
 - `quick-setup`: preferences, training setup, goals (skipped on `workout`), body stats (always kept), AI step, nutrition results (skipped on `workout`), first workout (skipped on `nutrition`).
 - `personalized-setup`: the quick path plus experience, cycle question/setup, AI step, and coach persona; up to 11 steps (`both`) or 9 (`workout`/`nutrition`).
@@ -90,7 +104,7 @@ Quick setup, in order (`quick-preferences` → `training-setup` → `quick-goals
 1. `quick-preferences`: units and the basics.
 2. `training-setup` (quick step 2 of 7): where the person trains.
 3. `quick-goals`: the goal.
-4. `quick-body-stats`: body stats; then the AI step (`on-device-ai`, then `musclog-api` or `on-device-ai-options`) when it is offered.
+4. `quick-body-stats`: body stats (both setups refuse a height or weight outside the limits and show the range under the field); then the AI step (`on-device-ai`, then `musclog-api` or `on-device-ai-options`) when it is offered.
 5. `nutrition-goals-results`: the calculated plan, accepted or adjusted (`nutrition-goals` opens to adjust it).
 6. `first-workout`: the starter workout, then Home.
 
@@ -118,18 +132,21 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 5. Demo data (web). Open `/app/onboarding/landing?demoModeEnabled=true`: demo data is seeded and Home opens.
 6. Skip AI. Choose no AI in the Musclog AI step (the three choices are Musclog Iron, the free tier, or no AI): the rest of Musclog works without AI.
 7. Recovery. A failed import shows an error and should leave the current data in place; the backup is read before any wipe (per AGENTS.md; not run here).
+8. Skip setup. Landing → "Set up later" → Home. The summary card says to add your details and offers "Finish setup"; the Food diary shows what was eaten without targets; Profile shows "Guest". Logging food, workouts and notes works. Suggested workout loads assume the values in `data/rules/training.json` → `assumedProfile` and age 30, and the app does not say so.
 
 ## Programmatic interaction
 
 - Routes: `/app/onboarding/landing`, `/app/onboarding/setup-method`, and the step routes named in the frontmatter (`/app/onboarding/<step>`). Query parameters `quickStep`, `quickTotal`, `nextRoute`, `mode` carry the setup state.
 - Stable test ids: `onboarding-focus-workout`, `onboarding-focus-nutrition`, `onboarding-focus-both` on `landing.tsx`; `setup-method-personalized`, `setup-method-quick`, `setup-method-ai` on `setup-method.tsx`. Other screens lack test ids; locate controls by visible text from `lang/locales/en-us/onboarding.json`.
 - Web demo seed: `?demoModeEnabled=true` (see journey 5).
+- The nudge cards are `setup-nudge-food` and `setup-nudge-workout`, with `setup-nudge-finish` and `setup-nudge-dismiss` inside.
 
 ## Verification
 
 - After "Quick setup" completes, Home opens and the profile, goals and first gym exist (check Profile and Settings).
 - After restoring a backup, the data from the backup is visible and onboarding is marked complete.
 - Reloading mid-setup on web returns to the same step.
+- After "Set up later", log one food: the diary and Home show the card, and "Not now" removes it from both. Finish a free workout: its summary shows the workout card.
 - AI setup: the review shows what will be saved; cancelling leaves no answers applied.
 - On a short phone or at large text, each setup screen that overflows (for example `training-setup`) shows the "more below" cue until scrolled to the end, and the last card is never left under the Continue button.
 - Platform differences: optical import and the on-device AI step depend on the device; the web build does not offer the on-device model.
@@ -147,7 +164,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 
 - Intended: onboarding answers are applied only after the nutrition plan or the AI review is accepted.
 - Intended: the AI setup transcript is kept apart from the coach's chat history.
-- Intended: birthday is optional; a missing birthday is not treated as an age.
+- Intended: birthday is optional; a missing birthday is never shown as an age. The calculations assume 30 and no screen says so.
 - Intended: a new onboarding screen that scrolls goes through `OnboardingScrollScaffold`; `components/onboarding/__tests__/onboardingScrollCue.test.ts` fails on a screen that renders its own scroller without the cue. The bottom clearance is the measured footer height plus a gap, never a guessed `paddingBottom`.
 - Observed: `personalized-body-stats` and `quick-body-stats` render `HeightPickerModal` beside `DatePickerModal`; ESLint warns `local/no-sibling-modals` (present before the scaffold change).
 - Intended: the personalized progress bar shows 11 segments until the cycle question, then shrinks to the real path length; the landing label "11 steps" is the longest path.
@@ -158,4 +175,4 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 
 - Source: read for the landing screen, the step routes and the apply services.
 - Tests: route, training-flow, completion (`onboardingCompletion.test.ts`), AI-wiring and apply tests exist; no test drives the full setup on a device.
-- Runtime: not exercised.
+- Runtime: 2026-12-16, web dev server: "Set up later", the food and workout cards, "Not now", and "Finish setup" through quick setup to Home. Other setups and native not exercised.

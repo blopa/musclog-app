@@ -16,11 +16,11 @@ export interface UseEmpiricalTDEEConfig {
   lookbackDays?: number;
   minNutritionDays?: number;
   useWeeklyFatAverages?: boolean;
-  fallbackValue?: number;
+  fallbackValue?: number | null;
 }
 
 export interface UseEmpiricalTDEEResult {
-  tdee: number;
+  tdee: number | null;
   isLoading: boolean;
   usedEmpiricalData: boolean;
   historicalData: HistoricalNutritionParams | null;
@@ -50,7 +50,7 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
     lookbackDays = 30,
     minNutritionDays = 7,
     useWeeklyFatAverages = true,
-    fallbackValue = 2850,
+    fallbackValue = null,
   } = config;
 
   const { user, isLoading: userLoading } = useUser();

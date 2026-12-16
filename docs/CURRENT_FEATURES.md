@@ -197,6 +197,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - The weigh-in field starts at your latest reading, and the number can be typed (one decimal in kg or lb) as well as stepped by 0.1
 - Log a weigh-in straight from the Weight card on Profile ("Log weight")
 - A weigh-in is recorded for a day; history shows a time only for entries that have one, such as those from a health app or a scale
+- A weight or height typed in onboarding, the profile editor, Add entry, a voice weigh-in or the comeback setup must be 30–300 kg or 100–250 cm (the same limits as AI setup, shown in your unit); anything else is refused under the field and nothing is saved
 
 ---
 
@@ -352,6 +353,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 ## Onboarding
 
+- **Skip setup**: "Set up later" at the top of the landing screen opens the app with no profile. Nothing that needs body data is calculated or invented: the summary card and Food diary show what was eaten and offer "Finish setup", Profile greets "Guest", and the Calories burned card says what is missing. Suggested workout loads assume an average beginner (70 kg, age 30) without saying so. After a first logged food or finished workout, a card asks for weight, height and (for food) goal, with "Finish setup" or "Not now"; it is never a pop-up, and the carb "Fueling insight" stays hidden without a weigh-in.
 - Landing starts by asking "What would you like to track?" (Workouts, Nutrition, Workouts & Nutrition, or "Skip and show both"), saves the focus, and opens a setup-method screen (`Personalized setup`, `Quick setup`, `Set up with AI`) whose step counts adapt to the focus (Quick: 7 steps for both, 5 for workouts or nutrition; Personalized: 11 steps for both, 9 for workouts or nutrition). Body stats stay in every focus, while workout-only or nutrition-only steps are skipped for the other focus and finalized through a single completion path
 - Landing setup labels reflect the current flow totals: 11 steps for Personalized Setup (its longest path) and 7 for Quick Setup in every supported language. The personalized progress bar numbers the screens on the path the person is actually on, so it shrinks (10 or 9) once cycle setup, the AI step or the coach question is skipped, and never skips or repeats a number
 

@@ -119,6 +119,10 @@ const trainingRulesSchema = z.strictObject({
   workoutVoice: z.strictObject({
     confidenceThreshold: z.number().gt(0).lt(1),
   }),
+  assumedProfile: z.strictObject({
+    bodyWeightKg: z.number().min(30).max(150),
+    liftingExperience: z.enum(['beginner', 'intermediate', 'advanced']),
+  }),
 });
 
 export type TrainingRules = z.infer<typeof trainingRulesSchema>;

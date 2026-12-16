@@ -7,7 +7,10 @@
     "currentStats": "Estadísticas Actuales",
     "history": "Historial",
     "management": "Gestión",
-    "loading": "Cargando...",
+    "finishSetup": {
+      "title": "Tu perfil está vacío",
+      "body": "Añade tus datos para ver tus estadísticas y obtener objetivos diarios de calorías y macros."
+    },
     "syncing": {
       "healthKit": "Sincronizando con Apple Health..."
     },

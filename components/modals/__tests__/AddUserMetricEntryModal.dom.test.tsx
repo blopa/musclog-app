@@ -224,6 +224,25 @@ describe('AddUserMetricEntryModal', () => {
     expect(rows[0].note).toBe('fasted');
   });
 
+  it('refuses a weight out of range and clears the error once it is corrected', async () => {
+    renderModal();
+
+    fireEvent.click(screen.getAllByText(/^70/)[0]);
+    fireEvent.change(screen.getAllByDisplayValue('70')[0], { target: { value: '20' } });
+    await pressSave();
+
+    expect(mockCreateMetrics).not.toHaveBeenCalled();
+    expect(screen.getAllByText('common.bodyRange').length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getAllByText(/^20/)[0]);
+    fireEvent.change(screen.getAllByDisplayValue('20')[0], { target: { value: '70' } });
+
+    expect(screen.queryAllByText('common.bodyRange')).toHaveLength(0);
+    await pressSave();
+
+    expect(mockCreateMetrics).toHaveBeenCalledTimes(1);
+  });
+
   it('closes after a successful save', async () => {
     const { onClose, onSave } = renderModal();
     pressWeightIncrease();

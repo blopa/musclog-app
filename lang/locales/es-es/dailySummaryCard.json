@@ -7,6 +7,7 @@
     "fiberShort": "Fi",
     "carbsShort": "C",
     "dailySummary": "Resumen del Día",
+    "eaten": "Comido",
     "fats": "Grasas",
     "fatsShort": "G",
     "goalExceeded": "Objetivo Superado",
@@ -17,6 +18,7 @@
     "remaining": "Restante",
     "setGoals": "Establecer Objetivos",
     "setGoalsToTrack": "Establece objetivos para rastrear",
+    "finishSetupNote": "Añade tus datos para obtener objetivos diarios.",
     "today": "Hoy",
     "weeklyAvg": "Promedio Semanal"
   }

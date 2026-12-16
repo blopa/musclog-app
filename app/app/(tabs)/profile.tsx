@@ -36,6 +36,7 @@ import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
+import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
@@ -46,6 +47,7 @@ import { UserService } from '@/database/services/UserService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
+import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useSettings } from '@/hooks/useSettings';
 import { useSupporterRecord } from '@/hooks/useSupporter';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
@@ -140,14 +142,15 @@ export default function ProfileScreen() {
   const { user: dbUser, isLoading: isLoadingUser } = useUser();
   const { metrics, isLoading: isLoadingMetrics } = useUserMetrics();
   const { isSyncing, syncInBackground } = useSyncTracking();
+  const { needsSetup, finishSetup } = useNeedsSetup();
   const weightPrediction = useWeightPrediction();
   const [metricsSheet, setMetricsSheet] = useState<keyof typeof METRICS_MODALS | null>(null);
   const ActiveMetricsModal = metricsSheet ? METRICS_MODALS[metricsSheet] : null;
   const [isEditPersonalVisible, setIsEditPersonalVisible] = useState(false);
   const [isEditFitnessVisible, setIsEditFitnessVisible] = useState(false);
 
-  const managementItems = useMemo(
-    () => [
+  const managementItems = useMemo(() => {
+    const items = [
       {
         id: 'personal',
         titleKey: 'profile.managementItems.editPersonal',
@@ -172,9 +175,10 @@ export default function ProfileScreen() {
         descriptionKey: 'profile.managementItems.appPreferencesDesc',
         icon: List,
       },
-    ],
-    []
-  );
+    ];
+
+    return needsSetup ? items.filter((item) => item.id === 'preferences') : items;
+  }, [needsSetup]);
 
   useEffect(() => {
     void syncInBackground();
@@ -374,15 +378,17 @@ export default function ProfileScreen() {
                 <View className="relative mb-3">
                   {isPlated(theme.skin) ? (
                     <Sticker size={96} tone={getAvatarStickerTone(dbUser?.avatarColor)} tilt={-4}>
-                      {(ink) =>
-                        dbUser?.avatarIcon
-                          ? createElement(
-                              getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
-                                .IconComponent,
-                              { size: 40, color: ink }
-                            )
-                          : null
-                      }
+                      {(ink) => {
+                        if (dbUser?.avatarIcon) {
+                          return createElement(
+                            getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
+                              .IconComponent,
+                            { size: 40, color: ink }
+                          );
+                        }
+
+                        return needsSetup ? <User size={40} color={ink} /> : null;
+                      }}
                     </Sticker>
                   ) : (
                     <View
@@ -414,25 +420,32 @@ export default function ProfileScreen() {
                           )}
                         </View>
                       ) : null}
+                      {needsSetup ? (
+                        <View className="h-full w-full items-center justify-center">
+                          <User size={32} color={theme.colors.accent.primary} />
+                        </View>
+                      ) : null}
                     </View>
                   )}
-                  <SkinPressable
-                    tone="primary"
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common.a11y.editProfile')}
-                    className="absolute -bottom-1 -right-1 h-9 w-9 items-center justify-center rounded-full border-2 border-bg-primary"
-                    style={{ backgroundColor: theme.colors.accent.primary }}
-                    onPress={() => setIsEditPersonalVisible(true)}
-                  >
-                    <Edit size={theme.iconSize.sm} color={primaryInk} />
-                  </SkinPressable>
+                  {needsSetup ? null : (
+                    <SkinPressable
+                      tone="primary"
+                      accessibilityRole="button"
+                      accessibilityLabel={t('common.a11y.editProfile')}
+                      className="absolute -bottom-1 -right-1 h-9 w-9 items-center justify-center rounded-full border-2 border-bg-primary"
+                      style={{ backgroundColor: theme.colors.accent.primary }}
+                      onPress={() => setIsEditPersonalVisible(true)}
+                    >
+                      <Edit size={theme.iconSize.sm} color={primaryInk} />
+                    </SkinPressable>
+                  )}
                 </View>
                 <View className="mb-1 flex-row flex-wrap items-center justify-center gap-2 px-4">
                   <Text
                     className="shrink px-1 text-center text-xl font-semibold text-text-primary"
                     style={displayFont}
                   >
-                    {dbUser?.fullName || t('profile.loading')}
+                    {dbUser?.fullName || t('common.guest')}
                   </Text>
                   {isSupporter ? <SupporterBadge /> : null}
                 </View>
@@ -448,6 +461,31 @@ export default function ProfileScreen() {
             </AnimatedContent>
           )}
         </View>
+
+        {needsSetup ? (
+          <View className="mb-6 px-4">
+            <GenericCard variant="raised">
+              <View className="gap-3 p-4">
+                <View className="gap-1">
+                  <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
+                    {t('profile.finishSetup.title')}
+                  </Text>
+                  <Text className="text-sm text-text-secondary">
+                    {t('profile.finishSetup.body')}
+                  </Text>
+                </View>
+                <Button
+                  label={t('common.finishSetup')}
+                  variant="accent"
+                  size="sm"
+                  width="full"
+                  onPress={finishSetup}
+                  testID="profile-finish-setup"
+                />
+              </View>
+            </GenericCard>
+          </View>
+        ) : null}
 
         <View className="mb-6 px-4">
           <View className="flex-row items-center justify-between">
@@ -474,6 +512,11 @@ export default function ProfileScreen() {
                   width: '100%',
                 }}
               >
+                {stats.length === 0 ? (
+                  <Text className="w-full px-1.5 pt-2 text-sm text-text-secondary">
+                    {t('bodyMetrics.manageMetricData.noEntries')}
+                  </Text>
+                ) : null}
                 {stats.map((stat, index) => (
                   <View key={stat.id} className="mb-3 w-1/2 px-1.5">
                     <StatCard

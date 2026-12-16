@@ -58,12 +58,19 @@ describe('onboarding training flow wiring', () => {
     expect(setupMethod).not.toContain('labelAccessory');
   });
 
-  it('landing hands the chosen focus to setup-method and has no separate skip button', () => {
+  it('landing hands the chosen focus to setup-method and offers no skip among the focus choices', () => {
     const landing = read('app/app/onboarding/landing.tsx');
     expect(landing).toContain("pathname: '/app/onboarding/setup-method'");
     expect(landing).toContain('params: { focus }');
     expect(landing).not.toContain('onboarding-focus-skip');
     expect(landing).not.toContain('skipShowBoth');
+  });
+
+  it('landing can skip the whole setup by completing onboarding without creating a profile', () => {
+    const landing = read('app/app/onboarding/landing.tsx');
+    expect(landing).toContain('testID="onboarding-skip-setup"');
+    expect(landing).toContain('setOnboardingCompleted(CURRENT_ONBOARDING_VERSION)');
+    expect(landing).not.toContain('initializeUser');
   });
 
   it('landing lists the focus choices with the default, both, first', () => {

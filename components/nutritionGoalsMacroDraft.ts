@@ -5,6 +5,7 @@ import {
   CALORIES_FOR_PROTEIN,
 } from '@/constants/nutrition';
 import type { EatingPhase } from '@/database/models';
+import { nutritionRules } from '@/utils/rules/nutrition';
 
 export type MacroKey = 'protein' | 'carbs' | 'fats' | 'fiber';
 
@@ -35,7 +36,14 @@ const KCAL_PER_GRAM: Macros = {
   fiber: CALORIES_FOR_FIBER,
 };
 
-const NO_RATIOS: Macros = { protein: 0, carbs: 0, fats: 0, fiber: 0 };
+const { proteinPct, carbsPct, fatsPct } = nutritionRules.macroSplits.general;
+
+const STARTING_RATIOS: Macros = {
+  protein: proteinPct / 100,
+  carbs: carbsPct / 100,
+  fats: fatsPct / 100,
+  fiber: 0,
+};
 
 const PHASE_LIMITS: Record<EatingPhase, Macros> = {
   cut: { protein: 400, carbs: 350, fats: 150, fiber: 80 },
@@ -102,7 +110,7 @@ export function createMacroDraft(goals: {
     totalCalories: goals.totalCalories,
     macros,
     precise: macros,
-    ratios: ratiosOf(macros, NO_RATIOS),
+    ratios: ratiosOf(macros, STARTING_RATIOS),
     pristine: true,
   });
 }

@@ -137,6 +137,7 @@
     "dynamicInfo": "Günlük hedefler, mevcut istatistiklerinden ve hedef zaman çizelgenden her gün otomatik hesaplanır. Mevcut kalori hedefin {{kcal}}.",
     "dynamicBadge": "Dinamik",
     "dynamicRequiredFields": "Dinamik hedefler için hedef kilo ve hedef tarih gerekli.",
+    "dynamicNeedsBodyData": "Musclog’un hedefleri her gün ayarlayabilmesi için kilona, boyuna ve profil bilgilerine ihtiyacı var.",
     "keepCurrentTargets": "Mevcut hedeflerimi koru",
     "perGram": "{{energy}}/g",
     "safety": {

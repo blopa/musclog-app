@@ -193,7 +193,8 @@
       "focusNutritionSubtitle": "Calories, macros, food diary & barcode scan",
       "focusBoth": "Workouts & nutrition",
       "focusBothSubtitle": "The full Musclog experience",
-      "focusNote": "You can change this anytime in Settings. Your history stays saved."
+      "focusNote": "You can change this anytime in Settings. Your history stays saved.",
+      "skipSetup": "Set up later"
     },
     "quickPreferences": {
       "title": "Let's get started",
@@ -229,7 +230,7 @@
       "height": "Height",
       "weight": "Weight",
       "birthday": "Birthday",
-      "birthdayHelper": "Optional. It makes calorie estimates more accurate. Without it, Musclog assumes you are {{age}}.",
+      "birthdayHelper": "Optional. It makes calorie estimates more accurate.",
       "bodyFat": "Body fat percentage",
       "bodyFatHelper": "If you know it, this helps with calorie calculations",
       "continue": "Continue",
@@ -400,6 +401,17 @@
         "workout": "Your training, experience and body stats, for a plan that fits",
         "nutrition": "Accurate TDEE, calories and macros"
       }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "Want daily targets?",
+        "message": "Your food is logged. Add your weight, height and goal, and Musclog works out your daily calories and macros."
+      },
+      "workout": {
+        "title": "Want weights that fit you?",
+        "message": "Your workout is saved. Add your weight and height so Musclog can suggest starting weights and estimate the calories you burn."
+      },
+      "notNow": "Not now"
     }
   }
 }

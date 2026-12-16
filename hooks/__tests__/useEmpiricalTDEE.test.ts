@@ -12,9 +12,12 @@ import type { HistoricalNutritionWindow } from '@/utils/historicalNutritionParam
 jest.mock('@/utils/historicalNutritionParams', () => ({
   getLatestHistoricalNutritionWindow: jest.fn(),
 }));
+const defaultMockUser = { activityLevel: 2, liftingExperience: 'intermediate' };
+let mockUser: unknown = defaultMockUser;
+
 jest.mock('@/hooks/useUser', () => ({
   useUser: () => ({
-    user: { activityLevel: 2, liftingExperience: 'intermediate' },
+    user: mockUser,
     isLoading: false,
   }),
 }));
@@ -58,6 +61,7 @@ const mockedLoad = getLatestHistoricalNutritionWindow as jest.MockedFunction<
 describe('useEmpiricalTDEE', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUser = defaultMockUser;
   });
 
   afterEach(() => {
@@ -124,6 +128,30 @@ describe('useEmpiricalTDEE', () => {
     expect(result.current.usedEmpiricalData).toBe(false);
     expect(handleError).toHaveBeenCalledWith(new Error('db down'), 'useEmpiricalTDEE.load', {
       showSnackbar: false,
+    });
+  });
+
+  describe('without a user', () => {
+    it('reports no TDEE by default', async () => {
+      mockUser = null;
+      mockedLoad.mockResolvedValue(null);
+
+      const { result } = renderHook(() => useEmpiricalTDEE());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.tdee).toBeNull();
+      expect(result.current.usedEmpiricalData).toBe(false);
+    });
+
+    it('reports the fallback value as the TDEE', async () => {
+      mockUser = null;
+      mockedLoad.mockResolvedValue(null);
+
+      const { result } = renderHook(() => useEmpiricalTDEE({ fallbackValue: 2300 }));
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.tdee).toBe(2300);
+      expect(result.current.usedEmpiricalData).toBe(false);
     });
   });
 });

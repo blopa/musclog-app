@@ -13,6 +13,7 @@ type GoalCreationMethodModalProps = {
   onSelectManual: () => void;
   onSelectGuided: () => void;
   onSelectAutoCalculate: () => void;
+  needsBodyData?: boolean;
 };
 
 export function GoalCreationMethodModal({
@@ -21,6 +22,7 @@ export function GoalCreationMethodModal({
   onSelectManual,
   onSelectGuided,
   onSelectAutoCalculate,
+  needsBodyData = false,
 }: GoalCreationMethodModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -39,24 +41,30 @@ export function GoalCreationMethodModal({
             marginBottom: 8,
           }}
         >
-          {t('goalsManagement.goalCreationMethod.subtitle')}
+          {needsBodyData
+            ? t('goalsManagement.goalCreationMethod.needsBodyData')
+            : t('goalsManagement.goalCreationMethod.subtitle')}
         </Text>
 
-        <GoalOptionItem
-          icon={<ListChecks size={theme.iconSize.md} color={theme.colors.accent.primary} />}
-          title={t('goalsManagement.goalCreationMethod.guidedTitle')}
-          description={t('goalsManagement.goalCreationMethod.guidedDescription')}
-          onPress={onSelectGuided}
-          isRecommended={true}
-        />
+        {needsBodyData ? null : (
+          <>
+            <GoalOptionItem
+              icon={<ListChecks size={theme.iconSize.md} color={theme.colors.accent.primary} />}
+              title={t('goalsManagement.goalCreationMethod.guidedTitle')}
+              description={t('goalsManagement.goalCreationMethod.guidedDescription')}
+              onPress={onSelectGuided}
+              isRecommended={true}
+            />
 
-        <GoalOptionItem
-          icon={<Calculator size={theme.iconSize.md} color={theme.colors.text.secondary} />}
-          title={t('goalsManagement.goalCreationMethod.autoCalculateTitle')}
-          description={t('goalsManagement.goalCreationMethod.autoCalculateDescription')}
-          onPress={onSelectAutoCalculate}
-          index={1}
-        />
+            <GoalOptionItem
+              icon={<Calculator size={theme.iconSize.md} color={theme.colors.text.secondary} />}
+              title={t('goalsManagement.goalCreationMethod.autoCalculateTitle')}
+              description={t('goalsManagement.goalCreationMethod.autoCalculateDescription')}
+              onPress={onSelectAutoCalculate}
+              index={1}
+            />
+          </>
+        )}
 
         <GoalOptionItem
           icon={<PenLine size={theme.iconSize.md} color={theme.colors.text.secondary} />}

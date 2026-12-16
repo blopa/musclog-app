@@ -9,6 +9,7 @@ import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
+import { FieldError } from '@/components/theme/FieldError';
 import { ListRow } from '@/components/theme/ListRow';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { TextButton } from '@/components/theme/TextButton';
@@ -23,6 +24,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { type ComebackSetupResult, startComeback } from '@/services/comebackSetup';
+import { bodyRangeText, isBodyTextWrong, readBodyText } from '@/utils/bodyLimits';
 import {
   BREAK_LENGTH_LABEL_KEYS,
   type ComebackKey,
@@ -56,9 +58,8 @@ import {
 } from '@/utils/comeback/comebackState';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
-import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
 import { inferTrainingLocation, TRAINING_LOCATIONS } from '@/utils/onboardingTraining';
-import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
+import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 export type ComebackSetupModalProps = {
@@ -232,10 +233,8 @@ function ComebackSetupBody({
       return next;
     });
 
-  const typedWeight = parseStrictLocalizedNumber(weightText, getDecimalSeparator(locale));
-  const parsedWeightKg =
-    typedWeight !== null && typedWeight > 0 ? displayToKg(typedWeight, units) : null;
-  const weightProblem = weightText.trim() !== '' && parsedWeightKg === null;
+  const parsedWeightKg = readBodyText('weight', weightText, units);
+  const weightProblem = isBodyTextWrong('weight', weightText, units);
 
   const goNext = () => {
     if (!isLast) {
@@ -466,6 +465,7 @@ function ComebackSetupBody({
           invalid={weightProblem}
           testID="comeback-weight"
         />
+        <FieldError message={weightProblem ? bodyRangeText(t, 'weight', units) : null} />
         <Text className="text-xs text-text-tertiary">{t('comeback.setup.goal.weightHint')}</Text>
       </View>
     </View>

@@ -25,17 +25,18 @@ import {
 } from '@/database/models/User';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
+import { useBodyField } from '@/hooks/useBodyField';
 import { getHealthBodyMetricsPrefill } from '@/hooks/useHealthBodyMetricsPrefill';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { ageForCalculations, asBirthday, ASSUMED_AGE, birthdayPickerDate } from '@/utils/ageGate';
+import { ageForCalculations, asBirthday, birthdayPickerDate } from '@/utils/ageGate';
+import { readBodyText } from '@/utils/bodyLimits';
 import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { inBackground } from '@/utils/inBackground';
 import { calculateNutritionPlan } from '@/utils/nutritionCalculator';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { parseTrainingSetup, planWeightGoal } from '@/utils/onboardingTraining';
 import { getCurrentTimezone } from '@/utils/timezone';
-import { displayToCm, displayToKg } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
 import { getDefaultUsernameForGender } from '@/utils/usernameUtils';
 
@@ -61,10 +62,13 @@ export default function QuickBodyStatsScreen() {
   const [isHeightPickerVisible, setIsHeightPickerVisible] = useState(false);
   const [bodyFat, setBodyFat] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [submitAttempt, setSubmitAttempt] = useState(0);
 
   const units = setupData.units ?? 'metric';
   const weightUnit = getWeightUnit(units);
   const heightUnit = getHeightUnit(units);
+  const weightField = useBodyField('weight', weight, units, { submitAttempt });
+  const heightField = useBodyField('height', height, units, { submitAttempt });
 
   const [liftingExperience, setLiftingExperience] = useState<LiftingExperience>('beginner');
 
@@ -105,17 +109,15 @@ export default function QuickBodyStatsScreen() {
   }, []);
 
   const handleContinue = useCallback(async () => {
+    const weightKg = readBodyText('weight', weight, units);
+    const heightCm = readBodyText('height', height, units);
+    if (weightKg === null || heightCm === null) {
+      setSubmitAttempt((attempt) => attempt + 1);
+      return;
+    }
+
     setIsSaving(true);
     try {
-      const weightValue = parseFloat(weight);
-      const heightValue = parseFloat(height);
-
-      if (!weightValue || !heightValue) {
-        return;
-      }
-
-      const weightKg = displayToKg(weightValue, units);
-      const heightCm = displayToCm(heightValue, units);
       const now = Date.now();
       const timezone = getCurrentTimezone();
 
@@ -214,7 +216,7 @@ export default function QuickBodyStatsScreen() {
     router,
   ]);
 
-  const isValid = parseFloat(weight) > 0 && parseFloat(height) > 0;
+  const hasBodyValues = weight.trim() !== '' && height.trim() !== '';
 
   const footer = (
     <>
@@ -227,7 +229,7 @@ export default function QuickBodyStatsScreen() {
           variant="gradientCta"
           size="md"
           width="full"
-          disabled={!isValid || isSaving}
+          disabled={!hasBodyValues || isSaving}
         />
       )}
       <View style={{ height: theme.spacing.margin.md }} />
@@ -290,7 +292,12 @@ export default function QuickBodyStatsScreen() {
             <TextInput
               label={t('onboarding.quickBodyStats.weight')}
               value={weight}
-              onChangeText={setWeight}
+              onChangeText={(text) => {
+                weightField.onEdit();
+                setWeight(text);
+              }}
+              onBlur={weightField.onBlur}
+              error={weightField.error}
               placeholder="0.0"
               keyboardType="numeric"
               selectTextOnFocus={true}
@@ -310,6 +317,7 @@ export default function QuickBodyStatsScreen() {
                 onPress={() => setIsHeightPickerVisible(true)}
                 unset={!height}
                 unsetPlaceholder={t('heightPicker.selectHeight')}
+                error={heightField.error}
               />
             ) : (
               <TextInput
@@ -321,8 +329,11 @@ export default function QuickBodyStatsScreen() {
                     return;
                   }
 
+                  heightField.onEdit();
                   setHeight(text);
                 }}
+                onBlur={heightField.onBlur}
+                error={heightField.error}
                 placeholder="0"
                 keyboardType="numeric"
                 selectTextOnFocus={true}
@@ -352,7 +363,7 @@ export default function QuickBodyStatsScreen() {
               fontSize: theme.typography.fontSize.xs,
             }}
           >
-            {t('onboarding.quickBodyStats.birthdayHelper', { age: ASSUMED_AGE })}
+            {t('onboarding.quickBodyStats.birthdayHelper')}
           </Text>
           <BirthdayNotes birthday={birthday} onClear={() => setBirthday(null)} />
         </View>

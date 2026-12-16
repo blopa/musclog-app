@@ -193,7 +193,8 @@
       "focusNutritionSubtitle": "Calorieën, macro's, voedingsdagboek & barcodescanner",
       "focusBoth": "Workouts en voeding",
       "focusBothSubtitle": "De volledige Musclog-ervaring",
-      "focusNote": "Je kunt dit altijd wijzigen in Instellingen. Je geschiedenis blijft bewaard."
+      "focusNote": "Je kunt dit altijd wijzigen in Instellingen. Je geschiedenis blijft bewaard.",
+      "skipSetup": "Later instellen"
     },
     "quickPreferences": {
       "title": "Laten we beginnen",
@@ -229,7 +230,7 @@
       "height": "Lengte",
       "weight": "Gewicht",
       "birthday": "Geboortedatum",
-      "birthdayHelper": "Optioneel. Het maakt de calorieschattingen nauwkeuriger. Zonder deze gegevens gaat Musclog ervan uit dat u {{age}} jaar oud bent.",
+      "birthdayHelper": "Optioneel. Het maakt de calorieschattingen nauwkeuriger.",
       "bodyFat": "Lichaamsvetpercentage",
       "bodyFatHelper": "Als u het weet, helpt dit bij caloriebebrekeningen",
       "continue": "Doorgaan",
@@ -400,6 +401,17 @@
         "workout": "Je training, ervaring en lichaamsgegevens, voor een plan dat past",
         "nutrition": "Nauwkeurige TDEE, calorieën en macro's"
       }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "Dagdoelen nodig?",
+        "message": "Je eten is gelogd. Voeg je gewicht, lengte en doel toe en Musclog berekent je dagelijkse calorieën en macro's."
+      },
+      "workout": {
+        "title": "Gewichten die bij je passen?",
+        "message": "Je training is opgeslagen. Voeg je gewicht en lengte toe, dan stelt Musclog startgewichten voor en schat het hoeveel calorieën je verbrandt."
+      },
+      "notNow": "Niet nu"
     }
   }
 }

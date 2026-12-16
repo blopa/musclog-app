@@ -78,6 +78,10 @@ const nutritionRulesSchema = z.strictObject({
   frequentFoods: z.strictObject({
     lookbackDays: z.number().int().min(7).max(365),
   }),
+  bodyLimits: z.strictObject({
+    heightCm: range(50, 150, 200, 300),
+    weightKg: range(10, 60, 150, 500),
+  }),
   scale: z.strictObject({
     weightKg: range(10, 50, 150, 500),
     impedanceOhm: range(50, 300, 800, 3000),

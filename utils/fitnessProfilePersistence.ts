@@ -8,6 +8,7 @@ import { DEFAULT_LANG } from '@/lang/lang';
 import type { FitnessDetails } from '@/types/fitnessDetails';
 
 import { asBirthday } from './ageGate';
+import { parseBodyText } from './bodyLimits';
 import {
   formatLocalCalendarDayNumericIntl,
   localCalendarDayDate,
@@ -224,8 +225,8 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
 }
 
 export async function persistFitnessDetails(data: FitnessDetails): Promise<void> {
-  const weightDisplay = parseFloat(data.weight);
-  const heightDisplay = parseFloat(data.height);
+  const weightDisplay = parseBodyText(data.weight) ?? 0;
+  const heightDisplay = parseBodyText(data.height) ?? 0;
 
   await persistFitnessProfile({
     dateOfBirthMs: data.dob?.trim() ? parseDobStringToLocalDayStartMs(data.dob) : null,

@@ -198,6 +198,26 @@ describe('VoiceWeightSheet', () => {
     expect(mockCreateMetric.mock.calls[0][0].date).toBe(new Date(2026, 10, 20).getTime());
   });
 
+  it('blocks saving an out-of-range weight and shows the allowed range', () => {
+    renderSheet();
+
+    fireEvent.change(field(), { target: { value: '700' } });
+
+    expect((screen.getByText('common.save') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('common.bodyRange', { exact: false })).toBeTruthy();
+    expect(mockCreateMetric).not.toHaveBeenCalled();
+  });
+
+  it('enables saving again once the weight is back in range and hides the range', () => {
+    renderSheet();
+
+    fireEvent.change(field(), { target: { value: '700' } });
+    fireEvent.change(field(), { target: { value: '70' } });
+
+    expect((screen.getByText('common.save') as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByText('common.bodyRange', { exact: false })).toBeNull();
+  });
+
   it('writes once when Save is pressed twice before the write finishes', () => {
     mockCreateMetric.mockReturnValue(new Promise(() => {}));
     renderSheet();

@@ -7,6 +7,7 @@
     "fiberShort": "Bł",
     "carbsShort": "W",
     "dailySummary": "Podsumowanie dnia",
+    "eaten": "Zjedzono",
     "fats": "Tłuszcze",
     "fatsShort": "T",
     "goalExceeded": "Przekroczono cel",
@@ -17,6 +18,7 @@
     "remaining": "Pozostało",
     "setGoals": "Ustaw cele",
     "setGoalsToTrack": "Ustaw cele, aby śledzić",
+    "finishSetupNote": "Dodaj swoje dane, aby otrzymać dzienne cele.",
     "today": "Dziś",
     "weeklyAvg": "Średnia tygodniowa"
   }

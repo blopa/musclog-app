@@ -30,7 +30,9 @@ import { ScreenLayout } from '@/components/ScreenLayout';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
+import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
+import { CURRENT_ONBOARDING_VERSION } from '@/constants/misc';
 import { type TrackingFocus } from '@/constants/trackingFocus';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { seedDevData } from '@/database/seeders/dev';
@@ -372,6 +374,24 @@ export default function LandingScreen() {
     [router, selectingFocus, t]
   );
 
+  const handleSkipSetup = useCallback(async () => {
+    if (selectingFocus) {
+      return;
+    }
+
+    setSelectingFocus(true);
+    try {
+      await setOnboardingCompleted(CURRENT_ONBOARDING_VERSION);
+      router.replace('/app');
+    } catch (error) {
+      handleError(error, 'landing.skipSetup', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
+    } finally {
+      setSelectingFocus(false);
+    }
+  }, [router, selectingFocus, t]);
+
   return (
     <ScreenLayout>
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
@@ -383,10 +403,18 @@ export default function LandingScreen() {
             showsVerticalScrollIndicator={false}
           >
             <View className="w-full max-w-md grow justify-between self-center px-6">
-              <View
-                className="flex-row items-center justify-end gap-2"
-                style={{ height: theme.size['12'] }}
-              >
+              <View className="flex-row items-center gap-2" style={{ minHeight: theme.size['12'] }}>
+                <View className="min-w-0 flex-1">
+                  {isInitializing ? null : (
+                    <TextButton
+                      label={t('onboarding.landing.skipSetup')}
+                      tone="muted"
+                      disabled={selectingFocus}
+                      onPress={() => void handleSkipSetup()}
+                      testID="onboarding-skip-setup"
+                    />
+                  )}
+                </View>
                 <LandingActionKey
                   icon={Download}
                   tone="cyan"

@@ -10,6 +10,7 @@ routes:
   - /app/profile
 sources:
   - app/app/(tabs)/profile.tsx
+  - hooks/useNeedsSetup.ts
   - components/cards/StatCard.tsx
   - components/profile/RestGameHighscoreCard.tsx
   - components/modals/EditPersonalInfoModal.tsx
@@ -20,6 +21,8 @@ sources:
   - components/EditPhysicalStatsBody.tsx
   - components/BirthdayNotes.tsx
   - utils/fitnessProfilePersistence.ts
+  - utils/bodyLimits.ts
+  - hooks/useBodyField.ts
   - database/services/UserService.ts
   - database/models/User.ts
 tests:
@@ -27,6 +30,8 @@ tests:
   - components/cards/__tests__/StatCard.dom.test.tsx
   - components/profile/__tests__/RestGameHighscoreCard.dom.test.tsx
   - utils/__tests__/fitnessProfilePersistence.test.ts
+  - components/modals/__tests__/EditFitnessDetailsModal.dom.test.tsx
+testIds: [profile-finish-setup]
 tables: [users]
 settings: [show_weight_prediction]
 related: [body-metrics, goals, settings, cycle-tracking, ai-providers, health-integrations, appearance]
@@ -76,14 +81,14 @@ The Profile tab shows who the person is in the app and their current body figure
 2. Add or clear a birthday. In the personal sheet tap "Date of birth" (placeholder "MM/DD/YYYY") and pick a date; "Clear" or leaving it unset keeps it empty. Age appears in Current stats only when a birthday is stored. A birthday that implies an age under 16 shows the birthday notes and can still be saved.
 3. Change handedness. "Handedness" offers "Right", "Left" and "Both"; "Save changes" stores it. "Left" moves the voice button of a live workout to the left side and mirrors the rest game.
 4. Track the menstrual cycle. The personal sheet asks "Track menstrual cycle?" with the description "Sync your performance and nutrition with your hormonal phases." Turning it on with no cycle set up opens cycle setup; turning it off pauses tracking; turning it back on resumes it.
-5. Edit body stats. Profile → Management → "Edit fitness details" → Units ("Imperial" or "Metric") → Body stats: "Current weight", "Height", "Body fat percentage" ("Not set, tap to enter") → "Save changes". Values are stored in metric and shown in the chosen units. Profile stat cards update.
+5. Edit body stats. Profile → Management → "Edit fitness details" → Units ("Imperial" or "Metric") → Body stats: "Current weight", "Height", "Body fat percentage" ("Not set, tap to enter") → "Save changes". Values are stored in metric and shown in the chosen units. Profile stat cards update. A weight outside 30–300 kg or a height outside 100–250 cm shows the range under the field, and "Save changes" does not save it.
 6. Edit goals and strategy in the same sheet. "Fitness goal" (Hypertrophy, Strength, Endurance, Weight loss, General fitness), "Eating phase" (Cut, Maintain, Bulk), "Activity level" (Sedentary to Super active) and "Lifting experience" are saved with the same button.
 7. Cancel. Closing either sheet without "Save changes" changes nothing.
-8. Empty profile. Before the user record loads the name reads "Loading..."; with no weight, height or body fat the matching stat shows an empty value rather than a made-up number.
+8. Empty profile. Before the user record loads a skeleton shows; with no user (setup skipped) the name reads "Guest", a "Your profile is empty" card offers "Finish setup" (`profile-finish-setup`), the edit button is hidden and Management keeps only "App preferences". A stat with no measurement is left out rather than made up.
 
 ## Programmatic interaction
 
-- No `testID` values in the profile screen or its editors. Use visible text from `lang/locales/en-us/profile.json`, `editPersonalInfo.json` and `editFitnessDetails.json`: "Profile", "Current stats", "History", "Management", "Edit personal info", "Edit fitness details", "Save changes".
+- The profile screen's only `testID` is `profile-finish-setup`; its editors have none. Use visible text from `lang/locales/en-us/profile.json`, `editPersonalInfo.json` and `editFitnessDetails.json`: "Profile", "Current stats", "History", "Management", "Edit personal info", "Edit fitness details", "Save changes".
 - The user is one row in `users` (`full_name`, `email`, `date_of_birth`, gender and the other profile fields); read it through `UserService`, not raw SQL.
 - Existing automation: `components/__tests__/editPersonalInfoHandedness.dom.test.tsx` renders the personal editor; no end-to-end flow drives the Profile tab.
 
@@ -108,7 +113,7 @@ The Profile tab shows who the person is in the app and their current body figure
 
 ## Gotchas
 
-- Intended: the birthday is optional and never invented. Age is computed only from a real answer; the calorie maths assumes a default age when none is stored, which is why the Age card is hidden without one.
+- Intended: the birthday is optional and never invented. Age is computed only from a real answer; the calorie maths assumes 30 when none is stored (never shown), which is why the Age card is hidden without one.
 - Intended: a birthday implying an age under 16 is stated with notes and can be saved; it is not blocked.
 - Intended: only the Weight card is tappable; other measurements are logged through body metrics.
 - Observed: the Profile screen runs a background health sync on every mount (`syncInBackground`); on native this can show the HealthKit message briefly.

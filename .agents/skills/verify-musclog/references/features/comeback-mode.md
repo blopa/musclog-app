@@ -61,7 +61,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 ## Sub-features
 
 - `offer`: Home card asking "Welcome back" with "Restart gently" and "Not now" (`ComebackCard`).
-- `setup`: "Start a comeback plan" sheet (`ComebackSetupModal`) in three modes: start, tailor (three quick questions, "Tailor it (3 quick questions)") and edit ("Edit my answers"). The last step's button is "Start my comeback".
+- `setup`: "Start a comeback plan" sheet (`ComebackSetupModal`) in three modes: start, tailor (three quick questions, "Tailor it (3 quick questions)") and edit ("Edit my answers"). The last step's button is "Start my comeback". A typed weight outside 30–300 kg shows the range under the field and blocks "Next".
 - `tips`: a "comeback-tips" card on the comeback screen with suggestions that follow the setup answers (`ComebackTips`).
 - `reflections`: at weeks 8 and 12 a reflection is shown on the comeback screen only, separate from the Weekly Review check-ins.
 - `limits`: low energy caps week 1 at one working set; a "Too hard" hold shifts the ramp by at most 8 weeks.

@@ -47,7 +47,7 @@ export function useHomeShell() {
   const { trackingFocus, homeSummaryCard, showHomeSteps } = useSettings();
   const { defaults: nutritionGoalsDefaults, planData } = useDefaultNutritionGoals();
   const { tdee: currentTdee } = useEmpiricalTDEE({
-    fallbackValue: planData?.tdee ?? nutritionGoalsDefaults.totalCalories,
+    fallbackValue: planData?.tdee ?? null,
   });
   const { openCamera } = useSmartCamera();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();

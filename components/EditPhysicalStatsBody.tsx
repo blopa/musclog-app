@@ -5,10 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { type Gender } from '@/database/models';
+import { useBodyField } from '@/hooks/useBodyField';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { asBirthday } from '@/utils/ageGate';
+import { parseBodyText } from '@/utils/bodyLimits';
 import {
   formatLocalCalendarDayIso,
   getLocalCalendarYear,
@@ -41,6 +43,7 @@ type EditPhysicalStatsBodyProps = {
   units: 'imperial' | 'metric';
   onFormChange?: (data: PhysicalStats) => void;
   onUnitsChange?: (units: 'imperial' | 'metric') => void;
+  submitAttempt?: number;
 };
 
 export function EditPhysicalStatsBody({
@@ -48,6 +51,7 @@ export function EditPhysicalStatsBody({
   units,
   onFormChange,
   onUnitsChange,
+  submitAttempt,
 }: EditPhysicalStatsBodyProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -60,7 +64,7 @@ export function EditPhysicalStatsBody({
         ? formatDecimal(parseFloat(initialData?.weight || '0'), 2)
         : formatDecimal(
             kgToDisplay(
-              displayToKg(parseFloat(previous.value) || 0, previous.deps[0] as typeof units),
+              displayToKg(parseBodyText(previous.value) ?? 0, previous.deps[0] as typeof units),
               units
             ),
             2
@@ -74,7 +78,7 @@ export function EditPhysicalStatsBody({
         : String(
             Math.round(
               cmToDisplay(
-                displayToCm(parseFloat(previous.value) || 0, previous.deps[0] as typeof units),
+                displayToCm(parseBodyText(previous.value) ?? 0, previous.deps[0] as typeof units),
                 units
               ) * 100
             ) / 100
@@ -86,6 +90,8 @@ export function EditPhysicalStatsBody({
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [isHeightPickerVisible, setIsHeightPickerVisible] = useState(false);
+  const weightField = useBodyField('weight', weight, units, { submitAttempt, zeroIsUnset: true });
+  const heightField = useBodyField('height', height, units, { submitAttempt, zeroIsUnset: true });
 
   const handleDateSelect = useCallback((date: Date) => {
     const answer = asBirthday(localCalendarDayDate(date));
@@ -175,7 +181,12 @@ export function EditPhysicalStatsBody({
               <TextInput
                 label={t('editFitnessDetails.currentWeight')}
                 value={weight}
-                onChangeText={setWeight}
+                onChangeText={(text) => {
+                  weightField.onEdit();
+                  setWeight(text);
+                }}
+                onBlur={weightField.onBlur}
+                error={weightField.error}
                 placeholder="0.0"
                 keyboardType="numeric"
                 selectTextOnFocus={true}
@@ -192,6 +203,7 @@ export function EditPhysicalStatsBody({
                   label={t('editFitnessDetails.height')}
                   totalInches={parseFloat(height) || 67}
                   onPress={() => setIsHeightPickerVisible(true)}
+                  error={heightField.error}
                 />
               ) : (
                 <TextInput
@@ -203,8 +215,11 @@ export function EditPhysicalStatsBody({
                       return;
                     }
 
+                    heightField.onEdit();
                     setHeight(text);
                   }}
+                  onBlur={heightField.onBlur}
+                  error={heightField.error}
                   placeholder="0"
                   keyboardType="numeric"
                   selectTextOnFocus={true}

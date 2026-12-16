@@ -692,11 +692,12 @@ export function NutritionGoalsBody({
   const effectiveFats = isDynamic ? (dynamicPreview?.fats ?? fats) : fats;
   const effectiveFiber = isDynamic ? (dynamicPreview?.fiber ?? fiber) : fiber;
   const effectiveTdeeEstimate = isDynamic ? (dynamicPreview?.tdee ?? tdeeEstimate) : tdeeEstimate;
+  const isIncomplete = previewUnavailable || effectiveCalories <= 0;
 
   useEffect(() => {
     if (onFormChange) {
       onFormChange(
-        previewUnavailable
+        isIncomplete
           ? null
           : {
               totalCalories: effectiveCalories,
@@ -717,7 +718,7 @@ export function NutritionGoalsBody({
       );
     }
   }, [
-    previewUnavailable,
+    isIncomplete,
     effectiveCalories,
     effectiveProtein,
     effectiveCarbs,
@@ -737,7 +738,7 @@ export function NutritionGoalsBody({
   ]);
 
   const handleSave = useCallback(() => {
-    if (previewUnavailable) {
+    if (isIncomplete) {
       return;
     }
 
@@ -758,7 +759,7 @@ export function NutritionGoalsBody({
       targetMode,
     } as NutritionGoals);
   }, [
-    previewUnavailable,
+    isIncomplete,
     effectiveCalories,
     effectiveCarbs,
     effectiveFats,
@@ -801,6 +802,14 @@ export function NutritionGoalsBody({
 
   const renderDynamicPreview = () => {
     if (previewUnavailable && previewState.status === 'error') {
+      if (!user || latestWeightKg === null || userHeightM === null) {
+        return (
+          <Text className="text-sm text-text-secondary">
+            {t('nutritionGoals.dynamicNeedsBodyData')}
+          </Text>
+        );
+      }
+
       return (
         <View>
           <Text accessibilityRole="alert" className="text-sm text-text-secondary">
@@ -1261,7 +1270,7 @@ export function NutritionGoalsBody({
         ) : null}
 
         <View className="mt-6 gap-2">
-          {!previewUnavailable
+          {!isIncomplete
             ? goalSafetyWarnings({
                 calories: effectiveCalories,
                 gender: user?.gender ?? 'other',
@@ -1306,7 +1315,7 @@ export function NutritionGoalsBody({
               size="md"
               width="full"
               onPress={handleSave}
-              disabled={!isDynamicValid || previewUnavailable}
+              disabled={!isDynamicValid || isIncomplete}
             />
             <Text
               className="mt-4 text-center text-text-secondary"

@@ -155,6 +155,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 
 ## Gotchas
 
+- Intended: for someone with no profile (setup skipped) the suggested loads of bundled programs assume the values in `data/rules/training.json` → `assumedProfile` and age 30, so they are a light starting point, not a statement about the person.
 - Intended: a plan is the only membership store. A workout can be in several plans. Templates carry no `plan_id`.
 - Intended: `savePlan` replaces the whole membership in one write, so changing schedule type without clearing weekdays is impossible.
 - Intended: deleting a plan keeps its workouts; deleting a workout removes it from its plans.

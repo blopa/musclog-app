@@ -8,9 +8,13 @@ import { useTheme } from '@/hooks/useTheme';
 
 interface DailySummaryEmptyStateProps {
   onSetGoals?: () => void;
+  needsSetup?: boolean;
 }
 
-export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({ onSetGoals }) => {
+export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({
+  onSetGoals,
+  needsSetup = false,
+}) => {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -34,11 +38,13 @@ export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({ onSetG
             className="text-center text-sm font-medium"
             style={{ color: theme.colors.colorfulCard.inkSecondary }}
           >
-            {t('dailySummaryCard.setGoalsToTrack')}
+            {needsSetup
+              ? t('dailySummaryCard.finishSetupNote')
+              : t('dailySummaryCard.setGoalsToTrack')}
           </Text>
 
           <Button
-            label={t('dailySummaryCard.setGoals')}
+            label={needsSetup ? t('common.finishSetup') : t('dailySummaryCard.setGoals')}
             variant="accent"
             size="sm"
             width="full"

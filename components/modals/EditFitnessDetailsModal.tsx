@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { EditFitnessDetailsBody } from '@/components/EditFitnessDetailsBody';
 import { FormFooter } from '@/components/theme/FormFooter';
 import type { FitnessDetails } from '@/types/fitnessDetails';
+import { isBodyTextWrong } from '@/utils/bodyLimits';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -26,6 +27,7 @@ export function EditFitnessDetailsModal({
   const [currentFormData, setCurrentFormData] = useState<Partial<FitnessDetails> | undefined>(
     undefined
   );
+  const [submitAttempt, setSubmitAttempt] = useState(0);
 
   const handleSave = (data: FitnessDetails) => {
     onSave?.(data);
@@ -33,6 +35,17 @@ export function EditFitnessDetailsModal({
   };
 
   const handleFloatingSave = () => {
+    const units = currentFormData?.units;
+    const isBodyWrong =
+      units !== undefined &&
+      (['weight', 'height'] as const).some((measure) =>
+        isBodyTextWrong(measure, currentFormData?.[measure] ?? '', units, { zeroIsUnset: true })
+      );
+    if (isBodyWrong) {
+      setSubmitAttempt((attempt) => attempt + 1);
+      return;
+    }
+
     if (
       currentFormData &&
       currentFormData.units &&
@@ -62,6 +75,7 @@ export function EditFitnessDetailsModal({
         onSave={handleSave}
         onFormChange={setCurrentFormData}
         initialData={initialData}
+        submitAttempt={submitAttempt}
         hideSaveButton
       />
     </FullScreenModal>

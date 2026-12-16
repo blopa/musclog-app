@@ -107,7 +107,11 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
 
   const defaultEatingPhase =
     pendingWizardPrefill?.eatingPhase ?? currentGoalsData?.eatingPhase ?? 'maintain';
-  const { defaults: computedDefaults, planData } = useDefaultNutritionGoals(defaultEatingPhase);
+  const {
+    defaults: computedDefaults,
+    planData,
+    needsBodyData,
+  } = useDefaultNutritionGoals(defaultEatingPhase);
 
   const handleNewGoal = () => {
     if (activeTab === 'nutrition') {
@@ -403,6 +407,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
         onSelectManual={handleSelectManualCreation}
         onSelectGuided={handleSelectGuidedCreation}
         onSelectAutoCalculate={handleSelectAutoCalculate}
+        needsBodyData={needsBodyData}
       />
 
       <GoalWizardModal

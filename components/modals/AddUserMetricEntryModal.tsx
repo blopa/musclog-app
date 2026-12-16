@@ -6,6 +6,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
 import { PagerView, type PagerViewRef } from '@/components/PagerView/PagerView';
+import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
@@ -16,6 +17,7 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { type BodyMeasure, bodyRangeText, isPlausibleBodyInput } from '@/utils/bodyLimits';
 import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -108,6 +110,10 @@ export default function AddUserMetricEntryModal({
     (previous) => (previous === undefined || visible ? [] : previous.value),
     [visible ? units : null]
   );
+  const [rejected, setRejected] = useKeyedState<readonly BodyMeasure[]>(
+    (previous) => (previous === undefined || visible ? [] : previous.value),
+    [visible ? units : null]
+  );
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
   const [pagerHeight, setPagerHeight] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -156,6 +162,7 @@ export default function AddUserMetricEntryModal({
 
   const setMetricValue = (metric: MetricType, value: number) => {
     setTouched((previous) => markTouched(previous, metric));
+    setRejected((previous) => previous.filter((measure) => measure !== metric));
     setters[metric](Math.max(0, roundToDecimalPlaces(value, 1)));
   };
 
@@ -204,6 +211,16 @@ export default function AddUserMetricEntryModal({
   };
 
   const handleSave = async () => {
+    const wrong = (['weight', 'height'] as const).filter(
+      (measure) =>
+        touched.includes(measure) && !isPlausibleBodyInput(measure, values[measure], units)
+    );
+    if (wrong.length > 0) {
+      setRejected(wrong);
+      setSelectedMetric(wrong[0]);
+      return;
+    }
+
     setIsSaving(true);
     try {
       const rows = buildMetricEntryRows({
@@ -242,7 +259,7 @@ export default function AddUserMetricEntryModal({
 
     return (
       <View className="p-6">
-        <View className="mb-6">
+        <View className="mb-6 gap-1.5">
           <StepperInput
             label={config.label}
             value={value}
@@ -252,6 +269,13 @@ export default function AddUserMetricEntryModal({
             onChangeValue={(next) => setMetricValue(metric, next)}
             onIncrement={() => setMetricValue(metric, value + config.step)}
             onDecrement={() => setMetricValue(metric, value - config.step)}
+          />
+          <FieldError
+            message={
+              metric !== 'body_fat' && rejected.includes(metric)
+                ? bodyRangeText(t, metric, units)
+                : null
+            }
           />
         </View>
 
@@ -325,15 +349,14 @@ export default function AddUserMetricEntryModal({
             <GenericCard variant="flat">
               <View style={{ overflow: 'hidden' }}>
                 <View
-                  style={{ position: 'absolute', opacity: 0, pointerEvents: 'none' }}
-                  onLayout={(e) => {
-                    if (pagerHeight) {
-                      return;
-                    }
-
-                    const height = e.nativeEvent.layout.height;
-                    setPagerHeight(height);
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    opacity: 0,
+                    pointerEvents: 'none',
                   }}
+                  onLayout={(e) => setPagerHeight(e.nativeEvent.layout.height)}
                 >
                   {renderMetricEntry(selectedMetric)}
                 </View>

@@ -137,6 +137,7 @@
     "dynamicInfo": "Dzienne cele są przeliczane automatycznie na podstawie twoich bieżących danych i osi czasu celu. Obecny cel kaloryczny to {{kcal}}.",
     "dynamicBadge": "Dynamiczny",
     "dynamicRequiredFields": "Dla celów dynamicznych wymagana jest waga docelowa i data docelowa.",
+    "dynamicNeedsBodyData": "Musclog potrzebuje twojej wagi, wzrostu i danych profilu, aby codziennie dostosowywać cele.",
     "keepCurrentTargets": "Zostaw obecne cele",
     "perGram": "{{energy}}/g",
     "safety": {

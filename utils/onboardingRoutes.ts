@@ -5,6 +5,7 @@ import { type TrackingFocus, tracksNutrition, tracksWorkouts } from '@/constants
 export const NUTRITION_RESULTS_ROUTE =
   '/app/onboarding/nutrition-goals-results?aiGenerated=true&personalizedSetup=true';
 export const PROFILE_ROUTE = '/app/profile';
+export const SETUP_METHOD_ROUTE = '/app/onboarding/setup-method';
 const HOME_ROUTE = '/app';
 export const AI_SETUP_ROUTE = '/app/onboarding/ai-setup';
 export const PERSONALIZED_CYCLE_ROUTE = '/app/onboarding/personalized-cycle';

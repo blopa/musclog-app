@@ -11,6 +11,7 @@ import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { HOME_ROUTE } from '@/components/navigation/navDestinations';
+import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
 import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
 import { WorkoutSessionFeedback } from '@/components/workout/WorkoutSessionFeedback';
 import { WorkoutSummaryProgression } from '@/components/workout/WorkoutSummaryProgression';
@@ -28,6 +29,7 @@ import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useSettings } from '@/hooks/useSettings';
+import { useSetupNudge } from '@/hooks/useSetupNudge';
 import { useTheme } from '@/hooks/useTheme';
 import AiService from '@/services/AiService';
 import { isCoachReplyBusy } from '@/services/coachReplyStore';
@@ -55,6 +57,7 @@ export default function WorkoutSummaryScreen() {
   const { openCoach } = useCoach();
   const { units, isAiConfigured } = useSettings();
   const { shareText } = useNativeShareText();
+  const setupNudge = useSetupNudge(['workout']);
   const processedWorkoutRef = useRef<string | null>(null);
 
   const [totalTime, setTotalTime] = useState<string>('0m');
@@ -372,6 +375,13 @@ export default function WorkoutSummaryScreen() {
         caloriesBurned={caloriesBurned}
         goalProgress={goalProgress}
       >
+        {setupNudge.trigger ? (
+          <SetupNudgeCard
+            trigger={setupNudge.trigger}
+            onFinish={setupNudge.finishSetup}
+            onDismiss={setupNudge.dismiss}
+          />
+        ) : null}
         <ComebackSummaryLine />
         {workoutLogId ? <WorkoutSummaryProgression logId={workoutLogId} /> : null}
       </WorkoutSummaryCelebration>

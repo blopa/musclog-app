@@ -381,7 +381,34 @@ describe('NutritionGoalsBody', () => {
     await act(async () => resolveNext({ ...firstPreview, totalCalories: 1700 }));
     await waitFor(() => expect(lastGoals(onFormChange)?.totalCalories).toBe(1700));
   });
+  it('asks for the missing body data instead of offering a retry that cannot work', async () => {
+    render(
+      <NutritionGoalsBody
+        initialGoals={{
+          ...baseGoals,
+          totalCalories: 0,
+          protein: 0,
+          carbs: 0,
+          fats: 0,
+          fiber: 0,
+          targetMode: 'daily',
+          isDynamic: true,
+          targetWeight: 70,
+          targetDate: Date.now() + 60 * 86400000,
+        }}
+        onSave={jest.fn()}
+      />
+    );
+
+    await screen.findByText('nutritionGoals.dynamicNeedsBodyData');
+    expect(screen.queryByText('snackbar.retry')).toBeNull();
+    expect(
+      (screen.getByRole('button', { name: 'nutritionGoals.saveGoals' }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+  });
   it('lets the user retry a failed daily preview before saving', async () => {
+    mockMetrics({ weightKg: 80 });
     mockResolveDynamicGoalPreview
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce({

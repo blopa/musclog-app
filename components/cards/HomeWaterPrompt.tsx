@@ -27,7 +27,7 @@ import { GenericCard } from './GenericCard';
 const CLOCK_TICK_MS = 60_000;
 
 type HomeWaterPromptProps = {
-  tdee: number;
+  tdee: number | null;
   blockedByHigherPriorityPrompt?: boolean;
   onVisibilityChange?: (isVisible: boolean) => void;
 };
@@ -80,7 +80,7 @@ export function HomeWaterPrompt({
 
   const todayDayStartMs = useMemo(() => localDayStartMs(now), [now]);
   const isAfterPromptTime = now.getHours() >= 20;
-  const proposedWaterIntakeLiters = useMemo(() => getProposedDailyWaterIntake(tdee), [tdee]);
+  const proposedWaterIntakeLiters = useMemo(() => getProposedDailyWaterIntake(tdee ?? 0), [tdee]);
   const formattedWaterIntake = useMemo(
     () => formatRoundedDecimal(proposedWaterIntakeLiters, 1),
     [formatRoundedDecimal, proposedWaterIntakeLiters]

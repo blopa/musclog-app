@@ -8,11 +8,15 @@ import { CircadianScienceModal } from '@/components/modals/CircadianScienceModal
 import { PastTdeeWindowNote } from '@/components/nutrition/PastTdeeWindowNote';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { Sticker } from '@/components/skin/Sticker';
+import { Button } from '@/components/theme/Button';
+import { useSkeletonMask } from '@/components/theme/SkeletonLoader';
 import { SkinTag } from '@/components/theme/SkinTag';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
+import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -23,10 +27,19 @@ export function CaloriesBurnedCard() {
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const { formatEnergy, formatEnergyWithUnit, unitLabel } = useEnergyUnit();
-  const { tdee, historicalWindow } = useEmpiricalTDEE();
+  const { planData, isLoading: isLoadingPlan } = useDefaultNutritionGoals();
+  const {
+    tdee: knownTdee,
+    historicalWindow,
+    isLoading: isLoadingTdee,
+  } = useEmpiricalTDEE({ fallbackValue: planData?.tdee ?? null });
+  const { finishSetup } = useNeedsSetup();
 
   const [modalVisible, setModalVisible] = useState(false);
 
+  const isLoading = knownTdee === null && (isLoadingPlan || isLoadingTdee);
+  const tdee = knownTdee ?? 0;
+  const mask = useSkeletonMask(isLoading, theme.colors.background.ink10);
   const { blockKey: currentBlockKey, burned, dayProgress } = useCircadianBurn(tdee);
   const caloriesBurned = Math.round(burned);
 
@@ -41,13 +54,28 @@ export function CaloriesBurnedCard() {
       <Info size={16} color={color} />
     </Pressable>
   );
-  const percent = Math.round(dayProgress * 100);
+  const percent = isLoading ? 0 : Math.round(dayProgress * 100);
   const sciencePanel = (
     <CircadianScienceModal
       visible={modalVisible}
       onClose={() => setModalVisible(false)}
       tdee={tdee}
     />
+  );
+
+  const needsData = knownTdee === null && !isLoading;
+  const needsDataNotice = (
+    <View className="gap-3">
+      <Text className="text-sm text-text-secondary">{t('progress.caloriesBurnedNeedsData')}</Text>
+      <Button
+        label={t('common.finishSetup')}
+        onPress={finishSetup}
+        testID="burned-finish-setup"
+        variant="secondary"
+        size="sm"
+        width="full"
+      />
+    </View>
   );
 
   if (isPlated(theme.skin)) {
@@ -63,35 +91,52 @@ export function CaloriesBurnedCard() {
               {(ink) => <Flame size={theme.iconSize.md} color={ink} strokeWidth={2.5} />}
             </Sticker>
           }
-          trailing={infoButton(tones.orange.ink)}
+          trailing={needsData ? undefined : infoButton(tones.orange.ink)}
         >
           <View className="gap-2 p-4">
-            <Text className="pr-1 text-4xl tabular-nums text-text-primary" style={displayFont}>
-              {formatEnergy(caloriesBurned)}{' '}
-              <Text className="text-lg text-text-secondary">{unitLabel}</Text>
-            </Text>
-            <Text className="text-sm text-text-secondary">
-              {t('progress.caloriesBurnedSubtitle', { tdee: formatEnergyWithUnit(tdee) })}
-            </Text>
-            {historicalWindow?.fromPastWindow ? (
-              <PastTdeeWindowNote
-                startMs={historicalWindow.startMs}
-                endMs={historicalWindow.endMs}
-              />
-            ) : null}
-            <View className="h-3 overflow-hidden rounded-tag border border-text-primary">
-              <View className="h-full bg-accent-primary" style={{ width: `${percent}%` }} />
-            </View>
-            <View className="flex-row flex-wrap items-center justify-between gap-2">
-              <Text className="text-xs font-semibold text-text-secondary">
-                {t('progress.caloriesBurnedProgress', { percent })}
-              </Text>
-              <SkinTag
-                label={t(`progress.circadianPhase.${currentBlockKey}`)}
-                tone="primary"
-                className="rounded-tag px-2 py-0.5"
-              />
-            </View>
+            {needsData ? (
+              needsDataNotice
+            ) : (
+              <>
+                {mask(
+                  <Text
+                    className="pr-1 text-4xl tabular-nums text-text-primary"
+                    style={displayFont}
+                  >
+                    {formatEnergy(caloriesBurned)}{' '}
+                    <Text className="text-lg text-text-secondary">{unitLabel}</Text>
+                  </Text>
+                )}
+                {mask(
+                  <Text className="text-sm text-text-secondary">
+                    {t('progress.caloriesBurnedSubtitle', { tdee: formatEnergyWithUnit(tdee) })}
+                  </Text>
+                )}
+                {historicalWindow?.fromPastWindow ? (
+                  <PastTdeeWindowNote
+                    startMs={historicalWindow.startMs}
+                    endMs={historicalWindow.endMs}
+                  />
+                ) : null}
+                <View className="h-3 overflow-hidden rounded-tag border border-text-primary">
+                  <View className="h-full bg-accent-primary" style={{ width: `${percent}%` }} />
+                </View>
+                <View className="flex-row flex-wrap items-center justify-between gap-2">
+                  {mask(
+                    <Text className="text-xs font-semibold text-text-secondary">
+                      {t('progress.caloriesBurnedProgress', { percent })}
+                    </Text>
+                  )}
+                  {mask(
+                    <SkinTag
+                      label={t(`progress.circadianPhase.${currentBlockKey}`)}
+                      tone="primary"
+                      className="rounded-tag px-2 py-0.5"
+                    />
+                  )}
+                </View>
+              </>
+            )}
           </View>
         </PlatedBandCard>
         {sciencePanel}
@@ -114,45 +159,65 @@ export function CaloriesBurnedCard() {
                 {t('progress.caloriesBurnedToday')}
               </Text>
             </View>
-            {infoButton(theme.colors.text.secondary)}
+            {needsData ? null : infoButton(theme.colors.text.secondary)}
           </View>
 
-          <Text className="text-3xl font-bold tabular-nums text-text-primary">
-            {formatEnergy(caloriesBurned)}{' '}
-            <Text className="text-lg font-normal text-text-secondary">{unitLabel}</Text>
-          </Text>
+          {needsData ? (
+            <View className="mt-2">{needsDataNotice}</View>
+          ) : (
+            <>
+              {mask(
+                <Text className="text-3xl font-bold tabular-nums text-text-primary">
+                  {formatEnergy(caloriesBurned)}{' '}
+                  <Text className="text-lg font-normal text-text-secondary">{unitLabel}</Text>
+                </Text>
+              )}
 
-          <Text className="mt-1 text-sm text-text-secondary">
-            {t('progress.caloriesBurnedSubtitle', { tdee: formatEnergyWithUnit(tdee) })}
-          </Text>
-          {historicalWindow?.fromPastWindow ? (
-            <PastTdeeWindowNote startMs={historicalWindow.startMs} endMs={historicalWindow.endMs} />
-          ) : null}
+              {mask(
+                <Text className="mt-1 text-sm text-text-secondary">
+                  {t('progress.caloriesBurnedSubtitle', { tdee: formatEnergyWithUnit(tdee) })}
+                </Text>
+              )}
+              {historicalWindow?.fromPastWindow ? (
+                <PastTdeeWindowNote
+                  startMs={historicalWindow.startMs}
+                  endMs={historicalWindow.endMs}
+                />
+              ) : null}
 
-          <View
-            className="mt-4 overflow-hidden rounded-full"
-            style={{ height: 4, backgroundColor: theme.colors.background.ink5 }}
-          >
-            <View
-              className="h-full rounded-full"
-              style={{
-                width: `${percent}%`,
-                backgroundColor: theme.colors.accent.primary,
-              }}
-            />
-          </View>
+              <View
+                className="mt-4 overflow-hidden rounded-full"
+                style={{ height: 4, backgroundColor: theme.colors.background.ink5 }}
+              >
+                <View
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${percent}%`,
+                    backgroundColor: theme.colors.accent.primary,
+                  }}
+                />
+              </View>
 
-          <View className="mt-2 flex-row items-center justify-between">
-            <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
-              {t('progress.caloriesBurnedProgress', { percent })}
-            </Text>
-            <Text
-              className="text-[10px] font-semibold"
-              style={{ color: theme.colors.accent.primary }}
-            >
-              {t(`progress.circadianPhase.${currentBlockKey}`)}
-            </Text>
-          </View>
+              <View className="mt-2 flex-row items-center justify-between">
+                {mask(
+                  <Text
+                    className="text-xs font-semibold"
+                    style={{ color: theme.colors.text.secondary }}
+                  >
+                    {t('progress.caloriesBurnedProgress', { percent })}
+                  </Text>
+                )}
+                {mask(
+                  <Text
+                    className="text-[10px] font-semibold"
+                    style={{ color: theme.colors.accent.primary }}
+                  >
+                    {t(`progress.circadianPhase.${currentBlockKey}`)}
+                  </Text>
+                )}
+              </View>
+            </>
+          )}
         </View>
       </GenericCard>
 

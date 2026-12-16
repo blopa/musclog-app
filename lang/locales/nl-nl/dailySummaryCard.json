@@ -7,6 +7,7 @@
     "fiberShort": "Vz",
     "carbsShort": "K",
     "dailySummary": "Dagsamenvatting",
+    "eaten": "Gegeten",
     "fats": "Vetten",
     "fatsShort": "V",
     "goalExceeded": "Doel Overschreden",
@@ -17,6 +18,7 @@
     "remaining": "Resterend",
     "setGoals": "Doelen instellen",
     "setGoalsToTrack": "Stel doelen in om bij te houden",
+    "finishSetupNote": "Vul je gegevens in om dagdoelen te krijgen.",
     "today": "Vandaag",
     "weeklyAvg": "Weekgemiddelde"
   }

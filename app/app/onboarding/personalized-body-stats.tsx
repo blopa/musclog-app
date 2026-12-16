@@ -14,12 +14,14 @@ import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { TextInput } from '@/components/theme/TextInput';
+import { useBodyField } from '@/hooks/useBodyField';
 import { getHealthBodyMetricsPrefill } from '@/hooks/useHealthBodyMetricsPrefill';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { commitOnboardingProfile } from '@/services/onboardingAnswersApply';
-import { asBirthday, ASSUMED_AGE, birthdayPickerDate } from '@/utils/ageGate';
+import { asBirthday, birthdayPickerDate } from '@/utils/ageGate';
 import type { CompleteOnboardingAnswers } from '@/utils/aiOnboarding/contract';
+import { readBodyText } from '@/utils/bodyLimits';
 import {
   formatLocalCalendarDayIso,
   localCalendarDayDate,
@@ -35,7 +37,7 @@ import {
 } from '@/utils/onboardingDraft';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
-import { cmToDisplay, displayToCm, displayToKg, kgToDisplay } from '@/utils/unitConversion';
+import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
 
 const toFieldText = (value: number): string => String(Math.round(value * 10) / 10);
@@ -56,10 +58,13 @@ export default function PersonalizedBodyStatsScreen() {
   const [isHeightPickerVisible, setIsHeightPickerVisible] = useState(false);
   const [bodyFat, setBodyFat] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [submitAttempt, setSubmitAttempt] = useState(0);
 
   const units = setupData.units ?? 'metric';
   const weightUnit = getWeightUnit(units);
   const heightUnit = getHeightUnit(units);
+  const weightField = useBodyField('weight', weight, units, { submitAttempt });
+  const heightField = useBodyField('height', height, units, { submitAttempt });
 
   useEffect(() => {
     async function load() {
@@ -98,23 +103,23 @@ export default function PersonalizedBodyStatsScreen() {
   }, []);
 
   const handleContinue = useCallback(async () => {
+    const weightKg = readBodyText('weight', weight, units);
+    const heightCm = readBodyText('height', height, units);
+    if (weightKg === null || heightCm === null) {
+      setSubmitAttempt((attempt) => attempt + 1);
+      return;
+    }
+
     setIsSaving(true);
     try {
-      const weightValue = parseFloat(weight);
-      const heightValue = parseFloat(height);
-
-      if (!weightValue || !heightValue) {
-        return;
-      }
-
       const answers: CompleteOnboardingAnswers = {
         ...(setupData.fullName?.trim() ? { fullName: setupData.fullName.trim() } : {}),
         units,
         gender: setupData.gender ?? 'other',
         ...(birthday ? { birthDate: formatLocalCalendarDayIso(birthday) } : {}),
         ...(birthday && birthdayEstimated ? { dobEstimated: true } : {}),
-        heightCm: displayToCm(heightValue, units),
-        weightKg: displayToKg(weightValue, units),
+        heightCm,
+        weightKg,
         ...(bodyFat !== null ? { bodyFatPercent: bodyFat } : {}),
         liftingExperience: setupData.liftingExperience ?? 'beginner',
         activityLevel: setupData.activityLevel ?? 2,
@@ -144,7 +149,7 @@ export default function PersonalizedBodyStatsScreen() {
     useBfForCalculations,
   ]);
 
-  const isValid = parseFloat(weight) > 0 && parseFloat(height) > 0;
+  const hasBodyValues = weight.trim() !== '' && height.trim() !== '';
 
   const footer = (
     <>
@@ -157,7 +162,7 @@ export default function PersonalizedBodyStatsScreen() {
           variant="gradientCta"
           size="md"
           width="full"
-          disabled={!isValid || isSaving}
+          disabled={!hasBodyValues || isSaving}
         />
       )}
       <View style={{ height: theme.spacing.margin.md }} />
@@ -221,7 +226,12 @@ export default function PersonalizedBodyStatsScreen() {
             <TextInput
               label={t('onboarding.quickBodyStats.weight')}
               value={weight}
-              onChangeText={setWeight}
+              onChangeText={(text) => {
+                weightField.onEdit();
+                setWeight(text);
+              }}
+              onBlur={weightField.onBlur}
+              error={weightField.error}
               placeholder="0.0"
               keyboardType="numeric"
               selectTextOnFocus={true}
@@ -241,6 +251,7 @@ export default function PersonalizedBodyStatsScreen() {
                 onPress={() => setIsHeightPickerVisible(true)}
                 unset={!height}
                 unsetPlaceholder={t('heightPicker.selectHeight')}
+                error={heightField.error}
               />
             ) : (
               <TextInput
@@ -252,8 +263,11 @@ export default function PersonalizedBodyStatsScreen() {
                     return;
                   }
 
+                  heightField.onEdit();
                   setHeight(text);
                 }}
+                onBlur={heightField.onBlur}
+                error={heightField.error}
                 placeholder="0"
                 keyboardType="numeric"
                 selectTextOnFocus={true}
@@ -285,7 +299,7 @@ export default function PersonalizedBodyStatsScreen() {
           >
             {birthdayEstimated
               ? t('onboarding.quickBodyStats.birthdayEstimated')
-              : t('onboarding.quickBodyStats.birthdayHelper', { age: ASSUMED_AGE })}
+              : t('onboarding.quickBodyStats.birthdayHelper')}
           </Text>
           <BirthdayNotes
             birthday={birthday}

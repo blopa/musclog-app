@@ -335,7 +335,7 @@ export class NutritionGoalService {
     const user = await UserService.getCurrentUser();
 
     if (!user) {
-      throw new Error('User profile not found. Please initialize your profile first.');
+      return;
     }
 
     await NutritionCheckinService.deleteByGoalId(goalId, true);

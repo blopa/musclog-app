@@ -193,7 +193,8 @@
       "focusNutritionSubtitle": "Kalorie, makroskładniki, dziennik posiłków i skaner kodów",
       "focusBoth": "Treningi i odżywianie",
       "focusBothSubtitle": "Pełne możliwości Musclog",
-      "focusNote": "Możesz to zmienić w dowolnej chwili w Ustawieniach. Twoja historia pozostanie zapisana."
+      "focusNote": "Możesz to zmienić w dowolnej chwili w Ustawieniach. Twoja historia pozostanie zapisana.",
+      "skipSetup": "Skonfiguruj później"
     },
     "quickPreferences": {
       "title": "Zaczynamy",
@@ -229,7 +230,7 @@
       "height": "Wzrost",
       "weight": "Waga",
       "birthday": "Data urodzenia",
-      "birthdayHelper": "Opcjonalne. Dzięki temu szacunki kalorii są dokładniejsze. Bez tego Musclog zakłada, że twój wiek to {{age}}.",
+      "birthdayHelper": "Opcjonalne. Dzięki temu szacunki kalorii są dokładniejsze.",
       "bodyFat": "Procent tkanki tłuszczowej",
       "bodyFatHelper": "Jeśli go znasz, pomoże to w obliczeniach kalorii",
       "continue": "Dalej",
@@ -400,6 +401,17 @@
         "workout": "Twój trening, doświadczenie i wymiary ciała, dla dopasowanego planu",
         "nutrition": "Dokładne TDEE, kalorie i makroskładniki"
       }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "Chcesz dzienne cele?",
+        "message": "Posiłek został zapisany. Dodaj wagę, wzrost i cel, a Musclog obliczy dzienne kalorie i makroskładniki."
+      },
+      "workout": {
+        "title": "Ciężary dopasowane do Ciebie?",
+        "message": "Trening został zapisany. Dodaj wagę i wzrost, aby Musclog zaproponował ciężary startowe i oszacował spalone kalorie."
+      },
+      "notNow": "Nie teraz"
     }
   }
 }

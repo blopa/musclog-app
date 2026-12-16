@@ -22,6 +22,7 @@ import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanReposi
 import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTemplateRepository';
 import i18n from '@/lang/lang';
 import { getTheme } from '@/theme';
+import { ageForCalculations } from '@/utils/ageGate';
 import { joinRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
 import { distributeWeekDays } from '@/utils/comeback/comebackSchedule';
 import { appExerciseId } from '@/utils/exerciseImage';
@@ -31,6 +32,7 @@ import {
   type ProgressionRule,
   serializeProgressionRule,
 } from '@/utils/progressionRuleSchema';
+import { trainingRules } from '@/utils/rules/training';
 import { captureMessage } from '@/utils/sentry';
 import { roundWeightForUnits } from '@/utils/unitConversion';
 import { indexToDayName, WEEKDAY_NAMES } from '@/utils/weekdays';
@@ -821,7 +823,7 @@ export class WorkoutTemplateService {
     const user = await UserService.getCurrentUser();
     const weightMetric = await UserMetricService.getLatest('weight');
 
-    let userWeightKg = 70;
+    let userWeightKg = trainingRules.assumedProfile.bodyWeightKg;
     if (weightMetric) {
       const decrypted = await weightMetric.getDecrypted();
       userWeightKg = decrypted.value;
@@ -830,8 +832,9 @@ export class WorkoutTemplateService {
       }
     }
 
-    const liftingExperience = user?.liftingExperience || 'intermediate';
-    const age = user ? user.getAge() : 30;
+    const liftingExperience =
+      user?.liftingExperience || trainingRules.assumedProfile.liftingExperience;
+    const age = user ? user.getAge() : ageForCalculations(undefined);
     const equipmentType = exercise.equipmentType?.toLowerCase() || '';
     const isBodyweight =
       equipmentType.includes('bodyweight') || equipmentType.includes('body weight');
@@ -886,7 +889,7 @@ export class WorkoutTemplateService {
     const user = await UserService.getCurrentUser();
     const weightMetric = await UserMetricService.getLatest('weight');
 
-    let userWeightKg = 70;
+    let userWeightKg = trainingRules.assumedProfile.bodyWeightKg;
     if (weightMetric) {
       const decrypted = await weightMetric.getDecrypted();
       userWeightKg = decrypted.value;
@@ -895,9 +898,10 @@ export class WorkoutTemplateService {
       }
     }
 
-    const liftingExperience = user?.liftingExperience || 'intermediate';
+    const liftingExperience =
+      user?.liftingExperience || trainingRules.assumedProfile.liftingExperience;
 
-    const age = user ? user.getAge() : 30;
+    const age = user ? user.getAge() : ageForCalculations(undefined);
 
     const allExercises = await database
       .get<Exercise>('exercises')

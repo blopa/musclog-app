@@ -32,7 +32,7 @@ export function WorkoutSessionInsights({ logId, startedAt }: { logId: string; st
     setDismissed(true);
   };
 
-  if (fueling.status === 'loading' || dismissed) {
+  if (fueling.status === 'loading' || fueling.status === 'unavailable' || dismissed) {
     return null;
   }
 

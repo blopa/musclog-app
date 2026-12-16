@@ -241,6 +241,17 @@ describe('persistFitnessDetails', () => {
     });
   });
 
+  it('stores comma-decimal metric weight and height as kg and cm', async () => {
+    await persistFitnessDetails(details({ weight: '70,5', height: '175,5' }));
+
+    const created = mockCreateMetric.mock.calls.map(([arg]: any[]) => arg);
+    const weight = created.find((m: any) => m.type === 'weight');
+    const height = created.find((m: any) => m.type === 'height');
+
+    expect(weight).toEqual(expect.objectContaining({ unit: 'kg', value: 70.5 }));
+    expect(height).toEqual(expect.objectContaining({ unit: 'cm', value: 175.5 }));
+  });
+
   it('clears dateOfBirth to null when the DOB field is blank', async () => {
     const updateProfile = jest.fn();
     mockGetCurrentUser.mockResolvedValue({ updateProfile });

@@ -40,6 +40,7 @@
     "goalCreationMethod": {
       "title": "Nieuw doel",
       "subtitle": "Hoe wil je je nieuwe doel instellen?",
+      "needsBodyData": "Musclog heeft je gewicht, lengte en profielgegevens nodig om doelen te berekenen. Je kunt ze ook zelf instellen.",
       "guidedTitle": "Beantwoord een paar vragen",
       "guidedDescription": "We begeleiden je stap-voor-stap naar de juiste calorie- en macrodoelen.",
       "manualTitle": "Handmatig instellen",

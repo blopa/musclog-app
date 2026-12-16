@@ -1,7 +1,18 @@
 import { database } from '@/database/database-instance';
 import { NutritionGoalInput, NutritionGoalService } from '@/database/services/NutritionGoalService';
 
+import { NutritionCheckinService } from '../NutritionCheckinService';
+import { UserService } from '../UserService';
+
 import { createMockNutritionGoal } from './helpers';
+
+jest.mock('../UserService', () => ({
+  UserService: { getCurrentUser: jest.fn() },
+}));
+
+jest.mock('../NutritionCheckinService', () => ({
+  NutritionCheckinService: { deleteByGoalId: jest.fn() },
+}));
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -428,6 +439,20 @@ describe('NutritionGoalService', () => {
       await NutritionGoalService.getHistory();
 
       expect(mockQuery.extend).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('regenerateCheckins', () => {
+    it('does nothing and resolves when there is no current user', async () => {
+      const goal = createMockNutritionGoal({ targetMode: 'daily', deletedAt: null });
+      mockDatabase.get.mockReturnValueOnce({
+        find: jest.fn().mockResolvedValue(goal),
+      } as any);
+      (UserService.getCurrentUser as jest.Mock).mockResolvedValueOnce(null);
+
+      await expect(NutritionGoalService.regenerateCheckins(goal.id)).resolves.toBeUndefined();
+
+      expect(NutritionCheckinService.deleteByGoalId).not.toHaveBeenCalled();
     });
   });
 });

@@ -40,6 +40,7 @@
     "goalCreationMethod": {
       "title": "New goal",
       "subtitle": "How would you like to set up your new goal?",
+      "needsBodyData": "Musclog needs your weight, height and profile details to calculate goals. You can still set them by hand.",
       "guidedTitle": "Answer a few questions",
       "guidedDescription": "We'll guide you step-by-step to the right calorie and macro targets.",
       "manualTitle": "Set manually",

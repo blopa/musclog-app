@@ -123,15 +123,29 @@ describe('useDefaultNutritionGoals', () => {
     expect(result.current.planData?.currentWeightKg).toBe(80);
   });
 
-  it('settles with the fallback defaults and no plan when there is no user', async () => {
+  it('offers no invented targets and flags the missing data when there is no user', async () => {
     mockUser = null;
 
     const { result } = renderHook(() => useDefaultNutritionGoals('maintain'));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.planData).toBeNull();
-    expect(result.current.defaults.totalCalories).toBe(2000);
+    expect(result.current.needsBodyData).toBe(true);
+    expect(result.current.defaults).toMatchObject({
+      totalCalories: 0,
+      protein: 0,
+      carbs: 0,
+      fats: 0,
+      fiber: 0,
+    });
     expect(getLatest).not.toHaveBeenCalled();
     expect(handleError).not.toHaveBeenCalled();
+  });
+
+  it('does not report missing body data while the plan is still being computed', () => {
+    const { result } = renderHook(() => useDefaultNutritionGoals('maintain'));
+
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.needsBodyData).toBe(false);
   });
 });

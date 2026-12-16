@@ -37,7 +37,8 @@ export function HomeHeader({ today }: { today: Date }) {
   const avatar = user?.avatarIcon
     ? getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor)
     : null;
-  const initial = user?.fullName?.charAt(0).toUpperCase() || 'G';
+  const displayName = user?.fullName || t('common.guest');
+  const initial = displayName.charAt(0).toUpperCase();
 
   let avatarContent;
   if (isLoading) {
@@ -103,7 +104,7 @@ export function HomeHeader({ today }: { today: Date }) {
         visible={isMenuVisible}
         onClose={() => setIsMenuVisible(false)}
         user={{
-          name: user?.fullName || 'Guest',
+          name: displayName,
           avatarIcon: user?.avatarIcon,
           avatarColor: user?.avatarColor,
         }}

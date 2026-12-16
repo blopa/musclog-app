@@ -7,7 +7,10 @@
     "currentStats": "Huidige gegevens",
     "history": "Geschiedenis",
     "management": "Beheer",
-    "loading": "Laden...",
+    "finishSetup": {
+      "title": "Je profiel is leeg",
+      "body": "Vul je gegevens in om je statistieken te zien en dagdoelen voor calorieën en macro’s te krijgen."
+    },
     "syncing": {
       "healthKit": "Synchroniseren met Apple Health..."
     },

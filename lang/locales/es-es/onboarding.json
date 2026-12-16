@@ -193,7 +193,8 @@
       "focusNutritionSubtitle": "Calorías, macros, diario de comidas y escáner de códigos",
       "focusBoth": "Entrenamientos y nutrición",
       "focusBothSubtitle": "La experiencia completa de Musclog",
-      "focusNote": "Puedes cambiar esto en cualquier momento en Ajustes. Tu historial se mantiene guardado."
+      "focusNote": "Puedes cambiar esto en cualquier momento en Ajustes. Tu historial se mantiene guardado.",
+      "skipSetup": "Configurar más tarde"
     },
     "quickPreferences": {
       "title": "Empecemos",
@@ -229,7 +230,7 @@
       "height": "Altura",
       "weight": "Peso",
       "birthday": "Fecha de nacimiento",
-      "birthdayHelper": "Opcional. Hace que las estimaciones de calorías sean más precisas. Sin ella, Musclog supone que tienes {{age}} años.",
+      "birthdayHelper": "Opcional. Hace que las estimaciones de calorías sean más precisas.",
       "bodyFat": "Porcentaje de grasa corporal",
       "bodyFatHelper": "Si lo conoces, ayuda con los cálculos de calorías",
       "continue": "Continuar",
@@ -400,6 +401,17 @@
         "workout": "Tu entrenamiento, experiencia y medidas corporales, para un plan a tu medida",
         "nutrition": "TDEE preciso, calorías y macros"
       }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "¿Quieres objetivos diarios?",
+        "message": "Tu comida está registrada. Añade tu peso, altura y objetivo y Musclog calculará tus calorías y macros diarios."
+      },
+      "workout": {
+        "title": "¿Quieres pesos a tu medida?",
+        "message": "Tu entrenamiento está guardado. Añade tu peso y altura para que Musclog sugiera pesos iniciales y estime las calorías que quemas."
+      },
+      "notNow": "Ahora no"
     }
   }
 }

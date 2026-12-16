@@ -261,3 +261,28 @@ describe('workoutVoice rules', () => {
     expect(() => parseTrainingRules(extra)).toThrow();
   });
 });
+
+describe('assumedProfile rules', () => {
+  it('pins what the plan loads assume about a person who has given no details', () => {
+    expect(trainingRules.assumedProfile).toEqual({
+      bodyWeightKg: 70,
+      liftingExperience: 'beginner',
+    });
+  });
+
+  it.each([29, 151])('rejects bodyWeightKg %s', (value) => {
+    const raw = clone();
+    raw.assumedProfile.bodyWeightKg = value;
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+
+  it('rejects an unknown experience and an unknown key', () => {
+    const experience = clone();
+    experience.assumedProfile.liftingExperience = 'elite';
+    expect(() => parseTrainingRules(experience)).toThrow();
+
+    const extra = clone();
+    (extra.assumedProfile as Record<string, unknown>).extra = 1;
+    expect(() => parseTrainingRules(extra)).toThrow();
+  });
+});

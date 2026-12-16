@@ -12,6 +12,7 @@ import { computeWeightChangeFromCalorieDelta } from '@/utils/nutritionCalculator
 import { storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 import { calculateCaloriesBurnedBySteps } from '@/utils/workoutCalculator';
 
+import { useDefaultNutritionGoals } from './useDefaultNutritionGoals';
 import { useEmpiricalTDEE } from './useEmpiricalTDEE';
 import { useSettings } from './useSettings';
 import { useUser } from './useUser';
@@ -59,9 +60,11 @@ export function useWeightPrediction(): UseWeightPredictionResult {
   const [baselineStepCounts, setBaselineStepCounts] = useState<number[] | null>(null);
   const [currentStepCounts, setCurrentStepCounts] = useState<number[] | null>(null);
 
+  const { planData } = useDefaultNutritionGoals();
   const { tdee, isLoading: tdeeLoading } = useEmpiricalTDEE({
     lookbackDays: 30,
     minNutritionDays: 7,
+    fallbackValue: planData?.tdee ?? null,
   });
 
   const { user, isLoading: userLoading } = useUser();
@@ -209,6 +212,7 @@ export function useWeightPrediction(): UseWeightPredictionResult {
       !conditionsMet ||
       lastWeightKg === null ||
       recentCalories === null ||
+      tdee === null ||
       tdeeLoading ||
       userLoading ||
       metricsLoading

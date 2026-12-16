@@ -137,6 +137,7 @@
     "dynamicInfo": "As metas diárias são calculadas automaticamente a cada dia com base nos seus dados atuais e no prazo da sua meta. Sua meta atual de calorias é {{kcal}}.",
     "dynamicBadge": "Dinâmico",
     "dynamicRequiredFields": "O peso alvo e a data alvo são obrigatórios para metas dinâmicas.",
+    "dynamicNeedsBodyData": "O Musclog precisa do seu peso, altura e dados de perfil para ajustar as metas diariamente.",
     "keepCurrentTargets": "Manter minhas metas atuais",
     "perGram": "{{energy}}/g",
     "safety": {

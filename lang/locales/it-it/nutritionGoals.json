@@ -137,6 +137,7 @@
     "dynamicInfo": "I target giornalieri vengono calcolati automaticamente ogni giorno in base alle tue statistiche attuali e alla tempistica dell'obiettivo. Il tuo target calorico attuale è {{kcal}}.",
     "dynamicBadge": "Dinamico",
     "dynamicRequiredFields": "Peso obiettivo e data obiettivo sono obbligatori per gli obiettivi dinamici.",
+    "dynamicNeedsBodyData": "Musclog ha bisogno di peso, altezza e dati del profilo per adattare gli obiettivi ogni giorno.",
     "keepCurrentTargets": "Mantieni i miei target attuali",
     "perGram": "{{energy}}/g",
     "safety": {

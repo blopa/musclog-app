@@ -193,7 +193,8 @@
       "focusNutritionSubtitle": "Kalori, makro, besin günlüğü ve barkod tarama",
       "focusBoth": "Antrenman ve beslenme",
       "focusBothSubtitle": "Tam Musclog deneyimi",
-      "focusNote": "Bunu istediğin zaman Ayarlar'dan değiştirebilirsin. Geçmişin kayıtlı kalır."
+      "focusNote": "Bunu istediğin zaman Ayarlar'dan değiştirebilirsin. Geçmişin kayıtlı kalır.",
+      "skipSetup": "Sonra kur"
     },
     "quickPreferences": {
       "title": "Hadi başlayalım",
@@ -229,7 +230,7 @@
       "height": "Boy",
       "weight": "Kilo",
       "birthday": "Doğum tarihi",
-      "birthdayHelper": "İsteğe bağlı. Kalori tahminlerini daha doğru yapar. Girilmezse Musclog yaşının {{age}} olduğunu varsayar.",
+      "birthdayHelper": "İsteğe bağlı. Kalori tahminlerini daha doğru yapar.",
       "bodyFat": "Vücut yağı yüzdesi",
       "bodyFatHelper": "Biliyorsan kalori hesaplamalarına yardımcı olur",
       "continue": "Devam et",
@@ -400,6 +401,17 @@
         "workout": "Antrenmanın, deneyimin ve vücut ölçülerin, sana uyan bir plan için",
         "nutrition": "Doğru TDEE, kalori ve makrolar"
       }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "Günlük hedef ister misin?",
+        "message": "Yiyeceğin kaydedildi. Kilonu, boyunu ve hedefini ekle; Musclog günlük kalori ve makrolarını hesaplasın."
+      },
+      "workout": {
+        "title": "Sana uygun ağırlıklar?",
+        "message": "Antrenmanın kaydedildi. Kilonu ve boyunu ekle; Musclog başlangıç ağırlıkları önersin ve yaktığın kalorileri tahmin etsin."
+      },
+      "notNow": "Şimdi değil"
     }
   }
 }
