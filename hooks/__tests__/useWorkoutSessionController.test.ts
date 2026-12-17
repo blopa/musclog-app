@@ -5,6 +5,7 @@ import { useWorkoutSessionController } from '@/hooks/useWorkoutSessionController
 import { WorkoutSessionService } from '@/database/services/WorkoutSessionService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
+import { confirmHaptic, lightImpactHaptic, selectionHaptic } from '@/utils/feedbackHaptics';
 import { NotificationService } from '@/services/NotificationService';
 import {
   clearActiveWorkoutLogId,
@@ -44,6 +45,7 @@ jest.mock('@/utils/activeWorkoutStorage', () => ({
   clearRestTimerEndAt: jest.fn(async () => {}),
   clearActiveWorkoutLogId: jest.fn(async () => {}),
 }));
+jest.mock('@/utils/feedbackHaptics');
 const set = {
   id: 's1',
   weight: 60,
@@ -391,5 +393,54 @@ it('an effort edit stores only the effort, so untouched weight and reps stay re-
   expect(hook.result.current.drafts.s1).toEqual({ rir: '2', partials: '1' });
   expect(hook.result.current.drafts.s1.weight).toBeUndefined();
   expect(hook.result.current.drafts.s1.reps).toBeUndefined();
+  hook.unmount();
+});
+
+it('confirms a planned set once, after its save resolves', async () => {
+  const hook = renderHook(() => useWorkoutSessionController('log', [set], options));
+  await waitFor(() => expect(hook.result.current.busy).toBe(false));
+  await act(() => hook.result.current.complete('s1', { weight: 60, reps: 10 }));
+  expect(confirmHaptic).toHaveBeenCalledTimes(1);
+  expect(selectionHaptic).not.toHaveBeenCalled();
+  hook.unmount();
+});
+
+it('gives a selection cue, not a confirmation, when re-opening a performed set', async () => {
+  const hook = renderHook(() =>
+    useWorkoutSessionController('log', [{ ...set, completionStatus: 'performed' }], options)
+  );
+  await waitFor(() => expect(hook.result.current.busy).toBe(false));
+  await act(() => hook.result.current.complete('s1', { weight: 0, reps: 0 }));
+  expect(selectionHaptic).toHaveBeenCalledTimes(1);
+  expect(confirmHaptic).not.toHaveBeenCalled();
+  hook.unmount();
+});
+
+it('gives a light impact when a set is skipped', async () => {
+  const hook = renderHook(() => useWorkoutSessionController('log', [set], options));
+  await waitFor(() => expect(hook.result.current.busy).toBe(false));
+  await act(() => hook.result.current.skip('s1'));
+  expect(lightImpactHaptic).toHaveBeenCalledTimes(1);
+  expect(confirmHaptic).not.toHaveBeenCalled();
+  hook.unmount();
+});
+
+it('gives no haptic when the save is rejected', async () => {
+  const hook = renderHook(() => useWorkoutSessionController('log', [set], options));
+  await waitFor(() => expect(hook.result.current.busy).toBe(false));
+  jest.mocked(WorkoutSessionService.saveSet).mockRejectedValueOnce(new Error('disk full'));
+  await act(async () => {
+    await hook.result.current.complete('s1', { weight: 60, reps: 10 });
+  });
+  await act(async () => {
+    await hook.result.current.skip('s1');
+  });
+  jest.mocked(WorkoutSessionService.saveSet).mockRejectedValueOnce(new Error('disk full'));
+  await act(async () => {
+    await hook.result.current.skip('s1');
+  });
+  expect(confirmHaptic).not.toHaveBeenCalled();
+  expect(selectionHaptic).not.toHaveBeenCalled();
+  expect(lightImpactHaptic).toHaveBeenCalledTimes(1);
   hook.unmount();
 });

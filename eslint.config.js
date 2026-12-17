@@ -34,6 +34,12 @@ const RESTRICTED_IMPORTS = [
     allow: [],
   },
   {
+    name: 'expo-haptics',
+    message:
+      'Play haptics through utils/feedbackHaptics.ts: it honours the Haptic feedback setting and uses the platform constants on Android.',
+    allow: ['utils/feedbackHaptics.ts', 'utils/restTimerHaptics.ts'],
+  },
+  {
     name: 'expo-sqlite',
     message:
       'Never open expo-sqlite on musclog.db: raw SQL goes through database/wmdbRaw.ts (docs/FIXES.md).',

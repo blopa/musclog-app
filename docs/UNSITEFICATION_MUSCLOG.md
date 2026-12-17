@@ -1,6 +1,6 @@
 # Unsitefication: making Musclog feel like a native app
 
-Status: proposed — nothing here is implemented yet.
+Status: proposed — nothing here is implemented yet, except the haptic half of U9 and M2 (shipped 2026-12-17, see `docs/DESIGN.md` → Haptics and `docs/RESEARCH.md` → Haptics and touch feedback). The Android ripple half of U9 is still open.
 Scope: the iOS and Android app (`app/app/` and the components it renders). The marketing website
 (`app/(website)/`, `components/website/`) is out of scope.
 
@@ -526,8 +526,8 @@ These come from `AGENTS.md` and apply to each milestone, not just the last one:
 2. What should Android back do from a non-Home bottom-bar destination — go to Home, or back through
    tab history? _(M0; recommendation: Home, then exit)_
 3. Should there be one app-wide "Haptic feedback" setting, or do we rely on the system setting plus
-   the existing rest-timer settings? _(recommendation: rely on system settings first, add a toggle
-   only if users ask)_
+   the existing rest-timer settings? _(decided 2026-12-17: one switch, on by default, in Settings →
+   Appearance and home; the system setting still applies and the rest timer keeps its own)_
 4. Is `@expo/ui` DateTimePicker stable enough on SDK 58 for both platforms, or is
    `@react-native-community/datetimepicker` needed? Adding a dependency needs a separate decision.
 5. Should the hero card drop the four macro percentages (12 numbers to 8)? The bars already show

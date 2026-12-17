@@ -614,6 +614,14 @@
         "description": "Loggy ortaya çıktığında biraz hareket eder. Her zaman hareketsiz görmek için kapat."
       }
     },
+    "haptics": {
+      "sectionTitle": "Dokunsal geri bildirim",
+      "sectionSubtitle": "Uygulamayı kullanırken titreşimle geri bildirim.",
+      "feedback": {
+        "title": "Dokunsal geri bildirim",
+        "description": "Bir seti kaydettiğinde, bir girişi kaydettiğinde, bir ayarı değiştirdiğinde veya bir şeyi sildiğinde kısa bir titreşim gelir. Dinlenme zamanlayıcısının titreşimi Antrenman ayarları içinde kendi anahtarına sahiptir; telefonunun sistem dokunsal ayarı da geçerli kalır."
+      }
+    },
     "foodDiary": {
       "sectionTitle": "Besin günlüğü",
       "sectionSubtitle": "Besin günlüğünün düzenini ve gruplamasını seç.",

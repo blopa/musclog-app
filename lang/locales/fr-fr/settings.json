@@ -614,6 +614,14 @@
         "description": "Loggy bouge un peu quand il apparaît. Désactive pour le voir toujours immobile."
       }
     },
+    "haptics": {
+      "sectionTitle": "Retour haptique",
+      "sectionSubtitle": "Vibrations pendant l'utilisation de l'app.",
+      "feedback": {
+        "title": "Retour haptique",
+        "description": "Une courte vibration lorsque tu enregistres une série ou une entrée, modifies un réglage ou supprimes quelque chose. La vibration du minuteur de repos a son propre interrupteur dans les réglages des séances, et le réglage haptique système de ton téléphone reste appliqué."
+      }
+    },
     "foodDiary": {
       "sectionTitle": "Journal alimentaire",
       "sectionSubtitle": "Choisis la mise en page et le regroupement du journal alimentaire.",

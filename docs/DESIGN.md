@@ -740,8 +740,8 @@ domain is only soft-hidden (always reachable from the account menu, with all his
 
 The change on screen is the confirmation. A food appears in the diary, a card leaves the list, the
 editor opens on the copy: none of these gets a "saved successfully" message. Successful logging,
-scaling, combining and saving play `confirmHaptic()` (`utils/feedbackHaptics.ts`, a no-op on web)
-instead. A snackbar is shown only for one of three reasons:
+scaling, combining and saving play `confirmHaptic()` (`utils/feedbackHaptics.ts`, a no-op on web;
+see Haptics below) instead. A snackbar is shown only for one of three reasons:
 
 - **Undo.** A delete or archive that can be put back happens at once and offers Undo, instead of
   asking first (diary entries, notes, deleting or archiving a workout). A delete that cannot be put back keeps
@@ -759,7 +759,49 @@ an action; only a snackbar that stays until dismissed gets OK. Timing is `snackb
 (`utils/snackbarTiming.ts`): 4 s, 7 s for an error, at least 8 s with an action, raised to the
 person's accessibility timeout on Android. It is announced to screen readers (`role="status"`, or
 `alert` for an error) and, on the root host, sits above the bottom bar (`utils/bottomBarInset.ts`,
-which the focused `NavigationMenu` registers its height in).
+which the focused `NavigationMenu` registers its height in). An error snackbar also plays
+`errorHaptic()`; a success one plays nothing, because the action that succeeded has its own cue.
+
+### Haptics
+
+A haptic answers a touch or confirms a result; it never replaces something on screen. Every call goes
+through `utils/feedbackHaptics.ts`, never `expo-haptics` (ESLint forbids the import outside that file
+and `utils/restTimerHaptics.ts`). The helpers do nothing on web and while Settings → Appearance and
+home → "Haptic feedback" is off (`SETTINGS.hapticFeedback`, on by default, pushed into the module by
+`SettingsProvider`). Pick the call by what the moment means:
+
+| Moment                                                                                   | Call                                                                    |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A discrete value or choice changes (stepper, segmented option, selection chip, tick box) | `selectionHaptic()`                                                     |
+| A switch flips                                                                           | `toggleHaptic(on)` (the plated `Switch`; the platform vibrates its own) |
+| A set is logged, an entry saved or a copy made                                           | `confirmHaptic()`                                                       |
+| A set is re-opened / skipped                                                             | `selectionHaptic()` / `lightImpactHaptic()`                             |
+| A long press engages (selection mode, message menu)                                      | `longPressHaptic()`                                                     |
+| A sensor or recogniser caught something (barcode, voice lock)                            | `mediumImpactHaptic()`                                                  |
+| A destructive confirmation is accepted, or an undoable delete runs                       | `warningHaptic()` (`ConfirmationModal variant="destructive"` plays it)  |
+| An action failed                                                                         | `errorHaptic()` (every error snackbar plays it)                         |
+| A workout was just finished (summary, within 15 minutes)                                 | `celebrationHaptic()`, or `recordHaptic()` with a personal record       |
+
+- **One haptic per action.** The owner of the moment plays it. A control that already does
+  (steppers, segmented controls, selection chips, the plated switch, `ConfirmationModal`) means its
+  caller adds none; check callers before adding one. A plain `Button`, a pushed screen and
+  scrolling play none (the bottom bar's tabs and the centre button are the exception: switching
+  tabs is a selection change). A haptic on everything stops meaning anything and gets switched off.
+  A stepper cannot see the limits its caller clamps to, so a press at a limit still ticks.
+- **Fire when the result is known.** After a save resolves, not on the tap, so a failure never buzzes
+  success first. A destructive confirmation lands on the tap.
+- **Android uses the platform's own constants** through `performAndroidHapticsAsync` (`Confirm`,
+  `Reject`, `Clock_Tick`, `Toggle_On`/`Toggle_Off`, `Virtual_Key`, `Long_Press`, `Context_Click`).
+  They follow the phone's touch-feedback setting, unlike `Vibrator` patterns. `Confirm` and `Reject`
+  need Android 11 and the toggles Android 14; where a constant is missing the helper falls back to the
+  generic pattern.
+- **Sequences stay short.** `celebrationHaptic` and `recordHaptic` start from the system success
+  pattern, so its meaning survives, then add impacts for size; both finish well inside 300 ms.
+- **The rest timer is not part of this.** Its vibration is an alert with its own switch and
+  firmness (`restTimerHaptics`, `restHapticStrength`, `utils/restTimerHaptics.ts`), so the Haptic
+  feedback switch does not silence it.
+- **Haptics do not follow Reduce Motion.** That setting is about movement; the system's own
+  haptics setting is honoured by the platform. Animations stay reduced-motion aware as before.
 
 ### Loading placeholders
 

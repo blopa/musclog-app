@@ -610,6 +610,14 @@
         "description": "Loggy moves a little when he shows up. Turn off to always see him standing still."
       }
     },
+    "haptics": {
+      "sectionTitle": "Haptics",
+      "sectionSubtitle": "Vibration feedback while you use the app.",
+      "feedback": {
+        "title": "Haptic feedback",
+        "description": "A short vibration when you log a set, save an entry, change a setting or delete something. The rest timer's vibration has its own switch in Workout settings, and your phone's system haptics setting still applies."
+      }
+    },
     "foodDiary": {
       "sectionTitle": "Food diary",
       "sectionSubtitle": "Choose how the food diary is laid out and grouped.",

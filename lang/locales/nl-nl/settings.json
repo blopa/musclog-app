@@ -614,6 +614,14 @@
         "description": "Loggy beweegt een beetje als hij verschijnt. Zet uit om hem altijd stilstaand te zien."
       }
     },
+    "haptics": {
+      "sectionTitle": "Haptische feedback",
+      "sectionSubtitle": "Trillingsfeedback terwijl je de app gebruikt.",
+      "feedback": {
+        "title": "Haptische feedback",
+        "description": "Een korte trilling wanneer je een set logt, een invoer opslaat, een instelling wijzigt of iets verwijdert. De trilling van de rusttimer heeft een eigen schakelaar in Trainingsinstellingen, en de haptische systeeminstelling van je telefoon blijft gelden."
+      }
+    },
     "foodDiary": {
       "sectionTitle": "Voedingsdagboek",
       "sectionSubtitle": "Kies hoe het voedingsdagboek wordt opgebouwd en gegroepeerd.",

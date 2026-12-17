@@ -614,6 +614,14 @@
         "description": "O Loggy se mexe um pouco quando aparece. Desative para vê-lo sempre parado."
       }
     },
+    "haptics": {
+      "sectionTitle": "Resposta háptica",
+      "sectionSubtitle": "Vibração ao usar o app.",
+      "feedback": {
+        "title": "Resposta háptica",
+        "description": "Uma vibração curta ao registrar uma série, salvar um registro, alterar uma configuração ou excluir algo. A vibração do cronômetro de descanso tem seu próprio interruptor em Configurações de treino, e a configuração háptica do sistema do seu celular continua valendo."
+      }
+    },
     "foodDiary": {
       "sectionTitle": "Diário alimentar",
       "sectionSubtitle": "Escolha como o diário alimentar é organizado e agrupado.",

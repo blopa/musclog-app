@@ -6,6 +6,7 @@ import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { isPlated, type ToneName } from '@/utils/skin';
 
 export type ChipVariant = 'outline' | 'solid' | 'speech';
@@ -24,6 +25,17 @@ type ChipProps = {
   accessibilityLabel?: string;
   testID?: string;
 };
+
+function selectionPress(onPress: ChipProps['onPress'], role: ChipRole, disabled: boolean) {
+  if (!onPress || disabled || role === 'button') {
+    return onPress;
+  }
+
+  return () => {
+    selectionHaptic();
+    onPress();
+  };
+}
 
 export function Chip(props: ChipProps) {
   const theme = useTheme();
@@ -80,7 +92,7 @@ function FlatChip({
       aria-checked={checked}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={onPress}
+      onPress={selectionPress(onPress, role, disabled)}
       testID={testID}
       hitSlop={4}
       className={`min-h-9 min-w-9 flex-row items-center justify-center border active:opacity-70 ${
@@ -127,7 +139,7 @@ function PlatedChip({
       aria-checked={checked}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={onPress}
+      onPress={selectionPress(onPress, role, disabled)}
       onPressIn={drawsPlate ? press.onPressIn : undefined}
       onPressOut={drawsPlate ? press.onPressOut : undefined}
       testID={testID}

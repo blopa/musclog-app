@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -20,6 +19,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
 import { recordRestGameStreak } from '@/services/restGameHighscore';
 import { addOpacityToHex } from '@/theme.tokens';
+import { lightImpactHaptic } from '@/utils/feedbackHaptics';
 import {
   advance,
   type Band,
@@ -116,7 +116,7 @@ export function RestGame() {
       if (result && result !== 'miss') {
         void recordRestGameStreak(count);
         if (restTimerHaptics) {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+          lightImpactHaptic();
         }
       }
     },
