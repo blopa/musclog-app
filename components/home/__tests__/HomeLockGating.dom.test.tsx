@@ -69,6 +69,18 @@ jest.mock('@/context/AppLockContext', () => ({
     isLocked: (scope: AppLockScope) => mockLockPending || mockLockedScopes.has(scope),
     pending: mockLockPending,
     unlock: mockUnlock,
+    runWhenUnlocked: (scope: AppLockScope, action: () => void) => {
+      if (mockLockPending || mockLockedScopes.has(scope)) {
+        void mockUnlock().then((ok: boolean) => {
+          if (ok) {
+            action();
+          }
+        });
+        return;
+      }
+
+      action();
+    },
   }),
 }));
 

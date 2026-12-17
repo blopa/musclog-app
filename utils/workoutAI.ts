@@ -348,9 +348,11 @@ export async function processParsedWorkouts(
           : 0;
       const durationMs = Math.round(durationMinutes * 60_000);
 
+      const startedAt = workoutDate?.getTime();
       const workoutLog = await WorkoutService.startFreeWorkout(
         parsedWorkout.title || 'Imported Workout',
-        `imported_${Date.now()}`
+        `imported_${Date.now()}`,
+        startedAt
       );
 
       const setUpdates = [];
@@ -382,21 +384,12 @@ export async function processParsedWorkouts(
         await WorkoutService.updateWorkoutSets(workoutLog.id, setUpdates);
       }
 
-      const result = await WorkoutService.completeWorkout(workoutLog.id);
+      const completedAt =
+        startedAt !== undefined || durationMs > 0
+          ? (startedAt ?? workoutLog.startedAt) + durationMs
+          : undefined;
+      const result = await WorkoutService.completeWorkout(workoutLog.id, completedAt);
       if (result.workoutLog) {
-        if (workoutDate) {
-          const startedAt = workoutDate.getTime();
-          await WorkoutService.updateWorkoutMetadata(result.workoutLog.id, {
-            startedAt,
-            completedAt: startedAt + durationMs,
-          });
-        } else if (durationMs > 0 && Number.isFinite(result.workoutLog.startedAt)) {
-          await WorkoutService.updateWorkoutMetadata(result.workoutLog.id, {
-            startedAt: result.workoutLog.startedAt,
-            completedAt: result.workoutLog.startedAt + durationMs,
-          });
-        }
-
         createdWorkoutIds.push(result.workoutLog.id);
       }
     }

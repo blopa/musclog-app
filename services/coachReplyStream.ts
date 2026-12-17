@@ -312,7 +312,6 @@ async function clearConsumedIntention(kind: JobKind): Promise<boolean> {
 type ActiveRun = {
   jobId: string;
   context: ConversationContext;
-  cancelled: boolean;
   cancelTimers: () => void;
 };
 
@@ -325,7 +324,6 @@ export async function cancelCoachReply(context: ConversationContext): Promise<vo
 
   const cancelled = currentRun;
   currentRun = null;
-  cancelled.cancelled = true;
   cancelled.cancelTimers();
   if (getActiveCoachReplyId() === cancelled.jobId) {
     setActiveCoachReplyId(null);
@@ -360,41 +358,40 @@ async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promis
   };
   let received = '';
 
+  const activeRun: ActiveRun = { jobId, context: job.context, cancelTimers: () => {} };
+  const isLive = () => currentRun === activeRun;
+
   const toUi = createThrottledEmitter<string>((text) => {
-    if (!activeRun.cancelled && getActiveCoachReplyId() === jobId) {
+    if (isLive() && getActiveCoachReplyId() === jobId) {
       setCoachReplySnapshot({ jobId, context: job.context, text, startedAt });
     }
   }, UI_EMIT_INTERVAL_MS);
   const toJournal = createThrottledEmitter<string>((text) => {
-    if (!activeRun.cancelled) {
+    if (isLive()) {
       void queueJournal({ ...journalBase, text });
     }
   }, JOURNAL_INTERVAL_MS);
-  const activeRun: ActiveRun = {
-    jobId,
-    context: job.context,
-    cancelled: false,
-    cancelTimers: () => {
-      toUi.cancel();
-      toJournal.cancel();
-    },
+  activeRun.cancelTimers = () => {
+    toUi.cancel();
+    toJournal.cancel();
   };
+
   currentRun = activeRun;
   const appStateSubscription = AppState.addEventListener('change', (state: AppStateStatus) => {
-    if (state !== 'active' && !activeRun.cancelled) {
+    if (state !== 'active' && isLive()) {
       toJournal.flush();
     }
   });
 
   try {
     await queueJournal({ ...journalBase, text: '' });
-    if (activeRun.cancelled) {
+    if (!isLive()) {
       return;
     }
 
     const reply = await produce(job, {
       onText: (text) => {
-        if (activeRun.cancelled) {
+        if (!isLive()) {
           return;
         }
 
@@ -403,14 +400,14 @@ async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promis
         toJournal.push(text);
       },
       onPhase: (phase) => {
-        if (!activeRun.cancelled && getActiveCoachReplyId() === jobId && !received) {
+        if (isLive() && getActiveCoachReplyId() === jobId && !received) {
           setCoachReplySnapshot({ jobId, context: job.context, text: '', startedAt, phase });
         }
       },
     });
     toUi.cancel();
     toJournal.cancel();
-    if (activeRun.cancelled) {
+    if (!isLive()) {
       return;
     }
 
@@ -436,7 +433,7 @@ async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promis
   } catch (error) {
     toUi.cancel();
     toJournal.cancel();
-    if (activeRun.cancelled) {
+    if (!isLive()) {
       return;
     }
 

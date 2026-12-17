@@ -33,28 +33,12 @@ export function useHomeShell() {
   const { trackingFocus, homeSummaryCard, showHomeSteps } = useSettings();
   const { tdee: currentTdee, planDefaults: nutritionGoalsDefaults } = useEmpiricalTDEE();
   const { openCamera } = useSmartCamera();
-  const { isLocked, pending: lockPending, unlock } = useAppLock();
+  const { isLocked, pending: lockPending, runWhenUnlocked } = useAppLock();
   const nutritionLocked = isLocked('nutrition');
   const workoutLocked = isLocked('workout');
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const navigationState = useRootNavigationState();
   const lastDrainedCameraAtRef = useRef(0);
-
-  const requireUnlocked = useCallback(
-    (area: 'nutrition' | 'workout', action: () => void) => {
-      if (!isLocked(area)) {
-        action();
-        return;
-      }
-
-      void unlock().then((ok) => {
-        if (ok) {
-          action();
-        }
-      });
-    },
-    [isLocked, unlock]
-  );
 
   const todayStartMs = useLocalToday();
   const today = useMemo(() => localCalendarDayDate(new Date(todayStartMs)), [todayStartMs]);
@@ -108,11 +92,11 @@ export function useHomeShell() {
     global.__PENDING_WIDGET_ACTION = undefined;
     if (action === 'open-camera') {
       lastDrainedCameraAtRef.current = Date.now();
-      requireUnlocked('nutrition', () =>
+      runWhenUnlocked('nutrition', () =>
         openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true })
       );
     }
-  }, [lockPending, openCamera, requireUnlocked]);
+  }, [lockPending, openCamera, runWhenUnlocked]);
 
   useEffect(() => {
     if (isStaticExport) {
@@ -174,7 +158,7 @@ export function useHomeShell() {
           return;
         }
 
-        requireUnlocked('nutrition', () =>
+        runWhenUnlocked('nutrition', () =>
           openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true })
         );
       } else if (queryParams?.action === 'open-nutrition') {
@@ -184,16 +168,16 @@ export function useHomeShell() {
 
     const subscription = ExpoLinking.addEventListener('url', handleUrl);
     return () => subscription.remove();
-  }, [lockPending, openCamera, requireUnlocked, router]);
+  }, [lockPending, openCamera, runWhenUnlocked, router]);
 
   const homeActionHandlers: Record<HomeActionKey, () => void> = {
-    start_workout: () => requireUnlocked('workout', () => router.navigate('/app/workout/workouts')),
+    start_workout: () => runWhenUnlocked('workout', () => router.navigate('/app/workout/workouts')),
     track_food: open.addFood,
     scan_barcode: () =>
-      requireUnlocked('nutrition', () =>
+      runWhenUnlocked('nutrition', () =>
         openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true })
       ),
-    ai_photo: () => requireUnlocked('nutrition', () => openCamera({ mode: 'ai-meal-photo' })),
+    ai_photo: () => runWhenUnlocked('nutrition', () => openCamera({ mode: 'ai-meal-photo' })),
     my_meals: open.myMeals,
     add_note: () => router.navigate({ pathname: '/app/notes', params: { create: '1' } }),
     log_cardio: open.logCardio,
@@ -212,11 +196,11 @@ export function useHomeShell() {
     onOpenNutritionGoals: open.nutritionGoals,
     onOpenFitnessGoalsManagement: open.fitnessGoalsManagement,
     onOpenAddFood: open.addFood,
-    onSeeAllFoods: () => requireUnlocked('nutrition', () => router.navigate('/app/nutrition/food')),
+    onSeeAllFoods: () => runWhenUnlocked('nutrition', () => router.navigate('/app/nutrition/food')),
     onSelectFoodEntry: open.foodEntry,
     onOpenWorkoutHistory: open.workoutHistory,
     onStartWorkout: () =>
-      requireUnlocked('workout', () => router.navigate('/app/workout/workouts')),
+      runWhenUnlocked('workout', () => router.navigate('/app/workout/workouts')),
     onSelectWorkout: open.workout,
   };
 

@@ -1,9 +1,7 @@
 import { Q, type Query } from '@nozbe/watermelondb';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { differenceInCalendarDays } from 'date-fns';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
-import { MACRO_STREAK_STATE } from '@/constants/misc';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { dayRangeClauses } from '@/database/dayKeyQuery';
@@ -48,6 +46,7 @@ import { collapseDensities } from '@/utils/foodDensity';
 import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
+import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 import { planPortionIncrease } from '@/utils/portionIncrease';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { nutritionRules } from '@/utils/rules/nutrition';
@@ -101,10 +100,6 @@ function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
 }
 
-function invalidateMacroStreakCache(): void {
-  void AsyncStorage.removeItem(MACRO_STREAK_STATE).catch(() => {});
-}
-
 function hasScalableEnteredVolume(log: NutritionLog): log is NutritionLog & {
   enteredUnit: string;
   enteredAmount: number;
@@ -125,7 +120,7 @@ function publishNutritionChanges(
   }: { updated?: readonly NutritionLog[]; deleted?: readonly NutritionLog[] }
 ): void {
   triggerWidgetUpdate();
-  invalidateMacroStreakCache();
+  void invalidateMacroStreakCache();
   if (updated.length > 0) {
     void exportLogsToHealthPlatform(updated, label);
   }

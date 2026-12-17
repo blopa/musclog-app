@@ -290,10 +290,6 @@ export type EditedExerciseSetInput = {
   rirRecorded?: boolean;
 };
 
-/**
- * Builds `WorkoutService.updateWorkoutSets` inputs for an edited exercise while keeping
- * `setOrder` continuous across the entire workout without colliding with other exercises.
- */
 export function buildEditedExerciseSetUpdates(
   rawSets: readonly Pick<EnrichedWorkoutLogSet, 'id' | 'exerciseId' | 'setOrder'>[],
   orderedExerciseIds: readonly string[],

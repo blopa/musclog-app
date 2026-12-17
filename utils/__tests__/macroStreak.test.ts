@@ -1,6 +1,8 @@
-import { MACRO_STREAK_STATE } from '@/constants/misc';
+import { MACRO_STREAK_BEST, MACRO_STREAK_STATE } from '@/constants/misc';
 import { NutritionService } from '@/database/services/NutritionService';
+import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { getMacroStreak } from '@/utils/macroStreak';
+import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 
 jest.mock('@react-native-async-storage/async-storage', () => {
   const storageData: Record<string, string> = {};
@@ -56,7 +58,7 @@ describe('utils/macroStreak', () => {
     expect(mockGetStreak).toHaveBeenCalledTimes(1);
     const persisted = JSON.parse(mockStorage.setItem.mock.calls[0][1]);
     expect(persisted.currentStreak).toBe(5);
-    expect(persisted.bestStreak).toBe(5);
+    expect(persisted).not.toHaveProperty('bestStreak');
     expect(mockStorage.setItem.mock.calls[0][0]).toBe(MACRO_STREAK_STATE);
   });
 
@@ -120,5 +122,76 @@ describe('utils/macroStreak', () => {
 
     expect(result).toEqual({ currentStreak: 4, bestStreak: 4 });
     expect(mockGetStreak).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes the state without a best streak and keeps the best in its own store', async () => {
+    jest.setSystemTime(NOON_DAY_1);
+    mockGetStreak.mockResolvedValue(6);
+    await getMacroStreak();
+
+    const persisted = JSON.parse(await mockStorage.getItem(MACRO_STREAK_STATE));
+    expect(persisted).toEqual({ computedDayKey: expect.any(Number), currentStreak: 6 });
+    expect(await mockStorage.getItem(MACRO_STREAK_BEST)).toBe('6');
+  });
+
+  it('folds a legacy bestStreak from the state into the best store once', async () => {
+    jest.setSystemTime(NOON_DAY_2);
+    const todayKey = utcDayKeyFromLocalDate(new Date(NOON_DAY_2));
+    await mockStorage.setItem(
+      MACRO_STREAK_STATE,
+      JSON.stringify({ computedDayKey: todayKey, currentStreak: 2, bestStreak: 12 })
+    );
+    await mockStorage.setItem(MACRO_STREAK_BEST, '5');
+
+    const result = await getMacroStreak();
+
+    expect(result).toEqual({ currentStreak: 2, bestStreak: 12 });
+    expect(await mockStorage.getItem(MACRO_STREAK_BEST)).toBe('12');
+    expect(mockGetStreak).not.toHaveBeenCalled();
+  });
+
+  it('does not lower the best store when a legacy bestStreak is smaller', async () => {
+    jest.setSystemTime(NOON_DAY_1);
+    await mockStorage.setItem(
+      MACRO_STREAK_STATE,
+      JSON.stringify({ computedDayKey: 1, currentStreak: 1, bestStreak: 3 })
+    );
+    await mockStorage.setItem(MACRO_STREAK_BEST, '9');
+    mockGetStreak.mockResolvedValue(1);
+
+    const result = await getMacroStreak();
+
+    expect(result).toEqual({ currentStreak: 1, bestStreak: 9 });
+    expect(await mockStorage.getItem(MACRO_STREAK_BEST)).toBe('9');
+  });
+
+  it('never writes a best lower than the stored one', async () => {
+    jest.setSystemTime(NOON_DAY_1);
+    await mockStorage.setItem(MACRO_STREAK_BEST, '20');
+    mockGetStreak.mockResolvedValue(4);
+    mockStorage.setItem.mockClear();
+
+    await getMacroStreak();
+
+    const bestWrites = mockStorage.setItem.mock.calls.filter(
+      ([key]: [string]) => key === MACRO_STREAK_BEST
+    );
+    expect(bestWrites).toHaveLength(0);
+  });
+
+  it('invalidateMacroStreakCache removes the state key', async () => {
+    await mockStorage.setItem(MACRO_STREAK_STATE, '{}');
+    await mockStorage.setItem(MACRO_STREAK_BEST, '7');
+
+    await invalidateMacroStreakCache();
+
+    expect(mockStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+    expect(await mockStorage.getItem(MACRO_STREAK_BEST)).toBe('7');
+  });
+
+  it('invalidateMacroStreakCache never throws when storage rejects', async () => {
+    mockStorage.removeItem.mockRejectedValueOnce(new Error('storage full'));
+
+    await expect(invalidateMacroStreakCache()).resolves.toBeUndefined();
   });
 });

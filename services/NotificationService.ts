@@ -23,7 +23,9 @@ import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import {
   cancelScheduledByType,
+  LatestNotificationSlot,
   loadNotificationPreferences,
+  scheduleOnChannel,
 } from '@/services/notificationScheduling';
 import { darkTheme } from '@/theme';
 import { localDayStartMs } from '@/utils/calendarDate';
@@ -40,53 +42,10 @@ import {
   UNFINISHED_WORKOUT_DELAY_MINUTES,
 } from '@/utils/notificationPolicy';
 
-function withAndroidChannel(
-  trigger: Notifications.NotificationTriggerInput,
-  channelId: string
-): Notifications.NotificationTriggerInput {
-  if (trigger === null) {
-    return Platform.select<Notifications.NotificationTriggerInput>({
-      android: { channelId },
-      default: null,
-    });
-  }
-
-  return {
-    ...trigger,
-    ...Platform.select({ android: { channelId: trigger.channelId ?? channelId } }),
-  } as Notifications.NotificationTriggerInput;
-}
-
 export class NotificationService {
   private static isConfigured = false;
-  private static restTimerNotificationGeneration = 0;
-  private static workTimerNotificationGeneration = 0;
-  private static restTimerSchedulePromises = new Set<Promise<unknown>>();
-  private static workTimerSchedulePromises = new Set<Promise<unknown>>();
-
-  private static async scheduleRestTimerRequest(
-    request: Parameters<typeof Notifications.scheduleNotificationAsync>[0]
-  ) {
-    const pending = Notifications.scheduleNotificationAsync(request);
-    this.restTimerSchedulePromises.add(pending);
-    try {
-      await pending;
-    } finally {
-      this.restTimerSchedulePromises.delete(pending);
-    }
-  }
-
-  private static async scheduleWorkTimerRequest(
-    request: Parameters<typeof Notifications.scheduleNotificationAsync>[0]
-  ) {
-    const pending = Notifications.scheduleNotificationAsync(request);
-    this.workTimerSchedulePromises.add(pending);
-    try {
-      await pending;
-    } finally {
-      this.workTimerSchedulePromises.delete(pending);
-    }
-  }
+  private static restSlot = new LatestNotificationSlot();
+  private static workSlot = new LatestNotificationSlot();
 
   private static restCueVisible = false;
 
@@ -252,19 +211,22 @@ export class NotificationService {
       return null;
     }
 
-    return await Notifications.scheduleNotificationAsync({
-      content: {
-        title,
-        body,
-        data,
-        ...Platform.select({
-          android: {
-            channelId,
-          },
-        }),
+    return await scheduleOnChannel(
+      {
+        content: {
+          title,
+          body,
+          data,
+          ...Platform.select({
+            android: {
+              channelId,
+            },
+          }),
+        },
+        trigger,
       },
-      trigger: withAndroidChannel(trigger, channelId),
-    });
+      channelId
+    );
   }
 
   static async cancelAllNotifications() {
@@ -311,28 +273,28 @@ export class NotificationService {
 
     const NOTIFICATION_ID = 'active-workout-notification';
 
-    await Notifications.scheduleNotificationAsync({
-      identifier: NOTIFICATION_ID,
-      content: {
-        title,
-        body,
-        data: { type: 'active-workout', workoutLogId },
-        sticky: true,
-        ...Platform.select({
-          android: {
-            channelId: 'workout-active',
-            autoDismiss: false,
-          },
-          ios: {
-            interruptionLevel: 'timeSensitive',
-          },
-        }),
-      } as Notifications.NotificationContentInput,
-      trigger: Platform.select<Notifications.NotificationTriggerInput>({
-        android: { channelId: 'workout-active' },
-        default: null,
-      }),
-    });
+    await scheduleOnChannel(
+      {
+        identifier: NOTIFICATION_ID,
+        content: {
+          title,
+          body,
+          data: { type: 'active-workout', workoutLogId },
+          sticky: true,
+          ...Platform.select({
+            android: {
+              channelId: 'workout-active',
+              autoDismiss: false,
+            },
+            ios: {
+              interruptionLevel: 'timeSensitive',
+            },
+          }),
+        } as Notifications.NotificationContentInput,
+        trigger: null,
+      },
+      'workout-active'
+    );
   }
 
   static async dismissActiveWorkoutNotification() {
@@ -362,22 +324,22 @@ export class NotificationService {
       return null;
     }
 
-    return await Notifications.scheduleNotificationAsync({
-      content: {
-        title,
-        body,
-        data,
-        ...Platform.select({
-          android: {
-            channelId,
-          },
-        }),
+    return await scheduleOnChannel(
+      {
+        content: {
+          title,
+          body,
+          data,
+          ...Platform.select({
+            android: {
+              channelId,
+            },
+          }),
+        },
+        trigger: null,
       },
-      trigger: Platform.select<Notifications.NotificationTriggerInput>({
-        android: { channelId },
-        default: null,
-      }),
-    });
+      channelId
+    );
   }
 
   static async testActiveWorkoutNotification(
@@ -405,27 +367,27 @@ export class NotificationService {
 
     const NOTIFICATION_ID = 'active-workout-notification';
 
-    await Notifications.scheduleNotificationAsync({
-      identifier: NOTIFICATION_ID,
-      content: {
-        title,
-        body,
-        sticky: true,
-        ...Platform.select({
-          android: {
-            channelId: 'workout-active',
-            autoDismiss: false,
-          },
-          ios: {
-            interruptionLevel: 'timeSensitive',
-          },
-        }),
-      } as Notifications.NotificationContentInput,
-      trigger: Platform.select<Notifications.NotificationTriggerInput>({
-        android: { channelId: 'workout-active' },
-        default: null,
-      }),
-    });
+    await scheduleOnChannel(
+      {
+        identifier: NOTIFICATION_ID,
+        content: {
+          title,
+          body,
+          sticky: true,
+          ...Platform.select({
+            android: {
+              channelId: 'workout-active',
+              autoDismiss: false,
+            },
+            ios: {
+              interruptionLevel: 'timeSensitive',
+            },
+          }),
+        } as Notifications.NotificationContentInput,
+        trigger: null,
+      },
+      'workout-active'
+    );
   }
 
   static async scheduleWorkoutReminders(options: { backOff?: boolean } = {}) {
@@ -472,34 +434,34 @@ export class NotificationService {
           return [];
         }
 
-        return Notifications.scheduleNotificationAsync({
-          content: {
-            title: i18n.t('notifications.types.workoutReminderMorning.title'),
-            body: i18n.t('notifications.types.workoutReminderMorning.body', {
-              workoutName: template.name,
-            }),
-            categoryIdentifier: NOTIFICATION_CATEGORIES.workoutReminder,
-            data: {
-              type: 'workout-reminder',
-              templateId: template.id,
-              planId: reminder.planId,
-              dayIndex: reminder.dayIndex,
-              reminderTime: reminder.reminderTime,
-              leadMinutes: prefs.reminderLeadMinutes,
-              fromPlan: reminder.planId != null,
+        return scheduleOnChannel(
+          {
+            content: {
+              title: i18n.t('notifications.types.workoutReminderMorning.title'),
+              body: i18n.t('notifications.types.workoutReminderMorning.body', {
+                workoutName: template.name,
+              }),
+              categoryIdentifier: NOTIFICATION_CATEGORIES.workoutReminder,
+              data: {
+                type: 'workout-reminder',
+                templateId: template.id,
+                planId: reminder.planId,
+                dayIndex: reminder.dayIndex,
+                reminderTime: reminder.reminderTime,
+                leadMinutes: prefs.reminderLeadMinutes,
+                fromPlan: reminder.planId != null,
+              },
+              ...Platform.select({
+                android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
+              }),
             },
-            ...Platform.select({
-              android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-            }),
+            trigger: {
+              type: Notifications.SchedulableTriggerInputTypes.DATE,
+              date: reminder.date,
+            },
           },
-          trigger: {
-            type: Notifications.SchedulableTriggerInputTypes.DATE,
-            date: reminder.date,
-            ...Platform.select({
-              android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-            }),
-          },
-        });
+          NOTIFICATION_CHANNELS.workoutReminders
+        );
       })
     );
   }
@@ -525,15 +487,11 @@ export class NotificationService {
       return;
     }
 
-    const generation = ++this.restTimerNotificationGeneration;
+    const generation = this.restSlot.begin();
 
     const isEnabled = await SettingsService.getNotificationsRestTimer();
     const isNotificationsEnabled = await SettingsService.getNotifications();
-    if (
-      generation !== this.restTimerNotificationGeneration ||
-      !isEnabled ||
-      !isNotificationsEnabled
-    ) {
+    if (!this.restSlot.isCurrent(generation) || !isEnabled || !isNotificationsEnabled) {
       return;
     }
 
@@ -544,9 +502,10 @@ export class NotificationService {
       SettingsService.get(SETTINGS.restAlertSound).then((sound) => sound === 'on'),
       SettingsService.get(SETTINGS.restHeadsUpSeconds),
     ]);
-    if (generation !== this.restTimerNotificationGeneration) {
+    if (!this.restSlot.isCurrent(generation)) {
       return;
     }
+
     const restChannelId = withSound
       ? NOTIFICATION_CHANNELS.restTimer
       : NOTIFICATION_CHANNELS.restTimerQuiet;
@@ -565,51 +524,64 @@ export class NotificationService {
       }),
     };
 
-    if (generation !== this.restTimerNotificationGeneration) return;
-    await this.scheduleRestTimerRequest({
-      identifier: REST_TIMER_NOTIFICATION_ID,
-      content,
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: restSeconds,
-        ...Platform.select({ android: { channelId: restChannelId } }),
-      },
-    });
-
-    if (headsUpSeconds > 0 && restSeconds > headsUpSeconds + REST_HEADS_UP_MIN_GAP_SECONDS) {
-      if (generation !== this.restTimerNotificationGeneration) return;
-      await this.scheduleRestTimerRequest({
-        identifier: REST_TIMER_HEADS_UP_NOTIFICATION_ID,
-        content: {
-          title: i18n.t('notifications.types.restTimerHeadsUp.title'),
-          body: i18n.t('notifications.types.restTimerHeadsUp.body', { seconds: headsUpSeconds }),
-          data: { type: 'rest-timer-alert', workoutLogId: workoutLogId ?? undefined },
-          sound: false,
-          ...Platform.select({
-            android: { channelId: NOTIFICATION_CHANNELS.restTimerQuiet },
-          }),
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-          seconds: restSeconds - headsUpSeconds,
-          ...Platform.select({
-            android: { channelId: NOTIFICATION_CHANNELS.restTimerQuiet },
-          }),
-        },
-      });
+    if (!this.restSlot.isCurrent(generation)) {
+      return;
     }
 
-    if (prefs.restTimerRepeat) {
-      if (generation !== this.restTimerNotificationGeneration) return;
-      await this.scheduleRestTimerRequest({
-        identifier: REST_TIMER_REPEAT_NOTIFICATION_ID,
+    await this.restSlot.schedule(
+      {
+        identifier: REST_TIMER_NOTIFICATION_ID,
         content,
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-          seconds: restSeconds + REST_REPEAT_DELAY_SECONDS,
-          ...Platform.select({ android: { channelId: restChannelId } }),
+          seconds: restSeconds,
         },
-      });
+      },
+      restChannelId
+    );
+
+    if (headsUpSeconds > 0 && restSeconds > headsUpSeconds + REST_HEADS_UP_MIN_GAP_SECONDS) {
+      if (!this.restSlot.isCurrent(generation)) {
+        return;
+      }
+
+      await this.restSlot.schedule(
+        {
+          identifier: REST_TIMER_HEADS_UP_NOTIFICATION_ID,
+          content: {
+            title: i18n.t('notifications.types.restTimerHeadsUp.title'),
+            body: i18n.t('notifications.types.restTimerHeadsUp.body', { seconds: headsUpSeconds }),
+            data: { type: 'rest-timer-alert', workoutLogId: workoutLogId ?? undefined },
+            sound: false,
+            ...Platform.select({
+              android: { channelId: NOTIFICATION_CHANNELS.restTimerQuiet },
+            }),
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+            seconds: restSeconds - headsUpSeconds,
+          },
+        },
+        NOTIFICATION_CHANNELS.restTimerQuiet
+      );
+    }
+
+    if (prefs.restTimerRepeat) {
+      if (!this.restSlot.isCurrent(generation)) {
+        return;
+      }
+
+      await this.restSlot.schedule(
+        {
+          identifier: REST_TIMER_REPEAT_NOTIFICATION_ID,
+          content,
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+            seconds: restSeconds + REST_REPEAT_DELAY_SECONDS,
+          },
+        },
+        restChannelId
+      );
     }
   }
 
@@ -618,46 +590,47 @@ export class NotificationService {
       return;
     }
 
-    const generation = ++this.workTimerNotificationGeneration;
+    const generation = this.workSlot.begin();
 
     const [isEnabled, isNotificationsEnabled, withSound] = await Promise.all([
       SettingsService.getNotificationsRestTimer(),
       SettingsService.getNotifications(),
       SettingsService.get(SETTINGS.restAlertSound).then((sound) => sound === 'on'),
     ]);
-    if (
-      generation !== this.workTimerNotificationGeneration ||
-      !isEnabled ||
-      !isNotificationsEnabled
-    ) {
+    if (!this.workSlot.isCurrent(generation) || !isEnabled || !isNotificationsEnabled) {
       return;
     }
 
     await this.cancelWorkTimerNotifications();
-    if (generation !== this.workTimerNotificationGeneration) return;
+    if (!this.workSlot.isCurrent(generation)) {
+      return;
+    }
+
     const workChannelId = withSound
       ? NOTIFICATION_CHANNELS.restTimer
       : NOTIFICATION_CHANNELS.restTimerQuiet;
-    await this.scheduleWorkTimerRequest({
-      identifier: WORK_TIMER_NOTIFICATION_ID,
-      content: {
-        title: i18n.t('notifications.types.workTimerAlert.title'),
-        body: i18n.t('notifications.types.workTimerAlert.body'),
-        data: { type: 'rest-timer-alert' },
-        sound: withSound,
-        ...Platform.select({
-          android: {
-            channelId: workChannelId,
-          },
-          ios: { interruptionLevel: 'timeSensitive' as const },
-        }),
+    await this.workSlot.schedule(
+      {
+        identifier: WORK_TIMER_NOTIFICATION_ID,
+        content: {
+          title: i18n.t('notifications.types.workTimerAlert.title'),
+          body: i18n.t('notifications.types.workTimerAlert.body'),
+          data: { type: 'rest-timer-alert' },
+          sound: withSound,
+          ...Platform.select({
+            android: {
+              channelId: workChannelId,
+            },
+            ios: { interruptionLevel: 'timeSensitive' as const },
+          }),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds,
+        },
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds,
-        ...Platform.select({ android: { channelId: workChannelId } }),
-      },
-    });
+      workChannelId
+    );
   }
 
   static async cancelWorkTimerNotification() {
@@ -665,14 +638,12 @@ export class NotificationService {
       return;
     }
 
-    this.workTimerNotificationGeneration += 1;
+    this.workSlot.invalidate();
     await this.cancelWorkTimerNotifications();
   }
 
   private static async cancelWorkTimerNotifications() {
-    await Promise.all(
-      [...this.workTimerSchedulePromises].map((pending) => pending.catch(() => {}))
-    );
+    await this.workSlot.settle();
     await Notifications.cancelScheduledNotificationAsync(WORK_TIMER_NOTIFICATION_ID).catch(
       () => {}
     );
@@ -683,14 +654,12 @@ export class NotificationService {
       return;
     }
 
-    this.restTimerNotificationGeneration += 1;
+    this.restSlot.invalidate();
     await this.cancelRestTimerNotifications();
   }
 
   private static async cancelRestTimerNotifications() {
-    await Promise.all(
-      [...this.restTimerSchedulePromises].map((pending) => pending.catch(() => {}))
-    );
+    await this.restSlot.settle();
     await Promise.all([
       Notifications.cancelScheduledNotificationAsync(REST_TIMER_NOTIFICATION_ID).catch(() => {}),
       Notifications.cancelScheduledNotificationAsync(REST_TIMER_HEADS_UP_NOTIFICATION_ID).catch(
@@ -715,24 +684,24 @@ export class NotificationService {
       return;
     }
 
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: content.title ?? '',
-        body: content.body ?? '',
-        data: content.data,
-        categoryIdentifier: NOTIFICATION_CATEGORIES.workoutReminder,
-        ...Platform.select({
-          android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-        }),
+    await scheduleOnChannel(
+      {
+        content: {
+          title: content.title ?? '',
+          body: content.body ?? '',
+          data: content.data,
+          categoryIdentifier: NOTIFICATION_CATEGORIES.workoutReminder,
+          ...Platform.select({
+            android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
+          }),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds: SNOOZE_MINUTES * 60,
+        },
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: SNOOZE_MINUTES * 60,
-        ...Platform.select({
-          android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-        }),
-      },
-    });
+      NOTIFICATION_CHANNELS.workoutReminders
+    );
   }
 
   static async scheduleUnfinishedWorkoutReminder(workoutName: string) {
@@ -749,24 +718,24 @@ export class NotificationService {
       return;
     }
 
-    await Notifications.scheduleNotificationAsync({
-      identifier: UNFINISHED_WORKOUT_NOTIFICATION_ID,
-      content: {
-        title: i18n.t('notifications.types.unfinishedWorkout.title'),
-        body: i18n.t('notifications.types.unfinishedWorkout.body', { workoutName }),
-        data: { type: 'unfinished-workout' },
-        ...Platform.select({
-          android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-        }),
+    await scheduleOnChannel(
+      {
+        identifier: UNFINISHED_WORKOUT_NOTIFICATION_ID,
+        content: {
+          title: i18n.t('notifications.types.unfinishedWorkout.title'),
+          body: i18n.t('notifications.types.unfinishedWorkout.body', { workoutName }),
+          data: { type: 'unfinished-workout' },
+          ...Platform.select({
+            android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
+          }),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds: UNFINISHED_WORKOUT_DELAY_MINUTES * 60,
+        },
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: UNFINISHED_WORKOUT_DELAY_MINUTES * 60,
-        ...Platform.select({
-          android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-        }),
-      },
-    });
+      NOTIFICATION_CHANNELS.workoutReminders
+    );
   }
 
   static async cancelUnfinishedWorkoutReminder() {
@@ -820,23 +789,23 @@ export class NotificationService {
       return;
     }
 
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: i18n.t('notifications.types.goalAtRisk.title'),
-        body: i18n.t('notifications.types.goalAtRisk.body', { count: remaining }),
-        data: { type: GOAL_AT_RISK_NOTIFICATION_TYPE },
-        ...Platform.select({
-          android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-        }),
+    await scheduleOnChannel(
+      {
+        content: {
+          title: i18n.t('notifications.types.goalAtRisk.title'),
+          body: i18n.t('notifications.types.goalAtRisk.body', { count: remaining }),
+          data: { type: GOAL_AT_RISK_NOTIFICATION_TYPE },
+          ...Platform.select({
+            android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
+          }),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date,
+        },
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date,
-        ...Platform.select({
-          android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-        }),
-      },
-    });
+      NOTIFICATION_CHANNELS.workoutReminders
+    );
   }
 
   static async getDeliveryStatus(): Promise<{
@@ -877,24 +846,24 @@ export class NotificationService {
       return;
     }
 
-    await Notifications.scheduleNotificationAsync({
-      identifier: 'workout-duration-warning',
-      content: {
-        title: i18n.t('notifications.types.workoutDurationWarning.title'),
-        body: i18n.t('notifications.types.workoutDurationWarning.body'),
-        data: { type: 'workout-duration-warning' },
-        ...Platform.select({
-          android: { channelId: NOTIFICATION_CHANNELS.default },
-        }),
+    await scheduleOnChannel(
+      {
+        identifier: 'workout-duration-warning',
+        content: {
+          title: i18n.t('notifications.types.workoutDurationWarning.title'),
+          body: i18n.t('notifications.types.workoutDurationWarning.body'),
+          data: { type: 'workout-duration-warning' },
+          ...Platform.select({
+            android: { channelId: NOTIFICATION_CHANNELS.default },
+          }),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds: secondsUntilFire,
+        },
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: secondsUntilFire,
-        ...Platform.select({
-          android: { channelId: NOTIFICATION_CHANNELS.default },
-        }),
-      },
-    });
+      NOTIFICATION_CHANNELS.default
+    );
   }
 
   static async cancelWorkoutDurationWarning() {
@@ -922,21 +891,23 @@ export class NotificationService {
 
     await this.cancelRestTimerNotification();
 
-    return await Notifications.scheduleNotificationAsync({
-      identifier: REST_TIMER_NOTIFICATION_ID,
-      content: {
-        categoryIdentifier: NOTIFICATION_CATEGORIES.restTimer,
-        title: i18n.t('notifications.types.restTimerAlert.title'),
-        body: i18n.t('notifications.types.restTimerAlert.body'),
-        data: { type: 'rest-timer-alert' },
-        ...Platform.select({ android: { channelId: NOTIFICATION_CHANNELS.restTimer } }),
+    return await scheduleOnChannel(
+      {
+        identifier: REST_TIMER_NOTIFICATION_ID,
+        content: {
+          categoryIdentifier: NOTIFICATION_CATEGORIES.restTimer,
+          title: i18n.t('notifications.types.restTimerAlert.title'),
+          body: i18n.t('notifications.types.restTimerAlert.body'),
+          data: { type: 'rest-timer-alert' },
+          ...Platform.select({ android: { channelId: NOTIFICATION_CHANNELS.restTimer } }),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds: delaySeconds,
+        },
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: delaySeconds,
-        ...Platform.select({ android: { channelId: NOTIFICATION_CHANNELS.restTimer } }),
-      },
-    });
+      NOTIFICATION_CHANNELS.restTimer
+    );
   }
 
   static async testWorkoutDurationWarning(delaySeconds = 5) {
@@ -956,19 +927,21 @@ export class NotificationService {
       () => {}
     );
 
-    return await Notifications.scheduleNotificationAsync({
-      identifier: 'workout-duration-warning',
-      content: {
-        title: i18n.t('notifications.types.workoutDurationWarning.title'),
-        body: i18n.t('notifications.types.workoutDurationWarning.body'),
-        data: { type: 'workout-duration-warning' },
-        ...Platform.select({ android: { channelId: 'default' } }),
+    return await scheduleOnChannel(
+      {
+        identifier: 'workout-duration-warning',
+        content: {
+          title: i18n.t('notifications.types.workoutDurationWarning.title'),
+          body: i18n.t('notifications.types.workoutDurationWarning.body'),
+          data: { type: 'workout-duration-warning' },
+          ...Platform.select({ android: { channelId: 'default' } }),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds: delaySeconds,
+        },
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: delaySeconds,
-        ...Platform.select({ android: { channelId: 'default' } }),
-      },
-    });
+      'default'
+    );
   }
 }

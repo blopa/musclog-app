@@ -339,7 +339,7 @@ export default class WorkoutLog extends Model {
   }
 
   @writer
-  async completeWorkout(bodyWeightKg: number): Promise<void> {
+  async completeWorkout(bodyWeightKg: number, completedAt?: number): Promise<void> {
     if (this.completedAt) {
       throw new Error('Workout is already completed');
     }
@@ -355,7 +355,7 @@ export default class WorkoutLog extends Model {
       })
     );
     const completedLog = this.prepareUpdate((log) => {
-      log.completedAt = now;
+      log.completedAt = completedAt ?? now;
       log.totalVolume = totalVolume;
       log.updatedAt = now;
     });

@@ -1,8 +1,6 @@
 import { Q } from '@nozbe/watermelondb';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
-import { MACRO_STREAK_STATE } from '@/constants/misc';
 import { database } from '@/database';
 import { encryptOptionalString } from '@/database/encryptionHelpers';
 import Food from '@/database/models/Food';
@@ -16,6 +14,7 @@ import {
   removeLogsFromHealthPlatform,
 } from '@/services/nutritionHealthExport';
 import { consumedDateTimeOnDay } from '@/utils/calendarDate';
+import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { widgetEvents } from '@/utils/widgetEvents';
 
@@ -23,12 +22,6 @@ import { withRepair } from './DatabaseRepairService';
 
 function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
-}
-
-async function invalidateMacroStreakCache(): Promise<void> {
-  try {
-    await AsyncStorage.removeItem(MACRO_STREAK_STATE);
-  } catch {}
 }
 
 export class SavedForLaterService {

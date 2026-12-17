@@ -119,42 +119,34 @@ export function getWorkoutIcon(
   };
 }
 
-// TODO: maybe move this to a classifier
+const WORKOUT_TYPE_BY_STORED_TYPE: Readonly<Record<string, WorkoutType>> = {
+  cardio: 'cardio',
+  flexibility: 'yoga',
+  strength: 'strength',
+  calisthenics: 'strength',
+  free: 'strength',
+  other: 'strength',
+};
+
+const WORKOUT_TYPE_NAME_PATTERNS: readonly (readonly [RegExp, WorkoutType])[] = [
+  [/\b(run|running|cardio|walk|walking|cycle|cycling)\b/, 'cardio'],
+  [/\bhiit\b|\bintervals?\b/, 'hiit'],
+  [/\byoga\b|\bstretch(?:ing)?\b/, 'yoga'],
+];
+
 export function getWorkoutTypeFromName(
   name: string,
   workoutType?: string | null
 ): WorkoutType | null {
-  if (workoutType === 'cardio') {
-    return 'cardio';
-  }
-
-  if (workoutType === 'flexibility') {
-    return 'yoga';
-  }
-
-  if (
-    workoutType === 'strength' ||
-    workoutType === 'calisthenics' ||
-    workoutType === 'free' ||
-    workoutType === 'other'
-  ) {
-    return 'strength';
+  const stored = workoutType ? WORKOUT_TYPE_BY_STORED_TYPE[workoutType] : undefined;
+  if (stored) {
+    return stored;
   }
 
   const nameLower = name.toLowerCase();
-  if (/\b(run|running|cardio|walk|walking|cycle|cycling)\b/.test(nameLower)) {
-    return 'cardio';
-  }
+  const byName = WORKOUT_TYPE_NAME_PATTERNS.find(([pattern]) => pattern.test(nameLower));
 
-  if (/\bhiit\b|\bintervals?\b/.test(nameLower)) {
-    return 'hiit';
-  }
-
-  if (/\byoga\b|\bstretch(?:ing)?\b/.test(nameLower)) {
-    return 'yoga';
-  }
-
-  return 'strength';
+  return byName ? byName[1] : 'strength';
 }
 
 export async function getMuscleGroupsFromWorkout(workoutId: string): Promise<string[]> {

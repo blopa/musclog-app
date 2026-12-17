@@ -200,21 +200,26 @@ export function HomeBody({
   const showLockedRecentWorkouts =
     !showWorkouts && sections.workouts && sections.summary === 'daily' && !lockPending;
 
-  let summaryContent: ReactNode = null;
-  if (sections.summary === 'weekly') {
-    if (!workoutLocked) {
-      summaryContent = (
+  const unlockButton = () => void unlock();
+  const lockedCard = (area: 'nutrition' | 'workout') =>
+    lockPending ? null : <HomeLockedCard area={area} onUnlock={unlockButton} />;
+
+  const renderSummary = (): ReactNode => {
+    if (sections.summary === 'weekly') {
+      return workoutLocked ? (
+        lockedCard('workout')
+      ) : (
         <WeeklyHomeSummary
           date={today}
           includeFoodStreak={includeFoodStreak}
           onCreateWorkoutGoalPress={onOpenFitnessGoalsManagement}
         />
       );
-    } else if (!lockPending) {
-      summaryContent = <HomeLockedCard area="workout" onUnlock={() => void unlock()} />;
     }
-  } else if (!nutritionLocked) {
-    summaryContent = (
+
+    return nutritionLocked ? (
+      lockedCard('nutrition')
+    ) : (
       <DailyHomeSummary
         date={today}
         summary={dailySummary}
@@ -224,51 +229,50 @@ export function HomeBody({
         onSetGoals={onOpenNutritionGoals}
       />
     );
-  } else if (!lockPending) {
-    summaryContent = <HomeLockedCard area="nutrition" onUnlock={() => void unlock()} />;
-  }
+  };
 
-  let recentFoodsContent: ReactNode = null;
-  if (showFood) {
-    recentFoodsContent = (
-      <HomeRecentSection title={t('home.sections.recentFoods')} onSeeAll={onSeeAllFoods}>
-        <HomeRecentFoods
-          entries={recentFoods.entries}
-          isLoading={recentFoods.isLoading}
-          intuitiveMode={intuitiveEatingMode}
-          onAddFood={onOpenAddFood}
-          onSelectEntry={onSelectFoodEntry}
-        />
-      </HomeRecentSection>
-    );
-  } else if (showLockedRecentFoods) {
-    recentFoodsContent = (
-      <View className="mx-4 mb-6">
-        <HomeLockedCard area="nutrition" onUnlock={() => void unlock()} />
-      </View>
-    );
-  }
+  const renderRecentFoods = (): ReactNode => {
+    if (showFood) {
+      return (
+        <HomeRecentSection title={t('home.sections.recentFoods')} onSeeAll={onSeeAllFoods}>
+          <HomeRecentFoods
+            entries={recentFoods.entries}
+            isLoading={recentFoods.isLoading}
+            intuitiveMode={intuitiveEatingMode}
+            onAddFood={onOpenAddFood}
+            onSelectEntry={onSelectFoodEntry}
+          />
+        </HomeRecentSection>
+      );
+    }
 
-  let recentWorkoutsContent: ReactNode = null;
-  if (showWorkouts) {
-    recentWorkoutsContent = (
-      <HomeRecentSection title={t('home.sections.recentWorkouts')} onSeeAll={onOpenWorkoutHistory}>
-        <HomeRecentWorkouts
-          workouts={recentWorkouts.workouts}
-          isLoading={recentWorkouts.isLoading}
-          onStartWorkout={onStartWorkout}
-          onSelectWorkout={onSelectWorkout}
-          showStartWorkoutLink={!reconciledActions.includes('start_workout')}
-        />
-      </HomeRecentSection>
-    );
-  } else if (showLockedRecentWorkouts) {
-    recentWorkoutsContent = (
-      <View className="mx-4 mb-6">
-        <HomeLockedCard area="workout" onUnlock={() => void unlock()} />
-      </View>
-    );
-  }
+    return showLockedRecentFoods ? (
+      <View className="mx-4 mb-6">{lockedCard('nutrition')}</View>
+    ) : null;
+  };
+
+  const renderRecentWorkouts = (): ReactNode => {
+    if (showWorkouts) {
+      return (
+        <HomeRecentSection
+          title={t('home.sections.recentWorkouts')}
+          onSeeAll={onOpenWorkoutHistory}
+        >
+          <HomeRecentWorkouts
+            workouts={recentWorkouts.workouts}
+            isLoading={recentWorkouts.isLoading}
+            onStartWorkout={onStartWorkout}
+            onSelectWorkout={onSelectWorkout}
+            showStartWorkoutLink={!reconciledActions.includes('start_workout')}
+          />
+        </HomeRecentSection>
+      );
+    }
+
+    return showLockedRecentWorkouts ? (
+      <View className="mx-4 mb-6">{lockedCard('workout')}</View>
+    ) : null;
+  };
 
   return (
     <>
@@ -281,7 +285,7 @@ export function HomeBody({
         ) : null}
       </View>
       <View className="mb-4 px-4">
-        {summaryContent}
+        {renderSummary()}
         {sections.steps ? (
           <DailyHomeFooter
             date={today}
@@ -299,8 +303,8 @@ export function HomeBody({
         <WeeklyReviewCard compact quietUntilReady />
       </View>
       <HomeHeatmaps today={today} />
-      {recentFoodsContent}
-      {recentWorkoutsContent}
+      {renderRecentFoods()}
+      {renderRecentWorkouts()}
     </>
   );
 }

@@ -9,6 +9,7 @@ import { withMealTotals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useOpenSession } from '@/hooks/useOpenSession';
+import { isStaleRequest, useRequestSequence } from '@/hooks/useRequestSequence';
 import { handleError } from '@/utils/handleError';
 
 export interface UseMealsParams {
@@ -146,8 +147,8 @@ export function useMeals({
   const full = loaded?.meals ?? NO_MEALS;
   const hasMore = isPaged && full.length > limit;
   const meals = useMemo(() => (isPaged ? full.slice(0, limit) : full), [isPaged, full, limit]);
-  const latestRequest = useRef(0);
-  const withFoodsRequestRef = useRef(0);
+  const listRequests = useRequestSequence();
+  const mealRequests = useRequestSequence();
   const isLoadingMoreRef = useRef(false);
   const totalCount = mode === 'list' && loaded ? loaded.meals.length : undefined;
   const isLoading = mode === 'with-foods' ? isLoadingMeals : visible && loaded?.key !== listKey;
@@ -157,7 +158,7 @@ export function useMeals({
   }, [limit, listKey]);
 
   const loadList = useCallback(async () => {
-    const request = ++latestRequest.current;
+    const ticket = listRequests.startInitial();
     isLoadingMoreRef.current = false;
     let list: Meal[] = NO_MEALS;
     try {
@@ -166,13 +167,13 @@ export function useMeals({
       handleError(err, 'useMeals.loadMeals');
     }
 
-    if (request === latestRequest.current) {
+    if (ticket.isCurrent()) {
       setLoaded({ key: listKey, meals: list });
     }
-  }, [mode, searchTerm, scope, listKey]);
+  }, [listRequests, mode, searchTerm, scope, listKey]);
 
   const loadMealWithFoods = useCallback(async () => {
-    const request = ++withFoodsRequestRef.current;
+    const ticket = mealRequests.startInitial();
     if (!visible || mode !== 'with-foods' || !mealId) {
       if (mode === 'with-foods' && !mealId) {
         setIsLoadingMeals(false);
@@ -184,20 +185,13 @@ export function useMeals({
     setIsLoadingMeals(true);
 
     try {
-      const result = await MealService.getMealWithFoods(mealId);
-      if (request !== withFoodsRequestRef.current) {
-        return;
-      }
+      const result = ticket.ensure(await MealService.getMealWithFoods(mealId));
 
       if (result) {
         setMeal(result.meal);
         setFoods(result.foods);
 
-        const [{ totals }] = await withMealTotals([result.meal]);
-        if (request !== withFoodsRequestRef.current) {
-          return;
-        }
-
+        const [{ totals }] = ticket.ensure(await withMealTotals([result.meal]));
         setTotalNutrients(totals);
       } else {
         setMeal(null);
@@ -205,7 +199,7 @@ export function useMeals({
         setTotalNutrients(undefined);
       }
     } catch (err) {
-      if (request !== withFoodsRequestRef.current) {
+      if (isStaleRequest(err)) {
         return;
       }
 
@@ -215,11 +209,11 @@ export function useMeals({
       setFoods([]);
       setTotalNutrients(undefined);
     } finally {
-      if (request === withFoodsRequestRef.current) {
+      if (ticket.isCurrent()) {
         setIsLoadingMeals(false);
       }
     }
-  }, [visible, mode, mealId]);
+  }, [mealRequests, visible, mode, mealId]);
 
   const loadMore = useCallback(async () => {
     if (!isPaged || !hasMore || !visible || isLoading || isLoadingMoreRef.current) {
@@ -255,11 +249,21 @@ export function useMeals({
 
     return () => {
       subscription?.unsubscribe();
-      latestRequest.current += 1;
-      withFoodsRequestRef.current += 1;
+      listRequests.cancel();
+      mealRequests.cancel();
       isLoadingMoreRef.current = false;
     };
-  }, [enableReactivity, visible, mode, scope, sortBy, sortOrder, refresh]);
+  }, [
+    listRequests,
+    mealRequests,
+    enableReactivity,
+    visible,
+    mode,
+    scope,
+    sortBy,
+    sortOrder,
+    refresh,
+  ]);
 
   const basicResult = useMemo(
     () => ({

@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
 
 import { SettingsService } from '@/database/services/SettingsService';
 import {
@@ -30,5 +31,63 @@ export async function loadNotificationPreferences(): Promise<NotificationPrefere
     return await SettingsService.getNotificationPreferences();
   } catch {
     return { ...DEFAULT_NOTIFICATION_PREFERENCES };
+  }
+}
+
+type ScheduleRequest = Parameters<typeof Notifications.scheduleNotificationAsync>[0];
+
+function withAndroidChannel(
+  trigger: Notifications.NotificationTriggerInput,
+  channelId: string
+): Notifications.NotificationTriggerInput {
+  if (trigger === null) {
+    return Platform.select<Notifications.NotificationTriggerInput>({
+      android: { channelId },
+      default: null,
+    });
+  }
+
+  return {
+    ...trigger,
+    ...Platform.select({ android: { channelId: trigger.channelId ?? channelId } }),
+  } as Notifications.NotificationTriggerInput;
+}
+
+export function scheduleOnChannel(request: ScheduleRequest, channelId: string): Promise<string> {
+  return Notifications.scheduleNotificationAsync({
+    ...request,
+    trigger: withAndroidChannel(request.trigger, channelId),
+  });
+}
+
+export class LatestNotificationSlot {
+  private generation = 0;
+  private readonly pending = new Set<Promise<unknown>>();
+
+  begin(): number {
+    this.generation += 1;
+    return this.generation;
+  }
+
+  invalidate(): void {
+    this.generation += 1;
+  }
+
+  isCurrent(generation: number): boolean {
+    return generation === this.generation;
+  }
+
+  async schedule(request: ScheduleRequest, channelId: string): Promise<void> {
+    const pending = scheduleOnChannel(request, channelId);
+    this.pending.add(pending);
+    try {
+      await pending;
+    } finally {
+      this.pending.delete(pending);
+    }
+  }
+
+  async settle(): Promise<void> {
+    await Promise.all([...this.pending].map((pending) => pending.catch(() => {})));
   }
 }

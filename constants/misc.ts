@@ -42,6 +42,8 @@ export const MACRO_STREAK_STATE = 'macroStreakState';
 
 export const MACRO_STREAK_BEST = 'macroStreakBest';
 
+export const HEALTHKIT_REQUESTED_READ_TYPE_IDS = 'healthkit_requested_read_type_ids';
+
 export const REST_GAME_HIGHSCORE = 'restGameHighscore';
 
 export const SUPPORT_PROJECT_DONATION_URL = 'https://musclog.app/donate';

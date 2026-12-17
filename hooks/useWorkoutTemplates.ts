@@ -1,9 +1,10 @@
 import { Q } from '@nozbe/watermelondb';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { WorkoutTemplateRepository } from '@/database';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
+import { isStaleRequest, useRequestSequence } from '@/hooks/useRequestSequence';
 
 export type WorkoutTemplateWithMetadata = {
   id: string;
@@ -72,53 +73,43 @@ export function useWorkoutTemplates({
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const requestIdRef = useRef(0);
-  const allRequestIdRef = useRef(0);
-  const isLoadingMoreRef = useRef(false);
-  const isLoadingRef = useRef(false);
-  const offsetRef = useRef(0);
+  const requests = useRequestSequence();
+  const allRequests = useRequestSequence();
 
   const loadInitialTemplates = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-    isLoadingMoreRef.current = false;
+    const ticket = requests.startInitial();
     setIsLoadingMore(false);
 
     if (!visible) {
-      isLoadingRef.current = false;
-      offsetRef.current = 0;
+      ticket.done();
       setIsLoading(false);
       return;
     }
 
-    isLoadingRef.current = true;
     setIsLoading(true);
-    offsetRef.current = 0;
     setError(null);
 
     try {
       let templatesHistory: WorkoutTemplateWithMetadata[];
 
       if (getAll) {
-        templatesHistory = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
-          undefined,
-          undefined,
-          scope
+        templatesHistory = ticket.ensure(
+          await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
+            undefined,
+            undefined,
+            scope
+          )
         );
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
-
         setHasMore(false);
       } else {
         setHasMore(true);
-        templatesHistory = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
-          initialLimit,
-          undefined,
-          scope
+        templatesHistory = ticket.ensure(
+          await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
+            initialLimit,
+            undefined,
+            scope
+          )
         );
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
 
         if (templatesHistory.length === 0) {
           setTemplates([]);
@@ -126,20 +117,14 @@ export function useWorkoutTemplates({
           return;
         }
 
-        offsetRef.current = initialLimit;
+        requests.setOffset(initialLimit);
 
         if (templatesHistory.length < initialLimit) {
           setHasMore(false);
         } else {
-          const nextBatch = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
-            1,
-            initialLimit,
-            scope
+          const nextBatch = ticket.ensure(
+            await WorkoutTemplateService.getTemplatesWithMetadataPaginated(1, initialLimit, scope)
           );
-          if (requestId !== requestIdRef.current) {
-            return;
-          }
-
           setHasMore(nextBatch.length > 0);
         }
       }
@@ -151,7 +136,7 @@ export function useWorkoutTemplates({
 
       setTemplates(templatesHistory);
     } catch (err) {
-      if (requestId !== requestIdRef.current) {
+      if (isStaleRequest(err)) {
         return;
       }
 
@@ -160,45 +145,38 @@ export function useWorkoutTemplates({
       setHasMore(false);
       setError(err instanceof Error ? err.message : 'Failed to load workout templates');
     } finally {
-      if (requestId === requestIdRef.current) {
-        isLoadingRef.current = false;
+      if (ticket.isCurrent()) {
+        ticket.done();
         setIsLoading(false);
       }
     }
-  }, [visible, initialLimit, getAll, scope]);
+  }, [requests, visible, initialLimit, getAll, scope]);
 
   const loadMore = useCallback(async () => {
-    if (
-      isLoadingMoreRef.current ||
-      isLoadingMore ||
-      isLoadingRef.current ||
-      !hasMore ||
-      !visible ||
-      getAll
-    ) {
+    if (!hasMore || !visible || getAll) {
       return;
     }
 
-    const requestId = requestIdRef.current;
-    isLoadingMoreRef.current = true;
+    const ticket = requests.startMore();
+    if (!ticket) {
+      return;
+    }
+
     setIsLoadingMore(true);
     setError(null);
 
-    await new Promise<void>((resolve) => setTimeout(resolve, 1));
-    if (requestId !== requestIdRef.current) {
-      return;
-    }
-
     try {
-      const requestOffset = offsetRef.current;
-      const templatesHistory = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
-        batchSize,
-        requestOffset,
-        scope
+      await new Promise<void>((resolve) => setTimeout(resolve, 1));
+      ticket.check();
+
+      const requestOffset = requests.offset();
+      const templatesHistory = ticket.ensure(
+        await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
+          batchSize,
+          requestOffset,
+          scope
+        )
       );
-      if (requestId !== requestIdRef.current) {
-        return;
-      }
 
       if (templatesHistory.length === 0) {
         setHasMore(false);
@@ -208,24 +186,18 @@ export function useWorkoutTemplates({
       setTemplates((prev) => [...prev, ...templatesHistory]);
 
       const newOffset = requestOffset + templatesHistory.length;
-      offsetRef.current = newOffset;
+      requests.setOffset(newOffset);
 
       if (templatesHistory.length < batchSize) {
         setHasMore(false);
       } else {
-        const nextBatch = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
-          1,
-          newOffset,
-          scope
+        const nextBatch = ticket.ensure(
+          await WorkoutTemplateService.getTemplatesWithMetadataPaginated(1, newOffset, scope)
         );
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
-
         setHasMore(nextBatch.length > 0);
       }
     } catch (err) {
-      if (requestId !== requestIdRef.current) {
+      if (isStaleRequest(err)) {
         return;
       }
 
@@ -233,12 +205,12 @@ export function useWorkoutTemplates({
       setHasMore(false);
       setError(err instanceof Error ? err.message : 'Failed to load more workout templates');
     } finally {
-      if (requestId === requestIdRef.current) {
-        isLoadingMoreRef.current = false;
+      if (ticket.isCurrent()) {
+        ticket.done();
         setIsLoadingMore(false);
       }
     }
-  }, [isLoadingMore, hasMore, visible, batchSize, getAll, scope]);
+  }, [requests, hasMore, visible, batchSize, getAll, scope]);
 
   useEffect(() => {
     if (mode !== 'all') {
@@ -253,19 +225,17 @@ export function useWorkoutTemplates({
     const subscription = query.observe().subscribe({
       // eslint-disable-next-line @typescript-eslint/no-misused-promises
       next: async (_templatesList) => {
-        const requestId = ++allRequestIdRef.current;
+        const ticket = allRequests.startInitial();
         try {
           setErrorAll(null);
-          const templatesWithMetadata =
-            await WorkoutTemplateService.getAllTemplatesWithMetadata(scope);
-          if (requestId !== allRequestIdRef.current) {
-            return;
-          }
+          const templatesWithMetadata = ticket.ensure(
+            await WorkoutTemplateService.getAllTemplatesWithMetadata(scope)
+          );
 
           setAllTemplates(templatesWithMetadata);
           setIsLoadingAll(false);
         } catch (err) {
-          if (requestId !== allRequestIdRef.current) {
+          if (isStaleRequest(err)) {
             return;
           }
 
@@ -284,10 +254,10 @@ export function useWorkoutTemplates({
     });
 
     return () => {
-      allRequestIdRef.current += 1;
+      allRequests.cancel();
       subscription.unsubscribe();
     };
-  }, [mode, scope]);
+  }, [allRequests, mode, scope]);
 
   useEffect(() => {
     if (mode !== 'paginated') {
@@ -303,11 +273,7 @@ export function useWorkoutTemplates({
         run();
       }
 
-      return () => {
-        requestIdRef.current += 1;
-        isLoadingMoreRef.current = false;
-        isLoadingRef.current = false;
-      };
+      return () => requests.cancel();
     }
 
     const query =
@@ -333,11 +299,9 @@ export function useWorkoutTemplates({
 
     return () => {
       subscription.unsubscribe();
-      requestIdRef.current += 1;
-      isLoadingMoreRef.current = false;
-      isLoadingRef.current = false;
+      requests.cancel();
     };
-  }, [mode, enableReactivity, visible, getAll, scope, loadInitialTemplates]);
+  }, [requests, mode, enableReactivity, visible, getAll, scope, loadInitialTemplates]);
 
   const allResult = useMemo(
     () => ({

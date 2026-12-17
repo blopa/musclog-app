@@ -57,6 +57,30 @@ export interface MuscleGroupVolume {
   exerciseCount: number;
 }
 
+const COMPLETED_LIVE_WORKOUT_CLAUSES: Q.Clause[] = [
+  Q.where('completed_at', Q.notEq(null)),
+  Q.where('deleted_at', Q.eq(null)),
+];
+
+function fetchPerformedWorkingSets(
+  logExerciseIds: string[],
+  ...extraClauses: Q.Clause[]
+): Promise<WorkoutLogSet[]> {
+  return fetchByIds<WorkoutLogSet>(
+    'workout_log_sets',
+    'log_exercise_id',
+    logExerciseIds,
+    Q.where('completion_status', 'performed'),
+    Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
+    Q.where('deleted_at', Q.eq(null)),
+    ...extraClauses
+  );
+}
+
+function maxBy<T>(items: readonly T[], value: (item: T) => number): T {
+  return items.reduce((best, current) => (value(current) > value(best) ? current : best));
+}
+
 export class WorkoutAnalytics {
   private static async getEnrichedSetsForWorkout(workoutLog: WorkoutLog): Promise<EnrichedSet[]> {
     const logExercises = await workoutLog.logExercises.fetch();
@@ -67,15 +91,7 @@ export class WorkoutAnalytics {
     }
 
     const logExerciseIds = activeExercises.map((le) => le.id);
-    const rawSets = await fetchByIds<WorkoutLogSet>(
-      'workout_log_sets',
-      'log_exercise_id',
-      logExerciseIds,
-      Q.where('completion_status', 'performed'),
-      Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
-      Q.where('reps', Q.notEq(0)),
-      Q.where('deleted_at', Q.eq(null))
-    );
+    const rawSets = await fetchPerformedWorkingSets(logExerciseIds, Q.where('reps', Q.notEq(0)));
 
     const logExerciseMap = new Map<string, { exerciseId: string; workoutLogId: string }>();
     activeExercises.forEach((le) => {
@@ -110,15 +126,7 @@ export class WorkoutAnalytics {
     }
 
     const logExerciseIds = logExercises.map((le) => le.id);
-    const rawSets = await fetchByIds<WorkoutLogSet>(
-      'workout_log_sets',
-      'log_exercise_id',
-      logExerciseIds,
-      Q.where('completion_status', 'performed'),
-      Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
-      Q.where('reps', Q.notEq(0)),
-      Q.where('deleted_at', Q.eq(null))
-    );
+    const rawSets = await fetchPerformedWorkingSets(logExerciseIds, Q.where('reps', Q.notEq(0)));
 
     const logExerciseMap = new Map<string, { exerciseId: string; workoutLogId: string }>();
     logExercises.forEach((le) => {
@@ -170,15 +178,9 @@ export class WorkoutAnalytics {
           bwKg
         );
 
-      const bestSet = logSets.reduce((best, current) =>
-        volFor(current) > volFor(best) ? current : best
-      );
-      const maxWeightSet = logSets.reduce((best, current) =>
-        (current.weight ?? 0) > (best.weight ?? 0) ? current : best
-      );
-      const maxRepsSet = logSets.reduce((best, current) =>
-        (current.reps ?? 0) > (best.reps ?? 0) ? current : best
-      );
+      const bestSet = maxBy(logSets, volFor);
+      const maxWeightSet = maxBy(logSets, (s) => s.weight ?? 0);
+      const maxRepsSet = maxBy(logSets, (s) => s.reps ?? 0);
 
       const historicalSets = await this.getHistoricalSetsForExercise(exerciseId, workoutLog.id);
 
@@ -191,9 +193,8 @@ export class WorkoutAnalytics {
               'workout_logs',
               'id',
               uniqueWorkoutIds,
-              Q.where('completed_at', Q.notEq(null)),
-              Q.where('started_at', Q.lt(workoutLog.startedAt)),
-              Q.where('deleted_at', Q.eq(null))
+              ...COMPLETED_LIVE_WORKOUT_CLAUSES,
+              Q.where('started_at', Q.lt(workoutLog.startedAt))
             )
           : [];
       const completedWorkoutIds = new Set(completedWorkouts.map((log) => log.id));
@@ -223,15 +224,9 @@ export class WorkoutAnalytics {
         continue;
       }
 
-      const bestHistorical = validHistoricalSets.reduce((best, current) =>
-        volFor(current) > volFor(best) ? current : best
-      );
-      const bestHistoricalWeightSet = validHistoricalSets.reduce((best, current) =>
-        (current.weight ?? 0) > (best.weight ?? 0) ? current : best
-      );
-      const bestHistoricalRepsSet = validHistoricalSets.reduce((best, current) =>
-        (current.reps ?? 0) > (best.reps ?? 0) ? current : best
-      );
+      const bestHistorical = maxBy(validHistoricalSets, volFor);
+      const bestHistoricalWeightSet = maxBy(validHistoricalSets, (s) => s.weight ?? 0);
+      const bestHistoricalRepsSet = maxBy(validHistoricalSets, (s) => s.reps ?? 0);
 
       const bestHistoricalVolume = volFor(bestHistorical);
       const bestHistoricalWeight = bestHistoricalWeightSet.weight ?? 0;
@@ -340,15 +335,7 @@ export class WorkoutAnalytics {
     const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
 
     const logExerciseIds = logExercises.map((le) => le.id);
-    const rawSets = await fetchByIds<WorkoutLogSet>(
-      'workout_log_sets',
-      'log_exercise_id',
-      logExerciseIds,
-      Q.where('completion_status', 'performed'),
-      Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
-      Q.where('reps', Q.notEq(0)),
-      Q.where('deleted_at', Q.eq(null))
-    );
+    const rawSets = await fetchPerformedWorkingSets(logExerciseIds, Q.where('reps', Q.notEq(0)));
 
     const logExerciseMap = new Map<string, string>();
     logExercises.forEach((le) => {
@@ -369,8 +356,7 @@ export class WorkoutAnalytics {
             .query(
               Q.where('started_at', Q.gte(timeframe.startDate)),
               Q.where('started_at', Q.lte(timeframe.endDate)),
-              Q.where('completed_at', Q.notEq(null)),
-              Q.where('deleted_at', Q.eq(null))
+              ...COMPLETED_LIVE_WORKOUT_CLAUSES
             )
             .fetch()
         ).map((log) => log.id)
@@ -381,7 +367,7 @@ export class WorkoutAnalytics {
         (
           await database
             .get<WorkoutLog>('workout_logs')
-            .query(Q.where('completed_at', Q.notEq(null)), Q.where('deleted_at', Q.eq(null)))
+            .query(...COMPLETED_LIVE_WORKOUT_CLAUSES)
             .fetch()
         ).map((log) => log.id)
       );
@@ -450,15 +436,10 @@ export class WorkoutAnalytics {
     const logExerciseIds = logExercises.map((le) => le.id);
     const logExerciseMap = new Map(logExercises.map((le) => [le.id, le.workoutLogId]));
 
-    const sets = await fetchByIds<WorkoutLogSet>(
-      'workout_log_sets',
-      'log_exercise_id',
+    const sets = await fetchPerformedWorkingSets(
       logExerciseIds,
-      Q.where('completion_status', 'performed'),
-      Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
       Q.where('reps', 1),
-      Q.where('weight', Q.gte(targetWeight)),
-      Q.where('deleted_at', Q.eq(null))
+      Q.where('weight', Q.gte(targetWeight))
     );
 
     if (sets.length === 0) {
@@ -478,19 +459,14 @@ export class WorkoutAnalytics {
       'id',
       workoutLogIds,
       Q.where('started_at', Q.gte(sinceDate)),
-      Q.where('completed_at', Q.notEq(null)),
-      Q.where('deleted_at', Q.eq(null))
+      ...COMPLETED_LIVE_WORKOUT_CLAUSES
     );
 
-    if (workouts.length === 0) {
-      return null;
-    }
+    const startTimes = workouts
+      .map((workout) => workout.startedAt)
+      .filter((startedAt): startedAt is number => startedAt != null);
 
-    return workouts.reduce(
-      (earliest, current) =>
-        (current.startedAt ?? Infinity) < earliest ? (current.startedAt ?? earliest) : earliest,
-      workouts[0].startedAt ?? null
-    );
+    return startTimes.length > 0 ? Math.min(...startTimes) : null;
   }
 
   static async getRecentFirstSetAverage1RM(
@@ -517,9 +493,8 @@ export class WorkoutAnalytics {
       'workout_logs',
       'id',
       workoutLogIds,
-      Q.where('completed_at', Q.notEq(null)),
       Q.where('started_at', Q.gte(cutoffMs)),
-      Q.where('deleted_at', Q.eq(null))
+      ...COMPLETED_LIVE_WORKOUT_CLAUSES
     );
 
     const validWorkoutIds = new Set(workouts.map((w) => w.id));
@@ -539,15 +514,7 @@ export class WorkoutAnalytics {
     const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
     const logExerciseIds = validLogExercises.map((le) => le.id);
 
-    const rawSets = await fetchByIds<WorkoutLogSet>(
-      'workout_log_sets',
-      'log_exercise_id',
-      logExerciseIds,
-      Q.where('completion_status', 'performed'),
-      Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
-      Q.where('reps', Q.notEq(0)),
-      Q.where('deleted_at', Q.eq(null))
-    );
+    const rawSets = await fetchPerformedWorkingSets(logExerciseIds, Q.where('reps', Q.notEq(0)));
 
     const logExerciseMap = new Map(validLogExercises.map((le) => [le.id, le.workoutLogId]));
 
@@ -666,7 +633,7 @@ export class WorkoutAnalytics {
       return null;
     }
 
-    const best = dataPoints.reduce((max, dp) => (dp.weight > max.weight ? dp : max), dataPoints[0]);
+    const best = maxBy(dataPoints, (dp) => dp.weight);
     const units = await SettingsService.getUnits();
     const unit = units === 'imperial' ? 'lbs' : 'kg';
     return { weight: Math.round(best.weight * 10) / 10, unit };
@@ -686,14 +653,7 @@ export class WorkoutAnalytics {
     }
 
     const logExerciseIds = logExercises.map((logExercise) => logExercise.id);
-    const loggedSets = await fetchByIds<WorkoutLogSet>(
-      'workout_log_sets',
-      'log_exercise_id',
-      logExerciseIds,
-      Q.where('completion_status', 'performed'),
-      Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
-      Q.where('deleted_at', Q.eq(null))
-    );
+    const loggedSets = await fetchPerformedWorkingSets(logExerciseIds);
     const performedLogExerciseIds = new Set(loggedSets.map((set) => set.logExerciseId));
     const workoutLogIds = [
       ...new Set(
@@ -714,9 +674,8 @@ export class WorkoutAnalytics {
       'workout_logs',
       'id',
       workoutLogIds,
-      Q.where('completed_at', Q.notEq(null)),
       Q.where('completed_at', Q.gte(rangeStartDayMs)),
-      Q.where('deleted_at', Q.eq(null))
+      ...COMPLETED_LIVE_WORKOUT_CLAUSES
     );
 
     const uniqueWorkoutsPerWeek = new Map<number, Set<string>>();

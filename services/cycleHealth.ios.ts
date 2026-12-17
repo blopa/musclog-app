@@ -14,9 +14,10 @@ import {
 } from '@kingstinct/react-native-healthkit/types';
 
 import { CycleRepository, readPeriods } from '@/database/repositories/CycleRepository';
-import { localDayStartFromUtcMs, MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
+import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { addCalendarDays } from '@/utils/cycle/dates';
 import type { DatedHealthObservation } from '@/utils/cycle/healthObservations';
+import { isOngoingPeriod } from '@/utils/cycle/periodRules';
 import type { BleedingLevel, CycleDayLogDto, CyclePeriodDto } from '@/utils/cycle/types';
 
 export const cycleHealthSupported = true;
@@ -103,11 +104,7 @@ export async function readCycleHealth(from: number, to: number): Promise<DatedHe
 const FLOW_BLEEDING_LEVELS = new Set<BleedingLevel>(['light', 'medium', 'heavy', 'very_heavy']);
 
 async function loadRecordedPeriods(): Promise<CyclePeriodDto[]> {
-  try {
-    return await readPeriods(await CycleRepository.allPeriods().fetch());
-  } catch {
-    return [];
-  }
+  return readPeriods(await CycleRepository.allPeriods().fetch());
 }
 
 function buildCycleStartPredicate(
@@ -134,7 +131,7 @@ function buildCycleStartPredicate(
         return dayMs <= localDayStartFromUtcMs(period.endDate);
       }
 
-      return dayMs - start < 14 * MS_PER_SOLAR_DAY;
+      return isOngoingPeriod(period, dayMs);
     });
 
   return (log: CycleDayLogDto): boolean => {

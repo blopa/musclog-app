@@ -13,6 +13,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Device from 'expo-device';
 import { Linking, Platform } from 'react-native';
 
+import { HEALTHKIT_REQUESTED_READ_TYPE_IDS } from '@/constants/misc';
+
 import {
   HealthConnectError,
   HealthConnectErrorCode,
@@ -47,8 +49,6 @@ export type HealthRecordType =
   | 'Steps';
 
 export type HealthPermission = { accessType: 'read' | 'write'; recordType: HealthRecordType };
-
-const REQUESTED_READ_TYPE_IDS_STORAGE_KEY = 'healthkit_requested_read_type_ids';
 
 const DIETARY_NUTRITION_TYPES: SampleTypeIdentifierWriteable[] = [
   'HKQuantityTypeIdentifierDietaryEnergyConsumed',
@@ -242,10 +242,7 @@ class HealthKitBridgeService {
       : true;
 
     if (authorizationRequested && toRead.size > 0) {
-      for (const id of toRead) {
-        this.requestedReadTypeIds.add(id);
-      }
-      await this.persistRequestedReadTypeIds();
+      await this.rememberRequestedReadTypes(toRead);
     }
 
     const granted: HealthPermission[] = [];
@@ -287,10 +284,7 @@ class HealthKitBridgeService {
       toRead: [...toRead, ...PROFILE_CHARACTERISTIC_TYPES],
     });
     if (requested) {
-      for (const id of toRead) {
-        this.requestedReadTypeIds.add(id);
-      }
-      await this.persistRequestedReadTypeIds();
+      await this.rememberRequestedReadTypes(toRead);
     }
 
     return requested;
@@ -300,19 +294,13 @@ class HealthKitBridgeService {
     await this.ensureInitialized();
     const { toRead, toShare } = allAuthTypesForRequest();
     if (!Device.isDevice) {
-      for (const id of toRead) {
-        this.requestedReadTypeIds.add(id);
-      }
-      await this.persistRequestedReadTypeIds();
+      await this.rememberRequestedReadTypes(toRead);
       return true;
     }
 
     const requested = await requestAuthorization({ toRead, toShare });
     if (requested) {
-      for (const id of toRead) {
-        this.requestedReadTypeIds.add(id);
-      }
-      await this.persistRequestedReadTypeIds();
+      await this.rememberRequestedReadTypes(toRead);
     }
 
     return requested;
@@ -436,7 +424,7 @@ class HealthKitBridgeService {
 
     this.hydratePromise = (async () => {
       try {
-        const raw = await AsyncStorage.getItem(REQUESTED_READ_TYPE_IDS_STORAGE_KEY);
+        const raw = await AsyncStorage.getItem(HEALTHKIT_REQUESTED_READ_TYPE_IDS);
         if (raw) {
           const parsed: unknown = JSON.parse(raw);
           if (Array.isArray(parsed)) {
@@ -448,7 +436,6 @@ class HealthKitBridgeService {
           }
         }
       } catch {
-        // Ignore corrupt/unreadable storage; user can re-request permissions.
       } finally {
         this.requestedReadTypeIdsHydrated = true;
         this.hydratePromise = null;
@@ -458,10 +445,18 @@ class HealthKitBridgeService {
     return this.hydratePromise;
   }
 
+  private async rememberRequestedReadTypes(ids: Iterable<ObjectTypeIdentifier>): Promise<void> {
+    for (const id of ids) {
+      this.requestedReadTypeIds.add(id);
+    }
+
+    await this.persistRequestedReadTypeIds();
+  }
+
   private async persistRequestedReadTypeIds(): Promise<void> {
     try {
       await AsyncStorage.setItem(
-        REQUESTED_READ_TYPE_IDS_STORAGE_KEY,
+        HEALTHKIT_REQUESTED_READ_TYPE_IDS,
         JSON.stringify(Array.from(this.requestedReadTypeIds))
       );
     } catch {

@@ -1,7 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import type { Locale } from 'date-fns';
 import type { TFunction } from 'i18next';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
@@ -9,6 +9,7 @@ import { database } from '@/database';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import { isStaleRequest, useRequestSequence } from '@/hooks/useRequestSequence';
 import i18n from '@/lang/lang';
 import { type Theme } from '@/theme';
 import { formatAppInteger } from '@/utils/formatAppNumber';
@@ -164,10 +165,7 @@ export function useWorkoutHistory({
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
 
-  const requestIdRef = useRef(0);
-  const isLoadingMoreRef = useRef(false);
-  const isLoadingRef = useRef(false);
-  const offsetRef = useRef(0);
+  const requests = useRequestSequence();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [workoutFilters, setWorkoutFilters] = useState<WorkoutFilters>(
@@ -187,13 +185,11 @@ export function useWorkoutHistory({
   );
 
   const loadInitialWorkouts = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-    isLoadingMoreRef.current = false;
+    const ticket = requests.startInitial();
     setIsLoadingMore(false);
 
     if (!visible) {
-      isLoadingRef.current = false;
-      offsetRef.current = 0;
+      ticket.done();
       setIsLoading(false);
       if (groupByMonth) {
         setSections([]);
@@ -204,9 +200,7 @@ export function useWorkoutHistory({
       return;
     }
 
-    isLoadingRef.current = true;
     setIsLoading(true);
-    offsetRef.current = 0;
     setHasMore(true);
 
     try {
@@ -214,10 +208,7 @@ export function useWorkoutHistory({
         ? calculateDateRange(workoutFilters.dateRange)
         : undefined;
 
-      const workoutLogs = await fetchLogs(timeframe, initialLimit, 0);
-      if (requestId !== requestIdRef.current) {
-        return;
-      }
+      const workoutLogs = ticket.ensure(await fetchLogs(timeframe, initialLimit, 0));
 
       if (workoutLogs.length === 0) {
         if (groupByMonth) {
@@ -231,47 +222,34 @@ export function useWorkoutHistory({
       }
 
       if (groupByMonth && workoutFilters) {
-        const validWorkouts = await processWorkouts(
-          workoutLogs,
-          workoutFilters,
-          t,
-          units,
-          theme,
-          energyUnit
+        const validWorkouts = ticket.ensure(
+          await processWorkouts(workoutLogs, workoutFilters, t, units, theme, energyUnit)
         );
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
 
         const groupedSections = groupWorkoutsByMonth(validWorkouts);
         setSections(groupedSections);
       } else {
-        const processedWorkouts = await Promise.all(
-          workoutLogs.map((workout) =>
-            processWorkoutSimple(workout, t, dateFnsLocale, theme, skipPRDetection)
+        const processedWorkouts = ticket.ensure(
+          await Promise.all(
+            workoutLogs.map((workout) =>
+              processWorkoutSimple(workout, t, dateFnsLocale, theme, skipPRDetection)
+            )
           )
         );
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
 
         setWorkouts(processedWorkouts);
       }
 
-      offsetRef.current = initialLimit;
+      requests.setOffset(initialLimit);
 
       if (workoutLogs.length < initialLimit) {
         setHasMore(false);
       } else {
-        const nextBatch = await fetchLogs(timeframe, 1, initialLimit);
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
-
+        const nextBatch = ticket.ensure(await fetchLogs(timeframe, 1, initialLimit));
         setHasMore(nextBatch.length > 0);
       }
     } catch (err) {
-      if (requestId !== requestIdRef.current) {
+      if (isStaleRequest(err)) {
         return;
       }
 
@@ -285,12 +263,13 @@ export function useWorkoutHistory({
 
       setHasMore(false);
     } finally {
-      if (requestId === requestIdRef.current) {
-        isLoadingRef.current = false;
+      if (ticket.isCurrent()) {
+        ticket.done();
         setIsLoading(false);
       }
     }
   }, [
+    requests,
     visible,
     groupByMonth,
     workoutFilters,
@@ -305,29 +284,27 @@ export function useWorkoutHistory({
   ]);
 
   const loadMore = useCallback(async () => {
-    if (isLoadingMoreRef.current || isLoadingMore || isLoadingRef.current || !hasMore || !visible) {
+    if (!hasMore || !visible) {
       return;
     }
 
-    const requestId = requestIdRef.current;
-    isLoadingMoreRef.current = true;
+    const ticket = requests.startMore();
+    if (!ticket) {
+      return;
+    }
+
     setIsLoadingMore(true);
 
-    await new Promise<void>((resolve) => setTimeout(resolve, 1));
-    if (requestId !== requestIdRef.current) {
-      return;
-    }
-
     try {
+      await new Promise<void>((resolve) => setTimeout(resolve, 1));
+      ticket.check();
+
       const timeframe = workoutFilters?.dateRange
         ? calculateDateRange(workoutFilters.dateRange)
         : undefined;
 
-      const requestOffset = offsetRef.current;
-      const workoutLogs = await fetchLogs(timeframe, batchSize, requestOffset);
-      if (requestId !== requestIdRef.current) {
-        return;
-      }
+      const requestOffset = requests.offset();
+      const workoutLogs = ticket.ensure(await fetchLogs(timeframe, batchSize, requestOffset));
 
       if (workoutLogs.length === 0) {
         setHasMore(false);
@@ -335,49 +312,36 @@ export function useWorkoutHistory({
       }
 
       if (groupByMonth && workoutFilters) {
-        const validWorkouts = await processWorkouts(
-          workoutLogs,
-          workoutFilters,
-          t,
-          units,
-          theme,
-          energyUnit
+        const validWorkouts = ticket.ensure(
+          await processWorkouts(workoutLogs, workoutFilters, t, units, theme, energyUnit)
         );
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
 
         if (validWorkouts.length > 0) {
           setSections((prev) => mergeWorkoutSections(prev, validWorkouts));
         }
       } else {
-        const processedWorkouts = await Promise.all(
-          workoutLogs.map((workout) =>
-            processWorkoutSimple(workout, t, dateFnsLocale, theme, skipPRDetection)
+        const processedWorkouts = ticket.ensure(
+          await Promise.all(
+            workoutLogs.map((workout) =>
+              processWorkoutSimple(workout, t, dateFnsLocale, theme, skipPRDetection)
+            )
           )
         );
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
 
         setWorkouts((prev) => [...prev, ...processedWorkouts]);
       }
 
       const newOffset = requestOffset + workoutLogs.length;
-      offsetRef.current = newOffset;
+      requests.setOffset(newOffset);
 
       if (workoutLogs.length < batchSize) {
         setHasMore(false);
       } else {
-        const nextBatch = await fetchLogs(timeframe, 1, newOffset);
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
-
+        const nextBatch = ticket.ensure(await fetchLogs(timeframe, 1, newOffset));
         setHasMore(nextBatch.length > 0);
       }
     } catch (err) {
-      if (requestId !== requestIdRef.current) {
+      if (isStaleRequest(err)) {
         return;
       }
 
@@ -385,13 +349,13 @@ export function useWorkoutHistory({
       console.error('Error loading more workouts:', err);
       setHasMore(false);
     } finally {
-      if (requestId === requestIdRef.current) {
-        isLoadingMoreRef.current = false;
+      if (ticket.isCurrent()) {
+        ticket.done();
         setIsLoadingMore(false);
       }
     }
   }, [
-    isLoadingMore,
+    requests,
     hasMore,
     visible,
     workoutFilters,
@@ -430,12 +394,8 @@ export function useWorkoutHistory({
 
     run();
 
-    return () => {
-      requestIdRef.current += 1;
-      isLoadingMoreRef.current = false;
-      isLoadingRef.current = false;
-    };
-  }, [visible, workoutFilters, loadInitialWorkouts, groupByMonth]);
+    return () => requests.cancel();
+  }, [requests, visible, workoutFilters, loadInitialWorkouts, groupByMonth]);
 
   useEffect(() => {
     if (!enableReactivity || !visible) {
@@ -447,11 +407,7 @@ export function useWorkoutHistory({
         run();
       }
 
-      return () => {
-        requestIdRef.current += 1;
-        isLoadingMoreRef.current = false;
-        isLoadingRef.current = false;
-      };
+      return () => requests.cancel();
     }
 
     const query = database
@@ -480,11 +436,9 @@ export function useWorkoutHistory({
 
     return () => {
       subscription.unsubscribe();
-      requestIdRef.current += 1;
-      isLoadingMoreRef.current = false;
-      isLoadingRef.current = false;
+      requests.cancel();
     };
-  }, [enableReactivity, visible, loadInitialWorkouts]);
+  }, [requests, enableReactivity, visible, loadInitialWorkouts]);
 
   const filteredSections = useMemo(() => {
     if (!groupByMonth || !searchQuery) {

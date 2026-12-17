@@ -183,7 +183,8 @@ export class WorkoutService {
 
   static async startFreeWorkout(
     workoutName: string = 'Free Training',
-    externalId?: string
+    externalId?: string,
+    startedAt?: number
   ): Promise<WorkoutLog> {
     try {
       return await withWorkoutRepair(async () => {
@@ -197,7 +198,7 @@ export class WorkoutService {
             log.templateId = undefined;
             log.externalId = externalId;
             log.type = 'free';
-            log.startedAt = now;
+            log.startedAt = startedAt ?? now;
             log.timezone = getCurrentTimezone();
             log.completedAt = undefined;
             log.totalVolume = undefined;
@@ -388,7 +389,10 @@ export class WorkoutService {
     return templates;
   }
 
-  static async completeWorkout(workoutLogId: string): Promise<{
+  static async completeWorkout(
+    workoutLogId: string,
+    completedAt?: number
+  ): Promise<{
     workoutLog: WorkoutLog;
     personalRecords: Awaited<ReturnType<typeof WorkoutAnalytics.detectPersonalRecords>>;
   }> {
@@ -401,7 +405,7 @@ export class WorkoutService {
         }
 
         const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
-        await workoutLog.completeWorkout(bodyWeightKg);
+        await workoutLog.completeWorkout(bodyWeightKg, completedAt);
 
         const activeWorkoutLogId = await getActiveWorkoutLogId();
         if (activeWorkoutLogId === workoutLogId) {

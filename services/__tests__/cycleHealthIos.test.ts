@@ -7,7 +7,7 @@ import {
   saveQuantitySample,
 } from '@kingstinct/react-native-healthkit';
 
-import { CycleRepository, readPeriods } from '@/database/repositories/CycleRepository';
+import { readPeriods } from '@/database/repositories/CycleRepository';
 import { addCalendarDays } from '@/utils/cycle/dates';
 import { blankDayLog } from '@/utils/cycle/dayLog';
 
@@ -19,6 +19,10 @@ jest.mock('@kingstinct/react-native-healthkit', () => ({
   saveCategorySample: jest.fn(async () => ({ uuid: 'saved' })),
   saveQuantitySample: jest.fn(async () => ({ uuid: 'saved' })),
   deleteObjects: jest.fn(async () => 0),
+}));
+jest.mock('@/database/repositories/CycleRepository', () => ({
+  CycleRepository: { allPeriods: jest.fn(() => ({ fetch: async () => [] })) },
+  readPeriods: jest.fn(async () => []),
 }));
 jest.mock('@kingstinct/react-native-healthkit/types', () => ({
   CategoryValueMenstrualFlow: { none: 5, light: 2, medium: 3, heavy: 4 },
@@ -138,17 +142,7 @@ it('sets HKMenstrualCycleStart true only on the first day of a period and false 
 it('marks continuation days as HKMenstrualCycleStart false when period started before export window', async () => {
   const periodStart = date.getTime();
   const day2 = addCalendarDays(periodStart, 1);
-  const allPeriodsSpy = jest.spyOn(CycleRepository, 'allPeriods').mockReturnValue({
-    fetch: async () => [{ id: 'p1', cycleId: 'c1', payload: 'cipher', updatedAt: 1 }],
-  } as never);
-  const readPeriodsSpy = jest.spyOn({ readPeriods }, 'readPeriods');
-  // Mock readPeriods directly on the repository module via spy if needed:
-  const repoMod = jest.requireMock('@/database/repositories/CycleRepository');
-  void repoMod;
-  void readPeriodsSpy;
-
-  const repo = require('@/database/repositories/CycleRepository');
-  const readSpy = jest.spyOn(repo, 'readPeriods').mockResolvedValue([
+  jest.mocked(readPeriods).mockResolvedValueOnce([
     {
       id: 'p1',
       cycleId: 'c1',
@@ -161,20 +155,15 @@ it('marks continuation days as HKMenstrualCycleStart false when period started b
     },
   ]);
 
-  try {
-    await writeCycleHealth([
-      { ...blankDayLog(day2), id: 'd2', timezone: '+00:00', bleeding: 'light' as const },
-    ]);
+  await writeCycleHealth([
+    { ...blankDayLog(day2), id: 'd2', timezone: '+00:00', bleeding: 'light' as const },
+  ]);
 
-    expect(saveCategorySample).toHaveBeenCalledWith(
-      'HKCategoryTypeIdentifierMenstrualFlow',
-      2,
-      expect.any(Date),
-      expect.any(Date),
-      expect.objectContaining({ HKMenstrualCycleStart: false })
-    );
-  } finally {
-    allPeriodsSpy.mockRestore();
-    readSpy.mockRestore();
-  }
+  expect(saveCategorySample).toHaveBeenCalledWith(
+    'HKCategoryTypeIdentifierMenstrualFlow',
+    2,
+    expect.any(Date),
+    expect.any(Date),
+    expect.objectContaining({ HKMenstrualCycleStart: false })
+  );
 });

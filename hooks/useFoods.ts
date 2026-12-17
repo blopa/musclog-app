@@ -1,10 +1,11 @@
 import { Q } from '@nozbe/watermelondb';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
 import Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
+import { isStaleRequest, useRequestSequence } from '@/hooks/useRequestSequence';
 import { handleError } from '@/utils/handleError';
 
 export interface UseFoodsParams {
@@ -50,71 +51,48 @@ export function useFoods({
   const [hasMore, setHasMore] = useState(true);
   const [totalCount, setTotalCount] = useState<number | undefined>();
 
-  const requestIdRef = useRef(0);
-  const isLoadingMoreRef = useRef(false);
-  const isLoadingRef = useRef(false);
-  const offsetRef = useRef(0);
+  const requests = useRequestSequence();
 
   const loadInitialFoods = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-    isLoadingMoreRef.current = false;
+    const ticket = requests.startInitial();
     setIsLoadingMore(false);
 
     if (!visible) {
-      isLoadingRef.current = false;
-      offsetRef.current = 0;
+      ticket.done();
       setIsLoading(false);
       return;
     }
 
-    isLoadingRef.current = true;
     setIsLoading(true);
-    offsetRef.current = 0;
 
     try {
       let foodsList: Food[];
 
       if (mode === 'search' && searchTerm) {
-        foodsList = await FoodService.searchFoods(searchTerm);
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
-
+        foodsList = ticket.ensure(await FoodService.searchFoods(searchTerm));
         setHasMore(false);
-        offsetRef.current = foodsList.length;
+        requests.setOffset(foodsList.length);
       } else if (mode === 'favorites') {
-        foodsList = await FoodService.getFavoriteFoods();
-        if (requestId !== requestIdRef.current) {
-          return;
-        }
-
+        foodsList = ticket.ensure(await FoodService.getFavoriteFoods());
         setHasMore(false);
-        offsetRef.current = foodsList.length;
+        requests.setOffset(foodsList.length);
       } else {
+        const allFoods = ticket.ensure(await FoodService.getAllFoods());
+        setTotalCount(allFoods.length);
+
         if (getAll) {
-          foodsList = await FoodService.getAllFoods();
-          if (requestId !== requestIdRef.current) {
-            return;
-          }
-
+          foodsList = allFoods;
           setHasMore(false);
-          setTotalCount(foodsList.length);
         } else {
-          const allFoods = await FoodService.getAllFoods();
-          if (requestId !== requestIdRef.current) {
-            return;
-          }
-
           foodsList = allFoods.slice(0, initialLimit);
           setHasMore(allFoods.length > initialLimit);
-          offsetRef.current = initialLimit;
-          setTotalCount(allFoods.length);
+          requests.setOffset(initialLimit);
         }
       }
 
       setFoods(foodsList);
     } catch (err) {
-      if (requestId !== requestIdRef.current) {
+      if (isStaleRequest(err)) {
         return;
       }
 
@@ -123,43 +101,31 @@ export function useFoods({
       setFoods([]);
       setHasMore(false);
     } finally {
-      if (requestId === requestIdRef.current) {
-        isLoadingRef.current = false;
+      if (ticket.isCurrent()) {
+        ticket.done();
         setIsLoading(false);
       }
     }
-  }, [visible, mode, searchTerm, initialLimit, getAll]);
+  }, [requests, visible, mode, searchTerm, initialLimit, getAll]);
 
   const loadMore = useCallback(async () => {
-    if (
-      isLoadingMoreRef.current ||
-      isLoadingMore ||
-      isLoadingRef.current ||
-      !hasMore ||
-      !visible ||
-      getAll ||
-      mode === 'search' ||
-      mode === 'favorites'
-    ) {
+    if (!hasMore || !visible || getAll || mode === 'search' || mode === 'favorites') {
       return;
     }
 
-    const requestId = requestIdRef.current;
-    isLoadingMoreRef.current = true;
+    const ticket = requests.startMore();
+    if (!ticket) {
+      return;
+    }
+
     setIsLoadingMore(true);
 
-    await new Promise<void>((resolve) => setTimeout(resolve, 1));
-    if (requestId !== requestIdRef.current) {
-      return;
-    }
-
     try {
-      const requestOffset = offsetRef.current;
-      const allFoods = await FoodService.getAllFoods();
-      if (requestId !== requestIdRef.current) {
-        return;
-      }
+      await new Promise<void>((resolve) => setTimeout(resolve, 1));
+      ticket.check();
 
+      const requestOffset = requests.offset();
+      const allFoods = ticket.ensure(await FoodService.getAllFoods());
       const moreFoods = allFoods.slice(requestOffset, requestOffset + batchSize);
 
       if (moreFoods.length === 0) {
@@ -170,15 +136,10 @@ export function useFoods({
       setFoods((prev) => [...prev, ...moreFoods]);
 
       const newOffset = requestOffset + moreFoods.length;
-      offsetRef.current = newOffset;
-
-      if (moreFoods.length < batchSize) {
-        setHasMore(false);
-      } else {
-        setHasMore(newOffset < allFoods.length);
-      }
+      requests.setOffset(newOffset);
+      setHasMore(moreFoods.length >= batchSize && newOffset < allFoods.length);
     } catch (err) {
-      if (requestId !== requestIdRef.current) {
+      if (isStaleRequest(err)) {
         return;
       }
 
@@ -186,12 +147,12 @@ export function useFoods({
       console.error('Error loading more foods:', err);
       setHasMore(false);
     } finally {
-      if (requestId === requestIdRef.current) {
-        isLoadingMoreRef.current = false;
+      if (ticket.isCurrent()) {
+        ticket.done();
         setIsLoadingMore(false);
       }
     }
-  }, [isLoadingMore, hasMore, visible, batchSize, mode, getAll]);
+  }, [requests, hasMore, visible, batchSize, mode, getAll]);
 
   const refresh = useCallback(async () => {
     await loadInitialFoods();
@@ -207,11 +168,7 @@ export function useFoods({
         run();
       }
 
-      return () => {
-        requestIdRef.current += 1;
-        isLoadingMoreRef.current = false;
-        isLoadingRef.current = false;
-      };
+      return () => requests.cancel();
     }
 
     let query = database
@@ -251,11 +208,19 @@ export function useFoods({
 
     return () => {
       subscription.unsubscribe();
-      requestIdRef.current += 1;
-      isLoadingMoreRef.current = false;
-      isLoadingRef.current = false;
+      requests.cancel();
     };
-  }, [enableReactivity, visible, mode, brand, source, sortBy, sortOrder, loadInitialFoods]);
+  }, [
+    requests,
+    enableReactivity,
+    visible,
+    mode,
+    brand,
+    source,
+    sortBy,
+    sortOrder,
+    loadInitialFoods,
+  ]);
 
   const result = useMemo(
     () => ({
