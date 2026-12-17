@@ -12,9 +12,9 @@ import { NutritionService } from '@/database/services/NutritionService';
 import type { TrackMealIngredient, TrackMealItem } from '@/utils/coachAI';
 import { normalizeFoodName } from '@/utils/foodName';
 import {
-  containingMatch,
   exactMatches,
   type ListedItem,
+  partialMatches,
   pickTiedCandidate,
   type SavedCandidate,
   wordsOf,
@@ -68,6 +68,15 @@ export const favoriteCandidates = (library: SavedLibrary): SavedCandidate[] => [
   ...library.meals.filter((meal) => meal.isFavorite).map(mealCandidate),
   ...library.favoriteFoods.map(foodCandidate),
 ];
+
+export const partialCandidates = (
+  items: readonly NamedDish[],
+  library: SavedLibrary
+): SavedCandidate[] =>
+  partialMatches(items, [
+    ...library.meals.map(mealCandidate),
+    ...library.favoriteFoods.map(foodCandidate),
+  ]);
 
 function searchTerms(items: readonly NamedDish[]): string[] {
   return items.flatMap(({ name, englishName }) =>
@@ -126,28 +135,18 @@ async function settleTie(tied: readonly SavedCandidate[]): Promise<SavedCandidat
 
 export async function findSavedMatches(
   items: readonly NamedDish[],
-  library: SavedLibrary,
-  { containment }: { containment: boolean }
+  library: SavedLibrary
 ): Promise<(SavedCandidate | undefined)[]> {
   const picks = await remembered(items, library.meals);
   const meals = library.meals.map(mealCandidate);
   const found = await FoodService.searchFoodsByTerms(searchTerms(items));
   const foods = found.filter((food) => food.canScaleByGrams).map(foodCandidate);
-  const favorites = library.favoriteFoods.map(foodCandidate);
 
   return Promise.all(
-    items.map(async (item, index) => {
-      if (picks[index]) {
-        return picks[index];
-      }
-
-      const exact = exactMatches(item, [...meals, ...foods]);
-      if (exact.length > 0) {
-        return settleTie(exact);
-      }
-
-      return containment ? containingMatch(item, [...meals, ...favorites]) : undefined;
-    })
+    items.map(
+      async (item, index) =>
+        picks[index] ?? (await settleTie(exactMatches(item, [...meals, ...foods])))
+    )
   );
 }
 

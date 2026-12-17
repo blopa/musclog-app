@@ -1,14 +1,15 @@
 import type { TrackedMeal, TrackMealIngredient } from '../coachAI';
 import {
   buildCandidateList,
-  containingMatch,
   exactMatches,
   type NumberedItem,
+  partialMatches,
   pickTiedCandidate,
   type SavedCandidate,
   readListedItems,
   readMatchReply,
   tagEstimatedMeals,
+  wordSpellings,
 } from '../mealItems';
 
 const meal = (id: string, names: string[], favorite = false): SavedCandidate => ({
@@ -132,6 +133,29 @@ describe('exactMatches', () => {
     expect(exactMatches({ name: 'grilled chicken' }, [food('f1', ['chicken'])])).toEqual([]);
   });
 
+  it.each([
+    ['pancake', 'Pancakes'],
+    ['pancakes', 'Pancake'],
+    ['tomatoes', 'Tomato'],
+    ['berry', 'Berries'],
+    ['cookie', 'Cookies'],
+    ['fried eggs', 'Fried egg'],
+    ['peaches', 'peach'],
+  ])('matches %s to %s', (said, saved) => {
+    const candidates = [meal('m1', [saved])];
+
+    expect(exactMatches({ name: said }, candidates)).toEqual(candidates);
+  });
+
+  it.each([
+    ['rice', 'ice'],
+    ['oat', 'goat'],
+    ['pea', 'peach'],
+    ['fried rice', 'rice fried'],
+  ])('does not match %s to %s', (said, saved) => {
+    expect(exactMatches({ name: said }, [meal('m1', [saved])])).toEqual([]);
+  });
+
   it('does not drop stop words such as without', () => {
     expect(exactMatches({ name: 'without sugar' }, [food('f1', ['sugar'])])).toEqual([]);
     expect(exactMatches({ name: 'sugar' }, [food('f1', ['without sugar'])])).toEqual([]);
@@ -164,34 +188,44 @@ describe('pickTiedCandidate', () => {
   });
 });
 
-describe('containingMatch', () => {
-  it('finds the one saved meal that holds every word of the dish', () => {
-    const candidates = [meal('m1', ['Chicken rice bowl']), meal('m2', ['Oatmeal'])];
+describe('partialMatches', () => {
+  it('offers every saved meal that holds every word of a dish', () => {
+    const candidates = [
+      meal('m1', ['Chicken rice bowl']),
+      meal('m2', ['Spicy chicken rice']),
+      meal('m3', ['Oatmeal']),
+    ];
 
-    expect(containingMatch({ name: 'chicken rice' }, candidates)).toBe(candidates[0]);
+    expect(partialMatches([{ name: 'chicken rice' }], candidates)).toEqual(candidates.slice(0, 2));
   });
 
-  it('finds a favorite food that holds every word', () => {
-    const candidates = [food('f1', ['Greek yogurt, plain'], true)];
+  it('offers a favorite food but not one that is not a favorite', () => {
+    const candidates = [food('f1', ['Frozen pizza'], true), food('f2', ['Pizza rolls'])];
 
-    expect(containingMatch({ name: 'greek yogurt' }, candidates)).toBe(candidates[0]);
+    expect(partialMatches([{ name: 'pizzas' }], candidates)).toEqual([candidates[0]]);
   });
 
-  it('refuses when two saved entries hold every word', () => {
-    const candidates = [meal('m1', ['Chicken rice bowl']), meal('m2', ['Spicy chicken rice'])];
+  it('gathers the entries of every dish, by either name', () => {
+    const candidates = [meal('m1', ['Овсянка с молоком']), meal('m2', ['Banana bread'])];
 
-    expect(containingMatch({ name: 'chicken rice' }, candidates)).toBeUndefined();
+    expect(
+      partialMatches([{ name: 'овсянка' }, { name: 'плантан', englishName: 'banana' }], candidates)
+    ).toEqual(candidates);
+    expect(partialMatches([{ name: 'овсянка, мёд' }], candidates)).toEqual([]);
   });
+});
 
-  it('does not count a food that is not a favorite', () => {
-    expect(containingMatch({ name: 'chicken' }, [food('f1', ['Chicken breast'])])).toBeUndefined();
-  });
-
-  it('matches Cyrillic words', () => {
-    const candidates = [meal('m1', ['Овсянка с молоком'])];
-
-    expect(containingMatch({ name: 'овсянка' }, candidates)).toBe(candidates[0]);
-    expect(containingMatch({ name: 'овсянка, молоко' }, candidates)).toBeUndefined();
+describe('wordSpellings', () => {
+  it.each([
+    ['pancakes', 'pancak'],
+    ['berries', 'berr'],
+    ['berry', 'berr'],
+    ['eggs', 'egg'],
+    ['pies', 'pie'],
+    ['soy', 'soy'],
+    ['rice', 'rice'],
+  ])('searches %s by %s, which every plural form of it holds', (said, stem) => {
+    expect(wordSpellings(said, said)).toContain(stem);
   });
 });
 
@@ -208,6 +242,16 @@ describe('buildCandidateList', () => {
     expect(list.listing).toBe('1|Breakfast bowl\n2|Apple green small\n3|Banana');
     expect(list.byRef.get(1)?.id).toBe('m1');
     expect(list.byRef.get(3)?.id).toBe('f2');
+  });
+
+  it('puts the likely entries first, once each, so the cap cannot drop them', () => {
+    const favorite = food('f1', ['Banana'], true);
+    const likely = meal('m1', ['Zucchini pizza']);
+    const candidates = [meal('m2', ['Apple bowl'], true), favorite];
+
+    const list = buildCandidateList(candidates, 2, [likely, favorite]);
+
+    expect(list.listing).toBe('1|Zucchini pizza\n2|Banana');
   });
 
   it('caps the list at the given number of entries', () => {
@@ -299,7 +343,7 @@ describe('tagEstimatedMeals', () => {
       { mealType: 'snack', mealName: 'pizza', ingredients: [ingredient('Dough')] },
     ];
 
-    const [tagged] = tagEstimatedMeals(meals, [pizza], { saidAll: false });
+    const [tagged] = tagEstimatedMeals(meals, [pizza], { saidAll: false, spareIndex: 2 });
 
     expect(tagged.mealType).toBe('dinner');
     expect(tagged.mealName).toBe('Pizza');
@@ -312,24 +356,50 @@ describe('tagEstimatedMeals', () => {
     ];
     const unsaid: NumberedItem = { ...pizza, grams: undefined };
 
-    const [fromSaidAll] = tagEstimatedMeals(meals, [unsaid], { saidAll: true });
-    const [unspoken] = tagEstimatedMeals(meals, [unsaid], { saidAll: false });
+    const [fromSaidAll] = tagEstimatedMeals(meals, [unsaid], { saidAll: true, spareIndex: 2 });
+    const [unspoken] = tagEstimatedMeals(meals, [unsaid], { saidAll: false, spareIndex: 2 });
 
     expect(fromSaidAll.ingredients[0].item?.said).toBe(true);
     expect(unspoken.ingredients[0].item?.said).toBe(false);
   });
 
-  it('leaves a meal that answers no dish unchanged', () => {
-    const salad: TrackedMeal = {
-      mealType: 'lunch',
-      mealName: 'Salad',
-      ingredients: [ingredient('Lettuce')],
+  const soup: NumberedItem = { index: 2, name: 'Soup', phrase: 'soup', mealType: 'dinner' };
+  const salad: NumberedItem = { index: 3, name: 'Salad', phrase: 'salad', mealType: 'dinner' };
+  const oneMeal: TrackedMeal = {
+    mealType: 'lunch',
+    mealName: 'Lunch',
+    ingredients: [ingredient('Broth'), ingredient('Lettuce')],
+  };
+
+  it('names one meal that stands for several dishes after those dishes', () => {
+    const [result] = tagEstimatedMeals([oneMeal], [soup, salad], {
+      saidAll: false,
+      spareIndex: 4,
+    });
+
+    expect(result.mealName).toBe('Soup, Salad');
+    expect(result.mealType).toBe('dinner');
+    expect(result.ingredients.map((row) => row.item)).toEqual([
+      { index: 4, name: 'Soup, Salad', said: false },
+      { index: 4, name: 'Soup, Salad', said: false },
+    ]);
+  });
+
+  it('keeps an extra meal as its own dish under its own name', () => {
+    const answered: TrackedMeal = { ...oneMeal, mealName: 'Soup' };
+    const extra: TrackedMeal = {
+      mealType: 'snack',
+      mealName: 'Cola',
+      ingredients: [ingredient('Cola')],
     };
 
-    const soup: NumberedItem = { index: 2, name: 'Soup', phrase: 'soup', mealType: 'lunch' };
+    const [, result] = tagEstimatedMeals([answered, extra], [soup], {
+      saidAll: true,
+      spareIndex: 4,
+    });
 
-    const [result] = tagEstimatedMeals([salad], [pizza, soup], { saidAll: false });
-
-    expect(result).toBe(salad);
+    expect(result.mealName).toBe('Cola');
+    expect(result.mealType).toBe('snack');
+    expect(result.ingredients[0].item).toEqual({ index: 5, name: 'Cola', said: true });
   });
 });

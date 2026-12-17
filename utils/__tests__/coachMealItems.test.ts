@@ -2,6 +2,7 @@ import {
   favoriteCandidates,
   findSavedMatches,
   loadSavedLibrary,
+  partialCandidates,
   savedRow,
 } from '@/services/savedItemMatch';
 
@@ -15,6 +16,7 @@ jest.mock('@/services/savedItemMatch', () => ({
   loadSavedLibrary: jest.fn(),
   favoriteCandidates: jest.fn(() => []),
   findSavedMatches: jest.fn(),
+  partialCandidates: jest.fn(() => []),
   savedRow: jest.fn(),
 }));
 
@@ -62,12 +64,14 @@ const mockLoadLibrary = loadSavedLibrary as jest.Mock;
 const mockFindMatches = findSavedMatches as jest.Mock;
 const mockSavedRow = savedRow as jest.Mock;
 const mockFavorites = favoriteCandidates as jest.Mock;
+const mockPartial = partialCandidates as jest.Mock;
 const mockReportAiEvent = reportAiEvent as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockLoadLibrary.mockResolvedValue(LIBRARY);
   mockFavorites.mockReturnValue([]);
+  mockPartial.mockReturnValue([]);
   mockSavedRow.mockImplementation(
     async (candidate: { id: string }, grams: number | undefined, tag: unknown) => ({
       name: `row ${candidate.id}`,
@@ -176,6 +180,47 @@ describe('estimateWithSavedItems', () => {
           },
         ],
       },
+    ]);
+  });
+
+  it('lets the model decide on a saved entry that only holds the words of a dish', async () => {
+    mockGenerate
+      .mockResolvedValueOnce({
+        items: [{ name: 'Pizza', phrase: 'a pizza', mealType: 'dinner' }],
+      })
+      .mockResolvedValueOnce({ matches: [{ item: 1, ref: 1 }] });
+    mockFindMatches.mockResolvedValue([undefined]);
+    mockPartial.mockReturnValue([
+      { kind: 'meal', id: 'homemade', names: ['Homemade pizza'], favorite: false },
+    ]);
+    const estimate = jest.fn();
+
+    const result = await estimateWithSavedItems(GATEWAY, INPUT, estimate);
+
+    expect(mockGenerate.mock.calls[1][1].systemPrompt).toContain('1|Homemade pizza');
+    expect(estimate).not.toHaveBeenCalled();
+    expect(result?.meals[0].ingredients[0].name).toBe('row homemade');
+  });
+
+  it('keeps a matched dish out of the name of dishes the estimate put together', async () => {
+    mockGenerate.mockResolvedValueOnce({
+      items: [
+        { name: 'Oats', phrase: 'oats', mealType: 'lunch' },
+        { name: 'Soup', phrase: 'soup', mealType: 'lunch' },
+        { name: 'Salad', phrase: 'salad', mealType: 'lunch' },
+      ],
+    });
+    mockFindMatches.mockResolvedValue([oatsCandidate, undefined, undefined]);
+    const estimate = jest.fn().mockResolvedValue({
+      meals: [{ mealType: 'lunch', mealName: 'Lunch', ingredients: [ingredient('Broth')] }],
+    });
+
+    const result = await estimateWithSavedItems(GATEWAY, INPUT, estimate);
+
+    expect(result?.meals.map((meal) => meal.mealName)).toEqual(['Oats, Soup, Salad']);
+    expect(result?.meals[0].ingredients.map((row) => row.item?.name)).toEqual([
+      'Oats',
+      'Soup, Salad',
     ]);
   });
 

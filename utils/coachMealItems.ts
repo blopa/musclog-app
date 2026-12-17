@@ -2,6 +2,7 @@ import {
   favoriteCandidates,
   findSavedMatches,
   loadSavedLibrary,
+  partialCandidates,
   type SavedLibrary,
   savedRow,
 } from '@/services/savedItemMatch';
@@ -85,8 +86,10 @@ async function matchByModel(
 ): Promise<Map<number, SavedCandidate>> {
   const list = buildCandidateList(
     favoriteCandidates(library),
-    nutritionRules.savedItems.maxCandidates
+    nutritionRules.savedItems.maxCandidates,
+    partialCandidates(dishes, library)
   );
+
   if (dishes.length === 0 || list.byRef.size === 0) {
     return new Map();
   }
@@ -97,6 +100,7 @@ async function matchByModel(
       list.listing
     )
   );
+
   const raw = await generateMealStructured<unknown>(config, {
     systemPrompt,
     text: 'Match the dishes.',
@@ -127,7 +131,7 @@ async function planSavedItems(
 
   const photos = input.images.length > 0;
   reportMealProgress(onProgress, { step: 'matching' });
-  const byCode = await findSavedMatches(items, library, { containment: !photos });
+  const byCode = await findSavedMatches(items, library);
   const byModel = await bestEffort(
     'coachAI.matchSavedItemsByModel',
     () =>
@@ -153,29 +157,31 @@ async function planSavedItems(
   return { items, rows };
 }
 
+const dishIndexOf = (meal: TrackedMeal): number => meal.ingredients[0]?.item?.index ?? 0;
+
 function composeResponse(
   { items, rows }: SavedPlan,
   estimated: readonly TrackedMeal[]
 ): TrackMealResponse {
-  const tagged = estimated.filter((meal) => meal.ingredients.some((row) => row.item));
-  const ingredients = [...rows.values(), ...tagged.flatMap((meal) => meal.ingredients)];
+  const saved = items.flatMap((item): TrackedMeal[] => {
+    const row = rows.get(item.index);
+
+    return row ? [{ mealType: item.mealType, ingredients: [row] }] : [];
+  });
   const byType = new Map<TrackedMeal['mealType'], TrackMealIngredient[]>();
-  for (const item of items) {
-    const own = ingredients.filter((row) => row.item?.index === item.index);
-    if (own.length > 0) {
-      byType.set(item.mealType, [...(byType.get(item.mealType) ?? []), ...own]);
-    }
+  const dishes = [...saved, ...estimated.filter((meal) => meal.ingredients.length > 0)].sort(
+    (a, b) => dishIndexOf(a) - dishIndexOf(b)
+  );
+  for (const { mealType, ingredients } of dishes) {
+    byType.set(mealType, [...(byType.get(mealType) ?? []), ...ingredients]);
   }
 
   return {
-    meals: [
-      ...[...byType].map(([mealType, list]) => ({
-        mealType,
-        mealName: [...new Set(list.map((row) => row.item?.name))].join(', '),
-        ingredients: list,
-      })),
-      ...estimated.filter((meal) => !tagged.includes(meal)),
-    ],
+    meals: [...byType].map(([mealType, list]) => ({
+      mealType,
+      mealName: [...new Set(list.map((row) => row.item?.name))].join(', '),
+      ingredients: list,
+    })),
   };
 }
 
@@ -223,7 +229,10 @@ export async function estimateWithSavedItems(
     return null;
   }
 
-  return composeResponse(plan, tagEstimatedMeals(meals, leftovers, { saidAll: photos }));
+  return composeResponse(
+    plan,
+    tagEstimatedMeals(meals, leftovers, { saidAll: photos, spareIndex: items.length })
+  );
 }
 
 export async function savedMealRowsFor(
@@ -234,7 +243,7 @@ export async function savedMealRowsFor(
     return { rows: [], rest: [...foods] };
   }
 
-  const matches = await findSavedMatches(foods, library, { containment: false });
+  const matches = await findSavedMatches(foods, library);
   const rows: TrackMealIngredient[] = [];
   const rest: IdentifiedFood[] = [];
   for (const [index, food] of foods.entries()) {

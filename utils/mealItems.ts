@@ -7,6 +7,8 @@ const MEAL_ITEM_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
 const MAX_ITEM_NAME_CHARS = 80;
 const MAX_ITEM_PHRASE_CHARS = 200;
 const MAX_ITEM_GRAMS = 5000;
+const MIN_STEM_LENGTH = 3;
+const SEARCH_ENDINGS = [/ies$/, /es$/, /s$/, /y$/];
 
 export type ListedItem = {
   name: string;
@@ -70,13 +72,38 @@ const itemKeys = ({ name, englishName }: Pick<ListedItem, 'name' | 'englishName'
   ...new Set([name, englishName ?? ''].map(normalizeFoodName).filter(Boolean)),
 ];
 
+const dishWords = (item: Pick<ListedItem, 'name' | 'englishName'>): string[][] =>
+  itemKeys(item)
+    .map(wordsOf)
+    .filter((words) => words.length > 0);
+
+function englishPluralForms(word: string): string[] {
+  const stems = [word.replace(/s$/, ''), word.replace(/es$/, ''), word.replace(/ies$/, 'y')];
+
+  return [word, ...stems.filter((stem) => stem.length >= MIN_STEM_LENGTH)];
+}
+
+function isSameWord(first: string, second: string): boolean {
+  const forms = englishPluralForms(second);
+
+  return englishPluralForms(first).some((form) => forms.includes(form));
+}
+
 export function exactMatches(
   item: Pick<ListedItem, 'name' | 'englishName'>,
   candidates: readonly SavedCandidate[]
 ): SavedCandidate[] {
-  const keys = new Set(itemKeys(item));
+  const wanted = dishWords(item);
   const exact = candidates.filter((candidate) =>
-    candidate.names.some((name) => keys.has(normalizeFoodName(name)))
+    candidate.names.some((name) => {
+      const have = wordsOf(name);
+
+      return wanted.some(
+        (words) =>
+          words.length === have.length &&
+          words.every((word, index) => isSameWord(word, have[index]))
+      );
+    })
   );
   const meals = exact.filter((candidate) => candidate.kind === 'meal');
 
@@ -102,6 +129,11 @@ export function wordsOf(name: string): string[] {
   return normalizeFoodName(name).split(WORD_BREAKS).filter(Boolean);
 }
 
+const searchStem = (word: string): string =>
+  SEARCH_ENDINGS.map((ending) => word.replace(ending, '')).find(
+    (stem) => stem !== word && stem.length >= MIN_STEM_LENGTH
+  ) ?? word;
+
 // SQLite LIKE folds neither accents nor the case of letters outside a-z.
 export function wordSpellings(name: string, folded: string): string[] {
   const written = name
@@ -109,39 +141,43 @@ export function wordSpellings(name: string, folded: string): string[] {
     .split(WORD_BREAKS)
     .find((word) => normalizeFoodName(word) === folded);
 
-  return [...new Set([folded, written ?? folded])].flatMap((word) => [
+  return [...new Set([folded, written ?? folded].map(searchStem))].flatMap((word) => [
     word,
     word.charAt(0).toUpperCase() + word.slice(1),
   ]);
 }
 
-export function containingMatch(
-  item: Pick<ListedItem, 'name' | 'englishName'>,
+export function partialMatches(
+  items: readonly Pick<ListedItem, 'name' | 'englishName'>[],
   candidates: readonly SavedCandidate[]
-): SavedCandidate | undefined {
-  const wanted = itemKeys(item)
-    .map(wordsOf)
-    .filter((words) => words.length > 0);
-  const found = candidates.filter(
+): SavedCandidate[] {
+  const wanted = items.flatMap(dishWords);
+
+  return candidates.filter(
     (candidate) =>
       (candidate.kind === 'meal' || candidate.favorite) &&
       candidate.names.some((name) => {
-        const have = new Set(wordsOf(name));
+        const have = wordsOf(name);
 
-        return wanted.some((words) => words.every((word) => have.has(word)));
+        return wanted.some((words) =>
+          words.every((word) => have.some((other) => isSameWord(word, other)))
+        );
       })
   );
-
-  return found.length === 1 ? found[0] : undefined;
 }
 
 export type CandidateList = { listing: string; byRef: ReadonlyMap<number, SavedCandidate> };
 
+const candidateKey = ({ kind, id }: SavedCandidate): string => `${kind}:${id}`;
+
 export function buildCandidateList(
   candidates: readonly SavedCandidate[],
-  maxCandidates: number
+  maxCandidates: number,
+  likely: readonly SavedCandidate[] = []
 ): CandidateList {
-  const listed = candidates
+  const likelyKeys = new Set(likely.map(candidateKey));
+  const unique = new Map([...candidates, ...likely].map((entry) => [candidateKey(entry), entry]));
+  const listed = [...unique.values()]
     .map((candidate) => ({
       candidate,
       label: truncateCodePoints(
@@ -152,6 +188,8 @@ export function buildCandidateList(
     .filter(({ label }) => label !== '')
     .sort(
       (a, b) =>
+        Number(likelyKeys.has(candidateKey(b.candidate))) -
+          Number(likelyKeys.has(candidateKey(a.candidate))) ||
         Number(b.candidate.kind === 'meal') - Number(a.candidate.kind === 'meal') ||
         a.label.localeCompare(b.label) ||
         a.candidate.id.localeCompare(b.candidate.id)
@@ -203,29 +241,38 @@ export const mealItemTag = (item: NumberedItem, said: boolean) => ({
 export function tagEstimatedMeals(
   meals: readonly TrackedMeal[],
   items: readonly NumberedItem[],
-  { saidAll }: { saidAll: boolean }
+  { saidAll, spareIndex }: { saidAll: boolean; spareIndex: number }
 ): TrackedMeal[] {
   const answers = alignEstimates(
     items,
     meals.map((meal, position) => ({ name: meal.mealName ?? '', position }))
   );
+
   const itemByPosition = new Map(
     answers.flatMap((answer, index) => (answer ? ([[answer.position, items[index]]] as const) : []))
   );
 
-  return meals.map((meal, position) => {
-    const item = itemByPosition.get(position);
-    if (!item) {
-      return meal;
-    }
+  const unanswered = items.filter((_, index) => !answers[index]);
+  const isOneForAll = meals.length - itemByPosition.size === 1 && unanswered.length > 0;
+  const namesOf = (dishes: readonly NumberedItem[]) => dishes.map((dish) => dish.name).join(', ');
+  const spareDish = (meal: TrackedMeal, position: number) => ({
+    index: spareIndex + position,
+    name:
+      (isOneForAll ? '' : meal.mealName?.trim()) ||
+      namesOf(unanswered.length > 0 ? unanswered : items),
+    mealType: isOneForAll ? unanswered[0].mealType : meal.mealType,
+    phrase: '',
+  });
 
-    const tag = mealItemTag(item, saidAll || item.grams !== undefined);
+  return meals.map((meal, position) => {
+    const dish: NumberedItem = itemByPosition.get(position) ?? spareDish(meal, position);
+    const item = mealItemTag(dish, saidAll || dish.grams !== undefined);
 
     return {
       ...meal,
-      mealType: item.mealType,
-      mealName: item.name,
-      ingredients: meal.ingredients.map((ingredient) => ({ ...ingredient, item: tag })),
+      mealType: dish.mealType,
+      mealName: dish.name,
+      ingredients: meal.ingredients.map((row) => ({ ...row, item })),
     };
   });
 }

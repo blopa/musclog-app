@@ -158,18 +158,23 @@ Meals' generator, which creates new meals. It runs before the level's path (`est
    longer or has an unusable entry means estimating everything as before
    (`ai-meal-items-unusable`).
 3. Code matches each dish: your earlier pick for that name, then an exact name (saved meals before
-   foods; a favorite, then the last one logged, settles a tie), then, for words only, the one saved
-   meal or favorite that holds every word. Archived meals and per-serving foods never match.
-4. With favorites and dishes left over, one match request against at most `savedItems.maxCandidates`
-   numbered names; 0 means none.
+   foods; a favorite, then the last one logged, settles a tie). English-style plural endings count
+   as the same word ("eggs" and "egg"); other languages' plurals are left to the next step. Archived
+   meals and per-serving foods never match.
+4. With dishes left over, one match request against at most `savedItems.maxCandidates` numbered
+   names: first every saved meal and favorite food that holds every word of a leftover dish, then
+   the other favorites; 0 means none. The prompt says names can be in another language. A partial
+   name is never matched by code, so "rice" does not become a saved "Rice pudding".
 5. Only the leftover dishes are estimated. Text sends just their phrases, a photo estimate is told
    which dishes to estimate and which are logged already, and the note comes before the person's
    words because long text is cut from the end. With nothing left there is no estimate request.
 
 The dish names are asked for as the estimate's meal names, which ties its rows back to the list
-(`tagEstimatedMeals`); a dish that cannot be tied is logged as before. A saved dish takes the grams
-said or read from the photo, else what was logged last, else one saved serving. So thinking Off can
-make up to two more requests than it used to, and none but the list when everything is saved. On the
+(`tagEstimatedMeals`). A meal that cannot be tied is a dish of its own: the only one is named after
+the dishes no meal answered, else it keeps its meal name, so an already matched dish is never part
+of its name. A saved dish takes the grams said or read from the photo, else what was logged last,
+else one saved serving. So thinking Off can make up to two more requests than it used to, and none
+but the list when code matches every dish. On the
 phone's own AI there is no list and no match request (`skipsSavedItemRequests`, not benchmarked yet);
 only the camera there uses remembered picks and exact saved-meal names. A failure before the estimate
 falls back to estimating everything; a failed estimate fails the request.

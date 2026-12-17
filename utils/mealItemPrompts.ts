@@ -92,7 +92,9 @@ export const getSavedItemMatchPrompt = (dishes: readonly string[], listing: stri
     '```',
     ...dishes.map((dish, index) => `${index + 1}. ${dish.replace(/[`\s]+/g, ' ')}`),
     '```',
-    'For each dish give "item" (its number) and "ref": the number of the saved entry that is clearly the same food, or 0 when none is. A different filling, main ingredient or preparation is a different food. When unsure, answer 0.',
+    'For each dish give "item" (its number) and "ref": the number of the saved entry that is clearly the same food, or 0 when none is.',
+    'Names can be in different languages: the same food in another language is the same food.',
+    'A name that only says more about the same food, such as homemade, a brand or a size, still matches. A different dish that shares a word does not (rice pudding is not rice), and neither does a different filling, main ingredient or preparation. When unsure, answer 0.',
   ].join('\n');
 
 export const getSavedItemMatchFunctions = ():

@@ -75,6 +75,7 @@ tests:
   - utils/__tests__/coachMealEstimateRegressions.test.ts
   - utils/__tests__/mealItems.test.ts
   - utils/__tests__/coachMealItems.test.ts
+  - services/__tests__/savedItemMatch.integration.test.ts
   - utils/__tests__/mealReviewDishes.test.ts
 settings: [food_search_source, ai_meal_camera_flow, always_allow_food_editing]
 tables: [nutrition_logs, foods, food_aliases, meals]
