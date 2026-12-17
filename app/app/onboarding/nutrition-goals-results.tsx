@@ -26,7 +26,7 @@ import {
 } from '@/constants/nutrition';
 import { type EatingPhase } from '@/database/models';
 import type { Gender } from '@/database/models/User';
-import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
+import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
@@ -162,9 +162,7 @@ export default function NutritionGoalsResults() {
     goal: savedGoal,
     resolvedMacros: savedGoalMacros,
     isLoading: isLoadingGoal,
-  } = useCurrentNutritionGoal({
-    mode: 'current',
-  });
+  } = useNutritionGoalForDate();
 
   const displayData = useMemo(() => {
     if (parsedPlan) {

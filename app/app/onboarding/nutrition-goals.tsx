@@ -15,7 +15,7 @@ import { EatingPhase } from '@/database/models';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
+import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -39,7 +39,7 @@ export default function NutritionGoalsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { disableMinimumCalories, useBfForCalculations } = useSettings();
-  const { goal, isLoading } = useCurrentNutritionGoal();
+  const { goal, isLoading } = useNutritionGoalForDate();
   const { defaults: computedDefaults, isLoading: isLoadingDefaults } = useDefaultNutritionGoals();
   const [currentGoals, setCurrentGoals] = useState<NutritionGoals | null>(null);
   const [storedPlanGoals, setStoredPlanGoals] = useState<Partial<NutritionGoals> | null>(null);

@@ -97,7 +97,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { nutritionDayShareKey } from '@/database/share/buildNutritionDayShare';
 import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
-import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
+import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDiaryVoiceActions } from '@/hooks/useDiaryVoiceActions';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -321,7 +321,7 @@ export default function FoodScreen() {
     enableReactivity: true,
     visible: true,
   });
-  const { goal: currentNutritionGoal } = useCurrentNutritionGoal();
+  const { goal: currentNutritionGoal } = useNutritionGoalForDate();
 
   const { resolvedLogs, isResolving } = useResolvedDiaryLogs(logs);
 

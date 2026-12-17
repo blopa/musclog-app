@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { digestibleCarbs } from '@/utils/carbsConvention';
 
-import { useCurrentNutritionGoal } from './useCurrentNutritionGoal';
+import { useNutritionGoalForDate } from './useNutritionGoalForDate';
 import { useNutritionLogs } from './useNutritionLogs';
 
 export interface UseDailyNutritionSummaryParams {
@@ -22,8 +22,7 @@ export function useDailyNutritionSummary({
     goal: nutritionGoal,
     resolvedMacros,
     isLoading: isLoadingGoal,
-  } = useCurrentNutritionGoal({
-    mode: 'current',
+  } = useNutritionGoalForDate({
     date,
     enableReactivity,
     visible,

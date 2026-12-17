@@ -16,7 +16,7 @@ import {
 } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
-import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
+import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -65,7 +65,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
   const warningInk = useSkinInk('warning');
   const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
-  const { goal: currentGoal } = useCurrentNutritionGoal();
+  const { goal: currentGoal } = useNutritionGoalForDate();
   const { units, intuitiveEatingMode } = useSettings();
   const { formatEnergy, formatEnergyWithUnit, unitLabel } = useEnergyUnit();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
