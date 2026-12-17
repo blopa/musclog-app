@@ -39,15 +39,11 @@ describe('the "more below" scroll cue', () => {
     expect(modal).toContain("scrollCue === 'full' ? 'full' : 'subtle'");
     expect(modal).toContain("const showsScrollCue = scrollable && scrollCue !== 'none'");
     expect(modal).toContain('{...(showsScrollCue ? scrollHandlers : {})}');
-    expect(modal).toMatch(
-      /\{showsScrollCue \? \( <View pointerEvents="box-none"[^>]*bottom: scrollCueBottom\(footerHeight\)/
-    );
+    expect(modal).toContain('topAccessory={showsScrollCue ? FadeIndicator : null}');
+    expect(modal).toContain('topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}');
     expect(modal).toContain('const bodyRef = scrollViewRef ?? ownScrollRef');
     expect(read('components/modals/PremiumModal.tsx')).toContain(
       "scrollCue={isPaywall ? 'full' : 'subtle'}"
-    );
-    expect(modal.indexOf('<BottomButtonWrapper')).toBeLessThan(
-      modal.indexOf('bottom: scrollCueBottom(footerHeight)')
     );
   });
 
@@ -85,7 +81,7 @@ describe('the "more below" scroll cue', () => {
     expect(BOTTOM_BUTTON_TOP_FADE).toBe(24);
     expect(read('components/BottomButtonWrapper.tsx')).toContain('className="px-6 pb-6 pt-6"');
     expect(read('components/modals/FullScreenModal.tsx')).toContain(
-      'bottom: scrollCueBottom(footerHeight)'
+      'topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}'
     );
     expect(read('app/app/onboarding/musclog-api.tsx')).toContain(
       'bottom: scrollCueBottom(footerHeight)'
