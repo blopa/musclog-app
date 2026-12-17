@@ -44,6 +44,15 @@ function fetchTargetAliases(target: AliasTarget): Promise<FoodAlias[]> {
     .fetch();
 }
 
+async function nextCreatedAt(): Promise<number> {
+  const [latest] = await database
+    .get<FoodAlias>('food_aliases')
+    .query(Q.sortBy('created_at', Q.desc), Q.take(1))
+    .fetch();
+
+  return Math.max(Date.now(), (latest?.createdAt ?? 0) + 1);
+}
+
 async function findLiveMeal(id: string): Promise<Meal | null> {
   try {
     const meal = await database.get<Meal>('meals').find(id);
@@ -72,7 +81,8 @@ function prepareAlias(
   key: string,
   pick: FoodAliasPick,
   existing: FoodAlias | undefined,
-  now: number
+  now: number,
+  createdAt = now
 ): FoodAlias {
   const point = (record: FoodAlias) => {
     record.foodId = pick.foodId ?? '';
@@ -87,7 +97,7 @@ function prepareAlias(
 
   return database.get<FoodAlias>('food_aliases').prepareCreate((record) => {
     record.alias = key;
-    record.createdAt = now;
+    record.createdAt = createdAt;
     point(record);
   });
 }
@@ -177,14 +187,16 @@ export class FoodAliasService {
     await database.write(async () => {
       const live = await fetchLiveAliases([...pickByKey.keys()]);
       const now = Date.now();
-      const writes = [...pickByKey].map(([key, pick]) =>
-        prepareAlias(
-          key,
-          pick,
-          live.find((row) => row.alias === key),
-          now
-        )
-      );
+      let createdAt = await nextCreatedAt();
+      const writes = [...pickByKey].map(([key, pick]) => {
+        const existing = live.find((row) => row.alias === key);
+        const write = prepareAlias(key, pick, existing, now, createdAt);
+        if (!existing) {
+          createdAt += 1;
+        }
+
+        return write;
+      });
 
       await database.batch(...writes);
     });
@@ -234,7 +246,8 @@ export class FoodAliasService {
         return { ok: false, reason: 'taken', current: await ownerOf(taken) };
       }
 
-      const row = prepareAlias(key, { ...target, name }, taken, Date.now());
+      const now = Date.now();
+      const row = prepareAlias(key, { ...target, name }, taken, now, await nextCreatedAt());
 
       await database.batch(row);
 

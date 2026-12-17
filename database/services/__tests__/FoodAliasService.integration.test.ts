@@ -264,8 +264,13 @@ describe('FoodAliasService names and targets', () => {
 
   it('lists a food target in creation order with the typed wording', async () => {
     const rice = await food('List food');
-    await FoodAliasService.remember([{ name: 'Crème fraîche', foodId: rice.id }]);
-    await FoodAliasService.add({ foodId: rice.id }, 'Arroz');
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1000);
+    try {
+      await FoodAliasService.remember([{ name: 'Crème fraîche', foodId: rice.id }]);
+      await FoodAliasService.add({ foodId: rice.id }, 'Arroz');
+    } finally {
+      now.mockRestore();
+    }
 
     const { entries, ignoredReason } = await FoodAliasService.listFor({ foodId: rice.id });
 
