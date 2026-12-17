@@ -351,7 +351,7 @@ or in Spanish):
   render-function form, `(selected) => …`, with those two inks — a static accent icon vanishes on
   the selected fill.
 - Every button is on the control radius (8); see the radius table under Spacing, shape, and touch.
-  Android buttons show a ripple bounded to the button.
+  Android buttons show a ripple bounded to the button (see Press feedback on Android).
 - One primary action per screen. When a screen has a hero (the Workouts screen's Today card), the
   cards below it use their standard, secondary treatment rather than a second filled button.
 - Secondary: low-emphasis surface or outline treatment.
@@ -802,6 +802,33 @@ home → "Haptic feedback" is off (`SETTINGS.hapticFeedback`, on by default, pus
   feedback switch does not silence it.
 - **Haptics do not follow Reduce Motion.** That setting is about movement; the system's own
   haptics setting is honoured by the platform. Animations stay reduced-motion aware as before.
+
+### Press feedback on Android
+
+A pressed flat control shows the Material ripple on Android, on top of its existing pressed fade (the
+fade stays, so feedback never depends on the ripple alone). iOS and web are unchanged.
+
+- **One source.** `usePressRipple(surface)` (`hooks/usePressRipple.ts` over the pure
+  `utils/pressRipple.ts`) returns `android_ripple` and `unstable_pressDelay` on Android and nothing
+  elsewhere; spread it onto the `Pressable`, never write `android_ripple` by hand. The colour is ink at
+  10% (`neutral`) or white at 20% (`media`, a control over a photo or scrim).
+- **A rounded control clips itself.** The ripple is bounded to the control's own radius by
+  `overflow-hidden` (`Button`, `IconButton`, `Chip`, non-grouped `ListRow`, the note cards and the
+  date selector all carry it). A rounded control without it would show a square ripple, so add the
+  class together with the hook.
+- **A short press delay** (`PRESS_RIPPLE_DELAY_MS`, 130 ms) keeps a ripple from flashing while a list
+  or a chip row is scrolled; a tap shorter than that still shows it on release.
+- **Plated skins take none.** They draw their own press travel (`usePressTravel`), so `PlatedChip` and
+  `PlatedIconButton` never call the hook and `SkinPressable` drops `android_ripple` and
+  `unstable_pressDelay` on a plated skin. `PlatedSettingsCard` keeps the ripple it had before but not
+  the delay, which would hold back its press travel (its `onPressIn` starts it).
+- **The delay holds back every pressed state, not only the ripple.** `onPressIn` fires after it, so an
+  `active:` fade on these controls also starts late on Android (a tap shorter than the delay shows
+  both on release). Only a control whose animation starts from `onPressIn` opts out.
+- **`SkinPressable` is not rippled globally.** Many of its callers are rounded without
+  `overflow-hidden`, so a blanket ripple would draw square corners on them; a card gets the hook when
+  it clips.
+- `components/__tests__/pressRippleCoverage.test.ts` lists the controls that must call the hook.
 
 ### Loading placeholders
 

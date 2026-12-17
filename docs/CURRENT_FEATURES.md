@@ -447,6 +447,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 - Locale-aware number formatting (e.g., German decimal separators, Portuguese grouping)
 - Haptic feedback on the moments that matter: logging a set (re-opening and skipping one get lighter cues), saving, choosing and stepping values, flipping a switch, long presses, accepting a destructive confirmation or deleting something undoable, failures, and finishing a workout (a personal record gets a stronger pattern), plus the rest timer's own countdown. One "Haptic feedback" switch in Settings → Appearance and home turns the app's haptics off; the rest timer keeps its own switch and firmness. On Android it uses the platform's haptic constants, so the phone's touch-feedback setting applies
+- On Android, icon buttons, chips, list rows, note cards and the date selector show the system touch ripple when pressed, as buttons and settings rows already did; iOS and web keep the pressed fade
 - Keyboard avoidance in all modals and input screens
 - Skeleton loaders and progress indicators throughout
 - Helpful empty state messages when no data exists; every empty list (My meals, supplements, AI prompts, goals, past periods, a day's data log and more) carries a button that creates the first item

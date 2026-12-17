@@ -8,6 +8,7 @@ import { Sticker } from '@/components/skin/Sticker';
 import { ListGroupContext } from '@/components/theme/ListGroup';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';
 import type { SkinBoxTone } from '@/utils/skinBox';
@@ -94,6 +95,7 @@ function ListRowBody({
 }: ListRowBodyProps) {
   const theme = useTheme();
   const displayFont = useDisplayFont();
+  const ripple = usePressRipple();
   const isChoice = selected !== undefined;
   const isGrouped = variant === 'grouped';
   const { flush } = useContext(ListGroupContext);
@@ -147,11 +149,13 @@ function ListRowBody({
     disabled,
     onPress,
     testID,
-    android_ripple: isGrouped ? { color: theme.colors.background.ink10 } : undefined,
+    ...ripple,
     style: pickedFill ? { backgroundColor: pickedFill } : undefined,
     className: `flex-row items-center gap-3 py-3 ${
       flush && isGrouped ? 'min-h-14 px-6 active:bg-ink/5' : 'px-4 active:opacity-80'
-    } ${isGrouped && !flush ? 'min-h-[52px]' : 'min-h-14'} ${surface} ${choiceBorder}`,
+    } ${isGrouped && !flush ? 'min-h-[52px]' : 'min-h-14'} ${surface} ${choiceBorder}${
+      !boxed && !isGrouped ? ' overflow-hidden' : ''
+    }`,
   };
   const content = (
     <>

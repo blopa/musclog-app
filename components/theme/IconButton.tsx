@@ -3,6 +3,7 @@ import { type AccessibilityState, Pressable } from 'react-native';
 
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -107,8 +108,9 @@ function FlatIconButton({
   testID,
 }: IconButtonProps) {
   const theme = useTheme();
-  const config = SIZE[size];
   const isMedia = variant === 'media';
+  const ripple = usePressRipple(isMedia ? 'media' : 'neutral');
+  const config = SIZE[size];
   let ink =
     color ?? flatInk ?? (isMedia ? theme.colors.text.alwaysWhite : theme.colors.text.primary);
   if (disabled) {
@@ -117,6 +119,7 @@ function FlatIconButton({
 
   return (
     <Pressable
+      {...ripple}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
@@ -125,7 +128,7 @@ function FlatIconButton({
       onPress={onPress}
       hitSlop={config.hitSlop}
       testID={testID}
-      className={`items-center justify-center active:opacity-70 ${config.box} ${SURFACE[variant]}`}
+      className={`items-center justify-center overflow-hidden active:opacity-70 ${config.box} ${SURFACE[variant]}`}
       style={isMedia ? { backgroundColor: theme.colors.overlay.scrim60 } : undefined}
     >
       <Icon size={theme.iconSize[config.icon]} color={ink} fill={filled ? ink : 'none'} />

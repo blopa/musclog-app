@@ -1,6 +1,6 @@
 # Unsitefication: making Musclog feel like a native app
 
-Status: proposed — nothing here is implemented yet, except the haptic half of U9 and M2 (shipped 2026-12-17, see `docs/DESIGN.md` → Haptics and `docs/RESEARCH.md` → Haptics and touch feedback). The Android ripple half of U9 is still open.
+Status: proposed — nothing here is implemented yet, except U9 and M2 (shipped 2026-12-17: haptics, see `docs/DESIGN.md` → Haptics, and the Android ripple on the primitives, see Press feedback on Android; `docs/RESEARCH.md` → Haptics and touch feedback has what was taken and left). `GenericCard` and the other `SkinPressable` call sites still fade only, because many of them do not clip.
 Scope: the iOS and Android app (`app/app/` and the components it renders). The marketing website
 (`app/(website)/`, `components/website/`) is out of scope.
 
@@ -361,7 +361,7 @@ milestone is shippable on its own and leaves the app consistent.
 **M2 — Haptics and ripple**
 
 - `utils/haptics.ts` added and wired into the primitives and key moments listed in U9.
-- Android ripple on the listed primitives.
+- Android ripple on the listed primitives (done: `IconButton`, `Chip`, non-grouped `ListRow`, the note cards and the date selector; not yet the other `SkinPressable` cards).
 - Done when: completing a set, logging food and finishing a workout each produce one haptic on a
   device; no haptic fires twice for one action; web is unaffected.
 

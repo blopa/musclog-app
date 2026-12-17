@@ -18,6 +18,8 @@ sources:
   - utils/skin.ts
   - utils/slabPath.ts
   - utils/feedbackHaptics.ts
+  - utils/pressRipple.ts
+  - hooks/usePressRipple.ts
   - components/skin/
   - services/themeAppIcon.ts
   - constants/themeAppIcons.js
@@ -35,6 +37,12 @@ sources:
 tests:
   - utils/__tests__/feedbackHaptics.test.ts
   - components/theme/__tests__/controlHaptics.dom.test.tsx
+  - utils/__tests__/pressRipple.test.ts
+  - hooks/__tests__/usePressRipple.test.ts
+  - components/__tests__/pressRippleCoverage.test.ts
+  - components/theme/__tests__/pressRipple.dom.test.tsx
+  - components/theme/__tests__/ListRow.ripple.dom.test.tsx
+  - components/skin/__tests__/SkinPressable.ripple.dom.test.tsx
   - constants/__tests__/themeAppIcons.test.ts
   - services/__tests__/themeAppIcon.test.ts
   - plugins/__tests__/withThemeAppIcons.test.ts
@@ -68,6 +76,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia, Scope, Retro Dark and Retro Light (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme or either skin toggle crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
 - Loggy: "Show Loggy" (the mascot on welcome, empty and celebration screens) and "Animated Loggy" (he moves a little when he appears). The AI coach keeps its own picture when Loggy is hidden.
 - Haptic feedback (`haptic_feedback`, on by default): one switch in the "Haptics" section under the Loggy section. It silences the app's touch haptics: a set logged, re-opened or skipped, saves and copies, a value stepped or a choice picked (stepper, segmented control, selection chip, tick box), the plated switch, long presses, a destructive confirmation or an undoable delete, an error snackbar, finishing a workout (a stronger pattern for a personal record), a scanned barcode and the voice hold. It does not silence the rest timer, which keeps its own "Haptic countdown" and firmness in Workout settings. Web never vibrates. On Android the cues use the platform's haptic constants, so the phone's touch-feedback setting applies too.
+- Press ripple (Android only, no setting): a pressed icon button, chip, list row, note card, date selector, settings row or button shows the system touch ripple on top of its usual pressed fade; iOS and web are unchanged. Plated themes (Retro) draw their own press travel instead, except that the settings row keeps the ripple it already had. `SkinPressable` cards that do not clip their corners get none.
 - Launcher icon: follows both the chosen theme and the Plated style toggle when changed (native only) — glossy when flat (including Retro Dark/Light with Plated style off), a clean theme-palette plated slab without Memphis doodles when plated on the other seven themes, and the Memphis retro icon when plated on Retro Dark/Light.
 - Install theme (Android): a first install through the Play listing experiment's Retro link opens in Retro Light or Retro Dark to match the device's light or dark setting (defaulting to Retro Dark if unknown), from the first screen of onboarding. The experiment is off until launched (`docs/GOOGLE_PLAY.md`).
 - Language: one of ten (`lang/locales/`): English (US), Spanish (Spain), Dutch, Portuguese (Brazil), Russian, German, French, Italian, Polish and Turkish. The picker lists each language by its name from `languageLabels`.
@@ -106,6 +115,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Picking a theme changes the background colour of the Settings screen at once and survives a reload (`settings` row with `type` `theme`).
 - Android: after picking a theme, background the app and check the launcher icon. iOS: the system alert appears on every switch.
 - Haptics: with "Haptic feedback" off, nothing in the list above vibrates on a phone (`haptic_feedback` row in `settings`); with it on, logging a set gives one success tap and finishing a workout gives a stronger pattern, two heavier pulses more after a personal record. Needs a real device: neither the simulator nor web vibrates, so Jest (`utils/__tests__/feedbackHaptics.test.ts`) only proves which call each moment makes.
+- Press ripple: needs an Android phone or emulator. On a flat theme, press and hold a Settings row, a chip, a header icon button and a note card: a soft circle spreads from the finger and stays inside the rounded shape. Press a chip row while scrolling it: no ripple flashes. On Retro the key moves instead. Not yet looked at on a device; only the props reaching `Pressable` are covered by Jest (`components/theme/__tests__/pressRipple.dom.test.tsx`).
 - Loggy: with "Show Loggy" off, a welcome or empty screen shows no mascot; the setting survives a reload (`show_loggy`).
 - Language: the labels on the Settings screen change language; the food and exercise names do not.
 - Covered by Jest: `constants/__tests__/themeAppIcons.test.ts` (icon names per theme), `services/__tests__/themeAppIcon.test.ts` (when the switch runs), `plugins/__tests__/withThemeAppIcons.test.ts` (the native icon files). Nothing covers the picker UI.
@@ -130,6 +140,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Observed: the theme picker writes the setting first, then switches the icon. A failed iOS icon switch is reported through the service's failure handler; the theme is not rolled back (`services/themeAppIcon.ts`, `VisualSettingsModal.tsx`).
 - Observed: web has no launcher icon, so a theme change there only recolours the page.
 - Observed: the crossfade needs a device run to see. Natively it takes a Skia snapshot (`makeImageFromView`) of the deepest `ThemeTransitionHost` only, the open full-screen modal or else the root screen (a screen under a full-screen modal is out of the window, and snapshotting it crashed iOS); a transparent modal is not wrapped, so nothing is drawn over it. Web uses a CSS class on `<html>` instead (`utils/themeTransition.web.ts`).
+- Intended: the Android ripple comes only from `usePressRipple` (`docs/DESIGN.md` → Press feedback on Android); its 130 ms press delay holds back the pressed fade too, and a rounded control must carry `overflow-hidden` or the ripple is square (`components/__tests__/pressRippleCoverage.test.ts` pins both lists).
 
 ## Verification status
 
