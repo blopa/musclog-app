@@ -126,7 +126,7 @@ Tools (labels from `voiceInput.command.tool.*`; the effect says what happens aft
 - No `testID` is set on the voice components, so locate controls by accessible name: the centre button is labelled "Hold to speak" (`common.a11y.holdToSpeak`), or "Open camera" when the button is the camera, and "Speech recognition is not set up" while speech is unavailable.
 - Browser automation of a real microphone is not possible. The fakes in `tests/helpers/voiceFakes.ts` replace the Web Speech API (`installFakeSpeech`: permission, hold, partial and final words, errors), the camera (`installFakeCamera`) and the AI (`installFakeAi`, which answers each reply by its schema name with a made-up key, so no real key is needed).
 - Existing automation: `tests/screenshot-voice.spec.ts` (run with `npm run screenshots:voice`) drives every voice state and tool screen with these fakes, and fails on a blank screen.
-- Its `visitDiaryFirst` step works around an open web bug: the first visit to the food diary after a page load stays blank (see `AGENTS.md`).
+- The copy-meal and search-food commands exercise the first visit to the food diary after a page load.
 
 ## Verification
 
