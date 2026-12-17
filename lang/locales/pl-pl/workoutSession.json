@@ -284,7 +284,7 @@
     },
     "recommended": "Zalecane",
     "macros": {
-      "totalCalories": "Kalorie (kcal)",
+      "totalCalories": "Kalorie ({{unit}})",
       "protein": "Białko (g)",
       "carbs": "Węglowodany netto (g)",
       "fats": "Tłuszcz (g)",

@@ -284,7 +284,7 @@
     },
     "recommended": "Aanbevolen",
     "macros": {
-      "totalCalories": "Calorieën (kcal)",
+      "totalCalories": "Calorieën ({{unit}})",
       "protein": "Eiwit (g)",
       "carbs": "Netto koolhydraten (g)",
       "fats": "Vet (g)",

@@ -1103,6 +1103,122 @@ describe('WorkoutService', () => {
       expect(workoutLog.update).toHaveBeenCalledTimes(1);
       expect(updatedVolume).toBe(1250);
     });
+
+    it('re-estimates caloriesBurned when updating sets of a completed workout', async () => {
+      const draft: any = { totalVolume: 0, caloriesBurned: 150, updatedAt: 0 };
+      const workoutLog = createMockWorkoutLog({
+        id: 'workout-1',
+        completedAt: 2000,
+        deletedAt: null,
+        totalVolume: 500,
+        caloriesBurned: 150,
+        calculateVolume: jest.fn().mockResolvedValue(1250),
+        update: jest.fn((cb: (r: any) => void) => {
+          cb(draft);
+          return Promise.resolve();
+        }),
+      });
+      const logExercise = createMockWorkoutLogExercise({
+        id: 'log-exercise-1',
+        workoutLogId: workoutLog.id,
+        exerciseId: 'ex-1',
+      });
+      const existingSet = createMockWorkoutLogSet({
+        id: 'set-1',
+        logExerciseId: logExercise.id,
+        prepareUpdate: jest.fn((cb: (r: any) => void) => {
+          cb({});
+          return {};
+        }),
+      });
+
+      installTables({
+        workout_logs: { find: jest.fn().mockResolvedValue(workoutLog) },
+        workout_log_exercises: [logExercise],
+        workout_log_sets: [existingSet],
+      });
+      const estimateSpy = jest.spyOn(WorkoutService, 'estimateWorkoutKcal').mockResolvedValue(340);
+
+      try {
+        await WorkoutService.updateWorkoutSets('workout-1', [
+          { setId: 'set-1', reps: 10, weight: 100 },
+        ]);
+
+        expect(estimateSpy).toHaveBeenCalledWith('workout-1');
+        expect(draft.totalVolume).toBe(1250);
+        expect(draft.caloriesBurned).toBe(340);
+      } finally {
+        estimateSpy.mockRestore();
+      }
+    });
+
+    it('keeps existing caloriesBurned for cardio workouts and when estimate is 0 or fails', async () => {
+      const setupLog = (overrides: Partial<any>) => {
+        const draft: any = {
+          totalVolume: 0,
+          caloriesBurned: overrides.caloriesBurned ?? 420,
+          updatedAt: 0,
+        };
+        const workoutLog = createMockWorkoutLog({
+          id: 'workout-1',
+          completedAt: 2000,
+          deletedAt: null,
+          caloriesBurned: 420,
+          calculateVolume: jest.fn().mockResolvedValue(800),
+          update: jest.fn((cb: (r: any) => void) => {
+            cb(draft);
+            return Promise.resolve();
+          }),
+          ...overrides,
+        });
+        const logExercise = createMockWorkoutLogExercise({
+          id: 'log-exercise-1',
+          workoutLogId: workoutLog.id,
+          exerciseId: 'ex-1',
+        });
+        const existingSet = createMockWorkoutLogSet({
+          id: 'set-1',
+          logExerciseId: logExercise.id,
+          prepareUpdate: jest.fn((cb: (r: any) => void) => {
+            cb({});
+            return {};
+          }),
+        });
+        installTables({
+          workout_logs: { find: jest.fn().mockResolvedValue(workoutLog) },
+          workout_log_exercises: [logExercise],
+          workout_log_sets: [existingSet],
+        });
+        return { draft };
+      };
+
+      const estimateSpy = jest.spyOn(WorkoutService, 'estimateWorkoutKcal');
+      try {
+        // Cardio watch/estimate calories are never overwritten by set estimation
+        const cardio = setupLog({ type: 'cardio', caloriesBurned: 420 });
+        await WorkoutService.updateWorkoutSets('workout-1', [{ setId: 'set-1', reps: 5 }]);
+        expect(estimateSpy).not.toHaveBeenCalled();
+        expect(cardio.draft.caloriesBurned).toBe(420);
+
+        // Zero estimate (e.g., no body weight profile) does not clobber stored calories
+        estimateSpy.mockResolvedValueOnce(0);
+        const zeroEstimate = setupLog({ caloriesBurned: 420 });
+        await WorkoutService.updateWorkoutSets('workout-1', [{ setId: 'set-1', reps: 5 }]);
+        expect(zeroEstimate.draft.caloriesBurned).toBe(420);
+
+        // Failure in calorie estimation still saves totalVolume without breaking set editing
+        estimateSpy.mockRejectedValueOnce(new Error('profile read failed'));
+        const failedEstimate = setupLog({ caloriesBurned: 420 });
+        const result = await WorkoutService.updateWorkoutSets('workout-1', [
+          { setId: 'set-1', reps: 5 },
+        ]);
+        expect(result).toEqual({ workoutLogId: 'workout-1', totalVolume: 800 });
+        expect(failedEstimate.draft.totalVolume).toBe(800);
+        expect(failedEstimate.draft.caloriesBurned).toBe(420);
+      } finally {
+        estimateSpy.mockRestore();
+      }
+    });
   });
 
   describe('updateWorkoutMetadata', () => {

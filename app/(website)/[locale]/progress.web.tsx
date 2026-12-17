@@ -43,7 +43,11 @@ import type {
 } from '@/database/services/ProgressService';
 import { useProgressData } from '@/hooks/useProgressData';
 import { useSettings } from '@/hooks/useSettings';
-import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
+import {
+  formatLocalCalendarDayIso,
+  formatUtcNormalizedDayIntl,
+  parseLocalCalendarDate,
+} from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { handleError } from '@/utils/handleError';
 ('use client');
@@ -1008,9 +1012,11 @@ export default function ProgressWebsitePage() {
                 <div className="flex items-center gap-3">
                   <input
                     type="date"
-                    value={(appliedCustomRange?.startDate ?? new Date()).toISOString().slice(0, 10)}
+                    value={formatLocalCalendarDayIso(appliedCustomRange?.startDate ?? new Date())}
                     onChange={(event) => {
-                      const nextStart = new Date(event.target.value);
+                      if (!event.target.value) return;
+                      const nextStart = parseLocalCalendarDate(event.target.value);
+                      if (Number.isNaN(nextStart.getTime())) return;
                       const end = appliedCustomRange?.endDate ?? new Date();
                       applyCustomRange(nextStart, end);
                     }}
@@ -1024,9 +1030,11 @@ export default function ProgressWebsitePage() {
                   <ChevronRight className="h-4 w-4" color={SOFT_TEXT} />
                   <input
                     type="date"
-                    value={(appliedCustomRange?.endDate ?? new Date()).toISOString().slice(0, 10)}
+                    value={formatLocalCalendarDayIso(appliedCustomRange?.endDate ?? new Date())}
                     onChange={(event) => {
-                      const nextEnd = new Date(event.target.value);
+                      if (!event.target.value) return;
+                      const nextEnd = parseLocalCalendarDate(event.target.value);
+                      if (Number.isNaN(nextEnd.getTime())) return;
                       const start = appliedCustomRange?.startDate ?? nextEnd;
                       applyCustomRange(start, nextEnd);
                     }}

@@ -55,7 +55,8 @@ type CreationStep = 'type' | 'exercise' | 'target' | 'summary';
 interface ExerciseGoalCreationModalProps {
   visible: boolean;
   onClose: () => void;
-  onSave: (data: any) => void;
+  onSave: (data: any) => void | Promise<void>;
+  isSaving?: boolean;
 }
 
 function getExerciseType(mechanicType: string, equipmentType: string): string {
@@ -80,6 +81,7 @@ export default function ExerciseGoalCreationModal({
   visible,
   onClose,
   onSave,
+  isSaving = false,
 }: ExerciseGoalCreationModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -348,9 +350,13 @@ export default function ExerciseGoalCreationModal({
     }
   };
 
-  const handleSave = () => {
+  const handleSave = useCallback(() => {
+    if (isSaving) {
+      return;
+    }
+
     const targetKg = displayToKg(parseTargetWeight(targetWeightDisplay), units);
-    onSave({
+    void onSave({
       goalType,
       exerciseId: selectedExercise?.id,
       exerciseNameSnapshot: selectedExercise?.name,
@@ -360,7 +366,19 @@ export default function ExerciseGoalCreationModal({
       targetDate: targetDate?.toISOString(),
       notes,
     });
-  };
+  }, [
+    isSaving,
+    parseTargetWeight,
+    targetWeightDisplay,
+    units,
+    onSave,
+    goalType,
+    selectedExercise,
+    current1RM,
+    sessionsPerWeek,
+    targetDate,
+    notes,
+  ]);
 
   const renderTypeStep = () => (
     <View style={{ gap: 12 }}>
@@ -801,6 +819,8 @@ export default function ExerciseGoalCreationModal({
             variant="gradientCta"
             size="md"
             width="full"
+            disabled={isSaving}
+            loading={isSaving}
             onPress={handleSave}
           />
           <Button
@@ -826,7 +846,7 @@ export default function ExerciseGoalCreationModal({
         />
       </View>
     );
-  }, [handleBack, handleNext, handleSave, selectedExercise, step, t]);
+  }, [handleBack, handleNext, handleSave, isSaving, selectedExercise, step, t]);
 
   return (
     <FullScreenModal

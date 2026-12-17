@@ -1,3 +1,4 @@
+import { subMonths } from 'date-fns';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import type { TFunction } from 'i18next';
@@ -66,10 +67,7 @@ const BLEEDING_KEYS = {
 } as const;
 
 function monthsAgo(nowMs: number, months: number): number {
-  const d = new Date(nowMs);
-  d.setMonth(d.getMonth() - months);
-
-  return localDayStartFromUtcMs(d.getTime());
+  return localDayStartFromUtcMs(subMonths(new Date(nowMs), months).getTime());
 }
 
 export function buildSummaryCopy(

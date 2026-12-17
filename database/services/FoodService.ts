@@ -368,6 +368,7 @@ export class FoodService {
       micros?: MicrosData;
     }
   ): Promise<Food> {
+    const trimmedName = name.trim();
     const nutritionBasis = options?.nutritionBasis ?? 'per_100g';
     const primarySelectedPortionId = options?.selectedPortionIds?.[0];
 
@@ -404,7 +405,7 @@ export class FoodService {
 
       const food = await database.get<Food>('foods').create((food) => {
         food.isAiGenerated = false;
-        food.name = name;
+        food.name = trimmedName;
         food.brand = brand;
         food.barcode = options?.barcode?.trim() || undefined;
         food.description = description;

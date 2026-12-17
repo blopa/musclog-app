@@ -484,6 +484,59 @@ describe('SavedForLaterService', () => {
       ]);
       expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
     });
+
+    it('reads inside database.write and skips logging when the group is already deleted on concurrent calls', async () => {
+      const group = stubGroup();
+      const item = stubItem({ id: 'i1', foodId: 'food-1', amount: 80 });
+      const items = [item];
+
+      let writeTail = Promise.resolve();
+      (mockDatabase.write as jest.Mock).mockImplementation((callback: () => unknown) => {
+        const run = writeTail.then(() => callback());
+        writeTail = run.then(
+          () => undefined,
+          () => undefined
+        );
+        return run;
+      });
+
+      const groupsCollection = makeCollection('saved_for_later_groups', { find: group });
+      const itemsCollection: CollectionStub = {
+        ...makeCollection('saved_for_later_items'),
+        query: jest.fn((...clauses: unknown[]) => {
+          itemsCollection.queryClauses.push(clauses);
+          return {
+            fetch: jest.fn(async () => {
+              await Promise.resolve();
+              return items.filter((entry) => entry.deletedAt == null);
+            }),
+          };
+        }),
+      };
+      const logsCollection = makeCollection('nutrition_logs');
+      wireDatabase({
+        saved_for_later_groups: groupsCollection,
+        saved_for_later_items: itemsCollection,
+        nutrition_logs: logsCollection,
+      });
+
+      (fetchByIds as jest.Mock).mockResolvedValue([]);
+
+      const first = SavedForLaterService.trackGroup('group-1', new Date(2026, 7, 1), 'lunch');
+      const second = SavedForLaterService.trackGroup('group-1', new Date(2026, 7, 1), 'lunch');
+
+      // Reads must not have run before entering the serialized write block.
+      expect(groupsCollection.find).not.toHaveBeenCalled();
+      expect(itemsCollection.query).not.toHaveBeenCalled();
+      expect(fetchByIds).not.toHaveBeenCalled();
+
+      await Promise.all([first, second]);
+
+      expect(logsCollection.created).toHaveLength(1);
+      expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+      expect(widgetEvents.emitNutritionWidgetUpdate).toHaveBeenCalledTimes(1);
+      expect(AsyncStorage.removeItem).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('deleteGroup', () => {

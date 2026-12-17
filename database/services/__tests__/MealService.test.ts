@@ -84,6 +84,9 @@ function makeCollection(prefix: string, options: { find?: unknown; rows?: unknow
 type Wired = {
   meals: ReturnType<typeof makeCollection>;
   mealFoods: ReturnType<typeof makeCollection>;
+  mealSubrecipes: ReturnType<typeof makeCollection>;
+  mealFoodPortions: ReturnType<typeof makeCollection>;
+  foodPortions: ReturnType<typeof makeCollection>;
   nutritionLogs: ReturnType<typeof makeCollection>;
 };
 
@@ -93,6 +96,9 @@ function wire(
     mealRows?: unknown[];
     mealFoodFind?: unknown;
     mealFoodRows?: unknown[];
+    mealSubrecipeRows?: unknown[];
+    mealFoodPortionRows?: unknown[];
+    foodPortionRows?: unknown[];
     nutritionLogRows?: unknown[];
   } = {}
 ): Wired {
@@ -101,17 +107,29 @@ function wire(
     find: options.mealFoodFind,
     rows: options.mealFoodRows,
   });
+  const mealSubrecipes = makeCollection('meal-subrecipe', {
+    rows: options.mealSubrecipeRows,
+  });
+  const mealFoodPortions = makeCollection('meal-food-portion', {
+    rows: options.mealFoodPortionRows,
+  });
+  const foodPortions = makeCollection('food-portion', {
+    rows: options.foodPortionRows,
+  });
   const nutritionLogs = makeCollection('nutrition-log', {
     rows: options.nutritionLogRows,
   });
 
   mockDatabase.get.mockImplementation(((table: string) => {
     if (table === 'meals') return meals;
+    if (table === 'meal_subrecipes') return mealSubrecipes;
+    if (table === 'meal_food_portions') return mealFoodPortions;
+    if (table === 'food_portions') return foodPortions;
     if (table === 'nutrition_logs') return nutritionLogs;
     return mealFoods;
   }) as any);
 
-  return { meals, mealFoods, nutritionLogs };
+  return { meals, mealFoods, mealSubrecipes, mealFoodPortions, foodPortions, nutritionLogs };
 }
 
 function stubMeal(overrides: Record<string, unknown> = {}, foods: unknown[] = []) {
@@ -598,22 +616,125 @@ describe('MealService', () => {
       }
     });
 
-    it('copies live foods only and starts the copy unfavourited', async () => {
-      const original = stubMeal({ isFavorite: true, isArchived: true }, [
-        stubMealFood({ id: 'live', amount: 120 }),
-        stubMealFood({ id: 'gone', deletedAt: 5 }),
-      ]);
+    it('copies live foods, imageUrl and favourite status while starting unarchived', async () => {
+      const original = stubMeal(
+        { isFavorite: true, isArchived: true, imageUrl: 'file://meal.jpg' },
+        [stubMealFood({ id: 'live', amount: 120 }), stubMealFood({ id: 'gone', deletedAt: 5 })]
+      );
       const { meals, mealFoods } = wire({ mealFind: original });
 
       const copy = await MealService.duplicateMeal('meal-1');
 
       expect(meals.created[0].name).toBe('Chicken bowl (Copy)');
-      expect(meals.created[0].isFavorite).toBe(false);
+      expect(meals.created[0].isFavorite).toBe(true);
+      expect(meals.created[0].imageUrl).toBe('file://meal.jpg');
       expect(meals.created[0].isArchived).toBe(false);
       expect(mealFoods.created).toHaveLength(1);
       expect(mealFoods.created[0]).toMatchObject({ mealId: copy.id, amount: 120 });
       expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
       expect((mockDatabase.batch as jest.Mock).mock.calls[0]).toHaveLength(2);
+    });
+
+    it('clones meal-owned portions, serving presets, and remaps portionId references', async () => {
+      const original = stubMeal({ isFavorite: true, imageUrl: 'file://bowl.png' }, [
+        stubMealFood({ id: 'mf-owned', foodId: 'food-1', amount: 1, portionId: 'owned-portion-1' }),
+        stubMealFood({ id: 'mf-shared', foodId: 'food-2', amount: 2, portionId: 'food-portion-9' }),
+      ]);
+      const { meals, mealFoods, mealFoodPortions, foodPortions } = wire({
+        mealFind: original,
+        foodPortionRows: [
+          {
+            id: 'owned-portion-1',
+            name: '1 bowl',
+            gramWeight: 350,
+            icon: 'bowl',
+            source: 'custom',
+            kind: 'mass',
+            scope: 'private',
+            ownerType: 'meal',
+            ownerId: 'meal-1',
+          },
+          {
+            id: 'owned-portion-deleted',
+            name: 'Old bowl',
+            source: 'custom',
+            kind: 'named',
+            scope: 'private',
+            ownerType: 'meal',
+            ownerId: 'meal-1',
+            deletedAt: 10,
+          },
+        ],
+        mealFoodPortionRows: [
+          {
+            id: 'mfp-1',
+            mealId: 'meal-1',
+            foodPortionId: 'owned-portion-1',
+            isDefault: true,
+          },
+          {
+            id: 'mfp-2',
+            mealId: 'meal-1',
+            foodPortionId: 'global-100g',
+            isDefault: false,
+          },
+          {
+            id: 'mfp-gone',
+            mealId: 'meal-1',
+            foodPortionId: 'owned-portion-1',
+            isDefault: false,
+            deletedAt: 10,
+          },
+        ],
+      });
+
+      const copy = await MealService.duplicateMeal('meal-1');
+
+      expect(meals.created[0]).toMatchObject({
+        isFavorite: true,
+        imageUrl: 'file://bowl.png',
+      });
+      expect(foodPortions.created).toHaveLength(1);
+      const clonedPortion = foodPortions.created[0];
+      expect(clonedPortion).toMatchObject({
+        name: '1 bowl',
+        gramWeight: 350,
+        icon: 'bowl',
+        source: 'custom',
+        kind: 'mass',
+        scope: 'private',
+        ownerType: 'meal',
+        ownerId: copy.id,
+      });
+
+      expect(mealFoodPortions.created).toEqual([
+        expect.objectContaining({
+          mealId: copy.id,
+          foodPortionId: clonedPortion.id,
+          isDefault: true,
+        }),
+        expect.objectContaining({
+          mealId: copy.id,
+          foodPortionId: 'global-100g',
+          isDefault: false,
+        }),
+      ]);
+
+      expect(mealFoods.created).toEqual([
+        expect.objectContaining({
+          mealId: copy.id,
+          foodId: 'food-1',
+          portionId: clonedPortion.id,
+        }),
+        expect.objectContaining({
+          mealId: copy.id,
+          foodId: 'food-2',
+          portionId: 'food-portion-9',
+        }),
+      ]);
+
+      expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+      expect((mockDatabase.batch as jest.Mock).mock.calls[0]).toHaveLength(6);
     });
 
     it('honours an explicit new name and carries the recipe shape across', async () => {

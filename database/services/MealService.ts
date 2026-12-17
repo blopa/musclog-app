@@ -3,8 +3,10 @@ import { type Model, Q } from '@nozbe/watermelondb';
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { database } from '@/database/database-instance';
 import { fetchSearchPage, nameSearch } from '@/database/likeSearch';
+import FoodPortion from '@/database/models/FoodPortion';
 import Meal from '@/database/models/Meal';
 import MealFood from '@/database/models/MealFood';
+import MealFoodPortion from '@/database/models/MealFoodPortion';
 import MealSubrecipe from '@/database/models/MealSubrecipe';
 import NutritionLog from '@/database/models/NutritionLog';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
@@ -332,14 +334,28 @@ export class MealService {
       throw new Error('Cannot duplicate deleted meal');
     }
 
-    const [originalFoods, originalSubrecipes] = await Promise.all([
-      originalMeal.mealFoods.fetch(),
-      originalMeal.subrecipes.fetch(),
-    ]);
-    const now = Date.now();
     const mealCollection = database.get<Meal>('meals');
     const mealFoodCollection = database.get<MealFood>('meal_foods');
     const subrecipeCollection = database.get<MealSubrecipe>('meal_subrecipes');
+    const mealPortionCollection = database.get<MealFoodPortion>('meal_food_portions');
+    const foodPortionCollection = database.get<FoodPortion>('food_portions');
+
+    const [originalFoods, originalSubrecipes, originalMealPortionLinks, originalOwnedPortions] =
+      await Promise.all([
+        originalMeal.mealFoods.fetch(),
+        originalMeal.subrecipes.fetch(),
+        mealPortionCollection
+          .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
+          .fetch(),
+        foodPortionCollection
+          .query(
+            Q.where('owner_type', 'meal'),
+            Q.where('owner_id', mealId),
+            Q.where('deleted_at', Q.eq(null))
+          )
+          .fetch(),
+      ]);
+    const now = Date.now();
 
     const newMeal = mealCollection.prepareCreate((meal) => {
       applyMealFields(
@@ -347,7 +363,9 @@ export class MealService {
         {
           name: newName || i18n.t('common.copyName', { name: originalMeal.name }),
           description: originalMeal.description ?? '',
+          imageUrl: originalMeal.imageUrl,
           isAiGenerated: false,
+          isFavorite: Boolean(originalMeal.isFavorite),
           preparedWeightGrams: originalMeal.preparedWeightGrams,
           nutritionBasis: originalMeal.nutritionBasis ?? 'per_recipe',
           recipeServingsCount: originalMeal.recipeServingsCount ?? 1,
@@ -359,6 +377,38 @@ export class MealService {
       );
     });
 
+    const portionIdMap = new Map<string, string>();
+    const newOwnedPortions = originalOwnedPortions
+      .filter((portion) => !portion.deletedAt)
+      .map((portion) => {
+        const cloned = foodPortionCollection.prepareCreate((newPortion) => {
+          newPortion.name = portion.name;
+          newPortion.gramWeight = portion.gramWeight;
+          newPortion.icon = portion.icon;
+          newPortion.source = portion.source;
+          newPortion.kind = portion.kind;
+          newPortion.scope = portion.scope;
+          newPortion.ownerType = 'meal';
+          newPortion.ownerId = newMeal.id;
+          newPortion.createdAt = now;
+          newPortion.updatedAt = now;
+        });
+        portionIdMap.set(portion.id, cloned.id);
+        return cloned;
+      });
+
+    const newMealPortionLinks = originalMealPortionLinks
+      .filter((link) => !link.deletedAt)
+      .map((link) =>
+        mealPortionCollection.prepareCreate((newLink) => {
+          newLink.mealId = newMeal.id;
+          newLink.foodPortionId = portionIdMap.get(link.foodPortionId) ?? link.foodPortionId;
+          newLink.isDefault = link.isDefault;
+          newLink.createdAt = now;
+          newLink.updatedAt = now;
+        })
+      );
+
     const newMealFoods = originalFoods
       .filter((mf) => !mf.deletedAt)
       .map((mf) =>
@@ -366,7 +416,9 @@ export class MealService {
           newMealFood.mealId = newMeal.id;
           newMealFood.foodId = mf.foodId;
           newMealFood.amount = mf.amount;
-          newMealFood.portionId = mf.portionId;
+          newMealFood.portionId = mf.portionId
+            ? (portionIdMap.get(mf.portionId) ?? mf.portionId)
+            : undefined;
           newMealFood.enteredUnit = mf.enteredUnit;
           newMealFood.enteredAmount = mf.enteredAmount;
           newMealFood.createdAt = now;
@@ -387,7 +439,13 @@ export class MealService {
       );
 
     await database.write(async () => {
-      await database.batch(newMeal, ...newMealFoods, ...newSubrecipes);
+      await database.batch(
+        newMeal,
+        ...newOwnedPortions,
+        ...newMealPortionLinks,
+        ...newMealFoods,
+        ...newSubrecipes
+      );
     });
     return newMeal;
   }

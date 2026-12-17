@@ -278,6 +278,17 @@ export class WorkoutService {
     return await this.getCompletedWorkoutCount(getRollingWeeklyWorkoutRange(date));
   }
 
+  private static async tryEstimateWorkoutKcal(workoutLogId: string): Promise<number | undefined> {
+    try {
+      const totalKcal = await this.estimateWorkoutKcal(workoutLogId);
+      return totalKcal > 0 ? totalKcal : undefined;
+    } catch (err) {
+      console.warn('MWEM calorie calculation failed:', err);
+      handleError(err, 'WorkoutService.calculateMwemCalories');
+      return undefined;
+    }
+  }
+
   static async estimateWorkoutKcal(
     workoutLogId: string,
     profile?: WorkoutEnergyProfile
@@ -399,18 +410,13 @@ export class WorkoutService {
 
         const completedWorkout = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
 
-        try {
-          const totalKcal = await this.estimateWorkoutKcal(workoutLogId);
-          if (totalKcal > 0) {
-            await database.write(async () => {
-              await completedWorkout.update((log) => {
-                log.caloriesBurned = totalKcal;
-              });
+        const totalKcal = await this.tryEstimateWorkoutKcal(workoutLogId);
+        if (totalKcal !== undefined) {
+          await database.write(async () => {
+            await completedWorkout.update((log) => {
+              log.caloriesBurned = totalKcal;
             });
-          }
-        } catch (err) {
-          console.warn('MWEM calorie calculation failed:', err);
-          handleError(err, 'WorkoutService.calculateMwemCalories');
+          });
         }
 
         const personalRecords = await WorkoutAnalytics.detectPersonalRecords(completedWorkout);
@@ -847,9 +853,18 @@ export class WorkoutService {
 
       const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
       const finalTotal = await workoutLog.calculateVolume(bodyWeightKg);
+      const estimatedKcal =
+        workoutLog.completedAt != null && workoutLog.type !== 'cardio'
+          ? await this.tryEstimateWorkoutKcal(workoutLogId)
+          : undefined;
       await database.write(async () => {
         await workoutLog.update((record) => {
           record.totalVolume = finalTotal;
+
+          if (estimatedKcal !== undefined) {
+            record.caloriesBurned = estimatedKcal;
+          }
+
           record.updatedAt = Date.now();
         });
       });

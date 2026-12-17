@@ -237,6 +237,93 @@ describe('ExerciseGoalService', () => {
       expect((created as any).timezone).toMatch(/^[+-]\d{2}:\d{2}$/);
       expect((created as any).createdAt).toBe((created as any).updatedAt);
     });
+
+    it('reads existing goals inside the write so concurrent 1RM and consistency saves leave only one active goal', async () => {
+      const records: any[] = [];
+      let writeTail = Promise.resolve();
+      (mockDatabase.write as jest.Mock).mockImplementation(
+        (callback: (writer?: unknown) => unknown) => {
+          const run = writeTail.then(() =>
+            callback({ callWriter: (work: () => unknown) => Promise.resolve(work()) })
+          );
+          writeTail = run.then(
+            () => undefined,
+            () => undefined
+          );
+          return run;
+        }
+      );
+
+      const matchesClause = (record: any, clause: any) => {
+        if (!clause || clause.kind === 'take') {
+          return true;
+        }
+
+        const fieldMap: Record<string, string> = {
+          exercise_id: 'exerciseId',
+          goal_type: 'goalType',
+          effective_until: 'effectiveUntil',
+          deleted_at: 'deletedAt',
+        };
+        const value = record[fieldMap[clause.field]];
+        if (clause.condition?.kind === 'eq') {
+          return clause.condition.value === null ? value == null : value === clause.condition.value;
+        }
+
+        return value === clause.condition;
+      };
+
+      const query = jest.fn((...clauses: any[]) => ({
+        fetch: jest.fn(async () => {
+          await Promise.resolve();
+          const filtered = records.filter((record) =>
+            clauses.every((clause) => matchesClause(record, clause))
+          );
+          const takeClause = clauses.find((clause) => clause?.kind === 'take');
+          return takeClause ? filtered.slice(0, takeClause.count) : filtered;
+        }),
+      }));
+
+      mockDatabase.get.mockReturnValue({
+        query,
+        create: jest.fn((callback: (r: any) => void) => {
+          const record = stubGoal({ id: `goal-${records.length + 1}` });
+          callback(record);
+          records.push(record);
+          return record;
+        }),
+      } as any);
+
+      await Promise.all([
+        ExerciseGoalService.saveGoal({ goalType: '1rm', exerciseId: 'ex-1', targetWeight: 100 }),
+        ExerciseGoalService.saveGoal({ goalType: '1rm', exerciseId: 'ex-1', targetWeight: 110 }),
+      ]);
+
+      const active1rm = records.filter((r) => r.goalType === '1rm' && r.effectiveUntil === null);
+      const superseded1rm = records.filter(
+        (r) => r.goalType === '1rm' && typeof r.effectiveUntil === 'number'
+      );
+      expect(active1rm).toHaveLength(1);
+      expect(active1rm[0].targetWeight).toBe(110);
+      expect(superseded1rm).toHaveLength(1);
+      expect(superseded1rm[0].targetWeight).toBe(100);
+
+      await Promise.all([
+        ExerciseGoalService.saveGoal({ goalType: 'consistency', targetSessionsPerWeek: 3 }),
+        ExerciseGoalService.saveGoal({ goalType: 'consistency', targetSessionsPerWeek: 5 }),
+      ]);
+
+      const activeConsistency = records.filter(
+        (r) => r.goalType === 'consistency' && r.effectiveUntil === null
+      );
+      const supersededConsistency = records.filter(
+        (r) => r.goalType === 'consistency' && typeof r.effectiveUntil === 'number'
+      );
+      expect(activeConsistency).toHaveLength(1);
+      expect(activeConsistency[0].targetSessionsPerWeek).toBe(5);
+      expect(supersededConsistency).toHaveLength(1);
+      expect(supersededConsistency[0].targetSessionsPerWeek).toBe(3);
+    });
   });
 
   describe('updateGoal', () => {

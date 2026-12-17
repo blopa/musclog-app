@@ -1,5 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
@@ -81,50 +81,88 @@ export function useExercises({
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [currentOffset, setCurrentOffset] = useState(0);
+
+  const requestIdRef = useRef(0);
+  const isLoadingMoreRef = useRef(false);
+  const isLoadingRef = useRef(false);
+  const offsetRef = useRef(0);
 
   const loadInitialExercises = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+    isLoadingMoreRef.current = false;
+    setIsLoadingMore(false);
+
     if (!visible) {
+      isLoadingRef.current = false;
+      offsetRef.current = 0;
       setIsLoading(false);
       return;
     }
 
+    isLoadingRef.current = true;
     setIsLoading(true);
-    setCurrentOffset(0);
+    offsetRef.current = 0;
 
     // Wait for the next animation frame so React commits the loading state to screen
     // before the heavy DB work starts (React 18 automatic batching would otherwise
     // coalesce setIsLoading(true) + setIsLoading(false) into a single no-op render)
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    if (requestId !== requestIdRef.current) {
+      return;
+    }
 
     try {
       let exercisesList: Exercise[];
 
       if (mode === 'search' && searchTerm) {
         exercisesList = await ExerciseService.searchExercises(searchTerm);
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
         setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        offsetRef.current = exercisesList.length;
       } else if (mode === 'by-muscle' && muscleGroup) {
         exercisesList = await ExerciseService.getExercisesByMuscleGroup(muscleGroup);
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
         setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        offsetRef.current = exercisesList.length;
       } else if (mode === 'by-equipment' && equipmentType) {
         exercisesList = await ExerciseService.getExercisesByEquipmentType(equipmentType);
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
         setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        offsetRef.current = exercisesList.length;
       } else if (mode === 'by-mechanic' && mechanicType) {
         exercisesList = await ExerciseService.getExercisesByMechanicType(mechanicType);
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
         setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        offsetRef.current = exercisesList.length;
       } else if (mode === 'frequent') {
         exercisesList = await ExerciseService.getFrequentlyUsedExercises(initialLimit);
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
         setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        offsetRef.current = exercisesList.length;
       } else {
         if (getAll) {
           exercisesList = await ExerciseService.getAllExercises();
+          if (requestId !== requestIdRef.current) {
+            return;
+          }
+
           setHasMore(false);
-          setCurrentOffset(exercisesList.length);
+          offsetRef.current = exercisesList.length;
         } else {
           const filters = {
             muscleGroup: muscleGroup || undefined,
@@ -136,9 +174,13 @@ export function useExercises({
             0,
             filters
           );
+          if (requestId !== requestIdRef.current) {
+            return;
+          }
+
           exercisesList = page.slice(0, initialLimit);
           setHasMore(page.length > initialLimit);
-          setCurrentOffset(exercisesList.length);
+          offsetRef.current = exercisesList.length;
         }
       }
 
@@ -148,12 +190,19 @@ export function useExercises({
 
       setExercises(exercisesList);
     } catch (err) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       handleError(err, 'useExercises.loadExercises');
       console.error('Error loading exercises:', err);
       setExercises([]);
       setHasMore(false);
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) {
+        isLoadingRef.current = false;
+        setIsLoading(false);
+      }
     }
   }, [
     visible,
@@ -168,13 +217,26 @@ export function useExercises({
   ]);
 
   const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore || !visible || getAll || mode !== 'list') {
+    if (
+      isLoadingMoreRef.current ||
+      isLoadingMore ||
+      isLoadingRef.current ||
+      !hasMore ||
+      !visible ||
+      getAll ||
+      mode !== 'list'
+    ) {
       return;
     }
 
+    const requestId = requestIdRef.current;
+    isLoadingMoreRef.current = true;
     setIsLoadingMore(true);
 
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
+    if (requestId !== requestIdRef.current) {
+      return;
+    }
 
     try {
       const filters = {
@@ -182,11 +244,16 @@ export function useExercises({
         searchTerm: searchTerm?.trim() || undefined,
         ...listArrayFilters,
       };
+      const requestOffset = offsetRef.current;
       const page = await ExerciseService.getExercisesPaginatedFiltered(
         batchSize + 1,
-        currentOffset,
+        requestOffset,
         filters
       );
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       const moreExercises = page.slice(0, batchSize);
 
       if (moreExercises.length === 0) {
@@ -195,20 +262,26 @@ export function useExercises({
       }
 
       setExercises((prev) => [...prev, ...moreExercises]);
-      setCurrentOffset((prev) => prev + moreExercises.length);
+      offsetRef.current = requestOffset + moreExercises.length;
       setHasMore(page.length > batchSize);
     } catch (err) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       handleError(err, 'useExercises.loadMoreExercises');
       console.error('Error loading more exercises:', err);
       setHasMore(false);
     } finally {
-      setIsLoadingMore(false);
+      if (requestId === requestIdRef.current) {
+        isLoadingMoreRef.current = false;
+        setIsLoadingMore(false);
+      }
     }
   }, [
     isLoadingMore,
     hasMore,
     visible,
-    currentOffset,
     batchSize,
     mode,
     getAll,
@@ -231,7 +304,11 @@ export function useExercises({
         run();
       }
 
-      return;
+      return () => {
+        requestIdRef.current += 1;
+        isLoadingMoreRef.current = false;
+        isLoadingRef.current = false;
+      };
     }
 
     let query = database
@@ -261,7 +338,12 @@ export function useExercises({
 
     runInit();
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      requestIdRef.current += 1;
+      isLoadingMoreRef.current = false;
+      isLoadingRef.current = false;
+    };
   }, [
     enableReactivity,
     visible,

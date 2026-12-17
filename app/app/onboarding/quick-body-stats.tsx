@@ -27,6 +27,7 @@ import {
 } from '@/services/healthBodyMetricsPrefill';
 import { readQuickSetupData, saveQuickBodyProfile } from '@/services/quickSetup';
 import { formatLocalCalendarMonthDayShortIntl } from '@/utils/calendarDate';
+import { handleError } from '@/utils/handleError';
 import {
   canSkipBodyScreen,
   type HealthProfile,
@@ -167,6 +168,8 @@ export default function QuickBodyStatsScreen() {
     setIsReadingHealth(true);
     setHealthNote(null);
     const platform = healthPlatformKey();
+    let profile: HealthProfile;
+    let now: number;
     try {
       const { grantedAny } = await requestHealthProfileAccess();
       if (!grantedAny) {
@@ -175,29 +178,40 @@ export default function QuickBodyStatsScreen() {
       }
 
       healthGrantedRef.current = true;
-      const now = Date.now();
-      const profile = usableHealthProfile(await fetchHealthProfile(now));
-      setForm((current) => withHealthProfile(current, profile, units, now));
-
-      if (!isEditMode && canSkipBodyScreen(profile, now)) {
-        await submit(withHealthProfile(form, profile, units, now));
-        return;
-      }
-
-      setHealthNote(healthNoteText(profile, now));
+      now = Date.now();
+      profile = usableHealthProfile(await fetchHealthProfile(now));
     } catch (error) {
       console.error('Error reading Health profile in quick body stats:', error);
       setHealthNote(t(DENIED_COPY[platform]));
+      return;
     } finally {
       setIsReadingHealth(false);
     }
+
+    setForm((current) => withHealthProfile(current, profile, units, now));
+
+    if (!isEditMode && canSkipBodyScreen(profile, now)) {
+      try {
+        await submit(withHealthProfile(form, profile, units, now));
+      } catch (error) {
+        handleError(error, 'quickBodyStats.saveHealthProfile', {
+          snackbarMessage: t('errors.somethingWentWrong'),
+        });
+      }
+
+      return;
+    }
+
+    setHealthNote(healthNoteText(profile, now));
   };
 
   const handleContinue = async () => {
     try {
       await submit(form);
     } catch (e) {
-      console.error('Error in quick body stats:', e);
+      handleError(e, 'quickBodyStats.handleContinue', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     }
   };
 

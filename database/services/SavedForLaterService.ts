@@ -145,17 +145,24 @@ export class SavedForLaterService {
     return groups.map((group) => ({ group, items: itemsByGroupId.get(group.id) ?? [] }));
   }
 
+  private static async fetchGroupWithItems(groupId: string): Promise<{
+    group: SavedForLaterGroup;
+    items: SavedForLaterItem[];
+  }> {
+    const group = await database.get<SavedForLaterGroup>('saved_for_later_groups').find(groupId);
+    const items = await database
+      .get<SavedForLaterItem>('saved_for_later_items')
+      .query(Q.where('group_id', groupId), Q.where('deleted_at', Q.eq(null)))
+      .fetch();
+    return { group, items };
+  }
+
   static async getGroupWithItems(groupId: string): Promise<{
     group: SavedForLaterGroup;
     items: SavedForLaterItem[];
   }> {
     return withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
-      const group = await database.get<SavedForLaterGroup>('saved_for_later_groups').find(groupId);
-      const items = await database
-        .get<SavedForLaterItem>('saved_for_later_items')
-        .query(Q.where('group_id', groupId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-      return { group, items };
+      return await this.fetchGroupWithItems(groupId);
     });
   }
 
@@ -173,67 +180,79 @@ export class SavedForLaterService {
     targetMealType: MealType
   ): Promise<void> {
     const consumed = consumedDateTimeOnDay(targetDate);
-    const { group, items } = await this.getGroupWithItems(groupId);
-    const foodIds = items.map((item) => item.foodId).filter((id): id is string => Boolean(id));
-    const portionIds = items
-      .map((item) => item.portionId)
-      .filter((id): id is string => Boolean(id));
 
-    const [foods, portions] = await Promise.all([
-      foodIds.length > 0 ? fetchByIds<Food>('foods', 'id', foodIds) : Promise.resolve([]),
-      portionIds.length > 0
-        ? fetchByIds<FoodPortion>('food_portions', 'id', portionIds)
-        : Promise.resolve([]),
-    ]);
-    const foodById = new Map((foods ?? []).map((food) => [food.id, food]));
-    const portionById = new Map((portions ?? []).map((portion) => [portion.id, portion]));
+    const tracked = await withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
+      return await database.write(async () => {
+        const { group, items } = await this.fetchGroupWithItems(groupId);
+        if (group.deletedAt != null) {
+          return false;
+        }
 
-    await database.write(async () => {
-      const now = Date.now();
+        const foodIds = items.map((item) => item.foodId).filter((id): id is string => Boolean(id));
+        const portionIds = items
+          .map((item) => item.portionId)
+          .filter((id): id is string => Boolean(id));
 
-      const logsPrepared = items.map((item) =>
-        database.get<NutritionLog>('nutrition_logs').prepareCreate((log) => {
-          const food = item.foodId ? foodById.get(item.foodId) : undefined;
-          const portion = item.portionId ? portionById.get(item.portionId) : undefined;
-          const isPerServing =
-            food?.nutritionBasis === 'per_serving' ||
-            (item.portionId != null && portion != null && portion.gramWeight == null);
+        const [foods, portions] = await Promise.all([
+          foodIds.length > 0 ? fetchByIds<Food>('foods', 'id', foodIds) : Promise.resolve([]),
+          portionIds.length > 0
+            ? fetchByIds<FoodPortion>('food_portions', 'id', portionIds)
+            : Promise.resolve([]),
+        ]);
+        const foodById = new Map((foods ?? []).map((food) => [food.id, food]));
+        const portionById = new Map((portions ?? []).map((portion) => [portion.id, portion]));
 
-          log.foodId = item.foodId!;
-          log.date = consumed.timestamp;
-          log.timezone = consumed.timezone;
-          log.type = targetMealType;
-          log.amount = item.amount;
-          log.portionId = item.portionId;
-          log.snapshotBasis = isPerServing ? 'per_serving' : 'per_100g';
-          log.loggedFoodNameRaw = item.loggedFoodNameRaw;
-          log.loggedCaloriesRaw = item.loggedCaloriesRaw;
-          log.loggedProteinRaw = item.loggedProteinRaw;
-          log.loggedCarbsRaw = item.loggedCarbsRaw;
-          log.loggedFatRaw = item.loggedFatRaw;
-          log.loggedFiberRaw = item.loggedFiberRaw;
-          log.loggedMicrosRaw = item.loggedMicrosRaw;
-          log.groupId = item.originalGroupId || undefined;
-          log.loggedMealName = item.loggedMealName || undefined;
-          log.createdAt = now;
-          log.updatedAt = now;
-        })
-      );
+        const now = Date.now();
 
-      const groupToDelete = group.prepareUpdate((record) => {
-        record.deletedAt = now;
-        record.updatedAt = now;
-      });
+        const logsPrepared = items.map((item) =>
+          database.get<NutritionLog>('nutrition_logs').prepareCreate((log) => {
+            const food = item.foodId ? foodById.get(item.foodId) : undefined;
+            const portion = item.portionId ? portionById.get(item.portionId) : undefined;
+            const isPerServing =
+              food?.nutritionBasis === 'per_serving' ||
+              (item.portionId != null && portion != null && portion.gramWeight == null);
 
-      const itemsToDelete = items.map((item) =>
-        item.prepareUpdate((record) => {
+            log.foodId = item.foodId!;
+            log.date = consumed.timestamp;
+            log.timezone = consumed.timezone;
+            log.type = targetMealType;
+            log.amount = item.amount;
+            log.portionId = item.portionId;
+            log.snapshotBasis = isPerServing ? 'per_serving' : 'per_100g';
+            log.loggedFoodNameRaw = item.loggedFoodNameRaw;
+            log.loggedCaloriesRaw = item.loggedCaloriesRaw;
+            log.loggedProteinRaw = item.loggedProteinRaw;
+            log.loggedCarbsRaw = item.loggedCarbsRaw;
+            log.loggedFatRaw = item.loggedFatRaw;
+            log.loggedFiberRaw = item.loggedFiberRaw;
+            log.loggedMicrosRaw = item.loggedMicrosRaw;
+            log.groupId = item.originalGroupId || undefined;
+            log.loggedMealName = item.loggedMealName || undefined;
+            log.createdAt = now;
+            log.updatedAt = now;
+          })
+        );
+
+        const groupToDelete = group.prepareUpdate((record) => {
           record.deletedAt = now;
           record.updatedAt = now;
-        })
-      );
+        });
 
-      await database.batch(...logsPrepared, groupToDelete, ...itemsToDelete);
+        const itemsToDelete = items.map((item) =>
+          item.prepareUpdate((record) => {
+            record.deletedAt = now;
+            record.updatedAt = now;
+          })
+        );
+
+        await database.batch(...logsPrepared, groupToDelete, ...itemsToDelete);
+        return true;
+      });
     });
+
+    if (!tracked) {
+      return;
+    }
 
     triggerWidgetUpdate();
     await invalidateMacroStreakCache();

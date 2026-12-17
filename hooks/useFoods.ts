@@ -1,5 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
@@ -48,57 +48,93 @@ export function useFoods({
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [currentOffset, setCurrentOffset] = useState(0);
   const [totalCount, setTotalCount] = useState<number | undefined>();
 
+  const requestIdRef = useRef(0);
+  const isLoadingMoreRef = useRef(false);
+  const isLoadingRef = useRef(false);
+  const offsetRef = useRef(0);
+
   const loadInitialFoods = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+    isLoadingMoreRef.current = false;
+    setIsLoadingMore(false);
+
     if (!visible) {
+      isLoadingRef.current = false;
+      offsetRef.current = 0;
       setIsLoading(false);
       return;
     }
 
+    isLoadingRef.current = true;
     setIsLoading(true);
-    setCurrentOffset(0);
+    offsetRef.current = 0;
 
     try {
       let foodsList: Food[];
 
       if (mode === 'search' && searchTerm) {
         foodsList = await FoodService.searchFoods(searchTerm);
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
         setHasMore(false);
-        setCurrentOffset(foodsList.length);
+        offsetRef.current = foodsList.length;
       } else if (mode === 'favorites') {
         foodsList = await FoodService.getFavoriteFoods();
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
         setHasMore(false);
-        setCurrentOffset(foodsList.length);
+        offsetRef.current = foodsList.length;
       } else {
         if (getAll) {
           foodsList = await FoodService.getAllFoods();
+          if (requestId !== requestIdRef.current) {
+            return;
+          }
+
           setHasMore(false);
           setTotalCount(foodsList.length);
         } else {
           const allFoods = await FoodService.getAllFoods();
+          if (requestId !== requestIdRef.current) {
+            return;
+          }
+
           foodsList = allFoods.slice(0, initialLimit);
           setHasMore(allFoods.length > initialLimit);
-          setCurrentOffset(initialLimit);
+          offsetRef.current = initialLimit;
           setTotalCount(allFoods.length);
         }
       }
 
       setFoods(foodsList);
     } catch (err) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       handleError(err, 'useFoods.loadFoods');
       console.error('Error loading foods:', err);
       setFoods([]);
       setHasMore(false);
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) {
+        isLoadingRef.current = false;
+        setIsLoading(false);
+      }
     }
   }, [visible, mode, searchTerm, initialLimit, getAll]);
 
   const loadMore = useCallback(async () => {
     if (
+      isLoadingMoreRef.current ||
       isLoadingMore ||
+      isLoadingRef.current ||
       !hasMore ||
       !visible ||
       getAll ||
@@ -108,24 +144,33 @@ export function useFoods({
       return;
     }
 
+    const requestId = requestIdRef.current;
+    isLoadingMoreRef.current = true;
     setIsLoadingMore(true);
 
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
+    if (requestId !== requestIdRef.current) {
+      return;
+    }
 
     try {
+      const requestOffset = offsetRef.current;
       const allFoods = await FoodService.getAllFoods();
-      const moreFoods = allFoods.slice(currentOffset, currentOffset + batchSize);
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
+      const moreFoods = allFoods.slice(requestOffset, requestOffset + batchSize);
 
       if (moreFoods.length === 0) {
         setHasMore(false);
-        setIsLoadingMore(false);
         return;
       }
 
       setFoods((prev) => [...prev, ...moreFoods]);
 
-      const newOffset = currentOffset + moreFoods.length;
-      setCurrentOffset(newOffset);
+      const newOffset = requestOffset + moreFoods.length;
+      offsetRef.current = newOffset;
 
       if (moreFoods.length < batchSize) {
         setHasMore(false);
@@ -133,13 +178,20 @@ export function useFoods({
         setHasMore(newOffset < allFoods.length);
       }
     } catch (err) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       handleError(err, 'useFoods.loadMoreFoods');
       console.error('Error loading more foods:', err);
       setHasMore(false);
     } finally {
-      setIsLoadingMore(false);
+      if (requestId === requestIdRef.current) {
+        isLoadingMoreRef.current = false;
+        setIsLoadingMore(false);
+      }
     }
-  }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, mode, getAll]);
+  }, [isLoadingMore, hasMore, visible, batchSize, mode, getAll]);
 
   const refresh = useCallback(async () => {
     await loadInitialFoods();
@@ -155,7 +207,11 @@ export function useFoods({
         run();
       }
 
-      return;
+      return () => {
+        requestIdRef.current += 1;
+        isLoadingMoreRef.current = false;
+        isLoadingRef.current = false;
+      };
     }
 
     let query = database
@@ -193,7 +249,12 @@ export function useFoods({
 
     runInit();
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      requestIdRef.current += 1;
+      isLoadingMoreRef.current = false;
+      isLoadingRef.current = false;
+    };
   }, [enableReactivity, visible, mode, brand, source, sortBy, sortOrder, loadInitialFoods]);
 
   const result = useMemo(

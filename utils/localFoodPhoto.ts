@@ -1,6 +1,7 @@
 import { median } from 'simple-statistics';
 
 import { normalizeFoodName } from './foodName';
+import { truncateCodePoints } from './truncateCodePoints';
 
 export const MAX_IDENTIFIED_FOODS = 12;
 export const MIN_IDENTIFIED_GRAMS = 5;
@@ -158,7 +159,7 @@ export function parseIdentifiedFoods(value: unknown): IdentifiedFood[] {
     const rawName = (entry as { name?: unknown }).name;
     const name =
       typeof rawName === 'string'
-        ? rawName.trim().replace(/\s+/g, ' ').slice(0, MAX_IDENTIFIED_NAME_CHARS)
+        ? truncateCodePoints(rawName.trim().replace(/\s+/g, ' '), MAX_IDENTIFIED_NAME_CHARS)
         : '';
     if (!name) {
       continue;
@@ -168,7 +169,7 @@ export function parseIdentifiedFoods(value: unknown): IdentifiedFood[] {
     const rawEnglish = (entry as { englishName?: unknown }).englishName;
     const read =
       typeof rawEnglish === 'string'
-        ? rawEnglish.trim().replace(/\s+/g, ' ').slice(0, MAX_IDENTIFIED_NAME_CHARS)
+        ? truncateCodePoints(rawEnglish.trim().replace(/\s+/g, ' '), MAX_IDENTIFIED_NAME_CHARS)
         : '';
     const key = normalizeFoodName(name);
     const existing = byName.get(key);
@@ -334,9 +335,10 @@ export function photoMealName(names: readonly string[]): string | undefined {
 
   const joined = unique.join(', ');
   const name =
-    joined.length <= MAX_IDENTIFIED_NAME_CHARS
+    Array.from(joined).length <= MAX_IDENTIFIED_NAME_CHARS
       ? joined
-      : `${joined.slice(0, MAX_IDENTIFIED_NAME_CHARS).replace(/[,\s]+(?:[^\s,]\S*)?$/, '')}…`;
+      : `${truncateCodePoints(joined, MAX_IDENTIFIED_NAME_CHARS).replace(/[,\s]+(?:[^\s,]\S*)?$/, '')}…`;
 
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  const [first = '', ...rest] = Array.from(name);
+  return first.toUpperCase() + rest.join('');
 }

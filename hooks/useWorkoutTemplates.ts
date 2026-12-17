@@ -1,5 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { WorkoutTemplateRepository } from '@/database';
@@ -70,17 +70,29 @@ export function useWorkoutTemplates({
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [currentOffset, setCurrentOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
+  const requestIdRef = useRef(0);
+  const allRequestIdRef = useRef(0);
+  const isLoadingMoreRef = useRef(false);
+  const isLoadingRef = useRef(false);
+  const offsetRef = useRef(0);
+
   const loadInitialTemplates = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+    isLoadingMoreRef.current = false;
+    setIsLoadingMore(false);
+
     if (!visible) {
+      isLoadingRef.current = false;
+      offsetRef.current = 0;
       setIsLoading(false);
       return;
     }
 
+    isLoadingRef.current = true;
     setIsLoading(true);
-    setCurrentOffset(0);
+    offsetRef.current = 0;
     setError(null);
 
     try {
@@ -92,6 +104,10 @@ export function useWorkoutTemplates({
           undefined,
           scope
         );
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
         setHasMore(false);
       } else {
         setHasMore(true);
@@ -100,15 +116,17 @@ export function useWorkoutTemplates({
           undefined,
           scope
         );
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
 
         if (templatesHistory.length === 0) {
           setTemplates([]);
           setHasMore(false);
-          setIsLoading(false);
           return;
         }
 
-        setCurrentOffset(initialLimit);
+        offsetRef.current = initialLimit;
 
         if (templatesHistory.length < initialLimit) {
           setHasMore(false);
@@ -118,54 +136,79 @@ export function useWorkoutTemplates({
             initialLimit,
             scope
           );
+          if (requestId !== requestIdRef.current) {
+            return;
+          }
+
           setHasMore(nextBatch.length > 0);
         }
       }
 
       if (templatesHistory.length === 0) {
         setTemplates([]);
-        setIsLoading(false);
         return;
       }
 
       setTemplates(templatesHistory);
     } catch (err) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       console.error('Error loading workout templates history:', err);
       setTemplates([]);
       setHasMore(false);
       setError(err instanceof Error ? err.message : 'Failed to load workout templates');
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) {
+        isLoadingRef.current = false;
+        setIsLoading(false);
+      }
     }
   }, [visible, initialLimit, getAll, scope]);
 
   const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore || !visible || getAll) {
+    if (
+      isLoadingMoreRef.current ||
+      isLoadingMore ||
+      isLoadingRef.current ||
+      !hasMore ||
+      !visible ||
+      getAll
+    ) {
       return;
     }
 
+    const requestId = requestIdRef.current;
+    isLoadingMoreRef.current = true;
     setIsLoadingMore(true);
     setError(null);
 
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
+    if (requestId !== requestIdRef.current) {
+      return;
+    }
 
     try {
+      const requestOffset = offsetRef.current;
       const templatesHistory = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
         batchSize,
-        currentOffset,
+        requestOffset,
         scope
       );
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
 
       if (templatesHistory.length === 0) {
         setHasMore(false);
-        setIsLoadingMore(false);
         return;
       }
 
       setTemplates((prev) => [...prev, ...templatesHistory]);
 
-      const newOffset = currentOffset + templatesHistory.length;
-      setCurrentOffset(newOffset);
+      const newOffset = requestOffset + templatesHistory.length;
+      offsetRef.current = newOffset;
 
       if (templatesHistory.length < batchSize) {
         setHasMore(false);
@@ -175,16 +218,27 @@ export function useWorkoutTemplates({
           newOffset,
           scope
         );
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
         setHasMore(nextBatch.length > 0);
       }
     } catch (err) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       console.error('Error loading more workout templates:', err);
       setHasMore(false);
       setError(err instanceof Error ? err.message : 'Failed to load more workout templates');
     } finally {
-      setIsLoadingMore(false);
+      if (requestId === requestIdRef.current) {
+        isLoadingMoreRef.current = false;
+        setIsLoadingMore(false);
+      }
     }
-  }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, getAll, scope]);
+  }, [isLoadingMore, hasMore, visible, batchSize, getAll, scope]);
 
   useEffect(() => {
     if (mode !== 'all') {
@@ -199,13 +253,22 @@ export function useWorkoutTemplates({
     const subscription = query.observe().subscribe({
       // eslint-disable-next-line @typescript-eslint/no-misused-promises
       next: async (_templatesList) => {
+        const requestId = ++allRequestIdRef.current;
         try {
           setErrorAll(null);
           const templatesWithMetadata =
             await WorkoutTemplateService.getAllTemplatesWithMetadata(scope);
+          if (requestId !== allRequestIdRef.current) {
+            return;
+          }
+
           setAllTemplates(templatesWithMetadata);
           setIsLoadingAll(false);
         } catch (err) {
+          if (requestId !== allRequestIdRef.current) {
+            return;
+          }
+
           console.error('Error processing workout templates:', err);
           setErrorAll(err instanceof Error ? err.message : 'Failed to load workout templates');
           setAllTemplates([]);
@@ -220,7 +283,10 @@ export function useWorkoutTemplates({
       },
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      allRequestIdRef.current += 1;
+      subscription.unsubscribe();
+    };
   }, [mode, scope]);
 
   useEffect(() => {
@@ -237,7 +303,11 @@ export function useWorkoutTemplates({
         run();
       }
 
-      return;
+      return () => {
+        requestIdRef.current += 1;
+        isLoadingMoreRef.current = false;
+        isLoadingRef.current = false;
+      };
     }
 
     const query =
@@ -261,7 +331,12 @@ export function useWorkoutTemplates({
 
     runInit();
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      requestIdRef.current += 1;
+      isLoadingMoreRef.current = false;
+      isLoadingRef.current = false;
+    };
   }, [mode, enableReactivity, visible, getAll, scope, loadInitialTemplates]);
 
   const allResult = useMemo(

@@ -284,7 +284,7 @@
     },
     "recommended": "Consigliato",
     "macros": {
-      "totalCalories": "Calorie (kcal)",
+      "totalCalories": "Calorie ({{unit}})",
       "protein": "Proteine (g)",
       "carbs": "Carboidrati netti (g)",
       "fats": "Grassi (g)",

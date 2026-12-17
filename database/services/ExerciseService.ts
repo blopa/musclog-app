@@ -10,7 +10,16 @@ import Exercise, {
   type MuscleGroup,
 } from '@/database/models/Exercise';
 import type ExerciseAlias from '@/database/models/ExerciseAlias';
-import { fetchMapByIds, MAX_BATCH_OPERATIONS, MAX_QUERY_IDS } from '@/database/queryByIds';
+import type WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
+import type WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
+import { prepareSoftDelete } from '@/database/prepareSoftDelete';
+import {
+  chunked,
+  fetchByIds,
+  fetchMapByIds,
+  MAX_BATCH_OPERATIONS,
+  MAX_QUERY_IDS,
+} from '@/database/queryByIds';
 import { ExerciseUsageRepository } from '@/database/repositories/ExerciseUsageRepository';
 import i18n from '@/lang/lang';
 
@@ -204,8 +213,34 @@ export class ExerciseService {
   }
 
   static async deleteExercise(id: string): Promise<void> {
-    const exercise = await database.get<Exercise>('exercises').find(id);
-    await exercise.markAsDeleted();
+    await database.write(async (writer) => {
+      const exercise = await database.get<Exercise>('exercises').find(id);
+      await writer.callWriter(() => exercise.markAsDeleted());
+
+      const templateExercises = await database
+        .get<WorkoutTemplateExercise>('workout_template_exercises')
+        .query(Q.where('exercise_id', id), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+
+      if (templateExercises.length === 0) {
+        return;
+      }
+
+      const templateSets = await fetchByIds<WorkoutTemplateSet>(
+        'workout_template_sets',
+        'template_exercise_id',
+        templateExercises.map((te) => te.id),
+        Q.where('deleted_at', Q.eq(null))
+      );
+
+      const now = Date.now();
+      const operations = [...templateExercises, ...templateSets].map((record) =>
+        prepareSoftDelete(record, now)
+      );
+      for (const batch of chunked(operations, MAX_BATCH_OPERATIONS)) {
+        await database.batch(...batch);
+      }
+    });
   }
 
   static async getExercisesPaginated(limit: number, offset: number): Promise<Exercise[]> {

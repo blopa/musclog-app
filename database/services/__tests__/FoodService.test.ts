@@ -346,6 +346,15 @@ describe('FoodService', () => {
         micros: { potassium: 0.4, magnesium: 0.1, sodium: 0.5 },
       });
     });
+
+    it('trims leading and trailing whitespace from the food name', async () => {
+      const map = wire();
+
+      const food = await FoodService.createCustomFood('  Greek Yogurt \n', BASE_MACROS);
+
+      expect(food.name).toBe('Greek Yogurt');
+      expect(map.foods.created[0].name).toBe('Greek Yogurt');
+    });
   });
 
   describe('createFromV3Product', () => {

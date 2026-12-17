@@ -181,27 +181,27 @@ export class ExerciseGoalService {
   }
 
   static async saveGoal(data: ExerciseGoalInput): Promise<ExerciseGoal> {
-    const now = Date.now();
-
-    let existingGoalToSupersede: ExerciseGoal | null = null;
-    let existingConsistencyGoals: ExerciseGoal[] = [];
-
-    if (data.goalType === '1rm' && data.exerciseId) {
-      existingGoalToSupersede = await this.getActiveGoalForExercise(data.exerciseId, '1rm');
-    }
-
-    if (data.goalType === 'consistency') {
-      existingConsistencyGoals = await database
-        .get<ExerciseGoal>('exercise_goals')
-        .query(
-          Q.where('goal_type', 'consistency'),
-          Q.where('effective_until', Q.eq(null)),
-          Q.where('deleted_at', Q.eq(null))
-        )
-        .fetch();
-    }
-
     return await database.write(async () => {
+      const now = Date.now();
+
+      let existingGoalToSupersede: ExerciseGoal | null = null;
+      let existingConsistencyGoals: ExerciseGoal[] = [];
+
+      if (data.goalType === '1rm' && data.exerciseId) {
+        existingGoalToSupersede = await this.getActiveGoalForExercise(data.exerciseId, '1rm');
+      }
+
+      if (data.goalType === 'consistency') {
+        existingConsistencyGoals = await database
+          .get<ExerciseGoal>('exercise_goals')
+          .query(
+            Q.where('goal_type', 'consistency'),
+            Q.where('effective_until', Q.eq(null)),
+            Q.where('deleted_at', Q.eq(null))
+          )
+          .fetch();
+      }
+
       if (existingGoalToSupersede) {
         await existingGoalToSupersede.update((record) => {
           record.effectiveUntil = now;

@@ -149,44 +149,51 @@ jest.mock('../../utils/workoutHistory', () => ({
   }),
 }));
 
+const mockI18n = { language: 'en-US' };
+const mockTranslations: Record<string, string> = {
+  'common.today': 'Today',
+  'common.yesterday': 'Yesterday',
+  'common.min': 'min',
+  'common.kcal': 'kcal',
+  'pastWorkoutHistory.stats.duration': 'Duration',
+  'pastWorkoutHistory.stats.volume': 'Volume',
+  'pastWorkoutHistory.stats.calories': 'Calories',
+};
+const mockT = (key: string) => mockTranslations[key] || key;
+const mockTranslationResult = {
+  i18n: mockI18n,
+  t: mockT,
+};
+
 jest.mock('react-i18next', () => ({
   // `lang/lang.ts` loads for real further down the graph and calls
   // `i18n.use(initReactI18next)`, which throws on an undefined module.
   initReactI18next: jest.requireActual('react-i18next').initReactI18next,
-  useTranslation: () => ({
-    i18n: { language: 'en-US' },
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'common.today': 'Today',
-        'common.yesterday': 'Yesterday',
-        'common.min': 'min',
-        'common.kcal': 'kcal',
-        'pastWorkoutHistory.stats.duration': 'Duration',
-        'pastWorkoutHistory.stats.volume': 'Volume',
-        'pastWorkoutHistory.stats.calories': 'Calories',
-      };
-      return translations[key] || key;
-    },
-  }),
+  useTranslation: () => mockTranslationResult,
 }));
+
+const mockThemeValue = {
+  colors: {
+    background: {
+      imageLight: '#d4b5a0',
+    },
+  },
+};
 
 jest.mock('../useTheme', () => ({
-  useTheme: () => ({
-    colors: {
-      background: {
-        imageLight: '#d4b5a0',
-      },
-    },
-  }),
+  useTheme: () => mockThemeValue,
 }));
 
+const mockSettingsValue = {
+  units: 'metric' as const,
+  weightUnit: 'kg' as const,
+  heightUnit: 'cm' as const,
+  energyUnit: 'kcal' as const,
+  isLoading: false,
+};
+
 jest.mock('../useSettings', () => ({
-  useSettings: () => ({
-    units: 'metric' as const,
-    weightUnit: 'kg' as const,
-    heightUnit: 'cm' as const,
-    isLoading: false,
-  }),
+  useSettings: () => mockSettingsValue,
 }));
 
 jest.mock('../../assets/musclog-icon-fallback.webp', () => 'mock-icon.png', { virtual: true });
@@ -1219,6 +1226,200 @@ describe('useWorkoutHistory', () => {
         expect(result.current.workouts[0].duration).toBe('0m');
         expect(result.current.workouts[0].date).toBeDefined();
       }
+    });
+  });
+
+  describe('Race and duplicate-load guards', () => {
+    function deferred<T>() {
+      let resolve!: (value: T) => void;
+      let reject!: (reason?: unknown) => void;
+      const promise = new Promise<T>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    }
+
+    const makeLog = (id: string, name: string, ts = 1_700_000_000_000) =>
+      ({
+        id,
+        workoutName: name,
+        startedAt: ts - 3600000,
+        completedAt: ts,
+        caloriesBurned: 200,
+      }) as any;
+
+    it('ignores an older initial load that resolves after a newer filter change', async () => {
+      (WorkoutService.getWorkoutHistory as jest.Mock).mockReset().mockResolvedValue([]);
+      (WorkoutService.getWorkoutLogsByTemplate as jest.Mock).mockReset().mockResolvedValue([]);
+      const firstLoad = deferred<any[]>();
+
+      (WorkoutService.getWorkoutHistory as jest.Mock)
+        .mockImplementationOnce(() => firstLoad.promise)
+        .mockResolvedValue([]);
+
+      const { result, rerender } = renderHook(
+        ({ templateId }: { templateId?: string }) =>
+          useWorkoutHistory({
+            initialLimit: 5,
+            groupByMonth: false,
+            enableReactivity: false,
+            templateId,
+          }),
+        { initialProps: { templateId: undefined as string | undefined } }
+      );
+
+      await waitFor(() => expect(WorkoutService.getWorkoutHistory).toHaveBeenCalledTimes(1));
+
+      const templateLoad = deferred<any[]>();
+      (WorkoutService.getWorkoutLogsByTemplate as jest.Mock).mockImplementationOnce(
+        () => templateLoad.promise
+      );
+
+      rerender({ templateId: 'tpl-2' });
+
+      await waitFor(() => expect(WorkoutService.getWorkoutLogsByTemplate).toHaveBeenCalledTimes(1));
+
+      await act(async () => {
+        templateLoad.resolve([makeLog('t2', 'Template Two')]);
+        await templateLoad.promise;
+      });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      if ('workouts' in result.current) {
+        expect(result.current.workouts.map((w) => w.id)).toEqual(['t2']);
+      }
+
+      await act(async () => {
+        firstLoad.resolve([makeLog('old', 'Old All Workout')]);
+        await firstLoad.promise;
+      });
+
+      if ('workouts' in result.current) {
+        expect(result.current.workouts.map((w) => w.id)).toEqual(['t2']);
+      }
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    it('does not append stale loadMore rows after a filter change and unblocks loadMore', async () => {
+      (WorkoutService.getWorkoutHistory as jest.Mock).mockReset().mockResolvedValue([]);
+      const stalePage2 = deferred<any[]>();
+      const newPage1 = [makeLog('s1', 'Strength 1'), makeLog('s2', 'Strength 2')];
+      const newPage2 = [makeLog('s3', 'Strength 3')];
+
+      (WorkoutService.getWorkoutHistory as jest.Mock)
+        // initial grouped mount (both effects run when groupByMonth=true and enableReactivity=false;
+        // the first request is superseded before calling lookahead)
+        .mockResolvedValueOnce([makeLog('a1', 'All 1'), makeLog('a2', 'All 2')])
+        .mockResolvedValueOnce([makeLog('a1', 'All 1'), makeLog('a2', 'All 2')])
+        .mockResolvedValueOnce([makeLog('a3', 'All 3')]) // lookahead
+        // stale loadMore
+        .mockImplementationOnce(() => stalePage2.promise)
+        // filter change reload (both effects run; first request is superseded before lookahead)
+        .mockResolvedValueOnce(newPage1)
+        .mockResolvedValueOnce(newPage1)
+        .mockResolvedValueOnce(newPage2) // lookahead
+        // subsequent loadMore on new filter
+        .mockResolvedValueOnce(newPage2);
+
+      const { result } = renderHook(() =>
+        useWorkoutHistory({
+          initialLimit: 2,
+          batchSize: 2,
+          groupByMonth: true,
+          enableReactivity: false,
+        })
+      );
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.hasMore).toBe(true);
+
+      let staleLoadMore!: Promise<void>;
+      act(() => {
+        staleLoadMore = result.current.loadMore();
+      });
+
+      await waitFor(() =>
+        expect(WorkoutService.getWorkoutHistory).toHaveBeenCalledWith(expect.anything(), 2, 2)
+      );
+
+      act(() => {
+        if ('handleApplyFilters' in result.current) {
+          result.current.handleApplyFilters({ workoutType: 'strength' });
+        }
+      });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      if ('sections' in result.current) {
+        const ids = result.current.sections.flatMap((s) => s.workouts.map((w) => w.id));
+        expect(ids).toEqual(['s1', 's2']);
+      }
+
+      await act(async () => {
+        stalePage2.resolve([makeLog('stale-1', 'Stale Row')]);
+        await staleLoadMore;
+      });
+
+      if ('sections' in result.current) {
+        const ids = result.current.sections.flatMap((s) => s.workouts.map((w) => w.id));
+        expect(ids).toEqual(['s1', 's2']);
+      }
+      expect(result.current.isLoadingMore).toBe(false);
+
+      await act(async () => {
+        await result.current.loadMore();
+      });
+
+      if ('sections' in result.current) {
+        const ids = result.current.sections.flatMap((s) => s.workouts.map((w) => w.id));
+        expect(ids).toEqual(['s1', 's2', 's3']);
+      }
+    });
+
+    it('fetches once and avoids duplicate rows when loadMore is called twice synchronously', async () => {
+      (WorkoutService.getWorkoutHistory as jest.Mock).mockReset().mockResolvedValue([]);
+      const page2 = deferred<any[]>();
+
+      (WorkoutService.getWorkoutHistory as jest.Mock)
+        .mockResolvedValueOnce([makeLog('w1', 'W1'), makeLog('w2', 'W2')])
+        .mockResolvedValueOnce([makeLog('w3', 'W3')]) // lookahead
+        .mockImplementationOnce(() => page2.promise);
+
+      const { result } = renderHook(() =>
+        useWorkoutHistory({
+          initialLimit: 2,
+          batchSize: 2,
+          groupByMonth: false,
+          enableReactivity: false,
+        })
+      );
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.hasMore).toBe(true);
+
+      const callsBefore = (WorkoutService.getWorkoutHistory as jest.Mock).mock.calls.length;
+
+      let call1!: Promise<void>;
+      let call2!: Promise<void>;
+      act(() => {
+        call1 = result.current.loadMore();
+        call2 = result.current.loadMore();
+      });
+
+      await waitFor(() =>
+        expect(WorkoutService.getWorkoutHistory).toHaveBeenCalledTimes(callsBefore + 1)
+      );
+
+      await act(async () => {
+        page2.resolve([makeLog('w3', 'W3')]);
+        await Promise.all([call1, call2]);
+      });
+
+      expect(WorkoutService.getWorkoutHistory).toHaveBeenCalledTimes(callsBefore + 1);
+      if ('workouts' in result.current) {
+        expect(result.current.workouts.map((w) => w.id)).toEqual(['w1', 'w2', 'w3']);
+      }
+      expect(result.current.isLoadingMore).toBe(false);
     });
   });
 });

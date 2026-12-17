@@ -289,7 +289,7 @@ export const SETTINGS = {
   defaultRestSeconds: {
     type: DEFAULT_REST_SECONDS_SETTING_TYPE,
     defaultValue: DEFAULT_REST_SECONDS,
-    parse: (raw) => clampRestSeconds(Number(raw)),
+    parse: (raw) => (raw.trim() === '' ? DEFAULT_REST_SECONDS : clampRestSeconds(Number(raw))),
     serialize: (seconds) => String(clampRestSeconds(seconds)),
   } satisfies SettingDefinition<number>,
   activeGymId: {
@@ -355,6 +355,10 @@ export const SETTINGS = {
     type: REVIEW_WEEKDAY_SETTING_TYPE,
     defaultValue: DEFAULT_REVIEW_WEEKDAY,
     parse: (raw) => {
+      if (raw.trim() === '') {
+        return DEFAULT_REVIEW_WEEKDAY;
+      }
+
       const value = Number(raw);
       return isWeekday(value) ? value : DEFAULT_REVIEW_WEEKDAY;
     },

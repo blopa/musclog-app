@@ -1,12 +1,15 @@
 import type { TFunction } from 'i18next';
 
-import { buildSummaryCopy } from '@/services/cycleExport';
-import { buildAppointmentSummaryHtml } from '@/utils/cycle/appointmentSummary';
+import { buildSummaryCopy, shareAppointmentSummary } from '@/services/cycleExport';
+import * as appointmentSummary from '@/utils/cycle/appointmentSummary';
 import { computePredictionStats } from '@/utils/cycle/cycleStats';
 import { blankDayLog } from '@/utils/cycle/dayLog';
 
-jest.mock('expo-print', () => ({}));
-jest.mock('expo-sharing', () => ({}));
+jest.mock('expo-print', () => ({
+  printAsync: jest.fn(),
+  printToFileAsync: jest.fn(async () => ({ uri: 'file://summary.pdf' })),
+}));
+jest.mock('expo-sharing', () => ({ shareAsync: jest.fn() }));
 jest.mock('@/utils/file', () => ({ shareTextFile: jest.fn() }));
 jest.mock('@/components/cycle/ContextFields', () => ({
   contraceptionTitleKey: (s: string) => s,
@@ -47,7 +50,7 @@ it('includes shared mood and archived custom observations in the selected appoin
   expect(lines).toContain('<Personal field>: 0');
   expect(lines).toContain('common.no');
   expect(lines).not.toContain('customLabels');
-  const html = buildAppointmentSummaryHtml(input, copy);
+  const html = appointmentSummary.buildAppointmentSummaryHtml(input, copy);
   expect(html).toContain('&lt;Personal field&gt;');
   expect(html).not.toContain('<Personal field>');
 });
@@ -69,4 +72,28 @@ it('uses the translated detail order in appointment summaries', () => {
     /^cycle\.personalize\.goals\.mood: bodyMetrics\.addEntry\.moods\.0 \/ /
   );
   expect(copy.joinDetails!('first', 'second')).toBe('second / first');
+});
+
+it('clamps end-of-month ranges to the last day of the target month', async () => {
+  const spy = jest.spyOn(appointmentSummary, 'buildAppointmentSummaryHtml');
+  const may31 = new Date(2025, 4, 31, 15, 30).getTime();
+  const feb28Start = new Date(2025, 1, 28, 0, 0, 0, 0).getTime();
+
+  await shareAppointmentSummary({
+    t,
+    locale: 'en-US',
+    months: 3,
+    nowMs: may31,
+    data: {
+      periods: [],
+      history: [],
+      contexts: [],
+      stats: computePredictionStats([]),
+      dayLogs: [],
+    },
+  });
+
+  expect(spy).toHaveBeenCalledTimes(1);
+  expect(spy.mock.calls[0][0].from).toBe(feb28Start);
+  spy.mockRestore();
 });

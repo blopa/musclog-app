@@ -21,6 +21,7 @@ import { TextButton } from '@/components/theme/TextButton';
 import { ComebackCheckinPrompt } from '@/components/weeklyReview/ComebackCheckinPrompt';
 import { WorkoutRecommendationList } from '@/components/workout/WorkoutRecommendationList';
 import type { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
+import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -111,6 +112,7 @@ export function TrainingReviewSection({
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { units, trackingFocus } = useSettings();
+  const { unitsFor } = useExerciseUserSettings();
   const { formatInteger } = useFormatAppNumber();
   const [showTargets, setShowTargets] = useState(false);
   const [showAllRecords, setShowAllRecords] = useState(false);
@@ -212,26 +214,29 @@ export function TrainingReviewSection({
           <Text className="text-xs font-semibold text-text-secondary">
             {t('weeklyReview.records')}
           </Text>
-          {(showAllRecords ? recordRows : recordRows.slice(0, VISIBLE_RECORDS)).map((record) => (
-            <SkinBox
-              nested
-              key={record.exerciseId}
-              className="flex-row items-center gap-3 rounded-control bg-bg-tint px-3 py-2.5"
-            >
-              <Trophy size={theme.iconSize.md} color={theme.colors.accent.primary} />
-              <View className="min-w-0 flex-1">
-                <Text className="text-sm font-semibold text-text-primary" numberOfLines={1}>
-                  {record.exerciseName}
+          {(showAllRecords ? recordRows : recordRows.slice(0, VISIBLE_RECORDS)).map((record) => {
+            const rowUnits = unitsFor(record.exerciseId);
+            return (
+              <SkinBox
+                nested
+                key={record.exerciseId}
+                className="flex-row items-center gap-3 rounded-control bg-bg-tint px-3 py-2.5"
+              >
+                <Trophy size={theme.iconSize.md} color={theme.colors.accent.primary} />
+                <View className="min-w-0 flex-1">
+                  <Text className="text-sm font-semibold text-text-primary" numberOfLines={1}>
+                    {record.exerciseName}
+                  </Text>
+                  <Text className="text-xs text-text-secondary">
+                    {joinRecordTypes(record.types, t)}
+                  </Text>
+                </View>
+                <Text className="text-sm font-semibold text-text-primary">
+                  {`${formatDisplayWeightKg(locale, rowUnits, record.best.weight)} ${t(getWeightUnitI18nKey(rowUnits))} × ${formatInteger(record.best.reps)}`}
                 </Text>
-                <Text className="text-xs text-text-secondary">
-                  {joinRecordTypes(record.types, t)}
-                </Text>
-              </View>
-              <Text className="text-sm font-semibold text-text-primary">
-                {`${formatDisplayWeightKg(locale, units, record.best.weight)} ${weightUnit} × ${formatInteger(record.best.reps)}`}
-              </Text>
-            </SkinBox>
-          ))}
+              </SkinBox>
+            );
+          })}
           {recordRows.length > VISIBLE_RECORDS ? (
             <TextButton
               accessibilityState={{ expanded: showAllRecords }}
