@@ -2680,6 +2680,20 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 
 `patches/react-native-pager-view+9.0.7.patch` runs the posted measure only while `composeView?.hasComposition == true`, the guard upstream uses for its other posts. The library compiles from source, so `patch-package` covers local and EAS builds. `utils/__tests__/pagerViewAttachMeasurePatch.test.ts` fails when the guard is missing or the installed version changes; on an upgrade, check whether upstream guards this post before porting the patch.
 
+## A shutter tap during camera teardown killed the app (2.21.0)
+
+### Symptom
+
+Sentry WORKOUT-NJ, fatal on Android 17 (Pixel 10 Pro), release 2.21.0+408, one event: an uncaught `ViewNotFoundError`, "The given view (ID n) was not found in the view manager.", thrown from a `Handler` callback on the main thread.
+
+### Root cause
+
+vision-camera 4.7.3 resolves the camera's native view by tag in `CameraViewModule.findCameraView`, through `runOnUiThreadAndWait`. That helper ran the lookup directly inside the UI-thread runnable and never passed a throw to the waiting coroutine, so a view that had already been unmounted (a shutter, snapshot or recording call racing with the camera modal closing or its camera being dropped) threw on the main thread and ended the process. In `takePhoto`, `takeSnapshot`, `startRecording` and the recording controls the lookup also sat outside `withPromise`, so even a rethrown error would have ended the coroutine thread unhandled instead of rejecting the JS promise.
+
+### Fix
+
+`patches/react-native-vision-camera+4.7.3.patch`: `runOnUiThreadAndWait` resumes its coroutine with the exception, and every `CameraViewModule` method looks the view up inside `withPromise` (or the recording callback's `try`, or a `reject` in `takeSnapshot`), so the call fails with `system/view-not-found` in JS, where `CameraView` already handles a failed capture. The library compiles from source, so `patch-package` covers local and EAS builds. `VisionCameraProxy.setFrameProcessor` has the same shape but the app uses no frame processor. `utils/__tests__/visionCameraViewNotFoundPatch.test.ts` fails when the patch is missing or the installed version changes; on an upgrade, check whether upstream catches the lookup before porting it. Not verified on a device.
+
 ## A reset model download was reported as an interrupted one (2.19.7)
 
 **Symptom:** Sentry WORKOUT-MM, `Error: stream was reset: CANCEL` with context `localModels.download`.

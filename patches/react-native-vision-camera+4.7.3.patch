@@ -1,0 +1,116 @@
+diff --git a/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/core/utils/runOnUiThread.kt b/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/core/utils/runOnUiThread.kt
+index e96e78e..50ee0ee 100644
+--- a/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/core/utils/runOnUiThread.kt
++++ b/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/core/utils/runOnUiThread.kt
+@@ -3,6 +3,7 @@ package com.mrousavy.camera.core.utils
+ import com.facebook.react.bridge.UiThreadUtil
+ import kotlin.coroutines.cancellation.CancellationException
+ import kotlin.coroutines.resume
++import kotlin.coroutines.resumeWithException
+ import kotlinx.coroutines.suspendCancellableCoroutine
+ 
+ suspend inline fun <T> runOnUiThreadAndWait(crossinline function: () -> T): T {
+@@ -14,8 +15,13 @@ suspend inline fun <T> runOnUiThreadAndWait(crossinline function: () -> T): T {
+   return suspendCancellableCoroutine { continuation ->
+     UiThreadUtil.runOnUiThread {
+       if (continuation.isCancelled) throw CancellationException()
+-      val result = function()
+-      continuation.resume(result)
++      // Musclog patch: a throw here runs on the main thread's Handler and kills the app (a view
++      // that was already unmounted threw ViewNotFoundError); hand it to the waiting coroutine.
++      try {
++        continuation.resume(function())
++      } catch (e: Throwable) {
++        continuation.resumeWithException(e)
++      }
+     }
+   }
+ }
+diff --git a/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraViewModule.kt b/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraViewModule.kt
+index 059f677..c5c5bb9 100644
+--- a/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraViewModule.kt
++++ b/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraViewModule.kt
+@@ -18,6 +18,7 @@ import com.facebook.react.uimanager.common.UIManagerType
+ import com.mrousavy.camera.BuildConfig
+ import com.mrousavy.camera.core.CameraError
+ import com.mrousavy.camera.core.CameraQueues
++import com.mrousavy.camera.core.UnknownCameraError
+ import com.mrousavy.camera.core.ViewNotFoundError
+ import com.mrousavy.camera.core.types.PermissionStatus
+ import com.mrousavy.camera.core.types.RecordVideoOptions
+@@ -91,8 +92,8 @@ class CameraViewModule(reactContext: ReactApplicationContext) : ReactContextBase
+   @ReactMethod
+   fun takePhoto(viewTag: Int, options: ReadableMap, promise: Promise) {
+     backgroundCoroutineScope.launch {
+-      val view = findCameraView(viewTag)
+       withPromise(promise) {
++        val view = findCameraView(viewTag)
+         view.takePhoto(options)
+       }
+     }
+@@ -101,7 +102,14 @@ class CameraViewModule(reactContext: ReactApplicationContext) : ReactContextBase
+   @ReactMethod
+   fun takeSnapshot(viewTag: Int, jsOptions: ReadableMap, promise: Promise) {
+     backgroundCoroutineScope.launch {
+-      val view = findCameraView(viewTag)
++      val view =
++        try {
++          findCameraView(viewTag)
++        } catch (e: Throwable) {
++          val error = if (e is CameraError) e else UnknownCameraError(e)
++          promise.reject("${error.domain}/${error.id}", error.message, error.cause)
++          return@launch
++        }
+       runOnUiThread {
+         try {
+           val options = TakeSnapshotOptions.fromJSValue(reactApplicationContext, jsOptions)
+@@ -118,8 +126,8 @@ class CameraViewModule(reactContext: ReactApplicationContext) : ReactContextBase
+   @ReactMethod
+   fun startRecording(viewTag: Int, jsOptions: ReadableMap, onRecordCallback: Callback) {
+     backgroundCoroutineScope.launch {
+-      val view = findCameraView(viewTag)
+       try {
++        val view = findCameraView(viewTag)
+         val options = RecordVideoOptions.fromJSValue(reactApplicationContext, jsOptions)
+         view.startRecording(options, onRecordCallback)
+       } catch (error: CameraError) {
+@@ -147,8 +155,8 @@ class CameraViewModule(reactContext: ReactApplicationContext) : ReactContextBase
+   @ReactMethod
+   fun resumeRecording(viewTag: Int, promise: Promise) {
+     backgroundCoroutineScope.launch {
+-      val view = findCameraView(viewTag)
+       withPromise(promise) {
++        val view = findCameraView(viewTag)
+         view.resumeRecording()
+         return@withPromise null
+       }
+@@ -158,8 +166,8 @@ class CameraViewModule(reactContext: ReactApplicationContext) : ReactContextBase
+   @ReactMethod
+   fun stopRecording(viewTag: Int, promise: Promise) {
+     backgroundCoroutineScope.launch {
+-      val view = findCameraView(viewTag)
+       withPromise(promise) {
++        val view = findCameraView(viewTag)
+         view.stopRecording()
+         return@withPromise null
+       }
+@@ -169,8 +177,8 @@ class CameraViewModule(reactContext: ReactApplicationContext) : ReactContextBase
+   @ReactMethod
+   fun cancelRecording(viewTag: Int, promise: Promise) {
+     backgroundCoroutineScope.launch {
+-      val view = findCameraView(viewTag)
+       withPromise(promise) {
++        val view = findCameraView(viewTag)
+         view.cancelRecording()
+         return@withPromise null
+       }
+@@ -180,8 +188,8 @@ class CameraViewModule(reactContext: ReactApplicationContext) : ReactContextBase
+   @ReactMethod
+   fun focus(viewTag: Int, point: ReadableMap, promise: Promise) {
+     backgroundCoroutineScope.launch {
+-      val view = findCameraView(viewTag)
+       withPromise(promise) {
++        val view = findCameraView(viewTag)
+         view.focus(point)
+         return@withPromise null
+       }
