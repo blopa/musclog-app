@@ -11,6 +11,7 @@ const GUARDED_FORMS = [
   'components/modals/CreateWorkoutModal.tsx',
   'components/modals/CreateExerciseModal.tsx',
   'components/modals/CreateCustomFoodModal.tsx',
+  'components/modals/EditFoodModal.tsx',
   'components/modals/CreateMealModal.tsx',
   'components/modals/GenericEditModal.tsx',
   'components/modals/EditPastWorkoutDataModal.tsx',
@@ -83,9 +84,8 @@ describe('forms that ask before discarding typed work', () => {
   });
 
   it('keeps the edit food discard closing through the closer after removing its new photo', () => {
-    const text = source('components/modals/CreateCustomFoodModal.tsx');
+    const text = source('components/modals/EditFoodModal.tsx');
 
-    expect(text).toContain('onDiscard: discardEdit');
-    expect(text).toMatch(/const discardEdit = \(\) => \{[^}]*\}\s*nested\.closeAfterNested\(\);/);
+    expect(text).toMatch(/onDiscard: \(\) => \{[^}]*\}\s*nested\.closeAfterNested\(\);/);
   });
 });

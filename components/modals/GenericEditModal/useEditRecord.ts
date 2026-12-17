@@ -1,7 +1,6 @@
 import type { Model } from '@nozbe/watermelondb';
 import { useCallback, useMemo } from 'react';
 
-import type { DataLogModalVariant } from '@/components/modals/DataLogModal';
 import type { Units } from '@/constants/settings';
 import { database } from '@/database';
 import UserMetric from '@/database/models/UserMetric';
@@ -17,7 +16,7 @@ import {
   storedWeightToKg,
 } from '@/utils/unitConversion';
 
-import { getInitialValues, saveRecord } from './entityEditConfig';
+import { type GenericEditVariant, getInitialValues, saveRecord } from './entityEditConfig';
 import type { EditFormValues } from './types';
 
 type UseEditRecordResult = {
@@ -27,10 +26,9 @@ type UseEditRecordResult = {
   save: (values: EditFormValues) => Promise<void>;
 };
 
-const ENTITY_TABLE_MAP: Record<DataLogModalVariant, string> = {
+const ENTITY_TABLE_MAP: Record<GenericEditVariant, string> = {
   meal: 'meals',
   nutrition_log: 'nutrition_logs',
-  food: 'foods',
   foodPortion: 'food_portions',
   exercise: 'exercises',
   workoutLog: 'workout_logs',
@@ -41,7 +39,7 @@ const ENTITY_TABLE_MAP: Record<DataLogModalVariant, string> = {
   chatMessage: 'chat_messages',
 };
 
-type EditTarget = { entityType: DataLogModalVariant; recordId: string; units: Units };
+type EditTarget = { entityType: GenericEditVariant; recordId: string; units: Units };
 
 type EditRecordLoad = { initialValues: EditFormValues; error: string | null };
 
@@ -102,7 +100,7 @@ async function readEditRecord({
 }
 
 export function useEditRecord(
-  entityType: DataLogModalVariant | null,
+  entityType: GenericEditVariant | null,
   recordId: string | null,
   visible: boolean
 ): UseEditRecordResult {

@@ -690,13 +690,13 @@ describe('CreateMealModal names you use', () => {
     expect(screen.queryByTestId('names-sheet')).toBeNull();
   });
 
-  it('shows no names row and asks for no aliases for a new meal', async () => {
+  it('shows no names row and loads no aliases for a new meal', async () => {
     await act(async () => {
       render(<CreateMealModal visible onClose={jest.fn()} />);
     });
 
     expect(screen.queryByText(/^names-row:/)).toBeNull();
-    expect(mockUseFoodAliases).toHaveBeenCalledWith(null, true);
+    expect(mockUseFoodAliases).not.toHaveBeenCalled();
   });
 
   it('still shows the names row for an archived meal', async () => {
@@ -722,6 +722,6 @@ describe('CreateMealModal names you use', () => {
     });
 
     expect(screen.queryByText(/^names-row:/)).toBeNull();
-    expect(mockUseFoodAliases).toHaveBeenCalledWith(null, true);
+    expect(mockUseFoodAliases).not.toHaveBeenCalled();
   });
 });

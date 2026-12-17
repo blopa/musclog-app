@@ -2,9 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
 
-import type { Food } from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
-import { writeDraft } from '@/utils/drafts/draftStore';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -187,38 +185,7 @@ jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: {
     createCustomFood: jest.fn(async () => ({ id: 'created-food-1' })),
-    updateFood: jest.fn(async () => ({})),
   },
-}));
-jest.mock('@/components/nutrition/NamesYouUseSheet', () => ({
-  NamesYouUseSheet: ({
-    visible,
-    onClose,
-    target,
-  }: {
-    visible: boolean;
-    onClose: () => void;
-    target: unknown;
-  }) =>
-    visible ? (
-      <div data-testid="names-sheet">
-        {JSON.stringify(target)}
-        <button onClick={onClose}>names-close</button>
-      </div>
-    ) : null,
-}));
-jest.mock('@/components/nutrition/NamesYouUseRow', () => ({
-  NamesYouUseRow: ({ count, onEdit }: { count: number | null; onEdit: () => void }) => (
-    <button onClick={onEdit}>{`names-row:${count ?? 'none'}`}</button>
-  ),
-}));
-const mockUseFoodAliases = jest.fn(() => ({
-  list: { entries: [{ id: 'a1', key: 'rice', name: 'Rice' }], ignoredReason: null },
-  hasError: false,
-  refresh: jest.fn(),
-}));
-jest.mock('@/hooks/useFoodAliases', () => ({
-  useFoodAliases: (...args: unknown[]) => mockUseFoodAliases(...args),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/file', () => ({ deleteFoodImage: jest.fn(), saveFoodImage: jest.fn() }));
@@ -417,104 +384,5 @@ describe('CreateCustomFoodModal trackFoodAfterSave', () => {
     expect(screen.getByTestId('tracking-details').getAttribute('data-initial-date')).toBe(
       selectedDay.toISOString()
     );
-  });
-});
-
-describe('CreateCustomFoodModal edit mode', () => {
-  const food = {
-    id: 'food-1',
-    name: 'Rice',
-    brand: 'Acme',
-    description: '',
-    barcode: '',
-    imageUrl: '',
-    isFavorite: false,
-    calories: 130,
-    protein: 2.7,
-    carbs: 28,
-    fat: 0.3,
-    fiber: 0.4,
-    micros: {},
-    resolvedNutritionBasis: 'per_100g',
-  } as unknown as Food;
-
-  const openEdit = async (onSave = jest.fn(), onClose = jest.fn()) => {
-    render(<CreateCustomFoodModal visible food={food} onSave={onSave} onClose={onClose} />);
-    await act(async () => {});
-
-    return { onSave, onClose };
-  };
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it('prefills the form and shows the locked serving basis without the serving tabs', async () => {
-    await openEdit();
-
-    expect(screen.getByText('food.editFood.title')).toBeTruthy();
-    expect(nameField().value).toBe('Rice');
-    expect(screen.getByText('food.editFood.servingLocked')).toBeTruthy();
-    expect(screen.queryByText('food.portions.100g')).toBeNull();
-  });
-
-  it('asks the alias hook for no target when creating a food', async () => {
-    render(<CreateCustomFoodModal visible onClose={jest.fn()} />);
-    await act(async () => {});
-
-    expect(mockUseFoodAliases).toHaveBeenCalledWith(null, true);
-    expect(screen.queryByText(/^names-row:/)).toBeNull();
-  });
-
-  it('opens the names sheet for the food from its row and closes it again', async () => {
-    await openEdit();
-
-    fireEvent.click(screen.getByText('names-row:1'));
-    expect(screen.getByTestId('names-sheet').textContent).toContain('{"foodId":"food-1"}');
-
-    fireEvent.click(screen.getByText('names-close'));
-    expect(screen.queryByTestId('names-sheet')).toBeNull();
-  });
-
-  it('saves only the changed fields through updateFood and then closes', async () => {
-    const { onSave, onClose } = await openEdit();
-
-    fireEvent.change(nameField(), { target: { value: 'Brown rice' } });
-    await act(async () => {
-      fireEvent.click(screen.getByText('common.saveChanges'));
-    });
-
-    expect(FoodService.updateFood).toHaveBeenCalledTimes(1);
-    expect(FoodService.updateFood).toHaveBeenCalledWith(
-      'food-1',
-      expect.objectContaining({ name: 'Brown rice' })
-    );
-    expect(FoodService.createCustomFood).not.toHaveBeenCalled();
-    expect(onSave).toHaveBeenCalledWith({ foodId: 'food-1' });
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('closes without writing when nothing changed', async () => {
-    const { onSave, onClose } = await openEdit();
-
-    await act(async () => {
-      fireEvent.click(screen.getByText('common.saveChanges'));
-    });
-
-    expect(FoodService.updateFood).not.toHaveBeenCalled();
-    expect(onSave).toHaveBeenCalledWith({ foodId: 'food-1' });
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('asks before discarding an edit and never writes a draft', async () => {
-    const { onClose } = await openEdit();
-
-    fireEvent.change(brandField(), { target: { value: 'Other brand' } });
-    fireEvent.click(screen.getByText('screen-close'));
-    expect(onClose).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByText('confirm-discard'));
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(writeDraft).not.toHaveBeenCalled();
   });
 });

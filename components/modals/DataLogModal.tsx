@@ -13,7 +13,6 @@ import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
-import { FoodService } from '@/database/services/FoodService';
 import type { ChatMessageDataDisplayItem } from '@/hooks/useChatMessageDataLogs';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import type { ExerciseDataDisplayItem } from '@/hooks/useExerciseDataLogs';
@@ -21,7 +20,6 @@ import type { FoodDataDisplayItem } from '@/hooks/useFoodDataLogs';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import type { FoodPortionDisplayItem } from '@/hooks/useFoodPortionDataLogs';
 import type { FoodLibraryDisplayItem } from '@/hooks/useFoodsDataLogs';
-import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import type { MealDataDisplayItem } from '@/hooks/useMealDataLogs';
 import type { NutritionCheckinDisplayItem } from '@/hooks/useNutritionCheckinDataLogs';
 import type { NutritionGoalDisplayItem } from '@/hooks/useNutritionGoalDataLogs';
@@ -47,6 +45,7 @@ import { DataLogFilterButton, DataLogFilterChips } from './DataLogFilterChips';
 import { DataLogFilterSheet } from './DataLogFilterSheet';
 import { DataLogItemCard, DataLogItemCardSkeleton } from './DataLogItemCard';
 import { getDataLogModalTranslations } from './dataLogModalCopy';
+import { FoodEditHost } from './FoodEditHost';
 import { FullScreenModal } from './FullScreenModal';
 import { GenericEditModal } from './GenericEditModal';
 import {
@@ -54,6 +53,7 @@ import {
   getCreateFields,
   getCreateInitialValues,
   getEditFields,
+  isGenericEditVariant,
 } from './GenericEditModal/entityEditConfig';
 import type { EditFormValues } from './GenericEditModal/types';
 import { useEditRecord } from './GenericEditModal/useEditRecord';
@@ -246,17 +246,11 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
     isLoading: isLoadingEdit,
     error: editError,
     save: saveEdit,
-  } = useEditRecord(variant, variant === 'food' ? null : editRecordId, editModalVisible);
-  const { value: foodToEdit } = useKeyedAsync(
-    variant === 'food' && editModalVisible ? editRecordId : null,
-    FoodService.getFoodById,
-    null,
-    { scope: 'DataLogModal.loadFood' }
+  } = useEditRecord(
+    isGenericEditVariant(variant) ? variant : null,
+    isGenericEditVariant(variant) ? editRecordId : null,
+    editModalVisible
   );
-
-  const editFields = getEditFields(variant, units);
-
-  const isGenericEditVisible = editModalVisible && variant !== 'food';
 
   const handleCloseEditModal = () => {
     setEditModalVisible(false);
@@ -717,27 +711,28 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
         isLoading={isDeleting}
         warning={dependencyWarning}
       />
-      {variant === 'food' && editModalVisible && foodToEdit ? (
-        <CreateCustomFoodModal
-          visible
-          food={foodToEdit}
+      {variant === 'food' ? (
+        <FoodEditHost
+          foodId={editModalVisible ? editRecordId : null}
           onClose={() => {
             handleCloseEditModal();
             inBackground(refresh(), 'DataLogModal.refresh');
           }}
         />
       ) : null}
-      <GenericEditModal
-        visible={isGenericEditVisible}
-        onClose={handleCloseEditModal}
-        title={translations.editTitle}
-        fields={editFields}
-        initialValues={editInitialValues}
-        onSave={handleSaveEdit}
-        isLoading={isLoadingEdit}
-        loadError={editError ?? undefined}
-        hint={variant === 'chatMessage' ? t('ai.disclaimer.editHint') : undefined}
-      />
+      {isGenericEditVariant(variant) ? (
+        <GenericEditModal
+          visible={editModalVisible}
+          onClose={handleCloseEditModal}
+          title={translations.editTitle}
+          fields={getEditFields(variant, units)}
+          initialValues={editInitialValues}
+          onSave={handleSaveEdit}
+          isLoading={isLoadingEdit}
+          loadError={editError ?? undefined}
+          hint={variant === 'chatMessage' ? t('ai.disclaimer.editHint') : undefined}
+        />
+      ) : null}
       {pastWorkoutDetailId ? (
         <PastWorkoutDetailModal
           visible={pastWorkoutDetailVisible}

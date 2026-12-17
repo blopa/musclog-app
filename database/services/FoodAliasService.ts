@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
+import type Food from '@/database/models/Food';
 import type FoodAlias from '@/database/models/FoodAlias';
 import type Meal from '@/database/models/Meal';
 import { fetchByIds } from '@/database/queryByIds';
@@ -53,6 +54,44 @@ async function findLiveMeal(id: string): Promise<Meal | null> {
   }
 }
 
+type LiveTarget = { kind: 'meal'; meal: Meal } | { kind: 'food'; food: Food };
+
+async function resolveTarget(target: AliasTarget): Promise<LiveTarget | null> {
+  if (target.mealId !== undefined) {
+    const meal = await findLiveMeal(target.mealId);
+
+    return meal ? { kind: 'meal', meal } : null;
+  }
+
+  const food = await FoodService.getFoodById(target.foodId);
+
+  return food ? { kind: 'food', food } : null;
+}
+
+function prepareAlias(
+  key: string,
+  pick: FoodAliasPick,
+  existing: FoodAlias | undefined,
+  now: number
+): FoodAlias {
+  const point = (record: FoodAlias) => {
+    record.foodId = pick.foodId ?? '';
+    record.mealId = pick.mealId;
+    record.displayName = writtenName(pick.name);
+    record.updatedAt = now;
+  };
+
+  if (existing) {
+    return existing.prepareUpdate(point);
+  }
+
+  return database.get<FoodAlias>('food_aliases').prepareCreate((record) => {
+    record.alias = key;
+    record.createdAt = now;
+    point(record);
+  });
+}
+
 function toEntry(row: FoodAlias): AliasEntry {
   return { id: row.id, key: row.alias, name: aliasLabel(row.alias, row.displayName) };
 }
@@ -64,21 +103,17 @@ function pointsAt(row: FoodAlias, target: AliasTarget): boolean {
 }
 
 async function ignoredReasonFor(target: AliasTarget): Promise<AliasIgnoredReason | null> {
-  if (target.mealId !== undefined) {
-    const meal = await findLiveMeal(target.mealId);
+  const live = await resolveTarget(target);
 
-    return meal?.isArchived ? 'archivedMeal' : null;
+  if (!live) {
+    return null;
   }
 
-  const food = await FoodService.getFoodById(target.foodId);
+  if (live.kind === 'meal') {
+    return live.meal.isArchived ? 'archivedMeal' : null;
+  }
 
-  return food && !food.canScaleByGrams ? 'perServing' : null;
-}
-
-async function targetIsLive(target: AliasTarget): Promise<boolean> {
-  return target.mealId === undefined
-    ? (await FoodService.getFoodById(target.foodId)) !== null
-    : (await findLiveMeal(target.mealId)) !== null;
+  return live.food.canScaleByGrams ? null : 'perServing';
 }
 
 async function ownerOf(row: FoodAlias): Promise<AliasOwner> {
@@ -142,23 +177,14 @@ export class FoodAliasService {
     await database.write(async () => {
       const live = await fetchLiveAliases([...pickByKey.keys()]);
       const now = Date.now();
-      const writes = [...pickByKey].map(([key, { name, foodId, mealId }]) => {
-        const current = live.find((row) => row.alias === key);
-        const point = (record: FoodAlias) => {
-          record.foodId = foodId ?? '';
-          record.mealId = mealId;
-          record.displayName = writtenName(name);
-          record.updatedAt = now;
-        };
-
-        return current
-          ? current.prepareUpdate(point)
-          : database.get<FoodAlias>('food_aliases').prepareCreate((record) => {
-              record.alias = key;
-              record.createdAt = now;
-              point(record);
-            });
-      });
+      const writes = [...pickByKey].map(([key, pick]) =>
+        prepareAlias(
+          key,
+          pick,
+          live.find((row) => row.alias === key),
+          now
+        )
+      );
 
       await database.batch(...writes);
     });
@@ -190,7 +216,7 @@ export class FoodAliasService {
     }
 
     return database.write(async (): Promise<AddAliasResult> => {
-      if (!(await targetIsLive(target))) {
+      if (!(await resolveTarget(target))) {
         return { ok: false, reason: 'notFound' };
       }
 
@@ -208,21 +234,7 @@ export class FoodAliasService {
         return { ok: false, reason: 'taken', current: await ownerOf(taken) };
       }
 
-      const now = Date.now();
-      const point = (record: FoodAlias) => {
-        record.foodId = target.foodId ?? '';
-        record.mealId = target.mealId;
-        record.displayName = name;
-        record.updatedAt = now;
-      };
-
-      const row = taken
-        ? taken.prepareUpdate(point)
-        : database.get<FoodAlias>('food_aliases').prepareCreate((record) => {
-            record.alias = key;
-            record.createdAt = now;
-            point(record);
-          });
+      const row = prepareAlias(key, { ...target, name }, taken, Date.now());
 
       await database.batch(row);
 

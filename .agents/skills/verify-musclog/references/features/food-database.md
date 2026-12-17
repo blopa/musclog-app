@@ -12,6 +12,12 @@ sources:
   - hooks/useSuggestedFoods.ts
   - components/modals/BasicSettingsModal.tsx
   - components/modals/CreateCustomFoodModal.tsx
+  - components/modals/EditFoodModal.tsx
+  - components/modals/FoodEditHost.tsx
+  - components/nutrition/FoodIdentityFields.tsx
+  - components/nutrition/FoodNutritionFields.tsx
+  - components/nutrition/FoodServingSection.tsx
+  - components/nutrition/NamesYouUse.tsx
   - components/modals/CreateFoodPortionModal.tsx
   - components/modals/PortionSizesPickerModal.tsx
   - components/ServingSizeSelector.tsx
@@ -114,7 +120,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Data → Advanced "Manage portions data" and picked in `PortionSizesPickerModal`.
 - `serving-size`: `ServingSizeSelector` shows a food's amount in grams or ounces, or as a portion count.
 - `quality-badges`: Nutri-Score, NOVA group and Eco-Score when the source provides them. A food without them shows no badge.
-- `edit-food`: "Edit food" opens `CreateCustomFoodModal` with a stored food (`food` prop), prefilled with its name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients; "Save changes" writes only what changed (`FoodService.updateFood`) and does nothing when nothing changed. The serving basis (per 100 g or per serving) and the portion sizes are shown read-only ("The serving basis and portion sizes can't be changed after a food is created."). Closing after a change asks before discarding; an edit keeps no draft.
+- `edit-food`: "Edit food" opens `EditFoodModal` (through `FoodEditHost` from the Food data list) with a stored food, prefilled with its name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients; "Save changes" writes only what changed (`FoodService.updateFood`) and does nothing when nothing changed. The serving basis (per 100 g or per serving) and the portion sizes are shown read-only ("The serving basis and portion sizes can't be changed after a food is created."). Closing after a change asks before discarding; an edit keeps no draft.
 - `aliases`: a food you picked for an AI-estimated ingredient is remembered under the ingredient's name (see Gotchas). "Names you use" (`NamesYouUseRow` in Edit food, `NamesYouUseSheet`) lists every name that points to the food, with a remove button per name and an "Add a name" field (up to 10 names per food, 40 characters each, limits in `data/rules/nutrition.json` → `foodAliases`). A name that already points to another food or saved meal asks "{name} already uses {item}. Replace?"; an empty, too long or duplicate name and a full list are reported under the field. A food counted per serving shows its names marked "Not used: this food is counted per serving, not by weight". Changes save at once; typed text asks before the sheet closes.
 - `translate-foods`: Settings → Profile and units → Localization → "Translate foods" renames the built-in foundation foods into the app language.
 
@@ -153,12 +159,12 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - After saving Edit food, the `foods` row holds the new values and `updated_at` moved; carbs are stored as total including fiber whichever way they were typed. An untouched field keeps its exact stored value.
 - After "Add" in Names you use, `food_aliases` gets one live row with `alias` (the normalized key), `food_id` and `display_name` (what you typed); after a remove its `deleted_at` is set. A name added for an old row has no `display_name` and shows its normalized key with a capital first letter.
 - Quality badges appear only on foods whose source provides them.
-- Tests: `FoodAliasService.integration.test.ts` (remembered picks and the names section: add, remove, replace, limits, deleted food, archived meal, backup round trip), `NamesYouUseSheet.dom.test.tsx`, `useFoodAliases.test.ts`, `foodEditForm.test.ts` (edit-form mapping), `CreateCustomFoodModal.dom.test.tsx` (edit mode), `FoodPortionServiceUsage.test.ts`, `CatalogueTranslationService.test.ts`, `foodDisplayQuality.test.ts`, `carbsConvention.test.ts`, `foodDensity.test.ts`, `foundationFoodCatalogue.test.ts`. No test covers the search sheet UI.
+- Tests: `FoodAliasService.integration.test.ts` (remembered picks and the names section: add, remove, replace, limits, deleted food, archived meal, backup round trip), `NamesYouUseSheet.dom.test.tsx`, `useFoodAliases.test.ts`, `foodEditForm.test.ts` (edit-form mapping), `EditFoodModal.dom.test.tsx`, `CreateCustomFoodModal.dom.test.tsx`, `FoodPortionServiceUsage.test.ts`, `CatalogueTranslationService.test.ts`, `foodDisplayQuality.test.ts`, `carbsConvention.test.ts`, `foodDensity.test.ts`, `foundationFoodCatalogue.test.ts`. No test covers the search sheet UI.
 
 ## Implementation references
 
-- Search and create: `components/modals/FoodSearchModal.tsx`, `CreateCustomFoodModal.tsx` (create and edit; the edit mapping is `utils/foodEditForm.ts`), `components/cards/FoodSearchItemCard.tsx`.
-- Names you use: `components/nutrition/NamesYouUseRow.tsx`, `NamesYouUseSheet.tsx`, `hooks/useFoodAliases.ts`, and `FoodAliasService` (`listFor`, `add`, `remove`; `remember` for review picks). The sheet is a child of the edit modal's nested-modal scope.
+- Search and create: `components/modals/FoodSearchModal.tsx`, `CreateCustomFoodModal.tsx` (create), `EditFoodModal.tsx` (edit; the mapping is `utils/foodEditForm.ts`), both over the shared `FoodIdentityFields` and `FoodNutritionFields`, `components/cards/FoodSearchItemCard.tsx`.
+- Names you use: `components/nutrition/NamesYouUse.tsx` (row plus sheet), `NamesYouUseRow.tsx`, `NamesYouUseSheet.tsx`, `hooks/useFoodAliases.ts`, and `FoodAliasService` (`listFor`, `add`, `remove`; `remember` for review picks). The sheet is a child of `NamesYouUse`, itself inside the edit modal.
 - Portions: `database/services/FoodPortionService.ts`, `components/modals/PortionSizesPickerModal.tsx`, `CreateFoodPortionModal.tsx`, `components/ServingSizeSelector.tsx`.
 - The food library in Data management uses `getFoodsPaginated` to match stored names and the English and localized foundation catalogue before paging. See [Data management](data-management.md).
 - Data: `database/services/FoodService.ts` (`searchFoodsByTerms`, `createCustomFood`), `FoodAliasService.ts`, `CatalogueTranslationService.ts`, `FoodDensityBackfill.ts`.

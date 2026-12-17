@@ -9,8 +9,7 @@ import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
-import { NamesYouUseRow } from '@/components/nutrition/NamesYouUseRow';
-import { NamesYouUseSheet } from '@/components/nutrition/NamesYouUseSheet';
+import { NamesYouUse } from '@/components/nutrition/NamesYouUse';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
@@ -38,7 +37,6 @@ import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEditMealIngredients } from '@/hooks/useEditMealIngredients';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
-import { useFoodAliases } from '@/hooks/useFoodAliases';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
@@ -180,10 +178,7 @@ function CreateMealForm({
   const [isConfirmationModalVisible, setIsConfirmationModalVisible] = useState(false);
   const [mealOptionsMenuVisible, setMealOptionsMenuVisible] = useSubModalVisibility(visible);
   const [deleteMealConfirmVisible, setDeleteMealConfirmVisible] = useSubModalVisibility(visible);
-  const [namesVisible, setNamesVisible] = useSubModalVisibility(visible);
-  const aliasMealId = isQuickTrack ? undefined : meal?.id;
-  const aliasTarget = useMemo(() => (aliasMealId ? { mealId: aliasMealId } : null), [aliasMealId]);
-  const aliases = useFoodAliases(aliasTarget, visible);
+  const namesTarget = isQuickTrack || !meal?.id ? null : { mealId: meal.id };
   const [isDeletingMeal, setIsDeletingMeal] = useState(false);
   const [ingredientToRemoveId, setIngredientToRemoveId] = useState<string | null>(null);
   const [editingIngredientId, setEditingIngredientId] = useState<string | null>(null);
@@ -815,12 +810,9 @@ function CreateMealForm({
               </View>
             )}
 
-            {aliasTarget ? (
+            {namesTarget ? (
               <View style={{ marginTop: theme.spacing.margin.lg }}>
-                <NamesYouUseRow
-                  count={aliases.list?.entries.length ?? null}
-                  onEdit={() => setNamesVisible(true)}
-                />
+                <NamesYouUse target={namesTarget} visible={visible} />
               </View>
             ) : null}
           </View>
@@ -1305,14 +1297,6 @@ function CreateMealForm({
           variant="destructive"
           isLoading={isDeletingMeal}
         />
-        {aliasTarget ? (
-          <NamesYouUseSheet
-            visible={namesVisible}
-            onClose={() => setNamesVisible(false)}
-            target={aliasTarget}
-            aliases={aliases}
-          />
-        ) : null}
         <DiscardChangesModal {...discardGuard.confirmationProps} />
       </NestedModalScope>
     </FullScreenModal>

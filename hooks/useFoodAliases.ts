@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 
 import {
   type AliasList,
@@ -16,21 +16,22 @@ export type FoodAliasesState = {
 
 const SCOPE = 'useFoodAliases';
 
-type LoadInput = { target: AliasTarget; key: string };
-
 function targetKey(target: AliasTarget): string {
   return target.mealId === undefined ? `food:${target.foodId}` : `meal:${target.mealId}`;
 }
 
+function targetFromKey(key: string): AliasTarget {
+  const separator = key.indexOf(':');
+  const id = key.slice(separator + 1);
+
+  return key.startsWith('meal:') ? { mealId: id } : { foodId: id };
+}
+
 export function useFoodAliases(target: AliasTarget | null, enabled: boolean): FoodAliasesState {
   const key = target ? targetKey(target) : null;
-  const input = useMemo<LoadInput | null>(
-    () => (enabled && target ? { target, key: targetKey(target) } : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [enabled, key]
-  );
+  const input = enabled ? key : null;
 
-  const load = useCallback((forInput: LoadInput) => FoodAliasService.listFor(forInput.target), []);
+  const load = useCallback((forKey: string) => FoodAliasService.listFor(targetFromKey(forKey)), []);
 
   const { value, failed, reload } = useKeyedAsync(input, load, null, { scope: SCOPE });
 

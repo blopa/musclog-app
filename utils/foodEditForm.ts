@@ -1,6 +1,7 @@
 import type { MicronutrientFormStrings } from '@/components/MicronutrientsExpandableSection';
 import { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
 import type { EnergyUnit } from '@/constants/settings';
+import type Food from '@/database/models/Food';
 import type { MicrosData } from '@/database/models/Food';
 import {
   digestibleCarbs,
@@ -11,20 +12,21 @@ import { energyKcalAfterEdit, energyToDisplay } from '@/utils/energyUnit';
 import { parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
-export type FoodEditSource = {
-  name: string;
-  brand?: string;
-  description?: string;
-  barcode?: string;
-  imageUrl?: string;
-  isFavorite: boolean;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  fiber: number;
-  micros: MicrosData;
-};
+export type FoodEditSource = Pick<
+  Food,
+  | 'name'
+  | 'brand'
+  | 'description'
+  | 'barcode'
+  | 'imageUrl'
+  | 'isFavorite'
+  | 'calories'
+  | 'protein'
+  | 'carbs'
+  | 'fat'
+  | 'fiber'
+  | 'micros'
+>;
 
 export type FoodEditFields = {
   foodName: string;
@@ -87,7 +89,7 @@ export function foodEditFields(food: FoodEditSource, options: FoodEditOptions): 
   const micronutrients = Object.fromEntries(
     MICRONUTRIENT_FORM_KEYS.map((key) => [
       key,
-      microFieldString(food.micros[key], decimalSeparator),
+      microFieldString(food.micros?.[key], decimalSeparator),
     ])
   ) as MicronutrientFormStrings;
 
