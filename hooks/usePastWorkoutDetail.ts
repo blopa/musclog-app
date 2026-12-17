@@ -237,6 +237,7 @@ export function usePastWorkoutDetail({ visible, workoutId }: UsePastWorkoutDetai
     logExercises,
     exercises,
     externalId,
+    setExternalId,
     reload,
   };
 }

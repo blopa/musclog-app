@@ -59,6 +59,34 @@ function withAndroidChannel(
 
 export class NotificationService {
   private static isConfigured = false;
+  private static restTimerNotificationGeneration = 0;
+  private static workTimerNotificationGeneration = 0;
+  private static restTimerSchedulePromises = new Set<Promise<unknown>>();
+  private static workTimerSchedulePromises = new Set<Promise<unknown>>();
+
+  private static async scheduleRestTimerRequest(
+    request: Parameters<typeof Notifications.scheduleNotificationAsync>[0]
+  ) {
+    const pending = Notifications.scheduleNotificationAsync(request);
+    this.restTimerSchedulePromises.add(pending);
+    try {
+      await pending;
+    } finally {
+      this.restTimerSchedulePromises.delete(pending);
+    }
+  }
+
+  private static async scheduleWorkTimerRequest(
+    request: Parameters<typeof Notifications.scheduleNotificationAsync>[0]
+  ) {
+    const pending = Notifications.scheduleNotificationAsync(request);
+    this.workTimerSchedulePromises.add(pending);
+    try {
+      await pending;
+    } finally {
+      this.workTimerSchedulePromises.delete(pending);
+    }
+  }
 
   private static restCueVisible = false;
 
@@ -497,19 +525,28 @@ export class NotificationService {
       return;
     }
 
+    const generation = ++this.restTimerNotificationGeneration;
+
     const isEnabled = await SettingsService.getNotificationsRestTimer();
     const isNotificationsEnabled = await SettingsService.getNotifications();
-    if (!isEnabled || !isNotificationsEnabled) {
+    if (
+      generation !== this.restTimerNotificationGeneration ||
+      !isEnabled ||
+      !isNotificationsEnabled
+    ) {
       return;
     }
 
-    await this.cancelRestTimerNotification();
+    await this.cancelRestTimerNotifications();
 
     const [prefs, withSound, headsUpSeconds] = await Promise.all([
       loadNotificationPreferences(),
       SettingsService.get(SETTINGS.restAlertSound).then((sound) => sound === 'on'),
       SettingsService.get(SETTINGS.restHeadsUpSeconds),
     ]);
+    if (generation !== this.restTimerNotificationGeneration) {
+      return;
+    }
     const restChannelId = withSound
       ? NOTIFICATION_CHANNELS.restTimer
       : NOTIFICATION_CHANNELS.restTimerQuiet;
@@ -528,7 +565,8 @@ export class NotificationService {
       }),
     };
 
-    await Notifications.scheduleNotificationAsync({
+    if (generation !== this.restTimerNotificationGeneration) return;
+    await this.scheduleRestTimerRequest({
       identifier: REST_TIMER_NOTIFICATION_ID,
       content,
       trigger: {
@@ -539,7 +577,8 @@ export class NotificationService {
     });
 
     if (headsUpSeconds > 0 && restSeconds > headsUpSeconds + REST_HEADS_UP_MIN_GAP_SECONDS) {
-      await Notifications.scheduleNotificationAsync({
+      if (generation !== this.restTimerNotificationGeneration) return;
+      await this.scheduleRestTimerRequest({
         identifier: REST_TIMER_HEADS_UP_NOTIFICATION_ID,
         content: {
           title: i18n.t('notifications.types.restTimerHeadsUp.title'),
@@ -561,7 +600,8 @@ export class NotificationService {
     }
 
     if (prefs.restTimerRepeat) {
-      await Notifications.scheduleNotificationAsync({
+      if (generation !== this.restTimerNotificationGeneration) return;
+      await this.scheduleRestTimerRequest({
         identifier: REST_TIMER_REPEAT_NOTIFICATION_ID,
         content,
         trigger: {
@@ -578,20 +618,27 @@ export class NotificationService {
       return;
     }
 
+    const generation = ++this.workTimerNotificationGeneration;
+
     const [isEnabled, isNotificationsEnabled, withSound] = await Promise.all([
       SettingsService.getNotificationsRestTimer(),
       SettingsService.getNotifications(),
       SettingsService.get(SETTINGS.restAlertSound).then((sound) => sound === 'on'),
     ]);
-    if (!isEnabled || !isNotificationsEnabled) {
+    if (
+      generation !== this.workTimerNotificationGeneration ||
+      !isEnabled ||
+      !isNotificationsEnabled
+    ) {
       return;
     }
 
-    await this.cancelWorkTimerNotification();
+    await this.cancelWorkTimerNotifications();
+    if (generation !== this.workTimerNotificationGeneration) return;
     const workChannelId = withSound
       ? NOTIFICATION_CHANNELS.restTimer
       : NOTIFICATION_CHANNELS.restTimerQuiet;
-    await Notifications.scheduleNotificationAsync({
+    await this.scheduleWorkTimerRequest({
       identifier: WORK_TIMER_NOTIFICATION_ID,
       content: {
         title: i18n.t('notifications.types.workTimerAlert.title'),
@@ -618,6 +665,14 @@ export class NotificationService {
       return;
     }
 
+    this.workTimerNotificationGeneration += 1;
+    await this.cancelWorkTimerNotifications();
+  }
+
+  private static async cancelWorkTimerNotifications() {
+    await Promise.all(
+      [...this.workTimerSchedulePromises].map((pending) => pending.catch(() => {}))
+    );
     await Notifications.cancelScheduledNotificationAsync(WORK_TIMER_NOTIFICATION_ID).catch(
       () => {}
     );
@@ -628,6 +683,14 @@ export class NotificationService {
       return;
     }
 
+    this.restTimerNotificationGeneration += 1;
+    await this.cancelRestTimerNotifications();
+  }
+
+  private static async cancelRestTimerNotifications() {
+    await Promise.all(
+      [...this.restTimerSchedulePromises].map((pending) => pending.catch(() => {}))
+    );
     await Promise.all([
       Notifications.cancelScheduledNotificationAsync(REST_TIMER_NOTIFICATION_ID).catch(() => {}),
       Notifications.cancelScheduledNotificationAsync(REST_TIMER_HEADS_UP_NOTIFICATION_ID).catch(

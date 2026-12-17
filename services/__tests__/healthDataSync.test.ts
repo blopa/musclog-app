@@ -1,5 +1,7 @@
 import { HealthConnectErrorCode, type HealthConnectError } from '@/services/healthConnectErrors';
 import { healthDataSyncService, SyncStatus } from '@/services/healthDataSync';
+import { syncFitnessMetrics } from '@/services/healthConnectFitness';
+import { syncNutritionFromHealthConnect } from '@/services/healthConnectNutrition';
 
 const mockSettingsFetch = jest.fn();
 const mockHasAnyPermission = jest.fn();
@@ -17,7 +19,7 @@ jest.mock('@/database', () => ({
     get: jest.fn(() => ({
       query: jest.fn(() => ({ fetch: mockSettingsFetch })),
     })),
-    write: jest.fn(),
+    write: jest.fn(async (work: () => Promise<void>) => work()),
   },
 }));
 
@@ -88,5 +90,28 @@ describe('healthDataSyncService error reporting', () => {
     expect(result.status).toBe(SyncStatus.ERROR);
     expect(result.errors[0].code).toBe(HealthConnectErrorCode.UNKNOWN_ERROR);
     expect(mockHandleError).not.toHaveBeenCalled();
+  });
+
+  it('does not advance last sync time when any sync category fails', async () => {
+    const stored = { value: '123', updatedAt: 123 };
+    mockSettingsFetch
+      .mockResolvedValueOnce([{ value: 'true' }])
+      .mockResolvedValueOnce([
+        { ...stored, update: async (fn: (record: typeof stored) => void) => fn(stored) },
+      ]);
+    mockHasAnyPermission.mockResolvedValue(true);
+    jest.mocked(syncFitnessMetrics).mockRejectedValueOnce(new Error('fitness failed'));
+    jest.mocked(syncNutritionFromHealthConnect).mockResolvedValueOnce({
+      totalRead: 1,
+      written: 1,
+      updated: 0,
+      skipped: 0,
+      deleted: 0,
+    } as any);
+
+    const result = await healthDataSyncService.syncFromHealthPlatform({ trigger: 'background' });
+
+    expect(result.status).toBe(SyncStatus.ERROR);
+    expect(stored.value).toBe('123');
   });
 });

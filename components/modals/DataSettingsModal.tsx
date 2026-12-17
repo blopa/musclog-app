@@ -565,11 +565,11 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
           setIncludeDeletedRecords(true);
         }}
         title={t('settings.advancedSettings.confirmExport')}
-        subtitle={
+        subtitle={`${
           debouncedRequireExportEncryption
             ? t('settings.advancedSettings.exportConfirmationSubtitleRequired')
             : t('settings.advancedSettings.exportConfirmationSubtitle')
-        }
+        }\n\n${t('settings.advancedSettings.exportPhotosNotIncluded')}`}
         footer={
           <View className="flex-row" style={{ gap: theme.spacing.gap.md }}>
             <Button

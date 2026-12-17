@@ -128,6 +128,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 - Intended: the comeback applies even under manual workout autonomy, because the person opted in. Its record shows "Use plan" to restore the plan.
 - Observed: the deficit is never applied on its own; the screen shows it only after week 2.
 - Observed: a long-break note asks the person to check with a doctor first if they have chest pain, fainting or a known heart condition. I did not check the trigger logic beyond the copy.
+- Intended: `useComebackOffer` refreshes its activity gap when the local day changes, so an open Home card does not keep yesterday's day count.
 - Bug: none confirmed.
 
 ## Verification status

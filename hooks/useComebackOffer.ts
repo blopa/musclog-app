@@ -36,7 +36,7 @@ export function useComebackOffer(): UseComebackOfferResult {
     } catch (error) {
       console.error('Error reading latest activity:', error);
     }
-  }, [trackingFocus]);
+  }, [today, trackingFocus]);
 
   useFocusEffect(
     useCallback(() => {

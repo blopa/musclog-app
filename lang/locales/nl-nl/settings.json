@@ -173,6 +173,7 @@
       "confirmExport": "Export bevestigen",
       "confirmImport": "Import bevestigen",
       "exportConfirmationSubtitle": "Bescherm het bestand optioneel met een wachtwoord. Laat leeg voor geen versleuteling.",
+      "exportPhotosNotIncluded": "Foto’s die op dit apparaat zijn opgeslagen, worden niet meegenomen in de back-up.",
       "exportConfirmationSubtitleRequired": "Een wachtwoord voor versleuteling is vereist. Voer een wachtwoord in om je back-up te beschermen.",
       "importConfirmationSubtitle": "Als de back-up versleuteld was, voer dan hetzelfde wachtwoord in dat bij het exporteren is gebruikt.",
       "enterEncryptionPhrase": "Wachtwoord voor versleuteling (optioneel)",

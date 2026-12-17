@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { X } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -12,6 +12,8 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
 import { YearInReviewRepository } from '@/database/repositories/YearInReviewRepository';
 import { SettingsService } from '@/database/services/SettingsService';
+import { useLocalToday } from '@/hooks/useLocalToday';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
 
@@ -21,8 +23,12 @@ export function YearInReviewCard() {
   const { t } = useTranslation();
   const showLoggy = useLoggyVisible();
   const router = useRouter();
-  const season = useMemo(() => yearReviewSeason(new Date()), []);
-  const [offerYear, setOfferYear] = useState<number | null>(null);
+  const today = useLocalToday();
+  const season = useMemo(() => yearReviewSeason(new Date(today)), [today]);
+  const [offerYear, setOfferYear] = useKeyedState<number | null>(
+    () => null,
+    [season.year, season.active]
+  );
 
   useEffect(() => {
     let cancelled = false;

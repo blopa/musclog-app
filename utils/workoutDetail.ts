@@ -53,6 +53,8 @@ export type WorkoutExercise = Pick<Exercise, 'id' | 'name'> & {
 export type WorkoutDetailData = {
   name: string;
   date: Date;
+  startedAt: number | null;
+  completedAt: number | null;
   totalTime: number;
   volume: number;
   calories: number;
@@ -266,6 +268,8 @@ export async function transformWorkoutToDetailData(
   return {
     name: workoutLog.workoutName ?? '',
     date: workoutDate,
+    startedAt: workoutLog.startedAt,
+    completedAt: workoutLog.completedAt ?? null,
     totalTime: durationMinutes,
     volume: workoutLog.totalVolume || 0,
     calories: workoutLog.caloriesBurned || 0,

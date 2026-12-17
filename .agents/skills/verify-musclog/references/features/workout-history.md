@@ -122,6 +122,8 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Intended: a set with no RPE is unrated, never RIR 0.
 - Intended: closing the sets editor (the X, back or the footer's cancel) after a set was changed, added or removed asks "Discard your changes?" (`useDiscardGuard`, compared with the sets it opened with); an untouched editor closes at once and "Save changes" never asks.
 - Intended: the past-workout editor's weight uses `StepperInput`, so a converted value is never shown at full length (it once read 176.3698097…); only a weight the person changes is rewritten.
+- Intended: search checks older history pages until the full result set is known; type and muscle filters continue paging through empty batches so a later matching workout is not hidden.
+- Intended: cardio pace in the history list uses the workout's elapsed seconds, including seconds beyond whole minutes.
 - Intended: undo removes only the sessions of one import batch.
 - Observed: `components/modals/ImportWorkoutsModal.tsx` exists and is imported only by the test modal fixture (`app/app/test/modals.tsx`); no production screen opens it, so it is fixture-only code.
 - Observed: the history list reads each session's stored values; I did not confirm the exact sort key beyond "newest first" shown by the copy.

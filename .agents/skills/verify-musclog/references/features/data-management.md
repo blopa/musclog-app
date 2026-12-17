@@ -93,7 +93,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 - Platforms: Android, iOS and web share the same screen. Storage is native only (`isStorageUsageSupported`, `services/storageUsage.ts`); the web build hides the Storage row. Safety backups on web are stored in IndexedDB (`database/webBackupPayloadStore.ts`), native copies live in the documents directory.
 - The row "Manage local backups" and "Storage" are in the Advanced data group of Settings.
-- Export encryption: a passphrase is optional by default. The setting "Require export encryption" makes it mandatory (`settings.advancedSettings.requireExportEncryption`). "Include deleted records" adds soft-deleted rows to an export.
+- Export encryption: a passphrase is optional by default. The setting "Require export encryption" makes it mandatory (`settings.advancedSettings.requireExportEncryption`). "Include deleted records" adds soft-deleted rows to an export. Export confirmation warns that local photos are not included in the backup.
 - No subscription or AI provider is needed.
 - Sensitive values (weight, body fat, nutrition logs and cycle data) are stored encrypted in the database. A backup carries them encrypted; the person sees no difference in the screens.
 - Excluded from backups: the keys in `ASYNC_STORAGE_EXCLUDED_KEYS` (`constants/exportImport.ts`), including encryption keys, the AI API keys and device-local download states. Those are not in the file and must be set again after a restore.

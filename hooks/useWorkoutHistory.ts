@@ -494,6 +494,31 @@ export function useWorkoutHistory({
     return filterWorkoutsBySearch(sections, searchQuery);
   }, [groupByMonth, sections, searchQuery]);
 
+  useEffect(() => {
+    if (
+      !groupByMonth ||
+      !visible ||
+      isLoading ||
+      !hasMore ||
+      isLoadingMore ||
+      (searchQuery.trim().length === 0 && filteredSections.length > 0)
+    ) {
+      return;
+    }
+
+    const timeout = setTimeout(() => void loadMore(), 0);
+    return () => clearTimeout(timeout);
+  }, [
+    groupByMonth,
+    visible,
+    isLoading,
+    hasMore,
+    isLoadingMore,
+    searchQuery,
+    filteredSections,
+    loadMore,
+  ]);
+
   const flatResult = useMemo(
     () => ({
       workouts: workouts,

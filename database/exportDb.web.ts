@@ -6,6 +6,7 @@ import {
   type CapturedTableRows,
   type DumpDatabaseOptions,
   dumpRowsToJson,
+  excludeSoftDeletedRows,
   type ExportDump,
 } from './exportDbCore';
 
@@ -53,7 +54,7 @@ export async function dumpDatabase(
     // When requested, read Loki directly so exports can preserve those rows.
     const rows = includeDeletedRecords
       ? (getRawRowsFromLoki(tableName) ?? records.map((r) => getRawRow(r)))
-      : records.map((r) => getRawRow(r));
+      : excludeSoftDeletedRows(records.map((r) => getRawRow(r)));
 
     capturedRows[tableName] = rows;
   }

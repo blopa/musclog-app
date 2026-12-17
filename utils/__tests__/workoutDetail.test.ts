@@ -116,6 +116,17 @@ beforeEach(() => {
 });
 
 describe('transformWorkoutToDetailData — header data', () => {
+  it.each([29, 30, 1802])(
+    'preserves exact timestamps for a %i second workout',
+    async (durationS) => {
+      const completedAt = STARTED_AT + durationS * 1000;
+      const result = await transform(workoutLog({ completedAt }), [logSet()], [exercise()]);
+
+      expect(result.startedAt).toBe(STARTED_AT);
+      expect(result.completedAt).toBe(completedAt);
+    }
+  );
+
   it('carries the workout name, duration, volume and calories straight through', async () => {
     const result = await transform(
       workoutLog({ totalVolume: 4321.5, caloriesBurned: 380 }),

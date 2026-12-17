@@ -173,6 +173,7 @@
       "confirmExport": "Confirm export",
       "confirmImport": "Confirm import",
       "exportConfirmationSubtitle": "Optionally protect the file with a phrase. Leave blank for no encryption.",
+      "exportPhotosNotIncluded": "Photos stored on this device are not included in the backup.",
       "exportConfirmationSubtitleRequired": "An encryption phrase is required. Enter a phrase to protect your backup.",
       "importConfirmationSubtitle": "If the backup was encrypted, enter the same phrase used when exporting.",
       "enterEncryptionPhrase": "Encryption phrase (optional)",

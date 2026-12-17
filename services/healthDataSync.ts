@@ -259,9 +259,10 @@ class HealthDataSyncService {
         }
       }
 
-      await this.updateLastSyncTime(Date.now());
-
       result.status = result.errors.length === 0 ? SyncStatus.SUCCESS : SyncStatus.ERROR;
+      if (result.status === SyncStatus.SUCCESS) {
+        await this.updateLastSyncTime(Date.now());
+      }
     } catch (error) {
       const syncError =
         error instanceof HealthConnectError

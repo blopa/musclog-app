@@ -155,16 +155,19 @@ jest.mock('@/components/modals/CenteredModal', () => ({
   CenteredModal: ({
     visible,
     title,
+    subtitle,
     footer,
     children,
   }: {
     visible: boolean;
     title: string;
+    subtitle?: ReactNode;
     footer?: ReactNode;
     children?: ReactNode;
   }) =>
     visible ? (
       <div data-testid={`centered-${title}`}>
+        {subtitle}
         {children}
         {footer}
       </div>
@@ -223,6 +226,16 @@ describe('DataSettingsModal', () => {
     mockUnlock.mockResolvedValueOnce(true);
     fireEvent.click(confirmBtn);
     await waitFor(() => expect(exportDatabase).toHaveBeenCalledTimes(1));
+  });
+
+  it('warns that local photos are excluded from the export', () => {
+    render(<DataSettingsModal visible onClose={jest.fn()} />);
+
+    fireEvent.click(screen.getByText('settings.advancedSettings.exportFitnessData'));
+
+    expect(
+      screen.getByTestId('centered-settings.advancedSettings.confirmExport').textContent
+    ).toContain('settings.advancedSettings.exportPhotosNotIncluded');
   });
 
   it('gates local backups and optical transfer behind unlock when a protected area is locked', async () => {

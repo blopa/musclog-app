@@ -1422,4 +1422,96 @@ describe('useWorkoutHistory', () => {
       expect(result.current.isLoadingMore).toBe(false);
     });
   });
+
+  describe('filtered history pagination', () => {
+    const makeLog = (id: string, name: string, ts = 1_700_000_000_000) =>
+      ({
+        id,
+        workoutName: name,
+        startedAt: ts - 3600000,
+        completedAt: ts,
+        caloriesBurned: 200,
+      }) as any;
+
+    it('continues past an initial batch with no filter matches', async () => {
+      const { processWorkouts } = require('../../utils/workoutHistory');
+      processWorkouts.mockImplementation(async (logs: any[], filters: any) =>
+        logs
+          .filter((log) => filters.workoutType === 'all' || log.workoutName.startsWith('Strength'))
+          .map((w) => ({ id: w.id, name: w.workoutName, dateTimestamp: w.startedAt, stats: [] }))
+      );
+      (WorkoutService.getWorkoutHistory as jest.Mock)
+        .mockResolvedValueOnce([makeLog('c1', 'Run 1'), makeLog('c2', 'Run 2')])
+        .mockResolvedValueOnce([makeLog('c1', 'Run 1'), makeLog('c2', 'Run 2')])
+        .mockResolvedValueOnce([makeLog('c3', 'Run 3')])
+        .mockResolvedValueOnce([makeLog('s1', 'Strength 1')])
+        .mockResolvedValueOnce([]);
+
+      const { result } = renderHook(() =>
+        useWorkoutHistory({
+          initialLimit: 2,
+          batchSize: 2,
+          groupByMonth: true,
+          enableReactivity: false,
+          filters: { workoutType: 'strength', dateRange: 'all', muscleGroups: [], minDuration: 0 },
+        })
+      );
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      await waitFor(() =>
+        expect(result.current.sections.flatMap((s) => s.workouts).map((w) => w.id)).toEqual(['s1'])
+      );
+      expect(WorkoutService.getWorkoutHistory).toHaveBeenCalledWith(undefined, 2, 2);
+    });
+
+    it('finds a search match beyond the first two pages and restores loaded rows when cleared', async () => {
+      const { processWorkouts } = require('../../utils/workoutHistory');
+      processWorkouts.mockImplementation(async (logs: any[]) =>
+        logs.map((w) => ({ id: w.id, name: w.workoutName, dateTimestamp: w.startedAt, stats: [] }))
+      );
+      const firstPage = [makeLog('w1', 'Run 1'), makeLog('w2', 'Run 2')];
+      const secondPage = [makeLog('w3', 'Run 3'), makeLog('w4', 'Run 4')];
+      const target = [makeLog('target', 'Push Day')];
+      (WorkoutService.getWorkoutHistory as jest.Mock)
+        .mockResolvedValueOnce(firstPage)
+        .mockResolvedValueOnce(firstPage)
+        .mockResolvedValueOnce(secondPage) // initial lookahead
+        .mockResolvedValueOnce(secondPage) // search page 2
+        .mockResolvedValueOnce(target) // page 3 lookahead
+        .mockResolvedValueOnce(target) // search page 3
+        .mockResolvedValueOnce([]);
+
+      const { result } = renderHook(() =>
+        useWorkoutHistory({
+          initialLimit: 2,
+          batchSize: 2,
+          groupByMonth: true,
+          enableReactivity: false,
+          filters: { workoutType: 'all', dateRange: 'all', muscleGroups: [], minDuration: 0 },
+        })
+      );
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      if (!('sections' in result.current)) throw new Error('Expected grouped history');
+      act(() => result.current.setSearchQuery('Push Day'));
+      await waitFor(() => {
+        if ('sections' in result.current) {
+          expect(
+            result.current.sections.flatMap((section) => section.workouts).map((w) => w.id)
+          ).toEqual(['target']);
+        }
+      });
+
+      act(() => {
+        if ('setSearchQuery' in result.current) result.current.setSearchQuery('');
+      });
+      await waitFor(() => {
+        if ('sections' in result.current) {
+          expect(
+            result.current.sections.flatMap((section) => section.workouts).map((w) => w.id)
+          ).toContain('target');
+        }
+      });
+    });
+  });
 });
