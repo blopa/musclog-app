@@ -3,6 +3,14 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The full Jest run took 10 minutes on CI and swapped a 16 GB Mac (2026-12-18)
+
+**Cause:** `test:ci` ran `--runInBand`, so the PR check ran all 1,500 test files one after another on one core (614 s of a 15-minute job, measured on run 50174210902), next to lint and typecheck in the same job. Locally, `npm test` was `jest --watchAll`, which starts by running every file, with Jest's default of one worker per core minus one: on 8 cores that is 7 workers, and each grew to about 3 GB over a full run. 7 × 3 GB does not fit in 16 GB, so macOS filled its 17 GB of swap and the workers sat waiting on it (about 5 CPU-minutes used in 22 minutes of wall time, and tests such as `EditPastWorkoutDataModal` hit their 5 s timeout). The slowdown was memory, not compute.
+
+**Fix:** `jest.config.js` caps workers at half the cores and recycles a worker between files once its JS heap passes 1 GB (`workerIdleMemoryLimit`). `npm test` is now `jest --watch` (only files related to changes since the last commit; `a` runs everything). `test:ci` no longer forces one process: `pr-checks.yml` runs lint, types and four `--shard=i/4` test jobs in parallel (each with `--maxWorkers=100%`, overriding the local cap) and a final job named `Tests, lint, and types` that fails unless all of them passed, so a branch rule that requires that name keeps working. **Not a fix, deliberately:** running only the tests of touched files on CI. 194 test files read the repo's own sources from disk (`deslopGuards`, `appLockCoverage`, `cameraCallToActionGuards`, …), which Jest's import graph cannot see, so a changed-files run would skip exactly the guards written for the file you edited. The two numbers (1 GB, half the cores) were chosen from the swap evidence, not tuned: nobody has timed a full run with them yet, so compare the next run with 614 s serial.
+
+**Removal condition:** none for the shards. Revisit the 1 GB limit only if a full run recycles workers so often that it is slower than without it.
+
 ## Logging an online search result saved the food again every time (2026-12-17)
 
 **Cause:** the food details sheet looked for a matching local food only after a barcode scan, never for a search result, so every log of the same Open Food Facts, USDA or Musclog product created another `foods` row with its own private serving portion.
