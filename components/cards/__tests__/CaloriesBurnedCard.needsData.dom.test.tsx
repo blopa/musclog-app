@@ -2,7 +2,6 @@ import { createElement } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { CaloriesBurnedCard } from '@/components/cards/CaloriesBurnedCard';
-import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 
@@ -38,7 +37,6 @@ jest.mock('@/components/theme/Button', () => ({
   Button: (props: MockButtonProps) => mockRenderButton(props),
 }));
 jest.mock('@/hooks/useNeedsSetup', () => ({ useNeedsSetup: jest.fn() }));
-jest.mock('@/hooks/useDefaultNutritionGoals', () => ({ useDefaultNutritionGoals: jest.fn() }));
 jest.mock('@/hooks/useEmpiricalTDEE', () => ({ useEmpiricalTDEE: jest.fn() }));
 jest.mock('@/hooks/useCircadianBurn', () => ({
   useCircadianBurn: () => ({ blockKey: 'morning', burned: 100, dayProgress: 0.1 }),
@@ -62,7 +60,6 @@ jest.mock('@/components/theme/SkeletonLoader', () => ({
 }));
 
 const mockedNeedsSetup = jest.mocked(useNeedsSetup);
-const mockedGoals = jest.mocked(useDefaultNutritionGoals);
 const mockedTdee = jest.mocked(useEmpiricalTDEE);
 
 function renderCard() {
@@ -72,7 +69,6 @@ function renderCard() {
 describe('CaloriesBurnedCard without a TDEE', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockedGoals.mockReturnValue({ planData: null, isLoading: false } as never);
     mockedTdee.mockReturnValue({ tdee: null, historicalWindow: null, isLoading: false } as never);
   });
 

@@ -1,7 +1,7 @@
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import {
-  bodyMetricSource,
   canSkipBodyScreen,
+  enteredReading,
   freshBodyFat,
   type HealthProfile,
   toDisplayPrefill,
@@ -11,8 +11,8 @@ const NOW = Date.UTC(2026, 11, 16, 12, 0, 0);
 const daysAgo = (days: number) => NOW - days * MS_PER_SOLAR_DAY;
 
 const baseProfile = (overrides: Partial<HealthProfile> = {}): HealthProfile => ({
-  weight: { kg: 72, measuredAtMs: daysAgo(10), externalId: 'w-1' },
-  height: { cm: 178, measuredAtMs: daysAgo(1500), externalId: 'h-1' },
+  weight: { value: 72, date: daysAgo(10), externalId: 'w-1' },
+  height: { value: 178, date: daysAgo(1500), externalId: 'h-1' },
   ...overrides,
 });
 
@@ -28,14 +28,14 @@ describe('healthProfilePrefill', () => {
 
     it('does not skip when weight is older than skipMaxWeightAgeDays', () => {
       const stale = baseProfile({
-        weight: { kg: 72, measuredAtMs: daysAgo(91), externalId: 'w-old' },
+        weight: { value: 72, date: daysAgo(91), externalId: 'w-old' },
       });
       expect(canSkipBodyScreen(stale, NOW)).toBe(false);
     });
 
     it('skips right at the 90-day boundary', () => {
       const boundary = baseProfile({
-        weight: { kg: 72, measuredAtMs: daysAgo(90), externalId: 'w-90' },
+        weight: { value: 72, date: daysAgo(90), externalId: 'w-90' },
       });
       expect(canSkipBodyScreen(boundary, NOW)).toBe(true);
     });
@@ -46,12 +46,12 @@ describe('healthProfilePrefill', () => {
     });
 
     it('does not skip when weight or height is outside bodyLimits', () => {
-      expect(
-        canSkipBodyScreen(baseProfile({ weight: { kg: 10, measuredAtMs: daysAgo(1) } }), NOW)
-      ).toBe(false);
-      expect(
-        canSkipBodyScreen(baseProfile({ height: { cm: 50, measuredAtMs: daysAgo(1) } }), NOW)
-      ).toBe(false);
+      expect(canSkipBodyScreen(baseProfile({ weight: { value: 10, date: daysAgo(1) } }), NOW)).toBe(
+        false
+      );
+      expect(canSkipBodyScreen(baseProfile({ height: { value: 50, date: daysAgo(1) } }), NOW)).toBe(
+        false
+      );
     });
 
     it('does not skip when date of birth is under 16 so BirthdayNotes can show', () => {
@@ -67,8 +67,8 @@ describe('healthProfilePrefill', () => {
 
   describe('freshBodyFat', () => {
     it('returns body fat within bodyFatMaxAgeDays and omits older readings', () => {
-      const fresh = { pct: 18.5, measuredAtMs: daysAgo(30), externalId: 'bf-1' };
-      const stale = { pct: 18.5, measuredAtMs: daysAgo(120), externalId: 'bf-2' };
+      const fresh = { value: 18.5, date: daysAgo(30), externalId: 'bf-1' };
+      const stale = { value: 18.5, date: daysAgo(120), externalId: 'bf-2' };
 
       expect(freshBodyFat({ bodyFat: fresh }, NOW)).toEqual(fresh);
       expect(freshBodyFat({ bodyFat: stale }, NOW)).toBeUndefined();
@@ -78,10 +78,7 @@ describe('healthProfilePrefill', () => {
   describe('toDisplayPrefill', () => {
     it('formats metric and imperial values and omits implausible readings', () => {
       expect(
-        toDisplayPrefill(
-          baseProfile({ bodyFat: { pct: 16.44, measuredAtMs: daysAgo(2) } }),
-          'metric'
-        )
+        toDisplayPrefill(baseProfile({ bodyFat: { value: 16.44, date: daysAgo(2) } }), 'metric')
       ).toEqual({
         weight: '72',
         height: '178',
@@ -95,8 +92,8 @@ describe('healthProfilePrefill', () => {
       expect(
         toDisplayPrefill(
           {
-            weight: { kg: 5, measuredAtMs: daysAgo(1) },
-            height: { cm: 350, measuredAtMs: daysAgo(1) },
+            weight: { value: 5, date: daysAgo(1) },
+            height: { value: 350, date: daysAgo(1) },
           },
           'metric'
         )
@@ -104,38 +101,15 @@ describe('healthProfilePrefill', () => {
     });
   });
 
-  describe('bodyMetricSource', () => {
-    it('preserves Health externalId and measuredAtMs when untouched', () => {
-      const reading = { measuredAtMs: daysAgo(10), externalId: 'hc-123' };
-      expect(
-        bodyMetricSource({
-          entered: 72,
-          reading,
-          readingValue: 72.1,
-          touched: false,
-          nowMs: NOW,
-        })
-      ).toEqual({
-        value: 72.1,
-        date: daysAgo(10),
-        externalId: 'hc-123',
-      });
+  describe('enteredReading', () => {
+    it('keeps the Health reading, id and date included, when the field still holds it', () => {
+      const reading = { value: 72.1, date: daysAgo(10), externalId: 'hc-123' };
+
+      expect(enteredReading(reading, 72, NOW)).toEqual(reading);
     });
 
-    it('uses entered value and now without externalId when touched', () => {
-      const reading = { measuredAtMs: daysAgo(10), externalId: 'hc-123' };
-      expect(
-        bodyMetricSource({
-          entered: 74,
-          reading,
-          readingValue: 72.1,
-          touched: true,
-          nowMs: NOW,
-        })
-      ).toEqual({
-        value: 74,
-        date: NOW,
-      });
+    it('takes the entered value and now, without an id, for anything typed', () => {
+      expect(enteredReading('typed', 74, NOW)).toEqual({ value: 74, date: NOW });
     });
   });
 });

@@ -9,6 +9,7 @@ import {
   getStatusLabel,
   isNarrowLayout,
   type MacroDailyData,
+  parseNutritionDisplay,
 } from '@/components/cards/DailySummaryCard/utils';
 import { LANGUAGE_MULTIPLIERS } from '@/lang/lang';
 import type { Theme } from '@/theme';
@@ -221,5 +222,37 @@ describe('calculateDailySummaryMetrics', () => {
 
     expect(result.calorieProgress).toBe(Number.POSITIVE_INFINITY);
     expect(result.calorieStatus).toBe('exceeded');
+  });
+});
+
+describe('parseNutritionDisplay', () => {
+  it('shows every nutrient by default', () => {
+    expect(parseNutritionDisplay()).toEqual({
+      showCarbs: true,
+      showProtein: true,
+      showFats: true,
+      showFiber: true,
+      showAlcohol: true,
+    });
+  });
+
+  it('hides every nutrient when all flags are off', () => {
+    expect(parseNutritionDisplay('00000')).toEqual({
+      showCarbs: false,
+      showProtein: false,
+      showFats: false,
+      showFiber: false,
+      showAlcohol: false,
+    });
+  });
+
+  it('reads each character as its own nutrient flag', () => {
+    expect(parseNutritionDisplay('10102')).toEqual({
+      showCarbs: true,
+      showProtein: false,
+      showFats: true,
+      showFiber: false,
+      showAlcohol: true,
+    });
   });
 });

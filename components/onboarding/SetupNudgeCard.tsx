@@ -17,7 +17,7 @@ const COPY: Record<SetupNudgeTrigger, { titleKey: string; messageKey: string }> 
   },
 };
 
-type SetupNudgeCardProps = {
+export type SetupNudgeCardProps = {
   trigger: SetupNudgeTrigger;
   onFinish: () => void;
   onDismiss: () => void;

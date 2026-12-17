@@ -10,9 +10,8 @@ import type { Units } from '@/constants/settings';
 import type { Gender } from '@/database/models/User';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import type { QuickHealthSource } from '@/services/quickSetup';
 import { formatLocalCalendarMonthDayShortIntl } from '@/utils/calendarDate';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+import type { QuickHealthSource } from '@/utils/quickBodyForm';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
 
@@ -25,7 +24,6 @@ type QuickResultsMetaProps = {
   units: Units;
   healthSource?: QuickHealthSource;
   gender?: Gender;
-  genderAssumed?: boolean;
   isUpdatingGender: boolean;
   onEditBodyStats: () => void;
   onChangeGender: (gender: Gender) => Promise<void>;
@@ -35,34 +33,26 @@ export function QuickResultsMeta({
   units,
   healthSource,
   gender,
-  genderAssumed,
   isUpdatingGender,
   onEditBodyStats,
   onChangeGender,
 }: QuickResultsMetaProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
-  const { formatDecimal, formatInteger } = useFormatAppNumber();
+  const { formatRoundedDecimal } = useFormatAppNumber();
   const [sheetVisible, setSheetVisible] = useState(false);
 
-  if (!healthSource && !genderAssumed) {
+  if (!healthSource && gender) {
     return null;
   }
 
   const localeTag = i18n.resolvedLanguage ?? i18n.language;
   const weightUnit = getWeightUnit(units);
   const heightUnit = getHeightUnit(units);
-  const formatMeasure = (value: number) => {
-    const oneDecimal = roundToDecimalPlaces(value, 1);
-    return oneDecimal % 1 === 0
-      ? formatInteger(oneDecimal, { useGrouping: false })
-      : formatDecimal(oneDecimal, 1);
-  };
-
   const healthSummary = healthSource
     ? t(SOURCE_COPY[healthPlatformKey()], {
-        weight: `${formatMeasure(kgToDisplay(healthSource.weightKg, units))} ${weightUnit}`,
-        height: `${formatMeasure(cmToDisplay(healthSource.heightCm, units))} ${heightUnit}`,
+        weight: `${formatRoundedDecimal(kgToDisplay(healthSource.weightKg, units), 1)} ${weightUnit}`,
+        height: `${formatRoundedDecimal(cmToDisplay(healthSource.heightCm, units), 1)} ${heightUnit}`,
         date: formatLocalCalendarMonthDayShortIntl(healthSource.weightMeasuredAtMs, localeTag),
       })
     : null;
@@ -72,10 +62,6 @@ export function QuickResultsMeta({
     { value: 'female', label: t('onboarding.quickPreferences.female') },
     { value: 'other', label: t('onboarding.quickPreferences.other') },
   ];
-
-  const currentGenderLabel =
-    genderOptions.find((option) => option.value === (gender ?? 'other'))?.label ??
-    t('onboarding.quickPreferences.other');
 
   return (
     <View className="mb-4 w-full gap-2 px-1">
@@ -99,7 +85,7 @@ export function QuickResultsMeta({
         </View>
       ) : null}
 
-      {genderAssumed ? (
+      {gender === undefined ? (
         <View
           className="flex-row flex-wrap items-center justify-between gap-2 rounded-control px-3 py-2"
           style={{ backgroundColor: theme.colors.background.cardElevated }}
@@ -109,7 +95,9 @@ export function QuickResultsMeta({
             className="min-w-0 flex-1"
             style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.xs }}
           >
-            {t('nutritionGoals.results.calculatedAsGender', { gender: currentGenderLabel })}
+            {t('nutritionGoals.results.calculatedAsGender', {
+              gender: t('onboarding.quickPreferences.other'),
+            })}
           </Text>
           <TextButton
             label={t('nutritionGoals.results.changeGender')}

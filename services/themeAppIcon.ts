@@ -60,21 +60,14 @@ async function isShownIcon(name: string | null): Promise<boolean> {
   }
 }
 
-export async function syncAppIconWithTheme(
-  preference: ThemeOption,
-  options?: { plated?: boolean | null }
-): Promise<boolean> {
+export async function syncAppIconWithTheme(preference: ThemeOption): Promise<boolean> {
   if (!themeAppIconModule) {
     return false;
   }
 
-  const plated =
-    options?.plated === undefined
-      ? await SettingsService.get(SETTINGS.themePlated)
-      : options.plated;
   const name = appIconNameForPreference(preference, {
     badged: await shouldBadgeAppIcon(),
-    plated,
+    plated: await SettingsService.get(SETTINGS.themePlated),
   });
   if (Platform.OS === 'android') {
     pendingAndroidIcon = name;

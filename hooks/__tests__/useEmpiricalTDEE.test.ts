@@ -21,8 +21,19 @@ jest.mock('@/hooks/useUser', () => ({
     isLoading: false,
   }),
 }));
+const defaultMockMetrics = { weight: 80, height: 180 };
+let mockMetrics: unknown = defaultMockMetrics;
+let mockPlanTdee: number | null = null;
+
 jest.mock('@/hooks/useUserMetrics', () => ({
-  useUserMetrics: () => ({ metrics: { weight: 80, height: 180 }, isLoading: false }),
+  useUserMetrics: () => ({ metrics: mockMetrics, isLoading: false }),
+}));
+jest.mock('@/hooks/useDefaultNutritionGoals', () => ({
+  useDefaultNutritionGoals: () => ({
+    defaults: {},
+    planData: mockPlanTdee === null ? null : { tdee: mockPlanTdee },
+    isLoading: false,
+  }),
 }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ useBfForCalculations: false }),
@@ -62,6 +73,8 @@ describe('useEmpiricalTDEE', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUser = defaultMockUser;
+    mockMetrics = defaultMockMetrics;
+    mockPlanTdee = null;
   });
 
   afterEach(() => {
@@ -131,16 +144,28 @@ describe('useEmpiricalTDEE', () => {
     });
   });
 
+  it('returns the plan TDEE when the body metrics leave nothing to calculate', async () => {
+    mockedLoad.mockResolvedValue(null);
+    mockPlanTdee = 2300;
+    mockMetrics = { weight: null, height: null };
+
+    const { result } = renderHook(() => useEmpiricalTDEE());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.tdee).toBe(2300);
+    expect(result.current.usedEmpiricalData).toBe(false);
+  });
+
   describe('without a user row', () => {
     it('reports the same TDEE as a user row with the assumed profile', async () => {
       mockedLoad.mockResolvedValue(null);
 
       mockUser = defaultMockUser;
-      const withRow = renderHook(() => useEmpiricalTDEE({ fallbackValue: 2300 }));
+      const withRow = renderHook(() => useEmpiricalTDEE());
       await waitFor(() => expect(withRow.result.current.isLoading).toBe(false));
 
       mockUser = null;
-      const withoutRow = renderHook(() => useEmpiricalTDEE({ fallbackValue: 2300 }));
+      const withoutRow = renderHook(() => useEmpiricalTDEE());
       await waitFor(() => expect(withoutRow.result.current.isLoading).toBe(false));
 
       expect(withoutRow.result.current.error).toBeNull();

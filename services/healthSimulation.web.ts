@@ -35,8 +35,8 @@ export function simulatedHealthProfile(
   }
 
   const height = {
-    cm: 178,
-    measuredAtMs: nowMs - SIMULATED_HEIGHT_AGE_DAYS * MS_PER_SOLAR_DAY,
+    value: 178,
+    date: nowMs - SIMULATED_HEIGHT_AGE_DAYS * MS_PER_SOLAR_DAY,
     externalId: 'simulated-height',
   };
   if (simulation === 'partial') {
@@ -46,8 +46,8 @@ export function simulatedHealthProfile(
   return {
     height,
     weight: {
-      kg: 72,
-      measuredAtMs: nowMs - SIMULATED_WEIGHT_AGE_DAYS * MS_PER_SOLAR_DAY,
+      value: 72,
+      date: nowMs - SIMULATED_WEIGHT_AGE_DAYS * MS_PER_SOLAR_DAY,
       externalId: 'simulated-weight',
     },
     gender: 'male',

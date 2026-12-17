@@ -41,6 +41,7 @@ const { defaultPlatedFor, THEME_IDS } = require('../theme.registry');
 const {
   APP_ICON_VARIANTS,
   appIconName,
+  styleSuffix,
   themeIconBackgroundColor,
   themeIconOpaqueSourcePath,
   themeIconSourcePath,
@@ -68,22 +69,14 @@ function launcherAliasName(iconName) {
   return `${LAUNCHER_ALIAS_PREFIX}${iconName ?? DEFAULT_ICON_ALIAS_SUFFIX}`;
 }
 
-function androidIconStyleSuffix(themeId, plated) {
-  const defaultPlated = defaultPlatedFor(themeId);
-  if (plated === defaultPlated) {
-    return '';
-  }
-
-  return plated ? '_plated' : '_flat';
-}
-
 function androidIconResourceName(
   themeId,
   { badged = false, plated = defaultPlatedFor(themeId) } = {}
 ) {
-  const style = androidIconStyleSuffix(themeId, plated);
+  const style = styleSuffix(themeId, plated).toLowerCase();
+  const stylePart = style ? `_${style}` : '';
 
-  return `ic_launcher_${themeId.replace(/-/g, '_')}${style}${badged ? '_supporter' : ''}`;
+  return `ic_launcher_${themeId.replace(/-/g, '_')}${stylePart}${badged ? '_supporter' : ''}`;
 }
 
 /** One background colour per theme, shared by its plain, plated/flat, and badged icons. */

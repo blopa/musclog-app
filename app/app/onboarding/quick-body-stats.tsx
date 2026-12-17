@@ -1,11 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { BirthdayNotes } from '@/components/BirthdayNotes';
-import { HeightPickerInput } from '@/components/modals/HeightPickerInput';
-import { HeightPickerModal } from '@/components/modals/HeightPickerModal';
+import { BodyMeasureInput } from '@/components/BodyMeasureInput';
 import { ChoiceChips } from '@/components/onboarding/ChoiceChips';
 import { healthPlatformKey, HealthPrefillCard } from '@/components/onboarding/HealthPrefillCard';
 import { MoreSetupOptionsLink } from '@/components/onboarding/MoreSetupOptionsLink';
@@ -13,12 +12,10 @@ import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScro
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { Button } from '@/components/theme/Button';
-import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
 import { tracksNutrition } from '@/constants/trackingFocus';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useBodyField } from '@/hooks/useBodyField';
 import { getLocalBodyMetricsPrefill } from '@/hooks/useHealthBodyMetricsPrefill';
 import { useSettings } from '@/hooks/useSettings';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
@@ -28,26 +25,23 @@ import {
   isHealthProfileAvailable,
   requestHealthProfileAccess,
 } from '@/services/healthBodyMetricsPrefill';
-import {
-  type QuickHealthSource,
-  readQuickSetupData,
-  saveQuickBodyProfile,
-} from '@/services/quickSetup';
-import { readBodyText } from '@/utils/bodyLimits';
+import { readQuickSetupData, saveQuickBodyProfile } from '@/services/quickSetup';
 import { formatLocalCalendarMonthDayShortIntl } from '@/utils/calendarDate';
 import {
-  bodyMetricSource,
   canSkipBodyScreen,
-  freshBodyFat,
   type HealthProfile,
-  isWeightFreshEnoughToSkip,
-  toDisplayPrefill,
-  usableDateOfBirthMs,
+  typedValue,
   usableHealthProfile,
 } from '@/utils/healthProfilePrefill';
 import { inBackground } from '@/utils/inBackground';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
-import { getHeightUnit, getWeightUnit } from '@/utils/units';
+import {
+  EMPTY_QUICK_BODY_FORM,
+  healthNoteFor,
+  type QuickBodyForm,
+  toQuickBodyProfileInput,
+  withHealthProfile,
+} from '@/utils/quickBodyForm';
 
 const NO_DATA_COPY = {
   apple: 'onboarding.quickBodyStats.health.noDataApple',
@@ -70,25 +64,13 @@ export default function QuickBodyStatsScreen() {
   const { step, total } = onboardingProgress('quick', trackingFocus, 'bodyStats');
 
   const [units, setUnits] = useState<Units>(settingUnits);
-  const [height, setHeight] = useState('');
-  const [weight, setWeight] = useState('');
-  const [gender, setGender] = useState<Gender | null>(null);
-  const [birthday, setBirthday] = useState<Date | null>(null);
-  const [healthProfile, setHealthProfile] = useState<HealthProfile | null>(null);
-  const [weightTouched, setWeightTouched] = useState(false);
-  const [heightTouched, setHeightTouched] = useState(false);
+  const [form, setForm] = useState<QuickBodyForm>(EMPTY_QUICK_BODY_FORM);
   const [healthAvailable, setHealthAvailable] = useState(false);
   const [isReadingHealth, setIsReadingHealth] = useState(false);
   const [healthNote, setHealthNote] = useState<string | null>(null);
-  const [isHeightPickerVisible, setIsHeightPickerVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [submitAttempt, setSubmitAttempt] = useState(0);
   const healthGrantedRef = useRef(false);
-
-  const weightUnit = getWeightUnit(units);
-  const heightUnit = getHeightUnit(units);
-  const weightField = useBodyField('weight', weight, units, { submitAttempt });
-  const heightField = useBodyField('height', height, units, { submitAttempt });
 
   const genderOptions: { value: Gender; label: string }[] = [
     { value: 'male', label: t('onboarding.quickPreferences.male') },
@@ -110,22 +92,18 @@ export default function QuickBodyStatsScreen() {
 
       setUnits(resolvedUnits);
       setHealthAvailable(available);
-      if (setup.gender && !setup.genderAssumed) {
-        setGender(setup.gender);
-      }
+      setForm((current) => ({ ...current, gender: setup.gender ?? current.gender }));
 
       const local = await getLocalBodyMetricsPrefill(resolvedUnits);
       if (cancelled) {
         return;
       }
 
-      if (local.weight) {
-        setWeight(local.weight);
-      }
-
-      if (local.height) {
-        setHeight(local.height);
-      }
+      setForm((current) => ({
+        ...current,
+        weight: local.weight ? { value: local.weight, origin: 'stored' } : current.weight,
+        height: local.height ? { value: local.height, origin: 'stored' } : current.height,
+      }));
     }
 
     inBackground(load(), 'QuickBodyStatsScreen.load');
@@ -135,74 +113,16 @@ export default function QuickBodyStatsScreen() {
     };
   }, []);
 
-  const persistAndContinue = useCallback(
-    async ({
-      weightKg,
-      heightCm,
-      profile,
-      touchedWeight,
-      touchedHeight,
-      selectedGender,
-      selectedBirthday,
-      nowMs,
-    }: {
-      weightKg: number;
-      heightCm: number;
-      profile: HealthProfile | null;
-      touchedWeight: boolean;
-      touchedHeight: boolean;
-      selectedGender: Gender | null;
-      selectedBirthday: Date | null;
-      nowMs: number;
-    }) => {
-      const weightNeedsSaving = touchedWeight || profile?.weight !== undefined;
-      const heightNeedsSaving = touchedHeight || profile?.height !== undefined;
-      const weightSource = weightNeedsSaving
-        ? bodyMetricSource({
-            entered: weightKg,
-            reading: profile?.weight,
-            readingValue: profile?.weight?.kg,
-            touched: touchedWeight,
-            nowMs,
-          })
-        : undefined;
-      const heightSource = heightNeedsSaving
-        ? bodyMetricSource({
-            entered: heightCm,
-            reading: profile?.height,
-            readingValue: profile?.height?.cm,
-            touched: touchedHeight,
-            nowMs,
-          })
-        : undefined;
-      const bodyFatReading = profile ? freshBodyFat(profile, nowMs) : undefined;
-      const bodyFatSource = bodyFatReading
-        ? {
-            value: bodyFatReading.pct,
-            date: bodyFatReading.measuredAtMs,
-            ...(bodyFatReading.externalId ? { externalId: bodyFatReading.externalId } : {}),
-          }
-        : undefined;
-      const healthSource: QuickHealthSource | undefined =
-        !touchedWeight && !touchedHeight && profile?.weight && profile?.height
-          ? {
-              weightKg: profile.weight.kg,
-              heightCm: profile.height.cm,
-              weightMeasuredAtMs: profile.weight.measuredAtMs,
-            }
-          : undefined;
+  const submit = async (answers: QuickBodyForm) => {
+    const input = toQuickBodyProfileInput(answers, units, Date.now());
+    if (!input) {
+      setSubmitAttempt((attempt) => attempt + 1);
+      return;
+    }
 
-      await saveQuickBodyProfile(
-        {
-          weight: weightSource,
-          height: heightSource,
-          bodyFat: bodyFatSource,
-          gender: selectedGender ?? undefined,
-          dateOfBirthMs: selectedBirthday ? selectedBirthday.getTime() : undefined,
-          healthSource,
-        },
-        { buildPlan: tracksNutrition(trackingFocus) }
-      );
+    setIsSaving(true);
+    try {
+      await saveQuickBodyProfile(input, { buildPlan: tracksNutrition(trackingFocus) });
 
       if (healthGrantedRef.current) {
         inBackground(enableSync(), 'QuickBodyStatsScreen.enableSync');
@@ -214,11 +134,32 @@ export default function QuickBodyStatsScreen() {
       }
 
       router.navigate(toHref(routeAfter('quick', trackingFocus, 'bodyStats')));
-    },
-    [enableSync, isEditMode, router, trackingFocus]
-  );
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
-  const handleUseHealth = useCallback(async () => {
+  const healthNoteText = (profile: HealthProfile, nowMs: number): string | null => {
+    switch (healthNoteFor(profile, nowMs)) {
+      case 'staleWeight':
+        return t('onboarding.quickBodyStats.health.staleWeight', {
+          date: formatLocalCalendarMonthDayShortIntl(
+            profile.weight?.date ?? nowMs,
+            i18n.resolvedLanguage ?? i18n.language
+          ),
+        });
+      case 'foundHeightOnly':
+        return t('onboarding.quickBodyStats.health.foundHeightOnly');
+      case 'foundWeightOnly':
+        return t('onboarding.quickBodyStats.health.foundWeightOnly');
+      case 'noData':
+        return t(NO_DATA_COPY[healthPlatformKey()]);
+      case null:
+        return null;
+    }
+  };
+
+  const handleUseHealth = async () => {
     if (isReadingHealth || isSaving) {
       return;
     }
@@ -236,122 +177,34 @@ export default function QuickBodyStatsScreen() {
       healthGrantedRef.current = true;
       const now = Date.now();
       const profile = usableHealthProfile(await fetchHealthProfile(now));
-      const display = toDisplayPrefill(profile, units);
-      const dobMs = usableDateOfBirthMs(profile, now);
-      const nextBirthday = dobMs === undefined ? null : new Date(dobMs);
+      setForm((current) => withHealthProfile(current, profile, units, now));
 
-      setHealthProfile(profile);
-      if (display.weight) {
-        setWeight(display.weight);
-        setWeightTouched(false);
-      }
-
-      if (display.height) {
-        setHeight(display.height);
-        setHeightTouched(false);
-      }
-
-      if (profile.gender) {
-        setGender(profile.gender);
-      }
-
-      if (nextBirthday) {
-        setBirthday(nextBirthday);
-      }
-
-      if (!isEditMode && canSkipBodyScreen(profile, now) && profile.weight && profile.height) {
-        setIsSaving(true);
-        try {
-          await persistAndContinue({
-            weightKg: profile.weight.kg,
-            heightCm: profile.height.cm,
-            profile,
-            touchedWeight: false,
-            touchedHeight: false,
-            selectedGender: profile.gender ?? gender,
-            selectedBirthday: nextBirthday,
-            nowMs: now,
-          });
-        } finally {
-          setIsSaving(false);
-        }
-
+      if (!isEditMode && canSkipBodyScreen(profile, now)) {
+        await submit(withHealthProfile(form, profile, units, now));
         return;
       }
 
-      const hasWeight = Boolean(display.weight);
-      const hasHeight = Boolean(display.height);
-      const localeTag = i18n.resolvedLanguage ?? i18n.language;
-      if (hasWeight && hasHeight && profile.weight && !isWeightFreshEnoughToSkip(profile, now)) {
-        setHealthNote(
-          t('onboarding.quickBodyStats.health.staleWeight', {
-            date: formatLocalCalendarMonthDayShortIntl(profile.weight.measuredAtMs, localeTag),
-          })
-        );
-      } else if (hasHeight && !hasWeight) {
-        setHealthNote(t('onboarding.quickBodyStats.health.foundHeightOnly'));
-      } else if (hasWeight && !hasHeight) {
-        setHealthNote(t('onboarding.quickBodyStats.health.foundWeightOnly'));
-      } else if (!hasWeight && !hasHeight) {
-        setHealthNote(t(NO_DATA_COPY[platform]));
-      }
+      setHealthNote(healthNoteText(profile, now));
     } catch (error) {
       console.error('Error reading Health profile in quick body stats:', error);
       setHealthNote(t(DENIED_COPY[platform]));
     } finally {
       setIsReadingHealth(false);
     }
-  }, [
-    gender,
-    i18n.language,
-    i18n.resolvedLanguage,
-    isEditMode,
-    isReadingHealth,
-    isSaving,
-    persistAndContinue,
-    t,
-    units,
-  ]);
+  };
 
-  const handleContinue = useCallback(async () => {
-    const weightKg = readBodyText('weight', weight, units);
-    const heightCm = readBodyText('height', height, units);
-    if (weightKg === null || heightCm === null) {
-      setSubmitAttempt((attempt) => attempt + 1);
-      return;
-    }
-
-    setIsSaving(true);
+  const handleContinue = async () => {
     try {
-      await persistAndContinue({
-        weightKg,
-        heightCm,
-        profile: healthProfile,
-        touchedWeight: weightTouched,
-        touchedHeight: heightTouched,
-        selectedGender: gender,
-        selectedBirthday: birthday,
-        nowMs: Date.now(),
-      });
+      await submit(form);
     } catch (e) {
       console.error('Error in quick body stats:', e);
-    } finally {
-      setIsSaving(false);
     }
-  }, [
-    birthday,
-    gender,
-    healthProfile,
-    height,
-    heightTouched,
-    persistAndContinue,
-    units,
-    weight,
-    weightTouched,
-  ]);
+  };
 
-  const hasBodyValues = weight.trim() !== '' && height.trim() !== '';
-  const showGenderRow = healthProfile?.gender === undefined;
+  const typeMeasure = (measure: 'weight' | 'height', value: string) =>
+    setForm((current) => ({ ...current, [measure]: typedValue(value) }));
+
+  const hasBodyValues = form.weight.value.trim() !== '' && form.height.value.trim() !== '';
 
   const footer = (
     <>
@@ -377,19 +230,6 @@ export default function QuickBodyStatsScreen() {
       keyboardAware
       header={<QuickSetupProgressBar current={step} total={total} />}
       footer={footer}
-      overlays={
-        <HeightPickerModal
-          visible={isHeightPickerVisible}
-          onClose={() => setIsHeightPickerVisible(false)}
-          totalInches={parseFloat(height) || 67}
-          onHeightSelect={(totalInches) => {
-            setHeightTouched(true);
-            setHeight(String(totalInches));
-            setIsHeightPickerVisible(false);
-          }}
-          title={t('heightPicker.selectHeight')}
-        />
-      }
     >
       <View className="gap-6 px-6 pt-6">
         <View>
@@ -416,80 +256,46 @@ export default function QuickBodyStatsScreen() {
 
         <View className="flex-row gap-4">
           <View className="flex-1">
-            <TextInput
+            <BodyMeasureInput
+              measure="weight"
               label={t('onboarding.quickBodyStats.weight')}
-              value={weight}
-              onChangeText={(text) => {
-                weightField.onEdit();
-                setWeightTouched(true);
-                setWeight(text);
-              }}
-              onBlur={weightField.onBlur}
-              error={weightField.error}
-              placeholder="0.0"
-              keyboardType="numeric"
-              selectTextOnFocus={true}
+              value={form.weight.value}
+              units={units}
+              onChange={(value) => typeMeasure('weight', value)}
+              submitAttempt={submitAttempt}
               required
-              icon={
-                <Text className="text-center text-sm font-medium text-text-tertiary">
-                  {weightUnit}
-                </Text>
-              }
             />
           </View>
           <View className="flex-1">
-            {units === 'imperial' ? (
-              <HeightPickerInput
-                label={t('onboarding.quickBodyStats.height')}
-                totalInches={parseFloat(height) || 67}
-                onPress={() => setIsHeightPickerVisible(true)}
-                unset={!height}
-                unsetPlaceholder={t('heightPicker.selectHeight')}
-                error={heightField.error}
-              />
-            ) : (
-              <TextInput
-                label={t('onboarding.quickBodyStats.height')}
-                value={height}
-                onChangeText={(text) => {
-                  const dotIndex = text.indexOf('.');
-                  if (dotIndex !== -1 && text.length - dotIndex > 3) {
-                    return;
-                  }
-
-                  heightField.onEdit();
-                  setHeightTouched(true);
-                  setHeight(text);
-                }}
-                onBlur={heightField.onBlur}
-                error={heightField.error}
-                placeholder="0"
-                keyboardType="numeric"
-                selectTextOnFocus={true}
-                required
-                icon={
-                  <Text className="text-center text-sm font-medium text-text-tertiary">
-                    {heightUnit}
-                  </Text>
-                }
-              />
-            )}
+            <BodyMeasureInput
+              measure="height"
+              label={t('onboarding.quickBodyStats.height')}
+              value={form.height.value}
+              units={units}
+              onChange={(value) => typeMeasure('height', value)}
+              submitAttempt={submitAttempt}
+              unsetPlaceholder={t('heightPicker.selectHeight')}
+              required
+            />
           </View>
         </View>
 
-        {showGenderRow ? (
+        {form.genderFromHealth ? null : (
           <View className="gap-2">
             <QuestionLabel>{t('onboarding.quickPreferences.gender')}</QuestionLabel>
             <ChoiceChips
               options={genderOptions}
-              value={gender}
-              onChange={setGender}
+              value={form.gender}
+              onChange={(gender) => setForm((current) => ({ ...current, gender }))}
               testIDPrefix="quick-gender"
             />
           </View>
-        ) : null}
+        )}
 
-        <BirthdayNotes birthday={birthday} onClear={() => setBirthday(null)} />
+        <BirthdayNotes
+          birthday={form.birthday}
+          onClear={() => setForm((current) => ({ ...current, birthday: null }))}
+        />
       </View>
     </OnboardingScrollScaffold>
   );

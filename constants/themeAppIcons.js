@@ -90,6 +90,7 @@ module.exports = {
   DEFAULT_APP_ICON_THEME,
   appIconName,
   appIconNameForPreference,
+  styleSuffix,
   themeIconBackgroundColor,
   themeIconFileName,
   themeIconOpaqueSourcePath,

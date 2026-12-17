@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { useState } from 'react';
@@ -16,12 +15,12 @@ import {
   PlatedOptionTile,
 } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
-import { QUICK_SETUP_DATA } from '@/constants/misc';
 import { type FitnessGoal, type WeightGoal } from '@/database/models/User';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { mergeQuickSetupData } from '@/services/quickSetup';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
@@ -51,12 +50,7 @@ export default function QuickGoalsScreen() {
   const handleContinue = async () => {
     setIsSaving(true);
     try {
-      const existing = await AsyncStorage.getItem(QUICK_SETUP_DATA);
-      const current = existing ? JSON.parse(existing) : {};
-      await AsyncStorage.setItem(
-        QUICK_SETUP_DATA,
-        JSON.stringify({ ...current, fitnessGoal, weightGoal })
-      );
+      await mergeQuickSetupData({ fitnessGoal, weightGoal });
       router.navigate(toHref(routeAfter('quick', trackingFocus, 'goals')));
     } catch (e) {
       console.error('Error saving quick goals:', e);

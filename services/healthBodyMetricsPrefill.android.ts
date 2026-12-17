@@ -10,7 +10,7 @@ import {
   EMPTY_HEALTH_PROFILE,
   type HealthProfile,
   type HealthProfileAccess,
-  type HealthReading,
+  type BodyReading,
 } from '@/utils/healthProfilePrefill';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
@@ -71,14 +71,12 @@ export async function requestHealthProfileAccess(): Promise<HealthProfileAccess>
   }
 }
 
-type NewestReading = HealthReading & { value: number };
-
 async function readNewest(
   recordType: 'Weight' | 'Height' | 'BodyFat',
   lookbackDays: number,
   nowMs: number,
   transform: (record: any) => { value: number; date: number }
-): Promise<NewestReading | undefined> {
+): Promise<BodyReading | undefined> {
   const result = await healthConnectService.readRecords(
     recordType,
     {
@@ -95,7 +93,7 @@ async function readNewest(
 
   const { value, date } = transform(record);
 
-  return { value, measuredAtMs: date, externalId: record.metadata?.id };
+  return { value, date, externalId: record.metadata?.id };
 }
 
 const settledValue = <T>(result: PromiseSettledResult<T | undefined>): T | undefined =>
@@ -117,38 +115,11 @@ export async function fetchHealthProfile(nowMs: number = Date.now()): Promise<He
         HealthDataTransformer.transformBodyFat(record)
       ),
     ]);
-    const weight = settledValue(weightResult);
-    const height = settledValue(heightResult);
-    const bodyFat = settledValue(bodyFatResult);
 
     return {
-      ...(weight
-        ? {
-            weight: {
-              kg: weight.value,
-              measuredAtMs: weight.measuredAtMs,
-              externalId: weight.externalId,
-            },
-          }
-        : {}),
-      ...(height
-        ? {
-            height: {
-              cm: height.value,
-              measuredAtMs: height.measuredAtMs,
-              externalId: height.externalId,
-            },
-          }
-        : {}),
-      ...(bodyFat
-        ? {
-            bodyFat: {
-              pct: bodyFat.value,
-              measuredAtMs: bodyFat.measuredAtMs,
-              externalId: bodyFat.externalId,
-            },
-          }
-        : {}),
+      weight: settledValue(weightResult),
+      height: settledValue(heightResult),
+      bodyFat: settledValue(bodyFatResult),
     };
   } catch {
     return EMPTY_HEALTH_PROFILE;

@@ -13,6 +13,10 @@ sources:
   - hooks/useNeedsSetup.ts
   - components/cards/StatCard.tsx
   - components/profile/RestGameHighscoreCard.tsx
+  - components/profile/ProfileIdentityHeader.tsx
+  - components/profile/FinishSetupCard.tsx
+  - components/BodyMeasureInput.tsx
+  - hooks/useWeightPrediction.ts
   - components/modals/EditPersonalInfoModal.tsx
   - components/modals/EditFitnessDetailsModal.tsx
   - components/EditPersonalInfoBody.tsx

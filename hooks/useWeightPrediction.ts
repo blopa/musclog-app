@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { WorkoutLogRepository } from '@/database/repositories/WorkoutLogRepository';
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { calculationProfile } from '@/utils/calculationProfile';
@@ -13,7 +12,6 @@ import { computeWeightChangeFromCalorieDelta } from '@/utils/nutritionCalculator
 import { storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 import { calculateCaloriesBurnedBySteps } from '@/utils/workoutCalculator';
 
-import { useDefaultNutritionGoals } from './useDefaultNutritionGoals';
 import { useEmpiricalTDEE } from './useEmpiricalTDEE';
 import { useSettings } from './useSettings';
 import { useUser } from './useUser';
@@ -45,7 +43,6 @@ function getAverageStepCalories(
 export interface UseWeightPredictionResult {
   shouldShow: boolean;
   predictedWeightKg: number | null;
-  hadWorkouts: boolean;
   avgDailySteps: number | null;
   isLoading: boolean;
 }
@@ -55,17 +52,14 @@ export function useWeightPrediction(): UseWeightPredictionResult {
   const [conditionsMet, setConditionsMet] = useState(false);
   const [lastWeightKg, setLastWeightKg] = useState<number | null>(null);
   const [recentCalories, setRecentCalories] = useState<number[] | null>(null);
-  const [hadWorkouts, setHadWorkouts] = useState(false);
   const [avgDailySteps, setAvgDailySteps] = useState<number | null>(null);
   const [heightCm, setHeightCm] = useState<number | null>(null);
   const [baselineStepCounts, setBaselineStepCounts] = useState<number[] | null>(null);
   const [currentStepCounts, setCurrentStepCounts] = useState<number[] | null>(null);
 
-  const { planData } = useDefaultNutritionGoals();
   const { tdee, isLoading: tdeeLoading } = useEmpiricalTDEE({
     lookbackDays: 30,
     minNutritionDays: 7,
-    fallbackValue: planData?.tdee ?? null,
   });
 
   const { user, isLoading: userLoading } = useUser();
@@ -125,12 +119,10 @@ export function useWeightPrediction(): UseWeightPredictionResult {
           endDate: localDayKeyPlusCalendarDays(latestWeight.date, -1),
         };
 
-        const [completedWorkouts, stepsMetrics, baselineStepsMetrics] = await Promise.all([
-          WorkoutLogRepository.getCompleted(sinceLastWeighIn).fetch(),
+        const [stepsMetrics, baselineStepsMetrics] = await Promise.all([
           UserMetricService.getMetricsHistory('daily_steps', sinceLastWeighIn),
           UserMetricService.getMetricsHistory('daily_steps', baselineStepsRange),
         ]);
-        const workoutsPresent = completedWorkouts.length > 0;
 
         let averageSteps: number | null = null;
         let currentSteps: number[] = [];
@@ -151,7 +143,6 @@ export function useWeightPrediction(): UseWeightPredictionResult {
         setLastWeightKg(weightKg);
         setHeightCm(normalizedHeightCm);
         setRecentCalories(caloriesPerDay);
-        setHadWorkouts(workoutsPresent);
         setAvgDailySteps(averageSteps);
         setCurrentStepCounts(currentSteps);
         setBaselineStepCounts(previousPeriodSteps);
@@ -251,7 +242,6 @@ export function useWeightPrediction(): UseWeightPredictionResult {
   return {
     shouldShow: !isLoading && conditionsMet && predictedWeightKg !== null,
     predictedWeightKg,
-    hadWorkouts,
     avgDailySteps,
     isLoading,
   };

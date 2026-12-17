@@ -5,12 +5,14 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { StatStrip } from '@/components/StatStrip';
 import { Button } from '@/components/theme/Button';
 import { MenuButton } from '@/components/theme/MenuButton';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
+
+import { SummaryHeadline } from './SummaryHeadline';
+import { parseNutritionDisplay } from './utils';
 
 type DailyIntakeCardProps = {
   consumed: number;
@@ -41,14 +43,12 @@ export function DailyIntakeCard({
   prompt,
 }: DailyIntakeCardProps) {
   const theme = useTheme();
-  const displayFont = useDisplayFont();
   const plated = isPlated(theme.skin);
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
-  const [showCarbs, showProtein, showFats, showFiber, showAlcohol] = [0, 1, 2, 3, 4].map(
-    (index) => nutritionDisplay[index] !== '0'
-  );
+  const { showCarbs, showProtein, showFats, showFiber, showAlcohol } =
+    parseNutritionDisplay(nutritionDisplay);
   const roundedAlcohol = Math.round(alcohol);
 
   const items = [
@@ -71,37 +71,12 @@ export function DailyIntakeCard({
         style={plated ? { paddingTop: 28, paddingBottom: 28 } : undefined}
       >
         <View className="flex-row items-center justify-between gap-2">
-          <View className="min-w-0 flex-1 flex-row items-start gap-1">
-            <Text
-              className="text-4xl font-bold tabular-nums"
-              style={{
-                color: theme.colors.colorfulCard.ink,
-                ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
-                ...(intuitiveMode ? blurFilter(8) : {}),
-              }}
-            >
-              {intuitiveMode ? '00' : formatEnergy(Math.round(consumed))}
-            </Text>
-            <View style={{ marginTop: theme.spacing.margin.md }}>
-              <Text
-                className="font-semibold"
-                style={{
-                  fontSize: theme.typography.fontSize.sm,
-                  color: theme.colors.colorfulCard.inkSecondary,
-                }}
-              >
-                {unitLabel}
-              </Text>
-              <Text
-                className="font-semibold"
-                style={{
-                  fontSize: theme.typography.fontSize.xs,
-                  color: theme.colors.colorfulCard.inkSecondary,
-                }}
-              >
-                {t('dailySummaryCard.eaten')}
-              </Text>
-            </View>
+          <View className="min-w-0 flex-1">
+            <SummaryHeadline
+              value={intuitiveMode ? '00' : formatEnergy(Math.round(consumed))}
+              lines={[unitLabel, t('dailySummaryCard.eaten')]}
+              intuitiveMode={intuitiveMode}
+            />
           </View>
           {menu ? <MenuButton {...menu} size="sm" color={theme.colors.colorfulCard.ink} /> : null}
         </View>

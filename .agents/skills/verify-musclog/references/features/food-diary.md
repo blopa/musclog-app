@@ -14,6 +14,9 @@ sources:
   - components/modals/MealInsightsModal.tsx
   - app/app/(tabs)/nutrition/food.tsx
   - components/cards/DailySummaryCard/DailyIntakeCard.tsx
+  - components/cards/DailySummaryCard/DailySummaryCard.tsx
+  - components/cards/DailySummaryCard/SummaryHeadline.tsx
+  - components/cards/DailySummaryCard/utils.ts
   - hooks/useNeedsSetup.ts
   - hooks/useSetupNudge.ts
   - components/onboarding/SetupNudgeCard.tsx

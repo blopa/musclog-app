@@ -82,7 +82,7 @@ export async function getHealthBodyMetricsPrefill(
     return {
       weight: display.weight,
       height: display.height,
-      bodyFat: bodyFat ? roundToDecimalPlaces(bodyFat.pct, 1) : null,
+      bodyFat: bodyFat ? roundToDecimalPlaces(bodyFat.value, 1) : null,
       health,
     };
   } catch {

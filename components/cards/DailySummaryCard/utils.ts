@@ -181,3 +181,13 @@ export function calculateDailySummaryMetrics(
     fiberStatus,
   };
 }
+
+export function parseNutritionDisplay(nutritionDisplay = '11111') {
+  return {
+    showCarbs: nutritionDisplay[0] !== '0',
+    showProtein: nutritionDisplay[1] !== '0',
+    showFats: nutritionDisplay[2] !== '0',
+    showFiber: nutritionDisplay[3] !== '0',
+    showAlcohol: nutritionDisplay[4] !== '0',
+  };
+}

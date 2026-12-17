@@ -2,8 +2,10 @@ import i18n from 'i18next';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { type TrackingFocus } from '@/constants/trackingFocus';
+import type { LiftingExperience } from '@/database/models/User';
 import { GymService } from '@/database/services/GymService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { UserService } from '@/database/services/UserService';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { startedState } from '@/utils/comeback/comebackTransitions';
 import { defaultBarWeightKg, defaultPlates, defaultWeightIncrementKg } from '@/utils/gym';
@@ -21,6 +23,17 @@ export async function applyTrainingSetup(
   await ensureGymForLocation(data.location);
   if (data.comingBack) {
     await startOnboardingComeback(data, focus);
+  }
+}
+
+export async function applyQuickTraining(
+  data: TrainingSetupData,
+  experience: LiftingExperience,
+  focus: TrackingFocus
+): Promise<void> {
+  await applyTrainingSetup(data, focus);
+  if (await UserService.getCurrentUser()) {
+    await UserService.updateUserProfile({ liftingExperience: experience });
   }
 }
 

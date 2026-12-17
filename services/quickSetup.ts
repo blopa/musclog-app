@@ -1,28 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { QUICK_SETUP_DATA, TEMP_NUTRITION_PLAN } from '@/constants/misc';
-import type { Units } from '@/constants/settings';
 import type { FitnessGoal, Gender, WeightGoal } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
-import { initialUsername } from '@/services/guestUsername';
-import { ageForCalculations } from '@/utils/ageGate';
+import { calculationProfile } from '@/utils/calculationProfile';
 import { localDayStartMs } from '@/utils/calendarDate';
-import { upsertMetricWithSource } from '@/utils/fitnessProfilePersistence';
-import { type BodyMetricSource } from '@/utils/healthProfilePrefill';
+import { persistFitnessProfile } from '@/utils/fitnessProfilePersistence';
 import { calculateNutritionPlan, type NutritionPlan } from '@/utils/nutritionCalculator';
-
-export type QuickHealthSource = {
-  weightKg: number;
-  heightCm: number;
-  weightMeasuredAtMs: number;
-};
+import type { QuickBodyProfileInput, QuickHealthSource } from '@/utils/quickBodyForm';
+import { trainingRules } from '@/utils/rules/training';
 
 export type QuickSetupData = {
   gender?: Gender;
-  genderAssumed?: boolean;
-  units?: Units;
   fitnessGoal?: FitnessGoal;
   weightGoal?: WeightGoal;
   healthSource?: QuickHealthSource;
@@ -45,19 +36,6 @@ export async function mergeQuickSetupData(patch: Partial<QuickSetupData>): Promi
   return merged;
 }
 
-export type QuickBodyProfileInput = {
-  weight?: BodyMetricSource;
-  height?: BodyMetricSource;
-  bodyFat?: BodyMetricSource;
-  gender?: Gender;
-  dateOfBirthMs?: number;
-  healthSource?: QuickHealthSource;
-};
-
-const ASSUMED_GENDER: Gender = 'other';
-const QUICK_ACTIVITY_LEVEL = 2;
-const DEFAULT_QUICK_EXPERIENCE = 'beginner';
-
 export async function buildQuickNutritionPlan(): Promise<NutritionPlan | null> {
   const [user, weightKg, heightCm, bodyFatMetric, setup, useBf] = await Promise.all([
     UserService.getCurrentUser(),
@@ -71,16 +49,17 @@ export async function buildQuickNutritionPlan(): Promise<NutritionPlan | null> {
     return null;
   }
 
+  const profile = calculationProfile(user);
   const bodyFat = await bodyFatMetric?.getDecrypted();
   const plan = calculateNutritionPlan({
-    gender: user.gender,
+    gender: profile.gender,
     weightKg,
     heightCm,
-    age: ageForCalculations(user.dateOfBirth),
-    activityLevel: QUICK_ACTIVITY_LEVEL,
+    age: profile.age,
+    activityLevel: trainingRules.assumedProfile.activityLevel,
     weightGoal: setup.weightGoal ?? 'maintain',
-    fitnessGoal: setup.fitnessGoal ?? 'general',
-    liftingExperience: user.liftingExperience,
+    fitnessGoal: setup.fitnessGoal ?? profile.fitnessGoal,
+    liftingExperience: profile.liftingExperience,
     bodyFatPercent: useBf && bodyFat ? bodyFat.value : undefined,
   });
   await AsyncStorage.setItem(TEMP_NUTRITION_PLAN, JSON.stringify(plan));
@@ -92,50 +71,28 @@ export async function saveQuickBodyProfile(
   input: QuickBodyProfileInput,
   { buildPlan }: { buildPlan: boolean }
 ): Promise<NutritionPlan | null> {
-  const measurements = [
-    ['weight', 'kg', input.weight],
-    ['height', 'cm', input.height],
-    ['body_fat', '%', input.bodyFat],
-  ] as const;
-  for (const [type, unit, source] of measurements) {
-    if (source) {
-      await upsertMetricWithSource(type, source.value, unit, source);
-    }
-  }
+  const [setup, user] = await Promise.all([readQuickSetupData(), UserService.getCurrentUser()]);
+  const assumed = trainingRules.assumedProfile;
+  const gender = input.gender ?? setup.gender;
 
-  const setup = await readQuickSetupData();
-  const gender = input.gender ?? setup.gender ?? ASSUMED_GENDER;
-  const genderAssumed =
-    input.gender === undefined && (setup.gender === undefined || setup.genderAssumed === true);
-  const fitnessGoal = setup.fitnessGoal ?? 'general';
-  const weightGoal = setup.weightGoal ?? 'maintain';
-  const dateOfBirthMs =
-    input.dateOfBirthMs === undefined ? undefined : localDayStartMs(new Date(input.dateOfBirthMs));
-
-  if (await UserService.getCurrentUser()) {
-    await UserService.updateUserProfile({
-      gender,
-      fitnessGoal,
-      weightGoal,
-      activityLevel: QUICK_ACTIVITY_LEVEL,
-      ...(dateOfBirthMs === undefined ? {} : { dateOfBirth: dateOfBirthMs }),
-    });
-  } else {
-    await UserService.initializeUser({
-      fullName: await initialUsername(gender),
-      dateOfBirth: dateOfBirthMs ?? null,
-      gender,
-      fitnessGoal,
-      weightGoal,
-      activityLevel: QUICK_ACTIVITY_LEVEL,
-      liftingExperience: DEFAULT_QUICK_EXPERIENCE,
-    });
-  }
+  await persistFitnessProfile({
+    gender: gender ?? assumed.gender,
+    fitnessGoal: setup.fitnessGoal ?? assumed.fitnessGoal,
+    weightGoal: setup.weightGoal ?? 'maintain',
+    activityLevel: assumed.activityLevel,
+    liftingExperience: calculationProfile(user).liftingExperience,
+    dateOfBirthMs:
+      input.dateOfBirthMs === undefined
+        ? undefined
+        : localDayStartMs(new Date(input.dateOfBirthMs)),
+    weightReading: input.weight,
+    heightReading: input.height,
+    bodyFatReading: input.bodyFat,
+  });
 
   const measurementsChanged = Boolean(input.weight || input.height);
   await mergeQuickSetupData({
     gender,
-    genderAssumed,
     healthSource: input.healthSource ?? (measurementsChanged ? undefined : setup.healthSource),
   });
 
@@ -144,7 +101,7 @@ export async function saveQuickBodyProfile(
 
 export async function changeQuickGender(gender: Gender): Promise<NutritionPlan | null> {
   await UserService.updateUserProfile({ gender });
-  await mergeQuickSetupData({ gender, genderAssumed: false });
+  await mergeQuickSetupData({ gender });
 
   return buildQuickNutritionPlan();
 }

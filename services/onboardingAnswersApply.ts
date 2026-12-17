@@ -30,7 +30,7 @@ import { type ProfileSnapshot, selectKeptFields } from '@/utils/aiOnboarding/mer
 import { ensureGymForLocation } from '@/utils/applyTrainingSetup';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { persistFitnessProfile } from '@/utils/fitnessProfilePersistence';
-import type { BodyMetricSource } from '@/utils/healthProfilePrefill';
+import type { BodyReading } from '@/utils/healthProfilePrefill';
 import { calculateNutritionPlan, type NutritionPlan } from '@/utils/nutritionCalculator';
 import {
   mergePersonalizedSetup,
@@ -89,20 +89,20 @@ export async function commitOnboardingProfile(
   answers: CompleteOnboardingAnswers,
   {
     useBodyFat,
-    metricSources,
+    readings,
   }: {
     useBodyFat: boolean;
-    metricSources?: {
-      weightSource?: BodyMetricSource;
-      heightSource?: BodyMetricSource;
-      bodyFatSource?: BodyMetricSource;
+    readings?: {
+      weightReading?: BodyReading;
+      heightReading?: BodyReading;
+      bodyFatReading?: BodyReading;
     };
   }
 ): Promise<NutritionPlan> {
   const write = toProfileWrite(answers);
   await persistFitnessProfile({
     ...write,
-    ...metricSources,
+    ...readings,
     dateOfBirthMs: write.dateOfBirthMs ?? null,
   });
 

@@ -70,12 +70,12 @@ describe('useSetupNudge', () => {
 
     const { result } = renderHook(() => useSetupNudge(['food', 'workout']));
 
-    expect(result.current.trigger).toBeNull();
+    expect(result.current).toBeNull();
     await act(async () => {
       await Promise.resolve();
     });
     expect(mockedLastActivity).not.toHaveBeenCalled();
-    expect(result.current.trigger).toBeNull();
+    expect(result.current).toBeNull();
   });
 
   it('returns the food trigger after food was logged', async () => {
@@ -84,7 +84,7 @@ describe('useSetupNudge', () => {
 
     const { result } = renderHook(() => useSetupNudge(['food', 'workout']));
 
-    await waitFor(() => expect(result.current.trigger).toBe('food'));
+    await waitFor(() => expect(result.current?.trigger).toBe('food'));
   });
 
   it('returns the workout trigger after a workout was finished', async () => {
@@ -93,7 +93,7 @@ describe('useSetupNudge', () => {
 
     const { result } = renderHook(() => useSetupNudge(['food', 'workout']));
 
-    await waitFor(() => expect(result.current.trigger).toBe('workout'));
+    await waitFor(() => expect(result.current?.trigger).toBe('workout'));
   });
 
   it('skips a dismissed trigger', async () => {
@@ -103,7 +103,7 @@ describe('useSetupNudge', () => {
 
     const { result } = renderHook(() => useSetupNudge(['food', 'workout']));
 
-    await waitFor(() => expect(result.current.trigger).toBe('workout'));
+    await waitFor(() => expect(result.current?.trigger).toBe('workout'));
     expect(mockedGet).toHaveBeenCalledWith(SETTINGS.setupNudgesDismissed);
   });
 
@@ -113,9 +113,9 @@ describe('useSetupNudge', () => {
     mockedGet.mockResolvedValue(['workout'] as never);
 
     const { result } = renderHook(() => useSetupNudge(['food', 'workout']));
-    await waitFor(() => expect(result.current.trigger).toBe('food'));
+    await waitFor(() => expect(result.current?.trigger).toBe('food'));
 
-    act(() => result.current.dismiss());
+    act(() => result.current?.onDismiss());
 
     await waitFor(() =>
       expect(mockedSet).toHaveBeenCalledWith(SETTINGS.setupNudgesDismissed, ['workout', 'food'])
@@ -129,20 +129,26 @@ describe('useSetupNudge', () => {
 
     const { result } = renderHook(() => useSetupNudge(['food']));
     await waitFor(() => expect(mockedLastActivity).toHaveBeenCalled());
-    expect(result.current.trigger).toBeNull();
+    expect(result.current).toBeNull();
 
     activity(1, null);
     act(() => changes.next());
 
-    await waitFor(() => expect(result.current.trigger).toBe('food'));
+    await waitFor(() => expect(result.current?.trigger).toBe('food'));
   });
 
-  it('exposes finishSetup from useNeedsSetup', () => {
-    needsSetup(false);
+  it('returns the card props with finishSetup from useNeedsSetup and the dismiss action', async () => {
+    needsSetup(true);
+    activity(1, null);
 
     const { result } = renderHook(() => useSetupNudge(['food']));
 
-    expect(result.current.finishSetup).toBe(finishSetup);
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(result.current).toEqual({
+      trigger: 'food',
+      onFinish: finishSetup,
+      onDismiss: expect.any(Function),
+    });
   });
 
   it('never offers the food trigger in intuitive eating mode, even when it is the most overdue', async () => {
@@ -152,7 +158,7 @@ describe('useSetupNudge', () => {
 
     const { result } = renderHook(() => useSetupNudge(['food', 'workout']));
 
-    await waitFor(() => expect(result.current.trigger).toBe('workout'));
+    await waitFor(() => expect(result.current?.trigger).toBe('workout'));
   });
 
   it('offers nothing when food is the only trigger in intuitive eating mode', async () => {
@@ -165,7 +171,7 @@ describe('useSetupNudge', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(result.current.trigger).toBeNull();
+    expect(result.current).toBeNull();
   });
 
   it('re-picks the trigger when intuitive eating mode changes', async () => {
@@ -174,11 +180,11 @@ describe('useSetupNudge', () => {
     activity(1, 2);
 
     const { result, rerender } = renderHook(() => useSetupNudge(['food', 'workout']));
-    await waitFor(() => expect(result.current.trigger).toBe('workout'));
+    await waitFor(() => expect(result.current?.trigger).toBe('workout'));
 
     intuitiveEating(false);
     rerender();
 
-    await waitFor(() => expect(result.current.trigger).toBe('food'));
+    await waitFor(() => expect(result.current?.trigger).toBe('food'));
   });
 });

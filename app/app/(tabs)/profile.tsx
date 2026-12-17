@@ -5,7 +5,6 @@ import {
   BrainCircuit,
   CheckCircle,
   Dumbbell,
-  Edit,
   Heart,
   List,
   Ruler,
@@ -14,7 +13,7 @@ import {
   TrendingUp,
   User,
 } from 'lucide-react-native';
-import { createElement, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -30,13 +29,12 @@ import {
   type FitnessDetails,
 } from '@/components/modals/EditFitnessDetailsModal';
 import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
+import { FinishSetupCard } from '@/components/profile/FinishSetupCard';
+import { ProfileIdentityHeader } from '@/components/profile/ProfileIdentityHeader';
 import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
 import ShowMoreButton from '@/components/ShowMoreButton';
-import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
-import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
@@ -57,15 +55,13 @@ import { useUser } from '@/hooks/useUser';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
 import { useWeightPrediction } from '@/hooks/useWeightPrediction';
 import { asBirthday } from '@/utils/ageGate';
-import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
-import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { calculateBMIWithStatus } from '@/utils/bmiHelper';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { resolveTrackingToggle } from '@/utils/cycle/trackingToggle';
 import { persistFitnessDetails } from '@/utils/fitnessProfilePersistence';
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
-import { isPlated, listCardTone } from '@/utils/skin';
+import { listCardTone } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 
 const getGenderKey = (gender: string): string => {
@@ -127,7 +123,6 @@ const METRICS_MODALS = {
 export default function ProfileScreen() {
   const theme = useTheme();
   const displayFont = useDisplayFont();
-  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const router = useRouter();
   const {
@@ -158,28 +153,32 @@ export default function ProfileScreen() {
         titleKey: 'profile.managementItems.editPersonal',
         descriptionKey: 'profile.managementItems.editPersonalDesc',
         icon: User,
+        needsProfile: true,
       },
       {
         id: 'fitness',
         titleKey: 'profile.managementItems.editFitness',
         descriptionKey: 'profile.managementItems.editFitnessDesc',
         icon: Dumbbell,
+        needsProfile: true,
       },
       {
         id: 'ai',
         titleKey: 'profile.managementItems.aiUpdate',
         descriptionKey: 'profile.managementItems.aiUpdateDesc',
         icon: Bot,
+        needsProfile: true,
       },
       {
         id: 'preferences',
         titleKey: 'profile.managementItems.appPreferences',
         descriptionKey: 'profile.managementItems.appPreferencesDesc',
         icon: List,
+        needsProfile: false,
       },
     ];
 
-    return needsSetup ? items.filter((item) => item.id === 'preferences') : items;
+    return items.filter((item) => !needsSetup || !item.needsProfile);
   }, [needsSetup]);
 
   useEffect(() => {
@@ -368,126 +367,16 @@ export default function ProfileScreen() {
           </View>
         ) : null}
 
-        <View className="mb-6 mt-5 items-center">
-          {isLoadingUser ? (
-            <View className="items-center gap-3">
-              <SkeletonLoader width={96} height={96} borderRadius={48} />
-              <SkeletonLoader width={200} height={28} borderRadius={8} />
-            </View>
-          ) : (
-            <AnimatedContent style={{ alignItems: 'center' }}>
-              <>
-                <View className="relative mb-3">
-                  {isPlated(theme.skin) ? (
-                    <Sticker size={96} tone={getAvatarStickerTone(dbUser?.avatarColor)} tilt={-4}>
-                      {(ink) => {
-                        if (dbUser?.avatarIcon) {
-                          return createElement(
-                            getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
-                              .IconComponent,
-                            { size: 40, color: ink }
-                          );
-                        }
+        <ProfileIdentityHeader
+          user={dbUser}
+          isLoading={isLoadingUser}
+          needsSetup={needsSetup}
+          displayName={displayName}
+          isSupporter={isSupporter}
+          onEdit={() => setIsEditPersonalVisible(true)}
+        />
 
-                        return needsSetup ? <User size={40} color={ink} /> : null;
-                      }}
-                    </Sticker>
-                  ) : (
-                    <View
-                      className="h-24 w-24 overflow-hidden rounded-full border-2"
-                      style={{
-                        borderColor: dbUser
-                          ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
-                              .color
-                          : theme.colors.accent.primary,
-                        backgroundColor: dbUser
-                          ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
-                              .backgroundColor
-                          : theme.colors.accent.primary20,
-                      }}
-                    >
-                      {dbUser?.avatarIcon ? (
-                        <View className="h-full w-full items-center justify-center rounded-full">
-                          {createElement(
-                            getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
-                              .IconComponent,
-                            {
-                              size: 32,
-                              color: getAvatarDisplayProps(
-                                theme,
-                                dbUser.avatarIcon,
-                                dbUser.avatarColor
-                              ).color,
-                            }
-                          )}
-                        </View>
-                      ) : null}
-                      {needsSetup ? (
-                        <View className="h-full w-full items-center justify-center">
-                          <User size={32} color={theme.colors.accent.primary} />
-                        </View>
-                      ) : null}
-                    </View>
-                  )}
-                  {needsSetup ? null : (
-                    <SkinPressable
-                      tone="primary"
-                      accessibilityRole="button"
-                      accessibilityLabel={t('common.a11y.editProfile')}
-                      className="absolute -bottom-1 -right-1 h-9 w-9 items-center justify-center rounded-full border-2 border-bg-primary"
-                      style={{ backgroundColor: theme.colors.accent.primary }}
-                      onPress={() => setIsEditPersonalVisible(true)}
-                    >
-                      <Edit size={theme.iconSize.sm} color={primaryInk} />
-                    </SkinPressable>
-                  )}
-                </View>
-                <View className="mb-1 flex-row flex-wrap items-center justify-center gap-2 px-4">
-                  <Text
-                    className="shrink px-1 text-center text-xl font-semibold text-text-primary"
-                    style={displayFont}
-                  >
-                    {displayName}
-                  </Text>
-                  {isSupporter ? <SupporterBadge /> : null}
-                </View>
-                {dbUser?.fitnessGoal ? (
-                  <Text className="text-center text-sm text-text-secondary">
-                    {t('profile.goal')}:{' '}
-                    {t(
-                      `editFitnessDetails.fitnessGoalLabels.${dbUser.fitnessGoal === 'weight_loss' ? 'weightLoss' : dbUser.fitnessGoal}`
-                    )}
-                  </Text>
-                ) : null}
-              </>
-            </AnimatedContent>
-          )}
-        </View>
-
-        {needsSetup ? (
-          <View className="mb-6 px-4">
-            <GenericCard variant="raised">
-              <View className="gap-3 p-4">
-                <View className="gap-1">
-                  <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
-                    {t('profile.finishSetup.title')}
-                  </Text>
-                  <Text className="text-sm text-text-secondary">
-                    {t('profile.finishSetup.body')}
-                  </Text>
-                </View>
-                <Button
-                  label={t('common.finishSetup')}
-                  variant="accent"
-                  size="sm"
-                  width="full"
-                  onPress={finishSetup}
-                  testID="profile-finish-setup"
-                />
-              </View>
-            </GenericCard>
-          </View>
-        ) : null}
+        {needsSetup ? <FinishSetupCard onPress={finishSetup} /> : null}
 
         <View className="mb-6 px-4">
           <View className="flex-row items-center justify-between">

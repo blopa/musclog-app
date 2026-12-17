@@ -79,7 +79,7 @@ export default function NutritionGoalsResults() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUpdatingGender, setIsUpdatingGender] = useState(false);
   const [storedPlan, setStoredPlan] = useState<NutritionPlan | null>(null);
-  const [quickSetup, setQuickSetup] = useState<QuickSetupData>({});
+  const [quickSetup, setQuickSetup] = useState<QuickSetupData | null>(null);
 
   const parsedPlanFromParams = useMemo<NutritionPlan | null>(() => {
     if (params.plan) {
@@ -145,7 +145,7 @@ export default function NutritionGoalsResults() {
           setStoredPlan(updatedPlan);
         }
 
-        setQuickSetup((prev) => ({ ...prev, gender, genderAssumed: false }));
+        setQuickSetup((prev) => prev && { ...prev, gender });
       } catch (error) {
         console.error('Error updating quick setup gender:', error);
         showSnackbar('error', t('errors.somethingWentWrong'));
@@ -564,12 +564,11 @@ export default function NutritionGoalsResults() {
           <HealthDisclaimer className="mt-3 max-w-[300px] text-center" />
         </View>
 
-        {isQuickSetup ? (
+        {quickSetup ? (
           <QuickResultsMeta
             units={units}
             healthSource={quickSetup.healthSource}
             gender={quickSetup.gender}
-            genderAssumed={quickSetup.genderAssumed}
             isUpdatingGender={isUpdatingGender}
             onEditBodyStats={() => router.navigate(toHref(`${QUICK_BODY_STATS_ROUTE}?edit=true`))}
             onChangeGender={handleChangeQuickGender}

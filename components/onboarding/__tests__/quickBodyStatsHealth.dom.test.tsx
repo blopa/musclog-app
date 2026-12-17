@@ -171,8 +171,8 @@ describe('QuickBodyStatsScreen Health prefill', () => {
     const now = Date.now();
     mockGetLocalBodyMetricsPrefill.mockResolvedValueOnce(storedPrefill);
     mockFetchHealthProfile.mockResolvedValue({
-      weight: { kg: 900, measuredAtMs: now - MS_PER_SOLAR_DAY, externalId: 'hc-bad' },
-      height: { cm: 178, measuredAtMs: now - 1000 * MS_PER_SOLAR_DAY, externalId: 'hc-h' },
+      weight: { value: 900, date: now - MS_PER_SOLAR_DAY, externalId: 'hc-bad' },
+      height: { value: 178, date: now - 1000 * MS_PER_SOLAR_DAY, externalId: 'hc-h' },
     });
 
     render(<QuickBodyStatsScreen />);
@@ -195,8 +195,8 @@ describe('QuickBodyStatsScreen Health prefill', () => {
   it('auto-continues when Health delivers a recent weight and height', async () => {
     const now = Date.now();
     mockFetchHealthProfile.mockResolvedValue({
-      weight: { kg: 72, measuredAtMs: now - 5 * MS_PER_SOLAR_DAY, externalId: 'hc-w' },
-      height: { cm: 178, measuredAtMs: now - 1000 * MS_PER_SOLAR_DAY, externalId: 'hc-h' },
+      weight: { value: 72, date: now - 5 * MS_PER_SOLAR_DAY, externalId: 'hc-w' },
+      height: { value: 178, date: now - 1000 * MS_PER_SOLAR_DAY, externalId: 'hc-h' },
     });
 
     render(<QuickBodyStatsScreen />);
@@ -223,7 +223,7 @@ describe('QuickBodyStatsScreen Health prefill', () => {
   it('stays prefilled with a note when Health only returns height', async () => {
     const now = Date.now();
     mockFetchHealthProfile.mockResolvedValue({
-      height: { cm: 178, measuredAtMs: now - 1000 * MS_PER_SOLAR_DAY, externalId: 'hc-h' },
+      height: { value: 178, date: now - 1000 * MS_PER_SOLAR_DAY, externalId: 'hc-h' },
     });
 
     render(<QuickBodyStatsScreen />);

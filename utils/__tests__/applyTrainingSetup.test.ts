@@ -2,7 +2,8 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { GymService } from '@/database/services/GymService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { type ComebackState, parseComebackState } from '@/utils/comeback/comebackState';
-import { applyTrainingSetup } from '@/utils/applyTrainingSetup';
+import { UserService } from '@/database/services/UserService';
+import { applyQuickTraining, applyTrainingSetup } from '@/utils/applyTrainingSetup';
 
 jest.mock('i18next', () => ({
   __esModule: true,
@@ -16,14 +17,42 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { set: jest.fn(), getUnits: jest.fn(), updateComebackState: jest.fn() },
 }));
 
+jest.mock('@/database/services/UserService', () => ({
+  UserService: { getCurrentUser: jest.fn(), updateUserProfile: jest.fn() },
+}));
+
+const users = UserService as jest.Mocked<typeof UserService>;
 const gyms = GymService as jest.Mocked<typeof GymService>;
 const settings = SettingsService as jest.Mocked<typeof SettingsService>;
 
 describe('applyTrainingSetup', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    users.getCurrentUser.mockResolvedValue(null);
     gyms.getGyms.mockResolvedValue([]);
     settings.getUnits.mockResolvedValue('metric');
+  });
+
+  describe('applyQuickTraining', () => {
+    const quick = { location: 'home' as const, daysPerWeek: 3, autonomy: 'suggest' as const };
+
+    it('saves the experience on the current user', async () => {
+      users.getCurrentUser.mockResolvedValue({ id: 'u1' } as never);
+
+      await applyQuickTraining(quick, 'advanced', 'both');
+
+      expect(settings.set).toHaveBeenCalledWith(SETTINGS.workoutAutonomy, 'suggest');
+      expect(users.updateUserProfile).toHaveBeenCalledWith({ liftingExperience: 'advanced' });
+    });
+
+    it('does not save the experience when there is no user', async () => {
+      users.getCurrentUser.mockResolvedValue(null);
+
+      await applyQuickTraining(quick, 'advanced', 'both');
+
+      expect(settings.set).toHaveBeenCalledWith(SETTINGS.workoutAutonomy, 'suggest');
+      expect(users.updateUserProfile).not.toHaveBeenCalled();
+    });
   });
 
   it('saves the load-suggestion choice and creates an active gym', async () => {

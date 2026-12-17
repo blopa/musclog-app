@@ -109,13 +109,13 @@ describe('healthBodyMetricsPrefill', () => {
 
       expect(profile).toEqual({
         weight: {
-          kg: 75.5,
-          measuredAtMs: NOW - 5 * MS_PER_SOLAR_DAY,
+          value: 75.5,
+          date: NOW - 5 * MS_PER_SOLAR_DAY,
           externalId: 'hc-weight-1',
         },
         height: {
-          cm: 180,
-          measuredAtMs: NOW - 1000 * MS_PER_SOLAR_DAY,
+          value: 180,
+          date: NOW - 1000 * MS_PER_SOLAR_DAY,
           externalId: 'hc-height-1',
         },
       });
@@ -200,8 +200,8 @@ describe('healthBodyMetricsPrefill', () => {
       const profile = await iosPrefill.fetchHealthProfile(NOW);
 
       expect(profile).toEqual({
-        weight: { kg: 68, measuredAtMs: NOW - 2 * MS_PER_SOLAR_DAY, externalId: 'hk-w' },
-        height: { cm: 172, measuredAtMs: NOW - 800 * MS_PER_SOLAR_DAY, externalId: 'hk-h' },
+        weight: { value: 68, date: NOW - 2 * MS_PER_SOLAR_DAY, externalId: 'hk-w' },
+        height: { value: 172, date: NOW - 800 * MS_PER_SOLAR_DAY, externalId: 'hk-h' },
         dateOfBirthMs: dob.getTime(),
         gender: 'female',
       });
@@ -220,7 +220,7 @@ describe('healthBodyMetricsPrefill', () => {
 
       const profile = await iosPrefill.fetchHealthProfile(NOW);
 
-      expect(profile.bodyFat?.pct).toBeCloseTo(18);
+      expect(profile.bodyFat?.value).toBeCloseTo(18);
     });
 
     it('requests profile access through healthConnectService.requestProfileAccess', async () => {

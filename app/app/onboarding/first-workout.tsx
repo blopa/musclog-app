@@ -8,10 +8,9 @@ import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { LoggyPose } from '@/components/LoggyPose';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
-import { ChoiceChips } from '@/components/onboarding/ChoiceChips';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { PlanPreviewCard } from '@/components/onboarding/PlanPreviewCard';
-import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
+import { QuickTrainingChips } from '@/components/onboarding/QuickTrainingChips';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox } from '@/components/skin/SkinBox';
@@ -24,14 +23,13 @@ import {
 import { type TrackingFocus, tracksNutrition } from '@/constants/trackingFocus';
 import { getWorkoutTemplates, type RawWorkoutTemplate } from '@/data/workoutTemplates';
 import type { LiftingExperience } from '@/database/models/User';
-import { UserService } from '@/database/services/UserService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { healthDataSyncService } from '@/services/healthDataSync';
 import { finishOnboarding, type FinishOnboardingResult } from '@/services/onboardingCompletion';
-import { applyTrainingSetup } from '@/utils/applyTrainingSetup';
+import { applyQuickTraining } from '@/utils/applyTrainingSetup';
 import { handleError } from '@/utils/handleError';
 import { onboardingTotalFromParam, toHref } from '@/utils/onboardingRoutes';
 import {
@@ -39,7 +37,6 @@ import {
   parseTrainingSetup,
   pickStarterTemplateIndex,
   shortPlanTemplateIndex,
-  type TrainingLocation,
   type TrainingSetupData,
 } from '@/utils/onboardingTraining';
 
@@ -68,18 +65,6 @@ const DEFAULT_QUICK_TRAINING: TrainingSetupData = {
   daysPerWeek: DEFAULT_TRAINING_DAYS,
   autonomy: 'suggest',
 };
-
-const QUICK_LOCATION_OPTIONS: { value: TrainingLocation; labelKey: string }[] = [
-  { value: 'gym', labelKey: 'onboarding.trainingSetup.location.gym' },
-  { value: 'home', labelKey: 'onboarding.trainingSetup.location.home' },
-  { value: 'minimal', labelKey: 'onboarding.trainingSetup.location.minimal' },
-];
-
-const QUICK_EXPERIENCE_OPTIONS: { value: LiftingExperience; labelKey: string }[] = [
-  { value: 'beginner', labelKey: 'onboarding.trainingSetup.experience.beginner' },
-  { value: 'intermediate', labelKey: 'onboarding.trainingSetup.experience.intermediate' },
-  { value: 'advanced', labelKey: 'onboarding.trainingSetup.experience.advanced' },
-];
 
 const isExperience = (value: unknown): value is LiftingExperience =>
   value === 'beginner' || value === 'intermediate' || value === 'advanced';
@@ -174,10 +159,7 @@ export default function FirstWorkoutScreen() {
           personalizedExperience = undefined;
         }
 
-        setExperience(
-          parsed.experience ??
-            (isExperience(personalizedExperience) ? personalizedExperience : 'beginner')
-        );
+        setExperience(isExperience(personalizedExperience) ? personalizedExperience : 'beginner');
         setSetup(parsed);
       } catch (error) {
         handleError(error, 'firstWorkout.load');
@@ -236,10 +218,7 @@ export default function FirstWorkoutScreen() {
       return;
     }
 
-    await applyTrainingSetup(setup, trackingFocus);
-    if (await UserService.getCurrentUser()) {
-      await UserService.updateUserProfile({ liftingExperience: experience });
-    }
+    await applyQuickTraining(setup, experience, trackingFocus);
   };
 
   const finish = async (destination: string, afterFirstWorkout: boolean) => {
@@ -383,35 +362,15 @@ export default function FirstWorkoutScreen() {
 
         <HealthDisclaimer className="mb-4" />
 
-        {showQuickChips ? (
-          <View className="mb-6 gap-4">
-            <View className="gap-2">
-              <QuestionLabel>{t('onboarding.trainingSetup.locationLabel')}</QuestionLabel>
-              <ChoiceChips
-                options={QUICK_LOCATION_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: t(option.labelKey),
-                }))}
-                value={setup.location}
-                onChange={(location) =>
-                  setSetup((current) => (current ? { ...current, location } : current))
-                }
-                testIDPrefix="first-workout-location"
-              />
-            </View>
-            <View className="gap-2">
-              <QuestionLabel>{t('onboarding.trainingSetup.experienceLabel')}</QuestionLabel>
-              <ChoiceChips
-                options={QUICK_EXPERIENCE_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: t(option.labelKey),
-                }))}
-                value={experience}
-                onChange={setExperience}
-                testIDPrefix="first-workout-experience"
-              />
-            </View>
-          </View>
+        {showQuickChips && setup ? (
+          <QuickTrainingChips
+            location={setup.location}
+            experience={experience}
+            onChangeLocation={(location) =>
+              setSetup((current) => (current ? { ...current, location } : current))
+            }
+            onChangeExperience={setExperience}
+          />
         ) : null}
 
         {template ? (

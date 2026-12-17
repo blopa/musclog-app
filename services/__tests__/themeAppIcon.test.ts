@@ -217,32 +217,32 @@ describe('syncAppIconWithTheme', () => {
     expect(native.setAppIcon).not.toHaveBeenCalled();
   });
 
-  it('switches to the plated icon when plated is explicitly true on a non-retro theme', async () => {
+  it('switches to the plated icon when plated is saved on for a non-retro theme', async () => {
+    mockGetSetting.mockResolvedValue(true);
     const native = nativeModule(null);
     const { syncAppIconWithTheme } = loadService();
 
-    await syncAppIconWithTheme('kinetic-depth', { plated: true });
+    await syncAppIconWithTheme('kinetic-depth');
     expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthPlated');
 
-    await syncAppIconWithTheme('kinetic-volt', { plated: true });
+    await syncAppIconWithTheme('kinetic-volt');
     expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticVoltPlated');
 
-    await syncAppIconWithTheme('system', { plated: true });
+    await syncAppIconWithTheme('system');
     expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthPlated');
-    expect(mockGetSetting).not.toHaveBeenCalled();
   });
 
-  it('switches to the flat icon when plated is explicitly false on a retro theme', async () => {
+  it('switches to the flat icon when plated is saved off for a retro theme', async () => {
+    mockGetSetting.mockResolvedValue(false);
     const native = nativeModule(null);
     const { syncAppIconWithTheme } = loadService();
 
-    await syncAppIconWithTheme('kinetic-retro', { plated: false });
+    await syncAppIconWithTheme('kinetic-retro');
 
     expect(native.setAppIcon).toHaveBeenCalledWith('KineticRetroFlat');
-    expect(mockGetSetting).not.toHaveBeenCalled();
   });
 
-  it('reads persisted themePlated when options are omitted, including with supporter badge', async () => {
+  it('badges the plated icon for a supporter', async () => {
     mockGetSetting.mockResolvedValue(true);
     mockShouldBadgeAppIcon.mockResolvedValue(true);
     const native = nativeModule(null);

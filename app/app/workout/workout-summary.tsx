@@ -375,13 +375,7 @@ export default function WorkoutSummaryScreen() {
         caloriesBurned={caloriesBurned}
         goalProgress={goalProgress}
       >
-        {setupNudge.trigger ? (
-          <SetupNudgeCard
-            trigger={setupNudge.trigger}
-            onFinish={setupNudge.finishSetup}
-            onDismiss={setupNudge.dismiss}
-          />
-        ) : null}
+        {setupNudge ? <SetupNudgeCard {...setupNudge} /> : null}
         <ComebackSummaryLine />
         {workoutLogId ? <WorkoutSummaryProgression logId={workoutLogId} /> : null}
       </WorkoutSummaryCelebration>

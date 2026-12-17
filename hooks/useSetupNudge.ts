@@ -46,5 +46,9 @@ export function useSetupNudge(triggers: readonly SetupNudgeTrigger[]) {
     inBackground(dismissTrackedSetupNudges(), 'useSetupNudge.dismiss');
   }, []);
 
-  return { trigger, dismiss, finishSetup };
+  if (!trigger) {
+    return null;
+  }
+
+  return { trigger, onFinish: finishSetup, onDismiss: dismiss };
 }

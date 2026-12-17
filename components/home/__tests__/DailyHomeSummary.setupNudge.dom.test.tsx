@@ -52,11 +52,7 @@ function renderSummary(intuitiveEatingMode: boolean) {
 describe('DailyHomeSummary setup nudge', () => {
   beforeEach(() => {
     jest.mocked(useSetupNudge).mockReset();
-    jest.mocked(useSetupNudge).mockReturnValue({
-      trigger: null,
-      dismiss: jest.fn(),
-      finishSetup: jest.fn(),
-    } as unknown as ReturnType<typeof useSetupNudge>);
+    jest.mocked(useSetupNudge).mockReturnValue(null);
   });
 
   it('considers food and workout nudges when intuitive eating is off', () => {
@@ -74,9 +70,9 @@ describe('DailyHomeSummary setup nudge', () => {
   it('shows the returned workout nudge in intuitive eating mode', () => {
     jest.mocked(useSetupNudge).mockReturnValue({
       trigger: 'workout',
-      dismiss: jest.fn(),
-      finishSetup: jest.fn(),
-    } as unknown as ReturnType<typeof useSetupNudge>);
+      onDismiss: jest.fn(),
+      onFinish: jest.fn(),
+    });
 
     const { getByTestId, queryByTestId } = renderSummary(true);
 

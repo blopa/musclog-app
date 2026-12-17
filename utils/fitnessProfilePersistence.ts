@@ -17,7 +17,7 @@ import {
   localDayStartMsFromIsoDateOnly,
   parseLocalCalendarDate,
 } from './calendarDate';
-import type { BodyMetricSource } from './healthProfilePrefill';
+import type { BodyReading } from './healthProfilePrefill';
 import { getCurrentTimezone } from './timezone';
 import { displayToCm, displayToKg } from './unitConversion';
 
@@ -80,35 +80,29 @@ export type FitnessProfileWrite = {
   weightKg?: number;
   heightCm?: number;
   bodyFatPercent?: number | null;
-  weightSource?: BodyMetricSource;
-  heightSource?: BodyMetricSource;
-  bodyFatSource?: BodyMetricSource;
+  weightReading?: BodyReading;
+  heightReading?: BodyReading;
+  bodyFatReading?: BodyReading;
   units?: Units;
 };
 
-export async function upsertMetricWithSource(
+async function upsertReading(
   type: 'weight' | 'height' | 'body_fat',
-  value: number,
   unit: 'kg' | 'cm' | '%',
-  source?: BodyMetricSource
+  { value, date, externalId }: BodyReading
 ): Promise<void> {
-  if (source?.externalId) {
-    if (await UserMetricService.findByExternalId(source.externalId)) {
-      return;
-    }
-
+  if (!externalId) {
+    await upsertTodayMetric(type, value, unit);
+  } else if (!(await UserMetricService.findByExternalId(externalId))) {
     await UserMetricService.createMetric({
       type,
-      value: source.value,
+      value,
       unit,
-      date: source.date,
+      date,
       timezone: getCurrentTimezone(),
-      externalId: source.externalId,
+      externalId,
     });
-    return;
   }
-
-  await upsertTodayMetric(type, value, unit);
 }
 
 async function upsertTodayMetric(
@@ -135,6 +129,13 @@ async function upsertTodayMetric(
       timezone: getCurrentTimezone(),
     });
   }
+}
+
+function toReading(
+  typed: number | null | undefined,
+  reading: BodyReading | undefined
+): BodyReading | undefined {
+  return reading ?? (typed != null && typed > 0 ? { value: typed, date: Date.now() } : undefined);
 }
 
 export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<User> {
@@ -168,16 +169,14 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
     });
   }
 
+  const weight = toReading(data.weightKg, data.weightReading);
+  const height = toReading(data.heightCm, data.heightReading);
+  const bodyFat = toReading(data.bodyFatPercent, data.bodyFatReading);
+
   await Promise.all([
-    data.weightKg !== undefined && data.weightKg > 0
-      ? upsertMetricWithSource('weight', data.weightKg, 'kg', data.weightSource)
-      : undefined,
-    data.heightCm !== undefined && data.heightCm > 0
-      ? upsertMetricWithSource('height', data.heightCm, 'cm', data.heightSource)
-      : undefined,
-    data.bodyFatPercent != null && data.bodyFatPercent > 0
-      ? upsertMetricWithSource('body_fat', data.bodyFatPercent, '%', data.bodyFatSource)
-      : undefined,
+    weight ? upsertReading('weight', 'kg', weight) : undefined,
+    height ? upsertReading('height', 'cm', height) : undefined,
+    bodyFat ? upsertReading('body_fat', '%', bodyFat) : undefined,
   ]);
 
   if (data.units) {

@@ -30,11 +30,7 @@ export function DailyHomeSummary({
   onSetGoals,
 }: DailyHomeSummaryProps) {
   const { t } = useTranslation();
-  const {
-    trigger: setupNudge,
-    dismiss: dismissSetupNudge,
-    finishSetup,
-  } = useSetupNudge(SETUP_NUDGE_TRIGGERS);
+  const setupNudge = useSetupNudge(SETUP_NUDGE_TRIGGERS);
   const {
     calories: dailyCalories,
     macros: dailyMacros,
@@ -66,11 +62,7 @@ export function DailyHomeSummary({
     return (
       <AnimatedContent>
         {setupNudge ? (
-          <SetupNudgeCard
-            trigger={setupNudge}
-            onFinish={finishSetup}
-            onDismiss={dismissSetupNudge}
-          />
+          <SetupNudgeCard {...setupNudge} />
         ) : (
           <DailySummaryEmptyState onSetGoals={onSetGoals} />
         )}

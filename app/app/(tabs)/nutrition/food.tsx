@@ -362,7 +362,7 @@ export default function FoodScreen() {
   };
   const { needsSetup, finishSetup } = useNeedsSetup();
   const setupNudge = useSetupNudge(['food']);
-  const showSetupNudge = setupNudge.trigger !== null;
+  const showSetupNudge = setupNudge !== null;
   const intakePrompt = needsSetup
     ? {
         note: t('dailySummaryCard.finishSetupNote'),
@@ -1383,13 +1383,7 @@ export default function FoodScreen() {
                             menu={summaryMenu}
                             prompt={showSetupNudge ? undefined : intakePrompt}
                           />
-                          {showSetupNudge ? (
-                            <SetupNudgeCard
-                              trigger="food"
-                              onFinish={finishSetup}
-                              onDismiss={setupNudge.dismiss}
-                            />
-                          ) : null}
+                          {setupNudge ? <SetupNudgeCard {...setupNudge} /> : null}
                         </>
                       )}
 

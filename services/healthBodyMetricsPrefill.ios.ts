@@ -7,6 +7,7 @@ import {
 import type { Gender } from '@/database/models/User';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import {
+  type BodyReading,
   EMPTY_HEALTH_PROFILE,
   type HealthProfile,
   type HealthProfileAccess,
@@ -67,6 +68,15 @@ async function newestSample(
   return samples[0];
 }
 
+function toReading(
+  sample: Awaited<ReturnType<typeof newestSample>> | undefined,
+  toValue: (quantity: number) => number
+): BodyReading | undefined {
+  return sample
+    ? { value: toValue(sample.quantity), date: sample.startDate.getTime(), externalId: sample.uuid }
+    : undefined;
+}
+
 const settledValue = <T>(result: PromiseSettledResult<T>): T | undefined =>
   result.status === 'fulfilled' ? result.value : undefined;
 
@@ -83,41 +93,16 @@ export async function fetchHealthProfile(nowMs: number = Date.now()): Promise<He
         Promise.resolve().then(() => getDateOfBirth()),
         Promise.resolve().then(() => getBiologicalSex()),
       ]);
-    const weight = settledValue(weightResult);
-    const height = settledValue(heightResult);
-    const bodyFat = settledValue(bodyFatResult);
     const dateOfBirth = settledValue(birthResult);
     const sex = settledValue(sexResult);
     const gender = sex === undefined ? undefined : genderFromBiologicalSex(sex);
 
     return {
-      ...(weight
-        ? {
-            weight: {
-              kg: weight.quantity,
-              measuredAtMs: weight.startDate.getTime(),
-              externalId: weight.uuid,
-            },
-          }
-        : {}),
-      ...(height
-        ? {
-            height: {
-              cm: HeightConverter.metersToCm(height.quantity),
-              measuredAtMs: height.startDate.getTime(),
-              externalId: height.uuid,
-            },
-          }
-        : {}),
-      ...(bodyFat
-        ? {
-            bodyFat: {
-              pct: HealthKitBodyFatConverter.toPercent(bodyFat.quantity),
-              measuredAtMs: bodyFat.startDate.getTime(),
-              externalId: bodyFat.uuid,
-            },
-          }
-        : {}),
+      weight: toReading(settledValue(weightResult), (kg) => kg),
+      height: toReading(settledValue(heightResult), (metres) => HeightConverter.metersToCm(metres)),
+      bodyFat: toReading(settledValue(bodyFatResult), (fraction) =>
+        HealthKitBodyFatConverter.toPercent(fraction)
+      ),
       ...(dateOfBirth ? { dateOfBirthMs: dateOfBirth.getTime() } : {}),
       ...(gender ? { gender } : {}),
     };

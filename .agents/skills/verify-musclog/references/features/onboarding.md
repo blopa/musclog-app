@@ -43,6 +43,7 @@ sources:
   - utils/onboardingTraining.ts
   - utils/applyTrainingSetup.ts
   - utils/healthProfilePrefill.ts
+  - utils/quickBodyForm.ts
   - components/onboarding/HealthPrefillCard.tsx
   - components/onboarding/QuickResultsMeta.tsx
   - components/onboarding/MoreSetupOptionsLink.tsx
@@ -55,6 +56,7 @@ sources:
   - utils/calculationProfile.ts
   - utils/bodyLimits.ts
   - hooks/useBodyField.ts
+  - components/BodyMeasureInput.tsx
   - components/modals/HeightPickerInput.tsx
 tests:
   - utils/__tests__/onboardingRoutes.test.ts
@@ -76,6 +78,8 @@ tests:
   - utils/__tests__/bodyLimits.test.ts
   - components/onboarding/__tests__/bodyStatsLimits.dom.test.tsx
   - components/onboarding/__tests__/SetupNudgeCard.dom.test.tsx
+  - components/onboarding/__tests__/quickBodyStatsHealth.dom.test.tsx
+  - utils/__tests__/quickBodyForm.test.ts
 testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, onboarding-skip-setup, setup-method-personalized, setup-method-quick, setup-method-ai, setup-nudge-finish, setup-nudge-dismiss, quick-health-prefill, quick-more-setup-options, results-health-source, results-edit-body-stats, results-assumed-gender, results-change-gender]
 settings: [tracking_focus, setup_nudges_dismissed, guest_username]
 gates: [isAiConfigured]
@@ -113,9 +117,9 @@ A new install opens on the landing screen, which asks "What would you like to tr
 
 Quick setup, in order (`quick-goals` → `quick-body-stats` → `nutrition-goals-results` → `first-workout`):
 1. `quick-goals` (skipped on `workout`): fitness focus and weight goal; shows "More setup options" (`MoreSetupOptionsLink`) to reach `setup-method`.
-2. `quick-body-stats` (always kept): weight, height, and gender chips (`ChoiceChips`, hidden when Health supplies gender), plus a "Use Apple Health / Health Connect" card (`HealthPrefillCard`) when Health is available (shows "More setup options" when `workout` is the focus). Birthday and body-fat controls are hidden (stored when Health provides them). Auto-advances without tapping Continue (unless `?edit=true`) when Health provides a recent weight (`<= 90` days) and height inside `bodyLimits` and age `>= 16` (or no DOB). Untouched Health values preserve `externalId` and measured date (`bodyMetricSource` in `utils/healthProfilePrefill.ts`) to prevent write-back and duplicate weigh-ins. Values the app already stores are not saved again when left untouched, a typed value replaces today's entry, and with `?edit=true` Continue goes back to the results screen.
-3. `nutrition-goals-results` (skipped on `workout`): the calculated plan (`buildQuickNutritionPlan`), accepted or adjusted (`nutrition-goals` opens to adjust it). Shows a Health source line with Edit back to `quick-body-stats?edit=true` (`QuickResultsMeta`), and when gender was assumed (`genderAssumed`), a "Calculated as: other, Change" row opening a gender sheet that updates the profile and re-runs `buildQuickNutritionPlan`. `resolveResultsCompletion` routes quick directly to `firstWorkout` (for `both`) or `/app` (for `nutrition`).
-4. `first-workout` (skipped on `nutrition`): in quick mode (`mode=quick` with no `TRAINING_SETUP_DATA`), shows location (`gym`/`home`/`minimal`) and experience (`beginner`/`intermediate`/`advanced`) chip rows (`ChoiceChips`, defaulting to `gym` / `3` days / `suggest` / `beginner`). Creates the gym and saves experience only on "Add plan" or "Start empty" ("Not now" creates nothing), and skips setting `HEALTH_CONNECT_PROMPT_PENDING` when Health sync is already enabled. Then Home or the workout route.
+2. `quick-body-stats` (always kept): weight, height, and gender chips (`ChoiceChips`, hidden when Health supplies gender), plus a "Use Apple Health / Health Connect" card (`HealthPrefillCard`) when Health is available (shows "More setup options" when `workout` is the focus). Birthday and body-fat controls are hidden (stored when Health provides them). Auto-advances without tapping Continue (unless `?edit=true`) when Health provides a recent weight (`<= 90` days) and height inside `bodyLimits` and age `>= 16` (or no DOB). Untouched Health values preserve `externalId` and measured date (`toQuickBodyProfileInput` in `utils/quickBodyForm.ts`) to prevent write-back and duplicate weigh-ins. Values the app already stores are not saved again when left untouched, a typed value replaces today's entry, and with `?edit=true` Continue goes back to the results screen.
+3. `nutrition-goals-results` (skipped on `workout`): the calculated plan (`buildQuickNutritionPlan`), accepted or adjusted (`nutrition-goals` opens to adjust it). Shows a Health source line with Edit back to `quick-body-stats?edit=true` (`QuickResultsMeta`), and when no gender was chosen (the quick setup data holds none), a "Calculated as: other, Change" row opening a gender sheet that updates the profile and re-runs `buildQuickNutritionPlan`. `resolveResultsCompletion` routes quick directly to `firstWorkout` (for `both`) or `/app` (for `nutrition`).
+4. `first-workout` (skipped on `nutrition`): in quick mode (`mode=quick` with no `TRAINING_SETUP_DATA`), shows location (`gym`/`home`/`minimal`) and experience (`beginner`/`intermediate`/`advanced`) chip rows (`QuickTrainingChips`, defaulting to `gym` / `3` days / `suggest` / `beginner`). Creates the gym and saves experience only on "Add plan" or "Start empty" ("Not now" creates nothing), and skips setting `HEALTH_CONNECT_PROMPT_PENDING` when Health sync is already enabled. Then Home or the workout route.
 
 Personalized setup, in order (11 steps on the longest path): `personalized-preferences` (1) → `training-setup` (2) → `personalized-experience` (3) → `personalized-goals` (4) → `personalized-body-stats` (5) → `personalized-cycle` (6, asks whether to track bleeding or symptoms, or skip) → `cycle-setup` (7, only when tracking was chosen) → the AI step (8: `on-device-ai`, `on-device-ai-options` or `musclog-api`, one step over up to three screens; skipped when a provider was already set up in AI setup) → `coach-persona` (9, skipped after on-device AI is chosen) → `nutrition-goals-results` (10) → `first-workout` (11). The bar counts the screens on the path the person is on, so skipping cycle setup, the AI step or the coach question shortens the total from the cycle question on (for example 10 or 9) and the numbers stay consecutive (`onboardingProgress` in `utils/onboardingRoutes.ts`, with `routeAfter` choosing the next screen from the same screen lists; the total travels in the `quickTotal` query parameter, also through "Adjust goals manually").
 
@@ -164,9 +168,9 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 
 - Screens: `app/app/onboarding/landing.tsx`, `setup-method.tsx`, `quick-*.tsx`, `personalized-*.tsx`, `training-setup.tsx`, `nutrition-goals*.tsx`, `first-workout.tsx`, `ai-*.tsx`, `on-device-ai*.tsx`, `musclog-api.tsx`, `coach-persona.tsx`, `cycle-setup.tsx`, `health-connect.tsx`.
 - Routes and step numbers: `utils/onboardingRoutes.ts` (`onboardingScreens`, `onboardingStepCount`, `onboardingProgress`, `onboardingRoute`, `routeAfter`, `routeAfterCycleQuestion`, `toHref`).
-- Apply and completion: `services/onboardingCompletion.ts` (`finishOnboarding` for setup and `saveAcceptedNutritionPlan` for an explicit Profile update), `services/quickSetup.ts` (`saveQuickBodyProfile`, `buildQuickNutritionPlan`, `changeQuickGender`), `services/onboardingAnswersApply.ts`, `utils/applyTrainingSetup.ts`, `utils/onboardingTraining.ts`, `utils/healthProfilePrefill.ts`.
+- Apply and completion: `services/onboardingCompletion.ts` (`finishOnboarding` for setup and `saveAcceptedNutritionPlan` for an explicit Profile update), `services/quickSetup.ts` (`saveQuickBodyProfile`, `buildQuickNutritionPlan`, `changeQuickGender`), `services/onboardingAnswersApply.ts`, `utils/applyTrainingSetup.ts`, `utils/onboardingTraining.ts`, `utils/healthProfilePrefill.ts`, `utils/quickBodyForm.ts`.
 - AI setup: `utils/aiOnboarding/` (contract, prompts, draft storage), `services/aiOnboardingTurn.ts`.
-- Components: `components/onboarding/` (choice cards, `OnboardingChoiceScaffold`, `HealthPrefillCard`, `QuickResultsMeta`, `MoreSetupOptionsLink`, `ChoiceChips`) and `components/aiOnboarding/` (AI setup review and chat pieces).
+- Components: `components/onboarding/` (choice cards, `OnboardingChoiceScaffold`, `HealthPrefillCard`, `QuickResultsMeta`, `MoreSetupOptionsLink`, `ChoiceChips`, `QuickTrainingChips`), `components/BodyMeasureInput.tsx` and `components/aiOnboarding/` (AI setup review and chat pieces).
 - Scrolling and the "more below" cue: `components/onboarding/OnboardingScrollScaffold.tsx` is the one shell for every onboarding screen with a scroller and a pinned footer: header, scroller (keyboard-aware on request), footer measured through `onHeightChange`, the cue drawn over the scroller above the footer, and `overlays` for modals. `landing.tsx`, `health-connect.tsx` and `musclog-api.tsx` wire `useScrollFade` themselves.
 
 ## Gotchas
