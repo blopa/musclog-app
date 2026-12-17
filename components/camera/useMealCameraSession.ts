@@ -28,6 +28,7 @@ import {
   type MealPhotoDraftAction,
   mealPhotoDraftReducer,
 } from '@/utils/mealPhotoDraft';
+import { withoutDeletedMeals } from '@/utils/mealReviewDishes';
 
 export type PhotoNote = { description: string; tags: string[] };
 
@@ -87,14 +88,21 @@ export function useMealCameraSession({
   });
 
   const restoreReview = async (saved: MealEstimateDraft) => {
-    const liveFoods = await findLiveIds(
-      'foods',
-      saved.ingredients.flatMap((ingredient) => ingredient.foodId ?? [])
-    );
+    const [liveFoods, liveMeals] = await Promise.all([
+      findLiveIds(
+        'foods',
+        saved.ingredients.flatMap((ingredient) => ingredient.foodId ?? [])
+      ),
+      findLiveIds(
+        'meals',
+        saved.ingredients.flatMap((ingredient) => ingredient.mealId ?? [])
+      ),
+    ]);
     setReview({
       meal: saved.meal,
-      ingredients: saved.ingredients.map(({ foodId, ...ingredient }) =>
-        foodId && liveFoods.has(foodId) ? { ...ingredient, foodId } : ingredient
+      ingredients: withoutDeletedMeals(saved.ingredients, liveMeals).map(
+        ({ foodId, ...ingredient }) =>
+          foodId && liveFoods.has(foodId) ? { ...ingredient, foodId } : ingredient
       ),
       photoUri: fromStoredImage(saved.photo),
       edit: { changedRows: saved.changedRows, portionGrams: saved.portionGrams },
@@ -204,7 +212,7 @@ export function useMealCameraSession({
         ? await copyImageToDocumentDirectory(review.photoUri).catch(() => undefined)
         : undefined;
       try {
-        await logTrackedMeal({
+        const { usedImage } = await logTrackedMeal({
           ingredients,
           date,
           mealType,
@@ -213,6 +221,9 @@ export function useMealCameraSession({
           imageUrl,
           consumedTime: time,
         });
+        if (imageUrl && !usedImage) {
+          await deleteFoodImage(imageUrl);
+        }
       } catch (error) {
         if (imageUrl) {
           await deleteFoodImage(imageUrl);

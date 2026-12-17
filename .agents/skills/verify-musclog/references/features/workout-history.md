@@ -22,6 +22,8 @@ sources:
   - utils/workoutImport/
   - database/services/WorkoutImportService.ts
   - hooks/useWorkoutHistory.ts
+  - hooks/usePastWorkoutDetail.ts
+  - utils/workoutDetail.ts
 tests:
   - components/modals/__tests__/EditPastWorkoutDataModal.dom.test.tsx
   - database/services/__tests__/WorkoutImportService.test.ts
@@ -29,6 +31,7 @@ tests:
   - hooks/__tests__/useWorkoutHistory.test.ts
   - utils/__tests__/workoutHistory.test.ts
   - components/modals/__tests__/WorkoutSessionHistoryModalPreview.dom.test.tsx
+  - utils/__tests__/workoutDetail.test.ts
 testIds: [workout-notes]
 tables: [workout_logs, workout_log_exercises, workout_log_sets, exercises]
 related: [workout-library, workout-session, exercise-library, data-management, sharing-and-transfer, progress-analytics]
@@ -78,7 +81,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 2. Search. Type in "Search sessions...". Non-matching text shows "No workouts found matching your search." and a `Create "{name}"` button, which opens Create workout with the name filled in. That button is not offered in the history of a single template.
 3. Filter. "Filter workouts" → choose a type, a minimum duration and a date range → "Apply filters". "Reset" clears them. A range with no sessions shows "No workouts in this date range." with a "Show all time" button that widens the date range to All time and keeps the other filters.
 4. Open a session. Tap it. The detail shows its sets; an unrated set reads "Unrated".
-5. Edit a session. Open it → "Edit" → change a set → "Save changes" (pinned at the bottom). Each set's weight is a stepper: tap the number to type it, or step by 1. It shows at most 1 decimal in pounds and 2 in kilograms, and a weight left untouched is saved with its exact stored value; reps, partials, rest and RIR stay numeric inputs. The list and totals update.
+5. Edit a session. Open it → "Edit" → change a set → "Save changes" (pinned at the bottom). Each set's weight is a stepper: tap the number to type it, or step by 1. It shows at most 1 decimal in pounds and 2 in kilograms, and a weight left untouched is saved with its exact stored value; reps, partials, rest and RIR stay numeric inputs. The list and totals update. Saving recalculates the session's total volume and (for non-cardio sessions) estimated calories burned.
 6. Delete a session. Its menu → Delete → confirm. It disappears from the list and history totals.
 7. Import from a Strong or Hevy export. Settings → Data → "Import workouts" → "Choose a file" (or "Paste text instead") → pick the export. If the file does not say whether weights are kg or lb, "Is this file in kg or lb?" asks first → "Continue".
 8. Review. The review lists new sessions ("Import {{count}} sessions") and exercise names. A name with several possible matches shows "Needs your choice" with "Choose exercise", "Create as custom" or "Skip". "Remember this name" keeps a choice for future imports. Import stays disabled until every name is settled.
@@ -119,6 +122,8 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Intended: a set with no RPE is unrated, never RIR 0.
 - Intended: closing the sets editor (the X, back or the footer's cancel) after a set was changed, added or removed asks "Discard your changes?" (`useDiscardGuard`, compared with the sets it opened with); an untouched editor closes at once and "Save changes" never asks.
 - Intended: the past-workout editor's weight uses `StepperInput`, so a converted value is never shown at full length (it once read 176.3698097…); only a weight the person changes is rewritten.
+- Intended: search checks older history pages until the full result set is known; type and muscle filters continue paging through empty batches so a later matching workout is not hidden.
+- Intended: cardio pace in the history list uses the workout's elapsed seconds, including seconds beyond whole minutes.
 - Intended: undo removes only the sessions of one import batch.
 - Observed: `components/modals/ImportWorkoutsModal.tsx` exists and is imported only by the test modal fixture (`app/app/test/modals.tsx`); no production screen opens it, so it is fixture-only code.
 - Observed: the history list reads each session's stored values; I did not confirm the exact sort key beyond "newest first" shown by the copy.

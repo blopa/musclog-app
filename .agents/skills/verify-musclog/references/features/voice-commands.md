@@ -89,7 +89,7 @@ Tools (labels from `voiceInput.command.tool.*`; the effect says what happens aft
 | --- | --- | --- |
 | `copy_meal` | Copy a meal or a day | Opens the copy form for food already logged on another day |
 | `search_food` | Search for a food | Opens food search with the food prefilled |
-| `log_meal` | Log a meal | Opens a meal estimate for several foods |
+| `log_meal` | Log a meal | Opens a meal estimate for several foods, reusing saved meals and foods (see [food-logging](food-logging.md)) |
 | `log_weight` | Log my weight | Confirm sheet "Log your weight" (past days only) |
 | `log_body_fat` | Log my body fat | Confirm sheet "Log your body fat" (past days only) |
 | `log_measurement` | Log a body measurement | Confirm sheet "Log your measurements" (past days only) |

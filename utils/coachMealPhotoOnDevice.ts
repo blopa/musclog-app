@@ -11,7 +11,8 @@ import {
   thinkingLevelFor,
   type TrackMealResponse,
 } from './coachAI';
-import { completeAndCheckMealIngredients, reportMealProgress } from './coachMealSteps';
+import { savedMealRowsFor } from './coachMealItems';
+import { bestEffort, completeAndCheckMealIngredients, reportMealProgress } from './coachMealSteps';
 import {
   type IdentifiedFood,
   LOCAL_FOOD_IDENTIFY_SCHEMA,
@@ -35,7 +36,8 @@ export async function estimateMealFromPhotoOnDevice(
   config: CoachAIConfig,
   rawImages: readonly MealImage[],
   context?: MealPhotoContext | null,
-  onProgress?: MealEstimateProgressListener
+  onProgress?: MealEstimateProgressListener,
+  matchSaved?: boolean
 ): Promise<TrackMealResponse | null> {
   reportMealProgress(onProgress, { step: 'reading', photo: true, photoCount: rawImages.length });
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -166,21 +168,44 @@ export async function estimateMealFromPhotoOnDevice(
     return null;
   }
 
-  const mealName = photoMealName(foods.map((food) => food.name)) ?? '';
+  const saved = matchSaved
+    ? await bestEffort(
+        'coachAI.matchSavedMeals',
+        () => savedMealRowsFor(foods),
+        () => ({ rows: [], rest: foods })
+      )
+    : { rows: [], rest: foods };
+  const mealType = mealTypeForHour(new Date().getHours());
+  const savedMeals =
+    saved.rows.length > 0
+      ? [
+          {
+            mealType,
+            mealName: saved.rows.map((row) => row.name).join(', '),
+            ingredients: saved.rows,
+          },
+        ]
+      : [];
+  if (saved.rest.length === 0) {
+    return { meals: savedMeals };
+  }
+
+  const mealName = photoMealName(saved.rest.map((food) => food.name)) ?? '';
   const checked = await completeAndCheckMealIngredients(
     config,
     mealName,
-    foods.map(({ name, grams, englishName }) => ({ name, grams, englishName })),
+    saved.rest.map(({ name, grams, englishName }) => ({ name, grams, englishName })),
     onProgress
   );
 
   return {
     meals: [
       {
-        mealType: mealTypeForHour(new Date().getHours()),
+        mealType,
         ...(mealName ? { mealName } : {}),
         ingredients: checked.ingredients,
       },
+      ...savedMeals,
     ],
   };
 }

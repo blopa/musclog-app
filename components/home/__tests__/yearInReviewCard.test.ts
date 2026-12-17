@@ -45,4 +45,12 @@ describe('year-in-review card on Home', () => {
     expect(card).toMatch(/SettingsService\.get\(SETTINGS\.yearReviewDismissedYear\)/);
     expect(card).not.toMatch(/useSettings\(/);
   });
+
+  it('updates the season from the local day and clears the card outside the season', () => {
+    const card = code('components', 'home', 'YearInReviewCard.tsx');
+
+    expect(card).toMatch(/useLocalToday\(\)/);
+    expect(card).toMatch(/yearReviewSeason\(new Date\(today\)\)/);
+    expect(card).toMatch(/useKeyedState<number \| null>\([\s\S]*?\[season\.year, season\.active\]/);
+  });
 });

@@ -21,6 +21,7 @@ import type { PremiumActionFailure } from '@/utils/premium/premiumState';
 
 let overview: PremiumOverview | null = null;
 let inFlight: Promise<void> | null = null;
+let refreshGeneration = 0;
 const { subscribe, notify } = createListeners();
 
 export const subscribePremiumOverview = subscribe;
@@ -29,17 +30,28 @@ export function getPremiumOverview(): PremiumOverview | null {
   return overview;
 }
 
-export function refreshPremiumOverview(): Promise<void> {
+export function refreshPremiumOverview({ force = false }: { force?: boolean } = {}): Promise<void> {
+  if (force) {
+    inFlight = null;
+  }
+
   if (!inFlight) {
+    const generation = ++refreshGeneration;
     const run = loadPremiumOverview()
       .then(async (next) => {
+        if (generation !== refreshGeneration) {
+          return;
+        }
+
         overview = next;
         notify();
         await disableHostedIfRemoved(next.status);
       })
       .catch(() => undefined)
       .finally(() => {
-        inFlight = null;
+        if (inFlight === run) {
+          inFlight = null;
+        }
       });
 
     inFlight = run;
@@ -73,7 +85,7 @@ export async function runPremiumAction(
     outcome = { ok: true };
 
     if (reload) {
-      await refreshPremiumOverview();
+      await refreshPremiumOverview({ force: true });
     }
 
     return true;
@@ -106,6 +118,7 @@ export async function setUseHostedAi(on: boolean): Promise<void> {
 }
 
 export function resetPremiumStore(): void {
+  refreshGeneration += 1;
   overview = null;
   inFlight = null;
   notify();

@@ -190,13 +190,11 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
     }
 
     const interval = setInterval(() => {
-      if (!isSyncing) {
-        void refreshSyncStatus();
-      }
+      void refreshSyncStatus();
     }, 30000);
 
     return () => clearInterval(interval);
-  }, [isSyncing, refreshSyncStatus]);
+  }, [refreshSyncStatus]);
 
   return {
     isSyncing,

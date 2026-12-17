@@ -359,5 +359,178 @@ describe('useWorkoutTemplates', () => {
         initialCallCount
       );
     });
+
+    function deferred<T>() {
+      let resolve!: (value: T) => void;
+      let reject!: (reason?: unknown) => void;
+      const promise = new Promise<T>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    }
+
+    it('ignores an older initial load that resolves after a scope change', async () => {
+      const activeFirst = deferred<any[]>();
+      const archivedFirst = deferred<any[]>();
+
+      (WorkoutTemplateService.getTemplatesWithMetadataPaginated as jest.Mock)
+        .mockImplementationOnce(() => activeFirst.promise)
+        .mockImplementationOnce(() => archivedFirst.promise)
+        .mockResolvedValue([]);
+
+      const { result, rerender } = renderHook(
+        ({ scope }: { scope: 'active' | 'archived' }) =>
+          useWorkoutTemplates({
+            mode: 'paginated',
+            initialLimit: 2,
+            scope,
+            enableReactivity: false,
+          }),
+        { initialProps: { scope: 'active' as 'active' | 'archived' } }
+      );
+
+      await waitFor(() =>
+        expect(WorkoutTemplateService.getTemplatesWithMetadataPaginated).toHaveBeenCalledTimes(1)
+      );
+
+      rerender({ scope: 'archived' });
+
+      await waitFor(() =>
+        expect(WorkoutTemplateService.getTemplatesWithMetadataPaginated).toHaveBeenCalledTimes(2)
+      );
+
+      await act(async () => {
+        archivedFirst.resolve([{ id: 'arch-1', name: 'Archived', exerciseCount: 3 }]);
+        await archivedFirst.promise;
+      });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.templates.map((t) => t.id)).toEqual(['arch-1']);
+
+      await act(async () => {
+        activeFirst.resolve([{ id: 'act-1', name: 'Active', exerciseCount: 4 }]);
+        await activeFirst.promise;
+      });
+
+      expect(result.current.templates.map((t) => t.id)).toEqual(['arch-1']);
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    it('does not append stale loadMore rows after a scope change and unblocks loadMore', async () => {
+      const stalePage2 = deferred<any[]>();
+
+      (WorkoutTemplateService.getTemplatesWithMetadataPaginated as jest.Mock)
+        .mockResolvedValueOnce([
+          { id: 'act-1', name: 'A1', exerciseCount: 1 },
+          { id: 'act-2', name: 'A2', exerciseCount: 1 },
+        ])
+        .mockResolvedValueOnce([{ id: 'act-3', name: 'A3', exerciseCount: 1 }]) // lookahead
+        .mockImplementationOnce(() => stalePage2.promise)
+        .mockResolvedValueOnce([
+          { id: 'arch-1', name: 'R1', exerciseCount: 1 },
+          { id: 'arch-2', name: 'R2', exerciseCount: 1 },
+        ])
+        .mockResolvedValueOnce([{ id: 'arch-3', name: 'R3', exerciseCount: 1 }]) // lookahead
+        .mockResolvedValueOnce([{ id: 'arch-3', name: 'R3', exerciseCount: 1 }]); // next loadMore
+
+      const { result, rerender } = renderHook(
+        ({ scope }: { scope: 'active' | 'archived' }) =>
+          useWorkoutTemplates({
+            mode: 'paginated',
+            initialLimit: 2,
+            batchSize: 2,
+            scope,
+            enableReactivity: false,
+          }),
+        { initialProps: { scope: 'active' as 'active' | 'archived' } }
+      );
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.hasMore).toBe(true);
+
+      let staleLoadMore!: Promise<void>;
+      act(() => {
+        staleLoadMore = result.current.loadMore();
+      });
+
+      await waitFor(() =>
+        expect(WorkoutTemplateService.getTemplatesWithMetadataPaginated).toHaveBeenCalledWith(
+          2,
+          2,
+          'active'
+        )
+      );
+
+      rerender({ scope: 'archived' });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.templates.map((t) => t.id)).toEqual(['arch-1', 'arch-2']);
+
+      await act(async () => {
+        stalePage2.resolve([{ id: 'act-3', name: 'A3', exerciseCount: 1 }]);
+        await staleLoadMore;
+      });
+
+      expect(result.current.templates.map((t) => t.id)).toEqual(['arch-1', 'arch-2']);
+      expect(result.current.isLoadingMore).toBe(false);
+
+      await act(async () => {
+        await result.current.loadMore();
+      });
+
+      expect(result.current.templates.map((t) => t.id)).toEqual(['arch-1', 'arch-2', 'arch-3']);
+    });
+
+    it('fetches once and avoids duplicate rows when loadMore is called twice synchronously', async () => {
+      const page2 = deferred<any[]>();
+
+      (WorkoutTemplateService.getTemplatesWithMetadataPaginated as jest.Mock)
+        .mockResolvedValueOnce([
+          { id: 't1', name: 'T1', exerciseCount: 1 },
+          { id: 't2', name: 'T2', exerciseCount: 1 },
+        ])
+        .mockResolvedValueOnce([{ id: 't3', name: 'T3', exerciseCount: 1 }]) // lookahead
+        .mockImplementationOnce(() => page2.promise);
+
+      const { result } = renderHook(() =>
+        useWorkoutTemplates({
+          mode: 'paginated',
+          initialLimit: 2,
+          batchSize: 2,
+          enableReactivity: false,
+        })
+      );
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.hasMore).toBe(true);
+
+      const callsBefore = (WorkoutTemplateService.getTemplatesWithMetadataPaginated as jest.Mock)
+        .mock.calls.length;
+
+      let call1!: Promise<void>;
+      let call2!: Promise<void>;
+      act(() => {
+        call1 = result.current.loadMore();
+        call2 = result.current.loadMore();
+      });
+
+      await waitFor(() =>
+        expect(WorkoutTemplateService.getTemplatesWithMetadataPaginated).toHaveBeenCalledTimes(
+          callsBefore + 1
+        )
+      );
+
+      await act(async () => {
+        page2.resolve([{ id: 't3', name: 'T3', exerciseCount: 1 }]);
+        await Promise.all([call1, call2]);
+      });
+
+      expect(WorkoutTemplateService.getTemplatesWithMetadataPaginated).toHaveBeenCalledTimes(
+        callsBefore + 1
+      );
+      expect(result.current.templates.map((t) => t.id)).toEqual(['t1', 't2', 't3']);
+      expect(result.current.isLoadingMore).toBe(false);
+    });
   });
 });

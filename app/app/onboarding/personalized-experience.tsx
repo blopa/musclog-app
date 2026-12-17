@@ -29,6 +29,7 @@ import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type ActivityLevel } from '@/utils/aiOnboarding/contract';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
@@ -247,7 +248,9 @@ export default function PersonalizedExperienceScreen() {
       await setCurrentOnboardingStep('/app/onboarding/personalized-experience');
       router.navigate(toHref(routeAfter('personalized', trackingFocus, 'experience')));
     } catch (e) {
-      console.error('Error saving personalized experience:', e);
+      handleError(e, 'personalizedExperience.handleContinue', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     } finally {
       setIsSaving(false);
     }

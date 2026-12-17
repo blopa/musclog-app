@@ -46,6 +46,7 @@ import {
   subscribeCoachReplyEvents,
 } from '@/services/coachReplyStore';
 import {
+  cancelCoachReply,
   consumeRestoredComposerText,
   persistCoachReply,
   startCoachReply,
@@ -448,6 +449,7 @@ export function useChatMessages(
     async (contextToClear?: 'general' | 'exercise' | 'nutrition') => {
       const target = contextToClear ?? conversationContext;
       try {
+        await cancelCoachReply(target);
         await ChatService.deleteMessagesByContext(target);
 
         const messageIdsToRemove = rawMessagesRef.current
@@ -821,16 +823,18 @@ export function useChatMessages(
       mealName?: string,
       consumedTime?: Date
     ) => {
-      let savedImageUri: string | undefined;
+      let parsedPayload: ChatMessagePayload | null = null;
       const msgRecord = rawMessagesRef.current.find((r) => r.id === messageId);
       if (msgRecord?.payloadJson) {
         try {
-          const payload = JSON.parse(msgRecord.payloadJson) as ChatMessagePayload;
-          if (isTrackMealPayload(payload) && payload.mealImageUri) {
-            savedImageUri = payload.mealImageUri;
-          }
+          parsedPayload = JSON.parse(msgRecord.payloadJson) as ChatMessagePayload;
         } catch {}
       }
+
+      const savedImageUri =
+        parsedPayload && isTrackMealPayload(parsedPayload) && parsedPayload.mealImageUri
+          ? parsedPayload.mealImageUri
+          : undefined;
 
       await logTrackedMeal({
         ingredients,
@@ -843,15 +847,14 @@ export function useChatMessages(
       });
 
       triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
-      if (msgRecord?.payloadJson) {
-        const payload = JSON.parse(msgRecord.payloadJson) as ChatMessagePayload;
-        if (isTrackMealPayload(payload)) {
-          const updated: TrackMealPayload = {
-            ...payload,
-            meals: payload.meals.map((m, i) => (i === mealIndex ? { ...m, was_tracked: true } : m)),
-          };
-          await ChatService.updateMessagePayload(messageId, JSON.stringify(updated));
-        }
+      if (parsedPayload && isTrackMealPayload(parsedPayload)) {
+        const updated: TrackMealPayload = {
+          ...parsedPayload,
+          meals: parsedPayload.meals.map((m, i) =>
+            i === mealIndex ? { ...m, was_tracked: true } : m
+          ),
+        };
+        await ChatService.updateMessagePayload(messageId, JSON.stringify(updated));
       }
 
       setMessages((prev) =>

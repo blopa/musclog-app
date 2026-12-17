@@ -31,12 +31,18 @@ jest.mock('@/hooks/useSettings', () => ({
 jest.mock('@/components/modals/TrackedAmountInput', () => ({
   TrackedAmountInput: ({
     value,
+    productServingSize,
     onChange,
   }: {
     value: number;
+    productServingSize?: number;
     onChange: (update: (previous: number) => number) => void;
   }) => (
-    <button onClick={() => onChange((previous) => previous + 10)} type="button">
+    <button
+      data-product-serving-size={productServingSize ?? ''}
+      onClick={() => onChange((previous) => previous + 10)}
+      type="button"
+    >
       amount {value}
     </button>
   ),
@@ -461,4 +467,42 @@ describe('FoodMealTrackingDetailsModal external search local resolution and favo
       expect(screen.getByText('meals.favorited')).toBeTruthy();
     });
   });
+});
+
+describe('FoodMealTrackingDetailsModal serving size parsing', () => {
+  it.each([
+    ['2 slices (56.5g)', '56.5'],
+    ['1 cup (240 ml)', '240'],
+    ['1 bar', '100'],
+  ])(
+    'parses %s to %s instead of falling back to the leading item count',
+    async (servingSizeStr, expected) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(
+        <QueryClientProvider client={client}>
+          <FoodMealTrackingDetailsModal
+            visible
+            productFromSearch={{
+              source: 'openfood',
+              code: '999',
+              name: 'Bread',
+              serving_size: servingSizeStr,
+              calories: 250,
+              protein: 8,
+              carbs: 45,
+              fat: 3,
+              fiber: 4,
+            }}
+            onClose={jest.fn()}
+          />
+        </QueryClientProvider>
+      );
+
+      await waitFor(() => {
+        const btn = screen.getByRole('button', { name: /amount/ });
+        expect(btn.getAttribute('data-product-serving-size')).toBe(expected);
+        expect(btn.textContent).toBe(`amount ${expected}`);
+      });
+    }
+  );
 });

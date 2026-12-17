@@ -5,6 +5,7 @@ import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
 import Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
+import { isStaleRequest, useRequestSequence } from '@/hooks/useRequestSequence';
 import { handleError } from '@/utils/handleError';
 
 export interface UseFoodsParams {
@@ -48,98 +49,110 @@ export function useFoods({
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [currentOffset, setCurrentOffset] = useState(0);
   const [totalCount, setTotalCount] = useState<number | undefined>();
 
+  const requests = useRequestSequence();
+
   const loadInitialFoods = useCallback(async () => {
+    const ticket = requests.startInitial();
+    setIsLoadingMore(false);
+
     if (!visible) {
+      ticket.done();
       setIsLoading(false);
       return;
     }
 
     setIsLoading(true);
-    setCurrentOffset(0);
 
     try {
       let foodsList: Food[];
 
       if (mode === 'search' && searchTerm) {
-        foodsList = await FoodService.searchFoods(searchTerm);
+        foodsList = ticket.ensure(await FoodService.searchFoods(searchTerm));
         setHasMore(false);
-        setCurrentOffset(foodsList.length);
+        requests.setOffset(foodsList.length);
       } else if (mode === 'favorites') {
-        foodsList = await FoodService.getFavoriteFoods();
+        foodsList = ticket.ensure(await FoodService.getFavoriteFoods());
         setHasMore(false);
-        setCurrentOffset(foodsList.length);
+        requests.setOffset(foodsList.length);
       } else {
+        const allFoods = ticket.ensure(await FoodService.getAllFoods());
+        setTotalCount(allFoods.length);
+
         if (getAll) {
-          foodsList = await FoodService.getAllFoods();
+          foodsList = allFoods;
           setHasMore(false);
-          setTotalCount(foodsList.length);
         } else {
-          const allFoods = await FoodService.getAllFoods();
           foodsList = allFoods.slice(0, initialLimit);
           setHasMore(allFoods.length > initialLimit);
-          setCurrentOffset(initialLimit);
-          setTotalCount(allFoods.length);
+          requests.setOffset(initialLimit);
         }
       }
 
       setFoods(foodsList);
     } catch (err) {
+      if (isStaleRequest(err)) {
+        return;
+      }
+
       handleError(err, 'useFoods.loadFoods');
       console.error('Error loading foods:', err);
       setFoods([]);
       setHasMore(false);
     } finally {
-      setIsLoading(false);
+      if (ticket.isCurrent()) {
+        ticket.done();
+        setIsLoading(false);
+      }
     }
-  }, [visible, mode, searchTerm, initialLimit, getAll]);
+  }, [requests, visible, mode, searchTerm, initialLimit, getAll]);
 
   const loadMore = useCallback(async () => {
-    if (
-      isLoadingMore ||
-      !hasMore ||
-      !visible ||
-      getAll ||
-      mode === 'search' ||
-      mode === 'favorites'
-    ) {
+    if (!hasMore || !visible || getAll || mode === 'search' || mode === 'favorites') {
+      return;
+    }
+
+    const ticket = requests.startMore();
+    if (!ticket) {
       return;
     }
 
     setIsLoadingMore(true);
 
-    await new Promise<void>((resolve) => setTimeout(resolve, 1));
-
     try {
-      const allFoods = await FoodService.getAllFoods();
-      const moreFoods = allFoods.slice(currentOffset, currentOffset + batchSize);
+      await new Promise<void>((resolve) => setTimeout(resolve, 1));
+      ticket.check();
+
+      const requestOffset = requests.offset();
+      const allFoods = ticket.ensure(await FoodService.getAllFoods());
+      const moreFoods = allFoods.slice(requestOffset, requestOffset + batchSize);
 
       if (moreFoods.length === 0) {
         setHasMore(false);
-        setIsLoadingMore(false);
         return;
       }
 
       setFoods((prev) => [...prev, ...moreFoods]);
 
-      const newOffset = currentOffset + moreFoods.length;
-      setCurrentOffset(newOffset);
-
-      if (moreFoods.length < batchSize) {
-        setHasMore(false);
-      } else {
-        setHasMore(newOffset < allFoods.length);
-      }
+      const newOffset = requestOffset + moreFoods.length;
+      requests.setOffset(newOffset);
+      setHasMore(moreFoods.length >= batchSize && newOffset < allFoods.length);
     } catch (err) {
+      if (isStaleRequest(err)) {
+        return;
+      }
+
       handleError(err, 'useFoods.loadMoreFoods');
       console.error('Error loading more foods:', err);
       setHasMore(false);
     } finally {
-      setIsLoadingMore(false);
+      if (ticket.isCurrent()) {
+        ticket.done();
+        setIsLoadingMore(false);
+      }
     }
-  }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, mode, getAll]);
+  }, [requests, hasMore, visible, batchSize, mode, getAll]);
 
   const refresh = useCallback(async () => {
     await loadInitialFoods();
@@ -155,7 +168,7 @@ export function useFoods({
         run();
       }
 
-      return;
+      return () => requests.cancel();
     }
 
     let query = database
@@ -193,8 +206,21 @@ export function useFoods({
 
     runInit();
 
-    return () => subscription.unsubscribe();
-  }, [enableReactivity, visible, mode, brand, source, sortBy, sortOrder, loadInitialFoods]);
+    return () => {
+      subscription.unsubscribe();
+      requests.cancel();
+    };
+  }, [
+    requests,
+    enableReactivity,
+    visible,
+    mode,
+    brand,
+    source,
+    sortBy,
+    sortOrder,
+    loadInitialFoods,
+  ]);
 
   const result = useMemo(
     () => ({

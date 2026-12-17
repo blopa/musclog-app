@@ -309,6 +309,30 @@ async function clearConsumedIntention(kind: JobKind): Promise<boolean> {
   return true;
 }
 
+type ActiveRun = {
+  jobId: string;
+  context: ConversationContext;
+  cancelTimers: () => void;
+};
+
+let currentRun: ActiveRun | null = null;
+
+export async function cancelCoachReply(context: ConversationContext): Promise<void> {
+  if (!currentRun || currentRun.context !== context) {
+    return;
+  }
+
+  const cancelled = currentRun;
+  currentRun = null;
+  cancelled.cancelTimers();
+  if (getActiveCoachReplyId() === cancelled.jobId) {
+    setActiveCoachReplyId(null);
+    setCoachReplySnapshot(null);
+  }
+
+  await queueJournal(null);
+}
+
 export function startCoachReply(job: CoachReplyJob): Promise<void> {
   if (getActiveCoachReplyId() !== null) {
     throw new Error('A coach reply is already being written');
@@ -334,38 +358,58 @@ async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promis
   };
   let received = '';
 
+  const activeRun: ActiveRun = { jobId, context: job.context, cancelTimers: () => {} };
+  const isLive = () => currentRun === activeRun;
+
   const toUi = createThrottledEmitter<string>((text) => {
-    if (getActiveCoachReplyId() === jobId) {
+    if (isLive() && getActiveCoachReplyId() === jobId) {
       setCoachReplySnapshot({ jobId, context: job.context, text, startedAt });
     }
   }, UI_EMIT_INTERVAL_MS);
-  const toJournal = createThrottledEmitter<string>(
-    (text) => void queueJournal({ ...journalBase, text }),
-    JOURNAL_INTERVAL_MS
-  );
+  const toJournal = createThrottledEmitter<string>((text) => {
+    if (isLive()) {
+      void queueJournal({ ...journalBase, text });
+    }
+  }, JOURNAL_INTERVAL_MS);
+  activeRun.cancelTimers = () => {
+    toUi.cancel();
+    toJournal.cancel();
+  };
+
+  currentRun = activeRun;
   const appStateSubscription = AppState.addEventListener('change', (state: AppStateStatus) => {
-    if (state !== 'active') {
+    if (state !== 'active' && isLive()) {
       toJournal.flush();
     }
   });
 
   try {
     await queueJournal({ ...journalBase, text: '' });
+    if (!isLive()) {
+      return;
+    }
 
     const reply = await produce(job, {
       onText: (text) => {
+        if (!isLive()) {
+          return;
+        }
+
         received = text;
         toUi.push(text);
         toJournal.push(text);
       },
       onPhase: (phase) => {
-        if (getActiveCoachReplyId() === jobId && !received) {
+        if (isLive() && getActiveCoachReplyId() === jobId && !received) {
           setCoachReplySnapshot({ jobId, context: job.context, text: '', startedAt, phase });
         }
       },
     });
     toUi.cancel();
     toJournal.cancel();
+    if (!isLive()) {
+      return;
+    }
 
     if (!reply || !reply.msg4User.trim()) {
       await fail(job, jobId, received, null);
@@ -389,9 +433,17 @@ async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promis
   } catch (error) {
     toUi.cancel();
     toJournal.cancel();
+    if (!isLive()) {
+      return;
+    }
+
     await fail(job, jobId, received, error);
   } finally {
     appStateSubscription.remove();
+    if (currentRun === activeRun) {
+      currentRun = null;
+    }
+
     if (getActiveCoachReplyId() === jobId) {
       setActiveCoachReplyId(null);
       setCoachReplySnapshot(null);

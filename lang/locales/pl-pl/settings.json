@@ -173,6 +173,7 @@
       "confirmExport": "Potwierdź eksport",
       "confirmImport": "Potwierdź import",
       "exportConfirmationSubtitle": "Opcjonalnie chroń plik frazą. Pozostaw puste, aby nie szyfrować.",
+      "exportPhotosNotIncluded": "Zdjęcia zapisane na tym urządzeniu nie są uwzględniane w kopii zapasowej.",
       "exportConfirmationSubtitleRequired": "Wymagana jest fraza szyfrująca. Wpisz frazę, aby chronić kopię zapasową.",
       "importConfirmationSubtitle": "Jeśli kopia jest zaszyfrowana, wpisz frazę użytą przy eksporcie.",
       "enterEncryptionPhrase": "Fraza szyfrująca (opcjonalnie)",

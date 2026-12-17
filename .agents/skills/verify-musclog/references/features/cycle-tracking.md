@@ -33,12 +33,20 @@ sources:
   - widgets/CycleWidget.tsx
   - widgets/cycleWidgetData.ts
   - widgets/cycleWidgetSnapshot.ts
+  - services/cycleHealth.ts
+  - services/cycleHealth.ios.ts
+  - services/cycleHealth.web.ts
+  - database/services/CycleHealthImportService.ts
 tests:
   - utils/cycle/__tests__/
   - database/services/__tests__/cycleRecords.integration.test.ts
   - database/services/__tests__/cycleTransfer.integration.test.ts
   - widgets/__tests__/cycleWidgetData.test.ts
   - widgets/__tests__/cycleWidgetSnapshot.test.ts
+  - database/repositories/__tests__/CycleRepository.test.ts
+  - services/__tests__/cycleExport.test.ts
+  - services/__tests__/cycleHealth.test.ts
+  - services/__tests__/cycleHealthIos.test.ts
 settings: [cycle_show_predictions, cycle_show_fertility, cycle_notification_style, cycle_pin_suggested, cycle_quick_log, cycle_variability_hint_dismissed]
 tables: [menstrual_cycles, cycle_periods, cycle_day_logs, cycle_contexts, period_logs]
 related: [widgets, app-lock, settings, navigation, onboarding, notifications, data-management, body-metrics]
@@ -72,6 +80,7 @@ For people who want to keep period dates and daily notes (bleeding, symptoms, mo
 - `pill-reminder`: notification buttons "Done", "Later", "Skip" (answers are stored as the day's pill observation).
 - `cycle-widget`: shows the cycle day only; hidden behind a lock.
 - `export-import`: periods and daily log as CSV, context CSV, appointment summary, readable JSON, encrypted backup, and import with preview.
+- `apple-health-cycle`: on iOS, Cycle settings (`CycleHealthSettings`) can read and import menstrual flow and symptom observations from Apple Health (`CycleHealthImportService`) and write the last 30, 90 or 365 days of cycle day logs to HealthKit with cycle-start metadata (`services/cycleHealth.ios.ts`).
 
 ## User navigation
 

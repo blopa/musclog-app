@@ -2,6 +2,8 @@ export type MealEstimateProgress =
   | { step: 'reading'; photo: boolean; photoCount?: number }
   | { step: 'observing'; photo: boolean; photoCount?: number }
   | { step: 'identifying'; index: number; count: number }
+  | { step: 'listing' }
+  | { step: 'matching' }
   | { step: 'estimating'; count: number; matched: number }
   | { step: 'rechecking'; count: number }
   | { step: 'reviewing' }
@@ -17,6 +19,8 @@ export const MEAL_ESTIMATE_PROGRESS_KEYS = {
   observingPhoto: 'food.aiProgress.observingPhoto',
   observingPhotos: 'food.aiProgress.observingPhotos',
   identifyingPhoto: 'food.aiProgress.identifyingPhoto',
+  listing: 'food.aiProgress.listing',
+  matching: 'food.aiProgress.matching',
   estimating: 'food.aiProgress.estimating',
   estimatingWithMatches: 'food.aiProgress.estimatingWithMatches',
   rechecking: 'food.aiProgress.rechecking',
@@ -66,6 +70,10 @@ export function mealEstimateProgressLine(progress: MealEstimateProgress): MealEs
           ? MEAL_ESTIMATE_PROGRESS_KEYS.observingPhoto
           : MEAL_ESTIMATE_PROGRESS_KEYS.observing,
       };
+    case 'listing':
+      return { key: MEAL_ESTIMATE_PROGRESS_KEYS.listing };
+    case 'matching':
+      return { key: MEAL_ESTIMATE_PROGRESS_KEYS.matching };
     case 'identifying':
       return {
         key: MEAL_ESTIMATE_PROGRESS_KEYS.identifyingPhoto,

@@ -2146,9 +2146,9 @@ describe('estimateTargetBodyFatWhenCutting', () => {
     expect(estimateTargetBodyFatWhenCutting(80, 75, 20)).toBe(16.7);
   });
 
-  it('returns 0 when no weight loss (maintenance)', () => {
-    expect(estimateTargetBodyFatWhenCutting(80, 80, 20)).toBe(0);
-    expect(estimateTargetBodyFatWhenCutting(80, 85, 20)).toBe(0);
+  it('returns current body fat when no weight loss (maintenance or slow cut rounding to 0)', () => {
+    expect(estimateTargetBodyFatWhenCutting(80, 80, 20)).toBe(20);
+    expect(estimateTargetBodyFatWhenCutting(80, 85, 20)).toBe(20);
   });
 
   it('handles significant weight loss', () => {

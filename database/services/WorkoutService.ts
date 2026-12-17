@@ -183,7 +183,8 @@ export class WorkoutService {
 
   static async startFreeWorkout(
     workoutName: string = 'Free Training',
-    externalId?: string
+    externalId?: string,
+    startedAt?: number
   ): Promise<WorkoutLog> {
     try {
       return await withWorkoutRepair(async () => {
@@ -197,7 +198,7 @@ export class WorkoutService {
             log.templateId = undefined;
             log.externalId = externalId;
             log.type = 'free';
-            log.startedAt = now;
+            log.startedAt = startedAt ?? now;
             log.timezone = getCurrentTimezone();
             log.completedAt = undefined;
             log.totalVolume = undefined;
@@ -276,6 +277,17 @@ export class WorkoutService {
 
   static async getRollingWeeklyCompletedWorkoutCount(date: Date = new Date()): Promise<number> {
     return await this.getCompletedWorkoutCount(getRollingWeeklyWorkoutRange(date));
+  }
+
+  private static async tryEstimateWorkoutKcal(workoutLogId: string): Promise<number | undefined> {
+    try {
+      const totalKcal = await this.estimateWorkoutKcal(workoutLogId);
+      return totalKcal > 0 ? totalKcal : undefined;
+    } catch (err) {
+      console.warn('MWEM calorie calculation failed:', err);
+      handleError(err, 'WorkoutService.calculateMwemCalories');
+      return undefined;
+    }
   }
 
   static async estimateWorkoutKcal(
@@ -377,7 +389,10 @@ export class WorkoutService {
     return templates;
   }
 
-  static async completeWorkout(workoutLogId: string): Promise<{
+  static async completeWorkout(
+    workoutLogId: string,
+    completedAt?: number
+  ): Promise<{
     workoutLog: WorkoutLog;
     personalRecords: Awaited<ReturnType<typeof WorkoutAnalytics.detectPersonalRecords>>;
   }> {
@@ -390,7 +405,7 @@ export class WorkoutService {
         }
 
         const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
-        await workoutLog.completeWorkout(bodyWeightKg);
+        await workoutLog.completeWorkout(bodyWeightKg, completedAt);
 
         const activeWorkoutLogId = await getActiveWorkoutLogId();
         if (activeWorkoutLogId === workoutLogId) {
@@ -399,18 +414,13 @@ export class WorkoutService {
 
         const completedWorkout = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
 
-        try {
-          const totalKcal = await this.estimateWorkoutKcal(workoutLogId);
-          if (totalKcal > 0) {
-            await database.write(async () => {
-              await completedWorkout.update((log) => {
-                log.caloriesBurned = totalKcal;
-              });
+        const totalKcal = await this.tryEstimateWorkoutKcal(workoutLogId);
+        if (totalKcal !== undefined) {
+          await database.write(async () => {
+            await completedWorkout.update((log) => {
+              log.caloriesBurned = totalKcal;
             });
-          }
-        } catch (err) {
-          console.warn('MWEM calorie calculation failed:', err);
-          handleError(err, 'WorkoutService.calculateMwemCalories');
+          });
         }
 
         const personalRecords = await WorkoutAnalytics.detectPersonalRecords(completedWorkout);
@@ -625,12 +635,7 @@ export class WorkoutService {
 
       const exerciseIds = [...new Set(logExercises.map((le) => le.exerciseId))].filter(Boolean);
       const exercises =
-        exerciseIds.length > 0
-          ? await database
-              .get<Exercise>('exercises')
-              .query(Q.where('id', Q.oneOf(exerciseIds)), Q.where('deleted_at', Q.eq(null)))
-              .fetch()
-          : [];
+        exerciseIds.length > 0 ? await fetchByIds<Exercise>('exercises', 'id', exerciseIds) : [];
 
       return {
         workoutLog,
@@ -852,6 +857,21 @@ export class WorkoutService {
 
       const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
       const finalTotal = await workoutLog.calculateVolume(bodyWeightKg);
+      const estimatedKcal =
+        workoutLog.completedAt != null && workoutLog.type !== 'cardio'
+          ? await this.tryEstimateWorkoutKcal(workoutLogId)
+          : undefined;
+      await database.write(async () => {
+        await workoutLog.update((record) => {
+          record.totalVolume = finalTotal;
+
+          if (estimatedKcal !== undefined) {
+            record.caloriesBurned = estimatedKcal;
+          }
+
+          record.updatedAt = Date.now();
+        });
+      });
       return { workoutLogId, totalVolume: finalTotal };
     } catch (error) {
       if (error instanceof Error) {
@@ -871,6 +891,12 @@ export class WorkoutService {
 
       if (workoutLog.deletedAt) {
         throw new Error('Workout log has been deleted');
+      }
+
+      const nextStartedAt = data.startedAt ?? workoutLog.startedAt;
+      const nextCompletedAt = data.completedAt ?? workoutLog.completedAt;
+      if (nextCompletedAt != null && nextStartedAt != null && nextCompletedAt < nextStartedAt) {
+        throw new Error('Completed time cannot be before start time');
       }
 
       await database.write(async () => {

@@ -69,6 +69,7 @@ tests:
   - components/nutrition/__tests__/foodScreenLoadingGate.test.ts
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
+  - components/nutrition/__tests__/foodMergeDuplicates.test.ts
 testIds: [food-selection-bar, food-selection-actions, diary-set-goals, diary-finish-setup]
 settings: [food_diary_compact, food_diary_grouping, enable_fasted_day]
 tables: [nutrition_logs, fasted_days]

@@ -1,7 +1,9 @@
+import { Lock } from 'lucide-react-native';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { GenericCard } from '@/components/cards/GenericCard';
 import { HomeMoodPrompt } from '@/components/cards/HomeMoodPrompt';
 import { HomeSupplementPrompt } from '@/components/cards/HomeSupplementPrompt';
 import { HomeWaterPrompt } from '@/components/cards/HomeWaterPrompt';
@@ -13,19 +15,23 @@ import { HomeActionsRow } from '@/components/home/HomeActionsRow';
 import { HomeHeatmaps } from '@/components/home/HomeHeatmaps';
 import { type HomeRecentFoodEntry, HomeRecentFoods } from '@/components/home/HomeRecentFoods';
 import { HomeRecentWorkouts } from '@/components/home/HomeRecentWorkouts';
-import { type HomeSections } from '@/components/home/homeSections';
+import { homeLockView, type HomeSections, type LockedArea } from '@/components/home/homeSections';
 import { WeeklyHomeSummary } from '@/components/home/WeeklyHomeSummary';
 import { YearInReviewCard } from '@/components/home/YearInReviewCard';
+import { LOCK_AREA_COPY } from '@/components/lock/lockAreas';
 import ShowMoreButton from '@/components/ShowMoreButton';
+import { Button } from '@/components/theme/Button';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import { useWorkoutTodayActions } from '@/components/workout/useWorkoutTodayActions';
 import { WorkoutTodayCard } from '@/components/workout/WorkoutTodayCard';
 import { WorkoutTodayModals } from '@/components/workout/WorkoutTodayModals';
 import { type HomeActionKey } from '@/constants/homeActions';
+import { useAppLock } from '@/context/AppLockContext';
 import { type ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type DailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useReconciledHomeActions } from '@/hooks/useReconciledHomeActions';
 import { useSettings } from '@/hooks/useSettings';
+import { useTheme } from '@/hooks/useTheme';
 import { type useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 
 export type HomeBodyProps = {
@@ -123,6 +129,33 @@ function HomeRecentSection({
   );
 }
 
+function HomeLockedCard({ area, onUnlock }: { area: LockedArea; onUnlock: () => void }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const copy = LOCK_AREA_COPY[area];
+
+  return (
+    <GenericCard variant="flat">
+      <View className="flex-row items-center gap-3 p-4" testID={`home-locked-${area}`}>
+        <Lock size={theme.iconSize.lg} color={theme.colors.text.secondary} />
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="text-base font-semibold text-text-primary">
+            {t(copy.lockedTitleKey)}
+          </Text>
+          <Text className="text-sm text-text-secondary">{t(copy.lockedDescriptionKey)}</Text>
+        </View>
+        <Button
+          label={t('cycle.lock.unlock')}
+          variant="secondary"
+          size="sm"
+          width="auto"
+          onPress={onUnlock}
+        />
+      </View>
+    </GenericCard>
+  );
+}
+
 export function HomeBody({
   sections,
   today,
@@ -144,54 +177,51 @@ export function HomeBody({
 }: HomeBodyProps) {
   const { t } = useTranslation();
   const { intuitiveEatingMode, nutritionDisplay, homeActions } = useSettings();
+  const { isLocked, pending: lockPending, unlock } = useAppLock();
+  const view = homeLockView(
+    sections,
+    { nutrition: isLocked('nutrition'), workout: isLocked('workout') },
+    lockPending
+  );
   const reconciledActions = useReconciledHomeActions(homeActions);
   const hasGoal = dailySummary.nutritionGoal != null;
   const consumedKcal =
-    sections.food && !intuitiveEatingMode && hasGoal ? dailySummary.calories.consumed : null;
+    view.showFood && !intuitiveEatingMode && hasGoal ? dailySummary.calories.consumed : null;
 
-  return (
-    <>
-      <View className="mx-4 mb-4 gap-4">
-        <AppUpdateBanner />
-        <ComebackCard />
-        <YearInReviewCard />
-        <HomeWorkoutToday full={sections.fullWorkoutToday} triggerConfetti={triggerConfetti} />
-      </View>
-      <View className="mb-4 px-4">
-        {sections.summary === 'weekly' ? (
-          <WeeklyHomeSummary
-            date={today}
-            includeFoodStreak={sections.weeklyIncludesFoodStreak}
-            onCreateWorkoutGoalPress={onOpenFitnessGoalsManagement}
-          />
-        ) : (
-          <DailyHomeSummary
-            date={today}
-            summary={dailySummary}
-            intuitiveEatingMode={intuitiveEatingMode}
-            nutritionDisplay={nutritionDisplay}
-            onOpenMenu={onOpenDailySummaryMenu}
-            onSetGoals={onOpenNutritionGoals}
-          />
-        )}
-        {sections.steps ? (
-          <DailyHomeFooter
-            date={today}
-            tdee={currentTdee}
-            cardShowsEaten={sections.footerCardShowsEaten}
-            consumedKcal={consumedKcal}
-          />
-        ) : null}
-      </View>
+  const unlockButton = () => void unlock();
+  const lockedCard = (area: LockedArea) =>
+    lockPending ? null : <HomeLockedCard area={area} onUnlock={unlockButton} />;
 
-      <HomePrompts food={sections.food} tdee={currentTdee} />
+  const renderSummary = (): ReactNode => {
+    if (view.summaryLockedArea) {
+      return lockedCard(view.summaryLockedArea);
+    }
 
-      <HomeActionsRow selected={homeActions} onActionPress={(key) => homeActionHandlers[key]()} />
-      <View className="mx-4 mb-4">
-        <WeeklyReviewCard compact quietUntilReady />
-      </View>
-      <HomeHeatmaps today={today} />
-      {sections.food ? (
+    if (sections.summary === 'weekly') {
+      return (
+        <WeeklyHomeSummary
+          date={today}
+          includeFoodStreak={view.includeFoodStreak}
+          onCreateWorkoutGoalPress={onOpenFitnessGoalsManagement}
+        />
+      );
+    }
+
+    return (
+      <DailyHomeSummary
+        date={today}
+        summary={dailySummary}
+        intuitiveEatingMode={intuitiveEatingMode}
+        nutritionDisplay={nutritionDisplay}
+        onOpenMenu={onOpenDailySummaryMenu}
+        onSetGoals={onOpenNutritionGoals}
+      />
+    );
+  };
+
+  const renderRecentFoods = (): ReactNode => {
+    if (view.recentFoods === 'shown') {
+      return (
         <HomeRecentSection title={t('home.sections.recentFoods')} onSeeAll={onSeeAllFoods}>
           <HomeRecentFoods
             entries={recentFoods.entries}
@@ -201,8 +231,17 @@ export function HomeBody({
             onSelectEntry={onSelectFoodEntry}
           />
         </HomeRecentSection>
-      ) : null}
-      {sections.workouts ? (
+      );
+    }
+
+    return view.recentFoods === 'locked' ? (
+      <View className="mx-4 mb-6">{lockedCard('nutrition')}</View>
+    ) : null;
+  };
+
+  const renderRecentWorkouts = (): ReactNode => {
+    if (view.recentWorkouts === 'shown') {
+      return (
         <HomeRecentSection
           title={t('home.sections.recentWorkouts')}
           onSeeAll={onOpenWorkoutHistory}
@@ -215,7 +254,45 @@ export function HomeBody({
             showStartWorkoutLink={!reconciledActions.includes('start_workout')}
           />
         </HomeRecentSection>
-      ) : null}
+      );
+    }
+
+    return view.recentWorkouts === 'locked' ? (
+      <View className="mx-4 mb-6">{lockedCard('workout')}</View>
+    ) : null;
+  };
+
+  return (
+    <>
+      <View className="mx-4 mb-4 gap-4">
+        <AppUpdateBanner />
+        {view.showComeback ? <ComebackCard /> : null}
+        <YearInReviewCard />
+        {view.showWorkoutToday ? (
+          <HomeWorkoutToday full={sections.fullWorkoutToday} triggerConfetti={triggerConfetti} />
+        ) : null}
+      </View>
+      <View className="mb-4 px-4">
+        {renderSummary()}
+        {sections.steps ? (
+          <DailyHomeFooter
+            date={today}
+            tdee={currentTdee}
+            cardShowsEaten={sections.footerCardShowsEaten}
+            consumedKcal={consumedKcal}
+          />
+        ) : null}
+      </View>
+
+      <HomePrompts food={view.showFood} tdee={currentTdee} />
+
+      <HomeActionsRow selected={homeActions} onActionPress={(key) => homeActionHandlers[key]()} />
+      <View className="mx-4 mb-4">
+        <WeeklyReviewCard compact quietUntilReady />
+      </View>
+      <HomeHeatmaps today={today} />
+      {renderRecentFoods()}
+      {renderRecentWorkouts()}
     </>
   );
 }

@@ -10,6 +10,8 @@ export default class FoodAlias extends Model {
 
   @field('alias') declare alias: string;
   @field('food_id') declare foodId: string;
+  @field('meal_id') mealId?: string;
+  @field('display_name') displayName?: string;
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;

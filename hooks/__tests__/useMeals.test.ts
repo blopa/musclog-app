@@ -156,3 +156,41 @@ it('ignores an older search that answers after a newer one', async () => {
   expect(result.current.meals).toEqual([{ id: 'oats' }]);
   expect(result.current.isLoading).toBe(false);
 });
+
+it('advances only one page when loadMore is called twice synchronously in the same frame', async () => {
+  const { result } = renderMeals({ initialLimit: 5, batchSize: 5 });
+  await waitFor(() => expect(result.current.meals).toHaveLength(5));
+
+  await act(async () => {
+    await Promise.all([result.current.loadMore(), result.current.loadMore()]);
+  });
+
+  expect(result.current.meals).toHaveLength(10);
+  expect(result.current.hasMore).toBe(true);
+});
+
+it('ignores loadMore while a filter change is still loading', async () => {
+  const archivedLoad: ((meals: { id: string }[]) => void)[] = [];
+  const { result, rerender } = renderMeals({ initialLimit: 5, batchSize: 5, scope: 'active' });
+  await waitFor(() => expect(result.current.meals).toHaveLength(5));
+
+  getAllMeals.mockImplementationOnce(() => new Promise((resolve) => archivedLoad.push(resolve)));
+  rerender({ initialLimit: 5, batchSize: 5, scope: 'archived' });
+  expect(result.current.isLoading).toBe(true);
+
+  await act(async () => {
+    await result.current.loadMore();
+  });
+
+  await act(async () => {
+    archivedLoad[0](Array.from({ length: 12 }, (_, i) => ({ id: `arch-${i}` })));
+  });
+
+  expect(result.current.meals.map((m) => m.id)).toEqual([
+    'arch-0',
+    'arch-1',
+    'arch-2',
+    'arch-3',
+    'arch-4',
+  ]);
+});

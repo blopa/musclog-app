@@ -126,6 +126,43 @@ jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: (
 jest.mock('@/components/modals/IngredientAmountSheet', () => ({
   IngredientAmountSheet: () => null,
 }));
+jest.mock('@/components/nutrition/NamesYouUseSheet', () => ({
+  NamesYouUseSheet: ({
+    visible,
+    onClose,
+    target,
+  }: {
+    visible: boolean;
+    onClose: () => void;
+    target: unknown;
+  }) =>
+    visible ? (
+      <div data-testid="names-sheet">
+        {JSON.stringify(target)}
+        <button onClick={onClose}>names-close</button>
+      </div>
+    ) : null,
+}));
+jest.mock('@/components/nutrition/NamesYouUseRow', () => ({
+  NamesYouUseRow: ({ count, onEdit }: { count: number | null; onEdit: () => void }) => (
+    <button onClick={onEdit}>{`names-row:${count ?? 'none'}`}</button>
+  ),
+}));
+const aliasList = {
+  list: {
+    entries: [
+      { id: 'a1', key: 'rice', name: 'Rice' },
+      { id: 'a2', key: 'arroz', name: 'Arroz' },
+    ],
+    ignoredReason: null,
+  },
+  hasError: false,
+  refresh: jest.fn(),
+};
+const mockUseFoodAliases = jest.fn(() => aliasList);
+jest.mock('@/hooks/useFoodAliases', () => ({
+  useFoodAliases: (...args: unknown[]) => mockUseFoodAliases(...args),
+}));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -632,5 +669,59 @@ describe('CreateMealModal favourite choice', () => {
       expect.anything(),
       expect.anything()
     );
+  });
+});
+
+describe('CreateMealModal names you use', () => {
+  beforeEach(() => {
+    mockUseFoodAliases.mockReset();
+    mockUseFoodAliases.mockReturnValue(aliasList);
+  });
+
+  it('shows the names row for an existing meal and opens the sheet for it', async () => {
+    await act(async () => {
+      render(<CreateMealModal visible meal={savedMeal} onClose={jest.fn()} />);
+    });
+
+    fireEvent.click(screen.getByText('names-row:2'));
+    expect(screen.getByTestId('names-sheet').textContent).toContain('{"mealId":"meal-1"}');
+
+    fireEvent.click(screen.getByText('names-close'));
+    expect(screen.queryByTestId('names-sheet')).toBeNull();
+  });
+
+  it('shows no names row and loads no aliases for a new meal', async () => {
+    await act(async () => {
+      render(<CreateMealModal visible onClose={jest.fn()} />);
+    });
+
+    expect(screen.queryByText(/^names-row:/)).toBeNull();
+    expect(mockUseFoodAliases).not.toHaveBeenCalled();
+  });
+
+  it('still shows the names row for an archived meal', async () => {
+    const archivedMeal = { ...savedMeal, isArchived: true } as unknown as Meal;
+    await act(async () => {
+      render(<CreateMealModal visible meal={archivedMeal} onClose={jest.fn()} />);
+    });
+
+    expect(screen.getByText('names-row:2')).toBeTruthy();
+  });
+
+  it('shows no names row in quick-track mode', async () => {
+    await act(async () => {
+      render(
+        <CreateMealModal
+          visible
+          mode="quickTrack"
+          meal={savedMeal}
+          logDate={new Date(2026, 11, 7)}
+          onClose={jest.fn()}
+        />
+      );
+    });
+
+    expect(screen.queryByText(/^names-row:/)).toBeNull();
+    expect(mockUseFoodAliases).not.toHaveBeenCalled();
   });
 });

@@ -26,6 +26,7 @@ import {
   localCalendarDayDate,
   parseLocalCalendarDate,
 } from '@/utils/calendarDate';
+import { handleError } from '@/utils/handleError';
 import { enteredReading, typedValue, usableDateOfBirthMs } from '@/utils/healthProfilePrefill';
 import { inBackground } from '@/utils/inBackground';
 import {
@@ -145,7 +146,9 @@ export default function PersonalizedBodyStatsScreen() {
       await setCurrentOnboardingStep('/app/onboarding/personalized-body-stats');
       router.navigate(toHref(routeAfter('personalized', trackingFocus, 'bodyStats')));
     } catch (e) {
-      console.error('Error in personalized body stats:', e);
+      handleError(e, 'personalizedBodyStats.handleContinue', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     } finally {
       setIsSaving(false);
     }
@@ -158,6 +161,7 @@ export default function PersonalizedBodyStatsScreen() {
     birthdayEstimated,
     setupData,
     router,
+    t,
     trackingFocus,
     useBfForCalculations,
   ]);

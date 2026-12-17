@@ -56,7 +56,6 @@ import { isStrengthGraded } from '@/utils/strengthGradedLifts';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { ConfirmationModal } from './ConfirmationModal';
-import type { DataLogModalVariant } from './DataLogModal';
 import { ExerciseFactChips } from './ExerciseFactChips';
 import { FullScreenModal } from './FullScreenModal';
 import { GenericEditModal } from './GenericEditModal';
@@ -129,7 +128,7 @@ export default function ViewExerciseModal({
     isLoading: isLoadingEdit,
     error: editError,
     save: saveEdit,
-  } = useEditRecord('exercise' as DataLogModalVariant, editRecordId, editModalVisible);
+  } = useEditRecord('exercise', editRecordId, editModalVisible);
   const editFields = getEditFields('exercise');
 
   const loadStatsAndWorkouts = useCallback(

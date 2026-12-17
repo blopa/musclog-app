@@ -216,3 +216,16 @@ describe('getButtonSkinLook', () => {
     expect(getButtonSkinLook('gradientCta', 'md', false).tone).toBe('yellow');
   });
 });
+
+describe('Button width="auto" on web', () => {
+  it('leaves alignment to the parent, so a centred column centres it', () => {
+    mockedTheme.mockReturnValue(depth);
+    const { WebButton } = { WebButton: jest.requireActual('@/components/theme/Button.web').Button };
+    const { getByRole } = render(
+      <WebButton label="Show all time" width="auto" onPress={jest.fn()} />
+    );
+    const style = getByRole('button').getAttribute('style') ?? '';
+
+    expect(style).not.toContain('align-self');
+  });
+});

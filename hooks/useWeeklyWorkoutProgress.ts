@@ -6,6 +6,7 @@ import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 
 type WeeklyWorkoutProgress = {
@@ -20,7 +21,7 @@ type UseWeeklyWorkoutProgressParams = {
 };
 
 export function useWeeklyWorkoutProgress({
-  date = new Date(),
+  date,
   visible = true,
 }: UseWeeklyWorkoutProgressParams = {}): WeeklyWorkoutProgress {
   const [progress, setProgress] = useState<WeeklyWorkoutProgress>({
@@ -29,27 +30,34 @@ export function useWeeklyWorkoutProgress({
     isLoading: true,
   });
 
-  const dateTime = date.getTime();
+  const dayKey = localDayStartMs(date ?? new Date());
 
   const loadProgress = useCallback(async () => {
     try {
-      const progressDate = new Date(dateTime);
+      const progressDate = new Date(dayKey);
       const [workoutsThisWeek, consistencyGoal] = await Promise.all([
         WorkoutService.getRollingWeeklyCompletedWorkoutCount(progressDate),
         ExerciseGoalService.getActiveConsistencyGoal(),
       ]);
 
-      setProgress({
-        workoutsThisWeek,
-        weeklyGoal: consistencyGoal?.targetSessionsPerWeek ?? null,
-        isLoading: false,
-      });
+      const weeklyGoal = consistencyGoal?.targetSessionsPerWeek ?? null;
+      setProgress((prev) =>
+        prev.workoutsThisWeek === workoutsThisWeek &&
+        prev.weeklyGoal === weeklyGoal &&
+        !prev.isLoading
+          ? prev
+          : {
+              workoutsThisWeek,
+              weeklyGoal,
+              isLoading: false,
+            }
+      );
     } catch (error) {
       handleError(error, 'useWeeklyWorkoutProgress.loadProgress');
       console.error('Error loading weekly workout progress:', error);
-      setProgress((prev) => ({ ...prev, isLoading: false }));
+      setProgress((prev) => (prev.isLoading ? { ...prev, isLoading: false } : prev));
     }
-  }, [dateTime]);
+  }, [dayKey]);
 
   useEffect(() => {
     if (!visible) {

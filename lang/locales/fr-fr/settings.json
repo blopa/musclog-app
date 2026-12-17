@@ -173,6 +173,7 @@
       "confirmExport": "Confirmer l'export",
       "confirmImport": "Confirmer l'import",
       "exportConfirmationSubtitle": "Protège le fichier avec une phrase si tu veux. Laisse vide pour ne pas chiffrer.",
+      "exportPhotosNotIncluded": "Les photos enregistrées sur cet appareil ne sont pas incluses dans la sauvegarde.",
       "exportConfirmationSubtitleRequired": "Une phrase de chiffrement est obligatoire. Saisis une phrase pour protéger ta sauvegarde.",
       "importConfirmationSubtitle": "Si la sauvegarde était chiffrée, saisis la même phrase que celle utilisée à l'export.",
       "enterEncryptionPhrase": "Phrase de chiffrement (facultative)",

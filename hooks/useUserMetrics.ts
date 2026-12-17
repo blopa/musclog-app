@@ -5,10 +5,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import type { Units } from '@/constants/settings';
 import { database } from '@/database';
+import { dayRangeClauses } from '@/database/dayKeyQuery';
 import type { DecryptedUserMetricFields } from '@/database/models';
 import UserMetric from '@/database/models/UserMetric';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { MetricType } from '@/services/healthDataTransform';
+import { dayKeyRange, utcNormalizedDayKey } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 
@@ -115,6 +117,8 @@ function convertDecryptedToUserMetrics(
     bmi: bmi != null && bmi > 0 ? bmi : undefined,
   };
 }
+
+const USER_METRIC_OBSERVED_COLUMNS = ['value', 'unit', 'date', 'updated_at', 'deleted_at'];
 
 export function useUserMetrics(
   params?: UseUserMetricsParams & { mode?: 'latest' }
@@ -284,7 +288,10 @@ export function useUserMetrics({
 
     const metricsQuery = database
       .get<UserMetric>('user_metrics')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc), Q.take(1));
+      .query(
+        Q.where('deleted_at', Q.eq(null)),
+        Q.where('type', Q.oneOf(['weight', 'height', 'body_fat']))
+      );
 
     const refreshLatest = () => {
       void Promise.all([
@@ -304,7 +311,7 @@ export function useUserMetrics({
         .finally(() => setIsLoadingLatest(false));
     };
 
-    const subscription = metricsQuery.observe().subscribe({
+    const subscription = metricsQuery.observeWithColumns(USER_METRIC_OBSERVED_COLUMNS).subscribe({
       next: refreshLatest,
       error: () => {
         refreshLatest();
@@ -334,22 +341,21 @@ export function useUserMetrics({
       return;
     }
 
-    let query = database
-      .get<UserMetric>('user_metrics')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc), Q.take(1));
+    let query = database.get<UserMetric>('user_metrics').query(Q.where('deleted_at', Q.eq(null)));
 
     if (metricType) {
       query = query.extend(Q.where('type', metricType));
     }
 
     if (dateRange) {
-      query = query.extend(
-        Q.where('created_at', Q.gte(dateRange.startDate)),
-        Q.where('created_at', Q.lte(dateRange.endDate))
+      const range = dayKeyRange(
+        utcNormalizedDayKey(dateRange.startDate, null),
+        utcNormalizedDayKey(dateRange.endDate, null)
       );
+      query = query.extend(...dayRangeClauses(range));
     }
 
-    const subscription = query.observe().subscribe({
+    const subscription = query.observeWithColumns(USER_METRIC_OBSERVED_COLUMNS).subscribe({
       next: () => {
         void loadInitialMetrics();
       },

@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
 import { isPlated } from '@/utils/skin';
 
-type MacroInputVariant = 'default' | 'success' | 'warning' | 'error' | 'info' | 'accent';
+export type MacroInputVariant = 'default' | 'success' | 'warning' | 'error' | 'info' | 'accent';
 type MacroInputSize = 'full' | 'half';
 
 type MacroInputProps = {

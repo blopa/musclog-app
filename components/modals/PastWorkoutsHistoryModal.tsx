@@ -391,6 +391,7 @@ function PastWorkoutsHistoryModal({
   title,
 }: WorkoutHistoryModalProps) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const [isFilterMenuVisible, setIsFilterMenuVisible] = useSubModalVisibility(visible);
   const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
   const [createWorkoutName, setCreateWorkoutName] = useSubModalState<string | null>(visible, null);
@@ -485,17 +486,25 @@ function PastWorkoutsHistoryModal({
           loading={<WorkoutHistorySkeleton />}
           content={workoutHistoryData.length > 0 ? listSections : null}
           empty={
-            <EmptyState
-              hasSearchQuery={!!searchQuery}
-              isRangeLimited={filters.dateRange !== 'all'}
-              createLabel={
-                canCreateFromSearch
-                  ? t('pastWorkoutHistory.createNamed', { name: trimmedSearch })
-                  : undefined
-              }
-              onCreate={canCreateFromSearch ? () => setCreateWorkoutName(trimmedSearch) : undefined}
-              onShowAll={() => handleApplyFilters({ dateRange: 'all' })}
-            />
+            hasMore ? (
+              <View className="flex-1 items-center justify-center">
+                <ActivityIndicator color={theme.colors.accent.primary} />
+              </View>
+            ) : (
+              <EmptyState
+                hasSearchQuery={!!searchQuery}
+                isRangeLimited={filters.dateRange !== 'all'}
+                createLabel={
+                  canCreateFromSearch
+                    ? t('pastWorkoutHistory.createNamed', { name: trimmedSearch })
+                    : undefined
+                }
+                onCreate={
+                  canCreateFromSearch ? () => setCreateWorkoutName(trimmedSearch) : undefined
+                }
+                onShowAll={() => handleApplyFilters({ dateRange: 'all' })}
+              />
+            )
           }
         >
           {(sections) => (

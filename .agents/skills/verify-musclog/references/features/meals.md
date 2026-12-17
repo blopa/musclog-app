@@ -30,6 +30,9 @@ sources:
   - components/modals/AINutritionTrackingContextModal.tsx
   - components/modals/CreateMealModal.tsx
   - components/nutrition/MealFavoriteToggle.tsx
+  - components/nutrition/NamesYouUseRow.tsx
+  - components/nutrition/NamesYouUseSheet.tsx
+  - hooks/useFoodAliases.ts
   - hooks/useEditMealIngredients.ts
   - utils/mealIngredients.ts
   - components/nutrition/AddFoodSheetModals.tsx
@@ -48,6 +51,11 @@ sources:
   - database/services/FoodMealTrackingActionService.ts
   - services/trackedMealLogging.ts
   - utils/trackedMealTotals.ts
+  - database/models/SavedForLaterItem.ts
+  - utils/mealImageFiles.ts
+  - utils/mealImageFiles.web.ts
+  - components/modals/MealReviewDishList.tsx
+  - services/savedItemMatch.ts
 tests:
   - components/modals/__tests__/MyMealsModal.archive.dom.test.tsx
   - database/services/__tests__/MealService.test.ts
@@ -55,6 +63,7 @@ tests:
   - database/services/__tests__/SavedForLaterService.test.ts
   - database/services/__tests__/FoodMealTrackingActionService.test.ts
   - components/modals/__tests__/CreateMealModal.dom.test.tsx
+  - components/nutrition/__tests__/NamesYouUseSheet.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
   - components/modals/__tests__/MyMealsModal.generatePhotos.dom.test.tsx
   - components/modals/__tests__/GeneratedMealModal.dom.test.tsx
@@ -62,6 +71,8 @@ tests:
   - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
+  - database/models/__tests__/SavedForLaterItem.test.ts
+  - utils/__tests__/mealImageFiles.test.ts
 tables: [meals, meal_foods, meal_food_portions, meal_subrecipes, saved_for_later_groups, saved_for_later_items, nutrition_logs]
 settings: [ai_meal_camera_flow]
 related: [food-logging, food-database, food-diary, ai-coach, notes, nutrition-goals]
@@ -85,12 +96,14 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 ## Sub-features
 
 - `saved-meals`: "My meals" lists active saved meals with All / High protein / Breakfast / Lunch / Archived filters and a search box; archived meals appear only under the Archived filter and can be archived or unarchived. Tags are derived from macros and meal type.
-- Duplicated meals get a default name using the current app language, unless a name is supplied.
+- Duplicated meals get a default name in the app language (unless supplied) and copy their favorite state, meal-owned portions and photo file (`utils/mealImageFiles.ts`).
 - `create-meal`: a recipe built from foods, with a name, an optional description and a total. Opened as "Create new meal" (`food.createMeal.title`) or "Create meal" (`addMeal.createMeal`). An "Add to favorites" switch (`MealFavoriteToggle`) is on the create and edit form (hidden for an archived meal), on Quick track meal while "Save to My meals" is on, and on the dynamic meal creator's save step; it is saved together with the meal.
+- `names-you-use`: the edit form of a saved meal (also an archived one; not quick track) has a "Names you use" row below the favorite switch. It opens a sheet that lists every name that points to the meal (an estimate that says one of these names uses this meal), each with a remove button, and an "Add a name" field (up to 10 names, 40 characters each). A name that already points to another meal or food asks "{name} already uses {item}. Replace?". An archived meal's names are shown marked "Not used while this meal is archived". The sheet is documented with the food version in [food-database](food-database.md).
 - `log-meal`: logging a saved meal writes its foods to the diary, sharing one group id so the diary shows one card.
 - `meal-group`: a logged meal in the diary. Its details sheet edits the whole group, can scale its total grams ("Adjust meal serving size") and can unpack it into separate foods. Each ingredient row has a + that adds to just that food (Increase portion, see [food-diary](food-diary.md)); the details stay open and their totals update.
 - `combine`: select several diary items and combine them into one meal ("Combine into meal").
-- `save-for-later`: move a meal or a percentage of it out of the diary into "Saved for later", with an optional note. Track it again from the same sheet.
+- `save-for-later`: move a meal or a percentage of it out of the diary into "Saved for later", with an optional note. Track it again from the same sheet. Saving or re-tracking updates mirrored Health Connect / Apple Health nutrition records.
+- `reuse-saved-meal`: a meal logged by voice, the coach or the meal camera reuses a saved meal by name (or your earlier pick for that name): it shows tagged "Your meal", takes the amount you said, else the last logged one, else one saved serving, and logs its own ingredients. Archived meals are never matched. The meal generator does not do this.
 - `ai-meal`: an AI-generated meal (`Generate meals with AI`) and the AI estimate review (`LogMealModal`, shown with "From your food database", "Saved estimate" or "New food").
 - `ai-meal-photos`: the "Generate meals with AI" sheet takes up to five photos of one meal (fewer where the AI provider allows fewer) while the AI can read photos (`isAiMealPhotoEnabled`). The "+" tile opens the camera (shutter or gallery; the system gallery picker alone on a device with no camera) and each picture is cropped. With photos, the text and tags describe that meal and the estimate is the AI meal camera's photo estimate; one meal is saved with the first photo as its picture. The draft stays until a meal is saved from it. Without photos the sheet works from the text alone. "Generate meals" stays disabled, with a line saying what is missing, until there is a photo or the description has at least 10 characters (`data/rules/nutrition.json` → `mealGeneration`); quick tags alone do not count.
 - `ai-meal-review`: "Building your meal" shows each real step, then "Review your meal" shows the editable name, totals and foods ("Change"), with "Save meal", "Cancel" and "Regenerate". Nothing is saved before "Save meal". A failed or cancelled first estimate reopens the filled input sheet; a failed or cancelled regenerate keeps the previous result.
@@ -126,7 +139,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 ## Programmatic interaction
 
 - Route: `/app/nutrition/food`. On web, a fresh profile redirects to onboarding, so seed data first (see the test data notes in the verification skill).
-- The only `testID`s are `ingredient-row-<localId>` on a `CreateMealModal` ingredient row and `ingredient-amount-input` in `IngredientAmountSheet`. Locate other controls by visible text: "My meals", "Create new meal", "Save meal", "Log meal", "Save for later", "Saved for later", "Unpack meal", "Combine into meal".
+- The only `testID`s are `ingredient-row-<localId>` on a `CreateMealModal` ingredient row, `ingredient-amount-input` in `IngredientAmountSheet`, and `names-you-use-row`, `names-you-use-input` and `names-you-use-add` in the Names you use section. Locate other controls by visible text: "My meals", "Create new meal", "Save meal", "Log meal", "Save for later", "Saved for later", "Unpack meal", "Combine into meal".
 - Search box placeholder: "Search meals...".
 - Existing automation: the layout audit reaches the modals through the modals fixture (`/app/test/modals`); no end-to-end test drives meal creation.
 
@@ -139,7 +152,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Archiving sets `is_archived` on `meals` (hiding the meal from active lists, searches, favourites, suggestions and subrecipe pickers until unarchived); deleting a meal is a soft delete (`deleted_at` set) and removes it from My meals.
 - After reload, the meal list and the diary groups are unchanged.
 - With AI not configured, the generate and AI camera entries are absent.
-- Tests: `MealService.test.ts` (save, log, delete), `MealRecipes.integration.test.ts` (nested recipes), `SavedForLaterService.test.ts`, `FoodMealTrackingActionService.test.ts`, the `CreateMealModal` and `LogMealModal` DOM tests. No automated test drives the saved-for-later or unpack UI.
+- Tests: `MealService.test.ts` (save, log, delete), `MealRecipes.integration.test.ts` (nested recipes), `SavedForLaterService.test.ts`, `FoodMealTrackingActionService.test.ts`, the `CreateMealModal` and `LogMealModal` DOM tests (the names row is covered there and in `NamesYouUseSheet.dom.test.tsx`). No automated test drives the saved-for-later or unpack UI.
 
 ## Implementation references
 

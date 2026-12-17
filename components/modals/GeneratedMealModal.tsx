@@ -134,7 +134,7 @@ export function GeneratedMealModal({
   const {
     foods,
     items,
-    changingFood,
+    changing,
     isReplacing,
     startChange,
     cancelChange,
@@ -241,7 +241,7 @@ export function GeneratedMealModal({
           }))}
           intuitiveMode={intuitiveEatingMode}
           disabled={isBusy}
-          onChange={startChange}
+          onChange={(index) => startChange([index])}
         />
 
         <RequestSummary request={request} />
@@ -273,12 +273,12 @@ export function GeneratedMealModal({
         renderReview(review)
       )}
 
-      {changingFood ? (
+      {changing ? (
         <FoodSearchModal
           visible
           onClose={cancelChange}
-          initialQuery={changingFood.name}
-          onFoodPicked={(picked) => void replace(picked)}
+          initialQuery={changing.name}
+          onFoodPicked={(food) => void replace({ food })}
         />
       ) : null}
       <DiscardChangesModal {...guard.confirmationProps} />

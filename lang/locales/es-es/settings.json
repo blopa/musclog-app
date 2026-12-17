@@ -173,6 +173,7 @@
       "confirmExport": "Confirmar Exportación",
       "confirmImport": "Confirmar Importación",
       "exportConfirmationSubtitle": "Opcionalmente protege el archivo con una frase. Déjalo en blanco para no cifrar.",
+      "exportPhotosNotIncluded": "Las fotos guardadas en este dispositivo no se incluyen en la copia de seguridad.",
       "exportConfirmationSubtitleRequired": "Se requiere una frase de cifrado. Introduce una frase para proteger tu copia de seguridad.",
       "importConfirmationSubtitle": "Si la copia de seguridad estaba cifrada, introduce la misma frase utilizada al exportar.",
       "enterEncryptionPhrase": "Frase de cifrado (opcional)",

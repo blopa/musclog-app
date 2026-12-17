@@ -41,7 +41,7 @@ function setup(initialProps: Props) {
   const renders: { recordId: string | null; isLoading: boolean; values: unknown }[] = [];
   const hook = renderHook(
     ({ recordId, visible }: Props) => {
-      const result = useEditRecord('food', recordId, visible);
+      const result = useEditRecord('meal', recordId, visible);
       renders.push({ recordId, isLoading: result.isLoading, values: result.initialValues });
       return result;
     },
@@ -58,7 +58,7 @@ describe('useEditRecord', () => {
     (database.get as jest.Mock).mockReturnValue({ find: mockFind });
     mockFind.mockImplementation(async (id: string) => ({ id }));
     mockGetInitialValues.mockImplementation(async (_type: string, record: { id: string }) => ({
-      name: `food ${record.id}`,
+      name: `meal ${record.id}`,
     }));
   });
 
@@ -72,7 +72,7 @@ describe('useEditRecord', () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    expect(result.current.initialValues).toEqual({ name: 'food a' });
+    expect(result.current.initialValues).toEqual({ name: 'meal a' });
     expect(result.current.error).toBeNull();
   });
 
@@ -88,7 +88,7 @@ describe('useEditRecord', () => {
     expect(firstForB?.values).toEqual({});
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.initialValues).toEqual({ name: 'food b' });
+    expect(result.current.initialValues).toEqual({ name: 'meal b' });
   });
 
   it('drops a slow earlier read that finishes after a newer one', async () => {
@@ -106,7 +106,7 @@ describe('useEditRecord', () => {
       await slow.promise;
     });
 
-    expect(result.current.initialValues).toEqual({ name: 'food b' });
+    expect(result.current.initialValues).toEqual({ name: 'meal b' });
   });
 
   it('reads nothing while hidden and reads again every time it is shown', async () => {

@@ -17,7 +17,7 @@ import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { handleError } from '@/utils/handleError';
 import { getTimezoneAt, offsetMinutesToTimezone } from '@/utils/timezone';
 
-import { healthConnectService } from './healthConnect';
+import { healthConnectService, HealthConnectStatus } from './healthConnect';
 import { HC_SENTINEL_FOOD_NAME, HC_SENTINEL_FOOD_SOURCE } from './healthConnectConstants';
 import { RETRY_CONFIG } from './healthConnectErrors';
 import { TimestampConverter } from './healthDataTransform';
@@ -94,7 +94,7 @@ export async function writeNutritionLogToHealthConnect(
   }
 
   const isAvailable = await healthConnectService.checkAvailability();
-  if (!isAvailable) {
+  if (isAvailable !== HealthConnectStatus.AVAILABLE) {
     return NOT_WRITTEN;
   }
 
@@ -147,7 +147,7 @@ export async function deleteNutritionLogsFromHealthConnect(externalIds: string[]
   }
 
   try {
-    if (!(await healthConnectService.checkAvailability())) {
+    if ((await healthConnectService.checkAvailability()) !== HealthConnectStatus.AVAILABLE) {
       return;
     }
 

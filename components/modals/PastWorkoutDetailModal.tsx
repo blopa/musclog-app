@@ -50,7 +50,11 @@ import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatWorkoutDuration } from '@/utils/workout';
-import type { WorkoutExercise, WorkoutSet } from '@/utils/workoutDetail';
+import {
+  buildEditedExerciseSetUpdates,
+  type WorkoutExercise,
+  type WorkoutSet,
+} from '@/utils/workoutDetail';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import EditPastWorkoutDataModal from './EditPastWorkoutDataModal';
@@ -616,6 +620,7 @@ export default function PastWorkoutDetailModal({
     logExercises,
     exercises,
     externalId,
+    setExternalId,
     reload,
   } = usePastWorkoutDetail({
     visible,
@@ -630,6 +635,7 @@ export default function PastWorkoutDetailModal({
     captureAndShare: shareMuscles,
   } = useChartCapture();
   const [isSavingToHC, setIsSavingToHC] = useState(false);
+  const isSavingToHCRef = useRef(false);
 
   const [editingExerciseId, setEditingExerciseId] = useSubModalState<string | null>(visible, null);
   const editingUnits = unitsFor(editingExerciseId ?? undefined);
@@ -740,10 +746,11 @@ export default function PastWorkoutDetailModal({
   };
 
   const handleSaveToHealthConnect = async () => {
-    if (!workoutId) {
+    if (!workoutId || isSavingToHCRef.current) {
       return;
     }
 
+    isSavingToHCRef.current = true;
     setIsSavingToHC(true);
     try {
       const hasWrite = await healthConnectService.hasPermissionForRecordType(
@@ -768,6 +775,11 @@ export default function PastWorkoutDetailModal({
         exercises,
         logExercises: hcLogExercises,
       } = await WorkoutService.getWorkoutWithDetails(workoutId);
+
+      if (log.externalId) {
+        setExternalId(log.externalId);
+        return;
+      }
 
       const exerciseMap = new Map(exercises.map((e) => [e.id, e]));
       const byExercise = new Map<string, (typeof sets)[number][]>();
@@ -801,6 +813,8 @@ export default function PastWorkoutDetailModal({
           totalVolume: log.totalVolume ?? undefined,
           caloriesBurned: log.caloriesBurned ?? undefined,
           workoutType: log.type ?? undefined,
+          activity: log.activity === 'walk' || log.activity === 'run' ? log.activity : undefined,
+          distanceM: log.distanceM ?? undefined,
           segmentItems,
         },
         { manual: true }
@@ -812,12 +826,14 @@ export default function PastWorkoutDetailModal({
             l.externalId = hcRecordId;
           });
         });
+        setExternalId(hcRecordId);
       }
     } catch (err) {
       handleError(err, 'PastWorkoutDetailModal.handleSaveToHealthConnect', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
+      isSavingToHCRef.current = false;
       setIsSavingToHC(false);
     }
   };
@@ -994,10 +1010,13 @@ export default function PastWorkoutDetailModal({
             } catch (err) {
               console.error('Failed to save workout metadata:', err);
               showSnackbar('error', t('errors.somethingWentWrong'));
+              throw err;
             }
           }}
-          initialStartedAt={workout.date.getTime()}
-          initialCompletedAt={workout.date.getTime() + workout.totalTime * 60000}
+          initialStartedAt={workout.startedAt ?? workout.date.getTime()}
+          initialCompletedAt={
+            workout.completedAt ?? workout.date.getTime() + workout.totalTime * 60000
+          }
           workoutLogId={workoutId}
           logExercises={logExercises}
           exercises={exercises}
@@ -1012,42 +1031,26 @@ export default function PastWorkoutDetailModal({
               return;
             }
 
-            const originalSets = (rawSets || [])
-              .filter((rs) => rs.exerciseId === editingExerciseId)
-              .sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
-
-            const deletedSetIds = originalSets
-              .filter((os) => !updatedSets.some((us) => us.id === os.id))
-              .map((os) => os.id);
-
-            const updates = updatedSets.map((s, idx) => {
-              const isNew = !rawSets?.some((rs) => rs.id === s.id);
-              const fields = {
-                setId: s.id,
+            const { updates, deletedSetIds } = buildEditedExerciseSetUpdates(
+              rawSets || [],
+              logExercises.map((le) => le.exerciseId),
+              editingExerciseId,
+              updatedSets.map((s) => ({
+                id: s.id,
+                weightKg: displayToKg(s.weight, editingUnits),
                 reps: s.reps,
-                weight: displayToKg(s.weight, editingUnits),
-                partials: s.partialReps,
-                restTimeAfter: s.rest,
-                repsInReserve: s.rirRecorded === false ? null : s.repsInReserve,
-                setOrder: idx,
-              };
-
-              return isNew
-                ? {
-                    ...fields,
-                    exerciseId: editingExerciseId,
-                    completionStatus: 'performed' as const,
-                    isNew: true as const,
-                  }
-                : fields;
-            });
+                partialReps: s.partialReps,
+                rest: s.rest,
+                repsInReserve: s.repsInReserve,
+                rirRecorded: s.rirRecorded,
+              }))
+            );
             try {
               await saveSets(workoutId, updates, deletedSetIds);
               reload();
             } catch (err) {
-              handleError(err, 'PastWorkoutDetailModal.saveEditedSets', {
-                snackbarMessage: t('errors.somethingWentWrong'),
-              });
+              handleError(err, 'PastWorkoutDetailModal.saveEditedSets', { showSnackbar: false });
+              throw err;
             }
           }}
           workoutId={workoutId!}

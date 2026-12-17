@@ -13,6 +13,7 @@ import {
 } from '@/database/services/WorkoutTemplateService';
 import i18n from '@/lang/lang';
 
+import { parseLocalCalendarDate } from './calendarDate';
 import type {
   CalculateVolumeResponse,
   GenerateWorkoutPlanResponse,
@@ -317,25 +318,47 @@ export async function prepareWorkoutDataForAI(workoutLogId: string): Promise<str
   }
 }
 
+function parseImportedWorkoutDate(rawDate: string | undefined): Date | null {
+  const trimmed = rawDate?.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+    ? parseLocalCalendarDate(trimmed)
+    : new Date(trimmed);
+
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 export async function processParsedWorkouts(
   workouts: ParsedWorkout[]
 ): Promise<{ workoutLogIds: string[]; count: number }> {
   try {
     const createdWorkoutIds: string[] = [];
+    const allExercises = await ExerciseService.getAllExercises();
 
     for (const parsedWorkout of workouts) {
-      const workoutDate = new Date(parsedWorkout.date);
+      const workoutDate = parseImportedWorkoutDate(parsedWorkout.date);
+      const durationMinutes =
+        typeof parsedWorkout.duration === 'number' &&
+        Number.isFinite(parsedWorkout.duration) &&
+        parsedWorkout.duration > 0
+          ? parsedWorkout.duration
+          : 0;
+      const durationMs = Math.round(durationMinutes * 60_000);
 
+      const startedAt = workoutDate?.getTime();
       const workoutLog = await WorkoutService.startFreeWorkout(
         parsedWorkout.title || 'Imported Workout',
-        `imported_${Date.now()}`
+        `imported_${Date.now()}`,
+        startedAt
       );
 
       const setUpdates = [];
       let setCount = 0;
 
       for (const exercise of parsedWorkout.exercises) {
-        const allExercises = await ExerciseService.getAllExercises();
         const matchedExercise = findExerciseByName(allExercises, exercise.name);
 
         if (!matchedExercise) {
@@ -361,7 +384,11 @@ export async function processParsedWorkouts(
         await WorkoutService.updateWorkoutSets(workoutLog.id, setUpdates);
       }
 
-      const result = await WorkoutService.completeWorkout(workoutLog.id);
+      const completedAt =
+        startedAt !== undefined || durationMs > 0
+          ? (startedAt ?? workoutLog.startedAt) + durationMs
+          : undefined;
+      const result = await WorkoutService.completeWorkout(workoutLog.id, completedAt);
       if (result.workoutLog) {
         createdWorkoutIds.push(result.workoutLog.id);
       }

@@ -52,7 +52,8 @@ test('submits all photos and hands the first photo and named meal to review', as
     expect.objectContaining({ signal: expect.any(AbortSignal) }),
     ['base64:first', 'base64:second'],
     undefined,
-    expect.any(Function)
+    expect.any(Function),
+    { matchSaved: true }
   );
   expect(on.onEstimate).toHaveBeenCalledWith({
     meal: expect.objectContaining({ name: 'Dinner', calories: 100 }),

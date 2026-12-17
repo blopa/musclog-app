@@ -183,6 +183,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 - Intended: the personalized progress bar shows 11 segments until the cycle question, then shrinks to the real path length; the landing label "11 steps" is the longest path.
 - Observed: the order of quick-setup steps and the personalized step numbering were read from the step routes and the routes tests and not run on a device.
 - The "Anonymous bug report" switch is in Settings → Tracking preferences → Privacy & diagnostics (`AdvancedSettingsModal`; the "Backups and data" row is a different screen). The landing notice names the screen from the live labels, and the privacy policy (`website.privacy.sections.crashReports.content`, every locale) names the same one; `utils/__tests__/landingCrashReportNotice.test.ts` pins both.
+- Intended: save or continue failures on guided onboarding steps surface an error snackbar and stay on the step.
 
 ## Verification status
 

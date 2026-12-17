@@ -21,6 +21,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
@@ -88,7 +89,9 @@ export default function PersonalizedPreferencesScreen() {
 
       router.navigate(toHref(routeAfter('personalized', trackingFocus, 'preferences')));
     } catch (e) {
-      console.error('Error saving personalized preferences:', e);
+      handleError(e, 'personalizedPreferences.handleContinue', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     } finally {
       setIsSaving(false);
     }

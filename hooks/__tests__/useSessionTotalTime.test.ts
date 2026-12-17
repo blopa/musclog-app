@@ -132,6 +132,14 @@ describe('useSessionTotalTime', () => {
 
       expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 3 });
     });
+
+    it('clamps elapsed time to zero when Date.now() is earlier than startTime', () => {
+      setNow(START - 10_000);
+
+      const { result } = renderHook(() => useSessionTotalTime({ startTime: START }));
+
+      expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 0 });
+    });
   });
 
   describe('without a startTime (increment fallback)', () => {

@@ -173,6 +173,7 @@
       "confirmExport": "Dışa aktarmayı onayla",
       "confirmImport": "İçe aktarmayı onayla",
       "exportConfirmationSubtitle": "İstersen dosyayı bir parolayla koruyabilirsin. Şifresiz dışa aktarmak için boş bırak.",
+      "exportPhotosNotIncluded": "Bu cihazda kayıtlı fotoğraflar yedek dosyasına dahil edilmez.",
       "exportConfirmationSubtitleRequired": "Şifreleme parolası gerekli. Yedeğini korumak için bir parola gir.",
       "importConfirmationSubtitle": "Yedek şifrelenmişse, dışa aktarırken kullandığın parolayı gir.",
       "enterEncryptionPhrase": "Şifreleme parolası (isteğe bağlı)",

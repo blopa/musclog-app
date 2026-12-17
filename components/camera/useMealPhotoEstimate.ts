@@ -50,8 +50,12 @@ export function useMealPhotoEstimate({ run, setProgress }: CameraAiProcessing) {
             return null;
           }
 
-          const result = await estimateNutritionFromPhoto(config, images, context, (progress) =>
-            setProgress(mealEstimateProgressLine(progress))
+          const result = await estimateNutritionFromPhoto(
+            config,
+            images,
+            context,
+            (progress) => setProgress(mealEstimateProgressLine(progress)),
+            { matchSaved: true }
           );
           timer.mark('request');
           if (signal.aborted) {

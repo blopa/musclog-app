@@ -30,9 +30,20 @@ import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
 
 type ExerciseId = string;
-type SetType = 'normal' | 'warmup' | 'failure' | 'drop_set' | 'myo_rep';
+type SetType = 'normal' | 'warmup' | 'drop_set';
 
-const SET_TYPE_VALUES: SetType[] = ['normal', 'warmup', 'failure', 'drop_set', 'myo_rep'];
+const SET_TYPE_VALUES: SetType[] = ['normal', 'warmup', 'drop_set'];
+
+export function formatAddExerciseWeight(value: number, decimalSeparator: ',' | '.'): string {
+  const safe = Number.isFinite(value) ? Math.max(0, value) : 0;
+  const normalized = Math.round(safe * 10) / 10;
+  return String(normalized).replace('.', decimalSeparator);
+}
+
+export function parseAddExerciseRestTime(raw: string): number {
+  const parsed = parseInt(raw, 10);
+  return Number.isNaN(parsed) ? 60 : Math.max(0, parsed);
+}
 
 type AddExerciseModalProps = {
   visible: boolean;
@@ -126,7 +137,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
   const setTypeOptions = useMemo(
     () =>
       SET_TYPE_VALUES.map((value) => {
-        // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
         switch (value) {
           case 'warmup':
             return {
@@ -136,23 +146,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               iconColor: theme.colors.status.purple,
               iconBgColor: theme.colors.status.purple20,
             };
-          // TODO: implement these
-          // case 'failure':
-          //   return {
-          //     value,
-          //     label: t('workouts.addExercise.setType.failure'),
-          //     icon: TriangleAlert,
-          //     iconColor: theme.colors.rose.brand,
-          //     iconBgColor: theme.colors.rose.brand10,
-          //   };
-          // case 'myo_rep':
-          //   return {
-          //     value,
-          //     label: t('workouts.addExercise.setType.myo_rep'),
-          //     icon: Repeat2,
-          //     iconColor: theme.colors.text.primary,
-          //     iconBgColor: theme.colors.text.primary20,
-          //   };
           case 'drop_set':
             return {
               value,
@@ -204,9 +197,9 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
       exerciseId: selectedExerciseId,
       sets: parseInt(sets, 10),
       reps: parseInt(reps, 10),
-      weight: parseWeightString(weight),
+      weight: displayToKg(parseWeightString(weight), units),
       isBodyweight,
-      restTimeAfter: parseInt(restTime, 10) || 60,
+      restTimeAfter: parseAddExerciseRestTime(restTime),
       setType,
       notes: notes.trim() || undefined,
       progression,
@@ -323,12 +316,21 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
                 unit={t(weightUnitKey)}
                 maxFractionDigits={1}
                 onIncrement={() =>
-                  setWeight((prev) => String(Math.round((parseWeightString(prev) + 2.5) * 10) / 10))
+                  setWeight((prev) =>
+                    formatAddExerciseWeight(parseWeightString(prev) + 2.5, decimalSeparator)
+                  )
                 }
                 onDecrement={() =>
-                  setWeight((prev) => String(Math.round((parseWeightString(prev) - 2.5) * 10) / 10))
+                  setWeight((prev) =>
+                    formatAddExerciseWeight(
+                      Math.max(0, parseWeightString(prev) - 2.5),
+                      decimalSeparator
+                    )
+                  )
                 }
-                onChangeValue={(num) => setWeight(String(Math.round(num * 10) / 10))}
+                onChangeValue={(num) =>
+                  setWeight(formatAddExerciseWeight(Math.max(0, num), decimalSeparator))
+                }
               />
             </View>
             <View

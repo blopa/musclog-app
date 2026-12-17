@@ -16,6 +16,7 @@ import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
 import { type NutritionGoalsInitialValues } from '@/components/NutritionGoalsBody';
+import { useAppLock } from '@/context/AppLockContext';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSmartCamera } from '@/context/SmartCameraContext';
 import { type MealType } from '@/database/models';
@@ -53,7 +54,8 @@ export function useHomeModals({
   onFoodLogged,
 }: UseHomeModalsInput) {
   const { t } = useTranslation();
-  const { openCamera } = useSmartCamera();
+  const { openCamera: openSmartCamera } = useSmartCamera();
+  const { isLocked, runWhenUnlocked } = useAppLock();
   const [isWorkoutHistoryVisible, setIsWorkoutHistoryVisible] = useState(false);
   const [isAddFoodVisible, setIsAddFoodVisible] = useState(false);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | undefined>(undefined);
@@ -72,16 +74,32 @@ export function useHomeModals({
   const [addFoodMealType, setAddFoodMealType] = useState<MealType | undefined>(undefined);
   const [selectedLogEntry, setSelectedLogEntry] = useState<SelectedLogEntry | null>(null);
 
-  const reopenAddFood = useCallback((mealType: MealType) => {
-    setAddFoodMealType(mealType);
-    setIsAddFoodVisible(true);
-  }, []);
+  const openCamera = useCallback(
+    (options: Parameters<typeof openSmartCamera>[0]) => {
+      runWhenUnlocked('nutrition', () => openSmartCamera(options));
+    },
+    [openSmartCamera, runWhenUnlocked]
+  );
+
+  const reopenAddFood = useCallback(
+    (mealType: MealType) => {
+      if (isLocked('nutrition')) {
+        return;
+      }
+
+      setAddFoodMealType(mealType);
+      setIsAddFoodVisible(true);
+    },
+    [isLocked]
+  );
   const addFoodSheet = useAddFoodSheet(isAddFoodVisible, reopenAddFood);
 
   const openAddFood = useCallback(() => {
-    setAddFoodMealType(undefined);
-    setIsAddFoodVisible(true);
-  }, []);
+    runWhenUnlocked('nutrition', () => {
+      setAddFoodMealType(undefined);
+      setIsAddFoodVisible(true);
+    });
+  }, [runWhenUnlocked]);
 
   const closeFoodSearch = useCallback(() => {
     setIsFoodSearchVisible(false);
@@ -93,17 +111,27 @@ export function useHomeModals({
     addFoodSheet.returnToSheet();
   }, [addFoodSheet]);
 
-  const openFoodSearch = useCallback((mealType: MealType, tab: FoodSearchTab) => {
-    setSelectedMealType(mealType);
-    setFoodSearchInitialTab(tab);
-    setIsFoodSearchVisible(true);
-  }, []);
+  const openFoodSearch = useCallback(
+    (mealType: MealType, tab: FoodSearchTab) => {
+      runWhenUnlocked('nutrition', () => {
+        setSelectedMealType(mealType);
+        setFoodSearchInitialTab(tab);
+        setIsFoodSearchVisible(true);
+      });
+    },
+    [runWhenUnlocked]
+  );
 
-  const openCreateCustomFood = useCallback((mealType: MealType) => {
-    setSelectedMealType(mealType);
-    setCreateFoodName(undefined);
-    setIsCreateCustomFoodVisible(true);
-  }, []);
+  const openCreateCustomFood = useCallback(
+    (mealType: MealType) => {
+      runWhenUnlocked('nutrition', () => {
+        setSelectedMealType(mealType);
+        setCreateFoodName(undefined);
+        setIsCreateCustomFoodVisible(true);
+      });
+    },
+    [runWhenUnlocked]
+  );
 
   const saveNutritionGoals = useCallback(
     async (goals: NutritionGoals) => {
@@ -145,10 +173,16 @@ export function useHomeModals({
     [currentNutritionGoal, t]
   );
 
-  const openGoalsManagement = useCallback((tab: GoalsManagementTab) => {
-    setGoalsManagementTab(tab);
-    setIsGoalsManagementVisible(true);
-  }, []);
+  const openGoalsManagement = useCallback(
+    (tab: GoalsManagementTab) => {
+      const area = tab === 'fitness' ? 'workout' : 'nutrition';
+      runWhenUnlocked(area, () => {
+        setGoalsManagementTab(tab);
+        setIsGoalsManagementVisible(true);
+      });
+    },
+    [runWhenUnlocked]
+  );
 
   const createFromFoodSearch = useCallback((name?: string) => {
     setCreateFoodName(name);
@@ -165,22 +199,25 @@ export function useHomeModals({
   return {
     open: {
       addFood: openAddFood,
-      myMeals: () => setIsMyMealsVisible(true),
-      logCardio: () => setIsLogCardioVisible(true),
-      dailySummaryMenu: () => setIsDailySummaryMenuVisible(true),
-      nutritionGoals: () => setIsNutritionGoalsVisible(true),
+      myMeals: () => runWhenUnlocked('nutrition', () => setIsMyMealsVisible(true)),
+      logCardio: () => runWhenUnlocked('workout', () => setIsLogCardioVisible(true)),
+      dailySummaryMenu: () =>
+        runWhenUnlocked('nutrition', () => setIsDailySummaryMenuVisible(true)),
+      nutritionGoals: () => runWhenUnlocked('nutrition', () => setIsNutritionGoalsVisible(true)),
       fitnessGoalsManagement: () => openGoalsManagement('fitness'),
-      workoutHistory: () => setIsWorkoutHistoryVisible(true),
-      workout: setSelectedWorkoutId,
+      workoutHistory: () => runWhenUnlocked('workout', () => setIsWorkoutHistoryVisible(true)),
+      workout: (id: string) => runWhenUnlocked('workout', () => setSelectedWorkoutId(id)),
       foodEntry: (entry: HomeRecentFoodEntry) =>
-        setSelectedLogEntry({
-          log: entry.log,
-          food: entry.food,
-          nutrients: entry.nutrients,
-          gramWeight: entry.gramWeight,
-          displayName: entry.displayName,
-          mealType: entry.log.type,
-        }),
+        runWhenUnlocked('nutrition', () =>
+          setSelectedLogEntry({
+            log: entry.log,
+            food: entry.food,
+            nutrients: entry.nutrients,
+            gramWeight: entry.gramWeight,
+            displayName: entry.displayName,
+            mealType: entry.log.type,
+          })
+        ),
     },
     nutritionGoalsDefaults,
     currentNutritionGoal,
@@ -201,7 +238,8 @@ export function useHomeModals({
     closeNutritionGoals: () => setIsNutritionGoalsVisible(false),
     saveNutritionGoals,
     isEditCurrentGoalVisible,
-    openEditCurrentGoal: () => setIsEditCurrentGoalVisible(true),
+    openEditCurrentGoal: () =>
+      runWhenUnlocked('nutrition', () => setIsEditCurrentGoalVisible(true)),
     closeEditCurrentGoal: () => setIsEditCurrentGoalVisible(false),
     saveCurrentNutritionGoal,
     isFoodSearchVisible,
@@ -232,6 +270,8 @@ export type HomeModalsController = ReturnType<typeof useHomeModals>;
 
 export function HomeModals({ controller: modals }: { controller: HomeModalsController }) {
   const { isAiConfigured, isAiMealPhotoEnabled } = useSettings();
+  const { isLocked } = useAppLock();
+  const shown = (area: 'nutrition' | 'workout', visible: boolean) => visible && !isLocked(area);
   const hasCamera = useHasCamera();
   const { addFoodSheet, openCamera } = modals;
   const foodLogCallbacks = {
@@ -242,18 +282,18 @@ export function HomeModals({ controller: modals }: { controller: HomeModalsContr
   return (
     <>
       <PastWorkoutsHistoryModal
-        visible={modals.isWorkoutHistoryVisible}
+        visible={shown('workout', modals.isWorkoutHistoryVisible)}
         onClose={modals.closeWorkoutHistory}
       />
 
       <PastWorkoutDetailModal
-        visible={!!modals.selectedWorkoutId}
+        visible={shown('workout', !!modals.selectedWorkoutId)}
         onClose={modals.closeWorkout}
         workoutId={modals.selectedWorkoutId || ''}
       />
 
       <AddFoodModal
-        visible={modals.isAddFoodVisible}
+        visible={shown('nutrition', modals.isAddFoodVisible)}
         onClose={modals.closeAddFood}
         onAiCameraPress={
           hasCamera && isAiMealPhotoEnabled
@@ -282,21 +322,23 @@ export function HomeModals({ controller: modals }: { controller: HomeModalsContr
         isAiEnabled={isAiConfigured}
       />
 
-      <AddFoodSheetModals
-        sheet={addFoodSheet}
-        {...foodLogCallbacks}
-        onFirstMealCreated={() => modals.triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
-      />
+      {!isLocked('nutrition') ? (
+        <AddFoodSheetModals
+          sheet={addFoodSheet}
+          {...foodLogCallbacks}
+          onFirstMealCreated={() => modals.triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
+        />
+      ) : null}
 
       <NutritionGoalsModal
-        visible={modals.isNutritionGoalsVisible}
+        visible={shown('nutrition', modals.isNutritionGoalsVisible)}
         onClose={modals.closeNutritionGoals}
         onSave={modals.saveNutritionGoals}
         initialGoals={modals.nutritionGoalsDefaults}
       />
 
       <NutritionGoalsModal
-        visible={modals.isEditCurrentGoalVisible}
+        visible={shown('nutrition', modals.isEditCurrentGoalVisible)}
         onClose={modals.closeEditCurrentGoal}
         onSave={modals.saveCurrentNutritionGoal}
         initialGoals={
@@ -308,7 +350,7 @@ export function HomeModals({ controller: modals }: { controller: HomeModalsContr
       />
 
       <FoodSearchModal
-        visible={modals.isFoodSearchVisible}
+        visible={shown('nutrition', modals.isFoodSearchVisible)}
         onClose={modals.closeFoodSearch}
         mealType={modals.selectedMealType}
         initialTab={modals.foodSearchInitialTab}
@@ -319,14 +361,17 @@ export function HomeModals({ controller: modals }: { controller: HomeModalsContr
         isAiEnabled={isAiConfigured}
       />
 
-      {modals.isLogCardioVisible ? (
+      {shown('workout', modals.isLogCardioVisible) ? (
         <LogCardioModal visible={true} onClose={modals.closeLogCardio} />
       ) : null}
 
-      <MyMealsModal visible={modals.isMyMealsVisible} onClose={modals.closeMyMeals} />
+      <MyMealsModal
+        visible={shown('nutrition', modals.isMyMealsVisible)}
+        onClose={modals.closeMyMeals}
+      />
 
       <DailySummaryBottomMenu
-        visible={modals.isDailySummaryMenuVisible}
+        visible={shown('nutrition', modals.isDailySummaryMenuVisible)}
         onClose={modals.closeDailySummaryMenu}
         onEditCurrentGoalPress={modals.openEditCurrentGoal}
         onGoalsManagementPress={modals.openNutritionGoalsManagement}
@@ -334,13 +379,13 @@ export function HomeModals({ controller: modals }: { controller: HomeModalsContr
       />
 
       <GoalsManagementModal
-        visible={modals.isGoalsManagementVisible}
+        visible={shown('workout', modals.isGoalsManagementVisible)}
         onClose={modals.closeGoalsManagement}
         tab={modals.goalsManagementTab}
       />
 
       <CreateCustomFoodModal
-        visible={modals.isCreateCustomFoodVisible}
+        visible={shown('nutrition', modals.isCreateCustomFoodVisible)}
         trackFoodAfterSave={true}
         onSave={addFoodSheet.stayClosed}
         onClose={modals.closeCreateCustomFood}
@@ -350,7 +395,7 @@ export function HomeModals({ controller: modals }: { controller: HomeModalsContr
       />
 
       <FoodMealDetailsModal
-        visible={modals.selectedLogEntry !== null}
+        visible={shown('nutrition', modals.selectedLogEntry !== null)}
         onClose={modals.closeLogEntry}
         onSaved={modals.onFoodLogged}
         entry={modals.selectedLogEntry}

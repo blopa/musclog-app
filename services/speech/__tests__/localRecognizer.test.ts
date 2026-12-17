@@ -345,4 +345,63 @@ describe('createLocalRecognizer', () => {
 
     expect(env.recognizer.finishTimeoutMs).toBe(LOCAL_FINISH_TIMEOUT_MS);
   });
+
+  it('does not abort a committed slice on stop and waits for its final result', async () => {
+    const env = setup();
+    const sliceDecode = deferredTranscription();
+    env.recognizer.start({ lang: 'en-US' } as never);
+    await flush();
+
+    // Push 10s speech + 1s silence (flushing so any early draft finishes), then 1s speech to trigger closeSlice
+    for (let second = 0; second < 10; second += 1) {
+      env.push(speechChunk());
+      await flush();
+    }
+    env.push(silentChunk());
+    await flush();
+    env.queue(sliceDecode);
+    env.push(speechChunk());
+    await flush();
+
+    env.recognizer.stop();
+    await flush();
+
+    expect(sliceDecode.stop).not.toHaveBeenCalled();
+    expect(env.types().filter((type) => type === 'end')).toHaveLength(0);
+
+    sliceDecode.resolve({ text: 'committed slice text', aborted: false });
+    await flush();
+
+    expect(env.resultTexts()).toContainEqual({ text: 'committed slice text', isFinal: true });
+    expect(env.types().at(-1)).toBe('end');
+  });
+
+  it('does not start a concurrent draft while a committed slice is decoding', async () => {
+    const env = setup();
+    const sliceDecode = deferredTranscription();
+    env.recognizer.start({ lang: 'en-US' } as never);
+    await flush();
+
+    for (let second = 0; second < 10; second += 1) {
+      env.push(speechChunk());
+      await flush();
+    }
+    env.push(silentChunk());
+    await flush();
+    env.queue(sliceDecode);
+    env.push(speechChunk());
+    await flush();
+
+    const callsDuringSlice = env.transcribe.mock.calls.length;
+
+    // More audio arrives while committed slice is still decoding; draft must not run concurrently
+    env.push(speechChunk());
+    env.push(speechChunk());
+    await flush();
+
+    expect(env.transcribe).toHaveBeenCalledTimes(callsDuringSlice);
+
+    sliceDecode.resolve({ text: 'first slice', aborted: false });
+    await flush();
+  });
 });

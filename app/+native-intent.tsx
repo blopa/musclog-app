@@ -54,12 +54,8 @@ export const redirectSystemPath = async ({ path, initial }: { path: string; init
       }
 
       if (action === 'open-camera') {
-        if (initial) {
-          (global as any).__PENDING_WIDGET_ACTION = action;
-          return '/app';
-        }
-
-        return path;
+        (global as any).__PENDING_WIDGET_ACTION = action;
+        return initial ? '/app' : path;
       }
 
       if (action === 'open-nutrition') {

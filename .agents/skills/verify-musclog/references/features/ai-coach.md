@@ -27,6 +27,8 @@ sources:
   - services/coachReplyStore.ts
   - services/coachPersona.ts
   - database/services/ChatService.ts
+  - hooks/chatIntentionRunners.ts
+  - utils/coachMealItems.ts
 tests:
   - services/__tests__/coachReplyStream.test.ts
   - hooks/__tests__/useChatMessages.test.ts
@@ -75,12 +77,12 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 ## User journeys
 
 1. Ask a question. Open Coach (bottom bar or account menu). Type in the field "Type a message..." and send. The reply appears and the message is saved in the chat.
-2. Track a meal. Tap the "Track meal" chip (it arms; a banner shows the armed intention), describe the food or attach a photo, send. The coach estimates the meal and offers to log it; nothing is logged until you confirm the review (see [food-logging](food-logging.md)).
+2. Track a meal. Tap the "Track meal" chip (it arms; a banner shows the armed intention), describe the food or attach a photo, send. The coach reuses the saved meals and foods it recognises, estimates the rest and offers to log it; nothing is logged until you confirm the review (see [food-logging](food-logging.md)).
 3. Create a workout or meal plan. Tap "Create workout" or "Meal plan", send the request. Plan generation needs a cloud AI: on-device AI shows a "This feature is not available with AI on your phone" message instead.
 4. Change persona. Chat options → Quick settings, or AI behavior → coach personality (`CoachPersonaPicker`). Choosing a persona changes wording only.
 5. Custom coach. In the persona picker, "Edit custom coach" (`coach-persona-edit-custom`) opens the name, voice and avatar form. Unsafe text is refused.
 6. No provider. Open Coach with nothing configured: the "AI isn't set up yet" sheet ("Add an API key before you can chat with the coach.") appears with "Open AI settings".
-7. Clear history. Chat options → Clear chat history → confirm "Clear chat history?". Messages in this conversation context are deleted.
+7. Clear history. Chat options → Clear chat history → confirm "Clear chat history?". Any active reply stream for that context is cancelled and messages in this conversation context are deleted.
 8. Report a reply. Long-press or open the message actions → Report a problem → edit the text → Send report. A "Report sent. Thank you." note confirms it.
 9. Empty chat. A new conversation shows "No messages yet" with "Start a conversation with Loggy".
 

@@ -4,12 +4,14 @@ import { Text, View } from 'react-native';
 
 import { AreaChart } from '@/components/charts/AreaChart';
 import { SkinPressable } from '@/components/skin/SkinBox';
+import type { Units } from '@/constants/settings';
 import { MacroMusclePoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels, getYAxisLabels } from '@/utils/chartUtils';
 import { getMuscleGroupTranslationKey } from '@/utils/exerciseTranslation';
+import { kgToDisplay } from '@/utils/unitConversion';
 
 import { ProgressChartSection } from './ProgressChartSection';
 
@@ -24,7 +26,8 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
   const { formatInteger } = useFormatAppNumber();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
   const data = (allData && allData[aggregation]) || [];
-  const weightLabel = units === 'imperial' ? 'lbs' : 'kg';
+  const resolvedUnits: Units = units === 'imperial' ? 'imperial' : 'metric';
+  const weightLabel = resolvedUnits === 'imperial' ? 'lbs' : 'kg';
 
   if (!data || data.length === 0) {
     return (
@@ -115,7 +118,9 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
           </Text>
           <View className="flex-row flex-wrap gap-4">
             {muscleGroups.map((mg, i) => {
-              const maxVol = Math.max(...data.map((d) => d.muscleGroupVolume[mg] || 0));
+              const maxVol = Math.max(
+                ...data.map((d) => kgToDisplay(d.muscleGroupVolume[mg] || 0, resolvedUnits))
+              );
               return (
                 <View key={mg} className="flex-row items-center gap-2">
                   <View

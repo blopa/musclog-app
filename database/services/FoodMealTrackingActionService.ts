@@ -426,9 +426,11 @@ export class FoodMealTrackingActionService {
             return byBarcode;
           }
         }
+
         if (typeof product?._id === 'string' && product._id.length > 0) {
           return FoodService.getFoodByExternalId(String(product._id));
         }
+
         return null;
       }
 
@@ -439,10 +441,12 @@ export class FoodMealTrackingActionService {
             return byExternalId;
           }
         }
+
         const lookupBarcode = product?.gtinUpc || barcode;
         if (lookupBarcode) {
           return FoodService.getFoodByBarcode(String(lookupBarcode));
         }
+
         return null;
       }
 
@@ -450,6 +454,7 @@ export class FoodMealTrackingActionService {
         if (!barcode) {
           return null;
         }
+
         return (
           (await FoodService.getFoodByBarcode(barcode)) ??
           (await FoodService.getFoodByExternalId(barcode))

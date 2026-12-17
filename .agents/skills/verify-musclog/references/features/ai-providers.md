@@ -30,11 +30,13 @@ sources:
   - utils/aiImagePlan.ts
   - utils/claude.ts
   - utils/coachAI.ts
+  - utils/aiFailover.ts
 tests:
   - utils/__tests__/aiConsent.test.ts
   - utils/__tests__/aiModels.test.ts
   - services/__tests__/AiService.test.ts
   - services/__tests__/AiService.hosted.test.ts
+  - utils/__tests__/aiFailover.test.ts
 testIds: [ai-key-test-result, thinking-level-row]
 related: [ai-coach, on-device-ai, premium, onboarding, settings, food-logging]
 runtime: []

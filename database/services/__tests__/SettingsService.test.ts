@@ -230,6 +230,21 @@ describe('SettingsService', () => {
 
       expect(await SettingsService.getUnits()).toBe('metric');
     });
+
+    it('queries inside database.write so concurrent setUnits calls do not create duplicate rows', async () => {
+      const rows = installSettingsTable();
+      let queue = Promise.resolve();
+      (mockDatabase.write as jest.Mock).mockImplementation((callback: () => Promise<void>) => {
+        const next = queue.then(() => callback());
+        queue = next.catch(() => undefined);
+        return next;
+      });
+
+      await Promise.all([SettingsService.setUnits('imperial'), SettingsService.setUnits('metric')]);
+
+      expect(rows.filter((row) => row.type === UNITS_SETTING_TYPE)).toHaveLength(1);
+      expect(valuesFor(rows, UNITS_SETTING_TYPE)).toEqual(['0']);
+    });
   });
 
   describe('typed accessors', () => {
@@ -288,6 +303,24 @@ describe('SettingsService', () => {
 
       expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-volt']);
       expect(await SettingsService.getThemePreference()).toBe('kinetic-volt');
+    });
+
+    it('queries inside database.write so concurrent setTheme calls do not create duplicate rows', async () => {
+      const rows = installSettingsTable();
+      let queue = Promise.resolve();
+      (mockDatabase.write as jest.Mock).mockImplementation((callback: () => Promise<void>) => {
+        const next = queue.then(() => callback());
+        queue = next.catch(() => undefined);
+        return next;
+      });
+
+      await Promise.all([
+        SettingsService.setTheme('kinetic-volt'),
+        SettingsService.setTheme('kinetic-light'),
+      ]);
+
+      expect(rows.filter((row) => row.type === THEME_SETTING_TYPE)).toHaveLength(1);
+      expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-light']);
     });
 
     it('maps legacy dark and light preferences to their named Kinetic themes', async () => {

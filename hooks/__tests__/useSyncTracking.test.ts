@@ -123,4 +123,31 @@ describe('useSyncTracking feedback', () => {
     expect(mockSyncFromHealthConnect).toHaveBeenCalledWith({ trigger: 'manual' });
     expect(mockShowSnackbar).not.toHaveBeenCalled();
   });
+
+  it('refreshes status when a sync started elsewhere finishes', async () => {
+    const { result } = renderHook(() => useSyncTracking());
+    await waitFor(() => expect(mockIsSyncInProgress).toHaveBeenCalled());
+    await act(async () => {
+      mockIsSyncInProgress.mockReturnValue(true);
+      await result.current.refreshSyncStatus();
+    });
+    expect(result.current.isSyncing).toBe(true);
+
+    mockIsSyncInProgress.mockReturnValue(false);
+    let intervalCallback: (() => void) | undefined;
+    jest.spyOn(global, 'setInterval').mockImplementation((callback: TimerHandler) => {
+      if (typeof callback === 'function') intervalCallback = callback;
+      return 1 as unknown as ReturnType<typeof setInterval>;
+    });
+    const { result: pollingResult, unmount } = renderHook(() => useSyncTracking());
+    await waitFor(() => expect(intervalCallback).toBeDefined());
+    await act(async () => {
+      intervalCallback?.();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(pollingResult.current.isSyncing).toBe(false);
+    unmount();
+    jest.restoreAllMocks();
+  });
 });

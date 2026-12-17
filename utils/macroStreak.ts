@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { MACRO_STREAK_STATE } from '@/constants/misc';
+import { MACRO_STREAK_BEST, MACRO_STREAK_STATE } from '@/constants/misc';
 import { NutritionService } from '@/database/services/NutritionService';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 
@@ -9,47 +9,73 @@ export type MacroStreak = {
   bestStreak: number;
 };
 
-type MacroStreakState = MacroStreak & {
+type MacroStreakState = {
   computedDayKey: number;
+  currentStreak: number;
 };
 
-async function readState(): Promise<MacroStreakState | null> {
+type StoredMacroStreakState = MacroStreakState & {
+  bestStreak?: number;
+};
+
+async function readState(): Promise<StoredMacroStreakState | null> {
   try {
     const raw = await AsyncStorage.getItem(MACRO_STREAK_STATE);
     if (!raw) {
       return null;
     }
 
-    const parsed = JSON.parse(raw) as Partial<MacroStreakState>;
-    if (
-      typeof parsed.computedDayKey !== 'number' ||
-      typeof parsed.currentStreak !== 'number' ||
-      typeof parsed.bestStreak !== 'number'
-    ) {
+    const parsed = JSON.parse(raw) as Partial<StoredMacroStreakState>;
+    if (typeof parsed.computedDayKey !== 'number' || typeof parsed.currentStreak !== 'number') {
       return null;
     }
 
-    return parsed as MacroStreakState;
+    return parsed as StoredMacroStreakState;
   } catch {
     return null;
   }
 }
 
+async function readBest(): Promise<number> {
+  try {
+    const parsed = Number(await AsyncStorage.getItem(MACRO_STREAK_BEST));
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function writeBestIfGrew(best: number, storedBest: number): Promise<void> {
+  if (best <= storedBest) {
+    return;
+  }
+
+  try {
+    await AsyncStorage.setItem(MACRO_STREAK_BEST, String(best));
+  } catch {}
+}
+
 export async function getMacroStreak(date: Date = new Date()): Promise<MacroStreak> {
   const todayKey = utcDayKeyFromLocalDate(date);
-  const stored = await readState();
+  const [stored, storedBest] = await Promise.all([readState(), readBest()]);
+  const legacyBest = stored?.bestStreak ?? 0;
 
   if (stored && stored.computedDayKey === todayKey) {
-    return { currentStreak: stored.currentStreak, bestStreak: stored.bestStreak };
+    const bestStreak = Math.max(storedBest, legacyBest, stored.currentStreak);
+    await writeBestIfGrew(bestStreak, storedBest);
+
+    return { currentStreak: stored.currentStreak, bestStreak };
   }
 
   const currentStreak = await NutritionService.getMacroLoggingStreak(date);
-  const bestStreak = Math.max(stored?.bestStreak ?? 0, currentStreak);
+  const bestStreak = Math.max(storedBest, legacyBest, currentStreak);
 
-  const nextState: MacroStreakState = { computedDayKey: todayKey, currentStreak, bestStreak };
+  const nextState: MacroStreakState = { computedDayKey: todayKey, currentStreak };
   try {
     await AsyncStorage.setItem(MACRO_STREAK_STATE, JSON.stringify(nextState));
   } catch {}
+
+  await writeBestIfGrew(bestStreak, storedBest);
 
   return { currentStreak, bestStreak };
 }

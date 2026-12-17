@@ -5,6 +5,7 @@ import { Activity, Dumbbell, Square } from 'lucide-react-native';
 import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit, type Units } from '@/constants/settings';
 import { database } from '@/database';
 import Exercise from '@/database/models/Exercise';
+import { MUSCLE_GROUP_FILTER } from '@/database/models/muscleGroupFamily';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
@@ -95,7 +96,7 @@ export function getWorkoutIcon(
   workoutType?: string | null
 ): IconData {
   const nameLower = workoutName.toLowerCase();
-  if (workoutType === 'cardio' || nameLower.includes('run') || nameLower.includes('cardio')) {
+  if (getWorkoutTypeFromName(workoutName, workoutType) === 'cardio') {
     return {
       icon: Activity,
       iconBgColor: theme.colors.accent.primary,
@@ -103,7 +104,7 @@ export function getWorkoutIcon(
     };
   }
 
-  if (nameLower.includes('leg') || nameLower.includes('squat')) {
+  if (/\blegs?\b|\bsquats?\b/.test(nameLower)) {
     return {
       icon: Square,
       iconBgColor: theme.colors.accent.primary,
@@ -118,24 +119,34 @@ export function getWorkoutIcon(
   };
 }
 
+const WORKOUT_TYPE_BY_STORED_TYPE: Readonly<Record<string, WorkoutType>> = {
+  cardio: 'cardio',
+  flexibility: 'yoga',
+  strength: 'strength',
+  calisthenics: 'strength',
+  free: 'strength',
+  other: 'strength',
+};
+
+const WORKOUT_TYPE_NAME_PATTERNS: readonly (readonly [RegExp, WorkoutType])[] = [
+  [/\b(run|running|cardio|walk|walking|cycle|cycling)\b/, 'cardio'],
+  [/\bhiit\b|\bintervals?\b/, 'hiit'],
+  [/\byoga\b|\bstretch(?:ing)?\b/, 'yoga'],
+];
+
 export function getWorkoutTypeFromName(
   name: string,
   workoutType?: string | null
 ): WorkoutType | null {
+  const stored = workoutType ? WORKOUT_TYPE_BY_STORED_TYPE[workoutType] : undefined;
+  if (stored) {
+    return stored;
+  }
+
   const nameLower = name.toLowerCase();
-  if (workoutType === 'cardio' || nameLower.includes('run') || nameLower.includes('cardio')) {
-    return 'cardio';
-  }
+  const byName = WORKOUT_TYPE_NAME_PATTERNS.find(([pattern]) => pattern.test(nameLower));
 
-  if (nameLower.includes('hiit') || nameLower.includes('interval')) {
-    return 'hiit';
-  }
-
-  if (nameLower.includes('yoga') || nameLower.includes('stretch')) {
-    return 'yoga';
-  }
-
-  return 'strength';
+  return byName ? byName[1] : 'strength';
 }
 
 export async function getMuscleGroupsFromWorkout(workoutId: string): Promise<string[]> {
@@ -244,10 +255,13 @@ export async function processWorkouts(
 
       if (filters.muscleGroups.length > 0) {
         const workoutMuscleGroups = await getMuscleGroupsFromWorkout(workout.id);
-        const normalizedWorkoutGroups = workoutMuscleGroups.map(normalizeMuscleGroup);
-        const normalizedFilterGroups = filters.muscleGroups.map((g) =>
-          g.toLowerCase().replace(/\s+/g, '-')
-        );
+        const normalizedWorkoutGroups = workoutMuscleGroups.map((group) => {
+          const normalized = normalizeMuscleGroup(group).replace(/-/g, '_');
+          return normalizeMuscleGroup(
+            MUSCLE_GROUP_FILTER[normalized as keyof typeof MUSCLE_GROUP_FILTER] ?? group
+          );
+        });
+        const normalizedFilterGroups = filters.muscleGroups.map(normalizeMuscleGroup);
 
         const hasMatchingMuscleGroup = normalizedWorkoutGroups.some((group) =>
           normalizedFilterGroups.includes(group)
@@ -280,7 +294,11 @@ export async function processWorkouts(
           label: t('pastWorkoutHistory.stats.distance'),
           value: formatDistance(appLocale, workout.distanceM ?? 0, units),
         });
-        const pace = formatPace(appLocale, workout.distanceM ?? 0, durationMinutes * 60, units);
+        const elapsedSeconds =
+          workout.startedAt && workout.completedAt
+            ? Math.max(0, (workout.completedAt - workout.startedAt) / 1000)
+            : 0;
+        const pace = formatPace(appLocale, workout.distanceM ?? 0, elapsedSeconds, units);
         if (pace) {
           stats.push({ label: t('pastWorkoutHistory.stats.pace'), value: pace });
         }

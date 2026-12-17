@@ -676,8 +676,8 @@ describe('rest alert', () => {
       await NotificationService.scheduleRestTimerNotification(90, 'log1');
       const main = scheduled().find((r) => r.identifier === 'rest-timer-notification')!;
       const headsUp = scheduled().find((r) => r.identifier === 'rest-timer-heads-up-notification')!;
-      expect(main.content).toMatchObject({ channelId: 'rest-timer-quiet' });
-      expect(headsUp.content).toMatchObject({ channelId: 'rest-timer-quiet' });
+      expect(main.trigger).toMatchObject({ channelId: 'rest-timer-quiet' });
+      expect(headsUp.trigger).toMatchObject({ channelId: 'rest-timer-quiet' });
     } finally {
       select.mockImplementation(
         ((choices: Record<string, unknown>) => choices.ios ?? choices.default) as never
@@ -717,6 +717,69 @@ describe('rest alert', () => {
       ])
     );
   });
+
+  it('does not enqueue a rest alert when cancelled while settings are loading', async () => {
+    let resolveEnabled!: (value: boolean) => void;
+    settings.getNotificationsRestTimer = jest.fn(
+      () => new Promise<boolean>((resolve) => (resolveEnabled = resolve))
+    );
+
+    const scheduling = NotificationService.scheduleRestTimerNotification(90);
+    await NotificationService.cancelRestTimerNotification();
+    resolveEnabled(true);
+    await scheduling;
+
+    expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not enqueue a replaced rest alert after its settings read completes late', async () => {
+    let resolveFirst!: (value: boolean) => void;
+    settings.getNotificationsRestTimer = jest
+      .fn()
+      .mockImplementationOnce(() => new Promise<boolean>((resolve) => (resolveFirst = resolve)))
+      .mockResolvedValue(true);
+
+    const first = NotificationService.scheduleRestTimerNotification(90);
+    await NotificationService.scheduleRestTimerNotification(120);
+    resolveFirst(true);
+    await first;
+
+    expect(
+      scheduled().filter((request) => request.identifier === 'rest-timer-notification')
+    ).toHaveLength(1);
+    expect(
+      (
+        scheduled().find((request) => request.identifier === 'rest-timer-notification')!
+          .trigger as { seconds: number }
+      ).seconds
+    ).toBe(120);
+  });
+
+  it('waits for an in-flight native rest schedule before cancelling its identifiers', async () => {
+    let finishScheduling!: () => void;
+    let didStartScheduling!: () => void;
+    const started = new Promise<void>((resolve) => (didStartScheduling = resolve));
+    mockNotifications.scheduleNotificationAsync.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          finishScheduling = () => resolve('id');
+          didStartScheduling();
+        }) as never
+    );
+
+    const scheduling = NotificationService.scheduleRestTimerNotification(90);
+    await started;
+    mockNotifications.cancelScheduledNotificationAsync.mockClear();
+    const cancelling = NotificationService.cancelRestTimerNotification();
+    await Promise.resolve();
+    expect(mockNotifications.cancelScheduledNotificationAsync).not.toHaveBeenCalled();
+
+    finishScheduling();
+    await Promise.all([scheduling, cancelling]);
+    expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+      'rest-timer-notification'
+    );
+  });
 });
 
 describe('work timer alert', () => {
@@ -743,5 +806,122 @@ describe('work timer alert', () => {
     settings.getNotificationsRestTimer.mockResolvedValue(false);
     await NotificationService.scheduleWorkTimerNotification(45);
     expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not enqueue a work alert when cancelled while settings are loading', async () => {
+    let resolveEnabled!: (value: boolean) => void;
+    settings.getNotificationsRestTimer = jest.fn(
+      () => new Promise<boolean>((resolve) => (resolveEnabled = resolve))
+    );
+
+    const scheduling = NotificationService.scheduleWorkTimerNotification(45);
+    await NotificationService.cancelWorkTimerNotification();
+    resolveEnabled(true);
+    await scheduling;
+
+    expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('waits for an in-flight native work schedule before cancelling its identifier', async () => {
+    let finishScheduling!: () => void;
+    let didStartScheduling!: () => void;
+    const started = new Promise<void>((resolve) => (didStartScheduling = resolve));
+    mockNotifications.scheduleNotificationAsync.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          finishScheduling = () => resolve('id');
+          didStartScheduling();
+        }) as never
+    );
+
+    const scheduling = NotificationService.scheduleWorkTimerNotification(45);
+    await started;
+    mockNotifications.cancelScheduledNotificationAsync.mockClear();
+    const cancelling = NotificationService.cancelWorkTimerNotification();
+    await Promise.resolve();
+    expect(mockNotifications.cancelScheduledNotificationAsync).not.toHaveBeenCalled();
+
+    finishScheduling();
+    await Promise.all([scheduling, cancelling]);
+    expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+      'work-timer-notification'
+    );
+  });
+});
+
+describe('Android channelId on trigger', () => {
+  const settings = mockSettingsService as unknown as Record<string, jest.Mock>;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    settings.getNotifications = jest.fn().mockResolvedValue(true);
+    settings.getNotificationsRestTimer = jest.fn().mockResolvedValue(true);
+    settings.getNotificationsActiveWorkout = jest.fn().mockResolvedValue(true);
+    mockSettingsService.getNotificationPreferences.mockResolvedValue({
+      ...DEFAULT_NOTIFICATION_PREFERENCES,
+      restTimerRepeat: true,
+    });
+    Object.assign(mockSettingsService, {
+      get: settingsGetMock({ restAlertSound: 'on', restHeadsUpSeconds: 10 }),
+    });
+    mockNotifications.scheduleNotificationAsync.mockResolvedValue('id');
+    mockNotifications.cancelScheduledNotificationAsync.mockResolvedValue(undefined as never);
+    jest
+      .mocked(Platform.select)
+      .mockImplementation(
+        ((choices: Record<string, unknown>) => choices.android ?? choices.default) as never
+      );
+  });
+
+  afterEach(() => {
+    jest
+      .mocked(Platform.select)
+      .mockImplementation(
+        ((choices: Record<string, unknown>) => choices.ios ?? choices.default) as never
+      );
+  });
+
+  it('sets channelId on trigger for immediate notifications', async () => {
+    await NotificationService.scheduleNotification('Hi', 'Body', null, {}, 'workout-reminders');
+    expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        trigger: { channelId: 'workout-reminders' },
+      })
+    );
+
+    mockNotifications.scheduleNotificationAsync.mockClear();
+    await NotificationService.updateActiveWorkoutNotification('Push', '10:00');
+    expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        trigger: { channelId: 'workout-active' },
+      })
+    );
+  });
+
+  it('sets channelId on trigger for scheduled rest, work, and cycle snooze notifications', async () => {
+    await NotificationService.scheduleRestTimerNotification(90, 'log1');
+    const restTriggers = mockNotifications.scheduleNotificationAsync.mock.calls.map(
+      ([req]) => req.trigger
+    );
+    expect(restTriggers).toEqual([
+      expect.objectContaining({ channelId: 'rest-timer' }),
+      expect.objectContaining({ channelId: 'rest-timer-quiet' }),
+      expect.objectContaining({ channelId: 'rest-timer' }),
+    ]);
+
+    mockNotifications.scheduleNotificationAsync.mockClear();
+    await NotificationService.scheduleWorkTimerNotification(30);
+    expect(mockNotifications.scheduleNotificationAsync.mock.calls[0][0].trigger).toMatchObject({
+      channelId: 'rest-timer',
+    });
+
+    mockNotifications.scheduleNotificationAsync.mockClear();
+    await CycleNotificationService.snooze(
+      { title: 'T', body: 'B', data: { subtype: 'period-start' } } as never,
+      15
+    );
+    expect(mockNotifications.scheduleNotificationAsync.mock.calls[0][0].trigger).toMatchObject({
+      channelId: 'cycle',
+    });
   });
 });

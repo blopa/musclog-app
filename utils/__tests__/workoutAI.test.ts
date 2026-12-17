@@ -42,6 +42,7 @@ jest.mock('@/database/services/WorkoutService', () => ({
     completeWorkout: jest.fn(),
     getWorkoutWithDetails: jest.fn(),
     startFreeWorkout: jest.fn(),
+    updateWorkoutMetadata: jest.fn(),
     updateWorkoutSets: jest.fn(),
   },
 }));
@@ -307,7 +308,10 @@ describe('processParsedWorkouts', () => {
         isNew: true,
       }),
     ]);
-    expect(mockWorkoutService.completeWorkout).toHaveBeenCalledWith('imported-workout');
+    expect(mockWorkoutService.completeWorkout).toHaveBeenCalledWith(
+      'imported-workout',
+      new Date(2026, 7, 12, 0, 0, 0, 0).getTime()
+    );
   });
 
   it('matches a parsed name that differs in case, plural, accents or abbreviation', async () => {
@@ -353,6 +357,45 @@ describe('processParsedWorkouts', () => {
       expect.arrayContaining([expect.objectContaining({ exerciseId: expect.any(String) })])
     );
     warn.mockRestore();
+  });
+
+  it('starts and completes the workout at the parsed date and duration', async () => {
+    await processParsedWorkouts([
+      {
+        title: 'Imported Push Day',
+        date: '2026-08-12',
+        duration: 45,
+        exercises: [{ name: 'Bench Press', sets: [{ reps: 8, weight: 80 }] }],
+      } as any,
+    ]);
+
+    const expectedStart = new Date(2026, 7, 12, 0, 0, 0, 0).getTime();
+    expect(mockWorkoutService.startFreeWorkout).toHaveBeenCalledWith(
+      'Imported Push Day',
+      expect.any(String),
+      expectedStart
+    );
+    expect(mockWorkoutService.completeWorkout).toHaveBeenCalledWith(
+      'imported-workout',
+      expectedStart + 45 * 60_000
+    );
+  });
+
+  it('keeps the live start time and completes now when the date is invalid and duration absent', async () => {
+    await processParsedWorkouts([
+      {
+        title: 'Imported Push Day',
+        date: 'not-a-date',
+        exercises: [{ name: 'Bench Press', sets: [{ reps: 8, weight: 80 }] }],
+      } as any,
+    ]);
+
+    expect(mockWorkoutService.startFreeWorkout).toHaveBeenCalledWith(
+      'Imported Push Day',
+      expect.any(String),
+      undefined
+    );
+    expect(mockWorkoutService.completeWorkout).toHaveBeenCalledWith('imported-workout', undefined);
   });
 });
 

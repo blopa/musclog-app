@@ -45,6 +45,7 @@ import { DataLogFilterButton, DataLogFilterChips } from './DataLogFilterChips';
 import { DataLogFilterSheet } from './DataLogFilterSheet';
 import { DataLogItemCard, DataLogItemCardSkeleton } from './DataLogItemCard';
 import { getDataLogModalTranslations } from './dataLogModalCopy';
+import { FoodEditHost } from './FoodEditHost';
 import { FullScreenModal } from './FullScreenModal';
 import { GenericEditModal } from './GenericEditModal';
 import {
@@ -52,6 +53,7 @@ import {
   getCreateFields,
   getCreateInitialValues,
   getEditFields,
+  isGenericEditVariant,
 } from './GenericEditModal/entityEditConfig';
 import type { EditFormValues } from './GenericEditModal/types';
 import { useEditRecord } from './GenericEditModal/useEditRecord';
@@ -244,9 +246,11 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
     isLoading: isLoadingEdit,
     error: editError,
     save: saveEdit,
-  } = useEditRecord(variant, editRecordId, editModalVisible);
-
-  const editFields = getEditFields(variant, units);
+  } = useEditRecord(
+    isGenericEditVariant(variant) ? variant : null,
+    isGenericEditVariant(variant) ? editRecordId : null,
+    editModalVisible
+  );
 
   const handleCloseEditModal = () => {
     setEditModalVisible(false);
@@ -707,17 +711,28 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
         isLoading={isDeleting}
         warning={dependencyWarning}
       />
-      <GenericEditModal
-        visible={editModalVisible}
-        onClose={handleCloseEditModal}
-        title={translations.editTitle}
-        fields={editFields}
-        initialValues={editInitialValues}
-        onSave={handleSaveEdit}
-        isLoading={isLoadingEdit}
-        loadError={editError ?? undefined}
-        hint={variant === 'chatMessage' ? t('ai.disclaimer.editHint') : undefined}
-      />
+      {variant === 'food' ? (
+        <FoodEditHost
+          foodId={editModalVisible ? editRecordId : null}
+          onClose={() => {
+            handleCloseEditModal();
+            inBackground(refresh(), 'DataLogModal.refresh');
+          }}
+        />
+      ) : null}
+      {isGenericEditVariant(variant) ? (
+        <GenericEditModal
+          visible={editModalVisible}
+          onClose={handleCloseEditModal}
+          title={translations.editTitle}
+          fields={getEditFields(variant, units)}
+          initialValues={editInitialValues}
+          onSave={handleSaveEdit}
+          isLoading={isLoadingEdit}
+          loadError={editError ?? undefined}
+          hint={variant === 'chatMessage' ? t('ai.disclaimer.editHint') : undefined}
+        />
+      ) : null}
       {pastWorkoutDetailId ? (
         <PastWorkoutDetailModal
           visible={pastWorkoutDetailVisible}

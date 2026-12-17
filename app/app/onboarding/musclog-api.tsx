@@ -27,6 +27,7 @@ import { isCloudAiBlockedForAge } from '@/services/aiAccess';
 import { recordAiConsent } from '@/services/aiConsentRecord';
 import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
 import { AI_ACCURACY_CONSENT_KEY } from '@/utils/aiConsent';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { isMusclogGatewayAvailable } from '@/utils/musclogGatewayAvailability';
 import { type AiChoice, availableAiChoices, defaultAiChoice } from '@/utils/onboardingAiChoice';
@@ -98,7 +99,9 @@ export default function MusclogApiScreen() {
         await SettingsService.setUseMusclogFreeTier(enableFreeTier);
         router.navigate(toHref(resolvedNextRoute));
       } catch (e) {
-        console.error('Error saving musclog API preference:', e);
+        handleError(e, 'musclogApi.finish', {
+          snackbarMessage: t('errors.somethingWentWrong'),
+        });
       } finally {
         setIsSaving(false);
       }

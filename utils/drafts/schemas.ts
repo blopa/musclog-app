@@ -161,6 +161,8 @@ const trackedIngredientSchema = z.looseObject({
   fiber: z.number().optional(),
   grams: z.number(),
   foodId: z.string().optional(),
+  mealId: z.string().optional(),
+  item: z.object({ index: z.number(), name: z.string(), said: z.boolean() }).optional(),
 }) satisfies z.ZodType<TrackMealIngredient>;
 
 export const mealEstimateDraftSchema = z.object({

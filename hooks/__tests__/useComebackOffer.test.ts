@@ -20,7 +20,7 @@ jest.mock('@/database/repositories/ActivityRepository', () => ({
 
 const mockState: { current: ComebackState } = { current: DEFAULT_COMEBACK_STATE };
 const mockTrackingFocus: { current: TrackingFocus } = { current: 'both' };
-const mockToday = new Date(2026, 8, 20).getTime();
+let mockToday = new Date(2026, 8, 20).getTime();
 jest.mock('@/hooks/useComebackState', () => ({
   useComebackState: () => ({ state: mockState.current, today: mockToday }),
 }));
@@ -35,10 +35,26 @@ describe('useComebackOffer', () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     jest.setSystemTime(new Date(2026, 8, 20, 12));
     mockState.current = DEFAULT_COMEBACK_STATE;
+    mockToday = new Date(2026, 8, 20).getTime();
     mockTrackingFocus.current = 'both';
   });
 
   afterEach(() => jest.useRealTimers());
+
+  it('refreshes activity when the local day advances while Home stays mounted', async () => {
+    (ActivityRepository.lastActivity as jest.Mock).mockResolvedValue({
+      lastWorkoutAt: daysAgo(2),
+      lastFoodAt: daysAgo(1),
+      lastWeighInAt: null,
+    });
+    const { result, rerender } = renderHook(() => useComebackOffer());
+    await waitFor(() => expect(result.current.lapse).not.toBeNull());
+    const reads = (ActivityRepository.lastActivity as jest.Mock).mock.calls.length;
+    mockToday = new Date(2026, 8, 21).getTime();
+    jest.setSystemTime(new Date(2026, 8, 21, 12));
+    rerender();
+    await waitFor(() => expect(ActivityRepository.lastActivity).toHaveBeenCalledTimes(reads + 1));
+  });
 
   it('offers nothing until the first read finishes', () => {
     (ActivityRepository.lastActivity as jest.Mock).mockReturnValue(new Promise(() => {}));

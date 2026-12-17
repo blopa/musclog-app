@@ -9,11 +9,21 @@ jest.mock('react-native-health-connect', () => ({
   DeviceType: { TYPE_SCALE: 3 },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+const mockCheckAvailability = jest.fn(async () => 'AVAILABLE');
+
 jest.mock('@/services/healthConnect', () => ({
+  HealthConnectStatus: {
+    NOT_INITIALIZED: 'NOT_INITIALIZED',
+    INITIALIZING: 'INITIALIZING',
+    AVAILABLE: 'AVAILABLE',
+    NOT_SUPPORTED: 'NOT_SUPPORTED',
+    NOT_INSTALLED: 'NOT_INSTALLED',
+    ERROR: 'ERROR',
+  },
   healthConnectService: {
     readRecords: (...args: unknown[]) => mockReadRecords(...args),
     insertRecords: (...args: unknown[]) => mockInsertRecords(...args),
-    checkAvailability: jest.fn(async () => true),
+    checkAvailability: () => mockCheckAvailability(),
     hasPermissionForRecordType: jest.fn(async () => true),
   },
 }));
@@ -314,5 +324,14 @@ describe('writeUserMetricToHealthConnect', () => {
       recordingMethod: 2,
       device: { type: 3 },
     });
+  });
+
+  it('skips writing when checkAvailability returns a non-AVAILABLE status enum string', async () => {
+    mockCheckAvailability.mockResolvedValueOnce('NOT_INSTALLED');
+
+    const id = await writeUserMetricToHealthConnect(params);
+
+    expect(id).toBeUndefined();
+    expect(mockInsertRecords).not.toHaveBeenCalled();
   });
 });

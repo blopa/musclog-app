@@ -1250,34 +1250,17 @@ export function FoodMealTrackingDetailsModal({
     setServingSize,
   ]);
 
+  const productSearchSource = productFromSearch?.source;
+  const productSearchServingSize = productFromSearch?.serving_size;
   const parsedProductServingSize = useMemo(() => {
-    if (productFromSearch?.source === 'usda' || productFromSearch?.source === 'cnf') {
+    if (productSearchSource === 'usda' || productSearchSource === 'cnf') {
       return undefined;
     }
 
-    const servingStr = productFromSearch?.serving_size;
-    if (!servingStr) {
-      return undefined;
-    }
-
-    const match = String(servingStr).match(/\((\d+)\s*g\)/);
-    if (match) {
-      const g = parseInt(match[1], 10);
-      if (g > 0) {
-        return g;
-      }
-    }
-
-    const num = String(servingStr).match(/(\d+)/);
-    if (num) {
-      const g = parseInt(num[1], 10);
-      if (g > 0) {
-        return g;
-      }
-    }
-
-    return undefined;
-  }, [productFromSearch?.source, productFromSearch?.serving_size]);
+    return parseServingSizeFromProduct(
+      productSearchServingSize ? { serving_size: productSearchServingSize } : null
+    );
+  }, [productSearchSource, productSearchServingSize]);
 
   const parsedProductMeasures = useMemo(() => {
     if (isCnfProduct(productFromSearch)) {

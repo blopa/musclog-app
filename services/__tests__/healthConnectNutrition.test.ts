@@ -30,6 +30,14 @@ jest.mock('../healthDataTransform', () => ({
   TimestampConverter: { unixToIso: (timestamp: number) => new Date(timestamp).toISOString() },
 }));
 jest.mock('../healthConnect', () => ({
+  HealthConnectStatus: {
+    NOT_INITIALIZED: 'NOT_INITIALIZED',
+    INITIALIZING: 'INITIALIZING',
+    AVAILABLE: 'AVAILABLE',
+    NOT_SUPPORTED: 'NOT_SUPPORTED',
+    NOT_INSTALLED: 'NOT_INSTALLED',
+    ERROR: 'ERROR',
+  },
   healthConnectService: {
     checkAvailability: (...args: unknown[]) => mockCheckAvailability(...args),
     hasPermissionForRecordType: (...args: unknown[]) => mockHasPermission(...args),
@@ -47,9 +55,11 @@ jest.mock('../nutritionHealthOwnership', () => ({
 import type { NutritionWriteParams } from '../healthConnectNutrition';
 
 // Jest's React Native preset prefers the iOS sibling; explicitly exercise the Android adapter.
-const { writeNutritionLogToHealthConnect, syncNutritionFromHealthConnect } = jest.requireActual<
-  typeof import('../healthConnectNutrition')
->('../healthConnectNutrition.ts');
+const {
+  writeNutritionLogToHealthConnect,
+  deleteNutritionLogsFromHealthConnect,
+  syncNutritionFromHealthConnect,
+} = jest.requireActual<typeof import('../healthConnectNutrition')>('../healthConnectNutrition.ts');
 
 const params: NutritionWriteParams & { externalId: string } = {
   logId: 'log-1',
@@ -71,7 +81,7 @@ function queriedRows(rows: unknown[]) {
 beforeEach(() => {
   jest.resetAllMocks();
   mockGetCollection.mockImplementation(() => queriedRows([{ value: 'true' }]));
-  mockCheckAvailability.mockResolvedValue(true);
+  mockCheckAvailability.mockResolvedValue('AVAILABLE');
   mockHasPermission.mockResolvedValue(true);
   mockInsertRecords.mockResolvedValue(['new-record']);
   mockDeleteRecords.mockResolvedValue(undefined);
@@ -100,7 +110,7 @@ describe('Android nutrition replacement', () => {
     'reports not-written without inserting when %s',
     async (reason) => {
       if (reason === 'unavailable platform') {
-        mockCheckAvailability.mockResolvedValue(false);
+        mockCheckAvailability.mockResolvedValue('NOT_INSTALLED');
       } else if (reason === 'denied permission') {
         mockHasPermission.mockResolvedValue(false);
       } else {
@@ -114,6 +124,14 @@ describe('Android nutrition replacement', () => {
       expect(mockDeleteRecords).not.toHaveBeenCalled();
     }
   );
+
+  it('skips deleting when checkAvailability returns a non-AVAILABLE status enum string', async () => {
+    mockCheckAvailability.mockResolvedValue('NOT_INSTALLED');
+
+    await deleteNutritionLogsFromHealthConnect(['rec-1']);
+
+    expect(mockDeleteRecords).not.toHaveBeenCalled();
+  });
 });
 
 describe('Android nutrition pull deletion policy', () => {

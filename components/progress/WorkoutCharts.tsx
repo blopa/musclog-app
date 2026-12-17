@@ -8,6 +8,7 @@ import { MuscleGroupSets, WorkoutVolumePoint } from '@/database/services/Progres
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 import { getMuscleGroupTranslationKey } from '@/utils/exerciseTranslation';
 
@@ -19,7 +20,7 @@ interface WorkoutChartsProps {
 }
 
 export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: WorkoutChartsProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
   const { formatInteger } = useFormatAppNumber();
@@ -47,7 +48,7 @@ export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: Workout
             tooltipFormatter={(p) => formatInteger(Math.round(p.y))}
             xAxisLabels={getXAxisLabels(
               workoutVolumeHistory.map((p) => ({ x: p.date })),
-              undefined,
+              (x) => formatUtcNormalizedDayIntl(x, i18n.language),
               dateFnsLocale
             )}
           />

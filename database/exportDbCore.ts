@@ -53,6 +53,10 @@ export function selectAllRowsSql(tableName: string, includeDeletedRecords = true
   return `SELECT * FROM ${quoteIdentifier(tableName)}${deletedRecordsClause};`;
 }
 
+export function excludeSoftDeletedRows(rows: Record<string, unknown>[]): Record<string, unknown>[] {
+  return rows.filter((row) => row.deleted_at == null || row.deleted_at === '');
+}
+
 const CYCLE_PAYLOAD_TABLES = new Set(['cycle_periods', 'cycle_day_logs', 'cycle_contexts']);
 
 function addAsyncStorageDump(dbData: ExportDump, snapshot?: AsyncStorageDump): void {
@@ -188,7 +192,8 @@ export async function dumpDatabaseWithQueryRunner(
       continue;
     }
 
-    capturedRows[tableName] = await queryRunner(selectAllRowsSql(tableName, includeDeletedRecords));
+    const rows = await queryRunner(selectAllRowsSql(tableName, includeDeletedRecords));
+    capturedRows[tableName] = includeDeletedRecords ? rows : excludeSoftDeletedRows(rows);
   }
 
   return dumpRowsToJson(capturedRows, encryptionPhrase, {

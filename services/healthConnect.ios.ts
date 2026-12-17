@@ -9,8 +9,11 @@ import type {
   ObjectTypeIdentifier,
   SampleTypeIdentifierWriteable,
 } from '@kingstinct/react-native-healthkit/types';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Device from 'expo-device';
 import { Linking, Platform } from 'react-native';
+
+import { HEALTHKIT_REQUESTED_READ_TYPE_IDS } from '@/constants/misc';
 
 import {
   HealthConnectError,
@@ -47,13 +50,13 @@ export type HealthRecordType =
 
 export type HealthPermission = { accessType: 'read' | 'write'; recordType: HealthRecordType };
 
-export const REQUIRED_PERMISSIONS: HealthPermission[] = [
-  ...REQUIRED_HEALTH_PERMISSIONS,
-] as HealthPermission[];
-
-const REQUIRED_READ_PERMISSIONS = REQUIRED_PERMISSIONS.filter(
-  (permission) => permission.accessType === 'read'
-);
+const DIETARY_NUTRITION_TYPES: SampleTypeIdentifierWriteable[] = [
+  'HKQuantityTypeIdentifierDietaryEnergyConsumed',
+  'HKQuantityTypeIdentifierDietaryProtein',
+  'HKQuantityTypeIdentifierDietaryCarbohydrates',
+  'HKQuantityTypeIdentifierDietaryFatTotal',
+  'HKQuantityTypeIdentifierDietaryFiber',
+];
 
 function hkReadTypesForRecord(recordType: string): ObjectTypeIdentifier[] {
   switch (recordType) {
@@ -66,7 +69,7 @@ function hkReadTypesForRecord(recordType: string): ObjectTypeIdentifier[] {
     case 'LeanBodyMass':
       return ['HKQuantityTypeIdentifierLeanBodyMass'];
     case 'Nutrition':
-      return ['HKCorrelationTypeIdentifierFood'];
+      return [...DIETARY_NUTRITION_TYPES];
     case 'BasalMetabolicRate':
       return ['HKQuantityTypeIdentifierBasalEnergyBurned'];
     case 'TotalCaloriesBurned':
@@ -94,13 +97,25 @@ function hkWriteTypesForRecord(recordType: string): SampleTypeIdentifierWriteabl
     case 'LeanBodyMass':
       return ['HKQuantityTypeIdentifierLeanBodyMass'];
     case 'Nutrition':
-      return ['HKCorrelationTypeIdentifierFood'];
+      return [...DIETARY_NUTRITION_TYPES];
     case 'ExerciseSession':
       return [WorkoutTypeIdentifier as unknown as SampleTypeIdentifierWriteable];
     default:
       return [];
   }
 }
+
+export const REQUIRED_PERMISSIONS: HealthPermission[] = REQUIRED_HEALTH_PERMISSIONS.filter(
+  (permission) =>
+    (permission.accessType === 'read'
+      ? hkReadTypesForRecord(permission.recordType)
+      : hkWriteTypesForRecord(permission.recordType)
+    ).length > 0
+) as HealthPermission[];
+
+const REQUIRED_READ_PERMISSIONS = REQUIRED_PERMISSIONS.filter(
+  (permission) => permission.accessType === 'read'
+);
 
 function allAuthTypesForRequest(): {
   toRead: ObjectTypeIdentifier[];
@@ -116,12 +131,6 @@ function allAuthTypesForRequest(): {
       hkWriteTypesForRecord(p.recordType).forEach((id) => toShareSet.add(id));
     }
   }
-
-  toShareSet.add('HKQuantityTypeIdentifierDietaryEnergyConsumed');
-  toShareSet.add('HKQuantityTypeIdentifierDietaryProtein');
-  toShareSet.add('HKQuantityTypeIdentifierDietaryCarbohydrates');
-  toShareSet.add('HKQuantityTypeIdentifierDietaryFatTotal');
-  toShareSet.add('HKQuantityTypeIdentifierDietaryFiber');
 
   return {
     toRead: Array.from(toReadSet),
@@ -149,6 +158,8 @@ class HealthKitBridgeService {
   private status: HealthConnectStatus = HealthConnectStatus.NOT_INITIALIZED;
   private initializationPromise: Promise<void> | null = null;
   private requestedReadTypeIds = new Set<ObjectTypeIdentifier>();
+  private requestedReadTypeIdsHydrated = false;
+  private hydratePromise: Promise<void> | null = null;
 
   getStatus(): HealthConnectStatus {
     return this.status;
@@ -211,20 +222,27 @@ class HealthKitBridgeService {
     await this.ensureInitialized();
 
     const toRead = new Set<ObjectTypeIdentifier>();
+    const toShare = new Set<SampleTypeIdentifierWriteable>();
     const requestedReadPermissions = permissions.filter((p) => p.accessType === 'read');
+    const requestedWritePermissions = permissions.filter((p) => p.accessType === 'write');
 
     for (const p of requestedReadPermissions) {
       hkReadTypesForRecord(p.recordType).forEach((id) => toRead.add(id));
     }
 
+    for (const p of requestedWritePermissions) {
+      hkWriteTypesForRecord(p.recordType).forEach((id) => toShare.add(id));
+    }
+
     const authorizationRequested = Device.isDevice
-      ? await requestAuthorization({ toRead: Array.from(toRead) })
+      ? await requestAuthorization({
+          toRead: Array.from(toRead),
+          toShare: Array.from(toShare),
+        })
       : true;
 
-    if (authorizationRequested) {
-      for (const id of toRead) {
-        this.requestedReadTypeIds.add(id);
-      }
+    if (authorizationRequested && toRead.size > 0) {
+      await this.rememberRequestedReadTypes(toRead);
     }
 
     const granted: HealthPermission[] = [];
@@ -232,6 +250,19 @@ class HealthKitBridgeService {
 
     for (const p of requestedReadPermissions) {
       const ok = authorizationRequested && hkReadTypesForRecord(p.recordType).length > 0;
+      if (ok) {
+        granted.push(p);
+      } else {
+        denied.push(p);
+      }
+    }
+
+    for (const p of requestedWritePermissions) {
+      const ids = hkWriteTypesForRecord(p.recordType);
+      const ok =
+        authorizationRequested &&
+        ids.length > 0 &&
+        (!Device.isDevice || hasWriteAuthorization(ids));
       if (ok) {
         granted.push(p);
       } else {
@@ -253,9 +284,7 @@ class HealthKitBridgeService {
       toRead: [...toRead, ...PROFILE_CHARACTERISTIC_TYPES],
     });
     if (requested) {
-      for (const id of toRead) {
-        this.requestedReadTypeIds.add(id);
-      }
+      await this.rememberRequestedReadTypes(toRead);
     }
 
     return requested;
@@ -263,12 +292,18 @@ class HealthKitBridgeService {
 
   async requestFullAuthorization(): Promise<boolean> {
     await this.ensureInitialized();
-    const { toRead } = allAuthTypesForRequest();
+    const { toRead, toShare } = allAuthTypesForRequest();
     if (!Device.isDevice) {
+      await this.rememberRequestedReadTypes(toRead);
       return true;
     }
 
-    return requestAuthorization({ toRead });
+    const requested = await requestAuthorization({ toRead, toShare });
+    if (requested) {
+      await this.rememberRequestedReadTypes(toRead);
+    }
+
+    return requested;
   }
 
   async getGrantedPermissions(): Promise<HealthPermission[]> {
@@ -371,11 +406,62 @@ class HealthKitBridgeService {
   }
 
   private async ensureInitialized(): Promise<void> {
-    if (this.status === HealthConnectStatus.AVAILABLE) {
+    if (this.status !== HealthConnectStatus.AVAILABLE) {
+      await this.initializeHealthConnect();
+    }
+
+    await this.hydrateRequestedReadTypeIds();
+  }
+
+  private async hydrateRequestedReadTypeIds(): Promise<void> {
+    if (this.requestedReadTypeIdsHydrated) {
       return;
     }
 
-    await this.initializeHealthConnect();
+    if (this.hydratePromise) {
+      return this.hydratePromise;
+    }
+
+    this.hydratePromise = (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(HEALTHKIT_REQUESTED_READ_TYPE_IDS);
+        if (raw) {
+          const parsed: unknown = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            for (const id of parsed) {
+              if (typeof id === 'string') {
+                this.requestedReadTypeIds.add(id as ObjectTypeIdentifier);
+              }
+            }
+          }
+        }
+      } catch {
+      } finally {
+        this.requestedReadTypeIdsHydrated = true;
+        this.hydratePromise = null;
+      }
+    })();
+
+    return this.hydratePromise;
+  }
+
+  private async rememberRequestedReadTypes(ids: Iterable<ObjectTypeIdentifier>): Promise<void> {
+    for (const id of ids) {
+      this.requestedReadTypeIds.add(id);
+    }
+
+    await this.persistRequestedReadTypeIds();
+  }
+
+  private async persistRequestedReadTypeIds(): Promise<void> {
+    try {
+      await AsyncStorage.setItem(
+        HEALTHKIT_REQUESTED_READ_TYPE_IDS,
+        JSON.stringify(Array.from(this.requestedReadTypeIds))
+      );
+    } catch {
+      // Best-effort persistence
+    }
   }
 }
 

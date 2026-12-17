@@ -84,9 +84,30 @@ export default class SavedForLaterItem extends Model {
     return this.amount;
   }
 
+  private async isPerServing(): Promise<boolean> {
+    if (this.foodId) {
+      try {
+        const food = await this.food;
+        if (food?.nutritionBasis === 'per_serving') {
+          return true;
+        }
+      } catch {}
+    }
+
+    if (this.portionId) {
+      try {
+        const portion = await this.portion;
+        if (portion && portion.gramWeight == null) {
+          return true;
+        }
+      } catch {}
+    }
+
+    return false;
+  }
+
   async getNutrients() {
-    const totalGrams = await this.getGramWeight();
-    const scale = totalGrams / 100;
+    const scale = (await this.isPerServing()) ? this.amount : (await this.getGramWeight()) / 100;
     const s = await this.getDecryptedSnapshot();
     return {
       calories: (s.loggedCalories ?? 0) * scale,

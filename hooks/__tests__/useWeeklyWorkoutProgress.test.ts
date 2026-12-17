@@ -9,6 +9,7 @@ import { database } from '@/database';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
+import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 
 jest.mock('@nozbe/watermelondb', () => ({
@@ -100,7 +101,7 @@ describe('useWeeklyWorkoutProgress', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.workoutsThisWeek).toBe(3);
     expect(result.current.weeklyGoal).toBe(4);
-    expect((mockGetCount.mock.calls[0][0] as Date).getTime()).toBe(DATE.getTime());
+    expect((mockGetCount.mock.calls[0][0] as Date).getTime()).toBe(localDayStartMs(DATE));
   });
 
   it('reports a null weekly goal when no consistency goal is active', async () => {
@@ -181,5 +182,20 @@ describe('useWeeklyWorkoutProgress', () => {
     unmount();
 
     expect(unsubscribe).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not re-run loads in a loop when called with no date argument', async () => {
+    mockTables();
+
+    const { result } = renderHook(() => useWeeklyWorkoutProgress());
+
+    for (let i = 0; i < 5; i++) {
+      act(() => jest.advanceTimersByTime(1));
+      await flush();
+    }
+
+    expect(result.current.isLoading).toBe(false);
+    expect(mockGetCount).toHaveBeenCalledTimes(1);
+    expect(database.get).toHaveBeenCalledTimes(2);
   });
 });

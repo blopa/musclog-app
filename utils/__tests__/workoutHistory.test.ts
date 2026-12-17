@@ -167,6 +167,13 @@ describe('getWorkoutIcon', () => {
     expect(getWorkoutIcon(theme, '').iconBgColor).toBe(theme.colors.status.indigo);
   });
 
+  it('does not read "run" or "leg" inside other words', () => {
+    expect(getWorkoutIcon(theme, 'Crunches').icon).toBe(Dumbbell);
+    expect(getWorkoutIcon(theme, 'Trunk strength').icon).toBe(Dumbbell);
+    expect(getWorkoutIcon(theme, 'Allegro').icon).toBe(Dumbbell);
+    expect(getWorkoutIcon(theme, 'Crunches', 'strength').icon).toBe(Dumbbell);
+  });
+
   it('checks cardio before legs, so a name matching both is cardio', () => {
     expect(getWorkoutIcon(theme, 'Leg Cardio Circuit').icon).toBe(Activity);
   });
@@ -180,9 +187,11 @@ describe('classifying a log by its stored type', () => {
     expect(getWorkoutIcon(theme, 'Caminhada', 'cardio').icon).toBe(Activity);
   });
 
-  it('only cardio is authoritative: other stored types still defer to the name', () => {
-    expect(getWorkoutTypeFromName('HIIT Blast', 'strength')).toBe('hiit');
-    expect(getWorkoutTypeFromName('Push Day', 'free')).toBe('strength');
+  it('honors recognized stored types before falling back to the name', () => {
+    expect(getWorkoutTypeFromName('HIIT Blast', 'strength')).toBe('strength');
+    expect(getWorkoutTypeFromName('Morning Run', 'free')).toBe('strength');
+    expect(getWorkoutTypeFromName('Push Day', 'flexibility')).toBe('yoga');
+    expect(getWorkoutTypeFromName('Push Day', 'calisthenics')).toBe('strength');
     expect(getWorkoutTypeFromName('Push Day', null)).toBe('strength');
   });
 });
@@ -199,6 +208,7 @@ describe('getWorkoutTypeFromName', () => {
   it('defaults to strength for unclassified and empty names', () => {
     expect(getWorkoutTypeFromName('Push Day')).toBe('strength');
     expect(getWorkoutTypeFromName('')).toBe('strength');
+    expect(getWorkoutTypeFromName('Crunches')).toBe('strength');
   });
 
   it('resolves keyword collisions in declaration order (cardio wins over hiit)', () => {
@@ -405,6 +415,27 @@ describe('processWorkouts', () => {
     ]);
   });
 
+  it('uses exact elapsed seconds when calculating cardio pace', async () => {
+    const [item] = await processWorkouts(
+      [
+        workoutLog({
+          type: 'cardio',
+          activity: 'run',
+          distanceM: 5000,
+          completedAt: STARTED_AT + 59_000,
+        }),
+      ],
+      ALL_WORKOUTS,
+      t,
+      'metric',
+      theme
+    );
+
+    expect(item.stats.find((stat) => stat.label === 'pastWorkoutHistory.stats.pace')?.value).toBe(
+      '0:12 /km'
+    );
+  });
+
   it('files a cardio log under the cardio type filter whatever its name', async () => {
     const result = await processWorkouts(
       [workoutLog({ workoutName: 'Caminhada', type: 'cardio', activity: 'walk', distanceM: 3000 })],
@@ -505,6 +536,30 @@ describe('processWorkouts', () => {
     const result = await processWorkouts(
       [workoutLog()],
       { ...ALL_WORKOUTS, muscleGroups: ['upper-back'] },
+      t,
+      'metric',
+      theme
+    );
+
+    expect(result).toHaveLength(1);
+  });
+
+  it.each([
+    ['Biceps', 'arms'],
+    ['Quads', 'legs'],
+    ['Abs', 'core'],
+  ])('matches %s to the %s muscle family filter', async (muscleGroup, filter) => {
+    stubTables({
+      workout_log_exercises: [{ id: 'le-1', exerciseId: 'ex-1' }],
+      workout_log_sets: [
+        { logExerciseId: 'le-1', completionStatus: 'performed', difficultyLevel: 5 },
+      ],
+      exercises: [{ muscleGroup }],
+    });
+
+    const result = await processWorkouts(
+      [workoutLog()],
+      { ...ALL_WORKOUTS, muscleGroups: [filter] },
       t,
       'metric',
       theme

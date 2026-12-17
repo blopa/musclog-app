@@ -21,6 +21,7 @@ import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { mergeQuickSetupData } from '@/services/quickSetup';
+import { handleError } from '@/utils/handleError';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { isPlated } from '@/utils/skin';
 
@@ -53,7 +54,9 @@ export default function QuickGoalsScreen() {
       await mergeQuickSetupData({ fitnessGoal, weightGoal });
       router.navigate(toHref(routeAfter('quick', trackingFocus, 'goals')));
     } catch (e) {
-      console.error('Error saving quick goals:', e);
+      handleError(e, 'quickGoals.handleContinue', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     } finally {
       setIsSaving(false);
     }

@@ -116,6 +116,25 @@ describe('useWorkTimer', () => {
     expect(notifications.cancelWorkTimerNotification).toHaveBeenCalled();
   });
 
+  it('cancels a running countdown when unmounted so the alert does not linger after workout ends', () => {
+    const { result, unmount } = setup();
+    act(() => result.current.open());
+    act(() => result.current.start());
+    notifications.cancelWorkTimerNotification.mockClear();
+
+    unmount();
+
+    expect(notifications.cancelWorkTimerNotification).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not cancel the work timer notification on unmount when idle', () => {
+    const { unmount } = setup();
+
+    unmount();
+
+    expect(notifications.cancelWorkTimerNotification).not.toHaveBeenCalled();
+  });
+
   describe('rest handoff', () => {
     const runOut = (onFinish: () => boolean) => {
       const hook = setup(onFinish);

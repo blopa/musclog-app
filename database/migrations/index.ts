@@ -43,6 +43,8 @@ import migrationV41 from '@/database/migrations/2026/12/migration-v41';
 import migrationV42 from '@/database/migrations/2026/12/migration-v42';
 import migrationV43 from '@/database/migrations/2026/12/migration-v43';
 import migrationV44 from '@/database/migrations/2026/12/migration-v44';
+import migrationV45 from '@/database/migrations/2026/12/migration-v45';
+import migrationV46 from '@/database/migrations/2026/12/migration-v46';
 
 export const migrations = schemaMigrations({
   migrations: [
@@ -50,17 +52,11 @@ export const migrations = schemaMigrations({
     // unsafeExecuteSql is ignored by the LokiJS adapter (web) — the JS fallback
     // in app/_layout.tsx covers that platform.
     migrationV2,
-
     migrationV3,
-
     migrationV4,
-
     migrationV5,
-
     migrationV6,
-
     migrationV7,
-
     migrationV8,
     migrationV9,
     migrationV10,
@@ -79,17 +75,11 @@ export const migrations = schemaMigrations({
     migrationV23,
     migrationV24,
     migrationV25,
-
     migrationV26,
-
     migrationV27,
-
     migrationV28,
-
     migrationV29,
-
     migrationV30,
-
     migrationV31,
     migrationV32,
     migrationV33,
@@ -104,5 +94,7 @@ export const migrations = schemaMigrations({
     migrationV42,
     migrationV43,
     migrationV44,
+    migrationV45,
+    migrationV46,
   ],
 });

@@ -272,6 +272,92 @@ describe('WorkoutAnalytics', () => {
 
       expect(records).toHaveLength(0);
     });
+
+    it('detects weight PR from maxWeightSet even when a lighter set has higher volume', async () => {
+      const fixture = buildFixture({
+        exercises: [benchPress],
+        sets: [
+          { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 },
+          { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 120, reps: 1 },
+          { exerciseId: 'ex-1', workoutLogId: 'workout-2', weight: 110, reps: 10 },
+        ],
+        workouts: [
+          { id: 'workout-1', startedAt: Date.now() },
+          { id: 'workout-2', startedAt: Date.now() - 1000, completedAt: Date.now() - 500 },
+        ],
+      });
+      installFixture(fixture);
+
+      const records = await WorkoutAnalytics.detectPersonalRecords(fixture.workout_logs[0] as any);
+
+      const weightPR = records.find((r) => r.type === 'weight');
+      expect(weightPR).toBeDefined();
+      expect(weightPR?.newRecord.weight).toBe(120);
+      expect(weightPR?.previousBest.weight).toBe(110);
+    });
+
+    it('detects reps PR from maxRepsSet even when a heavier set has higher volume', async () => {
+      const fixture = buildFixture({
+        exercises: [benchPress],
+        sets: [
+          { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 },
+          { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 60, reps: 15 },
+          { exerciseId: 'ex-1', workoutLogId: 'workout-2', weight: 100, reps: 12 },
+        ],
+        workouts: [
+          { id: 'workout-1', startedAt: Date.now() },
+          { id: 'workout-2', startedAt: Date.now() - 1000, completedAt: Date.now() - 500 },
+        ],
+      });
+      installFixture(fixture);
+
+      const records = await WorkoutAnalytics.detectPersonalRecords(fixture.workout_logs[0] as any);
+
+      const repsPR = records.find((r) => r.type === 'reps');
+      expect(repsPR).toBeDefined();
+      expect(repsPR?.newRecord.reps).toBe(15);
+      expect(repsPR?.previousBest.reps).toBe(12);
+    });
+
+    it('ignores soft-deleted historical workout logs when detecting PRs', async () => {
+      const fixture = buildFixture({
+        exercises: [benchPress],
+        sets: [
+          { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 },
+          { exerciseId: 'ex-1', workoutLogId: 'workout-2', weight: 150, reps: 10 },
+        ],
+        workouts: [
+          { id: 'workout-1', startedAt: Date.now() },
+          { id: 'workout-2', startedAt: Date.now() - 1000, completedAt: Date.now() - 500 },
+        ],
+      });
+      fixture.workout_logs[1]._raw.deleted_at = Date.now() - 100;
+      installFixture(fixture);
+
+      const records = await WorkoutAnalytics.detectPersonalRecords(fixture.workout_logs[0] as any);
+
+      expect(records).toHaveLength(1);
+      expect(records[0].type).toBe('volume');
+      expect(records[0].previousBest.volume).toBe(0);
+    });
+
+    it('chunks large historical queries into <=300 ids per statement', async () => {
+      const sets = [{ exerciseId: 'ex-1', workoutLogId: 'workout-current', weight: 200, reps: 10 }];
+      const workouts: any[] = [{ id: 'workout-current', startedAt: 1_000_000 }];
+      for (let i = 0; i < 350; i++) {
+        const wId = `hist-${i}`;
+        sets.push({ exerciseId: 'ex-1', workoutLogId: wId, weight: 80, reps: 5 });
+        workouts.push({ id: wId, startedAt: 1000 + i, completedAt: 1500 + i });
+      }
+      const fixture = buildFixture({ exercises: [benchPress], sets, workouts });
+      installFixture(fixture);
+
+      const records = await WorkoutAnalytics.detectPersonalRecords(fixture.workout_logs[0] as any);
+
+      expect(records.some((r) => r.type === 'weight')).toBe(true);
+      const oneOfCalls = (require('@nozbe/watermelondb').Q.oneOf as jest.Mock).mock.calls;
+      expect(oneOfCalls.every((call) => call[0].length <= 300)).toBe(true);
+    });
   });
 
   describe('warm-up sets', () => {

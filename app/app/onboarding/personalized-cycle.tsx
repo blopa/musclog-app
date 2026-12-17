@@ -16,6 +16,7 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { CYCLE_TRACKING_CHOICES, type CycleTrackingMode } from '@/utils/cycle/trackingMode';
+import { handleError } from '@/utils/handleError';
 import { readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { onboardingProgress, routeAfterCycleQuestion, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
@@ -48,7 +49,9 @@ export default function PersonalizedCycleScreen() {
         )
       );
     } catch (e) {
-      console.error('Error in personalized cycle screen:', e);
+      handleError(e, 'personalizedCycle.handleContinue', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     } finally {
       setIsSaving(false);
     }

@@ -140,6 +140,28 @@ describe('usdaMapper', () => {
       expect(result.description).toBe('Acme • 250 kcal per 4 oz');
     });
 
+    it('labels per-100g/100ml nutrients accurately even when Branded servingSize differs', () => {
+      const gramsBranded = mapUSDAFoodToUnified({
+        fdcId: 13,
+        description: 'Crackers',
+        brandOwner: 'Acme',
+        servingSize: 28,
+        servingSizeUnit: 'g',
+        foodNutrients: nutrients({ 1008: 500 }),
+      } as any);
+      expect(gramsBranded.description).toBe('Acme • 500 kcal per 100 g');
+
+      const mlBranded = mapUSDAFoodToUnified({
+        fdcId: 14,
+        description: 'Milk',
+        brandOwner: 'Acme',
+        servingSize: 240,
+        servingSizeUnit: 'ml',
+        foodNutrients: nutrients({ 1008: 60 }),
+      } as any);
+      expect(mlBranded.description).toBe('Acme • 60 kcal per 100 ml');
+    });
+
     it('carries no quality badges at all — USDA has no Nutri-Score / Eco-Score / NOVA data', () => {
       const result = mapUSDAFoodToUnified({
         fdcId: 12,

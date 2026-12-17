@@ -114,6 +114,7 @@ export function WidgetSync() {
           NutritionGoalService.getGoalForDate(date),
         ]);
         const resolved = goal ? ((await NutritionTargetService.resolve(goal, date)) ?? goal) : null;
+
         return {
           date,
           snapshot: buildNutritionWidgetSnapshot({
@@ -130,6 +131,7 @@ export function WidgetSync() {
       ({ date, snapshot }) => publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot),
       report
     );
+
     const cycleQueue = createWidgetRefreshQueue(
       async () => {
         await waitForDbReady();
@@ -146,6 +148,7 @@ export function WidgetSync() {
       ({ date, snapshot }) => publishDaily(CycleWidget, date, snapshot, expiredCycleWidgetSnapshot),
       report
     );
+
     const activityQueue = createWidgetRefreshQueue(
       async () => {
         await waitForDbReady();
@@ -164,6 +167,7 @@ export function WidgetSync() {
         publishDaily(ActivityHeatmapWidget, date, snapshot, expiredActivityWidgetSnapshot),
       report
     );
+
     const cameraQueue = createWidgetRefreshQueue(
       sharedCameraImage,
       (imageUri) =>
@@ -175,18 +179,14 @@ export function WidgetSync() {
         }),
       report
     );
+
+    const queues = [nutritionQueue, cycleQueue, activityQueue, cameraQueue];
     const refresh = () => {
-      void nutritionQueue.refresh();
-      void cycleQueue.refresh();
-      void activityQueue.refresh();
-      void cameraQueue.refresh();
+      queues.forEach((queue) => void queue.refresh());
     };
 
     const dispose = () => {
-      nutritionQueue.dispose();
-      cycleQueue.dispose();
-      activityQueue.dispose();
-      cameraQueue.dispose();
+      queues.forEach((queue) => queue.dispose());
     };
 
     const unsubscribe = widgetEvents.onNutritionWidgetUpdate(() => {
@@ -198,7 +198,7 @@ export function WidgetSync() {
     const unsubscribeActivity = subscribeToActivityChanges(() => {
       void activityQueue.refresh();
     });
-    const unsubscribeReset = widgetEvents.onReset(dispose);
+    const unsubscribeReset = widgetEvents.onReset(() => queues.forEach((queue) => queue.reset()));
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         refresh();

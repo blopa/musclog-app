@@ -2,11 +2,56 @@
  * @jest-environment jsdom
  */
 
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 
 import { HomeBody, type HomeBodyProps } from '@/components/home/HomeBody';
 import { homeSections } from '@/components/home/homeSections';
+import type { AppLockScope } from '@/constants/settings';
 import type { TrackingFocus } from '@/constants/trackingFocus';
+
+const mockUnlock = jest.fn(async () => true);
+let mockLockedScopes = new Set<AppLockScope>();
+let mockLockPending = false;
+
+jest.mock('@/context/AppLockContext', () => ({
+  useAppLock: () => ({
+    isLocked: (scope: AppLockScope) => mockLockPending || mockLockedScopes.has(scope),
+    pending: mockLockPending,
+    unlock: mockUnlock,
+    runWhenUnlocked: (scope: AppLockScope, action: () => void) => {
+      if (mockLockPending || mockLockedScopes.has(scope)) {
+        void mockUnlock().then((ok: boolean) => {
+          if (ok) {
+            action();
+          }
+        });
+        return;
+      }
+
+      action();
+    },
+  }),
+}));
+
+jest.mock('lucide-react-native', () => ({
+  Lock: () => <span data-testid="lock-icon" />,
+}));
+jest.mock('@/hooks/useTheme', () => ({
+  useTheme: () => ({
+    iconSize: { lg: 20 },
+    colors: { text: { secondary: '#888' } },
+  }),
+}));
+jest.mock('@/components/cards/GenericCard', () => ({
+  GenericCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+jest.mock('@/components/theme/Button', () => ({
+  Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
+    <button type="button" onClick={onPress}>
+      {label}
+    </button>
+  ),
+}));
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -144,6 +189,11 @@ function ids(container: HTMLElement) {
 }
 
 describe('HomeBody', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockLockedScopes = new Set();
+    mockLockPending = false;
+  });
   it('draws every section for both areas', () => {
     const { container } = render(<HomeBody {...props('both')} />);
 
@@ -218,5 +268,50 @@ describe('HomeBody', () => {
     );
 
     expect(queryByTestId('footer')).toBeNull();
+  });
+
+  it('hides nutrition summary, eaten calories, water prompt, and recent foods when nutrition is locked', () => {
+    mockLockedScopes = new Set(['nutrition']);
+    const { container, getByTestId, queryByTestId } = render(<HomeBody {...props('both')} />);
+
+    expect(queryByTestId('daily-summary')).toBeNull();
+    expect(queryByTestId('recent-foods')).toBeNull();
+    expect(queryByTestId('water-prompt')).toBeNull();
+    expect(getByTestId('footer').getAttribute('data-consumed')).toBe('null');
+    expect(getByTestId('workout-today')).not.toBeNull();
+    expect(getByTestId('recent-workouts')).not.toBeNull();
+    expect(ids(container)).toContain('home-locked-nutrition');
+
+    fireEvent.click(getByTestId('home-locked-nutrition').querySelector('button')!);
+    expect(mockUnlock).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides workout today, weekly workout summary, and recent workouts when workout is locked', () => {
+    mockLockedScopes = new Set(['workout']);
+    const { getByTestId, queryByTestId, rerender } = render(<HomeBody {...props('both')} />);
+
+    expect(queryByTestId('workout-today')).toBeNull();
+    expect(queryByTestId('recent-workouts')).toBeNull();
+    expect(getByTestId('daily-summary')).not.toBeNull();
+    expect(getByTestId('recent-foods')).not.toBeNull();
+    expect(getByTestId('home-locked-workout')).not.toBeNull();
+
+    rerender(
+      <HomeBody {...props('both', { sections: homeSections('both', 'weekly_streak', true) })} />
+    );
+    expect(queryByTestId('weekly-summary')).toBeNull();
+    expect(getByTestId('home-locked-workout')).not.toBeNull();
+  });
+
+  it('suppresses locked sections without flashing lock cards while lock settings are pending', () => {
+    mockLockPending = true;
+    const { queryByTestId } = render(<HomeBody {...props('both')} />);
+
+    expect(queryByTestId('daily-summary')).toBeNull();
+    expect(queryByTestId('recent-foods')).toBeNull();
+    expect(queryByTestId('workout-today')).toBeNull();
+    expect(queryByTestId('recent-workouts')).toBeNull();
+    expect(queryByTestId('home-locked-nutrition')).toBeNull();
+    expect(queryByTestId('home-locked-workout')).toBeNull();
   });
 });

@@ -9,7 +9,11 @@ import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
-import { type EnrichedWorkoutLogSet, WorkoutService } from '@/database/services/WorkoutService';
+import {
+  type EnrichedWorkoutLogSet,
+  WorkoutService,
+  type WorkoutSetUpdate,
+} from '@/database/services/WorkoutService';
 import { type Theme } from '@/theme';
 
 import { isCardioActivity } from './cardioEnergy';
@@ -49,6 +53,8 @@ export type WorkoutExercise = Pick<Exercise, 'id' | 'name'> & {
 export type WorkoutDetailData = {
   name: string;
   date: Date;
+  startedAt: number | null;
+  completedAt: number | null;
   totalTime: number;
   volume: number;
   calories: number;
@@ -204,14 +210,11 @@ export async function transformWorkoutToDetailData(
 
   const workoutExercises: WorkoutExercise[] = exerciseEntries.map(([exerciseId, exerciseSets]) => {
     const exercise = exerciseMap.get(exerciseId);
-    if (!exercise) {
-      throw new Error(`Exercise ${exerciseId} not found`);
-    }
-
-    const isBodyweight = exercise.equipmentType?.toLowerCase().includes('bodyweight') || false;
+    const exerciseName = exercise?.name ?? t('exercises.manageExerciseData.unknownExercise');
+    const isBodyweight = exercise?.equipmentType?.toLowerCase().includes('bodyweight') || false;
     const exerciseUnits = unitsForExercise?.(exerciseId) ?? units;
 
-    const iconData = getWorkoutIcon(theme, exercise.name ?? '');
+    const iconData = getWorkoutIcon(theme, exerciseName);
     const sortedSets = exerciseSets.sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
 
     let workingSetNumber = 0;
@@ -242,8 +245,8 @@ export async function transformWorkoutToDetailData(
 
     return {
       id: exerciseId,
-      name: exercise.name ?? '',
-      muscleGroup: exercise.muscleGroup ?? null,
+      name: exerciseName,
+      muscleGroup: exercise?.muscleGroup ?? null,
       timeSpent,
       iconColor: iconData.iconBgColor,
       iconBgColor: iconData.iconBgOpacity,
@@ -265,6 +268,8 @@ export async function transformWorkoutToDetailData(
   return {
     name: workoutLog.workoutName ?? '',
     date: workoutDate,
+    startedAt: workoutLog.startedAt,
+    completedAt: workoutLog.completedAt ?? null,
     totalTime: durationMinutes,
     volume: workoutLog.totalVolume || 0,
     calories: workoutLog.caloriesBurned || 0,
@@ -273,4 +278,97 @@ export async function transformWorkoutToDetailData(
     volumeTrend,
     exercises: workoutExercises,
   };
+}
+
+export type EditedExerciseSetInput = {
+  id: string;
+  weightKg: number;
+  reps: number;
+  partialReps: number;
+  rest: number;
+  repsInReserve: number;
+  rirRecorded?: boolean;
+};
+
+export function buildEditedExerciseSetUpdates(
+  rawSets: readonly Pick<EnrichedWorkoutLogSet, 'id' | 'exerciseId' | 'setOrder'>[],
+  orderedExerciseIds: readonly string[],
+  editingExerciseId: string,
+  updatedSets: readonly EditedExerciseSetInput[]
+): { updates: WorkoutSetUpdate[]; deletedSetIds: string[] } {
+  const existingIds = new Set(rawSets.map((rs) => rs.id));
+  const originalSets = rawSets
+    .filter((rs) => rs.exerciseId === editingExerciseId)
+    .sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
+
+  const deletedSetIds = originalSets
+    .filter((os) => !updatedSets.some((us) => us.id === os.id))
+    .map((os) => os.id);
+
+  const exerciseOrderIds: string[] = [];
+  const seenExerciseIds = new Set<string>();
+  for (const id of orderedExerciseIds) {
+    if (id && !seenExerciseIds.has(id)) {
+      seenExerciseIds.add(id);
+      exerciseOrderIds.push(id);
+    }
+  }
+
+  for (const set of rawSets) {
+    if (set.exerciseId && !seenExerciseIds.has(set.exerciseId)) {
+      seenExerciseIds.add(set.exerciseId);
+      exerciseOrderIds.push(set.exerciseId);
+    }
+  }
+
+  if (!seenExerciseIds.has(editingExerciseId)) {
+    exerciseOrderIds.push(editingExerciseId);
+  }
+
+  const updates: WorkoutSetUpdate[] = [];
+  let nextSetOrder = 1;
+
+  for (const exerciseId of exerciseOrderIds) {
+    if (exerciseId === editingExerciseId) {
+      for (const s of updatedSets) {
+        const setOrder = nextSetOrder++;
+        const isNew = !existingIds.has(s.id);
+        const fields = {
+          setId: s.id,
+          reps: s.reps,
+          weight: s.weightKg,
+          partials: s.partialReps,
+          restTimeAfter: s.rest,
+          repsInReserve: s.rirRecorded === false ? null : s.repsInReserve,
+          setOrder,
+        };
+
+        updates.push(
+          isNew
+            ? {
+                ...fields,
+                exerciseId: editingExerciseId,
+                completionStatus: 'performed',
+                isNew: true,
+              }
+            : fields
+        );
+      }
+
+      continue;
+    }
+
+    const otherSets = rawSets
+      .filter((rs) => rs.exerciseId === exerciseId)
+      .sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
+
+    for (const set of otherSets) {
+      const setOrder = nextSetOrder++;
+      if ((set.setOrder ?? 0) !== setOrder) {
+        updates.push({ setId: set.id, setOrder });
+      }
+    }
+  }
+
+  return { updates, deletedSetIds };
 }

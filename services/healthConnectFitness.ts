@@ -15,7 +15,7 @@ import { hasWeighInTwin } from '@/database/services/weighInTwins';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 
-import { healthConnectService } from './healthConnect';
+import { healthConnectService, HealthConnectStatus } from './healthConnect';
 import { RETRY_CONFIG } from './healthConnectErrors';
 import {
   DataValidator,
@@ -105,7 +105,7 @@ export async function writeUserMetricToHealthConnect(
   }
 
   const isAvailable = await healthConnectService.checkAvailability();
-  if (!isAvailable) {
+  if (isAvailable !== HealthConnectStatus.AVAILABLE) {
     return undefined;
   }
 

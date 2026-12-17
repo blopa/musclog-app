@@ -2,6 +2,9 @@
 import {
   ANALYTICS_CONSENT_STORAGE_KEY,
   ensureAnalytics,
+  getAnalyticsConsent,
+  resetAnalyticsConsent,
+  setAnalyticsConsent,
   trackAnalyticsEvent,
 } from '../websiteAnalytics.web';
 
@@ -35,5 +38,19 @@ describe('website gtag stub', () => {
 
     expect(commands).toEqual(expect.arrayContaining(['js', 'config', 'event']));
     expect(window.dataLayer.every(isArgumentsObject)).toBe(true);
+  });
+
+  it('handles blocked localStorage without crashing', () => {
+    const blocked = () => {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    };
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(blocked);
+
+    expect(getAnalyticsConsent()).toBeNull();
+    expect(() => setAnalyticsConsent('accepted')).not.toThrow();
+    expect(() => setAnalyticsConsent(null)).not.toThrow();
+    expect(() => resetAnalyticsConsent()).not.toThrow();
   });
 });

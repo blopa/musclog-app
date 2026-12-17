@@ -1,10 +1,16 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Q } from '@nozbe/watermelondb';
 
+import { MACRO_STREAK_STATE } from '@/constants/misc';
 import { database } from '@/database';
 import { decryptOptionalString } from '@/database/encryptionHelpers';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { fetchByIds } from '@/database/queryByIds';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
+import {
+  exportLogsToHealthPlatform,
+  removeLogsFromHealthPlatform,
+} from '@/services/nutritionHealthExport';
 import { utcDayKeyFromLocalDate, utcNormalizedDayKey } from '@/utils/calendarDate';
 import { widgetEvents } from '@/utils/widgetEvents';
 
@@ -27,6 +33,11 @@ jest.mock('@/database', () => ({
 }));
 
 jest.mock('@/database/queryByIds', () => ({ fetchByIds: jest.fn() }));
+
+jest.mock('@/services/nutritionHealthExport', () => ({
+  exportLogsToHealthPlatform: jest.fn(async () => undefined),
+  removeLogsFromHealthPlatform: jest.fn(async () => undefined),
+}));
 
 jest.mock('@/utils/widgetEvents', () => ({
   widgetEvents: { emitNutritionWidgetUpdate: jest.fn() },
@@ -203,6 +214,76 @@ describe('SavedForLaterService', () => {
     });
   });
 
+  describe('Health platform mirroring', () => {
+    it('removes a fully saved log from the health platform', async () => {
+      const log = stubLog({ id: 'log-full', externalId: 'hc-1' });
+      wireDatabase({});
+
+      await SavedForLaterService.saveGroupForLater([log], 'All', 'lunch', Date.now(), 100);
+
+      expect(removeLogsFromHealthPlatform).toHaveBeenCalledWith(
+        [log],
+        'SavedForLaterService.saveGroupForLater'
+      );
+      expect(exportLogsToHealthPlatform).not.toHaveBeenCalled();
+    });
+
+    it('re-exports a partially saved log at its reduced amount', async () => {
+      const log = stubLog({ id: 'log-part', amount: 200, externalId: 'hc-2' });
+      wireDatabase({});
+
+      await SavedForLaterService.saveGroupForLater([log], 'Half', 'lunch', Date.now(), 40);
+
+      expect(exportLogsToHealthPlatform).toHaveBeenCalledWith(
+        [log],
+        'SavedForLaterService.saveGroupForLater'
+      );
+      expect((log as any).amount).toBeCloseTo(120);
+      expect(removeLogsFromHealthPlatform).not.toHaveBeenCalled();
+    });
+
+    it('exports the logs created when a saved group is tracked', async () => {
+      const map = wireDatabase({
+        saved_for_later_groups: makeCollection('g', { find: stubGroup() }),
+        saved_for_later_items: makeCollection('i', {
+          rows: [stubItem({ id: 'i1' }), stubItem({ id: 'i2' })],
+        }),
+      });
+
+      await SavedForLaterService.trackGroup('group-1', new Date(2026, 7, 1), 'dinner');
+
+      expect(exportLogsToHealthPlatform).toHaveBeenCalledWith(
+        map.nutrition_logs.created,
+        'SavedForLaterService.trackGroup'
+      );
+      expect(map.nutrition_logs.created).toHaveLength(2);
+    });
+
+    it('exports nothing when the group was already tracked by a concurrent call', async () => {
+      wireDatabase({
+        saved_for_later_groups: makeCollection('g', {
+          find: stubGroup({ deletedAt: Date.now() }),
+        }),
+        saved_for_later_items: makeCollection('i', { rows: [stubItem()] }),
+      });
+
+      await SavedForLaterService.trackGroup('group-1', new Date(2026, 7, 1), 'dinner');
+
+      expect(exportLogsToHealthPlatform).not.toHaveBeenCalled();
+    });
+
+    it('does not mirror anything when the write fails', async () => {
+      wireDatabase({});
+      (mockDatabase.write as jest.Mock).mockRejectedValueOnce(new Error('disk full'));
+
+      await expect(
+        SavedForLaterService.saveGroupForLater([stubLog()], 'x', 'lunch', Date.now())
+      ).rejects.toThrow('disk full');
+      expect(removeLogsFromHealthPlatform).not.toHaveBeenCalled();
+      expect(exportLogsToHealthPlatform).not.toHaveBeenCalled();
+    });
+  });
+
   describe('saveGroupForLater — percentages', () => {
     it('snapshots the whole log and soft-deletes the original at 100%', async () => {
       const log = stubLog({ amount: 250 });
@@ -216,14 +297,27 @@ describe('SavedForLaterService', () => {
     });
 
     it('splits the log at a partial percentage instead of deleting it', async () => {
-      const log = stubLog({ amount: 200 });
+      const log = stubLog({ amount: 200, enteredUnit: 'ml', enteredAmount: 250 });
       const map = wireDatabase({});
 
       await SavedForLaterService.saveGroupForLater([log], 'Half', 'lunch', Date.now(), 40);
 
       expect(map.saved_for_later_items.created[0].amount).toBeCloseTo(80);
       expect((log as any).amount).toBeCloseTo(120);
+      expect((log as any).enteredUnit).toBe('ml');
+      expect((log as any).enteredAmount).toBeCloseTo(150);
       expect((log as any).deletedAt).toBeUndefined();
+      expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+    });
+
+    it('clears enteredUnit and enteredAmount on partial split when not cleanly scalable', async () => {
+      const log = stubLog({ amount: 200, enteredUnit: 'ml', enteredAmount: 0 });
+      wireDatabase({});
+
+      await SavedForLaterService.saveGroupForLater([log], 'Half', 'lunch', Date.now(), 40);
+
+      expect((log as any).enteredUnit).toBeUndefined();
+      expect((log as any).enteredAmount).toBeUndefined();
     });
 
     it('clamps a percentage above 100 so the original is never scaled up', async () => {
@@ -436,6 +530,91 @@ describe('SavedForLaterService', () => {
         loggedCaloriesRaw: 'cipher-cal',
         loggedMicrosRaw: 'cipher-mic',
       });
+    });
+
+    it('infers snapshotBasis from the linked Food and portion gramWeight and invalidates macro streak', async () => {
+      const items = [
+        stubItem({ id: 'i1', foodId: 'food-serving', portionId: 'portion-serving', amount: 2 }),
+        stubItem({ id: 'i2', foodId: 'food-missing', portionId: 'portion-named', amount: 1 }),
+        stubItem({ id: 'i3', foodId: 'food-mass', portionId: 'portion-mass', amount: 3 }),
+      ];
+      (fetchByIds as jest.Mock)
+        .mockResolvedValueOnce([
+          { id: 'food-serving', nutritionBasis: 'per_serving' },
+          { id: 'food-mass', nutritionBasis: 'per_100g' },
+        ])
+        .mockResolvedValueOnce([
+          { id: 'portion-serving', gramWeight: undefined },
+          { id: 'portion-named', gramWeight: null },
+          { id: 'portion-mass', gramWeight: 50 },
+        ]);
+
+      const map = wireDatabase({
+        saved_for_later_groups: makeCollection('g', { find: stubGroup() }),
+        saved_for_later_items: makeCollection('i', { rows: items }),
+      });
+
+      await SavedForLaterService.trackGroup('group-1', new Date(2026, 7, 1), 'lunch');
+
+      expect(map.nutrition_logs.created.map((l) => l.snapshotBasis)).toEqual([
+        'per_serving',
+        'per_serving',
+        'per_100g',
+      ]);
+      expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+    });
+
+    it('reads inside database.write and skips logging when the group is already deleted on concurrent calls', async () => {
+      const group = stubGroup();
+      const item = stubItem({ id: 'i1', foodId: 'food-1', amount: 80 });
+      const items = [item];
+
+      let writeTail = Promise.resolve();
+      (mockDatabase.write as jest.Mock).mockImplementation((callback: () => unknown) => {
+        const run = writeTail.then(() => callback());
+        writeTail = run.then(
+          () => undefined,
+          () => undefined
+        );
+        return run;
+      });
+
+      const groupsCollection = makeCollection('saved_for_later_groups', { find: group });
+      const itemsCollection: CollectionStub = {
+        ...makeCollection('saved_for_later_items'),
+        query: jest.fn((...clauses: unknown[]) => {
+          itemsCollection.queryClauses.push(clauses);
+          return {
+            fetch: jest.fn(async () => {
+              await Promise.resolve();
+              return items.filter((entry) => entry.deletedAt == null);
+            }),
+          };
+        }),
+      };
+      const logsCollection = makeCollection('nutrition_logs');
+      wireDatabase({
+        saved_for_later_groups: groupsCollection,
+        saved_for_later_items: itemsCollection,
+        nutrition_logs: logsCollection,
+      });
+
+      (fetchByIds as jest.Mock).mockResolvedValue([]);
+
+      const first = SavedForLaterService.trackGroup('group-1', new Date(2026, 7, 1), 'lunch');
+      const second = SavedForLaterService.trackGroup('group-1', new Date(2026, 7, 1), 'lunch');
+
+      // Reads must not have run before entering the serialized write block.
+      expect(groupsCollection.find).not.toHaveBeenCalled();
+      expect(itemsCollection.query).not.toHaveBeenCalled();
+      expect(fetchByIds).not.toHaveBeenCalled();
+
+      await Promise.all([first, second]);
+
+      expect(logsCollection.created).toHaveLength(1);
+      expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+      expect(widgetEvents.emitNutritionWidgetUpdate).toHaveBeenCalledTimes(1);
+      expect(AsyncStorage.removeItem).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -48,12 +48,15 @@ sources:
   - app/(website)/[locale]/premium.web.tsx
   - app/(website)/open.web.tsx
   - app/(website)/en/blog/index.web.tsx
+  - app/(website)/[locale]/progress.web.tsx
+  - utils/websiteAnalytics.web.ts
 tests:
   - components/website/__tests__/
   - components/website/tools/__tests__/
   - components/website/programs/__tests__/
   - components/website/alternatives/__tests__/
   - components/__tests__/deslopGuards.test.ts
+  - utils/__tests__/websiteAnalyticsGtag.test.ts
 related: [premium, sharing-and-transfer, exercise-library, workout-library, appearance, settings, notes]
 runtime: [web]
 ---

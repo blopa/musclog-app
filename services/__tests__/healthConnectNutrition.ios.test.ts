@@ -229,4 +229,68 @@ describe('iOS nutrition pull deletion policy', () => {
     expect(missingForeign.update).toHaveBeenCalledTimes(1);
     expect(present.update).not.toHaveBeenCalled();
   });
+
+  it('still reads HealthKit food correlations when authorizationStatusFor returns notDetermined', async () => {
+    mockAuthorization.mockReturnValue(0);
+    const created: unknown[] = [];
+    mockGetCollection.mockImplementation((table: string) => {
+      if (table === 'nutrition_logs') {
+        return {
+          ...queriedRows([]),
+          create: jest.fn(async (build: (log: Record<string, unknown>) => void) => {
+            const log: Record<string, unknown> = {};
+            build(log);
+            created.push(log);
+            return log;
+          }),
+        };
+      }
+      if (table === 'foods') {
+        return queriedRows([{ id: 'sentinel' }]);
+      }
+      return queriedRows([{ value: 'true' }]);
+    });
+    mockQueryCorrelations.mockResolvedValue([
+      {
+        uuid: 'foreign-correlation',
+        startDate: new Date(params.date),
+        objects: [
+          {
+            uuid: 'e1',
+            quantityType: 'HKQuantityTypeIdentifierDietaryEnergyConsumed',
+            quantity: 420,
+          },
+        ],
+        metadata: { HKFoodMeal: 2, HKFoodType: 'Oats' },
+      },
+    ]);
+    mockLoadOwnership.mockResolvedValue({
+      ownLogs: new Map(),
+      ownedLogIds: new Set(),
+      tombstonedExternalIds: new Set(),
+      ignoredRecordIds: new Set(),
+    });
+    const { classifyHealthRecord } = jest.requireMock('../nutritionHealthOwnership');
+    classifyHealthRecord.mockReturnValue('foreign');
+    const { encryptNutritionLogSnapshot } = jest.requireMock('@/database/encryptionHelpers');
+    encryptNutritionLogSnapshot.mockResolvedValue({
+      loggedFoodName: 'enc-name',
+      loggedCalories: 'enc-cal',
+      loggedProtein: 'enc-p',
+      loggedCarbs: 'enc-c',
+      loggedFat: 'enc-f',
+      loggedFiber: 'enc-fib',
+      loggedMicrosJson: 'enc-m',
+    });
+
+    const counts = await syncNutritionFromHealthConnect(
+      { startTime: params.date - 86_400_000, endTime: params.date + 86_400_000 },
+      { retryAttempts: 1 }
+    );
+
+    expect(mockQueryCorrelations).toHaveBeenCalled();
+    expect(counts.totalRead).toBe(1);
+    expect(counts.written).toBe(1);
+    expect(created).toHaveLength(1);
+  });
 });

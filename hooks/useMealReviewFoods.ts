@@ -4,13 +4,22 @@ import { useTranslation } from 'react-i18next';
 import type { MealReviewEdit } from '@/components/modals/LogMealModal';
 import type { MealReviewFoodSource } from '@/components/modals/MealReviewFoodList';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { FoodAliasService } from '@/database/services/FoodAliasService';
+import type Meal from '@/database/models/Meal';
+import { type FoodAliasPick, FoodAliasService } from '@/database/services/FoodAliasService';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
+import { savedRow } from '@/services/savedItemMatch';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { handleError } from '@/utils/handleError';
+import {
+  groupDishes,
+  planReplacement,
+  wholeDishAt,
+  withDishGrams,
+  withRowsReplaced,
+} from '@/utils/mealReviewDishes';
 
 export type MealReviewItem = {
   food: TrackMealIngredient;
@@ -18,15 +27,22 @@ export type MealReviewItem = {
   source: MealReviewFoodSource | null;
 };
 
+type MealReviewPick = { food: UnifiedFoodResult } | { meal: Meal };
+
 const REFUSED_PICKS = {
   perServing: 'food.estimateReview.perServing',
   noNutrition: 'food.estimateReview.noNutrition',
+  mealUnusable: 'food.estimateReview.mealUnusable',
 } as const;
 
 function sourceOf(
   food: TrackMealIngredient,
   stored: StoredFoodSummary | undefined
 ): MealReviewFoodSource | null {
+  if (food.mealId) {
+    return 'savedMeal';
+  }
+
   if (!food.foodId) {
     return 'estimate';
   }
@@ -52,44 +68,76 @@ export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealR
   const { showSnackbar } = useSnackbar();
   const foods = edit.ingredients ?? ingredients ?? NO_FOODS;
   const changedRows = useMemo(() => new Set(edit.changedRows), [edit.changedRows]);
-  const [changingIndex, setChangingIndex] = useSubModalState<number | null>(visible, null);
+  const dishes = useMemo(() => groupDishes(foods), [foods]);
+  const [changing, setChanging] = useSubModalState<number[] | null>(visible, null);
   const [isReplacing, setIsReplacing] = useState(false);
   const storedFoods = useStoredFoods(foods);
 
   const items = useMemo<MealReviewItem[]>(
     () =>
       foods.map((food) => {
-        const stored = food.foodId ? storedFoods.get(food.foodId) : undefined;
+        const id = food.mealId ?? food.foodId;
+        const stored = id ? storedFoods.get(id) : undefined;
 
         return { food, name: stored?.name ?? food.name, source: sourceOf(food, stored) };
       }),
     [foods, storedFoods]
   );
 
-  const startChange = useCallback((index: number) => setChangingIndex(index), [setChangingIndex]);
-  const cancelChange = useCallback(() => setChangingIndex(null), [setChangingIndex]);
+  const changingDish = changing ? wholeDishAt(foods, changing) : undefined;
+  const changingName = changing ? (changingDish?.tag?.name ?? foods[changing[0]]?.name) : undefined;
+
+  const startChange = useCallback((positions: number[]) => setChanging(positions), [setChanging]);
+  const cancelChange = useCallback(() => setChanging(null), [setChanging]);
 
   const replace = useCallback(
-    async (picked: UnifiedFoodResult) => {
-      const index = changingIndex;
-      setChangingIndex(null);
-      if (index === null) {
+    async (pick: MealReviewPick) => {
+      const positions = changing;
+      setChanging(null);
+      if (positions === null) {
         return;
       }
 
+      const { grams, keepsGrams, tag, base, isOnlyDish } = planReplacement(
+        foods,
+        positions,
+        edit.portionGrams
+      );
+
       setIsReplacing(true);
       try {
-        const result = await ingredientFromPickedFood(foods[index], picked);
-        if (result.ok) {
-          onEdit({
-            ingredients: foods.map((food, position) =>
-              position === index ? result.ingredient : food
-            ),
-            changedRows: [...new Set(changedRows).add(index)],
-          });
+        let replacement: TrackMealIngredient | null;
+        if ('meal' in pick) {
+          replacement = await savedRow(
+            { kind: 'meal', id: pick.meal.id },
+            keepsGrams ? grams : undefined,
+            tag
+          );
+          if (!replacement) {
+            showSnackbar('error', t(REFUSED_PICKS.mealUnusable));
+
+            return;
+          }
         } else {
-          showSnackbar('error', t(REFUSED_PICKS[result.reason]));
+          const result = await ingredientFromPickedFood({ ...base, item: tag }, pick.food);
+          if (!result.ok) {
+            showSnackbar('error', t(REFUSED_PICKS[result.reason]));
+
+            return;
+          }
+
+          replacement = result.ingredient;
+          const { foodId } = replacement;
+          if (!keepsGrams && foodId) {
+            replacement =
+              (await savedRow({ kind: 'food', id: foodId }, undefined, tag)) ?? replacement;
+          }
         }
+
+        onEdit({
+          ...withRowsReplaced(foods, changedRows, positions, replacement),
+          ...(isOnlyDish ? { portionGrams: undefined } : {}),
+        });
       } catch (error) {
         handleError(error, 'useMealReviewFoods.replace', { showSnackbar: false });
         showSnackbar('error', t('food.estimateReview.replaceFailed'));
@@ -97,12 +145,30 @@ export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealR
         setIsReplacing(false);
       }
     },
-    [changingIndex, setChangingIndex, foods, changedRows, onEdit, showSnackbar, t]
+    [changing, setChanging, foods, edit.portionGrams, changedRows, onEdit, showSnackbar, t]
+  );
+
+  const setGrams = useCallback(
+    (positions: number[], grams: number) =>
+      onEdit({ ingredients: withDishGrams(foods, positions, grams) }),
+    [foods, onEdit]
   );
 
   const rememberChanged = useCallback(async () => {
-    const picks = foods.flatMap(({ name, foodId }, index) =>
-      changedRows.has(index) && foodId ? [{ name, foodId }] : []
+    const picks = dishes.flatMap(({ positions }) =>
+      positions.flatMap((position): FoodAliasPick[] => {
+        const { name, item, foodId, mealId } = foods[position];
+        const said = positions.length === 1 && item ? item.name : name;
+        if (!changedRows.has(position)) {
+          return [];
+        }
+
+        if (mealId) {
+          return [{ name: said, mealId }];
+        }
+
+        return foodId ? [{ name: said, foodId }] : [];
+      })
     );
     if (picks.length === 0) {
       return;
@@ -113,16 +179,20 @@ export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealR
     } catch (error) {
       handleError(error, 'useMealReviewFoods.rememberChanged', { showSnackbar: false });
     }
-  }, [changedRows, foods]);
+  }, [changedRows, dishes, foods]);
 
   return {
     foods,
     items,
-    changingFood: changingIndex === null ? undefined : foods[changingIndex],
+    dishes,
+    changing: changing
+      ? { name: changingName ?? '', isWholeDish: changingDish !== undefined }
+      : undefined,
     isReplacing,
     startChange,
     cancelChange,
     replace,
+    setGrams,
     rememberChanged,
   };
 }

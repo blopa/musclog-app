@@ -5,6 +5,7 @@ import { DEFAULT_WORKOUT_TYPE } from '@/constants/workoutTypes';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { resolveWorkoutLogPlanId } from '@/utils/workoutScheduleOwnership';
 
+import Exercise from './Exercise';
 import Schedule from './Schedule';
 import { sanitizeWeekDaysJson } from './weekDaysJson';
 import WorkoutLog from './WorkoutLog';
@@ -46,6 +47,27 @@ export default class WorkoutTemplate extends Model {
     const activeTemplateExercises = templateExercises.filter(
       (te: WorkoutTemplateExercise) => !te.deletedAt
     );
+    const exerciseIds = [...new Set(activeTemplateExercises.map((te) => te.exerciseId))].filter(
+      Boolean
+    );
+    const liveExerciseIds = new Set<string>();
+    if (exerciseIds.length > 0) {
+      const CHUNK_SIZE = 300;
+      const exercisesCollection = this.collections.get<Exercise>('exercises');
+      for (let index = 0; index < exerciseIds.length; index += CHUNK_SIZE) {
+        const chunk = exerciseIds.slice(index, index + CHUNK_SIZE);
+        const liveExercises = await exercisesCollection
+          .query(Q.where('id', Q.oneOf(chunk)), Q.where('deleted_at', Q.eq(null)))
+          .fetch();
+        for (const exercise of liveExercises) {
+          liveExerciseIds.add(exercise.id);
+        }
+      }
+    }
+
+    const validTemplateExercises = activeTemplateExercises.filter((te) =>
+      liveExerciseIds.has(te.exerciseId)
+    );
     const now = Date.now();
     const memberships = planId ? [] : ((await this.planMemberships?.fetch()) ?? []);
     const resolvedPlanId = resolveWorkoutLogPlanId(planId, memberships);
@@ -74,7 +96,7 @@ export default class WorkoutTemplate extends Model {
 
     const templateExerciseToLogExercise = new Map<string, WorkoutLogExercise>();
 
-    for (const templateExercise of activeTemplateExercises) {
+    for (const templateExercise of validTemplateExercises) {
       const logExercise = logExercisesCollection.prepareCreate((le) => {
         le.workoutLogId = workoutLog.id;
         le.exerciseId = templateExercise.exerciseId;
@@ -90,7 +112,7 @@ export default class WorkoutTemplate extends Model {
       templateExerciseToLogExercise.set(templateExercise.id, logExercise);
     }
 
-    const templateExerciseIds = activeTemplateExercises.map((te) => te.id);
+    const templateExerciseIds = validTemplateExercises.map((te) => te.id);
     const templateSets =
       templateExerciseIds.length > 0
         ? await this.collections

@@ -93,6 +93,25 @@ describe('refreshPremiumOverview', () => {
     expect(mockLoad).toHaveBeenCalledTimes(2);
     expect(getPremiumOverview()).toEqual(OVERVIEW);
   });
+
+  it('does not let an earlier load clobber the newer overview when it resolves late', async () => {
+    const first = deferred<typeof OVERVIEW>();
+    const second = deferred<typeof OVERVIEW>();
+    mockLoad.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+
+    const p1 = refreshPremiumOverview();
+    const p2 = refreshPremiumOverview({ force: true });
+
+    const freshOverview = { ...OVERVIEW, status: 'active' };
+    second.resolve(freshOverview);
+    await p2;
+
+    first.resolve({ ...OVERVIEW, status: 'revoked' });
+    await p1;
+
+    expect(getPremiumOverview()).toEqual(freshOverview);
+    expect(mockDisable).not.toHaveBeenCalledWith('revoked');
+  });
 });
 
 describe('runPremiumAction', () => {
@@ -142,6 +161,25 @@ describe('runPremiumAction', () => {
 
     pending.resolve({ ok: true });
     await running;
+  });
+
+  it('does not let an in-flight pre-action overview overwrite the forced post-action reload', async () => {
+    const stale = deferred<typeof OVERVIEW>();
+    const fresh = { ...OVERVIEW, status: 'active' };
+    mockLoad.mockReturnValueOnce(stale.promise).mockResolvedValueOnce(fresh);
+
+    const preAction = refreshPremiumOverview();
+    const ok = await runPremiumAction('subscribe', async () => ({ ok: true }));
+
+    expect(ok).toBe(true);
+    expect(getPremiumOverview()).toEqual(fresh);
+    expect(mockLoad).toHaveBeenCalledTimes(2);
+
+    stale.resolve({ ...OVERVIEW, status: 'removed' });
+    await preAction;
+
+    expect(getPremiumOverview()).toEqual(fresh);
+    expect(mockDisable).not.toHaveBeenCalledWith('removed');
   });
 });
 

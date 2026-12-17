@@ -13,9 +13,12 @@ import {
   type MetadataForCategoryIdentifier,
 } from '@kingstinct/react-native-healthkit/types';
 
+import { CycleRepository, readPeriods } from '@/database/repositories/CycleRepository';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { addCalendarDays } from '@/utils/cycle/dates';
 import type { DatedHealthObservation } from '@/utils/cycle/healthObservations';
-import type { CycleDayLogDto } from '@/utils/cycle/types';
+import { isOngoingPeriod } from '@/utils/cycle/periodRules';
+import type { BleedingLevel, CycleDayLogDto, CyclePeriodDto } from '@/utils/cycle/types';
 
 export const cycleHealthSupported = true;
 const FLOW = 'HKCategoryTypeIdentifierMenstrualFlow';
@@ -98,8 +101,61 @@ export async function readCycleHealth(from: number, to: number): Promise<DatedHe
   ];
 }
 
+const FLOW_BLEEDING_LEVELS = new Set<BleedingLevel>(['light', 'medium', 'heavy', 'very_heavy']);
+
+async function loadRecordedPeriods(): Promise<CyclePeriodDto[]> {
+  return readPeriods(await CycleRepository.allPeriods().fetch());
+}
+
+function buildCycleStartPredicate(
+  logs: CycleDayLogDto[],
+  recordedPeriods: CyclePeriodDto[]
+): (log: CycleDayLogDto) => boolean {
+  const recordedStartDays = new Set(
+    recordedPeriods.map((period) => localDayStartFromUtcMs(period.startDate))
+  );
+  const flowDays = new Set(
+    logs
+      .filter((log) => log.bleeding != null && FLOW_BLEEDING_LEVELS.has(log.bleeding))
+      .map((log) => localDayStartFromUtcMs(log.date))
+  );
+
+  const isContinuationOfRecordedPeriod = (dayMs: number): boolean =>
+    recordedPeriods.some((period) => {
+      const start = localDayStartFromUtcMs(period.startDate);
+      if (dayMs <= start) {
+        return false;
+      }
+
+      if (period.endDate != null) {
+        return dayMs <= localDayStartFromUtcMs(period.endDate);
+      }
+
+      return isOngoingPeriod(period, dayMs);
+    });
+
+  return (log: CycleDayLogDto): boolean => {
+    if (!log.bleeding || !FLOW_BLEEDING_LEVELS.has(log.bleeding)) {
+      return false;
+    }
+
+    const dayMs = localDayStartFromUtcMs(log.date);
+    if (recordedStartDays.has(dayMs)) {
+      return true;
+    }
+
+    if (isContinuationOfRecordedPeriod(dayMs)) {
+      return false;
+    }
+
+    const previousDayMs = localDayStartFromUtcMs(addCalendarDays(dayMs, -1));
+    return !flowDays.has(previousDayMs);
+  };
+}
+
 export async function writeCycleHealth(logs: CycleDayLogDto[]): Promise<number> {
   await authorize(true);
+  const isCycleStart = buildCycleStartPredicate(logs, await loadRecordedPeriods());
   let written = 0;
   for (const log of logs) {
     for (const [type, kind] of [
@@ -146,7 +202,12 @@ export async function writeCycleHealth(logs: CycleDayLogDto[]): Promise<number> 
 
       written++;
     } else if (value != null) {
-      if (!(await saveCategorySample(FLOW, value, start, end, metadata('flow')))) {
+      if (
+        !(await saveCategorySample(FLOW, value, start, end, {
+          ...metadata('flow'),
+          HKMenstrualCycleStart: isCycleStart(log),
+        }))
+      ) {
         throw new Error('health_write_failed');
       }
 

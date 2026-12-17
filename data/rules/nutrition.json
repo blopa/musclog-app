@@ -36,6 +36,14 @@
     "minDaysWithNutrition": 7,
     "minWeightEntries": 2
   },
+  "savedItems": {
+    "maxItems": 10,
+    "maxCandidates": 100,
+    "maxNameChars": 80,
+    "maxPhraseChars": 200,
+    "maxGrams": 5000
+  },
+  "foodAliases": { "maxPerTarget": 10, "maxNameLength": 40 },
   "mealGeneration": {
     "minDescriptionLength": 10
   },

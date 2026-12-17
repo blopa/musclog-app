@@ -27,6 +27,7 @@ interface AppLockContextType {
   obscured: boolean;
   pending: boolean;
   unlock: () => Promise<boolean>;
+  runWhenUnlocked: (scope: AppLockScope, action: () => void) => void;
   lock: () => void;
 }
 
@@ -76,10 +77,26 @@ export function AppLockProvider({ children }: { children: ReactNode }) {
     [knownScopes, state]
   );
 
+  const runWhenUnlocked = useCallback(
+    (scope: AppLockScope, action: () => void) => {
+      if (!isLocked(scope)) {
+        action();
+        return;
+      }
+
+      void unlock().then((ok) => {
+        if (ok) {
+          action();
+        }
+      });
+    },
+    [isLocked, unlock]
+  );
+
   const obscured = isObscured(appLockScopes, state);
   const value = useMemo(
-    () => ({ isLocked, obscured, pending, unlock, lock }),
-    [isLocked, obscured, pending, unlock, lock]
+    () => ({ isLocked, obscured, pending, unlock, runWhenUnlocked, lock }),
+    [isLocked, obscured, pending, unlock, runWhenUnlocked, lock]
   );
 
   return <AppLockContext.Provider value={value}>{children}</AppLockContext.Provider>;

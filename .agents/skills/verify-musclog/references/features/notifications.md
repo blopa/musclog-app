@@ -133,6 +133,8 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 
 - Intended: reminders are one-off scheduled notifications, never repeating triggers, so they can skip a day already trained and honour a pause.
 - Intended: rest alerts and the active-workout notification ignore quiet hours and the pause.
+- Intended: stopping or changing a rest or work timer invalidates earlier notification scheduling still waiting on preferences, so stale requests cannot recreate its alert.
+- Intended: stopping or changing a rest or work timer invalidates any earlier notification scheduling still waiting on preferences, so stale requests cannot recreate its alert.
 - Intended: the cycle pill reminder's buttons are neutral ("Done", "Later", "Skip") so a discreet reminder does not reveal its purpose.
 - Intended: `refreshAllNotifications()` runs on boot, every foreground and after a workout; it is the one place plans are rebuilt.
 - The routing table in `utils/notifications.ts` sends: `weekly-review` to the Weekly Review (with `reviewId` when present), `goal-at-risk` to `/app/workout/workouts`, `nutrition-checkin` to a check-in route, `cycle` types to `/app/cycle`, `comeback-welcome` to `/app`.

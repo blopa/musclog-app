@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
 
+import { FoodService } from '@/database/services/FoodService';
+
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -93,7 +95,25 @@ jest.mock('@/components/theme/TextInput', () => ({
     />
   ),
 }));
-jest.mock('@/components/theme/ToggleInput', () => ({ ToggleInput: () => null }));
+jest.mock('@/components/theme/ToggleInput', () => ({
+  ToggleInput: ({
+    items,
+  }: {
+    items: { key: string; label: string; value: boolean; onValueChange: (v: boolean) => void }[];
+  }) => (
+    <>
+      {items.map((item) => (
+        <input
+          key={item.key}
+          type="checkbox"
+          aria-label={item.label}
+          checked={item.value}
+          onChange={(event) => item.onValueChange(event.target.checked)}
+        />
+      ))}
+    </>
+  ),
+}));
 jest.mock('@/components/theme/SkeletonLoader', () => ({ SkeletonLoader: () => null }));
 jest.mock('react-native-keyboard-controller', () => {
   const { ScrollView } = jest.requireActual('react-native');
@@ -116,16 +136,57 @@ jest.mock('@/utils/drafts/draftImages', () => ({
 jest.mock('@/database/findLiveIds', () => ({
   findLiveIds: jest.fn(async (_table: string, ids: string[]) => new Set(ids)),
 }));
-jest.mock('@/components/BarcodeInput', () => ({ BarcodeInput: () => null }));
+jest.mock('@/components/BarcodeInput', () => ({
+  BarcodeInput: ({
+    label,
+    value,
+    onChangeText,
+  }: {
+    label: string;
+    value: string;
+    onChangeText: (text: string) => void;
+  }) => (
+    <input
+      aria-label={label}
+      value={value}
+      onChange={(event) => onChangeText(event.target.value)}
+    />
+  ),
+}));
 jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
-jest.mock('@/components/MacroInput', () => ({ MacroInput: () => null }));
+jest.mock('@/components/MacroInput', () => ({
+  MacroInput: ({
+    label,
+    value,
+    onChange,
+  }: {
+    label: string;
+    value: string;
+    onChange: (text: string) => void;
+  }) => (
+    <input aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} />
+  ),
+}));
 jest.mock('@/components/modals/PortionSizesPickerModal', () => ({
   PortionSizesPickerModal: () => null,
 }));
 jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
-  FoodMealTrackingDetailsModal: () => null,
+  FoodMealTrackingDetailsModal: ({
+    visible,
+    initialDate,
+  }: {
+    visible: boolean;
+    initialDate?: Date;
+  }) =>
+    visible ? (
+      <div data-testid="tracking-details" data-initial-date={initialDate?.toISOString() ?? ''} />
+    ) : null,
 }));
-jest.mock('@/database/services/FoodService', () => ({ FoodService: {} }));
+jest.mock('@/database/services/FoodService', () => ({
+  FoodService: {
+    createCustomFood: jest.fn(async () => ({ id: 'created-food-1' })),
+  },
+}));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/file', () => ({ deleteFoodImage: jest.fn(), saveFoodImage: jest.fn() }));
 jest.mock('@/utils/galleryImagePicker', () => ({ pickAndCropImageFromGallery: jest.fn() }));
@@ -272,5 +333,56 @@ describe('CreateCustomFoodModal opened with a name of its own', () => {
     fireEvent.click(screen.getByText('screen-close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CreateCustomFoodModal trackFoodAfterSave', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('passes micros, barcode, and isFavorite to createCustomFood and forwards logDate to tracking modal', async () => {
+    const selectedDay = new Date(2026, 4, 10, 12, 0);
+    render(
+      <CreateCustomFoodModal visible trackFoodAfterSave logDate={selectedDay} onClose={jest.fn()} />
+    );
+    await act(async () => {});
+
+    fireEvent.change(nameField(), { target: { value: 'Electrolyte Mix' } });
+    fireEvent.change(screen.getByLabelText('food.newCustomFood.barcode'), {
+      target: { value: '555000111' },
+    });
+    fireEvent.click(screen.getByLabelText('food.newCustomFood.addToFavorites'));
+    fireEvent.click(screen.getByText('food.newCustomFood.micronutrients'));
+    fireEvent.change(screen.getByLabelText('food.newCustomFood.sugar'), {
+      target: { value: '2.5' },
+    });
+    fireEvent.change(screen.getByLabelText('food.newCustomFood.sodium'), {
+      target: { value: '0.4' },
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('food.newCustomFood.save'));
+    });
+
+    expect(FoodService.createCustomFood).toHaveBeenCalledWith(
+      'Electrolyte Mix',
+      expect.objectContaining({
+        micros: { sugar: 2.5, sodium: 0.4 },
+      }),
+      undefined,
+      100,
+      'g',
+      undefined,
+      expect.objectContaining({
+        barcode: '555000111',
+        isFavorite: true,
+        micros: { sugar: 2.5, sodium: 0.4 },
+      })
+    );
+
+    expect(screen.getByTestId('tracking-details').getAttribute('data-initial-date')).toBe(
+      selectedDay.toISOString()
+    );
   });
 });

@@ -8,7 +8,6 @@ import migration37 from '@/database/migrations/2026/11/migration-v37';
 import { migrations } from '@/database/migrations';
 import { weeklyReviewTrainingColumns } from '@/database/weeklyReviewSchema';
 import { RESTORE_ORDER } from '@/constants/exportImport';
-import { CURRENT_DATABASE_VERSION } from '@/constants/database';
 
 it('keeps v35 purely additive: one optional rep ceiling column, mirrored in the schema', () => {
   expect(migration35.toVersion).toBe(35);
@@ -36,7 +35,6 @@ it('keeps v31 purely additive and includes all new optional columns in the schem
   expect(schema.tables.nutrition_goals.columns.target_mode.isOptional).toBe(true);
 });
 it('uses identical target/review table definitions for native migration and Loki schema with restore dependencies', () => {
-  expect(CURRENT_DATABASE_VERSION).toBe(44);
   const laterColumns = new Set(weeklyReviewTrainingColumns.map((column) => column.name));
   for (const step of migration32.steps.filter((step) => step.type === 'create_table')) {
     const current = schema.tables[step.schema.name];

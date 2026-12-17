@@ -316,6 +316,45 @@ describe('FoodService', () => {
       });
       expect(Object.keys(map.foods.created[0].micros)).toEqual(['sugar']);
     });
+
+    it('persists optional micros, barcode, and isFavorite on createCustomFood', async () => {
+      const map = wire();
+
+      await FoodService.createCustomFood(
+        'Electrolyte Drink',
+        {
+          calories: 20,
+          protein: 0,
+          carbs: 5,
+          fat: 0,
+          micros: { potassium: 0.4, magnesium: 0.1 },
+        },
+        'Hydrate',
+        100,
+        'g',
+        undefined,
+        {
+          barcode: ' 123456789012 ',
+          isFavorite: true,
+          micros: { sodium: 0.5 },
+        }
+      );
+
+      expect(map.foods.created[0]).toMatchObject({
+        barcode: '123456789012',
+        isFavorite: true,
+        micros: { potassium: 0.4, magnesium: 0.1, sodium: 0.5 },
+      });
+    });
+
+    it('trims leading and trailing whitespace from the food name', async () => {
+      const map = wire();
+
+      const food = await FoodService.createCustomFood('  Greek Yogurt \n', BASE_MACROS);
+
+      expect(food.name).toBe('Greek Yogurt');
+      expect(map.foods.created[0].name).toBe('Greek Yogurt');
+    });
   });
 
   describe('createFromV3Product', () => {
@@ -810,6 +849,29 @@ describe('FoodService', () => {
       expect(food.imageUrl).toBeUndefined();
     });
 
+    it('clears brand, barcode and description when they are null, and leaves them when omitted', async () => {
+      const food = stubFood();
+      wire({ foods: { find: food } });
+
+      await FoodService.updateFood('food-1', { brand: null, barcode: null, description: null });
+
+      expect(food.brand).toBeUndefined();
+      expect(food.barcode).toBeUndefined();
+      expect(food.description).toBeUndefined();
+      expect(food.name).toBe('Greek yogurt');
+    });
+
+    it('writes the favorite flag only when it is in the patch', async () => {
+      const food = stubFood({ isFavorite: true });
+      wire({ foods: { find: food } });
+
+      await FoodService.updateFood('food-1', { protein: 10 });
+      expect(food.isFavorite).toBe(true);
+
+      await FoodService.updateFood('food-1', { isFavorite: false });
+      expect(food.isFavorite).toBe(false);
+    });
+
     it('refuses to update a soft-deleted food', async () => {
       const food = stubFood({ deletedAt: 9 });
       wire({ foods: { find: food } });
@@ -882,7 +944,14 @@ describe('FoodService', () => {
     });
 
     it('copies the macros and every portion link, unfavourited and suffixed', async () => {
-      const original = stubFood();
+      const original = stubFood({
+        nutritionBasis: 'per_serving',
+        gramsPerMl: 1.03,
+        nutriscore: 'b',
+        ecoscore: 'c',
+        novaGroup: 2,
+        labels: { vegan: true, organic: true },
+      });
       const map = wire({
         foods: { find: original },
         food_food_portions: {
@@ -902,6 +971,12 @@ describe('FoodService', () => {
         protein: 9,
         externalId: 'off-123',
         source: 'openfood',
+        nutritionBasis: 'per_serving',
+        gramsPerMl: 1.03,
+        nutriscore: 'b',
+        ecoscore: 'c',
+        novaGroup: 2,
+        labels: { vegan: true, organic: true },
       });
       expect(map.food_food_portions.created).toEqual([
         expect.objectContaining({ foodId: copy.id, foodPortionId: 'portion-a', isDefault: true }),

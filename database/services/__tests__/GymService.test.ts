@@ -1,6 +1,9 @@
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { GymService } from '@/database/services/GymService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { handleError } from '@/utils/handleError';
+
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -121,6 +124,30 @@ describe('GymService.createGym', () => {
       barWeightKg: 0,
       weightIncrementKg: 2.5,
     });
+  });
+
+  it('still returns the created gym if setting it active fails', async () => {
+    const error = new Error('settings write failed');
+    (settings.set as jest.Mock).mockRejectedValueOnce(error);
+
+    const snapshot = await GymService.createGym(input, { makeActive: true });
+
+    expect(snapshot).toMatchObject({
+      id: 'gym-1',
+      name: 'Home Gym',
+    });
+    expect(mockState.rows).toHaveLength(1);
+    expect(handleError).toHaveBeenCalledWith(error, 'GymService.createGym.setActiveGym', {
+      showSnackbar: false,
+    });
+  });
+
+  it('truncates long gym names by code points without splitting an emoji', async () => {
+    const emojiAtBoundary = `${'a'.repeat(59)}💪extra`;
+    const snapshot = await GymService.createGym({ ...input, name: emojiAtBoundary });
+
+    expect(snapshot.name).toBe(`${'a'.repeat(59)}💪`);
+    expect(() => encodeURIComponent(snapshot.name)).not.toThrow();
   });
 });
 

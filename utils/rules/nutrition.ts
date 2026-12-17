@@ -54,6 +54,17 @@ const nutritionRulesSchema = z.strictObject({
     maxCalorieShare: z.number().min(0.3).max(0.9),
     minFatCalorieShare: z.number().min(0.1).max(0.4),
   }),
+  savedItems: z.strictObject({
+    maxItems: z.number().int().min(1).max(20),
+    maxCandidates: z.number().int().min(1).max(500),
+    maxNameChars: z.number().int().min(20).max(200),
+    maxPhraseChars: z.number().int().min(50).max(500),
+    maxGrams: z.number().min(500).max(20000),
+  }),
+  foodAliases: z.strictObject({
+    maxPerTarget: z.number().int().min(1).max(50),
+    maxNameLength: z.number().int().min(10).max(100),
+  }),
   mealGeneration: z.strictObject({
     minDescriptionLength: z.number().int().min(1).max(100),
   }),

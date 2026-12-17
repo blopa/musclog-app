@@ -7,7 +7,6 @@ import type UserMetric from '@/database/models/UserMetric';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
-import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -31,6 +30,12 @@ import { WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 import type { EditFieldConfig, EditFormValues } from './types';
 
 export type SaveRecordContext = { units: Units };
+
+export type GenericEditVariant = Exclude<DataLogModalVariant, 'food'>;
+
+export function isGenericEditVariant(variant: DataLogModalVariant): variant is GenericEditVariant {
+  return variant !== 'food';
+}
 
 const MUSCLE_GROUPS = [
   'chest',
@@ -124,7 +129,7 @@ function coerceTimezoneInput(value: unknown): string | undefined {
   return value === undefined ? undefined : String(value).trim();
 }
 
-export function getEditFields(entityType: DataLogModalVariant, units?: Units): EditFieldConfig[] {
+export function getEditFields(entityType: GenericEditVariant, units?: Units): EditFieldConfig[] {
   const weightUnitLabel = units === 'imperial' ? 'lbs' : 'kg';
   const lengthUnitLabel = units === 'imperial' ? 'in' : 'cm';
   switch (entityType) {
@@ -293,73 +298,6 @@ export function getEditFields(entityType: DataLogModalVariant, units?: Units): E
           key: 'isArchived',
           label: 'common.archived',
           subtitle: 'common.archived',
-        },
-      ];
-
-    case 'food':
-      return [
-        {
-          type: 'text',
-          key: 'name',
-          label: 'common.name',
-          placeholder: 'common.name',
-          required: true,
-        },
-        {
-          type: 'text',
-          key: 'brand',
-          label: 'food.newCustomFood.brand',
-          placeholder: 'food.newCustomFood.brandPlaceholder',
-        },
-        {
-          type: 'text',
-          key: 'barcode',
-          label: 'food.newCustomFood.barcode',
-          placeholder: 'food.newCustomFood.barcodePlaceholder',
-        },
-        {
-          type: 'number',
-          key: 'calories',
-          label: 'food.calories',
-          min: 0,
-          step: 1,
-          unit: 'kcal',
-          required: true,
-        },
-        {
-          type: 'number',
-          key: 'protein',
-          label: 'food.macros.protein',
-          min: 0,
-          step: 0.1,
-          unit: 'g',
-          required: true,
-        },
-        {
-          type: 'number',
-          key: 'carbs',
-          label: 'food.macros.carbs',
-          min: 0,
-          step: 0.1,
-          unit: 'g',
-          required: true,
-        },
-        {
-          type: 'number',
-          key: 'fat',
-          label: 'food.macros.fat',
-          min: 0,
-          step: 0.1,
-          unit: 'g',
-          required: true,
-        },
-        {
-          type: 'number',
-          key: 'fiber',
-          label: 'food.macros.fiber',
-          min: 0,
-          step: 0.1,
-          unit: 'g',
         },
       ];
 
@@ -556,14 +494,11 @@ export function getEditFields(entityType: DataLogModalVariant, units?: Units): E
           step: 0.1,
         },
       ];
-
-    default:
-      return [];
   }
 }
 
 export async function getInitialValues(
-  entityType: DataLogModalVariant,
+  entityType: GenericEditVariant,
   record: Model
 ): Promise<EditFormValues> {
   const recordAny = record as any;
@@ -611,18 +546,6 @@ export async function getInitialValues(
         isArchived: recordAny.isArchived ?? false,
       };
 
-    case 'food':
-      return {
-        name: recordAny.name ?? '',
-        brand: recordAny.brand ?? '',
-        barcode: recordAny.barcode ?? '',
-        calories: recordAny.calories ?? 0,
-        protein: recordAny.protein ?? 0,
-        carbs: recordAny.carbs ?? 0,
-        fat: recordAny.fat ?? 0,
-        fiber: recordAny.fiber ?? 0,
-      };
-
     case 'nutrition_log':
       return {
         amount: recordAny.amount ?? 0,
@@ -666,14 +589,11 @@ export async function getInitialValues(
         targetFfmi: recordAny.targetFfmi ?? undefined,
         timezone: recordAny.timezone ?? getCurrentTimezone(),
       };
-
-    default:
-      return {};
   }
 }
 
 export async function saveRecord(
-  entityType: DataLogModalVariant,
+  entityType: GenericEditVariant,
   recordId: string,
   values: EditFormValues,
   context?: SaveRecordContext
@@ -748,19 +668,6 @@ export async function saveRecord(
       });
       break;
 
-    case 'food':
-      await FoodService.updateFood(recordId, {
-        name: values.name as string | undefined,
-        brand: values.brand as string | undefined,
-        barcode: values.barcode as string | undefined,
-        calories: values.calories as number | undefined,
-        protein: values.protein as number | undefined,
-        carbs: values.carbs as number | undefined,
-        fat: values.fat as number | undefined,
-        fiber: values.fiber as number | undefined,
-      });
-      break;
-
     case 'nutrition_log':
       await NutritionService.updateNutritionLog(recordId, {
         amount: values.amount as number | undefined,
@@ -826,13 +733,10 @@ export async function saveRecord(
       });
       break;
     }
-
-    default:
-      throw new Error(`Saving not implemented for entity type: ${entityType}`);
   }
 }
 
-export function getCreateFields(entityType: DataLogModalVariant, units?: Units): EditFieldConfig[] {
+export function getCreateFields(entityType: GenericEditVariant, units?: Units): EditFieldConfig[] {
   if (entityType === 'chatMessage') {
     return [
       ...getEditFields('chatMessage', units),
@@ -864,7 +768,7 @@ export function getCreateFields(entityType: DataLogModalVariant, units?: Units):
 }
 
 export function getCreateInitialValues(
-  entityType: DataLogModalVariant,
+  entityType: GenericEditVariant,
   units?: Units
 ): EditFormValues {
   // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
@@ -913,18 +817,6 @@ export function getCreateInitialValues(
         equipmentType: 'other',
         mechanicType: 'compound',
         loadMultiplier: 1.0,
-      };
-
-    case 'food':
-      return {
-        name: '',
-        brand: '',
-        barcode: '',
-        calories: 0,
-        protein: 0,
-        carbs: 0,
-        fat: 0,
-        fiber: 0,
       };
 
     case 'foodPortion':

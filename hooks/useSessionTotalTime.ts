@@ -33,7 +33,7 @@ export function useSessionTotalTime({
     if (startTime != null) {
       const updateTime = () => {
         const now = Date.now();
-        const elapsedMs = now - startTime;
+        const elapsedMs = Math.max(0, now - startTime);
         const totalSeconds = Math.floor(elapsedMs / 1000);
         const hours = Math.floor(totalSeconds / 3600);
         const minutes = Math.floor((totalSeconds % 3600) / 60);

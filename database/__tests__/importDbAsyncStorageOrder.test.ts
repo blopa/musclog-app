@@ -204,3 +204,38 @@ describe('restoreDatabase and the supporter record', () => {
     expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('imported-user');
   });
 });
+
+describe('restoreDatabase and ASYNC_STORAGE_EXCLUDED_KEYS', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const keys = await AsyncStorage.getAllKeys();
+    if (keys.length > 0) {
+      await AsyncStorage.multiRemove([...keys]);
+    }
+
+    await AsyncStorage.multiSet([
+      ['currentUserSyncId', 'local-user'],
+      ['encryptionKey', 'local-secret-key'],
+      ['premiumDeviceState', '{"active":true}'],
+    ]);
+  });
+
+  it('does not overwrite excluded device-local keys carried in _async_storage_', async () => {
+    const dump = JSON.stringify({
+      _async_storage_: {
+        currentUserSyncId: 'imported-user',
+        encryptionKey: 'backup-attacker-key',
+        premiumDeviceState: '{"active":false}',
+      },
+      _exportPlatform: 'android',
+      _exportVersion: 26,
+      users: [],
+    });
+
+    await restoreDatabase(dump);
+
+    expect(await AsyncStorage.getItem('encryptionKey')).toBe('local-secret-key');
+    expect(await AsyncStorage.getItem('premiumDeviceState')).toBe('{"active":true}');
+    expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('imported-user');
+  });
+});

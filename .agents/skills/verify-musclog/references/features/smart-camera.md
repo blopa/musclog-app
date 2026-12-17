@@ -38,6 +38,8 @@ sources:
   - utils/drafts/
   - components/DraftRestoredNotice.tsx
   - database/findLiveIds.ts
+  - hooks/useBarcodeScanner.ts
+  - utils/coachMealPhotoOnDevice.ts
 tests:
   - components/camera/__tests__/MealPhotoDetailsModal.dom.test.tsx
   - components/camera/__tests__/useMealCameraSession.dom.test.tsx
@@ -60,6 +62,7 @@ tests:
   - components/__tests__/CameraErrorBoundary.dom.test.tsx
   - hooks/__tests__/useFormDraft.test.ts
   - utils/drafts/__tests__/draftStore.test.ts
+  - hooks/__tests__/useBarcodeScanner.test.ts
 settings: [ai_meal_camera_flow, ai_image_quality, label_energy_unit]
 testIds: [camera-cancel-processing]
 related: [food-logging, food-diary, ai-providers, on-device-ai, home, widgets, devices-bluetooth]
@@ -86,6 +89,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - `barcode-scan`: live scan with no shutter; a result sheet shows the product. "Search barcode" lets the person type the number instead.
 - `ai-label-scan`: one photo of a nutrition label, read by AI, shown for review.
 - `label-energy-unit`: in "AI label" mode a button beside the context button shows "Auto", "kcal" or "kJ" and cycles through them; the context sheet ("About this label") has the same three under "Energy on the label", saved by "Apply context" (Cancel changes nothing), plus "Note about the label" (no description or quick tags). The unit choice is remembered until changed; it starts at "Auto", does not follow the Energy unit setting and does not change it. A note is dropped when the camera closes, and the meal's note is never sent with a label.
+- A meal estimate reuses saved meals and foods found in the photo, at the amount read from the photo, and estimates the rest (on the phone's own AI: only your earlier picks and exact saved-meal names). See [food-logging](food-logging.md).
 - `ai-meal-photo` in `quick` flow: shutter, estimate, review (the `ai_meal_camera_flow` setting value `quick`).
 - `ai-meal-photo` in `detailed` flow (default): photos collect in a draft; "Your meal" sheet with photo strip, optional name, note, origin, added fat and tags; then one "Estimate".
 - `gallery`: "Choose from gallery" adds a photo (up to the slots left in a meal draft).

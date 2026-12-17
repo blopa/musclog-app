@@ -1,4 +1,5 @@
 import { storedMealCarbs } from '@/utils/carbsConvention';
+import { truncateCodePoints } from '@/utils/truncateCodePoints';
 
 import { type FoodLogFood, MEAL_NAME_MAX } from './contract';
 
@@ -111,9 +112,9 @@ export function defaultGrouping(foodCount: number, mealName?: string): FoodLogGr
 
 function nameFromFoods(foods: readonly { name: string }[]): string {
   const joined = foods.map((food) => food.name).join(', ');
-  return joined.length <= MEAL_NAME_MAX
+  return Array.from(joined).length <= MEAL_NAME_MAX
     ? joined
-    : `${joined.slice(0, MEAL_NAME_MAX - 1).trimEnd()}…`;
+    : `${truncateCodePoints(joined, MEAL_NAME_MAX - 1).trimEnd()}…`;
 }
 
 export function resolveGrouping(
@@ -124,6 +125,6 @@ export function resolveGrouping(
     return { grouped: false };
   }
 
-  const typed = mealName.trim().slice(0, MEAL_NAME_MAX);
+  const typed = truncateCodePoints(mealName.trim(), MEAL_NAME_MAX);
   return { grouped: true, loggedMealName: typed || nameFromFoods(foods) };
 }

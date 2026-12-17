@@ -22,6 +22,7 @@ const LEAVES = [
 
 const CALLERS = [
   'components/modals/CreateCustomFoodModal.tsx',
+  'components/modals/EditFoodModal.tsx',
   'components/modals/FoodMealTrackingDetailsModal.tsx',
   'components/modals/ScannedFoodDetailsModal.tsx',
   'components/modals/AddFoodItemToMealModal.tsx',

@@ -28,7 +28,10 @@ jest.mock('../gemini', () => ({
   extractGeminiText: jest.fn(() => ({ text: '', thoughtOnly: false })),
 }));
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
-jest.mock('../aiErrorNotice', () => ({ notifyUserFacingAiError: jest.fn() }));
+jest.mock('../aiErrorNotice', () => ({
+  holdAiErrorNotices: jest.fn(() => () => {}),
+  notifyUserFacingAiError: jest.fn(),
+}));
 jest.mock('@/database/services/DebugDumpService', () => ({
   DebugDumpService: { logJsonEvent: jest.fn() },
 }));
@@ -224,5 +227,52 @@ describe('estimateNutritionFromPhoto language', () => {
     const expected = await getMealAnalysisPrompt(null, 'pt-BR');
     expect(expected).toContain('pt-BR');
     expect(systemPromptOf(0)).toContain(expected);
+  });
+
+  it('fails over from on-device without vision to cloud for trackMeal with an image and estimateNutritionFromPhoto', async () => {
+    setLevel('off');
+    mockCreate.mockResolvedValue({ choices: [{ message: { content: JSON.stringify(answer) } }] });
+    const onDeviceWithFallback = {
+      provider: 'on-device',
+      engine: 'gguf',
+      vision: false,
+      model: 'local',
+      failover: {
+        candidates: [{ provider: 'openai', build: async () => openai }],
+      },
+    } as unknown as CoachAIConfig;
+
+    const tracked = await trackMeal(onDeviceWithFallback, 'Lunch', 'data:image/jpeg;base64,AAAA');
+    const photoOnly = await estimateNutritionFromPhoto(
+      onDeviceWithFallback,
+      'data:image/jpeg;base64,AAAA'
+    );
+
+    expect(tracked?.meals[0].mealName).toBe('Prato');
+    expect(photoOnly?.meals[0].mealName).toBe('Prato');
+    expect(mockCreate).toHaveBeenCalledTimes(2);
+    expect(mockSendOnDeviceStructured).not.toHaveBeenCalled();
+  });
+
+  it('fails over from Apple on-device to cloud for estimateNutritionFromPhoto', async () => {
+    setLevel('off');
+    mockCreate.mockResolvedValue({ choices: [{ message: { content: JSON.stringify(answer) } }] });
+    const appleWithFallback = {
+      provider: 'on-device',
+      engine: 'apple',
+      vision: true,
+      model: 'apple',
+      failover: {
+        candidates: [{ provider: 'openai', build: async () => openai }],
+      },
+    } as unknown as CoachAIConfig;
+
+    const result = await estimateNutritionFromPhoto(
+      appleWithFallback,
+      'data:image/jpeg;base64,AAAA'
+    );
+
+    expect(result?.meals[0].mealName).toBe('Prato');
+    expect(mockCreate).toHaveBeenCalledTimes(1);
   });
 });

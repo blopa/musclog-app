@@ -49,7 +49,7 @@ function normalizeEnd(endDate: number | null | undefined, endKind: PeriodEndKind
   }
 
   return {
-    endDate,
+    endDate: localDayStartFromUtcMs(endDate),
     endKind: endKind === 'estimated' ? ('estimated' as const) : ('logged' as const),
   };
 }
@@ -195,7 +195,7 @@ export class CyclePeriodService {
         patch.startDate != null ? localDayStartFromUtcMs(patch.startDate) : current.startDate;
       const endTouched = patch.endDate !== undefined || patch.endKind !== undefined;
       const end = endTouched
-        ? normalizeEnd(patch.endDate ?? null, patch.endKind)
+        ? normalizeEnd(patch.endDate !== undefined ? patch.endDate : current.endDate, patch.endKind)
         : { endDate: current.endDate, endKind: current.endKind };
       const next: CyclePeriodDto = {
         ...current,

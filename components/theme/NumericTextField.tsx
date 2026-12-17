@@ -11,6 +11,7 @@ export type NumericTextFieldSize = 'hero' | 'field' | 'cell';
 type NumericTextFieldProps = {
   value: string;
   onChangeText: (text: string) => void;
+  onBlur?: () => void;
   accessibilityLabel: string;
   accessibilityHint?: string;
   size?: NumericTextFieldSize;
@@ -37,6 +38,7 @@ type NumericTextFieldProps = {
 export function NumericTextField({
   value,
   onChangeText,
+  onBlur,
   accessibilityLabel,
   accessibilityHint,
   size = 'field',
@@ -85,7 +87,10 @@ export function NumericTextField({
             inputRef.current?.setSelection(0, value.length);
           }
         }}
-        onBlur={() => setFocused(false)}
+        onBlur={() => {
+          setFocused(false);
+          onBlur?.();
+        }}
         style={{
           minHeight: metrics.minHeight,
           padding: 0,

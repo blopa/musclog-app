@@ -35,6 +35,10 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
     return theme.colors.text.tertiary;
   };
 
+  if (isLocked('cycle')) {
+    return null;
+  }
+
   if (!data || data.length === 0) {
     return (
       <ProgressChartSection title={t('progress.correlationView.menstrualPerformance')}>
@@ -78,9 +82,17 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
     { key: 'weight', label: t('progress.weight'), color: theme.colors.macros.protein.bg },
   ];
 
-  if (isLocked('cycle')) {
-    return null;
-  }
+  const chartData = data.map((d) => ({
+    x: d.date,
+    workoutScore: d.workoutScore * 10,
+    energyLevel: d.energyLevel * 10,
+    weight: d.weight,
+  }));
+  const plottedValues = chartData.flatMap((d) => [d.workoutScore, d.energyLevel, d.weight]);
+  const yDomain: [number, number] = [
+    Math.min(0, ...plottedValues),
+    Math.ceil(Math.max(...plottedValues, 1) * 1.1),
+  ];
 
   return (
     <ProgressChartSection title={t('progress.correlationView.menstrualPerformance')}>
@@ -105,16 +117,11 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
       </View>
       <View>
         <MultipleLinesChart
-          data={data.map((d) => ({
-            x: d.date,
-            workoutScore: d.workoutScore * 10,
-            energyLevel: d.energyLevel * 10,
-            weight: d.weight,
-          }))}
+          data={chartData}
           series={series}
           height={250}
           xAxisLabels={xAxisLabels}
-          yDomain={[0, 100]}
+          yDomain={yDomain}
         />
         <View className="mt-4 flex-row justify-around px-2">
           {(['period', 'before', 'other'] as PeriodBand[]).map((band) => {

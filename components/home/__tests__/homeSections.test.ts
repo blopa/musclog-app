@@ -1,4 +1,4 @@
-import { homeSections } from '@/components/home/homeSections';
+import { homeLockView, homeSections } from '@/components/home/homeSections';
 import type { HomeSummaryCard } from '@/constants/settings';
 import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 
@@ -57,4 +57,60 @@ describe('homeSections', () => {
       expect(sections.needsDailyNutrition).toBe(showsIt);
     }
   );
+});
+
+describe('homeLockView', () => {
+  const none = { nutrition: false, workout: false };
+
+  it('shows everything the focus tracks while nothing is locked', () => {
+    const view = homeLockView(homeSections('both', 'daily_summary', false), none, false);
+
+    expect(view).toEqual({
+      showFood: true,
+      showWorkouts: true,
+      showComeback: true,
+      showWorkoutToday: true,
+      includeFoodStreak: true,
+      summaryLockedArea: null,
+      recentFoods: 'shown',
+      recentWorkouts: 'shown',
+    });
+  });
+
+  it('locks the daily summary and recent foods with nutrition, and leaves the other half', () => {
+    const view = homeLockView(
+      homeSections('both', 'daily_summary', false),
+      { nutrition: true, workout: false },
+      false
+    );
+
+    expect(view.summaryLockedArea).toBe('nutrition');
+    expect(view.recentFoods).toBe('hidden');
+    expect(view.recentWorkouts).toBe('shown');
+    expect(view.showComeback).toBe(false);
+  });
+
+  it('puts the locked card under the weekly summary, in the recent foods slot', () => {
+    const view = homeLockView(
+      homeSections('both', 'weekly_streak', false),
+      { nutrition: true, workout: false },
+      false
+    );
+
+    expect(view.summaryLockedArea).toBeNull();
+    expect(view.recentFoods).toBe('locked');
+    expect(view.includeFoodStreak).toBe(false);
+  });
+
+  it('draws no locked card while the lock settings are still loading', () => {
+    const view = homeLockView(
+      homeSections('both', 'weekly_streak', false),
+      { nutrition: true, workout: true },
+      true
+    );
+
+    expect(view.recentFoods).toBe('hidden');
+    expect(view.recentWorkouts).toBe('hidden');
+    expect(view.showWorkoutToday).toBe(false);
+  });
 });

@@ -5,7 +5,7 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { darkTheme as theme } from '@/theme';
-import { transformWorkoutToDetailData } from '@/utils/workoutDetail';
+import { buildEditedExerciseSetUpdates, transformWorkoutToDetailData } from '@/utils/workoutDetail';
 
 jest.mock('@/database', () => ({ database: { get: jest.fn() } }));
 
@@ -116,6 +116,17 @@ beforeEach(() => {
 });
 
 describe('transformWorkoutToDetailData — header data', () => {
+  it.each([29, 30, 1802])(
+    'preserves exact timestamps for a %i second workout',
+    async (durationS) => {
+      const completedAt = STARTED_AT + durationS * 1000;
+      const result = await transform(workoutLog({ completedAt }), [logSet()], [exercise()]);
+
+      expect(result.startedAt).toBe(STARTED_AT);
+      expect(result.completedAt).toBe(completedAt);
+    }
+  );
+
   it('carries the workout name, duration, volume and calories straight through', async () => {
     const result = await transform(
       workoutLog({ totalVolume: 4321.5, caloriesBurned: 380 }),
@@ -302,10 +313,19 @@ describe('transformWorkoutToDetailData — exercise grouping', () => {
     expect(result.exercises[0].muscleGroup).toBeNull();
   });
 
-  it('throws when a set references an exercise that was not loaded', async () => {
-    await expect(
-      transform(workoutLog(), [logSet({ exerciseId: 'ex-missing' })], [exercise()])
-    ).rejects.toThrow('Exercise ex-missing not found');
+  it('falls back to unknown exercise label when a set references a missing exercise', async () => {
+    const result = await transform(
+      workoutLog(),
+      [logSet({ exerciseId: 'ex-missing' })],
+      [exercise()]
+    );
+
+    expect(result.exercises).toHaveLength(1);
+    expect(result.exercises[0]).toMatchObject({
+      id: 'ex-missing',
+      name: 'exercises.manageExerciseData.unknownExercise',
+      muscleGroup: null,
+    });
   });
 
   it('returns no exercises for a workout with no sets', async () => {
@@ -678,5 +698,53 @@ describe('transformWorkoutToDetailData — volume trend', () => {
 
     expect(result.volumeTrend.percentage).toBe(0);
     expect(result.volumeTrend.data).toHaveLength(2);
+  });
+});
+
+describe('buildEditedExerciseSetUpdates', () => {
+  it('preserves setOrder offsets for later exercises instead of resetting to 0', () => {
+    const rawSets = [
+      { id: 's1', exerciseId: 'ex-1', setOrder: 1 },
+      { id: 's2', exerciseId: 'ex-1', setOrder: 2 },
+      { id: 's3', exerciseId: 'ex-2', setOrder: 3 },
+      { id: 's4', exerciseId: 'ex-2', setOrder: 4 },
+    ];
+
+    const { updates, deletedSetIds } = buildEditedExerciseSetUpdates(
+      rawSets,
+      ['ex-1', 'ex-2'],
+      'ex-2',
+      [
+        { id: 's3', weightKg: 80, reps: 8, partialReps: 0, rest: 60, repsInReserve: 2 },
+        { id: 's4', weightKg: 85, reps: 8, partialReps: 0, rest: 60, repsInReserve: 1 },
+      ]
+    );
+
+    expect(deletedSetIds).toEqual([]);
+    expect(updates).toEqual([
+      expect.objectContaining({ setId: 's3', setOrder: 3 }),
+      expect.objectContaining({ setId: 's4', setOrder: 4 }),
+    ]);
+  });
+
+  it('renumbers subsequent exercises continuously when sets are added to an earlier exercise', () => {
+    const rawSets = [
+      { id: 's1', exerciseId: 'ex-1', setOrder: 1 },
+      { id: 's2', exerciseId: 'ex-1', setOrder: 2 },
+      { id: 's3', exerciseId: 'ex-2', setOrder: 3 },
+    ];
+
+    const { updates } = buildEditedExerciseSetUpdates(rawSets, ['ex-1', 'ex-2'], 'ex-1', [
+      { id: 's1', weightKg: 60, reps: 10, partialReps: 0, rest: 60, repsInReserve: 2 },
+      { id: 's2', weightKg: 60, reps: 10, partialReps: 0, rest: 60, repsInReserve: 2 },
+      { id: 'new-1', weightKg: 60, reps: 10, partialReps: 0, rest: 60, repsInReserve: 2 },
+    ]);
+
+    expect(updates).toEqual([
+      expect.objectContaining({ setId: 's1', setOrder: 1 }),
+      expect.objectContaining({ setId: 's2', setOrder: 2 }),
+      expect.objectContaining({ setId: 'new-1', setOrder: 3, isNew: true, exerciseId: 'ex-1' }),
+      { setId: 's3', setOrder: 4 },
+    ]);
   });
 });

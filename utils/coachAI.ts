@@ -788,7 +788,11 @@ export type TrackMealIngredient = {
   fiber?: number;
   grams: number;
   foodId?: string;
+  mealId?: string;
+  item?: TrackMealItem;
 };
+
+export type TrackMealItem = { index: number; name: string; said: boolean };
 
 export type TrackedMeal = {
   mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack';

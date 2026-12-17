@@ -1,5 +1,6 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 import convert from 'convert';
+import { differenceInCalendarDays, startOfDay } from 'date-fns';
 import { Dumbbell, type LucideIcon, User } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 
@@ -628,26 +629,7 @@ export class WorkoutTemplateService {
       lastCompletedTimestamp = lastLog.completedAt || undefined;
 
       if (lastCompletedTimestamp) {
-        const date = new Date(lastCompletedTimestamp);
-        const now = new Date();
-        const diffMs = now.getTime() - date.getTime();
-        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-        if (diffDays === 0) {
-          lastCompleted = i18n.t('common.today');
-        } else if (diffDays === 1) {
-          lastCompleted = i18n.t('common.yesterday');
-        } else if (diffDays < 7) {
-          lastCompleted = i18n.t('common.daysAgo', { count: diffDays });
-        } else if (diffDays < 14) {
-          lastCompleted = i18n.t('common.oneWeekAgo');
-        } else if (diffDays < 30) {
-          const weeks = Math.floor(diffDays / 7);
-          lastCompleted = i18n.t('common.weeksAgo', { count: weeks });
-        } else {
-          const months = Math.floor(diffDays / 30);
-          lastCompleted = i18n.t('common.monthsAgo', { count: months });
-        }
+        lastCompleted = this.formatRelativeDate(lastCompletedTimestamp);
 
         if (lastLog.startedAt && lastLog.completedAt) {
           const durationMinutes = Math.round((lastLog.completedAt - lastLog.startedAt) / 60000);
@@ -1201,11 +1183,12 @@ export class WorkoutTemplateService {
   }
 
   private static formatRelativeDate(timestamp: number): string {
-    const now = Date.now();
-    const diffMs = now - timestamp;
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const diffDays = differenceInCalendarDays(
+      startOfDay(new Date()),
+      startOfDay(new Date(timestamp))
+    );
 
-    if (diffDays === 0) {
+    if (diffDays <= 0) {
       return i18n.t('common.today');
     }
 

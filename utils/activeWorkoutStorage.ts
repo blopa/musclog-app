@@ -39,6 +39,7 @@ export async function clearActiveWorkoutLogId(): Promise<void> {
     await NotificationService.dismissActiveWorkoutNotification();
     await NotificationService.cancelUnfinishedWorkoutReminder();
     await NotificationService.cancelRestTimerNotification();
+    await NotificationService.cancelWorkTimerNotification();
   } catch (error) {
     console.error('Error clearing active workout from storage:', error);
     throw error;

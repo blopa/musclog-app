@@ -54,7 +54,7 @@ type Run = {
   cancelled: boolean;
   ended: boolean;
   hasText: boolean;
-  decoding: boolean;
+  decoding: 'draft' | 'slice' | null;
   lastDraftAudioMs: number | null;
   lastDecodeMs: number | null;
   current: LocalTranscription | null;
@@ -133,8 +133,12 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
   }
 
   async function abortDraft(current: Run): Promise<void> {
+    if (current.decoding !== 'draft') {
+      return;
+    }
+
     await current.current?.stop().catch(() => undefined);
-    while (current.decoding) {
+    while (current.decoding === 'draft') {
       await new Promise<void>((resolve) => setTimeout(resolve, 10));
     }
   }
@@ -143,7 +147,7 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
     const { slice } = current;
     if (
       !shouldRunDraft({
-        decoding: current.decoding,
+        decoding: current.decoding !== null,
         sliceAudioMs: sliceAudioMs(slice),
         lastDraftAudioMs: current.lastDraftAudioMs,
         lastDecodeMs: current.lastDecodeMs,
@@ -153,7 +157,7 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
       return;
     }
 
-    current.decoding = true;
+    current.decoding = 'draft';
     current.lastDraftAudioMs = sliceAudioMs(slice);
     decode(current, concatInt16(slice.chunks))
       .then((text) => {
@@ -163,7 +167,7 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
       })
       .catch((error: unknown) => handleError(error, 'speech.localDraft', { showSnackbar: false }))
       .finally(() => {
-        current.decoding = false;
+        current.decoding = null;
       });
   }
 
@@ -179,6 +183,7 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
         return;
       }
 
+      current.decoding = 'slice';
       try {
         const text = await decode(current, concatInt16(closed.chunks));
         if (text && !current.cancelled) {
@@ -187,6 +192,8 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
         }
       } catch (error) {
         handleError(error, 'speech.localSlice', { showSnackbar: false });
+      } finally {
+        current.decoding = null;
       }
     });
   }
@@ -222,13 +229,13 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
       }
 
       await deps.runtime.load(modelPath);
-      if (current.cancelled) {
+      if (current.cancelled || current.stopping) {
         return;
       }
 
       await deps.capture.start((samples) => onChunk(current, samples));
       current.capturing = true;
-      if (current.cancelled) {
+      if (current.cancelled || current.stopping) {
         await deps.capture.stop().catch(() => undefined);
         return;
       }
@@ -254,8 +261,8 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
         await deps.capture.stop().catch(() => undefined);
       }
 
-      await abortDraft(current);
       await current.pending;
+      await abortDraft(current);
       if (!live(current)) {
         return;
       }
@@ -298,7 +305,7 @@ export function createLocalRecognizer(deps: LocalRecognizerDeps): SpeechRecogniz
         cancelled: false,
         ended: false,
         hasText: false,
-        decoding: false,
+        decoding: null,
         lastDraftAudioMs: null,
         lastDecodeMs: null,
         current: null,

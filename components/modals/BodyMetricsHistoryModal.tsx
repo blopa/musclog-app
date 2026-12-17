@@ -216,7 +216,7 @@ export default function BodyMetricsHistoryModal({
     metricType: mapUiMetricToAppMetric(selectedMetric),
     dateRange,
     getAll: true,
-    enableReactivity: false,
+    enableReactivity: true,
     visible,
   });
 
@@ -454,6 +454,17 @@ export default function BodyMetricsHistoryModal({
     t,
   ]);
 
+  const normalizeChartValue = useCallback(
+    (metric: UserMetricWithDecrypted): number => {
+      if (selectedMetric === 'weight' || selectedMetric === 'bmi' || selectedMetric === 'ffmi') {
+        return storedWeightToKg(metric.decrypted.value, metric.decrypted.unit);
+      }
+
+      return metric.decrypted.value;
+    },
+    [selectedMetric]
+  );
+
   const chartData = useMemo(() => {
     if (!allMetricsForChart || allMetricsForChart.length === 0) {
       return [];
@@ -463,38 +474,42 @@ export default function BodyMetricsHistoryModal({
       (a, b) => a.decrypted.date - b.decrypted.date
     );
 
-    const minValue = Math.min(...sortedMetrics.map((m) => m.decrypted.value));
-    const maxValue = Math.max(...sortedMetrics.map((m) => m.decrypted.value));
+    const normalizedValues = sortedMetrics.map(normalizeChartValue);
+    const minValue = Math.min(...normalizedValues);
+    const maxValue = Math.max(...normalizedValues);
     const range = maxValue - minValue || 1;
     const padding = range * 0.1;
 
     return sortedMetrics.map((metric, index) => {
-      const normalizedY =
-        ((metric.decrypted.value - minValue + padding) / (range + padding * 2)) * 150;
+      const val = normalizedValues[index];
+      const normalizedY = ((val - minValue + padding) / (range + padding * 2)) * 150;
       const normalizedX =
         sortedMetrics.length === 1 ? 200 : (index / (sortedMetrics.length - 1)) * 400;
       return { x: normalizedX, y: Math.max(0, Math.min(150, normalizedY)) };
     });
-  }, [allMetricsForChart]);
+  }, [allMetricsForChart, normalizeChartValue]);
 
   const yAxisLabels = useMemo(() => {
     if (!allMetricsForChart || allMetricsForChart.length === 0) {
       return [];
     }
 
-    const storedValues = allMetricsForChart.map((m) => m.decrypted.value);
-    const minStored = Math.min(...storedValues);
-    const maxStored = Math.max(...storedValues);
-    const range = maxStored - minStored || 1;
+    const normalizedValues = allMetricsForChart.map(normalizeChartValue);
+    const minStored = Math.min(...normalizedValues);
+    const maxStored = Math.max(...normalizedValues);
+    const rawRange = maxStored - minStored;
+    const range = rawRange || 1;
     const padding = range * 0.1;
 
     const toDomainY = (v: number) =>
       Math.max(0, Math.min(150, ((v - minStored + padding) / (range + padding * 2)) * 150));
 
-    const minMetric = allMetricsForChart.find((m) => m.decrypted.value === minStored);
-    const maxMetric = allMetricsForChart.find((m) => m.decrypted.value === maxStored);
-    const minDisplay = getDisplayValue(minStored, minMetric?.decrypted.unit);
-    const maxDisplay = getDisplayValue(maxStored, maxMetric?.decrypted.unit);
+    const normalizedUnit =
+      selectedMetric === 'weight' || selectedMetric === 'bmi' || selectedMetric === 'ffmi'
+        ? 'kg'
+        : undefined;
+    const minDisplay = getDisplayValue(minStored, normalizedUnit);
+    const maxDisplay = getDisplayValue(maxStored, normalizedUnit);
     if (minDisplay === null || maxDisplay === null) {
       return [];
     }
@@ -508,7 +523,7 @@ export default function BodyMetricsHistoryModal({
       return unit ? `${s} ${unit}` : s;
     };
 
-    if (range < 0.01) {
+    if (rawRange < 0.01) {
       return [{ label: fmt(maxDisplay), yDomainValue: toDomainY(maxStored) }];
     }
 
@@ -517,7 +532,14 @@ export default function BodyMetricsHistoryModal({
       { label: fmt(midDisplay), yDomainValue: toDomainY((minStored + maxStored) / 2) },
       { label: fmt(minDisplay), yDomainValue: toDomainY(minStored) },
     ];
-  }, [allMetricsForChart, selectedMetric, getDisplayValue, getMetricUnit, formatDecimal]);
+  }, [
+    allMetricsForChart,
+    selectedMetric,
+    normalizeChartValue,
+    getDisplayValue,
+    getMetricUnit,
+    formatDecimal,
+  ]);
 
   const xAxisLabels = useMemo(() => {
     if (!allMetricsForChart || allMetricsForChart.length === 0) {

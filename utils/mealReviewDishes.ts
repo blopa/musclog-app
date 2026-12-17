@@ -1,0 +1,149 @@
+import { digestibleCarbs } from '@/utils/carbsConvention';
+import type { TrackMealIngredient, TrackMealItem } from '@/utils/coachAI';
+
+export type ReviewDish = {
+  index: number | undefined;
+  positions: number[];
+  tag?: TrackMealItem;
+};
+
+export function groupDishes(rows: readonly Pick<TrackMealIngredient, 'item'>[]): ReviewDish[] {
+  const dishes = new Map<number | undefined, ReviewDish>();
+  rows.forEach((row, position) => {
+    const index = row.item?.index;
+    const dish = dishes.get(index);
+    if (dish) {
+      dish.positions.push(position);
+    } else {
+      dishes.set(index, { index, positions: [position], tag: row.item });
+    }
+  });
+
+  return [...dishes.values()];
+}
+
+export function wholeDishAt(
+  rows: readonly Pick<TrackMealIngredient, 'item'>[],
+  positions: readonly number[]
+): ReviewDish | undefined {
+  return groupDishes(rows).find(
+    (dish) =>
+      dish.positions.length === positions.length &&
+      dish.positions.every((position) => positions.includes(position))
+  );
+}
+
+export function dishGrams(
+  rows: readonly Pick<TrackMealIngredient, 'grams'>[],
+  positions: readonly number[]
+): number {
+  return positions.reduce((total, position) => total + (rows[position]?.grams ?? 0), 0);
+}
+
+export function withDishGrams(
+  rows: readonly TrackMealIngredient[],
+  positions: readonly number[],
+  grams: number
+): TrackMealIngredient[] {
+  const total = dishGrams(rows, positions);
+  if (!(total > 0) || !(grams > 0)) {
+    return [...rows];
+  }
+
+  const ratio = grams / total;
+
+  return rows.map((row, position) =>
+    positions.includes(position)
+      ? {
+          ...row,
+          grams: row.grams * ratio,
+          kcal: row.kcal * ratio,
+          protein: row.protein * ratio,
+          carbs: row.carbs * ratio,
+          fat: row.fat * ratio,
+          ...(row.fiber === undefined ? {} : { fiber: row.fiber * ratio }),
+          ...(row.item ? { item: { ...row.item, said: true } } : {}),
+        }
+      : row
+  );
+}
+
+export function withRowsReplaced(
+  rows: readonly TrackMealIngredient[],
+  changedRows: ReadonlySet<number>,
+  positions: readonly number[],
+  replacement: TrackMealIngredient
+): { ingredients: TrackMealIngredient[]; changedRows: number[] } {
+  const [first] = positions;
+  const ingredients: TrackMealIngredient[] = [];
+  const changed: number[] = [];
+  rows.forEach((row, position) => {
+    if (position === first) {
+      changed.push(ingredients.length);
+      ingredients.push(replacement);
+    } else if (!positions.includes(position)) {
+      if (changedRows.has(position)) {
+        changed.push(ingredients.length);
+      }
+
+      ingredients.push(row);
+    }
+  });
+
+  return { ingredients, changedRows: changed };
+}
+
+export function withoutDeletedMeals(
+  rows: readonly TrackMealIngredient[],
+  liveMealIds: ReadonlySet<string>
+): TrackMealIngredient[] {
+  return rows.map((row) => {
+    const { mealId, ...estimate } = row;
+
+    return !mealId || liveMealIds.has(mealId)
+      ? row
+      : { ...estimate, carbs: digestibleCarbs(row.carbs, row.fiber ?? 0) };
+  });
+}
+
+export type ReplacementPlan = {
+  grams: number;
+  keepsGrams: boolean;
+  tag: TrackMealItem | undefined;
+  base: TrackMealIngredient;
+  isOnlyDish: boolean;
+};
+
+export function planReplacement(
+  rows: readonly TrackMealIngredient[],
+  positions: readonly number[],
+  portionGrams: number | undefined
+): ReplacementPlan {
+  const [first] = positions;
+  const dish = wholeDishAt(rows, positions);
+  const isOnlyDish = dish !== undefined && groupDishes(rows).length === 1;
+  const override = isOnlyDish ? portionGrams : undefined;
+  const grams = override ?? dishGrams(rows, positions);
+  const original = rows[first].item;
+  const tag = original && dish && override !== undefined ? { ...original, said: true } : original;
+  const base: TrackMealIngredient =
+    positions.length > 1
+      ? {
+          name: tag?.name ?? rows[first].name,
+          grams,
+          kcal: 0,
+          protein: 0,
+          carbs: 0,
+          fat: 0,
+          fiber: 0,
+        }
+      : { ...rows[first], grams, mealId: undefined };
+
+  return {
+    grams,
+    keepsGrams: !dish?.tag || dish.tag.said || override !== undefined,
+    tag,
+    base,
+    isOnlyDish,
+  };
+}

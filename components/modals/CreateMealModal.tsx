@@ -9,6 +9,7 @@ import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
+import { NamesYouUse } from '@/components/nutrition/NamesYouUse';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
@@ -177,6 +178,7 @@ function CreateMealForm({
   const [isConfirmationModalVisible, setIsConfirmationModalVisible] = useState(false);
   const [mealOptionsMenuVisible, setMealOptionsMenuVisible] = useSubModalVisibility(visible);
   const [deleteMealConfirmVisible, setDeleteMealConfirmVisible] = useSubModalVisibility(visible);
+  const namesTarget = isQuickTrack || !meal?.id ? null : { mealId: meal.id };
   const [isDeletingMeal, setIsDeletingMeal] = useState(false);
   const [ingredientToRemoveId, setIngredientToRemoveId] = useState<string | null>(null);
   const [editingIngredientId, setEditingIngredientId] = useState<string | null>(null);
@@ -807,6 +809,12 @@ function CreateMealForm({
                 />
               </View>
             )}
+
+            {namesTarget ? (
+              <View style={{ marginTop: theme.spacing.margin.lg }}>
+                <NamesYouUse target={namesTarget} visible={visible} />
+              </View>
+            ) : null}
           </View>
         ) : null}
 

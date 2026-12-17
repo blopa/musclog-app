@@ -2,6 +2,7 @@ import { render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 
 import { NutritionService } from '@/database/services/NutritionService';
+import { widgetEvents } from '@/utils/widgetEvents';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
 const mockCycleSnapshot = jest.fn();
@@ -146,4 +147,30 @@ it('keeps the other widgets publishing when the activity read fails', async () =
   );
   expect(mockActivityTimeline).not.toHaveBeenCalled();
   expect(mockCameraSnapshot).toHaveBeenCalled();
+});
+
+it('keeps widgets updating after widgetEvents.emitReset() and discards stale pre-reset reads', async () => {
+  const { Platform } = jest.requireMock('react-native');
+  Platform.OS = 'android';
+  let resolveStaleRead!: (value: unknown) => void;
+  jest
+    .mocked(NutritionService.getDailyNutrients)
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveStaleRead = resolve;
+        })
+    )
+    .mockResolvedValue({} as never);
+
+  render(createElement(WidgetSync));
+  await waitFor(() => expect(NutritionService.getDailyNutrients).toHaveBeenCalledTimes(1));
+
+  widgetEvents.emitReset();
+  resolveStaleRead({ stale: true });
+  await Promise.resolve();
+  expect(mockNutritionSnapshot).not.toHaveBeenCalled();
+
+  widgetEvents.emitNutritionWidgetUpdate();
+  await waitFor(() => expect(mockNutritionSnapshot).toHaveBeenCalledTimes(1));
 });

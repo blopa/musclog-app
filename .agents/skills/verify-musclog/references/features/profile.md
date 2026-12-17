@@ -35,6 +35,7 @@ tests:
   - components/profile/__tests__/RestGameHighscoreCard.dom.test.tsx
   - utils/__tests__/fitnessProfilePersistence.test.ts
   - components/modals/__tests__/EditFitnessDetailsModal.dom.test.tsx
+  - components/__tests__/progressAndProfileScreens.dom.test.tsx
 testIds: [profile-finish-setup]
 tables: [users]
 settings: [show_weight_prediction]
@@ -56,6 +57,7 @@ The Profile tab shows who the person is in the app and their current body figure
 - The rest game highscore card is rendered on this screen (`components/profile/RestGameHighscoreCard.tsx`).
 - The "Update with AI" management row is always listed; it opens the AI setup route for the profile.
 - Age appears only when the stored birthday is a real answer (`asBirthday`); with no birthday the Age card is hidden.
+- App lock: while the `progress` scope is locked, Weight, Height, Body fat, BMI, the History button and the weight prediction card are hidden; while `cycle` is locked, saving personal info leaves cycle tracking unchanged (see [app-lock](app-lock.md)).
 
 ## Sub-features
 
@@ -85,7 +87,7 @@ The Profile tab shows who the person is in the app and their current body figure
 2. Add or clear a birthday. In the personal sheet tap "Date of birth" (placeholder "MM/DD/YYYY") and pick a date; "Clear" or leaving it unset keeps it empty. Age appears in Current stats only when a birthday is stored. A birthday that implies an age under 16 shows the birthday notes and can still be saved.
 3. Change handedness. "Handedness" offers "Right", "Left" and "Both"; "Save changes" stores it. "Left" moves the voice button of a live workout to the left side and mirrors the rest game.
 4. Track the menstrual cycle. The personal sheet asks "Track menstrual cycle?" with the description "Sync your performance and nutrition with your hormonal phases." Turning it on with no cycle set up opens cycle setup; turning it off pauses tracking; turning it back on resumes it.
-5. Edit body stats. Profile → Management → "Edit fitness details" → Units ("Imperial" or "Metric") → Body stats: "Current weight", "Height", "Body fat percentage" ("Not set, tap to enter") → "Save changes". Values are stored in metric and shown in the chosen units. Profile stat cards update. A weight outside 30–300 kg or a height outside 100–250 cm shows the range under the field, and "Save changes" does not save it; after that tap the same range is also printed above the button (one line per field, "Current weight" or "Height"), so it is visible when the field is scrolled off screen.
+5. Edit body stats. Profile → Management → "Edit fitness details" → Units ("Imperial" or "Metric") → Body stats: "Current weight", "Height", "Body fat percentage" ("Not set, tap to enter") → "Save changes". Values are stored in metric and shown in the chosen units. Profile stat cards update. Current weight and Height may be left blank to save goals/strategy without measurements; when a value is entered, a weight outside 30–300 kg or a height outside 100–250 cm shows the range under the field, and "Save changes" does not save it; after that tap the same range is also printed above the button (one line per field, "Current weight" or "Height"), so it is visible when the field is scrolled off screen.
 6. Edit goals and strategy in the same sheet. "Fitness goal" (Hypertrophy, Strength, Endurance, Weight loss, General fitness), "Eating phase" (Cut, Maintain, Bulk), "Activity level" (Sedentary to Super active) and "Lifting experience" are saved with the same button.
 7. Cancel. Closing either sheet without "Save changes" changes nothing.
 8. Empty profile. Before the user record loads a skeleton shows; with no user (setup skipped) the name reads the username generated when setup was skipped (`guest_username`; "Guest" only if none is stored), a "Your profile is empty" card offers "Finish setup" (`profile-finish-setup`), the edit button is hidden and Management keeps only "App preferences". A stat with no measurement is left out rather than made up.

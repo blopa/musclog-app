@@ -14,6 +14,8 @@ import {
   snapshotFromGymRow,
   toStoredGymWeightKg,
 } from '@/utils/gym';
+import { handleError } from '@/utils/handleError';
+import { truncateCodePoints } from '@/utils/truncateCodePoints';
 import type { WeightUnitOverride } from '@/utils/unitConversion';
 
 export interface GymInput {
@@ -28,7 +30,7 @@ export interface GymInput {
 const DEFAULT_GYM_NAME = 'Gym';
 
 function normalizedName(name: string): string {
-  return name.trim().slice(0, 60) || DEFAULT_GYM_NAME;
+  return truncateCodePoints(name.trim(), 60) || DEFAULT_GYM_NAME;
 }
 
 export class GymService {
@@ -70,7 +72,11 @@ export class GymService {
     });
 
     if (options.makeActive) {
-      await SettingsService.set(SETTINGS.activeGymId, created.id);
+      try {
+        await SettingsService.set(SETTINGS.activeGymId, created.id);
+      } catch (error) {
+        handleError(error, 'GymService.createGym.setActiveGym', { showSnackbar: false });
+      }
     }
 
     return snapshotFromGymRow(created);

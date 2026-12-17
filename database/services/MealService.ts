@@ -2,8 +2,12 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { database } from '@/database/database-instance';
+import { fetchSearchPage, nameSearch } from '@/database/likeSearch';
+import type FoodAlias from '@/database/models/FoodAlias';
+import FoodPortion from '@/database/models/FoodPortion';
 import Meal from '@/database/models/Meal';
 import MealFood from '@/database/models/MealFood';
+import MealFoodPortion from '@/database/models/MealFoodPortion';
 import MealSubrecipe from '@/database/models/MealSubrecipe';
 import NutritionLog from '@/database/models/NutritionLog';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
@@ -14,6 +18,7 @@ import i18n from '@/lang/lang';
 import { type FoodDensityUpdate } from '@/utils/foodDensity';
 import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
+import { copyMealImageFile, removeMealImageFile } from '@/utils/mealImageFiles';
 import {
   longestRecipeChain,
   MAX_RECIPE_DEPTH,
@@ -135,12 +140,10 @@ async function assertValidNesting(
     }
   }
 
-  if (mealId) {
-    edges.set(
-      mealId,
-      subrecipeIngredients.map((ingredient) => ingredient.subrecipeMealId)
-    );
-  }
+  edges.set(
+    mealId ?? '__new__',
+    subrecipeIngredients.map((ingredient) => ingredient.subrecipeMealId)
+  );
 
   if (longestRecipeChain(edges) > MAX_RECIPE_DEPTH) {
     throw new RecipeNestingError('depth', 'Recipes are nested too deeply');
@@ -192,6 +195,23 @@ function reconcileRows<
   return operations;
 }
 
+async function copyMealImage(imageUrl: string | null | undefined): Promise<string | undefined> {
+  if (!imageUrl) {
+    return undefined;
+  }
+
+  if (!imageUrl.startsWith('file://')) {
+    return imageUrl;
+  }
+
+  try {
+    return copyMealImageFile(imageUrl);
+  } catch (error) {
+    handleError(error, 'MealService.duplicateMeal.copyImage', { showSnackbar: false });
+    return undefined;
+  }
+}
+
 export class MealService {
   static async getAllMeals(scope: 'active' | 'archived' = 'active'): Promise<Meal[]> {
     return withRepair(REPAIR_DESCRIPTORS.meals, async () => {
@@ -229,14 +249,21 @@ export class MealService {
   }
 
   static async searchMeals(searchTerm: string): Promise<Meal[]> {
-    return await database
+    const search = nameSearch('name', searchTerm);
+    if (!search) {
+      return [];
+    }
+
+    const query = database
       .get<Meal>('meals')
-      .query(
-        Q.where('deleted_at', Q.eq(null)),
-        Q.where('name', Q.like(`%${searchTerm}%`)),
-        NOT_ARCHIVED_CLAUSE
-      )
-      .fetch();
+      .query(Q.where('deleted_at', Q.eq(null)), search.condition, NOT_ARCHIVED_CLAUSE);
+
+    return fetchSearchPage(
+      query,
+      undefined,
+      0,
+      search.needsVerification ? (meal) => search.matches(meal.name) : undefined
+    );
   }
 
   static async getMealImageUrl(mealId: string): Promise<string | undefined> {
@@ -309,8 +336,18 @@ export class MealService {
   }
 
   static async deleteMeal(mealId: string): Promise<void> {
-    const meal = await database.get<Meal>('meals').find(mealId);
-    await meal.markAsDeleted();
+    await database.write(async (writer) => {
+      const meal = await database.get<Meal>('meals').find(mealId);
+      await writer.callWriter(() => meal.markAsDeleted());
+
+      const aliases = await database
+        .get<FoodAlias>('food_aliases')
+        .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+      for (const alias of aliases) {
+        await writer.callWriter(() => alias.markAsDeleted());
+      }
+    });
   }
 
   static async toggleMealFavorite(mealId: string): Promise<Meal> {
@@ -326,14 +363,29 @@ export class MealService {
       throw new Error('Cannot duplicate deleted meal');
     }
 
-    const [originalFoods, originalSubrecipes] = await Promise.all([
-      originalMeal.mealFoods.fetch(),
-      originalMeal.subrecipes.fetch(),
-    ]);
-    const now = Date.now();
     const mealCollection = database.get<Meal>('meals');
     const mealFoodCollection = database.get<MealFood>('meal_foods');
     const subrecipeCollection = database.get<MealSubrecipe>('meal_subrecipes');
+    const mealPortionCollection = database.get<MealFoodPortion>('meal_food_portions');
+    const foodPortionCollection = database.get<FoodPortion>('food_portions');
+
+    const [originalFoods, originalSubrecipes, originalMealPortionLinks, originalOwnedPortions] =
+      await Promise.all([
+        originalMeal.mealFoods.fetch(),
+        originalMeal.subrecipes.fetch(),
+        mealPortionCollection
+          .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
+          .fetch(),
+        foodPortionCollection
+          .query(
+            Q.where('owner_type', 'meal'),
+            Q.where('owner_id', mealId),
+            Q.where('deleted_at', Q.eq(null))
+          )
+          .fetch(),
+      ]);
+    const now = Date.now();
+    const copiedImageUrl = await copyMealImage(originalMeal.imageUrl);
 
     const newMeal = mealCollection.prepareCreate((meal) => {
       applyMealFields(
@@ -341,7 +393,9 @@ export class MealService {
         {
           name: newName || i18n.t('common.copyName', { name: originalMeal.name }),
           description: originalMeal.description ?? '',
+          imageUrl: copiedImageUrl,
           isAiGenerated: false,
+          isFavorite: Boolean(originalMeal.isFavorite),
           preparedWeightGrams: originalMeal.preparedWeightGrams,
           nutritionBasis: originalMeal.nutritionBasis ?? 'per_recipe',
           recipeServingsCount: originalMeal.recipeServingsCount ?? 1,
@@ -353,6 +407,38 @@ export class MealService {
       );
     });
 
+    const portionIdMap = new Map<string, string>();
+    const newOwnedPortions = originalOwnedPortions
+      .filter((portion) => !portion.deletedAt)
+      .map((portion) => {
+        const cloned = foodPortionCollection.prepareCreate((newPortion) => {
+          newPortion.name = portion.name;
+          newPortion.gramWeight = portion.gramWeight;
+          newPortion.icon = portion.icon;
+          newPortion.source = portion.source;
+          newPortion.kind = portion.kind;
+          newPortion.scope = portion.scope;
+          newPortion.ownerType = 'meal';
+          newPortion.ownerId = newMeal.id;
+          newPortion.createdAt = now;
+          newPortion.updatedAt = now;
+        });
+        portionIdMap.set(portion.id, cloned.id);
+        return cloned;
+      });
+
+    const newMealPortionLinks = originalMealPortionLinks
+      .filter((link) => !link.deletedAt)
+      .map((link) =>
+        mealPortionCollection.prepareCreate((newLink) => {
+          newLink.mealId = newMeal.id;
+          newLink.foodPortionId = portionIdMap.get(link.foodPortionId) ?? link.foodPortionId;
+          newLink.isDefault = link.isDefault;
+          newLink.createdAt = now;
+          newLink.updatedAt = now;
+        })
+      );
+
     const newMealFoods = originalFoods
       .filter((mf) => !mf.deletedAt)
       .map((mf) =>
@@ -360,7 +446,9 @@ export class MealService {
           newMealFood.mealId = newMeal.id;
           newMealFood.foodId = mf.foodId;
           newMealFood.amount = mf.amount;
-          newMealFood.portionId = mf.portionId;
+          newMealFood.portionId = mf.portionId
+            ? (portionIdMap.get(mf.portionId) ?? mf.portionId)
+            : undefined;
           newMealFood.enteredUnit = mf.enteredUnit;
           newMealFood.enteredAmount = mf.enteredAmount;
           newMealFood.createdAt = now;
@@ -380,9 +468,24 @@ export class MealService {
         })
       );
 
-    await database.write(async () => {
-      await database.batch(newMeal, ...newMealFoods, ...newSubrecipes);
-    });
+    try {
+      await database.write(async () => {
+        await database.batch(
+          newMeal,
+          ...newOwnedPortions,
+          ...newMealPortionLinks,
+          ...newMealFoods,
+          ...newSubrecipes
+        );
+      });
+    } catch (error) {
+      if (copiedImageUrl && copiedImageUrl !== originalMeal.imageUrl) {
+        removeMealImageFile(copiedImageUrl);
+      }
+
+      throw error;
+    }
+
     return newMeal;
   }
 

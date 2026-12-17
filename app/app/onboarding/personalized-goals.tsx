@@ -19,6 +19,7 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
@@ -80,7 +81,9 @@ export default function PersonalizedGoalsScreen() {
       await setCurrentOnboardingStep('/app/onboarding/personalized-goals');
       router.navigate(toHref(routeAfter('personalized', trackingFocus, 'goals')));
     } catch (e) {
-      console.error('Error saving personalized goals:', e);
+      handleError(e, 'personalizedGoals.handleContinue', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     } finally {
       setIsSaving(false);
     }

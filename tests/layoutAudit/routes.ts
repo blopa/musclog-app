@@ -389,6 +389,12 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/CreateEditPlanModal.tsx': {
     unaudited: 'not scripted yet: Workouts → a plan section → edit plan',
   },
+  'components/nutrition/NamesYouUseSheet.tsx': {
+    unaudited: 'not scripted yet: Food or Meal edit → Names you use',
+  },
+  'components/modals/EditFoodModal.tsx': {
+    unaudited: 'not scripted yet: Settings → Data → Food → edit a food',
+  },
   'components/modals/CreateExerciseModal.tsx': { fixture: 'Open Create Exercise Modal' },
   'components/modals/CreateFoodPortionModal.tsx': { fixture: 'Open Create Food Portion Modal' },
   'components/modals/CreateMealModal.tsx': { fixture: 'Open Create Meal Modal' },

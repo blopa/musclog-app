@@ -92,8 +92,12 @@ export function getAnalyticsConsent(): AnalyticsConsentState {
     return null;
   }
 
-  const storedValue = window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY);
-  return storedValue === 'accepted' || storedValue === 'rejected' ? storedValue : null;
+  try {
+    const storedValue = window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY);
+    return storedValue === 'accepted' || storedValue === 'rejected' ? storedValue : null;
+  } catch {
+    return null;
+  }
 }
 
 export function setAnalyticsConsent(consent: AnalyticsConsentState) {
@@ -101,12 +105,14 @@ export function setAnalyticsConsent(consent: AnalyticsConsentState) {
     return;
   }
 
-  if (consent === null) {
-    window.localStorage.removeItem(ANALYTICS_CONSENT_STORAGE_KEY);
-    return;
-  }
+  try {
+    if (consent === null) {
+      window.localStorage.removeItem(ANALYTICS_CONSENT_STORAGE_KEY);
+      return;
+    }
 
-  window.localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, consent);
+    window.localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, consent);
+  } catch {}
 }
 
 export function resetAnalyticsConsent() {

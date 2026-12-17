@@ -10,9 +10,9 @@ import NutritionGoal from '@/database/models/NutritionGoal';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
-import { useNutritionGoalHistory } from '@/hooks/useNutritionGoalHistory';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useNutritionGoalHistory } from '@/hooks/useNutritionGoalHistory';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -82,6 +82,8 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
   const [confirmDeleteVisible, setConfirmDeleteVisible] = useSubModalVisibility(visible);
   const [goalToDelete, setGoalToDelete] = useState<NutritionGoal | null>(null);
   const [isDeletingGoal, setIsDeletingGoal] = useState(false);
+  const [isSavingExerciseGoal, setIsSavingExerciseGoal] = useState(false);
+  const isSavingExerciseGoalRef = useRef(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [pendingWizardPrefill, setPendingWizardPrefill] = useState<Partial<NutritionGoals> | null>(
     null
@@ -254,6 +256,12 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
   };
 
   const handleSaveExerciseGoal = async (data: any) => {
+    if (isSavingExerciseGoalRef.current) {
+      return;
+    }
+
+    isSavingExerciseGoalRef.current = true;
+    setIsSavingExerciseGoal(true);
     try {
       await ExerciseGoalService.saveGoal(data);
       setExerciseGoalCreationModalVisible(false);
@@ -261,6 +269,9 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
     } catch (error) {
       console.error('Error saving exercise goal:', error);
       showSnackbar('error', t('errors.somethingWentWrong'));
+    } finally {
+      isSavingExerciseGoalRef.current = false;
+      setIsSavingExerciseGoal(false);
     }
   };
 
@@ -423,6 +434,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
         visible={exerciseGoalCreationModalVisible}
         onClose={() => setExerciseGoalCreationModalVisible(false)}
         onSave={handleSaveExerciseGoal}
+        isSaving={isSavingExerciseGoal}
       />
 
       <ConfirmationModal

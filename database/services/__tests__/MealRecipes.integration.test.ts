@@ -282,4 +282,24 @@ describe('recipes: editable amounts, volume, nesting', () => {
     const restoredChili = await database.get<Meal>('meals').find(chili.id);
     expect((await totalsOf(restoredChili)).calories).toBeCloseTo((900 * 14) / 100 / 2, 3);
   });
+
+  it('rejects creating a new recipe that exceeds MAX_RECIPE_DEPTH', async () => {
+    const base = await food('Base', 100);
+    let current = await MealService.saveMeal(null, fields('Level 0'), [
+      { kind: 'food', foodId: base.id, amount: 100 },
+    ]);
+
+    for (let depth = 1; depth <= 5; depth++) {
+      current = await MealService.saveMeal(null, fields(`Level ${depth}`), [
+        { kind: 'subrecipe', subrecipeMealId: current.id, amountGrams: 100 },
+      ]);
+    }
+
+    const tooDeep = MealService.saveMeal(null, fields('Level 6'), [
+      { kind: 'subrecipe', subrecipeMealId: current.id, amountGrams: 100 },
+    ]);
+
+    await expect(tooDeep).rejects.toBeInstanceOf(RecipeNestingError);
+    await expect(tooDeep).rejects.toMatchObject({ reason: 'depth' });
+  });
 });

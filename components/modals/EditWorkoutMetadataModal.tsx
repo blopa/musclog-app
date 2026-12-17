@@ -54,8 +54,14 @@ export default function EditWorkoutMetadataModal({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const [startedAt, setStartedAt] = useState(new Date(initialStartedAt));
-  const [completedAt, setCompletedAt] = useState(new Date(initialCompletedAt));
+  const [startedAt, setStartedAt] = useKeyedState<Date>(
+    () => new Date(initialStartedAt),
+    [visible, initialStartedAt]
+  );
+  const [completedAt, setCompletedAt] = useKeyedState<Date>(
+    () => new Date(initialCompletedAt),
+    [visible, initialCompletedAt]
+  );
   const [isSaving, setIsSaving] = useState(false);
 
   const hasExercises = workoutLogId && logExercises && logExercises.length > 0 && exercises;
@@ -107,6 +113,7 @@ export default function EditWorkoutMetadataModal({
     [visible]
   );
 
+  const isInvalidRange = completedAt.getTime() < startedAt.getTime();
   const totalMinutes = Math.max(0, differenceInMinutes(completedAt, startedAt));
   const durationDisplay = formatWorkoutDuration(totalMinutes);
 
@@ -143,6 +150,10 @@ export default function EditWorkoutMetadataModal({
   };
 
   const handleSave = async () => {
+    if (isInvalidRange) {
+      return;
+    }
+
     setIsSaving(true);
     try {
       const reorderedExercises =
@@ -171,7 +182,7 @@ export default function EditWorkoutMetadataModal({
       label={t('workoutDetail.saveDetails')}
       onPress={handleSave}
       loading={isSaving}
-      disabled={isSaving}
+      disabled={isSaving || isInvalidRange}
     />
   );
 

@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
+import { fetchSearchPage, nameSearch } from '@/database/likeSearch';
 import Food from '@/database/models/Food';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
@@ -351,10 +352,21 @@ export class FoodPortionService {
   }
 
   static async searchPortions(searchTerm: string): Promise<FoodPortion[]> {
-    return await database
+    const search = nameSearch('name', searchTerm);
+    if (!search) {
+      return [];
+    }
+
+    const query = database
       .get<FoodPortion>('food_portions')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.where('name', Q.like(`%${searchTerm}%`)))
-      .fetch();
+      .query(Q.where('deleted_at', Q.eq(null)), search.condition);
+
+    return fetchSearchPage(
+      query,
+      undefined,
+      0,
+      search.needsVerification ? (portion) => search.matches(portion.name) : undefined
+    );
   }
 
   static async addPortionToFood(

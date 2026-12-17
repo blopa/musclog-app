@@ -39,14 +39,14 @@ describe('externalFoodProduct nutrition parsing', () => {
       expect(result.sodium).toBeCloseTo(0.5, 6);
     });
 
-    it('normalizes Branded per-serving values to per 100g', () => {
+    it('keeps Branded foodNutrients as already per 100g without rescaling by servingSize', () => {
       const product = {
         dataType: 'Branded',
         servingSize: 50,
         foodNutrients: [{ nutrientNumber: '1008', value: 100 }],
       };
 
-      expect(parseProductNutritionPer100g('usda', product).calories).toBe(200);
+      expect(parseProductNutritionPer100g('usda', product).calories).toBe(100);
     });
 
     it('falls back across legacy nutrient numbers', () => {
@@ -177,6 +177,17 @@ describe('externalFoodProduct nutrition parsing', () => {
         fat: 2,
         fiber: 5,
       });
+    });
+
+    it('converts salt to sodium by dividing by 2.5 when sodium is absent', () => {
+      const product = {
+        nutriments: {
+          'energy-kcal_100g': 100,
+          salt_100g: 2.5,
+        },
+      };
+
+      expect(parsePlainNutrimentsNutritionPer100g(product)?.sodium).toBeCloseTo(1, 6);
     });
   });
 

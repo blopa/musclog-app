@@ -9,6 +9,7 @@ import { withMealTotals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useOpenSession } from '@/hooks/useOpenSession';
+import { isStaleRequest, useRequestSequence } from '@/hooks/useRequestSequence';
 import { handleError } from '@/utils/handleError';
 
 export interface UseMealsParams {
@@ -146,12 +147,19 @@ export function useMeals({
   const full = loaded?.meals ?? NO_MEALS;
   const hasMore = isPaged && full.length > limit;
   const meals = useMemo(() => (isPaged ? full.slice(0, limit) : full), [isPaged, full, limit]);
-  const latestRequest = useRef(0);
+  const listRequests = useRequestSequence();
+  const mealRequests = useRequestSequence();
+  const isLoadingMoreRef = useRef(false);
   const totalCount = mode === 'list' && loaded ? loaded.meals.length : undefined;
   const isLoading = mode === 'with-foods' ? isLoadingMeals : visible && loaded?.key !== listKey;
 
+  useEffect(() => {
+    isLoadingMoreRef.current = false;
+  }, [limit, listKey]);
+
   const loadList = useCallback(async () => {
-    const request = ++latestRequest.current;
+    const ticket = listRequests.startInitial();
+    isLoadingMoreRef.current = false;
     let list: Meal[] = NO_MEALS;
     try {
       list = await fetchMealList(mode, searchTerm, scope);
@@ -159,12 +167,13 @@ export function useMeals({
       handleError(err, 'useMeals.loadMeals');
     }
 
-    if (request === latestRequest.current) {
+    if (ticket.isCurrent()) {
       setLoaded({ key: listKey, meals: list });
     }
-  }, [mode, searchTerm, scope, listKey]);
+  }, [listRequests, mode, searchTerm, scope, listKey]);
 
   const loadMealWithFoods = useCallback(async () => {
+    const ticket = mealRequests.startInitial();
     if (!visible || mode !== 'with-foods' || !mealId) {
       if (mode === 'with-foods' && !mealId) {
         setIsLoadingMeals(false);
@@ -176,13 +185,13 @@ export function useMeals({
     setIsLoadingMeals(true);
 
     try {
-      const result = await MealService.getMealWithFoods(mealId);
+      const result = ticket.ensure(await MealService.getMealWithFoods(mealId));
 
       if (result) {
         setMeal(result.meal);
         setFoods(result.foods);
 
-        const [{ totals }] = await withMealTotals([result.meal]);
+        const [{ totals }] = ticket.ensure(await withMealTotals([result.meal]));
         setTotalNutrients(totals);
       } else {
         setMeal(null);
@@ -190,23 +199,30 @@ export function useMeals({
         setTotalNutrients(undefined);
       }
     } catch (err) {
+      if (isStaleRequest(err)) {
+        return;
+      }
+
       handleError(err, 'useMeals.loadMealWithFoods');
       console.error('Error loading meal with foods:', err);
       setMeal(null);
       setFoods([]);
       setTotalNutrients(undefined);
     } finally {
-      setIsLoadingMeals(false);
+      if (ticket.isCurrent()) {
+        setIsLoadingMeals(false);
+      }
     }
-  }, [visible, mode, mealId]);
+  }, [mealRequests, visible, mode, mealId]);
 
   const loadMore = useCallback(async () => {
-    if (!isPaged || !hasMore || !visible) {
+    if (!isPaged || !hasMore || !visible || isLoading || isLoadingMoreRef.current) {
       return;
     }
 
+    isLoadingMoreRef.current = true;
     setLimit((current) => current + batchSize);
-  }, [isPaged, hasMore, visible, batchSize, setLimit]);
+  }, [isPaged, hasMore, visible, isLoading, batchSize, setLimit]);
 
   const refresh = useCallback(async () => {
     if (mode === 'with-foods') {
@@ -231,8 +247,23 @@ export function useMeals({
 
     runInit();
 
-    return () => subscription?.unsubscribe();
-  }, [enableReactivity, visible, mode, scope, sortBy, sortOrder, refresh]);
+    return () => {
+      subscription?.unsubscribe();
+      listRequests.cancel();
+      mealRequests.cancel();
+      isLoadingMoreRef.current = false;
+    };
+  }, [
+    listRequests,
+    mealRequests,
+    enableReactivity,
+    visible,
+    mode,
+    scope,
+    sortBy,
+    sortOrder,
+    refresh,
+  ]);
 
   const basicResult = useMemo(
     () => ({

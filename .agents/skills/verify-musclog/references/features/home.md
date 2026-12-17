@@ -24,6 +24,7 @@ sources:
   - hooks/useSetupNudge.ts
   - components/cards/HomeSupplementPrompt.tsx
   - hooks/usePendingSupplements.ts
+  - hooks/useWeeklyWorkoutProgress.ts
 tests:
   - components/home/__tests__/homeActions.test.ts
   - components/home/__tests__/dailyHomeStats.test.ts
@@ -32,10 +33,12 @@ tests:
   - components/home/__tests__/HomeBody.dom.test.tsx
   - components/home/__tests__/homeSections.test.ts
   - components/home/__tests__/DailyHomeSummary.setupNudge.dom.test.tsx
+  - components/home/__tests__/HomeLockGating.dom.test.tsx
   - hooks/__tests__/useAddFoodSheet.test.ts
+  - hooks/__tests__/useWeeklyWorkoutProgress.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
   - constants/__tests__/homeActions.test.ts
-testIds: [home-account-menu, year-in-review-card, app-update-banner]
+testIds: [home-account-menu, year-in-review-card, app-update-banner, home-locked-workout, home-locked-nutrition]
 settings: [tracking_focus, home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
 tables: [nutrition_logs, workout_logs, supplements]
 gates: [isAiConfigured]
@@ -58,6 +61,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - Under `workout` focus, `WeeklyHomeSummary` runs with `includeFoodStreak={false}`, `DailyHomeFooter` receives `consumedKcal={null}` (steps only), and water prompt + Recent foods are omitted. Under `nutrition` focus, `WorkoutTodayCard` runs `activeOnly` and Recent workouts are omitted.
 - `useHomeShell` (no JSX) owns the shared subscriptions: `useDailyNutritionSummary`, `useNutritionLogs('recent-logs')` (`visible: tracksNutrition(focus)`), and `useWorkoutHistory` (`visible: tracksWorkouts(focus)`).
 - The Home first-run tour and the update banner are separate prompts (see [whats-new](whats-new.md)).
+- Per-area app locks (`workout`, `nutrition`) replace locked summaries and recent sections on Home with an inline lock card (`home-locked-workout`, `home-locked-nutrition`), omit locked heatmap rows and the comeback card, and ask to unlock before opening locked actions or sheets (see [app-lock](app-lock.md)).
 
 ## Sub-features
 
@@ -127,6 +131,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - Intended: Home and the Food diary build the Add food sheet's extra rows from the same `useAddFoodSheet`; the saved-for-later row is re-read each time the sheet opens and is hidden while nothing is saved.
 - Intended: a method opened from the Add food sheet on Home and then closed without finishing brings the sheet back on the same meal chip (Home keeps the chip in its own state; `hooks/useAddFoodSheet.ts` schedules the reopen). The camera rows do not return.
 - Intended: "Burned so far" is energy spent up to now, not the whole day's expenditure.
+- Intended: date-sensitive Home cards recompute from `useLocalToday`, so a card whose season or elapsed-day count changes at local midnight updates without reopening Home.
 - Intended: the scan barcode action is hidden on the web and when no camera is present.
 - Intended: `homeActions` stores only a fixed list of 2 to 4 keys; a stored choice that the device cannot offer is dropped at render, not edited in storage.
 - Observed: the mood prompt's frequency and the "See all" destination for recent workouts were not confirmed from source.

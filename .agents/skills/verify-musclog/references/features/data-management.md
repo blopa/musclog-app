@@ -11,6 +11,7 @@ routes:
   - /app/settings
 sources:
   - components/modals/DataLogModal.tsx
+  - components/modals/GenericEditModal/entityEditConfig.ts
   - components/modals/dataLogModals.tsx
   - components/modals/dataLogModalCopy.ts
   - components/modals/dataLogActions.ts
@@ -74,6 +75,9 @@ tests:
   - hooks/__tests__/useFoodDataLogs.test.ts
   - components/modals/__tests__/DataLogFilterSheet.dom.test.tsx
   - components/modals/__tests__/GenericEditModal.dom.test.tsx
+  - components/modals/__tests__/DataSettingsModal.dom.test.tsx
+  - database/__tests__/importDbRestore.test.ts
+  - database/__tests__/importDbAsyncStorageOrder.test.ts
 settings: [require_export_encryption, advanced_data_management]
 tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings]
 related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets]
@@ -90,10 +94,11 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 - Platforms: Android, iOS and web share the same screen. Storage is native only (`isStorageUsageSupported`, `services/storageUsage.ts`); the web build hides the Storage row. Safety backups on web are stored in IndexedDB (`database/webBackupPayloadStore.ts`), native copies live in the documents directory.
 - The row "Manage local backups" and "Storage" are in the Advanced data group of Settings.
-- Export encryption: a passphrase is optional by default. The setting "Require export encryption" makes it mandatory (`settings.advancedSettings.requireExportEncryption`). "Include deleted records" adds soft-deleted rows to an export.
+- Export encryption: a passphrase is optional by default. The setting "Require export encryption" makes it mandatory (`settings.advancedSettings.requireExportEncryption`). "Include deleted records" adds soft-deleted rows to an export. Export confirmation warns that local photos are not included in the backup.
 - No subscription or AI provider is needed.
 - Sensitive values (weight, body fat, nutrition logs and cycle data) are stored encrypted in the database. A backup carries them encrypted; the person sees no difference in the screens.
 - Excluded from backups: the keys in `ASYNC_STORAGE_EXCLUDED_KEYS` (`constants/exportImport.ts`), including encryption keys, the AI API keys and device-local download states. Those are not in the file and must be set again after a restore.
+- App lock: when any area lock is active, exporting a backup, opening "Manage local backups" or opening "Optical transfer" asks to unlock first; unlocking Advanced data management checks for any enrolled device credential (biometrics or PIN/passcode) before prompting.
 
 ## Sub-features
 
@@ -158,13 +163,13 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 ## Gotchas
 
 - Intended: form drafts (`formDraft.*`) are never part of a backup and a restore removes them; draft photos under `drafts/` count as your photos in Storage.
-- Intended: the record editors in Settings → Data (`DataLogModal`) open `GenericEditModal`; closing one after a change asks "Discard your changes?" ("What you typed here has not been saved."), with "Keep editing" or "Discard". The check is `useDiscardGuard` over `isFormDirty` (undefined, null and "" are the same blank; 0 and false are real values) and the confirmation is `DiscardChangesModal`. Saving never asks.
+- Intended: the record editors in Settings → Data (`DataLogModal`) open `GenericEditModal`, except the food library, whose Edit opens the Edit food form (`CreateCustomFoodModal` with a stored food, see [food-database](food-database.md)); closing one after a change asks "Discard your changes?" ("What you typed here has not been saved."), with "Keep editing" or "Discard". The check is `useDiscardGuard` over `isFormDirty` (undefined, null and "" are the same blank; 0 and false are real values) and the confirmation is `DiscardChangesModal`. Saving never asks.
 - Intended: a restore or clear always writes a safety copy first (`createPreRestoreBackup` throws if it cannot, and the restore stops).
 - Intended: safety copies are written to the documents directory, not the cache the system may empty.
 - Intended: a passphrase is optional unless the setting requires one; a backup without one is not private.
 - Intended: encryption keys and API keys are never in a backup; a restored phone needs them entered again.
 - Intended: importing the same workout file twice does not duplicate sessions (the import key is the file's own date text and workout name).
-- Observed: the web build has no Storage screen; whether every restore path reloads cleanly on web was not confirmed from source.
+- Observed: the web build has no Storage screen; restoring on web flushes the LokiJS adapter before reloading.
 - Observed: the clear action asks for device authentication; on devices without a lock it may proceed without one (not confirmed).
 
 - Observed: `advanced_data_management` is set to on by `DataSettingsModal` after certain data actions succeed. No screen in the code explains what it unlocks, so treat its visible effect as unconfirmed.

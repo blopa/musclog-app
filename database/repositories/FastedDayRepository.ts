@@ -1,7 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { MACRO_STREAK_STATE } from '@/constants/misc';
 import { database } from '@/database/database-instance';
 import { dayRangeClauses } from '@/database/dayKeyQuery';
 import FastedDay from '@/database/models/FastedDay';
@@ -13,6 +11,7 @@ import {
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
+import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 
 export class FastedDayRepository {
   private static async fetchRowsForDay(date: Date): Promise<FastedDay[]> {
@@ -22,12 +21,6 @@ export class FastedDayRepository {
       .query(...dayRangeClauses(range))
       .fetch();
     return range.filterRecords(raw);
-  }
-
-  private static async bustStreakCache(): Promise<void> {
-    try {
-      await AsyncStorage.removeItem(MACRO_STREAK_STATE);
-    } catch {}
   }
 
   static async isFasted(date: Date): Promise<boolean> {
@@ -88,7 +81,7 @@ export class FastedDayRepository {
     });
 
     if (shouldBustCache) {
-      await this.bustStreakCache();
+      await invalidateMacroStreakCache();
     }
   }
 
@@ -115,7 +108,7 @@ export class FastedDayRepository {
     });
 
     if (shouldBustCache) {
-      await this.bustStreakCache();
+      await invalidateMacroStreakCache();
     }
   }
 

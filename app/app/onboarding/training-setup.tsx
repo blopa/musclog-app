@@ -32,6 +32,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { BREAK_LENGTH_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
 import { BREAK_LENGTHS, type BreakLength } from '@/utils/comeback/comebackState';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import {
@@ -154,7 +155,9 @@ export default function TrainingSetupScreen() {
       await AsyncStorage.setItem(TRAINING_SETUP_DATA, JSON.stringify(data));
       router.navigate(toHref(nextRoute));
     } catch (e) {
-      console.error('Error saving training setup:', e);
+      handleError(e, 'trainingSetup.handleContinue', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     } finally {
       setIsSaving(false);
     }
@@ -164,7 +167,9 @@ export default function TrainingSetupScreen() {
     try {
       await AsyncStorage.removeItem(TRAINING_SETUP_DATA);
     } catch (e) {
-      console.error('Error clearing training setup:', e);
+      handleError(e, 'trainingSetup.handleSkip', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
     }
 
     router.navigate(toHref(nextRoute));

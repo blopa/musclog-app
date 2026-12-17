@@ -77,3 +77,30 @@ describe('FoodPortionService.duplicatePortion', () => {
     expect(translate).toHaveBeenCalledWith('common.copyName', { name: 'Bowl' });
   });
 });
+
+describe('FoodPortionService.searchPortions', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('returns empty without querying when searchTerm is only SQL LIKE wildcards or blanks', async () => {
+    const query = jest.fn();
+    mockGet.mockReturnValue({ query });
+
+    await expect(FoodPortionService.searchPortions('%_\\')).resolves.toEqual([]);
+    await expect(FoodPortionService.searchPortions('   ')).resolves.toEqual([]);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('splits SQL LIKE wildcards safely and verifies Unicode case-folded matches', async () => {
+    const fetch = jest.fn().mockResolvedValue([
+      { id: 'match', name: 'Café scoop' },
+      { id: 'miss', name: 'CafÉ cup' },
+    ]);
+    const query = jest.fn(() => ({ fetch }));
+    mockGet.mockReturnValue({ query });
+
+    const results = await FoodPortionService.searchPortions('café%scoop');
+
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(results.map((r) => r.id)).toEqual(['match']);
+  });
+});

@@ -204,6 +204,7 @@ describe('form save footers', () => {
     'components/modals/CreateWorkoutModal.tsx',
     'components/modals/CreateExerciseModal.tsx',
     'components/modals/CreateCustomFoodModal.tsx',
+    'components/modals/EditFoodModal.tsx',
     'components/modals/GenericEditModal.tsx',
     'components/modals/EditPastWorkoutDataModal.tsx',
     'components/modals/AddUserMetricEntryModal.tsx',

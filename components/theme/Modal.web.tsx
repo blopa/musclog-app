@@ -1,10 +1,16 @@
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Modal as RNModal, Platform, View } from 'react-native';
 
 import { useWebModalShellHost } from '@/context/WebModalShellContext';
 import { useWebDesktopPhoneFrame } from '@/utils/webPhoneFrame';
+
+type ShellModalEntry = {
+  close: () => void;
+};
+
+const openShellModalStack: ShellModalEntry[] = [];
 
 export type ShellAwareModalProps = {
   visible: boolean;
@@ -28,29 +34,42 @@ export function Modal({
   const hostElement = useWebModalShellHost();
   const isDesktopFrame = useWebDesktopPhoneFrame();
   const useShellPortal = Platform.OS === 'web' && isDesktopFrame && hostElement != null;
+  const handleShow = useEffectEvent(() => onShow?.());
+  const handleRequestClose = useEffectEvent(() => onRequestClose?.());
 
   useEffect(() => {
-    if (!useShellPortal || !visible || !onShow) {
+    if (!useShellPortal || !visible) {
       return;
     }
 
-    onShow();
-  }, [useShellPortal, visible, onShow]);
+    handleShow();
+  }, [useShellPortal, visible]);
 
   useEffect(() => {
-    if (!useShellPortal || !visible || !onRequestClose) {
+    if (!useShellPortal || !visible) {
       return;
     }
+
+    const entry: ShellModalEntry = {
+      close: () => handleRequestClose(),
+    };
+    openShellModalStack.push(entry);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onRequestClose();
+      if (e.key === 'Escape' && openShellModalStack[openShellModalStack.length - 1] === entry) {
+        entry.close();
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [useShellPortal, visible, onRequestClose]);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      const index = openShellModalStack.lastIndexOf(entry);
+      if (index !== -1) {
+        openShellModalStack.splice(index, 1);
+      }
+    };
+  }, [useShellPortal, visible]);
 
   if (useShellPortal) {
     if (!visible) {

@@ -59,7 +59,7 @@ describe('gallery picker architecture', () => {
 
   it.each([
     'components/modals/CoachModal.tsx',
-    'components/modals/CreateCustomFoodModal.tsx',
+    'hooks/useFoodImageField.ts',
     'components/modals/CreateExerciseModal.tsx',
     'components/modals/CreateMealModal.tsx',
   ])('%s picks and crops through the shared high-level helper', (path) => {

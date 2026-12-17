@@ -1,0 +1,180 @@
+jest.mock('@/widgets/resetWidgets', () => ({ resetWidgets: jest.fn(async () => {}) }));
+
+import { Platform } from 'react-native';
+
+import { database } from '@/database/database-instance';
+import { restoreDatabase } from '@/database/importDb';
+import { reloadApp } from '@/utils/app';
+
+const mockUnsafeResetDatabase = jest.fn(async () => {});
+const mockBatch = jest.fn(async () => {});
+
+jest.mock('@/database/database-instance', () => ({
+  database: {
+    adapter: {},
+    batch: (...args: unknown[]) => mockBatch(...args),
+    get: () => ({
+      prepareCreate: (build: (record: Record<string, unknown>) => void) => {
+        const record: Record<string, unknown> = { _raw: {} };
+        build(record);
+        return record;
+      },
+      query: () => ({ fetch: async () => [] }),
+    }),
+    unsafeResetDatabase: () => mockUnsafeResetDatabase(),
+    write: async (work: () => Promise<void>) => work(),
+  },
+}));
+
+jest.mock('@/database/schemaToZod', () => ({
+  validateExportDump: (data: unknown) => ({ data, success: true }),
+}));
+jest.mock('@/database/prepareLocalCreateFromRaw', () => ({
+  prepareLocalCreateFromRaw: jest.fn(() => ({})),
+}));
+jest.mock('@/database/preMigrationBackup', () => ({
+  createPreRestoreBackup: jest.fn(async () => {}),
+}));
+jest.mock('@/database/dbDurability', () => ({ updateNutritionLogCountBaseline: jest.fn() }));
+jest.mock('@/database/dbReady', () => ({ waitForBootMigrations: jest.fn(async () => {}) }));
+jest.mock('@/database/encryptionHelpers', () => ({
+  decryptNutritionLogSnapshotRow: jest.fn(),
+  encryptNutritionLogSnapshot: jest.fn(async () => ({
+    loggedCalories: 'enc-cal',
+    loggedCarbs: 'enc-carbs',
+    loggedFat: 'enc-fat',
+    loggedFiber: 'enc-fiber',
+    loggedFoodName: 'enc-name',
+    loggedMicrosJson: '',
+    loggedProtein: 'enc-prot',
+  })),
+  encryptOptionalString: jest.fn(async () => ''),
+  encryptUserMetricFields: jest.fn(),
+  readPlainNutritionLogSnapshotRow: jest.fn(() => ({
+    loggedCalories: 100,
+    loggedCarbs: 10,
+    loggedFat: 2,
+    loggedFiber: 1,
+    loggedFoodName: 'Milk',
+    loggedProtein: 8,
+  })),
+  readSavedForLaterGroupNote: jest.fn(async () => ''),
+}));
+jest.mock('@/database/services/AppExerciseCatalogueService', () => ({
+  AppExerciseCatalogueService: { sync: jest.fn(async () => {}) },
+}));
+jest.mock('@/database/services/ExerciseService', () => ({
+  ExerciseService: { backfillExerciseSources: jest.fn(async () => {}) },
+}));
+jest.mock('@/database/services/FoodPortionService', () => ({
+  FoodPortionService: { backfillPortionSources: jest.fn(async () => {}) },
+}));
+jest.mock('@/database/services/MuscleService', () => ({
+  MuscleService: {
+    backfillExerciseMuscles: jest.fn(async () => {}),
+    seedMuscles: jest.fn(async () => ({})),
+  },
+}));
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: { setUseMusclogFreeTier: jest.fn(async () => {}) },
+}));
+jest.mock('@/utils/app', () => ({ reloadApp: jest.fn(async () => {}) }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/utils/musclogGatewayAvailability', () => ({
+  isMusclogGatewayAvailable: () => true,
+}));
+
+describe('restoreDatabase fixes', () => {
+  const originalPlatformOs = Platform.OS;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (database as any).adapter = {};
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatformOs });
+  });
+
+  afterAll(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatformOs });
+  });
+
+  it('preserves entered_unit and entered_amount when restoring nutrition_logs', async () => {
+    const dump = JSON.stringify({
+      _exportPlatform: 'android',
+      _exportVersion: 26,
+      nutrition_logs: [
+        {
+          amount: 250,
+          created_at: 1000,
+          date: 2000,
+          entered_amount: 1,
+          entered_unit: 'cup',
+          food_id: 'food-1',
+          id: 'log-1',
+          logged_calories: 120,
+          logged_carbs: 12,
+          logged_fat: 5,
+          logged_fiber: 0,
+          logged_food_name: 'Milk',
+          logged_protein: 8,
+          type: 'breakfast',
+          updated_at: 1000,
+        },
+        {
+          amount: 100,
+          created_at: 1000,
+          date: 2000,
+          food_id: 'food-2',
+          id: 'log-2',
+          logged_calories: 50,
+          logged_carbs: 10,
+          logged_fat: 0,
+          logged_fiber: 2,
+          logged_food_name: 'Apple',
+          logged_protein: 0,
+          type: 'snack',
+          updated_at: 1000,
+        },
+      ],
+    });
+
+    await restoreDatabase(dump);
+
+    const batched = mockBatch.mock.calls[0]?.[0] as Record<string, unknown>[];
+    const log1 = batched.find((rec) => (rec._raw as { id?: string }).id === 'log-1');
+    const log2 = batched.find((rec) => (rec._raw as { id?: string }).id === 'log-2');
+
+    expect(log1).toMatchObject({ enteredAmount: 1, enteredUnit: 'cup' });
+    expect(log2?.enteredAmount).toBeUndefined();
+    expect(log2?.enteredUnit).toBeUndefined();
+  });
+
+  it('flushes LokiJS via underlyingAdapter._driver.loki on web before reloadApp', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'web' });
+    const callOrder: string[] = [];
+    const saveDatabase = jest.fn((cb: () => void) => {
+      callOrder.push('saveDatabase');
+      cb();
+    });
+    jest.mocked(reloadApp).mockImplementation(async () => {
+      callOrder.push('reloadApp');
+    });
+    (database as any).adapter = {
+      underlyingAdapter: {
+        _driver: {
+          loki: { saveDatabase },
+        },
+      },
+    };
+
+    const dump = JSON.stringify({
+      _exportPlatform: 'web',
+      _exportVersion: 26,
+      users: [],
+    });
+
+    await restoreDatabase(dump);
+
+    expect(saveDatabase).toHaveBeenCalledTimes(1);
+    expect(callOrder).toEqual(['saveDatabase', 'reloadApp']);
+  });
+});

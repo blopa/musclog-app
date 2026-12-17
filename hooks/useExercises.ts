@@ -5,6 +5,7 @@ import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
 import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { isStaleRequest, useRequestSequence } from '@/hooks/useRequestSequence';
 import { handleError } from '@/utils/handleError';
 
 export interface UseExercisesParams {
@@ -81,65 +82,64 @@ export function useExercises({
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [currentOffset, setCurrentOffset] = useState(0);
+
+  const requests = useRequestSequence();
 
   const loadInitialExercises = useCallback(async () => {
+    const ticket = requests.startInitial();
+    setIsLoadingMore(false);
+
     if (!visible) {
+      ticket.done();
       setIsLoading(false);
       return;
     }
 
     setIsLoading(true);
-    setCurrentOffset(0);
-
-    // Wait for the next animation frame so React commits the loading state to screen
-    // before the heavy DB work starts (React 18 automatic batching would otherwise
-    // coalesce setIsLoading(true) + setIsLoading(false) into a single no-op render)
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    const unpaged = (list: Exercise[]) => {
+      setHasMore(false);
+      requests.setOffset(list.length);
+      return list;
+    };
 
     try {
+      // React 18 batches the loading flag away unless a frame passes before the DB work.
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      ticket.check();
       let exercisesList: Exercise[];
-
       if (mode === 'search' && searchTerm) {
-        exercisesList = await ExerciseService.searchExercises(searchTerm);
-        setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        exercisesList = unpaged(ticket.ensure(await ExerciseService.searchExercises(searchTerm)));
       } else if (mode === 'by-muscle' && muscleGroup) {
-        exercisesList = await ExerciseService.getExercisesByMuscleGroup(muscleGroup);
-        setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        exercisesList = unpaged(
+          ticket.ensure(await ExerciseService.getExercisesByMuscleGroup(muscleGroup))
+        );
       } else if (mode === 'by-equipment' && equipmentType) {
-        exercisesList = await ExerciseService.getExercisesByEquipmentType(equipmentType);
-        setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        exercisesList = unpaged(
+          ticket.ensure(await ExerciseService.getExercisesByEquipmentType(equipmentType))
+        );
       } else if (mode === 'by-mechanic' && mechanicType) {
-        exercisesList = await ExerciseService.getExercisesByMechanicType(mechanicType);
-        setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        exercisesList = unpaged(
+          ticket.ensure(await ExerciseService.getExercisesByMechanicType(mechanicType))
+        );
       } else if (mode === 'frequent') {
-        exercisesList = await ExerciseService.getFrequentlyUsedExercises(initialLimit);
-        setHasMore(false);
-        setCurrentOffset(exercisesList.length);
+        exercisesList = unpaged(
+          ticket.ensure(await ExerciseService.getFrequentlyUsedExercises(initialLimit))
+        );
+      } else if (getAll) {
+        exercisesList = unpaged(ticket.ensure(await ExerciseService.getAllExercises()));
       } else {
-        if (getAll) {
-          exercisesList = await ExerciseService.getAllExercises();
-          setHasMore(false);
-          setCurrentOffset(exercisesList.length);
-        } else {
-          const filters = {
-            muscleGroup: muscleGroup || undefined,
-            searchTerm: searchTerm?.trim() || undefined,
-            ...listArrayFilters,
-          };
-          const page = await ExerciseService.getExercisesPaginatedFiltered(
-            initialLimit + 1,
-            0,
-            filters
-          );
-          exercisesList = page.slice(0, initialLimit);
-          setHasMore(page.length > initialLimit);
-          setCurrentOffset(exercisesList.length);
-        }
+        const filters = {
+          muscleGroup: muscleGroup || undefined,
+          searchTerm: searchTerm?.trim() || undefined,
+          ...listArrayFilters,
+        };
+        const page = ticket.ensure(
+          await ExerciseService.getExercisesPaginatedFiltered(initialLimit + 1, 0, filters)
+        );
+
+        exercisesList = page.slice(0, initialLimit);
+        setHasMore(page.length > initialLimit);
+        requests.setOffset(exercisesList.length);
       }
 
       if (mode !== 'frequent' && (mode !== 'list' || getAll)) {
@@ -148,14 +148,22 @@ export function useExercises({
 
       setExercises(exercisesList);
     } catch (err) {
+      if (isStaleRequest(err)) {
+        return;
+      }
+
       handleError(err, 'useExercises.loadExercises');
       console.error('Error loading exercises:', err);
       setExercises([]);
       setHasMore(false);
     } finally {
-      setIsLoading(false);
+      if (ticket.isCurrent()) {
+        ticket.done();
+        setIsLoading(false);
+      }
     }
   }, [
+    requests,
     visible,
     mode,
     searchTerm,
@@ -168,25 +176,31 @@ export function useExercises({
   ]);
 
   const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore || !visible || getAll || mode !== 'list') {
+    if (!hasMore || !visible || getAll || mode !== 'list') {
+      return;
+    }
+
+    const ticket = requests.startMore();
+    if (!ticket) {
       return;
     }
 
     setIsLoadingMore(true);
 
-    await new Promise<void>((resolve) => setTimeout(resolve, 1));
-
     try {
+      await new Promise<void>((resolve) => setTimeout(resolve, 1));
+      ticket.check();
+
       const filters = {
         muscleGroup: muscleGroup || undefined,
         searchTerm: searchTerm?.trim() || undefined,
         ...listArrayFilters,
       };
-      const page = await ExerciseService.getExercisesPaginatedFiltered(
-        batchSize + 1,
-        currentOffset,
-        filters
+      const requestOffset = requests.offset();
+      const page = ticket.ensure(
+        await ExerciseService.getExercisesPaginatedFiltered(batchSize + 1, requestOffset, filters)
       );
+
       const moreExercises = page.slice(0, batchSize);
 
       if (moreExercises.length === 0) {
@@ -195,20 +209,26 @@ export function useExercises({
       }
 
       setExercises((prev) => [...prev, ...moreExercises]);
-      setCurrentOffset((prev) => prev + moreExercises.length);
+      requests.setOffset(requestOffset + moreExercises.length);
       setHasMore(page.length > batchSize);
     } catch (err) {
+      if (isStaleRequest(err)) {
+        return;
+      }
+
       handleError(err, 'useExercises.loadMoreExercises');
       console.error('Error loading more exercises:', err);
       setHasMore(false);
     } finally {
-      setIsLoadingMore(false);
+      if (ticket.isCurrent()) {
+        ticket.done();
+        setIsLoadingMore(false);
+      }
     }
   }, [
-    isLoadingMore,
+    requests,
     hasMore,
     visible,
-    currentOffset,
     batchSize,
     mode,
     getAll,
@@ -217,9 +237,7 @@ export function useExercises({
     searchTerm,
   ]);
 
-  const refresh = useCallback(async () => {
-    await loadInitialExercises();
-  }, [loadInitialExercises]);
+  const refresh = useCallback(() => loadInitialExercises(), [loadInitialExercises]);
 
   useEffect(() => {
     if (!enableReactivity || !visible) {
@@ -231,7 +249,7 @@ export function useExercises({
         run();
       }
 
-      return;
+      return () => requests.cancel();
     }
 
     let query = database
@@ -261,8 +279,12 @@ export function useExercises({
 
     runInit();
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      requests.cancel();
+    };
   }, [
+    requests,
     enableReactivity,
     visible,
     mode,

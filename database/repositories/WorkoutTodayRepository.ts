@@ -64,14 +64,13 @@ export class WorkoutTodayRepository {
       return scheduled;
     }
 
+    const liveTemplateById = new Map(templates.map((template) => [template.id, template]));
     const rotating = await Promise.all(
       plans
         .filter((item) => item.plan.cycleType === 'rotating')
         .map(async (item) => {
-          const members = [...item.memberships]
-            .sort((a, b) => a.position - b.position)
-            .filter((row) => templates.some((template) => template.id === row.templateId));
-          if (!members.length) {
+          const allMembers = [...item.memberships].sort((a, b) => a.position - b.position);
+          if (!allMembers.some((row) => liveTemplateById.has(row.templateId))) {
             return null;
           }
 
@@ -85,12 +84,20 @@ export class WorkoutTodayRepository {
               Q.take(1)
             )
             .fetch();
-          const index = logs[0]
-            ? members.findIndex((row) => row.templateId === logs[0].templateId)
+          const lastIndex = logs[0]
+            ? allMembers.findIndex((row) => row.templateId === logs[0].templateId)
             : -1;
-          const member = members[(index + 1) % members.length];
+          let member = allMembers[0];
+          for (let step = 0; step < allMembers.length; step++) {
+            const candidate = allMembers[(lastIndex + 1 + step) % allMembers.length];
+            if (liveTemplateById.has(candidate.templateId)) {
+              member = candidate;
+              break;
+            }
+          }
+
           return {
-            template: templates.find((row) => row.id === member.templateId)!,
+            template: liveTemplateById.get(member.templateId)!,
             planId: item.plan.id,
             planName: item.plan.name,
             scheduled: false,

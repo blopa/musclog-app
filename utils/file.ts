@@ -17,6 +17,7 @@ import { dumpDatabase } from '@/database/exportDb';
 import { restoreDatabase } from '@/database/importDb';
 
 import { detectBarcodes } from './barcodeScanner';
+import { copyMealImageFile, removeMealImageFile } from './mealImageFiles';
 import { timestampSlug } from './timestampSlug';
 type ReadingOptions = NonNullable<Parameters<typeof readAsStringAsync>[1]>;
 
@@ -142,28 +143,13 @@ export async function saveExerciseImage(tempUri: string, existingUri?: string): 
 }
 
 export async function saveMealImage(tempUri: string, existingUri?: string): Promise<string> {
-  const mealsDir = new Directory(Paths.document, 'meals');
-  if (!mealsDir.exists) {
-    mealsDir.create();
-  }
-
-  const ext = tempUri.split('.').pop()?.split('?')[0] || 'jpg';
-  const filename = `meal-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-
-  const srcFile = new File(tempUri);
-  const destFile = new File(mealsDir, filename);
-  srcFile.copySync(destFile);
+  const copiedUri = copyMealImageFile(tempUri);
 
   if (existingUri) {
-    try {
-      const oldFile = new File(existingUri);
-      if (oldFile.exists) {
-        oldFile.delete();
-      }
-    } catch {}
+    removeMealImageFile(existingUri);
   }
 
-  return destFile.uri;
+  return copiedUri;
 }
 
 export async function saveFoodImage(tempUri: string, existingUri?: string): Promise<string> {
@@ -205,16 +191,7 @@ export async function deleteExerciseImage(imageUri: string): Promise<void> {
 }
 
 export async function deleteMealImage(imageUri: string): Promise<void> {
-  try {
-    if (!imageUri.startsWith('file://')) {
-      return;
-    }
-
-    const file = new File(imageUri);
-    if (file.exists) {
-      file.delete();
-    }
-  } catch {}
+  removeMealImageFile(imageUri);
 }
 
 export async function deleteFoodImage(imageUri: string): Promise<void> {

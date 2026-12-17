@@ -4,11 +4,13 @@ import { Text, View } from 'react-native';
 
 import { BarLineChart } from '@/components/charts/BarLineChart';
 import { SkinPressable } from '@/components/skin/SkinBox';
+import type { Units } from '@/constants/settings';
 import { MoodVolumePoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
+import { kgToDisplay } from '@/utils/unitConversion';
 
 import { ProgressChartSection } from './ProgressChartSection';
 
@@ -31,7 +33,8 @@ export function MoodVolumeChart({ allData, units }: MoodVolumeChartProps) {
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
   const data = (allData && allData[aggregation]) || [];
-  const weightLabel = units === 'imperial' ? 'lbs' : 'kg';
+  const resolvedUnits: Units = units === 'imperial' ? 'imperial' : 'metric';
+  const weightLabel = resolvedUnits === 'imperial' ? 'lbs' : 'kg';
 
   const aggregationToggle = (
     <View className="mb-4 flex-row flex-wrap items-center gap-2">
@@ -66,7 +69,7 @@ export function MoodVolumeChart({ allData, units }: MoodVolumeChartProps) {
     );
   }
 
-  const maxVol = Math.max(...data.map((d) => d.volume), 1);
+  const maxVol = Math.max(...data.map((d) => kgToDisplay(d.volume, resolvedUnits)), 1);
 
   const xAxisLabels = getXAxisLabels(
     data.map((d) => ({ x: d.date })),
@@ -79,7 +82,7 @@ export function MoodVolumeChart({ allData, units }: MoodVolumeChartProps) {
       <BarLineChart
         data={data.map((d, i) => ({
           x: i,
-          steps: d.volume,
+          steps: kgToDisplay(d.volume, resolvedUnits),
           heartRate: d.mood,
         }))}
         height={250}

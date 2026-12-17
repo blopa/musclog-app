@@ -1113,7 +1113,7 @@ export function estimateTargetBodyFatWhenCutting(
 ): number {
   const weightLost = currentWeightKg - projectedWeightKg;
   if (weightLost <= 0) {
-    return 0;
+    return currentBodyFatPercent;
   }
 
   const fatLostKg = 0.7 * weightLost;

@@ -1,4 +1,6 @@
 import {
+  calculate1RM,
+  calculateAverage1RM,
   calculateCaloriesBurnedBySteps,
   calculateExerciseVolume,
   calculateSessionVolumeFromSets,
@@ -149,5 +151,26 @@ describe('calculateSessionVolumeFromSets and warm-ups', () => {
       completionStatus: 'performed' as const,
     };
     expect(calculateSessionVolumeFromSets([untyped], exercises, 80)).toBeGreaterThan(0);
+  });
+});
+
+describe('calculate1RM and calculateAverage1RM high-rep guards', () => {
+  it('returns null for Brzycki and Lander when the denominator is <= 0', () => {
+    expect(calculate1RM(100, 37, 'Brzycki', 0)).toBeNull();
+    expect(calculate1RM(100, 40, 'Brzycki', 0)).toBeNull();
+    expect(calculate1RM(100, 38, 'Lander', 0)).toBeNull();
+    expect(calculate1RM(100, 40, 'Lander', 0)).toBeNull();
+    expect(calculate1RM(100, 35, 'Brzycki', 2)).toBeNull();
+  });
+
+  it('ignores null or non-positive formula outputs when averaging 1RM at high reps', () => {
+    const avg = calculateAverage1RM(100, 40, 0);
+    expect(Number.isFinite(avg)).toBe(true);
+    expect(avg).toBeGreaterThan(100);
+  });
+
+  it('returns 0 when weight is 0 or negative', () => {
+    expect(calculateAverage1RM(0, 10, 0)).toBe(0);
+    expect(calculateAverage1RM(-20, 10, 0)).toBe(0);
   });
 });

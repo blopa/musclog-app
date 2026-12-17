@@ -7,6 +7,8 @@ import {
   saveQuantitySample,
 } from '@kingstinct/react-native-healthkit';
 
+import { readPeriods } from '@/database/repositories/CycleRepository';
+import { addCalendarDays } from '@/utils/cycle/dates';
 import { blankDayLog } from '@/utils/cycle/dayLog';
 
 jest.mock('@kingstinct/react-native-healthkit', () => ({
@@ -17,6 +19,10 @@ jest.mock('@kingstinct/react-native-healthkit', () => ({
   saveCategorySample: jest.fn(async () => ({ uuid: 'saved' })),
   saveQuantitySample: jest.fn(async () => ({ uuid: 'saved' })),
   deleteObjects: jest.fn(async () => 0),
+}));
+jest.mock('@/database/repositories/CycleRepository', () => ({
+  CycleRepository: { allPeriods: jest.fn(() => ({ fetch: async () => [] })) },
+  readPeriods: jest.fn(async () => []),
 }));
 jest.mock('@kingstinct/react-native-healthkit/types', () => ({
   CategoryValueMenstrualFlow: { none: 5, light: 2, medium: 3, heavy: 4 },
@@ -84,4 +90,80 @@ it('uses correct sync metadata and only reconciles its own records', async () =>
   expect(deleteObjects).toHaveBeenCalledWith('HKCategoryTypeIdentifierMenstrualFlow', {
     metadata: { withMetadataKey: 'HKSyncIdentifier', value: 'musclog-cycle-d-flow' },
   });
+});
+
+it('sets HKMenstrualCycleStart true only on the first day of a period and false otherwise', async () => {
+  const day1 = date.getTime();
+  const day2 = addCalendarDays(day1, 1);
+  const day3 = addCalendarDays(day1, 2);
+  const day5 = addCalendarDays(day1, 4);
+  const logs = [
+    { ...blankDayLog(day1), id: 'd1', timezone: '+00:00', bleeding: 'medium' as const },
+    { ...blankDayLog(day2), id: 'd2', timezone: '+00:00', bleeding: 'heavy' as const },
+    { ...blankDayLog(day3), id: 'd3', timezone: '+00:00', bleeding: 'none' as const },
+    { ...blankDayLog(day5), id: 'd5', timezone: '+00:00', bleeding: 'light' as const },
+  ];
+
+  expect(await writeCycleHealth(logs)).toBe(4);
+  expect(saveCategorySample).toHaveBeenNthCalledWith(
+    1,
+    'HKCategoryTypeIdentifierMenstrualFlow',
+    3,
+    expect.any(Date),
+    expect.any(Date),
+    expect.objectContaining({ HKMenstrualCycleStart: true })
+  );
+  expect(saveCategorySample).toHaveBeenNthCalledWith(
+    2,
+    'HKCategoryTypeIdentifierMenstrualFlow',
+    4,
+    expect.any(Date),
+    expect.any(Date),
+    expect.objectContaining({ HKMenstrualCycleStart: false })
+  );
+  expect(saveCategorySample).toHaveBeenNthCalledWith(
+    3,
+    'HKCategoryTypeIdentifierMenstrualFlow',
+    5,
+    expect.any(Date),
+    expect.any(Date),
+    expect.objectContaining({ HKMenstrualCycleStart: false })
+  );
+  expect(saveCategorySample).toHaveBeenNthCalledWith(
+    4,
+    'HKCategoryTypeIdentifierMenstrualFlow',
+    2,
+    expect.any(Date),
+    expect.any(Date),
+    expect.objectContaining({ HKMenstrualCycleStart: true })
+  );
+});
+
+it('marks continuation days as HKMenstrualCycleStart false when period started before export window', async () => {
+  const periodStart = date.getTime();
+  const day2 = addCalendarDays(periodStart, 1);
+  jest.mocked(readPeriods).mockResolvedValueOnce([
+    {
+      id: 'p1',
+      cycleId: 'c1',
+      startDate: periodStart,
+      endDate: addCalendarDays(periodStart, 4),
+      endKind: 'logged',
+      timezone: '+00:00',
+      excludedFromStats: false,
+      note: '',
+    },
+  ]);
+
+  await writeCycleHealth([
+    { ...blankDayLog(day2), id: 'd2', timezone: '+00:00', bleeding: 'light' as const },
+  ]);
+
+  expect(saveCategorySample).toHaveBeenCalledWith(
+    'HKCategoryTypeIdentifierMenstrualFlow',
+    2,
+    expect.any(Date),
+    expect.any(Date),
+    expect.objectContaining({ HKMenstrualCycleStart: false })
+  );
 });

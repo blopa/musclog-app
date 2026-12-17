@@ -100,6 +100,7 @@ A once-a-year recap of what the person logged: workouts, training days, volume, 
 - Intended: food posters show grams, never a calorie total.
 - Intended: the weight change needs `progress` unlocked; without it the card is left out.
 - Intended: the reminder is planned once per year and only for a year with a completed workout; it is skipped on web.
+- Intended: the Home offer derives its season from `useLocalToday`, so it appears or disappears on a local-day rollover while Home remains open.
 - Observed: `YearReviewNotificationService` cancels and re-plans the reminder when it is scheduled; when it runs and how the season end is handled was not traced further.
 
 ## Verification status

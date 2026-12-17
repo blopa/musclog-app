@@ -17,12 +17,9 @@ import {
   type OpenFoodFactsNutritionProduct,
   parseOpenFoodFactsNutritionPer100g,
   resolveOpenFoodFactsFiberPer100g,
+  resolveOpenFoodFactsSodiumPer100g,
 } from '@/utils/openFoodFactsMapper';
-import {
-  mapUSDANutritient,
-  type USDAFood,
-  type USDAFoodWithServingFields,
-} from '@/utils/usdaMapper';
+import { mapUSDANutritient, type USDAFood } from '@/utils/usdaMapper';
 
 export type ExternalFoodProductSource = 'openfood' | 'usda' | 'musclog' | 'cnf' | 'ai';
 export type BarcodeFoodProductSource = Exclude<ExternalFoodProductSource, 'cnf' | 'ai'>;
@@ -142,6 +139,11 @@ export function getProductBarcodeFromSearchProduct(productFromSearch: unknown): 
   return product.code ?? product.gtinUpc ?? '';
 }
 
+function parsePositiveDecimal(raw: string): number | undefined {
+  const value = Number.parseFloat(raw.replace(',', '.'));
+  return Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
 export function parseServingSizeFromProduct(
   product: BarcodeSearchProduct | null | undefined
 ): number | undefined {
@@ -158,20 +160,24 @@ export function parseServingSizeFromProduct(
     return undefined;
   }
 
-  const match = String(servingStr).match(/\((\d+)\s*g\)/);
-  if (match) {
-    const g = parseInt(match[1], 10);
-    if (g > 0) {
-      return g;
+  const str = String(servingStr);
+
+  const parenMatch = str.match(/\(\s*(-?\d+(?:[.,]\d+)?)\s*(?:g|ml)\b/i);
+  if (parenMatch) {
+    const parsed = parsePositiveDecimal(parenMatch[1]);
+    if (parsed !== undefined) {
+      return parsed;
     }
   }
 
-  const num = String(servingStr).match(/(\d+)/);
-  if (num) {
-    const g = parseInt(num[1], 10);
-    if (g > 0) {
-      return g;
-    }
+  const unitMatch = str.match(/(-?\d+(?:[.,]\d+)?)\s*(?:g|ml)\b/i);
+  if (unitMatch) {
+    return parsePositiveDecimal(unitMatch[1]);
+  }
+
+  const bareCountMatch = str.match(/(-?\d+(?:[.,]\d+)?)/);
+  if (bareCountMatch) {
+    return parsePositiveDecimal(bareCountMatch[1]) !== undefined ? 100 : undefined;
   }
 
   return undefined;
@@ -224,11 +230,9 @@ function parseMusclogNutritionPer100g(product: MusclogProduct): ProductNutrition
 
 function parseUSDANutritionPer100g(product: USDAFood): ProductNutritionPer100g {
   const nutrients = product.foodNutrients;
-  // USDA Branded foods report nutrients per serving, not per 100g. Normalize to per-100g so the
-  // caller's scaleFactor (servingSize / 100) produces correct values.
-  const rawServingSize = (product as USDAFoodWithServingFields).servingSize;
-  const isBranded = product?.dataType === 'Branded';
-  const normFactor = isBranded && rawServingSize && rawServingSize > 0 ? 100 / rawServingSize : 1;
+  // USDA FoodData Central foodNutrients are already reported per 100g/100ml across all data types
+  // (including Branded foods, whose per-serving values live in labelNutrients).
+  const normFactor = 1;
 
   const pick = (...numbers: string[]): number => {
     for (const num of numbers) {
@@ -312,9 +316,7 @@ export function parsePlainNutrimentsNutritionPer100g(
     fiber,
     sugar: num('sugars'),
     saturatedFat: num('saturated-fat'),
-    sodium: toFiniteMacro(
-      getNutrimentValue(nutrients, 'sodium') ?? getNutrimentValue(nutrients, 'salt') ?? 0
-    ),
+    sodium: resolveOpenFoodFactsSodiumPer100g(nutrients),
     alcohol: num('alcohol'),
     potassium: num('potassium'),
     magnesium: num('magnesium'),

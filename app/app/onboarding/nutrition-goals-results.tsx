@@ -26,9 +26,9 @@ import {
 } from '@/constants/nutrition';
 import { type EatingPhase } from '@/database/models';
 import type { Gender } from '@/database/models/User';
-import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { finishOnboarding, saveAcceptedNutritionPlan } from '@/services/onboardingCompletion';

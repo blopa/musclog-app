@@ -696,6 +696,8 @@ export const schema = appSchema({
       columns: [
         { name: 'alias', type: 'string', isIndexed: true },
         { name: 'food_id', type: 'string', isIndexed: true },
+        { name: 'meal_id', type: 'string', isOptional: true, isIndexed: true },
+        { name: 'display_name', type: 'string', isOptional: true },
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
         { name: 'deleted_at', type: 'number', isOptional: true },
