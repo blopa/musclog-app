@@ -7,10 +7,10 @@ import {
   recordPermissionOutcome,
 } from '@/utils/healthPermissionCancellations';
 import {
+  type BodyReading,
   EMPTY_HEALTH_PROFILE,
   type HealthProfile,
   type HealthProfileAccess,
-  type BodyReading,
 } from '@/utils/healthProfilePrefill';
 import { nutritionRules } from '@/utils/rules/nutrition';
 

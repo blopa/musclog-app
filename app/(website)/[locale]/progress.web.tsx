@@ -1014,9 +1014,15 @@ export default function ProgressWebsitePage() {
                     type="date"
                     value={formatLocalCalendarDayIso(appliedCustomRange?.startDate ?? new Date())}
                     onChange={(event) => {
-                      if (!event.target.value) return;
+                      if (!event.target.value) {
+                        return;
+                      }
+
                       const nextStart = parseLocalCalendarDate(event.target.value);
-                      if (Number.isNaN(nextStart.getTime())) return;
+                      if (Number.isNaN(nextStart.getTime())) {
+                        return;
+                      }
+
                       const end = appliedCustomRange?.endDate ?? new Date();
                       applyCustomRange(nextStart, end);
                     }}
@@ -1032,9 +1038,15 @@ export default function ProgressWebsitePage() {
                     type="date"
                     value={formatLocalCalendarDayIso(appliedCustomRange?.endDate ?? new Date())}
                     onChange={(event) => {
-                      if (!event.target.value) return;
+                      if (!event.target.value) {
+                        return;
+                      }
+
                       const nextEnd = parseLocalCalendarDate(event.target.value);
-                      if (Number.isNaN(nextEnd.getTime())) return;
+                      if (Number.isNaN(nextEnd.getTime())) {
+                        return;
+                      }
+
                       const start = appliedCustomRange?.startDate ?? nextEnd;
                       applyCustomRange(start, nextEnd);
                     }}

@@ -111,9 +111,11 @@ export default function ProgressScreen() {
       if (idleId !== null && typeof globalThis.cancelIdleCallback === 'function') {
         globalThis.cancelIdleCallback(idleId);
       }
+
       if (idleTimer !== null) {
         clearTimeout(idleTimer);
       }
+
       phaseTimersRef.current.forEach(clearTimeout);
     };
   }, [isLoading]);
