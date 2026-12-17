@@ -676,8 +676,8 @@ describe('rest alert', () => {
       await NotificationService.scheduleRestTimerNotification(90, 'log1');
       const main = scheduled().find((r) => r.identifier === 'rest-timer-notification')!;
       const headsUp = scheduled().find((r) => r.identifier === 'rest-timer-heads-up-notification')!;
-      expect(main.content).toMatchObject({ channelId: 'rest-timer-quiet' });
-      expect(headsUp.content).toMatchObject({ channelId: 'rest-timer-quiet' });
+      expect(main.trigger).toMatchObject({ channelId: 'rest-timer-quiet' });
+      expect(headsUp.trigger).toMatchObject({ channelId: 'rest-timer-quiet' });
     } finally {
       select.mockImplementation(
         ((choices: Record<string, unknown>) => choices.ios ?? choices.default) as never

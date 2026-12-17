@@ -217,11 +217,6 @@ export class NotificationService {
           title,
           body,
           data,
-          ...Platform.select({
-            android: {
-              channelId,
-            },
-          }),
         },
         trigger,
       },
@@ -283,7 +278,6 @@ export class NotificationService {
           sticky: true,
           ...Platform.select({
             android: {
-              channelId: 'workout-active',
               autoDismiss: false,
             },
             ios: {
@@ -330,11 +324,6 @@ export class NotificationService {
           title,
           body,
           data,
-          ...Platform.select({
-            android: {
-              channelId,
-            },
-          }),
         },
         trigger: null,
       },
@@ -376,7 +365,6 @@ export class NotificationService {
           sticky: true,
           ...Platform.select({
             android: {
-              channelId: 'workout-active',
               autoDismiss: false,
             },
             ios: {
@@ -451,9 +439,6 @@ export class NotificationService {
                 leadMinutes: prefs.reminderLeadMinutes,
                 fromPlan: reminder.planId != null,
               },
-              ...Platform.select({
-                android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-              }),
             },
             trigger: {
               type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -502,10 +487,8 @@ export class NotificationService {
       SettingsService.get(SETTINGS.restAlertSound).then((sound) => sound === 'on'),
       SettingsService.get(SETTINGS.restHeadsUpSeconds),
     ]);
-    if (!this.restSlot.isCurrent(generation)) {
-      return;
-    }
 
+    // Android fixes a channel's sound at creation, so "no chime" is a different channel.
     const restChannelId = withSound
       ? NOTIFICATION_CHANNELS.restTimer
       : NOTIFICATION_CHANNELS.restTimerQuiet;
@@ -516,19 +499,12 @@ export class NotificationService {
       data: { type: 'rest-timer-alert', workoutLogId: workoutLogId ?? undefined },
       sound: withSound,
       ...Platform.select({
-        // Android fixes a channel's sound at creation, so "no chime" is a different channel.
-        android: {
-          channelId: restChannelId,
-        },
         ios: { interruptionLevel: 'timeSensitive' as const },
       }),
     };
 
-    if (!this.restSlot.isCurrent(generation)) {
-      return;
-    }
-
     await this.restSlot.schedule(
+      generation,
       {
         identifier: REST_TIMER_NOTIFICATION_ID,
         content,
@@ -541,11 +517,8 @@ export class NotificationService {
     );
 
     if (headsUpSeconds > 0 && restSeconds > headsUpSeconds + REST_HEADS_UP_MIN_GAP_SECONDS) {
-      if (!this.restSlot.isCurrent(generation)) {
-        return;
-      }
-
       await this.restSlot.schedule(
+        generation,
         {
           identifier: REST_TIMER_HEADS_UP_NOTIFICATION_ID,
           content: {
@@ -553,9 +526,6 @@ export class NotificationService {
             body: i18n.t('notifications.types.restTimerHeadsUp.body', { seconds: headsUpSeconds }),
             data: { type: 'rest-timer-alert', workoutLogId: workoutLogId ?? undefined },
             sound: false,
-            ...Platform.select({
-              android: { channelId: NOTIFICATION_CHANNELS.restTimerQuiet },
-            }),
           },
           trigger: {
             type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -567,11 +537,8 @@ export class NotificationService {
     }
 
     if (prefs.restTimerRepeat) {
-      if (!this.restSlot.isCurrent(generation)) {
-        return;
-      }
-
       await this.restSlot.schedule(
+        generation,
         {
           identifier: REST_TIMER_REPEAT_NOTIFICATION_ID,
           content,
@@ -602,14 +569,12 @@ export class NotificationService {
     }
 
     await this.cancelWorkTimerNotifications();
-    if (!this.workSlot.isCurrent(generation)) {
-      return;
-    }
 
     const workChannelId = withSound
       ? NOTIFICATION_CHANNELS.restTimer
       : NOTIFICATION_CHANNELS.restTimerQuiet;
     await this.workSlot.schedule(
+      generation,
       {
         identifier: WORK_TIMER_NOTIFICATION_ID,
         content: {
@@ -618,9 +583,6 @@ export class NotificationService {
           data: { type: 'rest-timer-alert' },
           sound: withSound,
           ...Platform.select({
-            android: {
-              channelId: workChannelId,
-            },
             ios: { interruptionLevel: 'timeSensitive' as const },
           }),
         },
@@ -691,9 +653,6 @@ export class NotificationService {
           body: content.body ?? '',
           data: content.data,
           categoryIdentifier: NOTIFICATION_CATEGORIES.workoutReminder,
-          ...Platform.select({
-            android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-          }),
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -725,9 +684,6 @@ export class NotificationService {
           title: i18n.t('notifications.types.unfinishedWorkout.title'),
           body: i18n.t('notifications.types.unfinishedWorkout.body', { workoutName }),
           data: { type: 'unfinished-workout' },
-          ...Platform.select({
-            android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-          }),
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -795,9 +751,6 @@ export class NotificationService {
           title: i18n.t('notifications.types.goalAtRisk.title'),
           body: i18n.t('notifications.types.goalAtRisk.body', { count: remaining }),
           data: { type: GOAL_AT_RISK_NOTIFICATION_TYPE },
-          ...Platform.select({
-            android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
-          }),
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -853,9 +806,6 @@ export class NotificationService {
           title: i18n.t('notifications.types.workoutDurationWarning.title'),
           body: i18n.t('notifications.types.workoutDurationWarning.body'),
           data: { type: 'workout-duration-warning' },
-          ...Platform.select({
-            android: { channelId: NOTIFICATION_CHANNELS.default },
-          }),
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -899,7 +849,6 @@ export class NotificationService {
           title: i18n.t('notifications.types.restTimerAlert.title'),
           body: i18n.t('notifications.types.restTimerAlert.body'),
           data: { type: 'rest-timer-alert' },
-          ...Platform.select({ android: { channelId: NOTIFICATION_CHANNELS.restTimer } }),
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -934,7 +883,6 @@ export class NotificationService {
           title: i18n.t('notifications.types.workoutDurationWarning.title'),
           body: i18n.t('notifications.types.workoutDurationWarning.body'),
           data: { type: 'workout-duration-warning' },
-          ...Platform.select({ android: { channelId: 'default' } }),
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,

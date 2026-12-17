@@ -15,7 +15,7 @@ import {
 const meal = (id: string, names: string[], favorite = false): SavedCandidate => ({
   kind: 'meal',
   id,
-  names,
+  name: names[0],
   favorite,
 });
 
@@ -401,5 +401,24 @@ describe('tagEstimatedMeals', () => {
     expect(result.mealName).toBe('Cola');
     expect(result.mealType).toBe('snack');
     expect(result.ingredients[0].item).toEqual({ index: 5, name: 'Cola', said: true });
+  });
+});
+
+describe('plural matching and the search prefilter agree', () => {
+  it.each([
+    ['berry', 'berries'],
+    ['tomato', 'tomatoes'],
+    ['egg', 'eggs'],
+    ['peach', 'peaches'],
+    ['potato', 'potatoes'],
+  ])('%s and %s find each other through the stored-name search', (singular, plural) => {
+    const matches = exactMatches({ name: singular }, [food('plural', [plural])]);
+    expect(matches).toHaveLength(1);
+
+    const spellings = wordSpellings(singular, singular).map((spelling) => spelling.toLowerCase());
+    expect(spellings.some((spelling) => plural.includes(spelling))).toBe(true);
+
+    const reverse = wordSpellings(plural, plural).map((spelling) => spelling.toLowerCase());
+    expect(reverse.some((spelling) => singular.includes(spelling))).toBe(true);
   });
 });

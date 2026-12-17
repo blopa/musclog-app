@@ -73,7 +73,13 @@ describe('nutrition rules', () => {
   });
 
   it('pins the saved items limits', () => {
-    expect(nutritionRules.savedItems).toEqual({ maxItems: 10, maxCandidates: 100 });
+    expect(nutritionRules.savedItems).toEqual({
+      maxItems: 10,
+      maxCandidates: 100,
+      maxNameChars: 80,
+      maxPhraseChars: 200,
+      maxGrams: 5000,
+    });
   });
 
   it('pins the remembered food name limits', () => {

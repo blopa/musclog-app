@@ -14,8 +14,8 @@ import { savedRow } from '@/services/savedItemMatch';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { handleError } from '@/utils/handleError';
 import {
-  dishGrams,
   groupDishes,
+  planReplacement,
   wholeDishAt,
   withDishGrams,
   withRowsReplaced,
@@ -98,12 +98,11 @@ export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealR
         return;
       }
 
-      const dish = wholeDishAt(foods, positions);
-      const tag = foods[positions[0]].item;
-      const override = dish && dishes.length === 1 ? edit.portionGrams : undefined;
-      const grams = override ?? dishGrams(foods, positions);
-      const keepsGrams = !dish?.tag || dish.tag.said || override !== undefined;
-      const keptTag = tag && dish && override !== undefined ? { ...tag, said: true } : tag;
+      const { grams, keepsGrams, tag, base, isOnlyDish } = planReplacement(
+        foods,
+        positions,
+        edit.portionGrams
+      );
 
       setIsReplacing(true);
       try {
@@ -112,7 +111,7 @@ export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealR
           replacement = await savedRow(
             { kind: 'meal', id: pick.meal.id },
             keepsGrams ? grams : undefined,
-            keptTag
+            tag
           );
           if (!replacement) {
             showSnackbar('error', t(REFUSED_PICKS.mealUnusable));
@@ -120,19 +119,7 @@ export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealR
             return;
           }
         } else {
-          const base: TrackMealIngredient =
-            positions.length > 1
-              ? {
-                  name: keptTag?.name ?? foods[positions[0]].name,
-                  grams,
-                  kcal: 0,
-                  protein: 0,
-                  carbs: 0,
-                  fat: 0,
-                  fiber: 0,
-                }
-              : { ...foods[positions[0]], grams, mealId: undefined };
-          const result = await ingredientFromPickedFood({ ...base, item: keptTag }, pick.food);
+          const result = await ingredientFromPickedFood({ ...base, item: tag }, pick.food);
           if (!result.ok) {
             showSnackbar('error', t(REFUSED_PICKS[result.reason]));
 
@@ -143,13 +130,13 @@ export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealR
           const { foodId } = replacement;
           if (!keepsGrams && foodId) {
             replacement =
-              (await savedRow({ kind: 'food', id: foodId }, undefined, keptTag)) ?? replacement;
+              (await savedRow({ kind: 'food', id: foodId }, undefined, tag)) ?? replacement;
           }
         }
 
         onEdit({
           ...withRowsReplaced(foods, changedRows, positions, replacement),
-          ...(dish && dishes.length === 1 ? { portionGrams: undefined } : {}),
+          ...(isOnlyDish ? { portionGrams: undefined } : {}),
         });
       } catch (error) {
         handleError(error, 'useMealReviewFoods.replace', { showSnackbar: false });
@@ -158,7 +145,7 @@ export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealR
         setIsReplacing(false);
       }
     },
-    [changing, setChanging, foods, dishes, edit.portionGrams, changedRows, onEdit, showSnackbar, t]
+    [changing, setChanging, foods, edit.portionGrams, changedRows, onEdit, showSnackbar, t]
   );
 
   const setGrams = useCallback(
@@ -171,13 +158,16 @@ export function useMealReviewFoods({ ingredients, edit, onEdit, visible }: MealR
     const picks = dishes.flatMap(({ positions }) =>
       positions.flatMap((position): FoodAliasPick[] => {
         const { name, item, foodId, mealId } = foods[position];
-        if (!changedRows.has(position) || !(foodId || mealId)) {
+        const said = positions.length === 1 && item ? item.name : name;
+        if (!changedRows.has(position)) {
           return [];
         }
 
-        const said = positions.length === 1 && item ? item.name : name;
+        if (mealId) {
+          return [{ name: said, mealId }];
+        }
 
-        return [mealId ? { name: said, mealId } : { name: said, foodId: foodId! }];
+        return foodId ? [{ name: said, foodId }] : [];
       })
     );
     if (picks.length === 0) {

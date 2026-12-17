@@ -88,41 +88,8 @@ export async function logTrackedMeal(params: {
   const scale = portionGrams / safeBase;
   const scaled = ingredients.map((item) => scaledRow(item, scale));
 
-  if (scaled.some((row) => row.item || row.mealId)) {
-    const { groups, usedImage } = dishGroups(scaled, mealName, imageUrl);
-    await NutritionService.logTrackedGroups(groups, date, mealType, { consumedTime });
+  const { groups, usedImage } = dishGroups(scaled, mealName, imageUrl);
+  await NutritionService.logTrackedGroups(groups, date, mealType, { consumedTime });
 
-    return { usedImage };
-  }
-
-  if (scaled.length === 1) {
-    const food = foodOf(scaled[0]);
-    await NutritionService.logCustomMeal(
-      {
-        name: food.name,
-        calories: food.calories,
-        protein: food.protein,
-        carbs: food.carbs,
-        fat: food.fat,
-        fiber: food.fiber,
-        foodId: food.foodId,
-        imageUrl: food.foodId ? undefined : imageUrl,
-      },
-      date,
-      mealType,
-      food.grams,
-      { consumedTime }
-    );
-
-    return { usedImage: imageUrl !== undefined && !food.foodId };
-  }
-
-  await NutritionService.logCustomMealsBatch(scaled.map(foodOf), date, mealType, {
-    groupId: randomUUID(),
-    loggedMealName: mealName,
-    imageUrl,
-    consumedTime,
-  });
-
-  return { usedImage: imageUrl !== undefined };
+  return { usedImage };
 }

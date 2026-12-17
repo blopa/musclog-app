@@ -49,6 +49,25 @@ type SheetForm = {
 
 const INITIAL_FORM: SheetForm = { draft: '', error: null, saving: false, pending: null };
 
+const startSaving = (previous: SheetForm): SheetForm => ({
+  ...previous,
+  saving: true,
+  error: null,
+});
+
+const awaitingReplace =
+  (pending: PendingReplace) =>
+  (previous: SheetForm): SheetForm => ({ ...previous, saving: false, pending });
+
+const failed =
+  (error: string) =>
+  (previous: SheetForm): SheetForm => ({
+    ...previous,
+    saving: false,
+    pending: null,
+    error,
+  });
+
 export function NamesYouUseSheet({ visible, onClose, target, aliases }: NamesYouUseSheetProps) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
@@ -82,7 +101,7 @@ export function NamesYouUseSheet({ visible, onClose, target, aliases }: NamesYou
   };
 
   const submit = async (name: string, options?: { replace?: boolean }) => {
-    setForm((previous) => ({ ...previous, saving: true, error: null }));
+    setForm(startSaving);
 
     try {
       const result = await FoodAliasService.add(target, name, options);
@@ -95,29 +114,15 @@ export function NamesYouUseSheet({ visible, onClose, target, aliases }: NamesYou
       }
 
       if (result.reason === 'taken') {
-        setForm((previous) => ({
-          ...previous,
-          saving: false,
-          pending: { name, owner: result.current.name },
-        }));
+        setForm(awaitingReplace({ name, owner: result.current.name }));
 
         return;
       }
 
-      setForm((previous) => ({
-        ...previous,
-        saving: false,
-        pending: null,
-        error: failureMessage(result.reason),
-      }));
+      setForm(failed(failureMessage(result.reason)));
     } catch (error) {
       handleError(error, SCOPE, { showSnackbar: false });
-      setForm((previous) => ({
-        ...previous,
-        saving: false,
-        pending: null,
-        error: t('food.namesYouUse.errorFailed'),
-      }));
+      setForm(failed(t('food.namesYouUse.errorFailed')));
     }
   };
 

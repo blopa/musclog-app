@@ -1,3 +1,4 @@
+import { digestibleCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient, TrackMealItem } from '@/utils/coachAI';
 
 export type ReviewDish = {
@@ -101,7 +102,48 @@ export function withoutDeletedMeals(
 
     return !mealId || liveMealIds.has(mealId)
       ? row
-      : // An estimate's carbs are net of fiber, a saved meal's include it.
-        { ...estimate, carbs: Math.max(0, row.carbs - (row.fiber ?? 0)) };
+      : { ...estimate, carbs: digestibleCarbs(row.carbs, row.fiber ?? 0) };
   });
+}
+
+export type ReplacementPlan = {
+  grams: number;
+  keepsGrams: boolean;
+  tag: TrackMealItem | undefined;
+  base: TrackMealIngredient;
+  isOnlyDish: boolean;
+};
+
+export function planReplacement(
+  rows: readonly TrackMealIngredient[],
+  positions: readonly number[],
+  portionGrams: number | undefined
+): ReplacementPlan {
+  const [first] = positions;
+  const dish = wholeDishAt(rows, positions);
+  const isOnlyDish = dish !== undefined && groupDishes(rows).length === 1;
+  const override = isOnlyDish ? portionGrams : undefined;
+  const grams = override ?? dishGrams(rows, positions);
+  const original = rows[first].item;
+  const tag = original && dish && override !== undefined ? { ...original, said: true } : original;
+  const base: TrackMealIngredient =
+    positions.length > 1
+      ? {
+          name: tag?.name ?? rows[first].name,
+          grams,
+          kcal: 0,
+          protein: 0,
+          carbs: 0,
+          fat: 0,
+          fiber: 0,
+        }
+      : { ...rows[first], grams, mealId: undefined };
+
+  return {
+    grams,
+    keepsGrams: !dish?.tag || dish.tag.said || override !== undefined,
+    tag,
+    base,
+    isOnlyDish,
+  };
 }

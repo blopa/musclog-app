@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { RefreshCw, Ruler, Scale, Utensils } from 'lucide-react-native';
-import { startTransition, useEffect, useRef, useState } from 'react';
+import { type ReactNode, startTransition, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, ScrollView, View } from 'react-native';
 
@@ -45,6 +45,12 @@ import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
 import { emptyProgressSections } from '@/utils/progressEmptyPeriod';
+import { scheduleIdle } from '@/utils/scheduleIdle';
+
+function UnlessLocked({ area, children }: { area: 'nutrition' | 'workout'; children: ReactNode }) {
+  const { isLocked } = useAppLock();
+  return isLocked(area) ? null : <>{children}</>;
+}
 
 export default function ProgressScreen() {
   const { t } = useTranslation();
@@ -92,30 +98,17 @@ export default function ProgressScreen() {
     }
 
     startTransition(() => setChartPhase(1));
-    let idleTimer: ReturnType<typeof setTimeout> | null = null;
-    let idleId: number | null = null;
     const advanceToPhase2 = () => {
       setChartPhase(2);
       const t1 = setTimeout(() => setChartPhase(3), 400);
       phaseTimersRef.current.push(t1);
     };
 
-    if (typeof globalThis.requestIdleCallback === 'function') {
-      idleId = globalThis.requestIdleCallback(advanceToPhase2);
-    } else {
-      idleTimer = setTimeout(advanceToPhase2, 0);
-    }
+    const cancelIdle = scheduleIdle(advanceToPhase2);
 
     return () => {
       prevIsLoadingRef.current = null;
-      if (idleId !== null && typeof globalThis.cancelIdleCallback === 'function') {
-        globalThis.cancelIdleCallback(idleId);
-      }
-
-      if (idleTimer !== null) {
-        clearTimeout(idleTimer);
-      }
-
+      cancelIdle();
       phaseTimersRef.current.forEach(clearTimeout);
     };
   }, [isLoading]);
@@ -238,9 +231,6 @@ function ProgressScreenContent({
   useWeeklyAverages,
 }: any) {
   const { dismissAll } = useChartTooltip();
-  const { isLocked } = useAppLock();
-  const nutritionLocked = isLocked('nutrition');
-  const workoutLocked = isLocked('workout');
   const { formatRoundedDecimal } = useFormatAppNumber();
   const muscleLoad = useMuscleLoad();
   const supplementSeriesDefinitions = Array.from(
@@ -304,15 +294,15 @@ function ProgressScreenContent({
 
               {chartPhase >= 2 ? (
                 <>
-                  {!nutritionLocked ? (
+                  <UnlessLocked area="nutrition">
                     <NutritionCharts
                       nutritionHistory={data?.nutritionHistory || []}
                       weightHistory={data?.weightTrendHistory || []}
                       units={units}
                     />
-                  ) : null}
+                  </UnlessLocked>
 
-                  {!workoutLocked ? (
+                  <UnlessLocked area="workout">
                     <>
                       <WorkoutCharts
                         workoutVolumeHistory={data?.workoutVolumeHistory || []}
@@ -330,7 +320,7 @@ function ProgressScreenContent({
                         <WeeklyMuscleSetsCard load={muscleLoad.load} />
                       </View>
                     </>
-                  ) : null}
+                  </UnlessLocked>
                   <View style={{ marginBottom: 16 }}>
                     <StrengthLevelsCard />
                   </View>
@@ -339,29 +329,32 @@ function ProgressScreenContent({
 
               {chartPhase >= 3 && data ? (
                 <>
-                  {!nutritionLocked &&
-                  !workoutLocked &&
-                  hasAnyAggregationData((d: any) => d.correlationHistory) ? (
-                    <VolumeCaloriesChart
-                      allData={{
-                        daily: allAggregationData.daily?.correlationHistory ?? [],
-                        weekly: allAggregationData.weekly?.correlationHistory ?? [],
-                        monthly: allAggregationData.monthly?.correlationHistory ?? [],
-                      }}
-                      units={units}
-                    />
-                  ) : null}
-                  {!nutritionLocked &&
-                  hasAnyAggregationData((d: any) => d.bodyCompProteinHistory) ? (
-                    <BodyCompProteinChart
-                      allData={{
-                        daily: allAggregationData.daily?.bodyCompProteinHistory ?? [],
-                        weekly: allAggregationData.weekly?.bodyCompProteinHistory ?? [],
-                        monthly: allAggregationData.monthly?.bodyCompProteinHistory ?? [],
-                      }}
-                      units={units}
-                    />
-                  ) : null}
+                  <UnlessLocked area="nutrition">
+                    <UnlessLocked area="workout">
+                      {hasAnyAggregationData((d: any) => d.correlationHistory) ? (
+                        <VolumeCaloriesChart
+                          allData={{
+                            daily: allAggregationData.daily?.correlationHistory ?? [],
+                            weekly: allAggregationData.weekly?.correlationHistory ?? [],
+                            monthly: allAggregationData.monthly?.correlationHistory ?? [],
+                          }}
+                          units={units}
+                        />
+                      ) : null}
+                    </UnlessLocked>
+                  </UnlessLocked>
+                  <UnlessLocked area="nutrition">
+                    {hasAnyAggregationData((d: any) => d.bodyCompProteinHistory) ? (
+                      <BodyCompProteinChart
+                        allData={{
+                          daily: allAggregationData.daily?.bodyCompProteinHistory ?? [],
+                          weekly: allAggregationData.weekly?.bodyCompProteinHistory ?? [],
+                          monthly: allAggregationData.monthly?.bodyCompProteinHistory ?? [],
+                        }}
+                        units={units}
+                      />
+                    ) : null}
+                  </UnlessLocked>
                   {hasAnyAggregationData((d: any) => d.cycleBandHistory) ? (
                     <MenstrualPerformanceChart
                       allData={{
@@ -371,28 +364,31 @@ function ProgressScreenContent({
                       }}
                     />
                   ) : null}
-                  {!workoutLocked &&
-                  hasAnyAggregationData((d: any) => d.recoveryTrainingHistory) ? (
-                    <RecoveryTrainingChart
-                      allData={{
-                        daily: allAggregationData.daily?.recoveryTrainingHistory ?? [],
-                        weekly: allAggregationData.weekly?.recoveryTrainingHistory ?? [],
-                        monthly: allAggregationData.monthly?.recoveryTrainingHistory ?? [],
-                      }}
-                    />
-                  ) : null}
-                  {!nutritionLocked &&
-                  !workoutLocked &&
-                  hasAnyAggregationData((d: any) => d.macroMuscleHistory) ? (
-                    <MacroMuscleChart
-                      allData={{
-                        daily: allAggregationData.daily?.macroMuscleHistory ?? [],
-                        weekly: allAggregationData.weekly?.macroMuscleHistory ?? [],
-                        monthly: allAggregationData.monthly?.macroMuscleHistory ?? [],
-                      }}
-                      units={units}
-                    />
-                  ) : null}
+                  <UnlessLocked area="workout">
+                    {hasAnyAggregationData((d: any) => d.recoveryTrainingHistory) ? (
+                      <RecoveryTrainingChart
+                        allData={{
+                          daily: allAggregationData.daily?.recoveryTrainingHistory ?? [],
+                          weekly: allAggregationData.weekly?.recoveryTrainingHistory ?? [],
+                          monthly: allAggregationData.monthly?.recoveryTrainingHistory ?? [],
+                        }}
+                      />
+                    ) : null}
+                  </UnlessLocked>
+                  <UnlessLocked area="nutrition">
+                    <UnlessLocked area="workout">
+                      {hasAnyAggregationData((d: any) => d.macroMuscleHistory) ? (
+                        <MacroMuscleChart
+                          allData={{
+                            daily: allAggregationData.daily?.macroMuscleHistory ?? [],
+                            weekly: allAggregationData.weekly?.macroMuscleHistory ?? [],
+                            monthly: allAggregationData.monthly?.macroMuscleHistory ?? [],
+                          }}
+                          units={units}
+                        />
+                      ) : null}
+                    </UnlessLocked>
+                  </UnlessLocked>
 
                   {hasAnyAggregationData((d: any) => d.moodHistory) ? (
                     <MoodHistoryChart
@@ -403,34 +399,40 @@ function ProgressScreenContent({
                       }}
                     />
                   ) : null}
-                  {!nutritionLocked && hasAnyAggregationData((d: any) => d.moodCaloriesHistory) ? (
-                    <MoodCaloriesChart
-                      allData={{
-                        daily: allAggregationData.daily?.moodCaloriesHistory ?? [],
-                        weekly: allAggregationData.weekly?.moodCaloriesHistory ?? [],
-                        monthly: allAggregationData.monthly?.moodCaloriesHistory ?? [],
-                      }}
-                    />
-                  ) : null}
-                  {!workoutLocked && hasAnyAggregationData((d: any) => d.moodVolumeHistory) ? (
-                    <MoodVolumeChart
-                      allData={{
-                        daily: allAggregationData.daily?.moodVolumeHistory ?? [],
-                        weekly: allAggregationData.weekly?.moodVolumeHistory ?? [],
-                        monthly: allAggregationData.monthly?.moodVolumeHistory ?? [],
-                      }}
-                      units={units}
-                    />
-                  ) : null}
-                  {!nutritionLocked && hasAnyAggregationData((d: any) => d.moodMacrosHistory) ? (
-                    <MoodMacrosChart
-                      allData={{
-                        daily: allAggregationData.daily?.moodMacrosHistory ?? [],
-                        weekly: allAggregationData.weekly?.moodMacrosHistory ?? [],
-                        monthly: allAggregationData.monthly?.moodMacrosHistory ?? [],
-                      }}
-                    />
-                  ) : null}
+                  <UnlessLocked area="nutrition">
+                    {hasAnyAggregationData((d: any) => d.moodCaloriesHistory) ? (
+                      <MoodCaloriesChart
+                        allData={{
+                          daily: allAggregationData.daily?.moodCaloriesHistory ?? [],
+                          weekly: allAggregationData.weekly?.moodCaloriesHistory ?? [],
+                          monthly: allAggregationData.monthly?.moodCaloriesHistory ?? [],
+                        }}
+                      />
+                    ) : null}
+                  </UnlessLocked>
+                  <UnlessLocked area="workout">
+                    {hasAnyAggregationData((d: any) => d.moodVolumeHistory) ? (
+                      <MoodVolumeChart
+                        allData={{
+                          daily: allAggregationData.daily?.moodVolumeHistory ?? [],
+                          weekly: allAggregationData.weekly?.moodVolumeHistory ?? [],
+                          monthly: allAggregationData.monthly?.moodVolumeHistory ?? [],
+                        }}
+                        units={units}
+                      />
+                    ) : null}
+                  </UnlessLocked>
+                  <UnlessLocked area="nutrition">
+                    {hasAnyAggregationData((d: any) => d.moodMacrosHistory) ? (
+                      <MoodMacrosChart
+                        allData={{
+                          daily: allAggregationData.daily?.moodMacrosHistory ?? [],
+                          weekly: allAggregationData.weekly?.moodMacrosHistory ?? [],
+                          monthly: allAggregationData.monthly?.moodMacrosHistory ?? [],
+                        }}
+                      />
+                    ) : null}
+                  </UnlessLocked>
                   {hasAnyAggregationData((d: any) => d.waterIntakeHistory) ? (
                     <AdherenceHistoryChart
                       title={t('progress.correlationView.waterIntake')}

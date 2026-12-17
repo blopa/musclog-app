@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { SettingsService } from '@/database/services/SettingsService';
+import { createGeneration } from '@/utils/generation';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
@@ -61,23 +62,26 @@ export function scheduleOnChannel(request: ScheduleRequest, channelId: string): 
 }
 
 export class LatestNotificationSlot {
-  private generation = 0;
+  private readonly latest = createGeneration();
   private readonly pending = new Set<Promise<unknown>>();
 
   begin(): number {
-    this.generation += 1;
-    return this.generation;
+    return this.latest.begin();
   }
 
   invalidate(): void {
-    this.generation += 1;
+    this.latest.invalidate();
   }
 
   isCurrent(generation: number): boolean {
-    return generation === this.generation;
+    return this.latest.isCurrent(generation);
   }
 
-  async schedule(request: ScheduleRequest, channelId: string): Promise<void> {
+  async schedule(generation: number, request: ScheduleRequest, channelId: string): Promise<void> {
+    if (!this.latest.isCurrent(generation)) {
+      return;
+    }
+
     const pending = scheduleOnChannel(request, channelId);
     this.pending.add(pending);
     try {

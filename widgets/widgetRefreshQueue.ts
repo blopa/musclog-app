@@ -1,25 +1,29 @@
+import { createGeneration } from '@/utils/generation';
+
 export function createWidgetRefreshQueue<T>(
   read: () => Promise<T>,
   publish: (value: T) => void,
   report: (error: unknown) => void
 ) {
+  const epoch = createGeneration();
   let revision = 0;
-  let running = false;
+  let loopEpoch: number | null = null;
   let disposed = false;
 
   const refresh = async () => {
     revision += 1;
-    if (running || disposed) {
+    const token = epoch.current();
+    if (disposed || loopEpoch === token) {
       return;
     }
 
-    running = true;
+    loopEpoch = token;
     try {
-      while (!disposed) {
+      while (!disposed && epoch.isCurrent(token)) {
         const current = revision;
         try {
           const value = await read();
-          if (!disposed && current === revision) {
+          if (!disposed && epoch.isCurrent(token) && current === revision) {
             publish(value);
           }
         } catch (error) {
@@ -31,14 +35,21 @@ export function createWidgetRefreshQueue<T>(
         }
       }
     } finally {
-      running = false;
+      if (loopEpoch === token) {
+        loopEpoch = null;
+      }
     }
   };
 
   return {
     refresh,
+    reset: () => {
+      epoch.invalidate();
+      revision += 1;
+    },
     dispose: () => {
       disposed = true;
+      epoch.invalidate();
       revision += 1;
     },
   };

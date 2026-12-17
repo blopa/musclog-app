@@ -2,14 +2,10 @@ import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { logTrackedMeal } from '../trackedMealLogging';
 
-const mockLogCustomMeal = jest.fn();
-const mockLogCustomMealsBatch = jest.fn();
 const mockLogTrackedGroups = jest.fn();
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
-    logCustomMeal: (...args: unknown[]) => mockLogCustomMeal(...args),
-    logCustomMealsBatch: (...args: unknown[]) => mockLogCustomMealsBatch(...args),
     logTrackedGroups: (...args: unknown[]) => mockLogTrackedGroups(...args),
   },
 }));
@@ -41,8 +37,8 @@ const rice = {
 describe('logTrackedMeal', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('logs a meal of several foods as separate foods that keep their ids and fiber', async () => {
-    await logTrackedMeal({
+  it('logs a meal of several foods as one group that keeps their ids and fiber', async () => {
+    const { usedImage } = await logTrackedMeal({
       ingredients: [chicken, rice],
       date,
       mealType: 'lunch',
@@ -52,31 +48,34 @@ describe('logTrackedMeal', () => {
       consumedTime,
     });
 
-    expect(mockLogCustomMeal).not.toHaveBeenCalled();
-    expect(mockLogCustomMealsBatch).toHaveBeenCalledTimes(1);
-    const [foods, loggedDate, mealType, options] = mockLogCustomMealsBatch.mock.calls[0];
-    expect(foods).toEqual([
-      expect.objectContaining({ name: 'Chicken', calories: 330, protein: 62, grams: 200 }),
-      expect.objectContaining({
-        name: 'Rice',
-        calories: 260,
-        fiber: 0.8,
-        grams: 200,
-        foodId: 'food-rice',
-      }),
+    expect(mockLogTrackedGroups).toHaveBeenCalledTimes(1);
+    const [groups, loggedDate, mealType, options] = mockLogTrackedGroups.mock.calls[0];
+    expect(groups).toEqual([
+      {
+        kind: 'foods',
+        foods: [
+          expect.objectContaining({ name: 'Chicken', calories: 330, protein: 62, grams: 200 }),
+          expect.objectContaining({
+            name: 'Rice',
+            calories: 260,
+            fiber: 0.8,
+            grams: 200,
+            foodId: 'food-rice',
+          }),
+        ],
+        groupId: 'group-1',
+        loggedMealName: 'Chicken and rice',
+        imageUrl: 'file:///meal.jpg',
+      },
     ]);
     expect(loggedDate).toBe(date);
     expect(mealType).toBe('lunch');
-    expect(options).toEqual({
-      groupId: 'group-1',
-      loggedMealName: 'Chicken and rice',
-      imageUrl: 'file:///meal.jpg',
-      consumedTime,
-    });
+    expect(options).toEqual({ consumedTime });
+    expect(usedImage).toBe(true);
   });
 
-  it('logs a single food on its own, with no meal name, linked to its food when it has one', async () => {
-    await logTrackedMeal({
+  it('logs a single food on its own, with no group, and keeps no photo when it has a food', async () => {
+    const { usedImage } = await logTrackedMeal({
       ingredients: [rice],
       date,
       mealType: 'dinner',
@@ -86,15 +85,44 @@ describe('logTrackedMeal', () => {
       consumedTime,
     });
 
-    expect(mockLogCustomMealsBatch).not.toHaveBeenCalled();
-    const [food, , mealType, grams, options] = mockLogCustomMeal.mock.calls[0];
-    expect(food).toEqual(
-      expect.objectContaining({ name: 'Rice', foodId: 'food-rice', fiber: 0.6, calories: 195 })
-    );
-    expect(food.imageUrl).toBeUndefined();
+    const [groups, , mealType, options] = mockLogTrackedGroups.mock.calls[0];
+    expect(groups).toEqual([
+      {
+        kind: 'foods',
+        foods: [
+          expect.objectContaining({
+            name: 'Rice',
+            foodId: 'food-rice',
+            fiber: 0.6,
+            calories: 195,
+            grams: 150,
+          }),
+        ],
+      },
+    ]);
     expect(mealType).toBe('dinner');
-    expect(grams).toBe(150);
     expect(options).toEqual({ consumedTime });
+    expect(usedImage).toBe(false);
+  });
+
+  it('keeps the photo on a single estimated food', async () => {
+    const { usedImage } = await logTrackedMeal({
+      ingredients: [chicken],
+      date,
+      mealType: 'dinner',
+      portionGrams: 100,
+      imageUrl: 'file:///meal.jpg',
+      consumedTime,
+    });
+
+    expect(mockLogTrackedGroups.mock.calls[0][0]).toEqual([
+      {
+        kind: 'foods',
+        foods: [expect.objectContaining({ name: 'Chicken' })],
+        imageUrl: 'file:///meal.jpg',
+      },
+    ]);
+    expect(usedImage).toBe(true);
   });
 });
 
@@ -129,8 +157,6 @@ describe('logTrackedMeal by dish', () => {
       'dinner',
       { consumedTime }
     );
-    expect(mockLogCustomMeal).not.toHaveBeenCalled();
-    expect(mockLogCustomMealsBatch).not.toHaveBeenCalled();
     expect(usedImage).toBe(false);
   });
 

@@ -1,7 +1,4 @@
-import { Q } from '@nozbe/watermelondb';
-
 import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
-import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
 import { FoodAliasService } from '@/database/services/FoodAliasService';
@@ -31,10 +28,7 @@ export async function loadSavedLibrary(): Promise<SavedLibrary | null> {
   const [meals, favorites, ownFoodCount] = await Promise.all([
     MealService.getAllMeals(),
     FoodService.getFavoriteFoods(),
-    database
-      .get<Food>('foods')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.where('source', Q.notEq('foundation')))
-      .fetchCount(),
+    FoodService.countOwnFoods(),
   ]);
 
   if (meals.length === 0 && ownFoodCount === 0) {
@@ -48,7 +42,7 @@ function mealCandidate(meal: Meal): SavedCandidate {
   return {
     kind: 'meal',
     id: meal.id,
-    names: [meal.name ?? ''],
+    name: meal.name ?? '',
     favorite: Boolean(meal.isFavorite),
   };
 }
@@ -123,8 +117,10 @@ async function settleTie(tied: readonly SavedCandidate[]): Promise<SavedCandidat
 
   const loggedAt = await Promise.all(
     tied.map(async (candidate) => {
-      const value = candidate.kind === 'meal' ? candidate.names[0] : candidate.id;
-      const column = candidate.kind === 'meal' ? 'logged_meal_name' : 'food_id';
+      const [column, value] =
+        candidate.kind === 'meal'
+          ? (['logged_meal_name', candidate.name] as const)
+          : (['food_id', candidate.id] as const);
 
       return [candidate.id, (await NutritionService.getLastLoggedAt(column, value)) ?? 0] as const;
     })

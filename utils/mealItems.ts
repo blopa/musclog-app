@@ -1,12 +1,10 @@
 import type { TrackedMeal } from './coachAI';
 import { alignEstimates, normalizeFoodName } from './foodName';
 import { isRecord } from './isRecord';
+import { nutritionRules } from './rules/nutrition';
 import { truncateCodePoints } from './truncateCodePoints';
 
 const MEAL_ITEM_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
-const MAX_ITEM_NAME_CHARS = 80;
-const MAX_ITEM_PHRASE_CHARS = 200;
-const MAX_ITEM_GRAMS = 5000;
 const MIN_STEM_LENGTH = 3;
 const SEARCH_ENDINGS = [/ies$/, /es$/, /s$/, /y$/];
 
@@ -18,12 +16,12 @@ export type ListedItem = {
   mealType: TrackedMeal['mealType'];
 };
 
-export type SavedCandidate = {
-  kind: 'meal' | 'food';
-  id: string;
-  names: readonly string[];
-  favorite: boolean;
-};
+export type SavedCandidate = { id: string; favorite: boolean } & (
+  { kind: 'meal'; name: string } | { kind: 'food'; names: readonly string[] }
+);
+
+export const candidateNames = (candidate: SavedCandidate): readonly string[] =>
+  candidate.kind === 'meal' ? [candidate.name] : candidate.names;
 
 const text = (value: unknown, limit: number): string =>
   typeof value === 'string' ? truncateCodePoints(value.replace(/\s+/g, ' ').trim(), limit) : '';
@@ -45,21 +43,23 @@ export function readListedItems(
       return null;
     }
 
-    const name = text(entry.name, MAX_ITEM_NAME_CHARS);
+    const name = text(entry.name, nutritionRules.savedItems.maxNameChars);
     if (!name) {
       return null;
     }
 
-    const englishName = text(entry.englishName, MAX_ITEM_NAME_CHARS);
+    const englishName = text(entry.englishName, nutritionRules.savedItems.maxNameChars);
     const grams =
-      typeof entry.grams === 'number' && entry.grams > 0 && entry.grams <= MAX_ITEM_GRAMS
+      typeof entry.grams === 'number' &&
+      entry.grams > 0 &&
+      entry.grams <= nutritionRules.savedItems.maxGrams
         ? entry.grams
         : undefined;
 
     return {
       name,
       ...(englishName ? { englishName } : {}),
-      phrase: text(entry.phrase, MAX_ITEM_PHRASE_CHARS) || name,
+      phrase: text(entry.phrase, nutritionRules.savedItems.maxPhraseChars) || name,
       ...(grams === undefined ? {} : { grams }),
       mealType: isMealType(entry.mealType) ? entry.mealType : fallbackMealType,
     };
@@ -95,7 +95,7 @@ export function exactMatches(
 ): SavedCandidate[] {
   const wanted = dishWords(item);
   const exact = candidates.filter((candidate) =>
-    candidate.names.some((name) => {
+    candidateNames(candidate).some((name) => {
       const have = wordsOf(name);
 
       return wanted.some(
@@ -156,7 +156,7 @@ export function partialMatches(
   return candidates.filter(
     (candidate) =>
       (candidate.kind === 'meal' || candidate.favorite) &&
-      candidate.names.some((name) => {
+      candidateNames(candidate).some((name) => {
         const have = wordsOf(name);
 
         return wanted.some((words) =>
@@ -181,8 +181,8 @@ export function buildCandidateList(
     .map((candidate) => ({
       candidate,
       label: truncateCodePoints(
-        (candidate.names[0] ?? '').replace(/[|`\s]+/g, ' ').trim(),
-        MAX_ITEM_NAME_CHARS
+        (candidateNames(candidate)[0] ?? '').replace(/[|`\s]+/g, ' ').trim(),
+        nutritionRules.savedItems.maxNameChars
       ),
     }))
     .filter(({ label }) => label !== '')
@@ -232,7 +232,7 @@ export function readMatchReply(
 
 export type NumberedItem = ListedItem & { index: number };
 
-export const mealItemTag = (item: NumberedItem, said: boolean) => ({
+export const mealItemTag = (item: Pick<NumberedItem, 'index' | 'name'>, said: boolean) => ({
   index: item.index,
   name: item.name,
   said,

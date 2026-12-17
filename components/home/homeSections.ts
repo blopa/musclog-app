@@ -45,3 +45,55 @@ export function homeSections(
     needsDailyNutrition: food && (summary === 'daily' || showHomeSteps),
   };
 }
+
+export type HomeLocks = { nutrition: boolean; workout: boolean };
+
+export type LockedArea = keyof HomeLocks;
+
+export type HomeSlot = 'shown' | 'locked' | 'hidden';
+
+export type HomeLockView = {
+  showFood: boolean;
+  showWorkouts: boolean;
+  showComeback: boolean;
+  showWorkoutToday: boolean;
+  includeFoodStreak: boolean;
+  summaryLockedArea: LockedArea | null;
+  recentFoods: HomeSlot;
+  recentWorkouts: HomeSlot;
+};
+
+export function homeLockView(
+  sections: HomeSections,
+  locks: HomeLocks,
+  lockPending: boolean
+): HomeLockView {
+  const showFood = sections.food && !locks.nutrition;
+  const showWorkouts = sections.workouts && !locks.workout;
+  const weekly = sections.summary === 'weekly';
+  const slot = (shown: boolean, wanted: boolean, summaryOwnsIt: boolean): HomeSlot => {
+    if (shown) {
+      return 'shown';
+    }
+
+    return wanted && summaryOwnsIt && !lockPending ? 'locked' : 'hidden';
+  };
+
+  let summaryLockedArea: LockedArea | null = null;
+  if (weekly && locks.workout) {
+    summaryLockedArea = 'workout';
+  } else if (!weekly && locks.nutrition) {
+    summaryLockedArea = 'nutrition';
+  }
+
+  return {
+    showFood,
+    showWorkouts,
+    showComeback: !locks.workout && !locks.nutrition,
+    showWorkoutToday: !locks.workout,
+    includeFoodStreak: sections.weeklyIncludesFoodStreak && !locks.nutrition,
+    summaryLockedArea,
+    recentFoods: slot(showFood, sections.food, weekly),
+    recentWorkouts: slot(showWorkouts, sections.workouts, !weekly),
+  };
+}

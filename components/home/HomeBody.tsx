@@ -15,7 +15,7 @@ import { HomeActionsRow } from '@/components/home/HomeActionsRow';
 import { HomeHeatmaps } from '@/components/home/HomeHeatmaps';
 import { type HomeRecentFoodEntry, HomeRecentFoods } from '@/components/home/HomeRecentFoods';
 import { HomeRecentWorkouts } from '@/components/home/HomeRecentWorkouts';
-import { type HomeSections } from '@/components/home/homeSections';
+import { homeLockView, type HomeSections, type LockedArea } from '@/components/home/homeSections';
 import { WeeklyHomeSummary } from '@/components/home/WeeklyHomeSummary';
 import { YearInReviewCard } from '@/components/home/YearInReviewCard';
 import { LOCK_AREA_COPY } from '@/components/lock/lockAreas';
@@ -129,13 +129,7 @@ function HomeRecentSection({
   );
 }
 
-function HomeLockedCard({
-  area,
-  onUnlock,
-}: {
-  area: 'nutrition' | 'workout';
-  onUnlock: () => void;
-}) {
+function HomeLockedCard({ area, onUnlock }: { area: LockedArea; onUnlock: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const copy = LOCK_AREA_COPY[area];
@@ -184,42 +178,36 @@ export function HomeBody({
   const { t } = useTranslation();
   const { intuitiveEatingMode, nutritionDisplay, homeActions } = useSettings();
   const { isLocked, pending: lockPending, unlock } = useAppLock();
-  const nutritionLocked = isLocked('nutrition');
-  const workoutLocked = isLocked('workout');
-  const showFood = sections.food && !nutritionLocked;
-  const showWorkouts = sections.workouts && !workoutLocked;
+  const view = homeLockView(
+    sections,
+    { nutrition: isLocked('nutrition'), workout: isLocked('workout') },
+    lockPending
+  );
   const reconciledActions = useReconciledHomeActions(homeActions);
   const hasGoal = dailySummary.nutritionGoal != null;
   const consumedKcal =
-    showFood && !intuitiveEatingMode && hasGoal ? dailySummary.calories.consumed : null;
-
-  const showComeback = !workoutLocked && !nutritionLocked;
-  const includeFoodStreak = sections.weeklyIncludesFoodStreak && !nutritionLocked;
-  const showLockedRecentFoods =
-    !showFood && sections.food && sections.summary === 'weekly' && !lockPending;
-  const showLockedRecentWorkouts =
-    !showWorkouts && sections.workouts && sections.summary === 'daily' && !lockPending;
+    view.showFood && !intuitiveEatingMode && hasGoal ? dailySummary.calories.consumed : null;
 
   const unlockButton = () => void unlock();
-  const lockedCard = (area: 'nutrition' | 'workout') =>
+  const lockedCard = (area: LockedArea) =>
     lockPending ? null : <HomeLockedCard area={area} onUnlock={unlockButton} />;
 
   const renderSummary = (): ReactNode => {
+    if (view.summaryLockedArea) {
+      return lockedCard(view.summaryLockedArea);
+    }
+
     if (sections.summary === 'weekly') {
-      return workoutLocked ? (
-        lockedCard('workout')
-      ) : (
+      return (
         <WeeklyHomeSummary
           date={today}
-          includeFoodStreak={includeFoodStreak}
+          includeFoodStreak={view.includeFoodStreak}
           onCreateWorkoutGoalPress={onOpenFitnessGoalsManagement}
         />
       );
     }
 
-    return nutritionLocked ? (
-      lockedCard('nutrition')
-    ) : (
+    return (
       <DailyHomeSummary
         date={today}
         summary={dailySummary}
@@ -232,7 +220,7 @@ export function HomeBody({
   };
 
   const renderRecentFoods = (): ReactNode => {
-    if (showFood) {
+    if (view.recentFoods === 'shown') {
       return (
         <HomeRecentSection title={t('home.sections.recentFoods')} onSeeAll={onSeeAllFoods}>
           <HomeRecentFoods
@@ -246,13 +234,13 @@ export function HomeBody({
       );
     }
 
-    return showLockedRecentFoods ? (
+    return view.recentFoods === 'locked' ? (
       <View className="mx-4 mb-6">{lockedCard('nutrition')}</View>
     ) : null;
   };
 
   const renderRecentWorkouts = (): ReactNode => {
-    if (showWorkouts) {
+    if (view.recentWorkouts === 'shown') {
       return (
         <HomeRecentSection
           title={t('home.sections.recentWorkouts')}
@@ -269,7 +257,7 @@ export function HomeBody({
       );
     }
 
-    return showLockedRecentWorkouts ? (
+    return view.recentWorkouts === 'locked' ? (
       <View className="mx-4 mb-6">{lockedCard('workout')}</View>
     ) : null;
   };
@@ -278,9 +266,9 @@ export function HomeBody({
     <>
       <View className="mx-4 mb-4 gap-4">
         <AppUpdateBanner />
-        {showComeback ? <ComebackCard /> : null}
+        {view.showComeback ? <ComebackCard /> : null}
         <YearInReviewCard />
-        {!workoutLocked ? (
+        {view.showWorkoutToday ? (
           <HomeWorkoutToday full={sections.fullWorkoutToday} triggerConfetti={triggerConfetti} />
         ) : null}
       </View>
@@ -296,7 +284,7 @@ export function HomeBody({
         ) : null}
       </View>
 
-      <HomePrompts food={showFood} tdee={currentTdee} />
+      <HomePrompts food={view.showFood} tdee={currentTdee} />
 
       <HomeActionsRow selected={homeActions} onActionPress={(key) => homeActionHandlers[key]()} />
       <View className="mx-4 mb-4">

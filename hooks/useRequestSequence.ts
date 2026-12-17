@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { createGeneration } from '@/utils/generation';
+
 export class StaleRequestError extends Error {
   constructor() {
     super('Request superseded');
@@ -27,14 +29,13 @@ export type RequestSequence = {
 };
 
 export function createRequestSequence(): RequestSequence {
-  let generation = 0;
+  const generation = createGeneration();
   let initialInFlight = false;
   let moreInFlight = false;
   let offset = 0;
 
-  const ticketFor = (kind: 'initial' | 'more'): RequestTicket => {
-    const issued = generation;
-    const isCurrent = () => issued === generation;
+  const ticketFor = (kind: 'initial' | 'more', issued: number): RequestTicket => {
+    const isCurrent = () => generation.isCurrent(issued);
     const check = () => {
       if (!isCurrent()) {
         throw new StaleRequestError();
@@ -68,11 +69,11 @@ export function createRequestSequence(): RequestSequence {
       offset = next;
     },
     startInitial: () => {
-      generation += 1;
+      const issued = generation.begin();
       initialInFlight = true;
       moreInFlight = false;
       offset = 0;
-      return ticketFor('initial');
+      return ticketFor('initial', issued);
     },
     startMore: () => {
       if (initialInFlight || moreInFlight) {
@@ -80,10 +81,10 @@ export function createRequestSequence(): RequestSequence {
       }
 
       moreInFlight = true;
-      return ticketFor('more');
+      return ticketFor('more', generation.current());
     },
     cancel: () => {
-      generation += 1;
+      generation.invalidate();
       initialInFlight = false;
       moreInFlight = false;
     },

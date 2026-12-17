@@ -52,3 +52,24 @@ it('reports a failed refresh and permits a later retry', async () => {
   expect(report).toHaveBeenCalledWith(error);
   expect(publish).toHaveBeenCalledWith(2);
 });
+
+it('discards an in-flight result on reset but keeps refreshing afterwards', async () => {
+  const resolvers: ((value: number) => void)[] = [];
+  const read = jest.fn(
+    () =>
+      new Promise<number>((done) => {
+        resolvers.push(done);
+      })
+  );
+  const publish = jest.fn();
+  const queue = createWidgetRefreshQueue(read, publish, jest.fn());
+  const pending = queue.refresh();
+  queue.reset();
+  const next = queue.refresh();
+  resolvers[0](1);
+  await pending;
+  resolvers[1](2);
+  await next;
+  expect(publish.mock.calls).toEqual([[2]]);
+  expect(read).toHaveBeenCalledTimes(2);
+});

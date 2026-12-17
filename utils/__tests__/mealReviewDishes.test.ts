@@ -1,6 +1,7 @@
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import {
   groupDishes,
+  planReplacement,
   withDishGrams,
   withoutDeletedMeals,
   withRowsReplaced,
@@ -144,5 +145,39 @@ describe('withoutDeletedMeals', () => {
     const rows = [{ ...row, mealId: 'kept' }, row];
 
     expect(withoutDeletedMeals(rows, new Set(['kept']))).toEqual(rows);
+  });
+});
+
+describe('planReplacement', () => {
+  it('takes the dish grams, and marks the item as said, when the portion was typed for the only dish', () => {
+    const rows = [row('Rice', dish(0), 100), row('Sauce', dish(0), 50)];
+
+    const plan = planReplacement(rows, [0, 1], 300);
+
+    expect(plan.isOnlyDish).toBe(true);
+    expect(plan.grams).toBe(300);
+    expect(plan.keepsGrams).toBe(true);
+    expect(plan.tag).toEqual({ index: 0, name: 'Dish 0', said: true });
+    expect(plan.base).toEqual(
+      expect.objectContaining({ name: 'Dish 0', grams: 300, kcal: 0, protein: 0 })
+    );
+  });
+
+  it('ignores the typed portion when there are several dishes and keeps an estimated dish unsaid', () => {
+    const rows = [row('Rice', dish(0), 100), row('Bread', dish(1), 40)];
+
+    const plan = planReplacement(rows, [1], 999);
+
+    expect(plan.isOnlyDish).toBe(false);
+    expect(plan.grams).toBe(40);
+    expect(plan.keepsGrams).toBe(false);
+    expect(plan.tag).toEqual(dish(1));
+    expect(plan.base).toEqual(expect.objectContaining({ name: 'Bread', grams: 40, kcal: 200 }));
+  });
+
+  it('keeps the grams of a dish the person named an amount for', () => {
+    const rows = [row('Rice', { index: 0, name: 'Rice', said: true }, 80)];
+
+    expect(planReplacement(rows, [0], undefined).keepsGrams).toBe(true);
   });
 });

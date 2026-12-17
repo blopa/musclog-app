@@ -11,6 +11,7 @@ import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
 import { FoodAliasService } from '@/database/services/FoodAliasService';
 import { MealService } from '@/database/services/MealService';
+import { candidateNames } from '@/utils/mealItems';
 
 import {
   favoriteCandidates,
@@ -104,7 +105,7 @@ describe('savedItemMatch', () => {
     const ids = candidates.map((candidate) => candidate.id);
 
     expect(
-      candidates.find((candidate) => candidate.names.includes('Homemade pizza'))
+      candidates.find((candidate) => candidateNames(candidate).includes('Homemade pizza'))
     ).toBeDefined();
     expect(ids).toContain(frozen.id);
     expect(ids).not.toContain(pizzaRolls.id);
@@ -120,8 +121,8 @@ describe('savedItemMatch', () => {
     const candidates = favoriteCandidates(library!);
 
     expect(candidates.map((candidate) => candidate.id)).toContain(favFood.id);
-    expect(candidates.map((candidate) => candidate.names[0])).toContain('Favorite bowl');
-    expect(candidates.map((candidate) => candidate.names[0])).not.toContain('Plain bowl');
+    expect(candidates.map((candidate) => candidateNames(candidate)[0])).toContain('Favorite bowl');
+    expect(candidates.map((candidate) => candidateNames(candidate)[0])).not.toContain('Plain bowl');
     expect(candidates.map((candidate) => candidate.id)).not.toContain(plainFood.id);
   });
 

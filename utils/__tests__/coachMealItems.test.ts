@@ -191,7 +191,7 @@ describe('estimateWithSavedItems', () => {
       .mockResolvedValueOnce({ matches: [{ item: 1, ref: 1 }] });
     mockFindMatches.mockResolvedValue([undefined]);
     mockPartial.mockReturnValue([
-      { kind: 'meal', id: 'homemade', names: ['Homemade pizza'], favorite: false },
+      { kind: 'meal', id: 'homemade', name: 'Homemade pizza', favorite: false },
     ]);
     const estimate = jest.fn();
 
@@ -259,8 +259,8 @@ describe('savedMealRowsFor', () => {
     { name: 'Pizza', grams: 300 },
     { name: 'Milk', grams: 200 },
   ];
-  const mealOats = { kind: 'meal' as const, id: 'm1', names: ['Oats'], favorite: false };
-  const mealMilk = { kind: 'meal' as const, id: 'm3', names: ['Milk'], favorite: false };
+  const mealOats = { kind: 'meal' as const, id: 'm1', name: 'Oats', favorite: false };
+  const mealMilk = { kind: 'meal' as const, id: 'm3', name: 'Milk', favorite: false };
 
   it('returns the saved meal matches as rows and leaves the food matches in rest', async () => {
     mockFindMatches.mockResolvedValue([mealOats, oatsCandidate, undefined]);

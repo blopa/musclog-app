@@ -557,6 +557,17 @@ export class FoodService {
     );
   }
 
+  static async countOwnFoods(): Promise<number> {
+    if (!database) {
+      return 0;
+    }
+
+    return await database
+      .get<Food>('foods')
+      .query(Q.where('deleted_at', Q.eq(null)), Q.where('source', Q.notEq('foundation')))
+      .fetchCount();
+  }
+
   static async getFavoriteFoods(): Promise<Food[]> {
     if (!database) {
       return [];

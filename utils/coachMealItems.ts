@@ -27,6 +27,7 @@ import {
   getMealItemListPrompt,
   getSavedItemMatchFunctions,
   getSavedItemMatchPrompt,
+  SAVED_ITEM_MATCH_REQUEST,
 } from './mealItemPrompts';
 import {
   buildCandidateList,
@@ -87,13 +88,16 @@ async function matchByModel(
   dishes: readonly NumberedItem[],
   library: SavedLibrary
 ): Promise<Map<number, SavedCandidate>> {
+  if (dishes.length === 0) {
+    return new Map();
+  }
+
   const list = buildCandidateList(
     favoriteCandidates(library),
     nutritionRules.savedItems.maxCandidates,
     partialCandidates(dishes, library)
   );
-
-  if (dishes.length === 0 || list.byRef.size === 0) {
+  if (list.byRef.size === 0) {
     return new Map();
   }
 
@@ -106,7 +110,7 @@ async function matchByModel(
 
   const raw = await generateMealStructured<unknown>(config, {
     systemPrompt,
-    text: 'Match the dishes.',
+    text: SAVED_ITEM_MATCH_REQUEST,
     images: [],
     schema: schemaOfFunction(getSavedItemMatchFunctions()),
     schemaName: 'matchSavedItems',
@@ -146,16 +150,20 @@ async function planSavedItems(
     () => new Map<number, SavedCandidate>()
   );
 
-  const rows = new Map<number, TrackMealIngredient>();
-  for (const item of items) {
-    const candidate = byCode[item.index] ?? byModel.get(item.index);
-    const row = candidate
-      ? await savedRow(candidate, item.grams, mealItemTag(item, photos || item.grams !== undefined))
-      : null;
-    if (row) {
-      rows.set(item.index, row);
-    }
-  }
+  const found = await Promise.all(
+    items.map(async (item) => {
+      const candidate = byCode[item.index] ?? byModel.get(item.index);
+
+      return candidate
+        ? savedRow(candidate, item.grams, mealItemTag(item, photos || item.grams !== undefined))
+        : null;
+    })
+  );
+  const rows = new Map(
+    items.flatMap((item, position): [number, TrackMealIngredient][] =>
+      found[position] ? [[item.index, found[position]]] : []
+    )
+  );
 
   return { items, rows };
 }
@@ -188,6 +196,33 @@ function composeResponse(
   };
 }
 
+function leftoverRequest(
+  { text, images }: MealInput,
+  leftovers: readonly NumberedItem[],
+  logged: readonly string[],
+  hasSaved: boolean
+): string {
+  const photos = images.length > 0;
+  const note = getDishScopeNote(
+    leftovers.map((item) => item.name),
+    { photos, logged: photos ? logged : [] }
+  );
+  const body = photos || !hasSaved ? text : leftovers.map((item) => item.phrase).join('\n');
+
+  return [note, body].filter(Boolean).join('\n');
+}
+
+function withoutLoggedDishes(
+  meals: readonly TrackedMeal[],
+  leftovers: readonly NumberedItem[],
+  logged: readonly string[]
+): TrackedMeal[] {
+  const wanted = new Set(leftovers.map((item) => normalizeFoodName(item.name)));
+  const alreadyLogged = new Set(logged.map(normalizeFoodName).filter((name) => !wanted.has(name)));
+
+  return meals.filter((meal) => !alreadyLogged.has(normalizeFoodName(meal.mealName ?? '')));
+}
+
 export async function estimateWithSavedItems(
   config: CoachAIConfig,
   input: MealInput,
@@ -213,28 +248,19 @@ export async function estimateWithSavedItems(
     return composeResponse(plan, []);
   }
 
-  const photos = input.images.length > 0;
   const logged = items.filter((item) => rows.has(item.index)).map((item) => item.name);
-  const note = getDishScopeNote(
-    leftovers.map((item) => item.name),
-    { photos, logged: photos ? logged : [] }
-  );
-  const body =
-    photos || rows.size === 0 ? input.text : leftovers.map((item) => item.phrase).join('\n');
-  const response = await estimate([note, body].filter(Boolean).join('\n'));
-
-  const wanted = new Set(leftovers.map((item) => normalizeFoodName(item.name)));
-  const alreadyLogged = new Set(logged.map(normalizeFoodName).filter((name) => !wanted.has(name)));
-  const meals = (response?.meals ?? []).filter(
-    (meal) => !alreadyLogged.has(normalizeFoodName(meal.mealName ?? ''))
-  );
+  const response = await estimate(leftoverRequest(input, leftovers, logged, rows.size > 0));
+  const meals = withoutLoggedDishes(response?.meals ?? [], leftovers, logged);
   if (!meals.some((meal) => meal.ingredients?.length > 0)) {
     return null;
   }
 
   return composeResponse(
     plan,
-    tagEstimatedMeals(meals, leftovers, { saidAll: photos, spareIndex: items.length })
+    tagEstimatedMeals(meals, leftovers, {
+      saidAll: input.images.length > 0,
+      spareIndex: items.length,
+    })
   );
 }
 
@@ -247,20 +273,18 @@ export async function savedMealRowsFor(
   }
 
   const matches = await findSavedMatches(foods, library);
-  const rows: TrackMealIngredient[] = [];
-  const rest: IdentifiedFood[] = [];
-  for (const [index, food] of foods.entries()) {
-    const match = matches[index];
-    const row =
-      match?.kind === 'meal'
-        ? await savedRow(match, food.grams, { index, name: food.name, said: true })
-        : null;
-    if (row) {
-      rows.push(row);
-    } else {
-      rest.push(food);
-    }
-  }
+  const found = await Promise.all(
+    foods.map(async (food, index) => {
+      const match = matches[index];
 
-  return { rows, rest };
+      return match?.kind === 'meal'
+        ? savedRow(match, food.grams, mealItemTag({ index, name: food.name }, true))
+        : null;
+    })
+  );
+
+  return {
+    rows: found.filter((row): row is TrackMealIngredient => row !== null),
+    rest: foods.filter((_, index) => found[index] === null),
+  };
 }

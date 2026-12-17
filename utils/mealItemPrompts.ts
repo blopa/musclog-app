@@ -4,6 +4,8 @@ import OpenAI from 'openai';
 import { foodLookupProperties } from './prompts';
 import type { MealSchemaDialect } from './structuredDialect';
 
+export const SAVED_ITEM_MATCH_REQUEST = 'Match the dishes.';
+
 export const getMealItemListPrompt = ({
   language,
   photos,

@@ -357,7 +357,7 @@ describe('CreateCustomFoodModal trackFoodAfterSave', () => {
     fireEvent.change(screen.getByLabelText('food.newCustomFood.sugar'), {
       target: { value: '2.5' },
     });
-    fireEvent.change(screen.getByLabelText('Sodium'), {
+    fireEvent.change(screen.getByLabelText('food.newCustomFood.sodium'), {
       target: { value: '0.4' },
     });
 
