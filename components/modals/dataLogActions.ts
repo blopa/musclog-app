@@ -49,7 +49,7 @@ const foodDeleteWarning = async (id: string, t: TFunction): Promise<string | nul
     parts.push(t('food.manageFoodLibrary.usedInLogs', { count: logs }));
   }
 
-  return t('food.manageFoodLibrary.deleteFoodWarning', { usage: parts.join(', ') });
+  return t('food.manageFoodLibrary.deleteFoodWarning', { usage: parts.join('\n') });
 };
 
 const foodPortionDeleteWarning = async (id: string, t: TFunction): Promise<string | null> => {
@@ -71,7 +71,7 @@ const foodPortionDeleteWarning = async (id: string, t: TFunction): Promise<strin
     parts.push(t('food.managePortionData.usedInLogs', { count: logs }));
   }
 
-  return t('food.managePortionData.deletePortionWarning', { usage: parts.join(', ') });
+  return t('food.managePortionData.deletePortionWarning', { usage: parts.join('\n') });
 };
 
 const exerciseDeleteWarning = async (id: string, t: TFunction): Promise<string | null> => {
@@ -89,7 +89,7 @@ const exerciseDeleteWarning = async (id: string, t: TFunction): Promise<string |
     parts.push(t('exercises.manageExerciseData.usedInLogs', { count: logs }));
   }
 
-  return t('exercises.manageExerciseData.deleteExerciseWarning', { usage: parts.join(', ') });
+  return t('exercises.manageExerciseData.deleteExerciseUsageWarning', { usage: parts.join('\n') });
 };
 
 const workoutTemplateDeleteWarning = async (id: string, t: TFunction): Promise<string | null> => {

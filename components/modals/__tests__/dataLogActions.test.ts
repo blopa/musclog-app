@@ -1,3 +1,6 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
 import type { TFunction } from 'i18next';
 
 import { ChatService } from '@/database/services/ChatService';
@@ -69,6 +72,29 @@ jest.mock('@/database/services/dataLogDependencies', () => ({
 
 const ID = 'record-id';
 
+const LOCALES = [
+  'de-de',
+  'en-us',
+  'es-es',
+  'fr-fr',
+  'it-it',
+  'nl-nl',
+  'pl-pl',
+  'pt-br',
+  'ru-ru',
+  'tr-tr',
+];
+
+const localeJson = (locale: string, file: string): Record<string, unknown> =>
+  JSON.parse(readFileSync(join(__dirname, '../../../lang/locales', locale, file), 'utf8'));
+
+const valueAt = (root: Record<string, unknown>, path: string): string => {
+  const value = path
+    .split('.')
+    .reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], root);
+  return String(value);
+};
+
 describe('dataLogActions', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -109,10 +135,10 @@ describe('dataLogActions', () => {
     jest.mocked(foodPortionDependencies).mockResolvedValue({ foods: 1, meals: 2, logs: 3 });
 
     await expect(dataLogActions.food.deleteWarning?.(ID, t)).resolves.toBe(
-      'food.manageFoodLibrary.deleteFoodWarning:{"usage":"food.manageFoodLibrary.usedInMeals:{\\"count\\":2}, food.manageFoodLibrary.usedInLogs:{\\"count\\":3}"}'
+      'food.manageFoodLibrary.deleteFoodWarning:{"usage":"food.manageFoodLibrary.usedInMeals:{\\"count\\":2}\\nfood.manageFoodLibrary.usedInLogs:{\\"count\\":3}"}'
     );
     await expect(dataLogActions.foodPortion.deleteWarning?.(ID, t)).resolves.toBe(
-      'food.managePortionData.deletePortionWarning:{"usage":"food.managePortionData.usedInFoods:{\\"count\\":1}, food.managePortionData.usedInMeals:{\\"count\\":2}, food.managePortionData.usedInLogs:{\\"count\\":3}"}'
+      'food.managePortionData.deletePortionWarning:{"usage":"food.managePortionData.usedInFoods:{\\"count\\":1}\\nfood.managePortionData.usedInMeals:{\\"count\\":2}\\nfood.managePortionData.usedInLogs:{\\"count\\":3}"}'
     );
   });
 
@@ -127,11 +153,36 @@ describe('dataLogActions', () => {
       'food.meals.manageMealData.deleteMealWarning:{"count":4}'
     );
     await expect(dataLogActions.exercise.deleteWarning?.(ID, t)).resolves.toBe(
-      'exercises.manageExerciseData.deleteExerciseWarning:{"usage":"exercises.manageExerciseData.usedInTemplates:{\\"count\\":5}, exercises.manageExerciseData.usedInLogs:{\\"count\\":6}"}'
+      'exercises.manageExerciseData.deleteExerciseUsageWarning:{"usage":"exercises.manageExerciseData.usedInTemplates:{\\"count\\":5}\\nexercises.manageExerciseData.usedInLogs:{\\"count\\":6}"}'
     );
     await expect(dataLogActions.workoutTemplate.deleteWarning?.(ID, t)).resolves.toBe(
       'workouts.manageWorkoutTemplateData.deleteTemplateWarning:{"count":7}'
     );
+  });
+
+  it.each(LOCALES)('%s warnings carry the usage placeholder and count placeholders', (locale) => {
+    const food = localeJson(locale, 'food.json');
+    const exercises = localeJson(locale, 'exercises.json');
+
+    expect(valueAt(food, 'food.manageFoodLibrary.deleteFoodWarning')).toContain('{{usage}}');
+    expect(valueAt(food, 'food.managePortionData.deletePortionWarning')).toContain('{{usage}}');
+    expect(valueAt(exercises, 'exercises.manageExerciseData.deleteExerciseUsageWarning')).toContain(
+      '{{usage}}'
+    );
+
+    for (const path of [
+      'manageFoodLibrary.usedInMeals',
+      'manageFoodLibrary.usedInLogs',
+      'managePortionData.usedInFoods',
+      'managePortionData.usedInMeals',
+      'managePortionData.usedInLogs',
+    ]) {
+      expect(valueAt(food, `food.${path}`)).toContain('{{count}}');
+    }
+
+    for (const path of ['manageExerciseData.usedInTemplates', 'manageExerciseData.usedInLogs']) {
+      expect(valueAt(exercises, `exercises.${path}`)).toContain('{{count}}');
+    }
   });
 
   it('returns no dependency warning when there are no dependents', async () => {

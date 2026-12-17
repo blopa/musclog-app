@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "Are you sure you want to delete this exercise? This action cannot be undone.",
-      "usedInLogs": "Used in {{count}} workout log",
-      "usedInTemplates": "Used in {{count}} template",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nThis action cannot be undone.",
+      "usedInLogs": "Sets in your workout history: {{count}}",
+      "usedInTemplates": "Sets in your saved workouts: {{count}}",
       "title": "Manage exercise data",
       "searchPlaceholder": "Search exercises...",
       "noExercises": "No exercises yet",

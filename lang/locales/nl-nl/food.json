@@ -42,9 +42,9 @@
       "labelHighFiber": "Vezelrijk"
     },
     "manageFoodLibrary": {
-      "deleteFoodWarning": "Weet je zeker dat je dit voedingsmiddel wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
-      "usedInLogs": "Gebruikt in {{count}} voedingslogboek",
-      "usedInMeals": "Gebruikt in {{count}} maaltijd",
+      "deleteFoodWarning": "{{usage}}\n\nDeze actie kan niet ongedaan worden gemaakt.",
+      "usedInLogs": "Dagboekitems die ongewijzigd blijven: {{count}}",
+      "usedInMeals": "Opgeslagen maaltijden waaruit het wordt verwijderd: {{count}}",
       "title": "Voedingsbibliotheek",
       "searchPlaceholder": "Voedingsmiddelen zoeken...",
       "noFoods": "Nog geen voedingsmiddelen",
@@ -70,10 +70,10 @@
       "description": "Voeg een nieuw voedingsmiddel toe aan je bibliotheek"
     },
     "managePortionData": {
-      "deletePortionWarning": "Weet je zeker dat je deze portie wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
-      "usedInFoods": "Gebruikt in {{count}} voedingsmiddel",
-      "usedInLogs": "Gebruikt in {{count}} voedingslogboek",
-      "usedInMeals": "Gebruikt in {{count}} maaltijd",
+      "deletePortionWarning": "{{usage}}\n\nDeze actie kan niet ongedaan worden gemaakt.",
+      "usedInFoods": "Voedingsmiddelen die deze gebruiken: {{count}}",
+      "usedInLogs": "Dagboekitems die deze gebruiken: {{count}}",
+      "usedInMeals": "Opgeslagen maaltijden die deze gebruiken: {{count}}",
       "title": "Portiegroottes",
       "searchPlaceholder": "Porties zoeken...",
       "noPortions": "Nog geen porties",

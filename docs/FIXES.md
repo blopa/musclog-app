@@ -3,6 +3,12 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Logging an online search result saved the food again every time (2026-12-17)
+
+**Cause:** the food details sheet looked for a matching local food only after a barcode scan, never for a search result, so every log of the same Open Food Facts, USDA or Musclog product created another `foods` row with its own private serving portion.
+
+**Fix:** the sheet and `FoodMealTrackingActionService` now reuse a food that matches by barcode or external id. The rows already on people's phones are merged once by the boot task `DuplicateFoodMerge` (`runOnce`): only copies of one product (same source and barcode or external id) with the same name, brand, basis and numbers, and no conflicting description, density, nutrient or own photo. Diary entries, meal ingredients, saved-for-later items, remembered AI picks and portions move to the kept copy (a favorite, else the oldest) and the others are soft-deleted. Restoring an older backup removes the done flag, so it runs again on that data. Keep it for as long as databases written before the fix can be opened or restored.
+
 ## Apple Health body fat read and written as a whole percentage (2026-12-17)
 
 **Cause:** HealthKit's percent unit (`HKUnit.percent()`, the `'%'` unit of `@kingstinct/react-native-healthkit`) runs from 0 to 1, unlike Health Connect's 0 to 100. The iOS sync treated it as 0 to 100: `DataValidator` (minimum 2) skipped every body fat sample from a scale or another app, and Musclog's own writes showed in Apple Health as 2,000% for 20%. The new quick setup prefill would have stored 0.2% and, once corrected on its own, the sync's cleanup pass would have deleted that row, because the same sample failed validation there.

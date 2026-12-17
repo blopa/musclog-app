@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "Weet je zeker dat je deze oefening wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
-      "usedInLogs": "Gebruikt in {{count}} workout-logboek",
-      "usedInTemplates": "Gebruikt in {{count}} sjabloon",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nDeze actie kan niet ongedaan worden gemaakt.",
+      "usedInLogs": "Sets in je workoutgeschiedenis: {{count}}",
+      "usedInTemplates": "Sets in je opgeslagen workouts: {{count}}",
       "title": "Oefeninggegevens beheren",
       "searchPlaceholder": "Oefeningen zoeken...",
       "noExercises": "Nog geen oefeningen",

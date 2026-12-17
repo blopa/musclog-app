@@ -15,6 +15,7 @@ import { waitForPreMigrationBackup } from '@/database/preMigrationBackup';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
 import { CycleDataEncryptionMigration } from '@/database/services/CycleDataEncryptionMigration';
 import { CycleRecordPurge } from '@/database/services/CycleRecordPurge';
+import { DuplicateFoodMerge } from '@/database/services/DuplicateFoodMerge';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodDensityBackfill } from '@/database/services/FoodDensityBackfill';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
@@ -133,6 +134,11 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   {
     tag: 'FoodDensityBackfill.run',
     run: () => FoodDensityBackfill.run(),
+  },
+  {
+    tag: 'DuplicateFoodMerge.run',
+    runOnce: true,
+    run: () => DuplicateFoodMerge.run(),
   },
   {
     tag: 'CycleDataEncryptionMigration.run',

@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "Sei sicuro di voler eliminare questo esercizio? L'azione non può essere annullata.",
-      "usedInLogs": "Usato in {{count}} registrazione/i",
-      "usedInTemplates": "Usato in {{count}} modello/i",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nL'azione non può essere annullata.",
+      "usedInLogs": "Serie nella cronologia degli allenamenti: {{count}}",
+      "usedInTemplates": "Serie nei tuoi allenamenti salvati: {{count}}",
       "title": "Gestisci dati degli esercizi",
       "searchPlaceholder": "Cerca esercizi...",
       "noExercises": "Nessun esercizio ancora",

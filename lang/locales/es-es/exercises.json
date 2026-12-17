@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "¿Estás seguro de que deseas eliminar este ejercicio? Esta acción no se puede deshacer.",
-      "usedInLogs": "Usado en {{count}} registro de entrenamiento",
-      "usedInTemplates": "Usado en {{count}} plantilla",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nEsta acción no se puede deshacer.",
+      "usedInLogs": "Series en tu historial de entrenamientos: {{count}}",
+      "usedInTemplates": "Series en tus entrenamientos guardados: {{count}}",
       "title": "Gestionar Datos de Ejercicios",
       "searchPlaceholder": "Buscar ejercicios...",
       "noExercises": "Aún no hay ejercicios",

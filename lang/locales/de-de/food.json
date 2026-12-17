@@ -42,9 +42,9 @@
       "labelHighFiber": "Viel Ballaststoffe"
     },
     "manageFoodLibrary": {
-      "deleteFoodWarning": "Willst du dieses Lebensmittel wirklich löschen? Das kann nicht rückgängig gemacht werden.",
-      "usedInLogs": "In {{count}} Eintrag verwendet",
-      "usedInMeals": "In {{count}} Mahlzeit verwendet",
+      "deleteFoodWarning": "{{usage}}\n\nDas kann nicht rückgängig gemacht werden.",
+      "usedInLogs": "Tagebucheinträge, die unverändert bleiben: {{count}}",
+      "usedInMeals": "Gespeicherte Mahlzeiten, aus denen es entfernt wird: {{count}}",
       "title": "Lebensmittelbibliothek",
       "searchPlaceholder": "Lebensmittel suchen …",
       "noFoods": "Noch keine Lebensmittel",
@@ -70,10 +70,10 @@
       "description": "Füge ein neues Lebensmittel zu deiner Bibliothek hinzu"
     },
     "managePortionData": {
-      "deletePortionWarning": "Willst du diese Portion wirklich löschen? Das kann nicht rückgängig gemacht werden.",
-      "usedInFoods": "In {{count}} Lebensmittel verwendet",
-      "usedInLogs": "In {{count}} Eintrag verwendet",
-      "usedInMeals": "In {{count}} Mahlzeit verwendet",
+      "deletePortionWarning": "{{usage}}\n\nDas kann nicht rückgängig gemacht werden.",
+      "usedInFoods": "Lebensmittel, die sie verwenden: {{count}}",
+      "usedInLogs": "Tagebucheinträge, die sie verwenden: {{count}}",
+      "usedInMeals": "Gespeicherte Mahlzeiten, die sie verwenden: {{count}}",
       "title": "Portionsgrößen",
       "searchPlaceholder": "Portionen suchen …",
       "noPortions": "Noch keine Portionen",

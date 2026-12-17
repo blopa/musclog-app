@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "Es-tu sûr de vouloir supprimer cet exercice ? Cette action est irréversible.",
-      "usedInLogs": "Utilisé dans {{count}} séance enregistrée",
-      "usedInTemplates": "Utilisé dans {{count}} modèle",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nCette action est irréversible.",
+      "usedInLogs": "Séries dans ton historique d'entraînement : {{count}}",
+      "usedInTemplates": "Séries dans tes séances enregistrées : {{count}}",
       "title": "Gérer les données des exercices",
       "searchPlaceholder": "Chercher des exercices...",
       "noExercises": "Aucun exercice pour l'instant",

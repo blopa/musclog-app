@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { runDatabaseBootSequence } from '@/database/dbBootCoordinator';
+import { DuplicateFoodMerge } from '@/database/services/DuplicateFoodMerge';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
 import { FoodService } from '@/database/services/FoodService';
@@ -66,6 +67,9 @@ jest.mock('@/database/services/WorkoutSetStatusMigration', () => ({
 jest.mock('@/database/services/CycleDataEncryptionMigration', () => ({
   CycleDataEncryptionMigration: { run: noop() },
 }));
+jest.mock('@/database/services/DuplicateFoodMerge', () => ({
+  DuplicateFoodMerge: { run: noop() },
+}));
 jest.mock('@/database/services/CycleRecordPurge', () => ({
   CycleRecordPurge: { purgeDeleted: noop() },
 }));
@@ -118,6 +122,19 @@ describe('negative-fiber boot repairs', () => {
     await runDatabaseBootSequence(() => false);
 
     expect(NutritionService.fixNegativeFiber).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('duplicate food merge boot task', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+  });
+
+  it('runs once, not on every boot', async () => {
+    await bootTwice();
+
+    expect(DuplicateFoodMerge.run).toHaveBeenCalledTimes(1);
   });
 });
 

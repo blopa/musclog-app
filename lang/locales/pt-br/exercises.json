@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "Tem certeza de que deseja excluir este exercício? Esta ação não pode ser desfeita.",
-      "usedInLogs": "Usado em {{count}} registro de treino",
-      "usedInTemplates": "Usado em {{count}} modelo",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nEsta ação não pode ser desfeita.",
+      "usedInLogs": "Séries no seu histórico de treinos: {{count}}",
+      "usedInTemplates": "Séries nos seus treinos salvos: {{count}}",
       "title": "Gerenciar Dados de Exercício",
       "searchPlaceholder": "Pesquisar exercícios...",
       "noExercises": "Nenhum exercício ainda",

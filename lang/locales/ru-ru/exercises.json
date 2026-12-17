@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "Вы уверены, что хотите удалить это упражнение? Это действие нельзя отменить.",
-      "usedInLogs": "Использовано в {{count}} журнале тренировок",
-      "usedInTemplates": "Использовано в {{count}} шаблоне",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nЭто действие нельзя отменить.",
+      "usedInLogs": "Подходы в истории тренировок: {{count}}",
+      "usedInTemplates": "Подходы в сохранённых тренировках: {{count}}",
       "title": "Управление данными упражнений",
       "searchPlaceholder": "Поиск упражнений...",
       "noExercises": "Упражнений пока нет",

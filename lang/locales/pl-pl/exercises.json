@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "Na pewno usunąć to ćwiczenie? Tej operacji nie można cofnąć.",
-      "usedInLogs": "Liczba zapisów treningu: {{count}}",
-      "usedInTemplates": "Liczba szablonów: {{count}}",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nTej operacji nie można cofnąć.",
+      "usedInLogs": "Serie w historii treningów: {{count}}",
+      "usedInTemplates": "Serie w zapisanych treningach: {{count}}",
       "title": "Zarządzaj danymi ćwiczeń",
       "searchPlaceholder": "Szukaj ćwiczeń...",
       "noExercises": "Brak ćwiczeń",
