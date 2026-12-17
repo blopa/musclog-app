@@ -58,6 +58,7 @@ async function listMealItems(
   const systemPrompt = await withCustomPrompts(
     getMealItemListPrompt({ language: config.language, photos, maxItems })
   );
+
   const raw = await generateMealStructured<unknown>(config, {
     systemPrompt,
     text,
@@ -65,10 +66,12 @@ async function listMealItems(
     schema: schemaOfFunction(getMealItemListFunctions(mealSchemaDialect(config), { photos })),
     schemaName: 'listMealItems',
   });
+
   const items = readListedItems(raw, {
     maxItems,
     fallbackMealType: mealTypeForHour(new Date().getHours()),
   });
+
   if (raw != null && !items) {
     reportAiEvent('ai-meal-items-unusable', {
       provider: config.provider,

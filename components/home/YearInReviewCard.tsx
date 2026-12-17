@@ -12,8 +12,8 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
 import { YearInReviewRepository } from '@/database/repositories/YearInReviewRepository';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useLocalToday } from '@/hooks/useLocalToday';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useLocalToday } from '@/hooks/useLocalToday';
 import { handleError } from '@/utils/handleError';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
 
