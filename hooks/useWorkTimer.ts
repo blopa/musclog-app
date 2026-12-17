@@ -29,8 +29,21 @@ export function useWorkTimer({
   const [now, setNow] = useState(() => Date.now());
   const restHandoff = useRef(false);
   const lastRemaining = useRef<number | null>(null);
+  const isRunningRef = useRef(false);
   const finish = useEffectEvent(onFinish);
   const haptics = useEffectEvent(() => ({ enabled: hapticsEnabled, strength: hapticStrength }));
+
+  useEffect(() => {
+    isRunningRef.current = endAt != null;
+  }, [endAt]);
+
+  useEffect(() => {
+    return () => {
+      if (isRunningRef.current) {
+        void NotificationService.cancelWorkTimerNotification();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (endAt == null) {
@@ -49,6 +62,7 @@ export function useWorkTimer({
 
       if (remaining <= 0) {
         clearInterval(timer);
+        isRunningRef.current = false;
         setEndAt(null);
         setMode('ready');
         void NotificationService.cancelWorkTimerNotification();
@@ -69,6 +83,7 @@ export function useWorkTimer({
   const start = () => {
     const current = Date.now();
     lastRemaining.current = seconds;
+    isRunningRef.current = true;
     setNow(current);
     setEndAt(current + seconds * 1000);
     setMode('running');
@@ -76,6 +91,7 @@ export function useWorkTimer({
   };
 
   const stop = () => {
+    isRunningRef.current = false;
     setEndAt(null);
     setMode('ready');
     void NotificationService.cancelWorkTimerNotification();
@@ -86,6 +102,7 @@ export function useWorkTimer({
       void NotificationService.cancelWorkTimerNotification();
     }
 
+    isRunningRef.current = false;
     setEndAt(null);
     setMode('closed');
   };

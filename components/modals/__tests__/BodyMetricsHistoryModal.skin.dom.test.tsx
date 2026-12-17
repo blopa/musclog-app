@@ -83,8 +83,18 @@ jest.mock('react-native-svg', () => {
     Rect: host('rect'),
   };
 });
+const lineChartPropsCalls: {
+  data: { x: number; y: number }[];
+  yAxisLabels: { label: string; yDomainValue: number }[];
+}[] = [];
 jest.mock('@/components/charts/LineChart', () => ({
-  LineChart: () => <div data-testid="line-chart" />,
+  LineChart: (props: {
+    data: { x: number; y: number }[];
+    yAxisLabels: { label: string; yDomainValue: number }[];
+  }) => {
+    lineChartPropsCalls.push(props);
+    return <div data-testid="line-chart" />;
+  },
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -150,6 +160,7 @@ describe('BodyMetricsHistoryModal skin', () => {
   ];
 
   beforeEach(() => {
+    lineChartPropsCalls.length = 0;
     mockedUseUserMetrics.mockReturnValue({
       metrics: sampleMetrics,
       latest: null,
@@ -296,5 +307,58 @@ describe('BodyMetricsHistoryModal with nothing in the selected period', () => {
     });
 
     expect(screen.queryByText('common.showAllTime')).toBeNull();
+  });
+
+  it('enables reactivity for chart metrics, shows 1 y-axis label for flat data, and normalizes mixed kg/lbs weights', async () => {
+    mockedUseUserMetrics.mockReturnValue({
+      metrics: [
+        {
+          metric: { id: 'm-flat', timezone: 'UTC' } as unknown as UserMetric,
+          decrypted: { value: 80, unit: 'kg', date: Date.now() },
+        },
+      ],
+      latest: null,
+      isLoading: false,
+      isLoadingMore: false,
+      hasMore: false,
+      loadMore: jest.fn(),
+    });
+
+    render(<BodyMetricsHistoryModal visible onClose={jest.fn()} />);
+
+    expect(mockedUseUserMetrics).toHaveBeenCalledWith(
+      expect.objectContaining({ getAll: true, enableReactivity: true })
+    );
+    expect(lineChartPropsCalls.at(-1)?.yAxisLabels).toHaveLength(1);
+    expect(lineChartPropsCalls.at(-1)?.yAxisLabels[0].label).toBe('80.0 kg');
+
+    lineChartPropsCalls.length = 0;
+    mockedUseUserMetrics.mockReturnValue({
+      metrics: [
+        {
+          metric: { id: 'm-lbs', timezone: 'UTC' } as unknown as UserMetric,
+          decrypted: { value: 165.347, unit: 'lbs', date: Date.now() - 86_400_000 },
+        },
+        {
+          metric: { id: 'm-kg', timezone: 'UTC' } as unknown as UserMetric,
+          decrypted: { value: 80, unit: 'kg', date: Date.now() },
+        },
+      ],
+      latest: null,
+      isLoading: false,
+      isLoadingMore: false,
+      hasMore: false,
+      loadMore: jest.fn(),
+    });
+
+    render(<BodyMetricsHistoryModal visible onClose={jest.fn()} />);
+
+    const chartCall = lineChartPropsCalls.at(-1)!;
+    expect(chartCall.yAxisLabels.map((l) => l.label)).toEqual(['80.0 kg', '77.5 kg', '75.0 kg']);
+    expect(chartCall.data[0].y).toBeLessThan(chartCall.data[1].y);
+
+    await act(async () => {
+      await Promise.resolve();
+    });
   });
 });

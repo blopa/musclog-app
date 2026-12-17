@@ -158,6 +158,8 @@ export function useUnifiedFoodSearch({
     if (didChange) {
       setApiCompleted(false);
       setUsdaCompleted(false);
+      setIsLoadingMoreAPI(false);
+      setIsLoadingMoreUSDA(false);
       setFirstResolvedApi(null);
       setApiOffset(0);
       setUsdaOffset(0);
@@ -325,12 +327,11 @@ export function useUnifiedFoodSearch({
         } else {
           setAccumulatedApiResults((prev) => [...prev, ...apiPageResults]);
         }
-
-        setIsLoadingMoreAPI(false);
       }
 
       if ((isApiSuccess || apiError) && !isLoadingAPI) {
         setApiCompleted(true);
+        setIsLoadingMoreAPI(false);
       }
     };
 
@@ -347,12 +348,11 @@ export function useUnifiedFoodSearch({
         } else {
           setAccumulatedUsdaResults((prev) => [...prev, ...usdaPageResults]);
         }
-
-        setIsLoadingMoreUSDA(false);
       }
 
       if ((isUsdaSuccess || usdaError) && !isLoadingUSDA) {
         setUsdaCompleted(true);
+        setIsLoadingMoreUSDA(false);
       }
     };
 

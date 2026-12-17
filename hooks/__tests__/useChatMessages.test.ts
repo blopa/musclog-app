@@ -14,10 +14,12 @@ import {
   setCoachReplySnapshot,
 } from '@/services/coachReplyStore';
 import {
+  cancelCoachReply,
   consumeRestoredComposerText,
   persistCoachReply,
   startCoachReply,
 } from '@/services/coachReplyStream';
+import { logTrackedMeal } from '@/services/trackedMealLogging';
 import type { TrackMealResponse } from '@/utils/coachAI';
 import { buildWorkoutCompletedSummaryForLLM } from '@/utils/workoutAI';
 
@@ -58,6 +60,8 @@ jest.mock('@/database/services/ChatService', () => ({
     getMessagesByContext: (...args: unknown[]) => mockGetMessagesByContext(...args),
     saveMessage: (...args: unknown[]) => mockSaveMessage(...args),
     deleteMessage: jest.fn().mockResolvedValue(undefined),
+    deleteMessagesByContext: jest.fn().mockResolvedValue(undefined),
+    updateMessagePayload: jest.fn().mockResolvedValue(undefined),
   },
 }));
 jest.mock('@/database/services/NutritionGoalService', () => ({ NutritionGoalService: {} }));
@@ -73,9 +77,13 @@ jest.mock('@/services/AiService', () => {
   return { __esModule: true, default: service, AiService: service };
 });
 jest.mock('@/services/coachReplyStream', () => ({
+  cancelCoachReply: jest.fn().mockResolvedValue(undefined),
   consumeRestoredComposerText: jest.fn(),
   persistCoachReply: jest.fn(),
   startCoachReply: jest.fn(),
+}));
+jest.mock('@/services/trackedMealLogging', () => ({
+  logTrackedMeal: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('@/utils/coachAI', () => {
   class AiCreditsError extends Error {}
@@ -104,7 +112,9 @@ jest.mock('@/utils/workoutAI', () => ({
   processWorkoutPlanResponse: jest.fn(),
 }));
 
+const mockCancelCoachReply = cancelCoachReply as jest.Mock;
 const mockConsumeRestored = consumeRestoredComposerText as jest.Mock;
+const mockLogTrackedMeal = logTrackedMeal as jest.Mock;
 const mockBuildWorkoutSummary = buildWorkoutCompletedSummaryForLLM as jest.Mock;
 const mockStartCoachReply = startCoachReply as jest.Mock;
 
@@ -595,6 +605,45 @@ describe('useChatMessages with the reply service', () => {
       expect(result.current.ephemeralErrorAsMessage?.text).toBe('coach.errors.generalError');
       const { reportAiError } = jest.requireMock('@/utils/coachAI');
       expect(reportAiError).toHaveBeenCalledWith(expect.any(Error), 'useChatMessages.sendMessage');
+    });
+  });
+
+  describe('clearHistory', () => {
+    it('cancels any active coach reply stream for the cleared context', async () => {
+      const { ChatService } = jest.requireMock('@/database/services/ChatService');
+      const { result } = await loaded('nutrition');
+
+      await act(async () => {
+        await result.current.clearHistory();
+      });
+
+      expect(mockCancelCoachReply).toHaveBeenCalledWith('nutrition');
+      expect(ChatService.deleteMessagesByContext).toHaveBeenCalledWith('nutrition');
+    });
+  });
+
+  describe('markMealAsTracked', () => {
+    it('does not throw when payloadJson is malformed', async () => {
+      const { ChatService } = jest.requireMock('@/database/services/ChatService');
+      const malformed = { ...record('m1', 'coach', 'Meal'), payloadJson: '{bad json' };
+      mockGetMessagesByContext.mockResolvedValue([malformed]);
+      const { result } = await loaded('nutrition');
+
+      await expect(
+        act(async () => {
+          await result.current.markMealAsTracked(
+            'm1',
+            0,
+            [{ name: 'Rice', grams: 100, kcal: 130, protein: 3, carbs: 28, fat: 0 }],
+            new Date('2026-01-01T12:00:00Z'),
+            'lunch',
+            100
+          );
+        })
+      ).resolves.toBeUndefined();
+
+      expect(mockLogTrackedMeal).toHaveBeenCalledTimes(1);
+      expect(ChatService.updateMessagePayload).not.toHaveBeenCalled();
     });
   });
 });

@@ -942,7 +942,7 @@ export default function FoodScreen() {
 
   const handleConfirmMergeDuplicates = async () => {
     const entries = selectedMealForMenu
-      ? mealsByType[selectedMealForMenu] || []
+      ? (mealsByType[selectedMealForMenu] || []).filter((entry) => !entry.log.groupId)
       : selectedMealGroup?.entries || [];
 
     if (entries.length === 0) {
@@ -958,12 +958,20 @@ export default function FoodScreen() {
           continue;
         }
 
-        const existing = grouped.get(entry.log.foodId) || [];
+        const basis = entry.log.snapshotBasis === 'per_serving' ? 'per_serving' : 'per_100g';
+        const portionKey = basis === 'per_serving' ? (entry.log.portionId ?? '') : '';
+        const key = `${entry.log.foodId}:${basis}:${portionKey}`;
+        const existing = grouped.get(key) || [];
         existing.push(entry);
-        grouped.set(entry.log.foodId, existing);
+        grouped.set(key, existing);
       }
 
-      const toUpdate: { log: (typeof entries)[number]['log']; newAmount: number }[] = [];
+      const toUpdate: {
+        log: (typeof entries)[number]['log'];
+        newAmount: number;
+        enteredUnit?: string;
+        enteredAmount?: number;
+      }[] = [];
       const toDelete: (typeof entries)[number]['log'][] = [];
 
       for (const group of grouped.values()) {
@@ -971,8 +979,32 @@ export default function FoodScreen() {
           continue;
         }
 
-        const totalGrams = group.reduce((sum, e) => sum + e.gramWeight, 0);
-        toUpdate.push({ log: group[0].log, newAmount: totalGrams });
+        const isPerServing = group[0].log.snapshotBasis === 'per_serving';
+        const newAmount = isPerServing
+          ? group.reduce((sum, e) => sum + e.log.amount, 0)
+          : group.reduce((sum, e) => sum + e.gramWeight, 0);
+
+        const firstUnit = group[0].log.enteredUnit;
+        const canSumVolume =
+          Boolean(firstUnit) &&
+          group.every(
+            (e) =>
+              e.log.enteredUnit === firstUnit &&
+              typeof e.log.enteredAmount === 'number' &&
+              Number.isFinite(e.log.enteredAmount) &&
+              e.log.enteredAmount > 0
+          );
+
+        toUpdate.push({
+          log: group[0].log,
+          newAmount,
+          ...(canSumVolume
+            ? {
+                enteredUnit: firstUnit,
+                enteredAmount: group.reduce((sum, e) => sum + (e.log.enteredAmount ?? 0), 0),
+              }
+            : {}),
+        });
         for (let i = 1; i < group.length; i++) {
           toDelete.push(group[i].log);
         }
@@ -1542,6 +1574,7 @@ export default function FoodScreen() {
           }}
           isAiEnabled={isAiConfigured}
           initialMealType={selectedMealType}
+          logDate={selectedDate}
           initialName={screenModals.createCustomFood.initialName}
         />
 

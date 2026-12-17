@@ -19,6 +19,7 @@ jest.mock('@/services/NotificationService', () => ({
     dismissActiveWorkoutNotification: jest.fn().mockResolvedValue(undefined),
     cancelUnfinishedWorkoutReminder: jest.fn().mockResolvedValue(undefined),
     cancelRestTimerNotification: jest.fn().mockResolvedValue(undefined),
+    cancelWorkTimerNotification: jest.fn().mockResolvedValue(undefined),
   },
 }));
 
@@ -95,7 +96,7 @@ describe('activeWorkoutStorage', () => {
       expect(AsyncStorage.multiRemove).toHaveBeenCalledWith([ACTIVE_WORKOUT_KEY]);
     });
 
-    it('dismisses the active workout notification only after storage has been cleared', async () => {
+    it('dismisses the active workout notification and cancels timers only after storage has been cleared', async () => {
       await setActiveWorkoutLogId('log-1');
       const order: string[] = [];
       (AsyncStorage.multiRemove as jest.Mock).mockImplementationOnce(async () => {
@@ -108,6 +109,9 @@ describe('activeWorkoutStorage', () => {
       await clearActiveWorkoutLogId();
 
       expect(order).toEqual(['multiRemove', 'dismiss']);
+      expect(NotificationService.cancelUnfinishedWorkoutReminder).toHaveBeenCalledTimes(1);
+      expect(NotificationService.cancelRestTimerNotification).toHaveBeenCalledTimes(1);
+      expect(NotificationService.cancelWorkTimerNotification).toHaveBeenCalledTimes(1);
     });
 
     it('rethrows when the atomic removal fails', async () => {

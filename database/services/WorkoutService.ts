@@ -625,12 +625,7 @@ export class WorkoutService {
 
       const exerciseIds = [...new Set(logExercises.map((le) => le.exerciseId))].filter(Boolean);
       const exercises =
-        exerciseIds.length > 0
-          ? await database
-              .get<Exercise>('exercises')
-              .query(Q.where('id', Q.oneOf(exerciseIds)), Q.where('deleted_at', Q.eq(null)))
-              .fetch()
-          : [];
+        exerciseIds.length > 0 ? await fetchByIds<Exercise>('exercises', 'id', exerciseIds) : [];
 
       return {
         workoutLog,
@@ -852,6 +847,12 @@ export class WorkoutService {
 
       const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
       const finalTotal = await workoutLog.calculateVolume(bodyWeightKg);
+      await database.write(async () => {
+        await workoutLog.update((record) => {
+          record.totalVolume = finalTotal;
+          record.updatedAt = Date.now();
+        });
+      });
       return { workoutLogId, totalVolume: finalTotal };
     } catch (error) {
       if (error instanceof Error) {
@@ -871,6 +872,12 @@ export class WorkoutService {
 
       if (workoutLog.deletedAt) {
         throw new Error('Workout log has been deleted');
+      }
+
+      const nextStartedAt = data.startedAt ?? workoutLog.startedAt;
+      const nextCompletedAt = data.completedAt ?? workoutLog.completedAt;
+      if (nextCompletedAt != null && nextStartedAt != null && nextCompletedAt < nextStartedAt) {
+        throw new Error('Completed time cannot be before start time');
       }
 
       await database.write(async () => {

@@ -1,8 +1,12 @@
 import { Q } from '@nozbe/watermelondb';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
+import { MACRO_STREAK_STATE } from '@/constants/misc';
 import { database } from '@/database';
 import { encryptOptionalString } from '@/database/encryptionHelpers';
+import Food from '@/database/models/Food';
+import FoodPortion from '@/database/models/FoodPortion';
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import SavedForLaterGroup from '@/database/models/SavedForLaterGroup';
 import SavedForLaterItem from '@/database/models/SavedForLaterItem';
@@ -15,6 +19,12 @@ import { withRepair } from './DatabaseRepairService';
 
 function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
+}
+
+async function invalidateMacroStreakCache(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(MACRO_STREAK_STATE);
+  } catch {}
 }
 
 export class SavedForLaterService {
@@ -77,6 +87,18 @@ export class SavedForLaterService {
             : logs.map((log) =>
                 log.prepareUpdate((record) => {
                   record.amount = log.amount * remainFactor;
+                  if (
+                    log.enteredUnit &&
+                    typeof log.enteredAmount === 'number' &&
+                    Number.isFinite(log.enteredAmount) &&
+                    log.enteredAmount > 0
+                  ) {
+                    record.enteredAmount = log.enteredAmount * remainFactor;
+                  } else {
+                    record.enteredUnit = undefined;
+                    record.enteredAmount = undefined;
+                  }
+
                   record.updatedAt = now;
                 })
               );
@@ -84,6 +106,7 @@ export class SavedForLaterService {
         await database.batch(group, ...itemsPrepared, ...logsToProcess);
 
         triggerWidgetUpdate();
+        await invalidateMacroStreakCache();
         return group;
       });
     });
@@ -151,18 +174,38 @@ export class SavedForLaterService {
   ): Promise<void> {
     const consumed = consumedDateTimeOnDay(targetDate);
     const { group, items } = await this.getGroupWithItems(groupId);
+    const foodIds = items.map((item) => item.foodId).filter((id): id is string => Boolean(id));
+    const portionIds = items
+      .map((item) => item.portionId)
+      .filter((id): id is string => Boolean(id));
+
+    const [foods, portions] = await Promise.all([
+      foodIds.length > 0 ? fetchByIds<Food>('foods', 'id', foodIds) : Promise.resolve([]),
+      portionIds.length > 0
+        ? fetchByIds<FoodPortion>('food_portions', 'id', portionIds)
+        : Promise.resolve([]),
+    ]);
+    const foodById = new Map((foods ?? []).map((food) => [food.id, food]));
+    const portionById = new Map((portions ?? []).map((portion) => [portion.id, portion]));
 
     await database.write(async () => {
       const now = Date.now();
 
       const logsPrepared = items.map((item) =>
         database.get<NutritionLog>('nutrition_logs').prepareCreate((log) => {
+          const food = item.foodId ? foodById.get(item.foodId) : undefined;
+          const portion = item.portionId ? portionById.get(item.portionId) : undefined;
+          const isPerServing =
+            food?.nutritionBasis === 'per_serving' ||
+            (item.portionId != null && portion != null && portion.gramWeight == null);
+
           log.foodId = item.foodId!;
           log.date = consumed.timestamp;
           log.timezone = consumed.timezone;
           log.type = targetMealType;
           log.amount = item.amount;
           log.portionId = item.portionId;
+          log.snapshotBasis = isPerServing ? 'per_serving' : 'per_100g';
           log.loggedFoodNameRaw = item.loggedFoodNameRaw;
           log.loggedCaloriesRaw = item.loggedCaloriesRaw;
           log.loggedProteinRaw = item.loggedProteinRaw;
@@ -193,6 +236,7 @@ export class SavedForLaterService {
     });
 
     triggerWidgetUpdate();
+    await invalidateMacroStreakCache();
   }
 
   static async deleteGroup(groupId: string): Promise<void> {

@@ -30,6 +30,7 @@ import {
 } from '@/utils/exerciseGoalProjection';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
 import { inBackground } from '@/utils/inBackground';
+import { getDecimalSeparator, parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
@@ -84,6 +85,18 @@ export default function ExerciseGoalCreationModal({
   const theme = useTheme();
   const { units } = useSettings();
   const { locale, formatRoundedDecimal } = useFormatAppNumber();
+  const decimalSeparator = useMemo(() => getDecimalSeparator(locale), [locale]);
+  const parseTargetWeight = useCallback(
+    (raw: string) => parseLocalizedDecimalString(raw, decimalSeparator, 1),
+    [decimalSeparator]
+  );
+  const formatTargetWeight = useCallback(
+    (num: number) => {
+      const safe = Number.isFinite(num) ? Math.max(0, num) : 0;
+      return String(Math.round(safe * 10) / 10).replace('.', decimalSeparator);
+    },
+    [decimalSeparator]
+  );
   const weightUnitKey = getWeightUnitI18nKey(units);
 
   const closedUnits = visible ? null : units;
@@ -169,17 +182,17 @@ export default function ExerciseGoalCreationModal({
           let nextTargetDisplay: string | undefined;
 
           if (recent1RM != null) {
-            nextTargetDisplay = (
+            nextTargetDisplay = formatTargetWeight(
               Math.round(kgToDisplay(recent1RM * 1.1, units) * 2) / 2
-            ).toString();
+            );
             setCurrent1RM(recent1RM);
             setTargetWeightDisplay(nextTargetDisplay);
           } else if (data.length > 0) {
             const latest1RM = data[data.length - 1].estimated1RM;
 
-            nextTargetDisplay = (
+            nextTargetDisplay = formatTargetWeight(
               Math.round(kgToDisplay(latest1RM * 1.1, units) * 2) / 2
-            ).toString();
+            );
             setCurrent1RM(latest1RM);
             setTargetWeightDisplay(nextTargetDisplay);
           } else {
@@ -187,7 +200,7 @@ export default function ExerciseGoalCreationModal({
             const defaultTargetKg =
               Math.round((bw * (selectedExercise.loadMultiplier ?? 1.0)) / 2.5) * 2.5;
             setTargetWeightDisplay(
-              (Math.round(kgToDisplay(defaultTargetKg, units) * 2) / 2).toString()
+              formatTargetWeight(Math.round(kgToDisplay(defaultTargetKg, units) * 2) / 2)
             );
           }
         })
@@ -198,6 +211,7 @@ export default function ExerciseGoalCreationModal({
     selectedExercise,
     goalType,
     units,
+    formatTargetWeight,
     setCurrent1RM,
     setExerciseDataPoints,
     setHasManuallySetTargetDate,
@@ -215,7 +229,7 @@ export default function ExerciseGoalCreationModal({
       return;
     }
 
-    const targetKg = displayToKg(parseFloat(targetWeightDisplay), units);
+    const targetKg = displayToKg(parseTargetWeight(targetWeightDisplay), units);
     if (Number.isNaN(targetKg) || targetKg <= 0) {
       return;
     }
@@ -242,6 +256,7 @@ export default function ExerciseGoalCreationModal({
   }, [
     setTargetDate,
     targetWeightDisplay,
+    parseTargetWeight,
     selectedExercise,
     goalType,
     current1RM,
@@ -295,7 +310,7 @@ export default function ExerciseGoalCreationModal({
       return null;
     }
 
-    const targetKg = displayToKg(parseFloat(targetWeightDisplay), units);
+    const targetKg = displayToKg(parseTargetWeight(targetWeightDisplay), units);
     return projectGoal({
       dataPoints: exerciseDataPoints,
       baseline1rm: current1RM,
@@ -309,6 +324,7 @@ export default function ExerciseGoalCreationModal({
     selectedExercise,
     goalType,
     targetWeightDisplay,
+    parseTargetWeight,
     current1RM,
     exerciseDataPoints,
     bodyWeight,
@@ -333,7 +349,7 @@ export default function ExerciseGoalCreationModal({
   };
 
   const handleSave = () => {
-    const targetKg = displayToKg(parseFloat(targetWeightDisplay), units);
+    const targetKg = displayToKg(parseTargetWeight(targetWeightDisplay), units);
     onSave({
       goalType,
       exerciseId: selectedExercise?.id,
@@ -430,13 +446,17 @@ export default function ExerciseGoalCreationModal({
         <View>
           <StepperInlineInput
             label={t('exerciseGoals.creation.targetWeight', { unit: t(weightUnitKey) })}
-            value={parseFloat(targetWeightDisplay)}
-            onChangeValue={(v) => setTargetWeightDisplay(v.toString())}
+            value={parseTargetWeight(targetWeightDisplay)}
+            onChangeValue={(v) => setTargetWeightDisplay(formatTargetWeight(Math.max(0, v)))}
             onIncrement={() =>
-              setTargetWeightDisplay((parseFloat(targetWeightDisplay) + 2.5).toString())
+              setTargetWeightDisplay(
+                formatTargetWeight(parseTargetWeight(targetWeightDisplay) + 2.5)
+              )
             }
             onDecrement={() =>
-              setTargetWeightDisplay((parseFloat(targetWeightDisplay) - 2.5).toString())
+              setTargetWeightDisplay(
+                formatTargetWeight(Math.max(0, parseTargetWeight(targetWeightDisplay) - 2.5))
+              )
             }
             unit={t(weightUnitKey)}
             step={2.5}
@@ -664,7 +684,9 @@ export default function ExerciseGoalCreationModal({
               accessibilityLabel={t('common.a11y.decrease')}
               onPress={() => {
                 if (goalType === '1rm') {
-                  setTargetWeightDisplay((parseFloat(targetWeightDisplay) - 2.5).toString());
+                  setTargetWeightDisplay(
+                    formatTargetWeight(Math.max(0, parseTargetWeight(targetWeightDisplay) - 2.5))
+                  );
                 } else {
                   setSessionsPerWeek((v) => Math.max(1, v - 1));
                 }
@@ -705,7 +727,9 @@ export default function ExerciseGoalCreationModal({
               accessibilityLabel={t('common.a11y.increase')}
               onPress={() => {
                 if (goalType === '1rm') {
-                  setTargetWeightDisplay((parseFloat(targetWeightDisplay) + 2.5).toString());
+                  setTargetWeightDisplay(
+                    formatTargetWeight(parseTargetWeight(targetWeightDisplay) + 2.5)
+                  );
                 } else {
                   setSessionsPerWeek((v) => Math.min(7, v + 1));
                 }

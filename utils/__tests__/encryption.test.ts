@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ENCRYPTION_KEY, ENCRYPTION_KEY_SEEN } from '@/constants/database';
-import { getEncryptionKey } from '@/utils/encryption';
+import { decryptDatabaseValue, encryptDatabaseValue, getEncryptionKey } from '@/utils/encryption';
 import { getStoredEncryptionKey, storeEncryptionKey } from '@/utils/encryptionKeyStorage';
 
 jest.mock('@/utils/encryptionKeyStorage', () => ({
@@ -88,4 +88,29 @@ describe('getEncryptionKey', () => {
 
     expect(mockGetStoredEncryptionKey).toHaveBeenCalledTimes(2);
   });
+});
+
+describe('encryptDatabaseValue', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetStoredEncryptionKey.mockResolvedValue('unit-test-encryption-key');
+  });
+
+  it.each(['', '0', '0.0', '-0', '0.00', ' 0 '])(
+    'returns an empty string for empty or canonical numeric zero %j',
+    async (value) => {
+      await expect(encryptDatabaseValue(value, 32, 'test-zero-key')).resolves.toBe('');
+    }
+  );
+
+  it.each(['0% Greek Yogurt', '00 Flour', '00:30 snack', '0a123'])(
+    'encrypts and round-trips non-zero strings starting with 0 (%j)',
+    async (value) => {
+      const cipher = await encryptDatabaseValue(value, 32, 'test-nonzero-key');
+
+      expect(cipher).not.toBe('');
+      expect(cipher).not.toContain(value);
+      await expect(decryptDatabaseValue(cipher, 32, 'test-nonzero-key')).resolves.toBe(value);
+    }
+  );
 });

@@ -140,16 +140,15 @@ export class SettingsService {
   }
 
   static async setUnits(units: 'metric' | 'imperial') {
-    const now = Date.now();
-
-    const existingUnitsSetting = await database
-      .get<Setting>('settings')
-      .query(Q.where('type', UNITS_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
-      .fetch();
-
     const unitsValue = units === 'imperial' ? 1 : 0;
 
     await database.write(async () => {
+      const now = Date.now();
+      const existingUnitsSetting = await database
+        .get<Setting>('settings')
+        .query(Q.where('type', UNITS_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+
       if (existingUnitsSetting.length > 0) {
         await existingUnitsSetting[0].update((setting) => {
           setting.value = unitsValue.toString();
@@ -194,14 +193,13 @@ export class SettingsService {
   }
 
   static async setTheme(theme: ThemeOption) {
-    const now = Date.now();
-
-    const existingThemeSetting = await database
-      .get<Setting>('settings')
-      .query(Q.where('type', THEME_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
-      .fetch();
-
     await database.write(async () => {
+      const now = Date.now();
+      const existingThemeSetting = await database
+        .get<Setting>('settings')
+        .query(Q.where('type', THEME_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+
       if (existingThemeSetting.length > 0) {
         await existingThemeSetting[0].update((setting) => {
           setting.value = theme;

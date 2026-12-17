@@ -40,6 +40,7 @@ import { ListGroup } from '@/components/theme/ListGroup';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
+import { useAppLock } from '@/context/AppLockContext';
 import { type Gender } from '@/database/models';
 import { UserService } from '@/database/services/UserService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -125,6 +126,8 @@ export default function ProfileScreen() {
   const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const router = useRouter();
+  const { isLocked } = useAppLock();
+  const progressLocked = isLocked('progress');
   const {
     isActive: isCycleActive,
     pausedCycle,
@@ -206,7 +209,7 @@ export default function ProfileScreen() {
     action?: { label: string; onPress: () => void };
   }[] = [];
 
-  if (metrics?.weight !== undefined) {
+  if (!progressLocked && metrics?.weight !== undefined) {
     const weightGoal = dbUser?.weightGoal ?? 'maintain';
     const isGainPhase = weightGoal === 'gain';
     const isLosePhase = weightGoal === 'lose';
@@ -222,7 +225,7 @@ export default function ProfileScreen() {
     });
   }
 
-  if (metrics?.height !== undefined) {
+  if (!progressLocked && metrics?.height !== undefined) {
     stats.push({
       id: 'height',
       titleKey: 'profile.stats.height',
@@ -234,7 +237,7 @@ export default function ProfileScreen() {
     });
   }
 
-  if (metrics?.bodyFat !== undefined) {
+  if (!progressLocked && metrics?.bodyFat !== undefined) {
     const weightGoal = dbUser?.weightGoal ?? 'maintain';
     const isGainPhase = weightGoal === 'gain';
     const isLosePhase = weightGoal === 'lose';
@@ -249,7 +252,7 @@ export default function ProfileScreen() {
     });
   }
 
-  if (metrics?.weight !== undefined && metrics?.height !== undefined) {
+  if (!progressLocked && metrics?.weight !== undefined && metrics?.height !== undefined) {
     const bmiResult = calculateBMIWithStatus(
       metrics.weight,
       metrics.height,
@@ -314,20 +317,22 @@ export default function ProfileScreen() {
         avatarColor: data.avatarColor || null,
       });
 
-      const trackingAction = resolveTrackingToggle({
-        requested: data.trackCycle,
-        isActive: isCycleActive,
-        hasPausedCycle: pausedCycle != null,
-      });
-      if (trackingAction === 'pause') {
-        await deactivateTracking();
-      } else if (trackingAction === 'resume') {
-        await resumeTracking();
-      } else if (trackingAction === 'setup') {
-        router.navigate({
-          pathname: '/app/onboarding/cycle-setup',
-          params: { nextRoute: encodeURIComponent('/app/profile') },
-        } as never);
+      if (!isLocked('cycle')) {
+        const trackingAction = resolveTrackingToggle({
+          requested: data.trackCycle,
+          isActive: isCycleActive,
+          hasPausedCycle: pausedCycle != null,
+        });
+        if (trackingAction === 'pause') {
+          await deactivateTracking();
+        } else if (trackingAction === 'resume') {
+          await resumeTracking();
+        } else if (trackingAction === 'setup') {
+          router.navigate({
+            pathname: '/app/onboarding/cycle-setup',
+            params: { nextRoute: encodeURIComponent('/app/profile') },
+          } as never);
+        }
       }
     } catch (err) {
       handleError(err, 'profile.handleSavePersonalInfo', {
@@ -383,10 +388,12 @@ export default function ProfileScreen() {
             <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
               {t('profile.currentStats')}
             </Text>
-            <ShowMoreButton
-              onPress={() => setMetricsSheet('history')}
-              label={t('profile.history')}
-            />
+            {!progressLocked ? (
+              <ShowMoreButton
+                onPress={() => setMetricsSheet('history')}
+                label={t('profile.history')}
+              />
+            ) : null}
           </View>
           <View className="-mx-1.5 flex-row flex-wrap">
             {isLoadingMetrics || isLoadingUser ? (
@@ -428,7 +435,8 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {showWeightPrediction &&
+        {!progressLocked &&
+        showWeightPrediction &&
         weightPrediction.shouldShow &&
         weightPrediction.predictedWeightKg !== null ? (
           <View className="mb-6 px-4">
@@ -495,7 +503,7 @@ export default function ProfileScreen() {
         <View className="h-24" />
       </ScrollView>
 
-      {ActiveMetricsModal ? (
+      {!progressLocked && ActiveMetricsModal ? (
         <ActiveMetricsModal visible={true} onClose={() => setMetricsSheet(null)} />
       ) : null}
 
@@ -525,7 +533,7 @@ export default function ProfileScreen() {
         onClose={() => setIsEditFitnessVisible(false)}
         onSave={handleSaveFitnessDetails}
         initialData={
-          dbUser && metrics
+          dbUser
             ? {
                 dob:
                   asBirthday(dbUser.dateOfBirth) !== null
@@ -533,9 +541,9 @@ export default function ProfileScreen() {
                     : '',
                 gender: dbUser.gender,
                 units,
-                weight: metrics.weight?.toString() || '',
-                height: metrics.height?.toString() || '',
-                fatPercentage: metrics.bodyFat,
+                weight: metrics?.weight?.toString() || '',
+                height: metrics?.height?.toString() || '',
+                fatPercentage: metrics?.bodyFat,
                 weightGoal: dbUser.weightGoal ?? 'maintain',
                 fitnessGoal: dbUser.fitnessGoal,
                 activityLevel: dbUser.activityLevel,

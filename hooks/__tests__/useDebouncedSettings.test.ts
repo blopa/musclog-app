@@ -202,4 +202,42 @@ describe('useDebouncedSettings', () => {
     act(() => rerender());
     expect(result.current.handleChange).toBe(before);
   });
+
+  it('does not clear pendingKeys when an older save settles after a newer change', async () => {
+    let resolveFirstSave!: () => void;
+    (SettingsService.set as jest.Mock).mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveFirstSave = resolve;
+        })
+    );
+
+    const { rerender, result } = renderHook(() => useDebouncedSettings());
+
+    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    await act(async () => {
+      jest.advanceTimersByTime(200);
+    });
+
+    // A second change arrives while the first save is still in flight.
+    act(() => result.current.handleChange('showDailyMoodPrompt', false));
+    expect(result.current.hasPendingChanges).toBe(true);
+
+    // First save resolves; pending state must stay intact for the newer change.
+    await act(async () => {
+      resolveFirstSave();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(result.current.hasPendingChanges).toBe(true);
+    setSettings({ showDailyMoodPrompt: true });
+    act(() => rerender());
+    expect(result.current.showDailyMoodPrompt).toBe(false);
+
+    // Second save completes and clears pending state.
+    await runDebounce();
+    expect(result.current.hasPendingChanges).toBe(false);
+    expect(SettingsService.set).toHaveBeenLastCalledWith(SETTINGS.showDailyMoodPrompt, false);
+  });
 });

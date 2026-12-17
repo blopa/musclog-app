@@ -70,16 +70,16 @@ export function mapUSDAFoodToUnified(
   const servingSizeUnit = brandedFood.servingSizeUnit || 'g';
   const servingSize = servingSizeValue ? `${servingSizeValue}${servingSizeUnit}` : '100g';
 
-  let descriptionAmount: number | string;
+  // USDA foodNutrients are always per 100g (or 100ml for liquids), regardless of servingSize.
+  const isMilliliters = servingSizeUnit.toLowerCase() === 'ml';
+  let descriptionAmount: number;
   let descriptionUnit: string;
-  if (servingSizeUnit === 'g') {
-    const rawGrams = servingSizeValue ?? 100;
-    descriptionAmount =
-      units === 'imperial' ? Math.round(gramsToDisplay(rawGrams, units)) : rawGrams;
-    descriptionUnit = i18n.t(getMassUnitI18nKey(units));
+  if (isMilliliters) {
+    descriptionAmount = 100;
+    descriptionUnit = 'ml';
   } else {
-    descriptionAmount = servingSize;
-    descriptionUnit = '';
+    descriptionAmount = units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100;
+    descriptionUnit = i18n.t(getMassUnitI18nKey(units));
   }
 
   const description =

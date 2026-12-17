@@ -79,6 +79,8 @@ type PendingRequest = {
   url: string;
   signal?: AbortSignal;
   respond: (name: string) => void;
+  respondEmpty: () => void;
+  fail: (message?: string) => void;
 };
 
 let requests: PendingRequest[] = [];
@@ -105,9 +107,19 @@ function installFetch() {
                     nutriments: { 'energy-kcal_100g': 100, proteins_100g: 10 },
                   },
                 ],
+                foods: [{ fdcId: 1, description: name, foodNutrients: [] }],
+              }),
+            }),
+          respondEmpty: () =>
+            resolve({
+              ok: true,
+              status: 200,
+              json: async () => ({
+                products: [],
                 foods: [],
               }),
             }),
+          fail: (message = 'network error') => reject(new Error(message)),
         });
       })
   ) as unknown as typeof fetch;
@@ -171,6 +183,52 @@ describe('useUnifiedFoodSearch', () => {
     unmount();
 
     expect(requests[0].signal?.aborted).toBe(true);
+  });
+
+  it('resets isLoadingMoreAPI when loadMoreAPI finishes with empty results or error', async () => {
+    mockFoodSearchSource = 'openfood';
+    const { result } = renderSearch('oats');
+    await waitFor(() => expect(requests).toHaveLength(1));
+
+    await act(async () => requests[0].respond('Oats 1'));
+    await waitFor(() => expect(result.current.resultsBySource.api).toHaveLength(1));
+
+    await act(async () => result.current.loadMoreAPI());
+    expect(result.current.isLoadingMoreAPI).toBe(true);
+    await waitFor(() => expect(requests).toHaveLength(2));
+
+    await act(async () => requests[1].respondEmpty());
+    await waitFor(() => expect(result.current.isLoadingMoreAPI).toBe(false));
+
+    await act(async () => result.current.loadMoreAPI());
+    expect(result.current.isLoadingMoreAPI).toBe(true);
+    await waitFor(() => expect(requests).toHaveLength(3));
+
+    await act(async () => requests[2].fail('timeout'));
+    await waitFor(() => expect(result.current.isLoadingMoreAPI).toBe(false));
+  });
+
+  it('resets isLoadingMoreUSDA when loadMoreUSDA finishes with empty results or error', async () => {
+    mockFoodSearchSource = 'usda';
+    const { result } = renderSearch('oats');
+    await waitFor(() => expect(requests).toHaveLength(1));
+
+    await act(async () => requests[0].respond('Oats USDA'));
+    await waitFor(() => expect(result.current.resultsBySource.usda).toHaveLength(1));
+
+    await act(async () => result.current.loadMoreUSDA());
+    expect(result.current.isLoadingMoreUSDA).toBe(true);
+    await waitFor(() => expect(requests).toHaveLength(2));
+
+    await act(async () => requests[1].respondEmpty());
+    await waitFor(() => expect(result.current.isLoadingMoreUSDA).toBe(false));
+
+    await act(async () => result.current.loadMoreUSDA());
+    expect(result.current.isLoadingMoreUSDA).toBe(true);
+    await waitFor(() => expect(requests).toHaveLength(3));
+
+    await act(async () => requests[2].fail('timeout'));
+    await waitFor(() => expect(result.current.isLoadingMoreUSDA).toBe(false));
   });
 });
 

@@ -1922,6 +1922,68 @@ describe('WorkoutTemplateService', () => {
       expect(result[0].lastCompleted).toBe('Yesterday');
     });
 
+    it('treats yesterday evening as Yesterday the next morning and future timestamps as Today', async () => {
+      const templateEvening = createMockWorkoutTemplate({ id: 'template-evening' });
+      const templateFuture = createMockWorkoutTemplate({ id: 'template-future' });
+      templateEvening.templateExercises.fetch = jest.fn().mockResolvedValue([]);
+      templateFuture.templateExercises.fetch = jest.fn().mockResolvedValue([]);
+
+      const now = new Date();
+      const yesterdayEvening = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - 1,
+        23,
+        0,
+        0
+      ).getTime();
+      const tomorrow = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        10,
+        0,
+        0
+      ).getTime();
+
+      const mockQuery = {
+        fetch: jest.fn().mockResolvedValue([templateEvening, templateFuture]),
+        extend: jest.fn().mockReturnThis(),
+      };
+      mockWorkoutTemplateRepository.getActive.mockReturnValue(mockQuery as any);
+
+      const workoutEvening = createMockWorkoutLog({
+        templateId: 'template-evening',
+        completedAt: yesterdayEvening,
+        startedAt: yesterdayEvening - 1000,
+      });
+      const workoutFuture = createMockWorkoutLog({
+        templateId: 'template-future',
+        completedAt: tomorrow,
+        startedAt: tomorrow - 1000,
+      });
+
+      mockDatabase.get
+        .mockReturnValueOnce({
+          query: jest.fn().mockReturnValue({
+            fetch: jest.fn().mockResolvedValue([workoutEvening]),
+            extend: jest.fn().mockReturnThis(),
+          }),
+        } as any)
+        .mockReturnValueOnce({
+          query: jest.fn().mockReturnValue({
+            fetch: jest.fn().mockResolvedValue([workoutFuture]),
+            extend: jest.fn().mockReturnThis(),
+          }),
+        } as any);
+
+      const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
+      const byId = new Map(result.map((r) => [r.id, r]));
+
+      expect(byId.get('template-evening')?.lastCompleted).toBe('Yesterday');
+      expect(byId.get('template-future')?.lastCompleted).toBe('Today');
+    });
+
     it('should calculate duration from completed workout', async () => {
       const template = createMockWorkoutTemplate({
         id: 'template-1',

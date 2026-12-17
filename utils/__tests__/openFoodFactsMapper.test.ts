@@ -161,11 +161,11 @@ describe('openFoodFactsMapper', () => {
       expect(nutrition.fat).toBe(0);
     });
 
-    it('falls back to salt when sodium is absent', () => {
+    it('falls back to salt / 2.5 when sodium is absent', () => {
       const { nutrition } = parseOpenFoodFactsNutritionPer100g({
         nutriments: { salt_100g: 1.2 },
       } as any);
-      expect(nutrition.sodium).toBe(1.2);
+      expect(nutrition.sodium).toBeCloseTo(0.48, 6);
       expect(nutrition.salt).toBe(1.2);
     });
   });

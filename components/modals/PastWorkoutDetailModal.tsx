@@ -50,7 +50,11 @@ import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatWorkoutDuration } from '@/utils/workout';
-import type { WorkoutExercise, WorkoutSet } from '@/utils/workoutDetail';
+import {
+  buildEditedExerciseSetUpdates,
+  type WorkoutExercise,
+  type WorkoutSet,
+} from '@/utils/workoutDetail';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import EditPastWorkoutDataModal from './EditPastWorkoutDataModal';
@@ -1012,35 +1016,20 @@ export default function PastWorkoutDetailModal({
               return;
             }
 
-            const originalSets = (rawSets || [])
-              .filter((rs) => rs.exerciseId === editingExerciseId)
-              .sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
-
-            const deletedSetIds = originalSets
-              .filter((os) => !updatedSets.some((us) => us.id === os.id))
-              .map((os) => os.id);
-
-            const updates = updatedSets.map((s, idx) => {
-              const isNew = !rawSets?.some((rs) => rs.id === s.id);
-              const fields = {
-                setId: s.id,
+            const { updates, deletedSetIds } = buildEditedExerciseSetUpdates(
+              rawSets || [],
+              logExercises.map((le) => le.exerciseId),
+              editingExerciseId,
+              updatedSets.map((s) => ({
+                id: s.id,
+                weightKg: displayToKg(s.weight, editingUnits),
                 reps: s.reps,
-                weight: displayToKg(s.weight, editingUnits),
-                partials: s.partialReps,
-                restTimeAfter: s.rest,
-                repsInReserve: s.rirRecorded === false ? null : s.repsInReserve,
-                setOrder: idx,
-              };
-
-              return isNew
-                ? {
-                    ...fields,
-                    exerciseId: editingExerciseId,
-                    completionStatus: 'performed' as const,
-                    isNew: true as const,
-                  }
-                : fields;
-            });
+                partialReps: s.partialReps,
+                rest: s.rest,
+                repsInReserve: s.repsInReserve,
+                rirRecorded: s.rirRecorded,
+              }))
+            );
             try {
               await saveSets(workoutId, updates, deletedSetIds);
               reload();

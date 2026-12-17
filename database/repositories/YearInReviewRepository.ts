@@ -12,6 +12,7 @@ import { toWorkoutLogSetSnapshot } from '@/database/workoutLogSetSnapshot';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { nutritionHeatmapDays, nutritionMealEntries } from '@/utils/activityHeatmapData';
 import { dayKeyRange, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { storedWeightToKg } from '@/utils/unitConversion';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 import {
   findPersonalRecords,
@@ -256,5 +257,5 @@ export class YearInReviewRepository {
 
 async function toWeighIn(metric: UserMetric): Promise<{ date: number; weightKg: number }> {
   const decrypted = await metric.getDecrypted();
-  return { date: metric.date, weightKg: decrypted.value };
+  return { date: metric.date, weightKg: storedWeightToKg(decrypted.value, decrypted.unit) };
 }

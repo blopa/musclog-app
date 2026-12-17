@@ -37,6 +37,7 @@ import { BarcodeInput } from '@/components/BarcodeInput';
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MacroInput } from '@/components/MacroInput';
+import { parseMicronutrientFormStringsToPartial } from '@/components/MicronutrientsExpandableSection';
 import { SkinPressable } from '@/components/skin/SkinBox';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -89,6 +90,7 @@ type NewCustomFoodModalProps = {
   isAiEnabled?: boolean;
   initialMealType?: MealType;
   initialName?: string;
+  logDate?: Date;
 };
 
 export default function CreateCustomFoodModal(props: NewCustomFoodModalProps) {
@@ -171,6 +173,7 @@ function CreateCustomFoodForm({
   isAiEnabled = true,
   initialMealType,
   initialName,
+  logDate,
 }: NewCustomFoodModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
@@ -302,6 +305,7 @@ function CreateCustomFoodForm({
     if (trackFoodAfterSave) {
       setIsSaving(true);
       try {
+        const micros = parseMicronutrientFormStringsToPartial(micronutrients, decimalSeparator);
         const parsedFiber = Math.max(0, parseLocalizedDecimalString(fiber, decimalSeparator));
         const nutrition = {
           calories: Math.max(
@@ -315,6 +319,7 @@ function CreateCustomFoodForm({
           }),
           fat: Math.max(0, parseLocalizedDecimalString(fat, decimalSeparator)),
           fiber: parsedFiber,
+          micros,
         };
 
         let servingAmount = 100;
@@ -340,6 +345,9 @@ function CreateCustomFoodForm({
               servingName.trim() || foodName.trim() || t('food.newCustomFood.oneServing'),
             selectedPortionIds,
             imageUrl: imageUrl || undefined,
+            barcode: barcode.trim() || undefined,
+            isFavorite,
+            micros,
           }
         );
         draft.complete();
@@ -1119,6 +1127,7 @@ function CreateCustomFoodForm({
               food={createdFood}
               isAiEnabled={isAiEnabled}
               initialMealType={initialMealType}
+              initialDate={logDate}
             />
           ) : null}
           <DiscardChangesModal {...discardGuard.confirmationProps} />

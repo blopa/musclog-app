@@ -103,7 +103,7 @@ export function usePastWorkoutDetail({ visible, workoutId }: UsePastWorkoutDetai
 
         return database
           .get<Exercise>('exercises')
-          .query(Q.where('id', Q.oneOf(ids)), Q.where('deleted_at', Q.eq(null)))
+          .query(Q.where('id', Q.oneOf(ids)))
           .observe();
       })
     );

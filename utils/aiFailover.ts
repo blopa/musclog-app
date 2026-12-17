@@ -1,5 +1,5 @@
 import { holdAiErrorNotices, notifyUserFacingAiError } from './aiErrorNotice';
-import { AiCancelledError } from './aiErrors';
+import { AiCancelledError, OnDeviceUnavailableError } from './aiErrors';
 import type { CoachAIConfig, CoachAIProvider } from './coachAI';
 
 export type FailoverCandidate = {
@@ -38,10 +38,30 @@ export function onFailoverUsed(
   };
 }
 
+function isEligible(config: CoachAIConfig, needs: FailoverNeeds): boolean {
+  if (config.provider !== 'on-device') {
+    return true;
+  }
+
+  return !needs.cloud && !(needs.vision && config.vision !== true);
+}
+
+function withRequestFields(built: CoachAIConfig, origin: CoachAIConfig): CoachAIConfig {
+  return {
+    ...built,
+    ...(origin.signal !== undefined ? { signal: origin.signal } : {}),
+    ...(origin.timeoutMs !== undefined ? { timeoutMs: origin.timeoutMs } : {}),
+    ...(origin.background !== undefined ? { background: origin.background } : {}),
+    ...(origin.redactDump !== undefined ? { redactDump: origin.redactDump } : {}),
+    ...(origin.language !== undefined ? { language: origin.language } : {}),
+  };
+}
+
 async function nextConfig(
   remaining: FailoverCandidate[],
   plan: FailoverPlan,
-  needs: FailoverNeeds
+  needs: FailoverNeeds,
+  origin: CoachAIConfig
 ): Promise<CoachAIConfig | null> {
   while (remaining.length > 0) {
     const candidate = remaining.shift() as FailoverCandidate;
@@ -50,9 +70,9 @@ async function nextConfig(
     }
 
     try {
-      const config = await candidate.build();
-      if (!(needs.vision && config.provider === 'on-device' && config.vision !== true)) {
-        return { ...config, failover: plan };
+      const built = await candidate.build();
+      if (isEligible(built, needs)) {
+        return { ...withRequestFields(built, origin), failover: plan };
       }
     } catch {
       continue;
@@ -86,6 +106,13 @@ export async function runWithFailover<T>(
 
   const remaining = [...plan.candidates];
   let current = config;
+  if (!isEligible(current, needs)) {
+    const next = await nextConfig(remaining, plan, needs, config);
+    if (next) {
+      usedListeners.forEach((listener) => listener(current.provider, next.provider));
+      current = next;
+    }
+  }
 
   while (true) {
     clearFailure(plan);
@@ -101,7 +128,11 @@ export async function runWithFailover<T>(
       release();
     }
 
-    const failure = plan.failure;
+    const failure =
+      plan.failure ??
+      ('error' in outcome && outcome.error instanceof OnDeviceUnavailableError
+        ? { error: outcome.error, hasStreamed: false }
+        : undefined);
     const failed =
       failure !== undefined &&
       ('error' in outcome ||
@@ -117,7 +148,7 @@ export async function runWithFailover<T>(
       failure.error instanceof AiCancelledError ||
       current.signal?.aborted === true
         ? null
-        : await nextConfig(remaining, plan, needs);
+        : await nextConfig(remaining, plan, needs, config);
     if (!next) {
       notifyUserFacingAiError(failure.error);
 

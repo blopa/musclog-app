@@ -334,6 +334,20 @@ export function resolveOpenFoodFactsFiberPer100g(nutriments: Record<string, unkn
   return 0;
 }
 
+/**
+ * Resolve OFF per-100g sodium: prefer direct `sodium`, otherwise convert `salt` by dividing by 2.5
+ * (table salt is ~40% sodium). Always finite and non-negative.
+ */
+export function resolveOpenFoodFactsSodiumPer100g(nutriments: Record<string, unknown>): number {
+  const sodium = getNutrimentValue(nutriments, 'sodium');
+  if (sodium !== undefined) {
+    return toFiniteMacro(sodium);
+  }
+
+  const salt = getNutrimentValue(nutriments, 'salt');
+  return toFiniteMacro(salt !== undefined ? salt / 2.5 : 0);
+}
+
 function mapAllNutriments(nutriments: unknown): Record<string, unknown> {
   if (!nutriments || typeof nutriments !== 'object') {
     return {};
@@ -463,9 +477,7 @@ export function parseOpenFoodFactsNutritionPer100g(
       fiber,
       sugar: numberFor('sugars'),
       saturatedFat: numberFor('saturated-fat'),
-      sodium: toFiniteMacro(
-        getNutrimentValue(nutriments, 'sodium') ?? getNutrimentValue(nutriments, 'salt') ?? 0
-      ),
+      sodium: resolveOpenFoodFactsSodiumPer100g(nutriments),
       salt: numberFor('salt'),
       alcohol: numberFor('alcohol'),
       // OFF stores minerals in grams per 100g — no unit conversion needed.

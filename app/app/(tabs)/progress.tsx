@@ -33,6 +33,7 @@ import { ScreenLayout } from '@/components/ScreenLayout';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
+import { useAppLock } from '@/context/AppLockContext';
 import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipContext';
 import { useAiEnabled } from '@/hooks/useAiEnabled';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
@@ -74,7 +75,7 @@ export default function ProgressScreen() {
   const effectiveChartPhase = isLoading ? 0 : chartPhase;
   const phaseTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  const prevIsLoadingRef = useRef(isLoading);
+  const prevIsLoadingRef = useRef<boolean | null>(null);
 
   useEffect(() => {
     if (prevIsLoadingRef.current === isLoading) {
@@ -91,14 +92,28 @@ export default function ProgressScreen() {
     }
 
     startTransition(() => setChartPhase(1));
-    const idleId = requestIdleCallback(() => {
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    let idleId: number | null = null;
+    const advanceToPhase2 = () => {
       setChartPhase(2);
       const t1 = setTimeout(() => setChartPhase(3), 400);
       phaseTimersRef.current.push(t1);
-    });
+    };
+
+    if (typeof globalThis.requestIdleCallback === 'function') {
+      idleId = globalThis.requestIdleCallback(advanceToPhase2);
+    } else {
+      idleTimer = setTimeout(advanceToPhase2, 0);
+    }
 
     return () => {
-      cancelIdleCallback(idleId);
+      prevIsLoadingRef.current = null;
+      if (idleId !== null && typeof globalThis.cancelIdleCallback === 'function') {
+        globalThis.cancelIdleCallback(idleId);
+      }
+      if (idleTimer !== null) {
+        clearTimeout(idleTimer);
+      }
       phaseTimersRef.current.forEach(clearTimeout);
     };
   }, [isLoading]);
@@ -221,6 +236,9 @@ function ProgressScreenContent({
   useWeeklyAverages,
 }: any) {
   const { dismissAll } = useChartTooltip();
+  const { isLocked } = useAppLock();
+  const nutritionLocked = isLocked('nutrition');
+  const workoutLocked = isLocked('workout');
   const { formatRoundedDecimal } = useFormatAppNumber();
   const muscleLoad = useMuscleLoad();
   const supplementSeriesDefinitions = Array.from(
@@ -284,27 +302,33 @@ function ProgressScreenContent({
 
               {chartPhase >= 2 ? (
                 <>
-                  <NutritionCharts
-                    nutritionHistory={data?.nutritionHistory || []}
-                    weightHistory={data?.weightTrendHistory || []}
-                    units={units}
-                  />
-
-                  <WorkoutCharts
-                    workoutVolumeHistory={data?.workoutVolumeHistory || []}
-                    muscleGroupSets={data?.muscleGroupSets || []}
-                  />
-
-                  <View style={{ marginBottom: 16 }}>
-                    <MuscleLoadCard
-                      load={muscleLoad.load}
-                      sets={muscleLoad.sets}
-                      isLoading={muscleLoad.isLoading}
+                  {!nutritionLocked ? (
+                    <NutritionCharts
+                      nutritionHistory={data?.nutritionHistory || []}
+                      weightHistory={data?.weightTrendHistory || []}
+                      units={units}
                     />
-                  </View>
-                  <View style={{ marginBottom: 16 }}>
-                    <WeeklyMuscleSetsCard load={muscleLoad.load} />
-                  </View>
+                  ) : null}
+
+                  {!workoutLocked ? (
+                    <>
+                      <WorkoutCharts
+                        workoutVolumeHistory={data?.workoutVolumeHistory || []}
+                        muscleGroupSets={data?.muscleGroupSets || []}
+                      />
+
+                      <View style={{ marginBottom: 16 }}>
+                        <MuscleLoadCard
+                          load={muscleLoad.load}
+                          sets={muscleLoad.sets}
+                          isLoading={muscleLoad.isLoading}
+                        />
+                      </View>
+                      <View style={{ marginBottom: 16 }}>
+                        <WeeklyMuscleSetsCard load={muscleLoad.load} />
+                      </View>
+                    </>
+                  ) : null}
                   <View style={{ marginBottom: 16 }}>
                     <StrengthLevelsCard />
                   </View>
@@ -313,7 +337,9 @@ function ProgressScreenContent({
 
               {chartPhase >= 3 && data ? (
                 <>
-                  {hasAnyAggregationData((d: any) => d.correlationHistory) ? (
+                  {!nutritionLocked &&
+                  !workoutLocked &&
+                  hasAnyAggregationData((d: any) => d.correlationHistory) ? (
                     <VolumeCaloriesChart
                       allData={{
                         daily: allAggregationData.daily?.correlationHistory ?? [],
@@ -323,7 +349,8 @@ function ProgressScreenContent({
                       units={units}
                     />
                   ) : null}
-                  {hasAnyAggregationData((d: any) => d.bodyCompProteinHistory) ? (
+                  {!nutritionLocked &&
+                  hasAnyAggregationData((d: any) => d.bodyCompProteinHistory) ? (
                     <BodyCompProteinChart
                       allData={{
                         daily: allAggregationData.daily?.bodyCompProteinHistory ?? [],
@@ -342,7 +369,8 @@ function ProgressScreenContent({
                       }}
                     />
                   ) : null}
-                  {hasAnyAggregationData((d: any) => d.recoveryTrainingHistory) ? (
+                  {!workoutLocked &&
+                  hasAnyAggregationData((d: any) => d.recoveryTrainingHistory) ? (
                     <RecoveryTrainingChart
                       allData={{
                         daily: allAggregationData.daily?.recoveryTrainingHistory ?? [],
@@ -351,7 +379,9 @@ function ProgressScreenContent({
                       }}
                     />
                   ) : null}
-                  {hasAnyAggregationData((d: any) => d.macroMuscleHistory) ? (
+                  {!nutritionLocked &&
+                  !workoutLocked &&
+                  hasAnyAggregationData((d: any) => d.macroMuscleHistory) ? (
                     <MacroMuscleChart
                       allData={{
                         daily: allAggregationData.daily?.macroMuscleHistory ?? [],
@@ -371,7 +401,7 @@ function ProgressScreenContent({
                       }}
                     />
                   ) : null}
-                  {hasAnyAggregationData((d: any) => d.moodCaloriesHistory) ? (
+                  {!nutritionLocked && hasAnyAggregationData((d: any) => d.moodCaloriesHistory) ? (
                     <MoodCaloriesChart
                       allData={{
                         daily: allAggregationData.daily?.moodCaloriesHistory ?? [],
@@ -380,7 +410,7 @@ function ProgressScreenContent({
                       }}
                     />
                   ) : null}
-                  {hasAnyAggregationData((d: any) => d.moodVolumeHistory) ? (
+                  {!workoutLocked && hasAnyAggregationData((d: any) => d.moodVolumeHistory) ? (
                     <MoodVolumeChart
                       allData={{
                         daily: allAggregationData.daily?.moodVolumeHistory ?? [],
@@ -390,7 +420,7 @@ function ProgressScreenContent({
                       units={units}
                     />
                   ) : null}
-                  {hasAnyAggregationData((d: any) => d.moodMacrosHistory) ? (
+                  {!nutritionLocked && hasAnyAggregationData((d: any) => d.moodMacrosHistory) ? (
                     <MoodMacrosChart
                       allData={{
                         daily: allAggregationData.daily?.moodMacrosHistory ?? [],

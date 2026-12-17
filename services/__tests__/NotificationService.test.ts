@@ -745,3 +745,80 @@ describe('work timer alert', () => {
     expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 });
+
+describe('Android channelId on trigger', () => {
+  const settings = mockSettingsService as unknown as Record<string, jest.Mock>;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    settings.getNotifications = jest.fn().mockResolvedValue(true);
+    settings.getNotificationsRestTimer = jest.fn().mockResolvedValue(true);
+    settings.getNotificationsActiveWorkout = jest.fn().mockResolvedValue(true);
+    mockSettingsService.getNotificationPreferences.mockResolvedValue({
+      ...DEFAULT_NOTIFICATION_PREFERENCES,
+      restTimerRepeat: true,
+    });
+    Object.assign(mockSettingsService, {
+      get: settingsGetMock({ restAlertSound: 'on', restHeadsUpSeconds: 10 }),
+    });
+    mockNotifications.scheduleNotificationAsync.mockResolvedValue('id');
+    mockNotifications.cancelScheduledNotificationAsync.mockResolvedValue(undefined as never);
+    jest
+      .mocked(Platform.select)
+      .mockImplementation(
+        ((choices: Record<string, unknown>) => choices.android ?? choices.default) as never
+      );
+  });
+
+  afterEach(() => {
+    jest
+      .mocked(Platform.select)
+      .mockImplementation(
+        ((choices: Record<string, unknown>) => choices.ios ?? choices.default) as never
+      );
+  });
+
+  it('sets channelId on trigger for immediate notifications', async () => {
+    await NotificationService.scheduleNotification('Hi', 'Body', null, {}, 'workout-reminders');
+    expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        trigger: { channelId: 'workout-reminders' },
+      })
+    );
+
+    mockNotifications.scheduleNotificationAsync.mockClear();
+    await NotificationService.updateActiveWorkoutNotification('Push', '10:00');
+    expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        trigger: { channelId: 'workout-active' },
+      })
+    );
+  });
+
+  it('sets channelId on trigger for scheduled rest, work, and cycle snooze notifications', async () => {
+    await NotificationService.scheduleRestTimerNotification(90, 'log1');
+    const restTriggers = mockNotifications.scheduleNotificationAsync.mock.calls.map(
+      ([req]) => req.trigger
+    );
+    expect(restTriggers).toEqual([
+      expect.objectContaining({ channelId: 'rest-timer' }),
+      expect.objectContaining({ channelId: 'rest-timer-quiet' }),
+      expect.objectContaining({ channelId: 'rest-timer' }),
+    ]);
+
+    mockNotifications.scheduleNotificationAsync.mockClear();
+    await NotificationService.scheduleWorkTimerNotification(30);
+    expect(mockNotifications.scheduleNotificationAsync.mock.calls[0][0].trigger).toMatchObject({
+      channelId: 'rest-timer',
+    });
+
+    mockNotifications.scheduleNotificationAsync.mockClear();
+    await CycleNotificationService.snooze(
+      { title: 'T', body: 'B', data: { subtype: 'period-start' } } as never,
+      15
+    );
+    expect(mockNotifications.scheduleNotificationAsync.mock.calls[0][0].trigger).toMatchObject({
+      channelId: 'cycle',
+    });
+  });
+});

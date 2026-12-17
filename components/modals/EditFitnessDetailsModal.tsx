@@ -58,8 +58,8 @@ export function EditFitnessDetailsModal({
     if (
       currentFormData &&
       currentFormData.units &&
-      currentFormData.weight &&
-      currentFormData.height &&
+      currentFormData.weight != null &&
+      currentFormData.height != null &&
       currentFormData.gender &&
       currentFormData.weightGoal != null &&
       currentFormData.fitnessGoal &&

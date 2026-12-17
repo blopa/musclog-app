@@ -79,11 +79,35 @@ function decryptCached<S extends z.ZodTypeAny, D>(
     return cached.dto as Promise<D | null>;
   }
 
-  const dto = decryptCyclePayload<object>(payload).then((decrypted) => {
-    const parsed = schema.safeParse(decrypted);
-    return parsed.success ? build(parsed.data) : null;
-  });
-  dtoCache.set(id, { payload, updatedAt, dto });
+  const entry: { payload: string; updatedAt: number; dto: Promise<unknown> } = {
+    payload,
+    updatedAt,
+    dto: Promise.resolve(null),
+  };
+
+  const evictIfCurrent = () => {
+    if (dtoCache.get(id) === entry) {
+      dtoCache.delete(id);
+    }
+  };
+
+  const dto = decryptCyclePayload<object>(payload).then(
+    (decrypted) => {
+      if (decrypted == null) {
+        evictIfCurrent();
+        return null;
+      }
+
+      const parsed = schema.safeParse(decrypted);
+      return parsed.success ? build(parsed.data) : null;
+    },
+    (err) => {
+      evictIfCurrent();
+      throw err;
+    }
+  );
+  entry.dto = dto;
+  dtoCache.set(id, entry);
 
   return dto;
 }

@@ -316,6 +316,36 @@ describe('FoodService', () => {
       });
       expect(Object.keys(map.foods.created[0].micros)).toEqual(['sugar']);
     });
+
+    it('persists optional micros, barcode, and isFavorite on createCustomFood', async () => {
+      const map = wire();
+
+      await FoodService.createCustomFood(
+        'Electrolyte Drink',
+        {
+          calories: 20,
+          protein: 0,
+          carbs: 5,
+          fat: 0,
+          micros: { potassium: 0.4, magnesium: 0.1 },
+        },
+        'Hydrate',
+        100,
+        'g',
+        undefined,
+        {
+          barcode: ' 123456789012 ',
+          isFavorite: true,
+          micros: { sodium: 0.5 },
+        }
+      );
+
+      expect(map.foods.created[0]).toMatchObject({
+        barcode: '123456789012',
+        isFavorite: true,
+        micros: { potassium: 0.4, magnesium: 0.1, sodium: 0.5 },
+      });
+    });
   });
 
   describe('createFromV3Product', () => {
@@ -882,7 +912,14 @@ describe('FoodService', () => {
     });
 
     it('copies the macros and every portion link, unfavourited and suffixed', async () => {
-      const original = stubFood();
+      const original = stubFood({
+        nutritionBasis: 'per_serving',
+        gramsPerMl: 1.03,
+        nutriscore: 'b',
+        ecoscore: 'c',
+        novaGroup: 2,
+        labels: { vegan: true, organic: true },
+      });
       const map = wire({
         foods: { find: original },
         food_food_portions: {
@@ -902,6 +939,12 @@ describe('FoodService', () => {
         protein: 9,
         externalId: 'off-123',
         source: 'openfood',
+        nutritionBasis: 'per_serving',
+        gramsPerMl: 1.03,
+        nutriscore: 'b',
+        ecoscore: 'c',
+        novaGroup: 2,
+        labels: { vegan: true, organic: true },
       });
       expect(map.food_food_portions.created).toEqual([
         expect.objectContaining({ foodId: copy.id, foodPortionId: 'portion-a', isDefault: true }),

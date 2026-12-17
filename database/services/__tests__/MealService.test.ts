@@ -8,6 +8,7 @@ import i18n from '@/lang/lang';
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
     where: jest.fn((field: string, condition: unknown) => ({ field, condition })),
+    and: jest.fn((...clauses: unknown[]) => ({ kind: 'and', clauses })),
     or: jest.fn((...clauses: unknown[]) => ({ kind: 'or', clauses })),
     eq: jest.fn((value: unknown) => ({ kind: 'eq', value })),
     gte: jest.fn((value: unknown) => ({ kind: 'gte', value })),
@@ -277,6 +278,46 @@ describe('MealService', () => {
           { field: 'is_archived', condition: { kind: 'eq', value: null } },
         ],
       });
+    });
+
+    it('returns empty without querying when searchMeals receives only SQL LIKE wildcards or blanks', async () => {
+      const { meals } = wire();
+
+      await expect(MealService.searchMeals('%_\\')).resolves.toEqual([]);
+      await expect(MealService.searchMeals('   ')).resolves.toEqual([]);
+      expect(meals.query).not.toHaveBeenCalled();
+    });
+
+    it('splits SQL LIKE wildcards into safe chunks in searchMeals', async () => {
+      const { meals } = wire();
+
+      await MealService.searchMeals('50% oats');
+
+      expect(Q.and).toHaveBeenCalledWith(
+        { field: 'name', condition: { kind: 'like', value: '%50%' } },
+        { field: 'name', condition: { kind: 'like', value: '% oats%' } }
+      );
+      expect(meals.queryClauses[0]).toContainEqual({
+        kind: 'and',
+        clauses: [
+          { field: 'name', condition: { kind: 'like', value: '%50%' } },
+          { field: 'name', condition: { kind: 'like', value: '% oats%' } },
+        ],
+      });
+    });
+
+    it('folds cased Unicode letters and verifies matches in searchMeals', async () => {
+      const match = stubMeal({ id: 'match', name: 'Café bowl' });
+      const miss = stubMeal({ id: 'miss', name: 'CafÉ smoothie' });
+      wire({ mealRows: [match, miss] });
+
+      const results = await MealService.searchMeals('café bowl');
+
+      expect(Q.or).toHaveBeenCalledWith(
+        { field: 'name', condition: { kind: 'like', value: '%café%' } },
+        { field: 'name', condition: { kind: 'like', value: '%cafÉ%' } }
+      );
+      expect(results).toEqual([match]);
     });
 
     it('filters getAllMeals by active scope by default and archived scope when requested', async () => {

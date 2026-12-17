@@ -10,6 +10,7 @@ import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { withFastedZeroDays } from '@/database/nutritionDayCoverage';
+import { fetchByIds } from '@/database/queryByIds';
 import { CycleRepository, readPeriods } from '@/database/repositories/CycleRepository';
 import { calculationProfile } from '@/utils/calculationProfile';
 import {
@@ -572,27 +573,28 @@ export class ProgressService {
     const muscleGroupSets = new Map<string, number>();
 
     const logIds = logs.map((l) => l.id);
-    const allLogExercises = await database
-      .get<WorkoutLogExercise>('workout_log_exercises')
-      .query(Q.where('workout_log_id', Q.oneOf(logIds)), Q.where('deleted_at', Q.eq(null)))
-      .fetch();
+    const allLogExercises = await fetchByIds<WorkoutLogExercise>(
+      'workout_log_exercises',
+      'workout_log_id',
+      logIds,
+      Q.where('deleted_at', Q.eq(null))
+    );
 
     if (allLogExercises.length === 0) {
       return [];
     }
 
-    const exerciseIds = [...new Set(allLogExercises.map((le) => le.exerciseId))];
-    const allExercises = await database
-      .get<Exercise>('exercises')
-      .query(Q.where('id', Q.oneOf(exerciseIds)))
-      .fetch();
+    const exerciseIds = allLogExercises.map((le) => le.exerciseId);
+    const allExercises = await fetchByIds<Exercise>('exercises', 'id', exerciseIds);
     const exerciseMap = new Map(allExercises.map((e) => [e.id, e]));
 
     const logExIds = allLogExercises.map((le) => le.id);
-    const allSets = await database
-      .get<WorkoutLogSet>('workout_log_sets')
-      .query(Q.where('log_exercise_id', Q.oneOf(logExIds)), Q.where('deleted_at', Q.eq(null)))
-      .fetch();
+    const allSets = await fetchByIds<WorkoutLogSet>(
+      'workout_log_sets',
+      'log_exercise_id',
+      logExIds,
+      Q.where('deleted_at', Q.eq(null))
+    );
 
     const setCountsByLogEx = new Map<string, number>();
     for (const s of allSets.filter(isWorkingSet)) {
@@ -957,7 +959,7 @@ export class ProgressService {
     }
 
     const history: BodyCompProteinPoint[] = [];
-    const sortedStarts = Array.from(groupedData.keys()).sort();
+    const sortedStarts = Array.from(groupedData.keys()).sort((a, b) => a - b);
 
     for (let i = 1; i < sortedStarts.length; i++) {
       const start = sortedStarts[i];
@@ -1007,17 +1009,24 @@ export class ProgressService {
     const energyMetrics = await UserMetricService.getMetricsHistory('mood', { startDate, endDate });
     const energyPoints = await this.decryptMetricPoints(energyMetrics, false);
 
-    let step = MS_PER_SOLAR_DAY * 30;
+    let stepDays = 30;
     if (aggregation === 'daily') {
-      step = MS_PER_SOLAR_DAY;
+      stepDays = 1;
     } else if (aggregation === 'weekly') {
-      step = MS_PER_SOLAR_DAY * 7;
+      stepDays = 7;
     }
 
-    for (let d = startDate; d <= endDate; d += step) {
-      const dayTs = this.getStartOfAggregation(d, aggregation);
+    for (let d = startDate; d <= endDate; d = localDayKeyPlusCalendarDays(d, stepDays)) {
+      const utcDayTs = utcDayKeyFromLocalDate(new Date(d));
+      const dayTs = this.getStartOfAggregation(utcDayTs, aggregation);
+      const dayUtcDate = new Date(dayTs);
+      const localDayTs = new Date(
+        dayUtcDate.getUTCFullYear(),
+        dayUtcDate.getUTCMonth(),
+        dayUtcDate.getUTCDate()
+      ).getTime();
 
-      const band = periodBandAt(periods, dayTs);
+      const band = periodBandAt(periods, localDayTs);
 
       const workoutsInPeriod = workoutLogs.filter((wl) => {
         const start = this.getStartOfAggregation(this.getWorkoutLogDayKey(wl), aggregation);
@@ -1096,33 +1105,25 @@ export class ProgressService {
     const history: MacroMusclePoint[] = [];
 
     const logIds = workoutLogs.map((l) => l.id);
-    const allLogExercises =
-      logIds.length > 0
-        ? await database
-            .get<WorkoutLogExercise>('workout_log_exercises')
-            .query(Q.where('workout_log_id', Q.oneOf(logIds)), Q.where('deleted_at', Q.eq(null)))
-            .fetch()
-        : [];
+    const allLogExercises = await fetchByIds<WorkoutLogExercise>(
+      'workout_log_exercises',
+      'workout_log_id',
+      logIds,
+      Q.where('deleted_at', Q.eq(null))
+    );
 
-    const exerciseIds = [...new Set(allLogExercises.map((le) => le.exerciseId))];
-    const allExercises =
-      exerciseIds.length > 0
-        ? await database
-            .get<Exercise>('exercises')
-            .query(Q.where('id', Q.oneOf(exerciseIds)))
-            .fetch()
-        : [];
+    const exerciseIds = allLogExercises.map((le) => le.exerciseId);
+    const allExercises = await fetchByIds<Exercise>('exercises', 'id', exerciseIds);
     const exerciseMap = new Map(allExercises.map((e) => [e.id, e]));
     const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
 
     const logExIds = allLogExercises.map((le) => le.id);
-    const allSets =
-      logExIds.length > 0
-        ? await database
-            .get<WorkoutLogSet>('workout_log_sets')
-            .query(Q.where('log_exercise_id', Q.oneOf(logExIds)), Q.where('deleted_at', Q.eq(null)))
-            .fetch()
-        : [];
+    const allSets = await fetchByIds<WorkoutLogSet>(
+      'workout_log_sets',
+      'log_exercise_id',
+      logExIds,
+      Q.where('deleted_at', Q.eq(null))
+    );
 
     const setsByLogExId = new Map<string, WorkoutLogSet[]>();
     for (const s of allSets.filter(isWorkingSet)) {

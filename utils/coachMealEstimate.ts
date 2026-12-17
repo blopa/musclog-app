@@ -1,7 +1,7 @@
 import { DEFAULT_LANG } from '@/lang/lang';
 
 import { OnDeviceUnavailableError, rethrowUserFacingAiError } from './aiErrors';
-import { withFailover } from './aiFailover';
+import { recordProviderFailure, runWithFailover, withFailover } from './aiFailover';
 import { reportAiEvent } from './aiTelemetry';
 import { THINKING_PIPELINE, type ThinkingLevel, thinkingLevelRank } from './aiThinkingLevel';
 import {
@@ -123,7 +123,18 @@ async function trackMealJob(
   );
 }
 
-export const trackMeal = withFailover(trackMealJob);
+export function trackMeal(
+  config: CoachAIConfig,
+  userMessage: string,
+  base64Image?: string,
+  onProgress?: MealEstimateProgressListener
+): Promise<TrackMealResponse | null> {
+  return runWithFailover(
+    config,
+    (active) => trackMealJob(active, userMessage, base64Image, onProgress),
+    base64Image ? { vision: true } : {}
+  );
+}
 
 async function trackMealFromVoiceJob(
   config: CoachAIConfig,
@@ -148,11 +159,15 @@ async function estimateNutritionFromPhotoJob(
 
   if (config.provider === 'on-device') {
     if (config.engine !== 'gguf') {
-      throw new OnDeviceUnavailableError('photosUnsupported');
+      const error = new OnDeviceUnavailableError('photosUnsupported');
+      recordProviderFailure(config, error, false);
+      throw error;
     }
 
     if (!config.vision) {
-      throw new OnDeviceUnavailableError('photosNotInstalled');
+      const error = new OnDeviceUnavailableError('photosNotInstalled');
+      recordProviderFailure(config, error, false);
+      throw error;
     }
 
     return estimateMealFromPhotoOnDevice(config, images, context, onProgress);

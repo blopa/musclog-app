@@ -71,6 +71,7 @@ const createStore = () => ({
   pendingKeys: new Set<string>(),
   timeouts: new Map<string, ReturnType<typeof setTimeout>>(),
   pendingValues: new Map<string, PendingSave>(),
+  generations: new Map<string, number>(),
 });
 
 type DebouncedKey = keyof typeof DEBOUNCED_SETTINGS;
@@ -121,6 +122,8 @@ export function useDebouncedSettings(debounceMs = 200) {
   const handleChange = useCallback(
     <K extends DebouncedKey>(settingKey: K, newValue: SettingsContextType[K]) => {
       setLocalSettings((prev) => ({ ...prev, [settingKey]: newValue }));
+      const generation = (store.generations.get(settingKey) ?? 0) + 1;
+      store.generations.set(settingKey, generation);
       store.pendingKeys.add(settingKey);
       setHasPendingChanges(true);
       const setting = typedSettings[settingKey];
@@ -138,18 +141,23 @@ export function useDebouncedSettings(debounceMs = 200) {
               console.error(`[useDebouncedSettings] Error saving ${settingKey}:`, error);
             })
             .finally(() => {
+              if (store.generations.get(settingKey) !== generation) {
+                return;
+              }
+
               store.pendingKeys.delete(settingKey);
               setHasPendingChanges(store.pendingKeys.size > 0);
             });
         }, debounceMs)
       );
     },
-    [debounceMs, setLocalSettings, store.pendingKeys, store.pendingValues, store.timeouts]
+    [debounceMs, setLocalSettings, store]
   );
 
   const flushAllPendingChanges = useCallback(async () => {
     const entries = [...store.pendingValues.entries()];
     for (const [settingKey, { save }] of entries) {
+      const generation = store.generations.get(settingKey);
       clearTimeout(store.timeouts.get(settingKey));
       store.timeouts.delete(settingKey);
       store.pendingValues.delete(settingKey);
@@ -159,8 +167,10 @@ export function useDebouncedSettings(debounceMs = 200) {
       } catch (error) {
         console.error(`[useDebouncedSettings] Error flushing ${settingKey}:`, error);
       } finally {
-        store.pendingKeys.delete(settingKey);
-        setHasPendingChanges(store.pendingKeys.size > 0);
+        if (store.generations.get(settingKey) === generation) {
+          store.pendingKeys.delete(settingKey);
+          setHasPendingChanges(store.pendingKeys.size > 0);
+        }
       }
     }
   }, [store]);

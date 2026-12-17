@@ -111,14 +111,25 @@ function extractQuantity(objects: readonly unknown[], id: string): number {
   return 0;
 }
 
+const DIETARY_QUANTITY_TYPES = [
+  'HKQuantityTypeIdentifierDietaryEnergyConsumed',
+  'HKQuantityTypeIdentifierDietaryProtein',
+  'HKQuantityTypeIdentifierDietaryCarbohydrates',
+  'HKQuantityTypeIdentifierDietaryFatTotal',
+  'HKQuantityTypeIdentifierDietaryFiber',
+] as const;
+
+function hasDietaryWriteAuthorization(): boolean {
+  return DIETARY_QUANTITY_TYPES.every(
+    (id) =>
+      authorizationStatusFor(id as ObjectTypeIdentifier) === AuthorizationStatus.sharingAuthorized
+  );
+}
+
 export async function writeNutritionLogToHealthConnect(
   params: NutritionWriteParams
 ): Promise<NutritionHealthWriteResult> {
-  if (
-    !(await isWriteSyncEnabled()) ||
-    authorizationStatusFor('HKCorrelationTypeIdentifierFood' as ObjectTypeIdentifier) !==
-      AuthorizationStatus.sharingAuthorized
-  ) {
+  if (!(await isWriteSyncEnabled()) || !hasDietaryWriteAuthorization()) {
     return NOT_WRITTEN;
   }
 
@@ -186,14 +197,6 @@ export async function writeNutritionLogToHealthConnect(
     return NOT_WRITTEN;
   }
 }
-
-const DIETARY_QUANTITY_TYPES = [
-  'HKQuantityTypeIdentifierDietaryEnergyConsumed',
-  'HKQuantityTypeIdentifierDietaryProtein',
-  'HKQuantityTypeIdentifierDietaryCarbohydrates',
-  'HKQuantityTypeIdentifierDietaryFatTotal',
-  'HKQuantityTypeIdentifierDietaryFiber',
-] as const;
 
 async function deleteNutritionRecords(externalIds: string[]): Promise<void> {
   const correlations = await queryCorrelationSamples('HKCorrelationTypeIdentifierFood', {
@@ -323,13 +326,6 @@ export async function syncNutritionFromHealthConnect(
   const { retryAttempts = RETRY_CONFIG.maxAttempts } = options;
 
   if (!(await isReadSyncEnabled())) {
-    return { totalRead: 0, written: 0, updated: 0, deleted: 0, skipped: 0 };
-  }
-
-  if (
-    authorizationStatusFor('HKCorrelationTypeIdentifierFood' as ObjectTypeIdentifier) !==
-    AuthorizationStatus.sharingAuthorized
-  ) {
     return { totalRead: 0, written: 0, updated: 0, deleted: 0, skipped: 0 };
   }
 

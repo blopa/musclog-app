@@ -27,7 +27,7 @@ jest.mock('@/database/adapter', () => {
 jest.mock('@/database/encryptionHelpers', () => ({
   ...jest.requireActual('@/database/encryptionHelpers'),
   decryptNumber: async (raw: string) => Number(raw),
-  decryptOptionalString: async () => undefined,
+  decryptOptionalString: async (raw?: string | null) => (raw ? raw : undefined),
 }));
 
 const NOW = Date.now();
@@ -137,13 +137,17 @@ async function addFood(
   });
 }
 
-async function addWeighIn(date: number, kg: number, extra: { deleted?: boolean } = {}) {
+async function addWeighIn(
+  date: number,
+  value: number,
+  extra: { deleted?: boolean; unit?: string } = {}
+) {
   await database.write(async () => {
     await database.get<UserMetric>('user_metrics').create((record) => {
       Object.assign(record._raw, {
         type: 'weight',
-        value: String(kg),
-        unit: 'kg',
+        value: String(value),
+        unit: extra.unit ?? 'kg',
         date,
         timezone: '+00:00',
         deleted_at: extra.deleted ? date : null,
@@ -243,6 +247,16 @@ describe('YearInReviewRepository', () => {
 
     expect(input.firstWeighIn).toBeNull();
     expect(input.lastWeighIn).toBeNull();
+  });
+
+  it('converts legacy lbs weigh-ins to kg', async () => {
+    await addWeighIn(at(2026, 0, 5), 220, { unit: 'lbs' });
+    await addWeighIn(at(2026, 11, 20), 90, { unit: 'kg' });
+
+    const input = await YearInReviewRepository.load(2026);
+
+    expect(input.firstWeighIn?.weightKg).toBeCloseTo(99.79, 2);
+    expect(input.lastWeighIn?.weightKg).toBe(90);
   });
 
   it('answers whether a year has a completed session without loading the year', async () => {

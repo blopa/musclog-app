@@ -99,6 +99,11 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
 
   const processBarcodeImage = useCallback(
     async (fileUri: string) => {
+      if (isSearchingBarcodeRef.current) {
+        return;
+      }
+
+      isSearchingBarcodeRef.current = true;
       setIsSearchingBarcode(true);
       try {
         const barcode = await detectBarcodes(fileUri);

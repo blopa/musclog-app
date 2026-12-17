@@ -890,6 +890,38 @@ describe('resetPremium', () => {
     expect(await loadPremiumLocalState()).toEqual(EMPTY_PREMIUM_LOCAL_STATE);
     expect(await getPremiumStatus()).toBe('not_enrolled');
   });
+
+  it('does not resurrect cleared local state when an in-flight usage refresh resolves after reset', async () => {
+    let usageStarted!: () => void;
+    const usageInFlight = new Promise<void>((resolve) => {
+      usageStarted = resolve;
+    });
+    let releaseUsage: (value: unknown) => void = () => undefined;
+    fetchMock = workerFetch({
+      'GET /v1/usage': () => {
+        usageStarted();
+        return new Promise((resolve) => (releaseUsage = resolve));
+      },
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const pendingUsage = refreshPremiumUsage();
+    await usageInFlight;
+    await resetPremium();
+
+    releaseUsage(
+      jsonResponse(200, {
+        status: 'active',
+        used_pct: 42,
+        resets_at: '2026-12-15T00:00:00.000Z',
+        devices: { count: 1, max: 3 },
+      })
+    );
+    await pendingUsage;
+
+    expect(await loadPremiumLocalState()).toEqual(EMPTY_PREMIUM_LOCAL_STATE);
+    expect(await getPremiumStatus()).toBe('not_enrolled');
+  });
 });
 
 describe('the Worker URL scheme', () => {

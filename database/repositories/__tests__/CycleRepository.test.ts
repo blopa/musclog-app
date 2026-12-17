@@ -107,3 +107,33 @@ it('accepts every supported context without a downstream lookup failure', async 
     }
   }
 });
+
+it('evicts the cache entry when decryptCyclePayload resolves to null so Keychain unlocks recover', async () => {
+  const row = {
+    id: 'period-null',
+    cycleId: 'cycle',
+    payload: 'cipher',
+    updatedAt: 1,
+  } as CyclePeriod;
+  mockDecrypt.mockResolvedValueOnce(null).mockResolvedValueOnce({ startDate: 123 });
+
+  await expect(toPeriodDto(row)).resolves.toBeNull();
+  await expect(toPeriodDto(row)).resolves.toMatchObject({ startDate: 123 });
+  expect(mockDecrypt).toHaveBeenCalledTimes(2);
+});
+
+it('evicts the cache entry when decryptCyclePayload rejects without clobbering a newer version', async () => {
+  const row = {
+    id: 'period-err',
+    cycleId: 'cycle',
+    payload: 'cipher',
+    updatedAt: 1,
+  } as CyclePeriod;
+  mockDecrypt
+    .mockRejectedValueOnce(new Error('keychain locked'))
+    .mockResolvedValueOnce({ startDate: 456 });
+
+  await expect(toPeriodDto(row)).rejects.toThrow('keychain locked');
+  await expect(toPeriodDto(row)).resolves.toMatchObject({ startDate: 456 });
+  expect(mockDecrypt).toHaveBeenCalledTimes(2);
+});

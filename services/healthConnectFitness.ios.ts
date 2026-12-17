@@ -82,12 +82,6 @@ async function isWriteSyncEnabled(): Promise<boolean> {
   }
 }
 
-async function canReadQuantity(id: QuantityTypeIdentifier): Promise<boolean> {
-  return (
-    authorizationStatusFor(id as ObjectTypeIdentifier) === AuthorizationStatus.sharingAuthorized
-  );
-}
-
 async function canWriteQuantity(id: QuantityTypeIdentifier): Promise<boolean> {
   return (
     authorizationStatusFor(id as ObjectTypeIdentifier) === AuthorizationStatus.sharingAuthorized
@@ -268,11 +262,6 @@ export async function syncFitnessMetrics(
         continue;
       }
 
-      if (!(await canReadQuantity(def.hkId))) {
-        totals.skipped += 1;
-        continue;
-      }
-
       const counts = await syncMetricTypeWithRetry(def, timeRange, {
         retryAttempts,
         skipValidation,
@@ -291,12 +280,10 @@ export async function syncFitnessMetrics(
   }
 
   try {
-    if (await canReadQuantity('HKQuantityTypeIdentifierStepCount')) {
-      const stepsCounts = await syncDailySteps(timeRange);
-      totals.totalRead += stepsCounts.totalRead;
-      totals.written += stepsCounts.written;
-      totals.updated += stepsCounts.updated;
-    }
+    const stepsCounts = await syncDailySteps(timeRange);
+    totals.totalRead += stepsCounts.totalRead;
+    totals.written += stepsCounts.written;
+    totals.updated += stepsCounts.updated;
   } catch (err) {
     if (reportErrors) {
       handleError(err, 'healthConnectFitness.ios.syncDailySteps');

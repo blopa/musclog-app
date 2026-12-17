@@ -101,6 +101,7 @@ export class CycleNotificationService {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: minutes * 60,
+        ...Platform.select({ android: { channelId: NOTIFICATION_CHANNELS.cycle } }),
       },
     });
   }

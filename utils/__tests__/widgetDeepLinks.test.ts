@@ -46,10 +46,10 @@ it('defers a cold camera launch until the app navigator is mounted', async () =>
   expect((global as any).__PENDING_WIDGET_ACTION).toBe('open-camera');
 });
 
-it('preserves a warm camera intent for the existing Linking listener', async () => {
+it('stashes a warm camera intent as well so Home consumes it if not yet mounted', async () => {
   const path = '/?action=open-camera';
   await expect(redirectSystemPath({ path, initial: false })).resolves.toBe(path);
-  expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
+  expect((global as any).__PENDING_WIDGET_ACTION).toBe('open-camera');
 });
 
 it.each(['open-nutrition', 'open-camera', 'open-cycle', 'open-home'])(

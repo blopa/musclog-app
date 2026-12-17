@@ -81,7 +81,7 @@ export const encryptDatabaseValue = async (
   length = 32,
   storageKey: string = ENCRYPTION_KEY
 ): Promise<string> => {
-  if (!text || parseFloat(text) === 0) {
+  if (!text || /^-?0(\.0+)?$/.test(text.trim())) {
     return '';
   }
 

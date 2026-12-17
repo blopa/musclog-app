@@ -214,4 +214,31 @@ describe('EditFitnessDetailsModal body limits', () => {
 
     expect(screen.queryAllByRole('alert')).toHaveLength(0);
   });
+
+  it('allows saving when weight and height are cleared to empty strings', async () => {
+    await act(async () => {
+      render(
+        <EditFitnessDetailsModal
+          visible
+          onClose={onClose}
+          onSave={onSave}
+          initialData={initialData}
+        />
+      );
+    });
+
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText('editFitnessDetails.currentWeight'), {
+        target: { value: '' },
+      });
+      fireEvent.change(screen.getByLabelText('editFitnessDetails.height'), {
+        target: { value: '' },
+      });
+    });
+    await press(SAVE);
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ weight: '', height: '' }));
+    expect(onClose).toHaveBeenCalled();
+  });
 });

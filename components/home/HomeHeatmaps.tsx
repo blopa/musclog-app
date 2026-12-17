@@ -10,6 +10,7 @@ import {
   type ActivityStripRow,
 } from '@/components/charts/ActivityHeatmapStrip';
 import type { ActivityHeatmapSource } from '@/constants/settings';
+import { useAppLock } from '@/context/AppLockContext';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useActivityHeatmapDays } from '@/hooks/useActivityHeatmapDays';
 import { useSettings } from '@/hooks/useSettings';
@@ -170,13 +171,21 @@ type HomeHeatmapsProps = {
 
 export function HomeHeatmaps({ today }: HomeHeatmapsProps) {
   const { homeHeatmaps, homeHeatmapLayout } = useSettings();
+  const { isLocked } = useAppLock();
 
   if (homeHeatmaps === 'none') {
     return null;
   }
 
-  const sources: ActivityHeatmapSource[] =
+  const configuredSources: ActivityHeatmapSource[] =
     homeHeatmaps === 'both' ? ['workouts', 'nutrition'] : [homeHeatmaps];
+  const sources = configuredSources.filter((source) =>
+    source === 'workouts' ? !isLocked('workout') : !isLocked('nutrition')
+  );
+
+  if (sources.length === 0) {
+    return null;
+  }
 
   if (homeHeatmapLayout === 'compact') {
     return (

@@ -1,3 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { MACRO_STREAK_STATE } from '@/constants/misc';
 import { database } from '@/database/database-instance';
 import { encryptNutritionLogSnapshot } from '@/database/encryptionHelpers';
 import { KEEP_MEAL_TYPES } from '@/database/models/mealTypeTarget';
@@ -89,6 +92,10 @@ type LogOverrides = Partial<{
   timezone: string | null;
   type: string;
   amount: number;
+  portionId: string;
+  enteredUnit: string;
+  enteredAmount: number;
+  snapshotBasis: 'per_100g' | 'per_serving';
   groupId: string;
   loggedMealName: string;
   externalId: string;
@@ -102,6 +109,10 @@ function mockLog(overrides: LogOverrides = {}): NutritionLog {
     timezone = '+00:00',
     type = 'breakfast',
     amount = 100,
+    portionId,
+    enteredUnit,
+    enteredAmount,
+    snapshotBasis = 'per_100g',
     groupId,
     loggedMealName,
     externalId,
@@ -115,7 +126,9 @@ function mockLog(overrides: LogOverrides = {}): NutritionLog {
     timezone,
     type,
     amount,
-    portionId: undefined,
+    portionId,
+    enteredUnit,
+    enteredAmount,
     externalId,
     loggedFoodNameRaw: `cipher-name-${id}`,
     loggedCaloriesRaw: `cipher-cal-${id}`,
@@ -127,7 +140,7 @@ function mockLog(overrides: LogOverrides = {}): NutritionLog {
     loggedNutriscore: 'b',
     loggedEcoscore: 'c',
     loggedNovaGroup: 3,
-    snapshotBasis: 'per_100g',
+    snapshotBasis,
     groupId,
     loggedMealName,
     getNutrients: jest.fn().mockResolvedValue({
@@ -1007,5 +1020,149 @@ describe('NutritionService.getFavoriteFoods', () => {
     await NutritionService.getFavoriteFoods(15, 0);
 
     expect(extend).toHaveBeenCalledWith({ kind: 'take', count: 15 });
+  });
+});
+
+describe('NutritionService enteredUnit/enteredAmount sync and streak cache invalidation', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('copies enteredUnit and enteredAmount on transferNutritionLogs copy and invalidates streak', async () => {
+    const { created } = captureCreatedRecords();
+    const source = mockLog({ id: 'a', enteredUnit: 'cup', enteredAmount: 1.5 });
+
+    await NutritionService.transferNutritionLogs([source], 'copy', new Date(2026, 7, 1), 'lunch');
+
+    expect(created[0].enteredUnit).toBe('cup');
+    expect(created[0].enteredAmount).toBe(1.5);
+    expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+  });
+
+  it('copies enteredUnit and enteredAmount on duplicateNutritionLog and invalidates streak', async () => {
+    const original = mockLog({ id: 'a', enteredUnit: 'tbsp', enteredAmount: 2 });
+    const create = jest.fn(async (cb: (record: Record<string, unknown>) => void) => {
+      const record: Record<string, unknown> = {};
+      cb(record);
+      return record;
+    });
+    mockDatabase.get.mockReturnValue({
+      find: jest.fn().mockResolvedValue(original),
+      create,
+    } as any);
+
+    const copy = (await NutritionService.duplicateNutritionLog('a')) as unknown as Record<
+      string,
+      unknown
+    >;
+
+    expect(copy.enteredUnit).toBe('tbsp');
+    expect(copy.enteredAmount).toBe(2);
+    expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+  });
+
+  it('scales enteredAmount proportionally on splitNutritionLogsToDate and clears when not scalable', async () => {
+    const { created } = captureCreatedRecords();
+    const scalable = mockLog({ id: 'a', amount: 250, enteredUnit: 'ml', enteredAmount: 250 });
+    const unscalable = mockLog({ id: 'b', amount: 100, enteredUnit: 'ml', enteredAmount: 0 });
+    const scalableDraft = capturePreparedUpdate(scalable);
+    const unscalableDraft = capturePreparedUpdate(unscalable);
+
+    await NutritionService.splitNutritionLogsToDate(
+      [scalable, unscalable],
+      new Date(2026, 7, 1),
+      'snack',
+      40
+    );
+
+    expect(created[0].enteredUnit).toBe('ml');
+    expect(created[0].enteredAmount).toBeCloseTo(100);
+    expect(scalableDraft.enteredUnit).toBe('ml');
+    expect(scalableDraft.enteredAmount).toBeCloseTo(150);
+
+    expect(created[1].enteredUnit).toBeUndefined();
+    expect(created[1].enteredAmount).toBeUndefined();
+    expect(unscalableDraft.enteredUnit).toBeUndefined();
+    expect(unscalableDraft.enteredAmount).toBeUndefined();
+    expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+  });
+
+  it('scales enteredAmount proportionally in scaleMealNutritionLogsToTotalGrams', async () => {
+    const volumeLog = mockLog({ id: 'milk', amount: 250, enteredUnit: 'cup', enteredAmount: 1 });
+    const brokenVolume = mockLog({ id: 'oil', amount: 15, enteredUnit: 'tbsp', enteredAmount: 0 });
+    const volumeDraft = capturePreparedUpdate(volumeLog);
+    const brokenDraft = capturePreparedUpdate(brokenVolume);
+
+    await scaleMealNutritionLogsToTotalGrams(
+      [
+        { log: volumeLog, gramWeight: 250 },
+        { log: brokenVolume, gramWeight: 15 },
+      ],
+      530
+    );
+
+    expect(volumeDraft.enteredUnit).toBe('cup');
+    expect(volumeDraft.enteredAmount).toBeCloseTo(2);
+    expect(brokenDraft.enteredUnit).toBeUndefined();
+    expect(brokenDraft.enteredAmount).toBeUndefined();
+    expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+  });
+
+  it('preserves portionId for per_serving logs and syncs enteredUnit/enteredAmount in mergeDuplicateNutritionLogs', async () => {
+    const perServing = mockLog({
+      id: 'bar',
+      amount: 1,
+      portionId: 'serving-1',
+      snapshotBasis: 'per_serving',
+      enteredUnit: 'cup',
+      enteredAmount: 1,
+    });
+    const per100g = mockLog({
+      id: 'oats',
+      amount: 100,
+      portionId: 'scoop-1',
+      snapshotBasis: 'per_100g',
+      enteredUnit: 'cup',
+      enteredAmount: 1,
+    });
+    const dropped = mockLog({ id: 'dropped' });
+    const [servingDraft, gramsDraft] = [perServing, per100g].map(capturePreparedUpdate);
+    capturePreparedUpdate(dropped);
+
+    await NutritionService.mergeDuplicateNutritionLogs(
+      [
+        { log: perServing, newAmount: 3 },
+        { log: per100g, newAmount: 200, enteredUnit: 'cup', enteredAmount: 2 },
+      ],
+      [dropped]
+    );
+
+    expect(servingDraft.amount).toBe(3);
+    expect('portionId' in servingDraft).toBe(false);
+    expect(servingDraft.enteredUnit).toBeUndefined();
+    expect(servingDraft.enteredAmount).toBeUndefined();
+
+    expect(gramsDraft.amount).toBe(200);
+    expect(gramsDraft.portionId).toBeUndefined();
+    expect(gramsDraft.enteredUnit).toBe('cup');
+    expect(gramsDraft.enteredAmount).toBe(2);
+    expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+  });
+
+  it('invalidates MACRO_STREAK_STATE on deleteNutritionLog and deleteNutritionLogsBatch', async () => {
+    const log = {
+      id: 'del-1',
+      markAsDeleted: jest.fn(async () => undefined),
+    } as unknown as NutritionLog;
+    mockDatabase.get.mockReturnValue({ find: jest.fn().mockResolvedValue(log) } as any);
+
+    await NutritionService.deleteNutritionLog('del-1');
+    expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+
+    jest.clearAllMocks();
+    const batchLog = mockLog({ id: 'del-2' });
+    capturePreparedUpdate(batchLog);
+    await NutritionService.deleteNutritionLogsBatch([batchLog]);
+    expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
   });
 });

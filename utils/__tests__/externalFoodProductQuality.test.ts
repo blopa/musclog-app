@@ -167,12 +167,21 @@ describe('externalFoodProduct — source resolution and quality dispatch', () =>
   });
 
   describe('parseServingSizeFromProduct', () => {
-    it('prefers the grams inside parentheses over a leading non-gram amount', () => {
+    it('prefers the grams or ml (including decimals) inside parentheses over a leading count', () => {
       expect(parseServingSizeFromProduct({ serving_size: '1 bar (45 g)' })).toBe(45);
+      expect(parseServingSizeFromProduct({ serving_size: '2 slices (56.5g)' })).toBe(56.5);
+      expect(parseServingSizeFromProduct({ serving_size: '1 cup (240 ml)' })).toBe(240);
     });
 
-    it('falls back to the first number in the string', () => {
+    it('parses direct g/ml measurements including decimals', () => {
       expect(parseServingSizeFromProduct({ serving_size: '30g' })).toBe(30);
+      expect(parseServingSizeFromProduct({ serving_size: '56.5 g' })).toBe(56.5);
+      expect(parseServingSizeFromProduct({ serving_size: '240 ml' })).toBe(240);
+    });
+
+    it('returns default 100 when only a bare count with no g/ml unit is present', () => {
+      expect(parseServingSizeFromProduct({ serving_size: '1 bar' })).toBe(100);
+      expect(parseServingSizeFromProduct({ serving_size: '2 slices' })).toBe(100);
     });
 
     it('builds the string from the USDA servingSize fields when serving_size is absent', () => {

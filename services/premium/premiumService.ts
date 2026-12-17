@@ -431,12 +431,14 @@ export function refreshPremiumUsage(): Promise<PremiumResult<UsageSnapshot>> {
       return { ok: false, failure: 'invalid_response' };
     }
 
-    await savePremiumLocalState({
-      lastStatus: usage.status,
-      usedPct: usage.usedPct,
-      resetsAt: usage.resetsAt,
-      devices: usage.devices,
-    });
+    if (session.isCurrent(startedIn)) {
+      await savePremiumLocalState({
+        lastStatus: usage.status,
+        usedPct: usage.usedPct,
+        resetsAt: usage.resetsAt,
+        devices: usage.devices,
+      });
+    }
 
     return { ok: true, value: usage };
   });

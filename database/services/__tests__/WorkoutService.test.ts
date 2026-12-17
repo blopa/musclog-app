@@ -1053,6 +1053,120 @@ describe('WorkoutService', () => {
       expect(existingSet.prepareUpdate).not.toHaveBeenCalled();
       expect(mockDatabase.batch).not.toHaveBeenCalled();
     });
+
+    it('persists the recalculated totalVolume onto the workoutLog', async () => {
+      let updatedVolume: number | undefined;
+      const workoutLog = createMockWorkoutLog({
+        id: 'workout-1',
+        deletedAt: null,
+        totalVolume: 0,
+        calculateVolume: jest.fn().mockResolvedValue(1250),
+        update: jest.fn((cb: (r: any) => void) => {
+          const draft: any = { totalVolume: 0, updatedAt: 0 };
+          cb(draft);
+          updatedVolume = draft.totalVolume;
+          return Promise.resolve();
+        }),
+      });
+      const logExercise = createMockWorkoutLogExercise({
+        id: 'log-exercise-1',
+        workoutLogId: workoutLog.id,
+        exerciseId: 'ex-1',
+      });
+      const existingSet = createMockWorkoutLogSet({
+        id: 'set-1',
+        logExerciseId: logExercise.id,
+        prepareUpdate: jest.fn((cb: (r: any) => void) => {
+          cb({});
+          return {};
+        }),
+      });
+
+      mockDatabase.get.mockImplementation((table: string) => {
+        if (table === 'workout_logs') {
+          return collection({ find: jest.fn().mockResolvedValue(workoutLog) }) as never;
+        }
+        if (table === 'workout_log_exercises') {
+          return collection({ fetch: jest.fn().mockResolvedValue([logExercise]) }) as never;
+        }
+        if (table === 'workout_log_sets') {
+          return collection({ fetch: jest.fn().mockResolvedValue([existingSet]) }) as never;
+        }
+        return collection() as never;
+      });
+
+      const result = await WorkoutService.updateWorkoutSets('workout-1', [
+        { setId: 'set-1', reps: 10, weight: 100 },
+      ]);
+
+      expect(result).toEqual({ workoutLogId: 'workout-1', totalVolume: 1250 });
+      expect(workoutLog.update).toHaveBeenCalledTimes(1);
+      expect(updatedVolume).toBe(1250);
+    });
+  });
+
+  describe('updateWorkoutMetadata', () => {
+    it('rejects when completedAt is earlier than startedAt', async () => {
+      const workoutLog = createMockWorkoutLog({
+        id: 'workout-1',
+        startedAt: 2000,
+        completedAt: 3000,
+        deletedAt: null,
+      });
+      mockDatabase.get.mockReturnValue(
+        collection({ find: jest.fn().mockResolvedValue(workoutLog) }) as never
+      );
+
+      await expect(
+        WorkoutService.updateWorkoutMetadata('workout-1', {
+          startedAt: 5000,
+          completedAt: 4000,
+        })
+      ).rejects.toThrow('Completed time cannot be before start time');
+      expect(workoutLog.update).not.toHaveBeenCalled();
+    });
+
+    it('rejects when updating startedAt past an existing completedAt', async () => {
+      const workoutLog = createMockWorkoutLog({
+        id: 'workout-1',
+        startedAt: 2000,
+        completedAt: 3000,
+        deletedAt: null,
+      });
+      mockDatabase.get.mockReturnValue(
+        collection({ find: jest.fn().mockResolvedValue(workoutLog) }) as never
+      );
+
+      await expect(
+        WorkoutService.updateWorkoutMetadata('workout-1', { startedAt: 4000 })
+      ).rejects.toThrow('Completed time cannot be before start time');
+      expect(workoutLog.update).not.toHaveBeenCalled();
+    });
+
+    it('updates timestamps when completedAt >= startedAt', async () => {
+      const draft: any = { startedAt: 1000, completedAt: 2000, updatedAt: 0 };
+      const workoutLog = createMockWorkoutLog({
+        id: 'workout-1',
+        startedAt: 1000,
+        completedAt: 2000,
+        deletedAt: null,
+        update: jest.fn((cb: (r: any) => void) => {
+          cb(draft);
+          return Promise.resolve();
+        }),
+      });
+      mockDatabase.get.mockReturnValue(
+        collection({ find: jest.fn().mockResolvedValue(workoutLog) }) as never
+      );
+
+      await WorkoutService.updateWorkoutMetadata('workout-1', {
+        startedAt: 3000,
+        completedAt: 3000,
+      });
+
+      expect(draft.startedAt).toBe(3000);
+      expect(draft.completedAt).toBe(3000);
+    });
   });
 
   describe('reorderWorkoutLogExercises', () => {
@@ -1358,6 +1472,37 @@ describe('WorkoutService', () => {
       await expect(WorkoutService.getWorkoutWithDetails('workout-1')).rejects.toThrow(
         'Workout log has been deleted'
       );
+    });
+
+    it('queries exercises without filtering out soft-deleted records', async () => {
+      const workoutLog = createMockWorkoutLog({ id: 'workout-1', deletedAt: null });
+      const logExercise = createMockWorkoutLogExercise({ id: 'le-1', exerciseId: 'ex-deleted' });
+      const deletedExercise = createMockExercise({ id: 'ex-deleted', deletedAt: 12345 });
+      const exercisesQuery = jest.fn().mockReturnValue({
+        fetch: jest.fn().mockResolvedValue([deletedExercise]),
+      });
+
+      mockDatabase.get.mockImplementation((table: string) => {
+        if (table === 'workout_logs') {
+          return collection({ find: jest.fn().mockResolvedValue(workoutLog) }) as any;
+        }
+        if (table === 'workout_log_exercises') {
+          return collection({ fetch: jest.fn().mockResolvedValue([logExercise]) }) as any;
+        }
+        if (table === 'workout_log_sets') {
+          return collection({ fetch: jest.fn().mockResolvedValue([]) }) as any;
+        }
+        if (table === 'exercises') {
+          return { query: exercisesQuery } as any;
+        }
+        return collection() as any;
+      });
+
+      const result = await WorkoutService.getWorkoutWithDetails('workout-1');
+
+      expect(result.exercises).toEqual([deletedExercise]);
+      const clauses = exercisesQuery.mock.calls[0];
+      expect(clauses.some((c: any) => c.field === 'deleted_at')).toBe(false);
     });
   });
 

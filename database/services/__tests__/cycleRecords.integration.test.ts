@@ -142,6 +142,27 @@ describe('CyclePeriodService', () => {
     await CyclePeriodService.setExcluded(period.id, true);
     expect((await livePeriods(cycleId))[0].excludedFromStats).toBe(true);
   });
+
+  it('preserves existing endDate when update() sets endKind without endDate, and normalizes endDate', async () => {
+    const cycleId = await newCycle();
+    const created = await CyclePeriodService.create(cycleId, {
+      startDate: day(1) + 12 * 3600 * 1000,
+      endDate: day(5) + 15 * 3600 * 1000,
+      endKind: 'logged',
+    });
+    expect(created.startDate).toBe(day(1));
+    expect(created.endDate).toBe(day(5));
+
+    const kindOnly = await CyclePeriodService.update(created.id, { endKind: 'estimated' });
+    expect(kindOnly.endDate).toBe(day(5));
+    expect(kindOnly.endKind).toBe('estimated');
+
+    const normalizedEnd = await CyclePeriodService.update(created.id, {
+      endDate: day(6) + 18 * 3600 * 1000,
+    });
+    expect(normalizedEnd.endDate).toBe(day(6));
+    expect(normalizedEnd.endKind).toBe('logged');
+  });
 });
 
 describe('CycleDayLogService', () => {

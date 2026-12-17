@@ -12,6 +12,7 @@ import {
   subscribeCoachReplyEvents,
 } from '@/services/coachReplyStore';
 import {
+  cancelCoachReply,
   consumeRestoredComposerText,
   persistCoachReply,
   recoverInterruptedCoachReply,
@@ -622,6 +623,45 @@ describe('coachReplyStream', () => {
           { kind: 'body' },
         ]),
       });
+    });
+  });
+
+  describe('cancelCoachReply', () => {
+    it('prevents an in-flight reply for the cleared context from persisting or emitting events', async () => {
+      let finish!: (value: unknown) => void;
+      mockSendCoachMessage.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      const { events, unsubscribe } = collectEvents();
+
+      const running = startCoachReply(chatJob({ context: 'general' }));
+      expect(isCoachReplyBusy()).toBe(true);
+
+      await cancelCoachReply('general');
+
+      expect(isCoachReplyBusy()).toBe(false);
+      expect(getCoachReplySnapshot()).toBeNull();
+      expect(await AsyncStorage.getItem(COACH_REPLY_JOURNAL)).toBeNull();
+
+      finish({ msg4User: 'Late reply', sumMsg: 'Late reply' });
+      await running;
+      unsubscribe();
+
+      expect(mockSaveMessage).not.toHaveBeenCalled();
+      expect(events).toEqual([]);
+    });
+
+    it('leaves an active reply for a different context running', async () => {
+      let finish!: (value: unknown) => void;
+      mockSendCoachMessage.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+
+      const running = startCoachReply(chatJob({ context: 'nutrition' }));
+      await cancelCoachReply('general');
+
+      expect(isCoachReplyBusy()).toBe(true);
+
+      finish({ msg4User: 'Still saved', sumMsg: 'Still saved' });
+      await running;
+
+      expect(mockSaveMessage).toHaveBeenCalledTimes(1);
     });
   });
 });

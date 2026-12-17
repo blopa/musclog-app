@@ -4,6 +4,7 @@
 
 import { act, renderHook } from '@testing-library/react';
 
+import { detectBarcodes } from '@/utils/file';
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
 import { base44Encode } from '@/utils/optical/base44';
 import { type FrameHeader, packFrame } from '@/utils/optical/frameProtocol';
@@ -99,5 +100,34 @@ describe('useBarcodeScanner optical stream detection', () => {
     act(() => hook.result.current.handleLiveBarcodeScanned(frame({ seq: 3 })));
     act(() => hook.result.current.handleLiveBarcodeScanned(frame({ seq: 4 })));
     expect(hook.result.current.isOpticalStreamDetected).toBe(true);
+  });
+
+  it('ignores live frames while processBarcodeImage is decoding a captured photo', async () => {
+    let resolveDetect!: (value: string | null) => void;
+    jest.mocked(detectBarcodes).mockReturnValueOnce(
+      new Promise<string | null>((resolve) => {
+        resolveDetect = resolve;
+      })
+    );
+    const { hook, onBarcodeScanned, onClose } = setup();
+
+    let pendingImage!: Promise<void>;
+    act(() => {
+      pendingImage = hook.result.current.processBarcodeImage('file:///photo.jpg');
+    });
+
+    expect(hook.result.current.isSearchingBarcodeRef.current).toBe(true);
+
+    act(() => hook.result.current.handleLiveBarcodeScanned({ data: '1111111111111' }));
+    expect(onBarcodeScanned).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveDetect('2222222222222');
+      await pendingImage;
+    });
+
+    expect(onBarcodeScanned).toHaveBeenCalledTimes(1);
+    expect(onBarcodeScanned).toHaveBeenCalledWith('2222222222222');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

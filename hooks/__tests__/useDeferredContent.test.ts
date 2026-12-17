@@ -82,4 +82,30 @@ describe('useDeferredContent', () => {
     expect(cancelIdleCallbackMock).toHaveBeenCalledWith(scheduledId);
     expect(pendingCallbacks.size).toBe(0);
   });
+
+  it('falls back to setTimeout when requestIdleCallback is unavailable (e.g. Safari)', () => {
+    jest.useFakeTimers();
+    idleGlobals.requestIdleCallback = undefined;
+    idleGlobals.cancelIdleCallback = undefined;
+
+    try {
+      const { result, unmount } = renderHook(() => useDeferredContent());
+
+      expect(result.current).toBe(false);
+
+      act(() => {
+        jest.advanceTimersByTime(0);
+      });
+
+      expect(result.current).toBe(true);
+
+      const second = renderHook(() => useDeferredContent());
+      second.unmount();
+      act(() => {
+        jest.advanceTimersByTime(0);
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

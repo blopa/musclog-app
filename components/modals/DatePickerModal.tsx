@@ -14,7 +14,7 @@ import {
   subMonths,
 } from 'date-fns';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, View, type ViewStyle } from 'react-native';
 
@@ -83,12 +83,12 @@ export function DatePickerModal({
     () => new Map()
   );
 
-  const syncPickerState = () => {
+  const syncPickerState = useCallback(() => {
     setCurrentMonth(selectedDate);
     setTempSelectedDate(selectedDate);
     setSelectedYear(getYear(selectedDate));
     setSelectedMonthIndex(getMonth(selectedDate));
-  };
+  }, [selectedDate]);
 
   const today = new Date();
   const currentLanguage = (i18n.language || DEFAULT_LANG) as LanguageKeys;

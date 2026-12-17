@@ -34,6 +34,8 @@ import { ListGroup } from '@/components/theme/ListGroup';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { APP_LOCK_SCOPES } from '@/constants/settings';
+import { useAppLock } from '@/context/AppLockContext';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -76,6 +78,22 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const theme = useTheme();
   const errorInk = useSkinInk('error');
   const { t } = useTranslation();
+  const { isLocked, unlock } = useAppLock();
+  const hasLockedArea = APP_LOCK_SCOPES.some((scope) => isLocked(scope));
+
+  const requireUnlockedArea = useCallback(
+    async (onUnlocked: () => void) => {
+      if (!hasLockedArea) {
+        onUnlocked();
+        return;
+      }
+
+      if (await unlock()) {
+        onUnlocked();
+      }
+    },
+    [hasLockedArea, unlock]
+  );
 
   const {
     requireExportEncryption: debouncedRequireExportEncryption,
@@ -123,6 +141,13 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       return;
     }
 
+    if (hasLockedArea) {
+      const unlocked = await unlock();
+      if (!unlocked) {
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       await exportDatabase(encryptionPhrase || undefined, { includeDeletedRecords });
@@ -140,6 +165,8 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
     encryptionPhrase,
     includeDeletedRecords,
     debouncedRequireExportEncryption,
+    hasLockedArea,
+    unlock,
     t,
     setEncryptionPhraseError,
     setEncryptionPhraseValue,
@@ -231,10 +258,9 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const onAdvancedDataManagementConfirmed = useCallback(async () => {
     setAdvancedDataConfirmModalVisible(false);
     try {
-      const hasHardware = await LocalAuthentication.hasHardwareAsync();
-      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+      const level = await LocalAuthentication.getEnrolledLevelAsync();
 
-      if (hasHardware && isEnrolled) {
+      if (level !== LocalAuthentication.SecurityLevel.NONE) {
         const result = await LocalAuthentication.authenticateAsync({
           promptMessage: t('settings.advancedSettings.biometricAuthPrompt'),
         });
@@ -247,6 +273,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       }
     } catch (error) {
       handleError(error, 'DataSettingsModal.onAdvancedDataManagementConfirmed.biometrics');
+      return;
     }
 
     handleChange('advancedDataManagement', true);
@@ -293,7 +320,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
               icon={<Database size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
               title={t('settings.advancedSettings.manageLocalBackups')}
               subtitle={t('settings.advancedSettings.manageLocalBackupsSubtitle')}
-              onPress={() => setLocalBackupsModalVisible(true)}
+              onPress={() => void requireUnlockedArea(() => setLocalBackupsModalVisible(true))}
             />
             {isStorageUsageSupported() ? (
               <SettingsCard
@@ -313,7 +340,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
               icon={<ScanLine size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
               title={t('settings.advancedSettings.opticalTransfer')}
               subtitle={t('settings.advancedSettings.opticalTransferSubtitle')}
-              onPress={() => setOpticalTransferVisible(true)}
+              onPress={() => void requireUnlockedArea(() => setOpticalTransferVisible(true))}
             />
             <SettingsCard
               icon={<FileUp size={theme.iconSize.xl} color={theme.colors.accent.primary} />}

@@ -158,7 +158,7 @@ export function calculateAverage1RM(weight: number, reps: number, rir: number = 
 
   formulas.forEach((formula) => {
     const oneRM = calculate1RM(weight, reps, formula, rir);
-    if (oneRM !== null) {
+    if (oneRM !== null && Number.isFinite(oneRM) && oneRM > 0) {
       total1RM += oneRM;
       validFormulas++;
     }
@@ -196,7 +196,12 @@ export function calculate1RM(
   try {
     switch (formula) {
       case 'Brzycki': {
-        return weight / (1.0278 - 0.0278 * adjustedReps);
+        const denominator = 1.0278 - 0.0278 * adjustedReps;
+        if (denominator <= 0) {
+          return null;
+        }
+
+        return weight / denominator;
       }
 
       case 'Epley': {
@@ -204,7 +209,12 @@ export function calculate1RM(
       }
 
       case 'Lander': {
-        return weight / (1.013 - 0.0267123 * adjustedReps);
+        const denominator = 1.013 - 0.0267123 * adjustedReps;
+        if (denominator <= 0) {
+          return null;
+        }
+
+        return weight / denominator;
       }
 
       case 'Lombardi': {

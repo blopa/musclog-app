@@ -124,6 +124,18 @@ describe('iOS metric sync: active energy is never read', () => {
       expect.anything()
     );
   });
+
+  it('still reads HealthKit metrics when authorizationStatusFor reports notDetermined for reads', async () => {
+    mockAuthorization.mockReturnValue(0);
+    weightSamples = [sample('read-with-unknown-status', 78.5)];
+
+    const counts = await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    expect(counts.written).toBe(1);
+    const rows = await allMetrics('weight');
+    expect(rows).toHaveLength(1);
+    expect((await rows[0].getDecrypted()).value).toBe(78.5);
+  });
 });
 
 describe('iOS metric sync: deleted and edited rows', () => {

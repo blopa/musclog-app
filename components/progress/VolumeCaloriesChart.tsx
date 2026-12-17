@@ -4,11 +4,13 @@ import { Text, View } from 'react-native';
 
 import { BarLineChart } from '@/components/charts/BarLineChart';
 import { SkinPressable } from '@/components/skin/SkinBox';
+import type { Units } from '@/constants/settings';
 import { CorrelationPoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
+import { kgToDisplay } from '@/utils/unitConversion';
 
 import { ProgressChartSection } from './ProgressChartSection';
 
@@ -23,7 +25,8 @@ export function VolumeCaloriesChart({ allData, units }: VolumeCaloriesChartProps
   const { toDisplay, unitLabel } = useEnergyUnit();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
   const data = (allData && allData[aggregation]) || [];
-  const weightLabel = units === 'imperial' ? 'lbs' : 'kg';
+  const resolvedUnits: Units = units === 'imperial' ? 'imperial' : 'metric';
+  const weightLabel = resolvedUnits === 'imperial' ? 'lbs' : 'kg';
 
   if (!data || data.length === 0) {
     return (
@@ -54,7 +57,7 @@ export function VolumeCaloriesChart({ allData, units }: VolumeCaloriesChartProps
     );
   }
 
-  const maxVol = Math.max(...data.map((d) => d.weeklyVolume), 1);
+  const maxVol = Math.max(...data.map((d) => kgToDisplay(d.weeklyVolume, resolvedUnits)), 1);
   const maxCal = Math.max(...data.map((d) => toDisplay(d.dailyCalories)), 1);
   const xAxisLabels = getXAxisLabels(
     data.map((d) => ({ x: d.date })),
@@ -85,7 +88,7 @@ export function VolumeCaloriesChart({ allData, units }: VolumeCaloriesChartProps
       <BarLineChart
         data={data.map((d, i) => ({
           x: i,
-          steps: d.weeklyVolume,
+          steps: kgToDisplay(d.weeklyVolume, resolvedUnits),
           heartRate: toDisplay(d.dailyCalories),
         }))}
         height={250}

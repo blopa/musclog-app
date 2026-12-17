@@ -42,6 +42,7 @@ jest.mock('@/database/services/WorkoutService', () => ({
     completeWorkout: jest.fn(),
     getWorkoutWithDetails: jest.fn(),
     startFreeWorkout: jest.fn(),
+    updateWorkoutMetadata: jest.fn(),
     updateWorkoutSets: jest.fn(),
   },
 }));
@@ -353,6 +354,35 @@ describe('processParsedWorkouts', () => {
       expect.arrayContaining([expect.objectContaining({ exerciseId: expect.any(String) })])
     );
     warn.mockRestore();
+  });
+
+  it('applies parsed workout date and duration metadata after completion', async () => {
+    await processParsedWorkouts([
+      {
+        title: 'Imported Push Day',
+        date: '2026-08-12',
+        duration: 45,
+        exercises: [{ name: 'Bench Press', sets: [{ reps: 8, weight: 80 }] }],
+      } as any,
+    ]);
+
+    const expectedStart = new Date(2026, 7, 12, 0, 0, 0, 0).getTime();
+    expect(mockWorkoutService.updateWorkoutMetadata).toHaveBeenCalledWith('imported-workout', {
+      startedAt: expectedStart,
+      completedAt: expectedStart + 45 * 60_000,
+    });
+  });
+
+  it('skips metadata date update when parsed date is invalid and duration is absent', async () => {
+    await processParsedWorkouts([
+      {
+        title: 'Imported Push Day',
+        date: 'not-a-date',
+        exercises: [{ name: 'Bench Press', sets: [{ reps: 8, weight: 80 }] }],
+      } as any,
+    ]);
+
+    expect(mockWorkoutService.updateWorkoutMetadata).not.toHaveBeenCalled();
   });
 });
 

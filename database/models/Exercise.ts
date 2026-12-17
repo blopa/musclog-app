@@ -81,18 +81,29 @@ export default class Exercise extends Model {
     if (activeLogExercises.length > 0) {
       const workoutLogIds = [
         ...new Set(activeLogExercises.map((le: WorkoutLogExercise) => le.workoutLogId)),
-      ];
-      const workoutLogs = await this.collections
-        .get<WorkoutLog>('workout_logs')
-        .query(Q.where('id', Q.oneOf(workoutLogIds as string[])))
-        .fetch();
+      ].filter(Boolean);
 
-      const hasCompletedWorkouts = workoutLogs.some((log: WorkoutLog) => log.completedAt !== null);
+      if (workoutLogIds.length > 0) {
+        const CHUNK_SIZE = 300;
+        const workoutLogs: WorkoutLog[] = [];
+        const workoutLogsCollection = this.collections.get<WorkoutLog>('workout_logs');
 
-      if (hasCompletedWorkouts) {
-        throw new Error(
-          'Cannot delete exercise that is referenced in completed workout logs. Historical data must be preserved.'
-        );
+        for (let index = 0; index < workoutLogIds.length; index += CHUNK_SIZE) {
+          const chunk = workoutLogIds.slice(index, index + CHUNK_SIZE);
+          workoutLogs.push(
+            ...(await workoutLogsCollection
+              .query(Q.where('id', Q.oneOf(chunk)), Q.where('deleted_at', Q.eq(null)))
+              .fetch())
+          );
+        }
+
+        const hasCompletedWorkouts = workoutLogs.some((log: WorkoutLog) => log.completedAt != null);
+
+        if (hasCompletedWorkouts) {
+          throw new Error(
+            'Cannot delete exercise that is referenced in completed workout logs. Historical data must be preserved.'
+          );
+        }
       }
     }
 

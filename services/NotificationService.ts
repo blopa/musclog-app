@@ -40,6 +40,23 @@ import {
   UNFINISHED_WORKOUT_DELAY_MINUTES,
 } from '@/utils/notificationPolicy';
 
+function withAndroidChannel(
+  trigger: Notifications.NotificationTriggerInput,
+  channelId: string
+): Notifications.NotificationTriggerInput {
+  if (trigger === null) {
+    return Platform.select<Notifications.NotificationTriggerInput>({
+      android: { channelId },
+      default: null,
+    });
+  }
+
+  return {
+    ...trigger,
+    ...Platform.select({ android: { channelId: trigger.channelId ?? channelId } }),
+  } as Notifications.NotificationTriggerInput;
+}
+
 export class NotificationService {
   private static isConfigured = false;
 
@@ -218,7 +235,7 @@ export class NotificationService {
           },
         }),
       },
-      trigger,
+      trigger: withAndroidChannel(trigger, channelId),
     });
   }
 
@@ -283,7 +300,10 @@ export class NotificationService {
           },
         }),
       } as Notifications.NotificationContentInput,
-      trigger: null,
+      trigger: Platform.select<Notifications.NotificationTriggerInput>({
+        android: { channelId: 'workout-active' },
+        default: null,
+      }),
     });
   }
 
@@ -325,7 +345,10 @@ export class NotificationService {
           },
         }),
       },
-      trigger: null,
+      trigger: Platform.select<Notifications.NotificationTriggerInput>({
+        android: { channelId },
+        default: null,
+      }),
     });
   }
 
@@ -370,7 +393,10 @@ export class NotificationService {
           },
         }),
       } as Notifications.NotificationContentInput,
-      trigger: null,
+      trigger: Platform.select<Notifications.NotificationTriggerInput>({
+        android: { channelId: 'workout-active' },
+        default: null,
+      }),
     });
   }
 
@@ -441,6 +467,9 @@ export class NotificationService {
           trigger: {
             type: Notifications.SchedulableTriggerInputTypes.DATE,
             date: reminder.date,
+            ...Platform.select({
+              android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
+            }),
           },
         });
       })
@@ -481,6 +510,9 @@ export class NotificationService {
       SettingsService.get(SETTINGS.restAlertSound).then((sound) => sound === 'on'),
       SettingsService.get(SETTINGS.restHeadsUpSeconds),
     ]);
+    const restChannelId = withSound
+      ? NOTIFICATION_CHANNELS.restTimer
+      : NOTIFICATION_CHANNELS.restTimerQuiet;
     const content = {
       title: i18n.t('notifications.types.restTimerAlert.title'),
       body: i18n.t('notifications.types.restTimerAlert.body'),
@@ -490,9 +522,7 @@ export class NotificationService {
       ...Platform.select({
         // Android fixes a channel's sound at creation, so "no chime" is a different channel.
         android: {
-          channelId: withSound
-            ? NOTIFICATION_CHANNELS.restTimer
-            : NOTIFICATION_CHANNELS.restTimerQuiet,
+          channelId: restChannelId,
         },
         ios: { interruptionLevel: 'timeSensitive' as const },
       }),
@@ -504,6 +534,7 @@ export class NotificationService {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: restSeconds,
+        ...Platform.select({ android: { channelId: restChannelId } }),
       },
     });
 
@@ -522,6 +553,9 @@ export class NotificationService {
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
           seconds: restSeconds - headsUpSeconds,
+          ...Platform.select({
+            android: { channelId: NOTIFICATION_CHANNELS.restTimerQuiet },
+          }),
         },
       });
     }
@@ -533,6 +567,7 @@ export class NotificationService {
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
           seconds: restSeconds + REST_REPEAT_DELAY_SECONDS,
+          ...Platform.select({ android: { channelId: restChannelId } }),
         },
       });
     }
@@ -553,6 +588,9 @@ export class NotificationService {
     }
 
     await this.cancelWorkTimerNotification();
+    const workChannelId = withSound
+      ? NOTIFICATION_CHANNELS.restTimer
+      : NOTIFICATION_CHANNELS.restTimerQuiet;
     await Notifications.scheduleNotificationAsync({
       identifier: WORK_TIMER_NOTIFICATION_ID,
       content: {
@@ -562,9 +600,7 @@ export class NotificationService {
         sound: withSound,
         ...Platform.select({
           android: {
-            channelId: withSound
-              ? NOTIFICATION_CHANNELS.restTimer
-              : NOTIFICATION_CHANNELS.restTimerQuiet,
+            channelId: workChannelId,
           },
           ios: { interruptionLevel: 'timeSensitive' as const },
         }),
@@ -572,6 +608,7 @@ export class NotificationService {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds,
+        ...Platform.select({ android: { channelId: workChannelId } }),
       },
     });
   }
@@ -628,6 +665,9 @@ export class NotificationService {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: SNOOZE_MINUTES * 60,
+        ...Platform.select({
+          android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
+        }),
       },
     });
   }
@@ -659,6 +699,9 @@ export class NotificationService {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: UNFINISHED_WORKOUT_DELAY_MINUTES * 60,
+        ...Platform.select({
+          android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
+        }),
       },
     });
   }
@@ -723,7 +766,13 @@ export class NotificationService {
           android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
         }),
       },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date,
+        ...Platform.select({
+          android: { channelId: NOTIFICATION_CHANNELS.workoutReminders },
+        }),
+      },
     });
   }
 
@@ -778,6 +827,9 @@ export class NotificationService {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: secondsUntilFire,
+        ...Platform.select({
+          android: { channelId: NOTIFICATION_CHANNELS.default },
+        }),
       },
     });
   }
@@ -819,6 +871,7 @@ export class NotificationService {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: delaySeconds,
+        ...Platform.select({ android: { channelId: NOTIFICATION_CHANNELS.restTimer } }),
       },
     });
   }
@@ -851,6 +904,7 @@ export class NotificationService {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: delaySeconds,
+        ...Platform.select({ android: { channelId: 'default' } }),
       },
     });
   }

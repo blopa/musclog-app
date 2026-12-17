@@ -1,7 +1,9 @@
 import { Q, type Query } from '@nozbe/watermelondb';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { differenceInCalendarDays } from 'date-fns';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
+import { MACRO_STREAK_STATE } from '@/constants/misc';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { dayRangeClauses } from '@/database/dayKeyQuery';
@@ -99,6 +101,22 @@ function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
 }
 
+function invalidateMacroStreakCache(): void {
+  void AsyncStorage.removeItem(MACRO_STREAK_STATE).catch(() => {});
+}
+
+function hasScalableEnteredVolume(log: NutritionLog): log is NutritionLog & {
+  enteredUnit: string;
+  enteredAmount: number;
+} {
+  return (
+    Boolean(log.enteredUnit) &&
+    typeof log.enteredAmount === 'number' &&
+    Number.isFinite(log.enteredAmount) &&
+    log.enteredAmount > 0
+  );
+}
+
 function publishNutritionChanges(
   label: string,
   {
@@ -107,6 +125,7 @@ function publishNutritionChanges(
   }: { updated?: readonly NutritionLog[]; deleted?: readonly NutritionLog[] }
 ): void {
   triggerWidgetUpdate();
+  invalidateMacroStreakCache();
   if (updated.length > 0) {
     void exportLogsToHealthPlatform(updated, label);
   }
@@ -139,11 +158,19 @@ export async function scaleMealNutritionLogsToTotalGrams(
 
   const prepared = await Promise.all(
     entries.map(async ({ log, gramWeight }) => {
+      const scaledVolume = hasScalableEnteredVolume(log)
+        ? {
+            enteredUnit: log.enteredUnit,
+            enteredAmount: roundToDecimalPlaces(log.enteredAmount * ratio, 6),
+          }
+        : { enteredUnit: undefined, enteredAmount: undefined };
+
       if (gramWeight <= 0) {
         return {
           log,
           newAmount: roundToDecimalPlaces(log.amount * ratio, 6),
           portionId: log.portionId,
+          ...scaledVolume,
         };
       }
 
@@ -169,17 +196,19 @@ export async function scaleMealNutritionLogsToTotalGrams(
         newAmount = roundToDecimalPlaces(newGramWeight, 6);
       }
 
-      return { log, newAmount, portionId };
+      return { log, newAmount, portionId, ...scaledVolume };
     })
   );
 
   await database.write(async () => {
     const now = Date.now();
     await database.batch(
-      ...prepared.map(({ log, newAmount, portionId }) =>
+      ...prepared.map(({ log, newAmount, portionId, enteredUnit, enteredAmount }) =>
         log.prepareUpdate((record) => {
           record.amount = newAmount;
           record.portionId = portionId;
+          record.enteredUnit = enteredUnit;
+          record.enteredAmount = enteredAmount;
           record.updatedAt = now;
         })
       )
@@ -680,16 +709,26 @@ export class NutritionService {
   }
 
   static async mergeDuplicateNutritionLogs(
-    toUpdate: { log: NutritionLog; newAmount: number }[],
+    toUpdate: {
+      log: NutritionLog;
+      newAmount: number;
+      enteredUnit?: string;
+      enteredAmount?: number;
+    }[],
     toDelete: NutritionLog[]
   ): Promise<void> {
     const now = Date.now();
     await database.write(async () => {
       await database.batch(
-        ...toUpdate.map(({ log, newAmount }) =>
+        ...toUpdate.map(({ log, newAmount, enteredUnit, enteredAmount }) =>
           log.prepareUpdate((record) => {
             record.amount = newAmount;
-            record.portionId = undefined;
+            if (log.snapshotBasis !== 'per_serving') {
+              record.portionId = undefined;
+            }
+
+            record.enteredUnit = enteredUnit;
+            record.enteredAmount = enteredAmount;
             record.updatedAt = now;
           })
         ),
@@ -764,6 +803,8 @@ export class NutritionService {
             record.type = type;
             record.amount = log.amount;
             record.portionId = log.portionId;
+            record.enteredUnit = log.enteredUnit;
+            record.enteredAmount = log.enteredAmount;
             record.loggedFoodNameRaw = log.loggedFoodNameRaw;
             record.loggedCaloriesRaw = log.loggedCaloriesRaw;
             record.loggedProteinRaw = log.loggedProteinRaw;
@@ -907,12 +948,15 @@ export class NutritionService {
         ...logs.map((log) => {
           const created = database.get<NutritionLog>('nutrition_logs').prepareCreate((record) => {
             const consumed = reanchoredOnDay(log, targetDate);
+            const scalable = hasScalableEnteredVolume(log);
             record.foodId = log.foodId;
             record.date = consumed.timestamp;
             record.timezone = consumed.timezone;
             record.type = targetMealType;
             record.amount = log.amount * splitRatio;
             record.portionId = log.portionId;
+            record.enteredUnit = scalable ? log.enteredUnit : undefined;
+            record.enteredAmount = scalable ? log.enteredAmount * splitRatio : undefined;
             record.loggedFoodNameRaw = log.loggedFoodNameRaw;
             record.loggedCaloriesRaw = log.loggedCaloriesRaw;
             record.loggedProteinRaw = log.loggedProteinRaw;
@@ -935,7 +979,10 @@ export class NutritionService {
         }),
         ...logs.map((log) =>
           log.prepareUpdate((record) => {
+            const scalable = hasScalableEnteredVolume(log);
             record.amount = log.amount * remainRatio;
+            record.enteredUnit = scalable ? log.enteredUnit : undefined;
+            record.enteredAmount = scalable ? log.enteredAmount * remainRatio : undefined;
             record.updatedAt = now;
           })
         )
@@ -1218,6 +1265,8 @@ export class NutritionService {
         log.foodId = originalLog.foodId;
         log.amount = originalLog.amount;
         log.portionId = originalLog.portionId;
+        log.enteredUnit = originalLog.enteredUnit;
+        log.enteredAmount = originalLog.enteredAmount;
         log.type = originalLog.type;
         log.date = originalLog.date;
         log.timezone = originalLog.timezone;

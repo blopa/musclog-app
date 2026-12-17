@@ -64,6 +64,12 @@ export function BodyCompProteinChart({ allData, units }: BodyCompProteinChartPro
   const xMax = Math.max(...scatterData.map((d) => d.x));
   const yMin = Math.min(...scatterData.map((d) => d.y));
   const yMax = Math.max(...scatterData.map((d) => d.y));
+  const xDomainMin = xMin * 0.9;
+  const xDomainMax = xMax * 1.1;
+  const xSpan = xDomainMax - xDomainMin;
+  const chartXDomain: [number, number] =
+    xSpan > 0 ? [xDomainMin, xDomainMax] : [xDomainMin - 1, xDomainMax + 1];
+  const projectTrendX = (x: number) => (xSpan > 0 ? ((x - xDomainMin) / xSpan) * 300 : 150);
 
   const n = scatterData.length;
   const sumX = scatterData.reduce((acc, d) => acc + d.x, 0);
@@ -126,7 +132,7 @@ export function BodyCompProteinChart({ allData, units }: BodyCompProteinChartPro
           data={scatterData}
           xKey="x"
           yKeys={['y']}
-          domain={{ x: [xMin * 0.9, xMax * 1.1], y: [yMin - 0.5, yMax + 0.5] }}
+          domain={{ x: chartXDomain, y: [yMin - 0.5, yMax + 0.5] }}
           axisOptions={{
             labelColor: 'transparent',
           }}
@@ -138,11 +144,11 @@ export function BodyCompProteinChart({ allData, units }: BodyCompProteinChartPro
                 points={
                   [
                     {
-                      x: ((trendLineData[0].x - xMin * 0.9) / (xMax * 1.1 - xMin * 0.9)) * 300,
+                      x: projectTrendX(trendLineData[0].x),
                       y: ((yMax + 0.5 - trendLineData[0].y) / (yMax - yMin + 1)) * 250,
                     },
                     {
-                      x: ((trendLineData[1].x - xMin * 0.9) / (xMax * 1.1 - xMin * 0.9)) * 300,
+                      x: projectTrendX(trendLineData[1].x),
                       y: ((yMax + 0.5 - trendLineData[1].y) / (yMax - yMin + 1)) * 250,
                     },
                   ] as any

@@ -105,100 +105,112 @@ export function WidgetSync() {
       handleError(error, 'widgets.refresh', { showSnackbar: false });
     };
 
-    const nutritionQueue = createWidgetRefreshQueue(
-      async () => {
-        await waitForDbReady();
-        const date = new Date();
-        const [nutrients, goal] = await Promise.all([
-          NutritionService.getDailyNutrients(date),
-          NutritionGoalService.getGoalForDate(date),
-        ]);
-        const resolved = goal ? ((await NutritionTargetService.resolve(goal, date)) ?? goal) : null;
-        return {
-          date,
-          snapshot: buildNutritionWidgetSnapshot({
+    const buildQueues = () => ({
+      nutrition: createWidgetRefreshQueue(
+        async () => {
+          await waitForDbReady();
+          const date = new Date();
+          const [nutrients, goal] = await Promise.all([
+            NutritionService.getDailyNutrients(date),
+            NutritionGoalService.getGoalForDate(date),
+          ]);
+          const resolved = goal
+            ? ((await NutritionTargetService.resolve(goal, date)) ?? goal)
+            : null;
+          return {
             date,
-            nutrients,
-            goal: resolved,
-            palette,
-            locale,
-            translate: (key) => t(key),
-            energyUnit,
-          }),
-        };
-      },
-      ({ date, snapshot }) => publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot),
-      report
-    );
-    const cycleQueue = createWidgetRefreshQueue(
-      async () => {
-        await waitForDbReady();
-        return {
-          date: new Date(),
-          snapshot: buildCycleWidgetSnapshot({
-            inputs: await readCycleInputs(),
-            palette,
-            locale,
-            translate: (key) => t(key),
-          }),
-        };
-      },
-      ({ date, snapshot }) => publishDaily(CycleWidget, date, snapshot, expiredCycleWidgetSnapshot),
-      report
-    );
-    const activityQueue = createWidgetRefreshQueue(
-      async () => {
-        await waitForDbReady();
-        const date = new Date();
-        return {
-          date,
-          snapshot: buildActivityWidgetSnapshot({
+            snapshot: buildNutritionWidgetSnapshot({
+              date,
+              nutrients,
+              goal: resolved,
+              palette,
+              locale,
+              translate: (key) => t(key),
+              energyUnit,
+            }),
+          };
+        },
+        ({ date, snapshot }) =>
+          publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot),
+        report
+      ),
+      cycle: createWidgetRefreshQueue(
+        async () => {
+          await waitForDbReady();
+          return {
+            date: new Date(),
+            snapshot: buildCycleWidgetSnapshot({
+              inputs: await readCycleInputs(),
+              palette,
+              locale,
+              translate: (key) => t(key),
+            }),
+          };
+        },
+        ({ date, snapshot }) =>
+          publishDaily(CycleWidget, date, snapshot, expiredCycleWidgetSnapshot),
+        report
+      ),
+      activity: createWidgetRefreshQueue(
+        async () => {
+          await waitForDbReady();
+          const date = new Date();
+          return {
             date,
-            days: await loadActivityWidgetDays(date),
+            snapshot: buildActivityWidgetSnapshot({
+              date,
+              days: await loadActivityWidgetDays(date),
+              palette,
+              translate: t,
+            }),
+          };
+        },
+        ({ date, snapshot }) =>
+          publishDaily(ActivityHeatmapWidget, date, snapshot, expiredActivityWidgetSnapshot),
+        report
+      ),
+      camera: createWidgetRefreshQueue(
+        sharedCameraImage,
+        (imageUri) =>
+          SmartCameraWidget.updateSnapshot({
+            label: t('widgets.smartCamera'),
             palette,
-            translate: t,
+            imageUri,
+            url: CAMERA_WIDGET_URL,
           }),
-        };
-      },
-      ({ date, snapshot }) =>
-        publishDaily(ActivityHeatmapWidget, date, snapshot, expiredActivityWidgetSnapshot),
-      report
-    );
-    const cameraQueue = createWidgetRefreshQueue(
-      sharedCameraImage,
-      (imageUri) =>
-        SmartCameraWidget.updateSnapshot({
-          label: t('widgets.smartCamera'),
-          palette,
-          imageUri,
-          url: CAMERA_WIDGET_URL,
-        }),
-      report
-    );
+        report
+      ),
+    });
+
+    let queues = buildQueues();
+
     const refresh = () => {
-      void nutritionQueue.refresh();
-      void cycleQueue.refresh();
-      void activityQueue.refresh();
-      void cameraQueue.refresh();
+      void queues.nutrition.refresh();
+      void queues.cycle.refresh();
+      void queues.activity.refresh();
+      void queues.camera.refresh();
     };
 
-    const dispose = () => {
-      nutritionQueue.dispose();
-      cycleQueue.dispose();
-      activityQueue.dispose();
-      cameraQueue.dispose();
+    const disposeQueues = (target: ReturnType<typeof buildQueues>) => {
+      target.nutrition.dispose();
+      target.cycle.dispose();
+      target.activity.dispose();
+      target.camera.dispose();
     };
 
     const unsubscribe = widgetEvents.onNutritionWidgetUpdate(() => {
-      void nutritionQueue.refresh();
+      void queues.nutrition.refresh();
     });
     const unsubscribeCycle = subscribeToCycleChanges(() => {
-      void cycleQueue.refresh();
+      void queues.cycle.refresh();
     });
     const unsubscribeActivity = subscribeToActivityChanges(() => {
-      void activityQueue.refresh();
+      void queues.activity.refresh();
     });
-    const unsubscribeReset = widgetEvents.onReset(dispose);
+    const unsubscribeReset = widgetEvents.onReset(() => {
+      disposeQueues(queues);
+      queues = buildQueues();
+    });
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         refresh();
@@ -207,7 +219,7 @@ export function WidgetSync() {
     refresh();
 
     return () => {
-      dispose();
+      disposeQueues(queues);
       unsubscribe();
       unsubscribeCycle();
       unsubscribeActivity();

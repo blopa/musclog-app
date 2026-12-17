@@ -1,4 +1,4 @@
-import { AiCancelledError, AiTimeoutError } from '@/utils/aiErrors';
+import { AiCancelledError, AiTimeoutError, OnDeviceUnavailableError } from '@/utils/aiErrors';
 import { resetAiErrorNoticeCooldown } from '@/utils/aiErrorNotice';
 import {
   onFailoverUsed,
@@ -223,6 +223,82 @@ describe('runWithFailover after a recorded failure', () => {
 
     await expect(runWithFailover(config, job, { vision: true })).resolves.toBe('vision');
     expect(job.mock.calls[1][0].provider).toBe('on-device');
+  });
+
+  it('preserves per-request fields onto the fallback provider config', async () => {
+    const controller = new AbortController();
+    const config = configWith(
+      planWith({ provider: 'gemini', build: buildOf('gemini') }),
+      'hosted',
+      {
+        signal: controller.signal,
+        timeoutMs: 4321,
+        background: true,
+        redactDump: true,
+        language: 'es-ES',
+      }
+    );
+    const job = jest.fn(async (active: CoachAIConfig) => {
+      if (active.provider === 'hosted') {
+        recordProviderFailure(active, new Error('x'), false);
+
+        return null;
+      }
+
+      return 'ok';
+    });
+
+    await expect(runWithFailover(config, job)).resolves.toBe('ok');
+    const secondConfig = job.mock.calls[1][0];
+    expect(secondConfig).toMatchObject({
+      provider: 'gemini',
+      signal: controller.signal,
+      timeoutMs: 4321,
+      background: true,
+      redactDump: true,
+      language: 'es-ES',
+    });
+  });
+
+  it('fails over when primary is on-device without vision and the call needs vision', async () => {
+    const geminiBuild = buildOf('gemini');
+    const config = configWith(planWith({ provider: 'gemini', build: geminiBuild }), 'on-device', {
+      vision: false,
+      redactDump: true,
+    });
+    const job = jest.fn(async (active: CoachAIConfig) => active.provider);
+
+    await expect(runWithFailover(config, job, { vision: true })).resolves.toBe('gemini');
+    expect(job).toHaveBeenCalledTimes(1);
+    expect(job.mock.calls[0][0]).toMatchObject({ provider: 'gemini', redactDump: true });
+  });
+
+  it('fails over when primary is on-device and the call needs cloud', async () => {
+    const geminiBuild = buildOf('gemini');
+    const config = configWith(planWith({ provider: 'gemini', build: geminiBuild }), 'on-device');
+    const job = jest.fn(async (active: CoachAIConfig) => active.provider);
+
+    await expect(runWithFailover(config, job, { cloud: true })).resolves.toBe('gemini');
+    expect(job).toHaveBeenCalledTimes(1);
+    expect(job.mock.calls[0][0].provider).toBe('gemini');
+  });
+
+  it('fails over when the job throws OnDeviceUnavailableError directly', async () => {
+    const geminiBuild = buildOf('gemini');
+    const config = configWith(planWith({ provider: 'gemini', build: geminiBuild }), 'on-device', {
+      vision: true,
+    });
+    const job = jest.fn(async (active: CoachAIConfig) => {
+      if (active.provider === 'on-device') {
+        throw new OnDeviceUnavailableError('photosUnsupported');
+      }
+
+      return 'cloud-vision';
+    });
+
+    await expect(runWithFailover(config, job, { vision: true })).resolves.toBe('cloud-vision');
+    expect(job).toHaveBeenCalledTimes(2);
+    expect(job.mock.calls[1][0].provider).toBe('gemini');
   });
 
   it('returns the last outcome null when every candidate fails', async () => {

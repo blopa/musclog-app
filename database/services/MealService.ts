@@ -2,6 +2,7 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { database } from '@/database/database-instance';
+import { fetchSearchPage, nameSearch } from '@/database/likeSearch';
 import Meal from '@/database/models/Meal';
 import MealFood from '@/database/models/MealFood';
 import MealSubrecipe from '@/database/models/MealSubrecipe';
@@ -135,12 +136,10 @@ async function assertValidNesting(
     }
   }
 
-  if (mealId) {
-    edges.set(
-      mealId,
-      subrecipeIngredients.map((ingredient) => ingredient.subrecipeMealId)
-    );
-  }
+  edges.set(
+    mealId ?? '__new__',
+    subrecipeIngredients.map((ingredient) => ingredient.subrecipeMealId)
+  );
 
   if (longestRecipeChain(edges) > MAX_RECIPE_DEPTH) {
     throw new RecipeNestingError('depth', 'Recipes are nested too deeply');
@@ -229,14 +228,21 @@ export class MealService {
   }
 
   static async searchMeals(searchTerm: string): Promise<Meal[]> {
-    return await database
+    const search = nameSearch('name', searchTerm);
+    if (!search) {
+      return [];
+    }
+
+    const query = database
       .get<Meal>('meals')
-      .query(
-        Q.where('deleted_at', Q.eq(null)),
-        Q.where('name', Q.like(`%${searchTerm}%`)),
-        NOT_ARCHIVED_CLAUSE
-      )
-      .fetch();
+      .query(Q.where('deleted_at', Q.eq(null)), search.condition, NOT_ARCHIVED_CLAUSE);
+
+    return fetchSearchPage(
+      query,
+      undefined,
+      0,
+      search.needsVerification ? (meal) => search.matches(meal.name) : undefined
+    );
   }
 
   static async getMealImageUrl(mealId: string): Promise<string | undefined> {

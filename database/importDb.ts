@@ -297,6 +297,14 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
             rec.type = raw.type;
             rec.amount = Number(raw.amount);
             rec.portionId = portionId;
+            if (raw.entered_unit != null) {
+              rec.enteredUnit = String(raw.entered_unit);
+            }
+
+            if (raw.entered_amount != null) {
+              rec.enteredAmount = Number(raw.entered_amount);
+            }
+
             rec.loggedFoodNameRaw = encrypted.loggedFoodName;
             rec.loggedCaloriesRaw = encrypted.loggedCalories;
             rec.loggedProteinRaw = encrypted.loggedProtein;
@@ -446,7 +454,12 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     const pairs: [string, string][] = Object.entries(
       asyncStorageData as Record<string, string | null>
     )
-      .filter(([key, value]) => value != null && !ASYNC_STORAGE_NEVER_RESTORED_KEYS.has(key))
+      .filter(
+        ([key, value]) =>
+          value != null &&
+          !ASYNC_STORAGE_NEVER_RESTORED_KEYS.has(key) &&
+          !ASYNC_STORAGE_EXCLUDED_KEYS.has(key)
+      )
       .map(([key, value]) => [key, value as string]);
     await replaceAppAsyncStorage(pairs, ASYNC_STORAGE_EXCLUDED_KEYS);
   } else {
@@ -457,7 +470,8 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
   // LokiJS autosaves every 500ms; if the reload fires before the first autosave
   // the just-imported data disappears from IDB and the app boots with an empty DB.
   if (Platform.OS === 'web') {
-    const loki = (database.adapter as any)._driver?.loki;
+    const adapter = database.adapter as any;
+    const loki = adapter?.underlyingAdapter?._driver?.loki ?? adapter?._driver?.loki;
     if (loki) {
       await new Promise<void>((resolve) => {
         loki.saveDatabase(() => resolve());

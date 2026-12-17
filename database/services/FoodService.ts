@@ -352,6 +352,7 @@ export class FoodService {
       sugar?: number;
       saturatedFat?: number;
       sodium?: number;
+      micros?: MicrosData;
     },
     brand?: string,
     servingAmount: number = 100,
@@ -362,6 +363,9 @@ export class FoodService {
       servingName?: string;
       selectedPortionIds?: string[];
       imageUrl?: string;
+      barcode?: string;
+      isFavorite?: boolean;
+      micros?: MicrosData;
     }
   ): Promise<Food> {
     const nutritionBasis = options?.nutritionBasis ?? 'per_100g';
@@ -402,6 +406,7 @@ export class FoodService {
         food.isAiGenerated = false;
         food.name = name;
         food.brand = brand;
+        food.barcode = options?.barcode?.trim() || undefined;
         food.description = description;
         food.imageUrl = options?.imageUrl;
 
@@ -411,17 +416,23 @@ export class FoodService {
         food.fat = Math.max(0, nutritionData.fat);
         food.fiber = Math.max(0, nutritionData.fiber || 0);
 
-        const micros = {
-          sugar: nutritionData.sugar,
-          saturatedFat: nutritionData.saturatedFat,
-          sodium: nutritionData.sodium,
+        const micros: MicrosData = {
+          ...nutritionData.micros,
+          ...options?.micros,
+          ...(nutritionData.sugar !== undefined ? { sugar: nutritionData.sugar } : {}),
+          ...(nutritionData.saturatedFat !== undefined
+            ? { saturatedFat: nutritionData.saturatedFat }
+            : {}),
+          ...(nutritionData.sodium !== undefined ? { sodium: nutritionData.sodium } : {}),
         };
 
         food.micros = Object.fromEntries(
-          Object.entries(micros).filter(([_, value]) => value !== undefined)
+          Object.entries(micros).flatMap(([key, value]) =>
+            typeof value === 'number' && Number.isFinite(value) ? [[key, Math.max(0, value)]] : []
+          )
         );
 
-        food.isFavorite = false;
+        food.isFavorite = Boolean(options?.isFavorite);
         food.source = 'user';
         food.nutritionBasis = nutritionBasis;
         food.createdAt = now;
@@ -832,9 +843,15 @@ export class FoodService {
         food.carbs = originalFood.carbs;
         food.fat = originalFood.fat;
         food.fiber = originalFood.fiber;
+        food.nutriscore = originalFood.nutriscore;
+        food.ecoscore = originalFood.ecoscore;
+        food.novaGroup = originalFood.novaGroup;
         food.micros = originalFood.micros;
+        food.labels = originalFood.labels;
         food.isFavorite = false;
         food.source = originalFood.source;
+        food.nutritionBasis = originalFood.nutritionBasis;
+        food.gramsPerMl = originalFood.gramsPerMl;
         food.createdAt = now;
         food.updatedAt = now;
       });
