@@ -84,7 +84,7 @@ describe('the "more below" scroll cue', () => {
       'topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}'
     );
     expect(read('app/app/onboarding/musclog-api.tsx')).toContain(
-      'bottom: scrollCueBottom(footerHeight)'
+      'topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}'
     );
   });
 
