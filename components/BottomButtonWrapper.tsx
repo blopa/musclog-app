@@ -10,12 +10,18 @@ type BottomButtonWrapperProps = {
   children: ReactNode;
   effect?: 'gradient' | 'blur';
   onHeightChange?: (height: number) => void;
+  topAccessory?: ReactNode;
+  topAccessoryOverlap?: number;
+  topAccessoryHeight?: number;
 };
 
 export function BottomButtonWrapper({
   effect = 'gradient',
   children,
   onHeightChange,
+  topAccessory,
+  topAccessoryOverlap = 0,
+  topAccessoryHeight = 0,
 }: BottomButtonWrapperProps) {
   const theme = useTheme();
 
@@ -62,6 +68,20 @@ export function BottomButtonWrapper({
           {renderContent()}
         </LinearGradient>
       )}
+      {topAccessory ? (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: topAccessoryOverlap - topAccessoryHeight,
+            height: topAccessoryHeight,
+          }}
+        >
+          {topAccessory}
+        </View>
+      ) : null}
     </View>
   );
 }

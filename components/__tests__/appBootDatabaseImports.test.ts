@@ -2,12 +2,17 @@ import fs from 'fs';
 import path from 'path';
 import ts from 'typescript';
 
-const APP_BOOT_PATH = path.join(__dirname, '..', 'AppBoot.tsx');
+const ROOT = path.join(__dirname, '..', '..');
+const BOOT_HOOKS_DIR = path.join(ROOT, 'hooks', 'boot');
+const BOOT_FILES = [
+  path.join(ROOT, 'components', 'AppBoot.tsx'),
+  ...fs.readdirSync(BOOT_HOOKS_DIR).map((name) => path.join(BOOT_HOOKS_DIR, name)),
+];
 const ALLOWED_DATABASE_IMPORTS = new Set(['@/database/dbBootCoordinator', '@/database/dbReady']);
 
 const collectModuleSpecifiers = (source: string): string[] => {
   const file = ts.createSourceFile(
-    'AppBoot.tsx',
+    'boot.tsx',
     source,
     ts.ScriptTarget.Latest,
     true,
@@ -39,9 +44,11 @@ const collectModuleSpecifiers = (source: string): string[] => {
 };
 
 describe('AppBoot database imports', () => {
-  const specifiers = collectModuleSpecifiers(fs.readFileSync(APP_BOOT_PATH, 'utf8'));
+  const specifiers = BOOT_FILES.flatMap((file) =>
+    collectModuleSpecifiers(fs.readFileSync(file, 'utf8'))
+  );
 
-  it('finds AppBoot.tsx imports, so the scan below is not vacuous', () => {
+  it('finds the boot files imports, so the scan below is not vacuous', () => {
     expect(specifiers).toContain('@/database/dbReady');
   });
 

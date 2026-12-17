@@ -9,7 +9,7 @@ import { GoalHistoryCard } from '@/components/cards/GoalHistoryCard';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import NutritionGoal from '@/database/models/NutritionGoal';
-import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
+import { useNutritionGoalHistory } from '@/hooks/useNutritionGoalHistory';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
@@ -69,10 +69,7 @@ export function NutritionGoalsTabContent({
   const dateFnsLocale = useDateFnsLocale();
 
   const { goals, current, resolvedMacros, isLoading, isLoadingMore, hasMore, loadMore, refresh } =
-    useCurrentNutritionGoal({
-      mode: 'history',
-      visible,
-    });
+    useNutritionGoalHistory({ visible });
 
   useEffect(() => {
     if (refreshRef) {

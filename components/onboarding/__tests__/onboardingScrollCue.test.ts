@@ -64,7 +64,7 @@ describe('the "more below" scroll cue in onboarding', () => {
 
     expect(scaffold).toContain('useScrollFade(scrollRef)');
     expect(scaffold).toContain('{FadeIndicator}');
-    expect(scaffold).toContain('scrollCueBottom(footerHeight)');
+    expect(scaffold).toContain('topAccessory={FadeIndicator}');
     expect(scaffold).toContain('onHeightChange={setFooterHeight}');
     expect(read('components/onboarding/OnboardingChoiceScaffold.tsx')).toContain(
       '<OnboardingScrollScaffold'

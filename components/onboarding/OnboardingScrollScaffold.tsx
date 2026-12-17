@@ -7,7 +7,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
-import { footerClearance, scrollCueBottom } from '@/components/modals/footerClearance';
+import {
+  BOTTOM_BUTTON_TOP_FADE,
+  footerClearance,
+  SCROLL_CUE_MAX_HEIGHT,
+} from '@/components/modals/footerClearance';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { useScrollFade } from '@/hooks/useScrollFade';
 
@@ -73,21 +77,22 @@ export function OnboardingScrollScaffold({
       )}
 
       {footer ? (
-        <BottomButtonWrapper onHeightChange={setFooterHeight}>{footer}</BottomButtonWrapper>
-      ) : null}
-
-      <View
-        pointerEvents="box-none"
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: footer ? scrollCueBottom(footerHeight) : 0,
-        }}
-      >
-        {FadeIndicator}
-      </View>
+        <BottomButtonWrapper
+          onHeightChange={setFooterHeight}
+          topAccessory={FadeIndicator}
+          topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}
+          topAccessoryHeight={SCROLL_CUE_MAX_HEIGHT}
+        >
+          {footer}
+        </BottomButtonWrapper>
+      ) : (
+        <View
+          pointerEvents="box-none"
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+        >
+          {FadeIndicator}
+        </View>
+      )}
 
       {overlays}
     </>

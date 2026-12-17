@@ -38,7 +38,6 @@ import { DEVICES_ROUTE } from '@/constants/devicesRoute';
 import type { Units } from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useVoiceCommands } from '@/context/VoiceCommandContext';
-import { SettingsService } from '@/database/services/SettingsService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
@@ -57,18 +56,12 @@ import {
   type SessionDraft,
   useWorkoutSessionController,
 } from '@/hooks/useWorkoutSessionController';
+import { useWorkoutSessionNotifications } from '@/hooks/useWorkoutSessionNotifications';
 import { localRouterStore } from '@/services/localModels/modelStore';
-import { refreshAllNotifications } from '@/services/notificationRefresh';
-import { NotificationService } from '@/services/NotificationService';
 import { hasWorkoutVoiceHead, routeWorkoutVoiceSentence } from '@/services/workoutVoiceRouter';
 import { isBarLoadedEquipment } from '@/utils/gym';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import {
-  activeWorkoutClock,
-  type ActiveWorkoutUpdateSeconds,
-  DEFAULT_NOTIFICATION_PREFERENCES,
-} from '@/utils/notificationPolicy';
 import { formatDuration } from '@/utils/workout';
 import { isPerformedWorkoutSet, isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
 import { getFirstUnloggedInEffectiveOrder } from '@/utils/workoutSupersetOrder';
@@ -236,73 +229,22 @@ export default function WorkoutSessionScreen() {
     isSettingsLoading,
   });
 
-  const [updateSeconds, setUpdateSeconds] = useState<ActiveWorkoutUpdateSeconds>(
-    DEFAULT_NOTIFICATION_PREFERENCES.activeWorkoutUpdateSeconds
-  );
-  useEffect(() => {
-    void SettingsService.getNotificationPreferences()
-      .then((prefs) => setUpdateSeconds(prefs.activeWorkoutUpdateSeconds))
-      .catch(() => undefined);
-  }, []);
-  const notificationDuration = activeWorkoutClock(
-    time.hours,
-    time.minutes,
-    time.seconds,
-    updateSeconds
-  );
-  useEffect(() => {
-    if (workoutLog && !workoutLog.completedAt) {
-      inBackground(
-        NotificationService.updateActiveWorkoutNotification(
-          workoutLog.workoutName || t('freeTraining.title'),
-          notificationDuration,
-          session.currentSetData?.exercise.name,
-          workoutLog.id
-        ),
-        'WorkoutSessionScreen.updateActiveWorkoutNotification'
-      );
-    }
-  }, [workoutLog, notificationDuration, session.currentSetData?.exercise.name, t]);
-
   const resolvedSetCount = sets.filter(isResolvedWorkoutSet).length;
-  const unfinishedName = workoutLog?.workoutName || t('freeTraining.title');
-  const unfinishedLogId = workoutLog?.id;
-  const unfinishedDone = Boolean(workoutLog?.completedAt);
-  useEffect(() => {
-    if (unfinishedLogId && !unfinishedDone && resolvedSetCount > 0) {
-      void NotificationService.scheduleUnfinishedWorkoutReminder(unfinishedName);
-    }
-  }, [unfinishedLogId, unfinishedDone, resolvedSetCount, unfinishedName]);
-  useEffect(() => {
-    if (workoutLog?.id && !workoutLog.completedAt) {
-      inBackground(
-        NotificationService.scheduleWorkoutDurationWarning(workoutLog.startedAt),
-        'WorkoutSessionScreen.scheduleWorkoutDurationWarning'
-      );
-    }
+  useWorkoutSessionNotifications({
+    workoutLog,
+    elapsed: time,
+    currentExerciseName: session.currentSetData?.exercise.name,
+    resolvedSetCount,
+  });
 
-    return () => {
-      inBackground(
-        NotificationService.dismissActiveWorkoutNotification(),
-        'WorkoutSessionScreen.dismissActiveWorkoutNotification'
-      );
-      inBackground(
-        NotificationService.cancelWorkoutDurationWarning(),
-        'WorkoutSessionScreen.cancelWorkoutDurationWarning'
-      );
-    };
-  }, [workoutLog?.id, workoutLog?.completedAt, workoutLog?.startedAt]);
+  const completedLogId = workoutLog?.completedAt ? workoutLog.id : null;
   useEffect(() => {
-    if (!workoutLog?.completedAt) {
-      return;
+    if (completedLogId) {
+      router.replace(
+        `/app/workout/workout-summary?workoutLogId=${completedLogId}${params.showFeedback === '1' ? '&showSessionFeedback=1' : ''}`
+      );
     }
-
-    void NotificationService.cancelUnfinishedWorkoutReminder();
-    inBackground(refreshAllNotifications(), 'workout-session.refreshNotifications');
-    router.replace(
-      `/app/workout/workout-summary?workoutLogId=${workoutLog.id}${params.showFeedback === '1' ? '&showSessionFeedback=1' : ''}`
-    );
-  }, [workoutLog?.completedAt, workoutLog?.id, params.showFeedback, router]);
+  }, [completedLogId, params.showFeedback, router]);
 
   const close = () => {
     setPanel(null);

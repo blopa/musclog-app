@@ -34,8 +34,8 @@ jest.mock('@/hooks/useFormatAppNumber', () => {
   return { useFormatAppNumber: () => value };
 });
 jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
-jest.mock('@/hooks/useCurrentNutritionGoal', () => ({
-  useCurrentNutritionGoal: () => ({ goal: null }),
+jest.mock('@/hooks/useNutritionGoalForDate', () => ({
+  useNutritionGoalForDate: () => ({ goal: null }),
 }));
 jest.mock('@/hooks/useDefaultNutritionGoals', () => ({
   useDefaultNutritionGoals: () => ({ defaults: {} }),
