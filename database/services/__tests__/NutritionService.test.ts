@@ -969,3 +969,43 @@ describe('scaleMealNutritionLogsToTotalGrams', () => {
     expect(servingsDraft.amount).toBe(4);
   });
 });
+
+describe('NutritionService.getFavoriteFoods', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('orders favorites deterministically by created_at desc then id asc before pagination', async () => {
+    const fetch = jest.fn().mockResolvedValue([]);
+    const extend = jest.fn();
+    const queryObj = { extend, fetch };
+    extend.mockReturnValue(queryObj);
+    const query = jest.fn(() => queryObj);
+    mockDatabase.get.mockReturnValue({ query } as any);
+
+    await NutritionService.getFavoriteFoods(10, 20);
+
+    expect(mockDatabase.get).toHaveBeenCalledWith('foods');
+    expect(query).toHaveBeenCalledWith(
+      { field: 'deleted_at', condition: null },
+      { field: 'is_favorite', condition: true },
+      { kind: 'sortBy', field: 'created_at', direction: 'desc' },
+      { kind: 'sortBy', field: 'id', direction: 'asc' }
+    );
+    expect(extend).toHaveBeenCalledWith({ kind: 'skip', count: 20 }, { kind: 'take', count: 10 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('applies take without skip when offset is 0', async () => {
+    const fetch = jest.fn().mockResolvedValue([]);
+    const extend = jest.fn();
+    const queryObj = { extend, fetch };
+    extend.mockReturnValue(queryObj);
+    const query = jest.fn(() => queryObj);
+    mockDatabase.get.mockReturnValue({ query } as any);
+
+    await NutritionService.getFavoriteFoods(15, 0);
+
+    expect(extend).toHaveBeenCalledWith({ kind: 'take', count: 15 });
+  });
+});

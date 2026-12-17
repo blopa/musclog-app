@@ -316,8 +316,8 @@ export class FoodMealTrackingActionService {
       patch.calories = nutritionalData.calories;
     }
 
-    if (selection.isFavorite && !foodData.isFavorite) {
-      patch.isFavorite = true;
+    if (selection.isFavorite !== Boolean(foodData.isFavorite)) {
+      patch.isFavorite = selection.isFavorite;
     }
 
     return patch;
@@ -350,6 +350,21 @@ export class FoodMealTrackingActionService {
         this.buildNutritionPayload(nutrition, isFavorite),
         input.matchedPortion
       );
+    }
+
+    if (!nutrition.editedOverrides) {
+      const existing = await this.findExistingExternalFood(
+        externalProduct.source,
+        productToSave,
+        barcodeForSave
+      );
+      if (existing) {
+        if (isFavorite && !existing.isFavorite) {
+          await existing.toggleFavorite();
+        }
+
+        return existing;
+      }
     }
 
     if (externalProduct.source === 'musclog') {
@@ -395,6 +410,56 @@ export class FoodMealTrackingActionService {
       },
       input.matchedPortion
     );
+  }
+
+  private static async findExistingExternalFood(
+    source: ExternalFoodProductSource,
+    product: any,
+    barcode?: string
+  ): Promise<Food | null> {
+    switch (source) {
+      case 'openfood': {
+        const lookupBarcode = product?.code || barcode;
+        if (lookupBarcode) {
+          const byBarcode = await FoodService.getFoodByBarcode(String(lookupBarcode));
+          if (byBarcode) {
+            return byBarcode;
+          }
+        }
+        if (typeof product?._id === 'string' && product._id.length > 0) {
+          return FoodService.getFoodByExternalId(String(product._id));
+        }
+        return null;
+      }
+
+      case 'usda': {
+        if (product?.fdcId != null) {
+          const byExternalId = await FoodService.getFoodByExternalId(String(product.fdcId));
+          if (byExternalId) {
+            return byExternalId;
+          }
+        }
+        const lookupBarcode = product?.gtinUpc || barcode;
+        if (lookupBarcode) {
+          return FoodService.getFoodByBarcode(String(lookupBarcode));
+        }
+        return null;
+      }
+
+      case 'musclog': {
+        if (!barcode) {
+          return null;
+        }
+        return (
+          (await FoodService.getFoodByBarcode(barcode)) ??
+          (await FoodService.getFoodByExternalId(barcode))
+        );
+      }
+
+      case 'cnf':
+      case 'ai':
+        return null;
+    }
   }
 
   private static async saveCnfProduct(

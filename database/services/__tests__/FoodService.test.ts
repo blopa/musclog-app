@@ -3,7 +3,7 @@ import { Q } from '@nozbe/watermelondb';
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { database } from '@/database/database-instance';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
-import { FoodService } from '@/database/services/FoodService';
+import { barcodeLookupCandidates, FoodService } from '@/database/services/FoodService';
 import { getProductName } from '@/utils/openFoodFactsMapper';
 import i18n from '@/lang/lang';
 
@@ -55,7 +55,10 @@ const mockFindFoundationIds = findFoundationFoodExternalIds as jest.Mock;
 
 const IS_NULL = { kind: 'eq', value: null };
 
-function makeCollection(prefix: string, options: { find?: unknown; rows?: unknown[] } = {}) {
+function makeCollection(
+  prefix: string,
+  options: { find?: unknown; rows?: unknown[]; count?: number } = {}
+) {
   const created: any[] = [];
   const queryClauses: unknown[][] = [];
   const build = (callback: (r: any) => void) => {
@@ -76,6 +79,7 @@ function makeCollection(prefix: string, options: { find?: unknown; rows?: unknow
       const built: any = {
         extend: jest.fn(() => built),
         fetch: jest.fn().mockResolvedValue(options.rows ?? []),
+        fetchCount: jest.fn().mockResolvedValue(options.count ?? (options.rows ?? []).length),
       };
       return built;
     }),
@@ -84,7 +88,9 @@ function makeCollection(prefix: string, options: { find?: unknown; rows?: unknow
 
 type Collections = Record<string, ReturnType<typeof makeCollection>>;
 
-function wire(config: Record<string, { find?: unknown; rows?: unknown[] }> = {}): Collections {
+function wire(
+  config: Record<string, { find?: unknown; rows?: unknown[]; count?: number }> = {}
+): Collections {
   const map: Collections = {};
   mockDatabase.get.mockImplementation(
     ((table: string) => (map[table] ??= makeCollection(table, config[table] ?? {}))) as any
@@ -380,6 +386,49 @@ describe('FoodService', () => {
     });
   });
 
+  describe('barcodeLookupCandidates', () => {
+    it('adds leading-zero EAN-13 candidate for 12-digit UPC-A', () => {
+      expect(barcodeLookupCandidates('059724101869')).toEqual(['059724101869', '0059724101869']);
+    });
+
+    it('adds 12-digit UPC-A candidate for leading-zero 13-digit EAN-13', () => {
+      expect(barcodeLookupCandidates('0059724101869')).toEqual(['0059724101869', '059724101869']);
+    });
+
+    it('keeps a single candidate for regular 13-digit EAN-13 not starting with 0', () => {
+      expect(barcodeLookupCandidates('5900026401650')).toEqual(['5900026401650']);
+    });
+
+    it('trims surrounding whitespace and returns empty array for blank input', () => {
+      expect(barcodeLookupCandidates('  059724101869  ')).toEqual([
+        '059724101869',
+        '0059724101869',
+      ]);
+      expect(barcodeLookupCandidates('')).toEqual([]);
+      expect(barcodeLookupCandidates('   ')).toEqual([]);
+    });
+  });
+
+  describe('createFromAiLabel', () => {
+    it('omits the barcode when a normalized UPC-A/EAN-13 barcode is already taken', async () => {
+      const map = wire({ foods: { count: 1 } });
+
+      await FoodService.createFromAiLabel(
+        { product_name: 'Scanned Cereal', code: '059724101869' } as any,
+        BASE_MACROS
+      );
+
+      expect(map.foods.queryClauses[0]).toEqual([
+        { field: 'deleted_at', condition: IS_NULL },
+        {
+          field: 'barcode',
+          condition: { kind: 'oneOf', values: ['059724101869', '0059724101869'] },
+        },
+      ]);
+      expect('barcode' in map.foods.created[0]).toBe(false);
+    });
+  });
+
   describe('createFromMusclogProduct', () => {
     it('tags the source, uses the barcode as the external id and normalises quality scores', async () => {
       const map = wire();
@@ -432,6 +481,87 @@ describe('FoodService', () => {
       wire({ foods: { rows: [first, stubFood({ id: 'b' })] } });
 
       await expect(FoodService.getFoodByBarcode('5201054000010')).resolves.toBe(first);
+    });
+
+    it('matches a 12-digit UPC-A lookup against a stored 13-digit leading-zero EAN-13', async () => {
+      const storedEan13 = stubFood({ id: 'froot-loops', barcode: '0059724101869' });
+      const map = wire({ foods: { rows: [storedEan13] } });
+
+      await expect(FoodService.getFoodByBarcode('059724101869')).resolves.toBe(storedEan13);
+      expect(map.foods.queryClauses[0]).toEqual([
+        { field: 'deleted_at', condition: IS_NULL },
+        {
+          field: 'barcode',
+          condition: { kind: 'oneOf', values: ['059724101869', '0059724101869'] },
+        },
+      ]);
+    });
+
+    it('returns null without querying when barcode is empty or whitespace', async () => {
+      const map = wire();
+
+      await expect(FoodService.getFoodByBarcode('   ')).resolves.toBeNull();
+      expect(map.foods).toBeUndefined();
+    });
+
+    it('picks the best barcode match by exactness, then favorite, then earliest createdAt', async () => {
+      const paddedFavoriteOldest = stubFood({
+        id: 'padded-fav',
+        barcode: '0059724101869',
+        isFavorite: true,
+        createdAt: 100,
+      });
+      const exactNonFavNewer = stubFood({
+        id: 'exact-non-fav-newer',
+        barcode: '059724101869',
+        isFavorite: false,
+        createdAt: 300,
+      });
+      const exactFavNewer = stubFood({
+        id: 'exact-fav-newer',
+        barcode: '059724101869',
+        isFavorite: true,
+        createdAt: 400,
+      });
+      const exactFavOlder = stubFood({
+        id: 'exact-fav-older',
+        barcode: '059724101869',
+        isFavorite: true,
+        createdAt: 200,
+      });
+
+      wire({
+        foods: {
+          rows: [paddedFavoriteOldest, exactNonFavNewer, exactFavNewer, exactFavOlder],
+        },
+      });
+      await expect(FoodService.getFoodByBarcode('059724101869')).resolves.toBe(exactFavOlder);
+
+      wire({
+        foods: {
+          rows: [paddedFavoriteOldest, exactNonFavNewer],
+        },
+      });
+      await expect(FoodService.getFoodByBarcode('059724101869')).resolves.toBe(exactNonFavNewer);
+
+      const nonFavEarlier = stubFood({
+        id: 'non-fav-earlier',
+        barcode: '0059724101869',
+        isFavorite: false,
+        createdAt: 50,
+      });
+      const favLater = stubFood({
+        id: 'fav-later',
+        barcode: '0059724101869',
+        isFavorite: true,
+        createdAt: 500,
+      });
+      wire({
+        foods: {
+          rows: [nonFavEarlier, favLater],
+        },
+      });
+      await expect(FoodService.getFoodByBarcode('059724101869')).resolves.toBe(favLater);
     });
 
     it('paginates newest-first, skipping only when the offset is non-zero', async () => {
