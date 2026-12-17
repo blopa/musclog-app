@@ -40,6 +40,8 @@ export const CRASH_REPORT_CONSENT_KEY = 'crashReportConsent';
 
 export const MACRO_STREAK_STATE = 'macroStreakState';
 
+export const MACRO_STREAK_BEST = 'macroStreakBest';
+
 export const REST_GAME_HIGHSCORE = 'restGameHighscore';
 
 export const SUPPORT_PROJECT_DONATION_URL = 'https://musclog.app/donate';

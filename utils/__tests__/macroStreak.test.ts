@@ -7,6 +7,10 @@ jest.mock('@react-native-async-storage/async-storage', () => {
   return {
     __esModule: true,
     default: {
+      removeItem: jest.fn((key: string) => {
+        delete storageData[key];
+        return Promise.resolve();
+      }),
       getItem: jest.fn((key: string) => Promise.resolve(storageData[key] ?? null)),
       setItem: jest.fn((key: string, value: string) => {
         storageData[key] = value;
@@ -54,6 +58,21 @@ describe('utils/macroStreak', () => {
     expect(persisted.currentStreak).toBe(5);
     expect(persisted.bestStreak).toBe(5);
     expect(mockStorage.setItem.mock.calls[0][0]).toBe(MACRO_STREAK_STATE);
+  });
+
+  it('keeps the best streak after the cached state is invalidated', async () => {
+    jest.setSystemTime(NOON_DAY_1);
+    mockGetStreak.mockResolvedValue(30);
+    await getMacroStreak();
+
+    jest.setSystemTime(NOON_DAY_2);
+    mockGetStreak.mockResolvedValue(3);
+    await getMacroStreak();
+
+    await mockStorage.removeItem(MACRO_STREAK_STATE);
+    mockGetStreak.mockResolvedValue(4);
+
+    expect(await getMacroStreak()).toEqual({ currentStreak: 4, bestStreak: 30 });
   });
 
   it('returns the cached value without recomputing on a second read the same day', async () => {
