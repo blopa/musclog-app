@@ -28,6 +28,7 @@ import { AvatarColor } from '@/types/AvatarColor';
 import { AvatarIcon } from '@/types/AvatarIcon';
 import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
@@ -96,6 +97,7 @@ export function UserMenuModal({
 
   const navigateAndClose = useCallback(
     (itemKey: string, navigateFn: () => void) => {
+      selectionHaptic();
       setLoadingItem(itemKey);
       navigateFn();
       requestIdleCallback(() => {
