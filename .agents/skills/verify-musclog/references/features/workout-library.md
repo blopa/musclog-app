@@ -39,6 +39,11 @@ sources:
   - database/services/WorkoutPlanService.ts
   - utils/aiWorkoutPlan/
   - data/workoutTemplatesData.json
+  - components/cards/WorkoutCard.tsx
+  - database/models/WorkoutTemplate.ts
+  - database/repositories/WorkoutTodayRepository.ts
+  - hooks/useWorkoutTemplates.ts
+  - utils/workoutAI.ts
 tests:
   - database/services/__tests__/WorkoutPlanService.test.ts
   - database/services/__tests__/WorkoutTemplateService.test.ts
@@ -52,6 +57,9 @@ tests:
   - components/modals/__tests__/GenerateWorkoutWithAiModal.dom.test.tsx
   - data/__tests__/workoutTemplatesData.test.ts
   - components/modals/__tests__/CreateWorkoutModal.dom.test.tsx
+  - components/cards/__tests__/WorkoutCard.test.ts
+  - database/repositories/__tests__/WorkoutTodayRepository.test.ts
+  - utils/__tests__/workoutAI.test.ts
 testIds: [workout-today]
 tables: [workout_templates, workout_template_exercises, workout_template_sets, workout_plans, workout_plan_templates, schedules]
 related: [workout-session, workout-history, exercise-library, ai-coach, sharing-and-transfer, navigation]

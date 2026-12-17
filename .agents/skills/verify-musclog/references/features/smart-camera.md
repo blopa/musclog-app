@@ -38,6 +38,7 @@ sources:
   - utils/drafts/
   - components/DraftRestoredNotice.tsx
   - database/findLiveIds.ts
+  - hooks/useBarcodeScanner.ts
 tests:
   - components/camera/__tests__/MealPhotoDetailsModal.dom.test.tsx
   - components/camera/__tests__/useMealCameraSession.dom.test.tsx
@@ -60,6 +61,7 @@ tests:
   - components/__tests__/CameraErrorBoundary.dom.test.tsx
   - hooks/__tests__/useFormDraft.test.ts
   - utils/drafts/__tests__/draftStore.test.ts
+  - hooks/__tests__/useBarcodeScanner.test.ts
 settings: [ai_meal_camera_flow, ai_image_quality, label_energy_unit]
 testIds: [camera-cancel-processing]
 related: [food-logging, food-diary, ai-providers, on-device-ai, home, widgets, devices-bluetooth]

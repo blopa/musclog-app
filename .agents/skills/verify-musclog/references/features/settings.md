@@ -23,9 +23,12 @@ sources:
   - components/modals/WorkoutSettingsModal.tsx
   - constants/settingDefinitions.ts
   - utils/settingsMirror.ts
+  - hooks/useDebouncedSettings.ts
 tests:
   - constants/__tests__/settingDefinitions.test.ts
   - utils/__tests__/settingsMirror.test.ts
+  - hooks/__tests__/useDebouncedSettings.test.ts
+  - database/services/__tests__/SettingsService.test.ts
 testIds: [visual-settings-tracking-focus]
 settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode]
 tables: [settings]

@@ -36,6 +36,10 @@ sources:
   - utils/setPrescription.ts
   - components/workout/WorkoutSessionInsights.tsx
   - hooks/useWorkoutFueling.ts
+  - hooks/useSessionTotalTime.ts
+  - hooks/useWorkTimer.ts
+  - utils/activeWorkoutStorage.ts
+  - utils/workoutCalculator.ts
 tests:
   - hooks/__tests__/useWorkoutSessionController.test.ts
   - database/services/__tests__/WorkoutSessionService.test.ts
@@ -46,6 +50,10 @@ tests:
   - components/workout/session/__tests__/setDraft.test.ts
   - components/workout/session/__tests__/RestGame.dom.test.tsx
   - hooks/__tests__/useWorkoutFueling.test.ts
+  - hooks/__tests__/useSessionTotalTime.test.ts
+  - hooks/__tests__/useWorkTimer.test.ts
+  - utils/__tests__/activeWorkoutStorage.test.ts
+  - utils/__tests__/workoutCalculator.test.ts
 testIds: [session-rest-timer, session-work-timer, session-voice-button, voice-log-set-sheet, voice-log-set-save, set-adjustment-notice, set-adjustment-revert, replace-now, replace-reason-step, progression-why, guidance-why, rest-timer-settings, exercise-actions-more]
 settings: [workout_autonomy, auto_start_rest_timer, rest_timer_haptics, rest_game, workout_view, default_rest_seconds]
 tables: [workout_logs, workout_log_exercises, workout_log_sets]

@@ -24,6 +24,7 @@ sources:
   - hooks/useSetupNudge.ts
   - components/cards/HomeSupplementPrompt.tsx
   - hooks/usePendingSupplements.ts
+  - hooks/useWeeklyWorkoutProgress.ts
 tests:
   - components/home/__tests__/homeActions.test.ts
   - components/home/__tests__/dailyHomeStats.test.ts
@@ -32,10 +33,12 @@ tests:
   - components/home/__tests__/HomeBody.dom.test.tsx
   - components/home/__tests__/homeSections.test.ts
   - components/home/__tests__/DailyHomeSummary.setupNudge.dom.test.tsx
+  - components/home/__tests__/HomeLockGating.dom.test.tsx
   - hooks/__tests__/useAddFoodSheet.test.ts
+  - hooks/__tests__/useWeeklyWorkoutProgress.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
   - constants/__tests__/homeActions.test.ts
-testIds: [home-account-menu, year-in-review-card, app-update-banner]
+testIds: [home-account-menu, year-in-review-card, app-update-banner, home-locked-workout, home-locked-nutrition]
 settings: [tracking_focus, home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
 tables: [nutrition_logs, workout_logs, supplements]
 gates: [isAiConfigured]
@@ -58,6 +61,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - Under `workout` focus, `WeeklyHomeSummary` runs with `includeFoodStreak={false}`, `DailyHomeFooter` receives `consumedKcal={null}` (steps only), and water prompt + Recent foods are omitted. Under `nutrition` focus, `WorkoutTodayCard` runs `activeOnly` and Recent workouts are omitted.
 - `useHomeShell` (no JSX) owns the shared subscriptions: `useDailyNutritionSummary`, `useNutritionLogs('recent-logs')` (`visible: tracksNutrition(focus)`), and `useWorkoutHistory` (`visible: tracksWorkouts(focus)`).
 - The Home first-run tour and the update banner are separate prompts (see [whats-new](whats-new.md)).
+- Per-area app locks (`workout`, `nutrition`) replace locked summaries and recent sections on Home with an inline lock card (`home-locked-workout`, `home-locked-nutrition`), omit locked heatmap rows and the comeback card, and ask to unlock before opening locked actions or sheets (see [app-lock](app-lock.md)).
 
 ## Sub-features
 

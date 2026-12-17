@@ -39,6 +39,11 @@ sources:
   - components/settings/CnfDatasetControls.tsx
   - scripts/generate-cnf-dataset.js
   - data/cnfNutrients.json
+  - hooks/useFoods.ts
+  - hooks/useUnifiedFoodSearch.ts
+  - utils/externalFoodProduct.ts
+  - utils/usdaMapper.ts
+  - utils/localFoodPhoto.ts
 tests:
   - database/services/__tests__/FoodAliasService.integration.test.ts
   - database/services/__tests__/FoodPortionServiceUsage.test.ts
@@ -60,6 +65,12 @@ tests:
   - components/modals/__tests__/CreateCustomFoodModal.dom.test.tsx
   - hooks/__tests__/useSuggestedFoods.test.ts
   - hooks/__tests__/useFoodPortions.test.ts
+  - hooks/__tests__/useFoods.test.ts
+  - hooks/__tests__/useUnifiedFoodSearch.test.ts
+  - utils/__tests__/externalFoodProductNutrition.test.ts
+  - utils/__tests__/externalFoodProductQuality.test.ts
+  - utils/__tests__/openFoodFactsMapper.test.ts
+  - utils/__tests__/usdaMapper.test.ts
 tables: [foods, food_portions, food_food_portions, food_aliases]
 settings: [food_search_source, include_fiber_in_carbs]
 related: [food-logging, meals, nutrition-goals, settings, data-management]

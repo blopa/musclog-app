@@ -39,6 +39,7 @@ sources:
   - database/services/FoodAliasService.ts
   - database/services/NutritionService.ts
   - hooks/useMealUi.ts
+  - utils/coachMealEstimate.ts
 tests:
   - components/nutrition/__tests__/FavoriteMealShortcuts.dom.test.tsx
   - utils/__tests__/mealPortion.test.ts
@@ -61,6 +62,7 @@ tests:
   - components/modals/__tests__/mealDefaults.dom.test.tsx
   - components/modals/__tests__/AddFoodModalQuickTrack.dom.test.tsx
   - components/modals/__tests__/AddFoodModalMeals.dom.test.tsx
+  - utils/__tests__/coachMealEstimateRegressions.test.ts
 settings: [food_search_source, ai_meal_camera_flow, always_allow_food_editing]
 tables: [nutrition_logs, foods, food_aliases, meals]
 related: [food-diary, food-database, smart-camera, meals, ai-coach, ai-providers, voice-commands, sharing-and-transfer]

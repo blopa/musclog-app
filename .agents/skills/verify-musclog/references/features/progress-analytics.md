@@ -22,6 +22,7 @@ sources:
   - hooks/useProgressData.ts
   - hooks/useMuscleLoad.ts
   - database/services/ProgressService.ts
+  - database/services/WorkoutAnalytics.ts
   - database/repositories/MuscleLoadRepository.ts
   - utils/muscleLoad.ts
   - utils/progressEmptyPeriod.ts
@@ -34,9 +35,13 @@ tests:
   - components/progress/__tests__/muscleLoadCopy.test.ts
   - components/progress/__tests__/weightTrendChartModel.test.ts
   - components/progress/__tests__/ProgressEmptyPeriodNotice.dom.test.tsx
+  - components/progress/__tests__/progressChartsBugs.dom.test.tsx
   - components/cards/__tests__/CaloriesBurnedCard.needsData.dom.test.tsx
   - utils/__tests__/progressEmptyPeriod.test.ts
   - database/repositories/__tests__/MuscleLoadRepository.integration.test.ts
+  - database/services/__tests__/ProgressService.bugs.test.ts
+  - database/services/__tests__/WorkoutAnalytics.test.ts
+  - components/__tests__/progressAndProfileScreens.dom.test.tsx
 settings: [chart_tooltip_position]
 tables: [user_metrics, nutrition_logs, workout_logs]
 related: [weekly-review, comeback-mode, body-metrics, nutrition-goals, cycle-tracking, app-lock, year-in-review, home]
@@ -53,7 +58,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 - Platforms: Android, iOS and web. The screen has no platform sibling; the chart components have `.web.tsx` counterparts where they use Victory (for example `components/charts/LineChart.web.tsx`).
 - No subscription or permission is needed. The Quick actions menu always holds a health sync item; its label is "Apple Health" on iOS and "Health Connect" elsewhere, and I found no platform gate on the item itself.
-- The whole screen sits behind the app lock's `progress` scope: `AreaLockGate area="progress"` in `app/app/(tabs)/progress.tsx`. With that lock on, the cards are replaced by the lock cover.
+- The whole screen sits behind the app lock's `progress` scope: `AreaLockGate area="progress"` in `app/app/(tabs)/progress.tsx`. With that lock on, the cards are replaced by the lock cover. When `progress` itself is unlocked, locking `nutrition` hides the nutrition and nutrition-correlation charts, and locking `workout` hides the workout, muscle-load and workout-correlation charts.
 - Mood charts and the cycle chart render only when their data exists; the cycle chart returns nothing while the cycle lock is on (see [cycle-tracking](cycle-tracking.md)).
 
 ## Sub-features

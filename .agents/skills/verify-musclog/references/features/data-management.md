@@ -74,6 +74,9 @@ tests:
   - hooks/__tests__/useFoodDataLogs.test.ts
   - components/modals/__tests__/DataLogFilterSheet.dom.test.tsx
   - components/modals/__tests__/GenericEditModal.dom.test.tsx
+  - components/modals/__tests__/DataSettingsModal.dom.test.tsx
+  - database/__tests__/importDbRestore.test.ts
+  - database/__tests__/importDbAsyncStorageOrder.test.ts
 settings: [require_export_encryption, advanced_data_management]
 tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings]
 related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets]
@@ -94,6 +97,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - No subscription or AI provider is needed.
 - Sensitive values (weight, body fat, nutrition logs and cycle data) are stored encrypted in the database. A backup carries them encrypted; the person sees no difference in the screens.
 - Excluded from backups: the keys in `ASYNC_STORAGE_EXCLUDED_KEYS` (`constants/exportImport.ts`), including encryption keys, the AI API keys and device-local download states. Those are not in the file and must be set again after a restore.
+- App lock: when any area lock is active, exporting a backup, opening "Manage local backups" or opening "Optical transfer" asks to unlock first; unlocking Advanced data management checks for any enrolled device credential (biometrics or PIN/passcode) before prompting.
 
 ## Sub-features
 
@@ -164,7 +168,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - Intended: a passphrase is optional unless the setting requires one; a backup without one is not private.
 - Intended: encryption keys and API keys are never in a backup; a restored phone needs them entered again.
 - Intended: importing the same workout file twice does not duplicate sessions (the import key is the file's own date text and workout name).
-- Observed: the web build has no Storage screen; whether every restore path reloads cleanly on web was not confirmed from source.
+- Observed: the web build has no Storage screen; restoring on web flushes the LokiJS adapter before reloading.
 - Observed: the clear action asks for device authentication; on devices without a lock it may proceed without one (not confirmed).
 
 - Observed: `advanced_data_management` is set to on by `DataSettingsModal` after certain data actions succeed. No screen in the code explains what it unlocks, so treat its visible effect as unconfirmed.

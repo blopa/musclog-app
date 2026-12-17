@@ -35,6 +35,7 @@ sources:
   - utils/exerciseUsage.ts
   - data/rules/training.json
   - hooks/useExercises.ts
+  - database/models/Exercise.ts
 tests:
   - components/modals/exercisePicker/__tests__/ExercisePicker.dom.test.tsx
   - components/modals/exercisePicker/__tests__/exercisePickerModel.test.ts
@@ -53,6 +54,9 @@ tests:
   - utils/__tests__/exerciseSubstitution.test.ts
   - data/__tests__/exerciseCatalogue.test.ts
   - components/modals/__tests__/CreateExerciseModal.dom.test.tsx
+  - components/modals/__tests__/AddExerciseModal.test.ts
+  - database/models/__tests__/Exercise.test.ts
+  - database/services/__tests__/ExerciseDeleteCascade.integration.test.ts
 testIds: []
 settings: []
 tables: [exercises, exercise_aliases, exercise_restrictions, exercise_user_settings, muscles, exercise_muscles]
@@ -141,6 +145,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - Intended: the pickers' tabs are All, Frequent, chest, back, legs and arms; an exercise of any other muscle group (core, abdomen, full body) is listed under All and in search only.
 - Intended: the Frequent tab counts an exercise once per finished workout, and only when at least one of its sets was performed (planned and skipped sets, unfinished and deleted workouts do not count). A swap that splits a block still counts once. It shows at most 20 exercises with no "Load more", and it ignores the muscle filters.
 - Intended: restricted exercises (injury, dislike, never) still appear in the Frequent tab, tagged like everywhere in the pickers; the pickers do not hide them.
+- Intended: deleting an exercise soft-deletes its live rows and sets in saved workout templates in the same write, while past finished workouts still display soft-deleted exercises.
 - Observed: the library has no testIDs, so scripted checks must match visible text in the locale in use.
 - Observed: the weight-unit precedence (exercise, then gym, then account) is implemented in `utils/unitConversion.ts` (`resolveWeightUnits`); this page did not trace every caller.
 
