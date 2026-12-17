@@ -167,6 +167,13 @@ describe('getWorkoutIcon', () => {
     expect(getWorkoutIcon(theme, '').iconBgColor).toBe(theme.colors.status.indigo);
   });
 
+  it('does not read "run" or "leg" inside other words', () => {
+    expect(getWorkoutIcon(theme, 'Crunches').icon).toBe(Dumbbell);
+    expect(getWorkoutIcon(theme, 'Trunk strength').icon).toBe(Dumbbell);
+    expect(getWorkoutIcon(theme, 'Allegro').icon).toBe(Dumbbell);
+    expect(getWorkoutIcon(theme, 'Crunches', 'strength').icon).toBe(Dumbbell);
+  });
+
   it('checks cardio before legs, so a name matching both is cardio', () => {
     expect(getWorkoutIcon(theme, 'Leg Cardio Circuit').icon).toBe(Activity);
   });

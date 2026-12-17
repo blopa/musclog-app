@@ -1049,9 +1049,7 @@ export default function PastWorkoutDetailModal({
               await saveSets(workoutId, updates, deletedSetIds);
               reload();
             } catch (err) {
-              handleError(err, 'PastWorkoutDetailModal.saveEditedSets', {
-                snackbarMessage: t('errors.somethingWentWrong'),
-              });
+              handleError(err, 'PastWorkoutDetailModal.saveEditedSets', { showSnackbar: false });
               throw err;
             }
           }}

@@ -96,7 +96,7 @@ export function getWorkoutIcon(
   workoutType?: string | null
 ): IconData {
   const nameLower = workoutName.toLowerCase();
-  if (workoutType === 'cardio' || nameLower.includes('run') || nameLower.includes('cardio')) {
+  if (getWorkoutTypeFromName(workoutName, workoutType) === 'cardio') {
     return {
       icon: Activity,
       iconBgColor: theme.colors.accent.primary,
@@ -104,7 +104,7 @@ export function getWorkoutIcon(
     };
   }
 
-  if (nameLower.includes('leg') || nameLower.includes('squat')) {
+  if (/\blegs?\b|\bsquats?\b/.test(nameLower)) {
     return {
       icon: Square,
       iconBgColor: theme.colors.accent.primary,

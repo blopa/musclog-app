@@ -12,7 +12,7 @@ describe('PastWorkoutDetailModal save callbacks', () => {
 
   it('rethrows set save errors so the editor stays open', () => {
     expect(source).toMatch(
-      /PastWorkoutDetailModal\.saveEditedSets[\s\S]*?snackbarMessage:[\s\S]*?throw err/
+      /PastWorkoutDetailModal\.saveEditedSets', \{ showSnackbar: false \}\);\s*throw err/
     );
   });
 
