@@ -124,6 +124,12 @@ const RESTRICTED_SYNTAX = [
       'A key on a Modal replaces the native modal. Changed after the render that opens it, it presents the modal, dismisses it and presents it again (a slide up, down and up). FullScreenModal picks a fresh key in the opening render; no other modal needs one (docs/FIXES.md).',
     allow: ['components/modals/FullScreenModal.tsx'],
   },
+  {
+    selector: 'CallExpression[callee.property.name=/^(fix|backfill|repair|migrate|purge)[A-Z]/]',
+    message:
+      'A data fix is a BOOT_MIGRATIONS entry in database/dbBootCoordinator.ts, so restore and clear data wait for it.',
+    allow: ['database/**', 'hooks/useOldDatabaseMigration.ts'],
+  },
 ];
 
 const RESTRICTED_PROPERTIES = [
@@ -182,7 +188,8 @@ const withoutAllowed = (items, file) =>
 
 const restrictionBlocks = (items, ruleName, toOptions) =>
   [undefined, ...new Set(items.flatMap((item) => item.allow))].map((file) => ({
-    ...(file ? { files: [file] } : { ignores: TEST_FILES }),
+    ...(file && { files: [file] }),
+    ignores: TEST_FILES,
     rules: { [ruleName]: ['error', ...toOptions(withoutAllowed(items, file))] },
   }));
 

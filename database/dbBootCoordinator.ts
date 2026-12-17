@@ -13,6 +13,7 @@ import {
 } from '@/database/dbReady';
 import { waitForPreMigrationBackup } from '@/database/preMigrationBackup';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
+import { ConfettiInteractionsBackfill } from '@/database/services/ConfettiInteractionsBackfill';
 import { CycleDataEncryptionMigration } from '@/database/services/CycleDataEncryptionMigration';
 import { CycleRecordPurge } from '@/database/services/CycleRecordPurge';
 import { DuplicateFoodMerge } from '@/database/services/DuplicateFoodMerge';
@@ -31,6 +32,7 @@ import { TimezoneMigrationService } from '@/database/services/TimezoneMigrationS
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutSetStatusMigration } from '@/database/services/WorkoutSetStatusMigration';
+import i18n from '@/lang/lang';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import {
   advanceBootProgressStep,
@@ -190,6 +192,25 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   {
     tag: 'SettingsService.migrateRequireExportEncryptionDefault',
     run: () => SettingsService.migrateRequireExportEncryptionDefault(),
+  },
+  {
+    tag: 'FoodPortionService.fixPortionNamesStoredAsI18nKeys',
+    run: async () => {
+      const language = await SettingsService.getLanguage();
+      if (!language) {
+        return;
+      }
+
+      if (i18n.language !== language) {
+        await i18n.changeLanguage(language);
+      }
+
+      await FoodPortionService.fixPortionNamesStoredAsI18nKeys();
+    },
+  },
+  {
+    tag: 'ConfettiInteractionsBackfill.run',
+    run: () => ConfettiInteractionsBackfill.run(),
   },
 ];
 
