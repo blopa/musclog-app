@@ -12,7 +12,6 @@ import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type CameraMode, useSmartCamera } from '@/context/SmartCameraContext';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
-import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
@@ -45,10 +44,7 @@ export function useHomeShell() {
   const [widgetCameraLaunch] = useState(() => global.__PENDING_WIDGET_ACTION === 'open-camera');
   const router = useRouter();
   const { trackingFocus, homeSummaryCard, showHomeSteps } = useSettings();
-  const { defaults: nutritionGoalsDefaults, planData } = useDefaultNutritionGoals();
-  const { tdee: currentTdee } = useEmpiricalTDEE({
-    fallbackValue: planData?.tdee ?? nutritionGoalsDefaults.totalCalories,
-  });
+  const { tdee: currentTdee, planDefaults: nutritionGoalsDefaults } = useEmpiricalTDEE();
   const { openCamera } = useSmartCamera();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const navigationState = useRootNavigationState();

@@ -4,15 +4,16 @@ import path from 'node:path';
 
 import sharp from 'sharp';
 
+const { themeIconFileName } = require('../../constants/themeAppIcons') as {
+  themeIconFileName: (themeId: string, options?: { badged?: boolean; plated?: boolean }) => string;
+};
 const { skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../../theme.registry') as {
   skinIdOf: (themeId: string, isPlated?: boolean) => string;
   THEME_DEFINITIONS: Record<string, { palette: Record<string, string> }>;
   THEME_IDS: string[];
 };
-const FLAT_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');
 const PLATED_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, true) === 'plated');
-const GLOSSY_THEME_IDS = FLAT_THEME_IDS;
-const MEMPHIS_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memphis');
+const MEMPHIS_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, true) === 'memphis');
 type Placement = { cx: number; cy: number; radius: number; textLift: number };
 const { BADGE_PLACEMENT, generateThemeIconBackgrounds, iosBackdropColors, recolorPixels } =
   require('../generate-theme-icon-backgrounds') as {
@@ -25,7 +26,13 @@ const { BADGE_PLACEMENT, generateThemeIconBackgrounds, iosBackdropColors, recolo
       sourcePath: string;
       textPath: string;
     }) => Promise<string[]>;
-    iosBackdropColors: (themeId: string) => { top: string; bottom: string };
+    iosBackdropColors: (
+      themeId: string,
+      options?: { plated?: boolean }
+    ) => {
+      top: string;
+      bottom: string;
+    };
     recolorPixels: (
       data: Buffer,
       width: number,
@@ -41,6 +48,18 @@ const { memphisLetteringBottom, renderMemphisIcon } = require('../theme-icon-mem
     badgePath: string;
     height: number;
     surface: 'adaptive' | 'opaque';
+    width: number;
+  }) => Promise<Buffer>;
+};
+const { platedLetteringBottom, renderPlatedIcon } = require('../theme-icon-plated') as {
+  platedLetteringBottom: (surface: 'adaptive' | 'opaque', lift?: number) => number;
+  renderPlatedIcon: (options: {
+    badge: Placement | null;
+    badgeArtRadius: number;
+    badgePath: string;
+    height: number;
+    surface: 'adaptive' | 'opaque';
+    themeId: string;
     width: number;
   }) => Promise<Buffer>;
 };
@@ -207,26 +226,33 @@ describe('generate-theme-icon-backgrounds', () => {
       });
 
       expect(generated.map((file) => path.basename(file))).toEqual(
-        THEME_IDS.flatMap((themeId) => [
-          `icon-bg-${themeId}.png`,
-          `icon-bg-${themeId}-supporter.png`,
-        ])
+        THEME_IDS.flatMap((themeId) =>
+          [false, true].flatMap((plated) =>
+            [false, true].map((badged) => themeIconFileName(themeId, { badged, plated }))
+          )
+        )
       );
 
+      const flatFilenames = new Set(
+        THEME_IDS.flatMap((themeId) =>
+          [false, true].map((badged) => themeIconFileName(themeId, { badged, plated: false }))
+        )
+      );
+      const flatUnbadgedFilenames = new Set(
+        THEME_IDS.map((themeId) => themeIconFileName(themeId, { badged: false, plated: false }))
+      );
       const sampleColors: number[][] = [];
       for (const file of generated) {
+        const fileName = path.basename(file);
         const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
         expect(info).toMatchObject({ channels: 4, height, width });
         expect(data[3]).toBe(0);
-        const isGlossy = GLOSSY_THEME_IDS.some((themeId) =>
-          path.basename(file).startsWith(`icon-bg-${themeId}`)
-        );
-        if (!isGlossy) {
+        if (!flatFilenames.has(fileName)) {
           continue;
         }
 
         expect(data[7]).toBe(128);
-        if (file.endsWith('-supporter.png')) {
+        if (!flatUnbadgedFilenames.has(fileName)) {
           continue;
         }
         sampleColors.push([...data.subarray((4 * width + 6) * 4, (4 * width + 6) * 4 + 3)]);
@@ -236,9 +262,7 @@ describe('generate-theme-icon-backgrounds', () => {
         expect(top).not.toEqual(bottom);
       }
 
-      expect(new Set(sampleColors.map((color) => color.join(','))).size).toBe(
-        GLOSSY_THEME_IDS.length
-      );
+      expect(new Set(sampleColors.map((color) => color.join(','))).size).toBe(THEME_IDS.length);
     } finally {
       await rm(directory, { force: true, recursive: true });
     }
@@ -352,8 +376,12 @@ describe('generate-theme-icon-backgrounds', () => {
     }
   });
 
-  it('shades the default icon backdrop from its tile colors and leaves the others on their surface', () => {
+  it('shades the default flat icon backdrop from its tile colors and leaves the others on their surface', () => {
     expect(iosBackdropColors('kinetic-depth')).toEqual({ top: '#09563b', bottom: '#13488b' });
+    expect(iosBackdropColors('kinetic-depth', { plated: true })).toEqual({
+      top: '#0a0a0a',
+      bottom: '#0a0a0a',
+    });
     for (const themeId of THEME_IDS.filter((id) => id !== 'kinetic-depth')) {
       const { surfaceBase } = THEME_DEFINITIONS[themeId].palette;
 
@@ -443,7 +471,7 @@ describe('generate-theme-icon-backgrounds', () => {
     expect(Math.max(opaque.cx, opaque.cy) + opaque.radius).toBeLessThan(879);
   });
 
-  it('draws the memphis skin icons from shapes, not from the glossy source art', async () => {
+  it('draws the memphis and plated skin icons from shapes, not from the glossy source art', async () => {
     const directory = await mkdtemp(path.join(tmpdir(), 'musclog-memphis-theme-icons-'));
     const blankPath = path.join(directory, 'blank.png');
     const size = 256;
@@ -461,8 +489,8 @@ describe('generate-theme-icon-backgrounds', () => {
         sourcePath: blankPath,
         textPath: blankPath,
       });
-      const visiblePixels = async (themeId: string) => {
-        const data = await sharp(path.join(directory, 'output', `icon-bg-${themeId}.png`))
+      const visiblePixels = async (fileName: string) => {
+        const data = await sharp(path.join(directory, 'output', fileName))
           .raw()
           .toBuffer();
 
@@ -472,11 +500,19 @@ describe('generate-theme-icon-backgrounds', () => {
       expect(MEMPHIS_THEME_IDS.length).toBeGreaterThan(0);
       expect(PLATED_THEME_IDS.length).toBeGreaterThan(0);
       for (const themeId of MEMPHIS_THEME_IDS) {
-        expect(await visiblePixels(themeId)).toBeGreaterThan((size * size) / 4);
+        expect(await visiblePixels(themeIconFileName(themeId, { plated: true }))).toBeGreaterThan(
+          (size * size) / 4
+        );
       }
 
-      for (const themeId of GLOSSY_THEME_IDS) {
-        expect(await visiblePixels(themeId)).toBe(0);
+      for (const themeId of PLATED_THEME_IDS) {
+        expect(await visiblePixels(themeIconFileName(themeId, { plated: true }))).toBeGreaterThan(
+          (size * size) / 6
+        );
+      }
+
+      for (const themeId of THEME_IDS) {
+        expect(await visiblePixels(themeIconFileName(themeId, { plated: false }))).toBe(0);
       }
     } finally {
       await rm(directory, { force: true, recursive: true });
@@ -543,6 +579,42 @@ describe('generate-theme-icon-backgrounds', () => {
       const { cy, radius, textLift } = BADGE_PLACEMENT[surface];
 
       expect(cy - radius).toBeGreaterThan(memphisLetteringBottom(surface, textLift));
+    }
+  });
+
+  it('fits the plated Android art inside a round launcher mask, badge included', async () => {
+    const maskRadius = ((72 / 108) * 1024) / 2;
+
+    for (const badge of [null, BADGE_PLACEMENT.adaptive]) {
+      const png = await renderPlatedIcon({
+        badge,
+        badgeArtRadius: 79 / 160,
+        badgePath: path.join(__dirname, '../../assets/icon-supporter-badge.svg'),
+        height: 1024,
+        surface: 'adaptive',
+        themeId: 'kinetic-depth',
+        width: 1024,
+      });
+      const data = await sharp(png).raw().toBuffer();
+      let farthest = 0;
+      for (let y = 0; y < 1024; y += 1) {
+        for (let x = 0; x < 1024; x += 1) {
+          if (data[(y * 1024 + x) * 4 + 3] > 16) {
+            farthest = Math.max(farthest, Math.hypot(x - 512, y - 512));
+          }
+        }
+      }
+
+      expect(farthest).toBeGreaterThan(0);
+      expect(farthest).toBeLessThanOrEqual(maskRadius);
+    }
+  });
+
+  it('keeps the badge clear of the plated lettering', () => {
+    for (const surface of ['adaptive', 'opaque'] as const) {
+      const { cy, radius, textLift } = BADGE_PLACEMENT[surface];
+
+      expect(cy - radius).toBeGreaterThan(platedLetteringBottom(surface, textLift));
     }
   });
 });

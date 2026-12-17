@@ -15,7 +15,7 @@ import { buildDailyStatCells, type StatTone } from './dailyHomeStats';
 
 type DailyHomeFooterProps = {
   date: Date;
-  tdee: number;
+  tdee: number | null;
   consumedKcal: null | number;
   cardShowsEaten: boolean;
 };
@@ -34,10 +34,10 @@ export function DailyHomeFooter({
   const [isMetricHistoryVisible, setIsMetricHistoryVisible] = useState(false);
 
   const steps = useDailySteps(date);
-  const { burned: burnedSoFar } = useCircadianBurn(tdee);
+  const { burned: burnedSoFar } = useCircadianBurn(tdee ?? 0);
 
   const energyBalance =
-    consumedKcal === null
+    consumedKcal === null || tdee === null
       ? null
       : computeEnergyBalance({
           burnedKcal: Math.round(burnedSoFar),

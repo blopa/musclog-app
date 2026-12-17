@@ -34,6 +34,8 @@ sources:
   - components/workout/CreateExerciseButton.tsx
   - hooks/useCreatableExercises.ts
   - utils/setPrescription.ts
+  - components/workout/WorkoutSessionInsights.tsx
+  - hooks/useWorkoutFueling.ts
 tests:
   - hooks/__tests__/useWorkoutSessionController.test.ts
   - database/services/__tests__/WorkoutSessionService.test.ts
@@ -43,6 +45,7 @@ tests:
   - components/workout/session/__tests__/sessionModel.test.ts
   - components/workout/session/__tests__/setDraft.test.ts
   - components/workout/session/__tests__/RestGame.dom.test.tsx
+  - hooks/__tests__/useWorkoutFueling.test.ts
 testIds: [session-rest-timer, session-work-timer, session-voice-button, voice-log-set-sheet, voice-log-set-save, set-adjustment-notice, set-adjustment-revert, replace-now, replace-reason-step, progression-why, guidance-why, rest-timer-settings, exercise-actions-more]
 settings: [workout_autonomy, auto_start_rest_timer, rest_timer_haptics, rest_game, workout_view, default_rest_seconds]
 tables: [workout_logs, workout_log_exercises, workout_log_sets]
@@ -70,6 +73,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 
 - `inline` view: every exercise is a card with a row per set. Type weight and reps, tap the check to log. "Last time" repeats the previous numbers. Setting `workout_view`; labels "Inline" and "Guided".
 - `guided` view: one exercise at a time with large steppers and "Complete set" (`GuidedCompleteButton`).
+- `fueling-tip`: the Inline view's "Fueling insight" card compares carbs logged before the workout with body weight; no weigh-in, no card.
 - `rest-timer`: starts after each completed set when `auto_start_rest_timer` is on, otherwise "Start rest" is offered. Shows "Skip rest" and a heads-up before it ends.
 - `work-timer`: counts a timed set separately from rest (`session-work-timer`).
 - `rest-game`: an optional game shown while resting (`RestGame`).
@@ -89,7 +93,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `overview`: the "View overview" recovery action opens `WorkoutSessionOverviewModal`, titled "Workout in progress".
 - `finish`: "Finish workout" → End workout sheet → "Finish and save" or "Finish and discard"; then the summary.
 - `voice-commands`: hold-to-talk control (`WorkoutVoiceControl`, `session-voice-button`) beside "Complete set" in Guided view and above the rest bar in Inline view (on the right, or on the left when the profile's handedness is "Left"), shown only when the Smart routing model is installed and `data/workoutVoiceHead.json` holds a trained head, supporting in-session commands (`log_set` via `VoiceLogSetSheet`, `skip_set`, `next_exercise`, `rest_timer`, `session_note`) with fallback to general voice commands (see [voice-commands](voice-commands.md)).
-- `summary`: `workout-summary` shows the total time with volume, calories and the record count, goal progress, one card per exercise with a personal record, the progression changes for next time, and at the end "Session feedback" (`SessionFeedbackModal`, "Submit feedback"), "Get AI feedback" (only while AI is set up), "Go home" and "Share summary". Phone and web draw the same component (`components/WorkoutSummaryCelebration.tsx`).
+- `summary`: `workout-summary` shows the total time with volume, calories and the record count, goal progress, one card per exercise with a personal record, the progression changes for next time, and at the end "Session feedback" (`SessionFeedbackModal`, "Submit feedback"), "Get AI feedback" (only while AI is set up), "Go home" and "Share summary". Phone and web draw the same component (`components/WorkoutSummaryCelebration.tsx`). After a skipped onboarding a setup card sits above those changes (see [onboarding](onboarding.md)).
 
 ## User navigation
 

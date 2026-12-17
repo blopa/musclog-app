@@ -9,7 +9,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
-import { footerClearance, scrollCueBottom } from '@/components/modals/footerClearance';
+import {
+  BOTTOM_BUTTON_TOP_FADE,
+  footerClearance,
+  SCROLL_CUE_MAX_HEIGHT,
+  scrollCueBottom,
+} from '@/components/modals/footerClearance';
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { SwipeToReturnWrapper } from '@/components/SwipeToReturnWrapper';
 import { BackButton } from '@/components/theme/BackButton';
@@ -209,7 +214,12 @@ export function FullScreenModal({
             ) : null}
 
             {footer ? (
-              <BottomButtonWrapper onHeightChange={setFooterHeight}>
+              <BottomButtonWrapper
+                onHeightChange={setFooterHeight}
+                topAccessory={showsScrollCue ? FadeIndicator : null}
+                topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}
+                topAccessoryHeight={SCROLL_CUE_MAX_HEIGHT}
+              >
                 {rule ? (
                   <View style={{ borderTopWidth: rule.borderWidth, borderColor: rule.borderColor }}>
                     {footer}
@@ -224,7 +234,7 @@ export function FullScreenModal({
               </BottomButtonWrapper>
             ) : null}
 
-            {showsScrollCue ? (
+            {showsScrollCue && !footer ? (
               <View
                 pointerEvents="box-none"
                 style={{
@@ -232,7 +242,7 @@ export function FullScreenModal({
                   top: 0,
                   left: 0,
                   right: 0,
-                  bottom: scrollCueBottom(footerHeight),
+                  bottom: 0,
                 }}
               >
                 {FadeIndicator}

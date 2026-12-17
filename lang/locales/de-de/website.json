@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Datenschutz",
       "titleHighlight": "erklärung",
-      "lastUpdated": "Zuletzt aktualisiert: 8. Dezember 2026",
+      "lastUpdated": "Zuletzt aktualisiert: 16. Dezember 2026",
       "highlights": {
         "dataProtection": {
           "title": "Datenschutz",
@@ -723,7 +723,7 @@
             "title": "Health Connect und Apple Health",
             "content": "Wenn du Musclog mit Health Connect (Android) oder Apple Health (iOS) verbindest, liest und schreibt die App Gesundheitsdaten auf deinem Gerät, nur mit den Berechtigungen, die du erteilst:",
             "items": [
-              "Sie kann Gewicht, Größe, Körperfett, fettfreie Körpermasse, Ernährung, Schritte, verbrannte Kalorien und Grundumsatz lesen und, falls du die Zyklusverfolgung nutzt und den Import wählst, Menstruationszyklusdaten.",
+              "Sie kann Gewicht, Größe, Körperfett, fettfreie Körpermasse, Ernährung, Schritte, verbrannte Kalorien und Grundumsatz, bei der Einrichtung das Geburtsdatum und das biologische Geschlecht aus Apple Health sowie, falls du die Zyklusverfolgung nutzt und den Import wählst, Menstruationszyklusdaten lesen.",
               "Sie kann Gewicht, Größe, Körperfett, fettfreie Körpermasse, Ernährung, Trainings sowie Geh- oder Laufstrecken schreiben und, falls du es wählst, Menstruationszyklusdaten.",
               "Gesundheitsdaten, die aus Health Connect oder Apple Health gelesen werden, werden auf deinem Gerät gespeichert. Musclog verkauft sie nicht und nutzt sie nicht für Werbung. Wenn du eine KI-Option einschaltest, können die Gewichts-, Körperfett- und Ernährungseinträge, die du importiert hast, Teil dessen sein, was an diese KI gesendet wird, wie unter „Optionale KI-Funktionen“ beschrieben.",
               "Gesundheitsdaten werden nur genutzt, um die Fitness-, Ernährungs- und Körpertracking-Funktionen der App bereitzustellen.",

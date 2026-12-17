@@ -43,6 +43,7 @@ import {
   FOOD_DIARY_COMPACT_SETTING_TYPE,
   FOOD_DIARY_GROUPING_SETTING_TYPE,
   type FoodDiaryGrouping,
+  GUEST_USERNAME_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
   HOME_HEATMAPS_SETTING_TYPE,
   type HomeHeatmapLayout,
@@ -94,6 +95,7 @@ import {
   SEND_FOUNDATION_FOODS_TO_LLM_SETTING_TYPE,
   SENSOR_AUTO_CONNECT_SETTING_TYPE,
   serializeAppLockScopes,
+  SETUP_NUDGES_DISMISSED_SETTING_TYPE,
   SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE,
   SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE,
   SHOW_DAILY_WATER_PROMPT_SETTING_TYPE,
@@ -137,6 +139,11 @@ import {
 } from '@/utils/comeback/comebackState';
 import { type OnDeviceEngineChoice, parseOnDeviceEngineChoice } from '@/utils/onDeviceEngine';
 import { clampRestSeconds } from '@/utils/restTimer';
+import {
+  parseDismissedSetupNudges,
+  serializeDismissedSetupNudges,
+  type SetupNudgeTrigger,
+} from '@/utils/setupNudge';
 
 export type SettingDefinition<T> = {
   type: string;
@@ -377,6 +384,13 @@ export const SETTINGS = {
     serialize: (value: number | null) => (value === null ? '' : String(value)),
   } satisfies SettingDefinition<number | null>,
   trackingFocus: choiceSetting<TrackingFocus>(TRACKING_FOCUS_SETTING_TYPE, parseTrackingFocus),
+  setupNudgesDismissed: {
+    type: SETUP_NUDGES_DISMISSED_SETTING_TYPE,
+    defaultValue: [],
+    parse: parseDismissedSetupNudges,
+    serialize: serializeDismissedSetupNudges,
+  } satisfies SettingDefinition<SetupNudgeTrigger[]>,
+  guestUsername: textSetting(GUEST_USERNAME_SETTING_TYPE),
 } as const;
 
 export type SettingName = keyof typeof SETTINGS;

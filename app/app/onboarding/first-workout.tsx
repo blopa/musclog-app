@@ -10,6 +10,7 @@ import { LoggyPose } from '@/components/LoggyPose';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { PlanPreviewCard } from '@/components/onboarding/PlanPreviewCard';
+import { QuickTrainingChips } from '@/components/onboarding/QuickTrainingChips';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox } from '@/components/skin/SkinBox';
@@ -26,10 +27,13 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { healthDataSyncService } from '@/services/healthDataSync';
 import { finishOnboarding, type FinishOnboardingResult } from '@/services/onboardingCompletion';
+import { applyQuickTraining } from '@/utils/applyTrainingSetup';
 import { handleError } from '@/utils/handleError';
 import { onboardingTotalFromParam, toHref } from '@/utils/onboardingRoutes';
 import {
+  DEFAULT_TRAINING_DAYS,
   parseTrainingSetup,
   pickStarterTemplateIndex,
   shortPlanTemplateIndex,
@@ -56,6 +60,12 @@ const HOW_IT_WORKS_STEPS = [
 
 const FIRST_WORKOUT_POSE_HEIGHT = 104;
 
+const DEFAULT_QUICK_TRAINING: TrainingSetupData = {
+  location: 'gym',
+  daysPerWeek: DEFAULT_TRAINING_DAYS,
+  autonomy: 'suggest',
+};
+
 const isExperience = (value: unknown): value is LiftingExperience =>
   value === 'beginner' || value === 'intermediate' || value === 'advanced';
 
@@ -80,6 +90,7 @@ export default function FirstWorkoutScreen() {
   const totalSteps = totalStepsForMode(mode, quickTotal, trackingFocus);
 
   const [setup, setSetup] = useState<TrainingSetupData | null>(null);
+  const [showQuickChips, setShowQuickChips] = useState(false);
   const [experience, setExperience] = useState<LiftingExperience>('beginner');
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
@@ -122,6 +133,13 @@ export default function FirstWorkoutScreen() {
         }
 
         if (!parsed) {
+          if (mode === 'quick') {
+            setSetup(DEFAULT_QUICK_TRAINING);
+            setExperience('beginner');
+            setShowQuickChips(true);
+            return;
+          }
+
           if (!tracksNutrition(trackingFocus)) {
             const result = await completeOnce(null);
             router.replace(toHref(result.route));
@@ -141,10 +159,7 @@ export default function FirstWorkoutScreen() {
           personalizedExperience = undefined;
         }
 
-        setExperience(
-          parsed.experience ??
-            (isExperience(personalizedExperience) ? personalizedExperience : 'beginner')
-        );
+        setExperience(isExperience(personalizedExperience) ? personalizedExperience : 'beginner');
         setSetup(parsed);
       } catch (error) {
         handleError(error, 'firstWorkout.load');
@@ -198,11 +213,22 @@ export default function FirstWorkoutScreen() {
     await completeOnce(setup);
   };
 
+  const persistQuickTrainingChoices = async () => {
+    if (!showQuickChips || !setup) {
+      return;
+    }
+
+    await applyQuickTraining(setup, experience, trackingFocus);
+  };
+
   const finish = async (destination: string, afterFirstWorkout: boolean) => {
     try {
       await AsyncStorage.removeItem(TRAINING_SETUP_DATA);
       if (afterFirstWorkout && Platform.OS !== 'web') {
-        await AsyncStorage.setItem(HEALTH_CONNECT_PROMPT_PENDING, 'true');
+        const syncEnabled = await healthDataSyncService.isSyncEnabled();
+        if (!syncEnabled) {
+          await AsyncStorage.setItem(HEALTH_CONNECT_PROMPT_PENDING, 'true');
+        }
       }
     } catch (error) {
       handleError(error, 'firstWorkout.finish');
@@ -219,6 +245,7 @@ export default function FirstWorkoutScreen() {
     setIsBusy(true);
     try {
       await ensureOnboardingFinished();
+      await persistQuickTrainingChoices();
       await WorkoutTemplateService.createWorkoutsFromJsonTemplate(template);
       await finish('/app/workout/workouts', true);
     } catch (error) {
@@ -234,6 +261,7 @@ export default function FirstWorkoutScreen() {
     setIsBusy(true);
     try {
       await ensureOnboardingFinished();
+      await persistQuickTrainingChoices();
       const workoutLog = await WorkoutService.startFreeWorkout(t('freeTraining.workoutName'));
       await finish(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`, true);
     } catch (error) {
@@ -333,6 +361,17 @@ export default function FirstWorkoutScreen() {
         </View>
 
         <HealthDisclaimer className="mb-4" />
+
+        {showQuickChips && setup ? (
+          <QuickTrainingChips
+            location={setup.location}
+            experience={experience}
+            onChangeLocation={(location) =>
+              setSetup((current) => (current ? { ...current, location } : current))
+            }
+            onChangeExperience={setExperience}
+          />
+        ) : null}
 
         {template ? (
           <PlanPreviewCard

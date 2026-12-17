@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 
+import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
+import { calculationProfile } from '@/utils/calculationProfile';
 import {
   getLatestHistoricalNutritionWindow,
   type HistoricalNutritionParams,
@@ -16,11 +18,11 @@ export interface UseEmpiricalTDEEConfig {
   lookbackDays?: number;
   minNutritionDays?: number;
   useWeeklyFatAverages?: boolean;
-  fallbackValue?: number;
 }
 
 export interface UseEmpiricalTDEEResult {
-  tdee: number;
+  tdee: number | null;
+  planDefaults: ReturnType<typeof useDefaultNutritionGoals>['defaults'];
   isLoading: boolean;
   usedEmpiricalData: boolean;
   historicalData: HistoricalNutritionParams | null;
@@ -46,16 +48,13 @@ async function readHistorical(request: HistoricalRequest): Promise<HistoricalLoa
 }
 
 export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiricalTDEEResult {
-  const {
-    lookbackDays = 30,
-    minNutritionDays = 7,
-    useWeeklyFatAverages = true,
-    fallbackValue = 2850,
-  } = config;
+  const { lookbackDays = 30, minNutritionDays = 7, useWeeklyFatAverages = true } = config;
 
   const { user, isLoading: userLoading } = useUser();
   const { metrics, isLoading: metricsLoading } = useUserMetrics();
   const { useBfForCalculations } = useSettings();
+  const { defaults: planDefaults, planData, isLoading: planLoading } = useDefaultNutritionGoals();
+  const planTdee = planData?.tdee ?? null;
 
   const request = useMemo<HistoricalRequest>(
     () => ({ lookbackDays, minNutritionDays, useWeeklyFatAverages }),
@@ -77,12 +76,12 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
 
   const { tdee, usedEmpiricalData, calculationError } = useMemo(() => {
     const result = {
-      tdee: fallbackValue,
+      tdee: planTdee,
       usedEmpiricalData: false,
       calculationError: null as string | null,
     };
 
-    if (!user || !metrics?.weight || !metrics?.height) {
+    if (!metrics?.weight || !metrics?.height) {
       return result;
     }
 
@@ -91,9 +90,10 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
     }
 
     try {
+      const profile = calculationProfile(user);
       const tdeeParams: TDEEParams = {
-        activityLevel: user.activityLevel,
-        liftingExperience: user.liftingExperience,
+        activityLevel: profile.activityLevel,
+        liftingExperience: profile.liftingExperience,
       };
 
       if (historicalData) {
@@ -115,11 +115,11 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
       }
 
       const calculatedTdee = calculateTDEE(tdeeParams);
-      result.tdee = calculatedTdee || fallbackValue;
+      result.tdee = calculatedTdee || planTdee;
     } catch (err) {
       console.error('Error calculating TDEE:', err);
       result.calculationError = err instanceof Error ? err.message : 'Failed to calculate TDEE';
-      result.tdee = fallbackValue;
+      result.tdee = planTdee;
     }
 
     return result;
@@ -130,11 +130,12 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
     userLoading,
     metricsLoading,
     historicalLoading,
-    fallbackValue,
+    planTdee,
     useBfForCalculations,
   ]);
 
-  const isLoading = userLoading || metricsLoading || historicalLoading;
+  const isLoading =
+    userLoading || metricsLoading || historicalLoading || (tdee === null && planLoading);
   const windowInfo = useMemo(
     () =>
       historicalWindow
@@ -150,6 +151,7 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
 
   return {
     tdee,
+    planDefaults,
     isLoading,
     usedEmpiricalData,
     historicalData,

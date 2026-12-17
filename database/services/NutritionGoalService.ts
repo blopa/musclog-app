@@ -10,6 +10,7 @@ import NutritionGoal, {
 } from '@/database/models/NutritionGoal';
 import type NutritionTargetPeriod from '@/database/models/NutritionTargetPeriod';
 import type UserMetric from '@/database/models/UserMetric';
+import { calculationProfile } from '@/utils/calculationProfile';
 import { localDayKeyPlusCalendarDays, localDayStartFromUtcMs } from '@/utils/calendarDate';
 import {
   calculateNutritionPlan,
@@ -332,11 +333,7 @@ export class NutritionGoalService {
       throw new Error('Cannot regenerate check-ins for a deleted goal');
     }
 
-    const user = await UserService.getCurrentUser();
-
-    if (!user) {
-      throw new Error('User profile not found. Please initialize your profile first.');
-    }
+    const profile = calculationProfile(await UserService.getCurrentUser());
 
     await NutritionCheckinService.deleteByGoalId(goalId, true);
 
@@ -391,14 +388,14 @@ export class NutritionGoalService {
       ]);
 
       const plan = calculateNutritionPlan({
-        gender: user.gender,
+        gender: profile.gender,
         weightKg,
         heightCm,
-        age: user.getAge(),
-        activityLevel: (user.activityLevel || 2) as any,
+        age: profile.age,
+        activityLevel: profile.activityLevel,
         weightGoal: eatingPhaseToWeightGoal(goal.eatingPhase),
-        fitnessGoal: user.fitnessGoal,
-        liftingExperience: user.liftingExperience,
+        fitnessGoal: profile.fitnessGoal,
+        liftingExperience: profile.liftingExperience,
         bodyFatPercent: useBfForCalculations ? bodyFatDecrypted?.value : undefined,
         disableMinimumCalories,
       });

@@ -52,6 +52,16 @@ describe('useWorkoutFueling', () => {
     expect(result.current.isLoading).toBe(true);
   });
 
+  it('does not judge fueling without a weigh-in', async () => {
+    (UserMetricService.getLatest as jest.Mock).mockResolvedValue(null);
+
+    const { result } = renderHook(() => useWorkoutFueling());
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.status).toBe('unavailable');
+    expect(NutritionService.getNutritionLogsForDate).not.toHaveBeenCalled();
+  });
+
   it('should return low status when carbs are below 1g/kg (Afternoon)', async () => {
     const afternoonStart = new Date();
     afternoonStart.setHours(14, 0, 0, 0);

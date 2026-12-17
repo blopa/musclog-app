@@ -11,6 +11,7 @@ import { useSavedDevices } from '@/hooks/useSavedDevices';
 import { useSensorLink } from '@/hooks/useSensorLink';
 import { type LinkEndedReason, sensorLink } from '@/services/devices/sensorLink';
 import { workoutSensorSession } from '@/services/devices/workoutSensorSession';
+import { asBirthday } from '@/utils/ageGate';
 import {
   appendBleWorkoutSamplesToNdjsonFile,
   type BleWorkoutSample,
@@ -90,10 +91,9 @@ async function readUserSnapshot(at: Date) {
       snapshot.userHeightCm = (await heightMetric.getDecrypted()).value;
     }
 
-    if (user?.dateOfBirth) {
-      snapshot.userAgeYears = Math.floor(
-        (at.getTime() - user.dateOfBirth) / (365.25 * MS_PER_SOLAR_DAY)
-      );
+    const birthday = asBirthday(user?.dateOfBirth);
+    if (birthday) {
+      snapshot.userAgeYears = Math.floor((at.getTime() - birthday) / (365.25 * MS_PER_SOLAR_DAY));
     }
 
     if (user?.gender) {

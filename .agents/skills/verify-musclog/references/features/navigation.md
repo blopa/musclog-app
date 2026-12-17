@@ -72,7 +72,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 ## User navigation
 
 - Bottom bar: Home (the house), up to three shortcut slots, and the center button. Accessibility labels are the destination label ("Review" for the check-in slot, which the account menu calls "Weekly Review"), plus the ready text when a review is due.
-- On Android and iOS, tapping a bottom bar button gives subtle selection feedback when supported by the device; web does not vibrate.
+- On Android and iOS, tapping a bottom bar button or selecting an account menu item gives subtle selection feedback when supported by the device; web does not vibrate.
 - Account menu: opened from the account button on Home (test id `home-account-menu`). It lists only the destinations that are not already on the bottom bar. Labels are in `lang/locales/en-us/userMenu.json`: "Profile", "Progress", "Cycle" (only while cycle tracking is on), "Workouts", "Food", "Coach", "Weekly Review", "Notes", "Settings". With the default `both` focus bar (Workouts, Food, Coach — `FOCUS_PRESETS.both`, where slot 3 is `coach`) the menu shows Profile, Progress, Cycle, Weekly Review, Notes and Settings. Switching tracking focus updates uncustomized slots via presets (see [tracking-focus](tracking-focus.md)); hidden areas stay reachable in the account menu.
 - Shortcut slots are chosen in Settings → Basic settings → "Navigation bar" (section title "Navigation bar").
 - Back: tabs go back to Home (`backBehavior="initialRoute"`); from Home the back gesture leaves the app. Pushed screens go back to where they were opened.
@@ -113,7 +113,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 - `components/NavigationMenu.tsx`: bar rendering, slots and `NavSlotButton`.
 - `components/navigation/navDestinations.ts`: destination icons, labels and routes (`NAV_DESTINATIONS`, `HOME_ROUTE`).
 - `components/navigation/singleTabsRouter.ts`: keeps a tap from a pushed screen from mounting a second tab navigator.
-- `components/navigation/TabKeepAlive.tsx`: keeps the most recent tabs mounted and releases the rest.
+- `components/navigation/TabKeepAlive.tsx`: keeps the most recent tabs mounted and releases the rest. A hidden kept tab is wrapped in `ThemeFreeze` (`context/ThemeContext.tsx`), so a theme change does not re-render it; it takes the current theme in the render that focuses it.
 - `hooks/useNavigationItems.ts`: `isNavItemAvailable`.
 - `app/app/(tabs)/_layout.tsx`: the tab navigator (no native tab bar).
 

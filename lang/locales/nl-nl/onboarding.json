@@ -193,7 +193,8 @@
       "focusNutritionSubtitle": "Calorieën, macro's, voedingsdagboek & barcodescanner",
       "focusBoth": "Workouts en voeding",
       "focusBothSubtitle": "De volledige Musclog-ervaring",
-      "focusNote": "Je kunt dit altijd wijzigen in Instellingen. Je geschiedenis blijft bewaard."
+      "focusNote": "Je kunt dit altijd wijzigen in Instellingen. Je geschiedenis blijft bewaard.",
+      "skipSetup": "Instellen nu overslaan"
     },
     "quickPreferences": {
       "title": "Laten we beginnen",
@@ -229,11 +230,24 @@
       "height": "Lengte",
       "weight": "Gewicht",
       "birthday": "Geboortedatum",
-      "birthdayHelper": "Optioneel. Het maakt de calorieschattingen nauwkeuriger. Zonder deze gegevens gaat Musclog ervan uit dat u {{age}} jaar oud bent.",
+      "birthdayHelper": "Optioneel. Het maakt de calorieschattingen nauwkeuriger.",
       "bodyFat": "Lichaamsvetpercentage",
       "bodyFatHelper": "Als u het weet, helpt dit bij caloriebebrekeningen",
       "continue": "Doorgaan",
-      "birthdayEstimated": "Geschat op basis van je leeftijd. Kies je geboortedatum als je die weet."
+      "birthdayEstimated": "Geschat op basis van je leeftijd. Kies je geboortedatum als je die weet.",
+      "health": {
+        "titleApple": "Apple Health gebruiken",
+        "subtitleApple": "Gewicht, lengte en profiel automatisch invullen",
+        "titleAndroid": "Health Connect gebruiken",
+        "subtitleAndroid": "Gewicht en lengte automatisch invullen",
+        "foundHeightOnly": "Je lengte is gevonden. Voeg je gewicht toe.",
+        "foundWeightOnly": "Je gewicht is gevonden. Voeg je lengte toe.",
+        "staleWeight": "Je lengte en een gewicht van {{date}} zijn gevonden. Werk dit bij als het is veranderd.",
+        "noDataApple": "Geen gewicht of lengte gevonden in Apple Health. Vul ze hieronder in.",
+        "noDataAndroid": "Geen gewicht of lengte gevonden in Health Connect. Vul ze hieronder in.",
+        "deniedApple": "Kan niet lezen uit Apple Health. Vul je gegevens hieronder in.",
+        "deniedAndroid": "Kan niet lezen uit Health Connect. Vul je gegevens hieronder in."
+      }
     },
     "musclogApi": {
       "heading": "Sneller loggen met AI?",
@@ -400,6 +414,20 @@
         "workout": "Je training, ervaring en lichaamsgegevens, voor een plan dat past",
         "nutrition": "Nauwkeurige TDEE, calorieën en macro's"
       }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "Dagdoelen nodig?",
+        "message": "Je eten is gelogd. Voeg je gewicht, lengte en doel toe en Musclog berekent je dagelijkse calorieën en macro's."
+      },
+      "workout": {
+        "title": "Gewichten die bij je passen?",
+        "message": "Je training is opgeslagen. Voeg je gewicht en lengte toe, dan stelt Musclog startgewichten voor en schat het hoeveel calorieën je verbrandt."
+      },
+      "notNow": "Niet nu"
+    },
+    "quickSetup": {
+      "moreOptions": "Meer instelopties"
     }
   }
 }

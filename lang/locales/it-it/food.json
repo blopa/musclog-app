@@ -42,9 +42,9 @@
       "labelHighFiber": "Ricco di fibre"
     },
     "manageFoodLibrary": {
-      "deleteFoodWarning": "Sei sicuro di voler eliminare questo alimento? L'azione non può essere annullata.",
-      "usedInLogs": "Usato in {{count}} registro alimentare",
-      "usedInMeals": "Usato in {{count}} pasto",
+      "deleteFoodWarning": "{{usage}}\n\nL'azione non può essere annullata.",
+      "usedInLogs": "Voci del diario che restano invariate: {{count}}",
+      "usedInMeals": "Pasti salvati da cui sarà rimosso: {{count}}",
       "title": "Libreria alimenti",
       "searchPlaceholder": "Cerca alimenti...",
       "noFoods": "Nessun alimento ancora",
@@ -70,10 +70,10 @@
       "description": "Aggiungi un nuovo alimento alla tua libreria"
     },
     "managePortionData": {
-      "deletePortionWarning": "Sei sicuro di voler eliminare questa porzione? L'azione non può essere annullata.",
-      "usedInFoods": "Usata in {{count}} alimento",
-      "usedInLogs": "Usata in {{count}} registro alimentare",
-      "usedInMeals": "Usata in {{count}} pasto",
+      "deletePortionWarning": "{{usage}}\n\nL'azione non può essere annullata.",
+      "usedInFoods": "Alimenti che la usano: {{count}}",
+      "usedInLogs": "Voci del diario che la usano: {{count}}",
+      "usedInMeals": "Pasti salvati che la usano: {{count}}",
       "title": "Porzioni",
       "searchPlaceholder": "Cerca porzioni...",
       "noPortions": "Nessuna porzione ancora",

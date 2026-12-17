@@ -6339,6 +6339,9 @@
     <loc>https://musclog.app/en/blog/tag/design</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/design/page/2</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/design-systems</loc>
   </url>
   <url>
@@ -6979,5 +6982,8 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/write-a-note-on-a-single-set-in-the-middle-of-your-workout</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/you-can-skip-setup-now-and-musclog-will-not-make-up-your-numbers</loc>
   </url>
 </urlset>

@@ -58,6 +58,18 @@ const CONVERSION_FACTORS = {
   KCAL_TO_KJ: 4.184,
 };
 
+export class HealthKitBodyFatConverter {
+  // HealthKit's percent unit runs from 0 to 1. Apple Health can also hold whole percentages that
+  // this app saved into it, so a quantity above 1 is already a percentage.
+  static toPercent(quantity: number): number {
+    return quantity > 1 ? quantity : quantity * 100;
+  }
+
+  static toQuantity(percent: number): number {
+    return percent / 100;
+  }
+}
+
 export class HeightConverter {
   static metersToCm(meters: number): number {
     return convert(meters, 'm').to('cm') as number;

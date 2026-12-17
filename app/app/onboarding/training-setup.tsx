@@ -27,7 +27,6 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { TRAINING_SETUP_DATA } from '@/constants/misc';
 import type { WorkoutAutonomy } from '@/constants/settings';
-import type { LiftingExperience } from '@/database/models/User';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -43,8 +42,6 @@ import {
   type TrainingSetupData,
 } from '@/utils/onboardingTraining';
 import { isPlated } from '@/utils/skin';
-
-type Mode = 'quick' | 'personalized';
 
 type CardOption<T extends string> = {
   value: T;
@@ -89,8 +86,6 @@ const AUTONOMY_OPTIONS: CardOption<WorkoutAutonomy>[] = [
   },
 ];
 
-const EXPERIENCE_VALUES: LiftingExperience[] = ['beginner', 'intermediate', 'advanced'];
-
 export default function TrainingSetupScreen() {
   const theme = useTheme();
   const plated = isPlated(theme.skin);
@@ -99,18 +94,16 @@ export default function TrainingSetupScreen() {
   const router = useRouter();
   const { trackingFocus } = useSettings();
   const params = useLocalSearchParams<{
-    mode?: string;
     nextRoute?: string;
     quickStep?: string;
     quickTotal?: string;
   }>();
 
-  const mode: Mode = params.mode === 'personalized' ? 'personalized' : 'quick';
   const nextRoute = params.nextRoute
     ? decodeURIComponent(params.nextRoute)
-    : routeAfter(mode, trackingFocus, 'training');
+    : routeAfter('personalized', trackingFocus, 'training');
   const { step: defaultStep, total: defaultTotal } = onboardingProgress(
-    mode,
+    'personalized',
     trackingFocus,
     'training'
   );
@@ -118,7 +111,6 @@ export default function TrainingSetupScreen() {
   const total = params.quickTotal ? Number(params.quickTotal) : defaultTotal;
 
   const [location, setLocation] = useState<TrainingLocation>('gym');
-  const [experience, setExperience] = useState<LiftingExperience>('beginner');
   const [days, setDays] = useState<number>(DEFAULT_TRAINING_DAYS);
   const [autonomy, setAutonomy] = useState<WorkoutAutonomy>('suggest');
   const [comingBack, setComingBack] = useState(false);
@@ -137,10 +129,6 @@ export default function TrainingSetupScreen() {
         setLocation(saved.location);
         setDays(saved.daysPerWeek);
         setAutonomy(saved.autonomy);
-        if (saved.experience) {
-          setExperience(saved.experience);
-        }
-
         if (saved.comingBack) {
           setComingBack(true);
           setBreakLength(saved.comingBack.breakLength);
@@ -159,7 +147,6 @@ export default function TrainingSetupScreen() {
     try {
       const data: TrainingSetupData = {
         location,
-        experience: mode === 'quick' ? experience : undefined,
         daysPerWeek: days,
         autonomy,
         ...(comingBack ? { comingBack: { breakLength } } : {}),
@@ -319,21 +306,6 @@ export default function TrainingSetupScreen() {
           {sectionLabel('onboarding.trainingSetup.locationLabel')}
           {renderCards(LOCATION_OPTIONS, location, setLocation)}
         </View>
-
-        {mode === 'quick' ? (
-          <View className="mb-8 gap-3">
-            {sectionLabel('onboarding.trainingSetup.experienceLabel')}
-            <SegmentedControl
-              options={EXPERIENCE_VALUES.map((value) => ({
-                value,
-                label: t(`onboarding.trainingSetup.experience.${value}`),
-              }))}
-              value={experience}
-              onValueChange={(v) => setExperience(v as LiftingExperience)}
-              variant="gradient"
-            />
-          </View>
-        ) : null}
 
         <View className="mb-8 gap-3">
           {sectionLabel('onboarding.trainingSetup.daysLabel')}

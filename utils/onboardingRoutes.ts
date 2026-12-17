@@ -5,6 +5,7 @@ import { type TrackingFocus, tracksNutrition, tracksWorkouts } from '@/constants
 export const NUTRITION_RESULTS_ROUTE =
   '/app/onboarding/nutrition-goals-results?aiGenerated=true&personalizedSetup=true';
 export const PROFILE_ROUTE = '/app/profile';
+export const SETUP_METHOD_ROUTE = '/app/onboarding/setup-method';
 const HOME_ROUTE = '/app';
 export const AI_SETUP_ROUTE = '/app/onboarding/ai-setup';
 export const PERSONALIZED_CYCLE_ROUTE = '/app/onboarding/personalized-cycle';
@@ -16,15 +17,7 @@ export const toHref = (route: string) => route as Href;
 
 export type OnboardingMethod = 'quick' | 'personalized';
 
-const QUICK_SCREENS = [
-  'preferences',
-  'training',
-  'goals',
-  'bodyStats',
-  'aiStep',
-  'results',
-  'firstWorkout',
-] as const;
+const QUICK_SCREENS = ['goals', 'bodyStats', 'results', 'firstWorkout'] as const;
 
 const PERSONALIZED_SCREENS = [
   'preferences',
@@ -165,17 +158,18 @@ type ScreenRoute = (input: ScreenRouteInput) => string;
 
 const stepParams = ({ step, total }: ScreenRouteInput) => `quickStep=${step}&quickTotal=${total}`;
 
+const aiStepScreenRoute: ScreenRoute = (input) =>
+  aiStepRoute(ON_DEVICE_AI_ROUTE, {
+    nextRoute: input.next(),
+    quickStep: input.step,
+    quickTotal: input.total,
+  });
+
+export const QUICK_BODY_STATS_ROUTE = '/app/onboarding/quick-body-stats';
+
 const QUICK_ROUTES = {
-  preferences: () => '/app/onboarding/quick-preferences',
-  training: (input) => `/app/onboarding/training-setup?mode=quick&${stepParams(input)}`,
   goals: () => '/app/onboarding/quick-goals',
-  bodyStats: () => '/app/onboarding/quick-body-stats',
-  aiStep: (input) =>
-    aiStepRoute(ON_DEVICE_AI_ROUTE, {
-      nextRoute: input.next(),
-      quickStep: input.step,
-      quickTotal: input.total,
-    }),
+  bodyStats: () => QUICK_BODY_STATS_ROUTE,
   results: () => '/app/onboarding/nutrition-goals-results?aiGenerated=true&quickSetup=true',
   firstWorkout: ({ total }) => `${FIRST_WORKOUT_ROUTE}?mode=quick&quickTotal=${total}`,
 } satisfies Record<(typeof QUICK_SCREENS)[number], ScreenRoute>;
@@ -189,7 +183,7 @@ const PERSONALIZED_ROUTES = {
   cycleQuestion: () => PERSONALIZED_CYCLE_ROUTE,
   cycleSetup: (input) =>
     `/app/onboarding/cycle-setup?tracking=${input.cycleTracking ?? ''}&nextRoute=${encodeURIComponent(input.next())}&${stepParams(input)}`,
-  aiStep: QUICK_ROUTES.aiStep,
+  aiStep: aiStepScreenRoute,
   coachPersona: (input) => `${COACH_PERSONA_ROUTE}?${stepParams(input)}`,
   results: ({ total }) => `${NUTRITION_RESULTS_ROUTE}&quickTotal=${total}`,
   firstWorkout: ({ total }) => `${FIRST_WORKOUT_ROUTE}?mode=personalized&quickTotal=${total}`,
@@ -270,6 +264,15 @@ export function resolveResultsCompletion({
   mode: OnboardingMethod;
   total?: number;
 }): { applyTraining: boolean; route: string } {
+  if (mode === 'quick') {
+    return {
+      applyTraining: false,
+      route: tracksWorkouts(focus)
+        ? onboardingRoute(mode, focus, 'firstWorkout', { total })
+        : HOME_ROUTE,
+    };
+  }
+
   if (hasTraining && tracksWorkouts(focus)) {
     return {
       applyTraining: true,

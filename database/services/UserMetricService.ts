@@ -106,6 +106,15 @@ export class UserMetricService {
     return withRepair(REPAIR_DESCRIPTORS.userMetrics, () => queryLatest(type));
   }
 
+  static async findByExternalId(externalId: string): Promise<UserMetric | null> {
+    const [metric] = await database
+      .get<UserMetric>('user_metrics')
+      .query(Q.where('external_id', externalId), Q.where('deleted_at', Q.eq(null)), Q.take(1))
+      .fetch();
+
+    return metric ?? null;
+  }
+
   static async getLatestOnOrBefore(
     type: UserMetricType | string,
     maxDate: number

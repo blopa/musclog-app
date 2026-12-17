@@ -78,6 +78,7 @@ import {
 } from '@/utils/calendarDate';
 import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
 import { isCnfProduct } from '@/utils/cnf/cnfProduct';
+import { cnfExternalId } from '@/utils/cnf/cnfTypes';
 import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
@@ -154,6 +155,51 @@ type FoodDetailsModalProps = {
   canEdit?: boolean;
   aiOutputKind?: AiOutputKind;
 };
+
+function findLocalFoodForSearchProduct(
+  searchProduct: any,
+  barcode: string | null | undefined,
+  initialSource: string | undefined
+): Promise<Food | null> {
+  if (searchProduct.source === 'ai') {
+    return Promise.resolve(null);
+  }
+
+  if (isCnfProduct(searchProduct)) {
+    return FoodService.getFoodByExternalId(cnfExternalId(searchProduct.foodCode));
+  }
+
+  if (searchProduct.source === 'usda' || initialSource === 'usda') {
+    const lookupUsda = async (): Promise<Food | null> => {
+      const byExternalId =
+        searchProduct.fdcId != null
+          ? await FoodService.getFoodByExternalId(String(searchProduct.fdcId))
+          : null;
+      if (byExternalId) {
+        return byExternalId;
+      }
+
+      const usdaBarcode = searchProduct.gtinUpc || barcode;
+      return usdaBarcode ? FoodService.getFoodByBarcode(String(usdaBarcode)) : null;
+    };
+
+    return lookupUsda();
+  }
+
+  const lookupByBarcodeOrId = async (): Promise<Food | null> => {
+    const productBarcode = barcode || searchProduct.code;
+    const byBarcode = productBarcode
+      ? await FoodService.getFoodByBarcode(String(productBarcode))
+      : null;
+    if (byBarcode) {
+      return byBarcode;
+    }
+
+    return searchProduct._id ? FoodService.getFoodByExternalId(String(searchProduct._id)) : null;
+  };
+
+  return lookupByBarcodeOrId();
+}
 
 export function FoodMealTrackingDetailsModal({
   visible,
@@ -296,7 +342,6 @@ export function FoodMealTrackingDetailsModal({
     [hasDetailsSource]
   );
 
-  const [isFavorite, setIsFavorite] = useState(false);
   const { value: mealDetails, isLoading: isLoadingMealNutrients } = useKeyedAsync(
     meal ?? null,
     readMealDetails,
@@ -328,6 +373,10 @@ export function FoodMealTrackingDetailsModal({
   const [localFood, setLocalFood] = useKeyedState<Food | null>(
     () => null,
     [barcode, food, meal, productFromSearch]
+  );
+  const [isFavorite, setIsFavorite] = useKeyedState<boolean>(
+    () => Boolean(meal?.isFavorite ?? food?.isFavorite ?? localFood?.isFavorite),
+    [visible, meal, food, localFood, barcode, productFromSearch]
   );
   const [hasCheckedLocalFood, setHasCheckedLocalFood] = useKeyedState<boolean>(
     () => false,
@@ -397,28 +446,50 @@ export function FoodMealTrackingDetailsModal({
   );
 
   useEffect(() => {
+    let cancelled = false;
+
     const checkLocalFood = async () => {
-      if (barcode && !food && !meal && !productFromSearch) {
+      if (!food && !meal) {
         try {
-          const foundFood = await FoodService.getFoodByBarcode(barcode);
-          if (foundFood) {
-            setLocalFood(foundFood);
-            onBarcodeLookupComplete?.();
+          if (productFromSearch) {
+            const foundFood = await findLocalFoodForSearchProduct(
+              productFromSearch,
+              barcode,
+              initialSource
+            );
+            if (!cancelled) {
+              setLocalFood(foundFood ?? null);
+            }
+          } else if (barcode) {
+            const foundFood = await FoodService.getFoodByBarcode(barcode);
+            if (!cancelled && foundFood) {
+              setLocalFood(foundFood);
+              onBarcodeLookupComplete?.();
+            }
+          } else {
+            setLocalFood(null);
           }
         } catch (error) {
-          console.error('Error checking local food by barcode:', error);
+          console.error('Error checking local food:', error);
         }
       } else {
         setLocalFood(null);
       }
 
-      setHasCheckedLocalFood(true);
+      if (!cancelled) {
+        setHasCheckedLocalFood(true);
+      }
     };
 
     void checkLocalFood();
+
+    return () => {
+      cancelled = true;
+    };
   }, [
     barcode,
     food,
+    initialSource,
     meal,
     productFromSearch,
     onBarcodeLookupComplete,
@@ -566,7 +637,6 @@ export function FoodMealTrackingDetailsModal({
     const resolveVisibility = () => {
       if (meal) {
         setIsFoodDetailsModalVisible(true);
-        setIsFavorite(meal.isFavorite);
         return;
       }
 
@@ -577,7 +647,6 @@ export function FoodMealTrackingDetailsModal({
 
       if (localFood) {
         setIsFoodDetailsModalVisible(true);
-        setIsFavorite(localFood.isFavorite);
         return;
       }
 
@@ -602,7 +671,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
-    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-derived-state -- reacts to barcode lookups arriving and reports via onBarcodeLookupComplete, which must run after commit
+    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- reacts to barcode lookups arriving and reports via onBarcodeLookupComplete, which must run after commit
     resolveVisibility();
   }, [
     productDetails,
@@ -1537,6 +1606,12 @@ export function FoodMealTrackingDetailsModal({
   };
 
   const actionLabel = getActionLabel();
+  const removeFavoriteLabel = meal
+    ? t('food.meals.manageMealData.removeFromFavorites')
+    : t('food.manageFoodLibrary.removeFromFavorites');
+  const favoriteAccessibilityLabel = isFavorite
+    ? removeFavoriteLabel
+    : t('food.foodDetails.addFavorite');
 
   return (
     <>
@@ -1550,11 +1625,7 @@ export function FoodMealTrackingDetailsModal({
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ selected: isFavorite }}
-            accessibilityLabel={
-              isFavorite && meal
-                ? t('food.meals.manageMealData.removeFromFavorites')
-                : t('food.foodDetails.addFavorite')
-            }
+            accessibilityLabel={favoriteAccessibilityLabel}
             onPress={() => setIsFavorite(!isFavorite)}
             className="flex-row items-center gap-1"
           >
@@ -1564,7 +1635,7 @@ export function FoodMealTrackingDetailsModal({
               fill={isFavorite ? theme.colors.accent.primary : 'none'}
             />
             <Text className="text-sm font-medium text-accent-primary">
-              {isFavorite && meal ? t('meals.favorited') : t('food.foodDetails.addFavorite')}
+              {isFavorite ? t('meals.favorited') : t('food.foodDetails.addFavorite')}
             </Text>
           </Pressable>
         }

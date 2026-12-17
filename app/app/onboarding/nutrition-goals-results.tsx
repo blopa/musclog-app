@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
@@ -13,6 +13,7 @@ import { CalorieResultSummary } from '@/components/nutrition/CalorieResultSummar
 import { MacroResult, MacroResultTiles, MacroSplitBar } from '@/components/onboarding/MacroResults';
 import { ManualTipsCard } from '@/components/onboarding/ManualTipsCard';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
+import { QuickResultsMeta } from '@/components/onboarding/QuickResultsMeta';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
@@ -24,22 +25,26 @@ import {
   CALORIES_FOR_PROTEIN,
 } from '@/constants/nutrition';
 import { type EatingPhase } from '@/database/models';
-import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
+import type { Gender } from '@/database/models/User';
+import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { finishOnboarding, saveAcceptedNutritionPlan } from '@/services/onboardingCompletion';
+import { changeQuickGender, type QuickSetupData, readQuickSetupData } from '@/services/quickSetup';
 import { inBackground } from '@/utils/inBackground';
 import { type NutritionPlan } from '@/utils/nutritionCalculator';
 import {
   onboardingProgress,
   onboardingTotalFromParam,
   PROFILE_ROUTE,
+  QUICK_BODY_STATS_ROUTE,
   toHref,
 } from '@/utils/onboardingRoutes';
 import { parseTrainingSetup } from '@/utils/onboardingTraining';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+import { trainingRules } from '@/utils/rules/training';
 import { showSnackbar } from '@/utils/snackbarService';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -72,7 +77,9 @@ export default function NutritionGoalsResults() {
   });
   const isProfileContext = params.context === 'profile';
   const [isSaving, setIsSaving] = useState(false);
+  const [isUpdatingGender, setIsUpdatingGender] = useState(false);
   const [storedPlan, setStoredPlan] = useState<NutritionPlan | null>(null);
+  const [quickSetup, setQuickSetup] = useState<QuickSetupData | null>(null);
 
   const parsedPlanFromParams = useMemo<NutritionPlan | null>(() => {
     if (params.plan) {
@@ -86,39 +93,68 @@ export default function NutritionGoalsResults() {
     return null;
   }, [params.plan]);
 
-  useEffect(() => {
-    let isMounted = true;
+  useFocusEffect(
+    useCallback(() => {
+      let isMounted = true;
 
-    const loadPlan = async () => {
-      if (aiGenerated) {
-        try {
-          const raw = await AsyncStorage.getItem(TEMP_NUTRITION_PLAN);
-          if (raw) {
-            try {
-              const parsed = JSON.parse(raw) as NutritionPlan;
-              if (isMounted) {
-                setStoredPlan(parsed);
-              }
-
-              return;
-            } catch {}
+      const loadPlan = async () => {
+        if (isQuickSetup) {
+          const setup = await readQuickSetupData();
+          if (isMounted) {
+            setQuickSetup(setup);
           }
-        } catch (e) {
-          console.warn('Failed to read stored nutrition plan:', e);
         }
+
+        if (aiGenerated) {
+          try {
+            const raw = await AsyncStorage.getItem(TEMP_NUTRITION_PLAN);
+            if (raw) {
+              try {
+                const parsed = JSON.parse(raw) as NutritionPlan;
+                if (isMounted) {
+                  setStoredPlan(parsed);
+                }
+
+                return;
+              } catch {}
+            }
+          } catch (e) {
+            console.warn('Failed to read stored nutrition plan:', e);
+          }
+        }
+
+        if (parsedPlanFromParams && isMounted) {
+          setStoredPlan(parsedPlanFromParams);
+        }
+      };
+
+      inBackground(loadPlan(), 'NutritionGoalsResultsScreen.loadPlan');
+
+      return () => {
+        isMounted = false;
+      };
+    }, [aiGenerated, isQuickSetup, parsedPlanFromParams])
+  );
+
+  const handleChangeQuickGender = useCallback(
+    async (gender: Gender) => {
+      setIsUpdatingGender(true);
+      try {
+        const updatedPlan = await changeQuickGender(gender);
+        if (updatedPlan) {
+          setStoredPlan(updatedPlan);
+        }
+
+        setQuickSetup((prev) => prev && { ...prev, gender });
+      } catch (error) {
+        console.error('Error updating quick setup gender:', error);
+        showSnackbar('error', t('errors.somethingWentWrong'));
+      } finally {
+        setIsUpdatingGender(false);
       }
-
-      if (parsedPlanFromParams && isMounted) {
-        setStoredPlan(parsedPlanFromParams);
-      }
-    };
-
-    inBackground(loadPlan(), 'NutritionGoalsResultsScreen.loadPlan');
-
-    return () => {
-      isMounted = false;
-    };
-  }, [aiGenerated, parsedPlanFromParams]);
+    },
+    [t]
+  );
 
   const parsedPlan = storedPlan;
 
@@ -126,9 +162,7 @@ export default function NutritionGoalsResults() {
     goal: savedGoal,
     resolvedMacros: savedGoalMacros,
     isLoading: isLoadingGoal,
-  } = useCurrentNutritionGoal({
-    mode: 'current',
-  });
+  } = useNutritionGoalForDate();
 
   const displayData = useMemo(() => {
     if (parsedPlan) {
@@ -254,14 +288,14 @@ export default function NutritionGoalsResults() {
   const isMaintenance = displayData != null && displayData.weightChange === 0;
 
   const maintenanceMuscleRange = useMemo(() => {
-    const exp = parsedPlan?.liftingExperience ?? 'intermediate';
+    const exp = parsedPlan?.liftingExperience ?? trainingRules.assumedProfile.liftingExperience;
     const ranges: Record<string, string> = {
       beginner: '0.5–2',
       intermediate: '0.25–1',
       advanced: '0.1–0.5',
     };
 
-    return ranges[exp] ?? ranges.intermediate;
+    return ranges[exp] ?? ranges[trainingRules.assumedProfile.liftingExperience];
   }, [parsedPlan?.liftingExperience]);
 
   const maintenanceMuscleRangeDisplay = useMemo(() => {
@@ -527,6 +561,17 @@ export default function NutritionGoalsResults() {
           </Text>
           <HealthDisclaimer className="mt-3 max-w-[300px] text-center" />
         </View>
+
+        {quickSetup ? (
+          <QuickResultsMeta
+            units={units}
+            healthSource={quickSetup.healthSource}
+            gender={quickSetup.gender}
+            isUpdatingGender={isUpdatingGender}
+            onEditBodyStats={() => router.navigate(toHref(`${QUICK_BODY_STATS_ROUTE}?edit=true`))}
+            onChangeGender={handleChangeQuickGender}
+          />
+        ) : null}
 
         <CalorieResultSummary
           formattedCalories={formattedCalories}

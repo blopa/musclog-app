@@ -42,9 +42,9 @@
       "labelHighFiber": "Wysoka zawartość błonnika"
     },
     "manageFoodLibrary": {
-      "deleteFoodWarning": "Na pewno usunąć ten produkt? Tej operacji nie można cofnąć.",
-      "usedInLogs": "Użyto w {{count}} wpisie dziennika",
-      "usedInMeals": "Użyto w {{count}} posiłku",
+      "deleteFoodWarning": "{{usage}}\n\nTej operacji nie można cofnąć.",
+      "usedInLogs": "Wpisy w dzienniku, które pozostaną bez zmian: {{count}}",
+      "usedInMeals": "Zapisane posiłki, z których zostanie usunięty: {{count}}",
       "title": "Biblioteka produktów",
       "searchPlaceholder": "Szukaj produktów...",
       "noFoods": "Brak produktów",
@@ -70,10 +70,10 @@
       "description": "Dodaj nowy produkt do swojej biblioteki"
     },
     "managePortionData": {
-      "deletePortionWarning": "Na pewno usunąć tę porcję? Tej operacji nie można cofnąć.",
-      "usedInFoods": "Użyto w {{count}} produkcie",
-      "usedInLogs": "Użyto w {{count}} wpisie dziennika",
-      "usedInMeals": "Użyto w {{count}} posiłku",
+      "deletePortionWarning": "{{usage}}\n\nTej operacji nie można cofnąć.",
+      "usedInFoods": "Produkty, które jej używają: {{count}}",
+      "usedInLogs": "Wpisy w dzienniku, które jej używają: {{count}}",
+      "usedInMeals": "Zapisane posiłki, które jej używają: {{count}}",
       "title": "Wielkości porcji",
       "searchPlaceholder": "Szukaj porcji...",
       "noPortions": "Brak porcji",

@@ -1,11 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import PersonalizedBodyStatsScreen from '@/app/app/onboarding/personalized-body-stats';
-import QuickBodyStatsScreen from '@/app/app/onboarding/quick-body-stats';
 import { ReviewFieldEditor } from '@/components/aiOnboarding/ReviewFieldEditor';
-import { localDayStartMs } from '@/utils/calendarDate';
 
-const mockInitializeUser = jest.fn(async (_data: { dateOfBirth: number | null }) => undefined);
 const mockCommitProfile = jest.fn(async (_answers: Record<string, unknown>) => undefined);
 const mockReadBodyStatsDraft = jest.fn(async (): Promise<{ birthDate?: string }> => ({}));
 
@@ -81,15 +78,8 @@ jest.mock('@/components/modals/DatePickerModal', () => ({
     ) : null,
 }));
 
-jest.mock('@/database/services/UserService', () => ({
-  UserService: {
-    getCurrentUser: jest.fn(async () => null),
-    initializeUser: (data: { dateOfBirth: number | null }) => mockInitializeUser(data),
-    updateUserProfile: jest.fn(),
-  },
-}));
-jest.mock('@/database/services/UserMetricService', () => ({
-  UserMetricService: { createMetric: jest.fn(async () => undefined) },
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: { getUnits: jest.fn(async () => 'metric') },
 }));
 jest.mock('@/hooks/useHealthBodyMetricsPrefill', () => ({
   getHealthBodyMetricsPrefill: jest.fn(async () => ({ weight: '80', height: '180' })),
@@ -124,14 +114,11 @@ async function press(label: string) {
   });
 }
 
-describe.each([
-  ['quick', QuickBodyStatsScreen],
-  ['personalized', PersonalizedBodyStatsScreen],
-])('%s body stats: the birthday', (_name, Screen) => {
+describe('personalized body stats: the birthday', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('starts empty, and Continue needs only weight and height', async () => {
-    await renderLoaded(<Screen />);
+    await renderLoaded(<PersonalizedBodyStatsScreen />);
 
     expect(screen.getByText(PLACEHOLDER)).toBeTruthy();
     expect(screen.queryByText(UNDER_AGE)).toBeNull();
@@ -140,7 +127,7 @@ describe.each([
   });
 
   it('records nothing when the calendar is confirmed untouched', async () => {
-    await renderLoaded(<Screen />);
+    await renderLoaded(<PersonalizedBodyStatsScreen />);
 
     await press(PLACEHOLDER);
     await press('confirm untouched');
@@ -151,7 +138,7 @@ describe.each([
   });
 
   it('continues once an adult birthday is chosen', async () => {
-    await renderLoaded(<Screen />);
+    await renderLoaded(<PersonalizedBodyStatsScreen />);
 
     await press(PLACEHOLDER);
     await press('pick adult');
@@ -161,7 +148,7 @@ describe.each([
   });
 
   it('tells a person under 16 and still lets them continue', async () => {
-    await renderLoaded(<Screen />);
+    await renderLoaded(<PersonalizedBodyStatsScreen />);
 
     await press(PLACEHOLDER);
     await press('pick minor');
@@ -171,7 +158,7 @@ describe.each([
   });
 
   it('removes a chosen birthday with Clear, and the placeholder comes back', async () => {
-    await renderLoaded(<Screen />);
+    await renderLoaded(<PersonalizedBodyStatsScreen />);
 
     await press(PLACEHOLDER);
     await press('pick adult');
@@ -185,26 +172,6 @@ describe.each([
 
 describe('what is saved', () => {
   beforeEach(() => jest.clearAllMocks());
-
-  it('is the chosen birthday in the quick setup', async () => {
-    await renderLoaded(<QuickBodyStatsScreen />);
-
-    await press(PLACEHOLDER);
-    await press('pick adult');
-    await press(CONTINUE);
-
-    expect(mockInitializeUser).toHaveBeenCalledWith(
-      expect.objectContaining({ dateOfBirth: localDayStartMs(new Date(1995, 4, 5)) })
-    );
-  });
-
-  it('is null in the quick setup when no birthday was given', async () => {
-    await renderLoaded(<QuickBodyStatsScreen />);
-
-    await press(CONTINUE);
-
-    expect(mockInitializeUser).toHaveBeenCalledWith(expect.objectContaining({ dateOfBirth: null }));
-  });
 
   it('is the chosen birthday in the personalized setup, even under 16', async () => {
     await renderLoaded(<PersonalizedBodyStatsScreen />);

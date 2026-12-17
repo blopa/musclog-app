@@ -119,6 +119,14 @@ const trainingRulesSchema = z.strictObject({
   workoutVoice: z.strictObject({
     confidenceThreshold: z.number().gt(0).lt(1),
   }),
+  assumedProfile: z.strictObject({
+    bodyWeightKg: z.number().min(30).max(150),
+    heightCm: z.number().min(100).max(250),
+    gender: z.enum(['male', 'female', 'other']),
+    activityLevel: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+    fitnessGoal: z.enum(['hypertrophy', 'strength', 'endurance', 'weight_loss', 'general']),
+    liftingExperience: z.enum(['beginner', 'intermediate', 'advanced']),
+  }),
 });
 
 export type TrainingRules = z.infer<typeof trainingRulesSchema>;

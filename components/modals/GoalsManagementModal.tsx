@@ -10,7 +10,7 @@ import NutritionGoal from '@/database/models/NutritionGoal';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
-import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
+import { useNutritionGoalHistory } from '@/hooks/useNutritionGoalHistory';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
@@ -89,13 +89,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
 
   const refreshNutritionRef = useRef<(() => Promise<void>) | undefined>(undefined);
 
-  const nutritionGoalResult = useCurrentNutritionGoal({
-    mode: 'history',
-    visible,
-  });
-
-  const currentNutritionGoal =
-    'current' in nutritionGoalResult ? nutritionGoalResult.current : null;
+  const { current: currentNutritionGoal } = useNutritionGoalHistory({ visible });
 
   const currentGoalsData = useMemo<NutritionGoalsInitialValues | undefined>(() => {
     if (!currentNutritionGoal) {
@@ -107,7 +101,11 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
 
   const defaultEatingPhase =
     pendingWizardPrefill?.eatingPhase ?? currentGoalsData?.eatingPhase ?? 'maintain';
-  const { defaults: computedDefaults, planData } = useDefaultNutritionGoals(defaultEatingPhase);
+  const {
+    defaults: computedDefaults,
+    planData,
+    needsBodyData,
+  } = useDefaultNutritionGoals(defaultEatingPhase);
 
   const handleNewGoal = () => {
     if (activeTab === 'nutrition') {
@@ -403,6 +401,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
         onSelectManual={handleSelectManualCreation}
         onSelectGuided={handleSelectGuidedCreation}
         onSelectAutoCalculate={handleSelectAutoCalculate}
+        needsBodyData={needsBodyData}
       />
 
       <GoalWizardModal

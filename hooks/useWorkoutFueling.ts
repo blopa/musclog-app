@@ -5,7 +5,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { localDayKeyPlusCalendarDays, localDayStartMs } from '@/utils/calendarDate';
 
-export type FuelingStatus = 'low' | 'optimal' | 'loading';
+export type FuelingStatus = 'low' | 'optimal' | 'loading' | 'unavailable';
 
 /**
  * Hook to evaluate if the user has consumed enough carbohydrates to fuel their current workout.
@@ -24,13 +24,15 @@ export function useWorkoutFueling(workoutStartTime?: number) {
         const hour = start.getHours();
 
         const latestWeightMetric = await UserMetricService.getLatest('weight');
-        let weightKg = 70;
-        if (latestWeightMetric) {
-          const dec = await latestWeightMetric.getDecrypted();
-          weightKg = dec.value;
-          if (dec.unit === 'lb' || dec.unit === 'lbs') {
-            weightKg = convert(weightKg, 'lb').to('kg') as number;
-          }
+        if (!latestWeightMetric) {
+          setStatus('unavailable');
+          return;
+        }
+
+        const dec = await latestWeightMetric.getDecrypted();
+        let weightKg = dec.value;
+        if (dec.unit === 'lb' || dec.unit === 'lbs') {
+          weightKg = convert(weightKg, 'lb').to('kg') as number;
         }
 
         const todayStart = localDayStartMs(start);

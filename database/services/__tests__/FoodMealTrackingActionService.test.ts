@@ -1,15 +1,26 @@
-import { FoodMealTrackingActionService } from '../FoodMealTrackingActionService';
+import { database } from '@/database/database-instance';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 import { resolveExternalFoodSource } from '@/utils/externalFoodProduct';
+import { getProductName } from '@/utils/productName';
 
+import { FoodMealTrackingActionService } from '../FoodMealTrackingActionService';
 import { FoodService } from '../FoodService';
 import { NutritionService } from '../NutritionService';
 
-jest.mock('@/database/database-instance', () => ({ database: {} }));
+jest.mock('@/database/database-instance', () => ({
+  database: {
+    write: jest.fn(async (callback: () => unknown) => callback()),
+  },
+}));
 jest.mock('../FoodService', () => ({
   FoodService: {
+    getFoodByBarcode: jest.fn(),
     getFoodByExternalId: jest.fn(),
     createFromCnfProduct: jest.fn(),
+    createFromV3Product: jest.fn(),
+    createFromUSDAProduct: jest.fn(),
+    createFromMusclogProduct: jest.fn(),
+    createFromAiLabel: jest.fn(),
   },
 }));
 jest.mock('../MealService', () => ({ MealService: {} }));
@@ -250,4 +261,238 @@ it('logs the scaled ingredient rows together and returns exactly those records f
     { ...common, foodId: 'milk', amount: 1, portionId: 'cup' },
   ]);
   expect(result).toBe(logged);
+});
+
+function externalInput(overrides: {
+  productFromSearch?: any;
+  barcode?: string | null;
+  editedOverrides?: any;
+  isFavorite?: boolean;
+}) {
+  return {
+    productDetails: null,
+    refetchedProductDetails: null,
+    productFromSearch: overrides.productFromSearch ?? { code: '5900026401650', _id: 'off-id' },
+    barcode: overrides.barcode ?? null,
+    matchedPortion: null,
+    isFavorite: overrides.isFavorite ?? false,
+    nutrition: {
+      nutritionalData: cnfNutritionalData,
+      effectiveMicrosPer100g: {},
+      editedOverrides: overrides.editedOverrides ?? null,
+    },
+  };
+}
+
+describe('FoodMealTrackingActionService external product deduplication', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (getProductName as jest.Mock).mockReturnValue({ name: 'Fallback Name', found: true });
+    (FoodService.getFoodByBarcode as jest.Mock).mockResolvedValue(null);
+    (FoodService.getFoodByExternalId as jest.Mock).mockResolvedValue(null);
+  });
+
+  it('reuses an existing openfood food matched by barcode and toggles favorite when requested', async () => {
+    const existing = { id: 'food-off', isFavorite: false, toggleFavorite: jest.fn() };
+    (resolveExternalFoodSource as jest.Mock).mockReturnValue('openfood');
+    (FoodService.getFoodByBarcode as jest.Mock).mockResolvedValue(existing);
+
+    const result = await FoodMealTrackingActionService.createFoodFromExternalProduct(
+      externalInput({
+        productFromSearch: { code: '5900026401650', _id: 'off-1' },
+        isFavorite: true,
+      })
+    );
+
+    expect(result).toBe(existing);
+    expect(FoodService.getFoodByBarcode).toHaveBeenCalledWith('5900026401650');
+    expect(FoodService.getFoodByExternalId).not.toHaveBeenCalled();
+    expect(existing.toggleFavorite).toHaveBeenCalledTimes(1);
+    expect(FoodService.createFromV3Product).not.toHaveBeenCalled();
+  });
+
+  it('falls back to openfood _id when barcode lookup finds nothing', async () => {
+    const existing = { id: 'food-off-id', isFavorite: true, toggleFavorite: jest.fn() };
+    (resolveExternalFoodSource as jest.Mock).mockReturnValue('openfood');
+    (FoodService.getFoodByExternalId as jest.Mock).mockResolvedValue(existing);
+
+    const result = await FoodMealTrackingActionService.createFoodFromExternalProduct(
+      externalInput({
+        productFromSearch: { _id: 'off-123' },
+        barcode: '5900026401650',
+        isFavorite: true,
+      })
+    );
+
+    expect(result).toBe(existing);
+    expect(FoodService.getFoodByBarcode).toHaveBeenCalledWith('5900026401650');
+    expect(FoodService.getFoodByExternalId).toHaveBeenCalledWith('off-123');
+    expect(existing.toggleFavorite).not.toHaveBeenCalled();
+    expect(FoodService.createFromV3Product).not.toHaveBeenCalled();
+  });
+
+  it('reuses an existing usda food by fdcId or gtinUpc/barcode', async () => {
+    const existingByFdc = { id: 'food-usda-1', isFavorite: false, toggleFavorite: jest.fn() };
+    (resolveExternalFoodSource as jest.Mock).mockReturnValue('usda');
+    (FoodService.getFoodByExternalId as jest.Mock).mockResolvedValueOnce(existingByFdc);
+
+    const first = await FoodMealTrackingActionService.createFoodFromExternalProduct(
+      externalInput({
+        productFromSearch: { fdcId: 98765, gtinUpc: '059724101869' },
+        isFavorite: true,
+      })
+    );
+    expect(first).toBe(existingByFdc);
+    expect(FoodService.getFoodByExternalId).toHaveBeenCalledWith('98765');
+    expect(FoodService.getFoodByBarcode).not.toHaveBeenCalled();
+    expect(existingByFdc.toggleFavorite).toHaveBeenCalledTimes(1);
+    expect(FoodService.createFromUSDAProduct).not.toHaveBeenCalled();
+
+    jest.clearAllMocks();
+    const existingByUpc = { id: 'food-usda-2', isFavorite: false, toggleFavorite: jest.fn() };
+    (FoodService.getFoodByExternalId as jest.Mock).mockResolvedValueOnce(null);
+    (FoodService.getFoodByBarcode as jest.Mock).mockResolvedValueOnce(existingByUpc);
+
+    const second = await FoodMealTrackingActionService.createFoodFromExternalProduct(
+      externalInput({
+        productFromSearch: { fdcId: 98765 },
+        barcode: '059724101869',
+      })
+    );
+    expect(second).toBe(existingByUpc);
+    expect(FoodService.getFoodByBarcode).toHaveBeenCalledWith('059724101869');
+    expect(FoodService.createFromUSDAProduct).not.toHaveBeenCalled();
+  });
+
+  it('reuses an existing musclog food by barcode or externalId fallback', async () => {
+    const existing = { id: 'food-musclog', isFavorite: false, toggleFavorite: jest.fn() };
+    (resolveExternalFoodSource as jest.Mock).mockReturnValue('musclog');
+    (FoodService.getFoodByBarcode as jest.Mock).mockResolvedValueOnce(null);
+    (FoodService.getFoodByExternalId as jest.Mock).mockResolvedValueOnce(existing);
+
+    const result = await FoodMealTrackingActionService.createFoodFromExternalProduct(
+      externalInput({
+        productFromSearch: { name: 'Whey Protein' },
+        barcode: '5900026401650',
+        isFavorite: true,
+      })
+    );
+
+    expect(result).toBe(existing);
+    expect(FoodService.getFoodByBarcode).toHaveBeenCalledWith('5900026401650');
+    expect(FoodService.getFoodByExternalId).toHaveBeenCalledWith('5900026401650');
+    expect(existing.toggleFavorite).toHaveBeenCalledTimes(1);
+    expect(FoodService.createFromMusclogProduct).not.toHaveBeenCalled();
+  });
+
+  it('creates a new food when editedOverrides is provided', async () => {
+    const created = { id: 'new-edited' };
+    (resolveExternalFoodSource as jest.Mock).mockReturnValue('openfood');
+    (FoodService.createFromV3Product as jest.Mock).mockResolvedValue(created);
+
+    const result = await FoodMealTrackingActionService.createFoodFromExternalProduct(
+      externalInput({
+        productFromSearch: { code: '5900026401650', _id: 'off-1' },
+        editedOverrides: { name: 'Custom Whey' },
+      })
+    );
+
+    expect(result).toBe(created);
+    expect(FoodService.getFoodByBarcode).not.toHaveBeenCalled();
+    expect(FoodService.getFoodByExternalId).not.toHaveBeenCalled();
+    expect(FoodService.createFromV3Product).toHaveBeenCalledTimes(1);
+  });
+
+  it('never deduplicates ai label scans onto existing foods', async () => {
+    const created = { id: 'new-ai' };
+    (resolveExternalFoodSource as jest.Mock).mockReturnValue('ai');
+    (FoodService.createFromAiLabel as jest.Mock).mockResolvedValue(created);
+
+    const result = await FoodMealTrackingActionService.createFoodFromExternalProduct(
+      externalInput({
+        productFromSearch: { product_name: 'AI Label', code: '5900026401650' },
+        barcode: '5900026401650',
+      })
+    );
+
+    expect(result).toBe(created);
+    expect(FoodService.getFoodByBarcode).not.toHaveBeenCalled();
+    expect(FoodService.getFoodByExternalId).not.toHaveBeenCalled();
+    expect(FoodService.createFromAiLabel).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('FoodMealTrackingActionService existingFood favorites', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (NutritionService.logFoods as jest.Mock).mockResolvedValue(undefined);
+  });
+
+  function existingFoodInput(currentFavorite: boolean, targetFavorite: boolean) {
+    const food: any = {
+      id: 'existing-1',
+      name: 'Whey Protein',
+      calories: 400,
+      isFavorite: currentFavorite,
+      update: jest.fn(async (mutator: (record: any) => void) => {
+        mutator(food);
+      }),
+    };
+
+    return {
+      food,
+      input: {
+        target: {
+          kind: 'existingFood' as const,
+          food,
+          localFood: food,
+          productDetails: null,
+          refetchedProductDetails: null,
+        },
+        selection: {
+          selectedDate: new Date(2026, 6, 14),
+          selectedTime: new Date(2026, 6, 14, 12, 30),
+          selectedMeal: 'breakfast' as const,
+          servingSize: 30,
+          isFavorite: targetFavorite,
+          mealScaleFactor: 1,
+          resolvedFoodServingMode: false,
+        },
+        nutrition: {
+          nutritionalData: cnfNutritionalData,
+          effectiveMicrosPer100g: {},
+          editedOverrides: null,
+        },
+      },
+    };
+  }
+
+  it('favorites an existing food when selection.isFavorite becomes true', async () => {
+    const { food, input } = existingFoodInput(false, true);
+
+    await FoodMealTrackingActionService.trackFoodOrMeal(input);
+
+    expect(database.write).toHaveBeenCalledTimes(1);
+    expect(food.update).toHaveBeenCalledTimes(1);
+    expect(food.isFavorite).toBe(true);
+  });
+
+  it('un-favorites an existing food when selection.isFavorite becomes false', async () => {
+    const { food, input } = existingFoodInput(true, false);
+
+    await FoodMealTrackingActionService.trackFoodOrMeal(input);
+
+    expect(database.write).toHaveBeenCalledTimes(1);
+    expect(food.update).toHaveBeenCalledTimes(1);
+    expect(food.isFavorite).toBe(false);
+  });
+
+  it('does not write when favorite state is unchanged and there are no other edits', async () => {
+    const { food, input } = existingFoodInput(true, true);
+
+    await FoodMealTrackingActionService.trackFoodOrMeal(input);
+
+    expect(database.write).not.toHaveBeenCalled();
+    expect(food.update).not.toHaveBeenCalled();
+  });
 });

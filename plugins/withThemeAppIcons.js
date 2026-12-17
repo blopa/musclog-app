@@ -5,8 +5,8 @@
  * (`services/themeAppIcon.ts` -> `modules/theme-app-icon`). Both platforms only
  * switch between icons that were compiled into the app, so this plugin builds
  * one alternate icon per variant, derived from `constants/themeAppIcons.js`:
- * every theme except the default one, then every theme (the default included)
- * with the supporter badge (`APP_ICON_VARIANTS`). The default theme's plain
+ * every theme × plated/flat × badged/unbadged combination except the default
+ * theme's flat unbadged icon (`APP_ICON_VARIANTS`). The default theme's plain
  * icon stays the one `app.json` configures.
  *
  * - iOS: an `AppIcon<Name>.appiconset` per variant (from the opaque artwork:
@@ -37,10 +37,11 @@ const {
 const fs = require('fs');
 const path = require('path');
 
-const { THEME_IDS } = require('../theme.registry');
+const { defaultPlatedFor, THEME_IDS } = require('../theme.registry');
 const {
   APP_ICON_VARIANTS,
   appIconName,
+  styleSuffix,
   themeIconBackgroundColor,
   themeIconOpaqueSourcePath,
   themeIconSourcePath,
@@ -68,17 +69,23 @@ function launcherAliasName(iconName) {
   return `${LAUNCHER_ALIAS_PREFIX}${iconName ?? DEFAULT_ICON_ALIAS_SUFFIX}`;
 }
 
-function androidIconResourceName(themeId, { badged = false } = {}) {
-  return `ic_launcher_${themeId.replace(/-/g, '_')}${badged ? '_supporter' : ''}`;
+function androidIconResourceName(
+  themeId,
+  { badged = false, plated = defaultPlatedFor(themeId) } = {}
+) {
+  const style = styleSuffix(themeId, plated).toLowerCase();
+  const stylePart = style ? `_${style}` : '';
+
+  return `ic_launcher_${themeId.replace(/-/g, '_')}${stylePart}${badged ? '_supporter' : ''}`;
 }
 
-/** One background colour per theme, shared by its plain and badged icons. */
+/** One background colour per theme, shared by its plain, plated/flat, and badged icons. */
 function androidIconBackgroundColorName(themeId) {
   return `iconBackground${appIconName(themeId)}`;
 }
 
-function iosIconSetName(themeId, { badged = false } = {}) {
-  return `${IOS_ICON_SET_PREFIX}${appIconName(themeId, { badged })}`;
+function iosIconSetName(themeId, { badged = false, plated = defaultPlatedFor(themeId) } = {}) {
+  return `${IOS_ICON_SET_PREFIX}${appIconName(themeId, { badged, plated })}`;
 }
 
 function isLauncherIntentFilter(filter) {
@@ -130,11 +137,11 @@ function applyLauncherAliases(application) {
       icon: '@mipmap/ic_launcher',
       roundIcon: '@mipmap/ic_launcher_round',
     }),
-    ...APP_ICON_VARIANTS.map(({ themeId, badged }) =>
-      launcherAlias(launcherAliasName(appIconName(themeId, { badged })), {
+    ...APP_ICON_VARIANTS.map(({ themeId, plated, badged }) =>
+      launcherAlias(launcherAliasName(appIconName(themeId, { badged, plated })), {
         enabled: false,
-        icon: `@mipmap/${androidIconResourceName(themeId, { badged })}`,
-        roundIcon: `@mipmap/${androidIconResourceName(themeId, { badged })}_round`,
+        icon: `@mipmap/${androidIconResourceName(themeId, { badged, plated })}`,
+        roundIcon: `@mipmap/${androidIconResourceName(themeId, { badged, plated })}_round`,
       })
     ),
   ];
@@ -152,12 +159,12 @@ function applyLauncherAliases(application) {
   return application;
 }
 
-function adaptiveIconXml(themeId, { badged = false } = {}) {
+function adaptiveIconXml(themeId, { badged = false, plated = defaultPlatedFor(themeId) } = {}) {
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
     '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">',
     `    <background android:drawable="@color/${androidIconBackgroundColorName(themeId)}"/>`,
-    `    <foreground android:drawable="@mipmap/${androidIconResourceName(themeId, { badged })}_foreground"/>`,
+    `    <foreground android:drawable="@mipmap/${androidIconResourceName(themeId, { badged, plated })}_foreground"/>`,
     '</adaptive-icon>',
     '',
   ].join('\n');
@@ -211,9 +218,9 @@ const withAndroidIconResources = (config) =>
       await fs.promises.mkdir(anydpiDirectory, { recursive: true });
 
       for (const variant of APP_ICON_VARIANTS) {
-        const { themeId, badged } = variant;
-        const resource = androidIconResourceName(themeId, { badged });
-        const source = path.join(projectRoot, themeIconSourcePath(themeId, { badged }));
+        const { themeId, plated, badged } = variant;
+        const resource = androidIconResourceName(themeId, { badged, plated });
+        const source = path.join(projectRoot, themeIconSourcePath(themeId, { badged, plated }));
         for (const [density, size] of Object.entries(ANDROID_FOREGROUND_SIZES)) {
           const directory = path.join(resDirectory, `mipmap-${density}`);
           await fs.promises.mkdir(directory, { recursive: true });
@@ -223,7 +230,7 @@ const withAndroidIconResources = (config) =>
             .toFile(path.join(directory, `${resource}_foreground.png`));
         }
 
-        const xml = adaptiveIconXml(themeId, { badged });
+        const xml = adaptiveIconXml(themeId, { badged, plated });
         await fs.promises.writeFile(path.join(anydpiDirectory, `${resource}.xml`), xml);
         await fs.promises.writeFile(path.join(anydpiDirectory, `${resource}_round.xml`), xml);
       }
@@ -240,10 +247,13 @@ const withIosIconSets = (config) =>
       const { projectRoot, platformProjectRoot, projectName } = config.modRequest;
       const catalog = path.join(platformProjectRoot, projectName, 'Images.xcassets');
 
-      for (const { themeId, badged } of APP_ICON_VARIANTS) {
-        const directory = path.join(catalog, `${iosIconSetName(themeId, { badged })}.appiconset`);
+      for (const { themeId, plated, badged } of APP_ICON_VARIANTS) {
+        const directory = path.join(
+          catalog,
+          `${iosIconSetName(themeId, { badged, plated })}.appiconset`
+        );
         await fs.promises.mkdir(directory, { recursive: true });
-        await sharp(path.join(projectRoot, themeIconOpaqueSourcePath(themeId, { badged })))
+        await sharp(path.join(projectRoot, themeIconOpaqueSourcePath(themeId, { badged, plated })))
           .resize(IOS_ICON_SIZE, IOS_ICON_SIZE)
           .flatten({ background: themeIconBackgroundColor(themeId) })
           .png()
@@ -257,8 +267,8 @@ const withIosIconSets = (config) =>
 
 const withIosAlternateIconBuildSettings = (config) =>
   withXcodeProject(config, (config) => {
-    const names = APP_ICON_VARIANTS.map(({ themeId, badged }) =>
-      iosIconSetName(themeId, { badged })
+    const names = APP_ICON_VARIANTS.map(({ themeId, plated, badged }) =>
+      iosIconSetName(themeId, { badged, plated })
     ).join(' ');
     const target = config.modRequest.projectName;
     config.modResults.updateBuildProperty(

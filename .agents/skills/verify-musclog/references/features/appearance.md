@@ -60,11 +60,11 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Sub-features
 
-- Plated style (`theme_plated`): independent toggle right above the theme picker that switches any of the nine themes (or System) between flat controls and plated geometry — thick outlines, hard offset plates, chamfered slabs, sticker icons in date/time fields, tone-coloured calendar selection, outlined time-wheel highlights and italic clock numbers, plus accented fullscreen modal headings and plated close keys in centered dialogs. Retro Dark and Retro Light (`skinPalette: "memphis"`) default to plated on using bright Memphis candy colours (`memphis`); the other seven themes (`skinPalette: "theme"`) default to plated off (`flat`) and derive plated tones from their own neutral surfaces and brand ramp (`plated`) when toggled on. These are visual treatments only.
+- Plated style (`theme_plated`): independent toggle right above the theme picker that switches any of the nine themes (or System) between flat controls and plated geometry — thick outlines, hard offset plates, chamfered slabs, sticker icons in date/time fields, tone-coloured calendar selection, outlined time-wheel highlights and italic clock numbers, plus accented fullscreen modal headings and plated close keys in centered dialogs. Retro Dark and Retro Light (`skinPalette: "memphis"`) default to plated on using bright Memphis candy colours (`memphis`); the other seven themes (`skinPalette: "theme"`) default to plated off (`flat`) and derive plated tones from their own neutral surfaces and brand ramp (`plated`) when toggled on. Toggling it also switches the native launcher icon between flat/glossy and plated (or Memphis retro) variants.
 - Background pattern (`theme_background`): independent toggle right above the theme picker that turns on the stationary, low-contrast `MemphisBackground` texture (fine grain, zigzags, triangles, halftone dots and arcs) behind screens, `ScreenLayout`, `FullScreenModal`, and every page of the public website (where it repeats at phone size). Like Plated style, Retro Dark and Retro Light default to on (tuned to Memphis dark/light swatches) and the other seven themes default to off (drawing strokes from their own theme palette when toggled on).
 - Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia, Scope, Retro Dark and Retro Light (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme or either skin toggle crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
 - Loggy: "Show Loggy" (the mascot on welcome, empty and celebration screens) and "Animated Loggy" (he moves a little when he appears). The AI coach keeps its own picture when Loggy is hidden.
-- Launcher icon: follows the chosen theme when the theme is picked (native only).
+- Launcher icon: follows both the chosen theme and the Plated style toggle when changed (native only) — glossy when flat (including Retro Dark/Light with Plated style off), a clean theme-palette plated slab without Memphis doodles when plated on the other seven themes, and the Memphis retro icon when plated on Retro Dark/Light.
 - Install theme (Android): a first install through the Play listing experiment's Retro link opens in Retro Light or Retro Dark to match the device's light or dark setting (defaulting to Retro Dark if unknown), from the first screen of onboarding. The experiment is off until launched (`docs/GOOGLE_PLAY.md`).
 - Language: one of ten (`lang/locales/`): English (US), Spanish (Spain), Dutch, Portuguese (Brazil), Russian, German, French, Italian, Polish and Turkish. The picker lists each language by its name from `languageLabels`.
 - Units: Imperial or Metric, under "Profile and units". The stored data stays metric.
@@ -80,8 +80,8 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 1. Change the theme. Settings → "Appearance and home" → "Appearance" row → pick a theme. The screen recolours at once and the picker closes.
 2. Switch to System. Pick "System". The app follows the device light or dark setting from then on.
-3. Launcher icon, Android. Pick a theme. A snackbar says "The app icon will change when you leave the app." The new icon shows after the app goes to the background.
-4. Launcher icon, iOS. Pick a theme. The system asks to confirm the icon change; the app does not switch the icon on launch or after a restore.
+3. Launcher icon, Android. Pick a theme or toggle "Plated style". A snackbar says "The app icon will change when you leave the app." The new icon shows after the app goes to the background.
+4. Launcher icon, iOS. Pick a theme or toggle "Plated style". The system asks to confirm the icon change; the app does not switch the icon on launch or after a restore.
 5. Hide Loggy. Turn "Show Loggy" off. He disappears from the places above; the coach keeps its picture. Turn "Animated Loggy" off to keep him still.
 6. Change language. Settings → "Profile and units" → "Language" → pick one. Labels change at once; food and exercise names stay as they were until "Translate foods" or "Translate exercises" is run.
 7. Change units. "Profile and units" → "Units" → Imperial or Metric. Weights and heights show in the chosen unit; stored values are unchanged.
@@ -123,7 +123,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Intended: on iOS each change shows a system alert, so the code never switches to the icon already shown.
 - Observed: the theme picker writes the setting first, then switches the icon. A failed iOS icon switch is reported through the service's failure handler; the theme is not rolled back (`services/themeAppIcon.ts`, `VisualSettingsModal.tsx`).
 - Observed: web has no launcher icon, so a theme change there only recolours the page.
-- Observed: the crossfade needs a device run to see. Natively it takes a Skia snapshot of the screen (`makeImageFromView`) through each `ThemeTransitionHost`; a transparent modal is not wrapped, so nothing is drawn over it. Web uses a CSS class on `<html>` instead (`utils/themeTransition.web.ts`).
+- Observed: the crossfade needs a device run to see. Natively it takes a Skia snapshot (`makeImageFromView`) of the deepest `ThemeTransitionHost` only, the open full-screen modal or else the root screen (a screen under a full-screen modal is out of the window, and snapshotting it crashed iOS); a transparent modal is not wrapped, so nothing is drawn over it. Web uses a CSS class on `<html>` instead (`utils/themeTransition.web.ts`).
 
 ## Verification status
 

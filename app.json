@@ -2,7 +2,7 @@
   "expo": {
     "name": "Musclog - Lift, Log, Repeat",
     "slug": "logger",
-    "version": "2.20.19",
+    "version": "2.20.21",
     "scheme": "com.werules.logger",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
@@ -186,7 +186,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Musclog reads workouts, nutrition and body measurements, and optionally menstrual bleeding and basal temperature when you request a cycle import.",
+          "NSHealthShareUsageDescription": "Musclog reads workouts, nutrition, body measurements, date of birth and biological sex, and optionally menstrual bleeding and basal temperature when you request a cycle import.",
           "NSHealthUpdateUsageDescription": "Musclog writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export."
         }
       ],
@@ -227,7 +227,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.werules.logger",
       "associatedDomains": ["applinks:musclog.app"],
-      "buildNumber": "405",
+      "buildNumber": "407",
       "entitlements": {
         "com.apple.developer.usernotifications.time-sensitive": true
       },
@@ -347,7 +347,7 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "versionCode": 405,
+      "versionCode": 407,
       "adaptiveIcon": {
         "foregroundImage": "./assets/theme-icons/icon-bg-kinetic-depth.png",
         "backgroundColor": "#0a0a0a"

@@ -3,8 +3,9 @@ import path from 'node:path';
 
 const repositoryRoot = path.resolve(__dirname, '../..');
 
-const { DEFAULT_THEME_BY_MODE, THEME_IDS } = require('../../theme.registry') as {
+const { DEFAULT_THEME_BY_MODE, defaultPlatedFor, THEME_IDS } = require('../../theme.registry') as {
   DEFAULT_THEME_BY_MODE: { dark: string; light: string };
+  defaultPlatedFor: (themeId: string) => boolean;
   THEME_IDS: string[];
 };
 const {
@@ -17,14 +18,23 @@ const {
   themeIconOpaqueSourcePath,
   themeIconSourcePath,
 } = require('../themeAppIcons') as {
-  APP_ICON_VARIANTS: readonly { themeId: string; badged: boolean }[];
+  APP_ICON_VARIANTS: readonly { themeId: string; plated: boolean; badged: boolean }[];
   ALTERNATE_APP_ICON_THEME_IDS: readonly string[];
   DEFAULT_APP_ICON_THEME: string;
-  appIconName: (themeId: string) => string;
-  appIconNameForPreference: (preference: string, options?: { badged?: boolean }) => string | null;
+  appIconName: (themeId: string, options?: { badged?: boolean; plated?: boolean }) => string;
+  appIconNameForPreference: (
+    preference: string,
+    options?: { badged?: boolean; plated?: boolean | null }
+  ) => string | null;
   themeIconBackgroundColor: (themeId: string) => string;
-  themeIconOpaqueSourcePath: (themeId: string) => string;
-  themeIconSourcePath: (themeId: string) => string;
+  themeIconOpaqueSourcePath: (
+    themeId: string,
+    options?: { badged?: boolean; plated?: boolean }
+  ) => string;
+  themeIconSourcePath: (
+    themeId: string,
+    options?: { badged?: boolean; plated?: boolean }
+  ) => string;
 };
 const appJson = require('../../app.json') as {
   expo: {
@@ -95,20 +105,63 @@ describe('theme app icons', () => {
     expect(appIconNameForPreference('kinetic-light', { badged: false })).toBe('KineticLight');
   });
 
-  it('has a transparent and an opaque badged artwork on disk for every variant', () => {
-    for (const { themeId, badged } of APP_ICON_VARIANTS) {
-      expect(existsSync(path.join(repositoryRoot, themeIconSourcePath(themeId, { badged })))).toBe(
-        true
-      );
+  it('has a transparent and an opaque artwork on disk for every variant', () => {
+    for (const { themeId, plated, badged } of APP_ICON_VARIANTS) {
       expect(
-        existsSync(path.join(repositoryRoot, themeIconOpaqueSourcePath(themeId, { badged })))
+        existsSync(path.join(repositoryRoot, themeIconSourcePath(themeId, { plated, badged })))
+      ).toBe(true);
+      expect(
+        existsSync(
+          path.join(repositoryRoot, themeIconOpaqueSourcePath(themeId, { plated, badged }))
+        )
       ).toBe(true);
     }
   });
 
   it('gives every variant a unique icon name', () => {
-    const names = APP_ICON_VARIANTS.map(({ themeId, badged }) => appIconName(themeId, { badged }));
+    const names = APP_ICON_VARIANTS.map(({ themeId, plated, badged }) =>
+      appIconName(themeId, { plated, badged })
+    );
     expect(new Set(names).size).toBe(APP_ICON_VARIANTS.length);
-    expect(APP_ICON_VARIANTS).toHaveLength(THEME_IDS.length * 2 - 1);
+    expect(APP_ICON_VARIANTS).toHaveLength(THEME_IDS.length * 4 - 1);
+  });
+
+  it('adds a Plated suffix when plated is enabled on non-retro themes', () => {
+    expect(appIconName('kinetic-depth', { plated: true })).toBe('KineticDepthPlated');
+    expect(appIconName('kinetic-light', { plated: true })).toBe('KineticLightPlated');
+    expect(appIconName('kinetic-depth', { plated: true, badged: true })).toBe(
+      'KineticDepthPlatedSupporter'
+    );
+    expect(appIconNameForPreference('kinetic-depth', { plated: true })).toBe('KineticDepthPlated');
+    expect(appIconNameForPreference('kinetic-light', { plated: true })).toBe('KineticLightPlated');
+    expect(appIconNameForPreference('system', { plated: true })).toBe('KineticDepthPlated');
+    expect(appIconNameForPreference('system', { plated: true, badged: true })).toBe(
+      'KineticDepthPlatedSupporter'
+    );
+  });
+
+  it('adds a Flat suffix when plated is disabled on retro themes', () => {
+    expect(appIconName('kinetic-retro', { plated: false })).toBe('KineticRetroFlat');
+    expect(appIconName('kinetic-retro-light', { plated: false })).toBe('KineticRetroLightFlat');
+    expect(appIconNameForPreference('kinetic-retro', { plated: false })).toBe('KineticRetroFlat');
+    expect(appIconNameForPreference('kinetic-retro-light', { plated: false })).toBe(
+      'KineticRetroLightFlat'
+    );
+    expect(appIconNameForPreference('kinetic-retro', { plated: false, badged: true })).toBe(
+      'KineticRetroFlatSupporter'
+    );
+  });
+
+  it('falls back to defaultPlatedFor(themeId) when plated is null', () => {
+    for (const themeId of THEME_IDS) {
+      expect(appIconNameForPreference(themeId, { plated: null })).toBe(
+        appIconNameForPreference(themeId, { plated: defaultPlatedFor(themeId) })
+      );
+      expect(appIconNameForPreference(themeId, { plated: null, badged: true })).toBe(
+        appIconNameForPreference(themeId, { plated: defaultPlatedFor(themeId), badged: true })
+      );
+    }
+    expect(appIconNameForPreference('system', { plated: null })).toBeNull();
+    expect(appIconNameForPreference('kinetic-retro', { plated: null })).toBe('KineticRetro');
   });
 });

@@ -44,11 +44,6 @@ export const DEBUG_SHORTCUTS: readonly DebugShortcut[] = [
     route: '/app/onboarding/personalized-cycle',
     category: 'Onboarding',
   },
-  {
-    name: 'Quick: Preferences',
-    route: '/app/onboarding/quick-preferences',
-    category: 'Onboarding',
-  },
   { name: 'Quick: Goals', route: '/app/onboarding/quick-goals', category: 'Onboarding' },
   { name: 'Quick: Body Stats', route: '/app/onboarding/quick-body-stats', category: 'Onboarding' },
   { name: 'Nutrition Goals', route: '/app/onboarding/nutrition-goals', category: 'Onboarding' },

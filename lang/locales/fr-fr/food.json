@@ -42,9 +42,9 @@
       "labelHighFiber": "Riche en fibres"
     },
     "manageFoodLibrary": {
-      "deleteFoodWarning": "Supprimer cet aliment ? Cette action est irréversible.",
-      "usedInLogs": "Utilisé dans {{count}} entrée du journal",
-      "usedInMeals": "Utilisé dans {{count}} repas",
+      "deleteFoodWarning": "{{usage}}\n\nCette action est irréversible.",
+      "usedInLogs": "Entrées du journal qui restent inchangées : {{count}}",
+      "usedInMeals": "Repas enregistrés dont il sera retiré : {{count}}",
       "title": "Bibliothèque d'aliments",
       "searchPlaceholder": "Rechercher des aliments...",
       "noFoods": "Aucun aliment pour l'instant",
@@ -70,10 +70,10 @@
       "description": "Ajoute un nouvel aliment à ta bibliothèque"
     },
     "managePortionData": {
-      "deletePortionWarning": "Supprimer cette portion ? Cette action est irréversible.",
-      "usedInFoods": "Utilisée dans {{count}} aliment",
-      "usedInLogs": "Utilisée dans {{count}} entrée du journal",
-      "usedInMeals": "Utilisée dans {{count}} repas",
+      "deletePortionWarning": "{{usage}}\n\nCette action est irréversible.",
+      "usedInFoods": "Aliments qui l'utilisent : {{count}}",
+      "usedInLogs": "Entrées du journal qui l'utilisent : {{count}}",
+      "usedInMeals": "Repas enregistrés qui l'utilisent : {{count}}",
       "title": "Portions",
       "searchPlaceholder": "Rechercher des portions...",
       "noPortions": "Aucune portion pour l'instant",

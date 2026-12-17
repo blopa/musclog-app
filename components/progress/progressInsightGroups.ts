@@ -70,15 +70,17 @@ export function buildProgressInsightGroups(
     });
   }
 
-  const expenditure: InsightFigure[] = [
-    {
+  const expenditure: InsightFigure[] = [];
+  if (insights.statisticalTdee) {
+    expenditure.push({
       label: t('progress.statisticalTdee'),
       value: formatEnergy(insights.statisticalTdee),
       detail: t('progress.basedOnActivityLevel'),
       emphasis: 'accent',
       tone: 'cyan',
-    },
-  ];
+    });
+  }
+
   if (insights.empiricalTdee) {
     expenditure.unshift({
       label: t('progress.empiricalTdee'),
@@ -89,12 +91,14 @@ export function buildProgressInsightGroups(
     });
   }
 
-  groups.push({
-    key: 'expenditure',
-    title: t('progress.metabolicSummary'),
-    figures: expenditure,
-    ruled: true,
-  });
+  if (expenditure.length > 0) {
+    groups.push({
+      key: 'expenditure',
+      title: t('progress.metabolicSummary'),
+      figures: expenditure,
+      ruled: true,
+    });
+  }
 
   const change = (label: string, amount: number, isGood: boolean): InsightFigure => ({
     label,

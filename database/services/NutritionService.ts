@@ -1061,7 +1061,12 @@ export class NutritionService {
 
     let query = database
       .get<Food>('foods')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.where('is_favorite', true));
+      .query(
+        Q.where('deleted_at', Q.eq(null)),
+        Q.where('is_favorite', true),
+        Q.sortBy('created_at', Q.desc),
+        Q.sortBy('id', Q.asc)
+      );
 
     if (limit > 0) {
       if (offset > 0) {

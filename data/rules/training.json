@@ -104,5 +104,13 @@
   },
   "workoutVoice": {
     "confidenceThreshold": 0.65
+  },
+  "assumedProfile": {
+    "bodyWeightKg": 70,
+    "heightCm": 170,
+    "gender": "other",
+    "activityLevel": 2,
+    "fitnessGoal": "general",
+    "liftingExperience": "beginner"
   }
 }

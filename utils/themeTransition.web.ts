@@ -6,6 +6,7 @@ const TRANSITION_CLASS = 'theme-transitioning';
 let clearTimer: ReturnType<typeof setTimeout> | null = null;
 
 export type ThemeTransitionHost = {
+  depth: number;
   capture: () => Promise<void>;
   reveal: () => void;
 };

@@ -193,7 +193,8 @@
       "focusNutritionSubtitle": "Calories, macros, food diary & barcode scan",
       "focusBoth": "Workouts & nutrition",
       "focusBothSubtitle": "The full Musclog experience",
-      "focusNote": "You can change this anytime in Settings. Your history stays saved."
+      "focusNote": "You can change this anytime in Settings. Your history stays saved.",
+      "skipSetup": "Skip setup for now"
     },
     "quickPreferences": {
       "title": "Let's get started",
@@ -229,11 +230,24 @@
       "height": "Height",
       "weight": "Weight",
       "birthday": "Birthday",
-      "birthdayHelper": "Optional. It makes calorie estimates more accurate. Without it, Musclog assumes you are {{age}}.",
+      "birthdayHelper": "Optional. It makes calorie estimates more accurate.",
       "bodyFat": "Body fat percentage",
       "bodyFatHelper": "If you know it, this helps with calorie calculations",
       "continue": "Continue",
-      "birthdayEstimated": "Estimated from your age. Pick your birthday if you know it."
+      "birthdayEstimated": "Estimated from your age. Pick your birthday if you know it.",
+      "health": {
+        "titleApple": "Use Apple Health",
+        "subtitleApple": "Fill in weight, height and profile automatically",
+        "titleAndroid": "Use Health Connect",
+        "subtitleAndroid": "Fill in weight and height automatically",
+        "foundHeightOnly": "Found your height. Add your weight.",
+        "foundWeightOnly": "Found your weight. Add your height.",
+        "staleWeight": "Found your height and a weight from {{date}}. Update if it changed.",
+        "noDataApple": "No weight or height found in Apple Health. Enter them below.",
+        "noDataAndroid": "No weight or height found in Health Connect. Enter them below.",
+        "deniedApple": "Couldn't read from Apple Health. Enter your details below.",
+        "deniedAndroid": "Couldn't read from Health Connect. Enter your details below."
+      }
     },
     "personalizedPreferences": {
       "nameLabel": "What should we call you?",
@@ -400,6 +414,20 @@
         "workout": "Your training, experience and body stats, for a plan that fits",
         "nutrition": "Accurate TDEE, calories and macros"
       }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "Want daily targets?",
+        "message": "Your food is logged. Add your weight, height and goal, and Musclog works out your daily calories and macros."
+      },
+      "workout": {
+        "title": "Want weights that fit you?",
+        "message": "Your workout is saved. Add your weight and height so Musclog can suggest starting weights and estimate the calories you burn."
+      },
+      "notNow": "Not now"
+    },
+    "quickSetup": {
+      "moreOptions": "More setup options"
     }
   }
 }

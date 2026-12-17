@@ -11,6 +11,7 @@ import { Platform, useColorScheme, View } from 'react-native';
 
 import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { resolveTheme, type Theme } from '@/theme';
 import { defaultBackgroundFor, defaultPlatedFor, skinIdOf } from '@/theme.registry';
@@ -196,6 +197,13 @@ export function ThemeScope({
       <View style={[fill && { flex: 1 }, THEME_VARIABLES[themeId]]}>{children}</View>
     </ThemeContext.Provider>
   );
+}
+
+export function ThemeFreeze({ frozen, children }: { frozen: boolean; children: ReactNode }) {
+  const live = useContext(ThemeContext);
+  const [held] = useKeyedState(() => live, [frozen]);
+
+  return <ThemeContext.Provider value={frozen ? held : live}>{children}</ThemeContext.Provider>;
 }
 
 export function useThemeContextOrNull(): ThemeContextValue | null {

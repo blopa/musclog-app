@@ -6,6 +6,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 
+import { calculationProfile } from './calculationProfile';
 import { localDayClosedRangeMaxMs, localDayStartMs } from './calendarDate';
 import {
   getHistoricalNutritionParams,
@@ -154,23 +155,16 @@ async function resolveDynamicGoalLike(
     SettingsService.getUseBfForCalculations(),
   ]);
 
-  if (!user) {
+  if (!weightMetric || !heightMetric) {
     return null;
   }
 
   const historicalParams = history?.params ?? null;
 
-  let weightKg = 70;
-  if (weightMetric) {
-    const d = await weightMetric.getDecrypted();
-    weightKg = storedWeightToKg(d.value, d.unit);
-  }
-
-  let heightCm = 170;
-  if (heightMetric) {
-    const d = await heightMetric.getDecrypted();
-    heightCm = storedHeightToCm(d.value, d.unit);
-  }
+  const weight = await weightMetric.getDecrypted();
+  const weightKg = storedWeightToKg(weight.value, weight.unit);
+  const height = await heightMetric.getDecrypted();
+  const heightCm = storedHeightToCm(height.value, height.unit);
 
   let rawBodyFatPercent: number | undefined;
   if (bodyFatMetric) {
@@ -180,10 +174,8 @@ async function resolveDynamicGoalLike(
 
   const bodyFatPercent = useBfForCalculations ? rawBodyFatPercent : undefined;
 
-  const activityLevel = Math.max(1, Math.min(5, user.activityLevel ?? 2)) as 1 | 2 | 3 | 4 | 5;
-  const gender = user.gender ?? 'other';
-  const fitnessGoal = user.fitnessGoal ?? 'general';
-  const liftingExperience = user.liftingExperience ?? 'intermediate';
+  const profile = calculationProfile(user);
+  const { activityLevel, gender, fitnessGoal, liftingExperience } = profile;
 
   const effectiveHistoricalParams = useBfForCalculations
     ? (historicalParams ?? {})
@@ -197,7 +189,7 @@ async function resolveDynamicGoalLike(
     gender,
     weightKg,
     heightCm,
-    age: user.getAge(),
+    age: profile.age,
     activityLevel,
     weightGoal: eatingPhaseToWeightGoal(goal.eatingPhase),
     fitnessGoal,

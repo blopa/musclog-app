@@ -14,6 +14,7 @@ import {
   TRAINING_LOCATIONS,
   type TrainingLocation,
 } from '@/utils/onboardingTraining';
+import { nutritionRules } from '@/utils/rules/nutrition';
 import { displayToCm, displayToKg } from '@/utils/unitConversion';
 
 export const CONTRACT_SCHEMA_ID = 'musclog-onboarding';
@@ -22,8 +23,14 @@ export const MAX_CONTRACT_BYTES = 64 * 1024;
 
 export const AGE_MIN = MINIMUM_PLAUSIBLE_AGE;
 export const AGE_MAX = 100;
-export const HEIGHT_CM_RANGE = [100, 250] as const;
-export const WEIGHT_KG_RANGE = [30, 300] as const;
+export const HEIGHT_CM_RANGE = [
+  nutritionRules.bodyLimits.heightCm.min,
+  nutritionRules.bodyLimits.heightCm.max,
+] as const;
+export const WEIGHT_KG_RANGE = [
+  nutritionRules.bodyLimits.weightKg.min,
+  nutritionRules.bodyLimits.weightKg.max,
+] as const;
 export const FULL_NAME_MAX = 60;
 export { BODY_FAT_MAX, BODY_FAT_MIN };
 

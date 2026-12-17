@@ -9,6 +9,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { asBirthday } from '@/utils/ageGate';
+import { parseBodyText } from '@/utils/bodyLimits';
 import {
   formatLocalCalendarDayIso,
   getLocalCalendarYear,
@@ -16,16 +17,13 @@ import {
 } from '@/utils/calendarDate';
 import { parseDobDisplayStringToPickerDate } from '@/utils/fitnessProfilePersistence';
 import { cmToDisplay, displayToCm, displayToKg, kgToDisplay } from '@/utils/unitConversion';
-import { getWeightUnit } from '@/utils/units';
 
 import { BirthdayNotes } from './BirthdayNotes';
+import { BodyMeasureInput } from './BodyMeasureInput';
 import { DatePickerInput } from './modals/DatePickerInput';
 import { DatePickerModal } from './modals/DatePickerModal';
-import { HeightPickerInput } from './modals/HeightPickerInput';
-import { HeightPickerModal } from './modals/HeightPickerModal';
 import { SegmentedControl } from './theme/SegmentedControl';
 import { StepperInlineInput } from './theme/StepperInlineInput';
-import { TextInput } from './theme/TextInput';
 
 export type PhysicalStats = {
   dob: string;
@@ -41,6 +39,7 @@ type EditPhysicalStatsBodyProps = {
   units: 'imperial' | 'metric';
   onFormChange?: (data: PhysicalStats) => void;
   onUnitsChange?: (units: 'imperial' | 'metric') => void;
+  submitAttempt?: number;
 };
 
 export function EditPhysicalStatsBody({
@@ -48,6 +47,7 @@ export function EditPhysicalStatsBody({
   units,
   onFormChange,
   onUnitsChange,
+  submitAttempt,
 }: EditPhysicalStatsBodyProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -60,7 +60,7 @@ export function EditPhysicalStatsBody({
         ? formatDecimal(parseFloat(initialData?.weight || '0'), 2)
         : formatDecimal(
             kgToDisplay(
-              displayToKg(parseFloat(previous.value) || 0, previous.deps[0] as typeof units),
+              displayToKg(parseBodyText(previous.value) ?? 0, previous.deps[0] as typeof units),
               units
             ),
             2
@@ -74,7 +74,7 @@ export function EditPhysicalStatsBody({
         : String(
             Math.round(
               cmToDisplay(
-                displayToCm(parseFloat(previous.value) || 0, previous.deps[0] as typeof units),
+                displayToCm(parseBodyText(previous.value) ?? 0, previous.deps[0] as typeof units),
                 units
               ) * 100
             ) / 100
@@ -85,7 +85,6 @@ export function EditPhysicalStatsBody({
     initialData?.fatPercentage ?? null
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
-  const [isHeightPickerVisible, setIsHeightPickerVisible] = useState(false);
 
   const handleDateSelect = useCallback((date: Date) => {
     const answer = asBirthday(localCalendarDayDate(date));
@@ -172,47 +171,26 @@ export function EditPhysicalStatsBody({
           </Text>
           <View className="flex-row gap-4">
             <View className="flex-1">
-              <TextInput
+              <BodyMeasureInput
+                measure="weight"
                 label={t('editFitnessDetails.currentWeight')}
                 value={weight}
-                onChangeText={setWeight}
-                placeholder="0.0"
-                keyboardType="numeric"
-                selectTextOnFocus={true}
-                icon={
-                  <Text className="text-center text-sm font-medium text-text-tertiary">
-                    {getWeightUnit(units)}
-                  </Text>
-                }
+                units={units}
+                onChange={setWeight}
+                submitAttempt={submitAttempt}
+                zeroIsUnset
               />
             </View>
             <View className="flex-1">
-              {units === 'imperial' ? (
-                <HeightPickerInput
-                  label={t('editFitnessDetails.height')}
-                  totalInches={parseFloat(height) || 67}
-                  onPress={() => setIsHeightPickerVisible(true)}
-                />
-              ) : (
-                <TextInput
-                  label={t('editFitnessDetails.height')}
-                  value={height}
-                  onChangeText={(text) => {
-                    const dotIndex = text.indexOf('.');
-                    if (dotIndex !== -1 && text.length - dotIndex > 3) {
-                      return;
-                    }
-
-                    setHeight(text);
-                  }}
-                  placeholder="0"
-                  keyboardType="numeric"
-                  selectTextOnFocus={true}
-                  icon={
-                    <Text className="text-center text-sm font-medium text-text-tertiary">cm</Text>
-                  }
-                />
-              )}
+              <BodyMeasureInput
+                measure="height"
+                label={t('editFitnessDetails.height')}
+                value={height}
+                units={units}
+                onChange={setHeight}
+                submitAttempt={submitAttempt}
+                zeroIsUnset
+              />
             </View>
           </View>
 
@@ -284,14 +262,6 @@ export function EditPhysicalStatsBody({
             date: localCalendarDayDate(subYears(new Date(), 30)),
           },
         ]}
-      />
-
-      <HeightPickerModal
-        visible={isHeightPickerVisible}
-        onClose={() => setIsHeightPickerVisible(false)}
-        totalInches={parseFloat(height) || 67}
-        onHeightSelect={(totalInches) => setHeight(String(totalInches))}
-        title={t('heightPicker.selectHeight')}
       />
     </>
   );

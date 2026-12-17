@@ -8,6 +8,8 @@
     "averageIntakeFiber": "Fibre",
     "caloriesBurnedToday": "Calorie bruciate oggi",
     "caloriesBurnedSubtitle": "In base a un TDEE di {{tdee}}/giorno",
+    "caloriesBurnedNeedsData": "Musclog ha bisogno di peso e altezza per stimare le calorie che bruci.",
+    "caloriesBurnedOpenProfile": "Apri il profilo",
     "pastTdeeWindow": "Misurato dalle tue registrazioni tra {{start}} e {{end}}. Registra alimentazione e pesate per una o due settimane per aggiornarlo.",
     "caloriesBurnedProgress": "{{percent}}% della giornata trascorsa",
     "circadianModal": {

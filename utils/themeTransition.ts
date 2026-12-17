@@ -5,6 +5,7 @@ export const THEME_TRANSITION_FALLBACK_MS = 1500;
 const FRAMES_BEFORE_REVEAL = 2;
 
 export type ThemeTransitionHost = {
+  depth: number;
   capture: () => Promise<void>;
   reveal: () => void;
 };
@@ -19,6 +20,17 @@ export function registerThemeTransitionHost(host: ThemeTransitionHost): () => vo
   return () => {
     hosts.delete(host);
   };
+}
+
+function hostOnScreen(): ThemeTransitionHost | undefined {
+  let found: ThemeTransitionHost | undefined;
+  hosts.forEach((host) => {
+    if (!found || host.depth >= found.depth) {
+      found = host;
+    }
+  });
+
+  return found;
 }
 
 function clearFallbackTimer(): void {
@@ -64,12 +76,13 @@ export async function changeThemeAnimated(apply: () => Promise<void>): Promise<v
   clearFallbackTimer();
 
   const reduceMotion = await AccessibilityInfo.isReduceMotionEnabled().catch(() => false);
-  if (reduceMotion || hosts.size === 0) {
+  const onScreen = hostOnScreen();
+  if (reduceMotion || !onScreen) {
     await apply();
     return;
   }
 
-  await Promise.all([...hosts].map((host) => host.capture().catch(() => {})));
+  await onScreen.capture().catch(() => {});
 
   const startedAt = generation;
   fallbackTimer = setTimeout(() => {

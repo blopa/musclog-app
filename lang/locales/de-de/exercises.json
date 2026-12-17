@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "Möchtest du diese Übung wirklich löschen? Das lässt sich nicht rückgängig machen.",
-      "usedInLogs": "In {{count}} Trainingsprotokoll verwendet",
-      "usedInTemplates": "In {{count}} Vorlage verwendet",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nDas lässt sich nicht rückgängig machen.",
+      "usedInLogs": "Sätze in deinem Trainingsverlauf: {{count}}",
+      "usedInTemplates": "Sätze in deinen gespeicherten Workouts: {{count}}",
       "title": "Übungsdaten verwalten",
       "searchPlaceholder": "Übungen suchen...",
       "noExercises": "Noch keine Übungen",

@@ -7,7 +7,10 @@
     "currentStats": "Aktuelle Werte",
     "history": "Verlauf",
     "management": "Verwaltung",
-    "loading": "Wird geladen …",
+    "finishSetup": {
+      "title": "Dein Profil ist leer",
+      "body": "Gib deine Daten an, um deine Werte zu sehen und tägliche Kalorien- und Makroziele zu erhalten."
+    },
     "syncing": {
       "healthKit": "Synchronisierung mit Apple Health..."
     },

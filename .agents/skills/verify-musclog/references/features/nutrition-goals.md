@@ -20,6 +20,7 @@ sources:
   - database/services/NutritionTargetService.ts
   - database/services/NutritionCheckinService.ts
   - hooks/useEmpiricalTDEE.ts
+  - hooks/useDefaultNutritionGoals.ts
   - utils/nutritionCalculator.ts
   - utils/nutritionSafety.ts
   - utils/nutritionGoalHelpers.ts
@@ -28,6 +29,7 @@ sources:
 tests:
   - database/services/__tests__/NutritionGoalService.test.ts
   - database/services/__tests__/NutritionCheckinService.test.ts
+  - hooks/__tests__/useDefaultNutritionGoals.test.ts
   - components/__tests__/NutritionGoalsBody.dom.test.tsx
   - components/modals/__tests__/NutritionGoalsTabContent.loadMore.dom.test.tsx
   - components/__tests__/nutritionGoalsMacroDraft.test.ts
@@ -65,6 +67,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - `dynamic`: the target follows your weight trend and empirical TDEE (`useEmpiricalTDEE`, `utils/dynamicNutritionTarget.ts`).
 - `weekly`: the weekly goal mode; weekly periods are approved in [weekly-review](weekly-review.md). Each approved period is a dated target in `nutrition_target_periods`, effective from the day after the approval, and the app reads the target for a given day from these periods.
 - `check-ins`: nutrition check-ins listed under "Nutrition check-ins" in Goals management ("Check-ins are created when you set up a nutrition goal").
+- `no-body-data`: without a profile, weight and height, "New goal" offers only manual entry and says why, and Daily mode says what is missing instead of a retry. A goal with no calories cannot be saved.
 - `safety`: warnings for a target below the minimum, a cut while underweight, or an underweight target goal.
 - `intuitive-tracking`: hides numbers on the summary card while you still log food.
 
@@ -110,7 +113,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - Form and modals: `components/NutritionGoalsBody.tsx`, `components/modals/NutritionGoalsModal.tsx`, `components/modals/GoalsManagementModal.tsx`, `components/modals/CheckinDetailsModal.tsx`.
 - Writers: `database/services/NutritionGoalService.ts` (`updateGoal` is the one edit path), `NutritionTargetService.ts` (resolves the target on every consumer), `NutritionCheckinService.ts`.
 - Calculation: `utils/nutritionCalculator.ts` (`getMinCalories`, the formula), `utils/nutritionSafety.ts` (`goalSafetyWarnings`), `utils/dynamicNutritionTarget.ts`.
-- Empirical TDEE: `hooks/useEmpiricalTDEE.ts`, `utils/historicalNutritionParams.ts`.
+- Empirical TDEE: `hooks/useEmpiricalTDEE.ts`, `utils/historicalNutritionParams.ts`. The formula plan Home, Progress and the goal sheets read is `hooks/useDefaultNutritionGoals.ts`, which reloads when the latest weight, height or body fat changes and reports `needsBodyData` while there is no weight and height.
 - Fasted-day coverage: `database/nutritionDayCoverage.ts`.
 
 ## Gotchas

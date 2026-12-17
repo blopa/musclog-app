@@ -129,6 +129,11 @@ function allAuthTypesForRequest(): {
   };
 }
 
+const PROFILE_CHARACTERISTIC_TYPES: ObjectTypeIdentifier[] = [
+  'HKCharacteristicTypeIdentifierDateOfBirth',
+  'HKCharacteristicTypeIdentifierBiologicalSex',
+];
+
 function hasWriteAuthorization(ids: SampleTypeIdentifierWriteable[]): boolean {
   if (ids.length === 0) {
     return false;
@@ -235,6 +240,25 @@ class HealthKitBridgeService {
     }
 
     return { granted, denied };
+  }
+
+  async requestProfileAccess(): Promise<boolean> {
+    await this.ensureInitialized();
+    const { toRead } = allAuthTypesForRequest();
+    if (!Device.isDevice) {
+      return true;
+    }
+
+    const requested = await requestAuthorization({
+      toRead: [...toRead, ...PROFILE_CHARACTERISTIC_TYPES],
+    });
+    if (requested) {
+      for (const id of toRead) {
+        this.requestedReadTypeIds.add(id);
+      }
+    }
+
+    return requested;
   }
 
   async requestFullAuthorization(): Promise<boolean> {

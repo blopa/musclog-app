@@ -290,6 +290,7 @@ describe('starting a download', () => {
       expect.objectContaining({
         file: 'LFM2.5-VL-450M-Q4_0.gguf',
         origin: 'download',
+        source: 'huggingface',
         resumed: false,
       })
     );
@@ -442,6 +443,89 @@ describe('the model mirror', () => {
 
     expect(mockUrls).toEqual([MIRROR_URL]);
     expect(localModelStore.getSnapshot().state.kind).toBe('ready');
+  });
+
+  function answerWithSize(size: number) {
+    const { dest } = modelDestination();
+    failNextDownload(() => {
+      mockFs.set(dest, { dir: false, size });
+
+      return { status: 200, uri: dest };
+    });
+  }
+
+  it.each([-1, 1])(
+    'installs from the mirror when Hugging Face sends a file %i byte off',
+    async (offBy) => {
+      answerWithSize(model.bytes + offBy);
+      await localModelStore.start({ withProjector: false });
+
+      expect(mockFailedUrls).toEqual([HF_URL]);
+      expect(mockUrls).toEqual([MIRROR_URL]);
+      expect(localModelStore.getSnapshot().state.kind).toBe('ready');
+    }
+  );
+
+  it('keeps no file and reports both sizes when neither source sends all of it', async () => {
+    jest.mocked(handleError).mockClear();
+    jest.mocked(reportAiEvent).mockClear();
+    answerWithSize(500);
+    answerWithSize(500);
+    await localModelStore.start({ withProjector: false });
+
+    expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'interrupted' });
+    expect(mockFs.has(modelDestination().dest)).toBe(false);
+    expect(reportAiEvent).not.toHaveBeenCalled();
+    expect(handleError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: `Downloaded 500 of ${model.bytes} bytes` }),
+      'localModels.download',
+      { showSnackbar: false }
+    );
+  });
+
+  it('keeps a short file when the request ends because of a pause', async () => {
+    const { dest } = modelDestination();
+    const held = holdNextDownload(async () => ({
+      url: HF_URL,
+      fileUri: dest,
+      options: {},
+      resumeData: '500',
+    }));
+    const download = localModelStore.start({ withProjector: false });
+    await held.ready;
+    const pause = localModelStore.pause();
+    mockFs.set(dest, { dir: false, size: 500 });
+    held.finish({ status: 200, uri: dest });
+    await Promise.all([pause, download]);
+
+    expect(localModelStore.getSnapshot().state.kind).toBe('paused');
+    expect(mockFs.get(dest)?.size).toBe(500);
+    expect(mockUrls).toEqual([]);
+  });
+
+  it('tags a checksum failure of a file the mirror sent', async () => {
+    failNextDownload(() => {
+      throw new Error('Unable to resolve host "huggingface.co"');
+    });
+    mockBadHash = model.path;
+    await localModelStore.start({ withProjector: false });
+
+    expect(reportAiEvent).toHaveBeenCalledWith(
+      'local-model-checksum-mismatch',
+      expect.objectContaining({ source: 'mirror' })
+    );
+  });
+
+  it('tags a checksum failure of a whole file that was already on disk', async () => {
+    mockFs.set(modelDestination().dest, { dir: false, size: model.bytes });
+    mockBadHash = model.path;
+    await localModelStore.start({ withProjector: false });
+
+    expect(mockUrls).toEqual([]);
+    expect(reportAiEvent).toHaveBeenCalledWith(
+      'local-model-checksum-mismatch',
+      expect.objectContaining({ source: 'disk' })
+    );
   });
 
   it('does not try the mirror after a storage failure', async () => {

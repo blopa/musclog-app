@@ -21,6 +21,7 @@ sources:
   - database/services/FoodAliasService.ts
   - database/services/CatalogueTranslationService.ts
   - database/services/FoodDensityBackfill.ts
+  - database/services/DuplicateFoodMerge.ts
   - database/services/foodDensityUpdate.ts
   - data/foundationFoodCatalogue.ts
   - utils/foodDisplayQuality.ts
@@ -43,6 +44,7 @@ tests:
   - database/services/__tests__/FoodPortionServiceUsage.test.ts
   - database/services/__tests__/FoodService.test.ts
   - database/services/__tests__/FoodDensityBackfill.integration.test.ts
+  - database/services/__tests__/DuplicateFoodMerge.integration.test.ts
   - database/services/__tests__/CatalogueTranslationService.test.ts
   - utils/__tests__/foodDisplayQuality.test.ts
   - utils/__tests__/carbsConvention.test.ts
@@ -82,7 +84,8 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 - Duplicated foods and portions get default names using the current app language.
 
-- `search`: searches enabled text-search sources and local foods in one list (`FoodSearchModal`). Canadian Nutrient File results form their own "Canadian Nutrient File (n)" section and filter tab, shown first on devices whose region is Canada.
+- `search`: searches enabled text-search sources and local foods in one list (`FoodSearchModal`). Canadian Nutrient File results form their own "Canadian Nutrient File (n)" section and filter tab, shown first on devices whose region is Canada. Barcode lookups normalize between 12-digit UPC-A and leading-zero 13-digit EAN-13 representations, and logging an unedited Open Food Facts, USDA, Musclog, or CNF result reuses an existing matching local food instead of creating a duplicate.
+- `duplicate-merge`: once per install (and again after restoring an older backup), a boot task (`DuplicateFoodMerge`) merges copies of one Open Food Facts, USDA or Musclog product that older versions saved on every log. Copies that differ in name, brand, numbers, or a description or photo you set stay separate. Diary entries, saved meals, saved-for-later items and remembered picks follow the kept copy (a favorite, else the oldest).
 - `cnf-dataset`: the Canadian Nutrient File download, update and removal (`CnfDatasetControls`). Foods carry external id `cnf:<food code>`; a food's details show its household servings (for example "1 medium") and the credit line.
 - `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting. Closing it never asks: what was typed is kept as a draft and restored the next time it opens without a carried name ("Draft restored · Start over"); saving clears it. Opened with a carried name it keeps no draft and asks before closing after a change.
 - `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Data → Advanced "Manage portions data" and picked in `PortionSizesPickerModal`.

@@ -7,6 +7,7 @@
     "fiberShort": "Ba",
     "carbsShort": "KH",
     "dailySummary": "Tagesübersicht",
+    "eaten": "Gegessen",
     "fats": "Fett",
     "fatsShort": "F",
     "goalExceeded": "Ziel überschritten",
@@ -17,6 +18,7 @@
     "remaining": "Übrig",
     "setGoals": "Ziele festlegen",
     "setGoalsToTrack": "Ziele festlegen, um zu verfolgen",
+    "finishSetupNote": "Gib deine Daten an, um Tagesziele zu erhalten.",
     "today": "Heute",
     "weeklyAvg": "Wochendurchschnitt"
   }

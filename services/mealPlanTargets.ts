@@ -3,11 +3,9 @@ import { NutritionTargetService } from '@/database/services/NutritionTargetServi
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
-import {
-  calculateNutritionPlan,
-  eatingPhaseToWeightGoal,
-  getMinCalories,
-} from '@/utils/nutritionCalculator';
+import { calculationProfile } from '@/utils/calculationProfile';
+import { calculateNutritionPlan, getMinCalories } from '@/utils/nutritionCalculator';
+import { trainingRules } from '@/utils/rules/training';
 
 export type MealPlanMacroTargets = {
   calories: number;
@@ -17,8 +15,6 @@ export type MealPlanMacroTargets = {
   fiber: number;
 };
 
-const FALLBACK_HEIGHT_CM = 170;
-
 async function atLeastMinimumCalories(
   targets: MealPlanMacroTargets
 ): Promise<MealPlanMacroTargets> {
@@ -27,7 +23,7 @@ async function atLeastMinimumCalories(
   }
 
   const user = await UserService.getCurrentUser();
-  const minimum = getMinCalories(user?.gender ?? 'other');
+  const minimum = getMinCalories(calculationProfile(user).gender);
   if (targets.calories >= minimum || targets.calories <= 0) {
     return targets;
   }
@@ -62,22 +58,26 @@ export async function resolveMealPlanMacroTargets(): Promise<MealPlanMacroTarget
     UserMetricService.getLatest('weight'),
     UserMetricService.getLatest('height'),
   ]);
-  if (!user || !latestWeight) {
+  if (!latestWeight) {
     return undefined;
   }
 
+  const profile = calculationProfile(user);
+
   const disableMinimumCalories = await SettingsService.getDisableMinimumCalories();
   const { value: weightKg } = await latestWeight.getDecrypted();
-  const heightCm = latestHeight ? (await latestHeight.getDecrypted()).value : FALLBACK_HEIGHT_CM;
+  const heightCm = latestHeight
+    ? (await latestHeight.getDecrypted()).value
+    : trainingRules.assumedProfile.heightCm;
   const plan = calculateNutritionPlan({
-    gender: user.gender,
+    gender: profile.gender,
     weightKg,
     heightCm,
-    age: user.getAge(),
-    activityLevel: (user.activityLevel as any) || 2,
-    weightGoal: user.weightGoal || eatingPhaseToWeightGoal(user.fitnessGoal as any),
-    fitnessGoal: user.fitnessGoal,
-    liftingExperience: user.liftingExperience,
+    age: profile.age,
+    activityLevel: profile.activityLevel,
+    weightGoal: user?.weightGoal || 'maintain',
+    fitnessGoal: profile.fitnessGoal,
+    liftingExperience: profile.liftingExperience,
     disableMinimumCalories,
   });
 

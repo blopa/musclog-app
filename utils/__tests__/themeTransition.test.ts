@@ -42,8 +42,9 @@ describe('themeTransition', () => {
     return host;
   }
 
-  function createHost() {
+  function createHost(depth = 0) {
     return register({
+      depth,
       capture: jest.fn().mockResolvedValue(undefined),
       reveal: jest.fn(),
     });
@@ -68,9 +69,35 @@ describe('themeTransition', () => {
     expect(apply).toHaveBeenCalledTimes(1);
   });
 
-  it('captures every host before applying the change, and reveals after two frames', async () => {
+  it('captures only the deepest host, the one on screen, and reveals them all', async () => {
+    const modal = createHost(1);
+    const root = createHost(0);
+
+    await changeThemeAnimated(jest.fn().mockResolvedValue(undefined));
+
+    expect(modal.capture).toHaveBeenCalledTimes(1);
+    expect(root.capture).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(THEME_TRANSITION_FALLBACK_MS);
+
+    expect(modal.reveal).toHaveBeenCalledTimes(1);
+    expect(root.reveal).toHaveBeenCalledTimes(1);
+  });
+
+  it('captures the newest of the hosts at the same depth', async () => {
+    const older = createHost(1);
+    const newer = createHost(1);
+
+    await changeThemeAnimated(jest.fn().mockResolvedValue(undefined));
+
+    expect(newer.capture).toHaveBeenCalledTimes(1);
+    expect(older.capture).not.toHaveBeenCalled();
+  });
+
+  it('captures before applying the change, and reveals after two frames', async () => {
     const order: string[] = [];
     const host = register({
+      depth: 0,
       capture: jest.fn(async () => {
         order.push('capture');
       }),

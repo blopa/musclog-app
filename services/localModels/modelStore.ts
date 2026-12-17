@@ -253,6 +253,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       revision: manifest.revision,
       file: error.path,
       origin,
+      source: task?.completedFiles.get(error.path),
       resumed: task ? task.resumed !== null : undefined,
       pausedBuild: task?.resumed ? (task.resumed.pausedAppVersion ?? 'unknown') : undefined,
     });
@@ -411,7 +412,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
 
     try {
       const filePath = state?.fileUri.split('/').pop() ?? '';
-      if (state?.resumeData && !task.completedPaths.has(filePath)) {
+      if (state?.resumeData && !task.completedFiles.has(filePath)) {
         await saved.write({
           revision: manifest.revision,
           path: filePath,

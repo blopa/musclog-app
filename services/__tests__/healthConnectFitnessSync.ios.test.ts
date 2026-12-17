@@ -215,6 +215,69 @@ describe('iOS metric sync: cross-source match before insert', () => {
   });
 });
 
+describe('iOS metric sync: body fat is a fraction in HealthKit', () => {
+  it('imports the fraction HealthKit stores as a percentage', async () => {
+    bodyFatSamples = [sample('scale-fat', 0.2)];
+
+    await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    const rows = await allMetrics('body_fat');
+    expect(rows).toHaveLength(1);
+    expect((await rows[0].getDecrypted()).value).toBe(20);
+  });
+
+  it('keeps a row saved with the same sample uuid through a later sync', async () => {
+    await seedMetric({
+      type: 'body_fat' as UserMetricType,
+      value: 20,
+      unit: '%',
+      date: SAMPLE_AT,
+      externalId: 'scale-fat',
+    });
+    bodyFatSamples = [sample('scale-fat', 0.2)];
+
+    await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    const [row] = await allMetrics('body_fat');
+    expect(row.deletedAt).toBeFalsy();
+  });
+
+  it('keeps a row whose sample an earlier version wrote as a whole percentage', async () => {
+    await seedMetric({
+      type: 'body_fat' as UserMetricType,
+      value: 18,
+      unit: '%',
+      date: SAMPLE_AT,
+      externalId: 'old-write',
+    });
+    bodyFatSamples = [sample('old-write', 18)];
+
+    await syncFitnessMetrics(RANGE, { retryAttempts: 1 });
+
+    const [row] = await allMetrics('body_fat');
+    expect(row.deletedAt).toBeFalsy();
+    expect((await row.getDecrypted()).value).toBe(18);
+  });
+
+  it('writes a percentage as a fraction', async () => {
+    await writeUserMetricToHealthConnect({
+      metricId: 'metric-3',
+      type: 'body_fat',
+      value: 20,
+      date: SAMPLE_AT,
+    });
+
+    expect(mockSaveQuantity).toHaveBeenCalledWith(
+      BODY_FAT,
+      '%',
+      0.2,
+      expect.any(Date),
+      expect.any(Date),
+      { HKExternalUUID: 'metric-3' }
+    );
+  });
+});
+
 describe('writeUserMetricToHealthConnect recording marker', () => {
   it('marks a scale recording as not entered by the user', async () => {
     await writeUserMetricToHealthConnect({

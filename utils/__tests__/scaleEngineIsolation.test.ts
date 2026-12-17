@@ -192,7 +192,13 @@ describe('scale engine isolation', () => {
   });
 
   it('is not reached from app start', () => {
-    const startFiles = ['app/_layout.tsx', 'components/AppBoot.tsx', 'app/app/_layout.tsx'];
+    const bootHooks = readdirSync(join(ROOT, 'hooks/boot')).map((name) => `hooks/boot/${name}`);
+    const startFiles = [
+      'app/_layout.tsx',
+      'components/AppBoot.tsx',
+      ...bootHooks,
+      'app/app/_layout.tsx',
+    ];
 
     for (const file of startFiles) {
       if (!existsSync(join(ROOT, file))) {

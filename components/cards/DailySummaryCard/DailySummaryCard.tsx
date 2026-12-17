@@ -15,12 +15,14 @@ import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
+import { SummaryHeadline } from './SummaryHeadline';
 import {
   calculateDailySummaryMetrics,
   getProgressBarColor,
   getStatusLabel,
   isNarrowLayout,
   MacroValue,
+  parseNutritionDisplay,
   toWholeMacros,
 } from './utils';
 
@@ -69,11 +71,8 @@ export function DailySummaryCard({
   weeklyAverages,
   isLoading = false,
 }: DailySummaryCardProps) {
-  const showCarbs = nutritionDisplay[0] !== '0';
-  const showProtein = nutritionDisplay[1] !== '0';
-  const showFats = nutritionDisplay[2] !== '0';
-  const showFiber = nutritionDisplay[3] !== '0';
-  const showAlcohol = nutritionDisplay[4] !== '0';
+  const { showCarbs, showProtein, showFats, showFiber, showAlcohol } =
+    parseNutritionDisplay(nutritionDisplay);
   const { width: windowWidth } = useWindowDimensions();
   const theme = useTheme();
   const displayFont = useDisplayFont();
@@ -279,45 +278,12 @@ export function DailySummaryCard({
           >
             <View className="gap-2">
               <View className="flex-row items-center justify-between">
-                <View className="flex-row items-start gap-1">
-                  {mask(
-                    <Text
-                      className="text-4xl font-bold tabular-nums"
-                      style={{
-                        color: theme.colors.colorfulCard.ink,
-                        ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
-                        ...(intuitiveMode ? blurFilter(8) : {}),
-                      }}
-                    >
-                      {intuitiveMode ? '00' : formatEnergy(consumed)}
-                    </Text>
-                  )}
-
-                  <View className="flex-col" style={{ marginTop: theme.spacing.margin.md }}>
-                    {mask(
-                      <Text
-                        className="font-semibold tabular-nums"
-                        style={{
-                          fontSize: theme.typography.fontSize.sm,
-                          color: theme.colors.colorfulCard.inkSecondary,
-                        }}
-                      >
-                        {`/ ${formatEnergy(calories.goal)}`}
-                      </Text>
-                    )}
-                    {mask(
-                      <Text
-                        className="font-semibold tabular-nums"
-                        style={{
-                          fontSize: theme.typography.fontSize.xs,
-                          color: theme.colors.colorfulCard.inkSecondary,
-                        }}
-                      >
-                        {unitLabel}
-                      </Text>
-                    )}
-                  </View>
-                </View>
+                <SummaryHeadline
+                  value={intuitiveMode ? '00' : formatEnergy(consumed)}
+                  lines={[`/ ${formatEnergy(calories.goal)}`, unitLabel]}
+                  intuitiveMode={intuitiveMode}
+                  mask={mask}
+                />
 
                 {highlightThresholds && calorieStatus === 'reached' ? (
                   <CheckCircle2 size={24} color={theme.colors.status.success} strokeWidth={2.5} />

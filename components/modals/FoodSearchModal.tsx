@@ -758,10 +758,16 @@ export function FoodSearchModal({
     return count > 99 ? '99+' : count.toString();
   }, []);
 
+  const favoriteLocalResults = useMemo(
+    () =>
+      resultsBySource.local.filter((item) => Boolean((item._raw as Food | undefined)?.isFavorite)),
+    [resultsBySource.local]
+  );
+
   const filteredResults = useMemo(() => {
     switch (activeTab) {
       case 'myFoods':
-        return resultsBySource.local;
+        return favoriteLocalResults;
       case 'openfood':
         return resultsBySource.api;
       case 'usda':
@@ -772,14 +778,16 @@ export function FoodSearchModal({
       default:
         return resultsBySource.all;
     }
-  }, [activeTab, resultsBySource]);
+  }, [activeTab, favoriteLocalResults, resultsBySource]);
 
   const FILTER_TABS = useMemo(() => {
     return [
       { id: 'all', label: `${t('foodSearch.filters.allResults')} (${resultsBySource.all.length})` },
       {
         id: 'myFoods',
-        label: `${t('foodSearch.filters.favorites')} (${formatCount(favoriteFoodsCount)})`,
+        label: `${t('foodSearch.filters.favorites')} (${formatCount(
+          searchQuery.trim() ? favoriteLocalResults.length : favoriteFoodsCount
+        )})`,
       },
       ...(resultsBySource.api.length > 0
         ? [
@@ -828,6 +836,7 @@ export function FoodSearchModal({
     resultsBySource.cnf.length,
     formatCount,
     favoriteFoodsCount,
+    favoriteLocalResults.length,
     searchQuery,
     filteredMealCardsData.length,
     mealsTotalCount,
@@ -915,6 +924,7 @@ export function FoodSearchModal({
       firstResolvedApi,
       results: {
         local: resultsBySource.local,
+        favorites: favoriteLocalResults,
         api: resultsBySource.api,
         usda: resultsBySource.usda,
         cnf: resultsBySource.cnf,

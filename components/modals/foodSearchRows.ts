@@ -50,7 +50,7 @@ export type FoodSearchRowsInput<TFood extends FoodLike, TMeal extends MealLike> 
     usdaError: boolean;
     showCancel: boolean;
     firstResolvedApi: ResultSource | null | undefined;
-    results: { local: TFood[]; api: TFood[]; usda: TFood[]; cnf: TFood[] };
+    results: { local: TFood[]; favorites?: TFood[]; api: TFood[]; usda: TFood[]; cnf: TFood[] };
     filteredCount: number;
     paging: Record<ResultSource, SourcePaging>;
     cnfFirst: boolean;
@@ -240,7 +240,7 @@ function searchSections<TFood extends FoodLike, TMeal extends MealLike>(
 
   const { results, paging } = search;
   if (search.filteredCount > 0 || search.apiError || search.usdaError) {
-    if ((activeFilter === 'all' || activeFilter === 'myFoods') && results.local.length > 0) {
+    if (activeFilter === 'all' && results.local.length > 0) {
       sections.push({
         rows: [
           {
@@ -253,6 +253,22 @@ function searchSections<TFood extends FoodLike, TMeal extends MealLike>(
         ],
         paging: { source: 'local', ...paging.local },
       });
+    } else if (activeFilter === 'myFoods') {
+      const favoriteSearchFoods = results.favorites ?? results.local;
+      if (favoriteSearchFoods.length > 0) {
+        sections.push({
+          rows: [
+            {
+              kind: 'sourceDivider',
+              key: 'divider-local',
+              source: 'local',
+              label: t('foodSearch.yourFavoriteFoods'),
+            },
+            ...foodRows<TFood, TMeal>('local', favoriteSearchFoods, 'local'),
+          ],
+          paging: { source: 'local', ...paging.local },
+        });
+      }
     }
 
     const apiOrder: ('openfood' | 'usda')[] =

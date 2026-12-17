@@ -1,6 +1,7 @@
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { loadWorkoutEnergyProfile } from '@/database/services/workoutEnergyProfile';
+import { trainingRules } from '@/utils/rules/training';
 
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getLatestWeightKg: jest.fn(), getLatestHeightCm: jest.fn() },
@@ -26,24 +27,44 @@ describe('loadWorkoutEnergyProfile', () => {
     });
   });
 
-  it('falls back to an average height and to "other" when they are missing', async () => {
+  it('falls back to the assumed height and gender when they are missing', async () => {
     given({ gender: undefined }, 70, null);
 
     expect(await loadWorkoutEnergyProfile()).toEqual({
       weightKg: 70,
-      heightCm: 175,
-      gender: 'other',
+      heightCm: trainingRules.assumedProfile.heightCm,
+      gender: trainingRules.assumedProfile.gender,
     });
   });
 
-  it('is null without a user or a weight', async () => {
-    given(null, 70, 170);
-    expect(await loadWorkoutEnergyProfile()).toBeNull();
+  it('describes a person with no user row from their weight and height', async () => {
+    given(null, 70, 180);
 
+    expect(await loadWorkoutEnergyProfile()).toEqual({
+      weightKg: 70,
+      heightCm: 180,
+      gender: trainingRules.assumedProfile.gender,
+    });
+  });
+
+  it('uses the assumed height when a person has no user row and no height', async () => {
+    given(null, 70, null);
+
+    expect(await loadWorkoutEnergyProfile()).toEqual({
+      weightKg: 70,
+      heightCm: trainingRules.assumedProfile.heightCm,
+      gender: trainingRules.assumedProfile.gender,
+    });
+  });
+
+  it('is null without a weight', async () => {
     given({ gender: 'male' }, null, 170);
     expect(await loadWorkoutEnergyProfile()).toBeNull();
 
     given({ gender: 'male' }, 0, 170);
+    expect(await loadWorkoutEnergyProfile()).toBeNull();
+
+    given(null, null, 170);
     expect(await loadWorkoutEnergyProfile()).toBeNull();
   });
 });

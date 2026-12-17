@@ -94,6 +94,52 @@ type Per100gFoodOptions = {
   skipTakenBarcode?: boolean;
 };
 
+/**
+ * Returns trimmed barcode lookup candidates, normalizing between 12-digit UPC-A
+ * and leading-zero 13-digit EAN-13 representations.
+ */
+export function barcodeLookupCandidates(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return [];
+  }
+
+  const candidates = [trimmed];
+  if (/^\d+$/.test(trimmed)) {
+    if (trimmed.length === 12) {
+      candidates.push(`0${trimmed}`);
+    } else if (trimmed.length === 13 && trimmed.startsWith('0')) {
+      candidates.push(trimmed.slice(1));
+    }
+  }
+
+  return candidates;
+}
+
+function barcodeCondition(candidates: readonly string[]) {
+  return candidates.length === 1
+    ? Q.where('barcode', candidates[0])
+    : Q.where('barcode', Q.oneOf([...candidates]));
+}
+
+function pickBestBarcodeMatch(foods: readonly Food[], exactBarcode: string): Food {
+  return [...foods].sort((a, b) => {
+    const exactDiff = Number(b.barcode === exactBarcode) - Number(a.barcode === exactBarcode);
+    if (exactDiff !== 0) {
+      return exactDiff;
+    }
+
+    const favDiff = Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite));
+    if (favDiff !== 0) {
+      return favDiff;
+    }
+
+    const aCreated = typeof a.createdAt === 'number' ? a.createdAt : Number.MAX_SAFE_INTEGER;
+    const bCreated = typeof b.createdAt === 'number' ? b.createdAt : Number.MAX_SAFE_INTEGER;
+    return aCreated - bCreated;
+  })[0];
+}
+
 function withoutEmpty<T extends object>(values: T): Partial<T> {
   return Object.fromEntries(
     Object.entries(values).filter(([, value]) => value !== undefined && value !== null)
@@ -117,11 +163,12 @@ async function createPer100gFood(
     const foods = database.get<Food>('foods');
     const portions = database.get<FoodPortion>('food_portions');
     const links = database.get<FoodFoodPortion>('food_food_portions');
+    const barcodeCandidates =
+      skipTakenBarcode && details.barcode ? barcodeLookupCandidates(details.barcode) : [];
     const barcodeIsTaken =
-      skipTakenBarcode &&
-      !!details.barcode &&
+      barcodeCandidates.length > 0 &&
       (await foods
-        .query(Q.where('deleted_at', Q.eq(null)), Q.where('barcode', details.barcode))
+        .query(Q.where('deleted_at', Q.eq(null)), barcodeCondition(barcodeCandidates))
         .fetchCount()) > 0;
 
     const food = foods.prepareCreate((record) => {
@@ -598,12 +645,17 @@ export class FoodService {
 
   static async getFoodByBarcode(barcode: string): Promise<Food | null> {
     try {
+      const candidates = barcodeLookupCandidates(barcode);
+      if (candidates.length === 0) {
+        return null;
+      }
+
       const foods = await database
         .get<Food>('foods')
-        .query(Q.where('deleted_at', Q.eq(null)), Q.where('barcode', barcode))
+        .query(Q.where('deleted_at', Q.eq(null)), barcodeCondition(candidates))
         .fetch();
 
-      return foods.length > 0 ? foods[0] : null;
+      return foods.length > 0 ? pickBestBarcodeMatch(foods, candidates[0]) : null;
     } catch (error) {
       return null;
     }

@@ -193,7 +193,8 @@
       "focusNutritionSubtitle": "Kalorie, makroskładniki, dziennik posiłków i skaner kodów",
       "focusBoth": "Treningi i odżywianie",
       "focusBothSubtitle": "Pełne możliwości Musclog",
-      "focusNote": "Możesz to zmienić w dowolnej chwili w Ustawieniach. Twoja historia pozostanie zapisana."
+      "focusNote": "Możesz to zmienić w dowolnej chwili w Ustawieniach. Twoja historia pozostanie zapisana.",
+      "skipSetup": "Pomiń konfigurację na razie"
     },
     "quickPreferences": {
       "title": "Zaczynamy",
@@ -229,11 +230,24 @@
       "height": "Wzrost",
       "weight": "Waga",
       "birthday": "Data urodzenia",
-      "birthdayHelper": "Opcjonalne. Dzięki temu szacunki kalorii są dokładniejsze. Bez tego Musclog zakłada, że twój wiek to {{age}}.",
+      "birthdayHelper": "Opcjonalne. Dzięki temu szacunki kalorii są dokładniejsze.",
       "bodyFat": "Procent tkanki tłuszczowej",
       "bodyFatHelper": "Jeśli go znasz, pomoże to w obliczeniach kalorii",
       "continue": "Dalej",
-      "birthdayEstimated": "Oszacowano na podstawie wieku. Wybierz datę urodzenia, jeśli ją znasz."
+      "birthdayEstimated": "Oszacowano na podstawie wieku. Wybierz datę urodzenia, jeśli ją znasz.",
+      "health": {
+        "titleApple": "Użyj Apple Health",
+        "subtitleApple": "Wypełnij wagę, wzrost i profil automatycznie",
+        "titleAndroid": "Użyj Health Connect",
+        "subtitleAndroid": "Wypełnij wagę i wzrost automatycznie",
+        "foundHeightOnly": "Znaleziono Twój wzrost. Dodaj wagę.",
+        "foundWeightOnly": "Znaleziono Twoją wagę. Dodaj wzrost.",
+        "staleWeight": "Znaleziono Twój wzrost i wagę z {{date}}. Zaktualizuj, jeśli się zmieniła.",
+        "noDataApple": "Nie znaleziono wagi ani wzrostu w Apple Health. Wpisz je poniżej.",
+        "noDataAndroid": "Nie znaleziono wagi ani wzrostu w Health Connect. Wpisz je poniżej.",
+        "deniedApple": "Nie udało się odczytać z Apple Health. Wpisz swoje dane poniżej.",
+        "deniedAndroid": "Nie udało się odczytać z Health Connect. Wpisz swoje dane poniżej."
+      }
     },
     "personalizedPreferences": {
       "nameLabel": "Jak mamy się do ciebie zwracać?",
@@ -400,6 +414,20 @@
         "workout": "Twój trening, doświadczenie i wymiary ciała, dla dopasowanego planu",
         "nutrition": "Dokładne TDEE, kalorie i makroskładniki"
       }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "Chcesz dzienne cele?",
+        "message": "Posiłek został zapisany. Dodaj wagę, wzrost i cel, a Musclog obliczy dzienne kalorie i makroskładniki."
+      },
+      "workout": {
+        "title": "Ciężary dopasowane do Ciebie?",
+        "message": "Trening został zapisany. Dodaj wagę i wzrost, aby Musclog zaproponował ciężary startowe i oszacował spalone kalorie."
+      },
+      "notNow": "Nie teraz"
+    },
+    "quickSetup": {
+      "moreOptions": "Więcej opcji konfiguracji"
     }
   }
 }

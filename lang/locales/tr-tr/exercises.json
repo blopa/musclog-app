@@ -184,8 +184,9 @@
     },
     "manageExerciseData": {
       "deleteExerciseWarning": "Bu egzersizi silmek istediğinden emin misin? Bu işlem geri alınamaz.",
-      "usedInLogs": "{{count}} antrenman kaydında kullanıldı",
-      "usedInTemplates": "{{count}} şablonda kullanıldı",
+      "deleteExerciseUsageWarning": "{{usage}}\n\nBu işlem geri alınamaz.",
+      "usedInLogs": "Antrenman geçmişindeki set sayısı: {{count}}",
+      "usedInTemplates": "Kayıtlı antrenmanlarındaki set sayısı: {{count}}",
       "title": "Egzersiz verilerini yönet",
       "searchPlaceholder": "Egzersiz ara...",
       "noExercises": "Henüz egzersiz yok",

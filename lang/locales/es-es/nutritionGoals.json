@@ -80,7 +80,11 @@
         "generalFitness": "Fitness General",
         "leanBulk": "Estrategia de Volumen Limpio",
         "strengthSurplus": "Estrategia de Superávit de Fuerza"
-      }
+      },
+      "healthSourceApple": "Basado en {{weight}} y {{height}} de Apple Health, {{date}}",
+      "healthSourceAndroid": "Basado en {{weight}} y {{height}} de Health Connect, {{date}}",
+      "calculatedAsGender": "Calculado como: {{gender}}",
+      "changeGender": "Cambiar"
     },
     "errorSaving": "Error al Guardar",
     "dietTypes": {
@@ -137,6 +141,7 @@
     "dynamicInfo": "Los objetivos diarios se calculan automáticamente cada día a partir de tus datos actuales y del plazo de tu objetivo. Tu objetivo actual de calorías es {{kcal}}.",
     "dynamicBadge": "Dinámico",
     "dynamicRequiredFields": "El peso objetivo y la fecha objetivo son obligatorios para los objetivos dinámicos.",
+    "dynamicNeedsBodyData": "Musclog necesita tu peso y altura para ajustar los objetivos cada día.",
     "keepCurrentTargets": "Mantener mis objetivos actuales",
     "perGram": "{{energy}}/g",
     "safety": {

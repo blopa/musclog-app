@@ -69,7 +69,7 @@ describe('onboardingTraining', () => {
       parseTrainingSetup(
         JSON.stringify({ location: 'gym', experience: 'x', daysPerWeek: 'abc', autonomy: 'manual' })
       )
-    ).toEqual({ location: 'gym', experience: undefined, daysPerWeek: 3, autonomy: 'manual' });
+    ).toEqual({ location: 'gym', daysPerWeek: 3, autonomy: 'manual' });
   });
 });
 

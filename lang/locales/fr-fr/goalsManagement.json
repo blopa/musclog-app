@@ -40,6 +40,7 @@
     "goalCreationMethod": {
       "title": "Nouvel objectif",
       "subtitle": "Comment veux-tu configurer ton nouvel objectif ?",
+      "needsBodyData": "Musclog a besoin de ton poids et de ta taille pour calculer tes objectifs. Tu peux aussi les régler toi-même.",
       "guidedTitle": "Réponds à quelques questions",
       "guidedDescription": "Nous te guidons étape par étape vers les bonnes cibles de calories et de macros.",
       "manualTitle": "Régler manuellement",

@@ -1,9 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 
+import { UserService } from '@/database/services/UserService';
 import { useSessionBleTracking } from '@/hooks/useSessionBleTracking';
 import { sensorLink } from '@/services/devices/sensorLink';
 import { workoutSensorSession } from '@/services/devices/workoutSensorSession';
 import { compressRawToDataPoints, saveBleWorkoutFile } from '@/utils/bleWorkoutDataStorage';
+import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 
 const mockLink = {
   key: 'link-1' as string | null,
@@ -184,6 +186,28 @@ describe('recording', () => {
     expect(compressRawToDataPoints).not.toHaveBeenCalled();
     hook.result.current.attachRecordingToSet('bench-set', 12);
     expect(compressRawToDataPoints).toHaveBeenCalledWith('recording-uri', 'bench-set', 12);
+  });
+
+  it('sends the age only for a plausible birthday', async () => {
+    const saveAge = async (dateOfBirth: number) => {
+      (UserService.getCurrentUser as jest.Mock).mockResolvedValueOnce({ dateOfBirth });
+      const hook = renderSession();
+      act(() => {
+        hook.result.current.startRecording();
+        samples();
+      });
+      await act(async () => {
+        await hook.result.current.finishSetRecording('bench-set', 12);
+      });
+      const [args] = (saveBleWorkoutFile as jest.Mock).mock.calls.at(-1);
+      return args;
+    };
+
+    const plausible = await saveAge(Date.now() - 30 * 365 * MS_PER_SOLAR_DAY);
+    expect(plausible.userAgeYears).toBeGreaterThan(0);
+
+    const implausible = await saveAge(Date.now() - 2 * 365 * MS_PER_SOLAR_DAY);
+    expect(implausible).not.toHaveProperty('userAgeYears');
   });
 
   it('completing another Inline row never changes the recorded movement or reps', async () => {

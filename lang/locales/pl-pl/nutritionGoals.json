@@ -80,7 +80,11 @@
         "generalFitness": "Ogólna kondycja",
         "leanBulk": "Strategia czystej masy",
         "strengthSurplus": "Strategia nadwyżki pod siłę"
-      }
+      },
+      "healthSourceApple": "Na podstawie {{weight}} i {{height}} z Apple Health, {{date}}",
+      "healthSourceAndroid": "Na podstawie {{weight}} i {{height}} z Health Connect, {{date}}",
+      "calculatedAsGender": "Obliczono jako: {{gender}}",
+      "changeGender": "Zmień"
     },
     "errorSaving": "Błąd zapisu",
     "dietTypes": {
@@ -137,6 +141,7 @@
     "dynamicInfo": "Dzienne cele są przeliczane automatycznie na podstawie twoich bieżących danych i osi czasu celu. Obecny cel kaloryczny to {{kcal}}.",
     "dynamicBadge": "Dynamiczny",
     "dynamicRequiredFields": "Dla celów dynamicznych wymagana jest waga docelowa i data docelowa.",
+    "dynamicNeedsBodyData": "Musclog potrzebuje twojej wagi i wzrostu, aby codziennie dostosowywać cele.",
     "keepCurrentTargets": "Zostaw obecne cele",
     "perGram": "{{energy}}/g",
     "safety": {

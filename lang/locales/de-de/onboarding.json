@@ -193,7 +193,8 @@
       "focusNutritionSubtitle": "Kalorien, Makros, Ernährungstagebuch & Barcode-Scan",
       "focusBoth": "Trainings & Ernährung",
       "focusBothSubtitle": "Das volle Musclog-Erlebnis",
-      "focusNote": "Du kannst das jederzeit in den Einstellungen ändern. Dein Verlauf bleibt gespeichert."
+      "focusNote": "Du kannst das jederzeit in den Einstellungen ändern. Dein Verlauf bleibt gespeichert.",
+      "skipSetup": "Einrichtung vorerst überspringen"
     },
     "quickPreferences": {
       "title": "Los geht's",
@@ -229,11 +230,24 @@
       "height": "Größe",
       "weight": "Gewicht",
       "birthday": "Geburtstag",
-      "birthdayHelper": "Optional. Dadurch werden Kalorienschätzungen genauer. Ohne Angabe geht Musclog davon aus, dass du {{age}} Jahre alt bist.",
+      "birthdayHelper": "Optional. Dadurch werden Kalorienschätzungen genauer.",
       "bodyFat": "Körperfettanteil",
       "bodyFatHelper": "Wenn du ihn kennst, hilft das bei der Kalorienberechnung",
       "continue": "Weiter",
-      "birthdayEstimated": "Aus deinem Alter geschätzt. Wähle dein Geburtsdatum, wenn du es kennst."
+      "birthdayEstimated": "Aus deinem Alter geschätzt. Wähle dein Geburtsdatum, wenn du es kennst.",
+      "health": {
+        "titleApple": "Apple Health verwenden",
+        "subtitleApple": "Gewicht, Größe und Profil automatisch ausfüllen",
+        "titleAndroid": "Health Connect verwenden",
+        "subtitleAndroid": "Gewicht und Größe automatisch ausfüllen",
+        "foundHeightOnly": "Deine Größe wurde gefunden. Trage dein Gewicht ein.",
+        "foundWeightOnly": "Dein Gewicht wurde gefunden. Trage deine Größe ein.",
+        "staleWeight": "Deine Größe und ein Gewicht vom {{date}} wurden gefunden. Aktualisiere es, falls es sich geändert hat.",
+        "noDataApple": "Kein Gewicht und keine Größe in Apple Health gefunden. Gib sie unten ein.",
+        "noDataAndroid": "Kein Gewicht und keine Größe in Health Connect gefunden. Gib sie unten ein.",
+        "deniedApple": "Daten konnten nicht aus Apple Health gelesen werden. Gib deine Angaben unten ein.",
+        "deniedAndroid": "Daten konnten nicht aus Health Connect gelesen werden. Gib deine Angaben unten ein."
+      }
     },
     "personalizedPreferences": {
       "nameLabel": "Wie sollen wir dich nennen?",
@@ -400,6 +414,20 @@
         "workout": "Dein Training, deine Erfahrung und Körperdaten, für einen passenden Plan",
         "nutrition": "Genauer TDEE, Kalorien und Makros"
       }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "Tagesziele gewünscht?",
+        "message": "Dein Essen ist eingetragen. Gib Gewicht, Größe und Ziel an, dann berechnet Musclog deine täglichen Kalorien und Makros."
+      },
+      "workout": {
+        "title": "Passende Gewichte?",
+        "message": "Dein Training ist gespeichert. Gib Gewicht und Größe an, damit Musclog Startgewichte vorschlägt und deinen Kalorienverbrauch schätzt."
+      },
+      "notNow": "Nicht jetzt"
+    },
+    "quickSetup": {
+      "moreOptions": "Weitere Einrichtungsoptionen"
     }
   }
 }

@@ -32,6 +32,7 @@ import {
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import { coachRules } from '@/utils/rules/coach';
 
+import { asBirthday } from './ageGate';
 import {
   formatLocalCalendarDayIso,
   localDayClosedRangeMaxMs,
@@ -248,29 +249,26 @@ export const getUserDetailsPrompt = async (
   user: User | null,
   eatingPhase?: string
 ): Promise<string> => {
-  if (!user) {
-    return 'User profile information not available.';
-  }
-
   const parts: string[] = [];
 
   if (eatingPhase) {
     parts.push(`is currently ${eatingPhase}`);
   }
 
-  if (user.dateOfBirth) {
-    const birthDate = new Date(user.dateOfBirth);
+  const birthday = asBirthday(user?.dateOfBirth);
+  if (birthday) {
+    const birthDate = new Date(birthday);
     const age = Math.floor((Date.now() - birthDate.getTime()) / (365.25 * MS_PER_SOLAR_DAY));
     if (age > 0) {
       parts.push(`${age} years old`);
     }
   }
 
-  if (user.gender) {
+  if (user?.gender) {
     parts.push(`${user.gender}`);
   }
 
-  if (user.fitnessGoal) {
+  if (user?.fitnessGoal) {
     const fitnessGoalLabels: Record<string, string> = {
       hypertrophy: 'Hypertrophy (Build Muscle)',
       strength: 'Strength (Lift Heavier)',
@@ -281,7 +279,7 @@ export const getUserDetailsPrompt = async (
     parts.push(`fitness goal is "${fitnessGoalLabels[user.fitnessGoal] ?? user.fitnessGoal}"`);
   }
 
-  if (user.activityLevel) {
+  if (user?.activityLevel) {
     const activityLevelLabels: Record<number, string> = {
       1: 'Sedentary',
       2: 'Light',
@@ -294,7 +292,7 @@ export const getUserDetailsPrompt = async (
     );
   }
 
-  if (user.liftingExperience) {
+  if (user?.liftingExperience) {
     const liftingExperienceLabels: Record<string, string> = {
       beginner: 'Beginner',
       intermediate: 'Intermediate',
@@ -330,10 +328,7 @@ export const getUserDetailsPrompt = async (
     console.warn('[prompts] Error decrypting user metrics:', error);
   }
 
-  const summary =
-    parts.length > 0 ? `The user ${parts.join(', ')}.` : 'User profile information limited.';
-
-  return summary;
+  return parts.length > 0 ? `The user ${parts.join(', ')}.` : '';
 };
 
 export const getMinimalUserStats = async (user: User | null): Promise<string> => {
@@ -621,7 +616,7 @@ export const getChatMessagePromptContent = async (
   const userDetails = await getUserDetailsPrompt(user, eatingPhaseResolved);
   const persona = await getActiveCoachPersona(provider);
 
-  const contextSections = [`Some details about the user: ${userDetails}`];
+  const contextSections = userDetails ? [`Some details about the user: ${userDetails}`] : [];
   const sources: CoachContextSource[] = [{ kind: 'profile' }];
   const addSection = (section: PromptSection | null) => {
     if (!section) {
@@ -715,7 +710,7 @@ export const createWorkoutPlanPrompt = async (
     'Give the plan as a whole a concise planTitle (for example "Push Pull Legs"); do not reuse a single workout title.',
     "If you can't infer what workout the user wants you to generate from the messages, simply generate a basic weekly workout plan, like a 3-day split.",
     ...exerciseSection,
-    userDetails,
+    ...(userDetails ? [userDetails] : []),
   ].join('\n');
 };
 
@@ -820,7 +815,7 @@ export const getNutritionInsightsPrompt = async (
   return [
     await getPersonaSystemPrompt(language, context, provider),
     `Please provide insights about the user's nutrition in these ${diffInDays} days range, like if they are eating enough protein, if they are consuming too many calories, etc. Base your analysis on their goal, eating phase, and activity level.`,
-    userDetails,
+    ...(userDetails ? [userDetails] : []),
     'Weight and fat percentage metrics:',
     '```json',
     metricsData,
@@ -880,7 +875,7 @@ export const getMealCritiquePrompt = async (
   return [
     await getPersonaSystemPrompt(language, context, provider),
     `The user wants feedback on their ${mealType} meal.`,
-    userDetails,
+    ...(userDetails ? [userDetails] : []),
     heightInfo,
     nutritionGoalInfo,
     `Meal to give feedback: ${mealType}`,
@@ -934,7 +929,7 @@ export const getRecentWorkoutsInsightsPrompt = async (
   return [
     await getPersonaSystemPrompt(language, context, provider),
     `Please provide insights about the user's workouts in these ${diffInDays} days range, like if they are doing enough volume, if they are using the correct weights, etc. Base your analysis on their goal, eating phase, and activity level.`,
-    userDetails,
+    ...(userDetails ? [userDetails] : []),
     'Recent workouts:',
     '```json',
     workoutsJson,
@@ -975,7 +970,7 @@ export const getCalculateNextWorkoutVolumePrompt = async (
     '1. Congratulate them and give specific feedback on their performance (check difficulty level 1-10, rest times, exhaustion level 1-10, workout score 1-10)',
     "2. Calculate the volume for the next workout session using an average of these formulas: Epley, Brzycki, Lander, Lombardi, Mayhew, O'Connor, and Wathen",
     "3. Volume doesn't always mean increases - suggest adjustments based on the data and their goals",
-    userDetails,
+    ...(userDetails ? [userDetails] : []),
     'Historical data for this workout:',
     '```json',
     pastOccurrencesJson,
@@ -1047,7 +1042,7 @@ export const getWorkoutInsightsPrompt = async (
   return [
     await getPersonaSystemPrompt(language, undefined, provider),
     `Please provide insights about the user's "${workoutTitle}" workout, like if they are doing enough volume, if they are using the correct weights, etc. Base your analysis on their goal, eating phase, and activity level.`,
-    userDetails,
+    ...(userDetails ? [userDetails] : []),
     'Workout details:',
     '```json',
     workoutJson,
@@ -1071,7 +1066,7 @@ export const getRecentWorkoutInsightsPrompt = async (
   return [
     await getPersonaSystemPrompt(language, undefined, provider),
     `Please provide insights and feedback about the user's recent "${workoutTitle}" workout performance, including volume, exercise selection, rest times, and effort level.`,
-    userDetails,
+    ...(userDetails ? [userDetails] : []),
     'Completed workout:',
     '```json',
     resolvedJson,
@@ -1125,7 +1120,7 @@ export const getWorkoutVolumeInsightsPrompt = async (
   return [
     await getPersonaSystemPrompt(language, undefined, provider),
     `Analyze the volume trend for the user's "${workoutTitle}" workout over time. Identify patterns, recommend adjustments, and assess progress.`,
-    userDetails,
+    ...(userDetails ? [userDetails] : []),
     'Historical volume data (sorted by date):',
     '```json',
     historyJson,
@@ -1311,7 +1306,7 @@ export const getGenerateMealPlanPrompt = async (
     "Each meal should be balanced and align with the user's nutritional goals and fitness level.",
     'For each meal, provide a name, a brief description, and a list of ingredients with their macronutrients.',
     macroContext,
-    userDetails,
+    ...(userDetails ? [userDetails] : []),
     foundationPrompt,
     `Your response must be in ${language}.`,
   ]

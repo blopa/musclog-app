@@ -48,9 +48,9 @@ describe('SetupMethodScreen', () => {
   });
 
   it.each([
-    ['both', 11, 7],
-    ['workout', 9, 5],
-    ['nutrition', 9, 5],
+    ['both', 11, 4],
+    ['workout', 9, 2],
+    ['nutrition', 9, 3],
   ] as const)('shows the %s step counts and personalized note', (focus, personalized, quick) => {
     mockStoredFocus = focus;
     renderScreen();

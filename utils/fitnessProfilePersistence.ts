@@ -5,9 +5,10 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { DEFAULT_LANG } from '@/lang/lang';
+import { initialUsername } from '@/services/guestUsername';
 import type { FitnessDetails } from '@/types/fitnessDetails';
 
-import { asBirthday } from './ageGate';
+import { parseBodyText } from './bodyLimits';
 import {
   formatLocalCalendarDayNumericIntl,
   localCalendarDayDate,
@@ -16,16 +17,9 @@ import {
   localDayStartMsFromIsoDateOnly,
   parseLocalCalendarDate,
 } from './calendarDate';
+import type { BodyReading } from './healthProfilePrefill';
 import { getCurrentTimezone } from './timezone';
-import {
-  cmToDisplay,
-  displayToCm,
-  displayToKg,
-  kgToDisplay,
-  storedHeightToCm,
-  storedWeightToKg,
-} from './unitConversion';
-import { getDefaultUsernameForGender } from './usernameUtils';
+import { displayToCm, displayToKg } from './unitConversion';
 
 export function formatDateOfBirthFromTimestamp(
   timestamp: number,
@@ -75,64 +69,6 @@ export function parseDobDisplayStringToPickerDate(dobString: string): Date {
   return localCalendarDayDate(new Date());
 }
 
-export async function loadFitnessDetailsInitialData(
-  units: 'imperial' | 'metric',
-  localeTag: string = DEFAULT_LANG
-): Promise<Partial<FitnessDetails>> {
-  const user = await UserService.getCurrentUser();
-  const latestWeight = await UserMetricService.getLatest('weight');
-  const latestHeight = await UserMetricService.getLatest('height');
-  const latestBodyFat = await UserMetricService.getLatest('body_fat');
-
-  const [weightDec, heightDec, bodyFatDec] = await Promise.all([
-    latestWeight?.getDecrypted(),
-    latestHeight?.getDecrypted(),
-    latestBodyFat?.getDecrypted(),
-  ]);
-
-  const defaultWeightKg = 70;
-  const defaultHeightCm = 170;
-  const weightDisplay =
-    weightDec != null
-      ? kgToDisplay(storedWeightToKg(weightDec.value, weightDec.unit), units)
-      : kgToDisplay(defaultWeightKg, units);
-  const heightDisplay =
-    heightDec != null
-      ? cmToDisplay(storedHeightToCm(heightDec.value, heightDec.unit), units)
-      : cmToDisplay(defaultHeightCm, units);
-
-  if (user) {
-    return {
-      dob:
-        asBirthday(user.dateOfBirth) !== null
-          ? formatDateOfBirthFromTimestamp(user.dateOfBirth as number, localeTag)
-          : '',
-      units,
-      weight: String(weightDisplay),
-      height: String(heightDisplay),
-      fatPercentage: bodyFatDec ? bodyFatDec.value : undefined,
-      weightGoal: user.weightGoal ?? 'maintain',
-      fitnessGoal: user.fitnessGoal,
-      activityLevel: user.activityLevel ?? 2,
-      gender: user.gender,
-      experience: user.liftingExperience ?? 'intermediate',
-    };
-  }
-
-  return {
-    dob: '',
-    units,
-    weight: String(weightDisplay),
-    height: String(heightDisplay),
-    fatPercentage: bodyFatDec ? bodyFatDec.value : undefined,
-    weightGoal: 'maintain',
-    fitnessGoal: 'general',
-    activityLevel: 2,
-    gender: 'other',
-    experience: 'intermediate',
-  };
-}
-
 export type FitnessProfileWrite = {
   fullName?: string;
   dateOfBirthMs?: number | null;
@@ -144,8 +80,30 @@ export type FitnessProfileWrite = {
   weightKg?: number;
   heightCm?: number;
   bodyFatPercent?: number | null;
+  weightReading?: BodyReading;
+  heightReading?: BodyReading;
+  bodyFatReading?: BodyReading;
   units?: Units;
 };
+
+async function upsertReading(
+  type: 'weight' | 'height' | 'body_fat',
+  unit: 'kg' | 'cm' | '%',
+  { value, date, externalId }: BodyReading
+): Promise<void> {
+  if (!externalId) {
+    await upsertTodayMetric(type, value, unit);
+  } else if (!(await UserMetricService.findByExternalId(externalId))) {
+    await UserMetricService.createMetric({
+      type,
+      value,
+      unit,
+      date,
+      timezone: getCurrentTimezone(),
+      externalId,
+    });
+  }
+}
 
 async function upsertTodayMetric(
   type: 'weight' | 'height' | 'body_fat',
@@ -173,6 +131,13 @@ async function upsertTodayMetric(
   }
 }
 
+function toReading(
+  typed: number | null | undefined,
+  reading: BodyReading | undefined
+): BodyReading | undefined {
+  return reading ?? (typed != null && typed > 0 ? { value: typed, date: Date.now() } : undefined);
+}
+
 export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<User> {
   const fullName = data.fullName?.trim() || undefined;
   let user = await UserService.getCurrentUser();
@@ -184,7 +149,7 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
     }
 
     user = await UserService.initializeUser({
-      fullName: fullName ?? getDefaultUsernameForGender(data.gender),
+      fullName: fullName ?? (await initialUsername(data.gender)),
       dateOfBirth: data.dateOfBirthMs ?? null,
       gender: data.gender,
       fitnessGoal: data.fitnessGoal,
@@ -204,16 +169,14 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
     });
   }
 
+  const weight = toReading(data.weightKg, data.weightReading);
+  const height = toReading(data.heightCm, data.heightReading);
+  const bodyFat = toReading(data.bodyFatPercent, data.bodyFatReading);
+
   await Promise.all([
-    data.weightKg !== undefined && data.weightKg > 0
-      ? upsertTodayMetric('weight', data.weightKg, 'kg')
-      : undefined,
-    data.heightCm !== undefined && data.heightCm > 0
-      ? upsertTodayMetric('height', data.heightCm, 'cm')
-      : undefined,
-    data.bodyFatPercent != null && data.bodyFatPercent > 0
-      ? upsertTodayMetric('body_fat', data.bodyFatPercent, '%')
-      : undefined,
+    weight ? upsertReading('weight', 'kg', weight) : undefined,
+    height ? upsertReading('height', 'cm', height) : undefined,
+    bodyFat ? upsertReading('body_fat', '%', bodyFat) : undefined,
   ]);
 
   if (data.units) {
@@ -224,8 +187,8 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
 }
 
 export async function persistFitnessDetails(data: FitnessDetails): Promise<void> {
-  const weightDisplay = parseFloat(data.weight);
-  const heightDisplay = parseFloat(data.height);
+  const weightDisplay = parseBodyText(data.weight) ?? 0;
+  const heightDisplay = parseBodyText(data.height) ?? 0;
 
   await persistFitnessProfile({
     dateOfBirthMs: data.dob?.trim() ? parseDobStringToLocalDayStartMs(data.dob) : null,

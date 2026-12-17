@@ -17,6 +17,7 @@ import {
   filesFor,
   type LocalModelSelection,
   modelFileSources,
+  modelMirrorUrl,
   type SpaceCheck,
   totalDownloadBytes,
 } from '@/utils/localModels/install';
@@ -25,12 +26,14 @@ const PROGRESS_PUBLISH_MS = 250;
 
 type StopRequest = 'pause' | 'cancel';
 
+type FileOrigin = 'huggingface' | 'mirror' | 'disk';
+
 export type DownloadTask = {
   resumable: FileSystem.DownloadResumable | null;
   stop: StopRequest | null;
   reachedStop: boolean;
   handoff: boolean;
-  completedPaths: Set<string>;
+  completedFiles: Map<string, FileOrigin>;
   completedBytes: number;
   resumed: { pausedAppVersion: string | null } | null;
   done: Promise<void>;
@@ -42,7 +45,7 @@ export function createDownloadTask(): DownloadTask {
     stop: null,
     reachedStop: false,
     handoff: false,
-    completedPaths: new Set(),
+    completedFiles: new Map(),
     completedBytes: 0,
     resumed: null,
     done: Promise.resolve(),
@@ -58,6 +61,12 @@ export function isCancelled(task: DownloadTask): boolean {
 }
 
 class DownloadStopped extends Error {}
+
+class DownloadSizeError extends Error {
+  constructor(received: number, expected: number) {
+    super(`Downloaded ${received} of ${expected} bytes`);
+  }
+}
 
 export class DownloadHttpError extends Error {
   constructor(readonly status: number) {
@@ -267,8 +276,8 @@ async function downloadUntilStopped({
   const total = totalDownloadBytes(manifest, selection);
   let completed = 0;
   let lastPublish = 0;
-  const completeFile = (path: string, bytes: number) => {
-    task.completedPaths.add(path);
+  const completeFile = (path: string, bytes: number, origin: FileOrigin) => {
+    task.completedFiles.set(path, origin);
     completed += bytes;
     task.completedBytes = completed;
   };
@@ -281,7 +290,7 @@ async function downloadUntilStopped({
     checkpoint(task);
 
     if (existing.exists && !existing.isDirectory && existing.size === file.bytes) {
-      completeFile(file.path, file.bytes);
+      completeFile(file.path, file.bytes, 'disk');
       onProgress(completed, total);
       continue;
     }
@@ -305,6 +314,7 @@ async function downloadUntilStopped({
     checkpoint(task);
 
     const sources = modelFileSources(manifest, file, resume?.url);
+    let origin: FileOrigin = 'huggingface';
     for (const [index, url] of sources.entries()) {
       if (index > 0) {
         await removeQuietly(destination);
@@ -327,6 +337,9 @@ async function downloadUntilStopped({
           },
         });
 
+        await requireWholeFile(destination, file.bytes, task);
+        origin = url === modelMirrorUrl(manifest, file) ? 'mirror' : 'huggingface';
+
         if (attemptResumeData !== undefined) {
           task.resumed = { pausedAppVersion: resume?.appVersion ?? null };
         }
@@ -347,11 +360,26 @@ async function downloadUntilStopped({
     await record.write(null);
     checkpoint(task, true);
 
-    completeFile(file.path, file.bytes);
+    completeFile(file.path, file.bytes, origin);
     if (stopOf(task) !== 'pause') {
       onProgress(completed, total);
     }
   }
+}
+
+async function requireWholeFile(
+  destination: string,
+  expected: number,
+  task: DownloadTask
+): Promise<void> {
+  const size = await fileSizeOf(destination);
+  if (size === null || size === expected) {
+    return;
+  }
+
+  checkpoint(task);
+  await removeQuietly(destination);
+  throw new DownloadSizeError(size, expected);
 }
 
 async function fetchFile({

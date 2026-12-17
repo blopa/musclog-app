@@ -2,11 +2,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { runDatabaseBootSequence } from '@/database/dbBootCoordinator';
+import { DuplicateFoodMerge } from '@/database/services/DuplicateFoodMerge';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
+import { SettingsService } from '@/database/services/SettingsService';
+import i18n from '@/lang/lang';
 import { captureBootException } from '@/utils/bootErrorReporting';
 
 const noop = () => jest.fn(async () => undefined);
@@ -31,6 +35,13 @@ jest.mock('@/utils/bootProgress', () => ({
   finishBootProgress: jest.fn(),
   startBootProgress: jest.fn(),
 }));
+jest.mock('@/lang/lang', () => ({
+  __esModule: true,
+  default: { language: 'en-US', changeLanguage: jest.fn(async () => undefined) },
+}));
+jest.mock('@/database/services/ConfettiInteractionsBackfill', () => ({
+  ConfettiInteractionsBackfill: { run: noop() },
+}));
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: { fixNegativeFiber: noop() },
 }));
@@ -41,6 +52,7 @@ jest.mock('@/database/services/NutritionGoalService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     getAnonymousBugReport: noop(),
+    getLanguage: noop(),
     migrateApiKeysToEncrypted: noop(),
     migrateRequireExportEncryptionDefault: noop(),
   },
@@ -58,13 +70,19 @@ jest.mock('@/database/services/ExerciseService', () => ({
   },
 }));
 jest.mock('@/database/services/FoodPortionService', () => ({
-  FoodPortionService: { backfillPortionSources: noop() },
+  FoodPortionService: {
+    backfillPortionSources: noop(),
+    fixPortionNamesStoredAsI18nKeys: noop(),
+  },
 }));
 jest.mock('@/database/services/WorkoutSetStatusMigration', () => ({
   WorkoutSetStatusMigration: { run: noop() },
 }));
 jest.mock('@/database/services/CycleDataEncryptionMigration', () => ({
   CycleDataEncryptionMigration: { run: noop() },
+}));
+jest.mock('@/database/services/DuplicateFoodMerge', () => ({
+  DuplicateFoodMerge: { run: noop() },
 }));
 jest.mock('@/database/services/CycleRecordPurge', () => ({
   CycleRecordPurge: { purgeDeleted: noop() },
@@ -121,6 +139,19 @@ describe('negative-fiber boot repairs', () => {
   });
 });
 
+describe('duplicate food merge boot task', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+  });
+
+  it('runs once, not on every boot', async () => {
+    await bootTwice();
+
+    expect(DuplicateFoodMerge.run).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('imported active calories purge boot task', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -131,6 +162,36 @@ describe('imported active calories purge boot task', () => {
     await runDatabaseBootSequence(() => false);
 
     expect(ImportedActiveCaloriesPurge.run).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('portion name repair boot task', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+  });
+
+  it('runs on every boot, after switching to the stored language', async () => {
+    (SettingsService.getLanguage as jest.Mock).mockResolvedValue('pt-BR');
+
+    await bootTwice();
+
+    const fix = FoodPortionService.fixPortionNamesStoredAsI18nKeys as jest.Mock;
+    const changeLanguage = i18n.changeLanguage as jest.Mock;
+    expect(fix).toHaveBeenCalledTimes(2);
+    expect(changeLanguage).toHaveBeenCalledWith('pt-BR');
+    expect(changeLanguage.mock.invocationCallOrder[0]).toBeLessThan(
+      fix.mock.invocationCallOrder[0]
+    );
+  });
+
+  it('is skipped while no language is stored', async () => {
+    (SettingsService.getLanguage as jest.Mock).mockResolvedValue(undefined);
+
+    await runDatabaseBootSequence(() => false);
+
+    expect(i18n.changeLanguage).not.toHaveBeenCalled();
+    expect(FoodPortionService.fixPortionNamesStoredAsI18nKeys).not.toHaveBeenCalled();
   });
 });
 

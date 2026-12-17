@@ -1,3 +1,5 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
+
 type ChangeListener = (state: string) => void;
 
 const mockPlatform = { OS: 'ios' };
@@ -10,6 +12,7 @@ const mockNativeModule: {
 } = { current: null };
 const mockHandleError = jest.fn();
 const mockShouldBadgeAppIcon = jest.fn<Promise<boolean>, []>();
+const mockGetSetting = jest.fn<Promise<unknown>, [unknown]>();
 
 jest.mock('react-native', () => ({
   Platform: mockPlatform,
@@ -23,6 +26,11 @@ jest.mock('react-native', () => ({
 jest.mock('@/modules/theme-app-icon', () => ({
   get themeAppIconModule() {
     return mockNativeModule.current;
+  },
+}));
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: {
+    get: (setting: unknown) => mockGetSetting(setting),
   },
 }));
 jest.mock('@/services/supporter/supporterStore', () => ({
@@ -55,6 +63,8 @@ beforeEach(() => {
   mockHandleError.mockReset();
   mockShouldBadgeAppIcon.mockReset();
   mockShouldBadgeAppIcon.mockResolvedValue(false);
+  mockGetSetting.mockReset();
+  mockGetSetting.mockResolvedValue(null);
   mockNativeModule.current = null;
   mockPlatform.OS = 'ios';
 });
@@ -205,5 +215,59 @@ describe('syncAppIconWithTheme', () => {
 
     expect(native.setAppIcon).not.toHaveBeenCalledWith('KineticBlush');
     expect(native.setAppIcon).not.toHaveBeenCalled();
+  });
+
+  it('switches to the plated icon when plated is saved on for a non-retro theme', async () => {
+    mockGetSetting.mockResolvedValue(true);
+    const native = nativeModule(null);
+    const { syncAppIconWithTheme } = loadService();
+
+    await syncAppIconWithTheme('kinetic-depth');
+    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthPlated');
+
+    await syncAppIconWithTheme('kinetic-volt');
+    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticVoltPlated');
+
+    await syncAppIconWithTheme('system');
+    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthPlated');
+  });
+
+  it('switches to the flat icon when plated is saved off for a retro theme', async () => {
+    mockGetSetting.mockResolvedValue(false);
+    const native = nativeModule(null);
+    const { syncAppIconWithTheme } = loadService();
+
+    await syncAppIconWithTheme('kinetic-retro');
+
+    expect(native.setAppIcon).toHaveBeenCalledWith('KineticRetroFlat');
+  });
+
+  it('badges the plated icon for a supporter', async () => {
+    mockGetSetting.mockResolvedValue(true);
+    mockShouldBadgeAppIcon.mockResolvedValue(true);
+    const native = nativeModule(null);
+    const { syncAppIconWithTheme } = loadService();
+
+    await syncAppIconWithTheme('kinetic-depth');
+
+    expect(mockGetSetting).toHaveBeenCalledWith(
+      expect.objectContaining({ type: SETTINGS.themePlated.type })
+    );
+    expect(native.setAppIcon).toHaveBeenCalledWith('KineticDepthPlatedSupporter');
+  });
+
+  it('defers Android switches with plated icons until backgrounded', async () => {
+    mockPlatform.OS = 'android';
+    mockGetSetting.mockResolvedValue(true);
+    const native = nativeModule(null);
+    const { syncAppIconWithTheme } = loadService();
+
+    await expect(syncAppIconWithTheme('kinetic-volt')).resolves.toBe(true);
+    expect(native.setAppIcon).not.toHaveBeenCalled();
+
+    mockListeners[0]('background');
+    await flush();
+    expect(native.setAppIcon).toHaveBeenCalledTimes(1);
+    expect(native.setAppIcon).toHaveBeenCalledWith('KineticVoltPlated');
   });
 });

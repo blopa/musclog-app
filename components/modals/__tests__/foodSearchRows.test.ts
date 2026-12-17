@@ -127,6 +127,82 @@ describe('buildFoodSearchRows: search results', () => {
     ]);
   });
 
+  it('renders only search.results.favorites on the Favorites tab while All keeps all local results', () => {
+    const allLocal = [
+      { id: 'fav-1', name: 'Growth Fav' },
+      { id: 'non-fav', name: 'Growth Regular' },
+    ];
+    const favOnly = [{ id: 'fav-1', name: 'Growth Fav' }];
+
+    const favTab = buildFoodSearchRows(
+      input({
+        activeFilter: 'myFoods',
+        search: {
+          results: { local: allLocal, favorites: favOnly, api: [], usda: [], cnf: [] },
+          filteredCount: favOnly.length,
+        },
+      })
+    );
+    expect(favTab.rows.filter((row) => row.kind === 'sourceDivider')).toEqual([
+      {
+        kind: 'sourceDivider',
+        key: 'divider-local',
+        source: 'local',
+        label: 'foodSearch.yourFavoriteFoods',
+      },
+    ]);
+    expect(favTab.rows.filter((row) => row.kind === 'food')).toMatchObject([
+      { kind: 'food', food: { id: 'fav-1' } },
+    ]);
+
+    const allTab = buildFoodSearchRows(
+      input({
+        activeFilter: 'all',
+        search: {
+          results: { local: allLocal, favorites: favOnly, api: [], usda: [], cnf: [] },
+          filteredCount: allLocal.length,
+        },
+      })
+    );
+    expect(allTab.rows.filter((row) => row.kind === 'sourceDivider')).toEqual([
+      {
+        kind: 'sourceDivider',
+        key: 'divider-local',
+        source: 'local',
+        label: 'foodSearch.yourFoods',
+      },
+    ]);
+    expect(allTab.rows.filter((row) => row.kind === 'food')).toMatchObject([
+      { kind: 'food', food: { id: 'fav-1' } },
+      { kind: 'food', food: { id: 'non-fav' } },
+    ]);
+  });
+
+  it('shows noResultsFor on the Favorites tab when only non-favorite local foods matched', () => {
+    const { rows } = buildFoodSearchRows(
+      input({
+        activeFilter: 'myFoods',
+        search: {
+          results: {
+            local: [{ id: 'non-fav', name: 'Growth Regular' }],
+            favorites: [],
+            api: [],
+            usda: [],
+            cnf: [],
+          },
+          localCount: 1,
+          filteredCount: 0,
+        },
+      })
+    );
+    expect(rows.some((row) => row.kind === 'sourceDivider')).toBe(false);
+    expect(rows.some((row) => row.kind === 'food')).toBe(false);
+    expect(rows.find((row) => row.kind === 'message')).toMatchObject({
+      key: 'no-results',
+      text: 'foodSearch.noResultsFor',
+    });
+  });
+
   it('keeps the pages a source already loaded and puts its error after them', () => {
     const { rows } = buildFoodSearchRows(
       input({

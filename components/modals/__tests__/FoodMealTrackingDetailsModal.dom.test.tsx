@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
+import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
+import { FoodService } from '@/database/services/FoodService';
 
 // A declaration, so it exists when the mocks below are built for the hoisted import.
 function mockNull() {
@@ -53,7 +55,10 @@ jest.mock('@/database/models/Food', () => ({ __esModule: true, default: class {}
 jest.mock('@/database/models/FoodPortion', () => ({ __esModule: true, default: class {} }));
 jest.mock('@/database/models/Meal', () => ({ __esModule: true, default: class {} }));
 jest.mock('@/database/services/FoodService', () => ({
-  FoodService: { getFoodByBarcode: jest.fn(async () => null) },
+  FoodService: {
+    getFoodByBarcode: jest.fn(async () => null),
+    getFoodByExternalId: jest.fn(async () => null),
+  },
 }));
 jest.mock('@/database/services/FoodPortionService', () => ({ FoodPortionService: {} }));
 jest.mock('@/database/services/MealService', () => ({ MealService: {} }));
@@ -71,8 +76,12 @@ jest.mock('@/hooks/useFoodEditForm', () => {
   };
   return { useFoodEditForm: () => form };
 });
+const mockUseFoodMealTrackingActions = jest.fn((_params: unknown) => ({
+  isAddingFood: false,
+  handleAddFood: jest.fn(),
+}));
 jest.mock('@/hooks/useFoodMealTrackingActions', () => ({
-  useFoodMealTrackingActions: () => ({}),
+  useFoodMealTrackingActions: (params: unknown) => mockUseFoodMealTrackingActions(params),
 }));
 jest.mock('@/components/modals/useBarcodeCameraModal', () => ({
   useBarcodeCameraModal: () => ({ openScanner: undefined, scanner: null }),
@@ -114,8 +123,21 @@ jest.mock('@/components/theme/TextInput', () => ({ TextInput: mockNull }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: mockNull }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: mockNull }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
-  FullScreenModal: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
-    visible ? children : null,
+  FullScreenModal: ({
+    visible,
+    headerRight,
+    children,
+  }: {
+    visible: boolean;
+    headerRight?: React.ReactNode;
+    children: React.ReactNode;
+  }) =>
+    visible ? (
+      <>
+        {headerRight}
+        {children}
+      </>
+    ) : null,
 }));
 jest.mock('@/components/modals/TimePickerInput', () => ({ TimePickerInput: mockNull }));
 jest.mock('@/components/modals/TimePickerModal', () => ({ TimePickerModal: mockNull }));
@@ -199,5 +221,244 @@ describe('FoodMealTrackingDetailsModal saved meal', () => {
     expect(await screen.findByText('amount 90')).toBeTruthy();
     expect(screen.queryByText('amount 80')).toBeNull();
     mockUnits = 'metric';
+  });
+});
+
+describe('FoodMealTrackingDetailsModal external search local resolution and favorites', () => {
+  beforeEach(() => {
+    (FoodService.getFoodByBarcode as jest.Mock).mockReset().mockResolvedValue(null);
+    (FoodService.getFoodByExternalId as jest.Mock).mockReset().mockResolvedValue(null);
+    mockUseFoodMealTrackingActions.mockClear();
+  });
+
+  it('resolves existing local food for Open Food Facts search product and initializes isFavorite', async () => {
+    const existingFood = {
+      id: 'food-local-1',
+      name: 'Saved Oats',
+      brand: 'Quaker',
+      barcode: '3017620425035',
+      calories: 380,
+      protein: 13,
+      carbs: 67,
+      fat: 7,
+      fiber: 10,
+      micros: {},
+      isFavorite: true,
+      resolvedNutritionBasis: 'per_100g',
+      getDefaultPortionAsync: jest.fn(async () => null),
+    };
+    (FoodService.getFoodByBarcode as jest.Mock).mockResolvedValue(existingFood);
+
+    const productFromSearch = {
+      source: 'openfood',
+      code: '3017620425035',
+      product_name: 'Remote Oats',
+      nutriments: {
+        'energy-kcal_100g': 380,
+        proteins_100g: 13,
+        carbohydrates_100g: 67,
+        fat_100g: 7,
+      },
+    };
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal
+          visible
+          productFromSearch={productFromSearch}
+          onClose={jest.fn()}
+        />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(FoodService.getFoodByBarcode).toHaveBeenCalledWith('3017620425035');
+    });
+
+    await waitFor(() => {
+      const lastCall = mockUseFoodMealTrackingActions.mock.calls.at(-1)?.[0] as
+        | { target: { kind: string; food?: unknown }; selection: { isFavorite: boolean } }
+        | undefined;
+      expect(lastCall?.target).toEqual(
+        expect.objectContaining({
+          kind: 'existingFood',
+          food: existingFood,
+        })
+      );
+      expect(lastCall?.selection.isFavorite).toBe(true);
+    });
+
+    expect(screen.getByText('meals.favorited')).toBeTruthy();
+    expect(screen.getByLabelText('food.manageFoodLibrary.removeFromFavorites')).toBeTruthy();
+  });
+
+  it('shows favorited state for a favorited food prop and resets on food switch or close', async () => {
+    const favoritedFood = {
+      id: 'food-fav',
+      name: 'Greek Yogurt',
+      calories: 100,
+      protein: 10,
+      carbs: 4,
+      fat: 5,
+      fiber: 0,
+      micros: {},
+      isFavorite: true,
+      resolvedNutritionBasis: 'per_100g',
+      getDefaultPortionAsync: jest.fn(async () => null),
+    } as unknown as Food;
+
+    const nonFavoritedFood = {
+      id: 'food-plain',
+      name: 'Plain Rice',
+      calories: 130,
+      protein: 2.7,
+      carbs: 28,
+      fat: 0.3,
+      fiber: 0.4,
+      micros: {},
+      isFavorite: false,
+      resolvedNutritionBasis: 'per_100g',
+      getDefaultPortionAsync: jest.fn(async () => null),
+    } as unknown as Food;
+
+    const client = new QueryClient();
+    const onClose = jest.fn();
+
+    const { rerender } = render(
+      <QueryClientProvider client={client}>
+        <FoodMealTrackingDetailsModal visible food={favoritedFood} onClose={onClose} />
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText('meals.favorited')).toBeTruthy();
+    expect(screen.getByLabelText('food.manageFoodLibrary.removeFromFavorites')).toBeTruthy();
+
+    rerender(
+      <QueryClientProvider client={client}>
+        <FoodMealTrackingDetailsModal visible food={nonFavoritedFood} onClose={onClose} />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('food.foodDetails.addFavorite')).toBeTruthy();
+    });
+    expect(screen.queryByText('meals.favorited')).toBeNull();
+    expect(screen.getByLabelText('food.foodDetails.addFavorite')).toBeTruthy();
+
+    // Toggle favorite on while viewing nonFavoritedFood, then close and reopen
+    fireEvent.click(screen.getByLabelText('food.foodDetails.addFavorite'));
+    expect(screen.getByText('meals.favorited')).toBeTruthy();
+
+    rerender(
+      <QueryClientProvider client={client}>
+        <FoodMealTrackingDetailsModal visible={false} food={nonFavoritedFood} onClose={onClose} />
+      </QueryClientProvider>
+    );
+
+    rerender(
+      <QueryClientProvider client={client}>
+        <FoodMealTrackingDetailsModal visible food={nonFavoritedFood} onClose={onClose} />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('food.foodDetails.addFavorite')).toBeTruthy();
+    });
+    expect(screen.queryByText('meals.favorited')).toBeNull();
+  });
+
+  it('skips local food lookup for AI search products', async () => {
+    const aiProduct = {
+      source: 'ai',
+      product_name: 'Homemade Bowl',
+      nutriments: {
+        'energy-kcal_100g': 200,
+        proteins_100g: 15,
+        carbohydrates_100g: 20,
+        fat_100g: 6,
+      },
+    };
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal visible productFromSearch={aiProduct} onClose={jest.fn()} />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('total 200')).toBeTruthy();
+    });
+    expect(FoodService.getFoodByBarcode).not.toHaveBeenCalled();
+    expect(FoodService.getFoodByExternalId).not.toHaveBeenCalled();
+  });
+
+  it('resolves existing local food for CNF and USDA search products', async () => {
+    const existingCnf = {
+      id: 'food-cnf-1',
+      name: 'Cheddar Cheese',
+      calories: 402,
+      protein: 25,
+      carbs: 1.3,
+      fat: 33,
+      fiber: 0,
+      micros: {},
+      isFavorite: false,
+      resolvedNutritionBasis: 'per_100g',
+      getDefaultPortionAsync: jest.fn(async () => null),
+    };
+    (FoodService.getFoodByExternalId as jest.Mock).mockResolvedValueOnce(existingCnf);
+
+    const cnfProduct = {
+      source: 'cnf',
+      foodCode: 7215,
+      name: 'Cheddar Cheese',
+      groupName: 'Dairy',
+      comment: '',
+      nutrition: { kcal: 402, protein: 25, carbs: 1.3, fat: 33, fiber: 0 },
+      measures: [],
+    };
+
+    const client = new QueryClient();
+    const { rerender } = render(
+      <QueryClientProvider client={client}>
+        <FoodMealTrackingDetailsModal visible productFromSearch={cnfProduct} onClose={jest.fn()} />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(FoodService.getFoodByExternalId).toHaveBeenCalledWith('cnf:7215');
+    });
+
+    const existingUsda = {
+      ...existingCnf,
+      id: 'food-usda-1',
+      name: 'USDA Peanut Butter',
+      isFavorite: true,
+    };
+    (FoodService.getFoodByExternalId as jest.Mock).mockResolvedValueOnce(null);
+    (FoodService.getFoodByBarcode as jest.Mock).mockResolvedValueOnce(existingUsda);
+
+    const usdaProduct = {
+      source: 'usda',
+      fdcId: 12345,
+      gtinUpc: '00112233',
+      description: 'Peanut Butter',
+      foodNutrients: [],
+    };
+
+    rerender(
+      <QueryClientProvider client={client}>
+        <FoodMealTrackingDetailsModal visible productFromSearch={usdaProduct} onClose={jest.fn()} />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(FoodService.getFoodByExternalId).toHaveBeenCalledWith('12345');
+      expect(FoodService.getFoodByBarcode).toHaveBeenCalledWith('00112233');
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('meals.favorited')).toBeTruthy();
+    });
   });
 });

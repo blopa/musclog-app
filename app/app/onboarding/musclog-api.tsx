@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
-import { scrollCueBottom } from '@/components/modals/footerClearance';
+import { BOTTOM_BUTTON_TOP_FADE, SCROLL_CUE_MAX_HEIGHT } from '@/components/modals/footerClearance';
 import { PremiumModal } from '@/components/modals/PremiumModal';
 import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { AiChoiceFixtureContext } from '@/components/onboarding/aiChoiceFixture';
@@ -298,20 +298,12 @@ export default function MusclogApiScreen() {
           </View>
         </ScrollView>
 
-        <View
-          pointerEvents="box-none"
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: scrollCueBottom(footerHeight),
-          }}
+        <BottomButtonWrapper
+          onHeightChange={setFooterHeight}
+          topAccessory={FadeIndicator}
+          topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}
+          topAccessoryHeight={SCROLL_CUE_MAX_HEIGHT}
         >
-          {FadeIndicator}
-        </View>
-
-        <BottomButtonWrapper onHeightChange={setFooterHeight}>
           <Button
             testID="ai-choice-continue"
             label={t(CTA_KEYS[selected])}

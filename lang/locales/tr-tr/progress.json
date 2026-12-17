@@ -8,6 +8,8 @@
     "averageIntakeFiber": "Lif",
     "caloriesBurnedToday": "Bugün yakılan kalori",
     "caloriesBurnedSubtitle": "Günlük {{tdee}} TDEE'ye göre",
+    "caloriesBurnedNeedsData": "Musclog’un yaktığın kaloriyi tahmin edebilmesi için kilona ve boyuna ihtiyacı var.",
+    "caloriesBurnedOpenProfile": "Profili aç",
     "pastTdeeWindow": "{{start}} ile {{end}} arasındaki takibinden ölçüldü. Güncellemek için bir iki hafta besinlerini kaydet ve kilonu ölç.",
     "caloriesBurnedProgress": "Günün %{{percent}} kadarı geçti",
     "circadianModal": {

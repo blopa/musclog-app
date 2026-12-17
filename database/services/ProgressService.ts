@@ -11,7 +11,7 @@ import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { withFastedZeroDays } from '@/database/nutritionDayCoverage';
 import { CycleRepository, readPeriods } from '@/database/repositories/CycleRepository';
-import { ageForCalculations } from '@/utils/ageGate';
+import { calculationProfile } from '@/utils/calculationProfile';
 import {
   dayKeyRange,
   localDayKeyPlusCalendarDays,
@@ -74,9 +74,9 @@ export interface AverageIntakeForPeriod {
 }
 
 export interface ProgressInsights {
-  tdee: number;
-  empiricalTdee: number;
-  statisticalTdee: number;
+  tdee: number | null;
+  empiricalTdee: number | null;
+  statisticalTdee: number | null;
   tdeeUsedEmpirical: boolean;
   avgWeight: number;
   weightChangeWeekly: number;
@@ -756,38 +756,35 @@ export class ProgressService {
         ? empiricalDayEntries.length
         : empiricalDays;
 
-    const gender = user?.gender || 'other';
-    const weightKg =
-      finalWeight ||
-      (isImperial
-        ? (convert(initialWeight || 70, 'lb').to('kg') as number)
-        : initialWeight || 70) ||
-      70;
-    const age = ageForCalculations(user?.dateOfBirth);
+    const profile = calculationProfile(user);
+    const weightKg = finalWeight || initialWeight || (await UserMetricService.getLatestWeightKg());
 
-    const bmr = isValidBodyFat(finalFat)
-      ? calculateBMRKatchMcArdle(weightKg, finalFat)
-      : calculateBMR(gender, weightKg, heightCm || 170, age);
-
-    const empiricalTdee = calculateTDEE({
-      totalCalories: empiricalCalories,
-      totalDays: empiricalTdeeDays,
-      weightChangeDays: empiricalDays,
-      initialWeight,
-      finalWeight,
-      initialFatPercentage: initialFat,
-      finalFatPercentage: finalFat,
-      liftingExperience: user?.liftingExperience || 'intermediate',
-    });
-
-    const statisticalTdee = calculateTDEE({
-      bmr,
-      activityLevel: user?.activityLevel || 2,
-    });
+    let bmr: number | null = null;
+    if (weightKg && isValidBodyFat(finalFat)) {
+      bmr = calculateBMRKatchMcArdle(weightKg, finalFat);
+    } else if (weightKg && heightCm > 0) {
+      bmr = calculateBMR(profile.gender, weightKg, heightCm, profile.age);
+    }
 
     const usedEmpirical =
       empiricalCalories > 0 && empiricalTdeeDays > 0 && trendWeightPoints.length >= 2;
-    const tdee = usedEmpirical ? empiricalTdee : statisticalTdee;
+    const empiricalTdee = usedEmpirical
+      ? calculateTDEE({
+          totalCalories: empiricalCalories,
+          totalDays: empiricalTdeeDays,
+          weightChangeDays: empiricalDays,
+          initialWeight,
+          finalWeight,
+          initialFatPercentage: initialFat,
+          finalFatPercentage: finalFat,
+          liftingExperience: profile.liftingExperience,
+        })
+      : null;
+
+    const statisticalTdee = bmr
+      ? calculateTDEE({ bmr, activityLevel: profile.activityLevel })
+      : null;
+    const tdee = empiricalTdee ?? statisticalTdee;
 
     let weightChangeWeekly = 0;
     if (trendWeightPoints.length >= 2) {

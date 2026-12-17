@@ -606,7 +606,7 @@
     "privacy": {
       "titleStart": "Privacybeleid",
       "titleHighlight": "",
-      "lastUpdated": "Laatst bijgewerkt: 8 december 2026",
+      "lastUpdated": "Laatst bijgewerkt: 16 december 2026",
       "highlights": {
         "dataProtection": {
           "title": "Gegevensbescherming",
@@ -723,7 +723,7 @@
             "title": "Health Connect en Apple Health",
             "content": "Als u Musclog koppelt aan Health Connect (Android) of Apple Health (iOS), leest en schrijft de applicatie gezondheidsgegevens op Uw Apparaat, uitsluitend met de toestemmingen die u verleent:",
             "items": [
-              "Ze kan gewicht, lengte, lichaamsvet, vetvrije massa, voeding, stappen, verbrande calorieën en basaal metabolisme lezen en, als u cyclustracking gebruikt en ervoor kiest om te importeren, gegevens over de menstruatiecyclus.",
+              "Ze kan gewicht, lengte, lichaamsvet, vetvrije massa, voeding, stappen, verbrande calorieën en basaal metabolisme, tijdens het instellen de geboortedatum en het biologisch geslacht uit Apple Health en, als u cyclustracking gebruikt en ervoor kiest om te importeren, gegevens over de menstruatiecyclus lezen.",
               "Ze kan gewicht, lengte, lichaamsvet, vetvrije massa, voeding, trainingen en loop- of hardloopafstand schrijven en, als u dat kiest, gegevens over de menstruatiecyclus.",
               "Gezondheidsgegevens die uit Health Connect of Apple Health worden gelezen, worden op Uw Apparaat opgeslagen. Musclog verkoopt ze niet en gebruikt ze niet voor advertenties. Als U een AI-optie inschakelt, kunnen de gewicht-, lichaamsvet- en voedingsgegevens die U hebt geïmporteerd deel uitmaken van wat naar die AI wordt gestuurd, zoals beschreven onder “Optionele AI-functies”.",
               "Gezondheidsgegevens worden uitsluitend gebruikt om de fitness-, voedings- en lichaamstrackingfuncties van de applicatie te bieden.",

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { NutritionGoalsTabContent } from '@/components/modals/NutritionGoalsTabContent';
-import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
+import { useNutritionGoalHistory } from '@/hooks/useNutritionGoalHistory';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -18,8 +18,8 @@ jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').enUS,
 }));
-jest.mock('@/hooks/useCurrentNutritionGoal', () => ({
-  useCurrentNutritionGoal: jest.fn(),
+jest.mock('@/hooks/useNutritionGoalHistory', () => ({
+  useNutritionGoalHistory: jest.fn(),
 }));
 jest.mock('@/components/cards/CurrentGoalsCard', () => ({
   CurrentGoalsCard: () => null,
@@ -33,7 +33,7 @@ jest.mock('@/components/theme/EmptyStateCard', () => ({
 }));
 jest.mock('lucide-react-native', () => ({ Target: () => null }));
 
-const mockedHook = useCurrentNutritionGoal as jest.Mock;
+const mockedHook = useNutritionGoalHistory as jest.Mock;
 
 const historyGoal = {
   id: 'goal-old',

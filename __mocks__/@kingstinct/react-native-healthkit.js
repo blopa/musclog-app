@@ -10,6 +10,8 @@ module.exports = {
     sharingAuthorized: 2,
   },
   authorizationStatusFor: jest.fn().mockResolvedValue(0),
+  getBiologicalSex: jest.fn().mockReturnValue(0),
+  getDateOfBirth: jest.fn().mockReturnValue(undefined),
   isHealthDataAvailable: jest.fn().mockResolvedValue(false),
   queryQuantitySamples: jest.fn().mockResolvedValue([]),
   requestAuthorization: jest.fn().mockResolvedValue(false),

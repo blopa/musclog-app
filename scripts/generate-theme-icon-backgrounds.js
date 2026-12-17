@@ -12,6 +12,7 @@ const {
 } = require('../constants/themeAppIcons');
 const { skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
 const { renderMemphisIcon } = require('./theme-icon-memphis');
+const { renderPlatedIcon } = require('./theme-icon-plated');
 
 const SPLASH_LOADING_FILE_NAME = 'splash-loading.webp';
 const SPLASH_LOADING_SIZE = 512;
@@ -139,8 +140,8 @@ function shadeColor(hex, share) {
   return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
 }
 
-function iosBackdropColors(themeId) {
-  if (themeId !== DEFAULT_APP_ICON_THEME) {
+function iosBackdropColors(themeId, { plated = false } = {}) {
+  if (themeId !== DEFAULT_APP_ICON_THEME || plated) {
     const surface = themeIconBackgroundColor(themeId);
 
     return { top: surface, bottom: surface };
@@ -234,7 +235,20 @@ async function generateThemeIconBackgrounds(options = {}) {
 
   const drawBySkin = {
     flat: drawGlossy,
-    plated: drawGlossy,
+    plated: async (themeId, badged) => {
+      const draw = (surface) =>
+        renderPlatedIcon({
+          themeId,
+          width: info.width,
+          height: info.height,
+          surface,
+          badge: badged ? BADGE_PLACEMENT[surface] : null,
+          badgePath,
+          badgeArtRadius: BADGE_ART_RADIUS,
+        });
+
+      return { adaptive: await draw('adaptive'), opaque: await draw('opaque') };
+    },
     memphis: async (themeId, badged) => {
       const draw = (surface) =>
         renderMemphisIcon({
@@ -255,25 +269,27 @@ async function generateThemeIconBackgrounds(options = {}) {
   await mkdir(opaqueDirectory, { recursive: true });
   const generated = [];
   for (const themeId of THEME_IDS) {
-    for (const badged of [false, true]) {
-      const fileName = themeIconFileName(themeId, { badged });
-      const outputPath = path.join(outputDirectory, fileName);
-      const { adaptive, opaque } = await drawBySkin[skinIdOf(themeId)](themeId, badged);
-      await writeFile(outputPath, adaptive);
+    for (const plated of [false, true]) {
+      for (const badged of [false, true]) {
+        const fileName = themeIconFileName(themeId, { badged, plated });
+        const outputPath = path.join(outputDirectory, fileName);
+        const { adaptive, opaque } = await drawBySkin[skinIdOf(themeId, plated)](themeId, badged);
+        await writeFile(outputPath, adaptive);
 
-      if (!badged && themeId === DEFAULT_APP_ICON_THEME) {
-        await sharp(adaptive)
-          .resize(SPLASH_LOADING_SIZE, SPLASH_LOADING_SIZE)
-          .webp({ quality: SPLASH_LOADING_QUALITY })
-          .toFile(path.join(outputDirectory, SPLASH_LOADING_FILE_NAME));
+        if (!badged && !plated && themeId === DEFAULT_APP_ICON_THEME) {
+          await sharp(adaptive)
+            .resize(SPLASH_LOADING_SIZE, SPLASH_LOADING_SIZE)
+            .webp({ quality: SPLASH_LOADING_QUALITY })
+            .toFile(path.join(outputDirectory, SPLASH_LOADING_FILE_NAME));
+        }
+
+        await sharp(backdropSvg(iosBackdropColors(themeId, { plated }), info.width, info.height))
+          .composite([{ input: opaque }])
+          .removeAlpha()
+          .png()
+          .toFile(path.join(opaqueDirectory, fileName));
+        generated.push(outputPath);
       }
-
-      await sharp(backdropSvg(iosBackdropColors(themeId), info.width, info.height))
-        .composite([{ input: opaque }])
-        .removeAlpha()
-        .png()
-        .toFile(path.join(opaqueDirectory, fileName));
-      generated.push(outputPath);
     }
   }
 

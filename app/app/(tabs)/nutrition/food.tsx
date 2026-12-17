@@ -21,6 +21,7 @@ import { ScrollView, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
+import { DailyIntakeCard } from '@/components/cards/DailySummaryCard/DailyIntakeCard';
 import { DailySummaryCard } from '@/components/cards/DailySummaryCard/DailySummaryCard';
 import { useCoach } from '@/components/CoachContext';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
@@ -74,6 +75,7 @@ import {
 } from '@/components/nutrition/foodTypes';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
+import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
@@ -95,7 +97,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { nutritionDayShareKey } from '@/database/share/buildNutritionDayShare';
 import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
-import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
+import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDiaryVoiceActions } from '@/hooks/useDiaryVoiceActions';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -108,9 +110,11 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useMealGroupUi } from '@/hooks/useMealGroupUi';
 import { useMealUi } from '@/hooks/useMealUi';
+import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useResolvedDiaryLogs } from '@/hooks/useResolvedDiaryLogs';
 import { useSettings } from '@/hooks/useSettings';
+import { useSetupNudge } from '@/hooks/useSetupNudge';
 import { useShareLink } from '@/hooks/useShareLink';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
@@ -317,7 +321,7 @@ export default function FoodScreen() {
     enableReactivity: true,
     visible: true,
   });
-  const { goal: currentNutritionGoal } = useCurrentNutritionGoal();
+  const { goal: currentNutritionGoal } = useNutritionGoalForDate();
 
   const { resolvedLogs, isResolving } = useResolvedDiaryLogs(logs);
 
@@ -348,23 +352,35 @@ export default function FoodScreen() {
     [currentNutritionGoal, closeEditCurrentGoal, t]
   );
 
-  const effectiveGoalCalories =
-    resolvedMacros?.totalCalories ?? nutritionGoal?.totalCalories ?? 2500;
-  const effectiveGoalProtein = resolvedMacros?.protein ?? nutritionGoal?.protein ?? 150;
-  const effectiveGoalCarbs = resolvedMacros?.carbs ?? nutritionGoal?.carbs ?? 250;
-  const effectiveGoalFats = resolvedMacros?.fats ?? nutritionGoal?.fats ?? 80;
-  const effectiveGoalFiber = resolvedMacros?.fiber ?? nutritionGoal?.fiber ?? 0;
+  const targets = resolvedMacros ?? nutritionGoal;
+  const eaten = {
+    calories: dailyNutrients?.calories ?? 0,
+    protein: dailyNutrients?.protein ?? 0,
+    carbs: digestibleCarbs(dailyNutrients?.carbs, dailyNutrients?.fiber),
+    fats: dailyNutrients?.fat ?? 0,
+    fiber: dailyNutrients?.fiber ?? 0,
+  };
+  const { needsSetup, finishSetup } = useNeedsSetup();
+  const setupNudge = useSetupNudge(['food']);
+  const showSetupNudge = setupNudge !== null;
+  const intakePrompt = needsSetup
+    ? {
+        note: t('dailySummaryCard.finishSetupNote'),
+        label: t('common.finishSetup'),
+        onPress: finishSetup,
+        testID: 'diary-finish-setup',
+      }
+    : {
+        label: t('dailySummaryCard.setGoals'),
+        onPress: () => screenModals.goalsManagement.open(),
+        testID: 'diary-set-goals',
+      };
 
-  const caloriesData = useMemo(() => {
-    const consumedCalories = dailyNutrients?.calories || 0;
-    const percentage = Math.round((consumedCalories / effectiveGoalCalories) * 100);
-
-    return {
-      consumed: consumedCalories,
-      total: effectiveGoalCalories,
-      percentage,
-    };
-  }, [dailyNutrients, effectiveGoalCalories]);
+  const summaryMenu = {
+    onPress: screenModals.dailySummaryMenu.open,
+    accessibilityLabel: t('dailySummaryCard.dailySummary'),
+    testID: 'daily-summary-menu',
+  };
 
   const mealsByType = useMemo(() => {
     const meals: Record<string, (typeof resolvedLogs)[number][]> = {
@@ -1342,38 +1358,34 @@ export default function FoodScreen() {
 
                   {showTrackedDayContent && !isFastedDayView ? (
                     <>
-                      <DailySummaryCard
-                        calories={{
-                          consumed: caloriesData.consumed,
-                          goal: caloriesData.total,
-                        }}
-                        macros={{
-                          protein: {
-                            value: dailyNutrients?.protein || 0,
-                            goal: effectiveGoalProtein,
-                          },
-                          carbs: {
-                            value: digestibleCarbs(dailyNutrients?.carbs, dailyNutrients?.fiber),
-                            goal: effectiveGoalCarbs,
-                          },
-                          fats: {
-                            value: dailyNutrients?.fat || 0,
-                            goal: effectiveGoalFats,
-                          },
-                          fiber: {
-                            value: dailyNutrients?.fiber || 0,
-                            goal: effectiveGoalFiber,
-                          },
-                        }}
-                        secondaryNutrients={secondaryNutrients}
-                        intuitiveMode={intuitiveEatingMode}
-                        nutritionDisplay={nutritionDisplay}
-                        menu={{
-                          onPress: screenModals.dailySummaryMenu.open,
-                          accessibilityLabel: t('dailySummaryCard.dailySummary'),
-                          testID: 'daily-summary-menu',
-                        }}
-                      />
+                      {targets ? (
+                        <DailySummaryCard
+                          calories={{ consumed: eaten.calories, goal: targets.totalCalories }}
+                          macros={{
+                            protein: { value: eaten.protein, goal: targets.protein },
+                            carbs: { value: eaten.carbs, goal: targets.carbs },
+                            fats: { value: eaten.fats, goal: targets.fats },
+                            fiber: { value: eaten.fiber, goal: targets.fiber },
+                          }}
+                          secondaryNutrients={secondaryNutrients}
+                          intuitiveMode={intuitiveEatingMode}
+                          nutritionDisplay={nutritionDisplay}
+                          menu={summaryMenu}
+                        />
+                      ) : (
+                        <>
+                          <DailyIntakeCard
+                            consumed={eaten.calories}
+                            macros={eaten}
+                            alcohol={secondaryNutrients?.alcohol}
+                            intuitiveMode={intuitiveEatingMode}
+                            nutritionDisplay={nutritionDisplay}
+                            menu={summaryMenu}
+                            prompt={showSetupNudge ? undefined : intakePrompt}
+                          />
+                          {setupNudge ? <SetupNudgeCard {...setupNudge} /> : null}
+                        </>
+                      )}
 
                       {reviewCardSlot === 'belowSummary' ? <WeeklyReviewCard compact /> : null}
 

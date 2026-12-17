@@ -154,6 +154,7 @@ const REGISTERED_SETTINGS = [
   'writeHealthNutrition',
   'writeHealthWorkouts',
   'trackingFocus',
+  'guestUsername',
 ] as const satisfies readonly SettingName[];
 
 type RegisteredSettings = { [K in (typeof REGISTERED_SETTINGS)[number]]: SettingValue<K> };

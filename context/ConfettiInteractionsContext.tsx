@@ -25,6 +25,7 @@ const ONBOARDING_ACTIVITIES = new Set([
 
 interface ConfettiInteractionsContextType {
   completeActivity: (activity: ConfettiActivity) => Promise<boolean>;
+  spendOnboardingCelebration: () => Promise<void>;
 }
 
 const ConfettiInteractionsContext = createContext<ConfettiInteractionsContextType | undefined>(
@@ -154,8 +155,14 @@ export const ConfettiInteractionsProvider: React.FC<{ children: React.ReactNode 
     [loadStateGate]
   );
 
+  const spendOnboardingCelebration = useCallback(async () => {
+    for (const activity of ONBOARDING_ACTIVITIES) {
+      await completeActivity(activity);
+    }
+  }, [completeActivity]);
+
   return (
-    <ConfettiInteractionsContext.Provider value={{ completeActivity }}>
+    <ConfettiInteractionsContext.Provider value={{ completeActivity, spendOnboardingCelebration }}>
       {children}
     </ConfettiInteractionsContext.Provider>
   );

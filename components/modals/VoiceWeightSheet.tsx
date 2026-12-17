@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { VoiceNumberSheet } from '@/components/modals/VoiceNumberSheet';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useSettings } from '@/hooks/useSettings';
+import { bodyRangeText, isPlausibleBodyInput } from '@/utils/bodyLimits';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import type { VoiceAction } from '@/utils/voiceCommand/types';
@@ -24,6 +25,8 @@ export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
       day={weighIn.day}
       initial={weighIn.weightKg === null ? null : kgToDisplay(weighIn.weightKg, units)}
       fractionDigits={2}
+      isAllowed={(value) => isPlausibleBodyInput('weight', value, units)}
+      problemText={bodyRangeText(t, 'weight', units)}
       fieldLabel={t('voiceInput.command.weight.field')}
       unitLabel={t(getWeightUnitI18nKey(units))}
       savedMessage={t('voiceInput.command.weight.saved')}

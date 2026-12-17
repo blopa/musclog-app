@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Food from '@/database/models/Food';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -32,9 +32,12 @@ export function useFavoriteFoods({
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [currentOffset, setCurrentOffset] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState<Error | null>(null);
+
+  const isLoadingMoreRef = useRef(false);
+  const loadIdRef = useRef(0);
+  const offsetRef = useRef(0);
 
   useEffect(() => {
     const loadTotalCount = async () => {
@@ -54,24 +57,41 @@ export function useFavoriteFoods({
   }, []);
 
   const loadInitialFoods = useCallback(async () => {
+    const loadId = ++loadIdRef.current;
+    isLoadingMoreRef.current = false;
+    setIsLoadingMore(false);
+
     if (!visible) {
+      offsetRef.current = 0;
       setIsLoading(false);
       return;
     }
 
     setIsLoading(true);
-    setCurrentOffset(0);
+    offsetRef.current = 0;
     setError(null);
 
     try {
       const count = await NutritionService.getFavoriteFoodsCount();
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
+
       setTotalCount(count);
 
       const foodsList = await NutritionService.getFavoriteFoods(initialLimit, 0);
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
+
       setFoods(foodsList);
       setHasMore(foodsList.length === initialLimit && foodsList.length < count);
-      setCurrentOffset(foodsList.length);
+      offsetRef.current = foodsList.length;
     } catch (err) {
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
+
       handleError(err, 'useFavoriteFoods.loadFavorites');
       console.error('Error loading favorite foods:', err);
       setFoods([]);
@@ -79,31 +99,42 @@ export function useFavoriteFoods({
       setTotalCount(0);
       setError(err as Error);
     } finally {
-      setIsLoading(false);
+      if (loadId === loadIdRef.current) {
+        setIsLoading(false);
+      }
     }
   }, [visible, initialLimit]);
 
   const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore || !visible) {
+    if (isLoadingMoreRef.current || isLoadingMore || !hasMore || !visible) {
       return;
     }
 
+    const loadId = loadIdRef.current;
+    isLoadingMoreRef.current = true;
     setIsLoadingMore(true);
     setError(null);
 
     try {
-      const moreFoods = await NutritionService.getFavoriteFoods(batchSize, currentOffset);
+      const requestOffset = offsetRef.current;
+      const moreFoods = await NutritionService.getFavoriteFoods(batchSize, requestOffset);
 
-      if (moreFoods.length === 0) {
-        setHasMore(false);
-        setIsLoadingMore(false);
+      if (loadId !== loadIdRef.current) {
         return;
       }
 
-      setFoods((prev) => [...prev, ...moreFoods]);
+      if (moreFoods.length === 0) {
+        setHasMore(false);
+        return;
+      }
 
-      const newOffset = currentOffset + moreFoods.length;
-      setCurrentOffset(newOffset);
+      setFoods((prev) => {
+        const seen = new Set(prev.map((f) => f.id));
+        return [...prev, ...moreFoods.filter((f) => !seen.has(f.id))];
+      });
+
+      const newOffset = requestOffset + moreFoods.length;
+      offsetRef.current = newOffset;
 
       if (moreFoods.length < batchSize) {
         setHasMore(false);
@@ -111,14 +142,21 @@ export function useFavoriteFoods({
         setHasMore(newOffset < totalCount);
       }
     } catch (err) {
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
+
       handleError(err, 'useFavoriteFoods.loadMoreFavorites');
       console.error('Error loading more favorite foods:', err);
       setHasMore(false);
       setError(err as Error);
     } finally {
-      setIsLoadingMore(false);
+      if (loadId === loadIdRef.current) {
+        isLoadingMoreRef.current = false;
+        setIsLoadingMore(false);
+      }
     }
-  }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, totalCount]);
+  }, [isLoadingMore, hasMore, visible, batchSize, totalCount]);
 
   const refresh = useCallback(async () => {
     await loadInitialFoods();

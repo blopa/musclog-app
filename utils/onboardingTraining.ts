@@ -19,7 +19,6 @@ export const clampTrainingDays = (days: number): number =>
 
 export type TrainingSetupData = {
   location: TrainingLocation;
-  experience?: LiftingExperience;
   daysPerWeek: number;
   autonomy: WorkoutAutonomy;
   comingBack?: { breakLength: BreakLength };
@@ -27,9 +26,6 @@ export type TrainingSetupData = {
 
 const isLocation = (value: unknown): value is TrainingLocation =>
   TRAINING_LOCATIONS.includes(value as TrainingLocation);
-
-const isExperience = (value: unknown): value is LiftingExperience =>
-  value === 'beginner' || value === 'intermediate' || value === 'advanced';
 
 const BREAK_LENGTH_VALUES = [
   'under1m',
@@ -55,7 +51,6 @@ export function parseTrainingSetup(raw: string | null | undefined): TrainingSetu
     const days = Number(parsed.daysPerWeek);
     return {
       location: parsed.location,
-      experience: isExperience(parsed.experience) ? parsed.experience : undefined,
       daysPerWeek: Number.isFinite(days) ? clampTrainingDays(days) : DEFAULT_TRAINING_DAYS,
       autonomy: parsed.autonomy === 'manual' ? 'manual' : 'suggest',
       ...(isBreakLength(parsed.comingBack?.breakLength)

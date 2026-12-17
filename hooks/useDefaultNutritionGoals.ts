@@ -5,6 +5,8 @@ import { EatingPhase, FitnessGoal, Gender, LiftingExperience } from '@/database/
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useSettings } from '@/hooks/useSettings';
+import { useUserMetrics } from '@/hooks/useUserMetrics';
+import { calculationProfile } from '@/utils/calculationProfile';
 import {
   calculateNutritionPlan,
   eatingPhaseToWeightGoal,
@@ -45,15 +47,16 @@ type LoadInput = {
   eatingPhase: EatingPhase;
   disableMinimumCalories: boolean;
   useBfForCalculations: boolean;
+  bodyMetricsKey: string;
 };
 
-function getFallbackDefaults(eatingPhase: EatingPhase): Defaults {
+function getEmptyDefaults(eatingPhase: EatingPhase): Defaults {
   return {
-    totalCalories: 2000,
-    protein: 150,
-    carbs: 200,
-    fats: 65,
-    fiber: 25,
+    totalCalories: 0,
+    protein: 0,
+    carbs: 0,
+    fats: 0,
+    fiber: 0,
     eatingPhase,
     targetWeight: null,
     targetBodyFat: null,
@@ -64,16 +67,12 @@ function getFallbackDefaults(eatingPhase: EatingPhase): Defaults {
   };
 }
 
-function fallbackLoaded(eatingPhase: EatingPhase): Loaded {
-  return { defaults: getFallbackDefaults(eatingPhase), planData: null };
+function emptyLoaded(eatingPhase: EatingPhase): Loaded {
+  return { defaults: getEmptyDefaults(eatingPhase), planData: null };
 }
 
 async function loadDefaults(input: LoadInput): Promise<Loaded> {
   const { user, eatingPhase, disableMinimumCalories, useBfForCalculations } = input;
-
-  if (!user) {
-    return fallbackLoaded(eatingPhase);
-  }
 
   const [weightMetric, heightMetric, bodyFatMetric] = await Promise.all([
     UserMetricService.getLatest('weight'),
@@ -86,28 +85,24 @@ async function loadDefaults(input: LoadInput): Promise<Loaded> {
   const bodyFatDecrypted = bodyFatMetric ? await bodyFatMetric.getDecrypted() : null;
 
   if (!weightDecrypted || !heightDecrypted) {
-    return fallbackLoaded(eatingPhase);
+    return emptyLoaded(eatingPhase);
   }
 
   const weightKg = weightDecrypted.value;
   const heightCm = storedHeightToCm(heightDecrypted.value, heightDecrypted.unit);
-  const age = user.getAge();
-  const fitnessGoal = user.fitnessGoal ?? 'general';
-  const activityLevel = Math.max(1, Math.min(5, user.activityLevel ?? 2)) as 1 | 2 | 3 | 4 | 5;
-  const liftingExperience = user.liftingExperience ?? 'intermediate';
-  const gender = user.gender ?? 'other';
+  const profile = calculationProfile(user);
   const bodyFatPercent = bodyFatDecrypted?.value ?? undefined;
 
   try {
     const plan = calculateNutritionPlan({
-      gender,
+      gender: profile.gender,
       weightKg,
       heightCm,
-      age,
-      activityLevel,
+      age: profile.age,
+      activityLevel: profile.activityLevel,
       weightGoal: eatingPhaseToWeightGoal(eatingPhase),
-      fitnessGoal,
-      liftingExperience,
+      fitnessGoal: profile.fitnessGoal,
+      liftingExperience: profile.liftingExperience,
       bodyFatPercent: useBfForCalculations ? bodyFatPercent : undefined,
       disableMinimumCalories,
     });
@@ -133,30 +128,48 @@ async function loadDefaults(input: LoadInput): Promise<Loaded> {
         currentWeightKg: weightKg,
         heightCm,
         bodyFatPercent,
-        gender,
-        fitnessGoal,
-        liftingExperience,
+        gender: profile.gender,
+        fitnessGoal: profile.fitnessGoal,
+        liftingExperience: profile.liftingExperience,
       },
     };
   } catch {
-    return fallbackLoaded(eatingPhase);
+    return emptyLoaded(eatingPhase);
   }
 }
 
 export function useDefaultNutritionGoals(eatingPhase: EatingPhase = 'maintain') {
-  const { user } = useUser();
+  const { user, isLoading: isLoadingUser } = useUser();
+  const { metrics, isLoading: isLoadingMetrics } = useUserMetrics();
   const { disableMinimumCalories, useBfForCalculations } = useSettings();
 
-  const input = useMemo<LoadInput>(
-    () => ({ user, eatingPhase, disableMinimumCalories, useBfForCalculations }),
-    [user, eatingPhase, disableMinimumCalories, useBfForCalculations]
+  const bodyMetricsKey = `${metrics?.weight ?? ''}/${metrics?.height ?? ''}/${metrics?.bodyFat ?? ''}`;
+
+  const isLoadingInput = isLoadingUser || isLoadingMetrics;
+
+  const input = useMemo<LoadInput | null>(
+    () =>
+      isLoadingInput
+        ? null
+        : { user, eatingPhase, disableMinimumCalories, useBfForCalculations, bodyMetricsKey },
+    [
+      user,
+      eatingPhase,
+      disableMinimumCalories,
+      useBfForCalculations,
+      bodyMetricsKey,
+      isLoadingInput,
+    ]
   );
 
-  const initial = useMemo(() => fallbackLoaded(eatingPhase), [eatingPhase]);
+  const initial = useMemo(() => emptyLoaded(eatingPhase), [eatingPhase]);
 
-  const { value, isLoading } = useKeyedAsync(input, loadDefaults, initial, {
+  const { value, isLoading: isComputing } = useKeyedAsync(input, loadDefaults, initial, {
     scope: 'useDefaultNutritionGoals.compute',
   });
 
-  return { defaults: value.defaults, isLoading, planData: value.planData };
+  const isLoading = isLoadingInput || isComputing;
+  const needsBodyData = !isLoading && value.planData === null;
+
+  return { defaults: value.defaults, isLoading, planData: value.planData, needsBodyData };
 }

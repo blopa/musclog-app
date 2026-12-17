@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { VoiceConfirmSheet, type VoiceMetricWhen } from '@/components/modals/VoiceConfirmSheet';
+import { FieldError } from '@/components/theme/FieldError';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
 import type { VoiceConfirmAction } from '@/utils/voiceCommand/types';
@@ -13,6 +14,8 @@ type VoiceNumberSheetProps = {
   initial: number | null;
   fractionDigits: number;
   max?: number;
+  isAllowed?: (value: number) => boolean;
+  problemText?: string;
   fieldLabel: string;
   unitLabel: string;
   savedMessage: string;
@@ -28,6 +31,8 @@ export function VoiceNumberSheet({
   initial,
   fractionDigits,
   max,
+  isAllowed,
+  problemText,
   fieldLabel,
   unitLabel,
   savedMessage,
@@ -49,7 +54,12 @@ export function VoiceNumberSheet({
   );
   const parsed = parseStrictLocalizedNumber(draft, separator);
   const value =
-    parsed !== null && parsed > 0 && (max === undefined || parsed <= max) ? parsed : null;
+    parsed !== null &&
+    parsed > 0 &&
+    (max === undefined || parsed <= max) &&
+    (isAllowed === undefined || isAllowed(parsed))
+      ? parsed
+      : null;
 
   const isInvalid = draft !== '' && value === null;
 
@@ -77,6 +87,7 @@ export function VoiceNumberSheet({
         </View>
         <Text className="shrink-0 text-xl font-semibold text-text-secondary">{unitLabel}</Text>
       </View>
+      <FieldError message={isInvalid ? problemText : null} />
     </VoiceConfirmSheet>
   );
 }

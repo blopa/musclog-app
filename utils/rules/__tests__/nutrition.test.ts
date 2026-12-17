@@ -25,6 +25,10 @@ describe('nutrition rules', () => {
     expect(nutritionRules.minCalories).toEqual({ female: 1200, male: 1500, bmrShare: 0.8 });
     expect(nutritionRules.underweightBmi).toBe(18.5);
     expect(nutritionRules.mealGeneration).toEqual({ minDescriptionLength: 10 });
+    expect(nutritionRules.bodyLimits).toEqual({
+      heightCm: { min: 100, max: 250 },
+      weightKg: { min: 30, max: 300 },
+    });
     expect(nutritionRules.macroSplits).toEqual({
       weight_loss: { carbsPct: 40, proteinPct: 30, fatsPct: 30 },
       endurance: { carbsPct: 55, proteinPct: 20, fatsPct: 25 },
@@ -51,6 +55,12 @@ describe('nutrition rules', () => {
 
   it('pins the frequent foods window', () => {
     expect(nutritionRules.frequentFoods).toEqual({ lookbackDays: 90 });
+    expect(nutritionRules.healthPrefill).toEqual({
+      weightLookbackDays: 365,
+      heightLookbackDays: 7300,
+      bodyFatMaxAgeDays: 90,
+      skipMaxWeightAgeDays: 90,
+    });
   });
 
   it('refuses a frequent foods window outside its bounds', () => {
@@ -139,6 +149,20 @@ describe('nutrition rules', () => {
       'household withinDays removed from schema',
       (raw: any) => (raw.scale.household.withinDays = 14),
     ],
+    [
+      'prefill weight lookback below bound',
+      (raw: any) => (raw.healthPrefill.weightLookbackDays = 3),
+    ],
+    [
+      'prefill height lookback not whole days',
+      (raw: any) => (raw.healthPrefill.heightLookbackDays = 400.5),
+    ],
+    ['prefill body fat age below bound', (raw: any) => (raw.healthPrefill.bodyFatMaxAgeDays = 1)],
+    [
+      'prefill skip age beyond the weight lookback',
+      (raw: any) => (raw.healthPrefill.skipMaxWeightAgeDays = 400),
+    ],
+    ['prefill key removed from schema', (raw: any) => (raw.healthPrefill.stepsLookbackDays = 30)],
     [
       'minimum days above lookback',
       (raw: any) => {

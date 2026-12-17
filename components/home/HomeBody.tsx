@@ -31,7 +31,7 @@ import { type useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 export type HomeBodyProps = {
   sections: HomeSections;
   today: Date;
-  currentTdee: number;
+  currentTdee: number | null;
   dailySummary: DailyNutritionSummary;
   recentFoods: { entries: HomeRecentFoodEntry[]; isLoading: boolean };
   recentWorkouts: {
@@ -80,7 +80,7 @@ function FullHomeWorkoutToday({
   );
 }
 
-function HomePrompts({ food, tdee }: { food: boolean; tdee: number }) {
+function HomePrompts({ food, tdee }: { food: boolean; tdee: number | null }) {
   const [isMoodVisible, setIsMoodVisible] = useState(false);
   const [isWaterVisible, setIsWaterVisible] = useState(false);
 

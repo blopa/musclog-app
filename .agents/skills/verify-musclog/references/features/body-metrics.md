@@ -25,6 +25,7 @@ sources:
   - hooks/useUserMetricDataLogs.ts
   - hooks/useDailySteps.ts
   - utils/userMetricEntry.ts
+  - utils/bodyLimits.ts
   - utils/unitConversion.ts
 tests:
   - database/services/__tests__/UserMetricService.integration.test.ts
@@ -58,7 +59,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 ## Sub-features
 
-- `log-weight`, `log-body-fat`, `log-height`: the add-entry sheet has three metric choices (Weight, Body fat, Height).
+- `log-weight`, `log-body-fat`, `log-height`: the add-entry sheet has three metric choices (Weight, Body fat, Height). A weight outside 30–300 kg or a height outside 100–250 cm is not saved: the sheet jumps to it and shows the range.
 - `history`: list of every entry, newest first by default, with a trend note per entry (baseline, no change, increased, decreased).
 - `history-filters`: sort order (newest or oldest first) and trend filter (all, increased, decreased, no change).
 - `charts`: the Body metrics charts with 30D, 3M, 6M, 1Y and ALL periods, for the metric chosen from its selector (Weight, Body fat, BMI, FFMI). The period selector stays visible when the chosen period holds no entries. Both 30D and the 30-day data filter include today and the previous 29 calendar dates. The list groups measurements by the day in the recorded time zone.

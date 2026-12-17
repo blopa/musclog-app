@@ -42,9 +42,9 @@
       "labelHighFiber": "Alta fibra"
     },
     "manageFoodLibrary": {
-      "deleteFoodWarning": "¿Estás seguro de que deseas eliminar este alimento? Esta acción no se puede deshacer.",
-      "usedInLogs": "Usado en {{count}} registro de comida",
-      "usedInMeals": "Usado en {{count}} comida",
+      "deleteFoodWarning": "{{usage}}\n\nEsta acción no se puede deshacer.",
+      "usedInLogs": "Registros del diario que se mantienen igual: {{count}}",
+      "usedInMeals": "Comidas guardadas de las que se quitará: {{count}}",
       "title": "Biblioteca de Alimentos",
       "searchPlaceholder": "Buscar alimentos...",
       "noFoods": "Aún no hay alimentos",
@@ -70,10 +70,10 @@
       "description": "Añade un nuevo alimento a tu biblioteca"
     },
     "managePortionData": {
-      "deletePortionWarning": "¿Estás seguro de que deseas eliminar esta porción? Esta acción no se puede deshacer.",
-      "usedInFoods": "Usado en {{count}} alimento",
-      "usedInLogs": "Usado en {{count}} registro de comida",
-      "usedInMeals": "Usado en {{count}} comida",
+      "deletePortionWarning": "{{usage}}\n\nEsta acción no se puede deshacer.",
+      "usedInFoods": "Alimentos que la usan: {{count}}",
+      "usedInLogs": "Registros del diario que la usan: {{count}}",
+      "usedInMeals": "Comidas guardadas que la usan: {{count}}",
       "title": "Tamaños de porción",
       "searchPlaceholder": "Buscar porciones...",
       "noPortions": "Aún no hay porciones",

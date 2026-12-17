@@ -16,7 +16,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 
 - [home](home.md): The first screen after onboarding: today's summary card, quick actions, recent activity, heatmaps and reminders that can appear at the top. Also: dashboard, today, summary, quick actions, heatmap, streak.
 - [navigation](navigation.md): The bottom bar, its user-chosen shortcuts, the center button, the account menu and how every main screen is reached and left. Also: bottom bar, tabs, menu, back, center button, shortcuts.
-- [onboarding](onboarding.md): First-run setup on the landing screen: a quick or personalized guided setup, an AI-assisted setup, or importing an existing backup or another phone's data. Also: setup, first run, welcome, get started, import, quick setup, personalized setup.
+- [onboarding](onboarding.md): First-run setup on the landing screen: quick or personalized setup, AI-assisted setup, skipping it, or importing a backup or another phone's data. Also: setup, first run, welcome, get started, import, quick setup, personalized setup.
 - [tracking-focus](tracking-focus.md): Pick whether to focus on Workouts, Nutrition, or both so Home, bottom-bar shortcuts, onboarding, and reminders adapt without deleting any history. Also: tracking focus, workouts only, nutrition only, soft hide, presets.
 - [whats-new](whats-new.md): A short tour of changes that opens once after an upgrade, can be replayed from Settings, and is driven by version-named release files. Also: changelog, release notes, tour, upgrade, announcement.
 

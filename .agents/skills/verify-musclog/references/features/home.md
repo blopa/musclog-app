@@ -21,6 +21,7 @@ sources:
   - components/cards/DetailedItemCard.tsx
   - constants/homeActions.ts
   - utils/macroStreak.ts
+  - hooks/useSetupNudge.ts
   - components/cards/HomeSupplementPrompt.tsx
   - hooks/usePendingSupplements.ts
 tests:
@@ -30,6 +31,7 @@ tests:
   - components/home/__tests__/homeNutritionOwnership.test.ts
   - components/home/__tests__/HomeBody.dom.test.tsx
   - components/home/__tests__/homeSections.test.ts
+  - components/home/__tests__/DailyHomeSummary.setupNudge.dom.test.tsx
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
   - constants/__tests__/homeActions.test.ts
@@ -71,7 +73,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 ## User navigation
 
 - Home is the first bottom-bar item and the target of back from any tab (see [navigation](navigation.md)).
-- Account button (test id `home-account-menu`) opens the user menu; the bell button (accessibility label "Notifications") opens the notification list.
+- Account button (test id `home-account-menu`) opens the user menu with subtle selection feedback on supported devices; the bell button (accessibility label "Notifications") opens the notification list.
 - Tapping a quick action opens its screen: `/app/workout/workouts` for "Start workout", `/app/notes?create=1` for "Add note", which opens the new-note form (see [notes](notes.md)). "Track food" opens the Add food sheet over Home, with the same extra rows as the Food diary: "Quick track meal", "Track with ChatGPT or Claude" and, while saved-for-later items exist, "Track from saved for later" (see [food-logging](food-logging.md)).
 - Recent sections: "See all" opens the matching list (Food diary for foods; the workouts area for workouts).
 - Heatmaps: the hint "Tap a day for details" (`home.heatmaps.tapHint`) marks days as tappable.
@@ -86,7 +88,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 4. Change the actions. Settings → Home actions → "Edit actions": pick 2 to 4 actions. They appear in pick order on Home.
 5. Switch the summary card. Settings → Home summary card → "Weekly streak": the card shows this week's workouts and logging streak.
 6. Turn heatmaps on. Settings → Home heatmaps: pick workouts, nutrition or both; the layout options appear with it.
-7. Empty day. A new install with no entries shows empty recent sections and a summary with zero consumed.
+7. Empty day. A new install with no entries shows empty recent sections and a summary with zero consumed. After "Skip setup for now" on the landing screen the header greets the username generated when setup was skipped (`guest_username`), the summary card asks to "Finish setup" and the burned and balance figures are left out of the strip. Once something has been tracked, a setup card replaces that summary card (see [onboarding](onboarding.md)).
 8. Mood prompt. With `show_daily_mood_prompt` on, Home can show a mood prompt (`HomeMoodPrompt`); the once-per-day rule was not confirmed from source.
 9. Due Weekly Review. When a review is ready, a compact Weekly Review card appears; tapping it opens the review.
 

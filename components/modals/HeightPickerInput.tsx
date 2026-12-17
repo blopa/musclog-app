@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { SkinPressable } from '@/components/skin/SkinBox';
+import { FieldError } from '@/components/theme/FieldError';
 import { useTheme } from '@/hooks/useTheme';
 
 export type HeightPickerInputProps = {
@@ -14,6 +15,7 @@ export type HeightPickerInputProps = {
   unsetPlaceholder?: string;
   disabled?: boolean;
   className?: string;
+  error?: string | null;
 };
 
 export function formatImperialHeight(totalInches: number): string {
@@ -32,6 +34,7 @@ export function HeightPickerInput({
   unsetPlaceholder,
   disabled = false,
   className,
+  error,
 }: HeightPickerInputProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -76,6 +79,11 @@ export function HeightPickerInput({
           </View>
         </View>
       </SkinPressable>
+      {error ? (
+        <View className="mt-1.5">
+          <FieldError message={error} />
+        </View>
+      ) : null}
     </View>
   );
 }

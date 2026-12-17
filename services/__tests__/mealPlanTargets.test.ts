@@ -148,12 +148,27 @@ describe('resolveMealPlanMacroTargets without a goal', () => {
     expect(targets?.calories).toBe(expected.targetCalories);
   });
 
-  it('returns undefined when there is no user', async () => {
+  it('calculates a plan with no user row from the weight and the rule default height', async () => {
     mockGetCurrent.mockResolvedValue(null);
     mockGetCurrentUser.mockResolvedValue(null);
-    mockGetLatest.mockResolvedValue(metric(80));
+    mockGetLatest.mockImplementation(async (type: string) =>
+      type === 'weight' ? metric(80) : null
+    );
 
-    await expect(resolveMealPlanMacroTargets()).resolves.toBeUndefined();
+    const targets = await resolveMealPlanMacroTargets();
+
+    const expected = calculateNutritionPlan({
+      gender: 'other',
+      weightKg: 80,
+      heightCm: 170,
+      age: 30,
+      activityLevel: 2,
+      weightGoal: 'maintain',
+      fitnessGoal: 'general',
+      liftingExperience: 'beginner',
+      disableMinimumCalories: false,
+    } as never);
+    expect(targets?.calories).toBe(expected.targetCalories);
   });
 
   it('returns undefined when there is no weight metric', async () => {

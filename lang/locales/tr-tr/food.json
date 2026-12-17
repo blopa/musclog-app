@@ -42,9 +42,9 @@
       "labelHighFiber": "Yüksek lif"
     },
     "manageFoodLibrary": {
-      "deleteFoodWarning": "Bu besini silmek istediğinden emin misin? Bu işlem geri alınamaz.",
-      "usedInLogs": "{{count}} besin kaydında kullanıldı",
-      "usedInMeals": "{{count}} öğünde kullanıldı",
+      "deleteFoodWarning": "{{usage}}\n\nBu işlem geri alınamaz.",
+      "usedInLogs": "Olduğu gibi kalacak günlük kaydı sayısı: {{count}}",
+      "usedInMeals": "Çıkarılacağı kayıtlı öğün sayısı: {{count}}",
       "title": "Besin kütüphanesi",
       "searchPlaceholder": "Besin ara...",
       "noFoods": "Henüz besin yok",
@@ -70,10 +70,10 @@
       "description": "Kütüphanene yeni bir besin ekle"
     },
     "managePortionData": {
-      "deletePortionWarning": "Bu porsiyonu silmek istediğinden emin misin? Bu işlem geri alınamaz.",
-      "usedInFoods": "{{count}} besinde kullanıldı",
-      "usedInLogs": "{{count}} besin kaydında kullanıldı",
-      "usedInMeals": "{{count}} öğünde kullanıldı",
+      "deletePortionWarning": "{{usage}}\n\nBu işlem geri alınamaz.",
+      "usedInFoods": "Onu kullanan besin sayısı: {{count}}",
+      "usedInLogs": "Onu kullanan günlük kaydı sayısı: {{count}}",
+      "usedInMeals": "Onu kullanan kayıtlı öğün sayısı: {{count}}",
       "title": "Porsiyon boyutları",
       "searchPlaceholder": "Porsiyon ara...",
       "noPortions": "Henüz porsiyon yok",

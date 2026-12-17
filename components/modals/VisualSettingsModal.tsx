@@ -263,6 +263,9 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
 
   const handlePlatedChange = async (value: boolean) => {
     await changeThemeAnimated(() => SettingsService.set(SETTINGS.themePlated, value));
+    if (await syncAppIconWithTheme(themePreference)) {
+      showSnackbar('success', t('settings.theme.iconAppliesLater'));
+    }
   };
 
   const handleBackgroundChange = async (value: boolean) => {

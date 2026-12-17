@@ -14,8 +14,17 @@ jest.mock('@/components/ScreenLayout', () => ({
   ),
 }));
 jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="footer">{children}</div>
+  BottomButtonWrapper: ({
+    children,
+    topAccessory,
+  }: {
+    children: React.ReactNode;
+    topAccessory?: React.ReactNode;
+  }) => (
+    <div data-testid="footer">
+      {children}
+      {topAccessory}
+    </div>
   ),
 }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -57,7 +66,7 @@ describe('OnboardingScrollScaffold', () => {
     expect(screen.getByTestId('scroll-cue')).toBeTruthy();
   });
 
-  it('draws the cue after the footer so the chevron over its see-through top stays tappable', () => {
+  it('hands the cue to the footer, so it is placed from the footer itself and never from a measurement', () => {
     render(
       <OnboardingScrollScaffold footer={<button>Continue</button>}>
         <div>body</div>
@@ -67,7 +76,7 @@ describe('OnboardingScrollScaffold', () => {
     const footer = screen.getByTestId('footer');
     const cue = screen.getByTestId('scroll-cue');
 
-    expect(footer.compareDocumentPosition(cue) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(footer.contains(cue)).toBe(true);
   });
 
   it('wraps the screen in a safe area unless told otherwise', () => {

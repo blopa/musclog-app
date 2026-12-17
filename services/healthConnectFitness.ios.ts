@@ -27,6 +27,7 @@ import { RETRY_CONFIG } from './healthConnectErrors';
 import {
   DataValidator,
   HealthDataTransformer,
+  HealthKitBodyFatConverter,
   HeightConverter,
   MetricType,
   TimestampConverter,
@@ -122,7 +123,7 @@ const HK_METRICS: {
     metricType: MetricType.BODY_FAT,
     hkId: 'HKQuantityTypeIdentifierBodyFatPercentage',
     queryUnit: '%',
-    toApp: (q) => ({ value: q, unit: '%' }),
+    toApp: (q) => ({ value: HealthKitBodyFatConverter.toPercent(q), unit: '%' }),
   },
   {
     metricType: MetricType.LEAN_BODY_MASS,
@@ -205,7 +206,7 @@ export async function writeUserMetricToHealthConnect(
       const s = await saveQuantitySample(
         'HKQuantityTypeIdentifierBodyFatPercentage',
         '%',
-        params.value,
+        HealthKitBodyFatConverter.toQuantity(params.value),
         start,
         end,
         sampleMetadata(params) as any

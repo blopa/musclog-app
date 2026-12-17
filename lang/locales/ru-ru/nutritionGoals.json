@@ -80,7 +80,11 @@
         "generalFitness": "Общий фитнес",
         "leanBulk": "Стратегия чистого набора",
         "strengthSurplus": "Стратегия силового профицита"
-      }
+      },
+      "healthSourceApple": "На основе {{weight}} и {{height}} из Apple Health, {{date}}",
+      "healthSourceAndroid": "На основе {{weight}} и {{height}} из Health Connect, {{date}}",
+      "calculatedAsGender": "Рассчитано как: {{gender}}",
+      "changeGender": "Изменить"
     },
     "errorSaving": "Ошибка сохранения",
     "dietTypes": {
@@ -137,6 +141,7 @@
     "dynamicInfo": "Ежедневные цели автоматически рассчитываются каждый день на основе ваших текущих данных и срока цели. Ваша текущая цель по калориям — {{kcal}}.",
     "dynamicBadge": "Динамический",
     "dynamicRequiredFields": "Целевой вес и целевая дата обязательны для динамических целей.",
+    "dynamicNeedsBodyData": "Чтобы ежедневно корректировать цели, Musclog нужны ваш вес и рост.",
     "keepCurrentTargets": "Оставить текущие цели",
     "perGram": "{{energy}}/г",
     "safety": {

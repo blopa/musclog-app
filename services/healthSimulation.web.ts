@@ -1,0 +1,55 @@
+import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
+import type { HealthProfile } from '@/utils/healthProfilePrefill';
+
+export const HEALTH_SIMULATION_STORAGE_KEY = 'musclog_health_simulation';
+
+export type HealthSimulation = 'granted' | 'partial' | 'denied' | 'unavailable';
+
+const isSimulation = (value: string | null): value is HealthSimulation =>
+  value === 'granted' || value === 'partial' || value === 'denied' || value === 'unavailable';
+
+export function readHealthSimulation(): HealthSimulation | null {
+  const allowed = __DEV__ || process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1';
+  if (!allowed || typeof window === 'undefined') {
+    return null;
+  }
+
+  try {
+    const value = window.localStorage.getItem(HEALTH_SIMULATION_STORAGE_KEY);
+
+    return isSimulation(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+const SIMULATED_WEIGHT_AGE_DAYS = 10;
+const SIMULATED_HEIGHT_AGE_DAYS = 900;
+
+export function simulatedHealthProfile(
+  simulation: HealthSimulation,
+  nowMs: number = Date.now()
+): HealthProfile {
+  if (simulation === 'denied' || simulation === 'unavailable') {
+    return {};
+  }
+
+  const height = {
+    value: 178,
+    date: nowMs - SIMULATED_HEIGHT_AGE_DAYS * MS_PER_SOLAR_DAY,
+    externalId: 'simulated-height',
+  };
+  if (simulation === 'partial') {
+    return { height };
+  }
+
+  return {
+    height,
+    weight: {
+      value: 72,
+      date: nowMs - SIMULATED_WEIGHT_AGE_DAYS * MS_PER_SOLAR_DAY,
+      externalId: 'simulated-weight',
+    },
+    gender: 'male',
+  };
+}

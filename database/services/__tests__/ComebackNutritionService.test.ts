@@ -5,6 +5,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { DEFAULT_COMEBACK_STATE } from '@/utils/comeback/comebackState';
+import { trainingRules } from '@/utils/rules/training';
 
 jest.mock('@/database/services/NutritionGoalService', () => ({
   NutritionGoalService: { getCurrent: jest.fn(), updateGoal: jest.fn(), saveGoals: jest.fn() },
@@ -70,6 +71,31 @@ describe('ComebackNutritionService', () => {
     mockProfile();
     (SettingsService.getComebackState as jest.Mock).mockResolvedValue(DEFAULT_COMEBACK_STATE);
     (SettingsService.updateComebackState as jest.Mock).mockResolvedValue(DEFAULT_COMEBACK_STATE);
+  });
+
+  it('builds the profile from the assumed values when there is no user row', async () => {
+    (UserService.getCurrentUser as jest.Mock).mockResolvedValue(null);
+
+    expect(await ComebackNutritionService.loadProfile()).toEqual({
+      gender: trainingRules.assumedProfile.gender,
+      weightKg: 82,
+      heightCm: 180,
+      age: 30,
+      activityLevel: trainingRules.assumedProfile.activityLevel,
+      liftingExperience: trainingRules.assumedProfile.liftingExperience,
+      fitnessGoal: trainingRules.assumedProfile.fitnessGoal,
+      bodyFatPercent: undefined,
+      goalWeightKg: undefined,
+    });
+  });
+
+  it('has no profile without a height', async () => {
+    (UserService.getCurrentUser as jest.Mock).mockResolvedValue(null);
+    (UserMetricService.getLatest as jest.Mock).mockImplementation(async (type: string) =>
+      type === 'weight' ? metric(82, 'kg') : null
+    );
+
+    expect(await ComebackNutritionService.loadProfile()).toBeNull();
   });
 
   it('has no profile without a weight, so nothing is written', async () => {
