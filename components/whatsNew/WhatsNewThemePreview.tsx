@@ -9,8 +9,10 @@ import { Sticker } from '@/components/skin/Sticker';
 import { StickerText } from '@/components/skin/StickerText';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { ThemeScope } from '@/context/ThemeContext';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import type { useThemePreview } from '@/hooks/useThemePreview';
+import { fitLineFontSize } from '@/utils/fitText';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
 import { WhatsNewText } from './WhatsNewText';
@@ -18,6 +20,9 @@ import { WhatsNewText } from './WhatsNewText';
 type ThemeBlock = Extract<WhatsNewBlock, { type: 'theme' }>;
 
 const HEADLINE_SIZE = 56;
+const HEADLINE_MIN_SIZE = 20;
+const HEADLINE_GLYPH_RATIO = 0.66;
+const HEADLINE_FRAME_INSET = 16;
 const STICKER_SIZE = 48;
 const POSE_HEIGHT_SHARE = 0.18;
 const POSE_MIN_HEIGHT = 96;
@@ -43,6 +48,18 @@ function ThemePoster({ block }: { block: ThemeBlock }) {
   const theme = useTheme();
   const loggyVisible = useLoggyVisible();
   const { height: windowHeight } = useWindowDimensions();
+  const { width: headlineWidth, fontScale, onLayout: onHeadlineLayout } = useMeasuredWidth();
+  const headline = t(`settings.theme.options.${block.themeId}.label`);
+  const headlineSize = fitLineFontSize(
+    headline,
+    headlineWidth === null ? null : headlineWidth - HEADLINE_FRAME_INSET,
+    {
+      maxSize: HEADLINE_SIZE,
+      minSize: HEADLINE_MIN_SIZE,
+      fontScale,
+      glyphWidthRatio: HEADLINE_GLYPH_RATIO,
+    }
+  );
   const poseHeight = Math.round(
     Math.min(POSE_MAX_HEIGHT, Math.max(POSE_MIN_HEIGHT, windowHeight * POSE_HEIGHT_SHARE))
   );
@@ -59,9 +76,9 @@ function ThemePoster({ block }: { block: ThemeBlock }) {
         padding: theme.spacing.padding.lg,
       }}
     >
-      <StickerText size={HEADLINE_SIZE}>
-        {t(`settings.theme.options.${block.themeId}.label`)}
-      </StickerText>
+      <View className="items-center self-stretch" onLayout={onHeadlineLayout}>
+        <StickerText size={headlineSize}>{headline}</StickerText>
+      </View>
       {block.pose && loggyVisible ? <LoggyPose pose={block.pose} height={poseHeight} /> : null}
       <View className="flex-row flex-wrap justify-center gap-3">
         {STICKERS.map(({ Icon, tone, tilt }) => (
